@@ -57,6 +57,11 @@ document.addEventListener("click", (e) => {
    at the top of account.js. */
 if (document.querySelector('meta[name="gt-api"]')) {
   import("./account.js").then((m) => m.bootAccount()).catch(() => {});
+  /* The dot on You for a notice waiting in the inbox (release 35). Only
+     signed in, by the session cache; signed out, nothing is loaded. */
+  if (document.documentElement.hasAttribute("data-signed-in")) {
+    import("./social/notice-dot.js").then((m) => m.bootNoticeDot()).catch(() => {});
+  }
 }
 
 /* The background sound goes on from the last page (bg-sound-ui.js,
@@ -414,6 +419,7 @@ const map = {
   "you-passkeys": () => import("./pages/you-boot.js" + _v),
   "you-friends": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
+  "you-inbox": () => import("./pages/you-boot.js" + _v),
   "menu-you": () => (document.querySelector("[data-you-head]") ? import("./pages/you-boot.js" + _v) : Promise.resolve()),
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));

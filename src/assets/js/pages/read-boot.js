@@ -259,6 +259,16 @@ function itemMore(kind, item) {
     import("../marks-ui.js").then((m) => m.mountQuoteMarks(el, item.id, kind)).catch(() => el.remove());
     rows.push(el);
   }
+  /* A quote's own board (release 37; plans/boards.md, Q1), in a build
+     with accounts: hidden until the account service has answered for
+     it, so an older service, or a quote with no board, shows nothing. */
+  if (kind === "quote" && item.id && document.querySelector('meta[name="gt-api"]')) {
+    const board = menuRow("a", "trophy", "See the board", "reader__quote-board");
+    board.href = `/leaderboards/?board=${encodeURIComponent(item.id)}`;
+    board.hidden = true;
+    import("../lb/quote-board.js").then((m) => m.revealWhenAnswered(board, item.id)).catch(() => {});
+    rows.push(board);
+  }
   return rows;
 }
 

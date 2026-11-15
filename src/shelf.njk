@@ -1,0 +1,59 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: shelves.all
+  size: 1
+  alias: shelf
+permalink: "{{ shelf.permalink }}"
+eleventyComputed:
+  title: "{{ shelf.name }}"
+  description: "{{ shelf.name }}: a shelf of the library, ready to type."
+  pageSlug: "shelf"
+---
+{#- One shelf (src/_data/shelves.js): its texts as a list, with the list
+    bar every list page shares (partials/list-controls.njk): a search,
+    Filters (the kind, where the shelf holds more than one, and the
+    sort) and Random. A row is the title, linked to the text ready to
+    type, and a quiet line with the author, year, kind and typing time
+    (partials/time.njk, at 40 wpm until the person has runs of their
+    own). -#}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
+{{ lc.head(shelf.name, "shelves", "the shelves") }}
+{%- set many = shelf.kinds.length > 1 %}
+{%- set filters = [] %}
+{%- if many %}{% set filters = (filters.push({ key: "kind", label: "Kind", all: "Every kind", options: shelf.kinds }), filters) %}{% endif %}
+{%- set cfg = { key: "shelf-" + shelf.id, one: "text", many: "texts", search: "Search this shelf", placeholder: "Search this shelf", searchId: "shelf-search", countId: "shelf-count", total: shelf.items.length,
+  filters: filters,
+  sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1]],
+  random: { id: "shelf-random", label: "Random text", tip: "Type one picked at random from the ones shown" } } %}
+{% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="shelf-list">
+  {%- for it in shelf.items %}
+  <li class="lib-item lc-row" data-id="{{ it.id }}" data-f-kind="{{ it.kind }}" data-s-length="{{ it.chars }}"{% if it.year %} data-s-year="{{ it.year }}"{% endif %} data-s-author="{{ it.by }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="{{ it.href }}">{{ it.title }}</a>
+      <p class="lib-item__line">{{ it.by }}{% if it.yearText %} · {{ it.yearText }}{% endif %}{% if many %} · {{ it.kindOne }}{% endif %} · {{ time.type(it.chars) }}</p>
+    </div>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+<script type="module">
+  import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
+  const list = mountListControls({
+    root: document.querySelector('[data-lc="shelf-{{ shelf.id }}"]'),
+    results: document.querySelector("[data-lc-results]"),
+  });
+  /* Random: one of the texts shown, ready to type. */
+  const rnd = document.getElementById("shelf-random");
+  if (rnd && list) rnd.addEventListener("click", () => {
+    const pool = list.matched().length ? list.matched() : list.rows;
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    if (r) location.href = r.el.querySelector(".lib-item__title").href;
+  });
+</script>

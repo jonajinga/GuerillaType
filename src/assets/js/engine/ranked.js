@@ -36,10 +36,36 @@ const WORDS = { en: RANKED_WORDS };
    the same way (ranked-quotes.js): the account service registers them,
    the browser only for a quote run. */
 let QUOTES = {};
+/* Release 37 (plans/boards.md, Q1 to Q3): each of those quotes also has
+   a board of its own, whose id is the quote's id ("q-anthony-failure").
+   Its text is the frozen copy, so its proofs replay as long as the site
+   lasts; a quote typed with other keys than the plain ones (curly quotes,
+   dashes) or longer than a passage has no board. */
+/** @type {Map<string, string>} */
+let QUOTE_BY_ID = new Map();
 export function useRankedQuotes(q) {
-  if (q && typeof q === "object") QUOTES = q;
+  if (q && typeof q === "object") {
+    QUOTES = q;
+    /** @type {Map<string, string>} */
+    const byId = new Map();
+    for (const list of Object.values(q)) if (Array.isArray(list)) for (const x of list) byId.set(String(x.id), String(x.text));
+    QUOTE_BY_ID = byId;
+  }
 }
 export const hasRankedQuotes = () => !!(QUOTES.short && QUOTES.short.length);
+/* Is this the id of a quote with a board of its own? Only quote ids,
+   which begin "q-", can be; no test's board does. */
+export const QUOTE_BOARD_RE = /^q-[a-z0-9-]{1,120}$/;
+export const isQuoteBoard = (board) => typeof board === "string" && QUOTE_BOARD_RE.test(board) && QUOTE_BY_ID.has(board);
+/* The spec of a quote's board: one run to the last word of the quote,
+   kept for all time only (a top ten that never closes). */
+function quoteBoardSpec(id) {
+  return Object.freeze({
+    id, test: "quote", quote: id, mode: "words", duration: 0, words: 0,
+    daily: false, weekly: false, yearly: false, windowed: false,
+    list: "quote-one", ttlMin: 10,
+  });
+}
 /* The weekly challenge's passages, registered the same way. */
 let PASSAGES = [];
 export function useRankedPassages(list) {
@@ -159,7 +185,8 @@ export const boardLang = (board) => { const s = boardSpec(board); return (s && s
 export const BOARD_IDS = Object.freeze(Object.keys(BOARDS));
 
 export function boardSpec(board) {
-  return Object.prototype.hasOwnProperty.call(BOARDS, board) ? BOARDS[board] : null;
+  if (Object.prototype.hasOwnProperty.call(BOARDS, board)) return BOARDS[board];
+  return isQuoteBoard(board) ? quoteBoardSpec(board) : null;
 }
 
 /* The settings a ranked run is typed with: the defaults, every one of
@@ -332,6 +359,8 @@ export function rankedWords(board, seed) {
     if (!t) throw new Error("no text for the year " + seed);
     return String(t.text).split(" ");
   }
+  /* A quote's own board: that quote, whatever the seed. */
+  if (spec.list === "quote-one") return String(QUOTE_BY_ID.get(String(spec.quote))).split(" ");
   /* A quote board: the seed picks one quote of the length. */
   if (spec.list === "quote") {
     const list = QUOTES[spec.bucket];

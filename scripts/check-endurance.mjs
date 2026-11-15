@@ -8,18 +8,25 @@
         came before add up to one run.
    Browser (BASE_URL; the minute is shortened to three seconds for the
    gate, window.__gtSplitMs):
+     A2. Release 33 (plans/boards.md, E1 to E9), against runs worked by
+        hand: fatigue and its words, the steadiest stretch, the bars of a
+        long run, the minutes kept past 240, the keys that tired first,
+        and the speed by length from counted runs only.
      B. /endurance/ lists the lengths, each opening a run, and says how a
         record is set.
      C. A run shows a split line under the text, its room kept from the
         first paint, and saves itself as it goes.
      D. A reload offers Resume; Resume goes on from the same character,
-        and the card counts the whole run, with each minute.
+        and the card counts the whole run. Its row opens the run in full
+        (/long-run/), with each minute and the breaks, read again
+        from what was kept with the run.
      E. Hiding the tab pauses the run.
 
    Usage: node scripts/check-endurance.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-endurance.mjs */
 
 import { splitOf, negativeSplit, combine, lengthName, spanName, LENGTHS } from "../src/assets/js/pages/endurance-run.js";
+import { fatigueOf, fatigueWords, steadiestOf, barsOf, packSplits, keyClock, feedKeys, tiredKeys, speedByLength, curvePreview, readSplits } from "../src/assets/js/engine/endurance-analysis.js";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -35,8 +42,62 @@ console.log("\n## A. Splits and the whole run");
   chk(negativeSplit([{ wpm: 50 }, { wpm: 52 }, { wpm: 55 }, { wpm: 58 }]) && !negativeSplit([{ wpm: 60 }, { wpm: 55 }]) && !negativeSplit([{ wpm: 60 }]), "a negative split is a faster second half, and needs two minutes");
   const all = combine({ ms: 600000, correct: 3000, keys: 3100, errors: 40 }, { ms: 300000, correct: 1500, keys: 1520, errors: 10 });
   chk(all.ms === 900000 && all.correct === 4500 && Math.abs(all.wpm - 60) < 1e-9 && Math.abs(all.accuracy - (4500 / 4620) * 100) < 1e-9 && all.errors === 50, "a resumed part and what came before make one run", JSON.stringify(all));
-  chk(LENGTHS.join(" ") === "300 600 1200 1800 2700 3600 7200 14400 28800 43200 86400" && lengthName(86400) === "24 hours" && lengthName(1800) === "30 minutes" && lengthName(0) === "until you stop", "the lengths: 5 minutes to 24 hours, and until you stop");
+  chk(LENGTHS.join(" ") === "300 600 900 1200 1800 2700 3600 7200 14400 28800 43200 86400" && lengthName(86400) === "24 hours" && lengthName(1800) === "30 minutes" && lengthName(900) === "15 minutes" && lengthName(0) === "until you stop", "the lengths: 5 minutes to 24 hours, 15 minutes for the stamina plan, and until you stop");
   chk(spanName(3900000) === "1 h 5 min" && spanName(720000) === "12 min" && spanName(20000) === "under a minute", "a break's time in words");
+}
+
+console.log("\n## A2. Reading a long run, worked by hand");
+{
+  const W = (xs) => xs.map((wpm) => ({ wpm, acc: 98 }));
+  const val = (w) => String(Math.round(w)), text = (w) => `${Math.round(w)} wpm`;
+  const fell = fatigueOf(W([80, 80, 76, 72, 70, 64]));
+  chk(fell && fell.first === 80 && fell.last === 64 && fell.pct === 20, "fatigue: the first quarter's speed against the last's, 80 to 64 is 20%", JSON.stringify(fell));
+  const fw = fatigueWords(fell, val, text);
+  chk(fw.label === "Fatigue" && fw.value === "20%" && fw.line === "Speed fell 20%, from 80 to 64 wpm.", "fatigue in words (E3)", JSON.stringify(fw));
+  const rose = fatigueWords(fatigueOf(W([60, 62, 64, 66])), val, text);
+  chk(rose.label === "Second wind" && rose.line === "Speed rose 10%, from 60 to 66 wpm.", "a rise is a second wind", JSON.stringify(rose));
+  chk(fatigueOf(W([60, 62, 64])) === null, "fatigue needs four minutes");
+  /* A run under 10 minutes leaves out a last minute it did not fill
+     (the owner's answer of 14 November 2026); a longer run keeps it. */
+  const part = fatigueOf(W([80, 80, 76, 72, 70, 20]), 5.5 * 60000);
+  chk(part && part.last === 70 && part.pct === 13, "under 10 minutes, a last part minute is left out of fatigue", JSON.stringify(part));
+  chk(fatigueOf(W([80, 80, 76, 72, 70, 20]), 6 * 60000).last === 20 && fatigueOf(W(Array(10).fill(80).concat([20])), 10.5 * 60000).last === 50, "a full last minute, or a run of 10 minutes or more, keeps it");
+  const st = steadiestOf(W([50, 70, 71, 69, 70, 90]));
+  chk(st && st.from === 2 && st.to === 5 && st.minutes === 4, "the steadiest stretch: the longest run of minutes within 5% of the average (70)", JSON.stringify(st));
+  const bw = (n) => barsOf(W(Array(n).fill(60))).width;
+  chk(bw(60) === 1 && bw(90) === 5 && bw(480) === 15 && bw(1440) === 30 && barsOf(W(Array(1440).fill(60))).bars.length === 48, "bars widen from 1 to 60 minutes, never more than 60 (E5)", [60, 90, 480, 1440].map(bw).join(" "));
+  const p300 = packSplits(W(Array(300).fill(60))), p1440 = packSplits(W(Array(1440).fill(60)));
+  chk(p300.spm === 5 && p300.sp.length === 60 && p1440.spm === 15 && p1440.sp.length === 96 && packSplits(W([60, 61])).spm === 1, "past 240 minutes, the run keeps 5 or 15 to a split");
+  /* Four one-minute windows: a slows from 200 to 300 ms, b from 200 to
+     210, c is pressed too few times to count; a long gap moves the
+     clock and is no key's time. */
+  const log = [];
+  const minute = (keys) => { let t = 0; for (const [ch, ms, n] of keys) for (let i = 0; i < n; i++) { log.push([ch, ms]); t += ms; } log.push([" ", 60000 - t]); };
+  minute([["a", 200, 10], ["b", 200, 10], ["c", 150, 3]]);
+  minute([["a", 200, 10], ["B", 200, 10]]);
+  minute([["a", 300, 10], ["b", 210, 10], ["c", 400, 3]]);
+  minute([["a", 300, 10], ["b", 210, 10]]);
+  const clock = keyClock();
+  feedKeys(clock, log, 0, 60000);
+  const tk = tiredKeys(clock, 4);
+  chk(tk && tk.w === 2 && JSON.stringify(tk.keys) === JSON.stringify([["a", 200, 300], ["b", 200, 210]]), "the keys that tired: each key's time, the first two minutes against the last two, slowed most first", JSON.stringify(tk));
+  const long = keyClock();
+  feedKeys(long, Array.from({ length: 30 }, () => ["a", 1000]).concat(Array.from({ length: 30 * 59 }, () => ["a", 1000])), 0, 60000);
+  chk(Object.keys(long.min).map(Number).every((m) => m < 10 || m >= 30 - 11), "a long run holds only its first ten minutes of keys and its last", Object.keys(long.min).join(" "));
+  const at = (d) => new Date(Date.UTC(2026, 10, d, 12)).toISOString();
+  const runs = [
+    { id: "a", at: at(1), mode: "time", duration: 60, wpm: 80, rule: "standard" },
+    { id: "b", at: at(2), mode: "time", duration: 60, wpm: 95, rule: "standard", noBest: "early" },
+    { id: "c", at: at(3), mode: "time", duration: 60, wpm: 99, rule: "standard", suspect: true },
+    { id: "d", at: at(4), mode: "time", duration: 1800, wpm: 60, noBest: "paused", sp: [60, 62, 70, 84, 66, 60, 60, 60, 60, 60, 60, 58].map((w) => [w, 97]) },
+    { id: "e", at: at(5), mode: "time", duration: 300, wpm: 90, rule: "standard", mods: "mirror" },
+    { id: "f", at: at(6), mode: "time", duration: 300, wpm: 70, rule: "standard" },
+  ];
+  const pts = speedByLength(runs);
+  const by = Object.fromEntries(pts.map((p) => [p.minutes, p.wpm == null ? null : [p.wpm, p.id]]));
+  chk(JSON.stringify(by) === JSON.stringify({ 1: [84, "d"], 5: [70, "f"], 10: [64.2, "d"], 20: null, 30: null, 60: null }), "speed by length: a counted test of its length, or the best stretch of a long run; never an early end, a flagged run or modifiers (E8, E9)", JSON.stringify(by));
+  chk(curvePreview(pts, text) === "Best 10 minutes: 64 wpm" && curvePreview(speedByLength([]), text) === "", "the report's row shows its longest record", curvePreview(pts, text));
+  chk(readSplits({ sp: [[60, 98]], en: { spm: 5 } }).spm === 5 && readSplits({ sp: [[60, 98]] }).spm === 1, "a run kept before release 33 reads one split a minute");
 }
 
 if (B) {
@@ -115,12 +176,42 @@ if (B) {
     bars: document.querySelectorAll(".endurance-bars__bar").length,
     rows: document.querySelectorAll("#tt-endurance-card tbody tr").length,
     notes: [...document.querySelectorAll("#tt-endurance-card .results__note")].map((x) => x.textContent),
+    open: (document.getElementById("tt-endurance-open") || {}).getAttribute ? document.getElementById("tt-endurance-open").getAttribute("href") : null,
+    hero: (document.querySelector(".endurance-hero__label") || {}).textContent || null,
   }));
-  chk(card.title === "Endurance, 5 minutes" && card.bars >= 3 && card.rows === card.bars, "the card shows each minute of the whole run, the resumed part included", JSON.stringify(card));
+  chk(card.title === "Endurance, 5 minutes" && card.bars >= 3 && card.open, "the card shows each minute of the whole run as a bar, the resumed part included, and a row for the run in full", JSON.stringify(card));
   chk(card.notes.some((n) => /^Ended before its time, so it sets no endurance record\.$/.test(n)), "a run ended early sets no record, and says so", card.notes.join(" | "));
-  chk(card.notes.some((n) => /^Typed for (under a minute|\d+ min), with [23] breaks of .+ in all, which do not count\.$/.test(n)), "the card says how long was typed and counts the breaks: the closed page and the hidden tab", card.notes.join(" | "));
+  chk(card.hero === null || /^(Fatigue|Second wind)$/.test(card.hero), "fatigue, when the run has four minutes, as one figure (E2)", String(card.hero));
   const rec = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { sp: (a.sessions[0] || {}).sp, saved: localStorage.getItem("tt:endurance"), best: a.enduranceBests }; });
   chk(Array.isArray(rec.sp) && rec.sp.length >= 3 && rec.saved === null && !Object.keys(rec.best || {}).length, "the run keeps its splits, the saved run is cleared, and no best is set", JSON.stringify({ sp: rec.sp && rec.sp.length, saved: rec.saved, best: rec.best }));
+
+  /* The run in full (E1, E6): its page, read again from the profile. */
+  const id = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions[0].id);
+  chk(card.open === `/long-run/?id=${id}`, "the row opens this run's page", card.open);
+  const en = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions[0].en);
+  chk(en && en.b >= 2 && en.bm >= 0 && (!en.tk || Array.isArray(en.tk)), "the run keeps its breaks, and its tired keys when there were any (E6)", JSON.stringify(en));
+  await p.click("#tt-endurance-open");
+  await p.waitForSelector("#long-run-body:not([hidden])", { timeout: 15000 });
+  const page = await p.evaluate(() => ({
+    title: document.getElementById("long-run-title").textContent,
+    when: document.getElementById("long-run-when").textContent,
+    rows: document.querySelectorAll("#long-run-minutes tr").length,
+    bars: document.querySelectorAll("#long-run-bars .endurance-bars__bar").length,
+    back: document.getElementById("long-run-back").textContent.trim(),
+    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  }));
+  chk(page.title === "Endurance, 5 minutes" && page.rows === card.bars && page.bars === card.bars && page.back === "Back", "the page shows the run with each minute, and Back", JSON.stringify(page));
+  chk(/Typed for (under a minute|\d+ min), with [23] breaks of .+ in all, which do not count\.$/.test(page.when), "the page says how long was typed and counts the breaks: the closed page and the hidden tab", page.when);
+  await p.click("#long-run-back");
+  await p.waitForURL(/\/practice\//, { timeout: 15000 });
+  chk(true, "Back returns to the page that opened it");
+  await p.goto(B + "/long-run/?id=s_none", { waitUntil: "load" });
+  chk(await p.evaluate(() => !document.getElementById("long-run-missing").hidden && document.getElementById("long-run-body").hidden), "a run not kept in this browser says so, and where the kept ones are");
+  /* Stats' Endurance report (E7): this run's row opens its page. */
+  await p.goto(B + "/stats/#endurance-report", { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelectorAll("#endurance-runs a").length > 0 && document.querySelectorAll("#endurance-curve-rows li").length === 6, null, { timeout: 15000 });
+  const rep = await p.evaluate(() => ({ href: document.querySelector("#endurance-runs a").getAttribute("href"), hist: !!document.querySelector(`#history-root a[href^="/long-run/"]`) }));
+  chk(rep.href === `/long-run/?id=${id}`, "Stats' Endurance report lists the run and opens its page", JSON.stringify(rep));
 
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

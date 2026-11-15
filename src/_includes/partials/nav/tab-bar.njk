@@ -23,7 +23,7 @@
   <a class="tab-bar__tab" href="{{ s.page.href }}" data-tab="{{ s.id }}"
      {% if here == s.id %}aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}
      {% if s.id == "you" %}data-you-tab{% endif %}>
-    <span class="tab-bar__icon">{% inlineSvg s.icon %}</span>
+    <span class="tab-bar__icon">{% inlineSvg s.icon %}{% if s.id == "you" and site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}</span>
     <span class="tab-bar__label">{{ s.label }}</span>
   </a>
   {%- endfor %}

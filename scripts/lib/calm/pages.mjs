@@ -28,14 +28,22 @@ export const PAGES = [
   /* A word list written right to left (release 29): Arabic, the script
      whose letters are drawn smallest. */
   { slug: "practice-rtl", url: "/practice/?mode=words&words=25&lang=ar-1k", builds: BOTH, test: true },
+  /* Training's letters (release 32): an Arabic list, whose 36 letters
+     are the longest strip under the text. */
+  { slug: "practice-letters", url: "/practice/?mode=letters&lang=ar-1k", builds: BOTH, test: true },
   /* A ranked run as a new visitor meets it: signed out (or, with accounts
      off, not available), the panel where the surface would be. */
   { slug: "practice-ranked", url: "/practice/?ranked=time-15", builds: BOTH },
   { slug: "endurance", url: "/endurance/", builds: BOTH },
+  /* A long run in full (release 33, plans/boards.md E1): as a new
+     visitor meets it, with no run kept in the browser. */
+  { slug: "long-run", url: "/long-run/", builds: BOTH },
   { slug: "dictation", url: "/dictation/", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },
+  /* The lessons page's Training, with its keyboard map. */
+  { slug: "lessons-training", url: "/lessons/?view=training", builds: BOTH },
   { slug: "drills", url: "/drills/", builds: BOTH },
   { slug: "drills-language", url: "/drills/es/", builds: BOTH },
   { slug: "challenges", url: "/challenges/", builds: BOTH },
@@ -47,6 +55,10 @@ export const PAGES = [
   /* Library */
   /* Today's picks, a page of their own since 14 November 2026. */
   { slug: "today", url: "/today/", builds: BOTH },
+  /* The themed shelves (release 34): the list of shelves, and one shelf,
+     the largest, as a list page. */
+  { slug: "shelves", url: "/shelves/", builds: BOTH },
+  { slug: "shelf", url: "/shelves/mysteries/", builds: BOTH },
   { slug: "library", url: "/library/", builds: BOTH },
   { slug: "book", url: "/library/pinocchio/", builds: BOTH },
   { slug: "stories", url: "/stories/", builds: BOTH },
@@ -89,6 +101,9 @@ export const PAGES = [
   { slug: "stats-habits", url: "/stats/#habits", builds: BOTH },
   { slug: "stats-by-kind", url: "/stats/#by-kind", builds: BOTH },
   { slug: "stats-library", url: "/stats/#library-stats", builds: BOTH },
+  /* The Endurance report of release 33 (plans/boards.md, E7), opened by
+     its address. */
+  { slug: "stats-endurance", url: "/stats/#endurance-report", builds: BOTH },
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   /* Your collections, a page of their own under You since 14 November
@@ -103,6 +118,8 @@ export const PAGES = [
   { slug: "you-passkeys", url: "/you/account/passkeys/", builds: ON },
   { slug: "you-friends", url: "/you/friends/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
+  /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
+  { slug: "you-inbox", url: "/you/inbox/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

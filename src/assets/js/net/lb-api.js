@@ -34,15 +34,17 @@ export const submitRun = ({ ticket, log, claimed, board, layout }) =>
 /* GET /lb/:board. `quiet` because a board is readable signed out, and a
    401 here (friends=1 after the session ended elsewhere) must not send
    the person through the sign-out path from a page that is only
-   reading. */
-export function getBoard(board, { period, friends, layout, near } = {}) {
+   reading. `anonymous` asks without credentials: a quote's board after a
+   quote run, or in the reader (release 37), is asked for without a
+   cookie, as a board's spread is. */
+export function getBoard(board, { period, friends, layout, near, anonymous } = {}) {
   const q = new URLSearchParams();
   if (period) q.set("period", period);
   if (layout) q.set("layout", layout);
   if (friends) q.set("friends", "1");
   if (near) q.set("near", "1");
   const qs = q.toString();
-  return apiFetch(`/lb/${enc(board)}${qs ? "?" + qs : ""}`, { quiet: true });
+  return apiFetch(`/lb/${enc(board)}${qs ? "?" + qs : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 }
 
 /* GET /lb/:board/proof/:handle?period=&layout= -> { board, period,

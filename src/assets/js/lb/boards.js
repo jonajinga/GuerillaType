@@ -16,7 +16,7 @@
    server would refuse is never sent, so a ticket is never spent on it,
    and the person is told why on their own results card. */
 
-import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang } from "../engine/ranked.js";
+import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
 import {
@@ -72,6 +72,12 @@ export const dailyLanguage = boardLanguage;
 /* "60-second test", "60-second test, Polish"; short: "60 seconds". */
 export function boardName(board, form = "long") {
   const spec = boardSpec(board);
+  /* A quote's own board (release 37): the quote's first words. */
+  if (spec && spec.test === "quote") {
+    if (form === "short") return "Quote";
+    const words = rankedText(board, 0).split(" ");
+    return `"${words.slice(0, 6).join(" ")}${words.length > 6 ? "…" : ""}"`;
+  }
   const n = spec ? NAMES[spec.test] : NAMES[board];
   if (!n) return String(board || "");
   if (form === "short") return n.short;

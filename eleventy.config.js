@@ -309,6 +309,10 @@ const PAGE_CSS_RULES = [
   [/^\/today\/$/, "section"],
   // The collections (src/collections.njk): a short grouped list too.
   [/^\/collections\/$/, "section"],
+  // The shelves (src/shelves.njk) are a grouped list too; a shelf
+  // (src/shelf.njk) is a list page.
+  [/^\/shelves\/$/, "section"],
+  [/^\/shelves\/[^/]+\/$/, "corpus"],
   [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r)\/$/, ""],
 ];
 export function pageCssFor(url) {

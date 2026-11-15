@@ -66,3 +66,10 @@ Plays and books of verse are left out, and so is a preface, an introduction, an 
 ### Today's picks
 
 The [Today](/today/) page, at the top of the Library, gives a paragraph of a book, a passage, a fact and a speech (one paragraph of a long one), none over ten minutes at 40 wpm. They change at midnight UTC and are the same for everyone.
+
+<details class="article-more" id="shelves">
+<summary>Shelves</summary>
+
+The [shelves](/shelves/) gather texts by theme, by length, and by period. A theme's shelf holds the books whose Standard Ebooks edition carries that subject, and the short stories from a collection that carries it and no other. **The sea** holds the sea songs and the poems about the sea. A shelf of a length holds the short stories and speeches that take that long to type at 40 wpm, and **The ancient world** the books, speeches, and poems from before the year 500.
+
+</details>

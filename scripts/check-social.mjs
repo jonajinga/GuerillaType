@@ -125,11 +125,14 @@ page.on("pageerror", (e) => errors.push("local: " + String(e)));
 const apiSeen = [];
 /* Every request to the account service but the site totals' anonymous
    count (release 19), which goes without a cookie from every visitor and
-   is checked by check-site-totals, and a ranked board's spread of speeds
+   is checked by check-site-totals, a ranked board's spread of speeds
    (release 31), asked for without a cookie after a run with a ranked
-   run's setup and checked by check-leaderboards. */
+   run's setup and checked by check-leaderboards, and a quote's board
+   (release 37), asked for without a cookie after a quote run and by the
+   reader's More, also checked by check-leaderboards. */
 const anonymousRead = (r) => !r.headers()["cookie"] && ((r.method() === "POST" && /\/totals\/run$/.test(new URL(r.url()).pathname))
-  || (r.method() === "GET" && /^\/lb\/[^/]+\/spread$/.test(new URL(r.url()).pathname)));
+  || (r.method() === "GET" && /^\/lb\/[^/]+\/spread$/.test(new URL(r.url()).pathname))
+  || (r.method() === "GET" && /^\/lb\/q-[a-z0-9-]+$/.test(new URL(r.url()).pathname)));
 page.on("request", (r) => { if (looksLikeApi(r.url()) && !anonymousRead(r)) apiSeen.push(r.method() + " " + r.url()); });
 
 try {
@@ -578,11 +581,13 @@ try {
   lb = await lists(pb);
   chk(lb.following.length === 1 && !lb.following[0].mutual, "and B's friend mark is gone", JSON.stringify(lb.following));
 
-  /* Block is away from Follow: behind the row's three dots, with Report. */
+  /* Block is away from Follow: behind the row's three dots, with Report.
+     Duel (release 35) shows there only for a friend, and B and A are
+     not friends now, so the rows shown are Block and Report. */
   await showList(pb, "following");
   await pb.click(`#friends-following [data-handle="${userA.handle}"] [data-action="more"]`);
   await pb.waitForSelector("#friends-more[open]", { timeout: 5000 });
-  const more = await pb.evaluate(() => { const d = document.getElementById("friends-more"); return { who: d.querySelector("[data-person-handle]").textContent, rows: [...d.querySelectorAll(".glist__row")].map((r) => r.textContent.trim()), report: d.querySelector('[data-action="report"]').getAttribute("href") }; });
+  const more = await pb.evaluate(() => { const d = document.getElementById("friends-more"); return { who: d.querySelector("[data-person-handle]").textContent, rows: [...d.querySelectorAll(".glist__row")].filter((r) => r.getClientRects().length > 0).map((r) => r.textContent.trim()), report: d.querySelector('[data-action="report"]').getAttribute("href") }; });
   chk(more.who === userA.handle && more.rows.join() === "Block,Report" && more.report === "/contact/?about=problem", "the three dots open Block and Report for that person; Report is the contact form", JSON.stringify(more));
   await pb.click('#friends-more [data-action="block"]');
   const [blk] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/blocks/${userA.handle}`), confirmDialog(pb)]);

@@ -367,6 +367,10 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
+/* Break reminders (release 40): the count, and the card's row and
+   stretch screen. */
+import { countRun } from "../engine/breaks.js";
+import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -500,6 +504,7 @@ const liveEl = $("#tt-live");
 const hintEl = $("#tt-hint");
 const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
 const resultsEl = $("#tt-results");
+wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
 // isn't on this page. Bail out cleanly instead of crashing.
@@ -692,7 +697,9 @@ function setBar(key, frac) {
    the list's language, is swapped for one that has them, and the swap
    is announced under the surface. */
 function reconcileFont() {
-  const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
+  /* A training run types the list it settled on (lettersListId): the
+     layout's own language when the chosen list is in another script. */
+  const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.mode === "letters" ? lettersListId() : state.language, prefs) : null;
   const el = document.getElementById("tt-font-notice");
   if (el) { el.textContent = note || ""; el.hidden = !note; }
 }
@@ -974,15 +981,19 @@ let activeChallenge = null;
    instead of buildText(), runConfig() takes the controller's fixed
    settings, Pause and auto-advance are off, and the results card gets
    the Submit block in place of the word-practice buttons. */
-const rankedParam = params.get("ranked");
+/* A duel (release 35, /practice/?duel=<id>) is driven the same way by
+   pages/duel-run.js: the account service's text, the default settings,
+   and its own block on the results card. */
+const duelParam = params.get("duel");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
   if (rankedTried) return ranked;
   rankedTried = true;
   try {
-    const m = await import("./ranked-run.js");
-    ranked = m.createRankedRun({ board: rankedParam, stage, hintEl });
+    if (duelParam) ranked = (await import("./duel-run.js")).createDuelRun({ id: duelParam, stage, hintEl });
+    else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
     console.warn("[ranked]", err);
@@ -1001,10 +1012,11 @@ async function loadDrills() {
 }
 /* The words a drill of places draws from: the 5,000-word list of the
    language of the word list chosen in the bar (English when it is not a
-   language's list), else its 1,000-word list. */
-async function drillWords() {
-  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
-  const lang = m ? m[1] : "en";
+   language's list), else its 1,000-word list. A layout in a script that
+   language is not written in gives way to its own language, as Training
+   does (engine/letters.js, trainingList; engine/layout-langs.js). */
+async function drillWords(layout) {
+  const lang = Letters.trainingList(state.language, layout || state.layout).lang;
   for (const id of [`${lang}-5k`, `${lang}-1k`, "en-5k"]) {
     try { return await loadWordlist(id); } catch {}
   }
@@ -2135,7 +2147,7 @@ async function buildText() {
       const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
       let words = [];
       try {
-        words = recipe.list === "lang" ? await drillWords() : recipe.list ? await loadWordlist(recipe.list) : [];
+        words = recipe.list === "lang" ? await drillWords(lay) : recipe.list ? await loadWordlist(recipe.list) : [];
       } catch (e) { console.warn("[drill] list", recipe.list, e); }
       const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
       if (lay !== "numpad") {
@@ -2160,9 +2172,9 @@ async function buildText() {
         const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
         state._drillNote = `The ${name} layout puts no keys under this drill's fingers, so this is its home row. Choose another drill, or another layout in Settings.`;
         toast(state._drillNote);
-        return positionalText("home-row", lay, await drillWords());
+        return positionalText("home-row", lay, await drillWords(lay));
       }
-      return positionalText(drill.id, lay, await drillWords());
+      return positionalText(drill.id, lay, await drillWords(lay));
     }
     if (drill && Array.isArray(drill.words) && drill.words.length) {
       /* A drill whose characters the chosen layout does not have says
@@ -2385,14 +2397,17 @@ function modPicker() {
 /* ── Letter practice (engine/letters.js) ───────────────────────────
    A few letters to start, one more when every open letter is fast and
    accurate enough, and the focus letter in every word. The words come
-   from the word list in the bar when it is a language's list, and from
-   English 1k otherwise; the letters open in the order the language's 1k
-   list and the layout give them; the progress is the profile's own, one
-   record per language and layout (profile.letters). */
+   from the word list in the bar when it is a language's list the
+   layout types, from the layout's own language when it is not (release
+   32), and from English 1k for a list that is not a language; the
+   letters open in the order the language's 1k list and the layout give
+   them, then the stages switched on in Settings (capitals,
+   punctuation, numbers, symbols); the progress is the profile's own,
+   one record per language and layout (profile.letters). */
 const lettersCtx = {};
 /* The list a letter run draws from. */
 function lettersListId() {
-  return Letters.letterLanguage(state.language) ? state.language : "en-1k";
+  return Letters.trainingList(state.language, state.layout).list;
 }
 /* The word filter in a language (engine/wordfilter-langs.js for any
    but English), as a test of one word. */
@@ -2407,8 +2422,8 @@ async function lettersBlocked(lang) {
 /* Everything a letter run needs: the order, the word model, the
    progress record and the target, and from them the focus letter. */
 async function lettersSetup() {
-  const list = lettersListId();
-  const lang = Letters.letterLanguage(list) || "en";
+  const t = Letters.trainingList(state.language, state.layout);
+  const { list, lang } = t;
   const layout = state.layout || "qwerty";
   const ck = `${list}|${layout}`;
   let ctx = lettersCtx[ck];
@@ -2416,14 +2431,15 @@ async function lettersSetup() {
     const orderId = Letters.orderListFor(lang);
     const orderWords = await loadWordlist(orderId);
     const words = list === orderId ? orderWords : await loadWordlist(list);
-    ctx = lettersCtx[ck] = { order: Letters.letterOrder(orderWords, layout), model: Letters.wordModel(words) };
+    ctx = lettersCtx[ck] = { letters: Letters.letterOrder(orderWords, layout), model: Letters.wordModel(words) };
   }
   const p = getActive() || profile;
   const key = Letters.progressKey(lang, layout);
-  const rec = Letters.cleanProgress(p.letters && p.letters[key], ctx.order);
-  const target = Letters.lettersTarget(p.preferences);
-  return { list, lang, layout, key, order: ctx.order, model: ctx.model, rec, target, focus: Letters.focusLetter(rec, target), fellBack: list !== state.language };
+  const T = Letters.trainingState(null, layout, lang, p.preferences, p.letters && p.letters[key], undefined, ctx.letters);
+  return { list, lang, layout, key, order: T.order, full: T.full, model: ctx.model, rec: T.rec, target: T.target, focus: T.focus, fellBack: t.fellBack, switched: t.switched, from: t.from };
 }
+/* The open keys of the stages switched on. */
+const lettersOpen = (L) => { const inOrder = new Set(L.order); return [...L.rec.open].filter((c) => inOrder.has(c)).join(""); };
 /* A lesson of about the chosen length (Settings, Training, Lesson length;
    about 45 seconds at first): as many words as the person's open letters
    take that long at their own speed (engine/letters.js lessonWords). */
@@ -2437,7 +2453,7 @@ async function lettersText(n) {
   state._letters = L;
   const blocked = await lettersBlocked(L.lang);
   const count = typeof n === "function" ? n(L) : n;
-  return Letters.makeWords(L.model, L.rec.open, L.focus, count, { blocked }).join(" ");
+  return Letters.makeWords(L.model, lettersOpen(L), L.focus, count, { blocked, lang: L.lang }).join(" ");
 }
 /* A finished letter run into the profile: its presses into each
    letter's window, and the next letter opened when every open letter is
@@ -2449,15 +2465,15 @@ function saveLettersRun() {
   updateActive((p) => {
     const all = p.letters && typeof p.letters === "object" && !Array.isArray(p.letters) ? p.letters : {};
     const target = Letters.lettersTarget(p.preferences);
-    const rec = Letters.cleanProgress(all[L.key], L.order);
+    const rec = Letters.cleanProgress(all[L.key], L.order, undefined, L.full);
     const before = Letters.letterRows(rec, L.order, target);
     const { rec: next, added } = Letters.applyRun(rec, runPresses, L.order, target);
     p.letters = { ...all, [L.key]: next };
     const rows = Letters.letterRows(next, L.order, target);
-    out = { added, target, rows, next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target), gains: Letters.confidenceGains(before, rows) };
+    out = { added, target, rows, stage: Letters.currentStage(next, L.order, target), next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target, L.order), gains: Letters.confidenceGains(before, rows) };
     /* What the caption shows until the next run is drawn (a Repeat
        types the same words again). */
-    Object.assign(L, { rec: next, target, focus: Letters.focusLetter(next, target) });
+    Object.assign(L, { rec: next, target, focus: Letters.focusLetter(next, target, L.order) });
     return p;
   });
   return out;
@@ -2467,70 +2483,89 @@ const letterSaid = (ch) => spokenKey(ch);
 /* The strip of letters under the text and on the card: each letter,
    open, the focus or still to come, with a bar for its confidence. The
    strip is drawn for the eye; `said` is the same in words. */
-function lettersStrip(rows, { card = false } = {}) {
+function lettersStrip(rows, { card = false, rtl: rtlRun = false } = {}) {
   const items = rows.map((r) => {
     const conf = r.conf == null ? 0 : r.conf;
     const speed = r.wpm == null ? "" : sp(r.wpm);
     const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${Math.round(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
     return `<span class="letter-strip__key letter-strip__key--${r.state}${r.ready ? " letter-strip__key--ready" : ""}" style="--conf:${conf.toFixed(2)}"${card ? ` data-tip="${htmlEscape(`${r.state === "focus" ? "Focus letter. " : ""}${tip}`)}"` : ""}><span class="letter-strip__ch">${htmlEscape(r.ch)}</span><span class="letter-strip__bar"></span></span>`;
   }).join("");
-  /* Arabic and Hebrew letters run right to left, the first at the right. */
-  const rtl = rows.length && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(rows[0].ch) ? ' dir="rtl"' : "";
+  /* Arabic and Hebrew letters run right to left, the first at the right,
+     and so do the later stages' keys of a run in those languages. */
+  const rtl = rtlRun || (rows.length && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(rows[0].ch)) ? ' dir="rtl"' : "";
   return `<span class="letter-strip${card ? " letter-strip--card" : ""}"${rtl} aria-hidden="true">${items}</span>`;
 }
 /* The letters in words: which are unlocked, the focus, how many are
    still locked. */
-function lettersSaid(rows) {
+function lettersSaid(rows, stage = "letters") {
+  const [one, many] = Letters.STAGE_NOUN[stage] || Letters.STAGE_NOUN.letters;
   const open = rows.filter((r) => r.state !== "locked").map((r) => letterSaid(r.ch));
   const focus = rows.find((r) => r.state === "focus");
   const left = rows.filter((r) => r.state === "locked").length;
-  return `Unlocked letters: ${open.join(", ")}.${focus ? ` Focus letter: ${letterSaid(focus.ch)}.` : ""} ${left ? `${left} ${left === 1 ? "letter" : "letters"} still locked.` : "Every letter is unlocked."}`;
+  return `Unlocked ${many}: ${open.join(", ")}.${focus ? ` Focus ${one}: ${letterSaid(focus.ch)}.` : ""} ${left ? `${left} ${left === 1 ? one : many} still locked.` : `Every ${one} is unlocked.`}`;
+}
+/* A language's name in English, for the line under a run whose list
+   gave way to the layout's language. */
+function languageName(lang) {
+  try { return new Intl.DisplayNames(["en"], { type: "language" }).of(lang) || lang; } catch { return lang; }
 }
 /* The caption under the text of a letter run. */
 function lettersCaption() {
   const L = state._letters;
   if (!L) return [];
-  const rows = Letters.letterRows(L.rec, L.order, L.target);
+  const stage = Letters.currentStage(L.rec, L.order, L.target);
+  const [one] = Letters.STAGE_NOUN[stage];
+  const rows = Letters.stageRows(Letters.letterRows(L.rec, L.order, L.target), stage);
   const next = Letters.nextLetter(L.rec, L.order);
   const rule = next
-    ? `The next letter unlocks when every unlocked letter reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
-    : `Every letter is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when every unlocked ${one} reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
+    : `Every ${one} is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+  const rtl = dirForList(L.list) === "rtl";
   /* One line (the quiet sweep): the letters, the focus underlined among
      them. The rule is said to a screen reader; the guide and the
      results card give it, and the card each letter's speed. */
   return [
-    ["tt-letters", `${lettersStrip(rows)}<span class="sr-only">${htmlEscape(lettersSaid(rows))}</span>`],
+    ["tt-letters", `${lettersStrip(rows, { rtl })}<span class="sr-only">${htmlEscape(lettersSaid(rows, stage))}</span>`],
     ["tt-letters-rule sr-only", htmlEscape(rule)],
-    ["tt-letters-list", L.fellBack ? "Letter practice needs a language&#39;s word list, so this run uses English 1k." : ""],
+    ["tt-letters-list", L.fellBack ? "Letter practice needs a language&#39;s word list, so this run uses English 1k."
+      : L.switched ? htmlEscape(`This layout does not type ${languageName(L.from)}, so this run is in ${languageName(L.lang)}.`) : ""],
   ];
 }
 /* The card's part for a letter run: what opened, what is next, every
    letter with its confidence, and a table of the open ones. */
 function lettersCardHtml(out) {
   if (!out) return "";
+  /* The card shows the stage the run is in: the letters, then each
+     later stage switched on (release 32). */
+  const stage = out.stage || "letters";
+  const rows = Letters.stageRows(out.rows, stage);
+  const noun = (ch) => (ch && Letters.keyStage(ch) === "letters" ? "letter" : "key");
+  const [one, many] = Letters.STAGE_NOUN[stage];
   const focus = out.rows.find((r) => r.state === "focus");
   const t = out.target;
+  /* A right-to-left letter is set apart, so the sentence keeps its order. */
+  const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c || "") ? `\u2068${c}\u2069` : c);
   let line;
-  if (out.added) line = `New letter unlocked: ${out.added}. It is the focus letter, in every word, until it is as fast as the rest.`;
-  else if (out.next) line = `Next letter: ${out.next}. It unlocks when every unlocked letter reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
-  else line = `Every letter is unlocked.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
-  const open = out.rows.filter((r) => r.state !== "locked");
+  if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in ${Letters.focusOnWord(out.added, 1) ? "every word" : "every other word"}, until it is as fast as the rest.`;
+  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when every unlocked ${one} reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  else line = `Every ${noun(out.rows.length ? out.rows[out.rows.length - 1].ch : "")} is unlocked.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  const open = rows.filter((r) => r.state !== "locked");
   /* The lesson's summary (release 24): the keys that gained, and how
      many still stand between this and the next letter. */
   const under = open.filter((r) => !r.ready).length;
   const gained = (out.gains || []).slice(0, 4).map((g) => `${g.ch} (up ${g.points} ${g.points === 1 ? "point" : "points"})`);
   const summary = [
-    gained.length ? `Gained confidence: ${gained.join(", ")}.` : "No letter gained confidence this time.",
-    out.next ? (under ? `${under} ${under === 1 ? "letter is" : "letters are"} still under the target before ${out.next} unlocks.` : `Every unlocked letter is at the target: ${out.next} unlocks next.`) : "",
+    gained.length ? `Gained confidence: ${gained.join(", ")}.` : `No ${one} gained confidence this time.`,
+    out.next ? (under ? `${under} ${under === 1 ? `${one} is` : `${many} are`} still under the target before ${out.next} unlocks.` : `Every unlocked ${one} is at the target: ${out.next} unlocks next.`) : "",
   ].filter(Boolean).join(" ");
   const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
-  const table = `<table class="letters-table"><caption class="sr-only">Each unlocked letter</caption><thead><tr><th scope="col">Letter</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
+  const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
   return `<section class="results__letters" id="tt-letters-card" aria-labelledby="tt-letters-title" data-added="${htmlEscape(out.added || "")}">
-      <h3 class="results__letters-title" id="tt-letters-title">${out.added ? "A new letter" : "Your letters"}</h3>
+      <h3 class="results__letters-title" id="tt-letters-title">${out.added ? `A new ${noun(out.added)}` : stage === "letters" ? "Your letters" : `Your ${many}`}</h3>
       <p class="results__note" id="tt-letters-line">${htmlEscape(line)}</p>
       <p class="results__note" id="tt-letters-summary">${htmlEscape(summary)}</p>
-      ${lettersStrip(out.rows, { card: true })}<p class="sr-only">${htmlEscape(lettersSaid(out.rows))}</p>
-      <details class="results__letters-more"><summary>Each letter</summary>${table}<p class="results__letters-hint">Confidence is how close a letter is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p></details>
+      ${lettersStrip(rows, { card: true, rtl: !!(state._letters && dirForList(state._letters.list) === "rtl") })}<p class="sr-only">${htmlEscape(lettersSaid(rows, stage))}</p>
+      <details class="results__letters-more"><summary>Each ${one}</summary>${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p></details>
     </section>`;
 }
 
@@ -2758,7 +2793,7 @@ function startEngine(target) {
      right to left). The progress line under the text fills the same
      way, from the right; take it out of this list to have it fill from
      the left like the rest of the page. */
-  const rtl = dirForList(listLang() ? state.language : "") === "rtl";
+  const rtl = dirForList(listLang() ? (state.mode === "letters" ? lettersListId() : state.language) : "") === "rtl";
   for (const el of [textEl, document.querySelector(".tt-progress")]) {
     if (!el) continue;
     if (rtl) el.setAttribute("dir", "rtl");
@@ -3701,8 +3736,11 @@ async function presentResults(result, replayWrite) {
   // Everything above has already been persisted; skipping the card
   // loses nothing. autoAdvance() returns false when there is nothing
   // to advance to (end of a text, the last lesson or challenge), and
-  // the card shows exactly as it would with the switch off.
-  if (result._autoAdvance) {
+  // the card shows exactly as it would with the switch off. A break
+  // reminder that fell due in this run keeps the card (engine/breaks.js),
+  // since the card is where it waits.
+  countBreak(result);
+  if (result._autoAdvance && !result._breakDue) {
     autoAdvance(result)
       .then((done) => { if (!done) renderResults(result); })
       .catch((err) => { console.warn("[auto-advance]", err); renderResults(result); });
@@ -4279,7 +4317,7 @@ function captionParts() {
   const esc = htmlEscape;
   /* A ranked run, once on the surface: one line naming its board
      (plans/quiet.md, section 7, the owner's answer of 14 November). */
-  if (ranked) return [["tt-ranked-caption", esc(`Ranked: ${ranked.label}`)]];
+  if (ranked) return [["tt-ranked-caption", esc(ranked.caption || `Ranked: ${ranked.label}`)]];
   if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
@@ -4293,6 +4331,9 @@ function captionParts() {
   }
   const lesson = state.lessonId != null ? state._lesson : null;
   if (lesson && lesson.id === Number(state.lessonId)) {
+    /* On a layout in another script the lesson cannot be typed: one
+       sentence, and Training as its one button (release 32). */
+    if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" href="/practice/?mode=letters">Start training</a>`]];
     const keys = lesson.keys ? [...lesson.keys] : [];
     return [
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
@@ -4771,6 +4812,15 @@ function slowKeysOfRun() {
   return { keys, meanMs: Math.round(meanMs) };
 }
 
+/* A break reminder that fell due during this run waits for its end, as
+   a row of the card (engine/breaks.js). Each run is counted once, even
+   when its card is drawn again. */
+function countBreak(r) {
+  if (!r || r._breakCounted) return;
+  r._breakCounted = true;
+  r._breakDue = countRun(((getActive() || profile).preferences) || {}, r.ms);
+}
+
 function renderResults(r) {
   dropResultsReplay();
   // "Keys that slowed you down" comes from this run's own keys
@@ -4808,6 +4858,8 @@ function renderResults(r) {
     ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
     list: icon(`<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>`),
     /* Edit, on the card: sliders-horizontal. */
+    /* Send to a friend (release 35): send. */
+    send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
     sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
   };
   /* One badge (the owner's decision of 1 November 2026): a new best for
@@ -4833,6 +4885,7 @@ function renderResults(r) {
      saved (engine/daily-goal.js): the card is drawn after the save, so
      today's count already holds this run. */
   const goal = r.failed || r._notSaved ? null : goalToday();
+  countBreak(r);
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -4925,6 +4978,11 @@ function renderResults(r) {
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
   const shareBtn = r.failed ? "" : menuItem(ICONS.share, "Share", "button", `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"`);
+  /* Send to a friend ("beat my run", release 35, R9): signed in, in a
+     build with accounts, for a run of a public text. It stays hidden
+     until the run's link is built and found to be one (revealSendRun). */
+  const sendBtn = !r.failed && !ranked && document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in")
+    ? menuItem(ICONS.send, "Send to a friend", "button", `id="tt-send-friend" type="button" aria-haspopup="dialog" hidden`) : "";
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
   if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
@@ -5012,6 +5070,7 @@ function renderResults(r) {
       <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
       <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
         ${shareBtn}
+        ${sendBtn}
         ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
         ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
       </div>
@@ -5056,10 +5115,11 @@ function renderResults(r) {
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
+    ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
-    ${r._endurance ? endurance.cardHtml(r._endurance) : ""}
+    ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
@@ -5134,6 +5194,7 @@ function renderResults(r) {
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
+  paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
     if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
@@ -5150,7 +5211,20 @@ function renderResults(r) {
      the fragment-bearing one a promise later. A failed run has no
      button, and wireResultShare(null) only clears the previous run's
      local card. */
-  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
+  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs }).then(() => {
+    /* A run that may be kept for a short link is a run of a public text,
+       the one kind a friend can be sent (lib/og/short-run.js). */
+    const send = document.getElementById("tt-send-friend");
+    const share = document.getElementById("tt-share");
+    if (!send || !share || !share.hasAttribute("data-share-shorten")) return;
+    /* Words in the link come from a 1,000-word list only (the account
+       service checks each word against its list). */
+    try {
+      const u = new URL(share.getAttribute("data-share-url"), location.origin);
+      if (new URLSearchParams(u.hash.slice(1)).has("t") && !/-1k$/.test(u.searchParams.get("lang") || "")) return;
+    } catch { return; }
+    send.hidden = false;
+  });
   if (glarsesOn) {
     resultsEl.dataset.glarses = "true";
     try {
@@ -5299,7 +5373,8 @@ function renderResults(r) {
   });
 }
 
-/* The card's More menu (S8): Share, Details and Edit this card. A menu
+/* The card's More menu (S8): Share, Send to a friend (release 35),
+   Details and Edit this card. A menu
    button like the test bar's More: Enter, Space or a press opens it on
    its first row, the arrows, Home and End move, Escape closes it and
    returns to the button, Tab or a press outside closes it, and a choice
@@ -5366,6 +5441,12 @@ function wireCardMenu() {
       document.addEventListener("close", onClose, true);
       return;
     }
+    if (item.id === "tt-send-friend") {
+      const share = document.getElementById("tt-share");
+      const url = share && share.getAttribute("data-share-url");
+      import("../social/send-run.js").then((m) => m.openSendRun(url, btn)).catch((err) => console.warn("[send]", err));
+      return;
+    }
     if (item.id !== "tt-card-details") return;
     const details = document.getElementById("tt-results-details");
     if (!details) return;
@@ -5406,6 +5487,24 @@ function paintPercentile(r) {
       card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
       layoutCard();
     })
+    .catch(() => {});
+}
+
+/* A quote's own board (release 37; plans/boards.md, Q1 to Q3): See the
+   board in the card's More, and Submit for a run the server would take,
+   third on the card when it would make the top ten and in More
+   otherwise (lb/quote-board.js). Only once the account service has
+   answered for the quote's board, so a build without accounts, or an
+   older service, shows nothing new. */
+function paintQuoteBoard(r) {
+  const quoteId = resultQuoteId();
+  if (ranked || !quoteId || !document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved) return;
+  const card = resultsEl._card;
+  import("../lb/quote-board.js")
+    .then((m) => m.decorateQuoteCard({
+      resultsEl, r, quoteId, stopped: !!(engine && engine._stopped), prefsMask: prefsMask(runPrefs),
+      isCurrent: () => resultsEl._card === card && !resultsEl.hidden,
+    }))
     .catch(() => {});
 }
 
@@ -6552,7 +6651,8 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted"]);
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted",
+  "breakReminder"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */
   start: (change) => applyChoice(change),
@@ -7592,5 +7692,5 @@ for (const el of quoteStepEls) {
 }
 
 dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
-endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), esc: htmlEscape });
+endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 boot();

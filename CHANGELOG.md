@@ -17,6 +17,62 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 37: a board for every quote, and racing the board (2026-11-15)
+
+All of this shows only with accounts on.
+
+- Every quote has a leaderboard for runs typed with the plain key. See the board is in the quote's More, in the reader and on its results card.
+- Any quote run can be submitted, straight away or later. Nothing is sent until you press Submit.
+- On a quote run's card, Submit comes third when the run would make the top ten; otherwise it waits in More.
+- Race sits beside Watch on a board entry, so you can type against that run as it was typed. A race is practice: a raced run cannot be submitted.
+## Release 40: break reminders (2026-11-15)
+
+- Settings, under While you type, has a Breaks group with one choice, Break reminder: Off, every 10 minutes of typing, or every 25. It starts off.
+- When a break falls due, the reminder waits for the end of your run and shows as one row on the results card, such as "You have typed for 25 minutes. Time for a short break." It never shows during a run.
+- Take a break shows five stretches, for the eyes, neck, shoulders, wrists and hands, each in words beside a line drawing. Done brings the card back.
+- Five minutes away from typing, or a break you take, starts the count again. The count stays in each browser; with accounts on, the choice itself syncs.
+- With Auto-advance on, a reminder that falls due keeps the results card on screen.
+- The guide has a short section on breaks at the end of While you type, with the 20-20-20 rule.
+
+## Fix: drills on Arabic, Hebrew, Persian and Urdu keyboards (2026-11-15)
+
+- A drill of places, such as Home row, on the Arabic, Hebrew, Persian or Urdu layout now makes its words in that layout's language. Before, it took English words and showed letters those keyboards cannot type.
+
+## Release 36: profile ranks and the endurance curve (2026-11-15)
+
+All of this shows only with accounts on.
+
+- Your public page can show your endurance: your best speed held for 1, 5, 10, 20, 30 and 60 minutes, as recorded in your browser. Turn on Show my endurance under You, then Your public page. It is off until you choose it.
+- It can also show your leaderboard places: your best five, best first, counted by the server from its own boards. Show my leaderboard places is off until you choose it.
+- The privacy page and the guide say what each part shows.
+
+## Release 35: the inbox, duels, and Send to a friend (2026-11-15)
+
+All of this shows only with accounts on.
+
+- You has an Inbox, first in its list. It holds race notices, reactions, runs a friend sent you, and duels. A dot on You, and a count on the Inbox row, say something new has come. Delete removes a notice.
+- At the end of a race against someone's run, Tell lets them know you raced it.
+- React to a notice with one of a few set phrases, such as Good game. or Thank you.
+- Send to a friend, in the results card's More, sends your run to a friend to type.
+- Duel a friend from their sheet under Friends: you both type the same 25 words within a day, and the server replays both runs.
+- Four switches on the Inbox page choose what reaches you. Race notices are on; duels, runs from friends, and reactions stay off until you turn them on. An account sends at most 20 things a day.
+- Notices are deleted after 30 days, and blocking someone deletes what the two of you exchanged. The privacy page has a section on the inbox.
+
+## Release 33: endurance analysis (2026-11-14)
+
+- After a long run, the results card shows how much your speed fell from the start of the run to the end (or rose, if you got a second wind), with a bar for each minute and the five keys that slowed most. The analysis is kept with the run, so History opens it again on a page of its own.
+- New in Stats: an Endurance report, under Speed and progress. It draws your best speed held for 1, 5, 10, 20, 30 and 60 minutes, and lists your long runs, each opening its page. It has its own time range.
+
+## Releases 32 and 34, and Play on every board (2026-11-14)
+
+- Training now works on every keyboard layout. If your word list is in a language your layout can't type, Training uses the layout's own language: an Arabic layout trains in Arabic, right to left, and a Russian layout in Russian. The page says when it does this.
+- Letters now unlock from the home row outward, and a letter your layout has no key for is left out.
+- Once every letter is unlocked, Training goes on through capitals, punctuation, numbers and symbols, one key at a time, each from your own layout; in punctuation and symbols the mark you are learning is on every other word. Switch any stage off in Settings, under Letter training, After the letters.
+- On an Arabic, Hebrew, Cyrillic or Greek keyboard layout, the Course says its lessons are for Latin keyboards and offers Training instead.
+- The strip of letters under the text wraps, so long alphabets such as Arabic and Urdu fit on a phone.
+- New in the Library: Shelves. Books, stories, speeches, songs and poems gathered by theme (mysteries, horror, adventure, science fiction, comedy and satire, travel, the sea), by length and by period. Each shelf is a list with search, filters and Random, and every row opens the text ready to type.
+- Every leaderboard has a Play button beside its name. It starts a ranked run of that board's test and language on your own keyboard layout, and names the layout when the board shown is filtered to another one. Signed out, it reads Sign in to play.
+
 ## Release 30: Stats (2026-11-14)
 
 - Stats has four new reports, listed with the others in three groups: Errors, Habits, By kind of typing, and Library.

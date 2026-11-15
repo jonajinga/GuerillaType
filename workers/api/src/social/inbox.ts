@@ -1,0 +1,320 @@
+import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { requireUser } from "../auth/session.js";
+import { DAY_MS, nowIso, randomToken } from "../crypto.js";
+import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
+import { isPhrase } from "../../../../src/assets/js/social/phrases.js";
+import { checkRun } from "../../../../lib/og/short-run.js";
+import { validate } from "../../../../lib/og/validate.js";
+import * as codec from "../../../../src/assets/js/share/codec.js";
+import { WORD_LISTS } from "./word-lists.js";
+import type { Env } from "../env.js";
+
+/* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
+   Limits).
+
+   What can arrive, and from whom:
+   - a race notice: someone raced a run you shared, and pressed "Tell
+     <your handle>" at the end (R3, R5). Only a run that names you can
+     bring one, so only someone holding such a link can send it, and only
+     while your public page is on. Anybody may send one, friend or not;
+     the inbox names the sender only while you are friends and calls
+     anyone else "Someone" (R4). It holds two speeds and an accuracy:
+     nothing anybody wrote.
+   - a reaction: a friend sends back one phrase of the site's list
+     (social/phrases.js) on a race notice or a duel's result (R6).
+   - a run: a friend sends you one of their runs to beat (R9). Only a run
+     of a public text, by the rule short links use (lib/og/short-run.js),
+     and its words, when it carries words, all from the language's
+     frozen list.
+   - a duel: a friend asks you to type a fresh text the site picks; and a
+     duel's result, once both have typed it (duels.ts).
+
+   Every switch is the recipient's, on the Inbox page (R10). Race
+   notices start on, because a notice reaches only its recipient and
+   publishes nothing (the owner's exception of 14 November 2026); the
+   rest start off. A notice that a switch, a block or a closed public
+   page stops is dropped without a word to its sender, so a stranger
+   learns nothing from sending one. A friend is told when the other
+   has a kind turned off, since the two already follow each other.
+
+   Limits: one account may send at most 20 notices a UTC day (release
+   39, Limits), and every notice is deleted 30 days after it was made
+   (src/sweep.ts). Blocking deletes every notice between the two, both
+   ways, and every duel (social/routes.ts block). */
+
+export const DAILY_SENDS = 20;
+export const NOTICE_TTL_DAYS = 30;
+const MAX_NOTICES = 200;
+const MAX_WPM = 400;
+
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result"] as const;
+export type Kind = typeof KINDS[number];
+
+export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean };
+export const DEFAULT_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false };
+const PREF_KEYS = Object.keys(DEFAULT_PREFS) as (keyof Prefs)[];
+
+export async function prefsOf(env: Env, userId: string): Promise<Prefs> {
+  const r = await env.DB.prepare(`SELECT race, reactions, runs, duels FROM inbox_prefs WHERE user_id = ?`)
+    .bind(userId).first<Record<keyof Prefs, number>>();
+  if (!r) return { ...DEFAULT_PREFS };
+  return { race: !!r.race, reactions: !!r.reactions, runs: !!r.runs, duels: !!r.duels };
+}
+
+export async function blockedEitherWay(env: Env, a: string, b: string): Promise<boolean> {
+  const r = await env.DB.prepare(
+    `SELECT 1 FROM blocks WHERE (user_id = ? AND blocked_id = ?) OR (user_id = ? AND blocked_id = ?)`,
+  ).bind(a, b, b, a).first();
+  return !!r;
+}
+
+/* A friend is a follow returned, both ways. */
+export async function areFriends(env: Env, a: string, b: string): Promise<boolean> {
+  const r = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM follows WHERE (user_id = ? AND follows_id = ?) OR (user_id = ? AND follows_id = ?)`,
+  ).bind(a, b, b, a).first<{ n: number }>();
+  return (r?.n ?? 0) === 2;
+}
+
+/* One send from today's 20. Counted before anything is checked about
+   the recipient, so a refused or dropped notice costs the same as a
+   delivered one and the count tells a sender nothing. */
+export async function spendSend(env: Env, userId: string): Promise<void> {
+  const day = nowIso().slice(0, 10);
+  const r = await env.DB.prepare(
+    `INSERT INTO send_budget (user_id, day, n) VALUES (?, ?, 1)
+     ON CONFLICT (user_id, day) DO UPDATE SET n = n + 1 WHERE n < ?
+     RETURNING n`,
+  ).bind(userId, day, DAILY_SENDS).first<{ n: number }>();
+  if (!r) throw new HttpError(429, "daily_limit", `You can send ${DAILY_SENDS} a day. Try again tomorrow.`);
+}
+
+export async function putNotice(env: Env, to: string, from: string, kind: Kind, data: unknown, ref: string | null = null) {
+  const id = randomToken(12);
+  await env.DB.prepare(
+    `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(id, to, from, kind, JSON.stringify(data), ref, nowIso()).run();
+  return id;
+}
+
+const speed = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= MAX_WPM ? Math.round(x * 100) / 100 : null);
+const percent = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100 ? Math.round(x * 100) / 100 : null);
+
+const notFriend = () => new HttpError(404, "not_friend", "You can send this only to a friend.");
+const switchedOff = (what: string) => new HttpError(409, "off", `They have ${what} turned off.`);
+
+async function friendTarget(env: Env, me: string, handle: unknown): Promise<string> {
+  const target = typeof handle === "string" ? await userIdByHandle(env, handle) : null;
+  if (!target) throw notFriend();
+  if (target === me) throw new HttpError(400, "self", "That is your own handle.");
+  if (!(await areFriends(env, me, target)) || (await blockedEitherWay(env, me, target))) throw notFriend();
+  return target;
+}
+
+/* GET /inbox -> { notices, prefs, unseen }
+
+   Newest first. `from` is the sender's handle while the two are friends,
+   and null otherwise ("Someone"). A reaction, a run or a duel from
+   someone who is no longer a friend is left out, and so is anything
+   from someone either has blocked. `canReply` says whether a phrase may
+   be sent back. A duel's notice carries the duel's state. */
+export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const since = new Date(Date.now() - NOTICE_TTL_DAYS * DAY_MS).toISOString();
+  const [rows, prefs] = await Promise.all([
+    env.DB.prepare(
+      `SELECT n.id, n.kind, n.data, n.ref, n.reply, n.at, n.seen, n.from_id, u.handle,
+              (SELECT COUNT(*) FROM follows f WHERE (f.user_id = n.user_id AND f.follows_id = n.from_id)
+                                                 OR (f.user_id = n.from_id AND f.follows_id = n.user_id)) AS ties,
+              d.ends_at, d.a_id, d.a_at, d.b_at
+         FROM notices n
+         JOIN users u ON u.id = n.from_id
+         LEFT JOIN duels d ON d.id = n.ref AND n.kind = 'duel'
+        WHERE n.user_id = ? AND n.at >= ?
+          AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = n.user_id AND b.blocked_id = n.from_id)
+                                                    OR (b.user_id = n.from_id AND b.blocked_id = n.user_id))
+        ORDER BY n.at DESC LIMIT ?`,
+    ).bind(user.id, since, MAX_NOTICES).all<any>(),
+    prefsOf(env, user.id),
+  ]);
+  const now = nowIso();
+  const notices = [];
+  for (const r of rows.results ?? []) {
+    const friend = r.ties === 2;
+    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel")) continue;
+    let data: any = {};
+    try { data = JSON.parse(r.data); } catch {}
+    const out: Record<string, unknown> = {
+      id: r.id, kind: r.kind, from: friend ? r.handle : null, at: r.at, seen: !!r.seen, data,
+      reply: r.reply ?? null,
+      canReply: friend && r.reply == null && (r.kind === "race" || r.kind === "duel_result"),
+    };
+    if (r.kind === "duel" || r.kind === "duel_result") out.duel = r.ref;
+    if (r.kind === "duel") {
+      const mineAt = r.a_id === user.id ? r.a_at : r.b_at;
+      out.open = !!r.ends_at && r.ends_at > now && !mineAt;
+      out.endsAt = r.ends_at ?? null;
+    }
+    notices.push(out);
+  }
+  const unseen = notices.filter((n) => !n.seen).length;
+  return json({ notices, prefs, unseen }, request, env);
+}
+
+/* GET /inbox/count -> { unseen }: the dot on the You tab and button. */
+export async function count(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const since = new Date(Date.now() - NOTICE_TTL_DAYS * DAY_MS).toISOString();
+  const r = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM notices n WHERE n.user_id = ? AND n.seen = 0 AND n.at >= ?
+       AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = n.user_id AND b.blocked_id = n.from_id)
+                                                 OR (b.user_id = n.from_id AND b.blocked_id = n.user_id))`,
+  ).bind(user.id, since).first<{ n: number }>();
+  return json({ unseen: r?.n ?? 0 }, request, env);
+}
+
+/* POST /inbox/seen -> { ok }: everything in the inbox has been seen. */
+export async function seen(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE user_id = ? AND seen = 0`).bind(user.id).run();
+  return json({ ok: true }, request, env);
+}
+
+/* DELETE /inbox/:id -> { ok } (idempotent): gone for good. */
+export async function remove(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await env.DB.prepare(`DELETE FROM notices WHERE id = ? AND user_id = ?`).bind(id, user.id).run();
+  return json({ ok: true }, request, env);
+}
+
+/* PUT /inbox/prefs { race?, reactions?, runs?, duels? } -> { prefs } */
+export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 1024, "Too much to save.");
+  const next = await prefsOf(env, user.id);
+  for (const k of PREF_KEYS) {
+    if (body[k] === undefined) continue;
+    if (typeof body[k] !== "boolean") throw new HttpError(400, "bad_prefs", "Each switch is on or off.");
+    next[k] = body[k] as boolean;
+  }
+  await env.DB.prepare(
+    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (user_id) DO UPDATE SET race = excluded.race, reactions = excluded.reactions,
+       runs = excluded.runs, duels = excluded.duels, at = excluded.at`,
+  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, nowIso()).run();
+  return json({ prefs: next }, request, env);
+}
+
+/* POST /inbox/race { to, wpm, acc, theirs } -> { ok }
+
+   "Tell <handle>" at the end of a race against a shared run that names
+   its sharer (R3, R5). `wpm` and `acc` are the racer's, `theirs` is the
+   sharer's speed as their link carries it. The answer is { ok: true }
+   whether or not the notice was kept: a closed public page, a block or
+   the switch turned off drops it without a word. */
+export async function race(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 1024, "Too much to send.");
+  const wpm = speed(body.wpm), theirs = speed(body.theirs), acc = percent(body.acc);
+  if (wpm == null || theirs == null || acc == null) throw new HttpError(400, "bad_run", "Those numbers are not a run.");
+  const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
+  if (target === user.id) throw new HttpError(400, "self", "That is your own run.");
+  await spendSend(env, user.id);
+  if (!target) return json({ ok: true }, request, env);
+  const pub = await env.DB.prepare(`SELECT 1 FROM public_profiles WHERE user_id = ?`).bind(target).first();
+  if (!pub || (await blockedEitherWay(env, user.id, target)) || !(await prefsOf(env, target)).race) {
+    return json({ ok: true }, request, env);
+  }
+  await putNotice(env, target, user.id, "race", { wpm, acc, theirs });
+  return json({ ok: true }, request, env);
+}
+
+/* POST /inbox/:id/reply { phrase } -> { ok, reply }
+
+   A phrase sent back on a race notice or a duel's result in your own
+   inbox, to the friend it came from (R6). Once per notice. */
+export async function reply(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to send.");
+  const phrase = body.phrase;
+  if (!isPhrase(phrase)) throw new HttpError(400, "bad_phrase", "That is not one of the phrases.");
+  const n = await env.DB.prepare(`SELECT id, from_id, kind, reply FROM notices WHERE id = ? AND user_id = ?`)
+    .bind(id, user.id).first<{ id: string; from_id: string; kind: string; reply: number | null }>();
+  if (!n || (n.kind !== "race" && n.kind !== "duel_result")) throw new HttpError(404, "not_found", "That notice is gone.");
+  if (n.reply != null) throw new HttpError(409, "replied", "You have already answered this one.");
+  if (!(await areFriends(env, user.id, n.from_id)) || (await blockedEitherWay(env, user.id, n.from_id))) throw notFriend();
+  await spendSend(env, user.id);
+  const done = await env.DB.prepare(`UPDATE notices SET reply = ? WHERE id = ? AND user_id = ? AND reply IS NULL`)
+    .bind(phrase, id, user.id).run();
+  if (!done.meta.changes) throw new HttpError(409, "replied", "You have already answered this one.");
+  if ((await prefsOf(env, n.from_id)).reactions) {
+    await putNotice(env, n.from_id, user.id, "reaction", { phrase, about: n.kind === "race" ? "race" : "duel" });
+  }
+  return json({ ok: true, reply: phrase }, request, env);
+}
+
+/* ---- a run sent to a friend ---- */
+
+/* The words a word-stream run may carry: those of its own list, one of
+   the site's 1,000-word lists (word-lists.ts), so a link cannot carry
+   words of the sender's own. Words are compared without punctuation,
+   digits and capitals, which the punctuation and numbers switches add.
+   A run on any other list is refused. */
+const WORD_SETS = new Map<string, Set<string>>();
+const bare = (w: string) => w.toLocaleLowerCase().replace(/[^\p{L}\p{M}'’-]/gu, "");
+function wordSet(lang: string): Set<string> | null {
+  if (WORD_SETS.has(lang)) return WORD_SETS.get(lang)!;
+  const raw: unknown = Object.prototype.hasOwnProperty.call(WORD_LISTS, lang) ? WORD_LISTS[lang] : null;
+  /* A list file is an array of words, or an object with its credits and
+     the words under `words`. */
+  const list = Array.isArray(raw) ? raw : raw && Array.isArray((raw as { words?: unknown }).words) ? (raw as { words: unknown[] }).words : null;
+  if (!list) return null;
+  const set = new Set(list.filter((w): w is string => typeof w === "string").map(bare));
+  WORD_SETS.set(lang, set);
+  return set;
+}
+
+export function wordsAllowed(lang: string | null, words: string): boolean {
+  const set = wordSet(lang || "en-1k");
+  if (!set) return false;
+  for (const raw of words.split(/\s+/)) {
+    const w = bare(raw);
+    if (w && !set.has(w)) return false;
+  }
+  return true;
+}
+
+/* POST /inbox/run { to, q, f } -> { ok }
+
+   "Send to a friend" from the results card's More (R9). `q` and `f` are
+   the run's link, split at the "#", as short links send it. */
+export async function sendRun(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 12 * 1024, "That run is too long to send.");
+  const target = await friendTarget(env, user.id, body.to);
+  const checked = (await checkRun({ q: body.q, f: body.f }, codec)) as { ok: boolean; q?: string; f?: string };
+  const model = checked.ok && checked.q ? validate(checked.q) : null;
+  if (!checked.ok || !model || !checked.q || checked.f == null) throw new HttpError(400, "bad_run", "Only a run of the site's texts, or of a language's 1,000 most common words, can be sent.");
+  const words = new URLSearchParams(checked.f).get("t");
+  if (words != null && !wordsAllowed(model.lang, words)) {
+    throw new HttpError(400, "bad_run", "Only a run of the site's texts, or of a language's 1,000 most common words, can be sent.");
+  }
+  if (!(await prefsOf(env, target)).runs) throw switchedOff("runs from friends");
+  await spendSend(env, user.id);
+  await putNotice(env, target, user.id, "run", { q: checked.q, f: checked.f, wpm: model.wpm, mode: model.mode ?? null });
+  return json({ ok: true }, request, env);
+}

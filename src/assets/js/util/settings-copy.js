@@ -437,6 +437,22 @@ const TYPING_TEST = {
         },
       },
     },
+    {
+      /* Training's stages after the letters (release 32;
+         engine/letters.js, STAGES): one switch each, labels only. */
+      id: "letters-stages",
+      page: "letters-page",
+      title: "After the letters",
+      sub: null,
+      footnote: null,
+      guide: "letters-mode",
+      controls: {
+        "pref-lettersCapitals": { label: "Capitals", hint: null, guide: "letters-mode", oldNames: [] },
+        "pref-lettersPunctuation": { label: "Punctuation", hint: null, guide: "letters-mode", oldNames: [] },
+        "pref-lettersNumbers": { label: "Numbers", hint: null, guide: "letters-mode", oldNames: [] },
+        "pref-lettersSymbols": { label: "Symbols", hint: null, guide: "letters-mode", oldNames: [] },
+      },
+    },
   ],
 };
 
@@ -717,6 +733,29 @@ const WHILE_YOU_TYPE = {
         "pref-focusWarning": { label: "Out-of-focus warning", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
+      },
+    },
+    {
+      /* Break reminders (release 40; engine/breaks.js). One group with
+         labels only (plans/endurance.md, Quiet standard); the help is in
+         the guide, under While you type. */
+      id: "breaks",
+      title: "Breaks",
+      sub: null,
+      footnote: null,
+      guide: "while-you-type-settings",
+      controls: {
+        "pref-breakReminder": {
+          label: "Break reminder",
+          hint: null,
+          guide: "while-you-type-settings",
+          oldNames: [],
+          choices: [
+            { value: "off", label: "Off" },
+            { value: "10", label: "Every 10 minutes of typing" },
+            { value: "25", label: "Every 25 minutes of typing" },
+          ],
+        },
       },
     },
   ],

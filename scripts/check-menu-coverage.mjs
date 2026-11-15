@@ -31,7 +31,7 @@
         of its own), and after You's links come Sound and Dark theme, a
         switch each, with a link under each to its group in Settings.
         The phone menu holds Settings as a row.
-     G. At most 40 links in all the panels, or 47 with accounts on (the
+     G. At most 41 links in all the panels, or 48 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
         and Highlights and notes in You and Wikipedia in Library, 34 made
         room for Speeches and Songs in Library, and 33 and 36 make room
@@ -45,14 +45,17 @@
         panel from its button, and 45 with accounts on for Friends and
         Your public page in You, the quiet redesign; 40 and 47 for Today
         at the top of Library and Your collections in You, the owner's
-        answers of 14 November 2026, which let You's panel hold 9); and the footer is exactly Guide, Contact, Privacy, Terms,
+        answers of 14 November 2026, which let You's panel hold 9; 41 and 48
+        for Shelves under Today, release 34; and 49 with accounts on for
+        Inbox at the top of You, release 35, which lets You's panel hold
+        10 with accounts on (the owner's answer of 14 November 2026)); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
         moved Games there on 1 November: Lessons, Drills, Challenges,
         Games; Library, since Rhymes, Self-talk and Facts came), so a
-        panel stays at most four short lists; Library's Today is a fifth
-        group of one row, across the top.
+        panel stays at most four short lists; Library's Today and Shelves
+        are a fifth group of two rows, across the top.
      H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
         are the section pages, one for each, and nothing else; the phone
         menu holds what the tabs do not, Settings and the footer's
@@ -308,8 +311,10 @@ for (const u of rowPages) await readLinks(u);
      quiet Sign in row, marked Optional, where the header would name
      them, and no Friends, Your public page or Account row, which have
      nothing to open until somebody signs in. The rows are in the page
-     and not shown. Signed in, check-account-card reads the page. */
-  const SIGNED_IN_ROWS = ["/you/friends/", "/you/page/", "/you/account/"];
+     and not shown. Signed in, check-account-card reads the page. The
+     Inbox row (release 35) is hidden with them: an inbox belongs to an
+     account (check-inbox S). */
+  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/page/", "/you/account/"];
   const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
   const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)));
   const expectedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s));
@@ -320,9 +325,10 @@ for (const u of rowPages) await readLinks(u);
     "J. Learn's page lists Next lesson, Lessons, Drills, Challenges and Games (N2)", expected(byId.learn).map(([l]) => l).join(", "));
   /* Today, a group of one without a name, comes first (the owner's
      decision of 14 November 2026: today's picks left the home page for
-     /today/, opened from the top of Library). */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 15 && byId.library.page.links[0].href === "/today/",
-    "J. Library's page lists Today, then its fourteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+     /today/, opened from the top of Library), and Shelves beside it (the
+     owner's answer of 14 November 2026 on release 34). */
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 16 && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/",
+    "J. Library's page lists Today and Shelves, then its fourteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   /* A row may carry its group's name ("Lessons" for "All lessons"), so
      the data is held to the menus by address. */
   const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
@@ -572,7 +578,11 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    quiet redesign, the profiles board). */
 /* And one more for Today, at the top of Library (the owner's decision
    of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 47 : 40;
+/* And one more for Shelves, under Today (the owner's answer of 14
+   November 2026 on release 34). */
+/* And with accounts on one more for Inbox, at the top of You (release
+   35, the owner's answer of 14 November 2026). */
+const PANEL_MAX = site.accounts.enabled ? 49 : 41;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
@@ -581,8 +591,13 @@ const PANEL_MAX = site.accounts.enabled ? 47 : 40;
    group of one row, across the top of the panel (navigation.css,
    .section-panel--5): 15 in all. You may hold 9, for Your collections
    (the owner's answer of 14 November 2026). */
-const oneRowFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 1;
-chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? oneRowFirst(s) && c <= 15 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? 9 : 8); }), "G. at most 8 links in a section's panel (9 in You), or 14 in four groups of at most five, or 15 with Today's row across the top", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+/* Shelves joined Today across the top (release 34, the owner's answer
+   of 14 November 2026): two rows there, 16 in all. */
+/* With accounts on, You may hold 10, for Inbox at the top of You
+   (release 35, the owner's answer of 14 November 2026). */
+const YOU_MAX = site.accounts.enabled ? 10 : 9;
+const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 2;
+chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 16 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or 16 with Today's and Shelves' rows across the top`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;

@@ -118,7 +118,7 @@ const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8")
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
-const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social"];
+const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for

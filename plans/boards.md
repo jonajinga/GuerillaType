@@ -44,6 +44,16 @@ Each answer is the board's question id and the letter chosen, with what it means
   3. The Weekly challenge is a passage of about 100 to 150 words from a public-domain book in the library, the same for everyone that week (weeks from Monday, UTC), chosen by the account service from a frozen list of whole paragraphs on plain keys (`engine/ranked-passages.js`). English only, since the library is English. The word filter never touches it.
   4. No Board link on the Ranked runs rows, as built.
   5. "Faster than N%" compares with the all-time board, as built (the integrator's decision).
+- **Play on every board, on your own layout (owner, 14 November).** A filled Play button on the line with the board's name ("60-second test, Polish") starts a ranked run of the board shown, its test and its language, by the Ranked runs page's address (`/practice/?ranked=<board>`), always on the person's own keyboard layout setting: no address can type a run onto another layout's board. When the board shown is filtered to a layout other than the person's own, the label says which layout the run will use ("Play on QWERTY (US)"), and the run goes on that layout's board. Signed out it reads "Sign in to play" and opens sign-in. It shows only once the account service has answered for the board on screen, so while the site falls back to the older service, which has only its five boards, no board offers a run it cannot start. On a phone Play, Filters and the guide's button sit together under the board's name (owner: keep as built). Accounts-on build only, like the page. The leaderboards page's first-screen ceiling may rise by this one control.
+
+## Release 32 (owner, 14 November)
+
+Release 32, Training's letters for every language and layout and the stages after them, had no board; it followed the standard directly ([adaptive training](adaptive-training.md), phases 3 and 4). The owner's answers on the built release:
+
+1. The stages (capitals, punctuation, numbers, symbols) start on, as built (`STAGE_DEFAULT` in engine/letters.js). This settles the adaptive training plan's open decision 4.
+2. In the punctuation and symbols stages the focus key is on every other word (the first, the third and so on, so a run is drawn the same way each time), not on every word; capitals and numbers keep it on every word. `check-letters` J holds it to at least half the words.
+3. The Course on a layout its lessons cannot be typed on (one in another script: Arabic, Hebrew, Cyrillic, Greek): the lessons page's Course and a Course lesson opened there say, in one sentence, that its lessons are for Latin keyboards, and offer Training as their one button (`courseTypes` and `COURSE_LATIN` in engine/letters.js; `check-course` L).
+4. Kept as built: the stage order, progress kept for each language and layout, and Unlock every letter opening only the letters.
 
 ## Release 33, Endurance analysis (https://claude.ai/artifact/MBW2ufTrzHDiq2ngxQYm2U)
 
@@ -56,6 +66,15 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **E7, C.** The speed-duration curve is an Endurance report of its own in Stats.
 - **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
 - **E9, A.** Any counted run feeds the curve.
+- **Further answers (owner, 14 November):** the tired keys compare the first and last minutes, half the run at most and 10 minutes at most, as built; fatigue leaves out a last part minute for a run under 10 minutes; the Endurance report sits in release 30's "Speed and progress" group, after Progress; a long run's page stays at /long-run/.
+- **The ceilings after release 30 (owner, 14 November, evening):** the Endurance report's own ceilings (stats-endurance, a page new in release 33) are written fresh from the build merged with release 30, whose Stats menu column sits beside each report on a computer; and the Errors, Habits, By kind of typing and Library reports rise at 1440 by exactly what the Endurance row adds to that column, in both builds, and nothing else.
+
+## Release 34 (owner, 14 November)
+
+- **Raises.** /menu/library/ and the header's Library panel are raised by exactly what the Shelves row adds, in both builds, and nothing else. check-menu-coverage holds Library at 16 links, its top group of two rows (Today and Shelves), and the panels' total at 41, or 48 with accounts on.
+- **The shelves.** The nine of the report are kept: Mysteries, Horror, Adventure, Comedy and satire, Travel, The sea; Under 15 minutes, 15 to 30 minutes; The ancient world.
+- **Science fiction.** A tenth shelf in Themes: every book tagged Science Fiction, and the stories of a collection with that theme alone, H. G. Wells's included (all 49). Its count is computed.
+- **header-panels.** The gate expects Your collections in You's panel, before Settings.
 
 ## Release 35, Social (https://claude.ai/artifact/V74BKMdoBjM4nZXYwvjaUw)
 
@@ -71,6 +90,17 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **R10, A.** The switches are on the Inbox page, with race notices on and the rest off.
 - **The owner's exception (14 November):** race notices start on, with a switch to turn them off, because a notice reaches only its recipient and publishes nothing. Every other social feature starts off, as the social plan says.
 - Phrases use "Nice run." and "Thank you.", never an exclamation mark.
+- **The Inbox row (owner, 14 November, evening):** with accounts on, the caps and ceilings rise by exactly what the Inbox row at the top of You adds, and nothing else: check-menu-coverage's panel total from 48 to 49, and the calm ceilings of /menu/you/ and the header's You panel. Nothing changes with accounts off.
+- **The privacy page (owner, 14 November, evening):** with accounts on, /privacy/'s `screens` ceiling rises by exactly what the new section "The inbox" and its line under How long add (to 20.2 at 390 and 12.7 at 1440, as measured on the branch), and nothing else.
+
+## Release 36 (owner, 14 November, evening)
+
+Release 36, profile ranks and the speed-duration curve, had no board; it follows the standard directly (TODO.md, item 36). The owner's answers on the first build (branch `task/sweep-r36`):
+
+1. A public page shows the curve as up to six short rows, one for each length from 1 to 60 minutes, not as a drawn chart.
+2. A public page shows the best five leaderboard places, best first.
+3. Rank over time comes later, in a small release of its own: a daily record of places for the profiles that show them, kept for a year, with its own migration.
+4. **Owner, 15 November 2026:** the guide's accounts-on ceiling at 390 rises from 107.3 to 107.5 screens, for the sentence on what a public page shows, and nothing else.
 
 ## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
 
@@ -84,7 +114,9 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **Q8, A.** Tiers are Bronze, Silver, Gold, Platinum and Diamond.
 - **Q9, A.** A tier is reached by fixed points, the same every season.
 - **Q10, A.** Nobody sees your rating and tier until a switch on Your public page is turned on.
+- **Owner, 15 November 2026:** the privacy page's accounts-on ceiling at 390 rises from 20.2 to 20.4 screens, for release 37's sentences on a quote's board, and nothing else.
 - **Deleting an account (owner, 14 November):** removes everything at once, closed seasons' entries included.
+- **Quote boards (owner, 14 November, evening, on the first build):** quotes with curly quotes or dashes, and book passages, get boards later, in a small release of their own; a quote's board returns up to 100 entries, as every other board does; Play on a quote's board opens the quote for anyone, signed out too, since only Submit needs an account.
 
 ## Release 38, Avatars and the mascot (https://claude.ai/artifact/Sj6jQrVLaMM59xRV7QV4U1)
 
@@ -127,6 +159,8 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **P7, B.** The stretch screen has words with simple drawings. A drawing of a stretch is a picture, not an icon (CLAUDE.md).
 - **P8, A.** The training charts are a Training report in Stats.
 - **P9, A.** The next-unlock estimate is given in lessons.
+- **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
+- **Owner, 15 November 2026:** the stamina plan has seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes, as built; P1's "Step 3 of 8" was a slip in the drawing.
 
 ## Other answers of 14 November
 

@@ -1,5 +1,6 @@
 /* Settings > Typing test > Letter practice (engine/letters.js): the
-   target speed and accuracy every unlocked letter must reach, and the
+   target speed and accuracy every unlocked letter must reach, the
+   lesson length, the stages after the letters (release 32), and the
    progress of the language of the word list chosen on this page, on the
    layout chosen under Keyboard, with Unlock every letter and Reset
    letter progress.
@@ -32,6 +33,13 @@ async function orderFor(lang, layout) {
   }
   return orders[k];
 }
+/* The whole training state for a language and layout (release 32):
+   the letters, then the stages switched on. */
+async function stateFor(w) {
+  const letters = await orderFor(w.lang, w.layout);
+  const p = getActive() || {};
+  return Letters.trainingState(null, w.layout, w.lang, p.preferences, p.letters && p.letters[w.key], undefined, letters);
+}
 
 function languageName(lang) {
   try { return new Intl.DisplayNames(["en"], { type: "language" }).of(lang) || lang; } catch { return lang; }
@@ -39,11 +47,12 @@ function languageName(lang) {
 function where() {
   const p = getActive() || {};
   const list = ($("set-language") && $("set-language").value) || (p.settings || {}).language || "en-1k";
-  const lang = Letters.letterLanguage(list) || "en";
   const laySel = $("set-layout");
   const layout = (laySel && laySel.value) || (p.settings || {}).layout || "qwerty";
   const layoutName = laySel && laySel.selectedOptions[0] ? laySel.selectedOptions[0].textContent.trim() : layout;
-  return { list, lang, layout, layoutName, key: Letters.progressKey(lang, layout), fellBack: !Letters.letterLanguage(list) };
+  /* The layout's own language when the list is in another script. */
+  const t = Letters.trainingList(list, layout);
+  return { list, lang: t.lang, layout, layoutName, key: Letters.progressKey(t.lang, layout), fellBack: t.fellBack };
 }
 
 export function mountLettersSettings() {
@@ -51,6 +60,8 @@ export function mountLettersSettings() {
   const acc = $("pref-lettersAcc");
   const secs = $("pref-lettersSeconds");
   const status = $("letters-status");
+  /* The stages after the letters (release 32), each a switch. */
+  const stageBoxes = Letters.STAGES.map((s) => $(`pref-${Letters.STAGE_PREF[s]}`)).filter(Boolean);
   const unlock = $("letters-unlock-all");
   const reset = $("letters-reset");
   if (!wpm || !acc) return null;
@@ -61,6 +72,11 @@ export function mountLettersSettings() {
     if (document.activeElement !== wpm) wpm.value = inputValue(t.wpm, speedUnit());
     acc.value = String(t.acc);
     if (secs) secs.value = String(Letters.lessonSeconds(prefs()));
+    const on = Letters.stagesOn(prefs());
+    for (const s of Letters.STAGES) {
+      const box = $(`pref-${Letters.STAGE_PREF[s]}`);
+      if (box) box.checked = on.includes(s);
+    }
   };
   /* Typed in the person's speed unit, kept in wpm. */
   const saveWpm = () => {
@@ -74,29 +90,36 @@ export function mountLettersSettings() {
   acc.addEventListener("change", () => { writePreference("lettersAcc", Number(acc.value)); paint(); });
   /* Training's lesson length (release 24). */
   if (secs) secs.addEventListener("change", () => { writePreference("lettersSeconds", Number(secs.value)); });
+  for (const box of stageBoxes) box.addEventListener("change", () => { writePreference(box.id.slice(5), box.checked); paint(); });
 
   let painting = 0;
   async function paint() {
     if (!status) return;
     const w = where();
     const n = ++painting;
-    let order = null;
-    try { order = await orderFor(w.lang, w.layout); } catch { /* below */ }
+    let T = null;
+    try { T = await stateFor(w); } catch { /* below */ }
     if (n !== painting) return;
     const p = getActive() || {};
     const stored = p.letters && p.letters[w.key];
     const forList = w.fellBack ? "English (letter practice needs a language's word list)" : languageName(w.lang);
+    const order = T && T.letters;
     if (!order) {
       status.textContent = `${forList} on ${w.layoutName}: the letters could not be loaded. Check your connection, then reload this page.`;
       if (unlock) unlock.disabled = true;
       return;
     }
-    const rec = Letters.cleanProgress(stored, order);
-    const open = [...rec.open].length;
-    const rows = Letters.letterRows(rec, order, Letters.lettersTarget(p.preferences));
-    const ready = rows.filter((r) => r.state !== "locked" && r.ready).length;
+    const rec = T.rec;
+    const rows = Letters.letterRows(rec, T.order, T.target);
+    const letterRows = Letters.stageRows(rows, "letters");
+    const open = letterRows.filter((r) => r.state !== "locked").length;
+    const ready = letterRows.filter((r) => r.state !== "locked" && r.ready).length;
+    /* Past the letters: how far the stage the run is in has come. */
+    const stage = Letters.currentStage(rec, T.order, T.target);
+    const sRows = Letters.stageRows(rows, stage);
+    const later = stage !== "letters" ? ` ${Letters.STAGE_NAMES[stage]}: ${sRows.filter((r) => r.state !== "locked").length} of ${sRows.length} unlocked.` : "";
     status.textContent = stored
-      ? `${forList} on ${w.layoutName}: ${open} of ${order.length} letters unlocked, ${ready} of them at your target.`
+      ? `${forList} on ${w.layoutName}: ${open} of ${order.length} letters unlocked, ${ready} of them at your target.${later}`
       : `${forList} on ${w.layoutName}: not started. The first run starts with ${Letters.START} of ${order.length} letters.`;
     if (unlock) unlock.disabled = open >= order.length;
     if (reset) reset.disabled = !stored;
@@ -104,11 +127,11 @@ export function mountLettersSettings() {
 
   if (unlock) unlock.addEventListener("click", async () => {
     const w = where();
-    let order;
-    try { order = await orderFor(w.lang, w.layout); } catch { toast("The letters could not be loaded. Check your connection, then try again."); return; }
+    let T;
+    try { T = await stateFor(w); } catch { toast("The letters could not be loaded. Check your connection, then try again."); return; }
     const saved = updateActive((p) => {
       const all = p.letters && typeof p.letters === "object" && !Array.isArray(p.letters) ? p.letters : {};
-      p.letters = { ...all, [w.key]: Letters.unlockAll(Letters.cleanProgress(all[w.key], order), order) };
+      p.letters = { ...all, [w.key]: Letters.unlockAll(Letters.cleanProgress(all[w.key], T.order, undefined, T.full), T.letters) };
       return p;
     });
     if (saved) toast(`Every letter is unlocked for ${w.fellBack ? "English" : languageName(w.lang)} on ${w.layoutName}.`);
@@ -118,7 +141,7 @@ export function mountLettersSettings() {
     const w = where();
     const ok = await confirmModal({
       title: "Reset letter progress?",
-      message: `Letter practice for ${w.fellBack ? "English" : languageName(w.lang)} on ${w.layoutName} starts again from ${Letters.START} letters, and each letter's speed and accuracy start again. Your runs, stats and XP stay as they are.`,
+      message: `Letter practice for ${w.fellBack ? "English" : languageName(w.lang)} on ${w.layoutName} starts again from ${Letters.START} letters, and each key's speed and accuracy start again. Your runs, stats and XP stay as they are.`,
       confirmLabel: "Reset",
       danger: true,
       typed: "reset",

@@ -23,11 +23,23 @@
    color, a disc with the handle's first letter, the person's own row
    pinned at the bottom, and one sheet for a row, which holds the run's
    details and Watch, Follow, Report and Block. The sheet never opens
-   another: Report and Block close it first. */
+   another: Report and Block close it first.
+
+   Play (the owner, 14 November 2026): one filled button beside the
+   board's name starts a ranked run of the board on screen, by the
+   Ranked runs page's address, always on the person's own keyboard
+   layout setting. When Filters shows another layout's board, the
+   label says which layout the run will use ("Play on QWERTY (US)"), and the
+   run goes on that layout's board. Signed out it reads "Sign in to
+   play". It shows only once the
+   service has answered for the board on screen: the service the site
+   falls back to (an older one) never has a board on screen that it did
+   not answer for, so Play is never a dead button. */
 
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, resetText, periodName, periodPhrase } from "../lb/boards.js";
-import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS } from "../engine/ranked.js";
+import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
+import { getActive } from "../profiles.js";
 import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 
@@ -39,6 +51,7 @@ const el = {
   summary: $("lb-summary"),
   reset: $("lb-reset"),
   open: $("lb-filters-open"),
+  play: $("lb-play"),
   win: $("lb-window"),
   prev: $("lb-prev"),
   next: $("lb-next"),
@@ -81,6 +94,7 @@ const sheet = {
   beatRow: $("lb-entry-beat-row"),
   beat: $("lb-entry-beat"),
   watch: $("lb-entry-watch"),
+  race: $("lb-entry-race"),
   follow: $("lb-entry-follow"),
   note: $("lb-entry-note"),
   more: $("lb-entry-more"),
@@ -132,6 +146,11 @@ let near = false;
    the daily boards only, no layouts, no near me. Found out from its
    first answer, and the page then shows what it has. */
 let legacy = false;
+/* A quote's own board (release 37; plans/boards.md, Q1): the quote's
+   id, when the address names one the service has a board for. Its board
+   is kept for all time, with no windows and no languages. */
+let quote = null;
+const QUOTE_OPTION = "quote";
 let account = null;         // the account module
 let api = null;             // net/lb-api.js
 let social = null;          // net/social-api.js
@@ -142,9 +161,9 @@ let shown = null;           // the entry in the open sheet
 let skew = 0;               // the service's clock minus this device's, in ms
 
 function fixedWindow(spec) {
-  return spec.daily ? "day" : spec.weekly ? "week" : spec.yearly ? "year" : null;
+  return spec.daily ? "day" : spec.weekly ? "week" : spec.yearly ? "year" : spec.windowed ? null : "all";
 }
-const board = () => boardFor(test, testHasLanguages(test) ? lang : "en");
+const board = () => quote || boardFor(test, testHasLanguages(test) ? lang : "en");
 const spec = () => boardSpec(board());
 const now = () => Date.now() + skew;
 /* The window of the board on screen, and the period that is running in it. */
@@ -182,11 +201,20 @@ function writeAddress() {
 /* The Filters sheet shows what applies to the test chosen. */
 function paintControls() {
   const s = spec();
-  f.test.value = test;
+  /* A quote's board is named in the test list as "This quote", while
+     it is on screen. */
+  let own = f.test.querySelector(`option[value="${QUOTE_OPTION}"]`);
+  if (quote && !own) {
+    own = new Option("This quote", QUOTE_OPTION);
+    f.test.insertBefore(own, f.test.firstChild);
+  } else if (!quote && own) {
+    own.remove();
+  }
+  f.test.value = quote ? QUOTE_OPTION : test;
   f.win.value = win;
   f.winField.hidden = !s.windowed || legacy;
   f.lang.value = lang;
-  f.langField.hidden = !testHasLanguages(test) || (legacy && test !== "daily");
+  f.langField.hidden = !!quote || !testHasLanguages(test) || (legacy && test !== "daily");
   f.layout.value = layout;
   f.layoutField.hidden = legacy;
   f.who.value = friends ? "friends" : "";
@@ -246,6 +274,7 @@ async function load() {
     if (err && err.code === "bad_period" && period) { period = null; go(); return; }
     if (!legacy && err && /^(bad_period|no_board|bad_layout)$/.test(err.code || "")) {
       legacy = true;
+      quote = null;
       if (!OLD_TESTS.has(test)) test = "time-15";
       if (test !== "daily") lang = "en";
       win = "all"; period = null; layout = ""; near = false;
@@ -255,6 +284,7 @@ async function load() {
       return;
     }
     el.boardBox.hidden = true;
+    el.play.hidden = true;
     say(err && err.offline ? "The boards could not be reached. Check the connection and try again." : errorText(err));
   }
 }
@@ -263,6 +293,7 @@ async function load() {
    controls, and the board again. */
 function go() {
   near = false;
+  el.play.hidden = true;
   writeAddress();
   paintControls();
   load();
@@ -307,7 +338,42 @@ function render(data) {
     ? "None of your friends is on this board yet."
     : closed ? "Nobody was on this board." : "Nobody is on this board yet.";
   paintMe(data, entries, total, closed);
+  paintPlay();
   el.boardBox.hidden = false;
+}
+
+/* The keyboard layout setting of the profile in use: every run is
+   typed on it, whatever the board on screen is filtered to. */
+function ownLayout() {
+  try {
+    const p = getActive();
+    const id = p && p.settings && p.settings.layout;
+    return isRankedLayout(id) ? id : "qwerty";
+  } catch {
+    return "qwerty";
+  }
+}
+
+/* Play: the board the service answered for, on your own layout; when
+   the board shown is another layout's, the label says which layout the
+   run uses. Signed out, the way to sign in. */
+function paintPlay() {
+  if (!current) { el.play.hidden = true; return; }
+  /* A quote's board: Play types the quote, for anyone; the run can be
+     sent to the board from its card afterwards (Q2). */
+  if (quote && current.board === quote) {
+    el.play.href = `/practice/?${new URLSearchParams({ mode: "quote", quote: "id", qid: quote })}`;
+    el.play.textContent = "Play";
+  } else if (signedIn()) {
+    const mine = ownLayout();
+    const shownLayout = legacy ? "" : current.layout || layout;
+    el.play.href = `/practice/?${new URLSearchParams({ ranked: current.board })}`;
+    el.play.textContent = isRankedLayout(shownLayout) && shownLayout !== mine ? `Play on ${layoutName(mine)}` : "Play";
+  } else {
+    el.play.href = SIGN_IN;
+    el.play.textContent = "Sign in to play";
+  }
+  el.play.hidden = false;
 }
 
 /* Your own row, pinned at the bottom: your place, the way to the next
@@ -479,6 +545,11 @@ function openEntry(e, total) {
   sheet.watch.hidden = !e.proof;
   sheet.watch.disabled = false;
   sheet.watch.querySelector("span").textContent = "Watch";
+  if (sheet.race) {
+    sheet.race.hidden = !e.proof;
+    sheet.race.disabled = false;
+    sheet.race.querySelector("span").textContent = "Race";
+  }
   sheet.follow.hidden = mine;
   sheet.follow.disabled = false;
   paintFollow();
@@ -519,25 +590,31 @@ async function follow() {
 
 /* Watch: fetch the proof and open it on /r/, built the way a shared run
    is (lb/boards.js watchUrl), so the /r/ page plays it with nothing
-   new. The proof is public, which is why it may go in a link. */
-async function watch() {
+   new. The proof is public, which is why it may go in a link. Race
+   (release 37; plans/boards.md, Q4) opens the same page and starts its
+   Type this test at once: the same text, with this entry's run as a
+   second, fainter cursor. A race is practice (Q5): /r/ sends nothing to
+   any board. */
+async function openProof(btn, word, race = false) {
   const e = shown;
-  if (!current || !e) return;
-  const label = sheet.watch.querySelector("span");
-  sheet.watch.disabled = true;
+  if (!current || !e || !btn) return;
+  const label = btn.querySelector("span");
+  btn.disabled = true;
   label.textContent = "Opening…";
   try {
     const lb = await loadApi();
     const proof = await lb.getProof(current.board, e.handle, current.period, current.layout || undefined);
-    const url = await watchUrl(proof, location.origin);
-    sheet.watch.dataset.url = url;
+    const url = (await watchUrl(proof, location.origin)).replace("/r/?", race ? "/r/?race=1&" : "/r/?");
+    btn.dataset.url = url;
     location.assign(url);
   } catch (err) {
     note(errorText(err));
-    sheet.watch.disabled = false;
-    label.textContent = "Watch";
+    btn.disabled = false;
+    label.textContent = word;
   }
 }
+const watch = () => openProof(sheet.watch, "Watch");
+const race = () => openProof(sheet.race, "Race", true);
 
 function report() {
   const e = shown;
@@ -622,7 +699,13 @@ function wire() {
   });
   f.sheet.addEventListener("close", () => { try { el.open.focus({ preventScroll: true }); } catch {} });
   swipeToClose(f.sheet, closeFilters);
-  f.test.addEventListener("change", () => { test = TESTS[f.test.value] ? f.test.value : test; period = null; go(); });
+  f.test.addEventListener("change", () => {
+    if (quote && f.test.value === QUOTE_OPTION) return;
+    quote = null;
+    test = TESTS[f.test.value] ? f.test.value : test;
+    period = null;
+    go();
+  });
   f.win.addEventListener("change", () => { win = f.win.value; period = null; go(); });
   f.lang.addEventListener("change", () => {
     lang = f.lang.value;
@@ -647,10 +730,14 @@ function wire() {
   });
   el.top.addEventListener("click", () => { near = false; load(); });
   el.remove.addEventListener("click", removeMine);
+  /* A new layout setting, here or in another tab: Play's label follows. */
+  window.addEventListener("gt:settings-changed", paintPlay);
+  window.addEventListener("storage", paintPlay);
   sheet.close.addEventListener("click", closeEntry);
   /* A press on the dimmed page behind closes the sheet. */
   el.entry.addEventListener("click", (ev) => { if (ev.target === el.entry) closeEntry(); });
   sheet.watch.addEventListener("click", watch);
+  if (sheet.race) sheet.race.addEventListener("click", race);
   sheet.follow.addEventListener("click", follow);
   sheet.report.addEventListener("click", report);
   sheet.block.addEventListener("click", block);
@@ -679,10 +766,20 @@ async function boot() {
       if (!signedIn()) friends = false;
       closeEntry();
       paintControls();
+      paintPlay();
       load();
     });
   } catch {
     account = null;
+  }
+  /* A quote's board, named by the address: its quote must be one of the
+     frozen list's, loaded only for it. */
+  const asked = params.get("board");
+  if (QUOTE_BOARD_RE.test(asked || "")) {
+    try {
+      const m = await import("../lb/quote-board.js");
+      if ((await m.loadQuoteBoards()) && isBoard(asked)) quote = asked;
+    } catch {}
   }
   paintControls();
   load();

@@ -1,12 +1,12 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
-import { DAY_MS, nowIso } from "../crypto.js";
+import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
 import { HANDLE_RE, cacheHeaders, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
-  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages,
+  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, isQuoteBoard,
 } from "../../../../src/assets/js/engine/ranked.js";
 import ALL_WORDS from "../../../../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../../../../src/assets/js/engine/ranked-words/code-all.js";
@@ -122,21 +122,31 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const body = await readJsonObject(request, MAX_SUBMIT_BYTES, "A leaderboard submission is at most 256 KB.");
-  if (typeof body.ticket !== "string" || typeof body.log !== "string" || !isPlainObject(body.claimed)) {
+  /* A quote's own board (release 37, plans/boards.md, Q2) takes any run
+     of the quote, sent afterwards, so it needs no ticket: its text is
+     the quote, fixed for good, and a ticket would only have chosen it. */
+  const quoteRun = body.ticket === undefined && isQuoteBoard(body.board);
+  if ((!quoteRun && typeof body.ticket !== "string") || typeof body.log !== "string" || !isPlainObject(body.claimed)) {
     throw new HttpError(400, "bad_request", "A ticket, a log and the claimed numbers are required.");
   }
 
-  const t = await readTicket(env, body.ticket);
-  if (t.u !== user.id) throw new HttpError(403, "wrong_ticket", "That ticket was issued to someone else.");
-  if (body.board !== undefined && body.board !== t.b) throw new HttpError(400, "wrong_board", "That ticket is for another board.");
   const now = Date.now();
-  if (now > t.i + ticketTtlMs(t.b)) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
-  if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
+  let t: { n: string; u: string; b: string; s: number; i: number };
+  if (quoteRun) {
+    if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
+    t = { n: randomToken(16), u: user.id, b: body.board as string, s: 0, i: now };
+  } else {
+    t = await readTicket(env, body.ticket as string);
+    if (t.u !== user.id) throw new HttpError(403, "wrong_ticket", "That ticket was issued to someone else.");
+    if (body.board !== undefined && body.board !== t.b) throw new HttpError(400, "wrong_board", "That ticket is for another board.");
+    if (now > t.i + ticketTtlMs(t.b)) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
+    if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
 
-  // Spend it. From here on the ticket is gone whatever the verdict.
-  const spent = await env.DB.prepare(`DELETE FROM lb_tickets WHERE nonce = ? AND user_id = ? AND board = ?`)
-    .bind(t.n, user.id, t.b).run();
-  if (!spent.meta.changes) throw new HttpError(409, "ticket_used", "That ticket has already been used.");
+    // Spend it. From here on the ticket is gone whatever the verdict.
+    const spent = await env.DB.prepare(`DELETE FROM lb_tickets WHERE nonce = ? AND user_id = ? AND board = ?`)
+      .bind(t.n, user.id, t.b).run();
+    if (!spent.meta.changes) throw new HttpError(409, "ticket_used", "That ticket has already been used.");
+  }
 
   const board = t.b;
   const spec = boardSpec(board)!;
@@ -180,7 +190,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     return refuse("mismatch", [], computed);
   }
   // A run cannot have taken longer than the ticket has existed.
-  if (now - t.i < v.ms) return refuse("too_quick", [], computed);
+  if (!quoteRun && now - t.i < v.ms) return refuse("too_quick", [], computed);
 
   /* Best only, in every period the run counts toward (a test's week,
      month, season and all time; the daily board's day; the year's
@@ -467,11 +477,20 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const nowMs = Date.now();
+  const entries = await placesFor(env, user.id, nowMs);
+  return json({ now: new Date(nowMs).toISOString(), entries }, request, env, { headers: cacheHeaders(true) });
+}
+
+/* A person's place on every board they entered, in the period each
+   board opens on (above). The Ranked runs page reads it through
+   GET /lb/mine, and a public profile whose owner chose "Show my
+   leaderboard places" through GET /u/:handle (release 36). */
+export async function placesFor(env: Env, userId: string, nowMs: number): Promise<{ board: string; period: string; wpm: number; rank: number; total: number }[]> {
   const periods = [...new Set(["day", "week", "year"].map((w) => periodOf(w, nowMs)!))];
   const { results } = await env.DB.prepare(
     `SELECT board, period, wpm, at FROM lb_entries
       WHERE user_id = ? AND board NOT LIKE '%~%' AND period IN (${periods.map(() => "?").join(", ")})`,
-  ).bind(user.id, ...periods).all<{ board: string; period: string; wpm: number; at: string }>();
+  ).bind(userId, ...periods).all<{ board: string; period: string; wpm: number; at: string }>();
   const rows = (results ?? []).filter((r) => {
     const spec = boardSpec(r.board);
     return !!spec && r.period === (spec.windowed ? periodOf("week", nowMs) : periodFor(r.board, nowMs));
@@ -480,11 +499,10 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
     `SELECT SUM(CASE WHEN wpm > ?1 OR (wpm = ?1 AND at < ?2) THEN 1 ELSE 0 END) AS ahead, COUNT(*) AS n
        FROM lb_entries WHERE board = ?3 AND period = ?4`,
   ).bind(r.wpm, r.at, r.board, r.period))) : [];
-  const entries = rows.map((r, i) => ({
+  return rows.map((r, i) => ({
     board: r.board, period: r.period, wpm: r.wpm,
     rank: (counts[i]?.results?.[0]?.ahead ?? 0) + 1, total: counts[i]?.results?.[0]?.n ?? 1,
   }));
-  return json({ now: new Date(nowMs).toISOString(), entries }, request, env, { headers: cacheHeaders(true) });
 }
 
 /* DELETE /lb/me -> { ok, removed } -- remove every entry and proof of

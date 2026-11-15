@@ -44,6 +44,12 @@
         first: no dialog opens over another); the Friends filter shows
         nobody else; Follow follows; Block hides the first account's
         entries for the second.
+     Q. Play, beside the board's name, starts the board shown, on your
+        own layout (the owner, 14 November 2026): signed out it reads
+        "Sign in to play" and opens sign-in; signed in it opens
+        /practice/?ranked=<board>, never with a layout of its own; on a
+        board filtered to another layout it reads "Play on QWERTY (US)", and
+        the run's ticket is for that board.
      J. Signed out again: the entries are there on open, with Watch and
         Follow but without Report or Block, and Follow leads to Sign in.
         Signed in, the Ranked runs page shows each run's best and place,
@@ -66,7 +72,9 @@ import { confirmOk } from "./lib/confirm-ok.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 
-const { rankedText, useRankedWords, periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+const { rankedText, useRankedWords, useRankedQuotes, periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+/* Release 37: a board for every quote of the frozen list. */
+useRankedQuotes((await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked-quotes.js")).href)).default);
 /* Release 31: a test's board opens on this week (plans/boards.md, L2). */
 const WEEK = periodOf("week", Date.now());
 /* Release 22: a daily board per language; Polish stands for them all. */
@@ -328,6 +336,12 @@ try {
   chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "a change in Filters shows its board at once, and the address carries it", await ap.evaluate(() => location.search));
   chk(anonApi.some((x) => x.p.startsWith("/lb/time-60-pn-pl?period=")), "and asks for that board", anonApi.map((x) => x.p).join(", "));
   await ap.click("#lb-filters .lc-sheet__foot [data-lb-close]");
+  /* Q, signed out: Play is there for the board shown, and opens sign-in. */
+  await ap.waitForSelector("#lb-play:not([hidden])", { timeout: 10000 }).catch(() => {});
+  const playOut = await ap.evaluate(() => { const a = document.getElementById("lb-play"); const r = a.getBoundingClientRect(); const h = document.getElementById("lb-heading").getBoundingClientRect(); return { text: a.textContent.trim(), href: a.getAttribute("href"), shown: !a.hidden, primary: a.classList.contains("btn--primary"), h: r.height, line: r.top < h.bottom && r.bottom > h.top }; });
+  chk(playOut.shown && playOut.text === "Sign in to play" && playOut.href === "/settings/#account-card" && playOut.primary && playOut.h >= 44 && playOut.line, "signed out, the board's line offers a filled Sign in to play, 44 px tall", JSON.stringify(playOut));
+  await Promise.all([ap.waitForURL((u) => u.pathname === "/settings/", { timeout: 15000 }), ap.click("#lb-play")]);
+  chk(new URL(ap.url()).hash === "#account-card", "and it opens sign-in", ap.url());
   await ap.evaluate(() => { try { localStorage.removeItem("tt:lb-lang"); } catch {} });
 
   /* The Ranked runs page: five rows, each a run with its board beside
@@ -497,8 +511,28 @@ try {
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
   await pa.goto(`${B}/leaderboards/?board=year`, { waitUntil: "load" });
   await pa.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
-  const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, period: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, play: !!document.getElementById("lb-play") }));
-  chk(yr.h === "Text of the year" && yr.period === String(new Date().getUTCFullYear()) && /^Resets in \d+ days?$/.test(yr.reset) && !yr.play, "the text of the year's board, with the days left to its reset, and no Play (runs start from Ranked runs)", JSON.stringify(yr));
+  const yr = await pa.evaluate(() => { const a = document.getElementById("lb-play"); return { h: document.getElementById("lb-heading").textContent, period: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, play: a && !a.hidden ? `${a.textContent.trim()} ${a.getAttribute("href")}` : "" }; });
+  chk(yr.h === "Text of the year" && yr.period === String(new Date().getUTCFullYear()) && /^Resets in \d+ days?$/.test(yr.reset), "the text of the year's board, with the days left to its reset", JSON.stringify(yr));
+  chk(yr.play === "Play /practice/?ranked=year", "signed in, its Play starts the text of the year's run", yr.play);
+  /* Q, signed in: Play starts the board shown, its test and language,
+     always on my own layout setting (QWERTY here). */
+  const playOf = () => pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, text: document.getElementById("lb-play").textContent.trim(), href: document.getElementById("lb-play").getAttribute("href") }));
+  await pa.goto(`${B}/leaderboards/?board=time-60-pl&layout=qwerty`, { waitUntil: "load" });
+  await pa.waitForSelector("#lb-play:not([hidden])", { timeout: 15000 });
+  const playOwn = await playOf();
+  chk(playOwn.h === "60-second test, Polish" && playOwn.text === "Play" && playOwn.href === "/practice/?ranked=time-60-pl", "signed in, Play beside 60-second test, Polish, on my own layout's board, leads to that board's run", JSON.stringify(playOwn));
+  await pa.goto(`${B}/leaderboards/?board=time-60-pl&layout=dvorak`, { waitUntil: "load" });
+  await pa.waitForSelector("#lb-play:not([hidden])", { timeout: 15000 });
+  const playIn = await playOf();
+  chk(playIn.text === "Play on QWERTY (US)" && playIn.href === "/practice/?ranked=time-60-pl", "on the Dvorak board it says the run uses my own layout, Play on QWERTY (US), and the address carries no layout", JSON.stringify(playIn));
+  const [playTicket] = await Promise.all([
+    pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
+    pa.click("#lb-play"),
+  ]);
+  const playT = await playTicket.json();
+  await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && !document.getElementById("tt-stage").hidden, null, { timeout: 15000 }).catch(() => {});
+  const capPlay = await pa.evaluate(() => (document.getElementById("tt-caption") || {}).textContent?.trim() || "");
+  chk(playT.board === "time-60-pl" && capPlay === "Ranked: 60 seconds, Polish", "and the run begins with a ticket for that board, its line naming the language", `${playT.board} ${capPlay}`);
   /* Back to the 50-word board, where my row's Watch is (F). */
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
@@ -527,6 +561,24 @@ try {
     play: !document.getElementById("tt-replay-play").hidden,
   }));
   chk(rPage.wpm === String(Math.round(best50.wpm)) && rPage.text === expected && rPage.play, "the /r/ page shows the numbers and the text, and offers Play", JSON.stringify({ wpm: rPage.wpm, play: rPage.play }));
+
+  /* Release 37 (plans/boards.md, Q4 and Q5): Race, beside Watch, opens
+     the same /r/ page with the race begun: the same text, the entry's
+     run as the ghost. /r/ has no Submit, so a race is never sent. */
+  console.log("\n## F2. Race the entry");
+  await pa.goto(`${B}/leaderboards/?board=words-50&period=all`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  await openRow(pa, handleA);
+  const raceBtn = await pa.evaluate(() => { const r = document.getElementById("lb-entry-race"); const w = document.getElementById("lb-entry-watch"); return r ? { shown: !r.hidden, beside: r.previousElementSibling === w, label: r.textContent.trim() } : null; });
+  chk(raceBtn && raceBtn.shown && raceBtn.beside && raceBtn.label === "Race", "the entry's sheet offers Race beside Watch (Q4)", JSON.stringify(raceBtn));
+  await Promise.all([
+    pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }),
+    pa.click("#lb-entry-race"),
+  ]);
+  await pa.waitForFunction(() => window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready, null, { timeout: 15000 }).catch(() => {});
+  const raced = await pa.evaluate(() => ({ race: new URL(location.href).searchParams.get("race"), ghost: !!(window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready), submit: !!document.querySelector("#tt-ranked-submit, #tt-quote-submit") }));
+  chk(raced.race === "1" && raced.ghost, "Race opens the run's /r/ page with the race begun", JSON.stringify(raced));
+  chk(!raced.submit, "and a race offers no Submit: it is practice (Q5)");
 
   /* ---- G ---- */
   console.log("\n## G. A stopped run cannot be submitted");
@@ -696,6 +748,74 @@ try {
      server holds, not what the browser kept. */
   const gone = await pa.evaluate(async ([apiBase, h]) => (await fetch(`${apiBase}/lb/time-15/proof/${h}?period=all`, { cache: "no-store" })).status, [API, handleA]);
   chk(gone === 404, "the proofs are gone too", String(gone));
+
+  /* ---- R ---- */
+  console.log("\n## R. A quote's own board (release 37)");
+  {
+    const QID = "q-anthony-failure";
+    let sent = 0;
+    const onSub = (r) => { if (r.url() === `${API}/lb/submit`) sent++; };
+    pa.on("request", onSub);
+    await pa.goto(`${B}/practice/?mode=quote&quote=id&qid=${QID}`, { waitUntil: "load" });
+    await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready", null, { timeout: 15000 });
+    const qText = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
+    chk(qText === rankedText(QID, 0), "the quote on the surface is its board's frozen text", qText);
+    await pa.click("#tt-stage").catch(() => {});
+    await typeHonestly(pa, qText, { seed: 41, slipAt: 3 });
+    await pa.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+    await pa.waitForSelector("#tt-quote-submit", { state: "attached", timeout: 15000 }).catch(() => {});
+    const qc = await pa.evaluate(() => {
+      const acts = document.querySelector(".results__actions");
+      const btns = acts ? [...acts.children].filter((c) => !c.classList.contains("results__more-wrap")) : [];
+      const see = document.querySelector("#tt-card-menu #tt-quote-board");
+      return { see: see ? see.getAttribute("href") : "", third: btns[2] ? btns[2].id : "", count: btns.length };
+    });
+    chk(qc.see === `/leaderboards/?board=${QID}`, "the quote run's More offers See the board (Q1)", JSON.stringify(qc));
+    chk(qc.third === "tt-quote-submit" && qc.count === 3, "on an empty board the run would make the top ten, so Submit is third of the card's three buttons (Q3)", JSON.stringify(qc));
+    await pa.waitForTimeout(1000);
+    chk(sent === 0, "nothing was sent when the run ended (Q2)");
+    const [qRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-quote-submit")]);
+    const qSub = await qRes.json();
+    const qBody = JSON.parse(qRes.request().postData() || "{}");
+    chk(qBody.board === QID && qBody.ticket === undefined, "Submit sends the run to the quote's board, with no ticket", JSON.stringify({ board: qBody.board, ticket: qBody.ticket }));
+    chk(qSub.accepted === true && qSub.rank === 1 && qSub.period === "all", "the server accepted it at rank 1, for all time", JSON.stringify(qSub).slice(0, 200));
+    await pa.waitForFunction(() => { const v = document.getElementById("tt-quote-verdict"); return v && !v.hidden && v.dataset.accepted === "1"; }, null, { timeout: 10000 }).catch(() => {});
+    chk(/rank 1/.test(await pa.evaluate(() => (document.getElementById("tt-quote-verdict") || {}).textContent || "")), "the card shows the server's verdict");
+    chk(!!(await pa.$("#tt-quote-see")) && !(await pa.$("#tt-quote-submit")), "and Submit has become See the board");
+    pa.off("request", onSub);
+
+    await pa.goto(`${B}/leaderboards/?board=${QID}`, { waitUntil: "load" });
+    await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 }).catch(() => {});
+    const qb = await pa.evaluate((h) => ({
+      heading: document.getElementById("lb-heading").textContent.trim(),
+      mine: !!document.querySelector(`#lb-rows tr[data-handle="${h}"]`),
+      play: (document.getElementById("lb-play") || {}).getAttribute ? document.getElementById("lb-play").getAttribute("href") : "",
+      address: location.search,
+    }), handleA);
+    chk(qb.mine && qb.heading === '"Failure is impossible."', "the quote's board lists the run, named by the quote's words", JSON.stringify(qb));
+    chk(/mode=quote&quote=id&qid=q-anthony-failure/.test(qb.play || ""), "Play there types the quote", qb.play);
+    chk(qb.address === `?board=${QID}`, "and the address keeps the quote's board", qb.address);
+
+    /* The reader: See the board in the quote's More, once the service
+       has answered; with an older service (it knows no quote boards),
+       nothing. */
+    const readerRow = async (qid) => {
+      await pa.goto(`${B}/read/?quote=${qid}`, { waitUntil: "load" });
+      await pa.waitForSelector(".reader__more", { timeout: 15000 });
+      await pa.waitForTimeout(1500);
+      return pa.evaluate(() => { const a = document.querySelector(".reader__quote-board"); return a ? { hidden: a.hidden, href: a.getAttribute("href") } : null; });
+    };
+    const shown = await readerRow(QID);
+    chk(shown && !shown.hidden && shown.href === `/leaderboards/?board=${QID}`, "the reader's More offers the quote's board (Q1)", JSON.stringify(shown));
+    await pa.route(`${API}/lb/q-aristotle-friend*`, (route) => route.fulfill({
+      status: 404, contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true" },
+      body: JSON.stringify({ error: "no_board", message: "No such board." }),
+    }));
+    const old = await readerRow("q-aristotle-friend");
+    chk(old && old.hidden, "with a service that has no quote boards, the reader offers none", JSON.stringify(old));
+    await pa.unroute(`${API}/lb/q-aristotle-friend*`);
+  }
 
   chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 3).join(" | "));
   await anon.close(); await ctxA.close(); await ctxB.close();

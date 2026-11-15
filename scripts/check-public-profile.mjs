@@ -431,7 +431,7 @@ try {
   chk(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/.test(handle), "signed in, with a generated handle", handle);
   chk(!st.checked && !st.linkShown, "the switch is off and there is no link", JSON.stringify(st));
   chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
-    && /Your best speed and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first\. The books you typed in, your achievements and your favorites, each off until you choose it\./.test(st.text)
+    && /Your best speed and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first\. The books you typed in, your achievements, your favorites, your best speed for each length from 1 minute to 1 hour, and your places on the leaderboards, each off until you choose it\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what would be published");
   chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
   chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));
@@ -485,6 +485,12 @@ try {
   const ins = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
     `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', 'all', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '2026-10-01T00:00:00.000Z', NULL, 12345)`]);
   chk(ins.status === 0, "a verified time-60 entry is in the local database", (ins.stderr || "").slice(-200));
+  /* And the same run on this week's board, the period a test's board
+     opens on, for the places in G3 (release 36). */
+  const { periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+  const insWeek = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', '${periodOf("week", Date.now())}', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '${new Date().toISOString()}', NULL, 12345)`]);
+  chk(insWeek.status === 0, "and on this week's board", (insWeek.stderr || "").slice(-200));
   await sleep(300);
   const withV = await (await fetch(`${API}/u/${handle}`)).json();
   chk(withV.verified && withV.verified["time-60"] && withV.verified["time-60"].wpm === 88.5, "and the API reports it as verified", JSON.stringify(withV.verified));
@@ -639,7 +645,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"activity":true,"achievements":false,"favorites":false,"library":false}', "best runs and activity start on, the rest off", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false}', "best runs and activity start on, the rest off", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -672,12 +678,39 @@ try {
     badges: document.querySelectorAll("#u-ach .u-badge").length,
     fav: document.getElementById("u-fav").textContent,
   }));
-  chk(JSON.stringify(seen.parts) === '{"records":true,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === '{"records":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* The sample profile holds "ten-sessions", which is no achievement of
      the site's: the page shows only ids it knows. */
   chk(seen.pinned.length === 1 && seen.badges === 2, "the pinned achievement on the page, and both real ones as badges in All achievements; an unknown id is left out", JSON.stringify(seen));
   chk(/Keyboard layout\s*Dvorak/.test(seen.fav), "the favorite layout, by its name", seen.fav);
   await v2.close();
+
+  /* ---- G3 ---- */
+  console.log("\n## G3. The curve and the places (release 36), off until chosen");
+  const [curvePut] = await Promise.all([putNext(), page.click('label:has([data-pub-part="curve"])')]);
+  const sentCurve = JSON.parse(curvePut.request().postData() || "{}").summary || {};
+  chk(sentCurve.show && sentCurve.show.curve === true && sentCurve.curve && typeof sentCurve.curve === "object" && Object.values(sentCurve.curve).every((v) => typeof v === "number"), "the curve is sent once chosen, as numbers by length", JSON.stringify(sentCurve.curve));
+  chk(!(sentCurve.show && sentCurve.show.ranks), "the places are still off");
+  const [ranksPut] = await Promise.all([putNext(), page.click('label:has([data-pub-part="ranks"])')]);
+  const sentRanks = JSON.parse(ranksPut.request().postData() || "{}").summary || {};
+  chk(sentRanks.show && sentRanks.show.ranks === true && !("ranks" in sentRanks), "the places are a switch: the browser sends no places of its own", JSON.stringify(sentRanks.show));
+  await sleep(1200);
+  const withR = await (await fetch(`${API}/u/${handle}`)).json();
+  chk(Array.isArray(withR.ranks) && withR.ranks.some((r) => r.board === "time-60" && r.rank >= 1 && r.total >= r.rank), "the API adds the places the server counts", JSON.stringify(withR.ranks));
+  const v3 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const vp3 = await v3.newPage();
+  const fn3 = await runFunction(`/u/${handle}`);
+  await vp3.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn3.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn3.html }));
+  await vp3.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await vp3.waitForSelector('[data-u-part="ranks"]:not([hidden]) .glist__row', { timeout: 15000 }).catch(() => {});
+  const seen3 = await vp3.evaluate(() => ({
+    ranks: [...document.querySelectorAll("#u-ranks .glist__row")].map((r) => [...r.children].map((c) => c.textContent.trim()).join(" ")),
+    curveShown: !document.querySelector('[data-u-part="curve"]').hidden,
+    curveRows: document.querySelectorAll("#u-curve .glist__row").length,
+  }));
+  chk(seen3.ranks.some((t) => /^60-second test \d+(st|nd|rd|th) of [\d,]+$/.test(t)), "a visitor sees the place on this week's 60-second board", JSON.stringify(seen3.ranks));
+  chk(seen3.curveShown === (seen3.curveRows > 0), "the curve shows only with a length to show", JSON.stringify(seen3));
+  await v3.close();
 
   /* ---- H ---- */
   console.log("\n## H. Turning it off");
