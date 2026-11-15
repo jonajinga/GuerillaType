@@ -39,8 +39,22 @@ function timeText(iso) {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }
 
-/* What a notice says: [line, sub]. The sub ends with the day. */
-export function noticeText(n) {
+/* The library's book titles, for an ask to type a book together, which
+   names the book by its id. Fetched only when such a notice is there. */
+let lib = null;
+const loadTitles = () => (lib ||= fetch("/data/library-list.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  .then((j) => new Map(((j && j.books) || []).map((b) => [b[0], b[1]]))));
+
+/* Where each ask is answered (15 November 2026): the notice points there. */
+export const ASK_PAGES = {
+  group_invite: { href: "/groups/", aria: "Open Groups, to join or decline" },
+  partner_ask: { href: "/menu/you/", aria: "Open You, to answer" },
+  book_ask: { href: "/you/books/", aria: "Open Books together, to join or decline" },
+};
+
+/* What a notice says: [line, sub]. The sub ends with the day. `titles`
+   maps a library book's id to its title. */
+export function noticeText(n, titles) {
   const who = n.from || "Someone";
   const d = n.data || {};
   const day = dayText(n.at);
@@ -65,6 +79,14 @@ export function noticeText(n) {
       const gap = Math.abs(mine - theirs);
       const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${n.from || "They"} won by ${speed(gap)}.`;
       return [`Duel: you ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`, sub(said, day)];
+    }
+    case "group_invite":
+      return [`${who} invites you to the group ${d.name || ""}.`, day];
+    case "partner_ask":
+      return [`${who} asks you to be study partners.`, day];
+    case "book_ask": {
+      const title = (titles && titles.get(d.book)) || "a book";
+      return [`${who} asks you to type ${title} together.`, day];
     }
     default:
       return ["", day];
@@ -113,7 +135,7 @@ export function mountInbox() {
     el.className = iconName ? "btn btn--quiet btn--icon inbox__icon" : "btn btn--small";
     el.dataset.action = name;
     if (iconName) { el.innerHTML = icon(iconName); el.setAttribute("aria-label", aria || label); }
-    else el.textContent = label;
+    else { el.textContent = label; if (aria) el.setAttribute("aria-label", aria); }
     if (onClick) el.addEventListener("click", onClick);
     return el;
   }
@@ -124,12 +146,19 @@ export function mountInbox() {
     li.dataset.kind = n.kind;
     li.dataset.id = n.id;
     if (!n.seen) li.dataset.new = "";
-    const [line, subText] = noticeText(n);
+    const [line, subText] = noticeText(n, titles);
     const what = document.createElement("span");
     what.className = "glist__label";
     const main = document.createElement("span");
     main.className = "inbox__line";
-    main.textContent = line;
+    const title = n.kind === "book_ask" && titles && titles.get(n.data && n.data.book);
+    if (title) {
+      /* A book's title in italics, as everywhere on the site. */
+      const i = document.createElement("i");
+      i.textContent = title;
+      const [before, after] = line.split(title);
+      main.append(before, i, after);
+    } else main.textContent = line;
     what.append(main);
     if (subText) {
       const sub = document.createElement("span");
@@ -144,6 +173,8 @@ export function mountInbox() {
       li.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
     } else if (n.kind === "duel" && n.open) {
       li.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
+    } else if (ASK_PAGES[n.kind]) {
+      li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
     } else if (n.canReply) {
       li.append(action("React", "react", {
         onClick: () => {
@@ -207,6 +238,7 @@ export function mountInbox() {
     });
   }
 
+  let titles = null;
   let seq = 0;
   async function load(session) {
     const mine = ++seq;
@@ -229,6 +261,10 @@ export function mountInbox() {
     list.removeAttribute("aria-busy");
     switches.hidden = false;
     const notices = Array.isArray(box && box.notices) ? box.notices : [];
+    if (notices.some((n) => n.kind === "book_ask")) {
+      titles = await loadTitles();
+      if (mine !== seq) return;
+    }
     for (const n of notices) list.append(row(n));
     if (!notices.length) empty();
     paintPrefs(box && box.prefs);

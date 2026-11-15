@@ -3,7 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { generateGroupName } from "../auth/handle.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
-import { areFriends, blockedEitherWay, spendSend } from "./inbox.js";
+import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import { picturesFor } from "./pictures.js";
 import type { Env } from "../env.js";
 
@@ -159,6 +159,7 @@ export async function invite(request: Request, env: Env, ctx: ExecutionContext, 
   await spendSend(env, user.id);
   await env.DB.prepare(`INSERT INTO group_members (group_id, user_id, joined, at) VALUES (?, ?, 0, ?) ON CONFLICT DO NOTHING`)
     .bind(id, target, nowIso()).run();
+  await putAsk(env, target, user.id, "group_invite", { name: g.name }, id);
   return json({ ok: true }, request, env);
 }
 

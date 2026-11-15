@@ -25,6 +25,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On a run someone shared, the handle links to their public page only when that page is there. A friend of the person named sees Your friend, and in More, Send a phrase and, for a run of a quote, Duel on this text, a duel on that very quote.
 - Friends see your picture always, not only while your public page is on: on People, in the friends feed, the inbox, groups, books together, duels, and on the study partner's line. Nobody blocked either way sees it; anyone else sees it only while your public page is on, and on a run you share. The account keeps your picture's id, never a file; the privacy page and the guide say so. Needs the account service's migration 0020 and its deploy.
 
+## Fix: invitations and asks reach the inbox (2026-11-15)
+
+- When a friend invites you to a group, asks you to be study partners, or asks you to type a book together, a notice now arrives in your inbox, with the dot on You, and Open takes you to where you answer. Before, the ask waited on its own page and nothing told you it was there. The notice goes once the ask is answered, withdrawn or closed.
+
 ## Fix: Your collections on a phone (2026-11-15)
 
 - A collection on Your collections fits a phone's screen. Each card had grown to the width of its longest quote and ran off the side; now a long quote ends in an ellipsis.

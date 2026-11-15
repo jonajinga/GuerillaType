@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
 import { cleanPicture, limitUser, readJsonObject, userIdByHandle } from "./common.js";
-import { areFriends, blockedEitherWay, spendSend } from "./inbox.js";
+import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import type { Env } from "../env.js";
 
 /* Typing a book together (release 39; plans/boards.md, F10). On the
@@ -84,6 +84,7 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext): Pr
   const id = randomToken(12);
   await env.DB.prepare(`INSERT INTO book_pairs (id, book, a_id, b_id, joined, at) VALUES (?, ?, ?, ?, 0, ?)`)
     .bind(id, body.book, user.id, target, nowIso()).run();
+  await putAsk(env, target, user.id, "book_ask", { book: body.book }, id);
   return json({ id }, request, env);
 }
 

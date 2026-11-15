@@ -30,6 +30,9 @@
         result.
      F. Send to a friend: in a finished run's More; B has Runs from
         friends on; A sends; B's inbox has the run, with Race.
+     A. Asks: a group invitation, an ask to be study partners and an ask
+        to type a book together each show in the inbox with Open, and go
+        once answered (15 November 2026).
      B. B blocks A: nothing from A is left in B's inbox.
 
    Usage: BASE_URL=http://localhost:8940 node scripts/check-inbox.mjs
@@ -426,8 +429,26 @@ try {
   const own = await apiCall(pB, "GET", "/feed");
   chk(own.status === 200 && own.body.prefs.share === false, "and B, who never turned sharing on, shares nothing", JSON.stringify(own.body && own.body.prefs));
 
+  /* Asks reach the inbox (15 November 2026): a group invitation, an ask
+     to be study partners and an ask to type a book together each leave a
+     notice with Open, shown only while the ask stands. */
+  const grp = await apiCall(pA, "POST", "/groups");
+  await apiCall(pA, "POST", `/groups/${grp.body.id}/invite`, { to: b.handle });
+  rB = await inboxRows(pB);
+  const inv = rB.find((r) => r.kind === "group_invite");
+  chk(!!inv && inv.text === `${a.handle} invites you to the group ${grp.body.name}.` && inv.actions.includes("open"),
+    "B's inbox shows A's group invitation, with Open", JSON.stringify(inv));
+  chk((await pB.getAttribute('#inbox-list [data-kind="group_invite"] [data-action="open"]', "href")) === "/groups/", "and Open goes to Groups");
+  await apiCall(pB, "DELETE", `/groups/${grp.body.id}`);
+  rB = await inboxRows(pB);
+  chk(!rB.some((r) => r.kind === "group_invite"), "declining the invitation takes its notice away", JSON.stringify(rB.map((r) => r.kind)));
+
   /* F9: Study partner, behind a friend's three dots, and the line on You. */
   await apiCall(pA, "POST", "/partner", { to: b.handle });
+  rB = await inboxRows(pB);
+  const partnerAsk = rB.find((r) => r.kind === "partner_ask");
+  chk(!!partnerAsk && partnerAsk.text === `${a.handle} asks you to be study partners.` && partnerAsk.actions.includes("open"),
+    "B's inbox shows A's ask to be study partners, with Open", JSON.stringify(partnerAsk));
   await pB.goto(B + "/menu/you/", { waitUntil: "load" });
   await pB.waitForSelector("#you-partner:not([hidden])", { timeout: 15000 });
   chk((await pB.textContent("#you-partner")).startsWith(`${a.handle} asks to be your study partner.`), "B's You shows A's ask, with Yes and No", await pB.textContent("#you-partner"));
@@ -443,11 +464,19 @@ try {
   /* F10: Books together, and the line on the book's page. */
   const pair = await apiCall(pA, "POST", "/together", { book: "princess-of-mars", to: b.handle });
   chk(pair.status === 200, "A asks B to type a book together", JSON.stringify(pair));
+  rB = await inboxRows(pB);
+  chk(!rB.some((r) => r.kind === "partner_ask"), "the ask to be study partners left the inbox once answered", JSON.stringify(rB.map((r) => r.kind)));
+  const bookAsk = rB.find((r) => r.kind === "book_ask");
+  chk(!!bookAsk && bookAsk.text === `${a.handle} asks you to type A Princess of Mars together.`
+    && (await pB.textContent('#inbox-list [data-kind="book_ask"] .inbox__line i')) === "A Princess of Mars",
+    "B's inbox shows A's ask to type a book together, its title in italics", JSON.stringify(bookAsk));
   await pB.goto(B + "/you/books/", { waitUntil: "load" });
   await pB.waitForSelector('#together-list [data-action="join"]', { timeout: 15000 });
   await pB.click('#together-list [data-action="join"]');
   await pB.waitForSelector('#together-list [data-action="leave"]', { timeout: 10000 });
   chk(true, "B joins on Books together");
+  rB = await inboxRows(pB);
+  chk(!rB.some((r) => r.kind === "book_ask"), "joining takes the ask's notice away", JSON.stringify(rB.map((r) => r.kind)));
   await shot(pB, "11-books-together");
   await pB.goto(B + "/library/princess-of-mars/", { waitUntil: "load" });
   await pB.waitForSelector("#book-together:not([hidden])", { timeout: 15000 });
