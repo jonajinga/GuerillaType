@@ -99,6 +99,9 @@ export const PAGES = [
   /* The Endurance report of release 33 (plans/boards.md, E7), opened by
      its address. */
   { slug: "stats-endurance", url: "/stats/#endurance-report", builds: BOTH },
+  /* The Training report of release 40 (plans/boards.md, P8), opened by
+     its address: a new visitor's, with no lesson yet. */
+  { slug: "stats-training", url: "/stats/#training-report", builds: BOTH },
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   /* Your collections, a page of their own under You since 14 November
