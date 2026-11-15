@@ -200,6 +200,10 @@ if (!B) {
      sections and the Learn tab's sheet is gone; the Learn tab opens
      /menu/learn/, which offers it as its first row (checked below). */
   chk(none.length === 1 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the Learn panel offers Lesson 1", JSON.stringify(none));
+  /* Start lessons until a lesson is passed (the owner's look-round of
+     15 November 2026). */
+  const startLabel = await page.evaluate(() => document.querySelector("#section-panel-learn [data-next-lesson]").textContent.trim());
+  chk(startLabel === "Start lessons", "and calls it Start lessons", startLabel);
   await page.goto(B + "/menu/learn/", { waitUntil: "load" });
   await page.waitForTimeout(1000);
   const page1 = await nextHrefs();

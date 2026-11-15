@@ -108,6 +108,15 @@ html[data-touch="true"] .quote-marks__fav{min-height:44px}
    html[data-signed-in] is set before the first paint (base.njk), so
    neither flashes. Builds with accounts only. */
 html:not([data-signed-in]) [data-signed-in-only],html[data-signed-in] [data-signed-out-only]{display:none !important}
+/* The You pages (Account, Inbox, Friends, People, Books together, Your
+   public page, Passkeys, Groups) paint signed in from the first frame
+   (the owner's look-round of 15 November 2026): with a session in this
+   browser, a page shows its signed-in part and never the Sign in row,
+   until the account service says the session is gone, which takes the
+   mark away (account.js). pages/account-panel.js still decides what the
+   part holds; pages/you-boot.js writes in what the session cache knows. */
+html[data-signed-in] [data-account-root] > #account-signed-in.glist[hidden]{display:flex}
+html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
 /* On the You page, signed out, there are no friends and no public page
    to open, and the Sign in row stands for Account: their groups are not
    shown. The header's panel and the phone menu keep the three links;

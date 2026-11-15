@@ -103,7 +103,7 @@ const KIND_ONE = Object.fromEntries(KINDS.map(([k, , one]) => [k, one]));
 const all = SHELVES.map((s) => {
   const items = ITEMS.filter((it) => holds(s, it))
     .sort((a, b) => (a.by || "").localeCompare(b.by || "") || sortKey(a.title).localeCompare(sortKey(b.title)))
-    .map(({ kind, id, title, by, year, href, chars: c }) => ({ kind, kindOne: KIND_ONE[kind], id, title, by, year, yearText: year ? yearText(year) : "", href, chars: c }));
+    .map(({ kind, id, title, by, year, href, chars: c }) => ({ kind, kindOne: KIND_ONE[kind], id, key: id.slice(kind.length + 1), title, by, year, yearText: year ? yearText(year) : "", href, chars: c }));
   const kinds = KINDS.filter(([k]) => items.some((it) => it.kind === k)).map(([k, many]) => [k, many]);
   return { id: s.id, name: s.name, group: s.group, permalink: `/shelves/${s.id}/`, kinds, items };
 }).filter((s) => s.items.length);

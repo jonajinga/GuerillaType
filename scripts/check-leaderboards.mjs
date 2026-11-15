@@ -57,7 +57,9 @@
      P. A plain run with a ranked run's setup asks for its board's spread,
         naming only the board, and says "Faster than N% of the people on
         the ... board." under its figures, worked out in the browser.
-     K. Remove my entries takes every entry and proof down.
+     K. Remove my entries, in More beside the information button (the
+        owner's look-round of 15 November 2026), takes every entry and
+        proof down.
 
    Usage: node scripts/check-leaderboards.mjs   (needs _site served; BASE_URL)
           npm run leaderboards */
@@ -311,7 +313,10 @@ try {
   chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === `/lb/time-15?period=${WEEK}`, "opening it makes one public board request, for this week's board", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
   chk(anonApi.length === 1 && !anonApi[0].cookie, "with no cookie on it");
   chk(await ap.evaluate(() => /Nobody is on this board yet/.test(document.getElementById("lb-empty").textContent) && !document.getElementById("lb-empty").hidden), "an empty board says so");
-  chk(await ap.evaluate(() => document.getElementById("lb-who-field").hidden && document.getElementById("lb-mine").hidden), "no friends filter and no Remove my entries while signed out");
+  chk(await ap.evaluate(() => document.getElementById("lb-who-field").hidden && document.getElementById("lb-more-open").hidden), "no friends filter and no More (Remove my entries) while signed out");
+  /* The owner's look-round (15 November 2026): Remove my entries is
+     never on the page itself, only in More. */
+  chk(await ap.evaluate(() => !!document.getElementById("lb-remove").closest("dialog#lb-more") && !/Your entries|comes off every board at once/.test(document.querySelector("main").textContent)), "Remove my entries and its sentence are not on the page");
   /* Release 31: no tabs; the test, window, language and layout are in
      one Filters sheet, and the page names the board (L1). */
   const head = await ap.evaluate(() => ({
@@ -536,7 +541,7 @@ try {
   /* Back to the 50-word board, where my row's Watch is (F). */
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
-  chk(await pa.evaluate(() => !document.getElementById("lb-who-field").hidden && !document.getElementById("lb-mine").hidden), "signed in: the Friends filter and Remove my entries are there");
+  chk(await pa.evaluate(() => !document.getElementById("lb-who-field").hidden && !document.getElementById("lb-more-open").hidden && document.getElementById("lb-more-open").closest(".lb__head-actions").querySelector(".info-btn + #lb-more-open") !== null), "signed in: the Friends filter, and More beside the information button");
 
   /* ---- F ---- */
   console.log("\n## F. Watch the proof on /r/");
@@ -735,8 +740,15 @@ try {
   console.log("\n## K. Remove my entries");
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  /* Remove my entries is in More (the owner's look-round of 15
+     November 2026): its row closes the sheet, then the confirmation
+     opens, one dialog at a time. */
+  await pa.click("#lb-more-open");
+  await pa.waitForSelector("#lb-more[open] #lb-remove", { timeout: 5000 });
+  chk(await pa.evaluate(() => document.getElementById("lb-remove").classList.contains("glist__row--danger")), "More holds Remove my entries, in the danger color");
   await pa.click("#lb-remove");
   await pa.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
+  chk(await pa.evaluate(() => !document.getElementById("lb-more").open && document.querySelectorAll("dialog[open]").length === 1), "More closes before the confirmation opens");
   const [delRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/me`), confirmOk(pa, "dialog[open] [data-ok]")]);
   const del = await delRes.json();
   chk(delRes.request().method() === "DELETE" && del.removed === 3, "Remove my entries removed all three runs (50 words, 15 seconds, the Polish daily), in every window", JSON.stringify(del));

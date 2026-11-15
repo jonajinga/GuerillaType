@@ -40,6 +40,9 @@ export function writeSession(user, expiresAt) {
 
 export function clearSession() {
   try { localStorage.removeItem(KEY); } catch {}
+  /* The notices the inbox last showed, kept for this account so the
+     page opens with them (pages/you-boot.js): they go with the session. */
+  try { localStorage.removeItem("tt:inbox-kept"); } catch {}
 }
 
 export const isExpired = (s) =>

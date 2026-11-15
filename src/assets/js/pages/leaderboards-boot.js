@@ -63,7 +63,8 @@ const el = {
   me: $("lb-me"),
   rows: $("lb-rows"),
   empty: $("lb-empty"),
-  mine: $("lb-mine"),
+  moreOpen: $("lb-more-open"),
+  more: $("lb-more"),
   remove: $("lb-remove"),
   report: $("lb-report"),
   reportWho: $("lb-report-who"),
@@ -222,7 +223,10 @@ function paintControls() {
   f.who.value = friends ? "friends" : "";
   f.whoField.hidden = !signedIn();
   for (const o of f.test.options) o.disabled = legacy && !OLD_TESTS.has(o.value);
-  el.mine.hidden = !signedIn();
+  /* More, with Remove my entries, is there only signed in (the owner's
+     look-round of 15 November 2026). */
+  el.moreOpen.hidden = !signedIn();
+  if (!signedIn() && el.more.open) el.more.close();
 }
 
 /* The window's name between its arrows, and how far they go: back to
@@ -669,7 +673,17 @@ async function block() {
   }
 }
 
+/* More: a sheet of one row. Remove my entries closes it before its
+   confirmation opens, since one dialog never opens over another. */
+function openMore() {
+  try { el.more.showModal(); } catch { el.more.setAttribute("open", ""); }
+}
+function closeMore() {
+  if (el.more.open) el.more.close();
+}
+
 async function removeMine() {
+  closeMore();
   const ok = await confirmModal({
     title: "Remove your entries?",
     message: "Every entry and every replay of yours comes off every board, now. Your runs in this browser are not touched. A run you submit later goes on the board again.",
@@ -735,6 +749,16 @@ function wire() {
     go();
   });
   el.top.addEventListener("click", () => { near = false; load(); });
+  el.moreOpen.addEventListener("click", openMore);
+  el.more.addEventListener("click", (ev) => {
+    if (ev.target.closest && ev.target.closest("[data-lb-more-close]")) { closeMore(); return; }
+    /* A press on the dimmed page behind lands on the dialog itself,
+       outside its box. */
+    if (ev.target !== el.more) return;
+    const r = el.more.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeMore();
+  });
+  el.more.addEventListener("close", () => { try { el.moreOpen.focus({ preventScroll: true }); } catch {} });
   el.remove.addEventListener("click", removeMine);
   /* A new layout setting, here or in another tab: Play's label follows. */
   window.addEventListener("gt:settings-changed", paintPlay);

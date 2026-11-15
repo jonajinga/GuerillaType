@@ -296,7 +296,12 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    the fonts already fetched: data-fonts-cached, set before the first
    paint, lets a text typed in the book face ask for EB Garamond from the
    start (tokens.css, --font-book). Nothing is stored for it. #}
-{%- if site.accounts.enabled %}<script>try{if(localStorage.getItem("tt:session.v1"))document.documentElement.setAttribute("data-signed-in","")}catch(e){}</script>{% endif %}
+{#- Signed in, before the first paint: this browser holds a session with
+    a person in it that has not run out (auth/session.js, isExpired), so
+    the header, You and the You pages paint signed in from the first
+    frame; account.js takes the mark away the moment the account service
+    says the session is gone. #}
+{%- if site.accounts.enabled %}<script>try{var s=JSON.parse(localStorage.getItem("tt:session.v1")||"null");if(s&&s.user&&!(s.expiresAt&&Date.parse(s.expiresAt)<=Date.now()))document.documentElement.setAttribute("data-signed-in","")}catch(e){}</script>{% endif %}
 <script>(function(){var d=document;var w=navigator.serviceWorker;if(w&&w.controller)d.documentElement.setAttribute("data-fonts-cached","");requestAnimationFrame(function(){setTimeout(function(){var l=d.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";d.head.appendChild(l);},0);});})();</script>
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
 {#- The typing test's modules, all at once (plans/app.md, section 5):

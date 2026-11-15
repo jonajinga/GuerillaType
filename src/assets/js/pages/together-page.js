@@ -12,27 +12,12 @@
    has typed in, then its friends, one sheet after the other. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
-import { getActive } from "../profiles.js";
 import { discNode } from "../social/person.js";
-import { rememberBooks, sendProgress, togetherText } from "../social/together.js";
+import { rememberBooks, sendProgress, togetherText, libraryTitles as loadLib, typedBooks as recentBooks } from "../social/together.js";
 import { $ } from "../util/dom.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
-let lib = null;
-const loadLib = () => (lib ||= fetch("/data/library-list.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)
-  .then((j) => new Map(((j && j.books) || []).map((b) => [b[0], b[1]]))));
-
-/* The books this profile has typed in, latest first. */
-function recentBooks(titles, n = 12) {
-  const p = getActive();
-  const reading = (p && p.reading && typeof p.reading === "object") ? p.reading : {};
-  return Object.entries(reading)
-    .filter(([k, r]) => k.startsWith("book:") && r && typeof r.at === "string" && titles.has(k.slice(5)))
-    .sort((a, b) => (a[1].at < b[1].at ? 1 : -1))
-    .slice(0, n)
-    .map(([k]) => k.slice(5));
-}
 
 export function mountTogether() {
   const list = $("#together-list");

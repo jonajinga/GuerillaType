@@ -84,8 +84,6 @@
 .lb__me-none{margin:0;padding:var(--space-3) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
 @media (max-width:767.98px){.lb__me:has(> .lb__me-row){bottom:calc(64px + env(safe-area-inset-bottom, 0px))}}
 
-.lb__mine{max-width:34rem;margin-top:var(--space-7)}
-
 @media (max-width:639.98px){
   .lb__table,.lb__table thead,.lb__table tbody{display:block}
   .lb__table tr{display:grid;grid-template-columns:4.75rem minmax(0,1fr) auto;column-gap:.75rem;align-items:center}

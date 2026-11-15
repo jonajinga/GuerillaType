@@ -12,12 +12,25 @@
    calls.
 
    Time typed this week is the sum of the profile's daily record
-   (engine/session-recorder.js) from Monday to today. */
+   (engine/session-recorder.js) from Monday to today.
+
+   With a member who is a friend (someone you follow who follows you
+   back; the owner's look-round of 15 November 2026), a group also offers
+   Duel and Type a book together, by the calls People and Books together
+   already make (POST /duels in net/inbox-api.js, POST /together in
+   net/groups-api.js), and its maker Invite a friend. Each opens the
+   group's friends, one row each; Type a book together then opens the
+   books this profile has typed in, once the first sheet has closed,
+   since one dialog never opens over another. The friends are asked for
+   with the groups (GET /friends); if that fails, the two rows are left
+   out and nothing else changes. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
 import { localDayIso } from "../util/format.js";
 import { $ } from "../util/dom.js";
+import { discNode } from "../social/person.js";
+import { libraryTitles, typedBooks } from "../social/together.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -80,6 +93,11 @@ export function mountGroups() {
   const make = $("#groups-make");
   const sheet = $("#groups-invite");
   const friendRows = $("#groups-friends");
+  const pick = $("#groups-pick");
+  const pickTitle = $("#groups-pick-title");
+  const pickRows = $("#groups-pick-list");
+  const bookSheet = $("#groups-books");
+  const bookRows = $("#groups-book-list");
   if (!list) return;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   let sheetFor = null;
@@ -95,7 +113,68 @@ export function mountGroups() {
     await paint();
   }
 
-  function drawGroup(g) {
+  /* A row in a sheet: a friend, with their disc, or a book's title. */
+  function sheetRow(ul, label, onClick, handle) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "glist__row" + (handle ? " person" : "");
+    if (handle) b.append(discNode(handle));
+    const l = document.createElement(handle ? "span" : "i");
+    l.className = "glist__label";
+    l.textContent = label;
+    b.append(l);
+    b.addEventListener("click", onClick);
+    li.append(b);
+    ul.append(li);
+  }
+
+  /* Duel: the account service picks the text and asks the friend; the
+     duel opens at once, so the one who asked types it first. */
+  async function duel(handle) {
+    const m = await import("../net/inbox-api.js");
+    try {
+      const d = await m.startDuel(handle);
+      location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
+    } catch (e) {
+      say(e && e.code === "open" ? `You already have a duel open with ${handle}.`
+        : e && e.code === "off" ? `${handle} has duels turned off.`
+        : m.inboxErrorText(e));
+    }
+  }
+
+  /* Type a book together: a book this profile has typed in, then the ask. */
+  async function chooseBook(handle) {
+    if (!bookSheet || !bookRows) return;
+    const titles = await libraryTitles();
+    bookRows.replaceChildren();
+    const books = typedBooks(titles);
+    for (const book of books) {
+      sheetRow(bookRows, titles.get(book), () => {
+        bookSheet.close();
+        act((m) => m.askTogether(book, handle), `Asked ${handle}. It begins when they join.`);
+      });
+    }
+    if (!books.length) bookRows.append(row("Type in a book of the library first. It shows here."));
+    bookSheet.showModal();
+  }
+
+  /* The group's friends, for Duel or for Type a book together. */
+  function openPick(kind, handles) {
+    if (!pick || !pickRows) return;
+    pickTitle.textContent = kind === "duel" ? "Duel" : "Type a book together";
+    pickRows.replaceChildren();
+    for (const h of handles) {
+      sheetRow(pickRows, h, () => {
+        pick.close();
+        if (kind === "duel") duel(h);
+        else chooseBook(h);
+      }, h);
+    }
+    pick.showModal();
+  }
+
+  function drawGroup(g, friends = new Set()) {
     const sec = document.createElement("section");
     sec.className = "glist__group";
     const h = document.createElement("h2");
@@ -107,9 +186,22 @@ export function mountGroups() {
     ul.className = "glist__rows";
     for (const p of g.members || []) ul.append(row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs)));
     for (const handle of g.invited || []) ul.append(row(handle, "Invited"));
+    /* What you can do here with a member who is your friend. */
+    const here = (g.members || []).filter((p) => !p.me && friends.has(p.handle)).map((p) => p.handle);
+    if (here.length) {
+      for (const [label, kind] of [["Duel", "duel"], ["Type a book together", "together"]]) {
+        const li = document.createElement("li");
+        li.append(button(label, () => openPick(kind, here)));
+        li.firstChild.dataset.groupAction = kind;
+        li.firstChild.setAttribute("aria-haspopup", "dialog");
+        ul.append(li);
+      }
+    }
     const li = document.createElement("li");
     if (g.mine) {
       li.append(button("Invite a friend", () => openInvite(g)));
+      li.firstChild.dataset.groupAction = "invite";
+      li.firstChild.setAttribute("aria-haspopup", "dialog");
       ul.append(li);
       const close = document.createElement("li");
       close.append(button("Close the group", () => act((m) => m.leaveGroup(g.id), `${g.name} is closed.`)));
@@ -147,9 +239,21 @@ export function mountGroups() {
     }
   }
 
+  /* The handles of your friends, or none when they cannot be had. */
+  async function friendsNow() {
+    try {
+      const social = await import("../net/social-api.js");
+      const { following = [] } = await social.getFriends();
+      return new Set(following.filter((f) => f.mutual).map((f) => f.handle));
+    } catch {
+      return new Set();
+    }
+  }
+
   async function paint() {
     if (!getAccount()) return;
     const m = await loadApi();
+    const friends = friendsNow();
     try {
       const data = await m.getGroups();
       inviteList.replaceChildren();
@@ -163,7 +267,8 @@ export function mountGroups() {
         inviteList.append(join, decline);
       }
       invites.hidden = !(data.invites || []).length;
-      list.replaceChildren(...(data.groups || []).map(drawGroup));
+      const mine = await friends;
+      list.replaceChildren(...(data.groups || []).map((g) => drawGroup(g, mine)));
       list.setAttribute("aria-busy", "false");
     } catch (e) {
       list.setAttribute("aria-busy", "false");

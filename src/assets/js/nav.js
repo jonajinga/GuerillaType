@@ -238,15 +238,33 @@ doc.addEventListener("keydown", (e) => {
 /* ---------------------------------------------------------------- *
  * Next lesson                                                        *
  * ---------------------------------------------------------------- */
-/* The build points the link at the first lesson of the course. Once the
-   page is idle, a learner who has passed lessons gets the first one not
-   yet passed, in teaching order; the order is fetched only then. With
-   every lesson passed the link goes. Nothing is stored. */
-async function workOutNextLesson() {
+/* The build points the link at the first lesson of the course, and names
+   it Start lessons. A learner who has passed a lesson sees Next lesson
+   instead (the owner's look-round of 15 November 2026): on the Learn
+   page, where it is the filled button, as soon as this file runs, and
+   in the header's Learn panel, which is closed until pressed, once the
+   page is idle. The label sits alone on its line, on a full-width button
+   and in a panel column at least 12rem wide, so the change moves
+   nothing. Once the page is idle, the link also goes to the first lesson
+   not yet passed, in teaching order; the order is fetched only then.
+   With every lesson passed the link goes. Nothing is stored. */
+const NEXT_LESSON = "Next lesson";
+function passedLessons() {
   let bests = {};
-  try { const p = getActive(); bests = (p && p.lessonBests) || {}; } catch { return; }
-  const passed = new Set(Object.keys(bests).filter((k) => /^\d+$/.test(k)).map(Number));
-  if (!passed.size) return;
+  try { const p = getActive(); bests = (p && p.lessonBests) || {}; } catch { return null; }
+  return new Set(Object.keys(bests).filter((k) => /^\d+$/.test(k)).map(Number));
+}
+function nameNextLesson() {
+  doc.querySelectorAll("[data-next-lesson]").forEach((a) => { if (a.textContent !== NEXT_LESSON) a.textContent = NEXT_LESSON; });
+}
+if (doc.querySelector("main [data-next-lesson]")) {
+  const passed = passedLessons();
+  if (passed && passed.size) nameNextLesson();
+}
+async function workOutNextLesson() {
+  const passed = passedLessons();
+  if (!passed || !passed.size) return;
+  nameNextLesson();
   let order = [];
   try {
     const res = await fetch("/data/course-order.json", { cache: "default" });

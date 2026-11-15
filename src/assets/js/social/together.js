@@ -4,7 +4,8 @@
 
    Loaded only in builds with accounts and only signed in: main.js for
    the line on a book's page, social/feed-share.js after a run of a
-   book, pages/together-page.js on Books together. Which books are typed
+   book, pages/together-page.js on Books together, pages/groups-page.js
+   for Type a book together in a group. Which books are typed
    together is kept in this browser as the account service last said
    (the mark), so a run of any other book sends nothing. A chapter is
    sent only when it moved. Chapters are counted from 0 in the profile
@@ -58,6 +59,24 @@ export async function sendProgress() {
       setMark(m);
     } catch { return; }
   }
+}
+
+/* The library's titles by slug, from its list, fetched once (null on
+   failure gives an empty map). For Books together and the Groups page. */
+let titles = null;
+export const libraryTitles = () => (titles ||= fetch("/data/library-list.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  .then((j) => new Map(((j && j.books) || []).map((b) => [b[0], b[1]]))));
+
+/* The books this profile has typed in, latest first, that the library
+   still has: what Start a book together offers. */
+export function typedBooks(known, n = 12) {
+  const p = getActive();
+  const reading = (p && p.reading && typeof p.reading === "object") ? p.reading : {};
+  return Object.entries(reading)
+    .filter(([k, r]) => k.startsWith("book:") && r && typeof r.at === "string" && known.has(k.slice(5)))
+    .sort((a, b) => (a[1].at < b[1].at ? 1 : -1))
+    .slice(0, n)
+    .map(([k]) => k.slice(5));
 }
 
 /* The words for one book together, for this page or Books together. */

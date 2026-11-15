@@ -15,7 +15,17 @@
       the handle, and this browser's level and streak. Signed out the
       header is not shown (the page's CSS reads html[data-signed-in]),
       so nothing here asks the account service anything: the handle is
-      the one the session cache already holds. */
+      the one the session cache already holds.
+   4. Signed in from the first frame (the owner's look-round of 15
+      November 2026): the You pages show their signed-in part from the
+      first paint (components/social.css, html[data-signed-in]), and
+      this writes in what the session cache already knows (the handle
+      and the ways of signing in, on Account) before account.js has
+      looked. The inbox opens with the notices it last showed, drawn by
+      the line in src/you-inbox.njk before the first paint; here they
+      give way to the answer in one step, and the answer is kept, for
+      this account and this browser, for next time. Signing out deletes
+      it (auth/session.js). */
 
 import { getAccount, onAccountChange, bootAccount } from "../account.js";
 import { readSession } from "../auth/session.js";
@@ -28,6 +38,49 @@ import { wireOpens } from "../util/opens.js";
 
 /* ---- dialogs ---- */
 wireOpens();
+
+/* ---- signed in from the first frame ---- */
+{
+  const s = document.documentElement.hasAttribute("data-signed-in") ? readSession() : null;
+  if (s && s.user) {
+    const handle = document.getElementById("account-handle");
+    if (handle && !handle.textContent) handle.textContent = s.user.handle || "";
+    const used = new Set(s.user.providers || []);
+    if (Array.isArray(s.user.providers)) for (const row of document.querySelectorAll("[data-account-root] [data-provider]")) {
+      const st = row.querySelector("[data-provider-state]");
+      if (st) st.textContent = used.has(row.dataset.provider) ? "In use" : "Not in use";
+    }
+  }
+}
+
+/* ---- the inbox's notices, kept for next time ---- */
+const inboxList = document.querySelector('[data-you-page="inbox"] #inbox-list');
+if (inboxList) {
+  const KEPT = "tt:inbox-kept";
+  const uidNow = () => { const s = getAccount() || readSession(); return (s && s.user && s.user.id) || null; };
+  /* The kept copy goes, and the list shows: in the same task as the
+     answer is drawn, so no frame shows neither. */
+  const swap = () => {
+    const kept = document.getElementById("inbox-kept");
+    if (kept) kept.remove();
+    inboxList.hidden = false;
+  };
+  const keep = () => {
+    const uid = uidNow();
+    if (!uid) return;
+    try { localStorage.setItem(KEPT, JSON.stringify({ uid, html: inboxList.innerHTML })); } catch {}
+  };
+  new MutationObserver(() => {
+    if (inboxList.getAttribute("aria-busy") === "true") return;
+    swap();
+    keep();
+  }).observe(inboxList, { attributes: true, attributeFilter: ["aria-busy"], childList: true, subtree: true });
+  onAccountChange((s) => {
+    if (s) return;
+    try { localStorage.removeItem(KEPT); } catch {}
+    swap();
+  });
+}
 
 /* ---- the account's pages ---- */
 if (document.querySelector("[data-account-root]")) {

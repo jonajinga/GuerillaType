@@ -86,7 +86,12 @@
          color-scheme is already the theme's. main.js keeps it in step
          when the theme changes later (syncBrandMarkTheme). #}
       <script>try{if(getComputedStyle(document.documentElement).colorScheme==="dark")document.currentScript.previousElementSibling.src="/assets/img/brand-mark-96-light.png"}catch(e){}</script>
-      <span class="site-brand__name">{{ site.title }}</span>
+      {#- The owner's line under the name, from 768 px only (the owner's
+          look-round of 15 November 2026): quiet, in the muted ink at the
+          smallest size the site allows, and as tall with the name as the
+          mark is, so the header keeps its height. The link's name is its
+          aria-label, so a screen reader hears the link as before. -#}
+      <span class="site-brand__words"><span class="site-brand__name">{{ site.title }}</span><span class="site-brand__line" aria-hidden="true">Power to the typists</span></span>
     </a>
 
     {#- On a phone the typing test's controls sit here, in the header's own
