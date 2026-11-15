@@ -4,6 +4,7 @@ import * as auth from "./auth/routes.js";
 import * as email from "./auth/email.js";
 import * as passkey from "./auth/passkey.js";
 import * as sync from "./sync/routes.js";
+import * as keep from "./sync/keep.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as rating from "./lb/rating.js";
@@ -68,6 +69,20 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (cb && m === "GET") return auth.callback(request, env, cb.provider!);
 
   if (m === "GET" && pathname === "/sync") return sync.manifest(request, env, ctx);
+
+  /* What the account keeps beside its profiles (release 41c). The fixed
+     paths sit above /sync/:profileId on purpose. See src/sync/keep.ts. */
+  if (m === "PUT" && pathname === "/sync/account") return keep.putAccount(request, env, ctx);
+  const acctBlob = match(pathname, "/sync/account/:deviceId");
+  if (acctBlob && m === "GET") return keep.getAccount(request, env, ctx, acctBlob.deviceId!);
+  const text = match(pathname, "/sync/texts/:textId");
+  if (text && m === "PUT") return keep.putText(request, env, ctx, text.textId!);
+  if (text && m === "GET") return keep.getText(request, env, ctx, text.textId!);
+  if (text && m === "DELETE") return keep.deleteText(request, env, ctx, text.textId!);
+  const replay = match(pathname, "/sync/:profileId/replays/:runId");
+  if (replay && m === "PUT") return keep.putReplay(request, env, ctx, replay.profileId!, replay.runId!);
+  if (replay && m === "GET") return keep.getReplay(request, env, ctx, replay.profileId!, replay.runId!);
+  if (replay && m === "DELETE") return keep.deleteReplay(request, env, ctx, replay.profileId!, replay.runId!);
 
   const one = match(pathname, "/sync/:profileId");
   if (one && m === "PUT") return sync.push(request, env, ctx, one.profileId!);

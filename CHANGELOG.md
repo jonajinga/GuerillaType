@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 41c: accounts keep more (2026-11-15)
+
+Ships with the accounts entry above, and needs the account service's deploy (migration 0021). Until then the site carries on as before.
+
+- Each profile joins your account when you sign in. The Account page lists them under Profiles in your account, one switch each; turn one off to keep it on this device only. The question the Account page used to ask about each profile is gone.
+- Your word lists sync, for the whole account, so every profile and every device you sign in on has them.
+- Your texts sync, up to 100,000 characters a text and 1,000,000 in all. A text past that stays on its device, and Your texts marks it On this device only. A text that grows past 100,000 characters after it synced leaves your account, marked the same way.
+- Highlights and notes on your own texts sync with the profile, while the text is in your account.
+- The keystroke replay of each personal best syncs, so Stats can show a best's chart on every device. A beaten best's replay leaves your account.
+- The key that deletes a short link syncs, so you can delete the link from any device.
+- Your background picture, the words you mistype in your own texts, and the replays of other runs still stay on the device.
+
 ## Release 41b: Your picture and your name (2026-11-15)
 
 - The You button, in the tab bar on a phone and in the header on a computer, shows your picture. Signed in without one, it shows the first letter of your handle; otherwise the icon it always showed. The tab bar still says You under it. It is drawn with the page, so it never flashes or moves, and it follows a new picture, another profile, and signing in or out.

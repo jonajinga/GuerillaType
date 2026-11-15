@@ -18,9 +18,11 @@
    `text` names the text: "<kind>:<id>", as reading places do
    (engine/reading.js): "book:a-christmas-carol", "poem:<id>", and any
    kind a text source adds (highlights/sources.js), such as Wikipedia's.
-   A person's own texts are kind "own" or "own-seg", and they never leave
-   the device (the owner's answer 6): forSync() leaves them out, and
-   cleanRecord() refuses them from another device.
+   A person's own texts are kind "own" or "own-seg". Their highlights go
+   to the account only while the text itself is there (release 41c,
+   reversing the owner's answer 6): forSync() is told which of the
+   person's texts those are, and leaves out the rest, among them every
+   text kept "On this device only".
 
    The fold, per id: the later `at` wins, and between equal times the
    larger record as JSON, so the answer never depends on which side is
@@ -35,8 +37,8 @@ export const STYLES = [1, 2, 3, 4];
 export const NOTE_MAX = 100000;
 export const TEXT_NOTE_MAX = 200000;
 
-/* Kinds whose texts are a person's own: never synced. */
-export const DEVICE_KINDS = new Set(["own", "own-seg"]);
+/* Kinds whose texts are a person's own (Your texts). */
+export const OWN_KINDS = new Set(["own", "own-seg"]);
 export const TEXT_KEY = /^([a-z][a-z0-9-]{0,15}):([A-Za-z0-9._:~-]{1,200})$/;
 const ID = /^(h_[a-z0-9]{6,24}|n:[a-z][a-z0-9-]{0,15}:[A-Za-z0-9._:~-]{1,200})$/;
 
@@ -46,7 +48,15 @@ const whole = (v) => Number.isInteger(v) && v >= 0 && v < 1e9;
 const clip = (v, n) => str(v).slice(0, n);
 
 export const kindOf = (text) => { const m = TEXT_KEY.exec(str(text)); return m ? m[1] : ""; };
-export const isDeviceOnly = (text) => DEVICE_KINDS.has(kindOf(text));
+export const isOwnText = (text) => OWN_KINDS.has(kindOf(text));
+/* Does a record of this text stay on the device? Only one of the
+   person's own texts that is not in the account (`inAccount`, a Set of
+   the ids of those that are). */
+export function staysHere(text, inAccount) {
+  if (!isOwnText(text)) return false;
+  const m = TEXT_KEY.exec(str(text));
+  return !(inAccount && m && inAccount.has(m[2]));
+}
 export const noteId = (text) => "n:" + text;
 export const isTextNote = (r) => !!r && str(r.id).startsWith("n:");
 
@@ -59,13 +69,11 @@ export function newId() {
 
 /* A record as this site writes it, or null. Everything is checked, so a
    damaged blob, an old build or a hand-edited backup cannot put anything
-   else into the store. `opts.remote` refuses the kinds that stay on a
-   device. */
-export function cleanRecord(r, opts = {}) {
+   else into the store. */
+export function cleanRecord(r) {
   if (!r || typeof r !== "object" || Array.isArray(r)) return null;
   const id = str(r.id), text = str(r.text);
   if (!ID.test(id) || !TEXT_KEY.test(text) || !iso(r.at)) return null;
-  if (opts.remote && isDeviceOnly(text)) return null;
   if (id.startsWith("n:") && id !== noteId(text)) return null;
   if (r.deleted === true) return { id, text, at: r.at, deleted: true };
   const meta = (out) => {
@@ -118,7 +126,7 @@ export function fold(lists, opts = {}) {
   for (const list of lists) {
     if (!Array.isArray(list)) continue;
     for (const raw of list) {
-      const r = cleanRecord(raw, { remote: !!opts.remote });
+      const r = cleanRecord(raw);
       if (!r) continue;
       byId.set(r.id, later(byId.get(r.id), r));
     }
@@ -131,18 +139,18 @@ export function fold(lists, opts = {}) {
   return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-/* What goes to the account: every record of a text that is not a
-   person's own, deletion records included. */
+/* What goes to the account: every record, deletion records included,
+   apart from those of a person's own texts that are not in the account
+   (`opts.inAccount`, the ids of those that are; none without it). */
 export function forSync(list, opts = {}) {
-  return fold([list], opts).filter((r) => !isDeviceOnly(r.text));
+  return fold([list], opts).filter((r) => !staysHere(r.text, opts.inAccount));
 }
 
 /* Fold other devices' lists into this device's: the local list with
-   every remote record that is later. The local records of a person's own
-   texts are kept as they are; a remote one is refused (cleanRecord). */
+   every remote record that is later. */
 export function foldRemote(local, remotes, opts = {}) {
   const mine = fold([local], opts);
-  const theirs = fold(remotes.map((l) => (Array.isArray(l) ? l : [])), { ...opts, remote: true });
+  const theirs = fold(remotes.map((l) => (Array.isArray(l) ? l : [])), opts);
   return fold([mine, theirs], opts);
 }
 

@@ -29,11 +29,14 @@
         when it expires, the profile's id for the run when there is one,
         and a 53-bit hash of the long link (so the same run pressed twice
         gets the same code). Never the words, never the link itself.
+        Signed in, the same records go to the person's account (release
+        41c; sync/keep.js), so a link can be deleted from any device.
 
    Nothing here reports to analytics. */
 
 import { splitRunLink, CODE_RE, TOKEN_RE, SHORT_PATH, LIFETIME_DAYS } from "../og/short-run.js";
 import { canonicalQuery } from "../og/r-meta.js";
+import { noteGone, touched } from "../sync/keep-marks.js";
 
 export const STORE_KEY = "tt:short-links";
 export const CHANGED_EVENT = "tt:short-links";
@@ -209,6 +212,8 @@ export function makeShortLink(longUrl, opts = {}) {
     const rec = { c: data.code, k: data.token, e, r: run, h };
     writeAll(readAll().filter((l) => l.c !== rec.c).concat([rec]));
     announce();
+    // Signed in, the key goes to the account too, so any device can delete the link.
+    touched();
     return { ...publicView(rec), reused: false };
   })().catch(() => null).finally(() => { inflight.delete(h); });
   inflight.set(h, p);
@@ -235,6 +240,7 @@ export async function deleteShortLink(code) {
   }
   if (res.status === 204 || res.status === 200 || res.status === 404) {
     writeAll(readAll().filter((l) => l.c !== code));
+    noteGone("s", code, { e: rec.e });
     announce();
     return { ok: true, gone: res.status === 404 };
   }

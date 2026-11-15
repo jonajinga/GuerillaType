@@ -262,7 +262,8 @@ const MUST = [
   ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals, a ranked board's spread of speeds and a quote's board.", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
-  ["/privacy/", "Signed in, your profiles also go to your own account", "on"],
+  /* Release 41c: word lists and texts go to the account too. */
+  ["/privacy/", "Signed in, your profiles, word lists and texts also go to your own account", "on"],
   /* The rating (release 37, Q10): what it keeps and who sees it. */
   ["/privacy/", "For each season the server keeps, for each text you typed, your best speed on it, the board and the time, and the rating and tier worked out from them.", "on"],
   ["/privacy/", "While that switch is off, only you see your rating and tier", "on"],
@@ -270,7 +271,11 @@ const MUST = [
   ["/privacy/", "Google and GitHub also offer your name and their picture of you. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
   /* Your own background picture (look extras) is kept on the device too. */
-  ["/privacy/", "The text you typed. Keystroke replays. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. The texts you import, their titles, the words you mistype in them, and your highlights and notes on them.", "on"],
+  /* Release 41c: what goes now, and the caps a text is held to. */
+  ["/privacy/", "The text you typed in a run, apart from your own texts and word lists. The keystroke replays of runs that are not personal bests. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. A text of yours past 100,000 characters, or past the 1,000,000 your account holds, its title, and your highlights and notes on it. The words you mistype in your own texts. A profile you keep on this device only.", "on"],
+  ["/privacy/", "So are your word lists, the keys that delete your short links, the keystroke replay of each personal best, and your texts, up to 100,000 characters each and 1,000,000 in all. A text past that stays on this device, and Your texts marks it On this device only.", "on"],
+  ["/privacy/", "Then the words of each of your texts, held once for all your devices, up to 100,000 characters a text and 1,000,000 in all, counted by the server; a text past that stays on its device, with its title and your highlights on it.", "on"],
+  ["/privacy/", "A text's words leave your account when you delete the text, or when it grows past 100,000 characters. A personal best's replay leaves it when the best is beaten.", "on"],
   ["/privacy/", "Signed in, it goes to your own account with the rest of the profile, as a book's place does. The text of the articles does not, apart from the words you highlight in them.", "on"],
   ["/privacy/", "The copies are merged in your browser, never on the server, which only holds them.", "on"],
   ["/privacy/", "Signed in, one first-party cookie holds your session", "on"],
@@ -350,7 +355,7 @@ const MUST = [
   ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed.", "on"],
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
-  ["/privacy/", "Four things do: the name of the profile, the names you give to saved history filters, the names of your quote collections, and your notes.", "on"],
+  ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your quote collections, your notes, your word lists, and your texts and their titles.", "on"],
   ["/privacy/", "or from their public profile or a run of theirs that you watch: there is no search and no list of anyone's handles to browse.", "on"],
   ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
@@ -369,9 +374,11 @@ const MUST = [
   ["/guide/", "There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted.", "on"],
   ["/guide/", "There are no leaderboards and no online scoring", "off"],
   ["/guide/", "Sign in on both devices", "on"],
-  ["/guide/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
+  ["/guide/", "Other keystroke replays and your background picture stay on the device they were made on.", "on"],
+  ["/guide/", "To keep a profile on one device only, turn its switch off under Profiles in your account, on You → Account.", "on"],
   ["/you/account/", "Sync now", "on"],
-  ["/you/account/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
+  ["/you/account/", "Profiles in your account", "on"],
+  ["/you/account/", "Switch a profile off to keep it on this device only.", "on"],
   ["/guide/", "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
   /* A shared run carries your picture, in both builds, and signed in it
@@ -416,7 +423,8 @@ const MUST = [
   ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals and, after a run typed with a ranked run's setup, a request for how that run's board is spread across speeds, which carries nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
-  ["/guide/", "The text stays on your device unless you share a run of it"],
+  ["/guide/", "The text stays on your device unless you share a run of it", "off"],
+  ["/guide/", "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],
   ["/settings/", "until you export it, or share a result"],
   ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share or search Wikipedia here"],
   ["/guide/", "the words ride in the part of the link after the #"],
@@ -435,9 +443,11 @@ const MUST = [
   ["/privacy/", "Anyone with the short link can open the run, as with the long one; it is listed nowhere, and nobody can find it without the link."],
   ["/privacy/", "When a short link cannot be made, Share uses the long link instead."],
   ["/privacy/", "The one exception is a short link, below, which Share makes by sending the run to this site itself."],
-  ["/privacy/", "When this browser makes a short link, it keeps a key that can delete it, in localStorage and nowhere else."],
+  ["/privacy/", "When this browser makes a short link, it keeps a key that can delete it, in localStorage and nowhere else.", "off"],
+  /* Release 41c: the keys go to the account, so a link can be deleted from any device. */
+  ["/privacy/", "When this browser makes a short link, it keeps a key that can delete it, in localStorage, and signed in in your own account too, so any device you sign in on can delete it.", "on"],
   ["/privacy/", "deletes the run from this site at once; for about a minute after, a copy can still open in other parts of Cloudflare's network."],
-  ["/privacy/", "A run of one of your texts never gets a short link, so its words never reach this site."],
+  ["/privacy/", "A run of one of your texts never gets a short link, so sharing it never sends its words to this site."],
   ["/privacy/", "Analytics never hear a short link or its code."],
   ["/guide/", "To make it, Share sends this site the whole run, the part after the # included"],
   ["/guide/", "and the site keeps it for a year so that the short link can open it. It holds no account and no address."],
@@ -676,10 +686,11 @@ const SURVIVE = [
   ["/guide/", "Where your data is."],
   ["/guide/", "Why is paste blocked?"],
   ["/guide/", "There is no sync between devices, by design.", "off"],
-  ["/guide/", "Sync. Sign in on both devices and add a profile to your account", "on"],
+  ["/guide/", "Sync. Sign in on both devices, and your profiles are kept the same everywhere you sign in.", "on"],
   ["/guide/", "No cookies for tracking, sessions, or fingerprinting.", "off"],
   ["/guide/", "No cookies for tracking or fingerprinting.", "on"],
-  ["/guide/", "There is no upload, no sync, no telemetry."],
+  ["/guide/", "There is no upload, no sync, no telemetry.", "off"],
+  ["/guide/", "There is no telemetry.", "on"],
 ];
 for (const [route, sentence] of forThisBuild(SURVIVE)) {
   const t = pageText(route);

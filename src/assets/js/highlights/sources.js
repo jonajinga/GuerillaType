@@ -11,7 +11,8 @@
    and are listed under "Other texts".
 
    Whether a kind's highlights sync is not decided here: every kind does,
-   apart from a person's own texts (fold.js, DEVICE_KINDS). */
+   and a person's own texts' do while the text is in the account
+   (fold.js, staysHere). */
 
 const SOURCES = new Map();
 

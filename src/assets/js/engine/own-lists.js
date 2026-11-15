@@ -4,9 +4,11 @@
    or word test, zen or adaptive practice like any of the site's lists,
    from the Word list menu on the practice page (practice-boot.js).
 
-   Kept in this browser only, under tt:word-lists, and never sent
-   anywhere: not to analytics (analytics.js reads every own list's id as
-   "own"), not with an account. A run on one keeps the list's id, an
+   Kept in this browser, under tt:word-lists, and never sent to
+   analytics (analytics.js reads every own list's id as "own"). Signed
+   in, they also go to the person's account, which keeps them for the
+   whole account as the browser does (release 41c; sync/keep.js), so
+   every profile and every device signed in sees them. A run on one keeps the list's id, an
    opaque "own-" and eight letters or digits, so each list keeps its own
    personal bests, setup by setup, like any list. The word filter never
    reads them: a person's own words are theirs (engine/wordfilter.js).
@@ -19,6 +21,8 @@
      order  how a test draws them: "shuffle" (every item once in a new
             order, then again), "random" (any item at any time), "order"
             (as written, from the start, looping) */
+
+import { noteGone, touched } from "../sync/keep-marks.js";
 
 const KEY = "tt:word-lists";
 export const OWN_PREFIX = "own-";
@@ -107,6 +111,7 @@ export function saveWordList({ id, name, raw, split, order }) {
   const rec = { id: i >= 0 ? lists[i].id : newId(), name: String(name || "").replace(/\s+/g, " ").trim().slice(0, LIMITS.name) || "My words", raw: text, split: sp, order: ORDERS.includes(order) ? order : "shuffle", at: new Date().toISOString() };
   if (i >= 0) lists[i] = rec; else lists.push(rec);
   if (!writeAll(lists)) return { error: "This browser would not save the list. It may be out of room, or set to keep nothing." };
+  touched();
   return { list: clean(rec) };
 }
 
@@ -114,7 +119,9 @@ export function deleteWordList(id) {
   const lists = readAll();
   const next = lists.filter((x) => x.id !== id);
   if (next.length === lists.length) return false;
-  return writeAll(next);
+  if (!writeAll(next)) return false;
+  noteGone("l", id);
+  return true;
 }
 
 /* The words of a test, drawn in the list's order: next(n) gives n more,

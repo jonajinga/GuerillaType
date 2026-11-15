@@ -28,11 +28,16 @@ export const SCHEMA_VERSION = 8;
    bests, quote collections. That is the unit sync uploads, one profile
    at a time (sync/merge.js), and the unit Export writes.
 
-   Everything else under tt:* belongs to the BROWSER and never leaves
-   it: which profile is open, the device id, imported custom texts and
-   their bookmarks, the light/dark choice, form drafts, dismissed
-   prompts, and sync's own queue below. A new key is device-local
-   unless it is put inside the profile on purpose. */
+   Everything else under tt:* belongs to the BROWSER: which profile is
+   open, the device id, the person's own texts and their bookmarks, word
+   lists, short links' keys, the light/dark choice, form drafts,
+   dismissed prompts, and sync's own queue below. Three of those, the
+   texts (their words and titles, not where the reader stopped), the
+   word lists and the short links' keys, also go to the account of
+   somebody signed in, for the account as a whole as they are for the
+   browser as a whole (release 41c; sync/keep.js, with its bookkeeping
+   in tt:sync-keep). A new key is device-local unless it is put inside
+   the profile, or into sync/keep.js, on purpose. */
 
 // Profiles with changes sync has not uploaded yet, as { id: stamp }.
 // Kept in storage, not in memory, so a page that is closed before the

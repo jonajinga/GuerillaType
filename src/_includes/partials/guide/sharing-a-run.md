@@ -18,6 +18,6 @@ So a long link never shows this site your words. Where you send the link is your
 
 It holds no account and no address. **Delete this link**, in the share sheet or beside the run on the stats page, deletes it sooner. A run of one of your texts never gets one.
 
-**Your own texts.** The words travel in the part of the link after the `#`. The site keeps no copy of your text, so the link is the only thing carrying it, and it is read back in the browser of whoever opens it. A run of your own text never gets a short link.
+**Your own texts.** The words travel in the part of the link after the `#`. {% if site.accounts.enabled %}The site keeps no copy of your text that anyone else can open, so the link is the only thing carrying it to them{% else %}The site keeps no copy of your text, so the link is the only thing carrying it{% endif %}, and it is read back in the browser of whoever opens it. A run of your own text never gets a short link.
 
 The preview image that social apps show is built ahead of time from public content, so it can never contain your text; a picture you save of the card is made on your device. Anyone with the link can read the whole text, so do not share a text you would not publish.
