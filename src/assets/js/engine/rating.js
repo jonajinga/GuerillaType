@@ -32,13 +32,15 @@ export function isRatedBoard(board) {
 export const RATING_TEXTS = 10;
 
 /* The tiers, lowest first, and the rating each begins at. Bronze is any
-   rated run in the season. */
+   rated run in the season; Silver to Diamond begin where the speed
+   challenges' tiers do (engine/catalog.js), so Diamond is world class
+   (owner, 15 November 2026). */
 export const TIERS = Object.freeze([
   Object.freeze({ id: "bronze", name: "Bronze", points: 0 }),
-  Object.freeze({ id: "silver", name: "Silver", points: 30 }),
-  Object.freeze({ id: "gold", name: "Gold", points: 50 }),
-  Object.freeze({ id: "platinum", name: "Platinum", points: 70 }),
-  Object.freeze({ id: "diamond", name: "Diamond", points: 90 }),
+  Object.freeze({ id: "silver", name: "Silver", points: 70 }),
+  Object.freeze({ id: "gold", name: "Gold", points: 90 }),
+  Object.freeze({ id: "platinum", name: "Platinum", points: 110 }),
+  Object.freeze({ id: "diamond", name: "Diamond", points: 130 }),
 ]);
 
 const round1 = (n) => Math.round(n * 10) / 10;

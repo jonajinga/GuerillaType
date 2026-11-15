@@ -114,6 +114,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **Q8, A.** Tiers are Bronze, Silver, Gold, Platinum and Diamond.
 - **Q9, A.** A tier is reached by fixed points, the same every season.
 - **Q10, A.** Nobody sees your rating and tier until a switch on Your public page is turned on.
+- **Owner, 15 November 2026, on slice (c):** tiers at world-class lines: Bronze with the first rated run, then Silver 70, Gold 90, Platinum 110 and Diamond 130, the same lines as the speed challenges' tiers. A season is a calendar quarter. A full rating needs ten texts; a missing one counts as zero.
 - **Owner, 15 November 2026:** the privacy page's accounts-on ceiling at 390 rises from 20.2 to 20.4 screens, for release 37's sentences on a quote's board, and nothing else.
 - **Deleting an account (owner, 14 November):** removes everything at once, closed seasons' entries included.
 - **Quote boards (owner, 14 November, evening, on the first build):** quotes with curly quotes or dashes, and book passages, get boards later, in a small release of their own; a quote's board returns up to 100 entries, as every other board does; Play on a quote's board opens the quote for anyone, signed out too, since only Submit needs an account.

@@ -208,8 +208,8 @@ describe("GET /rating", () => {
     expect(r.season).toBe(season);
     expect(r.current).toBe(true);
     expect(r.entries.map((e: any) => [e.rank, e.handle])).toEqual([[1, b.u.handle], [2, c.u.handle], [3, a.u.handle]]);
-    expect(r.entries[0].tier.name).toBe("Platinum");
-    expect(r.entries[1].tier.name).toBe("Gold");
+    expect(r.entries[0].tier.name).toBe("Silver");
+    expect(r.entries[1].tier.name).toBe("Bronze");
   });
 
   it("takes a season that has begun and refuses any other", async () => {
