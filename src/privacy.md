@@ -21,6 +21,7 @@ All of it:
 - Theme preference, keyboard layout selection.
 - The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
 - The keys that can delete the short links this browser made, if it made any.
+- The Mastodon server you share to, if you gave one.
 {%- if site.accounts.enabled %}
 - Whether Share without my name is on.{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.

@@ -527,7 +527,9 @@ let sE = await sheet(pageE);
 allText.push(sE.status, sE.shortNote);
 chk(/^Link copied\./.test(sE.status), "E. the sheet says the link was copied", sE.status);
 chk(sE.link === `127.0.0.1:${PORT}/s/${codeE}`, "E. and shows the short link it copied", sE.link);
-chk(/kept on this site until [A-Z][a-z]+ \d{1,2}, \d{4}\. Anyone with the link can open it\. It holds no account and no address\./.test(sE.shortNote), "E. it says the run is kept on this site, until when, and who can open it", sE.shortNote);
+/* One plain fact, under twelve words (release 41a, part 2): who can
+   open it, and until when. What is kept is on the privacy page. */
+chk(/^Anyone with the link can open it until [A-Z][a-z]+ \d{1,2}, \d{4}\.$/.test(sE.shortNote), "E. it says who can open the run, and until when", sE.shortNote);
 chk(sE.deleteVisible && !sE.runNote, "E. Delete this link is offered, and the long-link note is not shown", JSON.stringify({ d: sE.deleteVisible, n: sE.runNote }));
 await pageE.screenshot({ path: join(SHOTS, "gate-desktop-shared.png") }).catch(() => {});
 chk(posts.length === 1, "E. one request made the link", String(posts.length));
@@ -613,9 +615,12 @@ const wantEntries = (await codec.unpackLog({ r: new URLSearchParams(longF).get("
 chk(rp.ready && rp.entries === wantEntries, "F. the replay is ready, with every keystroke", `${rp.entries} of ${wantEntries}`);
 chk(rp.text === runE.target, "F. and the same text", JSON.stringify((rp.text || "").slice(0, 30)));
 chk(rp.ghost, "F. Type this test is offered");
-const foot = await pageF.textContent('[data-r="footnote"]');
-chk(/came by a short link, so it is kept on this site for up to a year/.test(foot) && !/never receive/.test(foot), "F. the footnote says the run is kept on this site, not that the site never saw it", foot.trim().slice(0, 80));
-allText.push(foot);
+/* The page's note on where the run is kept went in release 41a, part 2
+   (the owner, 15 November 2026); the privacy page keeps the fact. What
+   must hold is that nothing on the page still says the site never saw
+   a run it keeps. */
+const runWords = await pageF.evaluate(() => document.getElementById("tt-shared").innerText.replace(/\s+/g, " "));
+chk(!(await pageF.$('[data-r="footnote"]')) && !/never receive|in the address/.test(runWords), "F. the page says nothing about where the run is kept, and never that the site did not see it", runWords.slice(-80));
 {
   await pageF.click("#tt-type-this");
   await pageF.waitForFunction(() => window.__ttGhost.state && window.__ttGhost.state().ready, null, { timeout: 15000 }).catch(() => {});
@@ -639,7 +644,7 @@ await pageF.waitForTimeout(600);
 const clipF = await pageF.evaluate(() => navigator.clipboard.readText());
 const sF = await sheet(pageF);
 chk(clipF === clipE && posts.length === 0, "F. Share this hands on the same short link, and asks for nothing", `${clipF} (${posts.length})`);
-chk(/kept on this site for up to a year/.test(sF.shortNote) && !sF.deleteVisible, "F. the sheet says what the link is, and offers no Delete (this browser did not make it)", sF.shortNote);
+chk(sF.shortNote === "Anyone with the link can open it for up to a year." && !sF.deleteVisible, "F. the sheet says what the link is, and offers no Delete (this browser did not make it)", sF.shortNote);
 allText.push(sF.shortNote);
 chk(fErrors.length === 0, "F. nothing threw", fErrors.join(" | "));
 /* A link preview, asked the way a crawler asks. */
@@ -704,7 +709,7 @@ if (haveLine) {
   const s = await sheet(pageE);
   allText.push(s.status, s.runNote);
   chk(/^Link deleted\./.test(s.status) && !store.has(`run:${code}`), "G. Delete this link in the sheet deletes it, and says so", s.status);
-  chk(!s.link && !s.deleteVisible && /whole run travels in the link/.test(s.runNote), "G. the short link and its button go, and the sheet says the link now carries the whole run", s.runNote);
+  chk(!s.link && !s.deleteVisible && s.runNote === "Anyone with the link can see the whole run.", "G. the short link and its button go, and the sheet says anyone with the link sees the whole run", s.runNote);
   await pageE.click("#share-sheet [data-share-more]");
   await pageE.click("#share-sheet [data-share-copy]");
   await pageE.waitForTimeout(250);
@@ -736,7 +741,7 @@ console.log("\nH. a run of your own text never leaves the device");
   const carriers = reqE.slice(markH).filter((r) => r.body.includes("velvetmoose") || decodeURIComponent(r.url).includes("velvetmoose"));
   chk(carriers.length === 0, "H. and no request of any kind carried the text", carriers.map((r) => r.url.slice(0, 60)).join(" | "));
   const s = await sheet(pageE);
-  chk(/never reaches this site/.test(s.runNote) && !s.link && !s.shortNote, "H. the sheet says the text never reaches this site, and nothing about a short link", s.runNote);
+  chk(s.runNote === "Anyone with the link can read what you typed." && !s.link && !s.shortNote, "H. the sheet says anyone with the link can read the text, and nothing about a short link", s.runNote);
   allText.push(s.runNote);
   await pageE.keyboard.press("Escape");
   /* And from the stats page. */
@@ -795,7 +800,7 @@ for (const [label, setup, sends] of [
     chk(posts.length === 0 && carried.length === 0, `I. ${label}: the answer is no, and the run is sent nowhere`, `${posts.length} POSTs, ${carried.length} requests with the text`);
   }
   chk(/^Link copied\./.test(s.status) && !s.link && !s.shortNote && !s.deleteVisible, `I. ${label}: the sheet says it was copied, and nothing about a short link`, s.status);
-  chk(/whole run travels in the link/.test(s.runNote), `I. ${label}: and says the whole run is in the link`, s.runNote);
+  chk(s.runNote === "Anyone with the link can see the whole run.", `I. ${label}: and says anyone with the link sees the whole run`, s.runNote);
   const ls = await pageI.evaluate(() => localStorage.getItem("tt:short-links"));
   chk(ls === null, `I. ${label}: nothing is written to this browser`, String(ls));
   chk(errs.length === 0, `I. ${label}: nothing threw`, errs.join(" | "));

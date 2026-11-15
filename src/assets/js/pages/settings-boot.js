@@ -195,7 +195,7 @@ export async function mountSettings({ signal } = {}) {
     Analytics.prefToggled({ key: "settingsFile", value: "export" });
     /* Your own background picture is never in the file (profiles.js
        settingsFile, which says so in the file too). */
-    if ((getActive().preferences || {}).background === "own") toast("Settings saved to a file. Your own background picture is not in it: it stays in this browser.");
+    if ((getActive().preferences || {}).background === "own") toast("Settings saved to a file. Your own background picture is not in it.");
   });
   $("#settings-import-button").addEventListener("click", () => $("#settings-import").click());
   $("#settings-import").addEventListener("change", async (e) => {

@@ -134,8 +134,9 @@ const PROFILE_AND_DATA = {
       title: "Backup and transfer",
       sub: 'Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.',
       subAccounts: 'Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result, or sign in. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.',
-      footnote: "Everything stays on your device until you export it, or share a result.",
-      footnoteAccounts: "Everything stays on your device until you export it, or share a result, or sign in.",
+      /* No note (release 41a, part 2): where your data stays is on the
+         privacy page and in the guide. */
+      footnote: null,
       guide: "profile-and-data-settings",
       controls: {},
     },
@@ -880,7 +881,7 @@ const LOOK = {
       id: "background-address",
       title: null,
       sub: null,
-      footnote: "Your browser loads the picture from that site on every page, so that site sees your IP address and when you visit.",
+      footnote: "That site sees your IP address on every page.",
       controls: {},
     },
     {
@@ -1009,7 +1010,7 @@ const TEXT_AND_CURSOR = {
       page: "font-page",
       title: null,
       sub: null,
-      footnote: "Only the font you pick is downloaded. A font file of yours stays in this browser.",
+      footnote: "Only the font you pick is downloaded.",
       guide: "text-and-cursor-settings",
       controls: {
         "pref-typingFont": {
@@ -1979,7 +1980,7 @@ const PRIVACY = {
       title: null,
       sub: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device. What is not: no cookies of any kind, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
       subAccounts: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device, and in your account too if you sign in. What is not: no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else), no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
-      footnote: "This site sets no cookie for tracking, shows no ads, and sells or shares nothing.",
+      footnote: "No tracking cookie, no ads, and nothing sold or shared.",
       guide: "privacy-settings",
       controls: {
         "pref-countVisits": {

@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 41a, part 2: fewer words about privacy (2026-11-15)
+
+- The site already keeps far less than most, and people come to type, not to read about privacy. On the site's screens, privacy now comes down to one plain fact, under twelve words, and only where you must act or could lose something. Everything else stays on the privacy page and in the guide.
+- A shared run's page no longer says what the link carries or that this site never receives it, and the line under its heading gives only the keystrokes. A run opened from a short link no longer says where it is kept.
+- The share sheet says who can open the link, in one line: "Anyone with the link can read what you typed", or "can open it until" a date for a short link. The picture of a run of your own text says it includes your text.
+- Shorter: the Stats Share button's tip, Export CSV's tip, Submit on a ranked run and on a quote's card, the leaderboards' Report note, the rating's notes, the contact form's note, the font and background-address notes in Settings, and the Privacy note in Settings.
+- Gone: Backup and transfer's note in Settings, the Wikipedia page's line on how articles are fetched, "Private" and "Kept here" in the help of Groups, Books together, Inbox, People, Friends and Passkeys (the inbox keeps "Blocking someone deletes everything between you"), "Only you can see your notes" in a highlight's note, "it is kept in this browser" when Share asks for your Mastodon server, "Kept in this browser" under Your picture without accounts, and how long a public page's places are kept. The privacy page gains the one fact it lacked: the Mastodon server you share to is kept in this browser.
+
 ## Release 41d: the owner's look-round (2026-11-15)
 
 - Leaderboards: Remove my entries is no longer on the page. It is under More, the three dots beside the information button, signed in only, with the same confirmation.
