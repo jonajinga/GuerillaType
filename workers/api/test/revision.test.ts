@@ -101,8 +101,11 @@ describe("the unchanged manifest", () => {
     const counted = countingEnv();
     const r = await (await fetchWith(counted.env, "/sync", h)).json<any>();
     expect(r.profiles).toHaveLength(1);
-    expect(counted.prepared).toHaveLength(4);
-    expect(counted.prepared[3]).toMatch(/SELECT sync_rev FROM users/);
+    /* The session, then one batch: the profiles' copies, the tombstones,
+       the three kinds of thing the account keeps beside them (release
+       41c), and the revision, last. */
+    expect(counted.prepared).toHaveLength(7);
+    expect(counted.prepared[6]).toMatch(/SELECT sync_rev FROM users/);
   });
 
   it("a revision that is not current, or none, gets the whole manifest", async () => {
@@ -119,7 +122,7 @@ describe("the unchanged manifest", () => {
     const { h, u } = await signIn();
     expect(await dbRev(u.id)).toBe("");
     const m = await manifest(h, "");
-    expect(m).toEqual({ profiles: [], deleted: [], rev: "" });
+    expect(m).toEqual({ profiles: [], deleted: [], keep: { devices: [], texts: [], replays: [] }, rev: "" });
   });
 
   it("is a simple cross-origin GET: no custom header, and the answer carries CORS", async () => {

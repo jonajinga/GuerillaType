@@ -44,8 +44,10 @@ export function mountTogether() {
 
   function row(b, title) {
     const li = document.createElement("li");
-    li.className = "glist__row together__row";
+    li.className = "glist__row together__row person";
     li.dataset.id = b.id;
+    /* The friend's picture, always (release 41b). */
+    li.append(discNode(b.with, "", b.pic));
     const what = document.createElement("a");
     what.className = "glist__label";
     what.href = `/library/${encodeURIComponent(b.book)}/`;
@@ -74,12 +76,12 @@ export function mountTogether() {
     return li;
   }
 
-  function sheetRow(ul, label, onClick, handle) {
+  function sheetRow(ul, label, onClick, handle, pic) {
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
     b.className = "glist__row" + (handle ? " person" : "");
-    if (handle) b.append(discNode(handle));
+    if (handle) b.append(discNode(handle, "", pic));
     const l = document.createElement(handle ? "span" : "i");
     l.className = "glist__label";
     l.textContent = label;
@@ -126,7 +128,7 @@ export function mountTogether() {
           say(`Asked ${f.handle}. It begins when they join.`);
           load(getAccount());
         } catch (e) { fail(e); }
-      }, f.handle);
+      }, f.handle, f.pic);
     }
     if (!friends.length) sheetEmpty(friendList, "No friends yet. A friend is someone you follow who follows you back.");
     friendSheet.showModal();

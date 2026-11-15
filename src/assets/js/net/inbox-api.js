@@ -33,8 +33,11 @@ export const tellRace = ({ to, wpm, acc, theirs }) =>
 export const sendPhrase = (to, phrase) => apiFetch("/inbox/phrase", { method: "POST", body: JSON.stringify({ to, phrase }) });
 /* POST /inbox/run { to, q, f } -> { ok } */
 export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST", body: JSON.stringify({ to, q, f }) });
-/* POST /duels { to } -> { id, board, seed, endsAt } */
-export const startDuel = (to) => apiFetch("/duels", { method: "POST", body: JSON.stringify({ to }) });
+/* POST /duels { to, board? } -> { id, board, seed, endsAt }. `board`, a
+   quote's own board, makes it a duel on that quote (release 41b, Duel on
+   this text); without it the service picks a fresh text. */
+export const startDuel = (to, board) =>
+  apiFetch("/duels", { method: "POST", body: JSON.stringify(board ? { to, board } : { to }) });
 /* GET /duels/:id -> the duel */
 export const getDuel = (id) => apiFetch(`/duels/${enc(id)}`, { quiet: true });
 /* POST /duels/:id/run { log } -> the duel, with your numbers */

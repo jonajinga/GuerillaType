@@ -37,6 +37,7 @@ import { bookPlace } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
+import { deviceOnlyTexts } from "../sync/keep-marks.js";
 /* Your word lists, the section above the saved texts. */
 import "./word-lists-ui.js";
 
@@ -1276,7 +1277,7 @@ function timeText(it, count, resuming) {
   return ` · <span class="saved-item__time">${typeTime(chars, wpm, left)}</span>`;
 }
 
-function savedItemHtml(it) {
+function savedItemHtml(it, here) {
   const count = segCountOf(it);
   const seg = Math.min(it.lastSeg | 0, Math.max(0, count - 1));
   const resuming = (it.lastSeg | 0) > 0 && count > 1;
@@ -1295,7 +1296,9 @@ function savedItemHtml(it) {
         <h3 class="saved-item__title">${title}</h3>
         <p class="saved-item__tags"><span class="saved-item__size">${(it.bytes / 1024).toFixed(1)} KB</span>${
         it.forLesson ? '<span class="saved-item__pin">Pinned as lesson</span>' : ""
-      }${it.sample ? '<span class="saved-item__sample">Sample</span>' : ""}</p>
+      }${it.sample ? '<span class="saved-item__sample">Sample</span>' : ""}${
+        here && here.has(it.id) ? '<span class="saved-item__here">On this device only</span>' : ""
+      }</p>
       </div>
       <div class="saved-item__rename" id="rename-${it.id}" hidden>
         <label class="visually-hidden" for="rename-field-${it.id}">New title for ${title}</label>
@@ -1406,13 +1409,28 @@ function togglePlayForm(id, btn) {
   });
 }
 
+/* What the list shows, to tell whether a sync changed it. */
+let drawnSig = "";
+const listSig = (saved, here) => JSON.stringify(saved.map((it) => [it.id, it.title, !!it.forLesson, here.has(it.id)]));
+/* A sync can bring a text from another device, delete one, or mark one
+   as kept here: the list is drawn again, unless a title is being edited. */
+window.addEventListener("gt:synced", () => {
+  if (listSig(listSaved(), deviceOnlyTexts()) === drawnSig) return;
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".saved-item__rename")) return;
+  render();
+});
+
 function render() {
   const saved = listSaved();
   if (!saved.length) {
     list.innerHTML = '<div class="stats-empty">No saved texts yet.</div>';
     return;
   }
-  list.innerHTML = saved.map(savedItemHtml).join("");
+  /* Signed in, a text the account keeps on this device only is marked
+     so (release 41c, 41c.2; sync/keep-marks.js). */
+  const here = deviceOnlyTexts();
+  drawnSig = listSig(saved, here);
+  list.innerHTML = saved.map((it) => savedItemHtml(it, here)).join("");
   saved.forEach((it) => { refineResume(it.id); });
   list.querySelectorAll('[data-action="delete"]').forEach((b) => {
     b.addEventListener("click", async () => {

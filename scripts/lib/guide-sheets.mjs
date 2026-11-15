@@ -1,0 +1,227 @@
+/* The information sheets (release 41a, "Help in place"; plans/boards.md,
+   41a.1 and 41a.2, the owner's answers of 15 November 2026).
+
+   Every information button (components/info-button.css) is a link to
+   its section of the guide, so it goes there with scripts off. With
+   scripts on it opens a sheet on the page instead (util/opens.js): a
+   bottom sheet on a phone, the site's dialog on a wider screen. The
+   sheet holds the section's title, its opening paragraph, More in the
+   guide (the same link, in the same tab) and Close.
+
+   The opening paragraph is taken from the built guide when the site is
+   built, so the guide stays the one source of the words. The build
+   (eleventy.config.js, eleventy.after) reads _site/guide/index.html and,
+   in every page it wrote that has an information button, gives each
+   button the sheet it opens, written at the end of the page's <main>
+   (so the copy of Settings or Stats that opens over another page,
+   panels.js, carries its sheets with it). A page that writes a sheet of
+   its own (the You pages' terms, a word list's About) names it on its
+   button with data-opens, and is left alone.
+
+   What counts as a section's opening: the first thing after its heading
+   (or, for a closed section, <details id>, after its <summary>) must be
+   a paragraph, with at most a closed section's own <summary> on the way,
+   as under each game's heading. That paragraph is the sheet's words,
+   with its links made plain text (the sheet's one way on is More in the
+   guide) and its ids left out (they belong to the guide). It must be one
+   to three sentences. A section that opens any other way (a list, a
+   table, a paragraph of four sentences) fails the build, naming the
+   section: write a short paragraph at its top, in the guide.
+
+   The markup is written here once, by sheet(), for the build and for
+   the {% infoSheet %} shortcode the templates use; scripts/check-info-
+   sheets.mjs holds both to it.
+
+   The pages are this site's own markup, minified (optional end tags
+   such as </p> left out, attributes unquoted where they can be), so a
+   small reader of tags is enough. */
+
+/* A start tag, an end tag or a comment, with the attributes kept whole
+   even where a quoted value holds a ">". */
+const TOKEN = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+
+/* A start tag of one of these ends an open paragraph, as in a browser. */
+const BLOCK = new Set(["address", "article", "aside", "blockquote", "details", "dialog", "div", "dl", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li", "main", "menu", "nav", "ol", "p", "pre", "section", "summary", "table", "ul"]);
+/* End tags that may sit inside a paragraph; any other ends it. */
+const INLINE = new Set(["a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "kbd", "label", "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var"]);
+
+export const MAX_SENTENCES = 3;
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+const idPattern = (id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const plain = (html) => html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+
+/* The sentences of a paragraph's words: each ends with a period, a
+   question mark or an exclamation mark, before a space or the end. */
+export function sentences(html) {
+  const words = plain(html).replace(/&[a-z#0-9]+;/gi, "x");
+  return (words.match(/[.?!]["”’')]*(?=\s|$)/g) || []).length;
+}
+
+/* The element whose id is `id`: where its start tag begins and ends,
+   and its name. */
+function elementWithId(html, id) {
+  const re = new RegExp(`<([a-zA-Z][\\w-]*)\\b((?:[^>"']|"[^"]*"|'[^']*')*?\\sid=(?:"${idPattern(id)}"|'${idPattern(id)}'|${idPattern(id)}(?=[\\s/>]))(?:[^>"']|"[^"]*"|'[^']*')*)>`, "g");
+  const m = re.exec(html);
+  if (!m) return null;
+  return { tag: m[1].toLowerCase(), start: m.index, end: m.index + m[0].length };
+}
+
+/* From `at`, the next tag or comment, and whether only white space came
+   before it. */
+function nextToken(html, at) {
+  TOKEN.lastIndex = at;
+  const m = TOKEN.exec(html);
+  if (!m) return null;
+  return {
+    start: m.index, end: TOKEN.lastIndex, comment: m[0].startsWith("<!--"),
+    close: m[1] === "/", tag: (m[2] || "").toLowerCase(), raw: m[0],
+    clear: /^\s*$/.test(html.slice(at, m.index)),
+  };
+}
+
+/* The end of the element whose start tag ends at `at`: where its end
+   tag begins, and where it ends. */
+function endOf(html, tag, at) {
+  const re = new RegExp(`</${tag}\\s*>`, "gi");
+  re.lastIndex = at;
+  const m = re.exec(html);
+  return m ? { start: m.index, end: re.lastIndex } : null;
+}
+
+/* The section of the built guide that `/guide/#id` opens: its title and
+   the HTML of its opening paragraph, ready for a sheet. Or, where it
+   cannot make one, { problem } in words for the build to print. */
+export function guideSection(html, id) {
+  const el = elementWithId(html, id);
+  if (!el) return { problem: `the guide has no element with the id "${id}"` };
+  let title, at;
+  if (/^h[2-4]$/.test(el.tag)) {
+    const end = endOf(html, el.tag, el.end);
+    if (!end) return { problem: `the heading #${id} has no end` };
+    title = plain(html.slice(el.end, end.start));
+    at = end.end;
+  } else if (el.tag === "details") {
+    const t = nextToken(html, el.end);
+    if (!t || !t.clear || t.tag !== "summary" || t.close) return { problem: `the closed section #${id} does not begin with its <summary>` };
+    const end = endOf(html, "summary", t.end);
+    title = plain(html.slice(t.end, end ? end.start : t.end));
+    at = end ? end.end : t.end;
+  } else {
+    return { problem: `#${id} is a <${el.tag}>, not a heading or a closed section` };
+  }
+  if (!title) return { problem: `#${id} has no words in its title` };
+
+  /* Up to the paragraph: white space, comments, and a closed section's
+     own start and summary (each game's How to play). */
+  let start = -1;
+  for (let guard = 0; guard < 8; guard++) {
+    const t = nextToken(html, at);
+    if (!t || !t.clear) return { problem: `#${id} opens with words outside a paragraph` };
+    if (t.comment) { at = t.end; continue; }
+    if (!t.close && t.tag === "details") {
+      const s = nextToken(html, t.end);
+      if (!s || !s.clear || s.tag !== "summary" || s.close) return { problem: `a closed section under #${id} has no <summary>` };
+      const end = endOf(html, "summary", s.end);
+      at = end ? end.end : s.end;
+      continue;
+    }
+    if (!t.close && t.tag === "p") { start = t.end; break; }
+    return { problem: `#${id} opens with ${t.close ? "the end of" : "a"} <${t.tag}>, not a paragraph` };
+  }
+  if (start < 0) return { problem: `#${id} has no opening paragraph` };
+
+  /* The paragraph ends at </p>, or where a browser would end it. */
+  let stop = html.length, svg = 0;
+  for (let p = start; ;) {
+    const t = nextToken(html, p);
+    if (!t) break;
+    p = t.end;
+    if (t.comment) continue;
+    if (t.tag === "svg") { svg += t.close ? -1 : (/\/\s*>$/.test(t.raw) ? 0 : 1); continue; }
+    if (svg > 0) continue;
+    if (t.close ? (t.tag === "p" || !INLINE.has(t.tag)) : BLOCK.has(t.tag)) { stop = t.start; break; }
+  }
+  const text = html.slice(start, stop).trim()
+    /* A link's words stay; the sheet's one way on is More in the guide. */
+    .replace(/<\/?a\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi, "")
+    /* Ids belong to the guide, not to the page the sheet is on. */
+    .replace(/(<[a-zA-Z][\w-]*\b(?:[^>"']|"[^"]*"|'[^']*')*?)\s+id=(?:"[^"]*"|'[^']*'|[^\s>]+)/g, "$1");
+  if (!plain(text)) return { problem: `the opening paragraph of #${id} is empty` };
+  if (/:\s*$/.test(plain(text))) return { problem: `the opening paragraph of #${id} leads into a list, so it says too little alone. Write a short paragraph at the top of the section, in the guide` };
+  const n = sentences(text);
+  if (n > MAX_SENTENCES) return { problem: `the opening paragraph of #${id} has ${n} sentences; a sheet takes one to ${MAX_SENTENCES}. Write a short paragraph at the top of the section, in the guide` };
+  return { title, text: `<p>${text}</p>` };
+}
+
+/* One sheet. `id` names the dialog (its title is `${id}-title`),
+   `guide` the section of the guide that More in the guide opens,
+   `title` and `body` are HTML, `chevron` the drawing at the end of the
+   row (the Lucide chevron-right, as inlineSvg writes it). `fromGuide`
+   marks the words as the guide's own, which the calm gate counts as
+   content, as it does the guide's body (plans/quiet.md, section 5). */
+export function sheet({ id, guide, title, body, chevron, fromGuide = false }) {
+  return `<dialog class="dialog info-sheet" id="${esc(id)}" data-guide="${esc(guide)}" aria-labelledby="${esc(id)}-title">`
+    + `<div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>`
+    + `<div class="dialog__body info-sheet__body">`
+    + `<h2 class="dialog__title info-sheet__title" id="${esc(id)}-title">${title}</h2>`
+    + `<div class="info-sheet__text"${fromGuide ? " data-calm-content" : ""}>${body}</div>`
+    + `<div class="glist__rows info-sheet__more"><a class="glist__row" href="/guide/#${esc(guide)}"><span class="glist__label">More in the guide</span><span class="glist__chevron" aria-hidden="true">${chevron}</span></a></div>`
+    + `<button type="button" class="btn btn--block info-sheet__close" data-closes>Close</button>`
+    + `</div></dialog>`;
+}
+
+/* The id of the sheet a page gives `/guide/#guide`. Settings and Stats
+   also open over other pages (panels.js), so the page's first folder
+   leads the id and two pages never share one. */
+export function sheetId(url, guide) {
+  const key = String(url || "/").split("/").filter(Boolean)[0] || "home";
+  return `${key.replace(/[^\w-]/g, "")}-info-${guide}`;
+}
+
+const INFO_LINK = /<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const attr = (attrs, name) => {
+  const m = new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`).exec(attrs);
+  return m ? (m[1] ?? m[2] ?? m[3]) : null;
+};
+const isInfo = (attrs) => /(?:^|\s)info-btn(?:\s|$)/.test(attr(attrs, "class") || "");
+
+/* A page's information buttons that lead into the guide and open no
+   sheet of the page's own: [{ guide }], in page order. */
+export function guideButtons(page) {
+  const out = [];
+  for (const m of page.matchAll(INFO_LINK)) {
+    const a = m[1];
+    if (!isInfo(a) || attr(a, "data-opens")) continue;
+    const href = attr(a, "href") || "";
+    const hm = /^\/guide\/#([\w-]+)$/.exec(href);
+    if (hm) out.push({ guide: hm[1] });
+  }
+  return out;
+}
+
+/* The page with a sheet for each information button that leads into the
+   guide: each button names its sheet (data-opens), and the sheets close
+   the page's <main>. `section(id)` is guideSection over the built guide.
+   Returns { html, made: [guide ids], problems: [words] }. */
+export function fillPage(page, url, section, chevron) {
+  const wanted = [...new Set(guideButtons(page).map((b) => b.guide))];
+  if (!wanted.length) return { html: page, made: [], problems: [] };
+  const problems = [];
+  const sheets = [];
+  for (const guide of wanted) {
+    const s = section(guide);
+    if (s.problem) { problems.push(s.problem); continue; }
+    sheets.push(sheet({ id: sheetId(url, guide), guide, title: s.title, body: s.text, chevron, fromGuide: true }));
+  }
+  let html = page.replace(INFO_LINK, (tag, a) => {
+    if (!isInfo(a) || attr(a, "data-opens")) return tag;
+    const hm = /^\/guide\/#([\w-]+)$/.exec(attr(a, "href") || "");
+    if (!hm || !wanted.includes(hm[1])) return tag;
+    return `<a${a} data-opens="${sheetId(url, hm[1])}" aria-haspopup="dialog">`;
+  });
+  const end = html.lastIndexOf("</main>");
+  if (end < 0) problems.push("the page has no <main> to hold its sheets");
+  else html = html.slice(0, end) + sheets.join("") + html.slice(end);
+  return { html, made: wanted, problems };
+}

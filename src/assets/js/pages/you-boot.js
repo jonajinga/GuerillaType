@@ -10,12 +10,8 @@
       help, and a row opens its picker (util/opens.js).
    2. The account's own pages are wired by pages/account-panel.js, which
       mounts whichever parts the page holds.
-   3. The header on /menu/you/: the disc with your picture or the
-      handle's first letter,
-      the handle, and this browser's level and streak. Signed out the
-      header is not shown (the page's CSS reads html[data-signed-in]),
-      so nothing here asks the account service anything: the handle is
-      the one the session cache already holds.
+   3. Under the head of /menu/you/ (pages/you-head.js, in both builds
+      since release 41b), the line for a study partner, signed in.
    4. Signed in from the first frame (the owner's look-round of 15
       November 2026): the You pages show their signed-in part from the
       first paint (components/social.css, html[data-signed-in]), and
@@ -27,13 +23,8 @@
       the answer is kept, for this account and this browser, for next
       time. Signing out deletes it (auth/session.js). */
 
-import { getAccount, onAccountChange, bootAccount } from "../account.js";
+import { getAccount, bootAccount, onAccountChange } from "../account.js";
 import { readSession } from "../auth/session.js";
-import { getActive } from "../profiles.js";
-import { mainTrack } from "../engine/skill-summary.js";
-import { currentStreak } from "../engine/public-summary.js";
-import { fillDisc } from "../social/person.js";
-import { myPicture, PICTURE_EVENT } from "../social/my-picture.js";
 import { wireOpens } from "../util/opens.js";
 
 /* ---- dialogs ---- */
@@ -108,34 +99,11 @@ if (document.querySelector('[data-you-page="books"]')) {
 if (document.querySelector('[data-you-page="friends"]') && document.querySelector("#friends-feed")) {
   import("./feed-page.js").then((m) => m.mountFeed()).catch((err) => console.warn("[boot] feed", err));
 }
-/* ---- the You page's header ---- */
+/* ---- the You page's header ----
+   The head itself is pages/you-head.js, in both builds (release 41b);
+   here, with accounts, only the line under it for a study partner. */
 const head = document.querySelector("[data-you-head]");
 if (head) {
-  const paint = () => {
-    /* The session cache names the person before account.js has read it. */
-    const s = getAccount() || readSession();
-    const handle = (s && s.user && s.user.handle) || "";
-    fillDisc(head.querySelector("[data-you-disc]"), handle, myPicture());
-    head.querySelector("[data-you-handle]").textContent = handle;
-    /* The level of the track used most lately and the streak as of
-       today, as the Stats row's line counts them (nav.js). */
-    const p = getActive();
-    const tid = p && mainTrack(p);
-    const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
-    const streak = p ? currentStreak(p) : 0;
-    const bits = [];
-    if (cur && cur.l >= 1) bits.push(`Level ${cur.l.toLocaleString()}`);
-    if (streak > 0) bits.push(`${streak.toLocaleString()}-day streak`);
-    const sub = head.querySelector("[data-you-sub]");
-    sub.textContent = bits.join(" · ");
-    sub.hidden = !bits.length;
-  };
-  paint();
-  onAccountChange(paint);
-  window.addEventListener("gt:profiles-saved", paint);
-  window.addEventListener(PICTURE_EVENT, paint);
-  bootAccount().then(paint);
-
   /* Your study partner, the line under the header (release 39, F9). */
   const line = document.getElementById("you-partner");
   if (line) {

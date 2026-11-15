@@ -181,7 +181,19 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fu
     /* The seven booleans that change what a keystroke MEANS. Without
        them the same keys against the same text paint a different
        screen -- which is the whole reason the bitmask travels. */
-    freedom: !prefs.stopOnError,
+    /* stopOnError comes in two forms: true or false from a link's bit
+       mask (codec.js prefsFromMask), and "off", "word" or "letter" from
+       a profile's settings, as the race on /r/ passes its own. Read
+       both the way codec.js prefOn does. Reading "off" as on, as this
+       line once did, replayed a raced run with stop on error: the
+       replay stuck at the first uncorrected mistake, and the word by
+       word comparison counted only the words before it (the owner's
+       report of 15 November 2026). Word mode and delete on error ride
+       through as the engine takes them, for a run whose settings are
+       known in full; a link carries neither, and leaves them off. */
+    freedom: !(prefs.stopOnError === true || prefs.stopOnError === "letter"),
+    stopOnError: prefs.stopOnError === "word" ? "word" : undefined,
+    deleteOnError: typeof prefs.deleteOnError === "string" ? prefs.deleteOnError : "off",
     spaceSkipsWords: !!prefs.spaceSkipsWords,
     forgiveErrors: !!prefs.forgiveErrors,
     ignoreCapitalization: !!prefs.ignoreCapitalization,

@@ -44,12 +44,14 @@
         same account with no name asked; removing one asks for the typed
         word. The account service's own tests (workers/api/test/
         passkey.test.ts) cover what it verifies and refuses.
-     I. The sync part of the card, against an imitation of the API: the
-        questions keep keyboard focus while sync runs and when answered,
-        a question about a deleted profile goes, the status line does
-        not say "up to date" over a waiting question, Sign out leaves
-        focus on the card, and a sync module that cannot be fetched is
-        said so, with Sync now trying again.
+     I. The sync part of the card, against an imitation of the API:
+        each profile joins the account at sign-in and is listed under
+        Profiles in your account with a switch (release 41c, 41c.1); a
+        switch keeps keyboard focus while sync runs and when turned off
+        by keyboard, which keeps the profile on the device only; a
+        deleted profile's row goes; Sign out leaves focus on the card;
+        and a sync module that cannot be fetched is said so, with Sync
+        now trying again.
 
    OAuth with Google and GitHub cannot be driven from here without their
    consent screens; the state handling and the callback are covered by
@@ -123,7 +125,9 @@ if (!API) {
     const html = await fetchText(p);
     chk(html.length > 500, `${p} was fetched`, `${html.length} bytes`);
     chk(!/gt-api/i.test(html), `${p} carries no API tag`);
-    chk(!/account-card|data-account-line|data-account-root|data-you-head|signin-google|account-panel|you-boot/i.test(html), `${p} carries no account markup`);
+    /* The You page's head is in both builds since release 41b (41b.4):
+       your picture, level and streak, from this browser alone. */
+    chk(!/account-card|data-account-line|data-account-root|signin-google|account-panel|you-boot|you-partner/i.test(html), `${p} carries no account markup`);
   }
   for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/page/", "/groups/"]) {
     chk((await fetch(B + p)).status === 404, `${p} is not built`);
@@ -533,7 +537,7 @@ try {
   await ctx.close();
 
   /* ---- I ---- */
-  console.log("\n## I. The sync part of the card, from the keyboard (an imitation API, so the questions can be set up)");
+  console.log("\n## I. Profiles in your account, from the keyboard (an imitation API, so the profiles can be set up)");
   {
     const mock = await browser.newContext({ serviceWorkers: "block" });
     const mp = await mock.newPage();
@@ -541,10 +545,12 @@ try {
     mp.on("pageerror", (e) => mErrors.push(String(e)));
     const USER = { id: "u-mock", handle: "MockHandle123", email: "mock@example.com", providers: ["email"] };
     const cors = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true", "Content-Type": "application/json" };
+    const mockCalls = [];
     await mock.route((u) => u.origin === apiUrl.origin, async (route) => {
       const r = route.request();
       const path = new URL(r.url()).pathname;
       if (r.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+      mockCalls.push(`${r.method()} ${r.url().slice(apiUrl.origin.length)}`);
       const ok = (o) => route.fulfill({ status: 200, headers: cors, body: JSON.stringify(o) });
       if (path === "/auth/me") return ok({ user: USER, expiresAt: new Date(Date.now() + 86400000).toISOString() });
       if (path === "/sync" && r.method() === "GET") return ok({ profiles: [], deleted: [], rev: "" });
@@ -556,9 +562,9 @@ try {
       if (path === "/auth/logout") return ok({ ok: true });
       return route.fulfill({ status: 404, headers: cors, body: "{}" });
     });
-    // Two profiles with work in them, never in this account: two questions.
-    // A visit stores no profile until the first save, so the page's
-    // Default is stored first, as any first save would.
+    // Two profiles with work in them, never in this account. A visit
+    // stores no profile until the first save, so the page's Default is
+    // stored first, as any first save would.
     await mp.goto(B + "/you/account/", { waitUntil: "load" });
     await storeDefault(mp);
     await mp.evaluate((user) => {
@@ -568,49 +574,55 @@ try {
       localStorage.setItem("tt:profiles", JSON.stringify([worked(ps[0], "Home"), worked(second, "Work")]));
       localStorage.setItem("tt:session.v1", JSON.stringify({ user, expiresAt: new Date(Date.now() + 86400000).toISOString(), lastVerifiedAt: new Date().toISOString() }));
     }, USER);
-    const asks = () => mp.evaluate(() => [...document.querySelectorAll("#sync-asks li")].map((li) => li.textContent.trim()));
+    const rows = () => mp.evaluate(() => [...document.querySelectorAll("#sync-profiles li")].map((li) => ({ id: li.dataset.id, text: li.textContent.trim(), on: li.querySelector("input").checked })));
     const focusIs = () => mp.evaluate(() => {
       const a = document.activeElement;
       if (!a || a === document.body) return "body";
-      const li = a.closest && a.closest("#sync-asks li");
-      return (a.id ? "#" + a.id : a.tagName.toLowerCase()) + (li ? ` in ${li.dataset.id}` : "") + ` "${a.textContent.trim()}"`;
+      const li = a.closest && a.closest("#sync-profiles li");
+      return (a.id ? "#" + a.id : a.tagName.toLowerCase()) + (li ? ` in ${li.dataset.id}` : "") + ` "${(a.getAttribute("aria-label") || a.textContent).trim()}"`;
     });
     const settle = async () => {
       await mp.waitForFunction(() => !/Syncing|Checking/.test(document.getElementById("sync-status").textContent), null, { timeout: 10000 }).catch(() => {});
       await mp.waitForTimeout(300);
     };
     await mp.goto(B + "/you/account/", { waitUntil: "load" });
-    await mp.waitForFunction(() => document.querySelectorAll("#sync-asks li").length === 2, null, { timeout: 10000 }).catch(() => {});
+    await mp.waitForFunction(() => document.querySelectorAll("#sync-profiles li").length === 2, null, { timeout: 10000 }).catch(() => {});
     await settle();
-    chk((await asks()).length === 2, "both profiles are asked about", JSON.stringify(await asks()));
+    let r = await rows();
+    chk(r.length === 2 && r.every((x) => x.on) && await mp.evaluate(() => !document.getElementById("sync-profiles-group").hidden), "both profiles are listed under Profiles in your account, switched on", JSON.stringify(r));
     const status = await mp.evaluate(() => document.getElementById("sync-status").textContent);
-    chk(!/up to date/i.test(status) && /waiting for your answer/.test(status), "and the status line does not call that 'up to date'", status);
+    chk(/2 uploaded/.test(status) && mockCalls.filter((c) => c.startsWith("PUT /sync/")).length === 2, "both joined the account at sign-in, unasked", status + " | " + mockCalls.filter((c) => /sync/.test(c)).join(", "));
+    chk(await mp.evaluate(() => [...document.querySelectorAll("#sync-profiles input")].every((i) => !i.disabled && i.getAttribute("aria-label") && i.closest("label"))), "each switch is a labeled checkbox inside its row's label");
 
-    // A keyboard user is on a question when the sync state changes.
-    await mp.focus("#sync-asks li:nth-child(2) button");
+    // A keyboard user is on a switch when the sync state changes.
+    await mp.focus("#sync-profiles li:nth-child(2) input");
     const before = await focusIs();
     await mp.evaluate(() => document.getElementById("sync-now").click());
     await settle();
-    chk((await focusIs()) === before && before !== "body", "a sync running underneath does not take the focus off the question", `${before} -> ${await focusIs()}`);
+    chk((await focusIs()) === before && before !== "body", "a sync running underneath does not take the focus off the switch", `${before} -> ${await focusIs()}`);
 
-    // Answering by keyboard: focus stays with that profile's row.
-    await mp.focus("#sync-asks li:nth-child(1) button:nth-child(2)");
-    const firstId = await mp.evaluate(() => document.querySelector("#sync-asks li").dataset.id);
-    await mp.keyboard.press("Enter");
+    // Switching one off by keyboard: it says so, and focus stays with it.
+    await mp.focus("#sync-profiles li:nth-child(1) input");
+    const firstId = await mp.evaluate(() => document.querySelector("#sync-profiles li").dataset.id);
+    await mp.keyboard.press("Space");
     await settle();
-    const after = await focusIs();
-    chk(after.includes(`in ${firstId}`) && /Add it to my account/.test(after), "after 'Keep it on this device only', focus is on that profile's new row, not lost", after);
+    r = await rows();
+    const one = r.find((x) => x.id === firstId);
+    chk(!!one && !one.on && /On this device only/.test(one.text), "Space turns it off, and its row says On this device only", JSON.stringify(one));
+    chk((await focusIs()).includes(`in ${firstId}`), "focus stays on that profile's switch", await focusIs());
+    chk(await mp.evaluate((id) => JSON.parse(localStorage.getItem("tt:profiles")).find((p) => p.id === id).sync.mode === "local", firstId), "the profile is kept on this device only");
+    chk(mockCalls.some((c) => c.startsWith(`DELETE /sync/${firstId}?`) && /kept=1/.test(c)), "and it leaves the account, kept rather than deleted", mockCalls.filter((c) => c.startsWith("DELETE")).join(", "));
 
-    // The other question's profile is deleted elsewhere on the page.
-    const otherId = "0f0f0f0f-0000-4000-8000-000000000002";   // "Work", still a question
+    // The other profile is deleted elsewhere on the page.
+    const otherId = "0f0f0f0f-0000-4000-8000-000000000002";   // "Work"
     await mp.evaluate(async (id) => {
       const ps = JSON.parse(localStorage.getItem("tt:profiles")).filter((p) => p.id !== id);
       localStorage.setItem("tt:profiles", JSON.stringify(ps));
       window.dispatchEvent(new CustomEvent("gt:profile-deleted", { detail: { id } }));
     }, otherId);
     await mp.waitForTimeout(200);
-    const left = await asks();
-    chk(left.length === 1 && !left.some((t) => t.startsWith("Work ")), "a question about a profile that has been deleted is taken away, not left with buttons that do nothing", JSON.stringify(left));
+    r = await rows();
+    chk(r.length === 1 && r[0].id !== otherId, "a profile deleted elsewhere on the page is taken off the list", JSON.stringify(r));
 
     // Signing out from the keyboard leaves focus on the card.
     await mp.focus("#signout");
@@ -631,7 +643,7 @@ try {
     await mp.waitForTimeout(800);
     await settle();
     const retried = await mp.evaluate(() => document.getElementById("sync-status").textContent);
-    chk(!/could not start/.test(retried) && /Synced|waiting/.test(retried), "and Sync now reloads the page, which tries again", retried);
+    chk(!/could not start/.test(retried) && /Synced/.test(retried), "and Sync now reloads the page, which tries again", retried);
     chk(mErrors.length === 0, "no uncaught page errors", mErrors.slice(0, 2).join(" | "));
     await mock.close();
   }

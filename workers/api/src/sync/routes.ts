@@ -38,8 +38,10 @@ import type { Env } from "../env.js";
    account (SYNC_LIMIT in wrangler.jsonc). */
 
 const MAX_BLOB_BYTES = 8 * 1024 * 1024;
-/* Real profile blobs are gzipped JSON in the tens of kilobytes. */
-const MAX_ACCOUNT_BYTES = 32 * 1024 * 1024;
+/* Real profile blobs are gzipped JSON in the tens of kilobytes. Counts
+   everything the account holds: its profiles' copies, and the things it
+   keeps beside them (sync/keep.ts). */
+export const MAX_ACCOUNT_BYTES = 32 * 1024 * 1024;
 const MAX_PROFILES = 50;
 const MAX_DEVICES_PER_PROFILE = 20;
 const MAX_BLOBS_PER_ACCOUNT = 200;
@@ -73,10 +75,24 @@ function keyFor(userId: string, profileId: string, deviceId: string): string {
    costs storage and reads; an address would also lump a household behind
    one router together. The client treats 429 like a server that is busy:
    it stops the cycle and tries again later. */
-async function limitSync(env: Env, userId: string): Promise<void> {
+export async function limitSync(env: Env, userId: string): Promise<void> {
   if (!env.SYNC_LIMIT) return;
   const { success } = await env.SYNC_LIMIT.limit({ key: userId });
   if (!success) throw new HttpError(429, "rate_limited", "Too many sync requests. Sync will try again shortly.");
+}
+
+/* The bytes the account holds outside its profiles' copies: the things
+   it keeps beside them (sync/keep.ts, migration 0021). */
+const KEPT_BYTES = `(SELECT COALESCE(SUM(bytes), 0) FROM account_blobs WHERE user_id = ?1)
+  + (SELECT COALESCE(SUM(bytes), 0) FROM account_texts WHERE user_id = ?1)
+  + (SELECT COALESCE(SUM(bytes), 0) FROM best_replays WHERE user_id = ?1)`;
+
+/* Everything the account holds, in bytes. */
+export async function usedBytes(env: Env, userId: string): Promise<number> {
+  const r = await env.DB.prepare(
+    `SELECT (SELECT COALESCE(SUM(bytes), 0) FROM profile_blobs WHERE user_id = ?1) + ${KEPT_BYTES} AS bytes`,
+  ).bind(userId).first<{ bytes: number }>();
+  return Number(r?.bytes ?? 0);
 }
 
 /* GET /sync[?rev=] -- the manifest. Lists every blob the account has so a
@@ -110,14 +126,18 @@ export async function manifest(request: Request, env: Env, ctx: ExecutionContext
   if (known && syncRev && known === syncRev) {
     return json({ unchanged: true, rev: syncRev }, request, env);
   }
-  const [blobs, gone, revR] = await env.DB.batch<any>([
+  const [blobs, gone, kept, texts, replays, revR] = await env.DB.batch<any>([
     env.DB.prepare(
       `SELECT profile_id, device_id, name, updated_at, bytes, checksum
          FROM profile_blobs WHERE user_id = ? ORDER BY updated_at DESC`,
     ).bind(user.id),
     env.DB.prepare(
-      `SELECT profile_id, deleted_at FROM profile_tombstones WHERE user_id = ? ORDER BY deleted_at DESC`,
+      `SELECT profile_id, deleted_at, kept FROM profile_tombstones WHERE user_id = ? ORDER BY deleted_at DESC`,
     ).bind(user.id),
+    /* What the account keeps beside its profiles (sync/keep.ts). */
+    env.DB.prepare(`SELECT device_id, updated_at FROM account_blobs WHERE user_id = ? ORDER BY device_id`).bind(user.id),
+    env.DB.prepare(`SELECT text_id, chars, updated_at FROM account_texts WHERE user_id = ? ORDER BY text_id`).bind(user.id),
+    env.DB.prepare(`SELECT profile_id, run_id FROM best_replays WHERE user_id = ? ORDER BY profile_id, run_id`).bind(user.id),
     env.DB.prepare(`SELECT sync_rev FROM users WHERE id = ?`).bind(user.id),
   ]);
   const rev = revR?.results?.[0]?.sync_rev;
@@ -131,8 +151,17 @@ export async function manifest(request: Request, env: Env, ctx: ExecutionContext
       deviceId: r.device_id, updatedAt: r.updated_at, bytes: r.bytes, checksum: r.checksum,
     });
   }
-  const deleted = (gone?.results ?? []).map((r: any) => ({ id: r.profile_id, deletedAt: r.deleted_at }));
-  return json({ profiles: [...profiles.values()], deleted, rev: typeof rev === "string" ? rev : "" }, request, env);
+  /* `kept`: taken out of the account with Keep on this device only, so a
+     device that holds a copy keeps it there instead of deleting it. */
+  const deleted = (gone?.results ?? []).map((r: any) => ({ id: r.profile_id, deletedAt: r.deleted_at, ...(r.kept ? { kept: true } : {}) }));
+  /* `keep` says this Worker holds the account's own things; a browser
+     that does not see it leaves them on the device, as before. */
+  const keep = {
+    devices: (kept?.results ?? []).map((r: any) => ({ deviceId: r.device_id, updatedAt: r.updated_at })),
+    texts: (texts?.results ?? []).map((r: any) => ({ id: r.text_id, chars: r.chars, updatedAt: r.updated_at })),
+    replays: (replays?.results ?? []).map((r: any) => ({ profileId: r.profile_id, id: r.run_id })),
+  };
+  return json({ profiles: [...profiles.values()], deleted, keep, rev: typeof rev === "string" ? rev : "" }, request, env);
 }
 
 /* GET /sync/:profileId/:deviceId -- one device's bytes. */
@@ -257,18 +286,20 @@ export async function push(
       `SELECT COUNT(*) AS blobs,
               COUNT(DISTINCT profile_id) AS profiles,
               COALESCE(SUM(bytes), 0) AS bytes,
-              COALESCE(SUM(profile_id = ?), 0) AS devices,
-              COALESCE(SUM(CASE WHEN profile_id = ? AND device_id = ? THEN bytes ELSE 0 END), 0) AS mine,
-              COALESCE(SUM(profile_id = ? AND device_id = ?), 0) AS listed
-         FROM profile_blobs WHERE user_id = ?`,
-    ).bind(profileId, profileId, deviceId, profileId, deviceId, user.id),
+              COALESCE(SUM(profile_id = ?2), 0) AS devices,
+              COALESCE(SUM(CASE WHEN profile_id = ?2 AND device_id = ?3 THEN bytes ELSE 0 END), 0) AS mine,
+              COALESCE(SUM(profile_id = ?2 AND device_id = ?3), 0) AS listed,
+              ${KEPT_BYTES} AS kept
+         FROM profile_blobs WHERE user_id = ?1`,
+    ).bind(user.id, profileId, deviceId),
   ]);
   const tomb = tombR?.results?.[0] as { deleted_at: string } | undefined;
   if (tomb && !resurrect) return deletedResponse(request, env, tomb.deleted_at);
 
   const body = await readBodyCapped(request, MAX_BLOB_BYTES, "That profile is too large to sync.");
   if (body.byteLength === 0) throw new HttpError(400, "empty_body", "Nothing to sync.");
-  assertWithinBounds(usageR?.results?.[0] as Usage, body.byteLength);
+  const usage = usageR?.results?.[0] as Usage & { kept?: number };
+  assertWithinBounds({ ...usage, bytes: Number(usage.bytes || 0) + Number(usage.kept || 0) }, body.byteLength);
 
   await env.SYNC.put(key, body);
 
@@ -369,13 +400,20 @@ export async function forget(
      after the work that came after it. The server keeps the earlier of
      the two, and never a time from the future. */
   const serverNow = nowIso();
-  const deletedAt = madeAtOr(serverNow, new URL(request.url).searchParams.get("madeAt"));
+  const params = new URL(request.url).searchParams;
+  const deletedAt = madeAtOr(serverNow, params.get("madeAt"));
+  /* Keep on this device only (release 41c, 41c.1): the profile leaves the
+     account, and the other devices keep their copies there rather than
+     deleting them. Recorded on the same tombstone, so everything a
+     deletion does here (the bytes, the fence in push) it does too. */
+  const kept = params.get("kept") === "1" ? 1 : 0;
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM profile_blobs WHERE user_id = ? AND profile_id = ?`).bind(user.id, profileId),
+    env.DB.prepare(`DELETE FROM best_replays WHERE user_id = ? AND profile_id = ?`).bind(user.id, profileId),
     env.DB.prepare(
-      `INSERT INTO profile_tombstones (user_id, profile_id, deleted_at) VALUES (?, ?, ?)
-       ON CONFLICT (user_id, profile_id) DO UPDATE SET deleted_at = excluded.deleted_at`,
-    ).bind(user.id, profileId, deletedAt),
+      `INSERT INTO profile_tombstones (user_id, profile_id, deleted_at, kept) VALUES (?, ?, ?, ?)
+       ON CONFLICT (user_id, profile_id) DO UPDATE SET deleted_at = excluded.deleted_at, kept = excluded.kept`,
+    ).bind(user.id, profileId, deletedAt, kept),
     env.DB.prepare(
       `DELETE FROM profile_tombstones
         WHERE user_id = ? AND profile_id NOT IN (
@@ -391,5 +429,5 @@ export async function forget(
   const keep = new Set((relisted ?? []).map((r) => keyFor(user.id, profileId, r.device_id)));
   await deletePrefix(env, `u/${user.id}/p/${profileId}/`, (k) => keep.has(k));
 
-  return json({ ok: true, removed: (results ?? []).length, deletedAt }, request, env);
+  return json({ ok: true, removed: (results ?? []).length, deletedAt, ...(kept ? { kept: true } : {}) }, request, env);
 }

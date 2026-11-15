@@ -119,6 +119,9 @@ const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
 const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox"];
+/* Run against both builds, and with accounts on in the accounts lane, since
+   that half starts the Worker on PORT_API too (release 41b's you-picture). */
+const LANE_BOTH = ["you-picture"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
@@ -168,7 +171,7 @@ function gatesFor(files) {
       for (const g of ALL) add(g, f);
       continue;
     }
-    if (/^(workers\/|functions\/)/.test(f)) for (const g of [...ACCOUNTS_ONLY, ...BOTH_BUILDS, "short-links", "auth-session"]) add(g, f);
+    if (/^(workers\/|functions\/)/.test(f)) for (const g of [...ACCOUNTS_ONLY, ...LANE_BOTH, ...BOTH_BUILDS, "short-links", "auth-session"]) add(g, f);
     if (/^(lib\/og\/|scripts\/gen-og|scripts\/lib\/og-|src\/assets\/fonts\/og\/)/.test(f)) {
       for (const g of ALL.filter((x) => /^og-|^share-|stats-share|item-pages|short-links/.test(x))) add(g, f);
     }
@@ -400,7 +403,7 @@ if (opt("list")) {
 }
 if (RELEASE && skipped.some((s) => s.gate === LAST)) console.log("release-check: NOTE this run leaves out check-upgrade, so it is not a release run.");
 
-const needOn = selected.some((g) => ACCOUNTS_ONLY.includes(g) || BOTH_BUILDS.includes(g));
+const needOn = selected.some((g) => ACCOUNTS_ONLY.includes(g) || LANE_BOTH.includes(g) || BOTH_BUILDS.includes(g));
 const needOff = selected.some((g) => !ACCOUNTS_ONLY.includes(g));
 
 let seed = {};
@@ -503,11 +506,11 @@ try {
      another (each starts the Worker on PORT_API), and the gates that only
      read that build as tasks of their own. All wait for the build. */
   const onTasks = [];
-  const laneGates = ACCOUNTS_ONLY.filter((g) => selected.includes(g));
+  const laneGates = [...ACCOUNTS_ONLY, ...LANE_BOTH].filter((g) => selected.includes(g));
   const onSpec = (g, label) => ({ gate: g, label, cwd: MIRROR, env: onRunEnv, browser: true, suffix: label === g ? "" : "@accounts" });
   if (laneGates.length) {
     onTasks.push({ name: "accounts lane", browser: true, est: laneGates.reduce((s, g) => s + est(g), 0), ready: false,
-      gates: laneGates.map((g) => onSpec(g, g)) });
+      gates: laneGates.map((g) => onSpec(g, LANE_BOTH.includes(g) ? `${g}@accounts` : g)) });
   }
   for (const g of BOTH_BUILDS.filter((x) => selected.includes(x))) {
     onTasks.push({ name: `${g}@accounts`, browser: usesBrowser(g), est: est(`${g}@accounts`), ready: false, gates: [{ ...onSpec(g, `${g}@accounts`), browser: usesBrowser(g) }] });

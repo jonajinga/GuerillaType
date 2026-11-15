@@ -11,17 +11,21 @@
 
    The rules, and the reason for each:
 
-   - NOTHING WITH WORK IN IT IS UPLOADED WITHOUT BEING ASKED. Somebody
-     signing in on a shared computer must not sweep whatever was already
-     practised there into their own account. A profile that has never been
-     in this account, and has work in it, is a question ("ask"), not an
-     upload.
+   - EACH PROFILE JOINS THE ACCOUNT ON SIGN-IN, UNLESS IT IS KEPT HERE.
+     The owner's decision of 15 November 2026 (release 41c, 41c.1): a
+     profile that has never been in this account joins it when its owner
+     signs in, and the Account page has one switch per profile, off for
+     "On this device only" (sync.mode "local"). It used to be asked about
+     first ("ask"). A profile in ANOTHER account is still never touched.
 
    - NOTHING IS DESTROYED BY INFERENCE. A profile that used to be in the
      account and is no longer listed is uploaded again, not removed: the
      server might have lost it. The only thing that removes a local
      profile is an explicit record that it was DELETED (a tombstone) that
-     is newer than everything in the local copy.
+     is newer than everything in the local copy. A profile switched to
+     "On this device only" on another device leaves a tombstone marked
+     `kept`, and that removes nothing: the copy here stays, on this
+     device only ("leave").
 
    - AN UNTOUCHED DEFAULT GIVES WAY. Every browser makes a "Default"
      profile on its first visit. On a second device that profile is empty
@@ -128,8 +132,8 @@ function othersChanged(local, remote, deviceId) {
      { action: "sync",          id, pull, push }      in the account and here
      { action: "adopt",         id, name }            in the account, not here
      { action: "upload",        id, resurrect? }      here, belongs in the account, not there yet
-     { action: "ask",           id, name }            here with work, never in this account
      { action: "keep-local",    id }                  the person said to keep it on this device
+     { action: "leave",         id, deletedAt }       kept on another device only: the copy here stays, here only
      { action: "discard-empty", id }                  an untouched Default giving way
      { action: "drop-deleted",  id, deletedAt }       deleted elsewhere, nothing newer here
      { action: "other-account", id }                  bound to another account: left alone
@@ -139,6 +143,7 @@ export function planSync(locals, manifest, ctx) {
   const dirty = new Set(arr(ctx.dirty));
   const remoteById = new Map(arr(manifest && manifest.profiles).filter((r) => r && r.id).map((r) => [r.id, r]));
   const deletedAt = new Map(arr(manifest && manifest.deleted).filter((d) => d && d.id).map((d) => [d.id, str(d.deletedAt)]));
+  const keptElsewhere = new Set(arr(manifest && manifest.deleted).filter((d) => d && d.id && d.kept === true).map((d) => d.id));
   const localIds = new Set(arr(locals).filter((p) => p && p.id).map((p) => p.id));
   // What the account can offer this browser that it does not have.
   const adoptable = [...remoteById.values()].filter((r) => !localIds.has(r.id));
@@ -174,6 +179,16 @@ export function planSync(locals, manifest, ctx) {
     }
 
     const tomb = deletedAt.get(p.id);
+    if (tomb && mine && keptElsewhere.has(p.id)) {
+      /* Kept on another device only. Switched on again here AFTER that
+         (joinedAt), it goes back into the account; otherwise the copy
+         here stays, on this device only. Typing in it is not a reason to
+         put it back: somebody chose to take it out. */
+      const joinedAt = str(obj(p.sync).joinedAt);
+      if (joinedAt > tomb) steps.push({ action: "upload", id: p.id, resurrect: true });
+      else steps.push({ action: "leave", id: p.id, deletedAt: tomb });
+      continue;
+    }
     if (tomb && mine) {
       // Deleted on another device. Whatever was typed here AFTER that is
       // newer than the decision to delete, so it wins; otherwise the
@@ -207,7 +222,8 @@ export function planSync(locals, manifest, ctx) {
       continue;
     }
 
-    steps.push({ action: "ask", id: p.id, name: str(p.name) });
+    /* Work that has never been in this account joins it (41c.1). */
+    steps.push({ action: "upload", id: p.id, ...(tomb ? { resurrect: true } : {}) });
   }
 
   for (const r of adoptable) steps.push({ action: "adopt", id: r.id, name: str(r.name) });
@@ -216,28 +232,21 @@ export function planSync(locals, manifest, ctx) {
 
 /* A sentence for the Account card. Says what did NOT happen when
    something failed, because "synced" with one profile silently left
-   behind is worse than no message.
-
-   "Everything is up to date" only when it is: not when a profile could
-   not be synced, and not when a profile on this device is waiting for
-   the person to say whether it goes into the account (`pending`, a
-   count; the question itself is shown under this sentence). The card
-   used to say it directly above "Default on this device has progress
-   that is not in your account". */
+   behind is worse than no message. "Everything is up to date" only when
+   it is: not when something could not be synced. */
 export function describeSync(result) {
   const r = obj(result);
   const failed = arr(r.failed).length;
-  const pending = Number(r.pending) > 0 ? Number(r.pending) : 0;
   const parts = [];
   if (r.adopted) parts.push(`${r.adopted} profile${r.adopted === 1 ? "" : "s"} brought to this device`);
   if (r.uploaded) parts.push(`${r.uploaded} uploaded`);
   if (r.merged) parts.push(`${r.merged} updated from your other devices`);
   if (r.dropped) parts.push(`${r.dropped} removed because ${r.dropped === 1 ? "it was" : "they were"} deleted on another device`);
+  if (r.left) parts.push(`${r.left} now on this device only, as chosen on another device`);
   const said = [];
   if (parts.length) said.push(parts.join(", ") + ".");
-  else if (!failed && !pending) said.push("Everything is up to date.");
+  else if (!failed) said.push("Everything is up to date.");
   if (failed) said.push(`${failed} could not be synced and will be tried again; nothing was lost.`);
-  if (pending) said.push(`${pending} profile${pending === 1 ? " on this device is" : "s on this device are"} waiting for your answer below.`);
   const msg = said.join(" ");
   return msg.charAt(0).toUpperCase() + msg.slice(1);
 }

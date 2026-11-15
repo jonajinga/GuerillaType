@@ -46,7 +46,7 @@ const MOVED = [
   [/^(account-public|account-public-.+)$/, "/you/page/"],
   /* The lists moved one level down, to People, in release 39 (F1). */
   [/^(account-friends|friends-(add-form|add-handle|add|status|following|followers|blocked)(-h|-count)?)$/, "/you/friends/people/"],
-  [/^(account-(error|status|signed-out|signed-in|devlink|handle|email|providers|reroll|delete|offline|sync)|signin-.+|signout|signout-all|sync-(status|asks|now))$/, "/you/account/"],
+  [/^(account-(error|status|signed-out|signed-in|devlink|handle|email|providers|reroll|delete|offline|sync)|signin-.+|signout|signout-all|sync-(status|asks|now|profiles))$/, "/you/account/"],
 ];
 function sendOn() {
   if (location.pathname !== "/settings/") return;
@@ -245,13 +245,14 @@ mounted.add(card);
 
   /* ---- sync ----
      The engine is loaded by account.js the moment somebody is signed in;
-     this card only reflects what it says and relays two buttons. The
-     question it can ask -- "this profile has progress that is not in
-     your account" -- is answered here and nowhere else, because
-     uploading somebody's practice history is not something to decide
-     for them (sync/reconcile.js). */
+     this card reflects what it says and relays Sync now. Under it,
+     "Profiles in your account": one switch per profile on this device,
+     the one place a profile is kept on this device only (release 41c,
+     41c.1). Each profile joins the account when its owner signs in; off
+     takes it out of the account, and its copy here stays. */
   const syncStatus = $("#sync-status");
-  const syncAsks = $("#sync-asks");
+  const syncProfiles = $("#sync-profiles");
+  const syncProfilesGroup = $("#sync-profiles-group");
   const syncNowBtn = $("#sync-now");
   let engine = null;
 
@@ -271,89 +272,80 @@ mounted.add(card);
       off: "",
     };
     syncStatus.textContent = lines[st.status] || st.message || "";
-    lastPending = st.pending || [];
-    paintAsks();
+    paintProfiles();
   }
-  /* The pending questions, and the profiles kept local on an earlier
-     answer, which can change their mind here.
+  /* One row per profile on this device, but not one that is in another
+     person's account on this browser: it can never be switched into this
+     one (sync/reconcile.js, "other-account").
 
-     Rebuilt only when what it lists has changed. It used to be rebuilt
-     on every change of the sync state ("Syncing...", "Synced at..."),
-     which threw away the button under a keyboard user's focus several
-     times a minute and left focus on the page itself. When a rebuild
-     does take the focused row away (the question was just answered),
-     focus goes to the same profile's row if it is still listed, then to
-     the row that took its place, then to the sync status line.
-
-     A question about a profile that is no longer on this device (it was
-     deleted in the Profiles card on this page) is not shown: its buttons
-     could do nothing. */
-  let lastPending = [];
-  let asksDrawn = null;
-  let refocus = null;     // { id, index } of the row whose button was pressed
-  function paintAsks() {
-    if (!syncAsks) return;
-    const all = getProfiles();
-    const here = new Set(all.map((p) => p && p.id));
-    const pending = lastPending.filter((q) => q && here.has(q.id));
-    const kept = all.filter((p) => p && p.sync && p.sync.mode === "local");
-    const rows = [
-      ...pending.map((q) => ({ kind: "ask", id: q.id, name: q.name })),
-      ...kept.map((p) => ({ kind: "kept", id: p.id, name: p.name })),
-    ];
-    const drawn = JSON.stringify(rows);
-    syncAsks.hidden = !rows.length;
-    if (drawn === asksDrawn) {
-      // Nothing to rebuild; a press that changed nothing (the browser
-      // refused to save the answer) can be tried again.
-      for (const b of syncAsks.querySelectorAll("button")) b.disabled = false;
-      return;
-    }
-    asksDrawn = drawn;
+     Rebuilt only when what it lists has changed, so a sync running
+     underneath never takes the switch from under a keyboard user's
+     focus; when a rebuild does (a profile was deleted on this page),
+     focus goes to the same profile's switch if it is still listed, then
+     to the row that took its place, then to the sync status line. */
+  let rowsDrawn = null;
+  function paintProfiles() {
+    if (!syncProfiles) return;
+    const me = getAccount();
+    const uid = me && me.user && me.user.id;
+    const rows = getProfiles()
+      .filter((p) => p && p.id && !(p.sync && p.sync.mode === "account" && p.sync.account && p.sync.account !== uid))
+      .map((p) => ({ id: p.id, name: p.name || "Default", on: !(p.sync && p.sync.mode === "local") }));
+    if (syncProfilesGroup) syncProfilesGroup.hidden = !uid || !rows.length;
+    const drawn = JSON.stringify(rows) + "|" + !!engine;
+    if (drawn === rowsDrawn) return;
+    rowsDrawn = drawn;
     const active = document.activeElement;
-    const focused = syncAsks.contains(active) && active.closest("li");
-    const want = refocus || (focused ? { id: focused.dataset.id, index: [...syncAsks.children].indexOf(focused) } : null);
-    refocus = null;
+    const focused = syncProfiles.contains(active) && active.closest("li");
+    const want = focused ? { id: focused.dataset.id, index: [...syncProfiles.children].indexOf(focused) } : null;
 
-    syncAsks.textContent = "";
-    rows.forEach((r, index) => {
+    syncProfiles.textContent = "";
+    for (const r of rows) {
       const li = document.createElement("li");
       li.dataset.id = r.id;
-      li.className = "glist__row you-ask";
-      const p = document.createElement("p");
-      p.className = "glist__label";
-      const strong = document.createElement("strong");
-      strong.textContent = r.name || "Default";
-      p.append(strong, document.createTextNode(r.kind === "ask" ? " on this device has progress that is not in your account." : " is kept on this device only."));
-      const acts = document.createElement("div");
-      acts.className = "you-ask__acts";
-      const buttons = r.kind === "ask"
-        ? [["Add it to my account", "account"], ["Keep it on this device only", "local"]]
-        : [["Add it to my account", "account"]];
-      for (const [label, choice] of buttons) {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "btn btn--small"; b.textContent = label;
-        b.addEventListener("click", () => {
-          if (!engine) return;
-          b.disabled = true;
-          refocus = { id: r.id, index };
-          engine.decide(r.id, choice);
-        });
-        acts.append(b);
+      const row = document.createElement("label");
+      row.className = "glist__row";
+      const lab = document.createElement("span");
+      lab.className = "glist__label";
+      lab.textContent = r.name;
+      if (!r.on) {
+        const sub = document.createElement("span");
+        sub.className = "glist__sub";
+        sub.textContent = "On this device only";
+        lab.append(sub);
       }
-      li.append(p, acts);
-      syncAsks.append(li);
-    });
+      const sw = document.createElement("span");
+      sw.className = "switch";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = r.on;
+      input.disabled = !engine;
+      input.setAttribute("aria-label", `${r.name} in your account`);
+      const track = document.createElement("span");
+      track.className = "switch__track";
+      sw.append(input, track);
+      row.append(lab, sw);
+      li.append(row);
+      input.addEventListener("change", () => {
+        if (!engine) { input.checked = !input.checked; return; }
+        engine.decide(r.id, input.checked ? "account" : "local").then(() => paintProfiles());
+        // Drawn now, so the row says where the profile is at once.
+        rowsDrawn = null;
+        paintProfiles();
+      });
+      syncProfiles.append(li);
+    }
 
     if (!want) return;
-    const lis = [...syncAsks.children];
+    const lis = [...syncProfiles.children];
     const target = lis.find((li) => li.dataset.id === want.id) || lis[Math.min(want.index, lis.length - 1)];
-    const btn = target && target.querySelector("button");
-    if (btn) btn.focus();
-    else syncStatus.focus();
+    const input = target && target.querySelector("input");
+    if (input) input.focus();
+    else if (syncStatus) syncStatus.focus();
   }
-  window.addEventListener("gt:profiles-saved", () => paintAsks(), { signal });
-  window.addEventListener("gt:profile-deleted", () => paintAsks(), { signal });
+  window.addEventListener("gt:profiles-saved", () => paintProfiles(), { signal });
+  window.addEventListener("gt:profile-deleted", () => paintProfiles(), { signal });
+  window.addEventListener("gt:profile-added", () => paintProfiles(), { signal });
 
   /* The sync code is a separate module, fetched the first time somebody
      is signed in. If it cannot be fetched (offline, with this build's
@@ -366,17 +358,16 @@ mounted.add(card);
   let syncUnavailable = false;
   function followSync(session) {
     if (!syncStatus) return;
-    if (!session) { engine = null; paintSync({ status: "off", pending: [] }); return; }
+    if (!session) { engine = null; paintSync({ status: "off" }); return; }
     loadSync().then((e) => {
       if (getAccount() !== session || (signal && signal.aborted)) return;
       if (!e) {
-        if (!engine) { syncUnavailable = true; paintSync({ status: "error", message: SYNC_UNAVAILABLE, pending: [] }); }
+        if (!engine) { syncUnavailable = true; paintSync({ status: "error", message: SYNC_UNAVAILABLE }); }
         return;
       }
       if (engine === e) return;
       engine = e;
-      /* Opening this page is a reason to look: the questions above are
-         only ever found by looking. account.js starts the engine from
+      /* Opening this page is a reason to look. account.js starts the engine from
          its own import of the same module, and which of the two gets
          there first depends on module load order, so the look happens
          as soon as the engine reports it is running, whenever that is. */
@@ -712,8 +703,9 @@ mounted.add(card);
       tag.textContent = "Friend";
       what.append(tag);
     }
-    /* The picture, sent only while their profile is public (A10). */
-    li.append(discNode(handle, "", pub ? pic : ""), what);
+    /* The picture: a friend's always, anyone else's only while their
+       public page is on (release 41b; the account service decides). */
+    li.append(discNode(handle, "", pic), what);
     const [label, action, fn] = button;
     const b = document.createElement("button");
     b.type = "button";
@@ -731,7 +723,7 @@ mounted.add(card);
       m.setAttribute("aria-label", `More for ${handle}`);
       m.setAttribute("aria-haspopup", "dialog");
       m.innerHTML = icon("ellipsis");
-      m.addEventListener("click", () => openMore(handle, mutual));
+      m.addEventListener("click", () => openMore(handle, mutual, pic));
       li.append(m);
     }
     return li;
@@ -746,7 +738,7 @@ mounted.add(card);
   /* Behind the three dots: Block, and Report (the contact form). One
      dialog serves every row, so it is told whose it is as it opens. */
   let moreFor = "";
-  function openMore(handle, mutual = false) {
+  function openMore(handle, mutual = false, pic = "") {
     if (!fr.more) return;
     moreFor = handle;
     /* Duel (release 35, R8) is for a friend, a follow returned. */
@@ -759,7 +751,7 @@ mounted.add(card);
     const partner = fr.more.querySelector('[data-action="partner"]');
     if (partner) partner.hidden = !mutual;
     fr.more.querySelector("[data-person-handle]").textContent = handle;
-    fillDisc(fr.more.querySelector("[data-person-disc]"), handle);
+    fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic);
     fr.more.showModal();
   }
   if (fr.more) listen(fr.more.querySelector('[data-action="block"]'), "click", async () => {

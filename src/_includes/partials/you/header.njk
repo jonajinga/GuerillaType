@@ -1,22 +1,26 @@
 {#- Who you are, at the top of the You section page (plans/quiet.md, the
-    profiles board; src/menu.njk includes this for You alone). The
-    header is only in builds with accounts: with them off there is
-    nobody to name, and the page is the Your picture row and its list.
+    profiles board; src/menu.njk includes this for You alone), in both
+    builds since release 41b (plans/boards.md, 41b.4).
 
     Signed in: the disc with your picture, or the first letter of the
-    handle (P4), the
-    handle, and this browser's level and streak, written by
-    pages/you-boot.js, and under it the line for a study partner
-    (release 39, F9). Signed out: one quiet Sign in row and nothing
-    else; signing in is optional and locks nothing. Which of the two
-    shows is the stylesheet's doing (components/social.css reads
+    handle (P4), the handle, and this browser's level and streak, and
+    under it the line for a study partner (release 39, F9). Without an
+    account (accounts off, or signed out): your picture, your level and
+    your streak, the level in the handle's place; with none of the three
+    the head is hidden. pages/you-head.js writes it, from this browser
+    alone, and loads no account module. The head's box is the big
+    disc's, so the words arrive without moving anything.
+
+    Signed out, with accounts, one quiet Sign in row follows the Your
+    picture row; signing in is optional and locks nothing. Which shows
+    is the stylesheet's doing (components/social.css reads
     html[data-signed-in], set before the first paint), so neither
     flashes. -#}
 {#- Your picture (release 38, plans/boards.md, A5): one row, in both
     builds, to the picture page. pages/you-picture-row.js draws the
     picture and names it; with none it shows the letter disc (or an empty
-    one, with no account) and says None. With accounts it sits under the
-    header when signed in, and over the Sign in row when not. -#}
+    one, with no account) and says None. It sits under the head, and with
+    accounts over the Sign in row when signed out. -#}
 {%- set pictureRow %}
 <div class="glist you-picture">
   <div class="glist__rows">
@@ -29,15 +33,22 @@
   </div>
 </div>
 {%- endset %}
-{% if not site.accounts.enabled %}{{ pictureRow | safe }}{% endif %}
-{% if site.accounts.enabled %}
-<div class="you-head" data-you-head data-signed-in-only>
-  <span class="disc disc--big" data-you-disc aria-hidden="true"></span>
+{#- The picture is the way to change it (the owner's request of 15
+    November 2026, with release 41b): the disc is a link to the picture
+    page, named for a screen reader. -#}
+<div class="you-head" data-you-head>
+  <a class="you-head__pic" href="/you/picture/" aria-label="Change your picture"><span class="disc disc--big" data-you-disc aria-hidden="true"></span></a>
   <div class="you-head__text">
     <p class="you-head__handle" data-you-handle></p>
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
 </div>
+{#- With scripts off nothing writes the head, and an empty disc would be a
+    second, nameless way to the picture page above Your picture: it
+    stays hidden (check-menu-coverage, J). -#}
+<noscript><style>.you-head{display:none}</style></noscript>
+{% if not site.accounts.enabled %}{{ pictureRow | safe }}{% endif %}
+{% if site.accounts.enabled %}
 {#- Your study partner (release 39, F9): one line, written by
     social/partner-line.js once the account service has answered, and
     hidden with nobody to name. -#}

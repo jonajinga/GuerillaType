@@ -1,61 +1,82 @@
-/* The handle a shared run carries, or null.
+/* Who a shared run names, and the picture it carries.
 
-   The owner's rule (14 November 2026; nothing is public by default): a
-   run you share names you only when you are signed in, your public
-   profile is on, AND the run was typed in the local profile that page
-   shows. A run from any other profile in this browser names nobody. Then its link carries your handle as `by`, the same
-   key a run opened by Watch on a public profile carries, and the share
-   page names you and links to /u/<handle>. Otherwise the link names
-   nobody, exactly as before.
+   The owner's rule since release 41b (plans/boards.md, "Accounts keep
+   more, and fewer words about privacy", 15 November 2026; it replaces
+   the rule of 14 November, which named you only with your public page
+   on and only for the profile that page shows):
+
+     - Signed in, a run you share names you by default: its link carries
+       your handle as `by`, the key a run opened by Watch on a public
+       profile carries, and your picture beside it as `pic`, whatever
+       your public page and whichever local profile typed the run.
+     - Share without my name, a switch on the share sheet (41b.2), off
+       until you turn it on and remembered in this browser
+       (KEY_SHARE_UNNAMED), leaves the handle out. The run then carries
+       your picture alone, as it does signed out.
+     - Signed out, and in a build without accounts, a run carries your
+       picture if you chose one, and no name.
+
+   A picture is one short id from the site's own drawings and pictures
+   (lib/og/picture.js), the open profile's (social/my-picture.js), never
+   a file. Beside a handle it is part of the link's canonical query, so
+   a short link keeps it; alone it rides in the query as well, which the
+   share page reads, but the canonical query (lib/og/r-meta.js) keeps a
+   picture only beside a handle, so a short link drops a picture that
+   has no handle beside it.
 
    Read from what this browser already knows, never from the network at
-   share time:
-     - the session cache (auth/session.js), which holds the handle;
-     - the public-profile hint (KEY_PUBLIC, written by sync/publish.js
-       when the switch is turned on or off, and corrected from GET
-       /me/public each time the Account card or Your public page is
-       opened). It must belong to the signed-in account, and its
-       profileId is the local profile the public page is built from;
-     - the run's profile: the caller's, or else the open one (KEY_ACTIVE,
-       as profiles.js keeps it). An unknown profile names nobody.
+   share time: the session cache (util/session-cache.js) holds the
+   handle, and the profiles in localStorage hold the picture. A build
+   without accounts has no `gt-api` meta tag, and names nobody there
+   whatever is stored. */
 
-   A build without accounts has no `gt-api` meta tag, and this answers
-   null there whatever is stored. */
-
-import { KEY_PUBLIC, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
+import { KEY_ACTIVE, KEY_PROFILES, KEY_SHARE_UNNAMED } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
-
-/* Who is signed in, read without loading an account module
-   (util/session-cache.js). */
-const readSession = readSessionCache;
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 
-export function shareHandle(profileId) {
+const accounts = () => typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
+
+/* The signed-in handle, whatever the switch says, or null. For the
+   share sheet, which shows who a run names and offers the switch. */
+export function signedInShareHandle() {
   try {
-    if (typeof document === "undefined" || !document.querySelector('meta[name="gt-api"]')) return null;
-    const s = readSession();
+    if (!accounts()) return null;
+    const s = readSessionCache();
     const user = s && s.user;
-    if (!user || !user.id || !HANDLE_RE.test(String(user.handle || ""))) return null;
-    const hint = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
-    if (!hint || hint.account !== user.id || hint.on !== true || !hint.profileId) return null;
-    const runProfile = profileId || JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null");
-    if (runProfile !== hint.profileId) return null;
-    return user.handle;
+    return user && user.id && HANDLE_RE.test(String(user.handle || "")) ? user.handle : null;
   } catch {
     return null;
   }
 }
 
-/* The picture that goes with that handle (release 38): the one kept in
-   the profile the public page shows, or "" for none. Asked only once
-   shareHandle has named somebody, so it follows the same rule. */
+/* Share without my name: on or off, as this browser remembers it. */
+export function shareUnnamed() {
+  try { return localStorage.getItem(KEY_SHARE_UNNAMED) === "1"; } catch { return false; }
+}
+export function setShareUnnamed(on) {
+  try {
+    if (on) localStorage.setItem(KEY_SHARE_UNNAMED, "1");
+    else localStorage.removeItem(KEY_SHARE_UNNAMED);
+  } catch { /* the switch still applies to this share */ }
+}
+
+/* The handle a run you share carries, or null. The argument, the run's
+   profile, is no longer asked: since release 41b a run names you
+   whichever profile typed it. Kept so a caller from before still works. */
+export function shareHandle(_profileId) {
+  if (shareUnnamed()) return null;
+  return signedInShareHandle();
+}
+
+/* Your picture, the open profile's, or "" for none. The caller checks
+   it against lib/og/picture.js before it goes in a link. */
 export function sharePicture() {
   try {
-    const hint = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
     const list = JSON.parse(localStorage.getItem(KEY_PROFILES) || "[]");
-    const p = Array.isArray(list) && hint ? list.find((x) => x && x.id === hint.profileId) : null;
+    const id = JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null");
+    const p = Array.isArray(list) ? (list.find((x) => x && x.id === id) || list[0]) : null;
     const pic = p && p.preferences && p.preferences.picture;
     return typeof pic === "string" ? pic : "";
   } catch {

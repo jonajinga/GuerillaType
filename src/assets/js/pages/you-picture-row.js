@@ -1,7 +1,8 @@
 /* The Your picture row at the top of You (release 38, plans/boards.md,
    A5), in both builds: the picture you chose and its name, or the
    letter disc and None (A7). The row is a link to the picture page,
-   /you/picture/ (pages/picture-boot.js). */
+   /you/picture/ (pages/picture-boot.js). The same row sits beside the
+   handle on Account (release 41b, the owner's request of 15 November). */
 
 import { fillDisc } from "../social/person.js";
 import { onMyPicture } from "../social/my-picture.js";

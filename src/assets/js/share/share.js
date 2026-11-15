@@ -60,6 +60,7 @@
 
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
+import { signedInShareHandle, shareUnnamed, setShareUnnamed, HANDLE_RE } from "./share-handle.js";
 
 const MASTODON_KEY = "tt:mastodon-instance";
 const enc = encodeURIComponent;
@@ -287,7 +288,7 @@ function shareUrlFor(c, waitMs) {
 }
 
 function applyShort(c, link) {
-  c.short = { code: link.code, url: link.url, until: dayLabel(link.expires), mine: true };
+  c.short = { code: link.code, url: link.url, until: dayLabel(link.expires), mine: true, fresh: !link.reused };
   c.fullUrl = link.url;
   if (ctx === c) paintLinkInfo();
 }
@@ -379,6 +380,15 @@ function ensureSheet() {
     </div>
     <div class="share-sheet__body">
       <p class="share-sheet__status" data-share-status role="status" aria-live="polite"></p>
+      <div class="glist glist--inset share-sheet__who" data-share-who hidden>
+        <div class="glist__rows">
+          <div class="glist__row person">
+            <span class="disc" data-share-who-disc aria-hidden="true"></span>
+            <span class="glist__label"><span data-share-who-handle></span><span class="glist__sub" data-share-who-sub></span></span>
+          </div>
+          <button type="button" class="glist__row" role="switch" aria-checked="false" data-share-unnamed><span class="glist__label">Share without my name</span><span class="switch__track" aria-hidden="true"></span></button>
+        </div>
+      </div>
       <p class="share-sheet__link" data-share-link hidden></p>
       <p class="share-sheet__preview" data-share-preview></p>
       <button type="button" class="btn share-sheet__more" data-share-more aria-expanded="false" aria-controls="share-sheet-more" hidden>
@@ -453,7 +463,103 @@ function ensureSheet() {
   el.querySelector("[data-share-video-save]").addEventListener("click", onSaveVideo);
   el.querySelector("[data-share-video-share]").addEventListener("click", onShareVideo);
   el.querySelector("[data-share-delete]").addEventListener("click", onDeleteShort);
+  el.querySelector("[data-share-unnamed]").addEventListener("click", onUnnamed);
   return el;
+}
+
+/* ── your name on a run you share (release 41b) ────────────────────
+   Signed in, a run of your own names you by default: its link carries
+   your handle as `by`, and your picture as `pic` (share/share-handle.js).
+   The sheet says so at the top, with the handle and the picture, and
+   offers one switch, Share without my name, off until turned on and
+   remembered in this browser. On, the link carries your picture alone,
+   as a run shared signed out does.
+
+   Only for a run of your own (data-share-own): Share this on /r/ hands
+   on somebody else's run, and their name in it is theirs. The switch
+   rewrites the link on screen at once, so the sheet never shares the
+   other one: the handle goes or comes back, and nothing else in the link
+   changes. A short link already made for the other version by this press
+   is deleted, so the site does not keep a copy of the run with a name
+   its sharer has just taken out; one made by an earlier press stays,
+   since it may already have been sent. */
+function renameQuery(qs, handle, named) {
+  const q = new URLSearchParams(String(qs || "").replace(/^\?/, ""));
+  const pic = q.get("pic");
+  q.delete("by");
+  q.delete("pic");
+  if (named && handle && HANDLE_RE.test(handle)) q.set("by", handle);
+  if (pic) q.set("pic", pic);
+  return q.toString();
+}
+function renameUrl(url, handle, named) {
+  const s = String(url || "");
+  const h = s.indexOf("#");
+  const head = h < 0 ? s : s.slice(0, h), hash = h < 0 ? "" : s.slice(h);
+  const qAt = head.indexOf("?");
+  if (qAt < 0 || !/\/r\/$/.test(head.slice(0, qAt))) return s;
+  return `${head.slice(0, qAt)}?${renameQuery(head.slice(qAt + 1), handle, named)}${hash}`;
+}
+/* Put the switch's answer into a run's links: named when signed in and
+   the switch is off. A run built while signed out gains the handle once
+   signed in, and loses it once signed out. */
+function applyNaming(c) {
+  if (!c || !c.own || c.kind !== "result") return;
+  c.handle = signedInShareHandle();
+  const named = !!c.handle && !shareUnnamed();
+  c.named = named;
+  c.shortUrl = renameUrl(c.shortUrl, c.handle, named);
+  c.runUrl = renameUrl(c.runUrl, c.handle, named);
+  if (!c.short) c.fullUrl = renameUrl(c.fullUrl, c.handle, named);
+  if (c.localCard) c.localCard = { ...c.localCard, stats: renameQuery(c.localCard.stats, c.handle, named) };
+}
+function linkPicture(c) {
+  try {
+    const u = String((c && c.runUrl) || "");
+    const head = u.split("#")[0];
+    return new URLSearchParams(head.slice(head.indexOf("?") + 1)).get("pic") || "";
+  } catch { return ""; }
+}
+function paintWho() {
+  if (!sheetEl) return;
+  const c = ctx;
+  const box = sheetEl.querySelector("[data-share-who]");
+  const show = !!(c && c.own && c.kind === "result" && c.handle);
+  box.hidden = !show;
+  if (!show) return;
+  const pic = linkPicture(c);
+  sheetEl.querySelector("[data-share-who-handle]").textContent = c.handle;
+  sheetEl.querySelector("[data-share-who-sub]").textContent = c.named ? "Shown with the run" : pic ? "Your picture only" : "Not shown";
+  sheetEl.querySelector("[data-share-unnamed]").setAttribute("aria-checked", c.named ? "false" : "true");
+  const disc = sheetEl.querySelector("[data-share-who-disc]");
+  import("../social/person.js").then((m) => { if (ctx === c) m.fillDisc(disc, c.handle, pic); }).catch(() => {});
+}
+function onUnnamed() {
+  const c = ctx;
+  if (!c || !c.own || !c.handle) return;
+  setShareUnnamed(c.named);
+  const old = c.short;
+  c.short = null;
+  c.settled = false;
+  c.deleted = false;
+  /* Not found again by the run's id: that would hand out the other
+     version's short link. */
+  c.run = null;
+  applyNaming(c);
+  if (old && old.mine && old.fresh && old.code) loadShort().then((m) => m.deleteShortLink(old.code)).catch(() => {});
+  paintWho();
+  paintLinkInfo();
+  if (sheetEl.dataset.flow === "run" && sheetEl.dataset.device === "desktop") {
+    const pending = c.shorten ? shareUrlFor(c, DESKTOP_SHORT_WAIT_MS) : null;
+    copyLink(c, { quiet: true, pending }).then((ok) => {
+      if (ctx !== c) return;
+      setStatus(ok ? (c.named ? "Link copied, with your name." : "Link copied, without your name.")
+        : "The link could not be copied. Choose another way below.");
+    });
+  } else {
+    setStatus(c.named ? "The link names you now. Share it again below." : "The link leaves out your name now. Share it again below.");
+    if (sheetEl.dataset.flow === "run") setMore(true);
+  }
 }
 
 function focusables(root) {
@@ -831,6 +937,10 @@ function makeCtx(o) {
        something the server has never seen. */
     private: !!o.private && !!localCard,
     localCard: o.private ? localCard : null,
+    /* A run of your own (data-share-own), which may name you. */
+    own: !!o.own,
+    handle: null,
+    named: false,
   };
 }
 
@@ -984,6 +1094,7 @@ async function onShareVideo() {
 export function openShareSheet(opts) {
   const o = opts || {};
   ctx = makeCtx(o);
+  applyNaming(ctx);
   /* A run is shared in one press; everything else opens the whole
      sheet. o.flow lets a caller ask for either. */
   const runFlow = (o.flow || (ctx.kind === "result" ? "run" : "page")) === "run";
@@ -996,6 +1107,7 @@ export function openShareSheet(opts) {
   const dl = el.querySelector("[data-share-download]");
   dl.hidden = !ctx.imageUrl;
   el.querySelector("[data-share-local-note]").hidden = !ctx.private;
+  paintWho();
   const more = el.querySelector("[data-share-more]");
   more.hidden = !runFlow;
   setStatus("");
@@ -1052,7 +1164,9 @@ export function prepareShare(opts) {
        loads code and nothing else: no run is sent until the press. */
     if (o.shorten) loadShort().catch(() => {});
     if (!isPhoneShare()) return;
-    prepareFile(makeCtx(o));
+    const c = makeCtx(o);
+    applyNaming(c);
+    prepareFile(c);
   } catch {}
 }
 
@@ -1080,6 +1194,8 @@ export function shareOptsFrom(el) {
        link, and which run in the profile it is. */
     shorten: d.shareShorten === "1",
     run: d.shareRun || null,
+    /* A run of your own, which may name you (release 41b). */
+    own: d.shareOwn === "1",
     opener: el,
   };
 }

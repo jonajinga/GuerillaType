@@ -103,6 +103,11 @@ export const putMyPublic = (profileId, summary) =>
   apiFetch("/me/public", { method: "PUT", quiet: true, body: JSON.stringify({ profileId, summary }) });
 export const deleteMyPublic = () => apiFetch("/me/public", { method: "DELETE", quiet: true });
 export const getMyBadges = () => apiFetch("/me/badges", { quiet: true });
+/* The account's picture (release 41b; workers/api/src/social/pictures.ts):
+   one picture id, or "" for none. Sent by social/picture-account.js when
+   it changes and after sign-in, quietly, as the publisher's calls are. */
+export const putMyPicture = (pic) =>
+  apiFetch("/me/picture", { method: "PUT", quiet: true, body: JSON.stringify({ pic }) });
 export const getPublicProfile = (handle) =>
   apiFetch("/u/" + encodeURIComponent(handle), { quiet: true, anonymous: true });
 

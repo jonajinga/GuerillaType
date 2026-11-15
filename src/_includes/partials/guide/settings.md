@@ -1,6 +1,8 @@
 ## Settings
 
-The [settings page](/settings/) is a short list of groups: {% if site.accounts.enabled %}Account, {% endif %}Profile and data, Typing test, While you type, After a run, Look, Reading, Sound, Keyboard, and Accessibility. Modifiers are in Typing test, Text and cursor is in While you type, and Privacy is in Profile and data. A setting shows its name and its value; what it does is explained here, and the information button beside a group's title opens this guide at that group. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
+The [settings page](/settings/) is a short list of groups: {% if site.accounts.enabled %}Account, {% endif %}Profile and data, Typing test, While you type, After a run, Look, Reading, Sound, Keyboard, and Accessibility. Modifiers are in Typing test, Text and cursor is in While you type, and Privacy is in Profile and data.
+
+A setting shows its name and its value; what it does is explained here, and the information button beside a group's title opens the first paragraph of that group's part of this guide, with **More in the guide** for the rest. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile in it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
 Settings opens over the page you are on, as Stats does: from the Settings button at the top right of the header, the menu on a phone, the Settings row of a test's More menu or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
 
@@ -12,7 +14,9 @@ Settings opens over the page you are on, as Stats does: from the Settings button
 
 <h3 id="typing-test-settings">Typing test</h3>
 
-What you type and how strict a test is. The levels, the assists, difficulty, the minimums, mistakes, and the restart keys are described under [Test behavior](#test-behavior), above. Restart, Letter training, Minimums, and the rest of Mistakes each open from a row, one level down, and so does Modifiers.
+What you type and how strict a test is.
+
+The levels, the assists, difficulty, the minimums, mistakes, and the restart keys are described under [Test behavior](#test-behavior), above. Restart, Letter training, Minimums, and the rest of Mistakes each open from a row, one level down, and so does Modifiers.
 
 #### Word list
 
@@ -48,6 +52,8 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 
 <h3 id="while-you-type-settings">While you type</h3>
 
+What the screen shows during a test, besides the text.
+
 - **Speed unit:** wpm (words per minute) by default, or cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour). A word is five characters. Every speed the site shows you uses it: the readout above the text, the results card and its charts, your stats, history and its CSV, your personal bests, achievements, the goals of lessons and challenges, the games, {% if site.accounts.enabled %}the leaderboards and public profiles, {% endif %}and a run someone shares with you. What you share stays in wpm for whoever reads it: the text, the picture and the video. Runs are kept the same way whatever you choose, so a new unit changes nothing recorded. This guide gives speeds in wpm.
 - **Live speed** (once Show live speed during test) shows your speed above the text while you type. It starts off, so only the time or the words left show. **Live accuracy** shows beside it, and, under Advanced, **Live burst**, your speed over the last two seconds.
 - **Timer and progress:** the thin bar and the seconds or percent readout, the bar alone, the text alone, or no clock above the text.
@@ -75,6 +81,8 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 
 <h3 id="look-settings">Look</h3>
 
+The colors of the whole site, and a picture behind it.
+
 The sun or moon in the header opens a small theme panel: Light or Dark, which keeps the theme you last chose for each; Follow my system; the theme for each side, with your favorites and recent themes first; a search of every theme; and Random theme after each run. The speaker beside it opens the same kind of panel for sound: the key sound and its volume, the error sound, and the background sound with Play or Pause and its volume. On a phone, the menu has a Dark theme switch, and Sound and Theme open the two panels from the bottom of the screen. Esc or a click outside closes a panel. The first visit follows your system's light or dark setting; your choice is remembered.
 
 Settings → Look → Theme shows all {{ themes.length }} color themes as a grid. Each card has a small preview of the theme: its background, typed text, the cursor in its accent color, text still to type, and its accent and second color as two small squares. Press a card to use that theme; the one in use has a heavier frame, and the line above the grid names it. From the keyboard, the arrow keys move between the cards and Enter or Space chooses one. Show Light, Dark or Favorites to narrow the grid, or type part of a name to find a theme. Reset, beside the theme's name once you have chosen another, puts the site's own Light or Dark back.
@@ -93,6 +101,8 @@ Settings → Look → Theme shows all {{ themes.length }} color themes as a grid
 
 <h3 id="text-and-cursor-settings">Text and cursor</h3>
 
+How the words you type and the cursor look, with a preview.
+
 A **preview** shows a few words in your typing font and size, with your cursor, the way the text looks and a mistake marked the way you chose. Press **Play** to watch the cursor move.
 
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}, each free to use and share: monospace fonts, fonts made to be easy to read (Atkinson Hyperlegible, Lexend, OpenDyslexic, Andika and more), sans serif and serif fonts, and a few that look handwritten. They are listed under those headings, and the box above the list narrows it as you type a name or a kind, such as serif or Cyrillic. Only the one you pick is downloaded, and System mono downloads nothing. The rest of the site stays in Inter and EB Garamond. While it downloads, the text is drawn in a font on your device made as wide as the one you picked, so it does not move when the font arrives. A font that has no letters for your word list's language is replaced by one that has, for that list, and the practice page says so. **Your font file** is a font of your own: choose a WOFF2, WOFF, TTF or OTF file of up to 10 MB, and your browser keeps it for this profile. It is never uploaded or synced, and backups and the settings file leave it out. **Delete your font file** deletes it from the browser; the file on your device stays. **Local font** uses a font installed on your computer, by its name, and overrides the list while it is filled in. It stays on this device and is not synced, because the font would not be there.
@@ -109,6 +119,8 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 
 <h3 id="reading-settings">Reading</h3>
 
+The reader, where a text from the library is read rather than typed, and your highlights and notes.
+
 - **Text size in the reader**, from Smallest to Largest, kept on this device.
 - **Font for books and long texts**: the reader shows a book, a quote or a poem in EB Garamond, and you type it in your typing font, as you type a test. You may choose to type it in EB Garamond instead, as in the reader, or to read it in your typing font too.
 - **Text width in the reader**, from Narrow to Wider, kept on this device. The line height, paragraph spacing, justify and indent are under Text and cursor, in Text layout.
@@ -117,6 +129,8 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 - **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
 
 <h3 id="sound-settings">Sound</h3>
+
+A sound for each key you press, and a steady sound under your typing and reading. Sound starts off. A background sound never starts by itself: press **Play**.
 
 - **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings: real keyboards, a typewriter, switches, buttons, clicks, poker chips, and a light tap on wood, a plate or glass. Each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Press **Play a sample**, or type in the box under the picker, to hear a theme before you keep it.
 - **Background sound** plays a steady sound under your typing and reading: noise, rain, a fan or waves made in your browser, recordings of real places, or music, one piece or all of it shuffled. It has its own volume, 30% at first, apart from the key sounds'. It never starts by itself: press **Play** in Settings, or the sound button beside More, which shows while a sound is chosen. With **Start with my first key** on, the first key of a test starts it instead; that switch starts off. The sounds made in your browser download nothing and work offline; a recording downloads from this site the first time you play it.
@@ -127,6 +141,8 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 - **Background volume** is apart from the key sounds' volume. On an iPhone the phone's volume buttons set the music's volume, and the silent switch mutes every background sound but the music.
 
 <h3 id="keyboard-settings">Keyboard</h3>
+
+Your keyboard layout, the keyboard on the screen, and the keyboard on this device.
 
 #### Keyboard layout
 
@@ -152,6 +168,8 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 
 <h3 id="after-a-run-settings">After a run</h3>
 
+What happens when a run ends: what the results card shows, whether the next run starts at once, and your daily goal.
+
 **Results card** opens the card's layout, with a preview of a sample run beside it. Choose a layout to start from; the **top row**, up to four numbers of which the first is drawn large; and the **parts**, each with a switch that shows or hides it and arrows, or a handle to drag, that move it. **XP change** is what the run did to your XP and level. Under **Chart**, the speed line is your net speed so far, second by second; the raw line is the raw pace, with every key counted; the mistakes are a cross on each second with a wrong key; **Chart smoothing** sets how much the raw line is evened out; and **Chart height** sets how tall the chart is. **Edit** on the card opens the same layout, and the picture a shared run makes keeps its own.
 
 **Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, are described under Tags, presets and favorites, above.
@@ -164,6 +182,8 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 
 <h3 id="accessibility-settings">Accessibility</h3>
 
+For screen readers and speech input, and links to the settings that make the text easier to read.
+
 **Read the test aloud** sets what a screen reader says during a test.
 
 **Spoken words**, set by **Read aloud while you type**, has your browser read the text aloud as you type, in a voice installed on your device, on the practice page: tests, lessons, drills, quotes, books and your texts. It can read each word as you reach it; each key and the finger that types it ("f, left index"), in lessons and drills only or in every test; or each sentence before you type it. A word list has no sentences, so it is read twelve words at a time. Choose the voice for the language of your word list, how fast it speaks and how loud, and press **Hear a sample**. Only voices that run on your device are offered, so nothing you type leaves it. When your browser has no voice for a text's language, the page says so and the voice stays silent. Pause, the end of a test, opening Settings or Stats over the page, and leaving the page all stop it. Your browser may wait for your first key or tap before it speaks.
@@ -174,9 +194,13 @@ If you use a screen reader, the words come through one of the two, never both. W
 
 <h3 id="privacy-settings">Privacy</h3>
 
-**Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/){% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs{% endif %}. The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
+**Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/){% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs{% endif %}.
+
+The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
 
 <h3 id="profile-and-data-settings">Profile and data</h3>
+
+Your profiles on this device, presets, backups, and starting over.
 
 - **Profiles:** switch between profiles (several per device), and make, rename or delete one.
 - **Presets** save your test settings into a slot; see Tags, presets and favorites, above.

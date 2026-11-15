@@ -7,6 +7,7 @@ import { checkRun } from "../../../../lib/og/short-run.js";
 import { validate } from "../../../../lib/og/validate.js";
 import * as codec from "../../../../src/assets/js/share/codec.js";
 import { WORD_LISTS } from "./word-lists.js";
+import { picturesFor } from "./pictures.js";
 import type { Env } from "../env.js";
 
 /* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -140,7 +141,8 @@ async function friendTarget(env: Env, me: string, handle: unknown): Promise<stri
 /* GET /inbox -> { notices, prefs, unseen }
 
    Newest first. `from` is the sender's handle while the two are friends,
-   and null otherwise ("Someone"). A reaction, a run or a duel from
+   and null otherwise ("Someone"), with `pic`, their picture, beside it
+   (release 41b, social/pictures.ts). A reaction, a run or a duel from
    someone who is no longer a friend is left out, and so is anything
    from someone either has blocked. `canReply` says whether a phrase may
    be sent back. A duel's notice carries the duel's state. */
@@ -166,6 +168,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ]);
   const now = nowIso();
   const notices = [];
+  const pics = await picturesFor(env, user.id, (rows.results ?? []).filter((r: any) => r.ties === 2).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
     if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase"
@@ -173,7 +176,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
     const out: Record<string, unknown> = {
-      id: r.id, kind: r.kind, from: friend ? r.handle : null, at: r.at, seen: !!r.seen, data,
+      id: r.id, kind: r.kind, from: friend ? r.handle : null, pic: friend ? pics.get(r.handle) ?? null : null, at: r.at, seen: !!r.seen, data,
       reply: r.reply ?? null,
       canReply: friend && r.reply == null && (r.kind === "race" || r.kind === "duel_result"),
     };

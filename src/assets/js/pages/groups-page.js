@@ -57,9 +57,13 @@ export function weekText(secs) {
   return h ? (m ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
 }
 
-function row(label, value) {
+/* A row; with `who`, a person's row with their disc first: a friend's
+   picture always, anyone else's while their public page is on (release
+   41b; the account service sends which). */
+function row(label, value, who) {
   const li = document.createElement("li");
-  li.className = "glist__row";
+  li.className = who ? "glist__row person" : "glist__row";
+  if (who) li.append(discNode(who.handle, "", who.pic));
   const l = document.createElement("span");
   l.className = "glist__label";
   l.textContent = label;
@@ -184,8 +188,8 @@ export function mountGroups() {
     sec.setAttribute("aria-labelledby", h.id);
     const ul = document.createElement("ul");
     ul.className = "glist__rows";
-    for (const p of g.members || []) ul.append(row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs)));
-    for (const handle of g.invited || []) ul.append(row(handle, "Invited"));
+    for (const p of g.members || []) ul.append(row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs), p));
+    for (const handle of g.invited || []) ul.append(row(handle, "Invited", { handle }));
     /* What you can do here with a member who is your friend. */
     const here = (g.members || []).filter((p) => !p.me && friends.has(p.handle)).map((p) => p.handle);
     if (here.length) {

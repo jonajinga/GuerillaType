@@ -12,7 +12,7 @@
    upload (only for a text that syncs) and an open page can draw again.
    Every failure is a rejection the caller turns into a message. */
 
-import { cleanRecord, fold, forSync, foldRemote, live, newId, noteId, isDeviceOnly, isTextNote } from "./fold.js";
+import { cleanRecord, fold, forSync, foldRemote, live, newId, noteId, isTextNote } from "./fold.js";
 
 const DB_NAME = "gt-highlights";
 const DB_VERSION = 1;
@@ -79,7 +79,10 @@ export async function listFor(pid, text) {
 }
 
 function announce(pid, text) {
-  try { window.dispatchEvent(new CustomEvent("gt:highlights-saved", { detail: { id: pid, text, synced: !isDeviceOnly(text) } })); } catch {}
+  /* `synced`: a change the profile's copy in the account may carry. Any
+     text's may now, a person's own included while it is in the account
+     (release 41c); the copy itself leaves out the rest (forSync). */
+  try { window.dispatchEvent(new CustomEvent("gt:highlights-saved", { detail: { id: pid, text, synced: true } })); } catch {}
 }
 
 /* Save one record (a highlight or a text's note) for a profile. Stamps
@@ -102,9 +105,9 @@ export function saveTextNote(pid, text, note, meta = {}) {
   return save(pid, { ...meta, id: noteId(text), text, note });
 }
 
-/* Delete: a record of a text that syncs leaves a deletion record, so
-   the delete reaches the person's other devices; one of a person's own
-   texts is simply gone. Resolves to the record as it was, for Undo. */
+/* Delete: leaves a deletion record, so the delete reaches the person's
+   other devices; one of a text kept on this device only never leaves it
+   (forSync). Resolves to the record as it was, for Undo. */
 export async function remove(pid, rec) {
   const at = new Date().toISOString();
   const key = [String(pid), String(rec.id)];
@@ -115,8 +118,7 @@ export async function remove(pid, rec) {
       was = req.result ? strip(req.result) : null;
       const text = (was && was.text) || rec.text;
       if (!text) return;
-      if (isDeviceOnly(text)) s.delete(key);
-      else s.put({ id: String(rec.id), text, at, deleted: true, p: String(pid) });
+      s.put({ id: String(rec.id), text, at, deleted: true, p: String(pid) });
     };
     return true;
   });
@@ -146,9 +148,10 @@ export async function saveMany(pid, recs, { stamp = true } = {}) {
 }
 
 /* What this device sends to the account for a profile: the records of
-   texts that sync, deletion records included (sync/engine.js). */
-export async function forAccount(pid) {
-  try { return forSync(await allOf(pid)); } catch { return null; }
+   texts that sync, deletion records included (sync/engine.js).
+   `inAccount`: the ids of the person's own texts that are in the account. */
+export async function forAccount(pid, inAccount) {
+  try { return forSync(await allOf(pid), { inAccount }); } catch { return null; }
 }
 
 /* Fold other devices' records in, in one transaction, so a highlight made

@@ -6,8 +6,9 @@
         button is the account button, and on a phone Sign in is the first
         row of the You page (plans/quiet.md, N7).
      B. Signed in (a stored session, as the head reads it), the same
-        button shows its other icon and the sign-in icon is gone, and the
-        button does not move.
+        button shows the handle's first letter in place of its icon
+        (release 41b; plans/boards.md, 41b.1), and the button does not
+        move.
      C. Compete is a section of the header with Leaderboards, Ranked runs
         and Site totals; You no longer lists them; the phone's bottom bar
         still has its five tabs.
@@ -49,14 +50,16 @@ if (!ON) {
       const s = e ? e.getBoundingClientRect() : { width: 0 };
       const you = document.getElementById("section-button-you");
       const r = you.getBoundingClientRect();
-      return { signin: s.width, x: Math.round(r.x), plain: getComputedStyle(you.querySelector(".header-signin__in")).display !== "none", check: getComputedStyle(you.querySelector(".header-signin__on")).display !== "none" };
+      const disc = you.querySelector("[data-you-nav]");
+      const shown = (el) => !!el && el.getClientRects().length > 0;
+      return { signin: s.width, x: Math.round(r.x), w: Math.round(r.width), plain: shown(you.querySelector(".header-signin__in svg")), check: shown(you.querySelector(".header-signin__on svg")), letter: shown(disc) ? disc.textContent : "" };
     });
     const a = await look();
-    chk(a.signin === 0 && a.plain && !a.check, `${w} px: no sign-in button; You shows its plain icon while signed out`, JSON.stringify(a));
+    chk(a.signin === 0 && a.plain && !a.check && !a.letter, `${w} px: no sign-in button; You shows its plain icon while signed out`, JSON.stringify(a));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
     const b = await look();
-    chk(!b.plain && b.check && b.x === a.x, `${w} px: signed in, You shows the check mark and does not move`, JSON.stringify(b));
+    chk(!b.plain && !b.check && b.letter === "B" && b.x === a.x && b.w === a.w, `${w} px: signed in, You shows the handle's first letter and does not move`, JSON.stringify(b));
     await ctx.close();
   }
   /* A phone's header has no sign-in button since the quiet redesign
@@ -78,6 +81,10 @@ if (!ON) {
       const head = document.querySelector("[data-you-head]");
       return { signin: a ? { label: a.querySelector(".glist__label").textContent.trim(), href: a.getAttribute("href") } : null, head: vis(head), attr: document.documentElement.hasAttribute("data-signed-in") };
     });
+    /* pages/you-head.js (release 41b) arrives after the load event and
+       hides the head of a visitor with nothing to show: read the page
+       once it has painted the head. */
+    await p.waitForSelector("[data-you-head][data-who]", { state: "attached", timeout: 10000 }).catch(() => {});
     const a = await youRows();
     chk(a.signin && a.signin.label === "Sign in" && a.signin.href === "/you/account/" && !a.head, `${w} px: signed out, the You page opens with one Sign in row, to /you/account/`, JSON.stringify(a));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
@@ -96,7 +103,7 @@ if (!ON) {
     const links = (id) => [...document.querySelectorAll(`#section-panel-${id} a`)].map((a) => a.textContent.trim());
     return { compete: links("compete"), you: links("you"), button: !!document.querySelector('[data-section="compete"] [data-section-button]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab) };
   });
-  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Site totals", "Groups"]), "Compete is in the bar with its four links (Site totals since release 19; one Ranked runs row since the quiet sweep; Groups since release 39, F7)", JSON.stringify(c.compete));
+  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Rating", "Site totals", "Groups"]), "Compete is in the bar with its five links (Site totals since release 19; one Ranked runs row since the quiet sweep; Rating since release 37; Groups since release 39, F7)", JSON.stringify(c.compete));
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());
   await ctx.close();

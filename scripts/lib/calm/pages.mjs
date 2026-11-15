@@ -268,6 +268,11 @@ export const STATES = [
   /* A word list's source and licence, behind its information button. */
   { slug: "open-wordlist-about", name: "a word list's About", url: "/wordlists/en-1k/", builds: BOTH, scope: "#wordlist-about",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] } } },
+  /* An information sheet (release 41a): the opening paragraph of the
+     guide's part on the games, More in the guide and Close. The words
+     are the guide's, so they count as content (data-calm-content). */
+  { slug: "open-info-sheet", name: "an information sheet", url: "/games/", builds: BOTH, scope: "dialog.info-sheet",
+    at: { 390: { depth: 1, steps: [{ press: "a.info-btn", opens: "dialog.info-sheet[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn", opens: "dialog.info-sheet[open]" }] } } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words

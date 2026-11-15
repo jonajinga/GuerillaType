@@ -41,7 +41,25 @@ function set(session, opts) {
   paintNav();
   followWithSync(opts);
   followWithPublisher();
+  followWithPicture();
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
+  /* For what follows sign-in without loading this module: the You
+     button (social/you-button.js) and the You page's head. */
+  try { window.dispatchEvent(new CustomEvent("gt:account")); } catch { /* no window */ }
+}
+
+/* The account's picture (release 41b): sent after sign-in and whenever
+   it changes, so friends see it always (social/picture-account.js).
+   Fetched only while somebody is signed in. */
+let pictureSync = null;
+function followWithPicture() {
+  const session = current;
+  if (session) {
+    if (!pictureSync) pictureSync = import("./social/picture-account.js").catch(() => { pictureSync = null; return null; });
+    pictureSync.then((m) => { if (m && current === session) m.startPictureSync(session.user); });
+  } else if (pictureSync) {
+    pictureSync.then((m) => { if (m && !current) m.stopPictureSync(); });
+  }
 }
 
 /* Sync follows sign-in state, and is not part of this file: the engine

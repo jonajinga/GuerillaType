@@ -33,8 +33,10 @@ export function signedInHandle() {
 
 /* Wire `btn` to follow `handle`. `note` is an element that says what
    happened (role="status"). Resolves to "self" on your own handle,
-   "out" signed out (the button stays hidden for both), else "ready". */
-export async function mountFollow(btn, handle, note) {
+   "out" signed out (the button stays hidden for both), else "ready".
+   `known`, when given, is the answer of GET /friends the caller already
+   has, so it is not asked twice. */
+export async function mountFollow(btn, handle, note, known) {
   const me = signedInHandle();
   if (!btn || !handle) return "out";
   if (!me) return "out";
@@ -51,7 +53,8 @@ export async function mountFollow(btn, handle, note) {
   let api = null;
   try {
     api = await import("../net/social-api.js");
-    const f = await api.getFriends();
+    /* `known`: GET /friends already asked by the caller (social/run-by.js). */
+    const f = known || await api.getFriends();
     following = ((f && f.following) || []).some((x) => x && x.handle === handle);
     paint();
   } catch { /* the press will say what is wrong */ }

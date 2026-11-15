@@ -4,7 +4,9 @@
     name at the left, the control or its value at the right, and nothing
     under it. The words come from assets/js/util/settings-copy.js, by the
     control's id. A hint is not printed: it lives in the guide, and the
-    information button on the group's title opens it there.
+    information button on the group's title opens the opening paragraph
+    of that part of the guide in a sheet, with More in the guide
+    (scripts/lib/guide-sheets.mjs).
 
     HOW TO USE IT
 
@@ -102,7 +104,7 @@
       <div class="settings__group settings-group glist__group" id="sounds">
         <div class="settings-group__head">
           <h3 class="settings-group__title glist__title">Sound</h3>
-          <a class="info-btn info-btn--hang" href="/guide/#sound-settings" aria-label="About Sound, in the guide">…</a>
+          <a class="info-btn info-btn--hang" href="/guide/#sound-settings" aria-label="About Sound">…</a>
         </div>
         <div class="glist__rows">
           <div class="settings__row glist__row" data-kind="toggle">
@@ -131,7 +133,7 @@
     <div class="settings-group__head">
       <h3 class="settings-group__title glist__title">{{ g.title | safe }}</h3>
       {%- if not o.noInfo %}
-      <a class="info-btn info-btn--hang" href="/guide/#{{ settingsCopy.guide(id) }}" aria-label="About {{ g.title | striptags }}, in the guide">{% inlineSvg "info" %}</a>
+      <a class="info-btn info-btn--hang" href="/guide/#{{ settingsCopy.guide(id) }}" aria-label="About {{ g.title | striptags }}">{% inlineSvg "info" %}</a>
       {%- endif %}
     </div>
 {%- endif %}

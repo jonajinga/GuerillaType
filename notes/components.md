@@ -75,6 +75,8 @@ On Lessons, Drills and Challenges the Start button of a row covers the whole row
 
 Fuller help (decision 3). A control shows its name and its value, a group may have one footnote, and anything longer is in the guide. `.info-btn` opens it: a 44 by 44 px target with Lucide `info`, at the right of a group's title or of a dialog's title row. It always has an `aria-label` that names what it explains. `.info-btn--hang` lets it sit beside a line of text without making the line 44 px tall.
 
+Since release 41a (Help in place, 15 November 2026) it opens its information sheet on the page: `.dialog.info-sheet`, a sheet from the bottom under 640 px and the dialog in the middle above, with a title, the opening paragraph of its part of the guide, More in the guide and Close. Write the button as a link to the guide (`<a class="info-btn" href="/guide/#id">`), so it works with scripts off; the build gives it its sheet from the built guide (`scripts/lib/guide-sheets.mjs`), and `util/opens.js` opens it. A page with words of its own writes the sheet with `{% infoSheet id, title, guide %}` and names it on the button with `data-opens`. A part of the guide that an information button opens begins with a paragraph of one to three sentences; the build fails on one that does not. `npm run info-sheets` holds all of it.
+
 ## Switch
 
 `components/switch.css`

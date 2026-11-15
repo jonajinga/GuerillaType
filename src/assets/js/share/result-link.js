@@ -15,7 +15,7 @@
                 pre-rendered. Free plan: no image is drawn per request.
 
    What may appear in the query is fixed by lib/og/validate.js and
-   nothing else: v wpm raw acc con dur n err w mode lang lay pb ok d src by.
+   nothing else: v wpm raw acc con dur n err w mode lang lay pb ok d src by pic.
    A value that is not in the label maps, or an id that is not
    [a-z0-9-], is left out rather than sent -- so a query this file
    builds always survives validate(). `src` names public content only;
@@ -37,7 +37,7 @@ import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKin
 /* Which runs may have a short link: one rule, shared with the Pages
    Function that keeps them (functions/s/index.js). */
 import { splitRunLink } from "../og/short-run.js";
-/* Whose run it is, when the person chose to be named (share/share-handle.js). */
+/* Whose run it is, and the picture it carries (share/share-handle.js). */
 import { shareHandle, sharePicture, HANDLE_RE } from "./share-handle.js";
 
 /* Must stay identical to ID in lib/og/validate.js. Lowercase, digits,
@@ -243,19 +243,18 @@ export function buildQuery(ctx) {
   const src = srcFor(ctx);
   if (src) p.set("src", src);
 
-  /* Your handle, only when you are signed in with your public profile
-     on and the run is from the profile it shows (share/share-handle.js). `ctx.by` lets a gate say who without a
-     session; absent, this browser's own answer is used. Last, as in
-     CANONICAL_KEYS, so a link without it is byte for byte what it was. */
+  /* Your handle, when you are signed in and Share without my name is
+     off, and your picture, if you chose one, with the handle or without
+     it (release 41b; share/share-handle.js). `ctx.by` and `ctx.pic` let
+     a gate say who and which without a session; absent, this browser's
+     own answer is used. Last, as in CANONICAL_KEYS, so a link without
+     them is byte for byte what it was. A picture with no handle beside
+     it is not in the canonical query, so a short link leaves it out. */
   const by = Object.prototype.hasOwnProperty.call(ctx || {}, "by") ? ctx.by
     : shareHandle((ctx && ctx.profile && ctx.profile.id) || null);
-  if (by && HANDLE_RE.test(String(by))) {
-    p.set("by", String(by));
-    /* And your picture beside it (release 38): the same rule, since it
-       goes only where your handle goes. `ctx.pic` lets a gate say which. */
-    const pic = Object.prototype.hasOwnProperty.call(ctx || {}, "pic") ? ctx.pic : sharePicture();
-    if (typeof pic === "string" && parsePicture(pic)) p.set("pic", pic);
-  }
+  if (by && HANDLE_RE.test(String(by))) p.set("by", String(by));
+  const pic = Object.prototype.hasOwnProperty.call(ctx || {}, "pic") ? ctx.pic : sharePicture();
+  if (typeof pic === "string" && parsePicture(pic)) p.set("pic", pic);
   return p;
 }
 
@@ -404,6 +403,9 @@ export function wireResultShare(btn, ctx) {
     btn.setAttribute("data-share-short-url", shortUrl);
     btn.setAttribute("data-share-url", shortUrl);
     btn.setAttribute("data-share-image", origin + resultImagePath(query.get("wpm"), query.get("acc")));
+    /* A run of your own: signed in, it names you, and the sheet offers
+       Share without my name (release 41b, share.js). */
+    btn.setAttribute("data-share-own", "1");
     /* A text of your own, with no public id: the one kind of result
        guerillatype.com can never draw a picture of, because it has
        never seen the words. `data-share-image` above stays the

@@ -10,8 +10,9 @@
 
    What it holds the whole thing to, section by section:
 
-     A. Practice already on a device is NOT uploaded when its owner signs
-        in; it is asked about, and uploaded only on a yes.
+     A. Practice already on a device joins the account when its owner
+        signs in (release 41c, 41c.1), and the Account page lists it under
+        Profiles in your account, switched on.
      B. A fresh browser signing in gets the account's profile and loses
         its untouched Default, so there is one profile, not two.
      C. A run typed on one device reaches the other, and going round
@@ -28,11 +29,24 @@
         afterwards.
      G. Deleting the account leaves the browser's copy, now nobody's.
      D2. Highlights (highlights/store.js): one on a library text reaches
-        the other device with its note; one on a text of your own is in
-        no blob; a restyle and a delete travel, the delete as a record
-        of it, and more syncs bring nothing back.
+        the other device with its note; one on a text of your own that is
+        not in the account is in no blob; a restyle and a delete travel,
+        the delete as a record of it, and more syncs bring nothing back.
      D3. A poem's favourite and an idiom's rating (itemFavorites,
         itemRatings) travel; an un-favourite travels and stays.
+     K. What the account keeps beside its profiles (release 41c): a word
+        list, a text under the cap and the key that deletes a short link
+        reach the other device; a text over 100,000 characters stays,
+        marked On this device only on Your texts, and so does one past
+        the account's 1,000,000; a highlight on a text in the account
+        travels, one on a text kept here does not; a text that grows past
+        the cap leaves the account, marked so, and the other device keeps
+        its copy, marked so; deletes of a list and a link travel; the
+        replay of a personal best reaches the other device, and when the
+        best is beaten its old replay leaves the account.
+     L. Keep on this device only: a profile switched off on the laptop
+        leaves the account, the phone keeps its copy there only, and the
+        switch says so on both.
 
    Needs a build with accounts ON pointing at a local Worker:
      GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791 OG_SKIP=1 npm run build
@@ -179,7 +193,9 @@ const openSettings = async (d) => {
 const cardState = (d) => d.page.evaluate(() => ({
   signedIn: !document.getElementById("account-signed-in").hidden,
   status: document.getElementById("sync-status").textContent,
-  asks: [...document.querySelectorAll("#sync-asks li")].map((li) => li.textContent.trim()),
+  /* Profiles in your account (release 41c, 41c.1): one switch each. */
+  switchesShown: !!document.getElementById("sync-profiles-group") && !document.getElementById("sync-profiles-group").hidden,
+  switches: [...document.querySelectorAll("#sync-profiles li")].map((li) => ({ id: li.dataset.id, text: li.textContent.trim(), on: !!(li.querySelector("input") || {}).checked })),
 }));
 
 /* A sync cycle, to completion: once the page's own cycle has settled,
@@ -249,7 +265,7 @@ const sum = (a) => a.reduce((n, x) => n + x, 0);
 
 try {
   /* ================================================================ A */
-  console.log("\n## A. Practice already on the laptop is asked about, not uploaded");
+  console.log("\n## A. Practice already on the laptop joins the account at sign-in");
   const first = await typeRun(laptop);
   let L = await profiles(laptop);
   chk(L.length === 1 && L[0].lifetime.sessions === 1 && L[0].sessions.length === 1, "the laptop has one profile with one run in it", `${L.length} profiles, ${L[0] && L[0].lifetime.sessions} sessions`);
@@ -258,32 +274,18 @@ try {
 
   await signIn(laptop, EMAIL);
   chk(apiCalls.laptop.includes("GET /sync"), "signing in looks at the account straight away", apiCalls.laptop.filter((c) => /sync/.test(c)).join(", "));
-  /* The question is drawn after the status line settles; under load it
-     came after the 150 ms the sign-in allows. Wait for it, up to 10 s. */
-  await laptop.page.waitForSelector("#sync-asks li", { timeout: 10000 }).catch(() => {});
+  await laptop.page.waitForFunction(() => /uploaded/.test(document.getElementById("sync-status").textContent), null, { timeout: 15000 }).catch(() => {});
   let st = await cardState(laptop);
   chk(st.signedIn, "the laptop is signed in");
-  chk(st.asks.length === 1 && /Default on this device has progress that is not in your account/.test(st.asks[0]), "the card asks about the profile instead of uploading it", st.asks.join(" | "));
-  chk(!apiCalls.laptop.some((c) => c.startsWith("PUT /sync")), "nothing has been uploaded", apiCalls.laptop.filter((c) => /sync/.test(c)).join(", "));
+  chk(apiCalls.laptop.some((c) => c === `PUT /sync/${laptopId}`), "the profile is uploaded without a question", apiCalls.laptop.filter((c) => /sync/.test(c)).join(", "));
   let m = await manifest(laptop);
-  chk(Array.isArray(m.profiles) && m.profiles.length === 0, "and the account is empty", JSON.stringify(m).slice(0, 120));
-
-  {
-    const done = laptop.page.evaluate(() => new Promise((res) => {
-      window.addEventListener("gt:synced", (e) => res(e.detail), { once: true });
-      setTimeout(() => res(null), 20000);
-    }));
-    await laptop.page.click("#sync-asks li:first-child button:first-of-type");   // Add it to my account
-    const r = await done;
-    chk(!!r && r.result && r.result.uploaded === 1, "saying yes uploads it", JSON.stringify(r && r.result));
-  }
-  m = await manifest(laptop);
   chk(m.profiles.length === 1 && m.profiles[0].id === laptopId && m.profiles[0].devices.length === 1, "the account now holds that profile from one device", JSON.stringify(m.profiles).slice(0, 160));
   L = await profiles(laptop);
   chk(L[0].sync && L[0].sync.mode === "account" && typeof L[0].sync.account === "string", "the browser's copy knows it is in the account", JSON.stringify(L[0].sync).slice(0, 100));
   chk((await dirty(laptop)) === null, "and nothing is left waiting to upload");
   st = await cardState(laptop);
-  chk(st.asks.length === 0 && /Synced at .*1 uploaded/.test(st.status), "the card says so", st.status);
+  chk(/Synced at .*1 uploaded/.test(st.status), "the card says so", st.status);
+  chk(st.switches.length === 1 && st.switches[0].on && !/On this device only/.test(st.switches[0].text) && st.switchesShown, "and lists it under Profiles in your account, switched on", JSON.stringify(st.switches));
 
   /* ================================================================ B */
   console.log("\n## B. The phone signs in: the profile arrives, its untouched Default gives way");
@@ -425,7 +427,7 @@ try {
     }, API);
     const sent = blobs.join("\n");
     chk(sent.includes(lib.id) && sent.includes("A note on the laptop"), "the highlight on a library poem is in the laptop's copy in the account", `${blobs.length} blobs`);
-    chk(!sent.includes(own.id) && !sent.includes("my own words") && !sent.includes("c_secret1"), "the one on a text of the laptop's own is not, nor its words or its text's id");
+    chk(!sent.includes(own.id) && !sent.includes("my own words") && !sent.includes("c_secret1"), "the one on a text of the laptop's own that is not in the account is not, nor its words or its text's id");
     await openSettings(phone); await syncNow(phone);
     let ph = await listOf(phone);
     chk(ph.some((r) => r.id === lib.id && r.note === "A note on the laptop") && !ph.some((r) => r.id === own.id), "the phone has the library highlight with its note, and not the private one", ph.map((r) => r.id).join(","));
@@ -479,6 +481,245 @@ try {
     chk(!(lp.f || []).length && !(ph.f || []).length, "the phone's un-favourite reaches the laptop and stays gone after more syncs", JSON.stringify([lp.f, ph.f]));
   }
 
+  /* ================================================================ K */
+  console.log("\n## K. What the account keeps beside its profiles: word lists, texts, short links' keys, replays of bests");
+  /* A fresh minute of the account's sync allowance (see E). */
+  await new Promise((r) => setTimeout(r, 61000));
+  /* An object of the account, as the server holds it, read from the page
+     so the cookie goes along; gzip is undone. */
+  const fetchText = (d, path) => d.page.evaluate(async ([api, path]) => {
+    const r = await fetch(api + path, { credentials: "include" });
+    if (!r.ok) return null;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf[0] === 0x1f && buf[1] === 0x8b) return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    return new TextDecoder().decode(buf);
+  }, [API, path]);
+  const keepState = (d) => d.page.evaluate(() => JSON.parse(localStorage.getItem("tt:sync-keep") || "{}"));
+  const textsOf = (d) => d.page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
+  /* What Your texts shows for each text: its title and its tags. */
+  const yourTexts = async (d) => {
+    await d.page.goto(B + "/custom/", { waitUntil: "load" });
+    await d.page.waitForSelector("#saved-list .saved-item, #saved-list .stats-empty, .saved-item", { timeout: 15000 }).catch(() => {});
+    await settle(400);
+    return d.page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".saved-item[id^='text-']")].map((a) => [a.id.slice(5), (a.querySelector(".saved-item__tags") || {}).textContent || ""])));
+  };
+  const laptopDevice = await laptop.page.evaluate(() => localStorage.getItem("tt:device-id"));
+  let made;
+  {
+    await openSettings(laptop);
+    made = await laptop.page.evaluate(async () => {
+      const [lists, texts, marks] = await Promise.all([import("/assets/js/engine/own-lists.js"), import("/assets/js/engine/custom-text.js"), import("/assets/js/sync/keep-marks.js")]);
+      const wl = lists.saveWordList({ name: "Spanish verbs", raw: "hablar comer vivir", split: "words", order: "shuffle" });
+      const small = await texts.saveText({ title: "Notes for my class", raw: "The quick brown fox jumps over the lazy dog. ".repeat(40) });
+      const big = await texts.saveText({ title: "A whole book", raw: "Call me Ishmael and listen well. ".repeat(3200) });
+      /* A short link's key as share/short-link.js keeps it (making a real
+         one needs the site's Pages Function, which this server lacks). */
+      const code = "AbCdEfGh12", token = "TokenTokenTokenToken1234", e = Date.now() + 300 * 86400000;
+      localStorage.setItem("tt:short-links", JSON.stringify({ v: 1, links: [{ c: code, k: token, e, r: null, h: "0123456789abcd" }] }));
+      marks.touched();
+      return { list: wl.list.id, small: small.id, smallBytes: small.bytes, big: big.id, bigBytes: big.bytes, code, token, e };
+    });
+    chk(made.smallBytes < 100000 && made.bigBytes > 100000, "the laptop has a short text and one over 100,000 characters", `${made.smallBytes} and ${made.bigBytes}`);
+    await syncNow(laptop);
+    let mk = await manifest(laptop);
+    const listedTexts = ((mk.keep || {}).texts || []);
+    chk(listedTexts.some((t) => t.id === made.small && t.chars > 0 && t.chars <= 100000), "the short text's words are in the account, counted by the server", JSON.stringify(listedTexts));
+    chk(!listedTexts.some((t) => t.id === made.big), "the one over 100,000 characters is not");
+    const copy = await fetchText(laptop, `/sync/account/${encodeURIComponent(laptopDevice)}`);
+    chk(!!copy && copy.includes("Spanish verbs") && copy.includes("hablar comer vivir") && copy.includes(made.token) && copy.includes("Notes for my class"), "the laptop's copy of the account's things holds the list, the link's key and the text's title", (copy || "").slice(0, 160));
+    chk(!!copy && !copy.includes("A whole book") && !copy.includes(made.big), "and nothing of the text kept on the laptop, not even its title");
+    const words = await fetchText(laptop, `/sync/texts/${made.small}`);
+    chk(!!words && words.includes("quick brown fox") && !words.includes("Notes for my class"), "the text's words are one object, without its title");
+    let tags = await yourTexts(laptop);
+    chk(/On this device only/.test(tags[made.big] || "") && !/On this device only/.test(tags[made.small] || "x"), "Your texts marks the long one On this device only, and not the short one", JSON.stringify(tags));
+  }
+  {
+    await openSettings(phone);
+    await syncNow(phone);
+    const lists = await phone.page.evaluate(() => JSON.parse(localStorage.getItem("tt:word-lists") || "[]"));
+    chk(lists.some((l) => l.id === made.list && l.raw === "hablar comer vivir" && l.name === "Spanish verbs"), "the word list reaches the phone", JSON.stringify(lists).slice(0, 160));
+    const ts = await textsOf(phone);
+    chk(ts.some((t) => t.id === made.small && t.title === "Notes for my class") && !ts.some((t) => t.id === made.big), "the short text reaches the phone with its title; the long one does not", ts.map((t) => t.title).join(" | "));
+    const body = await phone.page.evaluate(async (id) => (await (await import("/assets/js/engine/custom-text.js")).getSegments(id)).join(" "), made.small);
+    chk(/quick brown fox/.test(body), "and its words are there to type", body.slice(0, 80));
+    const links = await phone.page.evaluate(() => JSON.parse(localStorage.getItem("tt:short-links") || "{}"));
+    chk(((links && links.links) || []).some((l) => l.c === made.code && l.k === made.token), "the short link's key reaches the phone", JSON.stringify(links).slice(0, 160));
+    const tags = await yourTexts(phone);
+    chk(made.small in tags && !/On this device only/.test(tags[made.small]), "Your texts on the phone lists it, unmarked", JSON.stringify(tags));
+  }
+  /* Highlights on a text of your own: on one in the account they travel. */
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    const hl = (d, text, exact) => d.page.evaluate(async ([text, exact]) => {
+      const [{ save }, { getActiveId }] = await Promise.all([import("/assets/js/highlights/store.js"), import("/assets/js/profiles.js")]);
+      return save(getActiveId(), { text, ch: 0, start: 4, end: 4 + exact.length, exact, prefix: "The ", suffix: " fox", style: 2, note: "a note on my text" });
+    }, [text, exact]);
+    const onSmall = await hl(laptop, `own-seg:${made.small}`, "quick brown");
+    const onBig = await hl(laptop, `own-seg:${made.big}`, "Ishmael and listen");
+    await openSettings(laptop); await syncNow(laptop);
+    const blob = await fetchText(laptop, `/sync/${encodeURIComponent(laptopId)}/${encodeURIComponent(laptopDevice)}`);
+    chk(!!blob && blob.includes(onSmall.id) && !blob.includes(onBig.id) && !blob.includes("Ishmael and listen"), "a highlight on a text in the account goes with the profile; one on the text kept on the laptop does not");
+    await openSettings(phone); await syncNow(phone);
+    const ph = await phone.page.evaluate(async () => {
+      const [st, { getActiveId }] = await Promise.all([import("/assets/js/highlights/store.js"), import("/assets/js/profiles.js")]);
+      return st.listFor(getActiveId());
+    });
+    chk(ph.some((r) => r.id === onSmall.id && r.note === "a note on my text") && !ph.some((r) => r.id === onBig.id), "the phone has the highlight on the shared text, with its note, and not the other", ph.map((r) => r.text).join(","));
+  }
+  /* A text that grows past the cap after it synced (41c.3): no page
+     makes a text longer today, so its words are made longer here as an
+     edit would make them. */
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    const grown = await laptop.page.evaluate(async (id) => {
+      const store = await import("/assets/js/engine/custom-store.js");
+      const segs = await store.getSegments(id);
+      const more = segs.concat(Array.from({ length: 220 }, () => "More words that make this text grow past the cap. ".repeat(10).trim()));
+      await store.putSegments(id, more);
+      const list = JSON.parse(localStorage.getItem("tt:custom-texts"));
+      const it = list.find((x) => x.id === id);
+      it.bytes = more.join(" ").length; it.segCount = more.length;
+      localStorage.setItem("tt:custom-texts", JSON.stringify(list));
+      (await import("/assets/js/sync/keep-marks.js")).touched();
+      return it.bytes;
+    }, made.small);
+    await openSettings(laptop); await syncNow(laptop);
+    const mk = await manifest(laptop);
+    chk(grown > 100000 && !((mk.keep || {}).texts || []).some((t) => t.id === made.small), "a text that grows past 100,000 characters leaves the account: its words are deleted there", `${grown} characters; ${JSON.stringify((mk.keep || {}).texts)}`);
+    chk((await fetchText(laptop, `/sync/texts/${made.small}`)) === null, "and the server no longer has them");
+    let tags = await yourTexts(laptop);
+    chk(/On this device only/.test(tags[made.small] || ""), "Your texts on the laptop marks it On this device only", JSON.stringify(tags));
+    await openSettings(phone); await syncNow(phone);
+    tags = await yourTexts(phone);
+    chk(made.small in tags && /On this device only/.test(tags[made.small]), "the phone keeps its copy, marked On this device only", JSON.stringify(tags));
+  }
+  /* Deletes travel: the word list deleted on the phone, and the short link. */
+  {
+    await openSettings(phone);
+    await phone.page.route("**/s/" + made.code, (route) => (route.request().method() === "DELETE" ? route.fulfill({ status: 204 }) : route.continue()));
+    const out = await phone.page.evaluate(async ([id, code]) => {
+      const [lists, links] = await Promise.all([import("/assets/js/engine/own-lists.js"), import("/assets/js/share/short-link.js")]);
+      return { list: lists.deleteWordList(id), link: (await links.deleteShortLink(code)).ok };
+    }, [made.list, made.code]);
+    chk(out.list && out.link, "the phone deletes the word list and the short link", JSON.stringify(out));
+    await syncNow(phone);
+    await openSettings(laptop); await syncNow(laptop);
+    const lists = await laptop.page.evaluate(() => JSON.parse(localStorage.getItem("tt:word-lists") || "[]"));
+    const links = await laptop.page.evaluate(() => JSON.parse(localStorage.getItem("tt:short-links") || "null"));
+    chk(!lists.some((l) => l.id === made.list), "the list is deleted on the laptop too", JSON.stringify(lists).slice(0, 120));
+    chk(!((links && links.links) || []).some((l) => l.c === made.code), "and so is the link's key", JSON.stringify(links));
+    await openSettings(phone); await syncNow(phone);
+    const back = await phone.page.evaluate(() => JSON.parse(localStorage.getItem("tt:word-lists") || "[]"));
+    chk(!back.some((l) => l.id === made.list), "and another sync brings neither back");
+  }
+  /* Replays of personal bests. A best is set here as a faster run would
+     set it, with a replay of its own, so the test does not depend on
+     which of the runs above was fastest. */
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    const setBest = (d, id, wpm) => d.page.evaluate(async ([id, wpm]) => {
+      const [rs, pf] = await Promise.all([import("/assets/js/engine/replay-store.js"), import("/assets/js/profiles.js")]);
+      await rs.save({ id, keylog: [[0, "h", 0], [180, "i", 0]], textHash: rs.textHash("hi"), prefs: 0, text: "hi", at: new Date().toISOString() });
+      pf.updateActive((p) => {
+        p.testBests = p.testBests || {};
+        const key = Object.keys(p.testBests).find((k) => k.startsWith("words:10|")) || "words:10|en-1k|-|standard|qwerty";
+        p.testBests[key] = { wpm, acc: 100, raw: wpm, cons: 90, at: new Date().toISOString(), id };
+        return p;
+      });
+      return true;
+    }, [id, wpm]);
+    const replaysListed = async (d) => ((((await manifest(d)).keep || {}).replays) || []).filter((r) => r.profileId === laptopId).map((r) => r.id).sort();
+    await openSettings(laptop);
+    await setBest(laptop, "s_bestlaptop1", 400);
+    await syncNow(laptop);
+    chk(JSON.stringify(await replaysListed(laptop)) === JSON.stringify(["s_bestlaptop1"]), "the replay of the laptop's personal best is in the account, and only the best's", JSON.stringify(await replaysListed(laptop)));
+    await openSettings(phone); await syncNow(phone);
+    const got = await phone.page.evaluate(async () => (await import("/assets/js/engine/replay-store.js")).get("s_bestlaptop1"));
+    chk(!!got && got.best === true && Array.isArray(got.keylog) && got.keylog.length === 2, "the phone has it, kept as a best", JSON.stringify(got).slice(0, 120));
+    await setBest(phone, "s_bestphone01", 450);
+    await syncNow(phone);
+    chk(JSON.stringify(await replaysListed(phone)) === JSON.stringify(["s_bestphone01"]), "the phone beats the best: its replay goes in, the old best's leaves the account", JSON.stringify(await replaysListed(phone)));
+    await openSettings(laptop); await syncNow(laptop);
+    const lp = await laptop.page.evaluate(async () => { const rs = await import("/assets/js/engine/replay-store.js"); return { now: await rs.get("s_bestphone01"), old: await rs.get("s_bestlaptop1") }; });
+    chk(!!lp.now && lp.now.best === true && !!lp.old && !lp.old.best, "the laptop gets the new best's replay; its old one is kept only as one of its runs", JSON.stringify({ now: !!lp.now && lp.now.best, old: !!lp.old && lp.old.best }));
+  }
+
+  /* ================================================================ L */
+  console.log("\n## L. Keep on this device only: one switch per profile, on the Account page");
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    await openSettings(laptop);
+    const kidsId = await laptop.page.evaluate(async (main) => {
+      const m = await import("/assets/js/profiles.js");
+      const k = m.addProfile("Kids");
+      m.setActiveId(main);
+      return k.id;
+    }, laptopId);
+    await syncNow(laptop);
+    let mm = await manifest(laptop);
+    chk(mm.profiles.some((p) => p.id === kidsId), "a profile made while signed in is in the account", JSON.stringify(mm.profiles.map((p) => p.name)));
+    await openSettings(phone); await syncNow(phone);
+    let ps = await cardState(phone);
+    chk(ps.switches.length === 2 && ps.switches.every((x) => x.on), "the phone has it too, and both profiles are switched on", JSON.stringify(ps.switches));
+    await openSettings(laptop);
+    const sel = `#sync-profiles li[data-id="${kidsId}"] input`;
+    const gone = laptop.page.waitForResponse((res) => res.request().method() === "DELETE" && res.url().includes(`/sync/${kidsId}`), { timeout: 20000 }).catch(() => null);
+    await laptop.page.focus(sel);
+    await laptop.page.keyboard.press("Space");
+    const res = await gone;
+    chk(!!res && res.status() === 200 && /kept=1/.test(res.url()), "turning its switch off takes it out of the account, kept rather than deleted", res ? res.url() : "no DELETE");
+    await settle(600);
+    let ls = await cardState(laptop);
+    const kidsRow = ls.switches.find((x) => x.id === kidsId);
+    chk(!!kidsRow && !kidsRow.on && /On this device only/.test(kidsRow.text), "the laptop's switch is off and says On this device only", JSON.stringify(kidsRow));
+    chk((await laptop.page.evaluate(() => document.activeElement && document.activeElement.type)) === "checkbox", "focus stays on the switch");
+    mm = await manifest(laptop);
+    chk(!mm.profiles.some((p) => p.id === kidsId) && mm.deleted.some((d) => d.id === kidsId && d.kept === true), "the account lists it as kept on a device, not as deleted", JSON.stringify(mm.deleted));
+    /* Opening the card syncs, and that cycle is the one that reads the
+       record and keeps the copy here: a Sync now after it finds nothing
+       to do and says "Everything is up to date", so the card is read as
+       that first cycle left it, as "the card says why" does below. */
+    await openSettings(phone);
+    await phone.page.waitForFunction((id) => JSON.parse(localStorage.getItem("tt:profiles") || "[]").some((p) => p && p.id === id && p.sync && p.sync.mode === "local"), kidsId, { timeout: 10000 }).catch(() => {});
+    await settle(300);
+    const P2 = await profiles(phone);
+    const kids = P2.find((p) => p.id === kidsId);
+    chk(!!kids && kids.sync && kids.sync.mode === "local", "the phone keeps its copy, on that device only", JSON.stringify(kids && kids.sync));
+    ps = await cardState(phone);
+    const pr = ps.switches.find((x) => x.id === kidsId);
+    chk(!!pr && !pr.on && /On this device only/.test(pr.text) && /on this device only, as chosen on another device/.test(ps.status), "and its switch there says so, as does the status line", JSON.stringify({ pr, status: ps.status }));
+    /* Kids goes from both, so E finds the devices as it expects them. */
+    for (const d of [laptop, phone]) {
+      await d.page.evaluate(async ([id, main]) => { const m = await import("/assets/js/profiles.js"); m.deleteProfile(id); m.setActiveId(main); }, [kidsId, laptopId]);
+    }
+  }
+
+  /* ================================================================ M */
+  console.log("\n## M. An account's 1,000,000 characters: the oldest texts first, the rest kept on the device");
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    await openSettings(laptop);
+    const ids = await laptop.page.evaluate(async () => {
+      const texts = await import("/assets/js/engine/custom-text.js");
+      const out = [];
+      for (let i = 0; i < 11; i++) {
+        const t = await texts.saveText({ title: `Chapter ${i + 1}`, raw: `Chapter ${i + 1}. ` + "Words to fill a long chapter of a book. ".repeat(2470) });
+        out.push({ id: t.id, bytes: t.bytes });
+        await new Promise((r) => setTimeout(r, 5));
+      }
+      return out;
+    });
+    chk(ids.every((t) => t.bytes > 98000 && t.bytes < 100000), "eleven texts of just under 100,000 characters", ids.map((t) => t.bytes).join(","));
+    await syncNow(laptop);
+    await openSettings(laptop);
+    await syncNow(laptop);
+    const listed = (((await manifest(laptop)).keep || {}).texts || []);
+    const total = listed.reduce((n, t) => n + t.chars, 0);
+    chk(listed.length === 10 && ids.slice(0, 10).every((t) => listed.some((x) => x.id === t.id)) && total <= 1000000, "the ten oldest are in the account, within 1,000,000 characters", `${listed.length} texts, ${total} characters`);
+    const tags = await yourTexts(laptop);
+    chk(/On this device only/.test(tags[ids[10].id] || "") && ids.slice(0, 10).every((t) => !/On this device only/.test(tags[t.id] || "x")), "the newest, which does not fit, is marked On this device only, and only it", JSON.stringify(ids.map((t) => /On this device only/.test(tags[t.id] || "") ? 1 : 0)));
+  }
+
   /* ================================================================ E */
   console.log("\n## E. Deleting the profile on the phone deletes it on the laptop, and it stays deleted");
   /* The account allows 60 sync requests a minute (SYNC_LIMIT in
@@ -499,7 +740,9 @@ try {
   const delRes = await deleted;
   chk(!!delRes && delRes.status() === 200, "the deletion reaches the account", delRes ? delRes.status() : "no DELETE request");
   m = await manifest(phone);
-  chk(m.profiles.length === 0 && m.deleted.length === 1 && m.deleted[0].id === laptopId, "the account lists it as deleted", JSON.stringify(m).slice(0, 700) + " laptop " + laptopId);
+  /* L left a record of Kids, kept on a device: that one is not a delete. */
+  const deletes = m.deleted.filter((d) => !d.kept);
+  chk(m.profiles.length === 0 && deletes.length === 1 && deletes[0].id === laptopId, "the account lists it as deleted", JSON.stringify(m).slice(0, 700) + " laptop " + laptopId);
 
   await openSettings(laptop);
   /* The card can read as settled a moment before the removal is

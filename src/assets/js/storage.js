@@ -28,11 +28,16 @@ export const SCHEMA_VERSION = 8;
    bests, quote collections. That is the unit sync uploads, one profile
    at a time (sync/merge.js), and the unit Export writes.
 
-   Everything else under tt:* belongs to the BROWSER and never leaves
-   it: which profile is open, the device id, imported custom texts and
-   their bookmarks, the light/dark choice, form drafts, dismissed
-   prompts, and sync's own queue below. A new key is device-local
-   unless it is put inside the profile on purpose. */
+   Everything else under tt:* belongs to the BROWSER: which profile is
+   open, the device id, the person's own texts and their bookmarks, word
+   lists, short links' keys, the light/dark choice, form drafts,
+   dismissed prompts, and sync's own queue below. Three of those, the
+   texts (their words and titles, not where the reader stopped), the
+   word lists and the short links' keys, also go to the account of
+   somebody signed in, for the account as a whole as they are for the
+   browser as a whole (release 41c; sync/keep.js, with its bookkeeping
+   in tt:sync-keep). A new key is device-local unless it is put inside
+   the profile, or into sync/keep.js, on purpose. */
 
 // Profiles with changes sync has not uploaded yet, as { id: stamp }.
 // Kept in storage, not in memory, so a page that is closed before the
@@ -67,6 +72,19 @@ export const KEY_SYNC_SENDING = NS + "sync-sending";
 // always overrides it. `sent` is the last summary this browser
 // published, so an unchanged one is not sent again.
 export const KEY_PUBLIC = NS + "public-profile";
+// The account's picture as this browser last sent it (release 41b,
+// social/picture-account.js): { account, pic }, so an unchanged picture
+// is not sent again. A hint only: the account service keeps the picture.
+export const KEY_PICTURE_SENT = NS + "picture-sent";
+// The You button's picture, drawn once and kept so the first paint of
+// every page can show it (release 41b; social/you-button.js writes it,
+// partials/nav/you-early.njk reads it), by profile: { "<profile id>":
+// { id: the picture's id, t: "svg" or "css", v: the drawing or its CSS } }.
+// Nothing in it is not already in the profile.
+export const KEY_YOU_PICTURE = NS + "you-picture";
+// Share without my name, on the share sheet (release 41b, share.js):
+// "1" while it is on. Remembered in this browser only.
+export const KEY_SHARE_UNNAMED = NS + "share-unnamed";
 
 /* A stable per-browser id. Needed because the adaptive model merges as
    a per-device counter (see sync/merge.js) -- two devices each keep

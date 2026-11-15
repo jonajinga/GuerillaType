@@ -114,10 +114,18 @@ function mount() {
       </div>
     </article>`;
   }
+  let drawn = "";
   function draw() {
     const lists = listWordLists();
+    drawn = JSON.stringify(lists);
     saved.innerHTML = lists.length ? `<div class="saved-list">${lists.map(cardHtml).join("")}</div>` : "";
   }
+  /* Signed in, a sync can bring a list from another device or delete one
+     (release 41c): drawn again when it did, unless one is being edited. */
+  window.addEventListener("gt:synced", () => {
+    if (JSON.stringify(listWordLists()) === drawn || (form && form.contains(document.activeElement))) return;
+    draw();
+  });
   saved.addEventListener("click", async (e) => {
     const ed = e.target.closest("[data-wl-edit]");
     const del = e.target.closest("[data-wl-delete]");

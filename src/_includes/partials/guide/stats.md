@@ -1,6 +1,8 @@
 ## Stats
 
-The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are the reports in three groups: Progress, Endurance, Training (from your first Training lesson), Habits and By kind of typing; Keys and fingers, Errors, and Letters and words; Runs and bests, Library, Games and Achievements. Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
+The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are the reports in three groups: Progress, Endurance, Training (from your first Training lesson), Habits and By kind of typing; Keys and fingers, Errors, and Letters and words; Runs and bests, Library, Games and Achievements.
+
+Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
 
 The buttons above the summary choose 7 days, 30 days, 12 months or all time. The line under your speed compares it with the same length of time before. The choice changes the summary only; each report keeps its own range.
 
@@ -14,7 +16,9 @@ Choose Stats from the You menu, a results card, or with `Alt + S`. It opens over
 
 <details class="article-more"><summary>How the kinds are counted</summary>
 
-Each wrong key is named as one of six kinds: **next key** (a key beside the right one on your layout), **missed key** (a letter left out), **extra key** (a letter added), **swapped letters** (two letters in the wrong order), **doubled letter** (one letter typed twice) and **wrong case** (a capital missed or added). A key that is none of these is **other**. Each row gives its kind's share of your wrong keys, and a kind opens the mistakes it is made of, most often first. A letter left out with Stop on error off puts the keys after it one place off; those count once.
+Each wrong key is named as one of six kinds: **next key** (a key beside the right one on your layout), **missed key** (a letter left out), **extra key** (a letter added), **swapped letters** (two letters in the wrong order), **doubled letter** (one letter typed twice) and **wrong case** (a capital missed or added). A key that is none of these is **other**.
+
+Each row gives its kind's share of your wrong keys, and a kind opens the mistakes it is made of, most often first. A letter left out with Stop on error off puts the keys after it one place off; those count once.
 
 A run keeps its wrong keys from this report's first day on, so runs typed before it are not counted. **Early and late in a run** compares your errors per 1,000 keys in the first and the second half of each run's time.
 
@@ -50,7 +54,9 @@ Under Runs and bests, Totals: runs completed, best speed and average accuracy. B
 
 ### This month
 
-In Progress. Your average speed and accuracy over the runs of this month, the time and words you typed, and the days you practiced, each with last month's under it. Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
+In Progress. Your average speed and accuracy over the runs of this month, the time and words you typed, and the days you practiced, each with last month's under it.
+
+Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
 
 **Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is off at first.
 
@@ -67,7 +73,9 @@ A flagged run enters none of these.
 
 <h3 id="totals-in-stats">Totals</h3>
 
-In Runs and bests. Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
+In Runs and bests. Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on.
+
+A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
 
 <h3 id="this-year-in-stats">This year</h3>
 
@@ -79,13 +87,17 @@ In Progress. Today's count against your daily goal, with a bar, when you have se
 
 ### Daily activity grid
 
-Activity, in Progress, is a calendar of one month. The darker the day, the more you typed. The arrows move a month back or forward. Choose a day to see its runs and an hourly strip of when you typed.
+Activity, in Progress, is a calendar of one month. The darker the day, the more you typed.
+
+The arrows move a month back or forward. Choose a day to see its runs and an hourly strip of when you typed.
 
 From the keyboard, Tab reaches the calendar once. The arrow keys move a day (left and right) or a week (up and down). Home and End go to the first and last day of the month. Enter opens the day.
 
 <h3 id="speed-trend-in-stats">Speed trend</h3>
 
-Speed, in Progress, has four views. **Run** draws your last {{ site.trendRuns }} runs as a line. It helps you see a plateau. A flagged run (over 250 wpm) is left out. The note under the chart says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
+Speed, in Progress, has four views. **Run** draws your last {{ site.trendRuns }} runs as a line. It helps you see a plateau.
+
+A flagged run (over 250 wpm) is left out. The note under the chart says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
 
 ### Progress over time
 
@@ -97,7 +109,9 @@ Speed and accuracy for each lesson you have practiced, one panel each, for your 
 
 <h3 id="keyboard-heatmap-in-stats">Keyboard heatmap</h3>
 
-Each key's speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key. A key with fewer than two samples is left unfilled. Press or point at a key to read its speed, its error rate and how often you pressed it.
+Each key's speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key.
+
+A key with fewer than two samples is left unfilled. Press or point at a key to read its speed, its error rate and how often you pressed it.
 
 On a phone the keyboard shows the letters, and **123** shows the numbers and marks.
 
@@ -117,7 +131,9 @@ Every character you have typed, with its samples, errors, error rate and average
 
 <details class="article-more"><summary>How to read the chord</summary>
 
-Pairs of letters you type, and how often you miss them. Each ribbon is a pair of letters you have typed. It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
+Pairs of letters you type, and how often you miss them. Each ribbon is a pair of letters you have typed.
+
+It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
 
 The counts are recent, not lifetime: the model keeps about the last 100 samples of each pair. The space bar is left out, because every word boundary passes through it.
 
@@ -129,7 +145,9 @@ The words you mistype most, weighted by how often and how recently you missed th
 
 <h3 id="personal-bests-in-stats">Personal bests</h3>
 
-One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. They are grouped as timed tests, word tests and quotes, and ordered by length. Each quote you have typed keeps a best of its own. A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
+One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. They are grouped as timed tests, word tests and quotes, and ordered by length. Each quote you have typed keeps a best of its own.
+
+A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
 
 ### Run detail
 
@@ -149,7 +167,9 @@ Each new personal best among the runs the profile keeps, in the order you set it
 
 <details class="article-more"><summary>What History holds</summary>
 
-Every run kept on this device, up to 1,000. Sort any column. Filter by mode, word list, length, dates or personal bests, and save up to eight filters. A histogram shows your speeds. Export the rows that match as CSV.
+Every run kept on this device, up to 1,000. Sort any column. Filter by mode, word list, length, dates or personal bests, and save up to eight filters.
+
+A histogram shows your speeds. Export the rows that match as CSV.
 
 The Setup column gives a run's extras and rules, such as **punctuation · assisted**, or **standard** when there is nothing to add. A run from before these were kept says **not kept**. Failed runs are never saved, so they are not here.
 
