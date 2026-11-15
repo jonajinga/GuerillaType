@@ -131,6 +131,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **A9, A.** The top three on a leaderboard stay plain rows, now with pictures.
 - **A10, A.** The picture follows the public profile switch; with the profile off, others see the letter disc and a plain handle.
 - **Also in release 38 (owner, 14 November):** a shared run's card shows the sharer's picture when it names them; a book cover or background picture may be chosen as your picture; season tiers from release 37 color the bandana.
+- **Owner, 15 November 2026:** /menu/you/'s calm ceilings rise by exactly the Your picture row, in both builds and at both sizes: 3 words of interface and 1 control on the first screen, and nothing else.
 - **Owner, 14 November:** the redraw approved (`src/assets/img/mark/mark.svg`); a colored bandana keeps its paper band line; the one redraw is used at every size (the owner declined a simpler cut for small sizes).
 - **Owner, 14 November:** the ten faces and the nine bandanas approved as drawn on the review page (https://claude.ai/artifact/LWh3zJ7pe68FZXf9jmuHJR); they are `FACES` and `BANDANAS` in `lib/og/picture.js`.
 
