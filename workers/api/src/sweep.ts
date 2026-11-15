@@ -1,6 +1,7 @@
 import { DAY_MS, isoIn, nowIso } from "./crypto.js";
 import { TICKET_TTL_MS } from "./lb/ticket.js";
 import { NOTICE_TTL_DAYS } from "./social/inbox.js";
+import { RECORD_FROM_HOUR, recordPlaces, sweepPlaceDays } from "./lb/history.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -24,6 +25,9 @@ import type { Env } from "./env.js";
      day's count of notices sent, after two days (social/inbox.ts);
    - leaderboard tickets that were never spent, once they have expired
      (a spent ticket is deleted when it is spent, in lb/routes.ts);
+   - the daily record of leaderboard places, a year after its day
+     (lb/history.ts); in the last hours of each UTC day it also writes
+     that day's record, which is the one thing here that adds rows;
    - the R2 objects of deleted accounts, which are swept once more each
      hour for a day after the deletion and then the id is forgotten.
 
@@ -113,6 +117,18 @@ export async function runSweep(env: Env): Promise<void> {
 
   await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
+
+  /* Rank over time (release 36). A failure here must not stop the
+     deletions below it; the next hour writes the day again. */
+  const nowMs = Date.now();
+  await inRounds(() => sweepPlaceDays(env, nowMs, BATCH));
+  if (new Date(nowMs).getUTCHours() >= RECORD_FROM_HOUR) {
+    try {
+      await recordPlaces(env, nowMs);
+    } catch (e) {
+      console.error("[guerillatype-api] recording the day's leaderboard places failed; retrying next hour", e);
+    }
+  }
 
   /* Deleted accounts. auth/routes.ts deleteAccount sweeps the prefix
      itself, and an upload that lands afterwards removes its own object
