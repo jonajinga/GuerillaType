@@ -46,7 +46,7 @@
                page (Settings);
      note      plain text the browser writes beside the link, never in
                it: "you" (streak, level and best speed), "account" (who
-               is signed in);
+               is signed in), "inbox" (how many notices are new);
      id        a hook for the browser: "next-lesson" has its address
                worked out from this browser's progress;
      headerButton
@@ -160,7 +160,7 @@ const sections = [
     page: {
       href: "/menu/library/",
       list: "all",
-      description: "Everything in the library to read and type, in one list: today's picks, books, stories, speeches, quotes, poems, songs, word lists, and facts.",
+      description: "Everything in the library to read and type, in one list: today's picks, themed shelves, books, stories, speeches, quotes, poems, songs, word lists, and facts.",
     },
     /* Four groups since Speeches and Songs came (8 November 2026): a
        panel holds at most eight links in one group, or fourteen in four
@@ -179,6 +179,10 @@ const sections = [
         label: null,
         items: [
           { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
+          /* Themed shelves (release 34): one row, which opens the list of
+             shelves (src/shelves.njk; plans/content-modes.md, Quiet
+             standard). */
+          { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
         ],
       },
       {
@@ -272,7 +276,13 @@ const sections = [
         id: "you",
         label: null,
         items: [
-          { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
+          /* The inbox (release 35, plans/boards.md, R1): the first row,
+             with its count, in builds with accounts. A group of its own,
+             so signed out it is hidden with the account's other rows. */
+          ...(ACCOUNTS ? [
+            { label: "Inbox", href: "/you/inbox/", note: "inbox", keywords: "inbox notices race notices reactions duels runs from friends beat my run" },
+          ] : []),
+          { label: "Stats", href: "/stats/", note: "you", pageBreak: ACCOUNTS, keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           /* Highlights and notes (the owner's answer 9 of 7 November 2026:
              /highlights/, under You), beside Personal bests: the owner's

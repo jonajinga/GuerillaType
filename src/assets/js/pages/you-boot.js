@@ -1,5 +1,5 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
-   its Passkeys page, /you/friends/, /you/page/, and the identity header
+   its Passkeys page, /you/friends/, /you/page/, /you/inbox/ (release 35), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -28,6 +28,11 @@ wireOpens();
 /* ---- the account's pages ---- */
 if (document.querySelector("[data-account-root]")) {
   import("./account-panel.js").then((m) => m.mountAccountPanel()).catch((err) => console.warn("[boot] account", err));
+}
+
+/* ---- the inbox (release 35) ---- */
+if (document.querySelector('[data-you-page="inbox"]')) {
+  import("./inbox-page.js").then((m) => m.mountInbox()).catch((err) => console.warn("[boot] inbox", err));
 }
 
 /* ---- the You page's header ---- */

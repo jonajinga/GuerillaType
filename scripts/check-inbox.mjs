@@ -1,0 +1,398 @@
+#!/usr/bin/env node
+/* The inbox, race notices, reactions, runs sent to a friend and duels
+   (release 35; plans/boards.md, R1 to R10), the site side, in a real
+   browser, in whichever mode the site was BUILT (read from the gt-api
+   tag, as check-social.mjs does). The account service's own rules
+   (limits, expiry, blocking, what a notice may hold) are tested in
+   workers/api/test/inbox.test.ts.
+
+   Accounts OFF:
+     O. /you/inbox/ is not built; no page has a dot, a count or a link to
+        the inbox; a finished run's More has no Send to a friend; the
+        privacy page says nothing of an inbox.
+
+   Accounts ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:<port>),
+   against the real Worker started here with a throwaway local D1:
+     S. Signed out: the You page hides the Inbox row with the account's
+        rows, no dot shows, and nothing asks the account service about
+        an inbox.
+     R. A race notice. A turns on their public page and types a run; its
+        link names A. B races it on /r/ and sees "Tell A" at the end;
+        nothing is sent until B presses it. A sees the dot on the You tab
+        and the header's You button, "1 new" beside Inbox, and the notice
+        from "Someone" (they are not friends); opening the inbox clears
+        the dot. Once A and B are friends, B's next notice names B.
+     X. Reactions: off until B turns them on, on the Inbox page; then A
+        reacts "Nice run." and B's inbox shows it.
+     D. A duel: Duel is in a friend's sheet on Friends; B has Duels off,
+        and A is told; with Duels on, A's press opens the duel at once,
+        A types it, B gets the ask, types it, and both inboxes hold the
+        result.
+     F. Send to a friend: in a finished run's More; B has Runs from
+        friends on; A sends; B's inbox has the run, with Race.
+     B. B blocks A: nothing from A is left in B's inbox.
+
+   Usage: BASE_URL=http://localhost:8940 node scripts/check-inbox.mjs
+   (with accounts on, use localhost, not 127.0.0.1, so cookies stick). */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "./lib/gate-browser.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail && !ok ? "  " + String(detail).slice(0, 400) : ""}`);
+}
+function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
+process.on("unhandledRejection", (err) => {
+  console.log(`  FAIL  unhandled rejection: ${err && err.message ? err.message : err}`);
+  console.log(`\nRUN ABORTED, the counts are partial.\n${pass} passed, ${fail + 1} failed`);
+  process.exit(1);
+});
+
+const SETTINGS = join(ROOT, "_site", "settings", "index.html");
+if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first.");
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+const API = apiOf(readFileSync(SETTINGS, "utf8"));
+const browser = await chromium.launch();
+/* INBOX_SHOTS=<folder> saves a picture at each step, for a person to look at. */
+const SHOTS = process.env.INBOX_SHOTS || "";
+const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, name + ".png") }).catch(() => {}); };
+const errors = [];
+
+const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+async function typeRun(page, url) {
+  await page.goto(B + url, { waitUntil: "load" });
+  await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await page.waitForTimeout(300);
+  await page.click(".tt-stage").catch(() => {});
+  const t = await surfaceText(page);
+  for (const ch of t) await page.keyboard.type(ch, { delay: 90 + Math.floor(Math.random() * 60) });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+  return t;
+}
+async function openMore(page) {
+  await page.click("#tt-card-more");
+  await page.waitForSelector("#tt-card-menu:not([hidden])", { timeout: 5000 });
+}
+
+/* ================================================================ off */
+if (!API) {
+  console.log("## O. Accounts off: no inbox anywhere");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const res = await page.request.get(B + "/you/inbox/");
+  chk(res.status() === 404, "/you/inbox/ is not built", String(res.status()));
+  chk(!existsSync(join(ROOT, "_site", "you", "inbox", "index.html")), "and there is no file for it");
+  for (const url of ["/", "/menu/you/", "/stats/"]) {
+    await page.goto(B + url, { waitUntil: "load" });
+    const marks = await page.evaluate(() => ({
+      dots: document.querySelectorAll("[data-notice-dot], [data-notice-count]").length,
+      links: document.querySelectorAll('a[href="/you/inbox/"]').length,
+    }));
+    chk(marks.dots === 0 && marks.links === 0, `${url}: no dot, no count and no link to an inbox`, JSON.stringify(marks));
+  }
+  await typeRun(page, "/practice/?mode=words&words=10");
+  chk(!(await page.$("#tt-send-friend")), "a finished run's More has no Send to a friend");
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
+  const priv = await page.evaluate(() => document.querySelector("main").textContent);
+  chk(!/inbox/i.test(priv), "the privacy page says nothing of an inbox");
+  await page.goto(B + "/practice/?duel=abcdefgh1234", { waitUntil: "load" });
+  await page.waitForSelector("#tt-duel:not([hidden])", { timeout: 15000 });
+  chk(/not part of this version/.test(await page.textContent("#tt-duel")), "a duel's address says duels are not part of this version");
+  await ctx.close();
+  chk(!errors.length, "no page errors", errors.join(" | "));
+  await browser.close();
+  console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
+  process.exit(fail ? 1 : 0);
+}
+
+/* ================================================================ on */
+let apiUrl;
+try { apiUrl = new URL(API); } catch { die(`The gt-api tag is not a URL: ${API}`); }
+if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") {
+  die(`This build points at ${API}. This gate drives a LOCAL Worker only.`);
+}
+
+console.log("## S. Signed out");
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const asked = [];
+  page.on("request", (r) => { if (r.url().startsWith(API) && /\/(inbox|duels)/.test(r.url())) asked.push(r.url()); });
+  await page.goto(B + "/menu/you/", { waitUntil: "load" });
+  await page.waitForTimeout(500);
+  const s = await page.evaluate(() => {
+    const row = document.querySelector('.section-page a.glist__row[href="/you/inbox/"]');
+    const first = document.querySelector(".section-page > .glist:not(.you-head-signin) .glist__row");
+    return {
+      row: !!row, first: first && first.getAttribute("href"), shown: !!row && row.getClientRects().length > 0,
+      dots: [...document.querySelectorAll("[data-notice-dot]")].filter((d) => !d.hidden).length,
+    };
+  });
+  chk(s.row && s.first === "/you/inbox/", "the Inbox row is the first row on You", JSON.stringify(s));
+  chk(!s.shown, "signed out, it is hidden with the account's rows");
+  chk(s.dots === 0, "and no dot shows");
+  await page.goto(B + "/you/inbox/", { waitUntil: "load" });
+  await page.waitForTimeout(500);
+  chk(await page.isVisible("#account-signed-out"), "/you/inbox/ signed out offers Sign in");
+  chk(asked.length === 0, "nothing asked the account service about an inbox", asked.join(" "));
+  await ctx.close();
+}
+
+const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
+if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
+const stateDir = mkdtempSync(join(tmpdir(), "gt-inbox-"));
+const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
+const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir],
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
+let apiLog = "";
+const api = spawn(process.execPath, [
+  WRANGLER, "dev", "--port", apiUrl.port || "80", "--persist-to", stateDir,
+  "--local-upstream", apiUrl.host, "--upstream-protocol", "http",
+  "--var", `APP_ORIGIN:${B}`,
+  "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
+  "--var", "DEV_LINKS:1",
+  "--show-interactive-dev-session=false",
+], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
+api.stdout.on("data", (d) => { apiLog += d; });
+api.stderr.on("data", (d) => { apiLog += d; });
+function stopApi() {
+  try { api.kill("SIGTERM"); } catch {}
+  try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
+}
+process.on("exit", stopApi);
+process.on("SIGINT", () => { stopApi(); process.exit(130); });
+let up = false;
+for (let i = 0; i < 120 && !up; i++) {
+  try { up = (await fetch(`${API}/health`)).ok; } catch {}
+  if (!up) await new Promise((r) => setTimeout(r, 500));
+}
+if (!up) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
+
+async function signIn(p, email) {
+  await p.goto(B + "/you/account/", { waitUntil: "load" });
+  const asked = await p.evaluate(async ([apiBase, address]) => {
+    const r = await fetch(apiBase + "/auth/email", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: address, redirect: "/you/account/" }),
+    });
+    return r.json();
+  }, [API, email]);
+  if (!asked || !asked.devLink) throw new Error("no dev link: " + JSON.stringify(asked));
+  await p.goto(asked.devLink, { waitUntil: "load" });
+  await Promise.all([p.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), p.click("button[type=submit]")]);
+  await p.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
+  return p.evaluate(async (apiBase) => (await (await fetch(apiBase + "/auth/me", { credentials: "include" })).json()).user, API);
+}
+const apiCall = (p, method, path, body) => p.evaluate(async ([apiBase, m, pth, b]) => {
+  const r = await fetch(apiBase + pth, { method: m, credentials: "include", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined });
+  return { status: r.status, body: await r.json().catch(() => null) };
+}, [API, method, path, body]);
+async function inboxRows(p) {
+  await p.goto(B + "/you/inbox/", { waitUntil: "load" });
+  await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
+  await p.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
+  return p.$$eval("#inbox-list .inbox__row", (els) => els.map((li) => ({
+    kind: li.dataset.kind, text: li.querySelector(".inbox__line").textContent,
+    actions: [...li.querySelectorAll("[data-action]")].map((b) => b.dataset.action),
+  })));
+}
+async function setSwitch(p, id, on) {
+  await inboxRows(p);
+  await p.waitForSelector(`#${id}:not([disabled])`);
+  if ((await p.isChecked(`#${id}`)) !== on) {
+    await Promise.all([
+      p.waitForResponse((r) => r.url().endsWith("/inbox/prefs") && r.request().method() === "PUT", { timeout: 10000 }),
+      p.click(`label:has(#${id})`),
+    ]);
+  }
+}
+const dotState = (p) => p.evaluate(() => ({
+  tab: !document.querySelector("[data-you-tab] [data-notice-dot]").hidden,
+  button: !document.querySelector("[data-you-button] [data-notice-dot]").hidden,
+  label: document.querySelector("[data-you-tab]").getAttribute("aria-label"),
+}));
+
+const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+const ctxB = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+const pA = await ctxA.newPage(), pB = await ctxB.newPage();
+for (const [n, p] of [["A", pA], ["B", pB]]) p.on("pageerror", (e) => errors.push(`${n}: ${String(e).slice(0, 200)}`));
+
+try {
+  const a = await signIn(pA, "inbox-a@example.com");
+  const b = await signIn(pB, "inbox-b@example.com");
+  chk(!!(a && a.handle && b && b.handle), "two accounts signed in", JSON.stringify([a, b]));
+
+  console.log("\n## R. A race notice");
+  await pA.goto(B + "/you/page/", { waitUntil: "load" });
+  await pA.waitForSelector("#account-public-toggle:not([disabled])", { timeout: 15000 });
+  if (!(await pA.isChecked("#account-public-toggle"))) {
+    await Promise.all([
+      pA.waitForResponse((r) => r.url().endsWith("/me/public") && r.request().method() === "PUT", { timeout: 15000 }),
+      pA.click("label:has(#account-public-toggle)"),
+    ]);
+  }
+  await typeRun(pA, "/practice/?mode=words&words=10");
+  await pA.waitForFunction(() => /#/.test((document.getElementById("tt-share") || {}).getAttribute?.("data-share-url") || ""), null, { timeout: 10000 });
+  const link = await pA.getAttribute("#tt-share", "data-share-url");
+  chk(new URL(link).searchParams.get("by") === a.handle, "A's shared run names A", link.slice(0, 120));
+
+  let told = 0;
+  pB.on("request", (r) => { if (r.url().endsWith("/inbox/race")) told++; });
+  await pB.goto(link, { waitUntil: "load" });
+  await pB.waitForSelector("#tt-type-this", { state: "visible", timeout: 20000 });
+  await pB.click("#tt-type-this");
+  await pB.waitForSelector("#tt-ghost-input", { timeout: 15000 });
+  const target = await pB.evaluate(() => window.__ttGhost.state().test.target);
+  for (const ch of target) await pB.keyboard.type(ch, { delay: 110 + Math.floor(Math.random() * 40) });
+  await pB.waitForSelector("#tt-ghost-tell", { timeout: 15000 });
+  chk((await pB.textContent("#tt-ghost-tell")) === `Tell ${a.handle}`, "the race ends with Tell and the sharer's handle");
+  chk(told === 0, "nothing is sent before Tell is pressed");
+  await pB.click("#tt-ghost-tell");
+  await pB.waitForFunction(() => /^Sent to /.test(document.getElementById("tt-ghost-tell-note").textContent), null, { timeout: 10000 });
+  chk(told === 1, "one press sends one notice");
+
+  await pA.evaluate(() => sessionStorage.removeItem("gt:notice-count"));
+  await pA.goto(B + "/menu/you/", { waitUntil: "load" });
+  await pA.waitForFunction(() => !document.querySelector("[data-you-tab] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
+  const dot = await dotState(pA);
+  await shot(pA, "1-you-page-with-dot");
+  chk(dot.tab && dot.button, "A has a dot on the You tab and the header's You button", JSON.stringify(dot));
+  chk(dot.label === "You, new in your inbox", "and the tab's name says so", dot.label);
+  const count = await pA.evaluate(() => {
+    const row = document.querySelector('.section-page a.glist__row[href="/you/inbox/"]');
+    const v = row && row.querySelector("[data-notice-count]");
+    return { text: v && v.textContent, shown: !!row && row.getClientRects().length > 0 };
+  });
+  chk(count.shown && count.text === "1 new", "the Inbox row, first on You, says 1 new", JSON.stringify(count));
+  let rowsA = await inboxRows(pA);
+  chk(rowsA.length === 1 && rowsA[0].kind === "race" && /^Someone raced your run: /.test(rowsA[0].text), "the notice is from Someone: they are not friends", JSON.stringify(rowsA));
+  chk(!rowsA[0].actions.includes("react"), "and Someone cannot be reacted to");
+  await pA.goto(B + "/", { waitUntil: "load" });
+  await pA.waitForTimeout(500);
+  chk(!(await dotState(pA)).tab, "opening the inbox cleared the dot");
+
+  await apiCall(pA, "POST", `/friends/${b.handle}`);
+  await apiCall(pB, "POST", `/friends/${a.handle}`);
+  await pB.click("[data-ghost-again]");
+  await pB.waitForSelector("#tt-ghost-input", { timeout: 15000 });
+  for (const ch of target) await pB.keyboard.type(ch, { delay: 110 + Math.floor(Math.random() * 40) });
+  await pB.waitForSelector("#tt-ghost-tell", { timeout: 15000 });
+  chk(true, "Tell is offered again at the end of the next race");
+  await pB.evaluate(() => document.getElementById("tt-ghost-tell").scrollIntoView({ block: "center" }));
+  await shot(pB, "2-race-end-tell");
+  await pB.click("#tt-ghost-tell");
+  await pB.waitForFunction(() => /^Sent to /.test(document.getElementById("tt-ghost-tell-note").textContent), null, { timeout: 10000 });
+  rowsA = await inboxRows(pA);
+  chk(rowsA[0] && rowsA[0].text.startsWith(`${b.handle} raced your run: `), "now friends, the notice names B", JSON.stringify(rowsA[0]));
+  chk(rowsA[0] && rowsA[0].actions.includes("react"), "and A can react to it");
+  await shot(pA, "3-inbox");
+
+  console.log("\n## X. Reactions");
+  await setSwitch(pB, "inbox-reactions", true);
+  chk(await pB.isChecked("#inbox-reactions") && await pB.isChecked("#inbox-race") && !(await pB.isChecked("#inbox-duels")) && !(await pB.isChecked("#inbox-runs")),
+    "B's switches: race notices on from the start, reactions now on, the rest off");
+  await inboxRows(pA);
+  await pA.click('#inbox-list .inbox__row [data-action="react"]');
+  await pA.waitForSelector("#inbox-reply[open]");
+  await shot(pA, "4-react-sheet");
+  const phrases = await pA.$$eval("#inbox-phrases [data-phrase]", (els) => els.map((e) => e.textContent.trim()));
+  chk(phrases.includes("Nice run.") && phrases.includes("Thank you.") && phrases.every((t) => !t.includes("!")), "the phrases are the site's, with no exclamation mark", phrases.join(" | "));
+  await pA.click('#inbox-phrases [data-phrase="0"]');
+  await pA.waitForFunction(() => /^Sent to /.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 });
+  const rowsB = await inboxRows(pB);
+  chk(rowsB.some((r) => r.kind === "reaction" && r.text === `${a.handle}: Nice run.`), "B's inbox shows A's reaction", JSON.stringify(rowsB));
+
+  console.log("\n## D. A duel");
+  await pA.goto(B + "/you/friends/", { waitUntil: "load" });
+  await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
+  await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
+  await pA.waitForSelector("#friends-more[open]");
+  chk(await pA.isVisible('#friends-more [data-action="duel"]'), "Duel is in a friend's sheet, above Block");
+  await shot(pA, "5-friend-sheet-duel");
+  await pA.click('#friends-more [data-action="duel"]');
+  await pA.waitForFunction(() => /duels turned off/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
+  chk(true, "with B's Duels off, A is told");
+  await setSwitch(pB, "inbox-duels", true);
+  await pA.goto(B + "/you/friends/", { waitUntil: "load" });
+  await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
+  await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
+  await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }), pA.click('#friends-more [data-action="duel"]')]);
+  chk(true, "Duel opens the duel at once for the one who asked");
+  await pA.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await pA.waitForTimeout(300);
+  const caption = await pA.evaluate(() => (document.querySelector(".tt-ranked-caption") || {}).textContent || "");
+  chk(caption === `Duel with ${b.handle}`, "the caption names the duel", caption);
+  const duelText = await surfaceText(pA);
+  chk(duelText.split(" ").length === 25, "the text is 25 words the site picked", duelText.slice(0, 60));
+  await pA.click(".tt-stage").catch(() => {});
+  for (const ch of duelText) await pA.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+  await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  chk(true, "A's run is sent when it ends");
+  let rB = await inboxRows(pB);
+  const ask = rB.find((r) => r.kind === "duel");
+  chk(ask && ask.text === `${a.handle} asked you to a duel.` && ask.actions.includes("duel"), "B's inbox has the ask, with Type it", JSON.stringify(rB));
+  await Promise.all([pB.waitForURL(/\/practice\/\?duel=/), pB.click('#inbox-list [data-kind="duel"] [data-action="duel"]')]);
+  await pB.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await pB.waitForTimeout(300);
+  chk((await surfaceText(pB)) === duelText, "B types the same text");
+  await pB.click(".tt-stage").catch(() => {});
+  for (const ch of duelText) await pB.keyboard.type(ch, { delay: 120 + Math.floor(Math.random() * 60) });
+  await pB.waitForFunction(() => /^Sent\. You typed /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  chk(true, "B's card shows the result");
+  await pB.evaluate(() => document.getElementById("tt-duel-result").scrollIntoView({ block: "start" }));
+  await shot(pB, "6-duel-card");
+  const rA = await inboxRows(pA);
+  rB = await inboxRows(pB);
+  chk(rA.some((r) => r.kind === "duel_result" && /^Duel: you .+, .+\. (You won|.+ won|A tie)/.test(r.text)), "A's inbox has the result", JSON.stringify(rA));
+  chk(rB.some((r) => r.kind === "duel_result") && !rB.some((r) => r.kind === "duel"), "B's inbox has the result, and the ask is gone", JSON.stringify(rB));
+
+  console.log("\n## F. Send to a friend");
+  await setSwitch(pB, "inbox-runs", true);
+  await typeRun(pA, "/practice/?mode=words&words=10");
+  await pA.waitForSelector("#tt-send-friend:not([hidden])", { state: "attached", timeout: 10000 });
+  await openMore(pA);
+  chk(await pA.isVisible("#tt-send-friend"), "Send to a friend is in the card's More");
+  await pA.click("#tt-send-friend");
+  await pA.waitForSelector(`#send-run[open] [data-handle="${b.handle}"]`, { timeout: 10000 });
+  await shot(pA, "7-send-sheet");
+  await pA.click(`#send-run [data-handle="${b.handle}"]`);
+  const sent = await pA.waitForFunction((h) => document.getElementById("send-run-status").textContent === `Sent to ${h}.`, b.handle, { timeout: 10000 }).then(() => true, () => false);
+  chk(sent, "the sheet says the run was sent", await pA.textContent("#send-run-status"));
+  rB = await inboxRows(pB);
+  const run = rB.find((r) => r.kind === "run");
+  chk(run && run.text.startsWith(`${a.handle} sent you a run to beat: `) && run.actions.includes("race"), "B's inbox has the run, with Race", JSON.stringify(rB));
+  await pB.evaluate(() => document.querySelector("#inbox-switches").scrollIntoView({ block: "end" }));
+  await shot(pB, "8-inbox-b-switches");
+  const href = await pB.getAttribute('#inbox-list [data-kind="run"] [data-action="race"]', "href");
+  chk(/^\/r\/\?.+#.+/.test(href || ""), "Race opens the run's link", href);
+
+  console.log("\n## B. Blocking");
+  await apiCall(pB, "POST", `/blocks/${a.handle}`);
+  rB = await inboxRows(pB);
+  chk(rB.length === 0, "after B blocks A, nothing from A is left in B's inbox", JSON.stringify(rB));
+} finally {
+  await ctxA.close();
+  await ctxB.close();
+  await browser.close();
+  stopApi();
+}
+
+chk(!errors.length, "no page errors", errors.join(" | "));
+console.log(`\n${pass} passed, ${fail} failed   (accounts ON build)`);
+process.exit(fail ? 1 : 0);

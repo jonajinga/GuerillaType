@@ -26,7 +26,8 @@
      G. The rows' findings.
    Browser (BASE_URL):
      H. A typed run keeps its halves and its kinds; the stats page lists
-        ten reports in three groups, each new one with its finding; each
+        eleven reports in three groups (Endurance, release 33, after
+        Progress), each new one with its finding; each
         report paints its figures, keeps its own range (Library all
         time), and By kind of typing hides Language and Layout until
         there are two; no chart label under 12 px; no error on the page.
@@ -243,7 +244,7 @@ if (B) {
     groups: [...document.querySelectorAll("#stats-nav .glist__group")].map((g) => g.querySelector(".glist__title").textContent.trim() + ": " + [...g.querySelectorAll(".glist__label")].map((l) => l.textContent.trim()).join(", ")),
     pv: Object.fromEntries([...document.querySelectorAll("#stats-nav [data-preview]")].map((e) => [e.dataset.preview, e.textContent.trim()])),
   }));
-  chk(nav.groups.join(" | ") === "Speed and progress: Progress, Habits, By kind of typing | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, Games, Achievements", "ten reports in three groups (S1)", nav.groups.join(" | "));
+  chk(nav.groups.join(" | ") === "Speed and progress: Progress, Endurance, Habits, By kind of typing | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, Games, Achievements", "eleven reports in three groups, Endurance after Progress (S1; release 33)", nav.groups.join(" | "));
   chk(nav.pv.errors === "Most: next key" && nav.pv.habits === "Fastest at 9 pm" && nav.pv["by-kind"] === "Fastest: quotes" && nav.pv["library-stats"] === "1 story typed", "each new row shows its finding (S2)", JSON.stringify(nav.pv));
 
   const report = async (id) => {

@@ -728,7 +728,7 @@ mounted.add(card);
       m.setAttribute("aria-label", `More for ${handle}`);
       m.setAttribute("aria-haspopup", "dialog");
       m.innerHTML = icon("ellipsis");
-      m.addEventListener("click", () => openMore(handle));
+      m.addEventListener("click", () => openMore(handle, mutual));
       li.append(m);
     }
     return li;
@@ -743,9 +743,12 @@ mounted.add(card);
   /* Behind the three dots: Block, and Report (the contact form). One
      dialog serves every row, so it is told whose it is as it opens. */
   let moreFor = "";
-  function openMore(handle) {
+  function openMore(handle, mutual = false) {
     if (!fr.more) return;
     moreFor = handle;
+    /* Duel (release 35, R8) is for a friend, a follow returned. */
+    const duel = fr.more.querySelector('[data-action="duel"]');
+    if (duel) duel.hidden = !mutual;
     fr.more.querySelector("[data-person-handle]").textContent = handle;
     fillDisc(fr.more.querySelector("[data-person-disc]"), handle);
     fr.more.showModal();
@@ -756,6 +759,24 @@ mounted.add(card);
        another (plans/quiet.md, standard 6): this one closes first. */
     fr.more.close();
     if (h) await block(h);
+  });
+
+  /* Duel: the account service picks the text and asks the friend; the
+     duel opens here at once, so the one who asked types it first. */
+  if (fr.more) listen(fr.more.querySelector('[data-action="duel"]'), "click", async () => {
+    const h = moreFor;
+    fr.more.close();
+    if (!h) return;
+    try {
+      const m = await import("../net/inbox-api.js");
+      const d = await m.startDuel(h);
+      location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
+    } catch (e) {
+      const m = await import("../net/inbox-api.js");
+      frSay(e && e.code === "open" ? `You already have a duel open with ${h}.`
+        : e && e.code === "off" ? `${h} has duels turned off.`
+        : m.inboxErrorText(e));
+    }
   });
 
   async function act(fn, done, fallback) {

@@ -17,6 +17,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 33: endurance analysis (2026-11-14)
+
+- After a long run, the results card shows how much your speed fell from the start of the run to the end (or rose, if you got a second wind), with a bar for each minute and the five keys that slowed most. The analysis is kept with the run, so History opens it again on a page of its own.
+- New in Stats: an Endurance report, under Speed and progress. It draws your best speed held for 1, 5, 10, 20, 30 and 60 minutes, and lists your long runs, each opening its page. It has its own time range.
+
+## Releases 32 and 34, and Play on every board (2026-11-14)
+
+- Training now works on every keyboard layout. If your word list is in a language your layout can't type, Training uses the layout's own language: an Arabic layout trains in Arabic, right to left, and a Russian layout in Russian. The page says when it does this.
+- Letters now unlock from the home row outward, and a letter your layout has no key for is left out.
+- Once every letter is unlocked, Training goes on through capitals, punctuation, numbers and symbols, one key at a time, each from your own layout; in punctuation and symbols the mark you are learning is on every other word. Switch any stage off in Settings, under Letter training, After the letters.
+- On an Arabic, Hebrew, Cyrillic or Greek keyboard layout, the Course says its lessons are for Latin keyboards and offers Training instead.
+- The strip of letters under the text wraps, so long alphabets such as Arabic and Urdu fit on a phone.
+- New in the Library: Shelves. Books, stories, speeches, songs and poems gathered by theme (mysteries, horror, adventure, science fiction, comedy and satire, travel, the sea), by length and by period. Each shelf is a list with search, filters and Random, and every row opens the text ready to type.
+- Every leaderboard has a Play button beside its name. It starts a ranked run of that board's test and language on your own keyboard layout, and names the layout when the board shown is filtered to another one. Signed out, it reads Sign in to play.
+
 ## Release 30: Stats (2026-11-14)
 
 - Stats has four new reports, listed with the others in three groups: Errors, Habits, By kind of typing, and Library.
