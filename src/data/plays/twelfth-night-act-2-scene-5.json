@@ -1,0 +1,433 @@
+{
+  "slug": "twelfth-night-act-2-scene-5",
+  "kind": "play",
+  "title": "Twelfth Night, Act II, Scene V",
+  "play": "Twelfth Night",
+  "scene": "Act II, Scene V",
+  "author": "William Shakespeare",
+  "year": "1601",
+  "yearNum": 1601,
+  "playKind": "comedy",
+  "translator": null,
+  "translated": null,
+  "library": "twelfth-night",
+  "sourceTitle": "Twelfth Night",
+  "sourceRef": "Standard Ebooks, william-shakespeare_twelfth-night, text/act-2.xhtml#scene-2-5, commit d3f23a173cc2",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/twelfth-night",
+  "sourceName": "Standard Ebooks",
+  "released": "2021-06-08",
+  "home": "/plays/twelfth-night-act-2-scene-5/",
+  "wordCount": 1636,
+  "chapterCount": 1,
+  "paragraphCount": 97,
+  "charCount": 8772,
+  "speakers": [
+    "FABIAN",
+    "MALVOLIO",
+    "MARIA",
+    "SIR ANDREW",
+    "SIR TOBY"
+  ],
+  "check": {
+    "sourceWords": 1555,
+    "bookWords": 1555,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "cf5d581198535c14"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "Olivia’s garden."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Sir Toby, Sir Andrew, and Fabian.]"
+        },
+        {
+          "id": "p2",
+          "text": "SIR TOBY. Come thy ways, Signior Fabian."
+        },
+        {
+          "id": "p3",
+          "text": "FABIAN. Nay, I’ll come: if I lose a scruple of this sport, let me be boiled to death with melancholy."
+        },
+        {
+          "id": "p4",
+          "text": "SIR TOBY. Wouldst thou not be glad to have the niggardly rascally sheep-biter come by some notable shame?"
+        },
+        {
+          "id": "p5",
+          "text": "FABIAN. I would exult, man: you know, he brought me out o’ favour with my lady about a bear-baiting here."
+        },
+        {
+          "id": "p6",
+          "text": "SIR TOBY. To anger him we’ll have the bear again; and we will fool him black and blue: shall we not, Sir Andrew?"
+        },
+        {
+          "id": "p7",
+          "text": "SIR ANDREW. An we do not, it is pity of our lives."
+        },
+        {
+          "id": "p8",
+          "text": "SIR TOBY. Here comes the little villain."
+        },
+        {
+          "id": "p9",
+          "text": "[Enter Maria.]"
+        },
+        {
+          "id": "p10",
+          "text": "How now, my metal of India!"
+        },
+        {
+          "id": "p11",
+          "text": "MARIA. Get ye all three into the box-tree: Malvolio’s coming down this walk: he has been yonder i’ the sun practising behaviour to his own shadow this half hour: observe him, for the love of mockery; for I know this letter will make a contemplative idiot of him. Close, in the name of jesting! Lie thou there [throws down a letter]; for here comes the trout that must be caught with tickling. [Exit.]"
+        },
+        {
+          "id": "p12",
+          "text": "[Enter Malvolio.]"
+        },
+        {
+          "id": "p13",
+          "text": "MALVOLIO. ’Tis but fortune; all is fortune. Maria once told me she did affect me: and I have heard herself come thus near, that, should she fancy, it should be one of my complexion. Besides, she uses me with a more exalted respect than any one else that follows her. What should I think on’t?"
+        },
+        {
+          "id": "p14",
+          "text": "SIR TOBY. Here’s an overweening rogue!"
+        },
+        {
+          "id": "p15",
+          "text": "FABIAN. O, peace! Contemplation makes a rare turkey-cock of him: how he jets under his advanced plumes!"
+        },
+        {
+          "id": "p16",
+          "text": "SIR ANDREW. ’Slight, I could so beat the rogue!"
+        },
+        {
+          "id": "p17",
+          "text": "SIR TOBY. Peace, I say."
+        },
+        {
+          "id": "p18",
+          "text": "MALVOLIO. To be Count Malvolio!"
+        },
+        {
+          "id": "p19",
+          "text": "SIR TOBY. Ah, rogue!"
+        },
+        {
+          "id": "p20",
+          "text": "SIR ANDREW. Pistol him, pistol him."
+        },
+        {
+          "id": "p21",
+          "text": "SIR TOBY. Peace, peace!"
+        },
+        {
+          "id": "p22",
+          "text": "MALVOLIO. There is example for’t; the lady of the Strachy married the yeoman of the wardrobe."
+        },
+        {
+          "id": "p23",
+          "text": "SIR ANDREW. Fie on him, Jezebel!"
+        },
+        {
+          "id": "p24",
+          "text": "FABIAN. O, peace! now he’s deeply in: look how imagination blows him."
+        },
+        {
+          "id": "p25",
+          "text": "MALVOLIO. Having been three months married to her, sitting in my state—"
+        },
+        {
+          "id": "p26",
+          "text": "SIR TOBY. O, for a stone-bow, to hit him in the eye!"
+        },
+        {
+          "id": "p27",
+          "text": "MALVOLIO. Calling my officers about me, in my branched velvet gown; having come from a day-bed, where I have left Olivia sleeping—"
+        },
+        {
+          "id": "p28",
+          "text": "SIR TOBY. Fire and brimstone!"
+        },
+        {
+          "id": "p29",
+          "text": "FABIAN. O, peace, peace!"
+        },
+        {
+          "id": "p30",
+          "text": "MALVOLIO. And then to have the humour of state; and after a demure travel of regard, telling them I know my place as I would they should do theirs, to for my kinsman Toby—"
+        },
+        {
+          "id": "p31",
+          "text": "SIR TOBY. Bolts and shackles!"
+        },
+        {
+          "id": "p32",
+          "text": "FABIAN. O peace, peace, peace! now, now."
+        },
+        {
+          "id": "p33",
+          "text": "MALVOLIO. Seven of my people, with an obedient start, make out for him: I frown the while; and perchance wind up my watch, or play with my—some rich jewel. Toby approaches; courtesies there to me—"
+        },
+        {
+          "id": "p34",
+          "text": "SIR TOBY. Shall this fellow live?"
+        },
+        {
+          "id": "p35",
+          "text": "FABIAN. Though our silence be drawn from us with cars, yet peace."
+        },
+        {
+          "id": "p36",
+          "text": "MALVOLIO. I extend my hand to him thus, quenching my familiar smile with an austere regard of control—"
+        },
+        {
+          "id": "p37",
+          "text": "SIR TOBY. And does not Toby take you a blow o’ the lips then?"
+        },
+        {
+          "id": "p38",
+          "text": "MALVOLIO. Saying, “Cousin Toby, my fortunes having cast me on your niece give me this prerogative of speech,”—"
+        },
+        {
+          "id": "p39",
+          "text": "SIR TOBY. What, what?"
+        },
+        {
+          "id": "p40",
+          "text": "MALVOLIO. “You must amend your drunkenness.”"
+        },
+        {
+          "id": "p41",
+          "text": "SIR TOBY. Out, scab!"
+        },
+        {
+          "id": "p42",
+          "text": "FABIAN. Nay, patience, or we break the sinews of our plot."
+        },
+        {
+          "id": "p43",
+          "text": "MALVOLIO. “Besides, you waste the treasure of your time with a foolish knight,”—"
+        },
+        {
+          "id": "p44",
+          "text": "SIR ANDREW. That’s me, I warrant you."
+        },
+        {
+          "id": "p45",
+          "text": "MALVOLIO. “One Sir Andrew,”—"
+        },
+        {
+          "id": "p46",
+          "text": "SIR ANDREW. I knew ’twas I; for many do call me fool."
+        },
+        {
+          "id": "p47",
+          "text": "MALVOLIO. What employment have we here? [Taking up the letter.]"
+        },
+        {
+          "id": "p48",
+          "text": "FABIAN. Now is the woodcock near the gin."
+        },
+        {
+          "id": "p49",
+          "text": "SIR TOBY. O, peace! and the spirit of humours intimate reading aloud to him!"
+        },
+        {
+          "id": "p50",
+          "text": "MALVOLIO. By my life, this is my lady’s hand: these be her very c’s, her u’s and her t’s; and thus makes she her great p’s. It is, in contempt of question, her hand."
+        },
+        {
+          "id": "p51",
+          "text": "SIR ANDREW. Her c’s, her u’s and her t’s: why that?"
+        },
+        {
+          "id": "p52",
+          "text": "MALVOLIO. [Reads.] “To the unknown beloved, this, and my good wishes:”—her very phrases! By your leave, wax. Soft! and the impressure her Lucrece, with which she uses to seal: ’tis my lady. To whom should this be?"
+        },
+        {
+          "id": "p53",
+          "text": "FABIAN. This wins him, liver and all."
+        },
+        {
+          "id": "p54",
+          "text": "MALVOLIO. [Reads.]\nJove knows I love:\nBut who?\nLips, do not move;\nNo man must know.\n“No man must know.” What follows? the numbers altered! “No man must know:” if this should be thee, Malvolio?"
+        },
+        {
+          "id": "p55",
+          "text": "SIR TOBY. Marry, hang thee, brock!"
+        },
+        {
+          "id": "p56",
+          "text": "MALVOLIO. [Reads.]\nI may command where I adore;\nBut silence, like a Lucrece knife,\nWith bloodless stroke my heart doth gore:\nM, O, A, I, doth sway my life."
+        },
+        {
+          "id": "p57",
+          "text": "FABIAN. A fustian riddle!"
+        },
+        {
+          "id": "p58",
+          "text": "SIR TOBY. Excellent wench, say I."
+        },
+        {
+          "id": "p59",
+          "text": "MALVOLIO. “M, O, A, I, doth sway my life.” Nay, but first, let me see, let me see, let me see."
+        },
+        {
+          "id": "p60",
+          "text": "FABIAN. What dish o’ poison has she dressed him!"
+        },
+        {
+          "id": "p61",
+          "text": "SIR TOBY. And with what wing the staniel cheques at it!"
+        },
+        {
+          "id": "p62",
+          "text": "MALVOLIO. “I may command where I adore.” Why, she may command me: I serve her; she is my lady. Why, this is evident to any formal capacity; there is no obstruction in this: and the end—what should that alphabetical position portend? If I could make that resemble something in me—Softly! M, O, A, I—"
+        },
+        {
+          "id": "p63",
+          "text": "SIR TOBY. O, ay, make up that: he is now at a cold scent."
+        },
+        {
+          "id": "p64",
+          "text": "FABIAN. Sowter will cry upon’t for all this, though it be as rank as a fox."
+        },
+        {
+          "id": "p65",
+          "text": "MALVOLIO. M—Malvolio; M—why, that begins my name."
+        },
+        {
+          "id": "p66",
+          "text": "FABIAN. Did not I say he would work it out? the cur is excellent at faults."
+        },
+        {
+          "id": "p67",
+          "text": "MALVOLIO. M—but then there is no consonancy in the sequel; that suffers under probation: a should follow, but o does."
+        },
+        {
+          "id": "p68",
+          "text": "FABIAN. And o shall end, I hope."
+        },
+        {
+          "id": "p69",
+          "text": "SIR TOBY. Ay, or I’ll cudgel him, and make him cry O!"
+        },
+        {
+          "id": "p70",
+          "text": "MALVOLIO. And then I comes behind."
+        },
+        {
+          "id": "p71",
+          "text": "FABIAN. Ay, an you had any eye behind you, you might see more detraction at your heels than fortunes before you."
+        },
+        {
+          "id": "p72",
+          "text": "MALVOLIO. M, O, A, I; this simulation is not as the former: and yet, to crush this a little, it would bow to me, for every one of these letters are in my name. Soft! here follows prose. [Reads.]"
+        },
+        {
+          "id": "p73",
+          "text": "“If this fall into thy hand, revolve. In my stars I am above thee; but be not afraid of greatness: some are born great, some achieve greatness, and some have greatness thrust upon ’em. Thy Fates open their hands; let thy blood and spirit embrace them; and, to inure thyself to what thou art like to be, cast thy humble slough and appear fresh."
+        },
+        {
+          "id": "p74",
+          "text": "Be opposite with a kinsman, surly with servants; let thy tongue tang arguments of state; put thyself into the trick of singularity: she thus advises thee that sighs for thee. Remember who commended thy yellow stockings, and wished to see thee ever cross-gartered: I say, remember. Go to, thou art made, if thou desirest to be so; if not, let me see thee a steward still, the fellow of servants, and not worthy to touch Fortune’s fingers. Farewell. She that would alter services with thee,"
+        },
+        {
+          "id": "p75",
+          "text": "“The Fortunate-Unhappy.”"
+        },
+        {
+          "id": "p76",
+          "text": "Daylight and champain discovers not more: this is open. I will be proud, I will read politic authors, I will baffle Sir Toby, I will wash off gross acquaintance, I will be point-devise the very man. I do not now fool myself, to let imagination jade me; for every reason excites to this, that my lady loves me."
+        },
+        {
+          "id": "p77",
+          "text": "She did commend my yellow stockings of late, she did praise my leg being cross-gartered; and in this she manifests herself to my love, and with a kind of injunction drives me to these habits of her liking. I thank my stars I am happy. I will be strange, stout, in yellow stockings, and cross-gartered, even with the swiftness of putting on. Jove and my stars be praised! Here is yet a postscript. [Reads.]"
+        },
+        {
+          "id": "p78",
+          "text": "“Thou canst not choose but know who I am. If thou entertainest my love, let it appear in thy smiling; thy smiles become thee well; therefore in my presence still smile, dear my sweet, I prithee.”"
+        },
+        {
+          "id": "p79",
+          "text": "Jove, I thank thee: I will smile; I will do everything that thou wilt have me. [Exit.]"
+        },
+        {
+          "id": "p80",
+          "text": "FABIAN. I will not give my part of this sport for a pension of thousands to be paid from the Sophy."
+        },
+        {
+          "id": "p81",
+          "text": "SIR TOBY. I could marry this wench for this device."
+        },
+        {
+          "id": "p82",
+          "text": "SIR ANDREW. So could I too."
+        },
+        {
+          "id": "p83",
+          "text": "SIR TOBY. And ask no other dowry with her but such another jest."
+        },
+        {
+          "id": "p84",
+          "text": "SIR ANDREW. Nor I neither."
+        },
+        {
+          "id": "p85",
+          "text": "FABIAN. Here comes my noble gull-catcher."
+        },
+        {
+          "id": "p86",
+          "text": "[Reenter Maria.]"
+        },
+        {
+          "id": "p87",
+          "text": "SIR TOBY. Wilt thou set thy foot o’ my neck?"
+        },
+        {
+          "id": "p88",
+          "text": "SIR ANDREW. Or o’ mine either?"
+        },
+        {
+          "id": "p89",
+          "text": "SIR TOBY. Shall I play my freedom at tray-trip, and become thy bondslave?"
+        },
+        {
+          "id": "p90",
+          "text": "SIR ANDREW. I’ faith, or I either?"
+        },
+        {
+          "id": "p91",
+          "text": "SIR TOBY. Why, thou hast put him in such a dream, that when the image of it leaves him he must run mad."
+        },
+        {
+          "id": "p92",
+          "text": "MARIA. Nay, but say true; does it work upon him?"
+        },
+        {
+          "id": "p93",
+          "text": "SIR TOBY. Like aqua-vitae with a midwife."
+        },
+        {
+          "id": "p94",
+          "text": "MARIA. If you will then see the fruits of the sport, mark his first approach before my lady: he will come to her in yellow stockings, and ’tis a colour she abhors, and cross-gartered, a fashion she detests; and he will smile upon her, which will now be so unsuitable to her disposition, being addicted to a melancholy as she is, that it cannot but turn him into a notable contempt. If you will see it, follow me."
+        },
+        {
+          "id": "p95",
+          "text": "SIR TOBY. To the gates of Tartar, thou most excellent devil of wit!"
+        },
+        {
+          "id": "p96",
+          "text": "SIR ANDREW. I’ll make one too. [Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ Know a public-domain book that belongs here? [Suggest a book](/contact/?about=ty
 
 ### Authors and sources
 
-An author's name is a link wherever it shows, when they have two texts or more here: under the title of a book, a story, a speech or a poem, under a quote or a book on the practice page and in the reader, and in the lists of quotes, poems, stories, speeches, songs, rhymes and self-talk.
+An author's name is a link wherever it shows, when they have two texts or more here.
 
 It opens their entry on the [authors](/authors/) page, with every book, short story, poem and speech of theirs and links to their quotes, songs, rhymes, fables and self-talk lines. The authors page lists them all, with a search; the library's Filters link it too.
 
@@ -28,7 +28,7 @@ A book's details say how long it takes to read and to type. The lists of books, 
 
 The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so.
 
-Once you have typed part of a text, the time is the time left from your place. Every time is rounded ("about 3 hours"), and the speed is shown in the unit you chose in Settings. On the lists of books, stories, speeches, poems, parables, songs and rhymes, **Shortest first** and **Longest first** sort by length, which is the same as sorting by time.
+Once you have typed part of a text, the time is the time left from your place. Every time is rounded ("about 3 hours"), and the speed is shown in the unit you chose in Settings.
 
 {% if held.similar %}
 ### Similar books and recommendations

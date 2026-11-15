@@ -337,8 +337,8 @@ for (const u of rowPages) await readLinks(u);
      decision of 14 November 2026: today's picks left the home page for
      /today/, opened from the top of Library), and Shelves beside it (the
      owner's answer of 14 November 2026 on release 34). */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 16 && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/",
-    "J. Library's page lists Today and Shelves, then its fourteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 17 && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/",
+    "J. Library's page lists Today and Shelves, then its fifteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   /* A row may carry its group's name ("Lessons" for "All lessons"), so
      the data is held to the menus by address. */
   const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
@@ -592,7 +592,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 50 : 41;
+const PANEL_MAX = site.accounts.enabled ? 51 : 42; /* + Groups (release 39) and Collections (release 41), each by exactly its row (owner, 15 November 2026) */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
@@ -609,7 +609,7 @@ const PANEL_MAX = site.accounts.enabled ? 50 : 41;
    confirm as a cap. */
 const YOU_MAX = site.accounts.enabled ? 11 : 9;
 const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 2;
-chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 16 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or 16 with Today's and Shelves' rows across the top`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 17 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or 17 with Today's and Shelves' rows across the top (Collections, release 41)`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;

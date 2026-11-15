@@ -1,0 +1,965 @@
+{
+  "slug": "the-school-for-scandal-act-4-scene-3",
+  "kind": "play",
+  "title": "The School for Scandal, Act IV, Scene III",
+  "play": "The School for Scandal",
+  "scene": "Act IV, Scene III",
+  "author": "Richard Brinsley Sheridan",
+  "year": "1777",
+  "yearNum": 1777,
+  "playKind": "comedy",
+  "translator": null,
+  "translated": null,
+  "library": "the-school-for-scandal",
+  "sourceTitle": "The School for Scandal",
+  "sourceRef": "Standard Ebooks, richard-brinsley-sheridan_the-school-for-scandal, text/act-4.xhtml#scene-4-3, commit ea68b12f0824",
+  "sourceUrl": "https://standardebooks.org/ebooks/richard-brinsley-sheridan/the-school-for-scandal",
+  "sourceName": "Standard Ebooks",
+  "released": "2021-02-10",
+  "home": "/plays/the-school-for-scandal-act-4-scene-3/",
+  "wordCount": 4326,
+  "chapterCount": 1,
+  "paragraphCount": 230,
+  "charCount": 24259,
+  "speakers": [
+    "CHARLES SURFACE",
+    "JOSEPH SURFACE",
+    "LADY TEAZLE",
+    "SERVANT",
+    "SIR PETER"
+  ],
+  "check": {
+    "sourceWords": 4142,
+    "bookWords": 4142,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "e6c406ff011f95ef"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "A library in Joseph Surface’s house."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Joseph Surface and Servant.]"
+        },
+        {
+          "id": "p2",
+          "text": "JOSEPH SURFACE. No letter from Lady Teazle?"
+        },
+        {
+          "id": "p3",
+          "text": "SERVANT. No, sir."
+        },
+        {
+          "id": "p4",
+          "text": "JOSEPH SURFACE. [Aside.] I am surprised she has not sent, if she is prevented from coming. Sir Peter certainly does not suspect me. Yet I wish I may not lose the heiress through the scrape I have drawn myself into with the wife: however, Charles’s imprudence and bad character are great points in my favour."
+        },
+        {
+          "id": "p5",
+          "text": "[Knocking heard without.]"
+        },
+        {
+          "id": "p6",
+          "text": "SERVANT. Sir, I believe that must be Lady Teazle."
+        },
+        {
+          "id": "p7",
+          "text": "JOSEPH SURFACE. Hold! See whether it is or not, before you go to the door: I have a particular message for you if it should be my brother."
+        },
+        {
+          "id": "p8",
+          "text": "SERVANT. ’Tis her ladyship, sir; she always leaves her chair at the milliner’s in the next street."
+        },
+        {
+          "id": "p9",
+          "text": "JOSEPH SURFACE. Stay, stay; draw that screen before the windows—that will do;—my opposite neighbour is a maiden lady of so curious a temper. —"
+        },
+        {
+          "id": "p10",
+          "text": "[Servant draws the screen, and exit.]"
+        },
+        {
+          "id": "p11",
+          "text": "I have a difficult hand to play in this affair. Lady Teazle has lately suspected my views on Maria; but she must by no means be let into that secret—at least till I have her more in my power."
+        },
+        {
+          "id": "p12",
+          "text": "[Enter Lady Teazle.]"
+        },
+        {
+          "id": "p13",
+          "text": "LADY TEAZLE. What, sentiment in soliloquy now? Have you been very impatient? O Lud! don’t pretend to look grave. I vow I couldn’t come before."
+        },
+        {
+          "id": "p14",
+          "text": "JOSEPH SURFACE. O madam, punctuality is a species of constancy, very unfashionable in a lady of quality. [Places chairs and sits after Lady Teazle is seated.]"
+        },
+        {
+          "id": "p15",
+          "text": "LADY TEAZLE. Upon my word, you ought to pity me. Do you know Sir Peter has grown so ill-natured to me of late, and so jealous of Charles too—that’s the best of the story, isn’t it?"
+        },
+        {
+          "id": "p16",
+          "text": "JOSEPH SURFACE. I am glad my scandalous friends keep that up. [Aside.]"
+        },
+        {
+          "id": "p17",
+          "text": "LADY TEAZLE. I am sure I wish he would let Maria marry him, and then perhaps he would be convinced; don’t you, Mr. Surface?"
+        },
+        {
+          "id": "p18",
+          "text": "JOSEPH SURFACE. [Aside.] Indeed I do not.—[Aloud.] Oh, certainly I do! for then my dear Lady Teazle would also be convinced how wrong her suspicions were of my having any design on the silly girl."
+        },
+        {
+          "id": "p19",
+          "text": "LADY TEAZLE. Well, well, I’m inclined to believe you. But isn’t it provoking, to have the most ill-natured things said of one? And there’s my friend Lady Sneerwell has circulated I don’t know how many scandalous tales of me, and all without any foundation too;—that’s what vexes me."
+        },
+        {
+          "id": "p20",
+          "text": "JOSEPH SURFACE. Ay, madam, to be sure, that is the provoking circumstance—without foundation; yes, yes, there’s the mortification, indeed; for, when a scandalous story is believed against one, there certainly is no comfort like the consciousness of having deserved it."
+        },
+        {
+          "id": "p21",
+          "text": "LADY TEAZLE. No, to be sure, then I’d forgive their malice; but to attack me, who am really so innocent, and who never say an ill-natured thing of anybody—that is, of any friend; and then Sir Peter, too, to have him so peevish, and so suspicious, when I know the integrity of my own heart—indeed ’tis monstrous!"
+        },
+        {
+          "id": "p22",
+          "text": "JOSEPH SURFACE. But, my dear Lady Teazle, ’tis your own fault if you suffer it. When a husband entertains a groundless suspicion of his wife, and withdraws his confidence from her, the original compact is broken, and she owes it to the honour of her sex to endeavour to outwit him."
+        },
+        {
+          "id": "p23",
+          "text": "LADY TEAZLE. Indeed!—So that, if he suspects me without cause, it follows, that the best way of curing his jealousy is to give him reason for ’t?"
+        },
+        {
+          "id": "p24",
+          "text": "JOSEPH SURFACE. Undoubtedly—for your husband should never be deceived in you: and in that case it becomes you to be frail in compliment to his discernment."
+        },
+        {
+          "id": "p25",
+          "text": "LADY TEAZLE. To be sure, what you say is very reasonable, and when the consciousness of my innocence—"
+        },
+        {
+          "id": "p26",
+          "text": "JOSEPH SURFACE. Ah, my dear madam, there is the great mistake! ’tis this very conscious innocence that is of the greatest prejudice to you. What is it makes you negligent of forms, and careless of the world’s opinion? why, the consciousness of your own innocence. What makes you thoughtless in your conduct and apt to run into a thousand little imprudences? why, the consciousness of your own innocence."
+        },
+        {
+          "id": "p27",
+          "text": "What makes you impatient of Sir Peter’s temper, and outrageous at his suspicions? why, the consciousness of your innocence."
+        },
+        {
+          "id": "p28",
+          "text": "LADY TEAZLE. ’Tis very true!"
+        },
+        {
+          "id": "p29",
+          "text": "JOSEPH SURFACE. Now, my dear Lady Teazle, if you would but once make a trifling faux pas, you can’t conceive how cautious you would grow, and how ready to humour and agree with your husband."
+        },
+        {
+          "id": "p30",
+          "text": "LADY TEAZLE. Do you think so?"
+        },
+        {
+          "id": "p31",
+          "text": "JOSEPH SURFACE. Oh, I am sure on’t; and then you would find all scandal would cease at once, for—in short, your character at present is like a person in a plethora, absolutely dying from too much health."
+        },
+        {
+          "id": "p32",
+          "text": "LADY TEAZLE. So, so; then I perceive your prescription is, that I must sin in my own defence, and part with my virtue to preserve my reputation?"
+        },
+        {
+          "id": "p33",
+          "text": "JOSEPH SURFACE. Exactly so, upon my credit, ma’am."
+        },
+        {
+          "id": "p34",
+          "text": "LADY TEAZLE. Well, certainly this is the oddest doctrine, and the newest receipt for avoiding calumny!"
+        },
+        {
+          "id": "p35",
+          "text": "JOSEPH SURFACE. An infallible one, believe me. Prudence, like experience, must be paid for."
+        },
+        {
+          "id": "p36",
+          "text": "LADY TEAZLE. Why, if my understanding were once convinced—"
+        },
+        {
+          "id": "p37",
+          "text": "JOSEPH SURFACE. Oh, certainly, madam, your understanding should be convinced. Yes, yes—Heaven forbid I should persuade you to do anything you thought wrong. No, no, I have too much honour to desire it."
+        },
+        {
+          "id": "p38",
+          "text": "LADY TEAZLE. Don’t you think we may as well leave honour out of the argument? [Rises.]"
+        },
+        {
+          "id": "p39",
+          "text": "JOSEPH SURFACE. Ah, the ill effects of your country education, I see, still remain with you."
+        },
+        {
+          "id": "p40",
+          "text": "LADY TEAZLE. I doubt they do indeed; and I will fairly own to you, that if I could be persuaded to do wrong, it would be by Sir Peter’s ill usage sooner than your honourable logic, after all."
+        },
+        {
+          "id": "p41",
+          "text": "JOSEPH SURFACE. Then, by this hand, which he is unworthy of—[Taking her hand.]"
+        },
+        {
+          "id": "p42",
+          "text": "[Reenter Servant.]"
+        },
+        {
+          "id": "p43",
+          "text": "’Sdeath, you blockhead—what do you want?"
+        },
+        {
+          "id": "p44",
+          "text": "SERVANT. I beg your pardon, sir, but I thought you would not choose Sir Peter to come up without announcing him."
+        },
+        {
+          "id": "p45",
+          "text": "JOSEPH SURFACE. Sir Peter!—Oons—the devil!"
+        },
+        {
+          "id": "p46",
+          "text": "LADY TEAZLE. Sir Peter! O Lud! I’m ruined! I’m ruined!"
+        },
+        {
+          "id": "p47",
+          "text": "SERVANT. Sir, ’twasn’t I let him in."
+        },
+        {
+          "id": "p48",
+          "text": "LADY TEAZLE. Oh! I’m quite undone! What will become of me? Now, Mr. Logic—Oh! mercy, sir, he’s on the stairs—I’ll get behind here—and if ever I’m so imprudent again—[Goes behind the screen.]"
+        },
+        {
+          "id": "p49",
+          "text": "JOSEPH SURFACE. Give me that book. [Sits down. Servant pretends to adjust his chair.]"
+        },
+        {
+          "id": "p50",
+          "text": "[Enter Sir Peter Teazle.]"
+        },
+        {
+          "id": "p51",
+          "text": "SIR PETER. Ay, ever improving himself—Mr. Surface, Mr. Surface—[Pats Joseph on the shoulder.]"
+        },
+        {
+          "id": "p52",
+          "text": "JOSEPH SURFACE. Oh, my dear Sir Peter, I beg your pardon—[Gaping, throws away the book.] I have been dozing over a stupid book. Well, I am much obliged to you for this call. You haven’t been here, I believe, since I fitted up this room. Books, you know, are the only things in which I am a coxcomb."
+        },
+        {
+          "id": "p53",
+          "text": "SIR PETER. ’Tis very neat indeed.—Well, well, that’s proper; and you can make even your screen a source of knowledge—hung, I perceive, with maps."
+        },
+        {
+          "id": "p54",
+          "text": "JOSEPH SURFACE. Oh, yes, I find great use in that screen."
+        },
+        {
+          "id": "p55",
+          "text": "SIR PETER. I dare say you must, certainly, when you want to find anything in a hurry."
+        },
+        {
+          "id": "p56",
+          "text": "JOSEPH SURFACE. Ay, or to hide anything in a hurry either. [Aside.]"
+        },
+        {
+          "id": "p57",
+          "text": "SIR PETER. Well, I have a little private business—"
+        },
+        {
+          "id": "p58",
+          "text": "JOSEPH SURFACE. You need not stay. [To Servant.]"
+        },
+        {
+          "id": "p59",
+          "text": "SERVANT. No, sir."
+        },
+        {
+          "id": "p60",
+          "text": "[Exit.]"
+        },
+        {
+          "id": "p61",
+          "text": "JOSEPH SURFACE. Here’s a chair, Sir Peter—I beg—"
+        },
+        {
+          "id": "p62",
+          "text": "SIR PETER. Well, now we are alone, there is a subject, my dear friend, on which I wish to unburden my mind to you—a point of the greatest moment to my peace; in short, my good friend, Lady Teazle’s conduct of late has made me very unhappy."
+        },
+        {
+          "id": "p63",
+          "text": "JOSEPH SURFACE. Indeed! I am very sorry to hear it."
+        },
+        {
+          "id": "p64",
+          "text": "SIR PETER. Yes, ’tis but too plain she has not the least regard for me; but, what’s worse, I have pretty good authority to suppose she has formed an attachment to another."
+        },
+        {
+          "id": "p65",
+          "text": "JOSEPH SURFACE. Indeed! you astonish me!"
+        },
+        {
+          "id": "p66",
+          "text": "SIR PETER. Yes! and, between ourselves, I think I’ve discovered the person."
+        },
+        {
+          "id": "p67",
+          "text": "JOSEPH SURFACE. How! you alarm me exceedingly."
+        },
+        {
+          "id": "p68",
+          "text": "SIR PETER. Ay, my dear friend, I knew you would sympathize with me!"
+        },
+        {
+          "id": "p69",
+          "text": "JOSEPH SURFACE. Yes, believe me, Sir Peter, such a discovery would hurt me just as much as it would you."
+        },
+        {
+          "id": "p70",
+          "text": "SIR PETER. I am convinced of it.—Ah! it is a happiness to have a friend whom we can trust even with one’s family secrets. But have you no guess who I mean?"
+        },
+        {
+          "id": "p71",
+          "text": "JOSEPH SURFACE. I haven’t the most distant idea. It can’t be Sir Benjamin Backbite!"
+        },
+        {
+          "id": "p72",
+          "text": "SIR PETER. Oh, no! What say you to Charles?"
+        },
+        {
+          "id": "p73",
+          "text": "JOSEPH SURFACE. My brother! impossible!"
+        },
+        {
+          "id": "p74",
+          "text": "SIR PETER. Oh, my dear friend, the goodness of your own heart misleads you. You judge of others by yourself."
+        },
+        {
+          "id": "p75",
+          "text": "JOSEPH SURFACE. Certainly, Sir Peter, the heart that is conscious of its own integrity is ever slow to credit another’s treachery."
+        },
+        {
+          "id": "p76",
+          "text": "SIR PETER. True; but your brother has no sentiment—you never hear him talk so."
+        },
+        {
+          "id": "p77",
+          "text": "JOSEPH SURFACE. Yet I can’t but think Lady Teazle herself has too much principle."
+        },
+        {
+          "id": "p78",
+          "text": "SIR PETER. Ay; but what is principle against the flattery of a handsome, lively young fellow?"
+        },
+        {
+          "id": "p79",
+          "text": "JOSEPH SURFACE. That’s very true."
+        },
+        {
+          "id": "p80",
+          "text": "SIR PETER. And then, you know, the difference of our ages makes it very improbable that she should have any great affection for me; and if she were to be frail, and I were to make it public, why the town would only laugh at me, the foolish old bachelor, who had married a girl."
+        },
+        {
+          "id": "p81",
+          "text": "JOSEPH SURFACE. That’s true, to be sure—they would laugh."
+        },
+        {
+          "id": "p82",
+          "text": "SIR PETER. Laugh! ay, and make ballads, and paragraphs, and the devil knows what of me."
+        },
+        {
+          "id": "p83",
+          "text": "JOSEPH SURFACE. No—you must never make it public."
+        },
+        {
+          "id": "p84",
+          "text": "SIR PETER. But then again—that the nephew of my old friend, Sir Oliver, should be the person to attempt such a wrong, hurts me more nearly."
+        },
+        {
+          "id": "p85",
+          "text": "JOSEPH SURFACE. Ay, there’s the point. When ingratitude barbs the dart of injury, the wound has double danger in it."
+        },
+        {
+          "id": "p86",
+          "text": "SIR PETER. Ay—I, that was, in a manner, left his guardian: in whose house he had been so often entertained; who never in my life denied him—my advice!"
+        },
+        {
+          "id": "p87",
+          "text": "JOSEPH SURFACE. Oh, ’tis not to be credited! There may be a man capable of such baseness, to be sure; but, for my part, till you can give me positive proofs, I cannot but doubt it. However, if it should be proved on him, he is no longer a brother of mine—I disclaim kindred with him: for the man who can break the laws of hospitality, and tempt the wife of his friend, deserves to be branded as the pest of society."
+        },
+        {
+          "id": "p88",
+          "text": "SIR PETER. What a difference there is between you! What noble sentiments!"
+        },
+        {
+          "id": "p89",
+          "text": "JOSEPH SURFACE. Yet I cannot suspect Lady Teazle’s honour."
+        },
+        {
+          "id": "p90",
+          "text": "SIR PETER. I am sure I wish to think well of her, and to remove all ground of quarrel between us. She has lately reproached me more than once with having made no settlement on her; and, in our last quarrel, she almost hinted that she should not break her heart if I was dead."
+        },
+        {
+          "id": "p91",
+          "text": "Now, as we seem to differ in our ideas of expense, I have resolved she shall have her own way, and be her own mistress in that respect for the future; and, if I were to die, she will find I have not been inattentive to her interest while living. Here, my friend, are the drafts of two deeds, which I wish to have your opinion on.—By one, she will enjoy eight hundred a year independent while I live; and by the other, the bulk of my fortune at my death."
+        },
+        {
+          "id": "p92",
+          "text": "JOSEPH SURFACE. This conduct, Sir Peter, is indeed truly generous.—[Aside.] I wish it may not corrupt my pupil."
+        },
+        {
+          "id": "p93",
+          "text": "SIR PETER. Yes, I am determined she shall have no cause to complain, though I would not have her acquainted with the latter instance of my affection yet awhile."
+        },
+        {
+          "id": "p94",
+          "text": "JOSEPH SURFACE. Nor I, if I could help it. [Aside.]"
+        },
+        {
+          "id": "p95",
+          "text": "SIR PETER. And now, my dear friend, if you please, we will talk over the situation of your hopes with Maria."
+        },
+        {
+          "id": "p96",
+          "text": "JOSEPH SURFACE. [Softly.] Oh, no, Sir Peter; another time, if you please."
+        },
+        {
+          "id": "p97",
+          "text": "SIR PETER. I am sensibly chagrined at the little progress you seem to make in her affections."
+        },
+        {
+          "id": "p98",
+          "text": "JOSEPH SURFACE. [Softly.] I beg you will not mention it. What are my disappointments when your happiness is in debate!—[Aside.] ’Sdeath, I shall be ruined every way!"
+        },
+        {
+          "id": "p99",
+          "text": "SIR PETER. And though you are so averse to my acquainting Lady Teazle with your passion for Maria, I’m sure she’s not your enemy in the affair."
+        },
+        {
+          "id": "p100",
+          "text": "JOSEPH SURFACE. Pray, Sir Peter, now oblige me. I am really too much affected by the subject we have been speaking of, to bestow a thought on my own concerns. The man who is entrusted with his friend’s distresses can never—"
+        },
+        {
+          "id": "p101",
+          "text": "[Reenter Servant.]"
+        },
+        {
+          "id": "p102",
+          "text": "Well, sir?"
+        },
+        {
+          "id": "p103",
+          "text": "SERVANT. Your brother, sir, is speaking to a gentleman in the street, and says he knows you are within."
+        },
+        {
+          "id": "p104",
+          "text": "JOSEPH SURFACE. ’Sdeath, blockhead, I’m not within—I’m out for the day."
+        },
+        {
+          "id": "p105",
+          "text": "SIR PETER. Stay—hold—a thought has struck me:—you shall be at home."
+        },
+        {
+          "id": "p106",
+          "text": "JOSEPH SURFACE. Well, well, let him up. —"
+        },
+        {
+          "id": "p107",
+          "text": "[Exit Servant.]"
+        },
+        {
+          "id": "p108",
+          "text": "He’ll interrupt Sir Peter, however. [Aside.]"
+        },
+        {
+          "id": "p109",
+          "text": "SIR PETER. Now, my good friend, oblige me, I entreat you.—Before Charles comes, let me conceal myself somewhere—then do you tax him on the point we have been talking, and his answer may satisfy me at once."
+        },
+        {
+          "id": "p110",
+          "text": "JOSEPH SURFACE. Oh, fie, Sir Peter! would you have me join in so mean a trick?—to trepan my brother too?"
+        },
+        {
+          "id": "p111",
+          "text": "SIR PETER. Nay, you tell me you are sure he is innocent; if so, you do him the greatest service by giving him an opportunity to clear himself, and you will set my heart at rest. Come, you shall not refuse me: [Going up.] here behind the screen will be—Hey! what the devil! there seems to be one listener here already—I’ll swear I saw a petticoat!"
+        },
+        {
+          "id": "p112",
+          "text": "JOSEPH SURFACE. Ha! ha! ha! Well, this is ridiculous enough. I’ll tell you, Sir Peter, though I hold a man of intrigue to be a most despicable character, yet, you know, it does not follow that one is to be an absolute Joseph either! Hark’ee, ’tis a little French milliner—a silly rogue that plagues me;—and having some character to lose, on your coming, sir, she ran behind the screen."
+        },
+        {
+          "id": "p113",
+          "text": "SIR PETER. Ah, Joseph! Joseph! Did I ever think that you—But, egad, she has overheard all I have been saying of my wife."
+        },
+        {
+          "id": "p114",
+          "text": "JOSEPH SURFACE. Oh, ’t will never go any farther, you may depend upon it!"
+        },
+        {
+          "id": "p115",
+          "text": "SIR PETER. No! then, faith, let her hear it out.—Here’s a closet will do as well."
+        },
+        {
+          "id": "p116",
+          "text": "JOSEPH SURFACE. Well, go in there."
+        },
+        {
+          "id": "p117",
+          "text": "SIR PETER. Sly rogue! sly rogue! [Goes into the closet.]"
+        },
+        {
+          "id": "p118",
+          "text": "JOSEPH SURFACE. A narrow escape, indeed! and a curious situation I’m in, to part man and wife in this manner."
+        },
+        {
+          "id": "p119",
+          "text": "LADY TEAZLE. [Peeping.] Couldn’t I steal off?"
+        },
+        {
+          "id": "p120",
+          "text": "JOSEPH SURFACE. Keep close, my angel!"
+        },
+        {
+          "id": "p121",
+          "text": "SIR PETER. [Peeping.] Joseph, tax him home."
+        },
+        {
+          "id": "p122",
+          "text": "JOSEPH SURFACE. Back, my dear friend!"
+        },
+        {
+          "id": "p123",
+          "text": "LADY TEAZLE. [Peeping.] Couldn’t you lock Sir Peter in?"
+        },
+        {
+          "id": "p124",
+          "text": "JOSEPH SURFACE. Be still, my life!"
+        },
+        {
+          "id": "p125",
+          "text": "SIR PETER. [Peeping.] You’re sure the little milliner won’t blab?"
+        },
+        {
+          "id": "p126",
+          "text": "JOSEPH SURFACE. In, in, my dear Sir Peter!—’Fore Gad, I wish I had a key to the door."
+        },
+        {
+          "id": "p127",
+          "text": "[Enter Charles Surface.]"
+        },
+        {
+          "id": "p128",
+          "text": "CHARLES SURFACE. Holla! brother, what has been the matter? Your fellow would not let me up at first. What! have you had a Jew or a wench with you?"
+        },
+        {
+          "id": "p129",
+          "text": "JOSEPH SURFACE. Neither, brother, I assure you."
+        },
+        {
+          "id": "p130",
+          "text": "CHARLES SURFACE. But what has made Sir Peter steal off? I thought he had been with you."
+        },
+        {
+          "id": "p131",
+          "text": "JOSEPH SURFACE. He was, brother; but, hearing you were coming, he did not choose to stay."
+        },
+        {
+          "id": "p132",
+          "text": "CHARLES SURFACE. What! was the old gentleman afraid I wanted to borrow money of him?"
+        },
+        {
+          "id": "p133",
+          "text": "JOSEPH SURFACE. No, sir: but I am sorry to find, Charles, you have lately given that worthy man grounds for great uneasiness."
+        },
+        {
+          "id": "p134",
+          "text": "CHARLES SURFACE. Yes, they tell me I do that to a great many worthy men.—But how so, pray?"
+        },
+        {
+          "id": "p135",
+          "text": "JOSEPH SURFACE. To be plain with you, brother—he thinks you are endeavouring to gain Lady Teazle’s affections from him."
+        },
+        {
+          "id": "p136",
+          "text": "CHARLES SURFACE. Who, I? O Lud! not I, upon my word.—Ha! ha! ha! ha! so the old fellow has found out that he has got a young wife, has he?—or, what is worse, Lady Teazle has found out she has an old husband?"
+        },
+        {
+          "id": "p137",
+          "text": "JOSEPH SURFACE. This is no subject to jest on, brother. He who can laugh—"
+        },
+        {
+          "id": "p138",
+          "text": "CHARLES SURFACE. True, true, as you were going to say—then, seriously, I never had the least idea of what you charge me with, upon my honour."
+        },
+        {
+          "id": "p139",
+          "text": "JOSEPH SURFACE. Well, it will give Sir Peter great satisfaction to hear this. [Raising his voice.]"
+        },
+        {
+          "id": "p140",
+          "text": "CHARLES SURFACE. To be sure, I once thought the lady seemed to have taken a fancy to me; but, upon my soul, I never gave her the least encouragement.—Besides, you know my attachment to Maria."
+        },
+        {
+          "id": "p141",
+          "text": "JOSEPH SURFACE. But sure, brother, even if Lady Teazle had betrayed the fondest partiality for you—"
+        },
+        {
+          "id": "p142",
+          "text": "CHARLES SURFACE. Why, look’ee, Joseph, I hope I shall never deliberately do a dishonourable action; but if a pretty woman was purposely to throw herself in my way—and that pretty woman married to a man old enough to be her father—"
+        },
+        {
+          "id": "p143",
+          "text": "JOSEPH SURFACE. Well!"
+        },
+        {
+          "id": "p144",
+          "text": "CHARLES SURFACE. Why, I believe I should be obliged to—"
+        },
+        {
+          "id": "p145",
+          "text": "JOSEPH SURFACE. What?"
+        },
+        {
+          "id": "p146",
+          "text": "CHARLES SURFACE. To borrow a little of your morality, that’s all. But, brother, do you know now that you surprise me exceedingly, by naming me with Lady Teazle; for, i’ faith, I always understood you were her favourite."
+        },
+        {
+          "id": "p147",
+          "text": "JOSEPH SURFACE. Oh, for shame, Charles! This retort is foolish."
+        },
+        {
+          "id": "p148",
+          "text": "CHARLES SURFACE. Nay, I swear I have seen you exchange such significant glances—"
+        },
+        {
+          "id": "p149",
+          "text": "JOSEPH SURFACE. Nay, nay, sir, this is no jest."
+        },
+        {
+          "id": "p150",
+          "text": "CHARLES SURFACE. Egad, I’m serious! Don’t you remember one day, when I called here—"
+        },
+        {
+          "id": "p151",
+          "text": "JOSEPH SURFACE. Nay, prithee, Charles—"
+        },
+        {
+          "id": "p152",
+          "text": "CHARLES SURFACE. And found you together—"
+        },
+        {
+          "id": "p153",
+          "text": "JOSEPH SURFACE. Zounds, sir, I insist—"
+        },
+        {
+          "id": "p154",
+          "text": "CHARLES SURFACE. And another time when your servant—"
+        },
+        {
+          "id": "p155",
+          "text": "JOSEPH SURFACE. Brother, brother, a word with you.—[Aside.] Gad, I must stop him."
+        },
+        {
+          "id": "p156",
+          "text": "CHARLES SURFACE. Informed, I say, that—"
+        },
+        {
+          "id": "p157",
+          "text": "JOSEPH SURFACE. Hush! I beg your pardon, but Sir Peter has overheard all we have been saying. I knew you would clear yourself, or I should not have consented."
+        },
+        {
+          "id": "p158",
+          "text": "CHARLES SURFACE. How, Sir Peter! Where is he?"
+        },
+        {
+          "id": "p159",
+          "text": "JOSEPH SURFACE. Softly, there! [Points to the closet.]"
+        },
+        {
+          "id": "p160",
+          "text": "CHARLES SURFACE. Oh, ’fore Heaven, I’ll have him out. Sir Peter, come forth!"
+        },
+        {
+          "id": "p161",
+          "text": "JOSEPH SURFACE. No, no—"
+        },
+        {
+          "id": "p162",
+          "text": "CHARLES SURFACE. I say, Sir Peter, come into court.—[Pulls in Sir Peter.] What! my old guardian!—What! turn inquisitor, and take evidence incog? Oh, fie! Oh, fie!"
+        },
+        {
+          "id": "p163",
+          "text": "SIR PETER. Give me your hand, Charles—I believe I have suspected you wrongfully: but you mustn’t be angry with Joseph—’twas my plan!"
+        },
+        {
+          "id": "p164",
+          "text": "CHARLES SURFACE. Indeed."
+        },
+        {
+          "id": "p165",
+          "text": "SIR PETER. But I acquit you. I promise you I don’t think near so ill of you as I did: what I have heard has given me great satisfaction."
+        },
+        {
+          "id": "p166",
+          "text": "CHARLES SURFACE. Egad, then, ’twas lucky you didn’t hear any more. Wasn’t it, Joseph? [Aside to Joseph.]"
+        },
+        {
+          "id": "p167",
+          "text": "SIR PETER. Ah! you would have retorted on him."
+        },
+        {
+          "id": "p168",
+          "text": "CHARLES SURFACE. Ah, ay, that was a joke."
+        },
+        {
+          "id": "p169",
+          "text": "SIR PETER. Yes, yes, I know his honour too well."
+        },
+        {
+          "id": "p170",
+          "text": "CHARLES SURFACE. But you might as well have suspected him as me in this matter, for all that. Mightn’t he, Joseph? [Aside to Joseph.]"
+        },
+        {
+          "id": "p171",
+          "text": "SIR PETER. Well, well, I believe you."
+        },
+        {
+          "id": "p172",
+          "text": "JOSEPH SURFACE. Would they were both out of the room! [Aside.]"
+        },
+        {
+          "id": "p173",
+          "text": "SIR PETER. And in future, perhaps we may not be such strangers."
+        },
+        {
+          "id": "p174",
+          "text": "[Reenter Servant, and whispers Joseph Surface.]"
+        },
+        {
+          "id": "p175",
+          "text": "SERVANT. Lady Sneerwell is below, and says she will come up."
+        },
+        {
+          "id": "p176",
+          "text": "JOSEPH SURFACE. Lady Sneerwell! Gad’s life! she must not come here."
+        },
+        {
+          "id": "p177",
+          "text": "[Exit Servant.]"
+        },
+        {
+          "id": "p178",
+          "text": "Gentlemen, I beg pardon—I must wait on you downstairs: here is a person come on particular business."
+        },
+        {
+          "id": "p179",
+          "text": "CHARLES SURFACE. Well, you can see him in another room. Sir Peter and I have not met a long time, and I have something to say to him."
+        },
+        {
+          "id": "p180",
+          "text": "JOSEPH SURFACE. [Aside.] They must not be left together.—[Aloud.] I’ll send this man away, and return directly.—[Aside to Sir Peter.] Sir Peter, not a word of the French milliner."
+        },
+        {
+          "id": "p181",
+          "text": "SIR PETER. [Aside to Joseph Surface.] I! not for the world!—"
+        },
+        {
+          "id": "p182",
+          "text": "[Exit Joseph Surface.]"
+        },
+        {
+          "id": "p183",
+          "text": "Ah, Charles, if you associated more with your brother, one might indeed hope for your reformation. He is a man of sentiment.—Well, there is nothing in the world so noble as a man of sentiment."
+        },
+        {
+          "id": "p184",
+          "text": "CHARLES SURFACE. Pshaw! he is too moral by half; and so apprehensive of his good name, as he calls it, that I suppose he would as soon let a priest into his house as a girl."
+        },
+        {
+          "id": "p185",
+          "text": "SIR PETER. No, no—come, come—you wrong him. No, no! Joseph is no rake, but he is no such saint either in that respect.—[Aside.] I have a great mind to tell him—we should have such a laugh at Joseph."
+        },
+        {
+          "id": "p186",
+          "text": "CHARLES SURFACE. Oh, hang him! he’s a very anchorite, a young hermit."
+        },
+        {
+          "id": "p187",
+          "text": "SIR PETER. Hark’ee—you must not abuse him; he may chance to hear of it again, I promise you."
+        },
+        {
+          "id": "p188",
+          "text": "CHARLES SURFACE. Why, you won’t tell him?"
+        },
+        {
+          "id": "p189",
+          "text": "SIR PETER. No—but—this way.—[Aside.] Egad, I’ll tell him.—[Aloud.] Hark’ee—have you a mind to have a good laugh at Joseph?"
+        },
+        {
+          "id": "p190",
+          "text": "CHARLES SURFACE. I should like it of all things."
+        },
+        {
+          "id": "p191",
+          "text": "SIR PETER. Then, i’ faith, we will!—I’ll be quit with him for discovering me.—He had a girl with him when I called. [Whispers.]"
+        },
+        {
+          "id": "p192",
+          "text": "CHARLES SURFACE. What! Joseph? you jest."
+        },
+        {
+          "id": "p193",
+          "text": "SIR PETER. Hush!—a little French milliner—and the best of the jest is—she is in the room now."
+        },
+        {
+          "id": "p194",
+          "text": "CHARLES SURFACE. The devil she is!"
+        },
+        {
+          "id": "p195",
+          "text": "SIR PETER. Hush! I tell you. [Points to the screen.]"
+        },
+        {
+          "id": "p196",
+          "text": "CHARLES SURFACE. Behind the screen! ’Slife, let’s unveil her!"
+        },
+        {
+          "id": "p197",
+          "text": "SIR PETER. No, no—he’s coming:—you shan’t indeed!"
+        },
+        {
+          "id": "p198",
+          "text": "CHARLES SURFACE. Oh, egad, we’ll have a peep at the little milliner!"
+        },
+        {
+          "id": "p199",
+          "text": "SIR PETER. Not for the world!—Joseph will never forgive me."
+        },
+        {
+          "id": "p200",
+          "text": "CHARLES SURFACE. I’ll stand by you—"
+        },
+        {
+          "id": "p201",
+          "text": "SIR PETER. Odds, here he is!"
+        },
+        {
+          "id": "p202",
+          "text": "[Reenter Joseph Surface just as Charles Surface throws down the screen.]"
+        },
+        {
+          "id": "p203",
+          "text": "CHARLES SURFACE. Lady Teazle, by all that’s wonderful."
+        },
+        {
+          "id": "p204",
+          "text": "SIR PETER. Lady Teazle, by all that’s damnable!"
+        },
+        {
+          "id": "p205",
+          "text": "CHARLES SURFACE. Sir Peter, this is one of the smartest French milliners I ever saw. Egad, you seem all to have been diverting yourselves here at hide and seek, and I don’t see who is out of the secret. Shall I beg your ladyship to inform me? Not a word!—Brother, will you be pleased to explain this matter? What! is Morality dumb too?—Sir Peter, though I found you in the dark, perhaps you are not so now!"
+        },
+        {
+          "id": "p206",
+          "text": "All mute!—Well—though I can make nothing of the affair, I suppose you perfectly understand one another; so I will leave you to yourselves.—[Going.] Brother, I’m sorry to find you have given that worthy man grounds for so much uneasiness.—Sir Peter! there’s nothing in the world so noble as a man of sentiment! [They stand for some time looking at each other.]"
+        },
+        {
+          "id": "p207",
+          "text": "[Exit Charles.]"
+        },
+        {
+          "id": "p208",
+          "text": "JOSEPH SURFACE. Sir Peter—notwithstanding—I confess—that appearances are against me—if you will afford me your patience—I make no doubt—but I shall explain everything to your satisfaction."
+        },
+        {
+          "id": "p209",
+          "text": "SIR PETER. If you please, sir."
+        },
+        {
+          "id": "p210",
+          "text": "JOSEPH SURFACE. The fact is, sir, that Lady Teazle, knowing my pretensions to your ward Maria—I say sir, Lady Teazle, being apprehensive of the jealousy of your temper—and knowing my friendship to the family—she, sir, I say—called here—in order that—I might explain these pretensions—but on your coming—being apprehensive—as I said—of your jealousy—she withdrew—and this, you may depend on it, is the whole truth of the matter."
+        },
+        {
+          "id": "p211",
+          "text": "SIR PETER. A very clear account, upon my word; and I dare swear the lady will vouch for every article of it."
+        },
+        {
+          "id": "p212",
+          "text": "LADY TEAZLE. For not one word of it, Sir Peter!"
+        },
+        {
+          "id": "p213",
+          "text": "SIR PETER. How! don’t you think it worth while to agree in the lie?"
+        },
+        {
+          "id": "p214",
+          "text": "LADY TEAZLE. There is not one syllable of truth in what that gentleman has told you."
+        },
+        {
+          "id": "p215",
+          "text": "SIR PETER. I believe you, upon my soul, ma’am!"
+        },
+        {
+          "id": "p216",
+          "text": "JOSEPH SURFACE. [Aside to Lady Teazle.] ’Sdeath, madam, will you betray me?"
+        },
+        {
+          "id": "p217",
+          "text": "LADY TEAZLE. Good Mr. Hypocrite, by your leave, I’ll speak for myself."
+        },
+        {
+          "id": "p218",
+          "text": "SIR PETER. Ay, let her alone, sir; you’ll find she’ll make out a better story than you, without prompting."
+        },
+        {
+          "id": "p219",
+          "text": "LADY TEAZLE. Hear me, Sir Peter!—I came here on no matter relating to your ward, and even ignorant of this gentleman’s pretensions to her. But I came, seduced by his insidious arguments, at least to listen to his pretended passion, if not to sacrifice your honour to his baseness."
+        },
+        {
+          "id": "p220",
+          "text": "SIR PETER. Now, I believe, the truth is coming, indeed!"
+        },
+        {
+          "id": "p221",
+          "text": "JOSEPH SURFACE. The woman’s mad."
+        },
+        {
+          "id": "p222",
+          "text": "LADY TEAZLE. No, sir; she has recovered her senses, and your own arts have furnished her with the means.—Sir Peter, I do not expect you to credit me—but the tenderness you expressed for me, when I am sure you could not think I was a witness to it, has so penetrated to my heart, that had I left the place without the shame of this discovery, my future life should have spoken the sincerity of my gratitude."
+        },
+        {
+          "id": "p223",
+          "text": "As for that smooth-tongued hypocrite, who would have seduced the wife of his too credulous friend, while he affected honourable addresses to his ward—I behold him now in a light so truly despicable, that I shall never again respect myself for having listened to him."
+        },
+        {
+          "id": "p224",
+          "text": "[Exit Lady Teazle.]"
+        },
+        {
+          "id": "p225",
+          "text": "JOSEPH SURFACE. Notwithstanding all this, Sir Peter, Heaven knows—"
+        },
+        {
+          "id": "p226",
+          "text": "SIR PETER. That you are a villain! and so I leave you to your conscience."
+        },
+        {
+          "id": "p227",
+          "text": "JOSEPH SURFACE. You are too rash, Sir Peter; you shall hear me. The man who shuts out conviction by refusing to—"
+        },
+        {
+          "id": "p228",
+          "text": "SIR PETER. Oh, damn your sentiments!"
+        },
+        {
+          "id": "p229",
+          "text": "[Exeunt Sir Peter and Joseph Surface, talking.]"
+        }
+      ]
+    }
+  ]
+}

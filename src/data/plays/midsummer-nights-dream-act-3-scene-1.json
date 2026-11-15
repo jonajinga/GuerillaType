@@ -1,0 +1,357 @@
+{
+  "slug": "midsummer-nights-dream-act-3-scene-1",
+  "kind": "play",
+  "title": "A Midsummer Night’s Dream, Act III, Scene I",
+  "play": "A Midsummer Night’s Dream",
+  "scene": "Act III, Scene I",
+  "author": "William Shakespeare",
+  "year": "1600",
+  "yearNum": 1600,
+  "playKind": "comedy",
+  "translator": null,
+  "translated": null,
+  "library": "midsummer-nights-dream",
+  "sourceTitle": "A Midsummer Night’s Dream",
+  "sourceRef": "Standard Ebooks, william-shakespeare_a-midsummer-nights-dream, text/act-3.xhtml#scene-3-1, commit 6bb30647f4a2",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/a-midsummer-nights-dream",
+  "sourceName": "Standard Ebooks",
+  "released": "2020-06-26",
+  "home": "/plays/midsummer-nights-dream-act-3-scene-1/",
+  "wordCount": 1595,
+  "chapterCount": 1,
+  "paragraphCount": 76,
+  "charCount": 8782,
+  "speakers": [
+    "ALL",
+    "BOTTOM",
+    "COBWEB",
+    "FLUTE",
+    "MOTH",
+    "MUSTARDSEED",
+    "PEASEBLOSSOM",
+    "PUCK",
+    "QUINCE",
+    "SNOUT",
+    "SNUG",
+    "STARVELING",
+    "TITANIA"
+  ],
+  "check": {
+    "sourceWords": 1571,
+    "bookWords": 1571,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "2a3af1a2a02abe24"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "The wood. Titania lying asleep."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Quince, Snug, Bottom, Flute, Snout, and Starveling.]"
+        },
+        {
+          "id": "p2",
+          "text": "BOTTOM. Are we all met?"
+        },
+        {
+          "id": "p3",
+          "text": "QUINCE. Pat, pat; and here’s a marvellous convenient place for our rehearsal. This green plot shall be our stage, this hawthorn-brake our tiring-house; and we will do it in action as we will do it before the duke."
+        },
+        {
+          "id": "p4",
+          "text": "BOTTOM. Peter Quince—"
+        },
+        {
+          "id": "p5",
+          "text": "QUINCE. What sayest thou, bully Bottom?"
+        },
+        {
+          "id": "p6",
+          "text": "BOTTOM. There are things in this comedy of Pyramus and Thisby that will never please. First, Pyramus must draw a sword to kill himself; which the ladies cannot abide. How answer you that?"
+        },
+        {
+          "id": "p7",
+          "text": "SNOUT. By’r lakin, a parlous fear."
+        },
+        {
+          "id": "p8",
+          "text": "STARVELING. I believe we must leave the killing out, when all is done."
+        },
+        {
+          "id": "p9",
+          "text": "BOTTOM. Not a whit: I have a device to make all well. Write me a prologue; and let the prologue seem to say, we will do no harm with our swords, and that Pyramus is not killed indeed; and, for the more better assurance, tell them that I Pyramus am not Pyramus, but Bottom the weaver: this will put them out of fear."
+        },
+        {
+          "id": "p10",
+          "text": "QUINCE. Well, we will have such a prologue; and it shall be written in eight and six."
+        },
+        {
+          "id": "p11",
+          "text": "BOTTOM. No, make it two more; let it be written in eight and eight."
+        },
+        {
+          "id": "p12",
+          "text": "SNOUT. Will not the ladies be afeard of the lion?"
+        },
+        {
+          "id": "p13",
+          "text": "STARVELING. I fear it, I promise you."
+        },
+        {
+          "id": "p14",
+          "text": "BOTTOM. Masters, you ought to consider with yourselves: to bring in—God shield us!—a lion among ladies is a most dreadful thing; for there is not a more fearful wild-fowl than your lion living; and we ought to look to’t."
+        },
+        {
+          "id": "p15",
+          "text": "SNOUT. Therefore another prologue must tell he is not a lion."
+        },
+        {
+          "id": "p16",
+          "text": "BOTTOM. Nay, you must name his name, and half his face must be seen through the lion’s neck: and he himself must speak through, saying thus, or to the same defect—“Ladies,”—or, “Fair ladies—I would wish you,”—or, “I would request you,”—or, “I would entreat you—not to fear, not to tremble: my life for yours."
+        },
+        {
+          "id": "p17",
+          "text": "If you think I come hither as a lion, it were pity of my life: no, I am no such thing; I am a man as other men are;” and there indeed let him name his name, and tell them plainly he is Snug the joiner."
+        },
+        {
+          "id": "p18",
+          "text": "QUINCE. Well, it shall be so. But there is two hard things; that is, to bring the moonlight into a chamber; for, you know, Pyramus and Thisby meet by moonlight."
+        },
+        {
+          "id": "p19",
+          "text": "SNUG. Doth the moon shine that night we play our play?"
+        },
+        {
+          "id": "p20",
+          "text": "BOTTOM. A calendar, a calendar! look in the almanac; find out moonshine, find out moonshine."
+        },
+        {
+          "id": "p21",
+          "text": "QUINCE. Yes, it doth shine that night."
+        },
+        {
+          "id": "p22",
+          "text": "BOTTOM. Why, then may you leave a casement of the great chamber window, where we play, open, and the moon may shine in at the casement."
+        },
+        {
+          "id": "p23",
+          "text": "QUINCE. Ay; or else one must come in with a bush of thorns and a lantern, and say he comes to disfigure, or to present, the person of Moonshine. Then, there is another thing: we must have a wall in the great chamber; for Pyramus and Thisby, says the story, did talk through the chink of a wall."
+        },
+        {
+          "id": "p24",
+          "text": "SNUG. You can never bring in a wall. What say you, Bottom?"
+        },
+        {
+          "id": "p25",
+          "text": "BOTTOM. Some man or other must present Wall: and let him have some plaster, or some loam, or some rough-cast about him, to signify wall; and let him hold his fingers thus, and through that cranny shall Pyramus and Thisby whisper."
+        },
+        {
+          "id": "p26",
+          "text": "QUINCE. If that may be, then all is well. Come, sit down, every mother’s son, and rehearse your parts. Pyramus, you begin: when you have spoken your speech, enter into that brake: and so everyone according to his cue."
+        },
+        {
+          "id": "p27",
+          "text": "[Enter Puck behind.]"
+        },
+        {
+          "id": "p28",
+          "text": "PUCK. What hempen home-spuns have we swaggering here,\nSo near the cradle of the fairy queen?\nWhat, a play toward! I’ll be an auditor;\nAn actor too perhaps, if I see cause."
+        },
+        {
+          "id": "p29",
+          "text": "QUINCE. Speak, Pyramus. Thisby, stand forth."
+        },
+        {
+          "id": "p30",
+          "text": "BOTTOM. Thisby, the flowers of odious savours sweet—"
+        },
+        {
+          "id": "p31",
+          "text": "QUINCE. Odours, odours."
+        },
+        {
+          "id": "p32",
+          "text": "BOTTOM. —odours savours sweet:\nSo hath thy breath, my dearest Thisby dear.\nBut hark, a voice! stay thou but here awhile,\nAnd by and by I will to thee appear. [Exit.]"
+        },
+        {
+          "id": "p33",
+          "text": "PUCK. A stranger Pyramus than e’er played here. [Exit.]"
+        },
+        {
+          "id": "p34",
+          "text": "FLUTE. Must I speak now?"
+        },
+        {
+          "id": "p35",
+          "text": "QUINCE. Ay, marry, must you; for you must understand he goes but to see a noise that he heard, and is to come again."
+        },
+        {
+          "id": "p36",
+          "text": "FLUTE. Most radiant Pyramus, most lily-white of hue,\nOf colour like the red rose on triumphant brier,\nMost brisky juvenal and eke most lovely Jew,\nAs true as truest horse that yet would never tire,\nI’ll meet thee, Pyramus, at Ninny’s tomb."
+        },
+        {
+          "id": "p37",
+          "text": "QUINCE. “Ninus’ tomb,” man: why, you must not speak that yet; that you answer to Pyramus: you speak all your part at once, cues and all. Pyramus, enter: your cue is past; it is, “never tire.”"
+        },
+        {
+          "id": "p38",
+          "text": "FLUTE. O—As true as truest horse, that yet would never tire."
+        },
+        {
+          "id": "p39",
+          "text": "[Reenter Puck, and Bottom with an ass’s head.]"
+        },
+        {
+          "id": "p40",
+          "text": "BOTTOM. If I were fair, Thisby, I were only thine."
+        },
+        {
+          "id": "p41",
+          "text": "QUINCE. O monstrous! O strange! we are haunted. Pray, masters! fly, masters! Help! [Exeunt Quince, Snug, Flute, Snout, and Starveling.]"
+        },
+        {
+          "id": "p42",
+          "text": "PUCK. I’ll follow you, I’ll lead you about a round,\nThrough bog, through bush, through brake, through brier:\nSometime a horse I’ll be, sometime a hound,\nA hog, a headless bear, sometime a fire;\nAnd neigh, and bark, and grunt, and roar, and burn,\nLike horse, hound, hog, bear, fire, at every turn. [Exit.]"
+        },
+        {
+          "id": "p43",
+          "text": "BOTTOM. Why do they run away? this is a knavery of them to make me afeard."
+        },
+        {
+          "id": "p44",
+          "text": "[Reenter Snout.]"
+        },
+        {
+          "id": "p45",
+          "text": "SNOUT. O Bottom, thou art changed! what do I see on thee?"
+        },
+        {
+          "id": "p46",
+          "text": "BOTTOM. What do you see? you see an ass-head of your own, do you? [Exit Snout.]"
+        },
+        {
+          "id": "p47",
+          "text": "[Reenter Quince.]"
+        },
+        {
+          "id": "p48",
+          "text": "QUINCE. Bless thee, Bottom! bless thee! thou art translated. [Exit.]"
+        },
+        {
+          "id": "p49",
+          "text": "BOTTOM. I see their knavery: this is to make an ass of me; to fright me, if they could. But I will not stir from this place, do what they can: I will walk up and down here, and I will sing, that they shall hear I am not afraid. [Sings.]\nThe ousel cock, so black of hue,\nWith orange-tawny bill,\nThe throstle with his note so true,\nThe wren with little quill—"
+        },
+        {
+          "id": "p50",
+          "text": "TITANIA. [Awaking.] What angel wakes me from my flowery bed?"
+        },
+        {
+          "id": "p51",
+          "text": "BOTTOM. [Sings.]\nThe finch, the sparrow and the lark,\nThe plain-song cuckoo gray,\nWhose note full many a man doth mark,\nAnd dares not answer nay;—\nfor, indeed, who would set his wit to so foolish a bird? who would give a bird the lie, though he cry “cuckoo” never so?"
+        },
+        {
+          "id": "p52",
+          "text": "TITANIA. I pray thee, gentle mortal, sing again:\nMine ear is much enamour’d of thy note;\nSo is mine eye enthralled to thy shape;\nAnd thy fair virtue’s force perforce doth move me\nOn the first view to say, to swear, I love thee."
+        },
+        {
+          "id": "p53",
+          "text": "BOTTOM. Methinks, mistress, you should have little reason for that: and yet, to say the truth, reason and love keep little company together now-a-days; the more the pity that some honest neighbours will not make them friends. Nay, I can gleek upon occasion."
+        },
+        {
+          "id": "p54",
+          "text": "TITANIA. Thou art as wise as thou art beautiful."
+        },
+        {
+          "id": "p55",
+          "text": "BOTTOM. Not so, neither: but if I had wit enough to get out of this wood, I have enough to serve mine own turn."
+        },
+        {
+          "id": "p56",
+          "text": "TITANIA. Out of this wood do not desire to go:\nThou shalt remain here, whether thou wilt or no.\nI am a spirit of no common rate:\nThe summer still doth tend upon my state;\nAnd I do love thee: therefore, go with me;\nI’ll give thee fairies to attend on thee;\nAnd they shall fetch thee jewels from the deep,\nAnd sing while thou on pressed flowers dost sleep:\nAnd I will purge thy mortal grossness so\nThat thou shalt like an airy spirit go.\nPeaseblossom! Cobweb! Moth! and Mustardseed!"
+        },
+        {
+          "id": "p57",
+          "text": "[Enter Peaseblossom, Cobweb, Moth, and Mustardseed.]"
+        },
+        {
+          "id": "p58",
+          "text": "PEASEBLOSSOM. Ready."
+        },
+        {
+          "id": "p59",
+          "text": "COBWEB. And I."
+        },
+        {
+          "id": "p60",
+          "text": "MOTH. And I."
+        },
+        {
+          "id": "p61",
+          "text": "MUSTARDSEED. And I."
+        },
+        {
+          "id": "p62",
+          "text": "ALL. Where shall we go?"
+        },
+        {
+          "id": "p63",
+          "text": "TITANIA. Be kind and courteous to this gentleman;\nHop in his walks and gambol in his eyes;\nFeed him with apricocks and dewberries,\nWith purple grapes, green figs, and mulberries;\nThe honey-bags steal from the humblebees,\nAnd for night-tapers crop their waxen thighs\nAnd light them at the fiery glow-worm’s eyes,\nTo have my love to bed and to arise;\nAnd pluck the wings from painted butterflies\nTo fan the moonbeams from his sleeping eyes:\nNod to him, elves, and do him courtesies."
+        },
+        {
+          "id": "p64",
+          "text": "PEASEBLOSSOM. Hail, mortal!"
+        },
+        {
+          "id": "p65",
+          "text": "COBWEB. Hail!"
+        },
+        {
+          "id": "p66",
+          "text": "MOTH. Hail!"
+        },
+        {
+          "id": "p67",
+          "text": "MUSTARDSEED. Hail!"
+        },
+        {
+          "id": "p68",
+          "text": "BOTTOM. I cry your worships mercy, heartily: I beseech your worship’s name."
+        },
+        {
+          "id": "p69",
+          "text": "COBWEB. Cobweb."
+        },
+        {
+          "id": "p70",
+          "text": "BOTTOM. I shall desire you of more acquaintance, good Master Cobweb: if I cut my finger, I shall make bold with you. Your name, honest gentleman?"
+        },
+        {
+          "id": "p71",
+          "text": "PEASEBLOSSOM. Peaseblossom."
+        },
+        {
+          "id": "p72",
+          "text": "BOTTOM. I pray you, commend me to Mistress Squash, your mother, and to Master Peascod, your father. Good Master Peaseblossom, I shall desire you of more acquaintance too. Your name, I beseech you, sir?"
+        },
+        {
+          "id": "p73",
+          "text": "MUSTARDSEED. Mustardseed."
+        },
+        {
+          "id": "p74",
+          "text": "BOTTOM. Good Master Mustardseed, I know your patience well: that same cowardly, giant-like ox-beef hath devoured many a gentleman of your house: I promise you, your kindred hath made my eyes water ere now. I desire you of more acquaintance, good Master Mustardseed."
+        },
+        {
+          "id": "p75",
+          "text": "TITANIA. Come, wait upon him; lead him to my bower.\nThe moon methinks looks with a watery eye;\nAnd when she weeps, weeps every little flower,\nLamenting some enforced chastity.\nTie up my love’s tongue, bring him silently. [Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "as-you-like-it-act-2-scene-7",
+  "kind": "play",
+  "title": "As You Like It, Act II, Scene VII",
+  "play": "As You Like It",
+  "scene": "Act II, Scene VII",
+  "author": "William Shakespeare",
+  "year": "1623",
+  "yearNum": 1623,
+  "playKind": "comedy",
+  "translator": null,
+  "translated": null,
+  "library": "as-you-like-it",
+  "sourceTitle": "As You Like It",
+  "sourceRef": "Standard Ebooks, william-shakespeare_as-you-like-it, text/act-2.xhtml#scene-2-7, commit addf9a4dbf3c",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/as-you-like-it",
+  "sourceName": "Standard Ebooks",
+  "released": "2021-06-08",
+  "home": "/plays/as-you-like-it-act-2-scene-7/",
+  "wordCount": 1647,
+  "chapterCount": 1,
+  "paragraphCount": 49,
+  "charCount": 8717,
+  "speakers": [
+    "ADAM",
+    "AMIENS",
+    "DUKE SENIOR",
+    "FIRST LORD",
+    "JAQUES",
+    "ORLANDO"
+  ],
+  "check": {
+    "sourceWords": 1634,
+    "bookWords": 1634,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "60a93b32850f7466"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "The forest."
+        },
+        {
+          "id": "p1",
+          "text": "[A table set out. Enter Duke Senior, Amiens, and Lords like outlaws.]"
+        },
+        {
+          "id": "p2",
+          "text": "DUKE SENIOR. I think he be transform’d into a beast;\nFor I can no where find him like a man."
+        },
+        {
+          "id": "p3",
+          "text": "FIRST LORD. My lord, he is but even now gone hence:\nHere was he merry, hearing of a song."
+        },
+        {
+          "id": "p4",
+          "text": "DUKE SENIOR. If he, compact of jars, grow musical,\nWe shall have shortly discord in the spheres.\nGo, seek him: tell him I would speak with him."
+        },
+        {
+          "id": "p5",
+          "text": "[Enter Jaques.]"
+        },
+        {
+          "id": "p6",
+          "text": "FIRST LORD. He saves my labour by his own approach."
+        },
+        {
+          "id": "p7",
+          "text": "DUKE SENIOR. Why, how now, monsieur! what a life is this,\nThat your poor friends must woo your company?\nWhat, you look merrily!"
+        },
+        {
+          "id": "p8",
+          "text": "JAQUES. A fool, a fool! I met a fool i’ the forest,\nA motley fool; a miserable world!\nAs I do live by food, I met a fool\nWho laid him down and bask’d him in the sun,\nAnd rail’d on Lady Fortune in good terms,\nIn good set terms and yet a motley fool.\n“Good morrow, fool,” quoth I. “No, sir,” quoth he,\n“Call me not fool till heaven hath sent me fortune:”\nAnd then he drew a dial from his poke,\nAnd, looking on it with lack-lustre eye,\nSays very wisely, “It is ten o’clock:"
+        },
+        {
+          "id": "p9",
+          "text": "Thus we may see,” quoth he, “how the world wags:\n’Tis but an hour ago since it was nine,\nAnd after one hour more ’twill be eleven;\nAnd so, from hour to hour, we ripe and ripe,\nAnd then, from hour to hour, we rot and rot;\nAnd thereby hangs a tale.” When I did hear\nThe motley fool thus moral on the time,\nMy lungs began to crow like chanticleer,\nThat fools should be so deep-contemplative,\nAnd I did laugh sans intermission\nAn hour by his dial. O noble fool!\nA worthy fool! Motley’s the only wear."
+        },
+        {
+          "id": "p10",
+          "text": "DUKE SENIOR. What fool is this?"
+        },
+        {
+          "id": "p11",
+          "text": "JAQUES. O worthy fool! One that hath been a courtier,\nAnd says, if ladies be but young and fair,\nThey have the gift to know it: and in his brain,\nWhich is as dry as the remainder biscuit\nAfter a voyage, he hath strange places cramm’d\nWith observation, the which he vents\nIn mangled forms. O that I were a fool!\nI am ambitious for a motley coat."
+        },
+        {
+          "id": "p12",
+          "text": "DUKE SENIOR. Thou shalt have one."
+        },
+        {
+          "id": "p13",
+          "text": "JAQUES. It is my only suit;\nProvided that you weed your better judgments\nOf all opinion that grows rank in them\nThat I am wise. I must have liberty\nWithal, as large a charter as the wind,\nTo blow on whom I please; for so fools have;\nAnd they that are most galled with my folly,\nThey most must laugh. And why, sir, must they so?\nThe “why” is plain as way to parish church:"
+        },
+        {
+          "id": "p14",
+          "text": "He that a fool doth very wisely hit\nDoth very foolishly, although he smart,\nNot to seem senseless of the bob: if not,\nThe wise man’s folly is anatomized\nEven by the squandering glances of the fool.\nInvest me in my motley; give me leave\nTo speak my mind, and I will through and through\nCleanse the foul body of the infected world,\nIf they will patiently receive my medicine."
+        },
+        {
+          "id": "p15",
+          "text": "DUKE SENIOR. Fie on thee! I can tell what thou wouldst do."
+        },
+        {
+          "id": "p16",
+          "text": "JAQUES. What, for a counter, would I do but good?"
+        },
+        {
+          "id": "p17",
+          "text": "DUKE SENIOR. Most mischievous foul sin, in chiding sin:\nFor thou thyself hast been a libertine,\nAs sensual as the brutish sting itself;\nAnd all the embossed sores and headed evils,\nThat thou with licence of free foot hast caught,\nWouldst thou disgorge into the general world."
+        },
+        {
+          "id": "p18",
+          "text": "JAQUES. Why, who cries out on pride,\nThat can therein tax any private party?\nDoth it not flow as hugely as the sea,\nTill that the weary very means do ebb?\nWhat woman in the city do I name,\nWhen that I say the city-woman bears\nThe cost of princes on unworthy shoulders?\nWho can come in and say that I mean her,\nWhen such a one as she such is her neighbour?"
+        },
+        {
+          "id": "p19",
+          "text": "Or what is he of basest function\nThat says his bravery is not of my cost,\nThinking that I mean him, but therein suits\nHis folly to the mettle of my speech?\nThere then; how then? what then? Let me see wherein\nMy tongue hath wrong’d him: if it do him right,\nThen he hath wrong’d himself; if he be free,\nWhy then my taxing like a wild-goose flies,\nUnclaim’d of any man. But who comes here?"
+        },
+        {
+          "id": "p20",
+          "text": "[Enter Orlando, with his sword drawn.]"
+        },
+        {
+          "id": "p21",
+          "text": "ORLANDO. Forbear, and eat no more."
+        },
+        {
+          "id": "p22",
+          "text": "JAQUES. Why, I have eat none yet."
+        },
+        {
+          "id": "p23",
+          "text": "ORLANDO. Nor shalt not, till necessity be served."
+        },
+        {
+          "id": "p24",
+          "text": "JAQUES. Of what kind should this cock come of?"
+        },
+        {
+          "id": "p25",
+          "text": "DUKE SENIOR. Art thou thus bolden’d, man, by thy distress,\nOr else a rude despiser of good manners,\nThat in civility thou seem’st so empty?"
+        },
+        {
+          "id": "p26",
+          "text": "ORLANDO. You touch’d my vein at first: the thorny point\nOf bare distress hath ta’en from me the show\nOf smooth civility: yet am I inland bred\nAnd know some nurture. But forbear, I say:\nHe dies that touches any of this fruit\nTill I and my affairs are answered."
+        },
+        {
+          "id": "p27",
+          "text": "JAQUES. An you will not be answered with reason, I must die."
+        },
+        {
+          "id": "p28",
+          "text": "DUKE SENIOR. What would you have? Your gentleness shall force\nMore than your force move us to gentleness."
+        },
+        {
+          "id": "p29",
+          "text": "ORLANDO. I almost die for food; and let me have it."
+        },
+        {
+          "id": "p30",
+          "text": "DUKE SENIOR. Sit down and feed, and welcome to our table."
+        },
+        {
+          "id": "p31",
+          "text": "ORLANDO. Speak you so gently? Pardon me, I pray you:\nI thought that all things had been savage here;\nAnd therefore put I on the countenance\nOf stern commandment. But whate’er you are\nThat in this desert inaccessible,\nUnder the shade of melancholy boughs,\nLose and neglect the creeping hours of time"
+        },
+        {
+          "id": "p32",
+          "text": "If ever you have look’d on better days,\nIf ever been where bells have knoll’d to church,\nIf ever sat at any good man’s feast,\nIf ever from your eyelids wiped a tear\nAnd know what ’tis to pity and be pitied,\nLet gentleness my strong enforcement be:\nIn the which hope I blush, and hide my sword."
+        },
+        {
+          "id": "p33",
+          "text": "DUKE SENIOR. True is it that we have seen better days,\nAnd have with holy bell been knoll’d to church\nAnd sat at good men’s feasts and wiped our eyes\nOf drops that sacred pity hath engender’d:\nAnd therefore sit you down in gentleness\nAnd take upon command what help we have\nThat to your wanting may be minister’d."
+        },
+        {
+          "id": "p34",
+          "text": "ORLANDO. Then but forbear your food a little while,\nWhiles, like a doe, I go to find my fawn\nAnd give it food. There is an old poor man,\nWho after me hath many a weary step\nLimp’d in pure love: till he be first sufficed,\nOppress’d with two weak evils, age and hunger,\nI will not touch a bit."
+        },
+        {
+          "id": "p35",
+          "text": "DUKE SENIOR. Go find him out,\nAnd we will nothing waste till you return."
+        },
+        {
+          "id": "p36",
+          "text": "ORLANDO. I thank ye; and be blest for your good comfort! [Exit.]"
+        },
+        {
+          "id": "p37",
+          "text": "DUKE SENIOR. Thou seest we are not all alone unhappy:\nThis wide and universal theatre\nPresents more woeful pageants than the scene\nWherein we play in."
+        },
+        {
+          "id": "p38",
+          "text": "JAQUES. All the world’s a stage,\nAnd all the men and women merely players:\nThey have their exits and their entrances;\nAnd one man in his time plays many parts,\nHis acts being seven ages. At first the infant,\nMewling and puking in the nurse’s arms.\nAnd then the whining school-boy, with his satchel\nAnd shining morning face, creeping like snail\nUnwillingly to school. And then the lover,\nSighing like furnace, with a woeful ballad"
+        },
+        {
+          "id": "p39",
+          "text": "Made to his mistress’ eyebrow. Then a soldier,\nFull of strange oaths and bearded like the pard,\nJealous in honour, sudden and quick in quarrel,\nSeeking the bubble reputation\nEven in the cannon’s mouth. And then the justice,\nIn fair round belly with good capon lined,\nWith eyes severe and beard of formal cut,\nFull of wise saws and modern instances;\nAnd so he plays his part. The sixth age shifts"
+        },
+        {
+          "id": "p40",
+          "text": "Into the lean and slipper’d pantaloon,\nWith spectacles on nose and pouch on side,\nHis youthful hose, well saved, a world too wide\nFor his shrunk shank; and his big manly voice,\nTurning again toward childish treble, pipes\nAnd whistles in his sound. Last scene of all,\nThat ends this strange eventful history,\nIs second childishness and mere oblivion,\nSans teeth, sans eyes, sans taste, sans everything."
+        },
+        {
+          "id": "p41",
+          "text": "[Reenter Orlando, with Adam.]"
+        },
+        {
+          "id": "p42",
+          "text": "DUKE SENIOR. Welcome. Set down your venerable burthen,\nAnd let him feed."
+        },
+        {
+          "id": "p43",
+          "text": "ORLANDO. I thank you most for him."
+        },
+        {
+          "id": "p44",
+          "text": "ADAM. So had you need:\nI scarce can speak to thank you for myself."
+        },
+        {
+          "id": "p45",
+          "text": "DUKE SENIOR. Welcome; fall to: I will not trouble you\nAs yet, to question you about your fortunes.\nGive us some music; and, good cousin, sing."
+        },
+        {
+          "id": "p46",
+          "text": "[Song.]"
+        },
+        {
+          "id": "p47",
+          "text": "AMIENS. Blow, blow, thou winter wind.\nThou art not so unkind\nAs man’s ingratitude;\nThy tooth is not so keen,\nBecause thou art not seen,\nAlthough thy breath be rude.\nHeigh-ho! sing, heigh-ho! unto the green holly:\nMost friendship is feigning, most loving mere folly:\nThen, heigh-ho, the holly!\nThis life is most jolly.\nFreeze, freeze, thou bitter sky,\nThat dost not bite so nigh\nAs benefits forgot:\nThough thou the waters warp,\nThy sting is not so sharp\nAs friend remember’d not.\nHeigh-ho! sing, etc."
+        },
+        {
+          "id": "p48",
+          "text": "DUKE SENIOR. If that you were the good Sir Rowland’s son,\nAs you have whisper’d faithfully you were,\nAnd as mine eye doth his effigies witness\nMost truly limn’d and living in your face,\nBe truly welcome hither: I am the duke\nThat loved your father: the residue of your fortune,\nGo to my cave and tell me. Good old man,\nThou art right welcome as thy master is.\nSupport him by the arm. Give me your hand,\nAnd let me all your fortunes understand. [Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

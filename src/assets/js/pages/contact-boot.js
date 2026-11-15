@@ -29,7 +29,7 @@ if (form) {
     problem: "Problem report", idea: "Idea", test: "Test feedback", game: "Game idea",
     review: "Review", thanks: "Thank-you note", question: "Question", other: "Message",
   };
-  const KIND_NAMES = { quote: "quote", poem: "poem", idiom: "idiom", parable: "parable", story: "short story", speech: "speech", book: "book", drill: "drill" };
+  const KIND_NAMES = { quote: "quote", poem: "poem", idiom: "idiom", parable: "parable", story: "short story", speech: "speech", play: "play", book: "book", drill: "drill" };
   const params = new URLSearchParams(location.search);
 
   const choice = () => (form.querySelector('input[name="about"]:checked') || {}).value || "";

@@ -1,0 +1,414 @@
+{
+  "slug": "the-tempest-act-4-scene-1",
+  "kind": "play",
+  "title": "The Tempest, Act IV, Scene I",
+  "play": "The Tempest",
+  "scene": "Act IV, Scene I",
+  "author": "William Shakespeare",
+  "year": "1623",
+  "yearNum": 1623,
+  "playKind": "comedy",
+  "translator": null,
+  "translated": null,
+  "library": "the-tempest",
+  "sourceTitle": "The Tempest",
+  "sourceRef": "Standard Ebooks, william-shakespeare_the-tempest, text/act-4.xhtml#scene-4-1, commit 8e9859938331",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/the-tempest",
+  "sourceName": "Standard Ebooks",
+  "released": "2020-09-18",
+  "home": "/plays/the-tempest-act-4-scene-1/",
+  "wordCount": 2193,
+  "chapterCount": 1,
+  "paragraphCount": 91,
+  "charCount": 12408,
+  "speakers": [
+    "ARIEL",
+    "CALIBAN",
+    "CERES",
+    "FERDINAND",
+    "IRIS",
+    "JUNO",
+    "MIRANDA",
+    "PROSPERO",
+    "STEPHANO",
+    "TRINCULO"
+  ],
+  "check": {
+    "sourceWords": 2204,
+    "bookWords": 2204,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "10187791aaea8542"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "Before Prospero’s cell."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Prospero, Ferdinand, and Miranda.]"
+        },
+        {
+          "id": "p2",
+          "text": "PROSPERO. If I have too austerely punish’d you,\nYour compensation makes amends, for I\nHave given you here a third of mine own life,\nOr that for which I live; who once again\nI tender to thy hand: all thy vexations\nWere but my trials of thy love, and thou\nHast strangely stood the test here, afore Heaven,\nI ratify this my rich gift. O Ferdinand,\nDo not smile at me that I boast her off,\nFor thou shalt find she will outstrip all praise\nAnd make it halt behind her."
+        },
+        {
+          "id": "p3",
+          "text": "FERDINAND. I do believe it\nAgainst an oracle."
+        },
+        {
+          "id": "p4",
+          "text": "PROSPERO. Then, as my gift and thine own acquisition\nWorthily purchased take my daughter: but\nIf thou dost break her virgin-knot before\nAll sanctimonious ceremonies may\nWith full and holy rite be minister’d,\nNo sweet aspersion shall the heavens let fall\nTo make this contract grow; but barren hate,\nSour-eyed disdain and discord shall bestrew\nThe union of your bed with weeds so loathly\nThat you shall hate it both: therefore take heed,\nAs Hymen’s lamps shall light you."
+        },
+        {
+          "id": "p5",
+          "text": "FERDINAND. As I hope\nFor quiet days, fair issue and long life,\nWith such love as ’tis now, the murkiest den,\nThe most opportune place, the strong’st suggestion\nOur worser genius can, shall never melt\nMine honour into lust, to take away\nThe edge of that day’s celebration\nWhen I shall think: or Phoebus’ steeds are founder’d,\nOr Night kept chain’d below."
+        },
+        {
+          "id": "p6",
+          "text": "PROSPERO. Fairly spoke.\nSit then and talk with her; she is thine own.\nWhat, Ariel! my industrious servant, Ariel!"
+        },
+        {
+          "id": "p7",
+          "text": "[Enter Ariel.]"
+        },
+        {
+          "id": "p8",
+          "text": "ARIEL. What would my potent master? here I am."
+        },
+        {
+          "id": "p9",
+          "text": "PROSPERO. Thou and thy meaner fellows your last service\nDid worthily perform; and I must use you\nIn such another trick. Go bring the rabble,\nO’er whom I give thee power, here to this place:\nIncite them to quick motion; for I must\nBestow upon the eyes of this young couple\nSome vanity of mine art: it is my promise,\nAnd they expect it from me."
+        },
+        {
+          "id": "p10",
+          "text": "ARIEL. Presently?"
+        },
+        {
+          "id": "p11",
+          "text": "PROSPERO. Ay, with a twink."
+        },
+        {
+          "id": "p12",
+          "text": "ARIEL. Before you can say “come” and “go,”\nAnd breathe twice and cry “so, so,”\nEach one, tripping on his toe,\nWill be here with mop and mow.\nDo you love me, master? no?"
+        },
+        {
+          "id": "p13",
+          "text": "PROSPERO. Dearly my delicate Ariel. Do not approach\nTill thou dost hear me call."
+        },
+        {
+          "id": "p14",
+          "text": "ARIEL. Well, I conceive. [Exit.]"
+        },
+        {
+          "id": "p15",
+          "text": "PROSPERO. Look thou be true; do not give dalliance\nToo much the rein: the strongest oaths are straw\nTo the fire i’ the blood: be more abstemious,\nOr else, good night your vow!"
+        },
+        {
+          "id": "p16",
+          "text": "FERDINAND. I warrant you sir;\nThe white cold virgin snow upon my heart\nAbates the ardour of my liver."
+        },
+        {
+          "id": "p17",
+          "text": "PROSPERO. Well.\nNow come, my Ariel! bring a corollary,\nRather than want a spirit: appear and pertly!\nNo tongue! all eyes! be silent. [Soft music.]"
+        },
+        {
+          "id": "p18",
+          "text": "[Enter Iris.]"
+        },
+        {
+          "id": "p19",
+          "text": "IRIS. Ceres, most bounteous lady, thy rich leas\nOf wheat, rye, barley, vetches, oats and pease;\nThy turfy mountains, where live nibbling sheep,\nAnd flat meads thatch’d with stover, them to keep;\nThy banks with pioned and twilled brims,\nWhich spongy April at thy hest betrims,\nTo make cold nymphs chaste crowns; and thy broom-groves,\nWhose shadow the dismissed bachelor loves,"
+        },
+        {
+          "id": "p20",
+          "text": "Being lass-lorn; thy pole-clipt vineyard;\nAnd thy sea-marge, sterile and rocky-hard,\nWhere thou thyself dost air;—the queen o’ the sky,\nWhose watery arch and messenger am I,\nBids thee leave these, and with her sovereign grace,\nHere on this grass-plot, in this very place,\nTo come and sport: her peacocks fly amain:\nApproach, rich Ceres, her to entertain."
+        },
+        {
+          "id": "p21",
+          "text": "[Enter Ceres.]"
+        },
+        {
+          "id": "p22",
+          "text": "CERES. Hail, many-colour’d messenger, that ne’er\nDost disobey the wife of Jupiter;\nWho with thy saffron wings upon my flowers\nDiffusest honey-drops, refreshing showers,\nAnd with each end of thy blue bow dost crown\nMy bosky acres and my unshrubb’d down,\nRich scarf to my proud earth; why hath thy queen\nSummon’d me hither, to this short-grass’d green?"
+        },
+        {
+          "id": "p23",
+          "text": "IRIS. A contract of true love to celebrate;\nAnd some donation freely to estate\nOn the blest lovers."
+        },
+        {
+          "id": "p24",
+          "text": "CERES. Tell me, heavenly bow,\nIf Venus or her son, as thou dost know,\nDo now attend the queen? Since they did plot\nThe means that dusky Dis my daughter got,\nHer and her blind boy’s scandal’d company\nI have forsworn."
+        },
+        {
+          "id": "p25",
+          "text": "IRIS. Of her society\nBe not afraid: I met her deity\nCutting the clouds towards Paphos and her son\nDove-drawn with her. Here thought they to have done\nSome wanton charm upon this man and maid,\nWhose vows are, that no bed-right shall be paid\nTill Hymen’s torch be lighted: but vain;\nMars’s hot minion is returned again;\nHer waspish-headed son has broke his arrows,\nSwears he will shoot no more but play with sparrows\nAnd be a boy right out."
+        },
+        {
+          "id": "p26",
+          "text": "CERES. High’st queen of state,\nGreat Juno, comes; I know her by her gait."
+        },
+        {
+          "id": "p27",
+          "text": "[Enter Juno.]"
+        },
+        {
+          "id": "p28",
+          "text": "JUNO. How does my bounteous sister? Go with me\nTo bless this twain, that they may prosperous be\nAnd honour’d in their issue. [They sing:]"
+        },
+        {
+          "id": "p29",
+          "text": "JUNO. Honour, riches, marriage-blessing,\nLong continuance, and increasing,\nHourly joys be still upon you!\nJuno sings her blessings on you."
+        },
+        {
+          "id": "p30",
+          "text": "CERES. Earth’s increase, foison plenty,\nBarns and garners never empty,\nVines and clustering bunches growing,\nPlants with goodly burthen bowing;\nSpring come to you at the farthest\nIn the very end of harvest!\nScarcity and want shall shun you;\nCeres’ blessing so is on you."
+        },
+        {
+          "id": "p31",
+          "text": "FERDINAND. This is a most majestic vision, and\nHarmoniously charmingly. May I be bold\nTo think these spirits?"
+        },
+        {
+          "id": "p32",
+          "text": "PROSPERO. Spirits, which by mine art\nI have from their confines call’d to enact\nMy present fancies."
+        },
+        {
+          "id": "p33",
+          "text": "FERDINAND. Let me live here ever;\nSo rare a wonder’d father and a wife\nMakes this place Paradise. [Juno and Ceres whisper, and send Iris on employment.]"
+        },
+        {
+          "id": "p34",
+          "text": "PROSPERO. Sweet, now, silence!\nJuno and Ceres whisper seriously;\nThere’s something else to do: hush, and be mute,\nOr else our spell is marr’d."
+        },
+        {
+          "id": "p35",
+          "text": "IRIS. You nymphs, call’d Naiads, of the windring brooks,\nWith your sedged crowns and ever-harmless looks,\nLeave your crisp channels and on this green land\nAnswer your summons; Juno does command:\nCome, temperate nymphs, and help to celebrate\nA contract of true love; be not too late."
+        },
+        {
+          "id": "p36",
+          "text": "[Enter certain Nymphs.]"
+        },
+        {
+          "id": "p37",
+          "text": "You sunburnt sicklemen, of August weary,\nCome hither from the furrow and be merry:\nMake holiday; your rye-straw hats put on\nAnd these fresh nymphs encounter every one\nIn country footing."
+        },
+        {
+          "id": "p38",
+          "text": "[Enter certain Reapers, properly habited: they join with the Nymphs in a graceful dance; towards the end whereof Prospero starts suddenly, and speaks; after which, to a strange, hollow, and confused noise, they heavily vanish.]"
+        },
+        {
+          "id": "p39",
+          "text": "PROSPERO. [Aside.] I had forgot that foul conspiracy\nOf the beast Caliban and his confederates\nAgainst my life: the minute of their plot\nIs almost come. [To the Spirits.] Well done! avoid; no more!"
+        },
+        {
+          "id": "p40",
+          "text": "FERDINAND. This is strange: your father’s in some passion\nThat works him strongly."
+        },
+        {
+          "id": "p41",
+          "text": "MIRANDA. Never till this day\nSaw I him touch’d with anger so distemper’d."
+        },
+        {
+          "id": "p42",
+          "text": "PROSPERO. You do look, my son, in a moved sort,\nAs if you were dismay’d: be cheerful, sir.\nOur revels now are ended. These our actors,\nAs I foretold you, were all spirits and\nAre melted into air, into thin air:\nAnd, like the baseless fabric of this vision,\nThe cloud-capp’d towers, the gorgeous palaces,\nThe solemn temples, the great globe itself,\nYea, all which it inherit, shall dissolve"
+        },
+        {
+          "id": "p43",
+          "text": "And, like this insubstantial pageant faded,\nLeave not a rack behind. We are such stuff\nAs dreams are made on, and our little life\nIs rounded with a sleep. Sir, I am vex’d;\nBear with my weakness; my old brain is troubled:\nBe not disturb’d with my infirmity:\nIf you be pleased, retire into my cell\nAnd there repose: a turn or two I’ll walk,\nTo still my beating mind."
+        },
+        {
+          "id": "p44",
+          "text": "MIRANDA. We wish your peace. [Exeunt.]"
+        },
+        {
+          "id": "p45",
+          "text": "PROSPERO. Come with a thought I thank thee, Ariel: come."
+        },
+        {
+          "id": "p46",
+          "text": "[Enter Ariel.]"
+        },
+        {
+          "id": "p47",
+          "text": "ARIEL. Thy thoughts I cleave to. What’s thy pleasure?"
+        },
+        {
+          "id": "p48",
+          "text": "PROSPERO. Spirit,\nWe must prepare to meet with Caliban."
+        },
+        {
+          "id": "p49",
+          "text": "ARIEL. Ay, my commander: when I presented Ceres,\nI thought to have told thee of it, but I fear’d\nLest I might anger thee."
+        },
+        {
+          "id": "p50",
+          "text": "PROSPERO. Say again, where didst thou leave these varlets?"
+        },
+        {
+          "id": "p51",
+          "text": "ARIEL. I told you, sir, they were red-hot with drinking;\nSo fun of valour that they smote the air\nFor breathing in their faces; beat the ground\nFor kissing of their feet; yet always bending\nTowards their project. Then I beat my tabor;\nAt which, like unback’d colts, they prick’d their ears,\nAdvanced their eyelids, lifted up their noses"
+        },
+        {
+          "id": "p52",
+          "text": "As they smelt music: so I charm’d their ears\nThat calf-like they my lowing follow’d through\nTooth’d briers, sharp furzes, pricking goss and thorns,\nWhich entered their frail shins: at last I left them\nI’ the filthy-mantled pool beyond your cell,\nThere dancing up to the chins, that the foul lake\nO’erstunk their feet."
+        },
+        {
+          "id": "p53",
+          "text": "PROSPERO. This was well done, my bird.\nThy shape invisible retain thou still:\nThe trumpery in my house, go bring it hither,\nFor stale to catch these thieves."
+        },
+        {
+          "id": "p54",
+          "text": "ARIEL. I go, I go. [Exit.]"
+        },
+        {
+          "id": "p55",
+          "text": "PROSPERO. A devil, a born devil, on whose nature\nNurture can never stick; on whom my pains,\nHumanely taken, all, all lost, quite lost;\nAnd as with age his body uglier grows,\nSo his mind cankers. I will plague them all,\nEven to roaring."
+        },
+        {
+          "id": "p56",
+          "text": "[Reenter Ariel, loaden with glistering apparel, etc.]"
+        },
+        {
+          "id": "p57",
+          "text": "Come, hang them on this line."
+        },
+        {
+          "id": "p58",
+          "text": "[Prospero and Ariel remain invisible. Enter Caliban, Stephano, and Trinculo, all wet.]"
+        },
+        {
+          "id": "p59",
+          "text": "CALIBAN. Pray you, tread softly, that the blind mole may not\nHear a foot fall: we now are near his cell."
+        },
+        {
+          "id": "p60",
+          "text": "STEPHANO. Monster, your fairy, which you say is a harmless fairy, has done little better than played the Jack with us."
+        },
+        {
+          "id": "p61",
+          "text": "TRINCULO. Monster, I do smell all horse-piss; at which my nose is in great indignation."
+        },
+        {
+          "id": "p62",
+          "text": "STEPHANO. So is mine. Do you hear, monster? If I should take a displeasure against you, look you—"
+        },
+        {
+          "id": "p63",
+          "text": "TRINCULO. Thou wert but a lost monster."
+        },
+        {
+          "id": "p64",
+          "text": "CALIBAN. Good my lord, give me thy favour still.\nBe patient, for the prize I’ll bring thee to\nShall hoodwink this mischance: therefore speak softly.\nAll’s hush’d as midnight yet."
+        },
+        {
+          "id": "p65",
+          "text": "TRINCULO. Ay, but to lose our bottles in the pool—"
+        },
+        {
+          "id": "p66",
+          "text": "STEPHANO. There is not only disgrace and dishonour in that, monster, but an infinite loss."
+        },
+        {
+          "id": "p67",
+          "text": "TRINCULO. That’s more to me than my wetting: yet this is your harmless fairy, monster."
+        },
+        {
+          "id": "p68",
+          "text": "STEPHANO. I will fetch off my bottle, though I be o’er ears for my labour."
+        },
+        {
+          "id": "p69",
+          "text": "CALIBAN. Prithee, my king, be quiet. Seest thou here,\nThis is the mouth o’ the cell: no noise, and enter.\nDo that good mischief which may make this island\nThine own for ever, and I, thy Caliban,\nFor aye thy foot-licker."
+        },
+        {
+          "id": "p70",
+          "text": "STEPHANO. Give me thy hand. I do begin to have bloody thoughts."
+        },
+        {
+          "id": "p71",
+          "text": "TRINCULO. O king Stephano! O peer! O worthy Stephano! look what a wardrobe here is for thee!"
+        },
+        {
+          "id": "p72",
+          "text": "CALIBAN. Let it alone, thou fool; it is but trash."
+        },
+        {
+          "id": "p73",
+          "text": "TRINCULO. O, ho, monster! we know what belongs to a frippery. O king Stephano!"
+        },
+        {
+          "id": "p74",
+          "text": "STEPHANO. Put off that gown, Trinculo; by this hand, I’ll have that gown."
+        },
+        {
+          "id": "p75",
+          "text": "TRINCULO. Thy grace shall have it."
+        },
+        {
+          "id": "p76",
+          "text": "CALIBAN. The dropsy drown this fool! what do you mean\nTo dote thus on such luggage? Let’s alone\nAnd do the murder first: if he awake,\nFrom toe to crown he’ll fill our skins with pinches,\nMake us strange stuff."
+        },
+        {
+          "id": "p77",
+          "text": "STEPHANO. Be you quiet, monster. Mistress line, is not this my jerkin? Now is the jerkin under the line: now, jerkin, you are like to lose your hair and prove a bald jerkin."
+        },
+        {
+          "id": "p78",
+          "text": "TRINCULO. Do, do: we steal by line and level, an’t like your grace."
+        },
+        {
+          "id": "p79",
+          "text": "STEPHANO. I thank thee for that jest; here’s a garment for’t: wit shall not go unrewarded while I am king of this country. “Steal by line and level” is an excellent pass of pate; there’s another garment for’t."
+        },
+        {
+          "id": "p80",
+          "text": "TRINCULO. Monster, come, put some lime upon your fingers, and away with the rest."
+        },
+        {
+          "id": "p81",
+          "text": "CALIBAN. I will have none on’t: we shall lose our time,\nAnd all be turn’d to barnacles, or to apes\nWith foreheads villainous low."
+        },
+        {
+          "id": "p82",
+          "text": "STEPHANO. Monster, lay-to your fingers: help to bear this away where my hogshead of wine is, or I’ll turn you out of my kingdom: go to, carry this."
+        },
+        {
+          "id": "p83",
+          "text": "TRINCULO. And this."
+        },
+        {
+          "id": "p84",
+          "text": "STEPHANO. Ay, and this."
+        },
+        {
+          "id": "p85",
+          "text": "[A noise of hunters heard. Enter divers Spirits, in shape of dogs and hounds, and hunt them about, Prospero and Ariel setting them on.]"
+        },
+        {
+          "id": "p86",
+          "text": "PROSPERO. Hey, Mountain, hey!"
+        },
+        {
+          "id": "p87",
+          "text": "ARIEL. Silver! there it goes, Silver!"
+        },
+        {
+          "id": "p88",
+          "text": "PROSPERO. Fury, Fury! there, Tyrant, there! hark! hark! [Caliban, Stephano, and Trinculo, are driven out.]\nGo charge my goblins that they grind their joints\nWith dry convulsions, shorten up their sinews\nWith aged cramps, and more pinch-spotted make them\nThan pard or cat o’ mountain."
+        },
+        {
+          "id": "p89",
+          "text": "ARIEL. Hark, they roar!"
+        },
+        {
+          "id": "p90",
+          "text": "PROSPERO. Let them be hunted soundly. At this hour\nLie at my mercy all mine enemies:\nShortly shall all my labours end, and thou\nShalt have the air at freedom: for a little\nFollow, and do me service. [Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

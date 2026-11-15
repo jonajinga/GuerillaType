@@ -23,7 +23,7 @@
 
 const PRACTICE = /^\/(custom|endurance|dictation)\//;
 const LEARN = /^\/(lessons|drills|challenges|games)\//;
-const LIBRARY = /^\/(today|shelves|library|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
+const LIBRARY = /^\/(today|shelves|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights)\//;
 const COMPETE = /^\/(leaderboards|ranked|totals)\//;
 const SECTION_PAGE = /^\/menu\/(practice|learn|library|compete|you)\/$/;

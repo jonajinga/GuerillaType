@@ -1,0 +1,222 @@
+{
+  "slug": "doctor-faustus-scene-16",
+  "kind": "play",
+  "title": "The Tragical History of Doctor Faustus, Scene XVI",
+  "play": "The Tragical History of Doctor Faustus",
+  "scene": "Scene XVI",
+  "author": "Christopher Marlowe",
+  "year": "1604",
+  "yearNum": 1604,
+  "playKind": "tragedy",
+  "translator": null,
+  "translated": null,
+  "library": "doctor-faustus-marlowe",
+  "sourceTitle": "The Tragical History of Doctor Faustus",
+  "sourceRef": "Standard Ebooks, christopher-marlowe_the-tragical-history-of-doctor-faustus, text/scene-16.xhtml#scene-16, commit 30a8eba21024",
+  "sourceUrl": "https://standardebooks.org/ebooks/christopher-marlowe/the-tragical-history-of-doctor-faustus",
+  "sourceName": "Standard Ebooks",
+  "released": "2019-03-31",
+  "home": "/plays/doctor-faustus-scene-16/",
+  "wordCount": 1065,
+  "chapterCount": 1,
+  "paragraphCount": 44,
+  "charCount": 5879,
+  "speakers": [
+    "ALL",
+    "CHORUS",
+    "FAUSTUS",
+    "FIRST SCHOLAR",
+    "SECOND SCHOLAR",
+    "THIRD SCHOLAR"
+  ],
+  "check": {
+    "sourceWords": 1049,
+    "bookWords": 1049,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "09459603d82c9265"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "[Enter Faustus, with Scholars.]"
+        },
+        {
+          "id": "p1",
+          "text": "FAUSTUS. Ah, gentlemen!"
+        },
+        {
+          "id": "p2",
+          "text": "FIRST SCHOLAR. What ails Faustus?"
+        },
+        {
+          "id": "p3",
+          "text": "FAUSTUS. Ah, my sweet chamber-fellow, had I lived with thee, then had I lived still! but now I die eternally. Look, comes he not, comes he not?"
+        },
+        {
+          "id": "p4",
+          "text": "SECOND SCHOLAR. What means Faustus?"
+        },
+        {
+          "id": "p5",
+          "text": "THIRD SCHOLAR. Belike he is grown into some sickness by being over solitary."
+        },
+        {
+          "id": "p6",
+          "text": "FIRST SCHOLAR. If it be so, we’ll have physicians to cure him. ’Tis but a surfeit. Never fear, man."
+        },
+        {
+          "id": "p7",
+          "text": "FAUSTUS. A surfeit of deadly sin that hath damned both body and soul."
+        },
+        {
+          "id": "p8",
+          "text": "SECOND SCHOLAR. Yet, Faustus, look up to Heaven: remember God’s mercies are infinite."
+        },
+        {
+          "id": "p9",
+          "text": "FAUSTUS. But Faustus’ offence can never be pardoned: the serpent that tempted Eve may be saved, but not Faustus. Ah, gentlemen, hear me with patience, and tremble not at my speeches!"
+        },
+        {
+          "id": "p10",
+          "text": "Though my heart pants and quivers to remember that I have been a student here these thirty years, oh, would I had never seen Wertenberg, never read book! and what wonders I have done, all Germany can witness, yea, all the world: for which Faustus hath lost both Germany and the world, yea Heaven itself, Heaven, the seat of God, the throne of the blessed, the kingdom of joy; and must remain in hell forever, hell, ah, hell, forever! Sweet friends! what shall become of Faustus being in hell forever?"
+        },
+        {
+          "id": "p11",
+          "text": "THIRD SCHOLAR. Yet, Faustus, call on God."
+        },
+        {
+          "id": "p12",
+          "text": "FAUSTUS. On God, whom Faustus hath abjured! on God, whom Faustus hath blasphemed! Ah, my God, I would weep, but the Devil draws in my tears. Gush forth blood instead of tears! Yea, life and soul! Oh, he stays my tongue! I would lift up my hands, but see, they hold them, they hold them!"
+        },
+        {
+          "id": "p13",
+          "text": "ALL. Who, Faustus?"
+        },
+        {
+          "id": "p14",
+          "text": "FAUSTUS. Lucifer and Mephistopheles. Ah, gentlemen, I gave them my soul for my cunning!"
+        },
+        {
+          "id": "p15",
+          "text": "ALL. God forbid!"
+        },
+        {
+          "id": "p16",
+          "text": "FAUSTUS. God forbade it indeed; but Faustus hath done it: for vain pleasure of twenty-four years hath Faustus lost eternal joy and felicity. I writ them a bill with mine own blood: the date is expired; the time will come, and he will fetch me."
+        },
+        {
+          "id": "p17",
+          "text": "FIRST SCHOLAR. Why did not Faustus tell us of this before, that divines might have prayed for thee?"
+        },
+        {
+          "id": "p18",
+          "text": "FAUSTUS. Oft have I thought to have done so: but the Devil threatened to tear me in pieces if I named God; to fetch both body and soul if I once gave ear to divinity: and now ’tis too late. Gentlemen, away! lest you perish with me."
+        },
+        {
+          "id": "p19",
+          "text": "SECOND SCHOLAR. Oh, what shall we do to save Faustus?"
+        },
+        {
+          "id": "p20",
+          "text": "FAUSTUS. Talk not of me, but save yourselves, and depart."
+        },
+        {
+          "id": "p21",
+          "text": "THIRD SCHOLAR. God will strengthen me. I will stay with Faustus."
+        },
+        {
+          "id": "p22",
+          "text": "FIRST SCHOLAR. Tempt not God, sweet friend; but let us into the next room, and there pray for him."
+        },
+        {
+          "id": "p23",
+          "text": "FAUSTUS. Ay, pray for me, pray for me! and what noise soever ye hear, come not unto me, for nothing can rescue me."
+        },
+        {
+          "id": "p24",
+          "text": "SECOND SCHOLAR. Pray thou, and we will pray that God may have mercy upon thee."
+        },
+        {
+          "id": "p25",
+          "text": "FAUSTUS. Gentlemen, farewell: if I live till morning I’ll visit you: if not—Faustus is gone to hell."
+        },
+        {
+          "id": "p26",
+          "text": "ALL. Faustus, farewell."
+        },
+        {
+          "id": "p27",
+          "text": "[Exeunt Scholars. The clock strikes eleven.]"
+        },
+        {
+          "id": "p28",
+          "text": "FAUSTUS. Ah, Faustus,\nNow hast thou but one bare hour to live,\nAnd then thou must be damned perpetually!\nStand still, you ever-moving spheres of Heaven,\nThat time may cease, and midnight never come;\nFair Nature’s eye, rise, rise again and make\nPerpetual day; or let this hour be but\nA year, a month, a week, a natural day,\nThat Faustus may repent and save his soul!\nO lente, lente, currite noctis equi!\nThe stars move still, time runs, the clock will strike,"
+        },
+        {
+          "id": "p29",
+          "text": "The Devil will come, and Faustus must be damned.\nO, I’ll leap up to my God! Who pulls me down?\nSee, see where Christ’s blood streams in the firmament!\nOne drop would save my soul—half a drop: ah, my Christ!\nAh, rend not my heart for naming of my Christ!\nYet will I call on him: O spare me, Lucifer!—\nWhere is it now? ’tis gone; and see where God\nStretcheth out his arm, and bends his ireful brows!\nMountains and hills come, come and fall on me,"
+        },
+        {
+          "id": "p30",
+          "text": "And hide me from the heavy wrath of God!\nNo! no!\nThen will I headlong run into the earth;\nEarth, gape! O no, it will not harbour me!\nYou stars that reigned at my nativity,\nWhose influence hath allotted death and hell,\nNow draw up Faustus, like a foggy mist\nInto the entrails of yon labouring clouds,\nThat, when you vomit forth into the air,\nMy limbs may issue from your smoky mouths,\nSo that my soul may but ascend to Heaven."
+        },
+        {
+          "id": "p31",
+          "text": "[The clock strikes the half-hour.]"
+        },
+        {
+          "id": "p32",
+          "text": "Ah, half the hour is past! ’twill all be past anon!\nO God!\nIf thou wilt not have mercy on my soul,\nYet for Christ’s sake whose blood hath ransomed me,\nImpose some end to my incessant pain;\nLet Faustus live in hell a thousand years—\nA hundred thousand, and—at last—be saved!\nO, no end is limited to damned souls!\nWhy wert thou not a creature wanting soul?\nOr why is this immortal that thou hast?"
+        },
+        {
+          "id": "p33",
+          "text": "Ah, Pythagoras’ metempsychosis! were that true,\nThis soul should fly from me, and I be changed\nUnto some brutish beast! all beasts are happy,\nFor, when they die,\nTheir souls are soon dissolved in elements;\nBut mine must live, still to be plagued in hell.\nCursed be the parents that engendered me!\nNo, Faustus: curse thyself: curse Lucifer\nThat hath deprived thee of the joys of Heaven."
+        },
+        {
+          "id": "p34",
+          "text": "[The clock strikes twelve.]"
+        },
+        {
+          "id": "p35",
+          "text": "O, it strikes, it strikes! Now, body, turn to air,\nOr Lucifer will bear thee quick to hell!"
+        },
+        {
+          "id": "p36",
+          "text": "[Thunder and lightning.]"
+        },
+        {
+          "id": "p37",
+          "text": "O soul, be changed into little water-drops,\nAnd fall into the ocean—ne’er be found!"
+        },
+        {
+          "id": "p38",
+          "text": "[Enter Devils.]"
+        },
+        {
+          "id": "p39",
+          "text": "My God! my God! look not so fierce on me!\nAdders and serpents, let me breathe a while!\nUgly hell, gape not! come not, Lucifer!\nI’ll burn my books!—Ah, Mephistopheles!"
+        },
+        {
+          "id": "p40",
+          "text": "[Exeunt Devils with Faustus.]"
+        },
+        {
+          "id": "p41",
+          "text": "[Enter Chorus.]"
+        },
+        {
+          "id": "p42",
+          "text": "CHORUS. Cut is the branch that might have grown full straight,\nAnd burned is Apollo’s laurel-bough,\nThat sometime grew within this learned man.\nFaustus is gone; regard his hellish fall,\nWhose fiendful fortune may exhort the wise\nOnly to wonder at unlawful things,\nWhose deepness doth entice such forward wits\nTo practice more than heavenly power permits."
+        },
+        {
+          "id": "p43",
+          "text": "[Exit.]"
+        }
+      ]
+    }
+  ]
+}

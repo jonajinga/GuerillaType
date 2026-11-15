@@ -166,6 +166,11 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
 - **Owner, 15 November 2026:** the stamina plan has seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes, as built; P1's "Step 3 of 8" was a slip in the drawing.
 
+## Release 41, plays (owner, 15 November 2026)
+
+- A play is typed as built: one paragraph per speech, the speaker's name in capitals first ("HAMLET. ..."), verse keeps its lines, and stage directions are typed in square brackets. Cast lists and introductions are left out.
+- One Collections row at the end of Library's Short texts opens /collections/ (the board for release 41). The menu caps rise by exactly that row: Library's page and panel 16 to 17 links, all panels 41 to 42 (49 to 50 with accounts on). The owner's rule of 15 November 2026: a release's own approved content may raise a ceiling or cap by exactly what it measures, each raise recorded here and listed for the owner.
+
 ## Calm raises of 15 November 2026, under the owner's rule
 
 The owner's rule (15 November 2026): a release's own approved content may raise a calm ceiling or a menu cap by exactly what it measures; each raise is recorded here and listed for the owner.

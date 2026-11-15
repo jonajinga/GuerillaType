@@ -41,12 +41,14 @@
 .contact:has(#c-kind option[value="parable"]:checked) [data-kind="parable"],
 .contact:has(#c-kind option[value="story"]:checked) [data-kind="story"],
 .contact:has(#c-kind option[value="speech"]:checked) [data-kind="speech"],
+.contact:has(#c-kind option[value="play"]:checked) [data-kind="play"],
 .contact:has(#c-kind option[value="book"]:checked) [data-kind="book"],
 .contact:has(#c-kind option[value="drill"]:checked) [data-kind="drill"]{display:grid}
 .contact:has(#c-kind option[value="quote"]:checked) [data-kind-check~="quote"],
 .contact:has(#c-kind option[value="poem"]:checked) [data-kind-check~="poem"],
 .contact:has(#c-kind option[value="parable"]:checked) [data-kind-check~="parable"],
 .contact:has(#c-kind option[value="story"]:checked) [data-kind-check~="story"],
+.contact:has(#c-kind option[value="play"]:checked) [data-kind-check~="play"],
 .contact:has(#c-kind option[value="book"]:checked) [data-kind-check~="book"]{display:flex}
 
 .contact .field{display:grid;gap:.35rem;margin:0}

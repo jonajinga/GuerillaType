@@ -122,6 +122,7 @@ pageSlug: contact
         <option value="parable">A parable or fable</option>
         <option value="story">A short story</option>
         <option value="speech">A speech</option>
+        <option value="play">A play or a scene</option>
         <option value="book">A book</option>
         <option value="drill">A drill</option>
       </select>
@@ -181,13 +182,21 @@ pageSlug: contact
       <div class="field"><label for="c-speech-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-speech-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
     </div>
 
+    <div class="contact__kind" data-kind="play">
+      <div class="field"><label for="c-play-title">The play, and the scene if it is one</label><input type="text" id="c-play-title" name="play_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-play-author">Author</label><input type="text" id="c-play-author" name="play_author" maxlength="160" data-required></div>
+      <div class="field"><label for="c-play-year">Year first published</label><input type="text" id="c-play-year" name="play_year" maxlength="4" inputmode="numeric" pattern="[0-9]{1,4}" data-required></div>
+      <div class="field"><label for="c-play-url">A link to the text <span class="field__opt">Optional</span></label><input type="url" id="c-play-url" name="play_url" maxlength="400"></div>
+      <div class="field"><label for="c-play-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-play-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
+    </div>
+
     <div class="contact__kind" data-kind="drill">
       <div class="field"><label for="c-drill-title">A name for the drill</label><input type="text" id="c-drill-title" name="drill_title" maxlength="120" data-required></div>
       <div class="field"><label for="c-drill-words">Its words or sequences</label><textarea id="c-drill-words" name="drill_words" rows="8" maxlength="4000" data-required></textarea></div>
       <div class="field"><label for="c-drill-why">What it trains</label><textarea id="c-drill-why" name="why_it_matters" rows="3" maxlength="500" data-required></textarea></div>
     </div>
 
-    <label class="contact__check" data-kind-check="quote poem parable story book">
+    <label class="contact__check" data-kind-check="quote poem parable story book play">
       <input type="checkbox" name="public_domain" value="yes" data-required>
       <span>It is in the public domain (in the United States, published before 1929, or released under CC0).</span>
     </label>

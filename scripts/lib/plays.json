@@ -1,0 +1,488 @@
+[
+  {
+    "slug": "hamlet-act-3-scene-1",
+    "play": "Hamlet",
+    "scene": "Act III, Scene I",
+    "author": "William Shakespeare",
+    "kind": "tragedy",
+    "library": "hamlet",
+    "se": {
+      "repo": "william-shakespeare_hamlet",
+      "file": "act-3.xhtml",
+      "parts": [
+        "scene-3-1"
+      ],
+      "commit": "e13e4139f9aaf6adb93aabacd3aafa30421d9ae5",
+      "title": "Hamlet",
+      "released": "2021-02-16",
+      "year": 1600
+    }
+  },
+  {
+    "slug": "macbeth-act-2-scene-1",
+    "play": "Macbeth",
+    "scene": "Act II, Scene I",
+    "author": "William Shakespeare",
+    "kind": "tragedy",
+    "library": "macbeth",
+    "se": {
+      "repo": "william-shakespeare_macbeth",
+      "file": "act-2.xhtml",
+      "parts": [
+        "scene-2-1"
+      ],
+      "commit": "7c46f20fda0c7582d4cb47f5223c1e15ce922a1b",
+      "title": "Macbeth",
+      "released": "2021-05-07",
+      "year": 1606
+    }
+  },
+  {
+    "slug": "macbeth-act-5-scene-5",
+    "play": "Macbeth",
+    "scene": "Act V, Scene V",
+    "author": "William Shakespeare",
+    "kind": "tragedy",
+    "library": "macbeth",
+    "se": {
+      "repo": "william-shakespeare_macbeth",
+      "file": "act-5.xhtml",
+      "parts": [
+        "scene-5-5"
+      ],
+      "commit": "7c46f20fda0c7582d4cb47f5223c1e15ce922a1b",
+      "title": "Macbeth",
+      "released": "2021-05-07",
+      "year": 1606
+    }
+  },
+  {
+    "slug": "romeo-and-juliet-act-2-scene-2",
+    "play": "Romeo and Juliet",
+    "scene": "Act II, Scene II",
+    "author": "William Shakespeare",
+    "kind": "tragedy",
+    "library": "romeo-and-juliet",
+    "se": {
+      "repo": "william-shakespeare_romeo-and-juliet",
+      "file": "act-2.xhtml",
+      "parts": [
+        "scene-2-2"
+      ],
+      "commit": "97ae8f8a5e72d261b05cc26c9bb3b43ce70e7b8b",
+      "title": "Romeo and Juliet",
+      "released": "2020-09-12",
+      "year": 1597
+    }
+  },
+  {
+    "slug": "julius-caesar-act-3-scene-2",
+    "play": "Julius Caesar",
+    "scene": "Act III, Scene II",
+    "author": "William Shakespeare",
+    "kind": "tragedy",
+    "library": "julius-caesar",
+    "se": {
+      "repo": "william-shakespeare_julius-caesar",
+      "file": "act-3.xhtml",
+      "parts": [
+        "scene-3-2"
+      ],
+      "commit": "5df4c785a51865c682ec7c71439b74136cf84fa7",
+      "title": "Julius Caesar",
+      "released": "2020-11-03",
+      "year": 1599
+    }
+  },
+  {
+    "slug": "king-lear-act-3-scene-2",
+    "play": "King Lear",
+    "scene": "Act III, Scene II",
+    "author": "William Shakespeare",
+    "kind": "tragedy",
+    "library": "king-lear",
+    "se": {
+      "repo": "william-shakespeare_king-lear",
+      "file": "act-3.xhtml",
+      "parts": [
+        "scene-3-2"
+      ],
+      "commit": "7b6bfecc75354066783e24ed7c7159f9bba4cb4d",
+      "title": "King Lear",
+      "released": "2020-11-09",
+      "year": 1606
+    }
+  },
+  {
+    "slug": "midsummer-nights-dream-act-3-scene-1",
+    "play": "A Midsummer Night’s Dream",
+    "scene": "Act III, Scene I",
+    "author": "William Shakespeare",
+    "kind": "comedy",
+    "library": "midsummer-nights-dream",
+    "se": {
+      "repo": "william-shakespeare_a-midsummer-nights-dream",
+      "file": "act-3.xhtml",
+      "parts": [
+        "scene-3-1"
+      ],
+      "commit": "6bb30647f4a23af4dc85d18e5bbedd18a7d19038",
+      "title": "A Midsummer Night’s Dream",
+      "released": "2020-06-26",
+      "year": 1600
+    }
+  },
+  {
+    "slug": "twelfth-night-act-2-scene-5",
+    "play": "Twelfth Night",
+    "scene": "Act II, Scene V",
+    "author": "William Shakespeare",
+    "kind": "comedy",
+    "library": "twelfth-night",
+    "se": {
+      "repo": "william-shakespeare_twelfth-night",
+      "file": "act-2.xhtml",
+      "parts": [
+        "scene-2-5"
+      ],
+      "commit": "d3f23a173cc2177d7f433feb9dfb0e0cc79b61d1",
+      "title": "Twelfth Night",
+      "released": "2021-06-08",
+      "year": 1601
+    }
+  },
+  {
+    "slug": "as-you-like-it-act-2-scene-7",
+    "play": "As You Like It",
+    "scene": "Act II, Scene VII",
+    "author": "William Shakespeare",
+    "kind": "comedy",
+    "library": "as-you-like-it",
+    "se": {
+      "repo": "william-shakespeare_as-you-like-it",
+      "file": "act-2.xhtml",
+      "parts": [
+        "scene-2-7"
+      ],
+      "commit": "addf9a4dbf3c408c5e85404df71e886b018864ee",
+      "title": "As You Like It",
+      "released": "2021-06-08",
+      "year": 1623
+    }
+  },
+  {
+    "slug": "the-tempest-act-4-scene-1",
+    "play": "The Tempest",
+    "scene": "Act IV, Scene I",
+    "author": "William Shakespeare",
+    "kind": "comedy",
+    "library": "the-tempest",
+    "se": {
+      "repo": "william-shakespeare_the-tempest",
+      "file": "act-4.xhtml",
+      "parts": [
+        "scene-4-1"
+      ],
+      "commit": "8e9859938331d3b324f1bf29cc23a5fd0703dc50",
+      "title": "The Tempest",
+      "released": "2020-09-18",
+      "year": 1623
+    }
+  },
+  {
+    "slug": "doctor-faustus-scene-16",
+    "play": "The Tragical History of Doctor Faustus",
+    "scene": "Scene XVI",
+    "author": "Christopher Marlowe",
+    "kind": "tragedy",
+    "library": "doctor-faustus-marlowe",
+    "se": {
+      "repo": "christopher-marlowe_the-tragical-history-of-doctor-faustus",
+      "file": "scene-16.xhtml",
+      "parts": [
+        "scene-16"
+      ],
+      "commit": "30a8eba21024a0d9503b08757d4b90b7ea0dc567",
+      "title": "The Tragical History of Doctor Faustus",
+      "released": "2019-03-31",
+      "year": 1604
+    }
+  },
+  {
+    "slug": "the-duchess-of-malfi-act-4-scene-2",
+    "play": "The Duchess of Malfi",
+    "scene": "Act IV, Scene II",
+    "author": "John Webster",
+    "kind": "tragedy",
+    "library": "the-duchess-of-malfi",
+    "se": {
+      "repo": "john-webster_the-duchess-of-malfi",
+      "file": "act-4.xhtml",
+      "parts": [
+        "scene-4-2"
+      ],
+      "commit": "891508f2fe1a839b15dbe5ae0c3259d31703662b",
+      "title": "The Duchess of Malfi",
+      "released": "2021-01-09",
+      "year": 1623
+    }
+  },
+  {
+    "slug": "the-alchemist-act-1-scene-1",
+    "play": "The Alchemist",
+    "scene": "Act I, Scene I",
+    "author": "Ben Jonson",
+    "kind": "comedy",
+    "library": "the-alchemist-jonson",
+    "se": {
+      "repo": "ben-jonson_the-alchemist",
+      "file": "act-1.xhtml",
+      "parts": [
+        "scene-1-1"
+      ],
+      "commit": "c30fdbb18d23aaf88c459eba92bbda18a99975dc",
+      "title": "The Alchemist",
+      "released": "2019-04-12",
+      "year": 1612
+    }
+  },
+  {
+    "slug": "tartuffe-act-4-scene-5",
+    "play": "Tartuffe",
+    "scene": "Act IV, Scene V",
+    "author": "Molière",
+    "kind": "comedy",
+    "library": "tartuffe",
+    "translated": 1908,
+    "se": {
+      "repo": "moliere_tartuffe_curtis-hidden-page",
+      "file": "act-4.xhtml",
+      "parts": [
+        "scene-4-5"
+      ],
+      "commit": "826fbf754fcc5d696564b3d118056e207003034f",
+      "title": "Tartuffe",
+      "released": "2021-07-15",
+      "year": 1669,
+      "translators": [
+        "Curtis Hidden Page"
+      ]
+    }
+  },
+  {
+    "slug": "the-school-for-scandal-act-4-scene-3",
+    "play": "The School for Scandal",
+    "scene": "Act IV, Scene III",
+    "author": "Richard Brinsley Sheridan",
+    "kind": "comedy",
+    "library": "the-school-for-scandal",
+    "se": {
+      "repo": "richard-brinsley-sheridan_the-school-for-scandal",
+      "file": "act-4.xhtml",
+      "parts": [
+        "scene-4-3"
+      ],
+      "commit": "ea68b12f08244e90b9a3a74bd60cce5c6e144b53",
+      "title": "The School for Scandal",
+      "released": "2021-02-10",
+      "year": 1777
+    }
+  },
+  {
+    "slug": "the-importance-of-being-earnest-act-1",
+    "play": "The Importance of Being Earnest",
+    "scene": "Act I",
+    "author": "Oscar Wilde",
+    "kind": "comedy",
+    "library": "earnest",
+    "se": {
+      "repo": "oscar-wilde_the-importance-of-being-earnest",
+      "file": "act-1.xhtml",
+      "parts": [
+        "act-1"
+      ],
+      "commit": "b269fda6d832c8a1e98b432f5abf570558d84133",
+      "title": "The Importance of Being Earnest",
+      "released": "2014-05-25",
+      "year": 1895
+    }
+  },
+  {
+    "slug": "the-cherry-orchard-act-4",
+    "play": "The Cherry Orchard",
+    "scene": "Act IV",
+    "author": "Anton Chekhov",
+    "kind": "comedy",
+    "library": "the-cherry-orchard",
+    "translated": 1923,
+    "se": {
+      "repo": "anton-chekhov_the-cherry-orchard_constance-garnett",
+      "file": "act-4.xhtml",
+      "parts": [
+        "act-4"
+      ],
+      "commit": "956bf87b9eafcda5b002fe657f88d290cdc38a90",
+      "title": "The Cherry Orchard",
+      "released": "2025-09-25",
+      "year": 1904,
+      "translators": [
+        "Constance Garnett"
+      ]
+    }
+  },
+  {
+    "slug": "riders-to-the-sea",
+    "play": "Riders to the Sea",
+    "author": "J. M. Synge",
+    "year": 1905,
+    "kind": "tragedy",
+    "library": "short-plays-synge",
+    "se": {
+      "repo": "j-m-synge_short-plays",
+      "file": "riders-to-the-sea.xhtml",
+      "parts": [
+        "riders-to-the-sea-play"
+      ],
+      "commit": "297571322fe76c894ec95d700bd89ee0c35e622b",
+      "title": "Short Plays",
+      "released": "2023-09-22",
+      "year": 1905
+    }
+  },
+  {
+    "slug": "in-the-shadow-of-the-glen",
+    "play": "In the Shadow of the Glen",
+    "author": "J. M. Synge",
+    "year": 1905,
+    "kind": "comedy",
+    "library": "short-plays-synge",
+    "se": {
+      "repo": "j-m-synge_short-plays",
+      "file": "in-the-shadow-of-the-glen.xhtml",
+      "parts": [
+        "in-the-shadow-of-the-glen-play"
+      ],
+      "commit": "297571322fe76c894ec95d700bd89ee0c35e622b",
+      "title": "Short Plays",
+      "released": "2023-09-22",
+      "year": 1905
+    }
+  },
+  {
+    "slug": "how-he-lied-to-her-husband",
+    "play": "How He Lied to Her Husband",
+    "author": "George Bernard Shaw",
+    "year": 1907,
+    "kind": "comedy",
+    "library": "short-plays-shaw",
+    "se": {
+      "repo": "george-bernard-shaw_short-plays",
+      "file": "how-he-lied-to-her-husband.xhtml",
+      "parts": [
+        "how-he-lied-to-her-husband-play"
+      ],
+      "commit": "55d54bfc93787ef29da139248ca4b4ecb885ac3e",
+      "title": "Short Plays",
+      "released": "2023-12-21",
+      "year": 0
+    }
+  },
+  {
+    "slug": "the-dark-lady-of-the-sonnets",
+    "play": "The Dark Lady of the Sonnets",
+    "author": "George Bernard Shaw",
+    "year": 1914,
+    "kind": "comedy",
+    "library": "short-plays-shaw",
+    "se": {
+      "repo": "george-bernard-shaw_short-plays",
+      "file": "the-dark-lady-of-the-sonnets.xhtml",
+      "parts": [
+        "the-dark-lady-of-the-sonnets-play"
+      ],
+      "commit": "55d54bfc93787ef29da139248ca4b4ecb885ac3e",
+      "title": "Short Plays",
+      "released": "2023-12-21",
+      "year": 0
+    }
+  },
+  {
+    "slug": "passion-poison-and-petrifaction",
+    "play": "Passion, Poison, and Petrifaction",
+    "author": "George Bernard Shaw",
+    "year": 1905,
+    "kind": "comedy",
+    "library": "short-plays-shaw",
+    "se": {
+      "repo": "george-bernard-shaw_short-plays",
+      "file": "passion-poison-and-petrifaction.xhtml",
+      "parts": [
+        "passion-poison-and-petrifaction-play"
+      ],
+      "commit": "55d54bfc93787ef29da139248ca4b4ecb885ac3e",
+      "title": "Short Plays",
+      "released": "2023-12-21",
+      "year": 0
+    }
+  },
+  {
+    "slug": "atsumori",
+    "play": "Atsumori",
+    "author": "Zeami Motokiyo",
+    "yearText": "Before 1443",
+    "yearNum": 1443,
+    "kind": "noh",
+    "library": "plays-motokiyo",
+    "translator": "Arthur Waley",
+    "translated": 1921,
+    "se": {
+      "repo": "zeami-motokiyo_plays_various-translators",
+      "file": "atsumori.xhtml",
+      "parts": [
+        "atsumori-act-1",
+        "atsumori-act-2"
+      ],
+      "commit": "4b94d3bb786624e1d1788e06b5c648dcb7b9cbf3",
+      "title": "Plays",
+      "released": "2026-03-16",
+      "year": 1385
+    }
+  },
+  {
+    "slug": "dulcitius",
+    "play": "Dulcitius",
+    "author": "Roswitha of Gandersheim",
+    "yearText": "10th century",
+    "yearNum": 970,
+    "kind": "comedy",
+    "library": "plays-gandersheim",
+    "translated": 1923,
+    "se": {
+      "repo": "roswitha-of-gandersheim_plays_christopher-st-john",
+      "file": "dulcitius.xhtml",
+      "parts": [
+        "dulcitius-scene-1",
+        "dulcitius-scene-2",
+        "dulcitius-scene-3",
+        "dulcitius-scene-4",
+        "dulcitius-scene-5",
+        "dulcitius-scene-6",
+        "dulcitius-scene-7",
+        "dulcitius-scene-8",
+        "dulcitius-scene-9",
+        "dulcitius-scene-10",
+        "dulcitius-scene-11",
+        "dulcitius-scene-12",
+        "dulcitius-scene-13",
+        "dulcitius-scene-14"
+      ],
+      "commit": "3032b7def594ee63cee5b63ce0a31853eccd8353",
+      "title": "Plays",
+      "released": "2019-05-16",
+      "year": 1923,
+      "translators": [
+        "Christopher St. John"
+      ]
+    }
+  }
+]
