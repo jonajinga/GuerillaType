@@ -74,7 +74,7 @@ Across all runs, keep the best average speed the person has held for 1, 5, 10, 2
 2. The results: speed and accuracy over time, fatigue, keys that tire first, the steadiest stretch (section 3).
 3. The speed-duration curve and endurance records (sections 4 and 8).
 4. Breaks and comfort (section 5). Built in release 40 (plans/boards.md, P4 to P7): break reminders, off for everyone until turned on, every 10 or 25 minutes of typing, as a row of the results card, and the stretch screen between runs (engine/breaks.js, pages/break-screen.js).
-5. Training: the stamina plan, intervals, tempo runs, new ladders (section 7). Release 40 (P1 to P3, P9): the rules are built (engine/endurance-training.js, engine/next-letter.js); the Training group on /endurance/, the line under an interval or tempo run's text, and the estimate's line on Learn are not.
+5. Training: the stamina plan, intervals, tempo runs, new ladders (section 7). Release 40 (P1 to P3, P8, P9): built. The rules are engine/endurance-training.js and engine/next-letter.js; /endurance/ has a Training group above the lengths (the stamina plan's seven steps and where you stand, an interval run and a tempo run, 20 minutes each), with the hours one press down under Longer runs; an interval or tempo run moves the pace cursor at each block's speed and names the block under the text; "Next letter in about 3 lessons." is on Learn and in the lesson summary; Stats has a Training report with each day's confidence. The new ladders are not built.
 6. Boards, achievements and the social pieces (section 8).
 
 ## Gates

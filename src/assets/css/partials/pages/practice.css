@@ -101,6 +101,7 @@ html[data-dictation=""] #tt-read-btn{display:none}
 /* Longer runs: the hours, one press down. The summary is a row like the
    others; the rows under it keep the list's hairlines. */
 .endurance__more > summary{list-style:none}
+.endurance__more > summary::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
 .endurance__more > summary::-webkit-details-marker{display:none}
 .endurance__more[open] > summary .glist__chevron .icon{transform:rotate(180deg)}
 .endurance__more .glist__rows{border-radius:0}
