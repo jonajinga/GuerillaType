@@ -377,7 +377,7 @@ const MUST = [
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id", "off"],
   /* A shared run names its sharer only with their public profile on
      (the owner's rule of 14 November 2026; share/share-handle.js). */
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your handle on a run from your public profile, a version number for the link format, and a public content id", "on"],
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your handle and your picture on a run from your public profile, a version number for the link format, and a public content id", "on"],
   ["/privacy/", "That is everything the site puts before the #."],
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
   ["/privacy/", "every whole number of wpm up to 200, one card for anything faster"],
@@ -461,6 +461,9 @@ const VALIDATOR_KEYS = {
   /* The sharer's handle, carried only with accounts and a public profile
      on (share/share-handle.js), so only that build's page owes it. */
   by: "your handle",
+  /* And the sharer's picture beside it (release 38), carried only with
+     the handle, so the same build owes it. */
+  pic: "your picture",
 };
 const validatorSrc = readFileSync(resolve(ROOT, "lib/og/validate.js"), "utf8");
 /* Three shapes in that file: the num/pick/date helpers take the key as
@@ -498,7 +501,7 @@ chk(shareSection.length > 800, "the sharing section is a real section, not a hea
 chk(shareSection.includes("after #") || shareSection.includes("fragment"), "the sharing section explains the part after # / the fragment");
 chk(shareSection.includes("after #") && shareSection.includes("fragment"), "the sharing section uses both 'after #' and 'fragment'");
 
-const missingFromCopy = [...new Set(accepted.filter((k) => k !== "by" || ACCOUNTS).map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
+const missingFromCopy = [...new Set(accepted.filter((k) => (k !== "by" && k !== "pic") || ACCOUNTS).map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
   .filter((phrase) => !shareSection.toLowerCase().includes(phrase.toLowerCase()));
 chk(missingFromCopy.length === 0,
   "the sharing section names every field validate.js lets into a link", missingFromCopy.join(", "));
