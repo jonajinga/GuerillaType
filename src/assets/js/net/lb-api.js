@@ -75,3 +75,18 @@ export const reportEntry = ({ board, period, handle, reason }) =>
 /* POST /blocks/:handle -> { ok }. Hides their entries for you and ends
    any follow between you, both ways. */
 export const blockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { method: "POST" });
+
+/* The rating, seasons and tiers (release 37; workers/api/src/lb/rating.ts).
+   GET /rating/me?season= -> { season, current, points, texts, full, tier, next, public, tiers, best }.
+   Signed in only: only the person sees their own rating. */
+export const getMyRating = (season) =>
+  apiFetch(`/rating/me${season ? `?season=${enc(season)}` : ""}`, { quiet: true });
+
+/* GET /rating?season= -> { season, current, entries: [{ rank, handle, points, texts, tier }], tiers }.
+   Only the people who turned on Show my rating are on it. */
+export const getRatingBoard = (season) =>
+  apiFetch(`/rating${season ? `?season=${enc(season)}` : ""}`, { quiet: true });
+
+/* PUT /rating/public { on } -> { public }. The switch on Your public page. */
+export const setRatingPublic = (on) =>
+  apiFetch("/rating/public", { method: "PUT", body: JSON.stringify({ on: !!on }) });

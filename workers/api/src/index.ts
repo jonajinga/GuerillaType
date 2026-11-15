@@ -6,6 +6,7 @@ import * as passkey from "./auth/passkey.js";
 import * as sync from "./sync/routes.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
+import * as rating from "./lb/rating.js";
 import * as social from "./social/routes.js";
 import * as inbox from "./social/inbox.js";
 import * as duels from "./social/duels.js";
@@ -86,6 +87,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/lb/report") return lb.report(request, env, ctx);
   if (m === "DELETE" && pathname === "/lb/me") return lb.deleteMine(request, env, ctx);
   if (m === "GET" && pathname === "/lb/mine") return lb.mine(request, env, ctx);
+  // The rating, seasons and tiers (release 37). See src/lb/rating.ts.
+  if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
+  if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
+  if (m === "PUT" && pathname === "/rating/public") return rating.setPublic(request, env, ctx);
   const spread = match(pathname, "/lb/:board/spread");
   if (spread && m === "GET") return lb.spread(request, env, spread.board!);
   const board = match(pathname, "/lb/:board");

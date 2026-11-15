@@ -4,6 +4,8 @@ import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
 import { HANDLE_RE, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
+import { deleteRatingRows, recordRated } from "./rating.js";
+import { deletePlaceDays, openPeriod } from "./history.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
   rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, isQuoteBoard,
@@ -167,7 +169,8 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     return refuse("bad_log");
   }
 
-  const v = verifyRun({ target: rankedText(board, t.s), log: entries, board });
+  const target = rankedText(board, t.s);
+  const v = verifyRun({ target, log: entries, board });
   const computed = {
     wpm: round2(v.wpm), raw: round2(v.raw), acc: round2(v.acc),
     consistency: round2(v.consistency), ms: Math.round(v.ms),
@@ -250,9 +253,12 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     windows.push({ window: windowOf(p), period: p, improved: moved[i]!, rank, best });
   }
   const primary = windows.find((w) => w.period === periodFor(board, t.i)) ?? windows[0]!;
+  /* Quotes and passages also count toward the season's rating (release
+     37, Q6), from this Worker's own replayed numbers. */
+  const rating = await recordRated(env, user.id, board, target, computed.wpm, t.i, now);
   return json({
     accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
-    period: primary.period, layout, windows,
+    period: primary.period, layout, windows, ...(rating ? { rating } : {}),
   }, request, env);
 }
 
@@ -493,10 +499,7 @@ export async function placesFor(env: Env, userId: string, nowMs: number): Promis
     `SELECT board, period, wpm, at FROM lb_entries
       WHERE user_id = ? AND board NOT LIKE '%~%' AND period IN (${periods.map(() => "?").join(", ")})`,
   ).bind(userId, ...periods).all<{ board: string; period: string; wpm: number; at: string }>();
-  const rows = (results ?? []).filter((r) => {
-    const spec = boardSpec(r.board);
-    return !!spec && r.period === (spec.windowed ? periodOf("week", nowMs) : periodFor(r.board, nowMs));
-  });
+  const rows = (results ?? []).filter((r) => r.period === openPeriod(r.board, nowMs));
   const counts = rows.length ? await env.DB.batch<{ ahead: number; n: number }>(rows.map((r) => env.DB.prepare(
     `SELECT SUM(CASE WHEN wpm > ?1 OR (wpm = ?1 AND at < ?2) THEN 1 ELSE 0 END) AS ahead, COUNT(*) AS n
        FROM lb_entries WHERE board = ?3 AND period = ?4`,
@@ -521,6 +524,10 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
     `SELECT COUNT(DISTINCT COALESCE(proof_key, board || '|' || period)) AS n FROM lb_entries WHERE user_id = ?`,
   ).bind(user.id).first<{ n: number }>();
   await env.DB.prepare(`DELETE FROM lb_entries WHERE user_id = ?`).bind(user.id).run();
+  await deleteRatingRows(env, user.id);
+  /* The record of places (lb/history.ts) was counted from these
+     entries, so it goes with them. */
+  await deletePlaceDays(env, user.id);
   await deletePrefix(env, `u/${user.id}/lb/`);
   return json({ ok: true, removed: runs?.n ?? 0 }, request, env);
 }

@@ -263,6 +263,9 @@ const MUST = [
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
   ["/privacy/", "Signed in, your profiles also go to your own account", "on"],
+  /* The rating (release 37, Q10): what it keeps and who sees it. */
+  ["/privacy/", "For each season the server keeps, for each text you typed, your best speed on it, the board and the time, and the rating and tier worked out from them.", "on"],
+  ["/privacy/", "While that switch is off, only you see your rating and tier", "on"],
   ["/privacy/", "If you sign in", "on"],
   ["/privacy/", "Google and GitHub also offer your name and your picture. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
@@ -277,6 +280,9 @@ const MUST = [
      says the same list in its own words, behind its information button. */
   ["/privacy/", "A public profile is off unless you turn it on, under You → Your public page. Nothing about you is public before that.", "on"],
   ["/privacy/", "Your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have.", "on"],
+  /* Rank over time (release 36, the later part): what is kept, and for
+     how long. */
+  ["/privacy/", "The server keeps each day's places for a year, or until you turn them off.", "on"],
   ["/privacy/", "A part you leave off is not sent at all.", "on"],
   ["/privacy/", "Every one of those is a number or a name from the site's own lists.", "on"],
   ["/privacy/", "It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words.", "on"],

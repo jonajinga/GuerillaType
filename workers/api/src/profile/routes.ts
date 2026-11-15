@@ -1,10 +1,12 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { publicRating } from "../lb/rating.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
 import { cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
 export { PICTURE_RE, cleanPicture } from "../social/common.js";
 import { placesFor, proofPath } from "../lb/routes.js";
+import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import type { Env } from "../env.js";
 
@@ -205,6 +207,8 @@ export async function putPublic(request: Request, env: Env, ctx: ExecutionContex
      ON CONFLICT (user_id) DO UPDATE SET profile_id = excluded.profile_id,
        summary = excluded.summary, updated_at = excluded.updated_at, pic = excluded.pic`,
   ).bind(user.id, profileId, JSON.stringify(summary), ts, summary.pic ?? null).run();
+  /* The record of places is kept only while they are shown. */
+  if (!summary.show?.ranks) await deletePlaceDays(env, user.id);
   return json({ public: true, handle: user.handle, profileId, summary, updatedAt: ts }, request, env);
 }
 
@@ -214,6 +218,7 @@ export async function deletePublic(request: Request, env: Env, ctx: ExecutionCon
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   await env.DB.prepare(`DELETE FROM public_profiles WHERE user_id = ?`).bind(user.id).run();
+  await deletePlaceDays(env, user.id);
   return json({ public: false }, request, env);
 }
 
@@ -269,7 +274,7 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
   return out;
 }
 
-/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks? }
+/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating? }
 
    Public, cached for a minute. 404 when the handle is unknown or its
    owner has not turned a public profile on: the two are deliberately
@@ -289,7 +294,14 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   /* Places on the boards (release 36), only when the owner chose them:
      the server's own count, like the verified runs, never the
      browser's. */
-  const ranks = summary.show?.ranks ? (await placesFor(env, row.id, Date.now())).slice(0, MAX_PLACES) : undefined;
+  const nowMs = Date.now();
+  const ranks = summary.show?.ranks ? (await placesFor(env, row.id, nowMs)).slice(0, MAX_PLACES) : undefined;
+  /* And how the best place moved (release 36, the later part), from
+     the daily record that the switch alone starts (lb/history.ts). */
+  const placesOver = ranks ? await placeHistory(env, row.id, nowMs) : undefined;
+  /* The season's rating and tier (release 37, Q10), only when its own
+     switch is on. */
+  const rating = await publicRating(env, row.id);
   return json({
     handle: row.handle,
     since: row.created_at.slice(0, 10),
@@ -299,5 +311,7 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     badges,
     pic: summary.pic ?? null,
     ...(ranks ? { ranks } : {}),
+    ...(placesOver ? { placesOver } : {}),
+    ...(rating ? { rating } : {}),
   }, request, env, { headers: cacheHeaders(false) });
 }

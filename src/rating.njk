@@ -1,0 +1,55 @@
+---
+layout: layouts/base.njk
+title: "Rating"
+description: "Your rating and tier for the season, from your quotes and passages, and the season's ratings of those who chose to show theirs."
+pageSlug: rating
+---
+{#
+  The rating (release 37; plans/boards.md, Q6 to Q10): Compete's Rating
+  row opens this page. Built only with accounts (rating.11tydata.js),
+  and painted by assets/js/pages/rating-boot.js from the account
+  service (GET /rating/me, GET /rating).
+
+  Signed in, the first group is your own rating, tier and texts, seen by
+  you alone. The season's list holds only people who turned on Show my
+  rating on Your public page (Q10). The rules are in the guide, behind
+  the information button.
+#}
+<div class="rating" data-rating>
+  <header class="page-title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading" id="rating-title">Rating</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#rating" aria-label="How the rating works">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  <div class="glist">
+    <div class="glist__group" id="rating-mine" hidden>
+      <h2 class="glist__title" id="rating-mine-h">Your rating</h2>
+      <ul class="glist__rows" aria-labelledby="rating-mine-h">
+        <li><div class="glist__row"><span class="glist__label">This season</span><span class="glist__value" id="rating-points"></span></div></li>
+        <li><div class="glist__row"><span class="glist__label">Tier</span><span class="glist__value" id="rating-tier"></span></div></li>
+        <li><div class="glist__row"><span class="glist__label">Texts</span><span class="glist__value" id="rating-texts"></span></div></li>
+        <li id="rating-next-row" hidden><div class="glist__row"><span class="glist__label">Next tier</span><span class="glist__value" id="rating-next"></span></div></li>
+        <li>
+          <a class="glist__row" href="/you/page/">
+            <span class="glist__label">Show my rating</span>
+            <span class="glist__value" id="rating-shown"></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="rating-private">Only you see your rating until you turn on Show my rating.</p>
+    </div>
+
+    <div class="glist__group" id="rating-board">
+      <h2 class="glist__title" id="rating-board-h">This season</h2>
+      <ol class="glist__rows" id="rating-entries" aria-labelledby="rating-board-h"></ol>
+      <p class="glist__footnote" id="rating-status" role="status">Loading the season.</p>
+    </div>
+
+    <p class="glist__footnote" id="rating-signed-out" hidden>A rating needs an account. <a href="/you/account/">Sign in</a></p>
+  </div>
+</div>
+
+<script type="module" src="/assets/js/pages/rating-boot.js?v={{ cssVersion }}"></script>

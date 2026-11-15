@@ -243,7 +243,7 @@ const sections = [
     page: {
       href: "/menu/compete/",
       list: "all",
-      description: "The leaderboards, the ranked runs, and the site totals, in one list.",
+      description: "The leaderboards, the ranked runs, the rating, and the site totals, in one list.",
     },
     groups: [
       {
@@ -254,6 +254,9 @@ const sections = [
           /* One row for the five ranked runs (plans/quiet.md, section 7,
              answer 3): its page lists them, and a tap starts one. */
           { label: "Ranked runs", href: "/ranked/", keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
+          /* The rating (release 37; plans/boards.md, Q7): a row of its
+             own with its own page. */
+          { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
           /* Site totals (release 19): what everyone typed together. */
           { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
         ],

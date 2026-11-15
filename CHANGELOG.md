@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 37, part 2: the rating, seasons and tiers, and release 36, part 2: rank over time (2026-11-15)
+
+All of this shows only with accounts on.
+
+- Rating, under Compete, shows your rating and tier for the season, worked out from your quotes and passages. Your rating is the average of your best speed on each of your ten best texts; a season is a calendar quarter.
+- The tiers are Bronze, from your first rated run, then Silver at 70, Gold at 90, Platinum at 110 and Diamond at 130, the same lines as the speed challenges.
+- Nobody else sees your rating until you turn on Show my rating on Your public page. Then it shows on the Rating page and on your public page.
+- If your public page shows your leaderboard places, it now also shows how your best place moved, with the board named: one row a week, or a month once the record is older than six weeks.
+- The record of places starts when you turn on Show my leaderboard places. It is kept for a year and deleted at once when you turn the switch off.
+
 ## Release 38: pictures and the mascot (2026-11-15)
 
 - You can choose a picture: the site's gorilla with one of ten faces and nine bandanas, or one of the background pictures or book covers. Your picture is the first row on You. The gorilla's ink and paper follow your theme; only the bandana keeps its color.

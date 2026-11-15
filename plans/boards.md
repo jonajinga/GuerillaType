@@ -101,6 +101,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 2. A public page shows the best five leaderboard places, best first.
 3. Rank over time comes later, in a small release of its own: a daily record of places for the profiles that show them, kept for a year, with its own migration.
 4. **Owner, 15 November 2026:** the guide's accounts-on ceiling at 390 rises from 107.3 to 107.5 screens, for the sentence on what a public page shows, and nothing else.
+5. **Owner, 15 November 2026, on rank over time (branch `task/sweep-r36b`):** each row of Best place over time names the board briefly after the place, by the name the places list uses ("Week of November 9, 2026: 3rd of 41, 60-second test"); at most six rows, by week while the record is six weeks old or less and by month after that; Remove my entries deletes the record with the entries; and the guide gets no line for it.
 
 ## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
 
@@ -114,6 +115,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **Q8, A.** Tiers are Bronze, Silver, Gold, Platinum and Diamond.
 - **Q9, A.** A tier is reached by fixed points, the same every season.
 - **Q10, A.** Nobody sees your rating and tier until a switch on Your public page is turned on.
+- **Owner, 15 November 2026, on slice (c):** tiers at world-class lines: Bronze with the first rated run, then Silver 70, Gold 90, Platinum 110 and Diamond 130, the same lines as the speed challenges' tiers. A season is a calendar quarter. A full rating needs ten texts; a missing one counts as zero.
 - **Owner, 15 November 2026:** the privacy page's accounts-on ceiling at 390 rises from 20.2 to 20.4 screens, for release 37's sentences on a quote's board, and nothing else.
 - **Deleting an account (owner, 14 November):** removes everything at once, closed seasons' entries included.
 - **Quote boards (owner, 14 November, evening, on the first build):** quotes with curly quotes or dashes, and book passages, get boards later, in a small release of their own; a quote's board returns up to 100 entries, as every other board does; Play on a quote's board opens the quote for anyone, signed out too, since only Submit needs an account.
@@ -163,6 +165,12 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **P9, A.** The next-unlock estimate is given in lessons.
 - **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
 - **Owner, 15 November 2026:** the stamina plan has seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes, as built; P1's "Step 3 of 8" was a slip in the drawing.
+
+## Calm raises of 15 November 2026, under the owner's rule
+
+The owner's rule (15 November 2026): a release's own approved content may raise a calm ceiling or a menu cap by exactly what it measures; each raise is recorded here and listed for the owner.
+
+- Releases 37 (rating) and 36 (rank over time), accounts on: /menu/compete/, the Rating row, words 19 to 20 and first-screen controls 11 to 12 at 390, 18 to 19 and 10 to 11 at 1440; /guide/ screens 107.5 to 107.7 at 390 and 84.5 to 84.8 at 1440; /privacy/ screens 20.4 to 20.8 at 390 and 12.7 to 13 at 1440. New page /rating/: ceilings written from its first measure.
 
 ## Other answers of 14 November
 
