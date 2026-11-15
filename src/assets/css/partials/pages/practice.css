@@ -89,6 +89,23 @@ html[data-dictation=""] #tt-read-btn{display:none}
 /* /dictation/ and /endurance/: setup pages, each the section page's
    column (pages/section-page.css) with a grouped list in it. */
 .dictation__form{display:grid;gap:var(--space-5);margin:0}
+/* /endurance/'s Training (release 40, P1 and P2): the stamina plan's
+   seven steps as marks in its row, the steps done in ink and the next
+   in the accent; a picture, so it is hidden from screen readers and the
+   row's value says the same in words. */
+.endurance__steps{flex:none;display:inline-flex;align-items:center;gap:3px;margin-left:auto}
+.endurance__step{width:6px;height:14px;border-radius:2px;background:var(--bg-3)}
+.endurance__step[data-done]{background:var(--fg-1)}
+.endurance__step[data-next]{background:var(--accent)}
+.endurance__steps + .glist__value{margin-left:0}
+/* Longer runs: the hours, one press down. The summary is a row like the
+   others; the rows under it keep the list's hairlines. */
+.endurance__more > summary{list-style:none}
+.endurance__more > summary::-webkit-details-marker{display:none}
+.endurance__more[open] > summary .glist__chevron .icon{transform:rotate(180deg)}
+.endurance__more .glist__rows{border-radius:0}
+.endurance__more .glist__rows > :first-child > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.endurance__more .glist__rows .glist__row{padding-left:var(--space-6)}
 .dictation__voice:empty{display:none}
 
 /* Ranked mode (pages/ranked-run.js). The panel stands where the surface
