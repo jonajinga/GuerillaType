@@ -13,6 +13,8 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 
 ## What stays on your device
 
+<details class="article-more"><summary>What is kept, and where</summary>
+
 All of it:
 
 - Profiles, settings, runs, daily activity, your texts and your word lists.
@@ -37,7 +39,11 @@ This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev too
 
 {% if site.accounts.enabled %}Signed in, a copy of each profile is kept in your account too, so that another device you sign in on can have it, unless you keep that profile on this device only, under You → Account. So are your word lists, the keys that delete your short links, the keystroke replay of each personal best, and your texts, up to 100,000 characters each and 1,000,000 in all. A text past that stays on this device, and Your texts marks it On this device only. Three things never go: the keystroke replays of other runs, the words you mistype in a text of your own, and your background picture. They stay on the device they were made on.{% endif %}
 
+</details>
+
 <h2 id="wikipedia-articles">Wikipedia articles</h2>
+
+<details class="article-more"><summary>How an article is fetched and kept</summary>
 
 When you search Wikipedia here, open today's featured article or open an article, your browser asks this site, and this site asks Wikipedia. Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what.
 
@@ -49,7 +55,11 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **Pictures.** An article's lead picture is shown only when its license allows it, and it comes through this site too, so Wikimedia's picture servers never see your address either.
 
+</details>
+
 <h2 id="sharing-a-result-or-a-page">Sharing a result or a page</h2>
+
+<details class="article-more"><summary>What a link carries</summary>
 
 {% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds and a quote's board, which carry nothing you typed. Signed in, sync is the other way, and it goes only to your own account. The inbox's Tell, Send to a friend and a duel send a run only when you use them (see The inbox, under If you sign in), and your friends see a personal best, a book finished or an achievement only after you turn on Share with friends (see The friends feed).{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
 
@@ -77,7 +87,11 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **Your texts.** {% if site.accounts.enabled %}One of your texts is kept on your device, and signed in in your own account, where nobody else can open it{% else %}One of your texts lives only on the device that made it{% endif %}, so only you can share it, and only your link carries the words, in the fragment. A run of one of your texts never gets a short link, so sharing it never sends its words to this site. The pre-built preview image can never show one of your texts: the machine that drew it never had the text.
 
+</details>
+
 ## Optional aggregate analytics, currently active
+
+<details class="article-more"><summary>What is counted, and what is not</summary>
 
 This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless aggregate analytics platform.
 
@@ -105,7 +119,13 @@ Umami can be turned off for your device in Settings, under Privacy: with Count m
 
 {% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
 
+Umami is the only analytics this site runs.
+
+</details>
+
 {% if site.accounts.enabled %}<h2 id="site-totals">Site totals</h2>
+
+<details class="article-more"><summary>What a run sends</summary>
 
 The [site totals](/totals/) page shows what everyone has typed here together. When a run ends, or is begun again before its end, your browser sends the account service a short record: how the run ended, its kind (a timed test, a quote, a lesson and so on), its word list and keyboard layout, how many characters and keystrokes it had and how many seconds it took, and its speed and accuracy rounded into bands (60 to 69 wpm, 97% to under 98%). It carries no name, no account, no cookie and nothing you typed, and it is sent the same way whether you are signed in or not.
 
@@ -113,9 +133,11 @@ The service adds the record to that day's counters at once and does not keep it.
 
 Nothing is sent when Count my visits is off in Settings, under Privacy, or when your browser asks sites not to track you (Do Not Track or Global Privacy Control).
 
-{% endif %}Umami is the only analytics this site runs.
+</details>
 
-{% if site.accounts.enabled %}<h2 id="if-you-sign-in">If you sign in</h2>
+<h2 id="if-you-sign-in">If you sign in</h2>
+
+<details class="article-more"><summary>What is stored, and for how long</summary>
 
 Signing in is optional, and nothing on this site is locked behind it. It exists for one reason: to keep your profiles, word lists and texts the same on every device you use.
 
@@ -173,14 +195,24 @@ Duels, runs from friends, reactions and phrases are off until you turn them on o
 
 **Logs.** The account service keeps no log of ordinary requests. When a request fails with an error, Cloudflare keeps a record of that error for a few days so it can be fixed.
 
+</details>
+
 {% endif %}## Cookies
+
+<details class="article-more"><summary>Cookies and your browser's storage</summary>
 
 {% if site.accounts.enabled %}Signed out, this site uses no cookies. Signed in, one first-party cookie holds your session: it is HttpOnly, not readable by scripts, and sent only to this site's account service. Starting a Google or GitHub sign-in sets one more, short-lived cookie that ties the provider's answer to this browser; it lasts at most ten minutes and is removed when the sign-in completes. There is no other cookie, and nothing in either is used for tracking.{% else %}This site uses no cookies.{% endif %} Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
 
+</details>
+
 ## Your data, your call
+
+<details class="article-more"><summary>Export, import, and delete</summary>
 
 - **Export:** Settings → Export JSON gives you your full profile, with its highlights and notes. The [highlights page](/highlights/) also exports them, as Markdown or plain text.
 - **Import:** Settings → Import JSON brings it back on another device.
 - **Delete:** Settings → Delete everything deletes everything from this device.
 {% if site.accounts.enabled %}- **Remove my entries:** Compete → Leaderboards → More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
 - **Delete account:** You → Account → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}
+
+</details>
