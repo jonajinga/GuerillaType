@@ -453,12 +453,14 @@ try {
   await pB.waitForSelector("#you-partner:not([hidden])", { timeout: 15000 });
   chk((await pB.textContent("#you-partner")).startsWith(`${a.handle} asks to be your study partner.`), "B's You shows A's ask, with Yes and No", await pB.textContent("#you-partner"));
   await pB.click("#you-partner button:has-text('Yes')");
-  await pB.waitForFunction(() => /^Study partner: /.test(document.getElementById("you-partner").textContent), null, { timeout: 10000 });
+  await pB.waitForFunction(() => /^Study partner: /.test([...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("")), null, { timeout: 10000 });
   chk(true, "Yes makes them study partners, and the line names A");
   await shot(pB, "10-you-partner");
   await pA.goto(B + "/menu/you/", { waitUntil: "load" });
-  await pA.waitForFunction(() => /^Study partner: /.test(document.getElementById("you-partner").textContent), null, { timeout: 15000 });
-  const lineA = await pA.textContent("#you-partner");
+  await pA.waitForFunction(() => /^Study partner: /.test([...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("")), null, { timeout: 15000 });
+  /* Since 41b the line starts with the partner's disc (a picture, or the
+     handle's first letter): read the line's own words. */
+  const lineA = await pA.evaluate(() => [...document.getElementById("you-partner").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(""));
   chk(lineA.startsWith(`Study partner: ${b.handle}.`), "A's You names B", lineA);
 
   /* F10: Books together, and the line on the book's page. */
