@@ -312,3 +312,6 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-endurance__chart svg{height:180px}
 /* Training (release 40; stats/training-view.js): the same height. */
 .stats-training__chart svg{height:180px}
+/* Its letters to pick wait, hidden, until there are some (.seg--full
+   would draw them). */
+#training-report .seg[hidden]{display:none}
