@@ -429,7 +429,10 @@ const MUST = [
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],
   ["/guide/", "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],
-  ["/settings/", "until you export it, or share a result"],
+  /* Settings' Backup and transfer said "Everything stays on your device
+     until you export it, or share a result" until release 41a, part 2,
+     which took privacy sentences off the screens (plans/boards.md,
+     41a.4); the privacy page and the guide keep the fact. */
   ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share or search Wikipedia here"],
   ["/guide/", "the words ride in the part of the link after the #"],
   /* Short links (1 November 2026): a run of a public text may be kept
@@ -460,6 +463,18 @@ const MUST = [
   ["/guide/", "a short link keeps a run of a public text on this site for a year"],
   ["/guide/", "A run of one of your texts keeps the long link, with its words after the #."],
   ["/guide/", "A run of a public text, such as a word list, a quote or a lesson, may get a short link instead"],
+  /* Release 41a, part 2 (plans/boards.md, 41a.4): privacy sentences came
+     off the screens, down to one plain fact where a person must act or
+     could lose something. Each fact a screen gave up stays here. */
+  ["/privacy/", "If you add a passkey, the site stores its id and public key, a name taken from your browser, such as Chrome on Windows, and the dates it was added and last used.", "on"],
+  ["/privacy/", "Under You → Inbox, the account service keeps notices for you, and only you see them.", "on"],
+  ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own. It records who reported which entry, the reason and the time, and only the site's owner sees it.", "on"],
+  ["/privacy/", "Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web."],
+  ["/privacy/", "The passages you highlight and the notes you write are kept in this browser's IndexedDB storage"],
+  ["/privacy/", "Nobody else can see them."],
+  ["/privacy/", "The Mastodon server you share to, if you gave one."],
+  ["/privacy/", "Wikipedia sees this site's request, not your address"],
+  ["/guide/", "It sends through Web3Forms, with no signup and no captcha"],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);

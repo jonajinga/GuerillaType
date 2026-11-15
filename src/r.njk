@@ -53,7 +53,7 @@ hidePageHeader: true
           without a name, in both builds. share-boot.js shows it. -#}
       <span class="disc disc--big results__pic" id="tt-shared-pic" aria-hidden="true" hidden></span>
       <h1 class="results__heading" id="tt-shared-heading">Someone typed this</h1>
-      <p class="results__sub" id="tt-shared-sub"></p>
+      <p class="results__sub" id="tt-shared-sub" hidden></p>
     </header>
     {#- Whose run it is, with their picture and Follow (plans/quiet.md, the
         profiles board; release 41b): only in builds with accounts, and
@@ -146,9 +146,7 @@ hidePageHeader: true
        hidden for every other link. #}
     <div id="tt-run-detail" class="run-detail" hidden></div>
     </div>
-
-    <p class="muted" style="margin-top:var(--space-5);font-size:var(--fs-200)" data-r="footnote">
-      The numbers and the public id travel in the address. The text they typed and the replay, if any, sit after the # in the address. This site and its analytics never receive them; they travel only where you choose to send the link.
-    </p>
+    {#- No note about what the link carries (release 41a, part 2; the
+        owner, 15 November 2026): the privacy page keeps those facts. -#}
   </article>
 </div>

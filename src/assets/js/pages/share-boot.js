@@ -23,9 +23,13 @@
 
    A short link (/s/<code>, functions/s/[code].js) arrives here as the
    long link it stands for, with its code added to the fragment as `s`.
-   That run IS kept on the site (its sharer chose a short link), so the
-   footnote says so, and Share this hands on the short link. Nothing on
-   this page ever asks for a short link of its own.
+   Share this hands on the short link. Nothing on this page ever asks
+   for a short link of its own.
+
+   The page says nothing about what the link carries or where the run
+   is kept (release 41a, part 2; the owner, 15 November 2026): whoever
+   opens it has nothing to do about it, and the privacy page keeps
+   those facts.
 */
 
 import { loadLinks, linkText } from "../util/work-links.js";
@@ -54,20 +58,6 @@ import { parsePicture } from "../og/picture.js";
 const RUN_PIC_RAW = new URLSearchParams(location.search).get("pic");
 const RUN_PIC = parsePicture(RUN_PIC_RAW) ? RUN_PIC_RAW : "";
 export { targetFromPiece, runMsFor };
-
-/* What the page says about a run that came by a short link: it is kept
-   on this site, which the default footnote (about a long link) denies. */
-const SHORT_FOOTNOTE = "This run came by a short link, so it is kept on this site for up to a year from the day it was shared. Anyone with the link can open it. It holds no account and no address.";
-/* What the link says about whoever typed it (release 41b): their
-   numbers, and their handle and their picture when it carries them. */
-function aboutThem(model) {
-  const bits = ["their numbers"];
-  if (model && model.by) bits.push("their handle");
-  if (RUN_PIC) bits.push("their picture");
-  return bits.length < 3 ? bits.join(" and ") : `${bits.slice(0, -1).join(", ")}, and ${bits[bits.length - 1]}`;
-}
-const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const shortSub = (model) => `The run holds ${aboutThem(model)} and nothing else about them.`;
 
 const $ = (sel) => document.querySelector(sel);
 const byRole = (name) => document.querySelector(`[data-r="${name}"]`);
@@ -225,14 +215,14 @@ function paintNumbers(model) {
     ok.hidden = false;
   }
 
+  /* The keystrokes, when the link counts them. Nothing about what the
+     link holds (release 41a, part 2). */
   const sub = $("#tt-shared-sub");
   if (sub) {
     const n = model.n == null ? null : Math.round(model.n);
     const e = model.err == null ? null : Math.round(model.err);
-    const about = cap(aboutThem(model));
-    sub.textContent = n == null
-      ? `${about} are in the link. Nothing else about them is.`
-      : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}. ${about} are in the link; nothing else about them is.`;
+    sub.textContent = n == null ? "" : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}.`;
+    sub.hidden = n == null;
   }
 }
 
@@ -372,20 +362,11 @@ async function boot() {
   const short = `${location.origin}/r/?${canon}`;
   /* Opened from a short link (functions/s/[code].js adds its code to
      the fragment as `s`): the run is kept on this site, so Share this
-     hands on the short link rather than the long one, and the footnote
-     says where the run is. A long link shared again stays long: nothing
-     on this page ever asks for a short link. */
+     hands on the short link rather than the long one. A long link
+     shared again stays long: nothing on this page ever asks for a
+     short link. */
   const shortCode = frag && CODE_RE.test(frag.get("s") || "") ? frag.get("s") : "";
   const shortLink = shortCode ? `${location.origin}${SHORT_PATH}${shortCode}` : "";
-  if (shortCode) {
-    const foot = byRole("footnote");
-    if (foot) foot.textContent = SHORT_FOOTNOTE;
-    const sub = $("#tt-shared-sub");
-    if (sub) {
-      const about = cap(aboutThem(model));
-      sub.textContent = sub.textContent.replace(`${about} are in the link; nothing else about them is.`, shortSub(model)).replace(`${about} are in the link. Nothing else about them is.`, shortSub(model));
-    }
-  }
   const reshare = $("#tt-reshare");
   if (reshare) {
     reshare.addEventListener("click", () => {
@@ -454,8 +435,8 @@ async function boot() {
       text: replayText,
       prefs,
       model,
-      /* Deliberately a no-op. This page loads no analytics -- see its
-         own footnote -- so there is nothing to report to and nothing
+      /* Deliberately a no-op. This page loads no analytics (r.njk,
+         noThirdPartyScripts), so there is nothing to report to and nothing
          here may become a network call. */
       onEvent: () => {},
     });
@@ -505,7 +486,6 @@ async function boot() {
   const ghostRoot = $("#tt-ghost");
   const body = $("#tt-shared-body");
   const actions = $("#tt-shared-actions");
-  const footnote = byRole("footnote");
   let ghost = null;
   /* `name`: the typist's handle, where the page shows it, so the race's
      comparison names them (release 41b). */
@@ -516,7 +496,7 @@ async function boot() {
      as well as by attribute: the actions row is a flex box, and a class
      that sets display wins over [hidden]. */
   const stepAside = (on) => {
-    for (const el of [body, actions, footnote]) {
+    for (const el of [body, actions]) {
       if (!el) continue;
       el.hidden = on;
       el.style.display = on ? "none" : "";
