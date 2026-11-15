@@ -4,6 +4,7 @@
    achievements. Returns the updated profile + a `meta` object with the
    best and achievement information so the results card can celebrate. */
 
+import { packSplits, keptKeys } from "./endurance-analysis.js";
 import { lessonPassed } from "./course.js";
 import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
@@ -225,8 +226,28 @@ export function recordSession(result, modelSerialized, link) {
   const len = lengthTag(result);
   if (len) entry.len = len;
   /* An endurance run's splits (pages/endurance-run.js; release 25):
-     each minute's speed and accuracy, [[wpm, acc], ...]. */
-  if (Array.isArray(result.splits) && result.splits.length) entry.sp = result.splits.slice(0, 240).map((x) => [round1(Number(x.wpm) || 0), round1(Number(x.acc) || 0)]);
+     each minute's speed and accuracy, [[wpm, acc], ...]. Past 240
+     minutes, 5 or 15 minutes to a split (release 33), and `en.spm`
+     says how many (engine/endurance-analysis.js, packSplits). */
+  if (Array.isArray(result.splits) && result.splits.length) {
+    const packed = packSplits(result.splits);
+    entry.sp = packed.sp;
+    if (packed.spm > 1) entry.en = { spm: packed.spm };
+  }
+  /* What the run's page reads again (release 33, E6): the keys that
+     tired first, [[key, early ms, late ms]], the minutes at each end
+     they were read over, and the breaks and their time. Optional: a run
+     recorded before has none, its page shows the rest from `sp`, and an
+     older copy of the site carries it through sync untouched. */
+  const er = result.enduranceRun;
+  if (entry.sp && er && typeof er === "object") {
+    const whole = (n) => Math.max(0, Math.round(Number(n) || 0));
+    const en = entry.en || {};
+    const tk = keptKeys(er);
+    if (tk.length) { en.tk = tk.map((k) => [k[0], whole(k[1]), whole(k[2])]); en.tw = Math.min(10, whole(er.tw)); }
+    if (whole(er.b)) { en.b = whole(er.b); en.bm = whole(er.bm); }
+    if (Object.keys(en).length) entry.en = en;
+  }
   /* A dictation (pages/dictation-run.js; release 26): "s" read a
      sentence at a time, "w" a few words at a time. */
   if (result.dictation) entry.dict = result.dictation === "words" ? "w" : "s";

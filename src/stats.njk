@@ -52,6 +52,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {%- set groups = [
   { title: "Speed and progress", reports: [
     { id: "progress", label: "Progress" },
+    { id: "endurance-report", label: "Endurance" },
     { id: "habits", label: "Habits" },
     { id: "by-kind", label: "By kind of typing" }
   ] },
@@ -255,6 +256,26 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <section class="stats-section" id="lesson-trends">
     {{ head("lesson-trends-title", "Lessons", "lesson-trends", "the lesson charts") }}
     <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="Speed and accuracy trend per lesson"></svg></div>
+  </section>
+</section>
+
+{# ───────────── Endurance (release 33, E7 to E9; stats/endurance-view.js) ─────────────
+   The best speed held for each of six lengths, as one curve, each point
+   a record of its own; then the long runs, each opening its page
+   (/long-run/). Its own range (release 30's), all time at first. #}
+<section class="stats-view stats-category" id="endurance-report" data-stats-view data-off aria-labelledby="endurance-report-title">
+  {{ topi("endurance-report-title", "Endurance", "endurance-analysis", "Endurance in Stats") }}
+  {{ range("endurance-report", "Endurance", "all") }}
+  <section class="stats-section" id="speed-by-length">
+    {{ head("speed-by-length-title", "Speed by length") }}
+    <div class="stats-chart stats-endurance__chart" aria-hidden="true"><svg id="endurance-curve-svg"></svg></div>
+    <div class="glist"><ul class="glist__rows" id="endurance-curve-rows"></ul></div>
+  </section>
+  <section class="stats-section" id="long-runs">
+    {{ head("long-runs-title", "Long runs") }}
+    <p class="stats-section__note" id="endurance-runs-empty">No long runs in this time.</p>
+    <div class="glist"><ul class="glist__rows" id="endurance-runs"></ul></div>
+    <p class="stats-section__note" id="endurance-runs-note" hidden></p>
   </section>
 </section>
 

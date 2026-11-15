@@ -182,6 +182,9 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   const PAINT = { errors: paintErrors, habits: paintHabits, "by-kind": paintKinds, "library-stats": paintLibrary };
   root.querySelectorAll("[data-report-range]").forEach((seg) => {
     const id = seg.dataset.reportRange;
+    /* A report drawn by a module of its own (Endurance, stats/
+       endurance-view.js; release 33) listens to its own range. */
+    if (!PAINT[id]) return;
     seg.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => {
       ranges[id] = b.dataset.range;
       seg.querySelectorAll("[data-range]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
