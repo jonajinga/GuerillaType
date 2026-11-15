@@ -121,6 +121,13 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
       .bind(user.id, target, target, user.id),
     env.DB.prepare(`DELETE FROM duels WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
       .bind(user.id, target, target, user.id),
+    /* Friend groups (release 39): each leaves the other's groups, and
+       every invitation between the two goes. Groups they share with a
+       third person stay; each is left out of the other's list. */
+    env.DB.prepare(`DELETE FROM group_members WHERE user_id = ? AND group_id IN (SELECT id FROM friend_groups WHERE owner_id = ?)`)
+      .bind(target, user.id),
+    env.DB.prepare(`DELETE FROM group_members WHERE user_id = ? AND group_id IN (SELECT id FROM friend_groups WHERE owner_id = ?)`)
+      .bind(user.id, target),
   ]);
   return json({ ok: true }, request, env);
 }

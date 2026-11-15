@@ -27,6 +27,14 @@ export function generateHandle(): string {
   return `${cap(a)}${cap(n)}${d}`;
 }
 
+/* A friend group's name (release 39): two words from the same lists,
+   such as "Quiet Lantern", so no one types a name either. */
+export function generateGroupName(): string {
+  const a = ADJECTIVES[randomIndex(ADJECTIVES.length)]!;
+  const n = NOUNS[randomIndex(NOUNS.length)]!;
+  return `${cap(a)} ${cap(n)}`;
+}
+
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /* Rejection sampling -- `% n` on a uint32 skews toward low values when n

@@ -9,6 +9,8 @@ import * as lb from "./lb/routes.js";
 import * as social from "./social/routes.js";
 import * as inbox from "./social/inbox.js";
 import * as duels from "./social/duels.js";
+import * as feed from "./social/feed.js";
+import * as groups from "./social/groups.js";
 import * as totals from "./totals/routes.js";
 import type { Env } from "./env.js";
 
@@ -115,6 +117,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/inbox/prefs") return inbox.putPrefs(request, env, ctx);
   if (m === "POST" && pathname === "/inbox/race") return inbox.race(request, env, ctx);
   if (m === "POST" && pathname === "/inbox/run") return inbox.sendRun(request, env, ctx);
+  if (m === "POST" && pathname === "/inbox/phrase") return inbox.phrase(request, env, ctx);
   const note = match(pathname, "/inbox/:id");
   if (note && m === "DELETE") return inbox.remove(request, env, ctx, note.id!);
   const replyTo = match(pathname, "/inbox/:id/reply");
@@ -124,6 +127,25 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (duel && m === "GET") return duels.get(request, env, ctx, duel.id!);
   const duelRun = match(pathname, "/duels/:id/run");
   if (duelRun && m === "POST") return duels.run(request, env, ctx, duelRun.id!);
+
+  // The friends feed and friend groups (release 39). See
+  // src/social/feed.ts and groups.ts. Fixed paths above /:id.
+  if (m === "GET" && pathname === "/feed") return feed.list(request, env, ctx);
+  if (m === "POST" && pathname === "/feed") return feed.post(request, env, ctx);
+  if (m === "PUT" && pathname === "/feed/prefs") return feed.putPrefs(request, env, ctx);
+  const event = match(pathname, "/feed/:id");
+  if (event && m === "DELETE") return feed.remove(request, env, ctx, event.id!);
+  if (m === "GET" && pathname === "/groups") return groups.list(request, env, ctx);
+  if (m === "POST" && pathname === "/groups") return groups.create(request, env, ctx);
+  if (m === "PUT" && pathname === "/groups/time") return groups.putTime(request, env, ctx);
+  const group = match(pathname, "/groups/:id");
+  if (group && m === "DELETE") return groups.close(request, env, ctx, group.id!);
+  const groupInvite = match(pathname, "/groups/:id/invite");
+  if (groupInvite && m === "POST") return groups.invite(request, env, ctx, groupInvite.id!);
+  const groupJoin = match(pathname, "/groups/:id/join");
+  if (groupJoin && m === "POST") return groups.join(request, env, ctx, groupJoin.id!);
+  const member = match(pathname, "/groups/:id/members/:handle");
+  if (member && m === "DELETE") return groups.removeMember(request, env, ctx, member.id!, member.handle!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }

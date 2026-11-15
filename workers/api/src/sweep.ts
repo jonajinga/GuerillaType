@@ -1,6 +1,8 @@
 import { DAY_MS, isoIn, nowIso } from "./crypto.js";
 import { TICKET_TTL_MS } from "./lb/ticket.js";
 import { NOTICE_TTL_DAYS } from "./social/inbox.js";
+import { FEED_TTL_DAYS } from "./social/feed.js";
+import { weekTimeCutoff } from "./social/groups.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -22,6 +24,8 @@ import type { Env } from "./env.js";
    - the daily mail counters, after a week;
    - inbox notices and duels, 30 days after they were made, and each
      day's count of notices sent, after two days (social/inbox.ts);
+   - feed events, 14 days after they were made, and a week's time typed,
+     two weeks after its week began (social/feed.ts, groups.ts);
    - leaderboard tickets that were never spent, once they have expired
      (a spent ticket is deleted when it is spent, in lb/routes.ts);
    - the R2 objects of deleted accounts, which are swept once more each
@@ -110,6 +114,14 @@ export async function runSweep(env: Env): Promise<void> {
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
   await env.DB.prepare(`DELETE FROM send_budget WHERE day < ?`)
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
+
+  /* The friends feed and friend groups (release 39): an event 14 days
+     after it was made (F3), a week's time two weeks after its week
+     began. */
+  await inRounds(async () => (await env.DB.prepare(
+    `DELETE FROM feed_events WHERE id IN (SELECT id FROM feed_events WHERE at < ? LIMIT ?)`,
+  ).bind(isoIn(-FEED_TTL_DAYS * DAY_MS), BATCH).run()).meta.changes ?? 0);
+  await env.DB.prepare(`DELETE FROM week_time WHERE week < ?`).bind(weekTimeCutoff()).run();
 
   await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();

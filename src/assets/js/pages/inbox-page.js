@@ -50,6 +50,8 @@ export function noticeText(n) {
       return [`${who} raced your run: ${speed(d.wpm)} to your ${speed(d.theirs)}.`, sub(said, day)];
     case "reaction":
       return [`${who}: ${PHRASES[d.phrase] || ""}`, sub(d.about === "duel" ? "On your duel" : "On your race", day)];
+    case "phrase":
+      return [`${who}: ${PHRASES[d.phrase] || ""}`, day];
     case "run":
       return [`${who} sent you a run to beat: ${speed(d.wpm)}.`, day];
     case "duel": {
