@@ -105,9 +105,10 @@ html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
    to open, and the Sign in row stands for Account: their groups are not
    shown. The header's panel and the phone menu keep the three links;
    each leads to a page that offers Sign in. */
-/* Your collections (/you/collections/) is kept in this browser, so it
-   shows signed out too. */
-html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/you/"]:not([href="/you/collections/"])){display:none}
+/* Your collections (/you/collections/) and Pinned (/you/pinned/, release
+   43) are kept in this browser, so they show signed out too: a group
+   holding one of them is not hidden for it. */
+html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/you/"]:not([href="/you/collections/"]):not([href="/you/pinned/"])){display:none}
 
 /* Who you are, at the top of the You page (partials/you/header.njk). */
 .you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}
