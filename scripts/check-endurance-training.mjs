@@ -13,6 +13,10 @@
      C. The next-unlock estimate (node only, P9): in lessons, given once
         there are five lessons to go on, from the rise per lesson of the
         open letters' lowest confidence; nothing with no rise.
+     D. The readings in the training record (node only, P9): each
+        lesson leaves one, the open letters' lowest confidence; a letter
+        that opens starts them again; a record without any reads as
+        before; they are kept to a dozen.
 
    The pages (P1, the Training group on /endurance/; P9's line on Learn
    and in the lesson summary) are not built yet, so this gate has no
@@ -20,6 +24,7 @@
 
    Usage: node scripts/check-endurance-training.mjs */
 
+import * as L from "../src/assets/js/engine/letters.js";
 import { ESTIMATE_LESSONS, lessonsToNextLetter, nextLetterLine } from "../src/assets/js/engine/next-letter.js";
 import { LENGTHS } from "../src/assets/js/pages/endurance-run.js";
 import { STAMINA_STEPS, longestTyped, staminaPlan, stepHref, blocksOf, phaseAt, clockText, phaseLine } from "../src/assets/js/engine/endurance-training.js";
@@ -77,6 +82,30 @@ console.log("C. The next-unlock estimate");
   chk(lessonsToNextLetter([0.1, 0.12, 0.11, 0.13, 0.12, 0.14, 0.13, 0.15]) > 10, "C. a slow rise gives a long count, not a short guess", lessonsToNextLetter([0.1, 0.12, 0.11, 0.13, 0.12, 0.14, 0.13, 0.15]));
   chk(nextLetterLine(3) === "Next letter in about 3 lessons." && nextLetterLine(1) === "Next letter in about 1 lesson.", "C. the words, in lessons, one or many", nextLetterLine(3));
   chk(nextLetterLine(null) === "" && nextLetterLine(0) === "" && !/day/.test(nextLetterLine(4)), "C. no estimate, no words; never a day");
+}
+
+console.log("D. The readings in the training record");
+{
+  const NOW = "2026-11-15T01:00:00.000Z";
+  const T = { wpm: 35, acc: 95 };
+  const order = "etaoinshrdlu".split("");
+  const fresh = L.newProgress(order, NOW);
+  chk(!("r" in fresh) && !("r" in L.cleanProgress(fresh, order, NOW)), "D. a new record, cleaned, has no readings, as before");
+  /* Slow presses (1 s each, 12 wpm): no letter is ready, so none opens. */
+  const slow = (n) => fresh.open.split("").flatMap((c) => Array.from({ length: n }, () => ({ ch: c, ok: true, ms: 1000 })));
+  let rec = fresh;
+  for (let i = 0; i < 6; i++) rec = L.applyRun(rec, slow(10), order, T, NOW).rec;
+  chk(Array.isArray(rec.r) && rec.r.length === 6, "D. six lessons leave six readings", JSON.stringify(rec.r));
+  chk(rec.r[0] === 0 && rec.r[5] > 0 && rec.r[5] <= 1, "D. a reading is the lowest confidence of the open letters, 0 before they are judged", JSON.stringify(rec.r));
+  chk(Math.round(L.lowestConfidence(rec, order, T) * 100) / 100 === rec.r[5], "D. the last reading is the record's lowest confidence now, in hundredths");
+  const same = L.applyRun(rec, [], order, T, NOW).rec;
+  chk(same.r.length === 6, "D. a lesson with no presses leaves no reading");
+  const fast = fresh.open.split("").flatMap((c) => Array.from({ length: 30 }, () => ({ ch: c, ok: true, ms: 300 })));
+  const opened = L.applyRun({ ...fresh, r: [0.2, 0.4, 0.6] }, fast, order, T, NOW);
+  chk(opened.added === order[6] && !("r" in opened.rec), "D. a letter that opens starts the readings again", JSON.stringify(opened.rec.r));
+  const many = L.cleanProgress({ ...fresh, r: Array.from({ length: 30 }, (_, i) => i / 30).concat(["x", 2, -1]) }, order, NOW);
+  chk(many.r.length === L.READINGS_KEPT && many.r[many.r.length - 1] === 0 && many.r[many.r.length - 2] === 1, "D. cleaned, at most a dozen readings, each from 0 to 1", JSON.stringify(many.r));
+  chk(lessonsToNextLetter(rec.r) === null || Number.isInteger(lessonsToNextLetter(rec.r)), "D. the estimate reads the record's readings", lessonsToNextLetter(rec.r));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
