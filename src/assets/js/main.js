@@ -420,6 +420,8 @@ const map = {
   "you-friends": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
   "you-inbox": () => import("./pages/you-boot.js" + _v),
+  /* Groups (release 39, F7): under Compete, wired as the You pages are. */
+  "groups": () => import("./pages/you-boot.js" + _v),
   "menu-you": () => (document.querySelector("[data-you-head]") ? import("./pages/you-boot.js" + _v) : Promise.resolve()),
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));

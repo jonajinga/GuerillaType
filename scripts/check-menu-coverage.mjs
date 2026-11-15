@@ -48,7 +48,9 @@
         answers of 14 November 2026, which let You's panel hold 9; 41 and 48
         for Shelves under Today, release 34; and 49 with accounts on for
         Inbox at the top of You, release 35, which lets You's panel hold
-        10 with accounts on (the owner's answer of 14 November 2026)); and the footer is exactly Guide, Contact, Privacy, Terms,
+        10 with accounts on (the owner's answer of 14 November 2026); and
+        50 with accounts on for Groups under Compete, release 39, F7,
+        which the owner is still to confirm as a cap); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
@@ -582,7 +584,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 49 : 41;
+const PANEL_MAX = site.accounts.enabled ? 50 : 41;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the

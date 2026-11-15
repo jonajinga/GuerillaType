@@ -1,5 +1,6 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
-   its Passkeys page, /you/friends/, /you/page/, /you/inbox/ (release 35), and the identity header
+   its Passkeys page, /you/friends/, /you/page/, /you/inbox/ (release 35),
+   /groups/ under Compete (release 39), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -35,6 +36,14 @@ if (document.querySelector('[data-you-page="inbox"]')) {
   import("./inbox-page.js").then((m) => m.mountInbox()).catch((err) => console.warn("[boot] inbox", err));
 }
 
+/* ---- friend groups (release 39), under Compete ---- */
+if (document.querySelector('[data-you-page="groups"]')) {
+  import("./groups-page.js").then((m) => m.mountGroups()).catch((err) => console.warn("[boot] groups", err));
+}
+/* ---- the friends feed (release 39), at the top of Friends ---- */
+if (document.querySelector('[data-you-page="friends"]') && document.querySelector("#friends-feed")) {
+  import("./feed-page.js").then((m) => m.mountFeed()).catch((err) => console.warn("[boot] feed", err));
+}
 /* ---- the You page's header ---- */
 const head = document.querySelector("[data-you-head]");
 if (head) {

@@ -243,7 +243,7 @@ const sections = [
     page: {
       href: "/menu/compete/",
       list: "all",
-      description: "The leaderboards, the ranked runs, and the site totals, in one list.",
+      description: "The leaderboards, the ranked runs, the site totals, and groups of friends, in one list.",
     },
     groups: [
       {
@@ -256,6 +256,8 @@ const sections = [
           { label: "Ranked runs", href: "/ranked/", keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
           /* Site totals (release 19): what everyone typed together. */
           { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
+          /* Friend groups (release 39, F7): small groups of friends. */
+          { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join" },
         ],
       },
     ],

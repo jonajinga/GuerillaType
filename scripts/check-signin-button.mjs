@@ -96,7 +96,7 @@ if (!ON) {
     const links = (id) => [...document.querySelectorAll(`#section-panel-${id} a`)].map((a) => a.textContent.trim());
     return { compete: links("compete"), you: links("you"), button: !!document.querySelector('[data-section="compete"] [data-section-button]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab) };
   });
-  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Site totals"]), "Compete is in the bar with its three links (Site totals since release 19; one Ranked runs row since the quiet sweep)", JSON.stringify(c.compete));
+  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Site totals", "Groups"]), "Compete is in the bar with its four links (Site totals since release 19; one Ranked runs row since the quiet sweep; Groups since release 39, F7)", JSON.stringify(c.compete));
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());
   await ctx.close();

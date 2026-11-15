@@ -110,6 +110,8 @@ if (!API) {
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   const priv = await page.evaluate(() => document.querySelector("main").textContent);
   chk(!/inbox/i.test(priv), "the privacy page says nothing of an inbox");
+  /* Release 39: nor of groups or a friends feed. */
+  chk(!/\bgroups?\b|friends feed/i.test(priv), "the privacy page says nothing of groups or a friends feed");
   await page.goto(B + "/practice/?duel=abcdefgh1234", { waitUntil: "load" });
   await page.waitForSelector("#tt-duel:not([hidden])", { timeout: 15000 });
   chk(/not part of this version/.test(await page.textContent("#tt-duel")), "a duel's address says duels are not part of this version");
