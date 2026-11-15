@@ -323,7 +323,7 @@ const MUST = [
   ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
-  ["/privacy/", "The inbox's Tell, Send to a friend and a duel send a run only when you use them", "on"],
+  ["/privacy/", "The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them", "on"],
   ["/you/inbox/", "A notice is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
   /* The friends feed and groups (release 39; plans/boards.md, F2, F3,
      F7 and F8): sharing is off until turned on, what an event carries,
@@ -339,6 +339,10 @@ const MUST = [
   ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all.", "on"],
   ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
   ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
+  /* A group race (release 41e): what it keeps, who sees it, how long. */
+  ["/privacy/", "A group race keeps each member's speed, which the server works out by replaying the keystrokes, and only the group sees it.", "on"],
+  ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
+  ["/guide/", "Group race, beside it, shows only to someone in a group:", "on"],
   ["/you/friends/", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */

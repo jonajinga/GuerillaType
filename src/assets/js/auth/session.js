@@ -43,6 +43,9 @@ export function clearSession() {
   /* The notices the inbox last showed, kept for this account so the
      page opens with them (pages/you-boot.js): they go with the session. */
   try { localStorage.removeItem("tt:inbox-kept"); } catch {}
+  /* Whether the account is in a group, for the Group race row
+     (social/in-group.js, release 41e): it goes with the session too. */
+  try { localStorage.removeItem("gt:in-group"); } catch {}
 }
 
 export const isExpired = (s) =>
