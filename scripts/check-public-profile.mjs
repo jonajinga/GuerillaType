@@ -697,6 +697,10 @@ try {
   await sleep(1200);
   const withR = await (await fetch(`${API}/u/${handle}`)).json();
   chk(Array.isArray(withR.ranks) && withR.ranks.some((r) => r.board === "time-60" && r.rank >= 1 && r.total >= r.rank), "the API adds the places the server counts", JSON.stringify(withR.ranks));
+  /* Release 36, the later part: the daily record starts with the switch
+     and is written by the hourly sweep late in the UTC day, so a page
+     just turned on has none yet, and its part stays hidden. */
+  chk(withR.placesOver && ["week", "month"].includes(withR.placesOver.by) && Array.isArray(withR.placesOver.rows), "the API adds how the best place moved, from the daily record", JSON.stringify(withR.placesOver));
   const v3 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const vp3 = await v3.newPage();
   const fn3 = await runFunction(`/u/${handle}`);
@@ -707,9 +711,12 @@ try {
     ranks: [...document.querySelectorAll("#u-ranks .glist__row")].map((r) => [...r.children].map((c) => c.textContent.trim()).join(" ")),
     curveShown: !document.querySelector('[data-u-part="curve"]').hidden,
     curveRows: document.querySelectorAll("#u-curve .glist__row").length,
+    timeShown: !document.getElementById("u-ranks-time").closest("section").hidden,
+    timeRows: document.querySelectorAll("#u-ranks-time .glist__row").length,
   }));
   chk(seen3.ranks.some((t) => /^60-second test \d+(st|nd|rd|th) of [\d,]+$/.test(t)), "a visitor sees the place on this week's 60-second board", JSON.stringify(seen3.ranks));
   chk(seen3.curveShown === (seen3.curveRows > 0), "the curve shows only with a length to show", JSON.stringify(seen3));
+  chk(seen3.timeShown === (seen3.timeRows > 0), "the best place over time shows only with a record to show", JSON.stringify(seen3));
   await v3.close();
 
   /* ---- H ---- */

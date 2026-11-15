@@ -171,6 +171,7 @@ function paint(data) {
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
+  if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
 }
 
 /* The speed-duration curve (release 36): each of the six lengths with a
@@ -201,6 +202,29 @@ async function paintRanks(ranks) {
     return `<div class="glist__row"><dt class="glist__label">${esc(boardName(r.board))}</dt><dd class="glist__value">${esc(ordinal(r.rank))}${total ? ` of ${esc(total.toLocaleString("en-US"))}` : ""}</dd></div>`;
   }).join("");
   sec.hidden = !rows.length;
+}
+
+/* How the best place moved (release 36, the later part): the account
+   service's best place for each of the last weeks, or months once its
+   record is older, newest first. A service from before sends none, and
+   the part stays hidden. */
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_PERIODS_SHOWN = 6;
+async function paintPlacesOver(over) {
+  const sec = $("u-ranks-time").closest("section");
+  const by = over && (over.by === "week" || over.by === "month") ? over.by : null;
+  const list = by && Array.isArray(over.rows)
+    ? over.rows.filter((r) => r && DAY_RE.test(String(r.from)) && num(r.rank, 1, 1e9) != null).slice(0, MAX_PERIODS_SHOWN)
+    : [];
+  if (!list.length) { sec.hidden = true; return; }
+  const { ordinal, longDate } = await import("../lb/boards.js");
+  const when = (from) => by === "week" ? `Week of ${longDate(from)}`
+    : new Date(`${from}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  $("u-ranks-time").innerHTML = list.map((r) => {
+    const total = num(r.total, 1, 1e9);
+    return `<div class="glist__row"><dt class="glist__label">${esc(when(r.from))}</dt><dd class="glist__value">${esc(ordinal(r.rank))}${total ? ` of ${esc(total.toLocaleString("en-US"))}` : ""}</dd></div>`;
+  }).join("");
+  sec.hidden = false;
 }
 
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
