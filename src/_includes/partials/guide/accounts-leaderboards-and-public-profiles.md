@@ -60,7 +60,7 @@ A run counts once you press Submit and the server accepts it. Its points are its
 
 A season is a calendar quarter, and every rating starts at nothing on its first day. A tier is reached by fixed points, the same every season: Bronze with your first rated run, Silver at 30, Gold at 50, Platinum at 70 and Diamond at 90.
 
-Nobody else sees your rating or tier until you turn on Show my rating on [Your public page](/you/page/). Then the Rating page lists your handle, rating and tier for the season, and your public page shows them. Turn it off and they are hidden again at once. Remove my entries, on the leaderboards page, deletes your rating with your entries.
+Nobody else sees your rating or tier until you turn on Show my rating on [Your public page](/you/page/). Then the Rating page lists your handle, rating and tier for the season, and your public page shows them. Turn it off and they are hidden again within a minute. Remove my entries, on the leaderboards page, deletes your rating with your entries.
 
 </details>
 

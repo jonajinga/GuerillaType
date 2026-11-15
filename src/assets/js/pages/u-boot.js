@@ -170,7 +170,20 @@ function paint(data) {
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
+  paintRating(data.rating);
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
+}
+
+/* The season's rating and tier (release 37): present only when the owner
+   turned on Show my rating. The account service counts it. */
+function paintRating(r) {
+  const sec = $("u-rating-part");
+  const pts = r && typeof r === "object" ? num(r.points, 0.1, 1000) : null;
+  const tier = r && r.tier && typeof r.tier.name === "string" ? r.tier.name.slice(0, 20) : "";
+  sec.hidden = pts == null || !tier;
+  if (sec.hidden) return;
+  $("u-rating-tier").textContent = tier;
+  $("u-rating-points").textContent = `${String(pts).replace(/\.0$/, "")} points`;
 }
 
 /* The speed-duration curve (release 36): each of the six lengths with a

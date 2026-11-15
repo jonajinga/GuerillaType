@@ -132,6 +132,18 @@
         <p class="glist__footnote">The best places on the boards as they stand: this week&rsquo;s, today&rsquo;s for a daily board, and this year&rsquo;s for the text of the year.</p>
       </section>
 
+      {#- Release 37 (Q10): the season's rating and tier, only when its
+          owner turned on Show my rating. The account service adds it
+          to the profile then, and not otherwise. -#}
+      <section class="glist__group" aria-labelledby="u-rating-h" id="u-rating-part" hidden>
+        <h2 class="glist__title" id="u-rating-h">Rating</h2>
+        <dl class="glist__rows u-fav">
+          <div class="glist__row"><dt class="glist__label">Tier</dt><dd class="glist__value" id="u-rating-tier"></dd></div>
+          <div class="glist__row"><dt class="glist__label">Rating</dt><dd class="glist__value" id="u-rating-points"></dd></div>
+        </dl>
+        <p class="glist__footnote">This season&rsquo;s rating, worked out by the account service from quotes and passages.</p>
+      </section>
+
       <section class="glist__group" aria-labelledby="u-activity-h" data-u-part="activity">
         <div class="u-title">
           <h2 class="glist__title" id="u-activity-h">Activity</h2>
