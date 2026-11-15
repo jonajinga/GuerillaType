@@ -556,6 +556,8 @@ The list of 8 October was worked through on 15 October; what is left needs you.
 - [ ] Decide whether the page for your texts should keep storing its sample text on a first visit (added 2026-10-31). Since 31 October a visit stores nothing until the first save (a run, a setting, a bookmark); this is the one exception left. `/custom/` seeds the sample into `tt:custom-texts` so a newcomer can try the feature, and keeps it until they delete it. Showing it without storing it until they open it would make the rule hold everywhere.
 - [ ] Public profiles have no preview image of their own; they share the generic card. A card per profile could only be drawn on request, which is the CPU cost the pre-rendered cards were chosen to avoid. Decide whether it is worth it once Workers Paid is funded. (Verified rows now have their Watch link.)
 
+- [ ] check-long-text F fails whenever the third short quote it draws holds a curly apostrophe (added 2026-11-15): typing "And now let’s go hand in hand, not one before another." key by key leaves the cursor one short of the end (53 of 54) on main as on 41d, so the results card never comes. Find whether the engine or the gate's typing loses the character.
+
 ## Tooling notes
 
 - Before every push, run `npm run upgrade` (`check-upgrade`): one browser uses the live site, then this build, with nothing cleared, and must keep working. Added 2026-10-08, after a push left returning browsers with no working links or modes.

@@ -294,6 +294,7 @@ Small fixes the owner asked for while using the live site, each decided. Built o
 Under the owner's rule of 15 November 2026, accounts off, each page raised to what it measures and no further:
 
 - "Power to the typists" under the site name from 768 px adds its words to the header of every page at 1440: words of interface rise on the 80 pages it took over their ceilings (by 4 at most, by less where a page had room).
+- A book page's typing view (/practice/?book=...), which keeps its footer: words 38 to 42 at 1440, for the same line.
 - A shelf's covers: /shelves/mysteries/ screens 21.6 to 22.3 at 390.
 - Training on Learn: /menu/learn/ words 19 to 20 and first-screen controls 12 to 13 at 390.
 - A typing page shows its footer only after a run (the owner's scroll fix), so its pages measure lower; nothing was raised for it.
