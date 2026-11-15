@@ -11,6 +11,8 @@ import * as inbox from "./social/inbox.js";
 import * as duels from "./social/duels.js";
 import * as feed from "./social/feed.js";
 import * as groups from "./social/groups.js";
+import * as partners from "./social/partners.js";
+import * as together from "./social/together.js";
 import * as totals from "./totals/routes.js";
 import type { Env } from "./env.js";
 
@@ -146,6 +148,20 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (groupJoin && m === "POST") return groups.join(request, env, ctx, groupJoin.id!);
   const member = match(pathname, "/groups/:id/members/:handle");
   if (member && m === "DELETE") return groups.removeMember(request, env, ctx, member.id!, member.handle!);
+  // Study partners and books together (release 39, F9 and F10). See
+  // src/social/partners.ts and together.ts. Fixed paths above /:id.
+  if (m === "GET" && pathname === "/partner") return partners.get(request, env, ctx);
+  if (m === "POST" && pathname === "/partner") return partners.ask(request, env, ctx);
+  if (m === "PUT" && pathname === "/partner/day") return partners.putDay(request, env, ctx);
+  const partner = match(pathname, "/partner/:handle");
+  if (partner && m === "DELETE") return partners.end(request, env, ctx, partner.handle!);
+  if (m === "GET" && pathname === "/together") return together.list(request, env, ctx);
+  if (m === "POST" && pathname === "/together") return together.ask(request, env, ctx);
+  if (m === "PUT" && pathname === "/together/progress") return together.putProgress(request, env, ctx);
+  const pair = match(pathname, "/together/:id");
+  if (pair && m === "DELETE") return together.leave(request, env, ctx, pair.id!);
+  const pairJoin = match(pathname, "/together/:id/join");
+  if (pairJoin && m === "POST") return together.join(request, env, ctx, pairJoin.id!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }
