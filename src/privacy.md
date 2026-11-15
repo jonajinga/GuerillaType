@@ -151,7 +151,7 @@ Duels, runs from friends, reactions and phrases are off until you turn them on o
 
 **Study partners.** Behind a friend's three dots on the People page, under You → Friends, you can ask them to be your study partner, and they say yes by asking you back. You can have one. The account service keeps the two accounts, the time, and the last day each of you typed, as your own device dates it; your browser sends that date when you type, and only while you have a partner. Your partner sees your handle and whether you typed today, at the top of You, and nothing else. Either of you can end it, which deletes it, and the other is not told.
 
-**Books together.** Under You → Books together, you can ask a friend to type a book of the library with you. The account service keeps which book, the two accounts, the time, and the chapter each of you has reached, which your browser sends after you type in that book. Only the two of you see it, on Books together and on the book's page. Either of you can leave, which deletes it for both.
+**Books together.** Under You → Books together, you can ask a friend to type a book of the library with you. The account service keeps which book, the two accounts, the time, and the chapter each of you has reached, which your browser sends when you type in that book or open Books together or the book's page. Only the two of you see it, on Books together and on the book's page. Either of you can leave, which deletes it for both.
 
 **Where it lives.** On Cloudflare's network, in a database and an object store under this site's account. The emailed sign-in link is sent through Resend, which sees your address and the message and nothing else.
 

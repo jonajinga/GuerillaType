@@ -14,7 +14,7 @@
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
 import { discNode } from "../social/person.js";
-import { rememberBooks, togetherText } from "../social/together.js";
+import { rememberBooks, sendProgress, togetherText } from "../social/together.js";
 import { $ } from "../util/dom.js";
 
 let api = null;
@@ -169,7 +169,10 @@ export function mountTogether() {
     list.removeAttribute("aria-busy");
     start.hidden = false;
     const books = ((box && Array.isArray(box.books) && box.books) || []).filter((b) => titles.has(b.book));
-    rememberBooks(books.filter((b) => b.joined));
+    /* Which books to send chapters for after a run, and what this
+       browser has reached in them now. */
+    rememberBooks(books);
+    sendProgress();
     for (const b of books) list.append(row(b, titles.get(b.book)));
     if (!books.length) {
       const li = document.createElement("li");

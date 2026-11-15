@@ -333,7 +333,7 @@ const MUST = [
   /* Study partners and books together (release 39, F9 and F10). */
   ["/privacy/", "the last day each of you typed, as your own device dates it; your browser sends that date when you type, and only while you have a partner.", "on"],
   ["/privacy/", "Your partner sees your handle and whether you typed today, at the top of You, and nothing else.", "on"],
-  ["/privacy/", "the chapter each of you has reached, which your browser sends after you type in that book.", "on"],
+  ["/privacy/", "the chapter each of you has reached, which your browser sends when you type in that book or open Books together or the book's page.", "on"],
   ["/privacy/", "Only the two of you see it, on Books together and on the book's page.", "on"],
   ["/privacy/", "A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you.", "on"],
   ["/you/books/", "Either of you can leave, which deletes it for both.", "on"],
