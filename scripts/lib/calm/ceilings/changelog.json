@@ -2,8 +2,8 @@
   "page": "/changelog/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 28, "first": 10, "screens": 21.5, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 9, "screens": 15 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 28, "first": 10, "screens": 22.2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 9, "screens": 15.5 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 11, "screens": 28.8, "tabs": 5 },
