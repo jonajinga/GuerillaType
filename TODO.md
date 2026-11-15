@@ -109,6 +109,7 @@ Design board for releases 42 to 45 (15 November 2026): https://claude.ai/artifac
 45. **Shared test links** (S): Share this test, beside sharing a run, opens the same setup for one run and leaves the visitor's settings alone; offers Pin; refused for a person's own text or word list. No account.
 
 ### Tier 7: messages, the board and the roadmap
+Design board (15 November 2026): https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr, with numbered questions; answers to be recorded in plans/boards.md.
 46. **Messages kept on the site** (L): the contact form sends to the account service; a message stays with its sender (under You, then Messages; signed out, by a private key and link); the owner's desk, known by the `OWNER_ACCOUNT` secret; replies, threads with a cap, publishing reviews and thanks from the desk; the email field leaves the form. The owner is told of each new message at once, by mail to the `OWNER_ALERT_TO` secret; a spam challenge from the start (owner, 15 November 2026). Closed threads kept 180 days; a signed-out thread 180 days without visits. The old form service stays as the fallback until the owner confirms the new route works. Migration. [plans/board.md](plans/board.md), release 46.
 47. **The board** (L): Ideas, Problems and Things to type, published by the owner from the desk, with status, labels, the owner's response and updates; never shows a sender; security problems never published. "Ideas and problems" under You, linked from the contact page, the guide and the roadmap (owner, 15 November 2026). Needs 42 and 46.
 48. **Votes, following and merging** (M): one vote per account a day old, counts only; following sends inbox notices; contact-form asks counted apart; merging combines votes once per account. Needs 46, 47 and the inbox.
@@ -116,6 +117,7 @@ Design board for releases 42 to 45 (15 November 2026): https://claude.ai/artifac
 50. **Similar posts while writing, and the owner's priorities** (M): up to five published posts while someone writes on the contact form; the owner's private sort and notes; optional rough estimates. Needs 47 and 48.
 
 ### Tier 8: competing and comparing
+Design board (15 November 2026): https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR, with numbered questions; answers to be recorded in plans/boards.md.
 51. **The typical typist** (S): race a ghost at the median speed of everyone who typed a site text, from 10 runs. No account. [plans/social.md](plans/social.md), section 6.
 52. **You are not alone** (S): one line after a personal best, "N others set a personal best today", never under 10. No account.
 53. **Words everyone misses** (M): a weekly drill of the most-missed words of the site's own lists, and a hardest word of the day. No account.
@@ -124,12 +126,15 @@ Design board for releases 42 to 45 (15 November 2026): https://claude.ai/artifac
 56. **A daily result to share** (M): a picture of the day's run, blocks for clean and missed words, no text and no handle. No account.
 
 ### Tier 9: friends and rivals
+Design board (15 November 2026): https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU, with numbered questions; answers to be recorded in plans/boards.md.
 57. **Suggest to a friend** (S). 58. **Handicap duels** (S). 59. **A crowd of ghosts** (M). 60. **A rival** (M). 61. **People like you** (M; first finishes release 19's totals from synced profiles). 62. **Shared achievements** (M). All but 59 need an account. [plans/social.md](plans/social.md), section 6.
 
 ### Tier 10: events, teams and groups
+Design board (15 November 2026): https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz, with numbered questions; answers to be recorded in plans/boards.md.
 63. **A weekly typing hour** (L). 64. **A site-wide book** (L; no account). 65. **Teams by bandana color** (L). 66. **Group reading schedules** (M). 67. **Group against group** (M). 68. **Brackets and relays** (L). 69. **A shared boss** (L). 70. **Family groups** (L; waits for the school features board). [plans/social.md](plans/social.md), section 6.
 
 ### Tier 11: last, or after a decision
+Design board (15 November 2026): https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn, with numbered questions; answers to be recorded in plans/boards.md.
 71. **Votes with fixed answers** (M). 72. **A quiet ticker** (M). 73. **A private progress link** (M). 74. **Popular passages** (L): not built until the owner decides on the change to the privacy promise. [plans/social.md](plans/social.md), section 6.
 
 The order can change at any time; the owner says which release comes next.
