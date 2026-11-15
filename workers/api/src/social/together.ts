@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
-import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
+import { cleanPicture, limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, spendSend } from "./inbox.js";
 import type { Env } from "../env.js";
 
@@ -31,7 +31,7 @@ async function rowsOf(env: Env, userId: string): Promise<Row[]> {
   return r.results ?? [];
 }
 
-/* GET /together -> { books: [{ id, book, with, joined, asked, me, them }] }
+/* GET /together -> { books: [{ id, book, with, pic, joined, asked, me, them }] }
 
    `asked` is true for the one who asked; `me` and `them` are chapters,
    or null before a device has said. */
@@ -46,10 +46,14 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       await env.DB.prepare(`DELETE FROM book_pairs WHERE id = ?`).bind(r.id).run();
       continue;
     }
-    const h = await env.DB.prepare(`SELECT handle FROM users WHERE id = ?`).bind(them).first<{ handle: string }>();
+    /* A friend, unblocked (checked above): their picture, always
+       (release 41b, social/pictures.ts). */
+    const h = await env.DB.prepare(
+      `SELECT handle, COALESCE(pic, (SELECT p.pic FROM public_profiles p WHERE p.user_id = users.id)) AS pic FROM users WHERE id = ?`,
+    ).bind(them).first<{ handle: string; pic: string | null }>();
     if (!h) continue;
     books.push({
-      id: r.id, book: r.book, with: h.handle, joined: !!r.joined, asked: mine,
+      id: r.id, book: r.book, with: h.handle, pic: cleanPicture(h.pic), joined: !!r.joined, asked: mine,
       me: mine ? r.a_ch : r.b_ch, them: mine ? r.b_ch : r.a_ch,
     });
   }

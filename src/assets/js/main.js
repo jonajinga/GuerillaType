@@ -7,6 +7,8 @@ import { getActive, updateActive } from "./profiles.js";
 import { Analytics } from "./analytics.js";
 import { wireShareButtons } from "./share/share.js";
 import "./nav.js";
+/* Your picture on You, in the tab bar and the header (release 41b). */
+import "./social/you-button.js";
 import "./shortcuts.js";
 import "./prefetch.js";
 import "./search.js";
@@ -431,11 +433,12 @@ const map = {
   "you-inbox": () => import("./pages/you-boot.js" + _v),
   /* Groups (release 39, F7): under Compete, wired as the You pages are. */
   "groups": () => import("./pages/you-boot.js" + _v),
-  /* The You page's Your picture row, in both builds (release 38, A5),
-     and with accounts, its header. */
+  /* The You page's head and Your picture row, in both builds (releases
+     41b and 38), and with accounts, the study partner's line. */
   "menu-you": () => Promise.all([
+    import("./pages/you-head.js" + _v),
     import("./pages/you-picture-row.js" + _v),
-    document.querySelector("[data-you-head]") ? import("./pages/you-boot.js" + _v) : null,
+    document.getElementById("you-partner") ? import("./pages/you-boot.js" + _v) : null,
   ]),
   /* The picture page (release 38, A6), in both builds. */
   "you-picture": () => import("./pages/picture-boot.js" + _v),

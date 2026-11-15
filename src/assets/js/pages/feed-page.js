@@ -84,7 +84,8 @@ export function mountFeed() {
     const li = document.createElement("li");
     li.className = "glist__row feed__row person";
     li.dataset.kind = e.kind;
-    li.append(discNode(e.from));
+    /* A friend's picture, always (release 41b). */
+    li.append(discNode(e.from, "", e.pic));
     const what = document.createElement(e.kind === "book" ? "a" : "span");
     what.className = "glist__label";
     if (e.kind === "book") what.href = `/library/${encodeURIComponent(e.data.id)}/`;

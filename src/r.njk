@@ -48,20 +48,25 @@ hidePageHeader: true
      the same object, not a lookalike that drifts. #}
   <article id="tt-shared" class="results" hidden aria-labelledby="tt-shared-heading">
     <header class="results__intro">
+      {#- The sharer's picture, when the link carries one and no handle
+          is shown beside it (release 41b): a run shared signed out, or
+          without a name, in both builds. share-boot.js shows it. -#}
+      <span class="disc disc--big results__pic" id="tt-shared-pic" aria-hidden="true" hidden></span>
       <h1 class="results__heading" id="tt-shared-heading">Someone typed this</h1>
       <p class="results__sub" id="tt-shared-sub"></p>
     </header>
-    {#- Whose run it is, with Follow (plans/quiet.md, the profiles board):
-        only in builds with accounts, and only for a run opened by Watch
-        on a public profile or a leaderboard, whose link names the
-        handle. A run somebody shared themselves names nobody. Filled by
-        social/run-by.js; signed out, Follow is a link to Sign in. -#}
+    {#- Whose run it is, with their picture and Follow (plans/quiet.md, the
+        profiles board; release 41b): only in builds with accounts, and
+        only for a run whose link names a handle, which a run its sharer
+        shared signed in does by default, as does one opened by Watch.
+        Filled by social/run-by.js; signed out, Follow is a link to Sign
+        in. A friend sees Your friend instead. -#}
     {%- if site.accounts.enabled %}
     <div class="glist glist--inset run-by" id="tt-shared-by" hidden>
       <div class="glist__rows">
         <div class="glist__row person">
           <span class="disc" data-person-disc aria-hidden="true"></span>
-          <span class="glist__label" data-person-handle></span>
+          <span class="glist__label"><span data-person-handle></span><span class="glist__sub" data-person-friend hidden>Your friend</span></span>
           <a class="btn btn--small btn--primary" href="/you/account/" data-signed-out-only>Follow</a>
           <button type="button" class="btn btn--small btn--primary" data-follow hidden>Follow</button>
         </div>
@@ -102,6 +107,13 @@ hidePageHeader: true
       <div class="results__more-wrap">
         <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-shared-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-shared-menu">{% inlineSvg "ellipsis" %}<span class="results__btn-label">More</span></button>
         <div class="more-menu results__menu" id="tt-shared-menu" role="menu" aria-labelledby="tt-shared-more" hidden>
+          {%- if site.accounts.enabled %}
+          {#- For a mutual friend of the person named (release 41b, 41b.3):
+              social/run-friend.js shows them. Duel on this text only for
+              a run of a quote a duel can type again. -#}
+          <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-duel-this" hidden><span class="more-menu__icon">{% inlineSvg "swords" %}</span><span class="more-menu__label">Duel on this text</span></button>
+          <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-send-phrase" hidden><span class="more-menu__icon">{% inlineSvg "message-square" %}</span><span class="more-menu__label">Send a phrase</span></button>
+          {%- endif %}
           <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-reshare"><span class="more-menu__icon">{% inlineSvg "share-2" %}</span><span class="more-menu__label">Share this</span></button>
           <a class="more-menu__item" role="menuitem" tabindex="-1" href="/stats/"><span class="more-menu__icon">{% inlineSvg "gauge" %}</span><span class="more-menu__label">Your own stats</span></a>
         </div>

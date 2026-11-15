@@ -47,18 +47,27 @@ import { targetFromPiece, runMsFor, fetchJson, testFromLink } from "../share/run
 import { CODE_RE, SHORT_PATH } from "../og/short-run.js";
 import { noteForCode } from "../engine/modifiers.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
+import { parsePicture } from "../og/picture.js";
 
-/* The handle a watched run's link names (social/run-by.js), read before
-   anything rewrites the address. */
-const RUN_BY = new URLSearchParams(location.search).get("by");
-/* The sharer's picture beside the handle (release 38), checked where it is drawn. */
-const RUN_PIC = new URLSearchParams(location.search).get("pic");
+/* The sharer's picture (release 38; since release 41b also with no handle
+   beside it), kept only when it is one of the site's own. */
+const RUN_PIC_RAW = new URLSearchParams(location.search).get("pic");
+const RUN_PIC = parsePicture(RUN_PIC_RAW) ? RUN_PIC_RAW : "";
 export { targetFromPiece, runMsFor };
 
 /* What the page says about a run that came by a short link: it is kept
    on this site, which the default footnote (about a long link) denies. */
 const SHORT_FOOTNOTE = "This run came by a short link, so it is kept on this site for up to a year from the day it was shared. Anyone with the link can open it. It holds no account and no address.";
-const SHORT_SUB = "The run holds their numbers and nothing else about them.";
+/* What the link says about whoever typed it (release 41b): their
+   numbers, and their handle and their picture when it carries them. */
+function aboutThem(model) {
+  const bits = ["their numbers"];
+  if (model && model.by) bits.push("their handle");
+  if (RUN_PIC) bits.push("their picture");
+  return bits.length < 3 ? bits.join(" and ") : `${bits.slice(0, -1).join(", ")}, and ${bits[bits.length - 1]}`;
+}
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const shortSub = (model) => `The run holds ${aboutThem(model)} and nothing else about them.`;
 
 const $ = (sel) => document.querySelector(sel);
 const byRole = (name) => document.querySelector(`[data-r="${name}"]`);
@@ -220,9 +229,10 @@ function paintNumbers(model) {
   if (sub) {
     const n = model.n == null ? null : Math.round(model.n);
     const e = model.err == null ? null : Math.round(model.err);
+    const about = cap(aboutThem(model));
     sub.textContent = n == null
-      ? "Their numbers are in the link. Nothing else about them is."
-      : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}. Their numbers are in the link; nothing else about them is.`;
+      ? `${about} are in the link. Nothing else about them is.`
+      : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}. ${about} are in the link; nothing else about them is.`;
   }
 }
 
@@ -363,7 +373,10 @@ async function boot() {
     const foot = byRole("footnote");
     if (foot) foot.textContent = SHORT_FOOTNOTE;
     const sub = $("#tt-shared-sub");
-    if (sub) sub.textContent = sub.textContent.replace("Their numbers are in the link; nothing else about them is.", SHORT_SUB).replace("Their numbers are in the link. Nothing else about them is.", SHORT_SUB);
+    if (sub) {
+      const about = cap(aboutThem(model));
+      sub.textContent = sub.textContent.replace(`${about} are in the link; nothing else about them is.`, shortSub(model)).replace(`${about} are in the link. Nothing else about them is.`, shortSub(model));
+    }
   }
   const reshare = $("#tt-reshare");
   if (reshare) {
@@ -514,9 +527,16 @@ async function boot() {
     state: () => (ghost ? ghost.state() : { ready: false, available: canType }),
   };
 
-  /* Whose run it is, with Follow, when the link names a handle (Watch
-     on a public profile adds `by`; builds with accounts only). */
-  if (RUN_BY && document.getElementById("tt-shared-by")) import("../social/run-by.js").then((m) => m.mountRunBy(RUN_BY, RUN_PIC)).catch(() => {});
+  /* Whose run it is, with their picture and Follow, when the link names
+     a handle (builds with accounts only; social/run-by.js). Otherwise the
+     picture alone, when the link carries one (release 41b), in both
+     builds: a run shared signed out, or without a name. */
+  const byShown = !!(model.by && document.getElementById("tt-shared-by"));
+  if (byShown) import("../social/run-by.js").then((m) => m.mountRunBy(model.by, RUN_PIC, model)).catch(() => {});
+  else if (RUN_PIC) {
+    const disc = $("#tt-shared-pic");
+    if (disc) import("../social/person.js").then((m) => { m.fillDisc(disc, "", RUN_PIC); disc.hidden = false; }).catch(() => {});
+  }
 
   /* The namespace the /r/ gate drives, and the shape D2 reserved.
      Every method is safe to call when there is no player: a link with

@@ -128,7 +128,10 @@
                 aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
                 {% if here == s.id %}aria-current="true"{% endif %}
                 {% if s.id == "you" %}data-you-button{% endif %}>
-          {%- if s.id == "you" and site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg s.icon %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg s.icon %}{% endif %}
+          {#- Your picture, or your handle's first letter when signed in
+              without one, in place of the icon (release 41b, 41b.1):
+              partials/nav/you-early.njk and social/you-button.js. -#}
+          {%- if s.id == "you" %}<span class="you-icon" data-you-icon>{% if site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg s.icon %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg s.icon %}{% endif %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>{% else %}{% inlineSvg s.icon %}{% endif %}
           {%- if s.id == "you" and site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}
         </button>
 {{ sectionPanel(s, page.url, true) }}

@@ -6,8 +6,9 @@
         button is the account button, and on a phone Sign in is the first
         row of the You page (plans/quiet.md, N7).
      B. Signed in (a stored session, as the head reads it), the same
-        button shows its other icon and the sign-in icon is gone, and the
-        button does not move.
+        button shows the handle's first letter in place of its icon
+        (release 41b; plans/boards.md, 41b.1), and the button does not
+        move.
      C. Compete is a section of the header with Leaderboards, Ranked runs
         and Site totals; You no longer lists them; the phone's bottom bar
         still has its five tabs.
@@ -49,14 +50,16 @@ if (!ON) {
       const s = e ? e.getBoundingClientRect() : { width: 0 };
       const you = document.getElementById("section-button-you");
       const r = you.getBoundingClientRect();
-      return { signin: s.width, x: Math.round(r.x), plain: getComputedStyle(you.querySelector(".header-signin__in")).display !== "none", check: getComputedStyle(you.querySelector(".header-signin__on")).display !== "none" };
+      const disc = you.querySelector("[data-you-nav]");
+      const shown = (el) => !!el && el.getClientRects().length > 0;
+      return { signin: s.width, x: Math.round(r.x), w: Math.round(r.width), plain: shown(you.querySelector(".header-signin__in svg")), check: shown(you.querySelector(".header-signin__on svg")), letter: shown(disc) ? disc.textContent : "" };
     });
     const a = await look();
-    chk(a.signin === 0 && a.plain && !a.check, `${w} px: no sign-in button; You shows its plain icon while signed out`, JSON.stringify(a));
+    chk(a.signin === 0 && a.plain && !a.check && !a.letter, `${w} px: no sign-in button; You shows its plain icon while signed out`, JSON.stringify(a));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
     const b = await look();
-    chk(!b.plain && b.check && b.x === a.x, `${w} px: signed in, You shows the check mark and does not move`, JSON.stringify(b));
+    chk(!b.plain && !b.check && b.letter === "B" && b.x === a.x && b.w === a.w, `${w} px: signed in, You shows the handle's first letter and does not move`, JSON.stringify(b));
     await ctx.close();
   }
   /* A phone's header has no sign-in button since the quiet redesign

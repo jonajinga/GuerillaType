@@ -4,6 +4,7 @@ import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { generateGroupName } from "../auth/handle.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, spendSend } from "./inbox.js";
+import { picturesFor } from "./pictures.js";
 import type { Env } from "../env.js";
 
 /* Small friend groups (release 39; plans/boards.md, F7, F8 and Groups
@@ -87,9 +88,12 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     ).bind(week, g.id, user.id, user.id).all<any>();
     const mine = g.owner_id === user.id;
     const all = people.results ?? [];
+    /* Each member's picture as you may see it: a friend's always, anyone
+       else's only while their public page is on (social/pictures.ts). */
+    const pics = await picturesFor(env, user.id, all.filter((p) => p.joined).map((p) => p.handle));
     groups.push({
       id: g.id, name: g.name, mine,
-      members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, secs: p.secs, me: p.id === user.id })),
+      members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.secs, me: p.id === user.id })),
       ...(mine ? { invited: all.filter((p) => !p.joined).map((p) => p.handle) } : {}),
     });
   }

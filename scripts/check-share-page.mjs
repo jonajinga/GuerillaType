@@ -963,16 +963,18 @@ chk(stored.hasHash && stored.hashIsNotTheText,
 chk(stored.keep === 50, "F. the store keeps the newest 50 runs", String(stored.keep));
 
 // =============================================================== H
-/* Whose run it is (the owner's rule of 14 November 2026; nothing is
-   public by default). A shared run carries its sharer's handle, as `by`,
-   only when they are signed in, their public profile is on, AND the run
-   is from the local profile that page shows, which
-   this browser knows from the session cache and the public-profile
-   hint (share/share-handle.js). Signed in with it off, or signed out,
-   the link names nobody, byte for byte as before. In a build without
-   accounts nothing changes, whatever is stored. On /r/, a link that
-   names a handle shows it, linked to /u/<handle>, with accounts on. */
-console.log("\nH. a shared run names its sharer only with a public profile");
+/* Whose run it is (release 41b, the owner's rule of 15 November 2026,
+   which replaced the rule of 14 November). Signed in, a shared run
+   names its sharer by default: the link carries the handle as `by`,
+   whatever the public page and whichever local profile typed it, and the
+   picture as `pic`. Share without my name (tt:share-unnamed) leaves the
+   handle out. Signed out, and in a build without accounts, the link
+   carries the picture alone, if one was chosen, and no name. A link
+   with neither is byte for byte what it always was. On /r/, a link that
+   names a handle shows it with accounts on, linked to /u/<handle> only
+   once the account service says that page is public; a picture with no
+   handle shows alone, in both builds. */
+console.log("\nH. a shared run names its sharer when signed in, and carries the picture");
 {
   const { validate } = await import("../lib/og/validate.js");
   const base = "v=1&wpm=62&acc=96&d=2026-09-16";
@@ -983,68 +985,101 @@ console.log("\nH. a shared run names its sharer only with a public profile");
 const ACCOUNTS_ON = /<meta[^>]+name="?gt-api"?/.test(await fetch(`${B}/`).then((r) => r.text()));
 const pageH = await context.newPage();
 await pageH.goto(`${B}/practice/`, { waitUntil: "load" });
-const ACCT = "acct-h-1", HANDLE = "AmberFox123";
-const byFor = await pageH.evaluate(async ({ fx, acct, handle }) => {
+const ACCT = "acct-h-1", HANDLE = "AmberFox123", PIC = "m:head:grin:teal";
+const byFor = await pageH.evaluate(async ({ fx, acct, handle, pic }) => {
   const m = await import("/assets/js/share/result-link.js");
   const one = async () => new URLSearchParams(new URL((await m.build({ result: fx.result, state: fx.state, origin: "https://guerillatype.com" })).shortUrl).search);
   const session = JSON.stringify({ user: { id: acct, handle }, expiresAt: null, lastVerifiedAt: new Date().toISOString() });
+  const keep = { profiles: localStorage.getItem("tt:profiles"), active: localStorage.getItem("tt:active-profile") };
   const out = {};
-  localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile");
-  out.signedOut = (await one()).get("by");
-  localStorage.setItem("tt:session.v1", session);
-  out.noHint = (await one()).get("by");
-  localStorage.setItem("tt:public-profile", JSON.stringify({ account: acct, on: false, profileId: null }));
-  out.off = (await one()).get("by");
-  localStorage.setItem("tt:public-profile", JSON.stringify({ account: "someone-else", on: true, profileId: "p1" }));
-  out.otherAccount = (await one()).get("by");
-  const activeBefore = localStorage.getItem("tt:active-profile");
-  localStorage.setItem("tt:public-profile", JSON.stringify({ account: acct, on: true, profileId: "p1" }));
-  localStorage.setItem("tt:active-profile", JSON.stringify("p2"));
-  out.otherProfile = (await one()).get("by");
+  localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile"); localStorage.removeItem("tt:share-unnamed");
+  localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p1", name: "One", preferences: {} }, { id: "p2", name: "Two", preferences: { picture: pic } }]));
   localStorage.setItem("tt:active-profile", JSON.stringify("p1"));
-  const q = await one();
-  out.on = q.get("by");
-  out.onQuery = q.toString();
-  localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile");
-  if (activeBefore === null) localStorage.removeItem("tt:active-profile"); else localStorage.setItem("tt:active-profile", activeBefore);
+  out.plain = (await one()).toString();
+  localStorage.setItem("tt:session.v1", session);
+  const q1 = await one();
+  out.signedIn = q1.get("by"); out.signedInPic = q1.get("pic"); out.signedInQuery = q1.toString();
+  /* No public page, another local profile: still named, with that
+     profile's picture. */
+  localStorage.setItem("tt:public-profile", JSON.stringify({ account: acct, on: false, profileId: null }));
+  localStorage.setItem("tt:active-profile", JSON.stringify("p2"));
+  const q2 = await one();
+  out.otherProfile = q2.get("by"); out.otherProfilePic = q2.get("pic"); out.namedQuery = q2.toString();
+  localStorage.setItem("tt:share-unnamed", "1");
+  const q3 = await one();
+  out.unnamed = q3.get("by"); out.unnamedPic = q3.get("pic");
+  localStorage.removeItem("tt:share-unnamed");
+  localStorage.removeItem("tt:session.v1");
+  const q4 = await one();
+  out.signedOut = q4.get("by"); out.signedOutPic = q4.get("pic"); out.signedOutQuery = q4.toString();
+  localStorage.removeItem("tt:public-profile");
+  for (const [k, v] of [["tt:profiles", keep.profiles], ["tt:active-profile", keep.active]]) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
   return out;
-}, { fx: FIXTURES.quote, acct: ACCT, handle: HANDLE });
-chk(byFor.signedOut === null, "H. signed out: the link names nobody", String(byFor.signedOut));
-chk(byFor.noHint === null && byFor.off === null, "H. signed in with the public profile off: the link names nobody", `${byFor.noHint} ${byFor.off}`);
-chk(byFor.otherAccount === null, "H. a public-profile hint for another account names nobody", String(byFor.otherAccount));
-chk(byFor.otherProfile === null, "H. signed in with the public profile on, a run from another local profile names nobody", String(byFor.otherProfile));
+}, { fx: FIXTURES.quote, acct: ACCT, handle: HANDLE, pic: PIC });
+chk(!/(^|&)(by|pic)=/.test(byFor.plain), "H. signed out with no picture: the link names nobody and carries no picture", byFor.plain.slice(-60));
+chk(byFor.signedOut === null && byFor.signedOutPic === PIC, "H. signed out with a picture: the link carries the picture and no name", byFor.signedOutQuery.slice(-60));
+chk(canonicalQuery(byFor.signedOutQuery) === byFor.plain, "H. and the canonical query, which a short link keeps, leaves that picture out");
 if (ACCOUNTS_ON) {
-  chk(byFor.on === HANDLE, "H. signed in with the public profile on: the link carries the handle", byFor.onQuery.slice(-60));
-  chk(canonicalQuery(byFor.onQuery) === byFor.onQuery, "H. and the query is still canonical, the handle last (a short link keeps it)", byFor.onQuery.slice(-60));
-  const hq = new URLSearchParams(byFor.onQuery); hq.delete("by");
-  chk(byFor.onQuery === `${hq.toString()}&by=${HANDLE}`, "H. without the handle it is the link it always was");
+  chk(byFor.signedIn === HANDLE && byFor.signedInPic === null, "H. signed in: the link carries the handle, with no public page and no picture chosen", byFor.signedInQuery.slice(-60));
+  chk(byFor.otherProfile === HANDLE && byFor.otherProfilePic === PIC, "H. whichever local profile typed it, with that profile's picture", byFor.namedQuery.slice(-80));
+  chk(canonicalQuery(byFor.namedQuery) === byFor.namedQuery, "H. and the query is still canonical, the handle and the picture last (a short link keeps them)", byFor.namedQuery.slice(-60));
+  const hq = new URLSearchParams(byFor.namedQuery); hq.delete("by"); hq.delete("pic");
+  chk(byFor.namedQuery === `${hq.toString()}&by=${HANDLE}&pic=${encodeURIComponent(PIC)}`, "H. without the handle and the picture it is the link it always was");
+  chk(byFor.unnamed === null && byFor.unnamedPic === PIC, "H. Share without my name: the picture alone, no handle", `${byFor.unnamed} ${byFor.unnamedPic}`);
 } else {
-  chk(byFor.on === null, "H. accounts off: nothing names anybody, whatever is stored", String(byFor.on));
+  chk(byFor.signedIn === null && byFor.otherProfile === null && byFor.unnamed === null, "H. accounts off: nothing names anybody, whatever is stored", `${byFor.signedIn} ${byFor.otherProfile}`);
+  chk(byFor.otherProfilePic === PIC, "H. accounts off: the picture still goes, alone");
 }
 await pageH.close();
 
 {
   const p = await context.newPage();
-  await p.goto(`${B}/r/?${SHARE_Q}&by=${HANDLE}`, { waitUntil: "load" });
+  /* The account service says the handle's page is public; it is asked
+     without a cookie. */
+  const asked = [];
+  await p.route("**/u/" + HANDLE, (route) => {
+    asked.push({ url: route.request().url(), cookie: route.request().headers().cookie || "" });
+    return route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ handle: HANDLE, summary: {}, badges: [], verified: {}, pic: null, since: "2026-01-01", updatedAt: "2026-01-01" }) });
+  });
+  await p.goto(`${B}/r/?${SHARE_Q}&by=${HANDLE}&pic=${encodeURIComponent(PIC)}`, { waitUntil: "load" });
   await p.waitForFunction(() => !document.getElementById("tt-shared").hidden, null, { timeout: 10000 }).catch(() => {});
   if (ACCOUNTS_ON) {
     await p.waitForSelector(`#tt-shared-by:not([hidden]) a[href="/u/${HANDLE}"]`, { timeout: 10000 }).catch(() => {});
     const seen = await p.evaluate(() => {
       const box = document.getElementById("tt-shared-by");
       const a = box && box.querySelector("[data-person-handle] a");
-      return { shown: !!box && !box.hidden, href: a && a.getAttribute("href"), text: a && a.textContent };
+      return { shown: !!box && !box.hidden, href: a && a.getAttribute("href"), text: a && a.textContent, pic: !!box && !!box.querySelector('[data-person-disc][data-pic="mark"] svg'), lone: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent };
     });
-    chk(seen.shown && seen.href === `/u/${HANDLE}` && seen.text === HANDLE, "H. /r/ shows the handle, linked to the public page", JSON.stringify(seen));
+    chk(seen.shown && seen.href === `/u/${HANDLE}` && seen.text === HANDLE, "H. /r/ shows the handle, linked to the public page once it is public", JSON.stringify(seen));
+    chk(seen.pic && !seen.lone, "H. with the picture beside it, not alone", JSON.stringify(seen));
+    chk(asked.length >= 1 && asked.every((a) => !a.cookie), "H. the public page is asked about without a cookie", JSON.stringify(asked));
+    chk(/Their numbers, their handle, and their picture are in the link/.test(seen.sub), "H. the line under the heading says the link holds the handle and the picture", seen.sub);
+    const q = await context.newPage();
+    await q.goto(`${B}/r/?${SHARE_Q}&by=NobodyHere123`, { waitUntil: "load" });
+    await q.waitForSelector("#tt-shared-by:not([hidden])", { timeout: 10000 }).catch(() => {});
+    await q.waitForTimeout(800);
+    const plainName = await q.evaluate(() => { const box = document.getElementById("tt-shared-by"); return { shown: !box.hidden, link: !!box.querySelector("[data-person-handle] a"), text: box.querySelector("[data-person-handle]").textContent }; });
+    chk(plainName.shown && !plainName.link && plainName.text === "NobodyHere123", "H. a handle with no public page is shown as text", JSON.stringify(plainName));
+    await q.close();
   } else {
     const has = await p.evaluate(() => !!document.getElementById("tt-shared-by"));
     chk(!has, "H. accounts off: /r/ has no place to name anybody");
+    await p.waitForSelector('#tt-shared-pic:not([hidden])[data-pic="mark"]', { timeout: 10000 }).catch(() => {});
+    chk(await p.evaluate(() => !document.getElementById("tt-shared-pic").hidden), "H. accounts off: the picture shows alone");
   }
+  const lone = await context.newPage();
+  await lone.goto(`${B}/r/?${SHARE_Q}&pic=${encodeURIComponent(PIC)}`, { waitUntil: "load" });
+  await lone.waitForSelector('#tt-shared-pic:not([hidden])[data-pic="mark"]', { timeout: 10000 }).catch(() => {});
+  const loneSeen = await lone.evaluate(() => ({ pic: !document.getElementById("tt-shared-pic").hidden, named: !!document.getElementById("tt-shared-by") && !document.getElementById("tt-shared-by").hidden, sub: document.getElementById("tt-shared-sub").textContent }));
+  chk(loneSeen.pic && !loneSeen.named, "H. a picture with no handle shows alone, naming nobody", JSON.stringify(loneSeen));
+  chk(/Their numbers and their picture are in the link/.test(loneSeen.sub), "H. and the line says the link holds the picture", loneSeen.sub);
   const plain = await context.newPage();
   await plain.goto(`${B}/r/?${SHARE_Q}`, { waitUntil: "load" });
   await plain.waitForFunction(() => !document.getElementById("tt-shared").hidden, null, { timeout: 10000 }).catch(() => {});
-  const named = await plain.evaluate(() => { const b = document.getElementById("tt-shared-by"); return !!b && !b.hidden; });
-  chk(!named, "H. a link without a handle names nobody on /r/");
-  await p.close(); await plain.close();
+  const named = await plain.evaluate(() => { const b = document.getElementById("tt-shared-by"); return { by: !!b && !b.hidden, pic: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent }; });
+  chk(!named.by && !named.pic, "H. a link without a handle or a picture names nobody on /r/", JSON.stringify(named));
+  chk(/Their numbers are in the link\. Nothing else about them is\./.test(named.sub) || /Their numbers are in the link; nothing else about them is\./.test(named.sub), "H. and says only the numbers are in it", named.sub);
+  await p.close(); await plain.close(); await lone.close();
 }
 
 // ---------------------------------------------------------------- done

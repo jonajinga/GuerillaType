@@ -1,0 +1,429 @@
+#!/usr/bin/env node
+/* check-you-picture: release 41b, "Your picture and your name"
+   (plans/boards.md, "Accounts keep more, and fewer words about privacy"
+   and "Releases 41a to 41c", 41b.1 to 41b.4). It extends release 38's
+   picture gate (check-pictures.mjs), in a real browser, in whichever mode
+   the site was BUILT (read from the gt-api tag).
+
+   Both builds:
+     Y. The You button, in the phone's tab bar and the computer's header:
+        the plain icon at first; your picture once you choose one, at
+        once and on every page after, drawn before the first paint (the
+        early script sets it once, while the page is still loading) and
+        in the icon's own box, so nothing moves; with the drawing kept
+        for the first paint gone, it is drawn after load, still without
+        moving. "You" stays under it in the tab bar. Another profile with
+        no picture shows the icon again. Accounts on: signed in without a
+        picture, the first letter of the handle, also before the first
+        paint; signed out, the icon. Accounts off: a stored session
+        changes nothing.
+     H. The You page's head: hidden for a first visit; your picture, and
+        after a run your level or streak, without an account; signed in,
+        the handle too.
+     S. A run you share, and the share sheet: signed out, the link
+        carries your picture and no name, and the sheet names nobody.
+        Accounts on, signed in: the link names you (handle and picture)
+        whatever the public page; the sheet shows who it names and Share
+        without my name, off; turning it on copies the link without the
+        handle, keeps the picture, and is remembered for the next share;
+        turning it off names you again. Accounts off: no name and no
+        switch, whatever is stored.
+   Accounts on only, against a local Worker (wrangler dev) on the build's
+   API origin:
+     F. Friends see your picture always: A chooses a picture, the browser
+        sends it to the account (PUT /me/picture) with A's public page
+        off, and B, A's friend, sees it on People. A shares a run of a
+        quote with a board of its own; B opens it and sees A's picture,
+        A's handle as text (no public page), Your friend, and in More,
+        Send a phrase and Duel on this text; the phrase arrives in A's
+        inbox beside B's disc, and the duel opens on the quote's own
+        text. C, a stranger, sees Follow and neither row.
+
+   Usage: BASE_URL=http://localhost:PORT node scripts/check-you-picture.mjs
+          (npm run you-picture; with accounts on, use localhost so cookies
+          stick, and run it alone: it starts the Worker on the API port) */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "./lib/gate-browser.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+if (!B) { console.log("0 passed, 0 failed   (needs BASE_URL)"); process.exit(0); }
+let pass = 0, fail = 0;
+const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); };
+process.on("unhandledRejection", (err) => {
+  console.log(`  FAIL  unhandled rejection: ${err && err.message ? err.message : err}`);
+  console.log(`\nRUN ABORTED, the counts are partial.\n${pass} passed, ${fail + 1} failed`);
+  process.exit(1);
+});
+
+const SETTINGS = join(ROOT, "_site", "settings", "index.html");
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+const API = existsSync(SETTINGS) ? apiOf(readFileSync(SETTINGS, "utf8")) : apiOf(await (await fetch(B + "/settings/")).text());
+const ON = !!API;
+console.log(`\nThis build has accounts ${ON ? "ON" : "OFF"}.`);
+const PIC = "m:head:grin:own";
+const HANDLE = "Brave-otter-42";
+const session = (handle = HANDLE, id = "u-1") => JSON.stringify({ user: { id, handle }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() });
+
+const browser = await chromium.launch();
+const errors = [];
+
+/* The data-you-key attribute on <html>, every time it is set, with the
+   page's readyState at that moment: set once, while "loading", is the
+   early script before the first paint. */
+const WATCH = () => {
+  window.__youLog = [];
+  new MutationObserver((recs) => {
+    for (const r of recs) if (r.attributeName === "data-you-key") window.__youLog.push({ v: document.documentElement.getAttribute("data-you-key"), rs: document.readyState });
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-you-key"] });
+};
+const youState = (p, sel) => p.evaluate((sel) => {
+  const host = document.querySelector(sel);
+  const disc = host && host.querySelector("[data-you-nav]");
+  const icon = host && host.querySelector("[data-you-icon] svg");
+  const box = sel === "[data-you-tab]" ? host.querySelector(".tab-bar__icon") : host;
+  const r = box ? box.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
+  return {
+    you: document.documentElement.getAttribute("data-you"),
+    key: document.documentElement.getAttribute("data-you-key"),
+    disc: !!disc && disc.getClientRects().length > 0,
+    pic: disc ? disc.getAttribute("data-pic") : null,
+    svg: !!disc && !!disc.querySelector("svg"),
+    letter: disc && !disc.querySelector("svg") ? disc.textContent : "",
+    icon: !!icon && icon.getClientRects().length > 0,
+    label: sel === "[data-you-tab]" ? host.querySelector(".tab-bar__label").textContent.trim() : host.getAttribute("aria-label"),
+    box: [r.x, r.y, r.width, r.height].map(Math.round).join(","),
+    log: window.__youLog || [],
+  };
+}, sel);
+const pref = (p) => p.evaluate(() => {
+  const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+  const act = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
+  const x = ps.find((q) => q.id === act) || ps[0];
+  return x && x.preferences ? x.preferences.picture : undefined;
+});
+async function choosePicture(p) {
+  await p.goto(B + "/you/picture/", { waitUntil: "load" });
+  await p.waitForTimeout(300);
+  await p.locator("#picture-face-grin").check();
+  await p.waitForFunction((id) => document.documentElement.getAttribute("data-you-key") === "p:" + id, PIC, { timeout: 5000 }).catch(() => {});
+}
+const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+async function typeRun(page, url) {
+  await page.goto(B + url, { waitUntil: "load" });
+  await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await page.waitForTimeout(300);
+  await page.click(".tt-stage").catch(() => {});
+  const t = await surfaceText(page);
+  for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 40) });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+  await page.waitForFunction(() => /#/.test(document.getElementById("tt-share").getAttribute("data-share-url") || ""), null, { timeout: 10000 }).catch(() => {});
+  return t;
+}
+async function shareRun(page) {
+  await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+  await page.click("#tt-card-more");
+  await page.waitForSelector("#tt-card-menu:not([hidden])", { timeout: 5000 });
+  await page.click("#tt-share");
+  await page.waitForSelector("#share-sheet[open]", { timeout: 5000 });
+  await page.waitForFunction(() => /Link copied/.test(document.querySelector("[data-share-status]").textContent), null, { timeout: 8000 }).catch(() => {});
+  return page.evaluate(async () => {
+    const sheet = document.getElementById("share-sheet");
+    const who = sheet.querySelector("[data-share-who]");
+    const sw = sheet.querySelector("[data-share-unnamed]");
+    return {
+      clip: await navigator.clipboard.readText(),
+      who: !!who && !who.hidden,
+      handle: who ? who.querySelector("[data-share-who-handle]").textContent : "",
+      sub: who ? who.querySelector("[data-share-who-sub]").textContent : "",
+      switchOn: sw ? sw.getAttribute("aria-checked") : null,
+      switchLabel: sw ? sw.textContent.trim() : "",
+      status: sheet.querySelector("[data-share-status]").textContent,
+    };
+  });
+}
+const qOf = (url) => { try { return new URL(url).searchParams; } catch { return new URLSearchParams(); } };
+
+/* ================================================================ Y */
+console.log("\nY. The You button");
+{
+  for (const [w, h, sel, where] of [[390, 844, "[data-you-tab]", "tab bar"], [1280, 800, "[data-you-button]", "header"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    await ctx.addInitScript(WATCH);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(`${where}: ${String(e).slice(0, 200)}`));
+    await p.goto(B + "/menu/learn/", { waitUntil: "load" });
+    await p.waitForTimeout(400);
+    const a = await youState(p, sel);
+    chk(!a.you && a.icon && !a.disc && a.log.length === 0, `${where}: the plain icon at first`, JSON.stringify(a));
+    if (sel === "[data-you-tab]") chk(a.label === "You", "tab bar: it says You", a.label);
+    await choosePicture(p);
+    const b = await youState(p, sel);
+    chk(b.you === "pic" && b.pic === "mark" && b.svg && !b.icon, `${where}: a picture chosen shows at once, on the picture page itself`, JSON.stringify(b));
+    chk(await pref(p) === PIC, `${where}: the picture is the profile's`, await pref(p));
+    await p.goto(B + "/menu/learn/", { waitUntil: "load" });
+    await p.waitForTimeout(600);
+    const c = await youState(p, sel);
+    chk(c.you === "pic" && c.svg && !c.icon && c.disc, `${where}: on the next page, your picture in place of the icon`, JSON.stringify(c));
+    chk(c.log.length === 1 && c.log[0].rs === "loading" && c.log[0].v === "p:" + PIC, `${where}: drawn once, while the page loads, before the first paint`, JSON.stringify(c.log));
+    chk(c.box === a.box, `${where}: in the icon's own box, so nothing moves`, `${a.box} / ${c.box}`);
+    if (sel === "[data-you-tab]") chk(c.label === "You", "tab bar: You still under the picture", c.label);
+    const ids = await p.evaluate(() => [...document.querySelectorAll("[data-you-nav] clipPath")].map((x) => x.id));
+    chk(ids.length === 2 && new Set(ids).size === 2, `${where}: each drawing has its own clip, so neither borrows the other's`, ids.join(" "));
+    /* With the kept drawing gone (a picture that came by sync, say), the
+       picture comes after load, in the same box. */
+    await p.evaluate(() => localStorage.removeItem("tt:you-picture"));
+    await p.goto(B + "/menu/learn/", { waitUntil: "load" });
+    await p.waitForFunction(() => document.documentElement.getAttribute("data-you") === "pic", null, { timeout: 5000 }).catch(() => {});
+    const d = await youState(p, sel);
+    chk(d.you === "pic" && d.svg && d.box === a.box, `${where}: with nothing kept, drawn after load without moving`, JSON.stringify(d));
+    chk(await p.evaluate(() => !!localStorage.getItem("tt:you-picture")), `${where}: and kept for the next page`);
+    /* Another profile, with no picture: the icon (or, signed in, the letter). */
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.addProfile("Second"); });
+    await p.waitForTimeout(500);
+    const e = await youState(p, sel);
+    chk(!e.you && e.icon && !e.disc, `${where}: another profile opened, with no picture: the icon again`, JSON.stringify(e));
+    if (ON) {
+      await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
+      await p.goto(B + "/menu/learn/", { waitUntil: "load" });
+      await p.waitForTimeout(600);
+      const f = await youState(p, sel);
+      chk(f.you === "letter" && f.letter === "B" && !f.icon && f.box === a.box, `${where}: signed in with no picture, the handle's first letter`, JSON.stringify(f));
+      chk(f.log.length === 1 && f.log[0].rs === "loading", `${where}: also drawn before the first paint`, JSON.stringify(f.log));
+      await p.evaluate(() => { localStorage.removeItem("tt:session.v1"); window.dispatchEvent(new CustomEvent("gt:account")); });
+      await p.waitForTimeout(300);
+      const g = await youState(p, sel);
+      chk(!g.you && g.icon, `${where}: signed out, the icon again`, JSON.stringify(g));
+    } else {
+      await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
+      await p.goto(B + "/menu/learn/", { waitUntil: "load" });
+      await p.waitForTimeout(600);
+      const f = await youState(p, sel);
+      chk(!f.you && f.icon, `${where}: accounts off, a stored session draws no letter`, JSON.stringify(f));
+    }
+    await ctx.close();
+  }
+}
+
+/* ================================================================ H */
+console.log("\nH. The You page's head");
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(`head: ${String(e).slice(0, 200)}`));
+  const head = () => p.evaluate(() => {
+    const h = document.querySelector("[data-you-head]");
+    return h ? { shown: h.getClientRects().length > 0, pic: h.querySelector("[data-you-disc]").getAttribute("data-pic"), name: h.querySelector("[data-you-handle]").textContent, sub: h.querySelector("[data-you-sub]").textContent } : null;
+  });
+  await p.goto(B + "/menu/you/", { waitUntil: "load" });
+  await p.waitForTimeout(500);
+  const a = await head();
+  chk(!!a && !a.shown, "a first visit: no head, the Your picture row first", JSON.stringify(a));
+  await choosePicture(p);
+  await p.goto(B + "/menu/you/", { waitUntil: "load" });
+  await p.waitForTimeout(500);
+  const b = await head();
+  chk(!!b && b.shown && b.pic === "mark", "with a picture: the head shows it", JSON.stringify(b));
+  await typeRun(p, "/practice/?mode=words&words=10");
+  await p.goto(B + "/menu/you/", { waitUntil: "load" });
+  await p.waitForTimeout(500);
+  const c = await head();
+  chk(!!c && c.shown && /^(Level \d+|\d+-day streak)$/.test(c.name) && (!c.sub || /^\d+-day streak$/.test(c.sub)), "after a run: the level, and the streak, beside the picture", JSON.stringify(c));
+  if (ON) {
+    await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
+    await p.goto(B + "/menu/you/", { waitUntil: "load" });
+    await p.waitForTimeout(500);
+    const d = await head();
+    chk(!!d && d.shown && d.name === HANDLE && /Level|streak/.test(d.sub), "signed in: the handle, with the level and streak under it", JSON.stringify(d));
+  }
+  await ctx.close();
+}
+
+/* ================================================================ S */
+console.log("\nS. A run you share, and the share sheet");
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: B });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(`share: ${String(e).slice(0, 200)}`));
+  await choosePicture(p);
+  await typeRun(p, "/practice/?mode=words&words=10");
+  let s = await shareRun(p);
+  let q = qOf(s.clip);
+  chk(q.get("pic") === PIC && !q.has("by"), "signed out: the link carries your picture and no name", s.clip.slice(0, 160));
+  chk(!s.who, "and the sheet names nobody");
+  await p.keyboard.press("Escape");
+  await p.evaluate((x) => localStorage.setItem("tt:session.v1", x), session());
+  await typeRun(p, "/practice/?mode=words&words=10");
+  s = await shareRun(p);
+  q = qOf(s.clip);
+  if (ON) {
+    chk(q.get("by") === HANDLE && q.get("pic") === PIC, "signed in, with no public page: the link names you, handle and picture", s.clip.slice(0, 200));
+    chk(s.who && s.handle === HANDLE && s.sub === "Shown with the run" && s.switchOn === "false" && s.switchLabel === "Share without my name", "the sheet says who it names, with Share without my name off", JSON.stringify(s));
+    await p.click("[data-share-unnamed]");
+    await p.waitForFunction(() => /without your name/.test(document.querySelector("[data-share-status]").textContent), null, { timeout: 8000 }).catch(() => {});
+    const t = await p.evaluate(async () => ({ clip: await navigator.clipboard.readText(), on: document.querySelector("[data-share-unnamed]").getAttribute("aria-checked"), sub: document.querySelector("[data-share-who-sub]").textContent, status: document.querySelector("[data-share-status]").textContent, kept: localStorage.getItem("tt:share-unnamed") }));
+    const tq = qOf(t.clip);
+    chk(!tq.has("by") && tq.get("pic") === PIC && t.on === "true", "Share without my name: the link copied again, without the handle, with the picture", JSON.stringify(t));
+    chk(t.status === "Link copied, without your name." && t.sub === "Your picture only", "and the sheet says so", JSON.stringify(t));
+    chk(t.kept === "1", "the switch is remembered");
+    const rest = new URLSearchParams(q); rest.delete("by");
+    chk(tq.toString() === rest.toString() && t.clip.split("#")[1] === s.clip.split("#")[1], "nothing else in the link changed", `${tq} / ${rest}`);
+    await p.keyboard.press("Escape");
+    const u = await shareRun(p);
+    chk(!qOf(u.clip).has("by") && u.switchOn === "true", "the next share leaves the name out too", JSON.stringify(u));
+    await p.click("[data-share-unnamed]");
+    await p.waitForFunction(() => /with your name/.test(document.querySelector("[data-share-status]").textContent), null, { timeout: 8000 }).catch(() => {});
+    const v = await p.evaluate(async () => ({ clip: await navigator.clipboard.readText(), kept: localStorage.getItem("tt:share-unnamed") }));
+    chk(qOf(v.clip).get("by") === HANDLE && v.kept === null, "turned off, the link names you again", JSON.stringify(v));
+  } else {
+    chk(!q.has("by") && q.get("pic") === PIC && !s.who, "accounts off: no name and no switch, whatever is stored", JSON.stringify(s));
+  }
+  await ctx.close();
+}
+
+/* ================================================================ F */
+if (ON) {
+  console.log("\nF. Friends see your picture always, and a friend's run");
+  let apiUrl;
+  try { apiUrl = new URL(API); } catch { apiUrl = null; }
+  const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
+  if (!apiUrl || !/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || !existsSync(WRANGLER)) {
+    chk(false, "a local Worker for the build's API origin", API);
+  } else {
+    const stateDir = mkdtempSync(join(tmpdir(), "gt-you-picture-"));
+    const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
+    const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+    let apiLog = "";
+    const api = spawn(process.execPath, [
+      WRANGLER, "dev", "--port", apiUrl.port || "80", "--persist-to", stateDir,
+      "--local-upstream", apiUrl.host, "--upstream-protocol", "http",
+      "--var", `APP_ORIGIN:${B}`, "--var", "STATE_SECRET:local-gate-state-secret-0123456789", "--var", "DEV_LINKS:1",
+      "--show-interactive-dev-session=false",
+    ], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
+    api.stdout.on("data", (d) => { apiLog += d; });
+    api.stderr.on("data", (d) => { apiLog += d; });
+    const stopApi = () => { try { api.kill("SIGTERM"); } catch {} try { rmSync(stateDir, { recursive: true, force: true }); } catch {} };
+    process.on("exit", stopApi);
+    let up = mig.status === 0;
+    for (let i = 0; up && i < 120; i++) {
+      try { if ((await fetch(`${API}/health`)).ok) break; } catch {}
+      await new Promise((r) => setTimeout(r, 500));
+      if (i === 119) up = false;
+    }
+    chk(up, "the local Worker came up, with migration 0020", (mig.stderr || "") + apiLog.slice(-600));
+    if (up) {
+      const signIn = async (p, email) => {
+        await p.goto(B + "/you/account/", { waitUntil: "load" });
+        const asked = await p.evaluate(async ([apiBase, address]) => (await fetch(apiBase + "/auth/email", {
+          method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: address, redirect: "/you/account/" }),
+        })).json(), [API, email]);
+        await p.goto(asked.devLink, { waitUntil: "load" });
+        await Promise.all([p.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), p.click("button[type=submit]")]);
+        await p.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
+        return p.evaluate(async (apiBase) => (await (await fetch(apiBase + "/auth/me", { credentials: "include" })).json()).user, API);
+      };
+      const apiCall = (p, method, path, body) => p.evaluate(async ([apiBase, m, pth, b]) => {
+        const r = await fetch(apiBase + pth, { method: m, credentials: "include", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined });
+        return { status: r.status, body: await r.json().catch(() => null) };
+      }, [API, method, path, body]);
+      const mk = async () => {
+        const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+        await c.grantPermissions(["clipboard-read", "clipboard-write"], { origin: B });
+        const p = await c.newPage();
+        p.on("pageerror", (e) => errors.push(`F: ${String(e).slice(0, 200)}`));
+        return { c, p };
+      };
+      const A = await mk(), Bb = await mk(), C = await mk();
+      try {
+        const a = await signIn(A.p, "you-a@example.com");
+        const b = await signIn(Bb.p, "you-b@example.com");
+        await signIn(C.p, "you-c@example.com");
+        await apiCall(A.p, "POST", `/friends/${b.handle}`);
+        await apiCall(Bb.p, "POST", `/friends/${a.handle}`);
+        await apiCall(A.p, "PUT", "/inbox/prefs", { reactions: true, duels: true });
+
+        const sent = A.p.waitForRequest((r) => r.url() === `${API}/me/picture` && r.method() === "PUT", { timeout: 15000 }).catch(() => null);
+        await choosePicture(A.p);
+        const req = await sent;
+        chk(!!req && JSON.parse(req.postData() || "{}").pic === PIC, "A's browser sends the picture to the account when it changes", req ? req.postData() : "no request");
+        await A.p.waitForTimeout(800);
+        const pub = await apiCall(A.p, "GET", "/me/public");
+        chk(pub.body && pub.body.public === false, "with A's public page off", JSON.stringify(pub.body));
+
+        await Bb.p.goto(B + "/you/friends/people/", { waitUntil: "load" });
+        await Bb.p.waitForSelector(`#friends-following li[data-handle="${a.handle}"]`, { timeout: 15000 }).catch(() => {});
+        const row = await Bb.p.evaluate((h) => { const li = document.querySelector(`#friends-following li[data-handle="${h}"]`); const d = li && li.querySelector(".disc"); return d ? { pic: d.getAttribute("data-pic"), svg: !!d.querySelector("svg") } : null; }, a.handle);
+        chk(!!row && row.pic === "mark" && row.svg, "B, A's friend, sees A's picture on People", JSON.stringify(row));
+
+        /* A shares a run of a quote with a board of its own. */
+        await typeRun(A.p, "/practice/?mode=quote&quote=id&qid=q-anthony-failure");
+        const shared = await shareRun(A.p);
+        const sq = qOf(shared.clip);
+        chk(sq.get("by") === a.handle && sq.get("pic") === PIC && sq.get("src") === "q:q-anthony-failure", "A's shared run names A, with A's picture", shared.clip.slice(0, 200));
+
+        await Bb.p.goto(shared.clip, { waitUntil: "load" });
+        await Bb.p.waitForSelector("#tt-shared-by:not([hidden])", { timeout: 15000 });
+        await Bb.p.waitForSelector("[data-person-friend]:not([hidden])", { timeout: 10000 }).catch(() => {});
+        await Bb.p.waitForSelector("#tt-duel-this:not([hidden])", { state: "attached", timeout: 10000 }).catch(() => {});
+        const seen = await Bb.p.evaluate(() => {
+          const box = document.getElementById("tt-shared-by");
+          return {
+            handle: box.querySelector("[data-person-handle]").textContent, link: !!box.querySelector("[data-person-handle] a"),
+            pic: box.querySelector("[data-person-disc]").getAttribute("data-pic"), friend: !box.querySelector("[data-person-friend]").hidden,
+            follow: !!box.querySelector("[data-follow]:not([hidden])"),
+            duel: !document.getElementById("tt-duel-this").hidden, phrase: !document.getElementById("tt-send-phrase").hidden,
+          };
+        });
+        chk(seen.handle === a.handle && !seen.link && seen.pic === "mark", "B sees A's handle, as text with no public page, and A's picture", JSON.stringify(seen));
+        chk(seen.friend && !seen.follow, "Your friend, in Follow's place", JSON.stringify(seen));
+        chk(seen.phrase && seen.duel, "More offers Send a phrase and Duel on this text", JSON.stringify(seen));
+
+        await Bb.p.click("#tt-shared-more");
+        await Bb.p.click("#tt-send-phrase");
+        await Bb.p.waitForSelector("#run-phrase[open]", { timeout: 5000 });
+        await Bb.p.click('#run-phrases [data-phrase="0"]');
+        await Bb.p.waitForFunction((h) => document.querySelector("#tt-shared-by [data-follow-note]").textContent === `Sent to ${h}.`, a.handle, { timeout: 10000 }).catch(() => {});
+        chk(await Bb.p.evaluate(() => document.querySelector("#tt-shared-by [data-follow-note]").textContent) === `Sent to ${a.handle}.`, "Send a phrase sends one of the site's phrases");
+        await A.p.goto(B + "/you/inbox/", { waitUntil: "load" });
+        await A.p.waitForSelector("#inbox-list .inbox__row", { timeout: 15000 }).catch(() => {});
+        const inbox = await A.p.$$eval("#inbox-list .inbox__row", (els) => els.map((li) => ({ kind: li.dataset.kind, text: li.querySelector(".inbox__line").textContent, disc: !!li.querySelector(".disc") })));
+        chk(inbox.some((n) => n.kind === "phrase" && n.text === `${b.handle}: Nice run.` && n.disc), "it arrives in A's inbox, beside B's disc", JSON.stringify(inbox));
+
+        await Bb.p.click("#tt-shared-more");
+        await Promise.all([Bb.p.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }).catch(() => {}), Bb.p.click("#tt-duel-this")]);
+        await Bb.p.waitForSelector("#tt-text .tt-char", { timeout: 20000 }).catch(() => {});
+        const duelText = await surfaceText(Bb.p).catch(() => "");
+        chk(/\?duel=/.test(Bb.p.url()) && duelText === "Failure is impossible.", "Duel on this text opens a duel on the quote itself", `${Bb.p.url()} ${JSON.stringify(duelText)}`);
+
+        /* C, signed in and not a friend. */
+        await C.p.goto(shared.clip, { waitUntil: "load" });
+        await C.p.waitForSelector("#tt-shared-by:not([hidden])", { timeout: 15000 });
+        await C.p.waitForSelector("#tt-shared-by [data-follow]:not([hidden])", { timeout: 10000 }).catch(() => {});
+        await C.p.waitForTimeout(800);
+        const stranger = await C.p.evaluate(() => ({ follow: !!document.querySelector("#tt-shared-by [data-follow]:not([hidden])"), friend: !document.querySelector("[data-person-friend]").hidden, duel: !document.getElementById("tt-duel-this").hidden, phrase: !document.getElementById("tt-send-phrase").hidden, pic: document.querySelector("#tt-shared-by [data-person-disc]").getAttribute("data-pic") }));
+        chk(stranger.follow && !stranger.friend && !stranger.duel && !stranger.phrase, "C, a stranger: Follow, and neither a phrase nor a duel", JSON.stringify(stranger));
+        chk(stranger.pic === "mark", "C sees the picture the run carries", JSON.stringify(stranger));
+      } finally {
+        for (const x of [A, Bb, C]) await x.c.close().catch(() => {});
+        stopApi();
+      }
+    } else stopApi();
+  }
+}
+
+chk(!errors.length, "no page errors", errors.join(" | "));
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed${ON ? "" : "   (accounts OFF build)"}`);
+process.exit(fail ? 1 : 0);
