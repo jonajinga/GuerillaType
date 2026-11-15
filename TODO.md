@@ -553,6 +553,7 @@ The list of 8 October was worked through on 15 October; what is left needs you.
 
 - [ ] Decide whether the page for your texts should keep storing its sample text on a first visit (added 2026-10-31). Since 31 October a visit stores nothing until the first save (a run, a setting, a bookmark); this is the one exception left. `/custom/` seeds the sample into `tt:custom-texts` so a newcomer can try the feature, and keeps it until they delete it. Showing it without storing it until they open it would make the rule hold everywhere.
 - [ ] Public profiles have no preview image of their own; they share the generic card. A card per profile could only be drawn on request, which is the CPU cost the pre-rendered cards were chosen to avoid. Decide whether it is worth it once Workers Paid is funded. (Verified rows now have their Watch link.)
+- [ ] global.css is over its 40 KB compressed budget (added 2026-11-15): 40.6 KB on main after 41a, about 40.9 KB with 41b, so `check-theme-grid` H fails on main. Either find what can leave global.css for a page's own stylesheet, or raise the budget with the owner's word.
 
 ## Tooling notes
 
