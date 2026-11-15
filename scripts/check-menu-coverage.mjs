@@ -592,7 +592,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 51 : 42; /* + Groups (release 39) and Collections (release 41), each by exactly its row (owner, 15 November 2026) */
+const PANEL_MAX = site.accounts.enabled ? 52 : 42; /* + Rating (release 37), Groups and Books together (release 39), and Collections (release 41), each by exactly its row (owner, 15 November 2026) */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
