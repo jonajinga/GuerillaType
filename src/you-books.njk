@@ -16,7 +16,8 @@
 {#- Books together (release 39; plans/boards.md, F10): a row on You. A
     book typed with a friend is a row with the book's title, the friend,
     and the chapter each has reached; an invitation has Join and No.
-    Start one picks a book you have typed in, then a friend, each in a
+    Start one picks any book of the library from a list (the books you
+    have typed in first), then a friend, each in a
     sheet of its own, one after the other, since one dialog never opens
     over another. A book's page has a line for each friend typing it with
     you (social/together.js). Built only with accounts, asked for only
@@ -40,7 +41,11 @@
     </div>
   </div>
 
-  {#- Start, first: the books this profile has typed in, latest first. -#}
+  {#- Start, first: the book, from a list of every book of the library,
+      the books this profile has typed in first (the owner, 15 November
+      2026: a dropdown, with no need to have typed in a book first). A
+      native select, so a phone opens its own picker; the script fills
+      it (social/together.js, fillBookPick). -#}
   <dialog class="dialog" id="together-books" aria-labelledby="together-books-title">
     <div class="dialog__head">
       <h2 class="dialog__title" id="together-books-title">Choose a book</h2>
@@ -48,7 +53,13 @@
     </div>
     <div class="dialog__body">
       <div class="glist glist--inset">
-        <ul class="glist__rows" id="together-book-list"></ul>
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Book</span><select id="together-book-pick"></select></label>
+            <button type="button" class="glist__row" id="together-book-next" aria-haspopup="dialog"><span class="glist__label">Choose a friend</span></button>
+          </div>
+          <p class="glist__footnote" id="together-book-note" role="status" hidden></p>
+        </div>
       </div>
     </div>
   </dialog>
@@ -68,7 +79,7 @@
 
   {{ you.help("books-help", "How books together work", [
     ["Books together", "A book of the library that you type with a friend. Each of you sees the chapter the other has reached."],
-    ["Start", "Choose a book you have typed in, then a friend. They see it here and can join."],
+    ["Start", "Choose any book of the library, then a friend. They see it here and can join."],
     ["The book's page", "Says which friends are typing it with you, and their chapters."],
     ["Leaving", "Either of you can leave, which deletes it for both."],
     ["Private", "Only the two of you see it. You can type up to 5 books together at a time."]

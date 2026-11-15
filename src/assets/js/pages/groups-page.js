@@ -19,9 +19,10 @@
    Duel and Type a book together, by the calls People and Books together
    already make (POST /duels in net/inbox-api.js, POST /together in
    net/groups-api.js), and its maker Invite a friend. Each opens the
-   group's friends, one row each; Type a book together then opens the
-   books this profile has typed in, once the first sheet has closed,
-   since one dialog never opens over another. The friends are asked for
+   group's friends, one row each; Type a book together then opens a list
+   of every book of the library, the books this profile has typed in
+   first (social/together.js, fillBookPick), and Ask, once the first
+   sheet has closed, since one dialog never opens over another. The friends are asked for
    with the groups (GET /friends); if that fails, the two rows are left
    out and nothing else changes. */
 
@@ -30,7 +31,7 @@ import { getActive } from "../profiles.js";
 import { localDayIso } from "../util/format.js";
 import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
-import { libraryTitles, typedBooks } from "../social/together.js";
+import { fillBookPick, LIST_FAILED } from "../social/together.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -101,10 +102,13 @@ export function mountGroups() {
   const pickTitle = $("#groups-pick-title");
   const pickRows = $("#groups-pick-list");
   const bookSheet = $("#groups-books");
-  const bookRows = $("#groups-book-list");
+  const bookPick = $("#groups-book-pick");
+  const bookAsk = $("#groups-book-ask");
+  const bookNote = $("#groups-book-note");
   if (!list) return;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   let sheetFor = null;
+  let bookFor = null;
 
   async function act(fn, done) {
     const m = await loadApi();
@@ -117,14 +121,14 @@ export function mountGroups() {
     await paint();
   }
 
-  /* A row in a sheet: a friend, with their disc, or a book's title. */
+  /* A friend in a sheet: their disc, then their handle. */
   function sheetRow(ul, label, onClick, handle) {
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "glist__row" + (handle ? " person" : "");
-    if (handle) b.append(discNode(handle));
-    const l = document.createElement(handle ? "span" : "i");
+    b.className = "glist__row person";
+    b.append(discNode(handle));
+    const l = document.createElement("span");
     l.className = "glist__label";
     l.textContent = label;
     b.append(l);
@@ -147,20 +151,25 @@ export function mountGroups() {
     }
   }
 
-  /* Type a book together: a book this profile has typed in, then the ask. */
+  /* Type a book together: any book of the library, then Ask. */
   async function chooseBook(handle) {
-    if (!bookSheet || !bookRows) return;
-    const titles = await libraryTitles();
-    bookRows.replaceChildren();
-    const books = typedBooks(titles);
-    for (const book of books) {
-      sheetRow(bookRows, titles.get(book), () => {
-        bookSheet.close();
-        act((m) => m.askTogether(book, handle), `Asked ${handle}. It begins when they join.`);
-      });
-    }
-    if (!books.length) bookRows.append(row("Type in a book of the library first. It shows here."));
+    if (!bookSheet || !bookPick || !bookAsk) return;
+    bookFor = handle;
+    const n = await fillBookPick(bookPick);
+    bookAsk.querySelector(".glist__label").textContent = `Ask ${handle}`;
+    bookAsk.disabled = !n;
+    bookNote.textContent = n ? "" : LIST_FAILED;
+    bookNote.hidden = !!n;
     bookSheet.showModal();
+  }
+  if (bookAsk) {
+    bookAsk.addEventListener("click", () => {
+      const book = bookPick.value;
+      const handle = bookFor;
+      if (!book || !handle) return;
+      bookSheet.close();
+      act((m) => m.askTogether(book, handle), `Asked ${handle}. It begins when they join.`);
+    });
   }
 
   /* The group's friends, for Duel or for Type a book together. */

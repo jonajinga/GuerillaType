@@ -33,6 +33,11 @@
      A. Asks: a group invitation, an ask to be study partners and an ask
         to type a book together each show in the inbox with Open, and go
         once answered (15 November 2026).
+     G. Books together (41d): the book's line sits in the column of its
+        head and page; a run of the book stopped partway sends the
+        chapter, which the friend sees and the line says; Start a book
+        together offers every book of the library, the ones typed in
+        first.
      B. B blocks A: nothing from A is left in B's inbox.
 
    Usage: BASE_URL=http://localhost:8940 node scripts/check-inbox.mjs
@@ -483,6 +488,52 @@ try {
   await pB.goto(B + "/library/princess-of-mars/", { waitUntil: "load" });
   await pB.waitForSelector("#book-together:not([hidden])", { timeout: 15000 });
   chk((await pB.textContent("#book-together")).startsWith(`Typing this together with ${a.handle}: `), "the book's page has a line for it", await pB.textContent("#book-together"));
+  /* 41d (the owner, 15 November 2026): the line sits in the column of
+     the book's head and page, and typing part of the book counts. B
+     types a few words of its first page and ends the run with Escape;
+     the chapter goes to the account service after the run, A sees that
+     B has started, and B's line says so. */
+  const columns = () => pB.evaluate(() => [".book-header", "#book-together", ".book-reader"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
+  const oneColumn = (cols) => cols.every((c) => Math.abs(c[0] - cols[0][0]) <= 1 && Math.abs(c[1] - cols[0][1]) <= 1);
+  const colsPhone = await columns();
+  await pB.setViewportSize({ width: 1440, height: 900 });
+  await pB.waitForTimeout(200);
+  const colsWide = await columns();
+  await pB.setViewportSize({ width: 390, height: 844 });
+  chk(oneColumn(colsPhone) && oneColumn(colsWide), "the line is in the column of the book's head and page, on a phone and on a computer", JSON.stringify({ colsPhone, colsWide }));
+  await pB.goto(B + "/practice/?book=princess-of-mars&ch=0&page=0", { waitUntil: "load" });
+  await pB.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await pB.waitForTimeout(300);
+  await pB.click(".tt-stage").catch(() => {});
+  const part = (await surfaceText(pB)).slice(0, 60);
+  const sentCh = pB.waitForResponse((r) => r.url().endsWith("/together/progress") && r.request().method() === "PUT", { timeout: 20000 });
+  for (const ch of part) await pB.keyboard.type(ch, { delay: 110 });
+  await pB.keyboard.press("Escape");
+  await pB.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+  const put = await sentCh;
+  chk(put.ok() && JSON.parse(put.request().postData() || "{}").ch === 0, "a run of the book stopped partway sends B's chapter", put.request().postData());
+  const seenA = await apiCall(pA, "GET", "/together");
+  const pairA = ((seenA.body && seenA.body.books) || []).find((x) => x.book === "princess-of-mars");
+  chk(!!pairA && pairA.them === 0, "A sees that B is on chapter 1", JSON.stringify(seenA.body));
+  await pB.goto(B + "/library/princess-of-mars/", { waitUntil: "load" });
+  await pB.waitForSelector("#book-together:not([hidden])", { timeout: 15000 });
+  chk((await pB.textContent("#book-together")).endsWith("you are on chapter 1."), "and B's line says B is on chapter 1", await pB.textContent("#book-together"));
+  /* Start a book together offers every book of the library, with no
+     need to have typed in one first: B has typed in this one, so it
+     comes first, under its own heading, then every other book. */
+  await pB.goto(B + "/you/books/", { waitUntil: "load" });
+  await pB.waitForSelector("#together-start:not([hidden])", { timeout: 15000 });
+  await pB.click("#together-start");
+  await pB.waitForSelector("#together-books[open]", { timeout: 10000 });
+  const pick = await pB.evaluate(async () => {
+    const lib = await (await fetch("/data/library-list.json")).json();
+    const s = document.getElementById("together-book-pick");
+    return { lib: lib.books.length, groups: [...s.querySelectorAll("optgroup")].map((g) => [g.label, g.children.length]), value: s.value };
+  });
+  chk(pick.groups.length === 2 && pick.groups[0][0] === "Books you have typed in" && pick.groups[1][0] === "Other books"
+    && pick.groups[0][1] + pick.groups[1][1] === pick.lib && pick.value === "princess-of-mars",
+    "Start a book together offers every book of the library, the one B has typed in first and chosen", JSON.stringify(pick));
+  await pB.keyboard.press("Escape");
 
   console.log("\n## B. Blocking");
   await apiCall(pB, "POST", `/blocks/${a.handle}`);

@@ -74,8 +74,10 @@
     </div>
   </dialog>
 
-  {#- Type a book together, then: the books this profile has typed in,
-      once the friend's sheet has closed. -#}
+  {#- Type a book together, then, once the friend's sheet has closed: the
+      book, from a list of every book of the library, the books this
+      profile has typed in first (as on Books together), and Ask, which
+      the script names with the friend's handle. -#}
   <dialog class="dialog" id="groups-books" aria-labelledby="groups-books-title">
     <div class="dialog__head">
       <h2 class="dialog__title" id="groups-books-title">Choose a book</h2>
@@ -83,7 +85,13 @@
     </div>
     <div class="dialog__body">
       <div class="glist glist--inset">
-        <ul class="glist__rows" id="groups-book-list"></ul>
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Book</span><select id="groups-book-pick"></select></label>
+            <button type="button" class="glist__row" id="groups-book-ask"><span class="glist__label">Ask</span></button>
+          </div>
+          <p class="glist__footnote" id="groups-book-note" role="status" hidden></p>
+        </div>
       </div>
     </div>
   </dialog>

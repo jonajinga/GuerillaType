@@ -35,6 +35,14 @@
 /* Continue, and Read beside it, quiet. */
 .book-header__go{display:flex;align-items:center;gap:var(--space-2);white-space:nowrap}
 .book-header__go .btn--quiet .icon{width:18px;height:18px}
+/* A book typed together, the line under the head (release 39, F10;
+   social/together.js), in the column the head and the page share: as
+   wide as they are and centered as they are, so its left edge is the
+   cover's and the chapter heading's (the owner, 15 November 2026: it
+   took a paragraph's width from the content's left edge, left of the
+   column, on a computer). On a phone the column is the content's
+   width, for all three. */
+.book-together{max-width:36rem;margin:0 auto var(--space-4);color:var(--fg-1);font-size:var(--fs-200)}
 @media (max-width:600px){
   .book-header{grid-template-columns:auto minmax(0,1fr)}
   .book-header__title{font-size:var(--fs-500)}
