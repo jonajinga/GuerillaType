@@ -17,6 +17,25 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 39: the friends feed, groups, study partners, and books together (2026-11-15)
+
+All of this shows only with accounts on.
+
+- Friends now opens on what your friends did in the last 14 days: new personal bests, books finished, and achievements earned. The people you follow are one row down, under People.
+- Share with friends, on the Friends page, is off until you turn it on. Beneath it you choose what goes: personal bests, books finished, and achievements. Turning one off deletes what it shared.
+- Send a phrase, behind a friend's three dots, sends one of the site's short phrases to their inbox.
+- Groups, under Compete: a small group of friends, up to eight, who see each other's time typed this week.
+- Study partner, behind a friend's three dots: when you both ask, the top of You shows whether your partner typed today.
+- Books together, on You: type a book from the library with a friend and see each other's chapter, there and on the book's page.
+
+## Release 40, part 2: endurance training and the Training report (2026-11-15)
+
+- The Endurance page has a Training group above the lengths: a stamina plan of seven steps, from 5 minutes to 60, that shows where you stand and opens your next step, and 20-minute interval and tempo runs.
+- In an interval or tempo run, the pace cursor speeds up and slows down with each block, and the line under the text names the block, its time left, and its pace.
+- On the Endurance page, the runs of 2 to 24 hours are now under Longer runs.
+- Training on the lessons page, and the summary after each lesson, say about how many lessons it is to the next letter, once there are five lessons to go on.
+- Stats has a Training report: how many letters are unlocked, your focus letter, and each day's confidence for all your letters or the three weakest. Its row appears after your first Training lesson.
+
 ## Release 37: a board for every quote, and racing the board (2026-11-15)
 
 All of this shows only with accounts on.
