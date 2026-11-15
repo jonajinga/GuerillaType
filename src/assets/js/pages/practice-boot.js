@@ -2930,7 +2930,11 @@ function startEngine(target) {
     const repeatWpm = state._repeatPaceWpm || 0;
     state._repeatPaceWpm = 0;
     if (repeatWpm > 0 && pacePrefs.paceRepeat === true) paceWpm = Math.max(1, Math.round(repeatWpm));
-    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
+    /* An interval or tempo run (release 40, P3; pages/endurance-run.js)
+       has a pace cursor whatever the setting, at each block's speed. */
+    const trainPace = endurance && endurance.active ? endurance.pace() : null;
+    if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
+    else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
   }
   /* What else depends on the runs recorded so far, read fresh for the

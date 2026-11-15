@@ -18,16 +18,16 @@
         that opens starts them again; a record without any reads as
         before; they are kept to a dozen.
 
-   The pages (P1, the Training group on /endurance/; P9's line on Learn
-   and in the lesson summary) are not built yet, so this gate has no
-   browser half.
+   Node only. The pages that draw these (P1, the Training group on
+   /endurance/; P3, a training run's line under the text; P9's line on
+   Learn and in the lesson summary) need a built site to be seen.
 
    Usage: node scripts/check-endurance-training.mjs */
 
 import * as L from "../src/assets/js/engine/letters.js";
 import { ESTIMATE_LESSONS, lessonsToNextLetter, nextLetterLine } from "../src/assets/js/engine/next-letter.js";
 import { LENGTHS } from "../src/assets/js/pages/endurance-run.js";
-import { STAMINA_STEPS, longestTyped, staminaPlan, stepHref, blocksOf, phaseAt, clockText, phaseLine } from "../src/assets/js/engine/endurance-training.js";
+import { STAMINA_STEPS, longestTyped, staminaPlan, stepHref, planValue, TRAIN_KINDS, TRAIN_SECS, trainKind, paceCharsAt, blocksOf, phaseAt, clockText, phaseLine } from "../src/assets/js/engine/endurance-training.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x !== "" ? "  " + String(x).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
@@ -48,10 +48,17 @@ console.log("A. The stamina plan");
   chk(longestTyped({ "t:1800": { wpm: 0 }, "t:x": { wpm: 80 }, "q:9": { wpm: 80 } }) === 0, "A. a record with no speed, or not a timed length, counts for nothing");
   chk(!JSON.stringify(staminaPlan(b)).match(/"(at|date|day|week)"/), "A. no step carries a date or a day");
   chk(stepHref(p.steps[2]) === "/practice/?mode=time&duration=900&endurance=1", "A. a step opens a timed endurance run of its length", stepHref(p.steps[2]));
+  chk(planValue(none) === "Step 1 of 7" && planValue(p) === "Step 3 of 7" && planValue(staminaPlan({ "t:3600": { wpm: 60 } })) === "All 7 done", "A. where you stand, as the row's value on /endurance/ (P1)", `${planValue(none)} / ${planValue(p)}`);
 }
 
 console.log("B. Intervals and tempo runs");
 {
+  chk(TRAIN_KINDS.join(",") === "intervals,tempo" && trainKind("tempo") === "tempo" && trainKind("sprint") === "" && trainKind(undefined) === "", "B. ?train= is intervals or tempo, and nothing else");
+  chk(LENGTHS.includes(TRAIN_SECS) && TRAIN_SECS === 1200, "B. a training run on /endurance/ is 20 minutes, a length a run may have");
+  const pv = blocksOf("intervals", 10 * MIN, 60);
+  chk(paceCharsAt(pv, 0) === 0 && paceCharsAt(pv, 2 * MIN) === 600 && paceCharsAt(pv, 5 * MIN) === 600 + 720, "B. the pace cursor goes at each block's speed: 300 characters a minute fast, 240 easy", `${paceCharsAt(pv, 2 * MIN)} ${paceCharsAt(pv, 5 * MIN)}`);
+  chk(paceCharsAt(pv, 3 * MIN) === 840 && paceCharsAt(pv, 11 * MIN) === paceCharsAt(pv, 10 * MIN) + 240, "B. within a block it moves steadily, and past the last block it keeps that block's speed");
+  chk(paceCharsAt(blocksOf("tempo", 20 * MIN, 50), 4 * MIN) === 1000 && paceCharsAt([], 60000) === 0, "B. a tempo run's pace cursor holds one speed");
   const iv = blocksOf("intervals", 20 * MIN, 75);
   chk(iv.map((x) => x.kind[0]).join("") === "fefefefe" && iv.reduce((a, x) => a + x.ms, 0) === 20 * MIN, "B. 20 minutes of intervals: four fast blocks and four easy, filling the run", iv.map((x) => `${x.kind}:${x.ms / MIN}`).join(" "));
   chk(iv[0].ms === 2 * MIN && iv[1].ms === 3 * MIN, "B. a fast block is 2 minutes and an easy block 3");
