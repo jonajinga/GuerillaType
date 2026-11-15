@@ -23,9 +23,9 @@
       and the ways of signing in, on Account) before account.js has
       looked. The inbox opens with the notices it last showed, drawn by
       the line in src/you-inbox.njk before the first paint; here they
-      give way to the answer in one step, and the answer is kept, for
-      this account and this browser, for next time. Signing out deletes
-      it (auth/session.js). */
+      give way to the answer in one step, once its rows are drawn, and
+      the answer is kept, for this account and this browser, for next
+      time. Signing out deletes it (auth/session.js). */
 
 import { getAccount, onAccountChange, bootAccount } from "../account.js";
 import { readSession } from "../auth/session.js";
@@ -70,8 +70,12 @@ if (inboxList) {
     if (!uid) return;
     try { localStorage.setItem(KEPT, JSON.stringify({ uid, html: inboxList.innerHTML })); } catch {}
   };
+  /* The answer is in once the list is no longer busy and holds its rows
+     (a notice each, or the line that says there are none). A failed
+     request leaves the list empty: the kept notices stay, not pressable,
+     under the message that says what went wrong. */
   new MutationObserver(() => {
-    if (inboxList.getAttribute("aria-busy") === "true") return;
+    if (inboxList.getAttribute("aria-busy") === "true" || !inboxList.childElementCount) return;
     swap();
     keep();
   }).observe(inboxList, { attributes: true, attributeFilter: ["aria-busy"], childList: true, subtree: true });

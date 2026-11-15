@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 41d: the owner's look-round (2026-11-15)
+
+- Leaderboards: Remove my entries is no longer on the page. It is under More, the three dots beside the information button, signed in only, with the same confirmation.
+- A shelf shows each book's and story's cover beside its title, as the Library does.
+- Learn: the lesson button reads Start lessons until you pass a lesson, then Next lesson. Training has a row of its own on the Learn page and in the header's Learn panel.
+- Every dropdown shows its whole value (a preset's slot read "A..."), ends in the site's chevron, is at least 44 px tall, and opens its list in the theme's colors instead of white on a dark theme.
+- On a tablet or a computer, "Power to the typists" sits in small muted text under the site's name.
+- Groups: with a member who is your friend, a group offers Duel and Type a book together, beside Invite a friend for its maker.
+- Signed in, the You pages (Account, Inbox, Friends, People, Books together, Your public page, Passkeys and Groups) show you signed in from the first moment, instead of a Sign in row that gave way a moment later. The inbox opens with the notices it last showed you, and swaps in the new ones when they arrive.
+
 ## Fix: invitations and asks reach the inbox (2026-11-15)
 
 - When a friend invites you to a group, asks you to be study partners, or asks you to type a book together, a notice now arrives in your inbox, with the dot on You, and Open takes you to where you answer. Before, the ask waited on its own page and nothing told you it was there. The notice goes once the ask is answered, withdrawn or closed.

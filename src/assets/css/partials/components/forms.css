@@ -45,7 +45,7 @@ input[type="text"],input[type="search"],input[type="email"],input[type="url"],in
    this at no weight, so a page's own rules for its selects still win.
    A select that is hidden, or shows several rows or takes several
    choices, is left alone. */
-:where(select){field-sizing:content;max-width:100%}
+:where(select){field-sizing:content;min-width:44px;max-width:100%}
 :where(select) :where(option,optgroup){background-color:var(--bg-0);color:var(--fg-0)}
 @supports (appearance: base-select){
   :where(select:not([multiple],[size],[hidden])){appearance:base-select;display:inline-flex;align-items:center;gap:.35rem}
