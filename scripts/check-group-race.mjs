@@ -328,6 +328,8 @@ try {
   chk(!!mineB && mineB.rows.some(([h, v]) => h === a.handle && v === "Typed") && !mineB.rows.some(([, v]) => /\d/.test(v)) && mineB.type,
     "B, who has not typed it, sees that A typed it, no speed, and Type the race", JSON.stringify(mineB));
 
+  /* Back to the inbox, where Type it is. */
+  await inboxRows(pB);
   await Promise.all([pB.waitForURL(/\/practice\/\?grouprace=/), pB.click('#inbox-list [data-kind="group_race"] [data-action="grouprace"]')]);
   const textB = await typeIt(pB);
   chk(textB === textA, "B types the same text");

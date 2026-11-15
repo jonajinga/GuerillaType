@@ -321,3 +321,7 @@ How it was built, where the owner did not decide:
 - One race open at a time in a group, and a race needs two members; starting one is one of the day's 20 sends. Only a run typed to the end counts, replayed by the account service as a duel's is (social/replay.ts, which the duel now shares). A race and its runs are deleted 30 days after it began, as a duel; closing the group deletes its races, and leaving it (or being removed or blocked out of it) deletes your runs in it.
 - The Group race row is shown only to someone signed in who is in a group, from the first frame: html[data-in-group] is set before the first paint from what this browser last heard for that account (gt:in-group, written from GET /inbox/count, Groups and Group race, and forgotten on sign-out). The panels hold 54 links with accounts on (check-menu-coverage G), and a new visitor's show 53.
 - The notice names whoever started the race even when the two are not friends, since the people in a group already see each other's handles.
+
+### Calm raises for release 41e
+
+Under the owner's rule, accounts on, measured against main (41d) on the same machine: /guide/ screens 111.3 to 111.4 at 390, and /privacy/ 24.9 to 25 at 390 and 15.4 to 15.5 at 1440, for 41e's sentence on a group race in each; /groups/race/, a new page, gets its ceilings from its first measure. With it, a correction to 41d's raises: the privacy page's words of interface at 1440, accounts on, rise 56 to 60 for "Power to the typists", which 41d's raise left out.

@@ -691,7 +691,10 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     const html = await readFile(join(ROOT, u, "index.html"), "utf8");
     const navs = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].filter((m) => /\bbreadcrumbs\b/.test(attr(m[1], "class") || "") || attr(m[1], "aria-label") === "Breadcrumb");
     const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(u);
-    const parent = m && index.has(m[1]) ? { href: m[1], label: index.get(m[1]) } : null;
+    /* A page a menu links to itself (Group race at /groups/race/, 41e) is a
+       section page beside its neighbor, not an item of it. */
+    const named = panelItems.some((i) => i.href === u);
+    const parent = m && index.has(m[1]) && !named ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];
