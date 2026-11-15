@@ -5103,7 +5103,7 @@ function renderResults(r) {
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
-    ${r._endurance ? endurance.cardHtml(r._endurance) : ""}
+    ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
@@ -7637,5 +7637,5 @@ for (const el of quoteStepEls) {
 }
 
 dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
-endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), esc: htmlEscape });
+endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 boot();
