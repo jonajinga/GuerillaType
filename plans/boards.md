@@ -244,3 +244,24 @@ Answered 15 November 2026: every recommendation ("Yeah get it all done").
 - Groups get things to do (the owner chose both of the agents' options): a group race (release 41e), and buttons on each group for what already works between friends, Duel, Type a book together and Invite (release 41d). The shared boss, release 69, comes after the group race.
 - Group play should be easy to reach: the group race gets its own row in Compete's menu and panel, shown to anyone in a group (41e). Changing your picture should be easy to find: the picture in the You page's head opens the picture page, and Account gains a Your picture row (41b).
 
+
+## Release 41b, as built (15 November 2026)
+
+The owner's decisions above, built on `task/41b-picture-name`, with three requests of the owner's that came while it was built:
+
+- **The picture is the way to change it.** The disc in the You page's head is a link to /you/picture/, named "Change your picture" for a screen reader, and Account has a Your picture row beside the handle. The Your picture row on You stays.
+- **A run that names its typist says so.** The heading of /r/ reads "<handle> typed this", and the race's comparison names them (who was faster, on how many words, their cursor). "Someone typed this" is left for a run that names nobody. With accounts off, where /r/ shows no handle, the heading names nobody.
+- **A run that stopped part-way offers only what it typed.** A run of a book page, or any text that is not a stream of words, shows, compares and offers Type this test only up to the word where its keystrokes end, cut as the replay already cut it. A words or timed test keeps its text, whose length is the test's. The link preview is unchanged.
+
+How it was built, where the owner did not decide:
+
+- The account's picture is the open profile's, sent when it changes, when another profile is opened, after a sync and after sign-in (`PUT /me/picture`, migration 0020). A friend sees it always; anyone else sees the public profile's picture, while that page is on, as release 38 had it (leaderboards included).
+- Duel on this text is offered only for a run of a quote with a board of its own: the one kind of text a duel can type again exactly. The account service checks it.
+- With Share without my name on, a run carries your picture alone, as a run shared signed out does. A picture with no handle beside it is not part of the link's canonical query, so a short link leaves it out (lib/og is unchanged, as the brief asked).
+- The handle on /r/ links to /u/<handle> once the account service says the page is public; the question goes without a cookie, as the public page's own does.
+
+## Calm raises for release 41b
+
+Under the owner's rule of 15 November 2026: this release's own approved content (the privacy page and the guide on what a shared run carries and where your picture shows), raised by exactly what it measures.
+
+- Accounts off: /guide/ screens 104.7 to 105 at 390 and 82.5 to 82.7 at 1440; /privacy/ screens 6.9 to 7.2 at 1440.
