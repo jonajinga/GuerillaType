@@ -183,21 +183,37 @@ console.log("D. On");
 /* ---- E. Auto-advance ---- */
 console.log("E. Auto-advance");
 {
+  /* Typed at 60 ms a key, 200 wpm at most. The engine flags a run over
+     250 wpm as faster than a person types (engine/typing-engine.js), and
+     a flagged run never skips the card (pages/practice-boot.js). At
+     40 ms a key, as the sections above type, a run on an idle machine
+     comes out near 290 wpm and is flagged; it passed only when a busy
+     machine slowed the keys. */
+  const PERSON_DELAY = 60;
+  const lastFlagged = () => page.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const s = ((m.getActive() || {}).sessions || [])[0];
+    return s ? { suspect: !!s.suspect, wpm: s.wpm } : null;
+  });
   await fresh();
   await setPrefs({ breakReminder: "25", autoAdvance: { words: true } });
   await openPractice();
   let t = await page.evaluate(() => window.__tt.target);
-  await page.keyboard.type(t, { delay: 40 });
-  await page.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t, { timeout: 15000 });
-  const skipped = await page.evaluate(() => document.getElementById("tt-results").hidden && !document.getElementById("tt-break-note"));
-  chk(skipped, "E. with nothing due, Auto-advance skips the card and the next run waits");
+  await page.keyboard.type(t, { delay: PERSON_DELAY });
+  /* Waited for without throwing, so a run that kept its card says
+     whether it was flagged. */
+  const advanced = await page.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t, { timeout: 15000 }).then(() => true, () => false);
+  const skipped = advanced && await page.evaluate(() => document.getElementById("tt-results").hidden && !document.getElementById("tt-break-note"));
+  chk(skipped, "E. with nothing due, Auto-advance skips the card and the next run waits", advanced ? "" : `the card stayed; last run ${JSON.stringify(await lastFlagged())}`);
   const count = await stored();
   chk(count && count.typed > 0, "E. the skipped card's run still counts toward the next break", JSON.stringify(count));
   await page.evaluate(() => localStorage.setItem("tt:breaks", JSON.stringify({ typed: 25 * 60000 - 1000, next: 25 * 60000, at: Date.now() })));
   await openPractice();
   t = await page.evaluate(() => window.__tt.target);
-  await page.keyboard.type(t, { delay: 40 });
+  await page.keyboard.type(t, { delay: PERSON_DELAY });
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-repeat", { timeout: 15000 });
+  const flag = await lastFlagged();
+  chk(flag && flag.suspect === false, "E. the run is not flagged, so the reminder, not the flag, keeps the card", JSON.stringify(flag));
   const row = await page.evaluate(() => {
     const el = document.getElementById("tt-break-note");
     return el ? el.textContent.replace(/\s+/g, " ").trim() : null;
