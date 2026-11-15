@@ -117,7 +117,10 @@ if (isMac) {
 const items = Array.from(doc.querySelectorAll(".section-nav__item"));
 const panelOf = (item) => item.querySelector("[data-section-panel]");
 const buttonOf = (item) => item.querySelector("[data-section-button]");
-const linksOf = (item) => Array.from(panelOf(item).querySelectorAll(".section-panel__link")).filter((a) => !a.closest("[hidden]"));
+/* A row only someone in a group sees (Group race, release 41e) is not
+   one the arrow keys reach while it is not shown. */
+const linksOf = (item) => Array.from(panelOf(item).querySelectorAll(".section-panel__link"))
+  .filter((a) => !a.closest("[hidden]") && !(a.closest("[data-group-only]") && !doc.documentElement.hasAttribute("data-in-group")));
 const openItem = () => items.find((it) => it.dataset.open === "true") || null;
 
 /* Fade cues at the top and bottom of a panel that is taller than the

@@ -23,8 +23,9 @@ import type { Env } from "./env.js";
      deleted on the spot, in auth/session.ts);
    - profile tombstones, a year after the deletion they record;
    - the daily mail counters, after a week;
-   - inbox notices and duels, 30 days after they were made, and each
-     day's count of notices sent, after two days (social/inbox.ts);
+   - inbox notices, duels and group races with their runs, 30 days
+     after they were made, and each day's count of notices sent, after
+     two days (social/inbox.ts, group-races.ts);
    - feed events, 14 days after they were made, and a week's time typed,
      two weeks after its week began (social/feed.ts, groups.ts);
    - leaderboard tickets that were never spent, once they have expired
@@ -115,6 +116,15 @@ export async function runSweep(env: Env): Promise<void> {
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM duels WHERE id IN (SELECT id FROM duels WHERE created_at < ? LIMIT ?)`,
+  ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
+  /* A group race (release 41e), with its runs, 30 days after it began,
+     as a duel. */
+  await inRounds(async () => (await env.DB.prepare(
+    `DELETE FROM group_race_runs WHERE rowid IN (SELECT rr.rowid FROM group_race_runs rr
+       JOIN group_races r ON r.id = rr.race_id WHERE r.created_at < ? LIMIT ?)`,
+  ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
+  await inRounds(async () => (await env.DB.prepare(
+    `DELETE FROM group_races WHERE id IN (SELECT id FROM group_races WHERE created_at < ? LIMIT ?)`,
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
   await env.DB.prepare(`DELETE FROM send_budget WHERE day < ?`)
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();

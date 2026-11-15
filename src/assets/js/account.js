@@ -24,6 +24,7 @@
 import { getMe } from "./net/api.js";
 import { readSession, writeSession, clearSession, resolveStartup } from "./auth/session.js";
 import { KEY_PUBLIC } from "./storage.js";
+import { inGroupFor } from "./social/in-group.js";
 
 let current = null;           // the cached session object, or null
 const listeners = new Set();
@@ -142,6 +143,9 @@ export function forgetLocally() {
 function paintNav() {
   /* The header's sign-in button is the account button once signed in. */
   document.documentElement.toggleAttribute("data-signed-in", !!current);
+  /* The Group race row (release 41e): only for an account this browser
+     last heard is in a group, and never signed out. */
+  document.documentElement.toggleAttribute("data-in-group", !!(current && current.user && inGroupFor(current.user.id)));
   document.querySelectorAll("[data-header-signin]").forEach((a) => {
     const label = current ? "Account" : "Sign in";
     a.setAttribute("aria-label", label);

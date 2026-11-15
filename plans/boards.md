@@ -301,3 +301,27 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
+
+## Release 41e, a group race (15 November 2026)
+
+The owner's answers of 15 November 2026, in chat, on the plan for the group race (TODO.md, section 00, 41e). Built on task/41e-group-race.
+
+1. **The text.** 25 common words, as a duel: the account service picks a seed for engine/ranked.js on the duel's board (DUEL_BOARD), the same text for every member.
+2. **Who sees which speed.** The others' speeds stay hidden from a member until they have typed it; everyone's show once the day is over. Before that a member sees only who has typed it, and the order of the rows says nothing either.
+3. **One notice.** Each member gets one notice in the inbox, which updates itself: open until when, then your place so far, then ended. No second notice when the race ends.
+4. **Where it starts.** The group's maker starts a race from the Group race page (/groups/race/, under Compete beside Groups) and from Start a race on each of their groups on Groups, beside Duel, Type a book together and Invite a friend (41d). On Groups it opens the race at once, as Duel does there.
+
+Taken without asking, as defaults:
+
+- A member who joins while a race is open may type it.
+- The result shows speed only, with no accuracy.
+
+How it was built, where the owner did not decide:
+
+- One race open at a time in a group, and a race needs two members; starting one is one of the day's 20 sends. Only a run typed to the end counts, replayed by the account service as a duel's is (social/replay.ts, which the duel now shares). A race and its runs are deleted 30 days after it began, as a duel; closing the group deletes its races, and leaving it (or being removed or blocked out of it) deletes your runs in it.
+- The Group race row is shown only to someone signed in who is in a group, from the first frame: html[data-in-group] is set before the first paint from what this browser last heard for that account (gt:in-group, written from GET /inbox/count, Groups and Group race, and forgotten on sign-out). The panels hold 54 links with accounts on (check-menu-coverage G), and a new visitor's show 53.
+- The notice names whoever started the race even when the two are not friends, since the people in a group already see each other's handles.
+
+### Calm raises for release 41e
+
+Under the owner's rule, accounts on, measured against main (41d) on the same machine: /guide/ screens 111.3 to 111.4 at 390, and /privacy/ 24.9 to 25 at 390 and 15.4 to 15.5 at 1440, for 41e's sentence on a group race in each; /groups/race/, a new page, gets its ceilings from its first measure. With it, a correction to 41d's raises: the privacy page's words of interface at 1440, accounts on, rise 56 to 60 for "Power to the typists", which 41d's raise left out.

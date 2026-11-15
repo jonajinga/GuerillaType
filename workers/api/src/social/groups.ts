@@ -37,15 +37,15 @@ export function weekOf(ms = Date.now()): string {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back)).toISOString().slice(0, 10);
 }
 
-const notFound = () => new HttpError(404, "not_found", "That group is gone.");
-const notOwner = () => new HttpError(403, "not_owner", "Only the person who made the group can do that.");
+export const notFound = () => new HttpError(404, "not_found", "That group is gone.");
+export const notOwner = () => new HttpError(403, "not_owner", "Only the person who made the group can do that.");
 
-async function groupOf(env: Env, id: string) {
+export async function groupOf(env: Env, id: string) {
   return env.DB.prepare(`SELECT id, name, owner_id FROM friend_groups WHERE id = ?`)
     .bind(id).first<{ id: string; name: string; owner_id: string }>();
 }
 
-async function groupsIn(env: Env, userId: string): Promise<number> {
+export async function groupsIn(env: Env, userId: string): Promise<number> {
   const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM group_members WHERE user_id = ? AND joined = 1`)
     .bind(userId).first<{ n: number }>();
   return r?.n ?? 0;
@@ -128,12 +128,18 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
   const g = await groupOf(env, id);
   if (!g) return json({ ok: true }, request, env);
   if (g.owner_id === user.id) {
+    /* Its races and their runs go with it (release 41e). */
     await env.DB.batch([
+      env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
+      env.DB.prepare(`DELETE FROM group_races WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM friend_groups WHERE id = ?`).bind(id),
     ]);
   } else {
-    await env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, user.id).run();
+    await env.DB.batch([
+      env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, user.id),
+      dropRaceRuns(env, id, user.id),
+    ]);
   }
   await dropIdleTime(env, user.id);
   return json({ ok: true }, request, env);
@@ -190,7 +196,10 @@ export async function removeMember(request: Request, env: Env, ctx: ExecutionCon
   if (g.owner_id !== user.id) throw notOwner();
   const target = await userIdByHandle(env, handle);
   if (!target || target === user.id) return json({ ok: true }, request, env);
-  await env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, target).run();
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, target),
+    dropRaceRuns(env, id, target),
+  ]);
   await dropIdleTime(env, target);
   return json({ ok: true }, request, env);
 }
@@ -211,6 +220,12 @@ export async function putTime(request: Request, env: Env, ctx: ExecutionContext)
   ).bind(user.id, weekOf(), Math.min(Math.round(secs), WEEK_SECS), nowIso()).run();
   return json({ ok: true, kept: true }, request, env);
 }
+
+/* A member's runs in a group's races go when they leave it or are
+   removed (release 41e, social/group-races.ts). */
+const dropRaceRuns = (env: Env, groupId: string, userId: string) =>
+  env.DB.prepare(`DELETE FROM group_race_runs WHERE user_id = ? AND race_id IN (SELECT id FROM group_races WHERE group_id = ?)`)
+    .bind(userId, groupId);
 
 /* Someone in no group keeps no week's time. */
 async function dropIdleTime(env: Env, userId: string): Promise<void> {
