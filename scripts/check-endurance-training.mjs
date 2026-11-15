@@ -17,17 +17,23 @@
         lesson leaves one, the open letters' lowest confidence; a letter
         that opens starts them again; a record without any reads as
         before; they are kept to a dozen.
+     E. Stats' Training report (node only, P8): each day with a lesson
+        keeps one entry, the confidence of each letter judged; a letter
+        that opens keeps them; a record without any reads as before;
+        sixty days at most; the report's line, its three letters to
+        pick, and its days in a range.
 
-   The pages (P1, the Training group on /endurance/; P9's line on Learn
-   and in the lesson summary) are not built yet, so this gate has no
-   browser half.
+   Node only. The pages that draw these (P1, the Training group on
+   /endurance/; P3, a training run's line under the text; P9's line on
+   Learn and in the lesson summary) need a built site to be seen.
 
    Usage: node scripts/check-endurance-training.mjs */
 
 import * as L from "../src/assets/js/engine/letters.js";
 import { ESTIMATE_LESSONS, lessonsToNextLetter, nextLetterLine } from "../src/assets/js/engine/next-letter.js";
 import { LENGTHS } from "../src/assets/js/pages/endurance-run.js";
-import { STAMINA_STEPS, longestTyped, staminaPlan, stepHref, blocksOf, phaseAt, clockText, phaseLine } from "../src/assets/js/engine/endurance-training.js";
+import { trainingDays, trainingLine, weakestLetters, rangeFirstDay } from "../src/assets/js/stats/training-view.js";
+import { STAMINA_STEPS, longestTyped, staminaPlan, stepHref, planValue, TRAIN_KINDS, TRAIN_SECS, trainKind, paceCharsAt, blocksOf, phaseAt, clockText, phaseLine } from "../src/assets/js/engine/endurance-training.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x !== "" ? "  " + String(x).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
@@ -48,10 +54,17 @@ console.log("A. The stamina plan");
   chk(longestTyped({ "t:1800": { wpm: 0 }, "t:x": { wpm: 80 }, "q:9": { wpm: 80 } }) === 0, "A. a record with no speed, or not a timed length, counts for nothing");
   chk(!JSON.stringify(staminaPlan(b)).match(/"(at|date|day|week)"/), "A. no step carries a date or a day");
   chk(stepHref(p.steps[2]) === "/practice/?mode=time&duration=900&endurance=1", "A. a step opens a timed endurance run of its length", stepHref(p.steps[2]));
+  chk(planValue(none) === "Step 1 of 7" && planValue(p) === "Step 3 of 7" && planValue(staminaPlan({ "t:3600": { wpm: 60 } })) === "All 7 done", "A. where you stand, as the row's value on /endurance/ (P1)", `${planValue(none)} / ${planValue(p)}`);
 }
 
 console.log("B. Intervals and tempo runs");
 {
+  chk(TRAIN_KINDS.join(",") === "intervals,tempo" && trainKind("tempo") === "tempo" && trainKind("sprint") === "" && trainKind(undefined) === "", "B. ?train= is intervals or tempo, and nothing else");
+  chk(LENGTHS.includes(TRAIN_SECS) && TRAIN_SECS === 1200, "B. a training run on /endurance/ is 20 minutes, a length a run may have");
+  const pv = blocksOf("intervals", 10 * MIN, 60);
+  chk(paceCharsAt(pv, 0) === 0 && paceCharsAt(pv, 2 * MIN) === 600 && paceCharsAt(pv, 5 * MIN) === 600 + 720, "B. the pace cursor goes at each block's speed: 300 characters a minute fast, 240 easy", `${paceCharsAt(pv, 2 * MIN)} ${paceCharsAt(pv, 5 * MIN)}`);
+  chk(paceCharsAt(pv, 3 * MIN) === 840 && paceCharsAt(pv, 11 * MIN) === paceCharsAt(pv, 10 * MIN) + 240, "B. within a block it moves steadily, and past the last block it keeps that block's speed");
+  chk(paceCharsAt(blocksOf("tempo", 20 * MIN, 50), 4 * MIN) === 1000 && paceCharsAt([], 60000) === 0, "B. a tempo run's pace cursor holds one speed");
   const iv = blocksOf("intervals", 20 * MIN, 75);
   chk(iv.map((x) => x.kind[0]).join("") === "fefefefe" && iv.reduce((a, x) => a + x.ms, 0) === 20 * MIN, "B. 20 minutes of intervals: four fast blocks and four easy, filling the run", iv.map((x) => `${x.kind}:${x.ms / MIN}`).join(" "));
   chk(iv[0].ms === 2 * MIN && iv[1].ms === 3 * MIN, "B. a fast block is 2 minutes and an easy block 3");
@@ -106,6 +119,32 @@ console.log("D. The readings in the training record");
   const many = L.cleanProgress({ ...fresh, r: Array.from({ length: 30 }, (_, i) => i / 30).concat(["x", 2, -1]) }, order, NOW);
   chk(many.r.length === L.READINGS_KEPT && many.r[many.r.length - 1] === 0 && many.r[many.r.length - 2] === 1, "D. cleaned, at most a dozen readings, each from 0 to 1", JSON.stringify(many.r));
   chk(lessonsToNextLetter(rec.r) === null || Number.isInteger(lessonsToNextLetter(rec.r)), "D. the estimate reads the record's readings", lessonsToNextLetter(rec.r));
+}
+
+console.log("E. Stats' Training report");
+{
+  const order = "etaoinshrd".split("");
+  const tgt = { wpm: 35, acc: 95 };
+  const fast = []; for (let i = 0; i < 30; i++) for (const c of "etaoin") fast.push({ ch: c, ok: true, ms: 400 });
+  const day1 = L.applyRun(L.newProgress(order, "2026-11-10T09:00:00"), fast, order, tgt, "2026-11-10T09:00:00").rec;
+  chk(Array.isArray(day1.d) && day1.d.length === 1 && day1.d[0][0] === "2026-11-10" && day1.d[0][1] === "etaoin" && day1.d[0][2].every((v) => v === 86), "E. a lesson keeps the day's entry: its letters judged and their confidence, in hundredths", JSON.stringify(day1.d));
+  const again = L.applyRun(day1, fast, order, tgt, "2026-11-10T18:00:00").rec;
+  chk(again.d.length === 1, "E. a second lesson the same day replaces the day's entry");
+  const day2 = L.applyRun(again, fast, order, tgt, "2026-11-12T09:00:00").rec;
+  chk(day2.d.length === 2 && day2.d[1][0] === "2026-11-12", "E. another day adds one, oldest first", day2.d.map((e) => e[0]).join(","));
+  chk(!("d" in L.cleanProgress({ open: "etaoin", keys: {} }, order)) && JSON.stringify(L.cleanProgress(day2, order).d) === JSON.stringify(day2.d), "E. a record without days reads as before, and one with them keeps them");
+  const many = Array.from({ length: 70 }, (_, i) => [L.dayOf(new Date(2026, 0, 1 + i, 12).toISOString()), "et", [10, 20]]);
+  chk(L.cleanDays(many).length === L.DAYS_KEPT && L.DAYS_KEPT === 60 && L.cleanDays([["x", "e", [1]], ["2026-11-01", "et", [1]], "y"]).length === 0, "E. sixty days at most, and a broken entry is left out");
+  const ready = []; for (let i = 0; i < 30; i++) for (const c of "etaoin") ready.push({ ch: c, ok: true, ms: 200 });
+  const opened = L.applyRun(day2, ready, order, tgt, "2026-11-13T09:00:00");
+  chk(opened.added === "s" && opened.rec.d.length === 3 && !("r" in opened.rec), "E. a letter that opens keeps the days (and starts the readings again)", `${opened.added} ${opened.rec.d.length}`);
+  const rows = L.letterRows(opened.rec, order, tgt);
+  const tl = trainingLine(rows);
+  chk(tl.line === "7 of 10 letters unlocked. Focus: s." && tl.preview === "7 of 10 letters", "E. the report's line and its row's figure: letters unlocked, and the focus", tl.line);
+  chk(weakestLetters(rows).join("") === "s" + weakestLetters(rows).slice(1).join("") && weakestLetters(rows)[0] === "s" && weakestLetters(rows).length === 3, "E. three letters to pick, the focus first", weakestLetters(rows).join(","));
+  const td = trainingDays(opened.rec.d, "2026-11-11");
+  chk(td.length === 2 && td[0].day === "2026-11-12" && td[0].avg === 86 && td[0].letters.e === 86, "E. the days in a range, each with its letters' average and each letter's own", JSON.stringify(td[0]));
+  chk(rangeFirstDay("7", new Date(2026, 10, 15, 10)) === "2026-11-09" && rangeFirstDay("all") === "", "E. 7 days is today and the six before it; all time has no first day");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

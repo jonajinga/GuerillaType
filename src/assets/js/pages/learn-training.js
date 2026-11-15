@@ -11,6 +11,7 @@
 
 import { getActive } from "../profiles.js";
 import * as Letters from "../engine/letters.js";
+import { lessonsToNextLetter, nextLetterLine } from "../engine/next-letter.js";
 import { layoutRows } from "../engine/layouts.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 
@@ -89,7 +90,11 @@ async function drawMap() {
   /* A right-to-left letter is set apart, so the sentence around it
      keeps its order. */
   const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c) ? `\u2068${c}\u2069` : c);
-  status.textContent = `${lead}${open.length} of ${rows.length} ${many} unlocked${focus ? `; the focus ${one} is ${iso(focus.ch)}` : ""}. ${next ? `${iso(next)} unlocks when every unlocked ${one} reaches ${sp(target.wpm)} at ${target.acc}% accuracy.` : `Every ${one} is unlocked.`} A lesson lasts ${len}.${switched}`;
+  /* The next-unlock estimate (release 40, P9; engine/next-letter.js):
+     "Next letter in about 3 lessons.", once five lessons since the last
+     letter opened give a rise to go on. */
+  const est = next && Letters.keyStage(next) === "letters" ? nextLetterLine(lessonsToNextLetter(rec && rec.r)) : "";
+  status.textContent = `${lead}${open.length} of ${rows.length} ${many} unlocked${focus ? `; the focus ${one} is ${iso(focus.ch)}` : ""}. ${next ? `${iso(next)} unlocks when every unlocked ${one} reaches ${sp(target.wpm)} at ${target.acc}% accuracy.` : `Every ${one} is unlocked.`}${est ? ` ${est}` : ""} A lesson lasts ${len}.${switched}`;
 }
 
 function languageName(lang) {

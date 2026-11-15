@@ -1,6 +1,6 @@
 ## Endurance
 
-The [endurance page](/endurance/) starts a long run: 5, 10, 20, 30 or 45 minutes, 1, 2, 4, 8, 12 or 24 hours, or until you stop. Press a length to begin. The words come from the word list chosen in the test bar, without end.
+The [endurance page](/endurance/) starts a long run of 5 minutes to 24 hours, or until you stop; the hours are under **Longer runs**. Press a length to begin. The words come from the word list chosen in the test bar, without end.
 
 During the run:
 
@@ -28,5 +28,17 @@ The card shows **fatigue**: how much your speed fell from the first quarter of t
 - **Each minute:** its speed and accuracy, and, past 240 minutes, each 5 or 15.
 
 Stats' **Endurance** report draws **speed by length**: your best average speed held for 1, 5, 10, 20, 30 and 60 minutes. A timed test of one of those lengths counts, and so does the best stretch of any long run's minutes, breaks and all. A run with modifiers, a repeat and a flagged run never count. Each length is a record of its own, in the time you choose.
+
+</details>
+
+<details class="article-more" id="endurance-training"><summary>Training</summary>
+
+**Training** sits above the lengths on the endurance page.
+
+- **Stamina plan:** seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes. Its row opens the next step, and its marks show the steps done. A step is done by a run of its length or longer typed to its end, so one long run counts for every shorter step. The steps have no dates, so you cannot fall behind.
+- **Intervals:** 20 minutes of fast and easy blocks in turn, 2 minutes fast and 3 easy. The fast pace is your average, and the easy pace is four fifths of it.
+- **Tempo run:** 20 minutes held at your average.
+
+In an interval or tempo run the pace cursor moves at the block's pace, even when it is off in Settings, and the line under the text names the block, its time left and its pace. Your average is that of your last 20 timed tests, or 40 wpm before your first. A training run is an endurance run of its length in every other way: it is saved as it goes, and typed to its end it counts toward your best for that length.
 
 </details>
