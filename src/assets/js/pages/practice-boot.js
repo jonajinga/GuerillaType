@@ -379,6 +379,10 @@ import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
    of the phone's sheet, and Recent (pins-ui.js, pins.js). */
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
+/* Shared test links (release 45): Share this test on the card, and the
+   line above the text when a test link is opened (pages/test-link.js,
+   engine/shared-test.js). */
+import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTestLink } from "./test-link.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -3226,6 +3230,7 @@ function quietAids() {
 
 function handleFinish(result) {
   flushStarted();
+  testLinkRunEnded();
   roundRun(result);
   quietAids();
   stopFlash();
@@ -4880,6 +4885,8 @@ function renderResults(r) {
     /* Edit, on the card: sliders-horizontal. */
     /* Send to a friend (release 35): send. */
     send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
+    /* Share this test (release 45): link. */
+    link: icon(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
     sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
   };
   /* One badge (the owner's decision of 1 November 2026): a new best for
@@ -5005,6 +5012,13 @@ function renderResults(r) {
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
   const shareBtn = r.failed ? "" : menuItem(ICONS.share, "Share", "button", `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"`);
+  /* Share this test (release 45, plans/boards.md): under Share, a link
+     to the test as it is set up, not to the run (pages/test-link.js).
+     For a test of your own text or word list it is there and says why
+     it cannot; for anything a link cannot set up (a lesson, a book, a
+     ranked run, zen) it is not there. */
+  const testOffer = (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
+  const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
   /* Send to a friend ("beat my run", release 35, R9): signed in, in a
      build with accounts, for a run of a public text. It stays hidden
      until the run's link is built and found to be one (revealSendRun). */
@@ -5097,6 +5111,7 @@ function renderResults(r) {
       <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
       <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
         ${shareBtn}
+        ${shareTestBtn}
         ${sendBtn}
         ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
         ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
@@ -5238,6 +5253,14 @@ function renderResults(r) {
      the fragment-bearing one a promise later. A failed run has no
      button, and wireResultShare(null) only clears the previous run's
      local card. */
+  const shareTest = document.getElementById("tt-share-test");
+  /* Share this test (release 45): its sheet gives focus back to More as
+     it closes; a test of your own text opens none, and focus goes back
+     to More at once, since the menu that held the row has closed. */
+  if (shareTest) shareTest.addEventListener("click", () => {
+    const more = document.getElementById("tt-card-more");
+    shareThisTest(pinTarget(), more).then((ok) => { if (!ok && more && more.isConnected) more.focus({ preventScroll: true }); });
+  });
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs }).then(() => {
     /* A run that may be kept for a short link is a run of a public text,
        the one kind a friend can be sent (lib/og/short-run.js). */
@@ -6221,6 +6244,8 @@ window.addEventListener("pagehide", flushStarted);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushStarted(); });
 /* Put the current test in the address, and nothing left over. */
 function rewriteAddress() {
+  /* A choice: a test link's line goes with the link (pages/test-link.js). */
+  syncTestLink({ choice: true });
   [...params.keys()].forEach((k) => params.delete(k));
   try { history.replaceState(history.state, "", addressFor()); } catch {}
   new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
@@ -6516,6 +6541,7 @@ if (sheet) {
 }
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
 try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
+try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
 
 /* ── More (decision 17) ────────────────────────────────────────────
    A menu button: Enter, Space or Down opens it on the first item, Up
@@ -6955,6 +6981,9 @@ modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail
 
 async function boot() {
   flushStarted();
+  /* A test link's line goes once its run is over (pages/test-link.js). */
+  syncTestLink();
+  params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
   if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }

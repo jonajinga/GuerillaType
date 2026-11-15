@@ -1,0 +1,404 @@
+#!/usr/bin/env node
+/* check-shared-test: release 45, shared test links (TODO.md, item 45;
+   plans/boards.md, release 45; engine/shared-test.js, pages/test-link.js,
+   the head's early script in partials/practice/early-data.njk and the
+   line in partials/practice/typing-shell.njk).
+
+   Node:
+     A. The link round-trips the setup: a timed, word or quote test, from
+        the practice page or the home page, becomes /practice/ with its
+        mode, length, word list, punctuation, numbers and modifiers and
+        shared=1, and reads back as the same setup; nothing else in the
+        address travels (no #, no id of a quote, no rules).
+     B. Refused for a person's own words: one of your texts, a chapter of
+        one, one of your word lists, or a modifier that mixes one in;
+        with a plain message that says what to do instead. A link that
+        names one anyway reads as refused.
+     C. Only a test anyone can take the same way: never a lesson, a
+        drill, a book, a challenge, a ranked run, a duel, dictation,
+        endurance, zen, adaptive practice, Training, or a quote from your
+        favorites or a collection.
+     D. Never the rules: the practice settings a run's link carries for
+        its replay (share/codec.js) are not in a test's link.
+     E. The head's early script reads a link as the module does: marks
+        the page "test" or "refused", and a refused link loses its query
+        before anything else reads it.
+     F. The sources: Share this test under Share in the card's More menu;
+        the line above the text with its two sentences and Pin (the
+        Lucide pin); the share sheet's note for a test; test-link.js
+        writes no setting; and the sentences this gate pins.
+     G. With a build in _site: the typing page carries the line, hidden
+        until a link opens it.
+   Browser (BASE_URL), signed out, at 1440 and 390 px:
+     H. Opening a test link sets up its test (the words, the word list,
+        punctuation), shows the line above the text from the first paint
+        (the text does not move), and offers Pin, 44 px.
+     I. Its run is typed, and the visitor's stored settings, preferences
+        and last test are as they were before; at the next test the line
+        goes and the address loses shared=1; the visitor's own test is
+        still theirs on /practice/.
+     J. Pin in the line pins the test, without the mark that it was
+        shared.
+     K. Share this test, under Share on the card: the share sheet, named
+        Share this test, with the link to the setup and the note; the
+        link opens the same setup.
+     L. A test of your own text: Share this test says why it cannot, and
+        opens no sheet. A link that names someone's own text opens the
+        visitor's usual test and says why.
+     M. No page error, and nothing asks the account service.
+
+   Usage: node scripts/check-shared-test.mjs
+          BASE_URL=http://127.0.0.1:8765 node scripts/check-shared-test.mjs */
+
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import {
+  sharedTestAddress, readSharedTest, setupOf, namesOwnWords, shareTextFor, REFUSED_MESSAGE, SETUP_PARAMS, SHARED_PARAM,
+} from "../src/assets/js/engine/shared-test.js";
+import { PREF_BITS } from "../src/assets/js/share/codec.js";
+import { pageSource } from "./lib/page-source.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const B = process.env.BASE_URL || "";
+const SITE = path.join(ROOT, "_site");
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${ok || !x ? "" : "  -- " + String(x).slice(0, 600)}`);
+  ok ? pass++ : fail++;
+};
+const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------------------------------------------------------------- A */
+console.log("## A. The link round-trips the setup");
+const TESTS = [
+  ["/practice/?mode=time&duration=30&lang=en-1k&punctuation=1&numbers=0", { mode: "time", duration: "30", lang: "en-1k", punctuation: "1", numbers: "0" }],
+  ["/practice/?mode=words&words=50&lang=en-5k&punctuation=0&numbers=1&mods=backward.mirror", { mode: "words", words: "50", lang: "en-5k", punctuation: "0", numbers: "1", mods: "backward.mirror" }],
+  ["/practice/?mode=time&duration=120&lang=es-1k&punctuation=0&numbers=0&mods=mixed_en-1k_es-1k", { mode: "time", duration: "120", lang: "es-1k", punctuation: "0", numbers: "0", mods: "mixed_en-1k_es-1k" }],
+  ["/practice/?mode=quote&quote=long", { mode: "quote", quote: "long" }],
+  ["/practice/?mode=quote&quote=daily", { mode: "quote", quote: "daily" }],
+  ["/?mode=words&words=25&lang=en-1k&punctuation=0&numbers=0", { mode: "words", words: "25", lang: "en-1k", punctuation: "0", numbers: "0" }],
+];
+const trips = TESTS.map(([addr, want]) => {
+  const r = sharedTestAddress(addr);
+  const back = r.ok ? readSharedTest(r.address) : null;
+  return { addr, r, back, want, ok: r.ok && back && same(back.setup, want) && same(setupOf(addr), want) };
+});
+chk(trips.every((t) => t.ok), "a timed, word or quote test becomes a link that reads back as the same setup", trips.filter((t) => !t.ok).map((t) => `${t.addr}: ${JSON.stringify(t.r)} -> ${JSON.stringify(t.back)}`).join(" | "));
+chk(trips.every((t) => t.r.address.startsWith("/practice/?") && t.r.address.endsWith(`&${SHARED_PARAM}=1`)), "each opens the practice page, with shared=1 after the setup", trips.map((t) => t.r.address).join(" | "));
+const twice = trips.map((t) => sharedTestAddress(t.r.address));
+chk(trips.every((t, i) => twice[i].ok && twice[i].address === t.r.address), "a test link shared again is the same link");
+const extra = sharedTestAddress("/practice/?mode=time&duration=60&lang=en-1k&punctuation=0&numbers=0&from=quote&at=12&utm_source=x#t=secret");
+chk(extra.ok && extra.address === "/practice/?mode=time&duration=60&lang=en-1k&punctuation=0&numbers=0&shared=1", "nothing else in the address travels: no #, no place in a text, nothing unknown", extra.address);
+const keys = new Set(SETUP_PARAMS.concat(SHARED_PARAM));
+chk(trips.every((t) => [...new URLSearchParams(t.r.address.split("?")[1]).keys()].every((k) => keys.has(k))), "only the setup's names are in a link", [...keys].join(","));
+const bad = sharedTestAddress("/practice/?mode=time&duration=30<script>&lang=EN%20secret&punctuation=2&numbers=0");
+chk(bad.ok && bad.address === "/practice/?mode=time&numbers=0&shared=1", "a value that is not one the bar writes is left out", bad.address);
+chk(shareTextFor("Timed test, 30 seconds, English 1k") === "A typing test to try: Timed test, 30 seconds, English 1k." && shareTextFor("") === "A typing test to try.", "the words sent with it are the test's name and nothing typed", shareTextFor("Timed test, 30 seconds, English 1k"));
+
+/* ---------------------------------------------------------------- B */
+console.log("\n## B. Refused for a person's own text or word list");
+const OWN = [
+  "/practice/?custom=t_1",
+  "/practice/?mode=custom&custom=c_multi&seg=2",
+  "/practice/?book=custom:t_1&ch=0&page=0",
+  "/practice/?mode=words&words=25&lang=own-ab12cd34&punctuation=0&numbers=0",
+  "/practice/?mode=time&duration=30&lang=en-1k&mods=mixed_en-1k_own-ab12cd34",
+];
+const ownR = OWN.map((a) => [a, sharedTestAddress(a)]);
+chk(ownR.every(([, r]) => !r.ok && r.why === "own"), "a text of yours, a chapter of one, a word list of yours, or one mixed in by a modifier is refused", ownR.filter(([, r]) => r.ok || r.why !== "own").map(([a, r]) => `${a}: ${JSON.stringify(r)}`).join(" | "));
+chk(OWN.every((a) => namesOwnWords(new URL(a, "https://x.invalid").searchParams)), "each is known as a person's own words");
+chk(OWN.every((a) => same(readSharedTest(a + "&shared=1"), { refused: true })), "a link that names one anyway reads as refused");
+chk(/^A test of your own text or word list cannot be shared this way\. To share the run, use Share\.$/.test(REFUSED_MESSAGE) && !/custom text|session|caret/i.test(REFUSED_MESSAGE), "the message says what happened and what to do instead, in the site's words", REFUSED_MESSAGE);
+
+/* ---------------------------------------------------------------- C */
+console.log("\n## C. Only a test anyone can take the same way");
+const NONE = [
+  "/practice/?lesson=12", "/practice/?drill=home-row", "/practice/?book=pinocchio&ch=3&page=2", "/practice/?challenge=no-backspace",
+  "/practice/?ranked=time-15", "/practice/?duel=abc", "/practice/?mode=time&duration=60&dictation=1", "/practice/?mode=time&duration=600&endurance=1",
+  "/practice/?mode=zen", "/practice/?mode=adaptive", "/practice/?mode=letters&lang=ar-1k", "/practice/?mode=quote&quote=favorites",
+  "/practice/?mode=quote&collection=c_ab12cd", "/practice/?mode=quote&quote=id&qid=q-thousand-miles", "/practice/?mode=poem&pid=p-blake-tyger",
+  "/practice/race/?mode=ghost", "/stats/", "https://example.com/practice/?mode=time", "//example.com/practice/?mode=time",
+];
+const noneR = NONE.map((a) => [a, sharedTestAddress(a)]);
+chk(noneR.every(([, r]) => !r.ok && r.why === "none"), "never a lesson, drill, book, challenge, ranked run, duel, dictation, endurance, zen, adaptive practice, Training, a quote of your own choosing, or another page", noneR.filter(([, r]) => r.ok || r.why !== "none").map(([a, r]) => `${a}: ${JSON.stringify(r)}`).join(" | "));
+chk(readSharedTest("/practice/?mode=time&duration=30") === null && readSharedTest("/practice/?lesson=1&shared=1") === null, "an address without shared=1, or one a link cannot set up, is not a test link");
+
+/* ---------------------------------------------------------------- D */
+console.log("\n## D. Never the rules");
+const ruleNames = PREF_BITS.map(([k]) => k);
+const withRules = sharedTestAddress("/practice/?mode=time&duration=30&lang=en-1k&punctuation=0&numbers=0&o=127&stopOnError=letter&forgiveErrors=1&difficulty=master");
+chk(withRules.ok && !/[?&](o|stopOnError|forgiveErrors|difficulty)=/.test(withRules.address) && ruleNames.every((k) => !withRules.address.includes(k)), "the practice settings a run's link carries for its replay never go in a test's link", withRules.address);
+chk(!SETUP_PARAMS.some((k) => ruleNames.includes(k) || k === "o"), "and the setup's names hold none of them");
+
+/* ---------------------------------------------------------------- E */
+console.log("\n## E. The head's early script");
+const early = read("src/_includes/partials/practice/early-data.njk");
+const scripts = [...early.matchAll(/<script>\{% minscript %\}([\s\S]*?)\{% endminscript %\}<\/script>/g)].map((m) => m[1]);
+const linkScript = scripts.find((s) => /q\.get\("shared"\)/.test(s));
+const dataScriptAt = early.indexOf("pend = window.__ttPend");
+chk(!!linkScript && early.indexOf(linkScript) < dataScriptAt, "the head reads a test link before it asks for any data", !!linkScript);
+const runEarly = (address) => {
+  const u = new URL(address, "https://gate.invalid");
+  const out = { attr: null, replaced: null };
+  const ctx = {
+    URLSearchParams,
+    location: { search: u.search, pathname: u.pathname },
+    history: { state: null, replaceState: (_s, _t, to) => { out.replaced = to; } },
+    document: { documentElement: { setAttribute: (k, v) => { if (k === "data-test-link") out.attr = v; } } },
+  };
+  vm.runInNewContext(linkScript || "", ctx);
+  return out;
+};
+const EARLY = [
+  ...TESTS.map(([a]) => sharedTestAddress(a).address),
+  ...OWN.map((a) => a + "&shared=1"),
+  ...NONE.filter((a) => a.startsWith("/practice/?")).map((a) => a + "&shared=1"),
+  "/practice/?mode=time&duration=30",
+];
+const disagree = EARLY.filter((a) => {
+  const e = runEarly(a);
+  const m = readSharedTest(new URL(a, "https://gate.invalid").search);
+  const want = m === null ? null : m.refused ? "refused" : "test";
+  if (e.attr !== want) return true;
+  if (want === "refused") return e.replaced !== new URL(a, "https://gate.invalid").pathname;
+  return e.replaced !== null;
+});
+chk(linkScript && disagree.length === 0, "it marks each address as the module reads it, and a refused link loses its query", disagree.map((a) => `${a}: ${JSON.stringify(runEarly(a))}`).join(" | "));
+
+/* ---------------------------------------------------------------- F */
+console.log("\n## F. The sources");
+const boot = read("src/assets/js/pages/practice-boot.js");
+const menuAt = boot.indexOf("${shareBtn}");
+chk(menuAt > 0 && boot.indexOf("${shareTestBtn}") > menuAt && boot.indexOf("${shareTestBtn}") < boot.indexOf("${sendBtn}", menuAt), "Share this test sits under Share in the card's More menu");
+chk(/menuItem\(ICONS\.link, "Share this test", "button", `id="tt-share-test" type="button"`\)/.test(boot) && /testLinkOffer\(pinTarget\(\)\)/.test(boot), "an item of the menu, offered by the test as Pin keeps it");
+chk(/function rewriteAddress\(\) \{\n  \/\*[^\n]*\*\/\n  syncTestLink\(\{ choice: true \}\);/.test(boot) && /function handleFinish\(result\) \{\n  flushStarted\(\);\n  testLinkRunEnded\(\);/.test(boot), "the line goes at a choice in the bar, or after its run");
+const shell = pageSource("src/_includes/partials/practice/typing-shell.njk").replace(/\r\n/g, "\n");
+const line = (shell.match(/<div class="tt-test-link" id="tt-test-link">[\s\S]*?<\/div>/) || [""])[0];
+chk(/data-for="test">A shared test\. Your own settings stay as they are\.<\/p>/.test(line) && /data-for="refused">That link named someone's own text or word list, which cannot be shared\. This is your usual test\.<\/p>/.test(line), "the line's two sentences", line);
+chk(/<button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false" data-for="test">\{% inlineSvg "pin" %\}<span>Pin<\/span><\/button>/.test(line), "and Pin, a button with the Lucide pin and its name");
+chk(shell.indexOf('id="tt-test-link"') > 0 && shell.indexOf('id="tt-test-link"') < shell.indexOf('id="tt-stage"'), "above the text");
+const css = read("src/assets/css/partials/components/typing-surface.css");
+chk(/\.tt-test-link\{display:none\}/.test(css) && /html\[data-test-link="test"\] \.tt-test-link,\nhtml\[data-test-link="refused"\] \.tt-test-link\{/.test(css) && /min-height:44px;min-width:44px/.test(css), "shown only by the head's mark, with a 44 px Pin");
+const tl = read("src/assets/js/pages/test-link.js");
+chk(!/updateActive|writePreference|setItem\(|saveProfiles|p\.settings|p\.preferences/.test(tl), "test-link.js writes no setting, no preference and nothing in storage");
+chk(/togglePin\(safe\(\)\)/.test(tl) && /pinnedAt\(t\.url\)/.test(tl), "its Pin is release 43's");
+const share = read("src/assets/js/share/share.js");
+chk(/const isTest = c\.kind === "test";/.test(share) && /runNote\.hidden = isTest \? false :/.test(share), "the share sheet shows the test's note for a test");
+const PINNED = [
+  ["src/assets/js/share/share.js", "The link holds the test's setup and nothing about you or this run."],
+  ["src/assets/js/engine/shared-test.js", "A test of your own text or word list cannot be shared this way. To share the run, use Share."],
+  ["src/_includes/partials/practice/typing-shell.njk", "A shared test. Your own settings stay as they are."],
+  ["src/_includes/partials/practice/typing-shell.njk", "That link named someone's own text or word list, which cannot be shared. This is your usual test."],
+  ["src/_includes/partials/guide/sharing-a-run.md", "**Share this test**, under Share on a results card, sends a link to the test as you set it up"],
+];
+const lost = PINNED.filter(([f, s]) => !read(f).includes(s));
+chk(lost.length === 0, "the sentences this gate pins are where they were", lost.map(([f, s]) => `${f}: ${s}`).join(" | "));
+
+/* ---------------------------------------------------------------- G */
+console.log("\n## G. The build");
+const built = (p) => { try { return fs.readFileSync(path.join(SITE, p), "utf8"); } catch { return null; } };
+const prHtml = built("practice/index.html");
+if (prHtml) {
+  chk(/id="?tt-test-link"?/.test(prHtml) && /id="?tt-test-link-pin"?/.test(prHtml), "the typing page has the line and its Pin");
+  chk(/q\.get\("shared"\)/.test(prHtml) && prHtml.search(/q\.get\("shared"\)/) < prHtml.search(/global\.css/), "and the head reads a link before the stylesheet");
+  const home = built("index.html") || "";
+  chk(/id="?tt-test-link"?/.test(home), "so does the home page");
+} else {
+  console.log("  (no build in _site: G is skipped)");
+}
+
+/* ---------------------------------------------------------------- browser */
+if (B) {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const { storeDefault } = await import("./lib/stored-profile.mjs");
+  const { openCardMore } = await import("./lib/test-bar.mjs");
+  const tag = ((built("settings/index.html") || "").match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0] || "";
+  const val = (tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean);
+  const API = val ? new URL(val).origin : null;
+  const browser = await chromium.launch();
+  const errors = [];
+  const api = [];
+  const fresh = async (width, height) => {
+    const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 500)));
+    p.on("request", (r) => { try { if (API && new URL(r.url()).origin === API) api.push(r.url()); } catch {} });
+    return p;
+  };
+  const profileOf = (p) => p.evaluate(() => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+    let id = null;
+    try { id = JSON.parse(localStorage.getItem("tt:active-profile")); } catch {}
+    return ps.find((x) => x && x.id === id) || ps[0] || null;
+  });
+  /* What a visitor keeps: their settings, their preferences, and the
+     test they chose last (tt:first-test: the mode and length, the list,
+     punctuation and numbers). */
+  const kept = async (p) => {
+    const prof = await profileOf(p);
+    const ft = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:first-test") || "null"); } catch { return null; } });
+    return { settings: (prof && prof.settings) || {}, preferences: (prof && prof.preferences) || {}, test: ft ? { m: ft.m, d: ft.d, w: ft.w, q: ft.q, l: ft.l, p: ft.p, n: ft.n, mo: ft.mo } : null };
+  };
+  const diff = (a, b) => {
+    const out = [];
+    for (const part of ["settings", "preferences", "test"]) {
+      const x = a[part] || {}, y = b[part] || {};
+      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) out.push(`${part}.${k}: ${JSON.stringify(x[k])} -> ${JSON.stringify(y[k])}`);
+    }
+    return out;
+  };
+  const toastText = (p) => p.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
+  const typeRun = async (p) => {
+    await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+    await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test((document.getElementById("tt-hint") || {}).textContent || ""), null, { timeout: 15000 });
+    await p.click(".tt-stage").catch(() => {});
+    const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    await p.keyboard.type(t, { delay: 40 });
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+    return t;
+  };
+  const LINK = "/practice/?mode=words&words=10&lang=en-5k&punctuation=1&numbers=0&shared=1";
+  const PLAIN = LINK.replace("&shared=1", "");
+
+  try {
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      console.log(`\n## H. A test link, opened (${w} px)`);
+      const p = await fresh(w, h);
+      /* The visitor's own settings first: English 1k, without
+         punctuation or numbers, and a 15-second test as the one they
+         chose last. Then a run of their own (ten words), so whatever a
+         first run writes is written before the link is opened. */
+      await p.goto(B + "/practice/?mode=words&words=10&lang=en-1k&punctuation=0&numbers=0", { waitUntil: "load" });
+      await p.waitForSelector(".tt-char", { timeout: 15000 });
+      await storeDefault(p);
+      await p.evaluate(() => {
+        const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+        for (const x of ps) { x.settings = { ...(x.settings || {}), language: "en-1k", punctuation: false, numbers: false }; }
+        localStorage.setItem("tt:profiles", JSON.stringify(ps));
+        localStorage.setItem("tt:first-test", JSON.stringify({ m: "time", d: 15, l: "en-1k", p: 0, n: 0, c: "line", t: 0, k: 0 }));
+      });
+      await p.reload({ waitUntil: "load" });
+      await typeRun(p).catch(() => {});
+      const before = await kept(p);
+
+      /* The text's place in the first paint, and after the page settles. */
+      await p.addInitScript(() => {
+        window.__ttTops = [];
+        const look = () => { const t = document.getElementById("tt-text"); if (t) window.__ttTops.push(Math.round(t.getBoundingClientRect().top)); };
+        document.addEventListener("DOMContentLoaded", look);
+        requestAnimationFrame(function f() { look(); if (window.__ttTops.length < 3) requestAnimationFrame(f); });
+      });
+      await p.goto(B + LINK, { waitUntil: "load" });
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      await p.waitForTimeout(800);
+      const opened = await p.evaluate(() => {
+        const box = document.getElementById("tt-test-link");
+        const pin = document.getElementById("tt-test-link-pin");
+        const text = document.getElementById("tt-text");
+        const shownP = [...box.querySelectorAll("p")].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim());
+        const pr = pin.getBoundingClientRect();
+        return {
+          mark: document.documentElement.getAttribute("data-test-link"),
+          shown: box.getClientRects().length > 0,
+          above: box.getBoundingClientRect().bottom <= text.getBoundingClientRect().top + 1,
+          words: shownP,
+          pin: { shown: pin.getClientRects().length > 0, w: Math.round(pr.width), h: Math.round(pr.height), pressed: pin.getAttribute("aria-pressed") },
+          small: [...box.querySelectorAll("*")].filter((e) => e.getClientRects().length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length,
+          tops: window.__ttTops.concat(Math.round(text.getBoundingClientRect().top)),
+          target: window.__tt && window.__tt.target,
+          list: document.getElementById("tt-wordlist").value,
+          punct: document.getElementById("tt-punct").getAttribute("aria-checked"),
+          address: location.pathname + location.search,
+        };
+      });
+      chk(opened.mark === "test" && opened.shown && opened.above && same(opened.words, ["A shared test. Your own settings stay as they are."]), `the line is above the text: "A shared test. Your own settings stay as they are."`, JSON.stringify(opened));
+      chk(opened.pin.shown && opened.pin.w >= 44 && opened.pin.h >= 44 && opened.pin.pressed === "false" && opened.small === 0, "with Pin, 44 px, and no text under 12 px", JSON.stringify(opened.pin));
+      chk(opened.tops.length >= 2 && new Set(opened.tops).size === 1, "the text does not move: the line is there from the first paint", JSON.stringify(opened.tops));
+      chk(String(opened.target || "").split(" ").length === 10 && opened.list === "en-5k" && opened.punct === "true", "the link's test is set up: ten words of English 5k, with punctuation", JSON.stringify({ target: opened.target, list: opened.list, punct: opened.punct }));
+
+      console.log(`\n## I. One run, and the visitor's settings alone (${w} px)`);
+      await typeRun(p);
+      const after = await kept(p);
+      const changed = diff(before, after);
+      chk(changed.length === 0, "after its run, the visitor's settings, preferences and last test are as they were", changed.join(" | "));
+      chk(await p.evaluate(() => document.documentElement.getAttribute("data-test-link") === "test"), "the line stays with the card, so Pin is still there");
+      await p.evaluate(() => window.ttRestart && window.ttRestart());
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      const next = await p.evaluate(() => ({ mark: document.documentElement.getAttribute("data-test-link"), shown: document.getElementById("tt-test-link").getClientRects().length > 0, address: location.pathname + location.search }));
+      chk(next.mark === null && !next.shown && next.address === PLAIN, "at the next test the line goes, and the address loses shared=1", JSON.stringify(next));
+      chk(diff(before, await kept(p)).length === 0, "and still nothing of the visitor's has changed", diff(before, await kept(p)).join(" | "));
+      await p.goto(B + "/practice/", { waitUntil: "load" });
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      const own = await p.evaluate(() => ({ mode: document.getElementById("tt-mode-bar").getAttribute("data-mode"), list: document.getElementById("tt-wordlist").value, punct: document.getElementById("tt-punct").getAttribute("aria-checked"), mark: document.documentElement.getAttribute("data-test-link") }));
+      chk(own.mode === "time" && own.list === "en-1k" && own.punct === "false" && own.mark === null, "the visitor's own test is theirs on /practice/", JSON.stringify(own));
+
+      if (w === 1440) {
+        console.log("\n## J. Pin in the line");
+        await p.goto(B + LINK, { waitUntil: "load" });
+        await p.waitForSelector("#tt-test-link-pin", { state: "visible", timeout: 15000 });
+        await p.click("#tt-test-link-pin");
+        const pins = Object.values((await profileOf(p)).pins || {}).filter((r) => r && !r.deleted);
+        chk(pins.length === 1 && pins[0].url === PLAIN && pins[0].kind === "test", "it pins the test, without the mark that it was shared", JSON.stringify(pins));
+        chk((await p.getAttribute("#tt-test-link-pin", "aria-pressed")) === "true" && /^Pinned\./.test(await toastText(p)), "Pin is pressed then, and the page says so", await toastText(p));
+
+        console.log("\n## K. Share this test");
+        await p.goto(B + "/practice/?mode=words&words=10&lang=en-1k&punctuation=0&numbers=1", { waitUntil: "load" });
+        const typedAt = await p.evaluate(() => location.pathname + location.search);
+        await typeRun(p);
+        await openCardMore(p);
+        const rows = await p.evaluate(() => [...document.querySelectorAll("#tt-card-menu .more-menu__item")].filter((i) => i.getClientRects().length).map((i) => [i.id, i.textContent.trim(), Math.round(i.getBoundingClientRect().height)]));
+        const at = rows.findIndex((r) => r[0] === "tt-share");
+        chk(at >= 0 && rows[at + 1] && rows[at + 1][0] === "tt-share-test" && rows[at + 1][1] === "Share this test" && rows[at + 1][2] >= 44, "the card's More holds Share this test, under Share, 44 px", JSON.stringify(rows));
+        await p.click("#tt-share-test");
+        await p.waitForSelector("dialog.share-sheet[open]", { timeout: 5000 });
+        const sheet = await p.evaluate(() => {
+          const d = document.querySelector("dialog.share-sheet");
+          const tg = d.querySelector('[data-share-target="telegram"]');
+          const url = tg ? new URL(tg.getAttribute("href")).searchParams.get("url") : "";
+          const note = d.querySelector("[data-share-run-note]");
+          return { heading: d.querySelector("[data-share-heading]").textContent, url, note: note && !note.hidden ? note.textContent : "", preview: d.querySelector("[data-share-preview]").textContent };
+        });
+        const expect = sharedTestAddress(typedAt);
+        chk(sheet.heading === "Share this test" && expect.ok && sheet.url === new URL(expect.address, B).href, "it opens the share sheet, named Share this test, with the link to the setup", JSON.stringify({ sheet, expect }));
+        chk(sheet.note === "The link holds the test's setup and nothing about you or this run." && /^A typing test to try: /.test(sheet.preview) && !/#/.test(sheet.url), "with the note, the test's name, and nothing after a #", JSON.stringify(sheet));
+        await p.keyboard.press("Escape");
+        const q = await fresh(1440, 900);
+        await q.goto(sheet.url, { waitUntil: "load" });
+        await q.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+        const got = await q.evaluate(() => ({ mark: document.documentElement.getAttribute("data-test-link"), address: location.pathname + location.search }));
+        chk(got.mark === "test" && same(setupOf(got.address), setupOf(typedAt)), "the link opens the same setup, for someone else", JSON.stringify({ got, typedAt }));
+        await q.context().close();
+
+        console.log("\n## L. Your own text");
+        await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+        await p.evaluate(() => localStorage.setItem("tt:custom-texts", JSON.stringify([{ id: "c_gate", title: "Gate text", createdAt: new Date().toISOString(), bytes: 40, segCount: 1, lastSeg: 0, segments: ["one two three four five six"], meta: null }])));
+        await p.goto(B + "/practice/?mode=custom&custom=c_gate&seg=0", { waitUntil: "load" });
+        await typeRun(p);
+        await openCardMore(p);
+        chk(await p.isVisible("#tt-share-test"), "Share this test is there for a test of your own text");
+        await p.click("#tt-share-test");
+        await p.waitForTimeout(400);
+        const refusedSheet = await p.evaluate(() => { const d = document.querySelector("dialog.share-sheet"); return !!d && d.open; });
+        chk(!refusedSheet && (await toastText(p)) === REFUSED_MESSAGE, "and says why it cannot, opening no sheet", await toastText(p));
+        await p.goto(B + "/practice/?mode=custom&custom=c_gate&seg=0&shared=1", { waitUntil: "load" });
+        await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+        const refused = await p.evaluate(() => ({ mark: document.documentElement.getAttribute("data-test-link"), address: location.pathname + location.search, words: [...document.querySelectorAll("#tt-test-link p")].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim().replace(/’/g, "'")), pin: document.getElementById("tt-test-link-pin").getClientRects().length > 0, text: (window.__tt && window.__tt.target) || "" }));
+        chk(refused.mark === "refused" && refused.address === "/practice/" && !/one two three four five six/.test(refused.text) && !refused.pin, "a link that names someone's own text opens the visitor's usual test", JSON.stringify(refused));
+        chk(same(refused.words, ["That link named someone's own text or word list, which cannot be shared. This is your usual test."]), "and says why", JSON.stringify(refused.words));
+      }
+      await p.context().close();
+    }
+
+    console.log("\n## M. Quiet");
+    chk(errors.length === 0, "no page error", errors.slice(0, 3).join(" | "));
+    chk(api.length === 0, "nothing asks the account service", api.slice(0, 3).join(" | "));
+  } finally {
+    await browser.close();
+  }
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

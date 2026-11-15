@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 45: shared test links (2026-11-15)
+
+Built, not yet live, on release 43 (Pinned). The owner's answer on the board for releases 42 to 45 (15 November 2026): Share this test sits under Share, and a test link opens with one line above the text, with Pin (Q6, A).
+
+- Share this test, in the results card's More menu under Share: the share sheet, named Share this test, with a link to the test as it is set up (a timed, word or quote test, with its length, word list, punctuation, numbers and modifiers) and a note that the link holds the setup and nothing about you or the run. No account, and nothing sent to this site.
+- Opening a test link sets that test up and stores nothing: the visitor's own test, word list, extras, modifiers and test rules stay as they were. One line above the text says "A shared test. Your own settings stay as they are.", with Pin; it is in the first paint, so the text never moves. It goes at the next test after the link's run, or at the first choice in the bar, and the address loses shared=1.
+- Never the rules: a link must not switch on somebody's assists (1 November 2026), so the practice settings a run's link carries for its replay are not in a test's link.
+- A test of your own text or word list (or a modifier that mixes one in) cannot be shared: Share this test says so and what to do instead. A link that names one anyway opens the visitor's usual test, and the line says why.
+- Zen, adaptive practice, Training, a quote from your favorites or a collection, lessons, drills, books, challenges, ranked runs and duels have no Share this test: each follows the person who types it, or has its own page to share.
+- The guide's Sharing a run says what a test link holds. New gate npm run shared-test (scripts/check-shared-test.mjs); check-results-card, check-screen-reader and check-practice-followups follow the card's new row.
+
 ## Release 43: Pinned (2026-11-15)
 
 Built, not yet live. The owner's answers on the board for releases 42 to 45 (15 November 2026): Recent on for everyone, after the pins, with a dashed edge; Pin in the test's More menu.

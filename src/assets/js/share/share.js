@@ -245,6 +245,9 @@ const RUN_NOTE = {
   shortMade: (until) => `This link opens a copy of the run kept on this site${until ? ` until ${until}` : " for a year"}. Anyone with the link can open it. It holds no account and no address.`,
   shortShared: "This link opens a copy of the run kept on this site for up to a year. Anyone with the link can open it. It holds no account and no address.",
 };
+/* Share this test (release 45; pages/test-link.js): the link is the
+   test's address, with nothing of the run or of the person in it. */
+export const TEST_NOTE = "The link holds the test's setup and nothing about you or this run.";
 
 /* "November 1, 2027". */
 function dayLabel(ms) {
@@ -298,6 +301,7 @@ function paintLinkInfo() {
   if (!sheetEl || !ctx) return;
   const c = ctx;
   const isRun = c.kind === "result";
+  const isTest = c.kind === "test";
   const line = sheetEl.querySelector("[data-share-link]");
   const runNote = sheetEl.querySelector("[data-share-run-note]");
   const shortBox = sheetEl.querySelector("[data-share-short]");
@@ -312,8 +316,8 @@ function paintLinkInfo() {
   /* While a short link is being asked for, neither note: the answer
      decides which one is true. */
   const pending = c.shorten && !short && !c.settled;
-  runNote.textContent = c.shorten || c.deleted ? RUN_NOTE.public : RUN_NOTE.plain;
-  runNote.hidden = !isRun || !!short || pending;
+  runNote.textContent = isTest ? TEST_NOTE : c.shorten || c.deleted ? RUN_NOTE.public : RUN_NOTE.plain;
+  runNote.hidden = isTest ? false : !isRun || !!short || pending;
   sheetEl.dataset.link = short ? "short" : (pending ? "pending" : "long");
   paintGrid();
 }
