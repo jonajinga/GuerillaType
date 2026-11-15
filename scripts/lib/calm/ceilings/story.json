@@ -7,6 +7,6 @@
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 97, "first": 15, "screens": 3.3, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 96, "first": 16, "screens": 2.4 }
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 100, "first": 16, "screens": 2.4 }
   }
 }

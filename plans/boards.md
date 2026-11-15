@@ -298,4 +298,6 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - A shelf's covers: /shelves/mysteries/ screens 21.6 to 22.3 at 390.
 - Training on Learn: /menu/learn/ words 19 to 20 and first-screen controls 12 to 13 at 390.
 - A typing page shows its footer only after a run (the owner's scroll fix), so its pages measure lower; nothing was raised for it.
+- Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
+- "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
