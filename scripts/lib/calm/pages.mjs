@@ -111,10 +111,15 @@ export const PAGES = [
   /* The account's pages under You (plans/quiet.md, the profiles board). */
   { slug: "you-account", url: "/you/account/", builds: ON },
   { slug: "you-passkeys", url: "/you/account/passkeys/", builds: ON },
+  /* Friends opens on the friends feed, and its three lists are on People,
+     one level down (release 39, plans/boards.md, F1). */
   { slug: "you-friends", url: "/you/friends/", builds: ON },
+  { slug: "you-friends-people", url: "/you/friends/people/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },
+  /* Friend groups, under Compete (release 39, plans/boards.md, F7). */
+  { slug: "groups", url: "/groups/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

@@ -549,7 +549,7 @@ function paintPeople(handle) {
       const api = await import("../net/social-api.js");
       await api.blockHandle(handle);
       $("u-follow").hidden = true;
-      note.textContent = `${handle} is blocked. Unblock them on your Friends page.`;
+      note.textContent = `${handle} is blocked. Unblock them under You → Friends → People.`;
     } catch (e) {
       note.textContent = e && e.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
     }

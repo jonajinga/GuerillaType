@@ -303,7 +303,7 @@ const sections = [
              shown and one Sign in row stands for them (partials/you/
              header.njk; components/social.css, html[data-signed-in]). */
           ...(ACCOUNTS ? [
-            { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends follow following followers block blocked handle" },
+            { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends feed share follow following followers people block blocked handle" },
             { label: "Your public page", href: "/you/page/", keywords: "public page public profile show a public profile share pinned achievements favorites" },
             { label: "Account", href: "/you/account/", note: "account", pageBreak: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),

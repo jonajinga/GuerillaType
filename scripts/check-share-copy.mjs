@@ -308,12 +308,29 @@ const MUST = [
   ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
   ["/privacy/", "Your inbox names the sender only if you are friends; anyone else shows as Someone.", "on"],
   ["/privacy/", "Race notices are on until you turn them off on the Inbox page.", "on"],
-  ["/privacy/", "Duels, runs from friends and reactions are off until you turn them on on the Inbox page, and only friends can send them.", "on"],
-  ["/privacy/", "One account can send at most 20 notices a day", "on"],
+  ["/privacy/", "Duels, runs from friends, reactions and phrases are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them.", "on"],
+  ["/privacy/", "One account can send at most 20 notices and group invitations a day", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
   ["/privacy/", "The inbox's Tell, Send to a friend and a duel send a run only when you use them", "on"],
   ["/you/inbox/", "A notice is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
+  /* The friends feed and groups (release 39; plans/boards.md, F2, F3,
+     F7 and F8): sharing is off until turned on, what an event carries,
+     who sees it, that turning a switch off deletes, and how long each
+     thing is kept. Accounts-on only: check-inbox holds that the page
+     without accounts says nothing of groups or a feed. */
+  ["/privacy/", "Nothing of yours is shared until you turn on Share with friends there; it is off until you do.", "on"],
+  ["/privacy/", "your browser sends the account service the speed and the kind of test, which book of the library it was, or which of the site's achievements, and never the text you typed.", "on"],
+  ["/privacy/", "Only your friends see it, and never anyone you have blocked or who has blocked you.", "on"],
+  ["/privacy/", "Turning Share with friends off deletes everything you shared, and turning a kind off deletes what it shared.", "on"],
+  ["/privacy/", "An item in the friends feed is deleted 14 days after it was made, or as soon as you turn off Share with friends or its kind.", "on"],
+  ["/privacy/", "your friends see a personal best, a book finished or an achievement only after you turn on Share with friends", "on"],
+  ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all.", "on"],
+  ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
+  ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
+  ["/you/friends/", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared.", "on"],
+  ["/you/friends/", "Each item is deleted after 14 days.", "on"],
+  ["/guide/", "Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go.", "on"],
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */

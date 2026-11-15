@@ -61,6 +61,10 @@ if (document.querySelector('meta[name="gt-api"]')) {
      signed in, by the session cache; signed out, nothing is loaded. */
   if (document.documentElement.hasAttribute("data-signed-in")) {
     import("./social/notice-dot.js").then((m) => m.bootNoticeDot()).catch(() => {});
+    /* The friends feed (release 39): a personal best, a book finished or
+       an achievement earned here goes to friends only while sharing is
+       on (social/feed-share.js). */
+    import("./social/feed-share.js").then((m) => m.bootFeedShare()).catch(() => {});
   }
 }
 
@@ -418,6 +422,7 @@ const map = {
   "you-account": () => import("./pages/you-boot.js" + _v),
   "you-passkeys": () => import("./pages/you-boot.js" + _v),
   "you-friends": () => import("./pages/you-boot.js" + _v),
+  "you-friends-people": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
   "you-inbox": () => import("./pages/you-boot.js" + _v),
   /* Groups (release 39, F7): under Compete, wired as the You pages are. */

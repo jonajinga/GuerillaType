@@ -125,6 +125,15 @@ export function markRead(kind, id, place) {
     wrote = true;
     return p;
   });
+  /* A book read to its end, for the friends feed (social/feed-share.js,
+     release 39). Not in Node, where the gates call this directly. */
+  if (wrote && kind === "book") {
+    try {
+      if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("gt:book-finished", { detail: { id: String(id) } }));
+      }
+    } catch { /* an announcement must never cost the mark */ }
+  }
   return wrote;
 }
 

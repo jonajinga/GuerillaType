@@ -321,7 +321,7 @@ try {
   chk(rowsB.some((r) => r.kind === "reaction" && r.text === `${a.handle}: Nice run.`), "B's inbox shows A's reaction", JSON.stringify(rowsB));
 
   console.log("\n## D. A duel");
-  await pA.goto(B + "/you/friends/", { waitUntil: "load" });
+  await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
   await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
   await pA.waitForSelector("#friends-more[open]");
@@ -333,7 +333,7 @@ try {
   await pA.waitForFunction(() => /duels turned off/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
   chk(true, "with B's Duels off, A is told");
   await setSwitch(pB, "inbox-duels", true);
-  await pA.goto(B + "/you/friends/", { waitUntil: "load" });
+  await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
   await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
   await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }), pA.click('#friends-more [data-action="duel"]')]);

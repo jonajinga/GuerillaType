@@ -1,5 +1,6 @@
 /* The account's pages under You: /you/account/, its Passkeys page,
-   /you/friends/ and /you/page/ (plans/quiet.md, the profiles board).
+   /you/friends/people/ and /you/page/ (plans/quiet.md, the profiles
+   board; the lists of Friends are on People since release 39).
    Until the quiet redesign all of it was one Account card on Settings;
    every control kept its id, and this file wires whichever of them the
    page holds, so each page mounts the parts it has and nothing else.
@@ -43,7 +44,8 @@ import { discNode, fillDisc } from "../social/person.js";
 const MOVED = [
   [/^(account-passkeys|passkeys-(status|list|about)|passkey-add)$/, "/you/account/passkeys/"],
   [/^(account-public|account-public-.+)$/, "/you/page/"],
-  [/^(account-friends|friends-.+)$/, "/you/friends/"],
+  /* The lists moved one level down, to People, in release 39 (F1). */
+  [/^(account-friends|friends-(add-form|add-handle|add|status|following|followers|blocked)(-h|-count)?)$/, "/you/friends/people/"],
   [/^(account-(error|status|signed-out|signed-in|devlink|handle|email|providers|reroll|delete|offline|sync)|signin-.+|signout|signout-all|sync-(status|asks|now))$/, "/you/account/"],
 ];
 function sendOn() {

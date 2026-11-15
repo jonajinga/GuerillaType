@@ -1,5 +1,6 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
-   its Passkeys page, /you/friends/, /you/page/, /you/inbox/ (release 35),
+   its Passkeys page, /you/friends/ and its People page, /you/page/,
+   /you/inbox/ (release 35),
    /groups/ under Compete (release 39), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).

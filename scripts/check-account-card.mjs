@@ -96,7 +96,7 @@ const settingsHtml = readFileSync(SETTINGS, "utf8");
 const API = apiOf(settingsHtml);
 const PAGES = ["/", "/practice/", "/settings/", "/stats/", "/lessons/", "/r/", "/menu/you/"];
 /* With accounts on, the account's own pages too: signed out, they ask the API nothing. */
-const YOU_PAGES = ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/page/"];
+const YOU_PAGES = ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/page/"];
 
 /* Is this URL the account API, or shaped like a call to it? */
 const looksLikeApi = (u) => {
@@ -125,7 +125,7 @@ if (!API) {
     chk(!/gt-api/i.test(html), `${p} carries no API tag`);
     chk(!/account-card|data-account-line|data-account-root|data-you-head|signin-google|account-panel|you-boot/i.test(html), `${p} carries no account markup`);
   }
-  for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/page/"]) {
+  for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/page/", "/groups/"]) {
     chk((await fetch(B + p)).status === 404, `${p} is not built`);
   }
 

@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Friends",
-  description: "The people you follow, the people who follow you, and the people you have blocked. Only you see these lists.",
+  description: "What your friends did in the last 14 days, and what you share with them. Only your friends see what you share.",
   pageSlug: "you-friends",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -13,102 +13,57 @@
   },
 }
 ---
-{#- Friends (M9; plans/quiet.md, the profiles board, P4 and P7). A
-    friend is a follow returned. Three lists behind one segmented
-    control; a person is a row with a disc that holds the first letter
-    of the handle, the handle, and Following or Follow; Block and Report
-    are behind the three dots, away from Follow. A handle is found by
-    typing it exactly, or by following from a leaderboard row, a public
-    profile or a watched run: there is no search and no list of
-    anybody's handles to browse. The lists are asked for only signed in.
-    There is no list of what friends did (P7). Duel, behind a friend's
-    three dots, starts a duel (release 35, R8); Send a phrase, just
-    below it, sends one of the site's phrases (release 39, F4). Wired by
-    pages/account-panel.js. -#}
+{#- Friends (release 39; plans/boards.md, F1 to F3): the friends feed
+    first, then one row down to People, the three lists (Following,
+    Followers and Blocked) and Add by handle, which this page held until
+    release 39 (src/you-friends-people.njk). Then what you share: one
+    switch, off until turned on, since nothing is public by default
+    (F2), and the three kinds beneath it, shown only while it is on.
+
+    An event is a personal best, a book finished or an achievement
+    earned, sent by a friend's own browser and kept 14 days (F3). It
+    holds only a speed, a book's id or an achievement's id; this page
+    writes the words from the site's own lists. Built only with
+    accounts, asked for only signed in, and wired by pages/feed-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="friends">
   {{ you.title("Friends", "You", "/menu/you/", "friends-help", "How friends work") }}
 
-  {{ you.signedOut("Following someone needs an account, so the site knows who follows whom.") }}
+  {{ you.signedOut("Friends need an account, so the site knows who follows whom.") }}
 
   <div id="account-signed-in" class="glist" hidden>
-    <div class="glist__group" id="account-friends">
-      <div class="seg seg--full" role="group" aria-label="Which list">
-        <button type="button" class="seg__opt" id="friends-following-h" data-friends-tab="following" aria-pressed="true">Following <span class="friends__count" id="friends-following-count"></span></button>
-        <button type="button" class="seg__opt" id="friends-followers-h" data-friends-tab="followers" aria-pressed="false">Followers <span class="friends__count" id="friends-followers-count"></span></button>
-        <button type="button" class="seg__opt" id="friends-blocked-h" data-friends-tab="blocked" aria-pressed="false">Blocked <span class="friends__count" id="friends-blocked-count"></span></button>
-      </div>
-      <ul class="glist__rows friends__list" id="friends-following" data-friends-list="following" aria-labelledby="friends-following-h"></ul>
-      <ul class="glist__rows friends__list" id="friends-followers" data-friends-list="followers" aria-labelledby="friends-followers-h" hidden></ul>
-      <ul class="glist__rows friends__list" id="friends-blocked" data-friends-list="blocked" aria-labelledby="friends-blocked-h" hidden></ul>
-    </div>
-
     <div class="glist__group">
-      <h2 class="glist__title"><label for="friends-add-handle">Add by handle</label></h2>
-      <form class="glist__rows" id="friends-add-form" novalidate>
-        <div class="glist__row you-field">
-          <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="For example, BrassKestrel482">
-          <button type="submit" class="btn btn--small" id="friends-add">Follow</button>
-        </div>
-      </form>
-      <p class="glist__footnote" id="friends-status" role="status" hidden></p>
+      <ul class="glist__rows feed__list" id="friends-feed" aria-labelledby="you-title" aria-busy="true"></ul>
+      <p class="glist__footnote" id="feed-status" role="status" hidden></p>
     </div>
 
     <div class="glist__group">
       <div class="glist__rows">
-        <a class="glist__row" href="/leaderboards/">
-          <span class="glist__label">Find people on the leaderboards</span>
+        <a class="glist__row" href="/you/friends/people/" id="friends-people">
+          <span class="glist__label">People</span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
     </div>
+
+    <section class="glist__group" id="feed-switches" aria-labelledby="feed-switches-h" hidden>
+      <h2 class="glist__title" id="feed-switches-h">What your friends see</h2>
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">Share with friends</span><span class="switch"><input type="checkbox" id="feed-share" data-feed-pref="share" disabled><span class="switch__track"></span></span></label></li>
+      </ul>
+      <ul class="glist__rows" id="feed-kinds" aria-label="What is shared" hidden>
+        <li><label class="glist__row"><span class="glist__label">Personal bests</span><span class="switch"><input type="checkbox" id="feed-best" data-feed-pref="best" disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Books finished</span><span class="switch"><input type="checkbox" id="feed-book" data-feed-pref="book" disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Achievements</span><span class="switch"><input type="checkbox" id="feed-badge" data-feed-pref="badge" disabled><span class="switch__track"></span></span></label></li>
+      </ul>
+    </section>
   </div>
 
-  {#- Behind a row's three dots. One dialog for every row: the script
-      writes whose it is before it opens. Report is the contact form,
-      the one way to reach me. -#}
-  <dialog class="dialog" id="friends-more" aria-labelledby="friends-more-title">
-    <div class="dialog__head">
-      <h2 class="dialog__title person" id="friends-more-title"><span class="disc" data-person-disc aria-hidden="true"></span><span data-person-handle></span></h2>
-      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
-    </div>
-    <div class="dialog__body">
-      <div class="glist glist--inset">
-        <div class="glist__rows">
-          {#- Duel (release 35, R8): a friend only; the script shows it. -#}
-          <button type="button" class="glist__row" data-action="duel" hidden><span class="glist__label">Duel</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
-          {#- Send a phrase (release 39, F4): a friend only, above Block
-              and Report. It opens the phrases in a sheet of their own. -#}
-          <button type="button" class="glist__row" data-action="phrase" hidden><span class="glist__label">Send a phrase</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
-          <button type="button" class="glist__row" data-action="block"><span class="glist__label">Block</span></button>
-          <a class="glist__row" href="/contact/?about=problem" data-action="report"><span class="glist__label">Report</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  {#- The site's phrases, one row each (release 39, F5). The script
-      writes whose sheet it is as it opens; friends-more closes first,
-      since one dialog never opens over another. -#}
-  <dialog class="dialog" id="friends-phrase" aria-labelledby="friends-phrase-title">
-    <div class="dialog__head">
-      <h2 class="dialog__title" id="friends-phrase-title">Send a phrase</h2>
-      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
-    </div>
-    <div class="dialog__body">
-      <div class="glist glist--inset">
-        <div class="glist__rows" id="friends-phrases"></div>
-      </div>
-    </div>
-  </dialog>
-
   {{ you.help("friends-help", "How friends work", [
-    ["Friends", "People you follow who follow you back."],
-    ["Leaderboards", "The Friends filter shows you and your friends."],
-    ["Duels", "Behind a friend's three dots. You each type a fresh text the site picks, once, and both see who was faster in the inbox."],
-    ["Phrases", "Also behind a friend's three dots: one of the site's short phrases, sent to their inbox. It arrives if they have reactions turned on."],
-    ["Private", "Nobody is told when you follow or block them. Only you see these lists."],
-    ["Handles", "Matched exactly, capitals included."],
-    ["Limit", "You can follow 100 people."]
+    ["Friends", "People you follow who follow you back. People lists them, with the people who follow you and the people you have blocked."],
+    ["The list", "What your friends did in the last 14 days: a personal best, a book finished, or an achievement earned."],
+    ["Share with friends", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared."],
+    ["Kept", "Each item is deleted after 14 days."],
+    ["Private", "Only your friends see what you share, and nobody you have blocked."]
   ]) }}
 </div>

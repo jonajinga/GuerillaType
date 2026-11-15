@@ -490,8 +490,9 @@ async function signIn(p, email) {
   await p.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
   return p.evaluate(async (apiBase) => (await (await fetch(apiBase + "/auth/me", { credentials: "include" })).json()).user, API);
 }
-/* The lists of the Friends page (/you/friends/; they were on the Account
-   card of Settings until the quiet redesign), once the server has
+/* The lists of People (/you/friends/people/, one level below Friends
+   since release 39, F1; they were on the Account card of Settings until
+   the quiet redesign), once the server has
    answered. The three sit behind one segmented control, so a row is
    read whether or not its list is the one showing. A row's one button
    is Following (press to unfollow), Follow or Unblock; Block is behind
@@ -506,7 +507,7 @@ const lists = (p) => p.evaluate(() => {
 });
 const showList = (p, which) => p.click(`[data-friends-tab="${which}"]`);
 async function openCard(p) {
-  await p.goto(B + "/you/friends/", { waitUntil: "load" });
+  await p.goto(B + "/you/friends/people/", { waitUntil: "load" });
   await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
   await p.waitForFunction(() => document.querySelectorAll("#friends-following li, #friends-blocked li").length >= 2, null, { timeout: 15000 });
 }
@@ -614,9 +615,11 @@ try {
   const ap = await anon.newPage();
   const anonApi = [];
   ap.on("request", (r) => { if (looksLikeApi(r.url())) anonApi.push(r.method() + " " + new URL(r.url()).pathname); });
-  await ap.goto(B + "/you/friends/", { waitUntil: "load" });
-  await ap.waitForTimeout(1200);
-  chk(!anonApi.some((s) => /\/(friends|blocks)/.test(s)), "a signed-out Friends page never asks for friends or blocks", anonApi.join(", "));
+  for (const path of ["/you/friends/", "/you/friends/people/"]) {
+    await ap.goto(B + path, { waitUntil: "load" });
+    await ap.waitForTimeout(1200);
+  }
+  chk(!anonApi.some((s) => /\/(friends|blocks|feed)/.test(s)), "signed out, Friends and People never ask for friends, blocks or the feed", anonApi.join(", "));
   chk(!(await ap.isVisible("#account-friends")) && (await ap.getAttribute("#account-signed-out a.glist__row", "href")) === "/you/account/", "and shows no lists: one row, to Sign in");
   await anon.close();
   await ctxA.close(); await ctxB.close();

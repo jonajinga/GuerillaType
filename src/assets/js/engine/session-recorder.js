@@ -583,7 +583,10 @@ export function recordSession(result, modelSerialized, link) {
      in pwa.js). Not in Node, where the gates call this directly. */
   try {
     if (typeof window !== "undefined" && typeof CustomEvent === "function") {
-      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode } }));
+      /* `best` and `earned` are for the friends feed (social/feed-share.js,
+         release 39): the speed of a new personal best, and the ids of
+         the achievements this run earned. */
+      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode, best: meta.newBest ? entry.wpm : null, earned: meta.achievementsEarned || [] } }));
     }
   } catch { /* an announcement must never cost the run */ }
   return { profile, meta, id, saved: true };
