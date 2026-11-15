@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 38: pictures and the mascot (2026-11-15)
+
+- You can choose a picture: the site's gorilla with one of ten faces and nine bandanas, or one of the background pictures or book covers. Your picture is the first row on You. The gorilla's ink and paper follow your theme; only the bandana keeps its color.
+- Without a picture, you keep the letter in a circle.
+- With accounts on, your picture shows beside your handle on the leaderboards, your public page, your friends' lists and a run you share, and only while your public page is on.
+- The gorilla turns up where a page would otherwise be empty, such as a page not found, the offline page and an empty board, and on your first new personal best on a page. It is a still picture and never shows while you type. Settings, under After a run, turns it off on the results card.
+
 ## Release 37: a board for every quote, and racing the board (2026-11-15)
 
 All of this shows only with accounts on.
