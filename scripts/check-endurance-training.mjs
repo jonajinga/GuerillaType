@@ -21,6 +21,7 @@
    Usage: node scripts/check-endurance-training.mjs */
 
 import { ESTIMATE_LESSONS, lessonsToNextLetter, nextLetterLine } from "../src/assets/js/engine/next-letter.js";
+import { LENGTHS } from "../src/assets/js/pages/endurance-run.js";
 import { STAMINA_STEPS, longestTyped, staminaPlan, stepHref, blocksOf, phaseAt, clockText, phaseLine } from "../src/assets/js/engine/endurance-training.js";
 
 let pass = 0, fail = 0;
@@ -30,6 +31,7 @@ const MIN = 60000;
 console.log("A. The stamina plan");
 {
   chk(STAMINA_STEPS.join(",") === "5,10,15,20,30,45,60", "A. seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes", STAMINA_STEPS);
+  chk(STAMINA_STEPS.every((m) => LENGTHS.includes(m * 60)), "A. every step is a length an endurance run may have, so its record is kept", STAMINA_STEPS.filter((m) => !LENGTHS.includes(m * 60)));
   const none = staminaPlan({});
   chk(none.next === 0 && none.done === 0 && none.total === 7, "A. with no run typed to its end, the plan starts at 5 minutes", JSON.stringify(none).slice(0, 120));
   chk(staminaPlan(null).next === 0 && staminaPlan("x").next === 0, "A. no bests, or broken ones, start the plan");

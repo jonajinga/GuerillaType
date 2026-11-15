@@ -42,7 +42,7 @@ console.log("\n## A. Splits and the whole run");
   chk(negativeSplit([{ wpm: 50 }, { wpm: 52 }, { wpm: 55 }, { wpm: 58 }]) && !negativeSplit([{ wpm: 60 }, { wpm: 55 }]) && !negativeSplit([{ wpm: 60 }]), "a negative split is a faster second half, and needs two minutes");
   const all = combine({ ms: 600000, correct: 3000, keys: 3100, errors: 40 }, { ms: 300000, correct: 1500, keys: 1520, errors: 10 });
   chk(all.ms === 900000 && all.correct === 4500 && Math.abs(all.wpm - 60) < 1e-9 && Math.abs(all.accuracy - (4500 / 4620) * 100) < 1e-9 && all.errors === 50, "a resumed part and what came before make one run", JSON.stringify(all));
-  chk(LENGTHS.join(" ") === "300 600 1200 1800 2700 3600 7200 14400 28800 43200 86400" && lengthName(86400) === "24 hours" && lengthName(1800) === "30 minutes" && lengthName(0) === "until you stop", "the lengths: 5 minutes to 24 hours, and until you stop");
+  chk(LENGTHS.join(" ") === "300 600 900 1200 1800 2700 3600 7200 14400 28800 43200 86400" && lengthName(86400) === "24 hours" && lengthName(1800) === "30 minutes" && lengthName(900) === "15 minutes" && lengthName(0) === "until you stop", "the lengths: 5 minutes to 24 hours, 15 minutes for the stamina plan, and until you stop");
   chk(spanName(3900000) === "1 h 5 min" && spanName(720000) === "12 min" && spanName(20000) === "under a minute", "a break's time in words");
 }
 
