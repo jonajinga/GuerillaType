@@ -1,0 +1,127 @@
+/* Messages kept on the site (release 46): the contact form, You, then
+   Messages, the desk, and the reviews page and thanks wall talk to the
+   account service through here, in both builds. Everything else that
+   talks to it goes through net/api.js, which only builds with accounts
+   load; messages do not need an account, so they have this small door
+   of their own. The page names the service's address on an element,
+   data-messages-api (src/_data/site.js, accounts.api).
+
+   What this browser keeps (localStorage, never sent anywhere but the
+   account service):
+   - gt:messages, the messages sent from here signed out: each one's id,
+     reference and private key, which is the only way to open it;
+   - gt:browser, a random number the service counts this browser's five
+     messages a day under (it keeps only a hash of it, for two days). */
+
+const STORE = "gt:messages";
+const BROWSER = "gt:browser";
+
+export function apiBase() {
+  const el = document.querySelector("[data-messages-api]");
+  return el ? String(el.getAttribute("data-messages-api") || "").replace(/\/$/, "") : "";
+}
+
+export class MessageError extends Error {
+  constructor(status, code, message) {
+    super(message || code);
+    this.status = status;
+    this.code = code;
+  }
+  /* The service could not be reached, is not there yet, or failed: the
+     contact form falls back to the old form service for these. */
+  get unreachable() { return this.status === 0 || this.status === 404 || this.status >= 500; }
+}
+
+async function call(method, path, body, { anonymous = false } = {}) {
+  let res;
+  try {
+    res = await fetch(apiBase() + path, {
+      method,
+      credentials: anonymous ? "omit" : "include",
+      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new MessageError(0, "network_error", "The message service could not be reached. Check your connection and try again.");
+  }
+  let out = null;
+  try { out = await res.json(); } catch {}
+  if (!res.ok) throw new MessageError(res.status, (out && out.error) || `http_${res.status}`, (out && out.message) || "Something went wrong. Try again.");
+  /* An answer that is not the service's JSON is not the service. */
+  if (!out || typeof out !== "object") throw new MessageError(0, "network_error", "The message service could not be reached. Check your connection and try again.");
+  return out;
+}
+
+/* ---- this browser's own ---- */
+
+function readStore() {
+  try {
+    const v = JSON.parse(localStorage.getItem(STORE) || "[]");
+    return Array.isArray(v) ? v.filter((m) => m && typeof m.id === "string" && typeof m.key === "string") : [];
+  } catch { return []; }
+}
+function writeStore(list) {
+  try { localStorage.setItem(STORE, JSON.stringify(list)); } catch {}
+}
+export const keptHere = () => readStore();
+export function keep(m) {
+  const list = readStore().filter((x) => x.id !== m.id);
+  list.unshift({ id: m.id, key: m.key, ref: m.ref || "" });
+  writeStore(list.slice(0, 50));
+}
+export function forget(ids) {
+  const gone = new Set(ids);
+  writeStore(readStore().filter((m) => !gone.has(m.id)));
+}
+export const keyFor = (id) => (readStore().find((m) => m.id === id) || {}).key || null;
+
+export function browserNumber() {
+  try {
+    let v = localStorage.getItem(BROWSER);
+    if (!v || !/^[A-Za-z0-9_-]{16,64}$/.test(v)) {
+      const b = crypto.getRandomValues(new Uint8Array(18));
+      v = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      localStorage.setItem(BROWSER, v);
+    }
+    return v;
+  } catch {
+    /* No storage: a number for this page only. */
+    return "p" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+}
+
+/* The private link: the key rides after the "#", which a browser never
+   sends to a server. */
+export const privateLink = (m) => `${location.origin}/you/messages/#m=${encodeURIComponent(m.id)}.${encodeURIComponent(m.key)}`;
+
+/* ---- the sender ---- */
+
+export const send = (topic, fields, challenge, hp) =>
+  call("POST", "/messages", { topic, fields, browser: browserNumber(), challenge: challenge || "", ...(hp ? { hp } : {}) });
+export const mine = () => call("GET", "/messages");
+export const readKept = (items) => call("POST", "/messages/read", { items });
+export const openThread = (id, key) => call("POST", `/messages/${encodeURIComponent(id)}/open`, key ? { key } : {});
+export const answer = (id, key, text) => call("POST", `/messages/${encodeURIComponent(id)}/reply`, { ...(key ? { key } : {}), text, browser: browserNumber() });
+export const deleteThread = (id, key) => call("DELETE", `/messages/${encodeURIComponent(id)}`, key ? { key } : {});
+export const claim = (items) => call("POST", "/messages/claim", { items });
+
+/* ---- the desk ---- */
+
+export const deskList = (topic, status) => call("GET", `/desk/messages?topic=${encodeURIComponent(topic)}&status=${encodeURIComponent(status)}`);
+export const deskGet = (id) => call("GET", `/desk/messages/${encodeURIComponent(id)}`);
+export const deskReply = (id, text) => call("POST", `/desk/messages/${encodeURIComponent(id)}/reply`, { text });
+export const deskClose = (id) => call("POST", `/desk/messages/${encodeURIComponent(id)}/close`, {});
+export const deskDelete = (id) => call("DELETE", `/desk/messages/${encodeURIComponent(id)}`, {});
+export const deskPublish = (id, on) => call(on ? "POST" : "DELETE", `/desk/messages/${encodeURIComponent(id)}/publish`, {});
+export const whoAmI = () => call("GET", "/auth/me");
+
+/* ---- what is published ---- */
+
+export const published = (topic) => call("GET", `/published?topic=${encodeURIComponent(topic)}`, undefined, { anonymous: true });
+
+/* ---- words ---- */
+
+export function dateText(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}

@@ -7,10 +7,11 @@
         and the public-domain box only for texts (not idioms or drills).
      C. The review and thanks boxes that allow publishing start unticked:
         nothing is public by default.
-     D. What reaches Web3Forms (a stand-in here, never the real service):
-        the subject names the choice, the kind field says what it is,
-        only the chosen group's fields are in it, and the page says it
-        was sent, in place.
+     D. What reaches Web3Forms (a stand-in here, never the real service),
+        the fallback while the account service cannot be reached (release
+        46): the subject names the choice, the kind field says what it
+        is, only the chosen group's fields are in it, no name or email is
+        asked for, and the page says it was sent, in place.
      E. The address opens the form at a choice (?about=, ?kind=), and the
         practice page's test arrives filled in (?test=).
      F. A question offers the parts of the guide most like it (the FAQ
@@ -42,10 +43,16 @@ const openTopics = async (p, tap = false) => {
   for (const s of await p.$$(".contact__topics:not([open]) > .contact__topics-head")) await (tap ? s.tap() : s.click());
 };
 const CHOICES = ["problem", "idea", "test", "type", "game", "review", "thanks", "question", "other"];
+/* Since release 46 the form sends to the account service first, and to
+   Web3Forms only when the service cannot be reached. This gate is about
+   the form and that fallback: the service never answers here (its own
+   rules are check-messages and workers/api/test/messages.test.ts). */
+const API = ((/data-messages-api="?([^"\s>]+)/.exec(readFileSync(join(ROOT, "_site", "contact", "index.html"), "utf8")) || [])[1] || "https://api.guerillatype.com").replace(/\/$/, "");
 const browser = await chromium.launch();
 async function fresh(js = true) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", javaScriptEnabled: js });
   const page = await ctx.newPage();
+  await page.route(`${API}/**`, (r) => r.abort());
   const sent = [];
   await page.route("https://api.web3forms.com/**", async (r) => {
     sent.push(r.request().postDataBuffer() ? r.request().postData() : "");
@@ -126,6 +133,8 @@ console.log("\nD. what reaches Web3Forms, and the answer in place");
   chk(field("quote_text") === "Well begun is half done." && field("quote_author") === "Aristotle", "the quote's fields are in it");
   chk(field("what_happened") === null && field("poem_title") === null && field("idea") === null, "no other choice's or kind's fields are in it");
   chk(field("access_key") && field("botcheck") === null, "the access key is sent, the empty honeypot is not");
+  chk(field("email") === null && field("name") === null && !(await page.$('#contact-form input[type="email"], #contact-form [name="email"], #contact-form [name="name"]')),
+    "no email and no name is asked for or sent (release 46)");
   const status = await page.textContent("#contact-status");
   chk(/^Sent\./.test(status), "the page says it was sent, in place", status);
   chk(new URL(page.url()).pathname === "/contact/", "and stays on the contact page", page.url());

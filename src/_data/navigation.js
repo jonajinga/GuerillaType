@@ -304,7 +304,13 @@ const sections = [
           ...(ACCOUNTS ? [
             { label: "Inbox", href: "/you/inbox/", note: "inbox", keywords: "inbox notices race notices reactions duels runs from friends beat my run" },
           ] : []),
-          { label: "Stats", href: "/stats/", note: "you", pageBreak: ACCOUNTS, keywords: "your stats heatmap trend streak speed accuracy" },
+          /* Messages (release 46, plans/boards.md): the messages sent from
+             the contact page, with replies, after Inbox, in both builds.
+             It begins the group of rows everyone sees, since a message
+             needs no account (components/social.css keeps it shown
+             signed out). */
+          { label: "Messages", href: "/you/messages/", pageBreak: ACCOUNTS, keywords: "messages contact replies reply sent feedback thread" },
+          { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           /* Highlights and notes (the owner's answer 9 of 7 November 2026:
              /highlights/, under You), beside Personal bests: the owner's

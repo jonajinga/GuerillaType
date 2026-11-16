@@ -37,9 +37,13 @@ export default {
      deployable on its own: the account API is a separate Worker
      (workers/api), and a build that advertised sign-in before that
      Worker was live would be offering something that does not work.
-     With the flag off the built site has no account markup, loads no
-     account code and makes no request to the API. Set GT_ACCOUNTS=1 in
-     the Pages build environment once the Worker answers at `api`.
+     With the flag off the built site has no account markup and loads no
+     account code. Since release 46 it still names `api` for messages,
+     which need no account: the contact form sends to it, You, then
+     Messages and the desk read from it, and the reviews page and the
+     thanks wall ask it what is published (src/assets/js/messages/).
+     Nothing else asks it anything. Set GT_ACCOUNTS=1 in the Pages build
+     environment once the Worker answers at `api`.
 
      GT_API_ORIGIN overrides the origin, for a local `wrangler dev`. */
   accounts: {

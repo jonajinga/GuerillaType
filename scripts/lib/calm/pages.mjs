@@ -123,6 +123,12 @@ export const PAGES = [
   { slug: "you-pinned", url: "/you/pinned/", builds: BOTH },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
+  /* Messages (release 46): a row on You in both builds, as a new
+     visitor meets it, with no message yet. */
+  { slug: "you-messages", url: "/you/messages/", builds: BOTH },
+  /* The owner's desk (release 46, 46.5 A): never linked, and to anyone
+     but the owner it holds only its title and a line. */
+  { slug: "desk", url: "/desk/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
   /* The rating (release 37, Q7): Compete's Rating row. */
@@ -316,6 +322,10 @@ export const STATES = [
       390: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
       1440: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
     } },
+  /* How messages are kept, behind Messages' information button (release
+     46): where they are, replies, and how long they are kept. */
+  { slug: "open-messages-help", name: "How messages are kept", url: "/you/messages/", builds: BOTH, scope: "#messages-help",
+    at: { 390: { depth: 1, steps: [{ press: "a.info-btn[data-opens='messages-help']", opens: "#messages-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn[data-opens='messages-help']", opens: "#messages-help[open]" }] } } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words

@@ -474,7 +474,10 @@ const MUST = [
   ["/privacy/", "Nobody else can see them."],
   ["/privacy/", "The Mastodon server you share to, if you gave one."],
   ["/privacy/", "Wikipedia sees this site's request, not your address"],
-  ["/guide/", "It sends through Web3Forms, with no signup and no captcha"],
+  /* Release 46: the form sends to this site, which keeps the message. */
+  ["/guide/", "Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Messages."],
+  ["/privacy/", "No IP address and nothing about your browser is kept with it."],
+  ["/privacy/", "When a message arrives, the service tells me its topic and its reference, never its words."],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
