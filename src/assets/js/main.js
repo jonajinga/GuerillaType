@@ -87,16 +87,21 @@ if (document.querySelector('meta[name="gt-api"]')) {
      to signing in. Only when this browser keeps a place in a class
      (social/class-place.js): the class's work at the top of Practice,
      and the summary sent after a run, a few seconds after the last. */
-  let inClass = false;
-  try { inClass = !!localStorage.getItem("tt:classes"); } catch {}
-  if (inClass) {
+  /* A family (release 70) the same way, for a member with or without an
+     account (social/family-place.js). */
+  let inClass = false, inFamily = false;
+  try { inClass = !!localStorage.getItem("tt:classes"); inFamily = !!localStorage.getItem("tt:families"); } catch {}
+  if (inClass || inFamily) {
     if (["practice", "index", "home"].includes(document.body.dataset.page)) {
-      import("./social/class-work-card.js").then((m) => m.mountClassWork()).catch(() => {});
+      import("./social/class-work-card.js").then((m) => m.mountWorkCards()).catch(() => {});
     }
     let classTimer = 0;
     window.addEventListener("gt:run-recorded", () => {
       clearTimeout(classTimer);
-      classTimer = setTimeout(() => import("./social/class-place.js").then((m) => m.sendSummary()).catch(() => {}), 4000);
+      classTimer = setTimeout(() => {
+        if (inClass) import("./social/class-place.js").then((m) => m.sendSummary()).catch(() => {});
+        if (inFamily) import("./social/family-place.js").then((m) => m.sendSummary()).catch(() => {});
+      }, 4000);
     });
   }
   /* The dot on You for a notice waiting in the inbox (release 35). Only
@@ -520,6 +525,12 @@ const map = {
   "classes": () => import("./pages/you-boot.js" + _v),
   "classes-class": () => import("./pages/you-boot.js" + _v),
   "classes-join": () => import("./pages/class-join-page.js" + _v).then((m) => m.mountClassJoin()),
+  /* Family groups (release 70), from Groups, as Classes: the maker's
+     families and one family, and Join a family, with or without an
+     account. */
+  "families": () => import("./pages/you-boot.js" + _v),
+  "families-family": () => import("./pages/you-boot.js" + _v),
+  "families-join": () => import("./pages/family-join-page.js" + _v).then((m) => m.mountFamilyJoin()),
   /* The You page's head and Your picture row, in both builds (releases
      41b and 38), and with accounts, the study partner's line. */
   "menu-you": () => Promise.all([

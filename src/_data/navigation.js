@@ -310,9 +310,10 @@ const sections = [
         items: [
           { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join group race reading league bracket relay boss" },
           { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
-          /* Classes (release 75), beside Groups (S.7 A). Families (release
-             70) comes after it, and the group then holds four. */
+          /* Classes (release 75) and Families (release 70), beside Groups
+             (S.7 A, 70.6 A): the group holds four. */
           { label: "Classes", href: "/classes/", keywords: "classes class teacher pupils school code set work lessons" },
+          { label: "Families", href: "/families/", keywords: "families family household parent child children code goal set work" },
         ],
       },
     ],

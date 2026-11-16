@@ -71,7 +71,7 @@ const PRIVACY = [
   "Nothing you typed, no run, no keystrokes, no handle and no IP address. The service keeps only the last summary, and only the teacher sees it.",
   "Leave the class deletes your place and your summary at once, and so does the teacher taking you out.",
   "A class nobody has visited for a year is deleted within the hour.",
-  "Making a progress link, or being in a class, sends a few of your stats, with or without an account.",
+  "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.",
 ];
 const GUIDE = [
   "An account is for people 13 or older: the first time you sign in on a browser, it asks whether you are, and keeps only your answer, never your birth date.",
@@ -168,7 +168,7 @@ console.log("\n## C. The site");
   chk(!groups.includes('id="groups-classes"'), "Groups has no row of its own to Classes: the menu has it");
   chk(["src/classes-class.njk", "src/classes-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a class and joining one go back to Classes by the breadcrumb");
   const main = read("src/assets/js/main.js");
-  chk(/inClass = !!localStorage\.getItem\("tt:classes"\)/.test(main) && /if \(inClass\) \{[\s\S]*?class-work-card\.js[\s\S]*?gt:run-recorded[\s\S]*?class-place\.js/.test(main),
+  chk(/inClass = !!localStorage\.getItem\("tt:classes"\)/.test(main) && /if \(inClass \|\| inFamily\) \{[\s\S]*?class-work-card\.js[\s\S]*?gt:run-recorded[\s\S]*?class-place\.js/.test(main),
     "the card on Practice and the summary after a run load only with a place kept");
   const meta = main.indexOf("if (document.querySelector('meta[name=\"gt-api\"]')) {");
   chk(meta > 0 && main.indexOf("inClass") > meta, "and only in the build with accounts");
@@ -358,12 +358,12 @@ if (B && built) {
       chk(J(keys) === J(["q81% accurate, 20.3 wpm", ";85% accurate"]) || J(keys) === J(["q81% accurate, 20 wpm", ";85% accurate"]), "a pupil's row opens their weakest keys", J(keys));
       await p.click("#class-pupil [data-closes]");
       await p.click("#class-work-open");
-      await p.waitForSelector("#class-work-sheet[open]", { timeout: 5000 });
-      const kinds = await p.$$eval("#class-work-kind option", (os) => os.map((o) => o.textContent));
+      await p.waitForSelector("#work-sheet[open]", { timeout: 5000 });
+      const kinds = await p.$$eval("#work-kind option", (os) => os.map((o) => o.textContent));
       chk(J(kinds) === J(["A lesson stage", "A test", "Training", "Adaptive practice"]), "Set work offers a lesson stage, a test, Training and adaptive practice", J(kinds));
-      await p.selectOption("#class-work-kind", "test");
-      await p.selectOption("#class-work-test", { label: "A 25-word test" });
-      await p.click("#class-work-set");
+      await p.selectOption("#work-kind", "test");
+      await p.selectOption("#work-test", { label: "A 25-word test" });
+      await p.click("#work-set");
       await p.waitForFunction(() => document.getElementById("class-work-what").textContent === "A 25-word test", null, { timeout: 10000 }).catch(() => {});
       chk(work && J(work.work) === J({ kind: "test", mode: "words", n: 25 }), "Set the work sends one piece of work", J(work));
       chk((await p.textContent("#class-work-done")) === "Done by 0 of 2", "and new work starts the count again");

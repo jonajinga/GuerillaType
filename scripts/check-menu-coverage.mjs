@@ -644,8 +644,8 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    Weekly hour, Teams, Share my progress and Your picture, less Group
    race, which went to each group's rows inside Groups (64); without
    them Your picture (47). */
-/* Release 75 adds Classes beside Groups (S.7 A): 65 with accounts on. */
-const PANEL_MAX = site.accounts.enabled ? 64 + 1 : 46 + 1;
+/* Releases 75 and 70 add Classes and Families beside Groups (S.7 A, 70.6 A): 66 with accounts on. */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 : 46 + 1;
 /* M.2: at most five groups in a section, each with a title and at most
    five rows. */
 chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= 5 && s.groups.every((g) => typeof g.label === "string" && g.label && g.items.length >= 1 && g.items.length <= 5)),
@@ -671,7 +671,7 @@ const ROWS = [
   ...(site.accounts.enabled ? [
     ["compete", "Boards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
-    ["compete", "Together", ["Groups", "Teams", "Classes"]],
+    ["compete", "Together", ["Groups", "Teams", "Classes", "Families"]],
     ["you", "People", ["Friends", "Books together", "Your public page"]],
   ] : []),
   ["you", "Messages", site.accounts.enabled ? ["Inbox", "Messages", "Ideas and problems"] : ["Messages", "Ideas and problems"]],

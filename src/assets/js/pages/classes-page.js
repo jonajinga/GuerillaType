@@ -25,8 +25,8 @@ import { $ } from "../util/dom.js";
 import { iconNode } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { keyLine } from "../social/progress-link.js";
-import { MAX_PUPILS, TEST_SETUPS, doneText, pupilLines, pupilsText, workText } from "../social/classes.js";
-import { STAGES } from "../engine/course.js";
+import { MAX_PUPILS, doneText, pupilLines, pupilsText, workText } from "../social/classes.js";
+import { wireWorkSheet } from "./work-sheet.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/classes-api.js"));
@@ -126,22 +126,6 @@ export function mountClass() {
   let data = null;
   let pupilOpen = null;
 
-  /* The work sheet's choices: the course's stages and the tests. */
-  const kind = $("#class-work-kind");
-  const stage = $("#class-work-stage");
-  const test = $("#class-work-test");
-  stage.replaceChildren(...STAGES.map((s, i) => new Option(s.label, String(i + 1))));
-  const tests = [];
-  for (const mode of ["time", "words"]) for (const n of TEST_SETUPS[mode]) tests.push({ kind: "test", mode, n });
-  test.replaceChildren(...tests.map((t, i) => new Option(workText(t), String(i))));
-  const showKind = () => {
-    $("#class-work-stage-row").hidden = kind.value !== "stage";
-    $("#class-work-test-row").hidden = kind.value !== "test";
-  };
-  kind.addEventListener("change", showKind);
-  const chosen = () => (kind.value === "stage" ? { kind: "stage", stage: Number(stage.value) }
-    : kind.value === "test" ? tests[Number(test.value)] : { kind: kind.value });
-
   function draw() {
     const d = data;
     document.title = `${d.name} | GuerillaType`;
@@ -235,25 +219,12 @@ export function mountClass() {
     catch { say(`The code is ${data.code}.`); }
   });
   $("#class-rename").addEventListener("click", () => act((m) => m.renameClass(id), ""));
-  $("#class-work-open").addEventListener("click", () => {
-    const w = data && data.work && data.work.work;
-    if (w) {
-      kind.value = w.kind;
-      if (w.kind === "stage") stage.value = String(w.stage);
-      if (w.kind === "test") test.value = String(tests.findIndex((t) => t.mode === w.mode && t.n === w.n));
-    }
-    showKind();
-    $("#class-work-clear").hidden = !w;
-    $("#class-work-sheet").showModal();
-  });
-  $("#class-work-set").addEventListener("click", () => {
-    $("#class-work-sheet").close();
-    const w = chosen();
-    act((m) => m.setWork(id, w), `The work is set: ${workText(w)}.`);
-  });
-  $("#class-work-clear").addEventListener("click", () => {
-    $("#class-work-sheet").close();
-    act((m) => m.clearWork(id), "The work is taken away.");
+  /* Set work: the sheet a family's maker has too (pages/work-sheet.js). */
+  wireWorkSheet({
+    opener: $("#class-work-open"),
+    current: () => (data && data.work && data.work.work) || null,
+    set: (w) => act((m) => m.setWork(id, w), `The work is set: ${workText(w)}.`),
+    clear: () => act((m) => m.clearWork(id), "The work is taken away."),
   });
   $("#class-pupil-out").addEventListener("click", async () => {
     const p = pupilOpen;

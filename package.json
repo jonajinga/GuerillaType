@@ -105,6 +105,7 @@
     "progress-link": "node scripts/check-progress-link.mjs",
     "popular-passages": "node scripts/check-popular-passages.mjs",
     "classes": "node scripts/check-classes.mjs",
+    "families": "node scripts/check-families.mjs",
     "board": "node scripts/check-board.mjs",
     "votes": "node scripts/check-votes.mjs",
     "roadmap": "node scripts/check-roadmap.mjs",
