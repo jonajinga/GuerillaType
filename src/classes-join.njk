@@ -6,7 +6,6 @@
   pageSlug: "classes-join",
   noindex: true,
   eleventyExcludeFromCollections: true,
-  hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/classes/join/" : false),
@@ -23,7 +22,7 @@
     account page, so nothing here asks anyone to sign in. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-you-page="classes-join">
-  {{ you.title("Join a class", "Classes", "/classes/", "join-help", "How joining a class works") }}
+  {{ you.itemTitle("Join a class", "join-help", "How joining a class works") }}
 
   <div class="glist" id="join-form-box">
     <div class="glist__group">

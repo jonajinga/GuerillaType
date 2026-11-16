@@ -6,7 +6,6 @@
   pageSlug: "classes-class",
   noindex: true,
   eleventyExcludeFromCollections: true,
-  hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/classes/class/" : false),
@@ -24,7 +23,7 @@
     pages/classes-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="classes-class">
-  {{ you.title("A class", "Classes", "/classes/", "class-help", "How a class works") }}
+  {{ you.itemTitle("A class", "class-help", "How a class works") }}
 
   {{ you.signedOut("Only the teacher who made a class sees it.") }}
 

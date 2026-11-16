@@ -19,8 +19,9 @@
         the box; a pupil's routes read no cookie; leaving deletes at
         once; the sweep keeps a class a year after its last visit;
         nothing sends a notice or a message; migration 0047 only adds.
-     C. The site: the three pages are built only with accounts; no menu
-        row (release 76 adds it); Groups has a Classes row; the card on
+     C. The site: the three pages are built only with accounts; a row in
+        Compete's Together group beside Groups (release 76, S.7 A), and
+        the class pages go back by the breadcrumb; the card on
         Practice and the summary after a run load only with a place kept;
         the age question comes before the ways to sign in; the privacy
         page, the guide and 75's entry say what it does, as pinned here.
@@ -33,7 +34,7 @@
         and signed in; Make a class, which needs the box; a class as its
         teacher sees it, a pupil's keys and setting work; a pupil joining
         with no account and what it sends; the card on Practice; leaving;
-        Groups' Classes row; an older service, said plainly.
+        no Classes row on Groups; an older service, said plainly.
         Accounts off: no page, and a kept place loads nothing on Practice.
 
    Usage: node scripts/check-classes.mjs
@@ -162,10 +163,10 @@ console.log("\n## C. The site");
   }
   chk(!read("src/classes-join.njk").includes("data-account-root") && !read("src/classes-join.njk").includes("you.signedOut"), "Join a class asks nobody to sign in");
   const nav = read("src/_data/navigation.js");
-  chk(!nav.includes("/classes/"), "no menu row names it yet: the menu laid out again (release 76) adds it");
+  chk(/label: "Teams"[^\n]*\n[\s\S]*?\{ label: "Classes", href: "\/classes\/"/.test(nav), "a Classes row in Compete's Together group, after Teams (release 76, S.7 A)");
   const groups = read("src/groups.njk");
-  const beside = groups.indexOf('id="groups-beside"');
-  chk(beside > groups.indexOf('id="account-signed-in"') && /<a class="glist__row" href="\/classes\/" id="groups-classes">/.test(groups), "Groups has a Classes row, shown signed out too");
+  chk(!groups.includes('id="groups-classes"'), "Groups has no row of its own to Classes: the menu has it");
+  chk(["src/classes-class.njk", "src/classes-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a class and joining one go back to Classes by the breadcrumb");
   const main = read("src/assets/js/main.js");
   chk(/inClass = !!localStorage\.getItem\("tt:classes"\)/.test(main) && /if \(inClass\) \{[\s\S]*?class-work-card\.js[\s\S]*?gt:run-recorded[\s\S]*?class-place\.js/.test(main),
     "the card on Practice and the summary after a run load only with a place kept");
@@ -455,7 +456,7 @@ if (B && built) {
         return null;
       }, { url: "/groups/" });
       await p.waitForTimeout(600);
-      chk((await p.getAttribute("#groups-classes", "href")) === "/classes/" && await p.isVisible("#groups-classes"), "Groups has a row to Classes");
+      chk(await p.locator("#groups-classes").count() === 0, "Groups draws no row to Classes: the menu has it");
       await ctx.close();
     }
     {
