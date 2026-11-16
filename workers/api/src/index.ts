@@ -134,6 +134,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/totals") return totals.read(request, env);
   // The day's personal bests (release 52) and the typical typist (51).
   if (m === "GET" && pathname === "/totals/pb") return totals.pbToday(request, env);
+  // The site's book (release 64).
+  if (m === "GET" && pathname === "/totals/book") return totals.book(request, env);
   const typicalText = match(pathname, "/totals/text/:key");
   if (typicalText && m === "GET") return totals.typical(request, env, typicalText.key!);
   // Words everyone misses (release 53).
