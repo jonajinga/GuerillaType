@@ -222,6 +222,8 @@ The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 1
 
 **Gate.** Ghosts come only from submitted board runs and never show a handle.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 59"): the board's answers, and, since it needs no account, the daily text typed as an ordinary run from the Today page, whose crowd adds the typist's own earlier runs of it from this browser. Gate: `ghost-crowd`.
+
 #### 60. A rival (M)
 
 **What it gives.** The site pairs you with an anonymous typist near your speed. You see when your rival practiced and how their speed is changing. Neither of you can contact the other.

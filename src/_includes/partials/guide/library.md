@@ -65,7 +65,7 @@ Plays and books of verse are left out, and so is a preface, an introduction, an 
 
 ### Today's picks
 
-The [Today](/today/) page, at the top of the Library, gives a paragraph of a book, a passage, a fact and a speech (one paragraph of a long one), none over ten minutes at 40 wpm. They change at midnight UTC and are the same for everyone.
+The [Today](/today/) page, at the top of the Library, gives a paragraph of a book, a passage, a fact and a speech (one paragraph of a long one), none over ten minutes at 40 wpm, and the daily text: 50 common words to type. They change at midnight UTC and are the same for everyone. On the daily text, earlier runs of it from today near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). A daily text sets no personal best, since the same words come back all day.
 
 <details class="article-more" id="shelves">
 <summary>Shelves</summary>

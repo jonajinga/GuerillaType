@@ -223,6 +223,9 @@ const DEFAULT_PREFERENCES = {
   showKeyTips: true, focusWarning: false, glarses: false, cardMascot: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", teasing: false,
+  /* Ghosts on the daily text (release 59; engine/crowd.js): faint
+     cursors of earlier runs of the daily text from today. On. */
+  crowdGhosts: true,
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for

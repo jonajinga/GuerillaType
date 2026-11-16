@@ -46,8 +46,11 @@ import { htmlEscape } from "../util/dom.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
-/* The ordinary test closest to a board, for "take the ordinary test". */
+/* The ordinary test closest to a board, for "take the ordinary test". A
+   daily board's is the same day's words, typed as an ordinary run with
+   no account (release 59; practice-boot.js, dailyTextNow). */
 function ordinaryUrl(spec) {
+  if (spec.daily) return `/practice/?mode=words&words=${spec.words || 50}&lang=${spec.lang || "en"}-1k&daily=${encodeURIComponent(spec.id)}`;
   if (spec.yearly) { const t = yearText(new Date().getUTCFullYear()); if (t) return `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(t.id)}`; }
   if (spec.list === "quote") return `/practice/?mode=quote&quote=${spec.bucket}`;
   return spec.mode === "time"

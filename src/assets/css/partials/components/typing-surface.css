@@ -693,6 +693,19 @@ html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
 .tt-pace-caret--dot{width:.3em;height:.3em;border-radius:50%;margin-top:1.14em;margin-left:calc(var(--typing-advance, .6em) / 2 - .15em)}
 .tt-pace-caret[data-on="true"]{opacity:1}
 .tt-stage[data-focused="false"] .tt-pace-caret{opacity:0}
+/* A crowd of ghosts (release 59; pages/crowd-run.js): earlier runs of the
+   daily text, each a thin cursor fainter than the pace cursor, so the
+   text and your own cursor keep their look. Moved by transform only, as
+   the pace cursor is; with reduced motion they step a word at a time. */
+.tt-crowd-ghost{
+  position:absolute;left:0;top:0;width:1px;height:1.2em;
+  background:color-mix(in oklab, var(--fg-2) 40%, transparent);
+  pointer-events:none;z-index:0;opacity:0;will-change:transform;
+}
+.tt-crowd-ghost[data-on="true"]{opacity:1}
+.tt-stage[data-focused="false"] .tt-crowd-ghost{opacity:0}
+.tt-crowd-note{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;margin:var(--space-3) auto 0;padding-inline:var(--space-3);max-width:680px}
+.tt-crowd-note[hidden]{display:none}
 .tt-caret[data-state="active"]{animation:none;opacity:1}
 @keyframes tt-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes tt-blink-fade{0%,100%{opacity:1}50%{opacity:.1}}
@@ -707,6 +720,7 @@ html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
   .tt-caret--block,.tt-caret--half,.tt-caret--box,.tt-caret--glow{background:transparent;outline:2px solid Highlight;outline-offset:-2px}
   .tt-caret--glow{border-radius:0}
   .tt-pace-caret{forced-color-adjust:none;background:GrayText}
+  .tt-crowd-ghost{forced-color-adjust:none;background:GrayText}
   .tt-pace-caret--outline{background:transparent;border-color:GrayText}
   [data-cursor-look~="letter"] .tt-char--cursor:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:Highlight !important;forced-color-adjust:none}
 }
