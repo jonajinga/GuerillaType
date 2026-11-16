@@ -335,8 +335,9 @@ const PAGE_CSS_RULES = [
   [/^\/you\/picture\/$/, "picture"],
   [/^\/(you\/messages|desk)\/$/, "messages"],
   // The board (release 47): /board/, a post's page, and /board/404.html,
-  // which Pages serves for a post newer than the build.
-  [/^\/board\/(\d+\/|404\.html)?$/, "board"],
+  // which Pages serves for a post newer than the build; and the vote
+  // with fixed answers at its top (release 71), /board/vote/.
+  [/^\/board\/(\d+\/|404\.html|vote\/)?$/, "board"],
   // The roadmap (release 49): the board's posts in three groups, drawn
   // as the board's rows.
   [/^\/roadmap\/$/, "board"],
