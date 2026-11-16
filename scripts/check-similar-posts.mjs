@@ -125,7 +125,7 @@ console.log("## C. The source");
   chk(/estimateLine\(p\)/.test(src("src/assets/js/board/view.js")) && src("src/_includes/partials/board/post.njk").includes('id="board-post-estimate" hidden'), "the post page draws the estimate when it opens");
   chk(/estimateLine\(p\)/.test(src("src/assets/js/pages/roadmap-page.js")), "the roadmap draws the estimate when it opens");
   const deskNjk = src("src/desk.njk");
-  chk(deskNjk.includes('id="desk-plan-notes"') && deskNjk.includes('id="desk-board-sort"'), "the desk has the sort and the private notes");
+  chk(deskNjk.includes('id="desk-plan-notes"') && /id="desk-board-sort" role="group"/.test(deskNjk), "the desk has the sort, as chips (release 77), and the private notes");
 }
 
 /* ================================================================ D */

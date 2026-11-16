@@ -419,7 +419,7 @@ try {
   chk(owner && owner.id === OWNER_ID, "the owner signs in to the account in OWNER_ACCOUNT", JSON.stringify(owner));
   await pO.goto(BASE + "/desk/#" + problem.id, { waitUntil: "load" });
   await pO.waitForFunction((id) => document.getElementById("desk-thread").dataset.id === id, problem.id, { timeout: 15000 });
-  chk(await pO.isHidden("#desk-board-row") && /never published/.test(await pO.textContent("#desk-board-line")), "the problem about security offers no Publish to board, and says it is never published", await pO.textContent("#desk-board-line"));
+  chk(await pO.isHidden("#desk-board-publish") && /never published/.test(await pO.textContent("#desk-board-line")), "the problem about security offers no Publish to board, and says it is never published", await pO.textContent("#desk-board-line"));
   await pO.goto(BASE + "/desk/#" + idea.id, { waitUntil: "load" });
   await pO.waitForFunction((id) => document.getElementById("desk-thread").dataset.id === id, idea.id, { timeout: 15000 });
   chk(await pO.isVisible("#desk-board-publish"), "the idea offers Publish to board");
@@ -431,17 +431,17 @@ try {
   await pO.fill("#desk-post-title", "Word lists for Welsh");
   await pO.check('input[name="desk-post-label"][value="languages"]');
   await pO.click("#desk-post-save");
-  await pO.waitForFunction(() => /^#post=\d+$/.test(location.hash) && !document.getElementById("desk-update").hidden, null, { timeout: 15000 });
+  await pO.waitForFunction(() => /^#post=\d+$/.test(location.hash) && !document.getElementById("desk-update-row").hidden, null, { timeout: 15000 });
   const n = Number(/\d+/.exec(new URL(pO.url()).hash)[0]);
   chk(n > 0, "Publish makes post " + n);
   await pO.selectOption("#desk-post-status", "planned");
   await pO.fill("#desk-post-response", "Yes. A word list comes first, then lessons.");
+  /* Release 77 (D.2 A): one Save sends the status, the response and the update together. */
+  await pO.fill("#desk-update-text", "The word list is drawn up and checked.");
   await pO.click("#desk-post-save");
   await pO.waitForFunction(() => document.getElementById("desk-status").textContent === "Saved.", null, { timeout: 15000 }).catch(() => {});
-  await pO.fill("#desk-update-text", "The word list is drawn up and checked.");
-  await pO.click("#desk-update button[type=submit]");
-  await pO.waitForFunction(() => document.getElementById("desk-status").textContent === "Added.", null, { timeout: 15000 }).catch(() => {});
-  chk((await pO.textContent("#desk-status")) === "Added.", "the owner sets Planned with a response, and adds a dated update");
+  chk((await pO.textContent("#desk-status")) === "Saved." && /drawn up and checked/.test(await pO.textContent("#desk-history")),
+    "the owner sets Planned with a response, and adds a dated update, with one Save");
 
   await pB.goto(BASE + "/board/", { waitUntil: "load" });
   await loaded(pB);
@@ -468,7 +468,10 @@ try {
   const sec = await apiCall(pO, "POST", "/desk/board", { board: "problems", title: "x", summary: "y", status: "review", labels: [], message: problem.id });
   chk(sec.status === 409 && sec.body && sec.body.error === "security", "the problem about security is refused", JSON.stringify(sec));
   await pO.goto(BASE + `/desk/#post=${n}`, { waitUntil: "load" });
-  await pO.waitForFunction(() => !document.getElementById("desk-post-actions").hidden, null, { timeout: 15000 });
+  /* Release 77 (D.5 A): Take it down is last in the post's ⋯ sheet. */
+  await pO.waitForFunction(() => document.getElementById("desk-more-open").dataset.opens === "desk-post-more" && !document.getElementById("desk-more-open").hidden, null, { timeout: 15000 });
+  await pO.click("#desk-more-open");
+  await pO.waitForSelector("#desk-post-more[open]", { timeout: 5000 });
   await pO.click("#desk-post-delete");
   await pO.waitForSelector("#confirm-modal[open]", { timeout: 5000 });
   await pO.fill("#confirm-modal-typed", "delete");

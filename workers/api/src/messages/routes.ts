@@ -49,6 +49,17 @@ import { postOfMessage } from "../board/routes.js";
    and Delete account deletes every one. Deleting a thread takes down
    what was published from it.
 
+   The desk designed again (release 77; plans/boards.md, "Release 77,
+   the desk designed again", the owner's notes): the owner may archive a
+   thread, which takes it out of the Open, Answered and Closed lists into
+   an Archived filter, and unarchive it. Nothing changes for the sender,
+   nothing is deleted, and the keeping rules above are unchanged. The
+   desk keeps when the owner last opened each thread, so it can count the
+   new ones (GET /desk/count, and `desk` in GET /inbox/count for the
+   owner alone), and the owner's account gets a notice in its inbox for
+   each new message and each answer, beside the mail (kind "desk",
+   social/inbox.ts).
+
    Reviews and thanks: the owner publishes them from the desk, with the
    name the sender gave, and only when the sender ticked the box. The
    reviews page and the thanks wall read them here (GET /published). */
@@ -67,6 +78,8 @@ type Row = {
   id: string; ref: string; topic: string; fields: string; user_id: string | null; key_hash: string | null;
   status: string; created_at: string; updated_at: string; visited_at: string; closed_at: string | null;
   security?: number;   // release 47 (migration 0027): the owner marked it as about security or privacy
+  archived_at?: string | null;    // release 77 (migration 0048): the owner archived it on the desk
+  owner_read_at?: string | null;  // release 77: when the owner last opened it on the desk
 };
 type Post = { by_owner: number; body: string; at: string };
 
@@ -186,8 +199,28 @@ export async function alertOwner(env: Env, request: Request, m: { id: string; re
   });
 }
 
-const alertLater = (env: Env, request: Request, ctx: ExecutionContext, m: { id: string; ref: string; topic: string; answer: boolean }) =>
+/* The owner's account told on the site too (release 77): one notice in
+   its inbox for each thread, which the newest message or answer
+   replaces, and which opens the thread on the desk. Only when
+   OWNER_ACCOUNT names an account that exists; never a reason for the
+   message to fail. The notice holds the topic and the reference, never
+   the words, as the mail does. */
+export async function noticeOwner(env: Env, m: { id: string; ref: string; topic: string; answer: boolean }): Promise<void> {
+  const owner = env.OWNER_ACCOUNT || "";
+  if (!owner) return;
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM notices WHERE user_id = ? AND kind = 'desk' AND ref = ?`).bind(owner, m.id),
+    env.DB.prepare(
+      `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at)
+       SELECT ?, id, id, 'desk', ?, ?, ? FROM users WHERE id = ?`,
+    ).bind(randomToken(12), JSON.stringify({ ref: m.ref, topic: m.topic, answer: m.answer }), m.id, nowIso(), owner),
+  ]);
+}
+
+const alertLater = (env: Env, request: Request, ctx: ExecutionContext, m: { id: string; ref: string; topic: string; answer: boolean }) => {
   ctx.waitUntil(alertOwner(env, request, m).catch((e) => console.error("[guerillatype-api] owner alert failed", e)));
+  ctx.waitUntil(noticeOwner(env, m).catch((e) => console.error("[guerillatype-api] owner notice failed", e)));
+};
 
 async function postsOf(env: Env, id: string): Promise<Post[]> {
   const r = await env.DB.prepare(`SELECT by_owner, body, at FROM message_posts WHERE message_id = ? ORDER BY at, rowid`).bind(id).all<Post>();
@@ -197,6 +230,11 @@ async function postsOf(env: Env, id: string): Promise<Post[]> {
 function summary(row: Row) {
   return { id: row.id, ref: row.ref, topic: row.topic, title: titleOf(row.topic, parseFields(row)), status: row.status, at: row.created_at, updated: row.updated_at };
 }
+
+/* New to the owner: never opened on the desk, or changed since (release
+   77). UNREAD is the same rule in SQL. */
+const isUnread = (row: Row) => !row.owner_read_at || row.owner_read_at < row.updated_at;
+const UNREAD = `(m.owner_read_at IS NULL OR m.owner_read_at < m.updated_at)`;
 
 function thread(row: Row, posts: Post[]) {
   return {
@@ -351,6 +389,9 @@ export async function reply(request: Request, env: Env, ctx: ExecutionContext, i
   const text = cleanPost(body.text);
   await spendBudget(env, await budgetKeys(userId, body.browser));
   await addPost(env, row, false, text);
+  /* An answer brings an archived thread back to the owner's lists, so it
+     is not missed (release 77). The sender sees nothing change. */
+  if (row.archived_at) await env.DB.prepare(`UPDATE messages SET archived_at = NULL WHERE id = ?`).bind(row.id).run();
   await visited(env, row, !!key);
   alertLater(env, request, ctx, { id: row.id, ref: row.ref, topic: row.topic, answer: true });
   const fresh = await env.DB.prepare(`SELECT * FROM messages WHERE id = ?`).bind(row.id).first<Row>();
@@ -374,7 +415,7 @@ async function deleteThread(env: Env, id: string): Promise<void> {
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM published_notes WHERE message_id = ?`).bind(id),
     env.DB.prepare(`DELETE FROM board_posts WHERE message_id = ? AND from_sender = 1`).bind(id),
-    env.DB.prepare(`DELETE FROM notices WHERE kind = 'message' AND ref = ?`).bind(id),
+    env.DB.prepare(`DELETE FROM notices WHERE kind IN ('message', 'desk') AND ref = ?`).bind(id),
     env.DB.prepare(`DELETE FROM messages WHERE id = ?`).bind(id),
   ]);
 }
@@ -422,21 +463,73 @@ const STATUS_FILTERS: Record<string, string[]> = {
   active: ["open", "answered"], open: ["open"], answered: ["answered"], closed: ["closed"], all: ["open", "answered", "closed"],
 };
 
-/* GET /desk/messages?topic=&status= -> { messages }, newest first. The
-   status is active (open and answered, the default), open, answered,
-   closed or all; the topic one of the form's, or all. */
+/* GET /desk/messages?topic=&status= -> { messages, counts }, newest
+   first. The status is active (open and answered, the default), open,
+   answered, closed, all, or archived (release 77); the topic one of the
+   form's, or all. Every filter but archived leaves the archived threads
+   out, and archived shows them whatever their status. Each row says
+   whether it is new to the owner (`unread`) and archived. `counts` holds
+   how many threads of the topic each of open, answered, closed and
+   archived would show, for the desk's chips. */
 export async function deskList(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   await requireOwner(request, env, ctx);
   const q = new URL(request.url).searchParams;
-  const statuses = STATUS_FILTERS[q.get("status") || "active"] ?? STATUS_FILTERS.active!;
+  const status = q.get("status") || "active";
+  const archived = status === "archived";
+  const statuses = archived ? STATUS_FILTERS.all! : STATUS_FILTERS[status] ?? STATUS_FILTERS.active!;
   const topic = q.get("topic") || "all";
   const topics = topic !== "all" && Object.prototype.hasOwnProperty.call(TOPICS, topic) ? [topic] : Object.keys(TOPICS);
-  const r = await env.DB.prepare(
-    `SELECT m.*, u.handle FROM messages m LEFT JOIN users u ON u.id = m.user_id
-      WHERE m.status IN (${statuses.map(() => "?").join(",")}) AND m.topic IN (${topics.map(() => "?").join(",")})
-      ORDER BY m.updated_at DESC LIMIT 300`,
-  ).bind(...statuses, ...topics).all<Row & { handle: string | null }>();
-  return json({ messages: (r.results ?? []).map((row) => ({ ...summary(row), handle: row.handle ?? null })) }, request, env);
+  const inTopics = `m.topic IN (${topics.map(() => "?").join(",")})`;
+  const [r, c] = await Promise.all([
+    env.DB.prepare(
+      `SELECT m.*, u.handle FROM messages m LEFT JOIN users u ON u.id = m.user_id
+        WHERE m.status IN (${statuses.map(() => "?").join(",")}) AND ${inTopics}
+          AND m.archived_at IS ${archived ? "NOT NULL" : "NULL"}
+        ORDER BY m.updated_at DESC LIMIT 300`,
+    ).bind(...statuses, ...topics).all<Row & { handle: string | null }>(),
+    env.DB.prepare(
+      `SELECT CASE WHEN m.archived_at IS NULL THEN m.status ELSE 'archived' END AS k, COUNT(*) AS n
+         FROM messages m WHERE ${inTopics} GROUP BY k`,
+    ).bind(...topics).all<{ k: string; n: number }>(),
+  ]);
+  const counts: Record<string, number> = { open: 0, answered: 0, closed: 0, archived: 0 };
+  for (const x of c.results ?? []) if (x.k in counts) counts[x.k] = x.n;
+  return json({
+    messages: (r.results ?? []).map((row) => ({ ...summary(row), handle: row.handle ?? null, unread: isUnread(row), archived: !!row.archived_at })),
+    counts,
+  }, request, env);
+}
+
+/* How many threads are new to the owner: never opened on the desk, or
+   changed since, and not archived (release 77). */
+export async function unreadCount(env: Env): Promise<number> {
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages m WHERE m.archived_at IS NULL AND ${UNREAD}`).first<{ n: number }>();
+  return r?.n ?? 0;
+}
+
+/* Is this account the owner? The desk's rule, without a 404. */
+export const isOwner = (env: Env, userId: string): boolean => {
+  const owner = env.OWNER_ACCOUNT || "";
+  return !!owner && timingSafeEqual(userId, owner);
+};
+
+/* GET /desk/count -> { unread, open }: the new threads, for the desk's
+   places and the Desk row under You (release 77); 404 to anyone else. */
+export async function deskCount(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  await requireOwner(request, env, ctx);
+  const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE status = 'open' AND archived_at IS NULL`).first<{ n: number }>();
+  return json({ unread: await unreadCount(env), open: open?.n ?? 0 }, request, env);
+}
+
+/* POST /desk/messages/:id/archive -> { message }: out of the lists, into
+   Archived; DELETE puts it back (release 77). Nothing changes for the
+   sender and nothing is deleted. */
+export async function deskArchive(request: Request, env: Env, ctx: ExecutionContext, id: string, on: boolean): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const row = await deskRow(env, id);
+  await env.DB.prepare(`UPDATE messages SET archived_at = ? WHERE id = ?`).bind(on ? nowIso() : null, row.id).run();
+  return json({ message: await deskThread(env, await deskRow(env, id)) }, request, env);
 }
 
 export async function deskRow(env: Env, id: string): Promise<Row & { handle: string | null }> {
@@ -460,7 +553,17 @@ async function deskThread(env: Env, row: Row & { handle: string | null }) {
     // privacy; in the sender's words only when they ticked the box.
     security,
     boardWords: !security && boardAllowed(fields),
+    archived: !!row.archived_at,
   };
+}
+
+/* The owner opened the thread (release 77): it is no longer new, and its
+   notice in the owner's inbox is seen. */
+async function markRead(env: Env, id: string, owner: string): Promise<void> {
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE messages SET owner_read_at = MAX(updated_at, ?) WHERE id = ?`).bind(nowIso(), id),
+    env.DB.prepare(`UPDATE notices SET seen = 1 WHERE user_id = ? AND kind = 'desk' AND ref = ?`).bind(owner, id),
+  ]);
 }
 
 /* POST /desk/messages/:id/security -> { message }: the owner marks a
@@ -481,7 +584,8 @@ export async function deskSecurity(request: Request, env: Env, ctx: ExecutionCon
 
 /* GET /desk/messages/:id -> { message } */
 export async function deskGet(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
-  await requireOwner(request, env, ctx);
+  const owner = await requireOwner(request, env, ctx);
+  await markRead(env, (await deskRow(env, id)).id, owner);
   return json({ message: await deskThread(env, await deskRow(env, id)) }, request, env);
 }
 
@@ -495,6 +599,7 @@ export async function deskReply(request: Request, env: Env, ctx: ExecutionContex
   const body = await readJsonObject(request, 32 * 1024, "That reply is too long to send.");
   const row = await deskRow(env, id);
   await addPost(env, row, true, cleanPost(body.text));
+  await markRead(env, row.id, owner);
   if (row.user_id && row.user_id !== owner) {
     await env.DB.prepare(`DELETE FROM notices WHERE user_id = ? AND kind = 'message' AND ref = ?`).bind(row.user_id, row.id).run();
     await putNotice(env, row.user_id, owner, "message", { ref: row.ref, topic: row.topic }, row.id);

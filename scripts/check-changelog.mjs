@@ -78,6 +78,12 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    off with their entries, and none is waiting now. */
 const WAITING = [];
 
+/* Releases that never get a public entry: 77, the owner's desk designed
+   again, is the owner's own tool, and the desk stays off the public site
+   (CLAUDE.md, owner, 15 November 2026), so What's new says nothing of
+   it; CHANGELOG.md, kept off the site, records it. */
+const NO_ENTRY = [77];
+
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
 const BEHIND = [
@@ -171,9 +177,10 @@ chk(rel.every((e) => e.slug === `release-${e.fm.release}${e.fm.part ? `-part-${e
 const whole = rel.map((e) => String(e.fm.release)).filter((r) => /^\d+$/.test(r)).map(Number);
 const top = Math.max(0, ...whole);
 const gaps = [];
-for (let n = 1; n <= top; n++) if (!whole.includes(n) && !WAITING.includes(n)) gaps.push(n);
+for (let n = 1; n <= top; n++) if (!whole.includes(n) && !WAITING.includes(n) && !NO_ENTRY.includes(n)) gaps.push(n);
 chk(top >= 42 && gaps.length === 0, `every release from 1 to ${top} has an entry${WAITING.some((n) => n < top && !whole.includes(n)) ? ` (${WAITING.filter((n) => !whole.includes(n)).join(", ")} waiting)` : ""}`, gaps.length ? `missing: ${gaps.join(", ")}` : "");
 chk(WAITING.every((n) => !whole.includes(n)), "a release with an entry is off the waiting list", WAITING.filter((n) => whole.includes(n)).join(", "));
+chk(NO_ENTRY.every((n) => !whole.includes(n)), `a release about the owner's desk has no public entry (${NO_ENTRY.join(", ")})`, NO_ENTRY.filter((n) => whole.includes(n)).join(", "));
 const lettered = new Set(rel.map((e) => String(e.fm.release)));
 chk(LETTERED.every((r) => lettered.has(r)), `the lettered releases that are live have entries (${LETTERED.join(", ")})`, LETTERED.filter((r) => !lettered.has(r)).join(", "));
 

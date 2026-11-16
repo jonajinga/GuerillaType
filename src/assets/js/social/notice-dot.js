@@ -9,7 +9,12 @@
    (sessionStorage), and the Inbox page writes it as it marks the inbox
    seen (setNoticeCount). An account service from before release 35
    answers 404: then nothing shows and nothing is asked again for half
-   an hour. Any other failure shows nothing. */
+   an hour. Any other failure shows nothing.
+
+   The owner's account (release 77): the same answer carries `desk`, the
+   threads new on the desk, for the account in OWNER_ACCOUNT alone, and
+   desk-row.js draws a Desk row under You with it. It is kept with the
+   count, so a fresh page draws it from what this tab last heard. */
 
 import { readSession } from "../auth/session.js";
 import { setInGroup } from "./in-group.js";
@@ -43,10 +48,21 @@ export function paintNoticeCount(n) {
   }
 }
 
-/* The Inbox page, once it has the answer. */
-export function setNoticeCount(n, uid) {
+/* The Desk row, for the owner (release 77): `desk` is a number for the
+   owner and undefined for anyone else, which takes any row away. */
+function paintDesk(desk) {
+  if (!Number.isInteger(desk) && !document.querySelector("[data-desk-row]")) return;
+  import("../desk-row.js").then((m) => m.paintDeskRow(Number.isInteger(desk) ? desk : null)).catch(() => {});
+}
+
+/* The Inbox page, once it has the answer. The desk's count stays as
+   last heard. */
+export function setNoticeCount(n, uid, desk) {
   const s = readSession();
-  write({ n: Number(n) || 0, at: Date.now(), uid: uid || (s && s.user && s.user.id) || null });
+  const who = uid || (s && s.user && s.user.id) || null;
+  const before = read();
+  const keep = desk !== undefined ? desk : before && before.uid === who ? before.desk : undefined;
+  write({ n: Number(n) || 0, at: Date.now(), uid: who, ...(Number.isInteger(keep) ? { desk: keep } : {}) });
   paintNoticeCount(n);
 }
 
@@ -57,13 +73,15 @@ export async function bootNoticeDot() {
   const cached = read();
   if (cached && cached.uid === uid) {
     if (cached.absent && Date.now() - cached.at < ABSENT_MS) return;
-    if (!cached.absent) paintNoticeCount(cached.n);
+    if (!cached.absent) { paintNoticeCount(cached.n); paintDesk(cached.desk); }
     if (!cached.absent && Date.now() - cached.at < FRESH_MS) return;
   }
   try {
     const api = await import("../net/inbox-api.js");
     const r = await api.getNoticeCount();
-    setNoticeCount(r && r.unseen, uid);
+    const desk = r && Number.isInteger(r.desk) ? r.desk : null;
+    setNoticeCount(r && r.unseen, uid, desk);
+    paintDesk(desk ?? undefined);
     /* How many groups you are in (release 41e), for the Group race row.
        An account service from before it says nothing, and what this
        browser knew stays. */

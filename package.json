@@ -87,6 +87,7 @@
     "inbox": "node scripts/check-inbox.mjs",
     "group-race": "node scripts/check-group-race.mjs",
     "messages": "node scripts/check-messages.mjs",
+    "desk": "node scripts/check-desk.mjs",
     "typical-typist": "node scripts/check-typical-typist.mjs",
     "not-alone": "node scripts/check-not-alone.mjs",
     "missed-words": "node scripts/check-missed-words.mjs",

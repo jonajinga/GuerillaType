@@ -1,0 +1,156 @@
+/* The owner's desk, designed again (release 77; plans/boards.md, "Release
+   77, the desk designed again", D.1 A to D.7 A and the owner's notes;
+   src/desk.njk, pages/desk-page.js). A thread's boxes are messages.css.
+
+   D.1 A: on a computer (64rem and wider) three columns, the places, the
+   list and the open item, each list scrolling on its own; narrower, one
+   screen at a time by the root's data-screen, with the places as a row
+   at the top of a list, since the site's tab bar holds the foot.
+   D.7 A: the site's own 16 px text and rows at least 44 px tall. The
+   owner's note: chips are one line (.seg) that scrolls sideways inside
+   itself; the page never does. */
+.desk-page{--desk-places:12rem;--desk-list:27rem;width:100%;font-size:var(--fs-300)}
+.desk-page [hidden]{display:none !important}
+.desk-head{margin-bottom:var(--space-4)}
+.desk-line{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-200)}
+.desk-line:empty{display:none}
+.desk-status{margin:var(--space-3) 0 0}
+.desk-gate{max-width:34rem}
+.desk-page .glist__row input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0)}
+
+.desk-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);min-width:0}
+.desk-list-pane,.desk-item-pane{min-width:0}
+
+/* The places. */
+.desk-places{display:flex;gap:var(--space-1);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule-soft)}
+.desk-places::-webkit-scrollbar{display:none}
+.desk-place{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-3);color:var(--fg-1);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+.desk-place[aria-current]{color:var(--fg-0);font-weight:var(--fw-semibold);border-bottom-color:var(--fg-0)}
+.desk-place:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.desk-place__n{color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-regular);font-variant-numeric:tabular-nums}
+.desk-place__n:empty{display:none}
+
+/* A list's title, and its chips: one line, scrolling inside itself. */
+.desk-pane-title{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:var(--space-3) 0;font-size:var(--fs-500)}
+.desk-pane-title__link{font-size:var(--fs-200);font-weight:var(--fw-regular)}
+.desk-chiprow{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);min-width:0;max-width:100%;margin:0 0 var(--space-3);overflow-x:auto;scrollbar-width:none}
+.desk-chiprow::-webkit-scrollbar{display:none}
+.desk-chips{flex:0 0 auto;max-width:none;overflow:visible}
+.desk-chips .seg__opt{gap:.4rem}
+.desk-chip__n{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.desk-chip__n:empty{display:none}
+.desk-kind{flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap}
+
+/* A row: a leading figure or a dot, the title and a line under it, and
+   the status and age at the end. 44 px at the least. */
+.desk-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule-soft)}
+.desk-rows > li{border-bottom:1px solid var(--rule-soft)}
+.desk-rows__none{padding:var(--space-3) 0;color:var(--fg-2)}
+.desk-rows > li.desk-rows__none{border:0}
+.desk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-3);align-items:center;min-height:var(--tap-target);padding:var(--space-3) var(--space-2);color:var(--fg-0);text-decoration:none}
+.desk-row:hover{background:var(--bg-1)}
+.desk-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.desk-row[aria-current]{background:var(--bg-1);box-shadow:inset 3px 0 0 var(--fg-0)}
+.desk-row__dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--rule)}
+.desk-row--new .desk-row__dot{background:var(--fg-0);border-color:var(--fg-0)}
+.desk-row__lead{min-width:3.25rem;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;font-size:var(--fs-300);white-space:nowrap}
+.desk-row__main{display:grid;gap:2px;min-width:0}
+.desk-row__title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-row--new .desk-row__title{font-weight:var(--fw-semibold)}
+.desk-row__sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-row__end{display:flex;align-items:center;gap:var(--space-2)}
+.desk-row__age{color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums;white-space:nowrap}
+.desk-pill{padding:1px var(--space-2);border:1px solid var(--rule);font-size:var(--fs-200);white-space:nowrap}
+.desk-pill--late{border-color:var(--bad);color:var(--bad)}
+
+/* The open item. */
+.desk-empty{margin:var(--space-6) 0;color:var(--fg-2);text-align:center}
+.desk-item-head{margin:0 0 var(--space-4);display:grid;gap:var(--space-1)}
+.desk-back{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);justify-self:start;text-decoration:none}
+.desk-back svg{width:1.1rem;height:1.1rem}
+.desk-item-head__row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}
+.desk-item-title{margin:0;font-size:var(--fs-600);overflow-wrap:anywhere}
+.desk-more-btn{flex:none;min-width:var(--tap-target);min-height:var(--tap-target)}
+.desk-actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.desk-actions .btn{min-height:var(--tap-target)}
+.msg-thread .desk-line{margin:0}
+
+/* A field: its label, the control, and its hint on a line of its own
+   (D.3 A), which turns into the error in place. */
+.desk-field{display:grid;gap:var(--space-1);margin:0;padding:0;border:0;min-width:0}
+.desk-field > label,.desk-field > legend{font-weight:var(--fw-medium);padding:0}
+.desk-field input[type=text],.desk-field textarea,.desk-field select{width:100%;min-height:var(--tap-target);padding:.6rem .75rem;font:inherit;font-size:var(--fs-300);color:var(--fg-0)}
+.desk-field textarea{resize:vertical}
+.desk-hint{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-hint:empty{display:none}
+.desk-hint--error{color:var(--bad);font-weight:var(--fw-medium)}
+.desk-field [aria-invalid=true]{border-color:var(--bad);outline:1px solid var(--bad)}
+.desk-check{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);font-weight:var(--fw-regular)}
+.desk-check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--fg-0)}
+.desk-labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:0 var(--space-3)}
+.desk-inline{display:flex;gap:var(--space-2)}
+.desk-inline input{flex:1 1 auto;min-width:0}
+.desk-inline .btn{flex:none;min-height:var(--tap-target)}
+.msg-thread__answer .desk-field textarea{min-height:6rem}
+
+/* A post's page: the line under the title, the four figures (D.4 A),
+   the titled sections (D.2 A), History, and the bar at the foot. */
+.desk-post{display:grid;gap:var(--space-4)}
+.desk-post-sub{margin:calc(var(--space-3) * -1) 0 0;color:var(--fg-2);font-size:var(--fs-200);display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);align-items:center}
+.desk-post-sub a{display:inline-flex;align-items:center;min-height:var(--tap-target);font-size:var(--fs-300)}
+.desk-post-sub span:empty{display:none}
+.desk-figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+.desk-figures > div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;padding:var(--space-3) var(--space-2);border-right:1px solid var(--rule-soft);min-width:0}
+.desk-figures > div:last-child{border-right:0}
+.desk-figures dt{color:var(--fg-2);font-size:var(--fs-200)}
+.desk-figures dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2}
+.desk-post-form{display:grid;gap:var(--space-5)}
+.desk-block{display:grid;gap:var(--space-4);min-width:0}
+.desk-block__title{margin:0;padding-top:var(--space-3);border-top:1px solid var(--rule-soft);font-size:var(--fs-200);font-weight:var(--fw-semibold);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)}
+.desk-asks{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.desk-ask{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target)}
+.desk-ask .btn{min-height:var(--tap-target)}
+.desk-history{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.desk-history li{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:var(--space-3)}
+.desk-history__at{color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.desk-history__text{overflow-wrap:anywhere;white-space:pre-wrap}
+.desk-card .board-row__title,.desk-card__title{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.desk-card__summary{display:block;color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}
+.desk-card__summary:empty{display:none}
+.desk-savebar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3) 0;border-top:1px solid var(--fg-0);background:var(--bg-0)}
+.desk-savebar__line{flex:1 1 auto;margin:0;color:var(--fg-2);font-size:var(--fs-200);min-width:0}
+.desk-savebar .btn{flex:none;min-height:var(--tap-target);min-width:6rem}
+.desk-merge-form{display:grid;gap:var(--space-4)}
+.desk-merge-form .btn{justify-self:start;min-height:var(--tap-target)}
+
+/* Under 64rem: one screen at a time. */
+@media (max-width:63.99rem){
+  .desk-page[data-screen=list] .desk-item-pane{display:none}
+  .desk-page[data-screen=item] .desk-list-pane,
+  .desk-page[data-screen=item] .desk-places,
+  .desk-page[data-screen=item] .desk-head{display:none}
+  .desk-history li{grid-template-columns:minmax(0,1fr);gap:0}
+}
+/* Clear of the site's tab bar on a phone. */
+@media (max-width:767.98px) and (min-height:500px){
+  .desk-savebar{bottom:calc(56px + env(safe-area-inset-bottom))}
+}
+@media (max-width:30rem){
+  .desk-figures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .desk-figures > div:nth-child(2){border-right:0}
+  .desk-figures > div:nth-child(-n+2){border-bottom:1px solid var(--rule-soft)}
+}
+
+/* 64rem and wider: three columns, each list on its own scroll. */
+@media (min-width:64rem){
+  /* The desk alone may use a wider page than the site's 1120 px. */
+  body[data-page=desk] .site-main{max-width:min(1440px, 100%)}
+  .desk-cols{grid-template-columns:var(--desk-places) var(--desk-list) minmax(0,1fr);gap:0;align-items:start;border-top:1px solid var(--rule-soft)}
+  .desk-places{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));flex-direction:column;gap:0;border-bottom:0;padding:var(--space-2) var(--space-3) 0 0}
+  .desk-place{border-bottom:0;padding:0 var(--space-3);border-radius:var(--radius)}
+  .desk-place[aria-current]{background:var(--bg-1);box-shadow:inset 3px 0 0 var(--fg-0)}
+  .desk-list-pane{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));max-height:calc(100vh - var(--header-h, 58px) - var(--space-5));overflow-y:auto;overscroll-behavior:contain;padding:0 var(--space-3);border-left:1px solid var(--rule-soft);border-right:1px solid var(--rule-soft);scrollbar-width:thin}
+  .desk-item-pane{padding:var(--space-3) 0 0 var(--space-5)}
+  .desk-back{display:none}
+  .desk-post-form{grid-template-columns:minmax(0,1fr)}
+}
