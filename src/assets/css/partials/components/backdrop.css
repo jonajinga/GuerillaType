@@ -67,3 +67,23 @@ html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs) :is(input,
    window out of proportion. */
 html[data-backdrop-fit="contain"] .backdrop__img{object-fit:contain}
 html[data-backdrop-fit="stretch"] .backdrop__img{object-fit:fill}
+
+/* Sticky bars over a background picture (the owner, 15 November 2026):
+   the reader's bar on the practice page, and the contents bar of a long
+   page below 1024 px, sat on the picture as a box the width of the
+   column, with a darker square for each button. Like the header, each
+   is now one surface the width of the window: the page's own color,
+   carried to both edges by a shadow clipped to the bar's height, so
+   nothing in the layout moves. */
+html[data-backdrop] .practice-page[data-reading] > .test-bar{
+  background:var(--bg-0);
+  box-shadow:0 0 0 100vmax var(--bg-0);
+  clip-path:inset(0 -100vmax);
+}
+@media (max-width:1023.98px){
+  html[data-backdrop] :is(.contents, .article-layout > .article-toc){
+    background:var(--bg-0);
+    box-shadow:0 0 0 100vmax var(--bg-0);
+    clip-path:inset(0 -100vmax);
+  }
+}
