@@ -292,10 +292,10 @@ if (B && pages.length) {
           await pressAll(p, url, vw.width, "#" + v);
         }
       } else if (!(await pressAll(p, url, vw.width))) {
-        /* With accounts on, the board on /leaderboards/ and the card on
-           /u/ stay hidden until the account service answers, and this
+        /* With accounts on, the board on /leaderboards/, the card on
+           /u/ and the league head on /leagues/ (release 55) stay hidden until the account service answers, and this
            gate starts none: their buttons are read in B, not pressed. */
-        const waits = ACCOUNTS && await p.$$eval("a.info-btn", (els) => els.length > 0 && els.every((a) => a.closest("#lb-board[hidden], #u-card[hidden]")));
+        const waits = ACCOUNTS && await p.$$eval("a.info-btn", (els) => els.length > 0 && els.every((a) => a.closest("#lb-board[hidden], #u-card[hidden], #wl-head[hidden]")));
         (waits ? C.waits : C.none).push(`${vw.width}px ${url}`);
       }
     } catch (e) {

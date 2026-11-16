@@ -43,6 +43,22 @@
     build with accounts. A post under 10 votes has no count to sort by
     (no count under 10 is shown), so those keep their newest-first order
     after the rest. -#}
+{%- if site.accounts.enabled %}
+{#- A vote with fixed answers (release 71; plans/boards.md, "Release
+    71"), at the top of the board, one at a time (71.1 A): the question,
+    whether it is open, and its page, /board/vote/. Only in the build
+    with accounts, and hidden until the account service answers with a
+    vote (pages/board-page.js), so an older service, or none, or no vote
+    yet, leaves the board as it was. -#}
+<div class="glist board-vote" id="vote-row" hidden>
+  <section class="glist__group" aria-labelledby="vote-row-h">
+    <h2 class="glist__title" id="vote-row-h">Vote</h2>
+    <div class="glist__rows">
+      <a class="glist__row" href="/board/vote/"><span class="glist__label" id="vote-row-q"></span><span class="glist__value" id="vote-row-open"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+    </div>
+  </section>
+</div>
+{%- endif %}
 {{ lc.bar(cfg) }}
 <p class="board-line" id="board-state" role="status">{% if not posts.length %}{% if boardPosts.at %}Nothing is on the board yet.{% else %}No posts to show.{% endif %}{% endif %}</p>
 <div class="lc-results" data-lc-results>

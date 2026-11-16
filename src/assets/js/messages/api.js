@@ -141,6 +141,11 @@ export const boardFollow = (n, on) => call("PUT", `/board/${encodeURIComponent(n
 export const deskBoardAsk = (n, ref) => call("POST", `/desk/board/${encodeURIComponent(n)}/asks`, { ref });
 export const deskBoardUnask = (n, id) => call("DELETE", `/desk/board/${encodeURIComponent(n)}/asks/${encodeURIComponent(id)}`, {});
 export const deskBoardMerge = (n, into) => call("POST", `/desk/board/${encodeURIComponent(n)}/merge`, { into });
+/* Votes with fixed answers (release 71). The vote now is read without a
+   cookie; an account service older than these answers 404 not_found. */
+export const voteNow = () => call("GET", "/votes", undefined, { anonymous: true });
+export const voteMine = () => call("GET", "/votes/me");
+export const voteCast = (id, answer) => call("POST", `/votes/${encodeURIComponent(id)}`, { answer });
 export const deskSecurity =(id) => call("POST", `/desk/messages/${encodeURIComponent(id)}/security`, {});
 
 /* ---- words ---- */

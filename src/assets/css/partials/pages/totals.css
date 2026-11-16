@@ -7,6 +7,11 @@
 .totals{--page-col:44rem;max-width:var(--page-col);margin:0 auto;font-family:var(--font-sans)}
 .totals .page-title{margin-bottom:var(--space-2)}
 .totals__status{min-height:1.5em;margin:0 0 var(--space-4);max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+/* A quiet ticker (release 72): one line in a thin frame, as the board
+   drew it. It is set once and never animated, so reduced motion has
+   nothing to stop. */
+.totals__ticker{margin:calc(-1 * var(--space-2)) 0 var(--space-4);max-width:none;padding:var(--space-2) var(--space-3);border:1px solid var(--rule);border-radius:var(--radius);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);animation:none;transition:none}
+.totals__ticker[hidden]{display:none}
 .totals__range{margin-bottom:var(--space-2)}
 .totals__range .seg__opt{padding:0 .3rem}
 /* All four periods are in each row; the root says which one shows. */
@@ -41,3 +46,15 @@
    service has a row for it (.glist__group would show it). */
 .totals [data-profile-group][hidden]{display:none}
 .totals__pair{font-family:var(--font-mono)}
+
+/* The site's book (release 64; src/site-book.njk), a page of the same
+   kind: the title, one line, the whole book's progress as one bar and
+   its line, and two grouped lists. The bar's room is kept before the
+   answer comes. */
+.sbook__progress{margin:0 0 var(--space-5)}
+.sbook__bar{height:.6rem;border-radius:.3rem;background:var(--bg-2);overflow:hidden}
+.sbook__fill{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--accent)}
+.sbook__line{min-height:1.5em;margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.sbook .glist__row[aria-current]{font-weight:inherit}
+.sbook__type{width:100%;justify-content:center;margin-top:var(--space-2)}
+@media (forced-colors:active){.sbook__bar{border:1px solid CanvasText}.sbook__fill{background:CanvasText}}

@@ -72,7 +72,9 @@ async function livePost(env: Env, n: string) {
   return row;
 }
 
-async function oldEnough(env: Env, userId: string): Promise<boolean> {
+/* An account at least a day old, as for ranked runs; the votes with
+   fixed answers (release 71) ask the same. */
+export async function oldEnough(env: Env, userId: string): Promise<boolean> {
   const u = await env.DB.prepare(`SELECT created_at FROM users WHERE id = ?`).bind(userId).first<{ created_at: string }>();
   return !!u && Date.now() - Date.parse(u.created_at) >= DAY;
 }

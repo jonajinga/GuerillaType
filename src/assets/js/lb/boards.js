@@ -58,6 +58,8 @@ const NAMES = {
   "daily": { short: "Daily", long: "Daily 50 words" },
   "weekly": { short: "Weekly challenge", long: "Weekly challenge" },
   "year": { short: "Text of the year", long: "Text of the year" },
+  /* The weekly typing hour (release 63): a page of its own, on no list. */
+  "hour": { short: "Weekly hour", long: "Weekly hour" },
   "time-60-pn": { short: "Punctuation and numbers", long: "60 seconds with punctuation and numbers" },
   /* Each code list: "Code: Python", "60 seconds of Python". */
   ...Object.fromEntries(CODE_LISTS.map((c) => [`code-${c}`, { short: `Code: ${CODE_LIST_NAMES[c]}`, long: `60 seconds of ${CODE_LIST_NAMES[c]}` }])),
@@ -116,7 +118,9 @@ export function periodPhrase(period, now = Date.now()) {
 }
 export { boardTest };
 
-export const isBoard = (b) => !!boardSpec(b);
+/* A board the leaderboards show. The weekly hour (release 63) is not
+   one: its runs stay off the boards, and its page is /weekly-hour/. */
+export const isBoard = (b) => !!boardSpec(b) && b !== "hour";
 
 /* "YYYY-MM-DD" today, in UTC: the daily board's period. Every person on
    earth types the same daily text for the same 24 hours, so the day has
@@ -195,6 +199,9 @@ export function errorText(err) {
     case "not_found": return "That entry is no longer on the board.";
     case "self": return "That is your own entry.";
     case "no_board": case "bad_board": return "That board is not open yet.";
+    /* The weekly hour (release 63; workers/api/src/lb/hour.ts). */
+    case "hour_closed": return "The weekly hour is not open now. A run may start until two minutes before it closes, and counts only if it is submitted before the close.";
+    case "hour_typed": return "You have already started this hour's ranked run, and each person has one. The results appear when the hour closes.";
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }

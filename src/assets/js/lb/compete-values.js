@@ -12,7 +12,10 @@
    - the row to a daily ranked run (/practice/?ranked=daily): how long
      the daily board has left, "Resets in 4 h 12 min".
 
-   Signed out, every value stays empty and nothing is asked of the
+   - the row to the weekly hour (/weekly-hour/, release 63): "Opens in
+     2 d 4 h" or "Open now", from the clock alone, for everyone.
+
+   Signed out, every other value stays empty and nothing is asked of the
    account service: the promise that an anonymous visit never calls it
    holds here as on every page. Signed in, the boards a row needs are
    asked for once and kept for a minute in this tab, so going back and
@@ -20,6 +23,7 @@
 
 import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from "./boards.js";
 import { boardFor, boardSpec } from "../engine/ranked.js";
+import { rowText } from "./hour.js";
 
 const slots = [...document.querySelectorAll("[data-compete-value]")];
 const KEEP_KEY = "tt:compete-values";
@@ -51,7 +55,16 @@ function wants(slot) {
     return isBoard(b) ? { kind: "place", board: resolve(b) } : { kind: "best" };
   }
   if (u.pathname === "/practice/" && isDaily(u.searchParams.get("ranked"))) return { kind: "reset" };
+  if (u.pathname === "/weekly-hour/") return { kind: "hour" };
   return null;
+}
+
+/* The weekly hour's row (release 63): "Opens in 2 d 4 h", or "Open
+   now", worked out from the clock alone (engine/hour.js), so it shows
+   signed out too and asks the account service for nothing. */
+function paintHour(list) {
+  const text = rowText(Date.now() + skew);
+  for (const slot of list) set(slot, text);
 }
 
 function set(slot, text) {
@@ -112,7 +125,12 @@ async function paint() {
   clearInterval(timer);
   const who = handle();
   const rows = slots.map((slot) => ({ slot, w: wants(slot) })).filter((r) => r.w);
-  if (!who) { for (const slot of slots) set(slot, ""); return; }
+  const hours = rows.filter((r) => r.w.kind === "hour").map((r) => r.slot);
+  if (hours.length) {
+    paintHour(hours);
+    timer = setInterval(() => { if (!document.hidden) paintHour(hours); }, 60000);
+  }
+  if (!who) { for (const slot of slots) if (!hours.includes(slot)) set(slot, ""); return; }
   const need = new Set();
   for (const { w } of rows) {
     if (w.kind === "place") need.add(w.board);
@@ -136,7 +154,8 @@ async function paint() {
   const resets = rows.filter((r) => r.w.kind === "reset").map((r) => r.slot);
   if (resets.length) {
     paintReset(resets);
-    timer = setInterval(() => { if (!document.hidden) paintReset(resets); }, 60000);
+    clearInterval(timer);
+    timer = setInterval(() => { if (!document.hidden) { paintReset(resets); if (hours.length) paintHour(hours); } }, 60000);
   }
 }
 

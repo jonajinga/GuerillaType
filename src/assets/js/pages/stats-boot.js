@@ -786,6 +786,12 @@ part("#achievements-grid", () => {
     groups: document.getElementById("achievements-groups"),
   }, catalog, profile, UNIT);
 });
+/* Achievements together (release 62; stats/together-view.js): only in
+   the build with accounts, whose markup has it, so a build without
+   accounts loads none of it and asks no service. */
+if (document.getElementById("achievements-together")) {
+  part("#achievements-together", async () => (await import("../stats/together-view.js" + (VQ ? "?" + VQ : ""))).mountTogether());
+}
 
 // ── Personal bests ──────────────────────────────────────────────
 /* One for each setup a counted test was typed under (profile.testBests,

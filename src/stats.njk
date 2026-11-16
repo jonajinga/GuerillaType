@@ -586,6 +586,18 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     {{ head("achievements-all-title", "All achievements", "", "", '<span class="stats-section__note" id="achievements-groups"></span>') }}
     <div id="achievements-grid" class="ach-groups"></div>
   </section>
+  {% if site.accounts.enabled -%}
+  {#- Achievements together (release 62; stats/together-view.js): the
+      ones two friends earn at the same moment, from duels and books
+      typed together, a group for each friend. Only in the build with
+      accounts, and shown only signed in, once the account service has
+      answered with at least one friend. -#}
+  <section class="stats-section" id="achievements-together" hidden>
+    {{ head("achievements-together-title", "Together") }}
+    <div id="achievements-together-groups" class="ach-groups"></div>
+    <p class="stats-section__note ach-together__note">Both of you earn each one at the same moment. Nothing is taken away once earned.</p>
+  </section>
+  {%- endif %}
 </section>
 
 </div>

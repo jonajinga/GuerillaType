@@ -3,7 +3,10 @@
    (release 41e). Both are a text the account service picked, typed once
    and replayed by it, so they share this runner; what differs (where
    the text comes from, where the run goes, and every sentence) is the
-   kind's own (DUEL and GROUP_RACE, below).
+   kind's own (DUEL and GROUP_RACE, below). So are a bracket's duel,
+   /practice/?bracket=<id>, and a relay's part, /practice/?relay=<id>
+   (release 68, BRACKET and RELAY): a relay's text is only your part of
+   it (social/relay.js partsOf), the slice the service replays.
 
    Loaded by practice-boot.js only when the address asks for a duel or a
    group race, in place of pages/ranked-run.js, and driven by the same
@@ -32,6 +35,10 @@ import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { placeText } from "../social/group-race.js";
 import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
+import { earnedLine } from "../social/shared-achievements.js";
+import { icon } from "../util/icons.js";
+import { roundName } from "../social/bracket.js";
+import { partsOf, timeText } from "../social/relay.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -78,6 +85,10 @@ const DUEL = {
   blocked: (d) => (d.handicap && d.handicap.asked && !d.handicap.accepted
     ? ["Accept the handicap first", "This is a handicap duel. Accept it in your inbox, then type it."] : null),
   details: (d) => handicapDetails(d),
+  /* Shared achievements (release 62): what finishing the duel earned you
+     and your friend, said on the result to the one who finished it; the
+     other hears in the inbox (62.1 A). */
+  earned: (d) => earnedLine(d && d.shared, d && d.with),
 };
 
 /* Details, under a handicap duel's line (58.1, B): each player's speed
@@ -109,6 +120,64 @@ const GROUP_RACE = {
     : ["This race has ended", "A race stays open for a day."]),
   name: (r) => (r && r.group && r.group.name ? `Race in ${r.group.name}` : "Group race"),
   sent: (r) => `Sent. ${raceSoFar(r)}`,
+};
+
+/* ---- a bracket's duel (release 68) ---- */
+const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+function bracketResult(d) {
+  const them = d.with || "your opponent";
+  const through = d.result === "you" ? "You go through." : d.result === "them" ? `${cap(them)} goes through.` : "";
+  const h = d.handicap;
+  if (d.how === "played" && h && h.shares) return `${sharesLine(h.shares.mine, h.shares.theirs, them)} ${through}`;
+  if (d.how === "played" && d.mine && d.theirs) return `You typed ${speed(d.mine.wpm)}, ${them} ${speed(d.theirs.wpm)}. ${through}`;
+  if (d.result === "none") return "Nobody goes through.";
+  if (through) return through;
+  return `It is decided once ${them} has typed it too, or when the round ends.`;
+}
+const backTo = (path, label) => (d) => `<a class="btn btn--primary" href="${path}${d && d.group && d.group.id ? `?g=${encodeURIComponent(d.group.id)}` : ""}">${label}</a>`;
+const BRACKET = {
+  prefix: "tt-bracket", label: "Bracket",
+  api: () => import("../net/groups-api.js"),
+  load: (m, id) => m.getBracketMatch(id),
+  /* A handicap bracket (68.4) sends this browser's own average too,
+     which the service uses only with too few runs it replayed itself. */
+  send: async (m, id, log, d) => m.sendBracketRun(id, log, d && d.handicap ? (await import("../social/my-average.js")).browserAverage() : null),
+  errorText: (m, e) => m.bracketErrorText(e),
+  back: backTo("/bracket/", "Open Bracket"),
+  notHere: ["Brackets are not available here", "Brackets are not part of this version of the site."],
+  needAccount: ["A bracket needs an account", "A bracket is played between accounts, so the site knows who typed what."],
+  gone: ["This duel is gone", "Its link is not one the site made.", "Its bracket was deleted, or you are no longer in its group.", "Its text is not one this version of the site has."],
+  closed: (d) => (d.mine ? ["You have typed this duel", bracketResult(d)] : ["This duel is over", bracketResult(d)]),
+  name: (d) => (d && d.group ? `${roundName(d.round, d.rounds)} of the bracket in ${d.group.name}` : "Bracket"),
+  sent: (d) => `Sent. ${bracketResult(d)}`,
+};
+
+/* ---- a relay's part (release 68) ---- */
+const RELAY = {
+  prefix: "tt-relay", label: "Relay",
+  api: () => import("../net/groups-api.js"),
+  load: (m, id) => m.getRelay(id),
+  send: (m, id, log) => m.sendRelayRun(id, log),
+  errorText: (m, e) => m.relayErrorText(e),
+  /* Only your part of the text, as the service replays it. */
+  textOf: (d) => partsOf(rankedText(d.board, d.seed), d.parts)[d.part],
+  back: backTo("/relay/", "Open Relay"),
+  notHere: ["Relays are not available here", "Relays are not part of this version of the site."],
+  needAccount: ["A relay needs an account", "A relay is typed by accounts, so the site knows who typed which part."],
+  gone: ["This relay is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its group.", "Its text is not one this version of the site has."],
+  closed: (d) => (d.ended
+    ? ["This relay has ended", d.finished ? `Every part is typed: ${timeText(d.totalMs)} in all.` : "It ended before every part was typed."]
+    : (d.list || []).some((p) => p.typed && p.holder && p.holder.me)
+    ? ["You have typed your part", `The total so far is ${timeText(d.totalMs)}.`]
+    : ["It is not your turn yet", "Your part opens when the one before it is typed, and your inbox says so."]),
+  name: (d) => (d && d.group ? (d.part != null ? `Part ${d.part + 1} of ${d.parts} of the relay in ${d.group.name}` : `Relay in ${d.group.name}`) : "Relay"),
+  sent: (d, before) => {
+    const p = before && before.part != null && (d.list || [])[before.part];
+    const mine = p && p.ms != null ? `Your part took ${timeText(p.ms)}. ` : "";
+    if (d.open && d.part != null) return `Sent. ${mine}Part ${d.part + 1} is yours too: open Relay to type it.`;
+    if (d.ended && d.finished) return `Sent. ${mine}The relay is done: ${timeText(d.totalMs)} in all.`;
+    return `Sent. ${mine}The total so far is ${timeText(d.totalMs)}.`;
+  },
 };
 
 function createReplayRun(kind, { id, stage, hintEl } = {}) {
@@ -146,6 +215,9 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     return !!(account.getAccount() || (st && st.state === "signed-in"));
   }
   const loadApi = async () => (api ||= await kind.api());
+  /* The way back: a page of its own, or for a bracket or relay
+     (release 68), the one for its group. */
+  const backOf = (d) => (typeof kind.back === "function" ? kind.back(d) : kind.back);
 
   async function nextText() {
     item = null;
@@ -154,32 +226,33 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     const who = await signedIn();
     if (who === null) { show(...kind.notHere, `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
     if (!who) { show(...kind.needAccount, `<a class="btn btn--primary" href="/you/account/">Sign in</a>`); return null; }
-    if (!ID_RE.test(String(id || ""))) { show(kind.gone[0], kind.gone[1], kind.back); return null; }
+    if (!ID_RE.test(String(id || ""))) { show(kind.gone[0], kind.gone[1], backOf(null)); return null; }
     let d;
     try {
       d = await kind.load(await loadApi(), id);
     } catch (e) {
       const m = await loadApi();
-      if (e && e.status === 404 && !m.notReady(e)) show(kind.gone[0], kind.gone[2], kind.back);
+      if (e && e.status === 404 && !m.notReady(e)) show(kind.gone[0], kind.gone[2], backOf(null));
       else show(kind.label, kind.errorText(m, e), tryAgain);
       return null;
     }
     item = d;
     if (!d.open) {
       const [title, body] = kind.closed(d);
-      show(title, body, kind.back, kind.details ? kind.details(d) : "");
+      show(title, body, backOf(d), kind.details ? kind.details(d) : "");
       return null;
     }
     const stop = kind.blocked && kind.blocked(d);
-    if (stop) { show(stop[0], stop[1], kind.back); return null; }
+    if (stop) { show(stop[0], stop[1], backOf(d)); return null; }
     /* A duel on a quote's own board (release 41b, Duel on this text):
        its text is the frozen quote, loaded first. */
     if (/^q-/.test(String(d.board || ""))) {
       const ok = await import("../lb/quote-board.js").then((m) => m.loadQuoteBoards()).catch(() => false);
       if (!ok) { show(kind.label, `The ${kind.label.toLowerCase()}'s text did not load. Check your connection and try again.`, tryAgain); return null; }
     }
-    try { text = rankedText(d.board, d.seed); }
-    catch { show(kind.gone[0], kind.gone[3], kind.back); return null; }
+    /* A relay's part (release 68) is its own slice of the text. */
+    try { text = kind.textOf ? kind.textOf(d) : rankedText(d.board, d.seed); if (!text) throw new Error("no text"); }
+    catch { show(kind.gone[0], kind.gone[3], backOf(d)); return null; }
     if (stateRef) stateRef.words = text.split(" ").length;
     panel.hidden = true;
     panel.innerHTML = "";
@@ -235,12 +308,15 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     (async () => {
       try {
         const m = await loadApi();
-        const d = await kind.send(m, item.id, toBase64Url(encodeLog(keylog, { quantum: 1 })));
+        const before = item;
+        const d = await kind.send(m, item.id, toBase64Url(encodeLog(keylog, { quantum: 1 })), before);
         item = d;
-        verdict.textContent = kind.sent(d);
+        verdict.textContent = kind.sent(d, before);
         verdict.dataset.sent = "1";
         const more = kind.details ? kind.details(d) : "";
         if (more) box.insertAdjacentHTML("beforeend", more);
+        const won = kind.earned ? kind.earned(d) : "";
+        if (won) box.insertAdjacentHTML("beforeend", `<p class="ranked-result__earned" id="${P}-earned" role="status">${icon("trophy")}<span>${htmlEscape(won)}</span></p>`);
       } catch (e) {
         const m = await loadApi();
         verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);
@@ -257,5 +333,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
 
 export const createDuelRun = (opts) => createReplayRun(DUEL, opts);
 export const createGroupRaceRun = (opts) => createReplayRun(GROUP_RACE, opts);
+export const createBracketRun = (opts) => createReplayRun(BRACKET, opts);
+export const createRelayRun = (opts) => createReplayRun(RELAY, opts);
 
-export default { createDuelRun, createGroupRaceRun };
+export default { createDuelRun, createGroupRaceRun, createBracketRun, createRelayRun };

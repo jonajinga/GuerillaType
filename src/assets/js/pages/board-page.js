@@ -11,13 +11,35 @@
    service older than the board), that this is the list as of the day the
    copy was made, or that the board could not be loaded at all. */
 
-import { boardPosts } from "../messages/api.js";
+import { boardPosts, voteNow } from "../messages/api.js";
+import { cleanVote } from "../votes/rules.js";
+import { rowValue } from "../votes/view.js";
 import { cleanPublicPosts } from "../board/fields.js";
 import { rowEl, labelNames, dateText } from "../board/view.js";
 import { mountListControls } from "../util/list-controls.js";
 
 const root = document.querySelector("[data-board]");
-if (root) start();
+if (root) {
+  start();
+  voteRow();
+}
+
+/* The vote at the top (release 71, 71.1 A), in the build with accounts
+   only: the question and whether it is open, once the account service
+   answers with one (GET /votes, with no cookie). Otherwise the row stays
+   hidden and the board is as it was. */
+async function voteRow() {
+  const box = document.getElementById("vote-row");
+  if (!box) return;
+  try {
+    const r = await voteNow();
+    const vote = cleanVote(r && r.vote);
+    if (!vote) return;
+    document.getElementById("vote-row-q").textContent = vote.question;
+    document.getElementById("vote-row-open").textContent = rowValue(r.open === true);
+    box.hidden = false;
+  } catch {}
+}
 
 async function start() {
   const list = document.getElementById("board-list");
