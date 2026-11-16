@@ -1206,6 +1206,10 @@ Classes sits in Compete's Together group after Teams, as release 76 left room fo
 
 Under the owner's rule, to what 70's own content measures, accounts on: the Families row in Compete's Together group (Compete's page 39 to 40 words and 18 to 19 first-screen controls at 390; 42 to 43 and 17 to 18 at 1440), the guide's paragraph on families (120.7 to 121.1 and 94.8 to 95.1 screens), the privacy page's part on families (4.1 to 4.3 screens at 390, and its entry in the page's contents, 23 to 24 first-screen controls at 1440), and 70's entry on What's new (48 to 48.6 and 32.8 to 33.2). /families/, /families/family/ and /families/join/ get their ceilings from their first measure. Accounts off: no raise. At the merge, as for classes: Families sits after Classes in Compete's Together group, Groups' own Families row went, and a family and Join a family go back by the breadcrumb.
 
+## Calm for release 77 (16 November 2026)
+
+No raise in either build: every page the calm gate measures, the desk's own signed-out page included, stayed under its ceiling. The desk's signed-in views show only to the owner, out of the calm gate's reach; the gate desk checks them at 390 and 1440 px against a stand-in service.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
