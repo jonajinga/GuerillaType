@@ -751,3 +751,7 @@ Under the owner's rule, to what 54's own content measures, accounts on: the Most
 ## Calm raises for release 59 (16 November 2026)
 
 Under the owner's rule, to what 59's own content measures, in both builds: the Daily text row on /today/ (2 words and 1 first-screen control at each width), the guide's lines on the daily text and its ghosts (0.2 to 0.4 screens), and 59's entry on What's new (0.2 to 0.5 screens). Settings and the privacy page stayed under their ceilings.
+
+## Calm raises for release 60 (16 November 2026)
+
+Under the owner's rule, to what 60's own content measures, accounts on: the Rival row in the header's You panel at 1440 (30 to 31 words, 18 to 19 first-screen controls), the guide's lines on a rival (115.2 to 115.5 screens at 390, 90.6 to 90.8 at 1440), and 60's entry on What's new (37.7 to 38.2 and 26.1 to 26.4). /you/rival/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
