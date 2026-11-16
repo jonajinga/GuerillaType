@@ -30,7 +30,13 @@
    2026), which starts the group race the Group race page starts
    (POST /groups/:id/race) and opens it at once, as Duel does. How many
    groups the answer holds is kept for the Group race row
-   (social/in-group.js). */
+   (social/in-group.js).
+
+   Each group has a Boss row (release 69, plans/boards.md, "Release 69,
+   a shared boss") to its boss's page, /groups/boss/?group=<id>, with the
+   boss's name, "Beaten this week", "From Monday", or for the maker of a
+   group with none, "Start one"; and Bosses beaten, the group's mark,
+   once it has beaten one (social/shared-boss.js). */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
@@ -39,6 +45,17 @@ import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
 import { setInGroup } from "../social/in-group.js";
+import { rowText as bossRowText, winsText as bossWinsText } from "../social/shared-boss.js";
+import { iconNode } from "../util/icons.js";
+
+/* A row's chevron, as the templates draw it. */
+function chevron() {
+  const s = document.createElement("span");
+  s.className = "glist__chevron";
+  s.setAttribute("aria-hidden", "true");
+  s.append(iconNode("chevron-right"));
+  return s;
+}
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -231,6 +248,33 @@ export function mountGroups() {
         li.firstChild.setAttribute("aria-haspopup", "dialog");
         ul.append(li);
       }
+    }
+    /* The group's boss (release 69): one row to its page, for everyone in
+       the group, saying how the boss stands; and the mark of the bosses
+       it has beaten. An account service from before release 69 sends no
+       `boss`, and the rows are left out. */
+    if ("boss" in g) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = `/groups/boss/?group=${encodeURIComponent(g.id)}`;
+      a.dataset.groupAction = "boss";
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = "Boss";
+      a.append(l);
+      const said = bossRowText(g.boss) || (g.mine ? "Start one" : "");
+      if (said) {
+        const v = document.createElement("span");
+        v.className = "glist__value";
+        v.textContent = said;
+        a.append(v);
+      }
+      a.append(chevron());
+      li.append(a);
+      ul.append(li);
+      const wins = bossWinsText(g.bossWins);
+      if (wins) ul.append(row("Bosses beaten", wins));
     }
     const li = document.createElement("li");
     if (g.mine) {

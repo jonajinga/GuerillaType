@@ -755,3 +755,30 @@ Under the owner's rule, to what 59's own content measures, in both builds: the D
 ## Calm raises for release 60 (16 November 2026)
 
 Under the owner's rule, to what 60's own content measures, accounts on: the Rival row in the header's You panel at 1440 (30 to 31 words, 18 to 19 first-screen controls), the guide's lines on a rival (115.2 to 115.5 screens at 390, 90.6 to 90.8 at 1440), and 60's entry on What's new (37.7 to 38.2 and 26.1 to 26.4). /you/rival/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
+
+## Release 69, a shared boss (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation (TODO.md, tier 10), and no comment on the board says otherwise. Two drawings: the shared boss (left) and the maker starting a boss (right).
+
+- **Decided on the board.** Boss Battle played by a whole group across a week. Every counted run a member types does damage to one shared boss. The group wins if it falls by Sunday. The maker starts it. Members see the group's total, not a ranking. The boss resets weekly.
+- **69.1, A.** The boss's health is set by the group's size, a number per member, so a small group can win (not easy, medium or hard chosen by the maker).
+- **69.2, A.** One point of damage for each correct character in a counted run, with a cap on each run so one long run cannot carry the week (not damage by speed).
+- **69.3, A.** Each member sees only their own damage beside the group's total (not the group's total alone).
+- **69.4, A.** The maker picks the boss from the Boss Battle list (the site does not pick one each week).
+- **69.5, A.** A win leaves a mark on the group page; a loss costs nothing, and a new week starts fresh (leftover health does not carry over).
+
+### Release 69, as built (16 November 2026, `task/69-shared-boss`)
+
+Where the board left it open, built without asking:
+
+- **One page, from Groups.** A group's boss is /groups/boss/?group=<id>, as drawn: the group's name to go back, the boss's picture and name, the health left as a bar and as "Health left: 2,200 of 6,000. The group has done 3,800 damage this week.", "Falls by Sunday, or it stays. 3 days left.", Type to hurt the boss, and Your part this week. Compete's panel is at its cap, so there is no menu row: each group on Groups has a Boss row to it, with the boss's name, "Beaten this week", "From Monday", or for the maker of a group with none, "Start one". Menu caps are unchanged.
+- **The picture.** The boss's own Lucide icon from Boss Battle (games/boss.js), drawn large, so the shared boss is the game's boss. The board's drawing of a creature is not used; the owner may want a drawing of each boss instead (a picture, which the rules allow).
+- **The numbers.** 2,000 health for each member (69.1) and at most 500 damage a run (69.2), in social/shared-boss.js, which the Worker and the site share. A 60-second ranked run at 40 wpm does about 200; a member who types ten such runs a week does their share. The health follows the members the group has now, and the total is the sum of the current members' parts, so a member who leaves takes both with them.
+- **Counted runs.** The server keeps no list of a person's runs, so a counted run is one this Worker replayed and accepted itself, as for a handicap duel (release 58): a ranked run sent with a ticket (POST /lb/submit), a duel's run and a group race's run. Its damage is the correct characters of the Worker's own replay. A run sent to a quote's own board needs no ticket, so the same run could be sent again; it does no damage. A run typed before a person joined, or before the boss's first Monday, does none either.
+- **The week.** Monday to Sunday (UTC), as the groups' weeks. A boss started on any day but Monday first comes on the next Monday, as the start drawing shows, so it always has a whole week; then it comes back every Monday at full health until the maker stops it (69.5 A: a new week starts fresh). Stop the boss ends it at once and deletes the week's damage; the marks stay.
+- **The mark (69.5).** A week the boss fell is kept with the group and counted as Bosses beaten, a row on the group on Groups and on the boss's page, once there is one. A week it stood leaves nothing.
+- **Members and no ranking (69.3).** The view names no member. A member sees the group's total and their own part; a member who has typed nothing sees 0. Starting a boss sends nobody a notice and costs no send; a boss needs two members, as a race does, and one at a time.
+- **Deletions.** A member's part goes when they leave or are removed, on a block between them and the group's maker, and with their account; the hourly sweep deletes a week's parts once the week is over; closing the group deletes the boss, its parts and its marks.
+- **An older account service.** GET /groups/:id/boss answers 404: the page says "Shared bosses are not ready yet. Try again later." and shows nothing else, and Groups shows no Boss row, since the older GET /groups sends no `boss`.
+- **Migration 0041** (0032 to 0040 are releases 61 to 68 and 55, on their own branches).
+- **Calm.** The page's signed-in part and Groups' rows show only signed in, out of the calm gate's reach; /groups/boss/ gets its ceilings from its first measure. With accounts on, the privacy page (a paragraph and a sentence in How long), the guide (a paragraph) and 69's entry on What's new may rise by exactly what their new content measures.

@@ -465,6 +465,8 @@ const map = {
   "groups": () => import("./pages/you-boot.js" + _v),
   /* A group race (release 41e), beside Groups. */
   "groups-race": () => import("./pages/you-boot.js" + _v),
+  /* A shared boss (release 69), from a group's Boss row on Groups. */
+  "groups-boss": () => import("./pages/you-boot.js" + _v),
   /* The You page's head and Your picture row, in both builds (releases
      41b and 38), and with accounts, the study partner's line. */
   "menu-you": () => Promise.all([

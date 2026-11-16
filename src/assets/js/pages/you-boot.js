@@ -3,7 +3,8 @@
    /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
    (release 60),
    /groups/ under Compete (release 39) and /groups/race/ beside it
-   (release 41e), and the identity header
+   (release 41e), a group's boss at /groups/boss/ (release 69), and the
+   identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -96,6 +97,10 @@ if (document.querySelector('[data-you-page="groups"]')) {
 /* ---- a group race (release 41e), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="groups-race"]')) {
   import("./group-race-page.js").then((m) => m.mountGroupRace()).catch((err) => console.warn("[boot] group race", err));
+}
+/* ---- a shared boss (release 69), from a group's Boss row on Groups ---- */
+if (document.querySelector('[data-you-page="groups-boss"]')) {
+  import("./boss-page.js").then((m) => m.mountBoss()).catch((err) => console.warn("[boot] boss", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {

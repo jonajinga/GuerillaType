@@ -36,6 +36,14 @@ export const getRace = (id) => apiFetch(`/group-races/${enc(id)}`, { quiet: true
 /* POST /group-races/:id/run { log } -> the race, with your speed */
 export const sendRaceRun = (id, log) => apiFetch(`/group-races/${enc(id)}/run`, { method: "POST", body: JSON.stringify({ log }) });
 
+/* A shared boss (release 69; workers/api/src/social/shared-boss.ts). */
+/* GET /groups/:id/boss -> { group, perMember, runCap, minMembers, firstWeek, wins, boss } */
+export const getBoss = (id) => apiFetch(`/groups/${enc(id)}/boss`, { quiet: true });
+/* POST /groups/:id/boss { boss } -> the same: the group's maker starts one */
+export const startBoss = (id, boss) => apiFetch(`/groups/${enc(id)}/boss`, { method: "POST", body: JSON.stringify({ boss }) });
+/* DELETE /groups/:id/boss -> the same, with no boss: the maker stops it */
+export const stopBoss = (id) => apiFetch(`/groups/${enc(id)}/boss`, { method: "DELETE" });
+
 /* GET /feed -> { events, prefs } */
 export const getFeed = () => apiFetch("/feed", { quiet: true });
 /* PUT /feed/prefs { share?, best?, book?, badge? } -> { prefs } */
@@ -90,6 +98,20 @@ export function raceErrorText(err) {
     case "ended": return "This race has ended.";
     /* "That race is gone." or, starting one, "That group is gone." */
     case "not_found": return (err && err.message) || "That race is gone.";
+    default: return groupErrorText(err);
+  }
+}
+
+/* An ApiError from the shared boss routes (release 69), as a sentence.
+   An account service from before release 69 knows none of them. */
+export function bossErrorText(err) {
+  if (notReady(err)) return "Shared bosses are not ready yet. Try again later.";
+  switch (err && err.code) {
+    case "open": return "This group already has a boss. Stop it to start another.";
+    case "alone": return "A boss needs two people. Invite a friend first.";
+    case "bad_boss": return "Choose a boss from the list.";
+    case "not_owner": return "Only the person who made the group can do that.";
+    case "not_found": return "That group is gone.";
     default: return groupErrorText(err);
   }
 }
