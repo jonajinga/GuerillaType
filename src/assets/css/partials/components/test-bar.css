@@ -555,7 +555,7 @@ html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:
 /* ---- The results card takes the text's place ---- */
 /* (The word list's credit stays, under the card: CC BY asks for it
    wherever the words are used.) */
-.practice-page:has(> #tt-results:not([hidden])) > :is(.live-kb, .live-ticker, .tt-font-notice, .practice-page__bottom){display:none!important}
+.practice-page:has(> #tt-results:not([hidden])) > :is(.live-kb, .live-ticker, .tt-font-notice, .tt-crowd-note, .practice-page__bottom){display:none!important}
 .practice-page:has(> #tt-results:not([hidden])) > .tt-stage{margin:0;padding:0}
 /* The stage's spoken lines stay, so the end of the run is still said. */
 .practice-page:has(> #tt-results:not([hidden])) > .tt-stage > :not(.tt-sr-live):not(.tt-sr-words){display:none!important}

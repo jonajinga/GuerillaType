@@ -658,6 +658,29 @@ Where the board left it open, built without asking:
 - **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
 - **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.
 
+## Release 59, a crowd of ghosts (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The same tier 9 board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: ghosts appear only on the daily ranked text, drawn from runs already sent to its board, whose replays are public. No handle, no count and no name is shown. They are faint, thin cursors, and the text and your own cursor keep their look. One Settings switch hides them. With no earlier runs today, there is nothing to show and no line about it.
+
+- **59.1, A.** Four ghosts (not eight, and not a number chosen in Settings).
+- **59.2, A.** The runs nearest in speed to yours, within about 15%, the same ones for the whole run (not a spread from slow to fast).
+- **59.3, A.** The switch is in Settings, beside the pace cursor, and nowhere else (not also in the test's Options): "Ghosts on the daily text".
+- **59.4, A.** The line under the text is kept: "Faint cursors are earlier runs from today. They have no names." It goes after a person's first run with ghosts.
+- **59.5.** With reduced motion, ghosts step a word at a time instead of gliding (decided).
+
+How it was built, where the board did not decide:
+
+- **No account.** TODO.md, tier 9, says all but 59 need an account, and the ranked Daily needs one (and a build with accounts). So the daily text is also an ordinary run: /practice/?mode=words&words=50&lang=en-1k&daily=1 (daily=<board> for a language's daily board) types the very words the day's daily board has, built in the browser from the UTC date by engine/ranked.js, in both builds. It is a row, Daily text, on the Today page, in both builds; and the ranked Daily's "Ordinary test", shown signed out or in a build without accounts, opens the same day's words in its language. It is typed with the person's own settings and sets no personal best: one fixed text typed all day is a rehearsed run. A choice in the test bar leaves it, with the address. The crowd comes on the ranked Daily and on this ordinary run alike, and racing it needs no account (the plan's "No account to watch").
+- **Where the runs come from.** Only from the board, as decided (a first build that also raced the typist's own runs from this browser was taken back on 16 November 2026, to keep to the answer): in the build with accounts, today's daily board is read without a cookie through the route the leaderboards already have (GET /lb/<board>?period=<day>), of each entry only its speed and its replay's address are kept, the handle is dropped as the answer is read, and only the chosen replays, at most four, are fetched (GET /lb/<board>/proof/...). Only runs that reached the end of the text race. With no answer from the service there is no crowd and no line, and the test runs as ever; a build without accounts has no crowd, no switch and no line, and asks nothing. check-social and check-sync-e2e allow the two cookie-less reads. No Worker change and no migration.
+- **"Near your speed".** The average of your last ten word tests, as Recent average reads it; with none yet, the middle of the runs stands in.
+- **The ghosts.** Each run is played once through the real engine, headless (share/replay.js), for when its typist first reached each place; a 1 px cursor, fainter than the pace cursor, then stands at the furthest place reached at the run's own time, held by Pause like the pace cursor. Hidden from screen readers, with no text. They show beside any pace cursor; The typical typist (release 51) is not one of them, since the line says the cursors are earlier runs from today, and a middle speed is not one.
+- **The switch and the line.** Both are in the build with accounts only, since a build without it has no board for the ghosts to come from (settings-copy.js, `accountsOnly`). The line sits under the text (#tt-crowd-note), when the ghosts first move; once this browser has finished a run with them (a mark in localStorage, tt:crowd-seen), it does not show again. It hides behind the results card, as the font notice does.
+- **Privacy.** With accounts on, the privacy page and the guide's privacy line name the read of today's daily board; nothing about the person or the run is sent, and the choice of runs is made in the browser. The build without accounts asks nothing.
+
+### Calm for release 59
+
+No new page and no sheet, so no calm state is added: the ghosts and the line show only on the daily text, which the calm gate does not open. /today/ gains one row and the guide a sentence on the daily text, in both builds; Settings gains one switch under While you type, the guide a paragraph on it and a sentence on the ghosts, and the privacy page a sentence, accounts on; and 59's entry on What's new, in both builds. Under the owner's rule, /today/, /guide/ and /changelog/ (both builds), and /settings/ (and Settings over the page) and /privacy/ (accounts on) may rise by exactly what these measure, to be measured on the first build and recorded here.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -697,3 +720,7 @@ Under the owner's rule, to what 49's own content measures: the line "The roadmap
 ## Calm raises for release 54 (16 November 2026)
 
 Under the owner's rule, to what 54's own content measures, accounts on: the Most improved row on Compete's page (23 to 25 words and 13 to 14 first-screen controls at 390; 26 to 28 and 12 to 13 at 1440), the guide's Most improved section (114.5 to 114.8 screens at 390, 90.1 to 90.3 at 1440), and 54's entry on What's new (36.7 to 37.2 and 25.4 to 25.7). The privacy page's paragraph stayed under its ceiling. /most-improved/ and its Filters sheet get their ceilings from their first measure.
+
+## Calm raises for release 59 (16 November 2026)
+
+Under the owner's rule, to what 59's own content measures, in both builds: the Daily text row on /today/ (2 words and 1 first-screen control at each width), the guide's lines on the daily text and its ghosts (0.2 to 0.4 screens), and 59's entry on What's new (0.2 to 0.5 screens). Settings and the privacy page stayed under their ceilings.
