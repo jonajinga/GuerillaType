@@ -195,6 +195,12 @@ export const PAGES = [
   { slug: "relay", url: "/relay/", builds: ON },
   /* A group's shared boss, from its Boss row on Groups (release 69). */
   { slug: "groups-boss", url: "/group-boss/", builds: ON },
+  /* Classes (release 75), from Groups: a teacher's classes, one class
+     (measured without the service: nothing to press until it answers),
+     and Join a class, which needs no account. */
+  { slug: "classes", url: "/classes/", builds: ON },
+  { slug: "classes-class", url: "/classes/class/", builds: ON },
+  { slug: "classes-join", url: "/classes/join/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

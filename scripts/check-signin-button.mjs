@@ -109,8 +109,8 @@ if (!ON) {
   /* Release 76 (M.1 to M.4, N.1): Compete in three groups, Boards, This
      week and Together; Site totals moved to Library, Group race to each
      group's rows inside Groups, and Your rival came from You. */
-  chk(c.button && JSON.stringify(c.groups) === JSON.stringify(["Boards", "This week", "Together"]) && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival", "Groups", "Teams"]),
-    "Compete is in the bar: Boards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues), This week (Weekly hour, Your rival) and Together (Groups, Teams)", JSON.stringify({ groups: c.groups, links: c.compete }));
+  chk(c.button && JSON.stringify(c.groups) === JSON.stringify(["Boards", "This week", "Together"]) && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival", "Groups", "Teams", "Classes"]),
+    "Compete is in the bar: Boards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues), This week (Weekly hour, Your rival) and Together (Groups, Teams, Classes)", JSON.stringify({ groups: c.groups, links: c.compete }));
   chk(!c.race && !c.compete.includes("Site totals"), "no Group race or Site totals row in Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());

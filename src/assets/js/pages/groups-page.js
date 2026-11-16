@@ -52,7 +52,7 @@
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
-import { localDayIso } from "../util/format.js";
+import { weekSecs } from "../stats/week-time.js";
 import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
@@ -73,18 +73,9 @@ function chevron() {
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
 
-/* This week's time typed, in seconds, from the daily record. */
-export function weekSecs(profile, now = new Date()) {
-  const daily = (profile && profile.daily) || {};
-  const back = (now.getDay() + 6) % 7;
-  const monday = localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back));
-  const today = localDayIso(now);
-  let ms = 0;
-  for (const [day, d] of Object.entries(daily)) {
-    if (day >= monday && day <= today && d && Number.isFinite(d.timeMs)) ms += Math.max(0, d.timeMs);
-  }
-  return Math.round(ms / 1000);
-}
+/* This week's time typed, in seconds, from the daily record (moved to
+   stats/week-time.js with release 75, which a class's summary uses). */
+export { weekSecs };
 
 /* "1 hr 5 min", "12 min", "Under a minute", or "None yet". */
 export function weekText(secs) {

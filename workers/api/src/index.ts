@@ -37,6 +37,7 @@ import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
 import * as fixedVotes from "./votes/routes.js";
 import * as progress from "./progress/routes.js";
+import * as classes from "./social/classes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -298,6 +299,26 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
   if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
+
+  // Classes (release 75). See src/social/classes.ts. A teacher's routes
+  // are signed in; a pupil's (find, join, /pupils/me) need no account.
+  // The fixed paths sit above /classes/:id on purpose.
+  if (m === "GET" && pathname === "/classes") return classes.list(request, env, ctx);
+  if (m === "POST" && pathname === "/classes") return classes.create(request, env, ctx);
+  if (m === "POST" && pathname === "/classes/find") return classes.find(request, env);
+  if (m === "POST" && pathname === "/classes/join") return classes.join(request, env);
+  if (m === "PUT" && pathname === "/pupils/me") return classes.putMe(request, env);
+  if (m === "DELETE" && pathname === "/pupils/me") return classes.leave(request, env);
+  const oneClass = match(pathname, "/classes/:id");
+  if (oneClass && m === "GET") return classes.get(request, env, ctx, oneClass.id!);
+  if (oneClass && m === "DELETE") return classes.close(request, env, ctx, oneClass.id!);
+  const className = match(pathname, "/classes/:id/name");
+  if (className && m === "POST") return classes.rename(request, env, ctx, className.id!);
+  const classWork = match(pathname, "/classes/:id/work");
+  if (classWork && m === "PUT") return classes.setWork(request, env, ctx, classWork.id!);
+  if (classWork && m === "DELETE") return classes.clearWork(request, env, ctx, classWork.id!);
+  const classPupil = match(pathname, "/classes/:id/pupils/:pupil");
+  if (classPupil && m === "DELETE") return classes.removePupil(request, env, ctx, classPupil.id!, classPupil.pupil!);
 
   // A private progress link (release 73), no account. See
   // src/progress/routes.ts.

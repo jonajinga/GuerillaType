@@ -222,6 +222,8 @@ const HANDLE = /^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/;
 
 try {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
+  /* Sign-in asks once whether you are 13 or older (release 75, S.1 A); this browser has said yes. */
+  await ctx.addInitScript(() => { try { localStorage.setItem("tt:age13", "yes"); } catch {} });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -544,6 +546,8 @@ try {
   console.log("\n## I. Profiles in your account, from the keyboard (an imitation API, so the profiles can be set up)");
   {
     const mock = await browser.newContext({ serviceWorkers: "block" });
+    /* Sign-in asks once whether you are 13 or older (release 75, S.1 A); this browser has said yes. */
+    await mock.addInitScript(() => { try { localStorage.setItem("tt:age13", "yes"); } catch {} });
     const mp = await mock.newPage();
     const mErrors = [];
     mp.on("pageerror", (e) => mErrors.push(String(e)));

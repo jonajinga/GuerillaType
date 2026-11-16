@@ -83,6 +83,22 @@ if (document.querySelector('meta[name="gt-api"]')) {
       if (slug) m.countPassages(slug, d.ch, [d.para]);
     }).catch(() => {});
   });
+  /* Classes (release 75): a pupil needs no account, so this is not tied
+     to signing in. Only when this browser keeps a place in a class
+     (social/class-place.js): the class's work at the top of Practice,
+     and the summary sent after a run, a few seconds after the last. */
+  let inClass = false;
+  try { inClass = !!localStorage.getItem("tt:classes"); } catch {}
+  if (inClass) {
+    if (["practice", "index", "home"].includes(document.body.dataset.page)) {
+      import("./social/class-work-card.js").then((m) => m.mountClassWork()).catch(() => {});
+    }
+    let classTimer = 0;
+    window.addEventListener("gt:run-recorded", () => {
+      clearTimeout(classTimer);
+      classTimer = setTimeout(() => import("./social/class-place.js").then((m) => m.sendSummary()).catch(() => {}), 4000);
+    });
+  }
   /* The dot on You for a notice waiting in the inbox (release 35). Only
      signed in, by the session cache; signed out, nothing is loaded. */
   if (document.documentElement.hasAttribute("data-signed-in")) {
@@ -498,6 +514,12 @@ const map = {
   "relay": () => import("./pages/you-boot.js" + _v),
   /* A shared boss (release 69), from a group's Boss row on Groups. */
   "groups-boss": () => import("./pages/you-boot.js" + _v),
+  /* Classes (release 75), from Groups: a teacher's classes and one
+     class, wired as the You pages are; and Join a class, which needs no
+     account and so is not an account page. */
+  "classes": () => import("./pages/you-boot.js" + _v),
+  "classes-class": () => import("./pages/you-boot.js" + _v),
+  "classes-join": () => import("./pages/class-join-page.js" + _v).then((m) => m.mountClassJoin()),
   /* The You page's head and Your picture row, in both builds (releases
      41b and 38), and with accounts, the study partner's line. */
   "menu-you": () => Promise.all([

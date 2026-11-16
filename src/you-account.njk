@@ -27,7 +27,32 @@
   {{ you.title("Account", "You", "/menu/you/", "account-help", "About accounts") }}
 
   <div id="account-signed-out" class="glist">
-    <div class="glist__group">
+    {#- The age question (release 75; plans/boards.md, "School features",
+        S.1 A, and the board's first screen): an account is for people 13
+        or older. Asked once in this browser, before the ways to sign in;
+        only the answer is kept, in this browser (tt:age13), never a birth
+        date. The line below sets html[data-age13] before the first paint,
+        so a browser that has answered never sees the question flash. -#}
+    <script>try{var a13=localStorage.getItem("tt:age13");if(a13==="yes"||a13==="no")document.documentElement.setAttribute("data-age13",a13)}catch(e){}</script>
+    <section class="glist__group signin-age" id="signin-age" aria-labelledby="signin-age-q">
+      <p class="signin-age__q" id="signin-age-q">Before you make an account: are you 13 or older?</p>
+      <div class="you-signin">
+        <button type="button" class="btn btn--primary btn--block" id="signin-age-yes">Yes, I am 13 or older</button>
+        <button type="button" class="btn btn--block" id="signin-age-no">No</button>
+      </div>
+      <p class="glist__footnote">I keep only your answer, never your birth date. Everything on the site works without an account.</p>
+    </section>
+    <div class="glist__group signin-under" id="signin-under">
+      <p class="signin-age__q">Accounts are for people 13 or older.</p>
+      <p class="glist__footnote">You can use the whole site without an account, and your teacher can still add you to a class with its code. Your progress stays in this browser.</p>
+      <div class="glist__rows">
+        <a class="glist__row" href="/classes/join/">
+          <span class="glist__label">Join a class</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+    <div class="glist__group signin-ways">
       <div class="you-signin" role="group" aria-label="Ways to sign in">
         <button type="button" class="btn btn--block" id="signin-google">Continue with Google</button>
         <button type="button" class="btn btn--block" id="signin-github">Continue with GitHub</button>
@@ -37,7 +62,7 @@
         <button type="button" class="btn btn--block" id="signin-passkey" data-needs-passkey hidden>Sign in with a passkey</button>
       </div>
     </div>
-    <div class="glist__group">
+    <div class="glist__group signin-ways">
       <h2 class="glist__title"><label for="signin-email">Or get a sign-in link</label></h2>
       <form id="signin-email-form" class="glist__rows" novalidate>
         <div class="glist__row you-field">

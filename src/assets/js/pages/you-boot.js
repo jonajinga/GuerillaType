@@ -5,7 +5,8 @@
    /groups/ under Compete (release 39) and /groups/race/ beside it
    (release 41e), /groups/reading/ (release 66), /group-league/ (release
    67), /bracket/ and /relay/ (release 68), a group's boss at /group-boss/
-   (release 69), and the identity header
+   (release 69), a teacher's classes at /classes/ and one class at
+   /classes/class/ (release 75), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -121,6 +122,13 @@ if (document.querySelector('[data-you-page="relay"]')) {
 /* ---- a shared boss (release 69), from a group's Boss row on Groups ---- */
 if (document.querySelector('[data-you-page="groups-boss"]')) {
   import("./boss-page.js").then((m) => m.mountBoss()).catch((err) => console.warn("[boot] boss", err));
+}
+/* ---- classes (release 75), from Groups: a teacher's classes, and one ---- */
+if (document.querySelector('[data-you-page="classes"]')) {
+  import("./classes-page.js").then((m) => m.mountClasses()).catch((err) => console.warn("[boot] classes", err));
+}
+if (document.querySelector('[data-you-page="classes-class"]')) {
+  import("./classes-page.js").then((m) => m.mountClass()).catch((err) => console.warn("[boot] class", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {

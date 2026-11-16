@@ -1,6 +1,6 @@
 ## Accounts, leaderboards and public profiles
 
-**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. You → Account signs you in and out.
+**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. You → Account signs you in and out. An account is for people 13 or older: the first time you sign in on a browser, it asks whether you are, and keeps only your answer, never your birth date.
 
 Once signed in you can add a passkey there, under Passkeys, and after that sign in with your fingerprint, face or screen lock, in any browser that supports passkeys. An account holds up to 10. If you lose the device, sign in with the emailed link, Google or GitHub, and remove its passkey.
 
@@ -159,3 +159,5 @@ Each season I choose one book of the library, and everyone types it together, a 
 Only the open chapter counts. A run of it, finished or ended early, adds the characters you typed correctly, up to the chapter's length; a run of another book or another chapter adds nothing. When the site has typed the open chapter's characters once over, the next chapter opens, whatever the date. The page shows no figure until ten runs have counted.
 
 A run is counted through the same anonymous record as the site totals, which then names the book and the chapter and nothing more: no name, no account and nothing you typed. After a run of the book, the results card says how many characters it added, or which chapter counts now. Nothing is counted when your runs are kept out of the site totals (see the [privacy page](/privacy/#site-totals)).
+
+**Classes.** [Classes](/classes/), from Compete → Groups, is for a teacher, or another adult in charge of pupils. Make a class, tick the box that says you are, and the site names it and gives it a code. Pupils type the code on [Join a class](/classes/join/), with no account; the site picks a name for each, which only the teacher and that pupil see. The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type. The teacher can set one piece of work at a time, a lesson stage, a test, Training or adaptive practice, and it shows at the top of each pupil's Practice until they have done it. A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it.

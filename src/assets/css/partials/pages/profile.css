@@ -123,3 +123,12 @@
    page, /p/<code>, is drawn as a You page, in this bundle. */
 .progress-url{overflow-wrap:anywhere}
 #progress-copy svg{width:18px;height:18px}
+
+/* The age question before the ways to sign in (release 75, S.1 A):
+   html[data-age13] is set before the first paint by the line in
+   src/you-account.njk, and by pages/account-panel.js on an answer. */
+.signin-age__q{margin:0 0 var(--space-3);font-size:var(--fs-400);color:var(--fg-0)}
+.glist__group.signin-under,.glist__group.signin-ways{display:none}
+html[data-age13="yes"] .signin-ways{display:flex}
+html[data-age13="yes"] .signin-age,html[data-age13="no"] .signin-age{display:none}
+html[data-age13="no"] .signin-under{display:flex}

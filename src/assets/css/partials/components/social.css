@@ -209,3 +209,17 @@ html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
 .tag-chip{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
 .tag-chip:hover{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
 .tag-chip[aria-pressed="true"]{background:var(--fg-0);border-color:transparent;color:var(--bg-0)}
+
+/* ---- classes (release 75) ----
+   The box a teacher ticks before making a class (S.2 A), and the
+   class's work at the top of a pupil's Practice (S.5 A), drawn as the
+   board's fifth screen: a quiet box with its class's name, the work and
+   Start it. The code reads as a code. */
+.class-adult{align-items:flex-start}
+.class-adult input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--fg-0)}
+.class-code{font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--fg-0)}
+.class-work{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-radius:var(--radius-lg);background:var(--bg-0)}
+.class-work__top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+.class-work__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.class-work__class,.class-work__what{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
+.class-work__go{align-self:flex-start;min-height:var(--tap-target)}
