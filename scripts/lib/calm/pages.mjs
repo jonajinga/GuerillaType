@@ -155,6 +155,8 @@ export const PAGES = [
   { slug: "you-books", url: "/you/books/", builds: ON },
   /* A rival, a row on You (release 60). */
   { slug: "you-rival", url: "/you/rival/", builds: ON },
+  /* Teams, under Compete (release 65): signed out, the Sign in row. */
+  { slug: "teams", url: "/teams/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },

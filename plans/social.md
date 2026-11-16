@@ -302,6 +302,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** Totals are computed from the allowed runs, and no member list is shown.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 65"): the board's answers, every recommendation: four teams, a color picked or Choose for me, a week's score divided by the members who typed, from the runs the server replayed (ranked runs, duels and group races). The page is /teams/, reached from a row on Compete's page signed in, since Compete's panel is full. Gate: `teams`.
+
 #### 66. Group reading schedules (M)
 
 **What it gives.** A group picks a book and the site sets one chapter a week. Each member's progress shows beside the others', and the group earns a mark when everyone finishes.
