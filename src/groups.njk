@@ -49,6 +49,21 @@
     </div>
   </div>
 
+  {#- Beside Groups (release 75, S.7 A): Classes, for a teacher, and
+      for a pupil, who needs no account to join one, so the row shows
+      signed out too. A row in Compete's menu comes with the menu laid
+      out again (release 76). -#}
+  <div class="glist" id="groups-beside">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <a class="glist__row" href="/classes/" id="groups-classes">
+          <span class="glist__label">Classes</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   {#- Invite: the maker's friends, one row each. One dialog for every
       group: the script writes which one it is for as it opens. -#}
   <dialog class="dialog" id="groups-invite" aria-labelledby="groups-invite-title">

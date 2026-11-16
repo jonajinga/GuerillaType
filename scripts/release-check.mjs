@@ -185,10 +185,15 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    (release 72);
    progress-link holds that a build without accounts has no page, row
    or word of a progress link, and makes, reads, updates and withdraws
-   one with accounts against a stand-in service (release 73). */
+   one with accounts against a stand-in service (release 73);
+   classes holds that a build without accounts has no page, row or word
+   of a class or the age question, and drives the age question, making a
+   class, a pupil joining with no account, the teacher's view, the work
+   and the card on Practice with accounts against a stand-in service
+   (release 75). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "classes"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

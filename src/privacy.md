@@ -9,7 +9,7 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 - {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection, and nothing stored about you anywhere. Signing in stores an email address, a generated handle, and what your account keeps: the picture you chose, your profiles, your word lists and your texts; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
 - No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
-- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text. Signed in, your profiles, word lists and texts also go to your own account, so your other devices can have them, and a ranked run goes to a leaderboard only if you press Submit. Nothing reaches another person's inbox unless you send it. Making a progress link sends a few of your stats, with or without an account.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed. Settings, under Privacy, turns it off for your device.
+- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text. Signed in, your profiles, word lists and texts also go to your own account, so your other devices can have them, and a ranked run goes to a leaderboard only if you press Submit. Nothing reaches another person's inbox unless you send it. Making a progress link, or being in a class, sends a few of your stats, with or without an account.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed. Settings, under Privacy, turns it off for your device.
 
 ## What stays on your device
 
@@ -25,6 +25,8 @@ All of it:
 - The keys that can delete the short links this browser made, if it made any.
 {%- if site.accounts.enabled %}
 - The key that can update or withdraw a progress link this browser made, one for each profile, if it made any.{% endif %}
+{%- if site.accounts.enabled %}
+- Your place in a class, if you joined one: its key, the class's name and your name in it, one for each profile; and your answer to whether you are 13 or older, if you were asked.{% endif %}
 - The Mastodon server you share to, if you gave one.
 - Your pins, and Recent: the last five things you started.
 {%- if site.accounts.enabled %}
@@ -64,7 +66,7 @@ When you search Wikipedia here, open today's featured article or open an article
 
 <details class="article-more"><summary>What a link carries</summary>
 
-{% if site.accounts.enabled %}Signed out, pressing Share and making a progress link are the only ways anything about your typing leaves this device, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text, which carry nothing you typed but, for a timed or word test, one word of the site's own list. Signed in, sync is the other way, and it goes only to your own account. The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them (see The inbox, under If you sign in), and your friends see a personal best, a book finished or an achievement only after you turn on Share with friends (see The friends feed), and a rival sees your speed this week and whether you typed today only after you turn on Find me a rival (see A rival).{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
+{% if site.accounts.enabled %}Signed out, pressing Share, making a progress link and being in a class are the only ways anything about your typing leaves this device, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text, which carry nothing you typed but, for a timed or word test, one word of the site's own list. Signed in, sync is the other way, and it goes only to your own account. The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them (see The inbox, under If you sign in), and your friends see a personal best, a book finished or an achievement only after you turn on Share with friends (see The friends feed), and a rival sees your speed this week and whether you typed today only after you turn on Find me a rival (see A rival).{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
 
 **What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration, and character counts, and for a words test how many words it had. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, {% if site.accounts.enabled %}your handle when you share signed in, {% endif %}a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed, or for a Wikipedia article its number, the version and the page of it.{% if site.accounts.enabled %}{% endif %} That is everything the site puts before the `#`. It never carries the text you typed, the title of one of your texts, or your keystrokes.
 
@@ -159,6 +161,19 @@ Umami is the only analytics this site runs.
 **What is kept.** The service keeps those numbers under a random code, with the day they were taken, the day the link ends, and a hash of a key this browser keeps. Nothing kept with them says who made the link: no account, no IP address. Anyone with the link can read it; it is listed nowhere, and nobody can find it without the link. Its page loads no analytics.
 
 **How long.** A link lasts 30 days. Update with my latest stats replaces the numbers and starts the 30 days again, and Withdraw deletes them at once. A link past its end stops opening at once, and its numbers are deleted within the hour. Only this browser can update or withdraw it: clear its storage, and the link lasts out its 30 days.
+
+</details>
+
+{% endif %}
+{% if site.accounts.enabled %}<h2 id="classes">Classes</h2>
+
+<details class="article-more"><summary>What a class keeps and who sees it</summary>
+
+**A teacher.** An account is for people 13 or older. Before you sign in for the first time on a browser, the site asks whether you are, and keeps only your answer, in that browser; it never asks your birth date. Any account can make a class after ticking that it is a teacher, or another adult in charge of the pupils. The account service keeps the class: its name, which the site picks, its code, who made it, the one piece of work set now and when, and when anyone last visited it.
+
+**A pupil.** A pupil joins with the class's code and needs no account, and none is sent. The service picks a name for the pupil, which only the teacher and that pupil see, and keeps it with a hash of a key this browser keeps. While you are in a class, your browser sends a summary of the profile you have open when Practice or Join a class opens and after a run: your lessons passed, your speed and accuracy over your last 30 runs, your minutes typed this week, your five weakest keys, and whether you have done the work set. Nothing you typed, no run, no keystrokes, no handle and no IP address. The service keeps only the last summary, and only the teacher sees it.
+
+**How long.** Leave the class deletes your place and your summary at once, and so does the teacher taking you out. Closing a class, or deleting the account that made it, deletes it and every summary in it. A class nobody has visited for a year is deleted within the hour. Only this browser can send your summary or leave: clear its storage, and your place stays until the teacher takes it out.
 
 </details>
 
