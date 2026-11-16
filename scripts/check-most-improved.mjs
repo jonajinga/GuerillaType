@@ -160,7 +160,7 @@ if (!built) {
   API = apiOf(site("index.html"));
   console.log(`\n## E. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
-    .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+    .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
   const guide = text(site("guide/index.html"));
   const priv = text(site("privacy/index.html"));
   const page = join(SITE, "most-improved", "index.html");
@@ -242,7 +242,7 @@ if (B && built && API) {
   }
   {
     const { ctx, p } = await open({ body: BOARD() });
-    chk(await vis(p, "#mi-empty") && (await p.textContent("#mi-empty")).trim() === "Nobody is on this week's board yet.", "an empty board says so");
+    chk(await vis(p, "#mi-empty") && (await p.textContent("#mi-empty")).trim().replace(/’/g, "'") === "Nobody is on this week's board yet.", "an empty board says so");
     await ctx.close();
   }
   {
