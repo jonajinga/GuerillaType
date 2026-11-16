@@ -86,7 +86,9 @@ Nobody else sees your rating or tier until you turn on Show my rating on [Your p
 
 <details class="article-more"><summary>How the gain is measured</summary>
 
-[Most improved](/most-improved/), under Compete, ranks the week's gains over each typist's own past speed, not top speed, so a beginner can win it. There is a board for each ranked run whose text is new every time: the timed and word runs, the quotes, punctuation and numbers, and code, in each language where the run has one. The Daily, the Weekly challenge and the text of the year do not count, since their text stays the same, and neither does a quote's own board. Filters chooses the run and the language.
+[Most improved](/most-improved/), under Compete, ranks the week's gains over each typist's own past speed, not top speed, so a beginner can win it. Filters chooses the run and the language.
+
+There is a board for each ranked run whose text is new every time: the timed and word runs, the quotes, punctuation and numbers, and code, in each language where the run has one. The Daily, the Weekly challenge and the text of the year do not count, since their text stays the same, and neither does a quote's own board.
 
 Every run you submit that the server accepts counts, your best or not. Your gain is your best run this week against the average of all your runs in the four weeks before, on the same board, in percent: a best of 66 wpm against an average of 60 wpm is a gain of 10%. You need 5 runs this week and 5 in the four weeks before. Weeks start on Monday at 00:00 UTC, and every board starts empty then.
 
