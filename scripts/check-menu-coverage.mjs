@@ -145,8 +145,8 @@ const EXEMPT = {
 /* Taken off the public site (owner decision, 2026-10-08), and the blog
    with its feed (owner decision, 31 October 2026). The changelog came
    back as What's new in release 42 (owner, 15 November 2026), with its
-   own feed at /changelog/feed.xml; the roadmap comes back in release 49. */
-const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/blog/", "/feed.xml",
+   own feed at /changelog/feed.xml, and the roadmap in release 49. */
+const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/blog/", "/feed.xml",
   /* The owner's decisions of 8 November 2026: about and the FAQ joined
      the guide, the support pages went because the site takes no payments,
      the inbox with its announcements. */

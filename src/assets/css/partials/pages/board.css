@@ -32,3 +32,15 @@
 .board-updates > li:first-child{border-top:0;padding-top:0}
 .board-updates__date{margin:0 0 .2rem;font-size:var(--fs-200);color:var(--fg-2)}
 .board-updates__text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:40em}
+
+/* The roadmap (release 49, src/roadmap.njk; 49.1 A): three short lists of
+   the board's rows, one under another on a phone, side by side from a
+   tablet up; the same rows on every size. A Live row's What's new link
+   sits under it, 44 px tall. */
+.roadmap [hidden]{display:none}
+.roadmap__groups{display:grid;gap:var(--space-5);margin-bottom:var(--space-5)}
+@media (min-width:768px){.roadmap__groups{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.roadmap__heading{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.roadmap__empty{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+
+.roadmap-row__entry{display:flex;align-items:center;min-height:var(--tap-target);padding:0 var(--space-3);font-size:var(--fs-200)}
