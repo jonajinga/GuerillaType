@@ -92,6 +92,7 @@
     "missed-words": "node scripts/check-missed-words.mjs",
     "daily-result": "node scripts/check-daily-result.mjs",
     "suggest-handicap": "node scripts/check-suggest-handicap.mjs",
+    "board": "node scripts/check-board.mjs",
     "ranked-words": "node scripts/build-ranked-words.mjs",
     "bigram-chord": "node scripts/check-bigram-chord.mjs",
     "adaptive-drills": "node scripts/check-adaptive-drills.mjs",

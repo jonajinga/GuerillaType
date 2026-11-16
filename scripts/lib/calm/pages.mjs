@@ -129,6 +129,10 @@ export const PAGES = [
   /* The owner's desk (release 46, 46.5 A): never linked, and to anyone
      but the owner it holds only its title and a line. */
   { slug: "desk", url: "/desk/", builds: BOTH },
+  /* Ideas and problems (release 47, plans/boards.md): the board, a row
+     on You in both builds, a list page with the shared list bar. Its
+     posts are rows (.lc-row), so their words are content. */
+  { slug: "board", url: "/board/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
   /* The rating (release 37, Q7): Compete's Rating row. */
@@ -326,6 +330,16 @@ export const STATES = [
      46): where they are, replies, and how long they are kept. */
   { slug: "open-messages-help", name: "How messages are kept", url: "/you/messages/", builds: BOTH, scope: "#messages-help",
     at: { 390: { depth: 1, steps: [{ press: "a.info-btn[data-opens='messages-help']", opens: "#messages-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn[data-opens='messages-help']", opens: "#messages-help[open]" }] } } },
+  /* The board's Filters (release 47, 47.1 A): the board, the label, the
+     status and the sort, in the list pages' shared sheet. */
+  { slug: "open-board-filters", name: "the board's Filters", url: "/board/", builds: BOTH, scope: "#lc-board-sheet",
+    at: {
+      390: { depth: 1, steps: [{ press: "#lc-board [data-lc-open]", opens: "#lc-board-sheet[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#lc-board [data-lc-open]", opens: "#lc-board-sheet[open]" }] },
+    } },
+  /* How the board works, behind its information button (release 47). */
+  { slug: "open-board-help", name: "How the board works", url: "/board/", builds: BOTH, scope: "#board-help",
+    at: { 390: { depth: 1, steps: [{ press: "a.info-btn[data-opens='board-help']", opens: "#board-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn[data-opens='board-help']", opens: "#board-help[open]" }] } } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words

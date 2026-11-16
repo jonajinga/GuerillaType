@@ -375,14 +375,15 @@ try {
       return {
         head: vis(h), disc: h.querySelector("[data-you-disc]").textContent, handle: h.querySelector("[data-you-handle]").textContent,
         signin: [...document.querySelectorAll(".you-head-signin a")].filter(vis).map((a) => `${a.textContent.replace(/\s+/g, " ").trim()} ${a.getAttribute("href")}`).join(),
-        rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/")).join(),
+        /* The You pages, and Ideas and problems at /board/ (release 47). */
+        rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x === "/board/").join(),
       };
     });
   };
   let you = await youPage();
   chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/you/pinned/,/you/collections/,/you/friends/,/you/books/,/you/page/,/you/account/", "and lists Inbox, Messages (release 46), Pinned (release 43), Your collections, Friends, Books together, Your public page and Account, with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/pinned/,/you/collections/,/you/friends/,/you/books/,/you/page/,/you/account/", "and lists Inbox, Messages (release 46), Ideas and problems (release 47), Pinned (release 43), Your collections, Friends, Books together, Your public page and Account, with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();
@@ -482,7 +483,7 @@ try {
   await openSettings();
   chk((await cardState()).signedOut && apiRequests.length === 0, "and the next visit is anonymous again: signed out, no API request", apiRequests.join(", "));
   you = await youPage();
-  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/messages/,/you/pinned/,/you/collections/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Messages, Pinned and Your collections, which need no account, stay), and asks the API nothing", JSON.stringify(you));
+  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/messages/,/board/,/you/pinned/,/you/collections/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Messages, Ideas and problems, Pinned and Your collections, which need no account, stay), and asks the API nothing", JSON.stringify(you));
   await openSettings();
   const meAfterSignout = await page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterSignout === 401, "the server agrees the session is gone", String(meAfterSignout));

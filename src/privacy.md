@@ -102,11 +102,13 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **What is kept.** A message you send from the [contact page](/contact/) is kept by this site exactly as you wrote it, with a reference such as M-4821, the time, whether it is open, answered or closed, and the replies in its thread. Only you and I can read it. No IP address and nothing about your browser is kept with it. {% if site.accounts.enabled %}Signed in, it is kept with your account. Signed out, this{% else %}This{% endif %} browser keeps a private key for each message, in `localStorage` under `gt:messages`, and the service keeps only a hash of the key. A message's private link carries its key after the `#`.
 
-**How long.** {% if site.accounts.enabled %}A closed message is deleted 180 days after it closes, and one sent signed out 180 days after it was last opened.{% else %}A message is deleted 180 days after it closes, or 180 days after it was last opened, whichever comes first.{% endif %} Delete, under its More, deletes it at once, with its replies and anything published from it{% if site.accounts.enabled %}, and Delete account deletes every one{% endif %}.
+**How long.** {% if site.accounts.enabled %}A closed message is deleted 180 days after it closes, and one sent signed out 180 days after it was last opened.{% else %}A message is deleted 180 days after it closes, or 180 days after it was last opened, whichever comes first.{% endif %} Delete, under its More, deletes it at once, with its replies and anything published in your words{% if site.accounts.enabled %}, and Delete account deletes every one{% endif %}.
 
 **Spam.** Cloudflare Turnstile checks that a person is sending; it runs in your browser while you use the form, and most people never see it. To allow five messages a day, the service counts each day's messages from this browser under a hash of a random number the browser keeps (`gt:browser`){% if site.accounts.enabled %}, and signed in, your account's{% endif %}, and deletes each day's count after two days.
 
 **Reviews and notes of thanks.** One is published only if you tick the box that allows it, and only after I have read it: its words and the name you gave, nothing else.
+
+**The board.** I may publish an idea, a problem or a request for something to type on [Ideas and problems](/board/) as a post: a title and a summary in my words, or in yours if you ticked the box that allows it, with its status, its labels, my response and my updates. A post never shows who sent the message, and a message about security or privacy is never published. Your thread shows the post. A post in your words goes when you delete the message; one in my words stays. The board's pages ask this site's service for the latest posts without a cookie.
 
 **My alert.** When a message arrives, the service tells me its topic and its reference, never its words.
 

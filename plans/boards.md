@@ -410,6 +410,30 @@ How it was built, where the board did not decide (16 November 2026, `task/46-mes
 
 Under the owner's rule, by exactly what the release's own content measures. The menu caps (check-menu-coverage G), raised in the release's commit by the Messages row: all panels 43 to 44 without accounts and 54 to 55 with them; You's panel 11 to 12 with accounts on. New pages and a sheet, with ceilings from their first measure: /you/messages/, /desk/, and How messages are kept (open-messages-help). Pages whose ceilings the release raises, to be measured against main in each build and written here: /contact/ (the Sent state's words come only after Send; the form loses the name and email fields), /privacy/ (the Messages section), /guide/ (the contact paragraph), /menu/you/ (the Messages row), the header's You panel at 1440, /you/inbox/ with accounts on (the Replies line in its help), /reviews/ and /thanks-wall/.
 
+## Release 47, The board (https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr)
+
+The tier 7 board's questions for 47, read from the board on 16 November 2026 while building; the owner took every recommendation on 15 November 2026. Decided before the questions: the board lives under You, as Ideas and problems, linked from the contact page, the guide and the roadmap. From the plan: three boards, Ideas, Problems, and Things to type; labels shared with What's new; the owner's response at the top, then dated updates; no post shows its sender; Not planned always gives a reason; a Live post links to its What's new entry; a new box on the form, unticked: You may publish this on the board.
+
+- 47.1 A: one line, search and Filters, with board, label, status and sort inside, as on every list page since the sweep.
+- 47.2 A: New and Status in 47; Top comes with votes in 48, so no choice sorts by nothing.
+- 47.3 A: the plan's Under review, Planned, Building, Live and Not planned.
+- 47.4 A: a box on Report a problem, This is about security or privacy, and the owner can mark one on the desk too.
+- 47.5 A: /board/ and /board/<number>/, so a post's link survives a new title.
+
+How it was built, where the board did not decide (16 November 2026, `task/47-board`):
+
+- The form's box is on the five topics that can become a post (a problem, an idea, test feedback, something to type, a game; 50.3 A), and reads "You may publish this on the board as I wrote it. A post never shows who sent it." The security box reads "This is about security or privacy. It is never published."; while it is ticked the board's box goes. The line under Send became "Your words are published only if you tick a box that says so.", since a post in the owner's words may come from any message.
+- A post's number is never used again, so an old link never opens another post. A post in the sender's words goes when the sender deletes the message or the account; one in the owner's words stays, unlinked. The sweep leaves posts in place, as it does published reviews.
+- The owner's mark cannot be taken off, and it takes down anything published from the message, on the board or the reviews page and thanks wall.
+- Live needs its What's new entry, chosen from a list on the desk; Not planned needs a response, which is its reason. At most four labels. The post's page heads the summary "Summary", not the board's "The request", since a post of the owner's own answers no request.
+- Status changes are dated lines among the updates, so the post and the sender's thread show every change ("Published as Word lists for Welsh: Planned.", then "Changes on the board").
+- A post newer than the build has no page of its own until the next build: Pages answers its address with the nearest 404.html, /board/404.html, which reads the number from the address and asks the account service. Its status is 404 until the next build.
+- When the latest cannot be loaded, /board/ says "This is the list as of <date>. The latest could not be loaded." (49.3 A's words), or "The board could not be loaded. Try again later." when the build has no copy.
+
+### Calm and menu raises for release 47
+
+Under the owner's rule, by exactly what the release's own content measures. The menu caps (check-menu-coverage G), raised in the release's commit by the Ideas and problems row: all panels 45 to 46 without accounts and 56 to 57 with them; You's panel 13 to 14 with accounts on (9 without, which it already allowed). New page and sheets, with ceilings from their first measure: /board/, the board's Filters (open-board-filters) and How the board works (open-board-help). Pages whose ceilings the release may raise, to be measured against main in each build and written here: /menu/you/ and the header's You panel (the row), /contact/ (the two boxes and the board's link), /privacy/ (the board's paragraph), /guide/ (the board's line), /you/messages/ (Published as, only in a thread), /desk/ (only for the owner), and 47's entry on What's new.
+
 ## Calm raises for release 42 (16 November 2026)
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
@@ -567,3 +591,7 @@ Under the owner's rule, accounts on: the guide's paragraphs on words everyone mi
 ## Calm raises for releases 57 and 58 (16 November 2026)
 
 Under the owner's rule, accounts on: the guide's paragraphs on suggestions and handicap duels, and the two entries on What's new, raised to what they measure. Nothing else moved.
+
+## Calm raises for release 47 (16 November 2026)
+
+Under the owner's rule, to what 47's own content measures: Ideas and problems under You (the You page and panel, one row), the guide's paragraph on the board, and 47's entry on What's new. /board/ and its Filters and help sheets get their ceilings from their first measure.

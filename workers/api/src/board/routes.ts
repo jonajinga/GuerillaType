@@ -1,0 +1,273 @@
+import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { nowIso, randomToken } from "../crypto.js";
+import type { Env } from "../env.js";
+import { cacheHeaders, limitClient, readJsonObject } from "../social/common.js";
+import { deskRow, isSecurityRow, parseFields, requireOwner } from "../messages/routes.js";
+import {
+  BOARDS, STATUSES, TITLE_MAX, SUMMARY_MAX, RESPONSE_MAX, UPDATE_MAX, CHANGELOG_RE,
+  boardAllowed, cleanLabels, cleanText,
+} from "../../../../src/assets/js/board/fields.js";
+
+/* The board (release 47; plans/board.md, release 47, and plans/boards.md,
+   "Release 47").
+
+   Ideas, Problems and Things to type, published by the owner from the
+   desk. A post is the owner's: a title and a summary in his words, or in
+   the sender's when the sender ticked "You may publish this on the
+   board", with its board, status and labels (fixed lists, src/assets/js/
+   board/fields.js), his response at the top, and his dated updates.
+
+   The rules, each with a test in test/board.test.ts:
+   - only the owner (OWNER_ACCOUNT) publishes, edits or takes a post down;
+     every desk route answers 404 to anyone else, as the messages' do;
+   - a post never carries who sent the message behind it: the public
+     answer is built field by field (publicPost) and holds no message,
+     reference, account or handle;
+   - a message about security or privacy, by the sender's box or the
+     owner's mark, is never published, and marking one takes down any
+     post made from it;
+   - the board, the status and the labels come from the fixed lists;
+     Not planned always comes with a reason (the response), and Live
+     names its What's new entry;
+   - nothing is public until the owner publishes it.
+
+   GET /board and GET /board/:n are public, carry no cookie and nothing
+   about the visitor, and are what the board's pages and the build's copy
+   (src/_data/boardPosts.js) read. */
+
+export const MAX_POSTS = 500;
+const MAX_UPDATES = 50;
+const N_RE = /^[1-9]\d{0,8}$/;
+
+type PostRow = {
+  id: number; board: string; title: string; summary: string; status: string; labels: string;
+  response: string | null; response_at: string | null; changelog: string | null; from_sender: number;
+  message_id: string | null; user_id: string | null; created_at: string; updated_at: string;
+};
+type UpdateRow = { id: string; post_id: number; status: string | null; body: string | null; at: string };
+
+const noPost = () => new HttpError(404, "no_post", "That post is not on the board. It may have been taken down.");
+const has = (o: object, k: unknown) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+
+const labelsOf = (row: PostRow): string[] => {
+  try { const v = JSON.parse(row.labels); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
+};
+
+/* What anyone may read: these fields and nothing else. */
+function publicPost(row: PostRow, updates: UpdateRow[]) {
+  return {
+    n: row.id,
+    board: row.board,
+    title: row.title,
+    summary: row.summary,
+    status: row.status,
+    labels: labelsOf(row),
+    response: row.response,
+    responseAt: row.response_at,
+    changelog: row.status === "live" ? row.changelog : null,
+    at: row.created_at,
+    updated: row.updated_at,
+    updates: updates.map((u) => ({ at: u.at, status: u.status, body: u.body })),
+  };
+}
+
+async function updatesFor(env: Env, ids: number[]): Promise<Map<number, UpdateRow[]>> {
+  const out = new Map<number, UpdateRow[]>();
+  if (!ids.length) return out;
+  const r = await env.DB.prepare(
+    `SELECT * FROM board_updates WHERE post_id IN (${ids.map(() => "?").join(",")}) ORDER BY at DESC, rowid DESC`,
+  ).bind(...ids).all<UpdateRow>();
+  for (const u of r.results ?? []) {
+    const list = out.get(u.post_id) ?? [];
+    list.push(u);
+    out.set(u.post_id, list);
+  }
+  return out;
+}
+
+async function postRow(env: Env, n: string | number): Promise<PostRow> {
+  const s = String(n);
+  if (!N_RE.test(s)) throw noPost();
+  const row = await env.DB.prepare(`SELECT * FROM board_posts WHERE id = ?`).bind(Number(s)).first<PostRow>();
+  if (!row) throw noPost();
+  return row;
+}
+
+/* ------------------------------------------------------------ the public */
+
+/* GET /board -> { posts }, newest first, each with its updates. */
+export async function list(request: Request, env: Env): Promise<Response> {
+  await limitClient(env, request);
+  const r = await env.DB.prepare(`SELECT * FROM board_posts ORDER BY created_at DESC, id DESC LIMIT ?`).bind(MAX_POSTS).all<PostRow>();
+  const rows = r.results ?? [];
+  const ups = await updatesFor(env, rows.map((p) => p.id));
+  return json({ posts: rows.map((p) => publicPost(p, ups.get(p.id) ?? [])) }, request, env, { headers: cacheHeaders(false) });
+}
+
+/* GET /board/:n -> { post } */
+export async function get(request: Request, env: Env, n: string): Promise<Response> {
+  await limitClient(env, request);
+  const row = await postRow(env, n);
+  const ups = await updatesFor(env, [row.id]);
+  return json({ post: publicPost(row, ups.get(row.id) ?? []) }, request, env, { headers: cacheHeaders(false) });
+}
+
+/* What the sender's own thread shows of the post made from it: its
+   number, title and status, and its dated changes (plans/board.md: the
+   sender sees "Published as: ..." and every later status change). */
+export async function postOfMessage(env: Env, messageId: string) {
+  const row = await env.DB.prepare(`SELECT * FROM board_posts WHERE message_id = ?`).bind(messageId).first<PostRow>();
+  if (!row) return null;
+  const ups = (await updatesFor(env, [row.id])).get(row.id) ?? [];
+  return { n: row.id, title: row.title, status: row.status, board: row.board, updates: ups.map((u) => ({ at: u.at, status: u.status, body: u.body })) };
+}
+
+/* -------------------------------------------------------------- the desk */
+
+type Fields = { board: string; title: string; summary: string; status: string; labels: string[]; response: string | null; changelog: string | null };
+
+/* A post as the desk sent it, every field checked against its list. */
+function cleanPost(body: Record<string, unknown>): Fields {
+  const bad = (m: string) => new HttpError(400, "bad_post", m);
+  if (!has(BOARDS, body.board)) throw bad("Choose a board: Ideas, Problems or Things to type.");
+  if (!has(STATUSES, body.status)) throw bad("Choose a status.");
+  const title = cleanText(body.title, TITLE_MAX);
+  if (!title) throw bad(`Write a title of at most ${TITLE_MAX} characters.`);
+  const summary = cleanText(body.summary, SUMMARY_MAX);
+  if (!summary) throw bad(`Write a summary of at most ${SUMMARY_MAX.toLocaleString("en-US")} characters.`);
+  const labels = cleanLabels(body.labels ?? []);
+  if (!labels) throw bad("Choose at most four labels, from What's new's.");
+  let response: string | null = null;
+  if (typeof body.response === "string" && body.response.trim()) {
+    response = cleanText(body.response, RESPONSE_MAX);
+    if (!response) throw bad(`A response can be at most ${RESPONSE_MAX.toLocaleString("en-US")} characters.`);
+  }
+  const status = body.status as string;
+  if (status === "not_planned" && !response) throw bad("Not planned needs a reason: write it as your response.");
+  let changelog: string | null = null;
+  if (status === "live") {
+    if (typeof body.changelog !== "string" || !CHANGELOG_RE.test(body.changelog)) throw bad("Live needs its What's new entry.");
+    changelog = body.changelog;
+  }
+  return { board: body.board as string, title, summary, status, labels, response, changelog };
+}
+
+async function deskPost(env: Env, row: PostRow) {
+  const ups = (await updatesFor(env, [row.id])).get(row.id) ?? [];
+  let message: { id: string; ref: string } | null = null;
+  if (row.message_id) {
+    const m = await env.DB.prepare(`SELECT id, ref FROM messages WHERE id = ?`).bind(row.message_id).first<{ id: string; ref: string }>();
+    if (m) message = { id: m.id, ref: m.ref };
+  }
+  return { ...publicPost(row, ups), changelog: row.changelog, message, fromSender: !!row.from_sender };
+}
+
+/* GET /desk/board -> { posts }: every post, newest first, with the
+   message each came from, for the owner only. */
+export async function deskList(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  await requireOwner(request, env, ctx);
+  const r = await env.DB.prepare(
+    `SELECT p.*, m.ref AS ref FROM board_posts p LEFT JOIN messages m ON m.id = p.message_id ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
+  ).bind(MAX_POSTS).all<PostRow & { ref: string | null }>();
+  return json({
+    posts: (r.results ?? []).map((p) => ({
+      n: p.id, board: p.board, title: p.title, status: p.status, labels: labelsOf(p), at: p.created_at, updated: p.updated_at,
+      message: p.message_id && p.ref ? { id: p.message_id, ref: p.ref } : null,
+    })),
+  }, request, env);
+}
+
+/* GET /desk/board/:n -> { post } */
+export async function deskGet(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
+  await requireOwner(request, env, ctx);
+  return json({ post: await deskPost(env, await postRow(env, n)) }, request, env);
+}
+
+/* POST /desk/board { board, title, summary, status, labels, response?,
+   changelog?, message?, fromSender? } -> { post }
+
+   A post of the owner's own, or, with `message`, one made from a message
+   on the desk: never from one about security or privacy, at most one
+   for each message, and in the sender's words (`fromSender`) only when
+   the sender allowed it. */
+export async function deskCreate(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const body = await readJsonObject(request, 16 * 1024, "That post is too long.");
+  const f = cleanPost(body);
+  let messageId: string | null = null, userId: string | null = null, fromSender = false;
+  if (body.message !== undefined && body.message !== null) {
+    if (typeof body.message !== "string") throw new HttpError(400, "bad_post", "That message is not here.");
+    const row = await deskRow(env, body.message);
+    if (isSecurityRow(row)) throw new HttpError(409, "security", "A message about security or privacy is never published.");
+    if (await env.DB.prepare(`SELECT 1 FROM board_posts WHERE message_id = ?`).bind(row.id).first()) {
+      throw new HttpError(409, "already", "This message is already on the board.");
+    }
+    fromSender = body.fromSender === true;
+    if (fromSender && !boardAllowed(parseFields(row))) {
+      throw new HttpError(409, "not_allowed", "The sender did not tick the box that allows their words on the board.");
+    }
+    messageId = row.id;
+    userId = fromSender ? row.user_id : null;
+  } else if (body.fromSender === true) {
+    throw new HttpError(400, "bad_post", "A post of your own is in your words.");
+  }
+  const at = nowIso();
+  const created = await env.DB.prepare(
+    `INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+  ).bind(f.board, f.title, f.summary, f.status, JSON.stringify(f.labels), f.response, f.response ? at : null, f.changelog,
+    fromSender ? 1 : 0, messageId, userId, at, at).first<PostRow>();
+  await env.DB.prepare(`INSERT INTO board_updates (id, post_id, status, body, at) VALUES (?, ?, ?, NULL, ?)`)
+    .bind(randomToken(12), created!.id, f.status, at).run();
+  return json({ post: await deskPost(env, (await postRow(env, created!.id))) }, request, env);
+}
+
+/* PUT /desk/board/:n { board, title, summary, status, labels, response?,
+   changelog? } -> { post }: the owner edits a post. A new status adds a
+   dated line under it; a new response takes today's date. */
+export async function deskEdit(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const row = await postRow(env, n);
+  const f = cleanPost(await readJsonObject(request, 16 * 1024, "That post is too long."));
+  const at = nowIso();
+  const responseAt = f.response === row.response ? row.response_at : f.response ? at : null;
+  const steps = [
+    env.DB.prepare(
+      `UPDATE board_posts SET board = ?, title = ?, summary = ?, status = ?, labels = ?, response = ?, response_at = ?, changelog = ?, updated_at = ? WHERE id = ?`,
+    ).bind(f.board, f.title, f.summary, f.status, JSON.stringify(f.labels), f.response, responseAt, f.changelog, at, row.id),
+  ];
+  if (f.status !== row.status) {
+    steps.push(env.DB.prepare(`INSERT INTO board_updates (id, post_id, status, body, at) VALUES (?, ?, ?, NULL, ?)`).bind(randomToken(12), row.id, f.status, at));
+  }
+  await env.DB.batch(steps);
+  return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
+}
+
+/* POST /desk/board/:n/updates { text } -> { post }: a dated update. */
+export async function deskUpdate(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const row = await postRow(env, n);
+  const body = await readJsonObject(request, 16 * 1024, "That update is too long.");
+  const text = cleanText(body.text, UPDATE_MAX);
+  if (!text) throw new HttpError(400, "bad_update", `Write an update of at most ${UPDATE_MAX.toLocaleString("en-US")} characters.`);
+  const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM board_updates WHERE post_id = ?`).bind(row.id).first<{ n: number }>();
+  if ((count?.n ?? 0) >= MAX_UPDATES) throw new HttpError(409, "full", "This post has as many updates as it can hold.");
+  const at = nowIso();
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO board_updates (id, post_id, status, body, at) VALUES (?, ?, NULL, ?, ?)`).bind(randomToken(12), row.id, text, at),
+    env.DB.prepare(`UPDATE board_posts SET updated_at = ? WHERE id = ?`).bind(at, row.id),
+  ]);
+  return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
+}
+
+/* DELETE /desk/board/:n -> { ok }: taken down, with its updates. */
+export async function deskDelete(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const row = await postRow(env, n);
+  await env.DB.prepare(`DELETE FROM board_posts WHERE id = ?`).bind(row.id).run();
+  return json({ ok: true }, request, env);
+}
