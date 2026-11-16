@@ -414,6 +414,40 @@ Under the owner's rule, by exactly what the release's own content measures. The 
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
 
+## Release 51, the typical typist (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The tier 8 board (releases 51 to 56), answered 15 November 2026: every recommendation. Recorded here on 16 November 2026 from the board. Decided on the board: on a site text that 10 or more runs have typed, a ghost races at the middle speed of everyone who typed it; site texts only, never your own texts; no account. The ghost is the pace cursor at that speed. Nothing is sent when Count my visits is off, or Do Not Track or Global Privacy Control is on.
+
+- **51.1, A.** One more choice in Pace cursor, beside Off and My personal best, so there is one cursor and one setting (not a separate switch that runs two cursors at once).
+- **51.2, A.** On a text with fewer than 10 runs the choice stays in the list, so the list never moves, with one line that says why (not left out of the list).
+- **51.3, A.** The ghost keeps the speed the page loaded with for the whole test (not the newest middle speed mid-race).
+- **51.4, A.** When the test ends, the results card adds nothing.
+
+How it was built, where the board did not decide:
+
+- Pace cursor is a list in Settings, under While you type, which knows no text; so The typical typist is always in the list (51.2's "the list never moves"), and the line that says why is in the guide, behind the group's information button, as every setting's explanation is since the quiet redesign. On a text with fewer than 10 runs no ghost runs and the practice page shows nothing new.
+- A build without accounts talks to no service, so the choice is only in the build with accounts (settings-copy.js, `accountsOnly` on a choice). A profile that chose it and opens a build without accounts gets no ghost.
+- Site texts: the site's quotes, poems, parables and idioms, typed in their own mode, by a key of their kind and id (`q:`, `po:`, `pa:`, `id:`). A run counts toward a text only when it was typed from the text's start to its end with no modifiers; a run ended early, resumed partway, or flagged as too fast counts for nothing.
+- The middle speed comes from the record's existing speed band (10 wpm wide), counted per text for all time in a table of its own (text_speeds, migration 0024 and made on first use); inside the middle band the runs are taken as spread evenly, so the speed is a whole wpm. The page asks once per text for each visit, without a cookie, so Repeat and Next race the same speed (51.3).
+
+## Release 52, you are not alone (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026). Decided on the board: after a personal best only, the results card adds one line, from a count of personal bests per UTC day. No line under 10. The record carries only the flag. No account.
+
+- **52.1, A.** The wording: "[N] others set a personal best today." Short, with no "you".
+- **52.2, A.** The number printed is the day's total less one, under the word "others", since your own flag is in the count once sent.
+- **52.3, A.** The line shows only when the number printed is 10 or more, so no figure under 10 is ever shown.
+- **52.4, A.** "Today" is the service's UTC day, as the plan has it.
+
+How it was built, where the board did not decide:
+
+- A personal best is what the card already calls one (New personal best). The record's flag is `p: 1` on a finished run, nothing else; the service adds it to the day's counter "pb" of site_totals. The record is now sent once the recorder has decided the best, a moment later in the same function than before.
+- The card asks the service for the day's count only after a personal best, fresh and without a cookie, and takes one off only when this run's flag was sent (Count my visits on, no Do Not Track or Global Privacy Control); with the flag not sent, all of the count are others. The service gives no count under 10. The line is the card's plain meta line, like "Faster than N%", with no icon. Without an answer, or in a build without accounts, the card shows nothing new.
+
+### Calm raises for releases 51 and 52
+
+No new page, sheet or control: The typical typist is one more choice in an existing list (calm reads only a list's chosen value), the practice page shows nothing new, and the card's line shows only after a personal best with the service answering, which calm never meets. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
+
 ## Calm raises for release 43 (16 November 2026)
 
 Under the owner's rule, raised to what 43's own content measures and nothing else: the Pinned row under You (the You page and the header's You panel, one row), Pin on the four game pages (one control each in the first screen; the board put Pin in the test's More, and the games have no More, so their Pin sits in the game's bar), the guide's paragraph on pins, and 43's entry on What's new. /you/pinned/ and its help sheet get their ceilings from their first measure.
@@ -429,3 +463,7 @@ Under the owner's rule, to what 45's own content measures: Share this test in th
 ## Calm raises for release 46 (16 November 2026)
 
 Under the owner's rule, to what 46's own content measures: Messages under You (the You page and panel: one row), the privacy page's section on messages, the contact page's Sent, and 46's entry on What's new. /you/messages/, the desk and the Messages help get their ceilings from their first measure.
+
+## Calm raises for releases 51 and 52 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on the typical typist and on personal bests counted across the site, and the two entries on What's new, raised to what they measure. Nothing else moved.
