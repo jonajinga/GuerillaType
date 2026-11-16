@@ -24,6 +24,7 @@ import * as esbuild from "esbuild";
 import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
 import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine } from "./src/assets/js/board/fields.js";
+import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapSub, votesText as roadmapVotes } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -327,6 +328,9 @@ const PAGE_CSS_RULES = [
   // The board (release 47): /board/, a post's page, and /board/404.html,
   // which Pages serves for a post newer than the build.
   [/^\/board\/(\d+\/|404\.html)?$/, "board"],
+  // The roadmap (release 49): the board's posts in three groups, drawn
+  // as the board's rows.
+  [/^\/roadmap\/$/, "board"],
   [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
@@ -965,6 +969,12 @@ export default function (eleventyConfig) {
   /* A post's votes and asks in words, each from 10 (release 48). */
   eleventyConfig.addFilter("boardCountLine", (post) => boardCountLine(post));
   eleventyConfig.addFilter("boardEntryMap", (entries) => Object.fromEntries((entries || []).map((e) => [e.fileSlug, e.data.title])));
+  /* The roadmap (release 49): the build's copy in its three groups, as
+     the page groups the latest (src/assets/js/board/roadmap.js). */
+  eleventyConfig.addGlobalData("roadmapLists", ROADMAP_GROUPS);
+  eleventyConfig.addFilter("roadmapGroups", (posts) => roadmapGroups(posts, Date.now()));
+  eleventyConfig.addFilter("roadmapSub", (post) => roadmapSub(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
+  eleventyConfig.addFilter("roadmapVotes", (post) => roadmapVotes(post));
 
   /* The title of a work in a byline or caption, set as the Standard
      Ebooks manual sets it (8.2.11): in italics when the work stands

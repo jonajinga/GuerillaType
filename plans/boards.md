@@ -459,6 +459,26 @@ How it was built, where the board did not decide (16 November 2026, `task/48-vot
 
 Under the owner's rule, by exactly what the release's own content measures. No new page or sheet. Pages and sheets whose ceilings the release may raise, to be measured against main in each build and written here: How the board works (open-board-help, the Votes paragraph, accounts on), the board's Filters (open-board-filters, Most votes, accounts on), How the inbox works and /you/inbox/ (Posts you follow, accounts on), /privacy/ (the board's paragraph, both builds), /desk/ (only for the owner), and 48's entry on What's new.
 
+## Release 49, A public roadmap (https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr)
+
+The tier 7 board's questions for 49, read from the board on 16 November 2026 while building; the owner took every recommendation on 15 November 2026. From the plan: three groups, Planned, Building, and Live lately (the last 60 days), from board posts only; TODO.md stays private. Each item shows its title, labels, votes and any estimate, and opens its post. Live items link to What's new, which links back. The page asks the service when it opens; the build keeps the last copy and never fails for want of it. The /roadmap redirects go.
+
+- 49.1 A: three short lists, one under another, which sit side by side on a tablet or computer: the same rows on every size, and no control.
+- 49.2 A: the link sits on What's new, the board and the guide, not in the footer, so no page's word ceiling rises for it.
+- 49.3 A: when the service cannot be reached, one quiet line: This is the list as of November 15, 2026. The latest could not be loaded.
+
+How it was built, where the board did not decide (16 November 2026, `task/49-roadmap`):
+
+- The roadmap reads the board's copy (`src/_data/boardPosts.js`) and asks GET /board, with no cookie, as the board does; `src/assets/js/board/roadmap.js` groups both alike. No Worker change.
+- Planned and Building put the posts with a count of votes first (a count shows from 10), then the newest. Live lately is the newest live first, by the post's latest Live line, and its row says the day; a Live post with an entry in this build also links to it, "What's new: <title>", a 44 px link under its row.
+- An empty group says so: Nothing is planned yet. Nothing is being built now. Nothing went live in the last 60 days. With no copy and no service, the page says "The roadmap could not be loaded. Try again later." Under the groups, one row, Every idea and problem, opens the board, as drawn.
+- The links are a sentence on What's new's and the board's ledes (The roadmap shows what comes next.) and a line in the guide's Contact and suggestions; the privacy page names the roadmap beside the board's pages for the request without a cookie. No footer or menu cap changes.
+- No rough estimate yet: 50 adds it.
+
+### Calm raises for release 49
+
+Under the owner's rule, by exactly what the release's own content measures. New page, with ceilings from its first measure: /roadmap/ (no sheet). Pages whose ceilings the release may raise, to be measured against main in each build and written here: /changelog/ (the lede's sentence and 49's entry), /board/ (the lede's sentence), /guide/ (the Roadmap line) and /privacy/ (the roadmap's name in the board's paragraph).
+
 ## Calm raises for release 42 (16 November 2026)
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
@@ -624,3 +644,7 @@ Under the owner's rule, to what 47's own content measures: Ideas and problems un
 ## Calm raises for release 48 (16 November 2026)
 
 Under the owner's rule: How the board works gains its Votes part (48's board answers), accounts on, raised to what it measures; and 48's entry on What's new, in both builds.
+
+## Calm raises for release 49 (16 November 2026)
+
+Under the owner's rule, to what 49's own content measures: the line "The roadmap shows what comes next." with its link, in the lede of the board and of What's new (one link each), and 49's entry on What's new. /roadmap/ gets its ceilings from its first measure.

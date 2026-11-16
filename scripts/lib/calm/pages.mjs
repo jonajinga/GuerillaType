@@ -133,6 +133,9 @@ export const PAGES = [
      on You in both builds, a list page with the shared list bar. Its
      posts are rows (.lc-row), so their words are content. */
   { slug: "board", url: "/board/", builds: BOTH },
+  /* The roadmap (release 49, plans/boards.md): the board's posts in
+     three groups, the board's rows, in both builds. */
+  { slug: "roadmap", url: "/roadmap/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
   /* The rating (release 37, Q7): Compete's Rating row. */

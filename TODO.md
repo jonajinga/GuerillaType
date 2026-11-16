@@ -32,7 +32,7 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## 000. For the owner, by hand (the night of 15 to 16 November 2026; read this first)
 
-Released overnight, in this order, each with its gates passed in both builds and `upgrade`: race-compare, 41a, 41b, 41c, 41d, 41e, 41a part 2, 42, 43, 44, 45, 46, 51 and 52, 53 and 56, 57 and 58, 47 and 48. Everything that needs the account service falls back quietly until the Worker is deployed. The steps below are yours; nothing else waits on you.
+Released overnight, in this order, each with its gates passed in both builds and `upgrade`: race-compare, 41a, 41b, 41c, 41d, 41e, 41a part 2, 42, 43, 44, 45, 46, 51 and 52, 53 and 56, 57 and 58, 47, 48 and 49. Everything that needs the account service falls back quietly until the Worker is deployed. The steps below are yours; nothing else waits on you.
 
 1. **Sign wrangler in** on this machine: `npx wrangler login` in `workers/api` (it opens the browser). Then, in `workers/api`:
    - `npx wrangler d1 migrations apply guerillatype --remote`, which applies every migration not yet applied: 0020 (pictures, 41b), 0021 (accounts keep more, 41c), 0022 (group races, 41e), 0023 (messages, 46), 0024 (text speeds, 51), 0025 (word misses, 53), 0026 (suggestions and handicap duels, 57 and 58), 0027 (the board, 47), 0028 (votes and following, 48).
@@ -44,7 +44,7 @@ Released overnight, in this order, each with its gates passed in both builds and
 
 Gates on Windows: this machine runs the gates with a few local stand-ins (a Node server for `python3 -m http.server`, and a loader hook for modules imported by Windows path), since `release-check` assumes Linux. About 40 gates fail on Windows on main itself (line endings, `\` paths, "Chrome on Linux"); each release was judged against main on the same machine.
 
-Still to build, in TODO order: 49 (a public roadmap), 50, 54, 55, 59 to 62, 63 to 70, 71 to 73 (74 waits for your decision on the privacy promise); and from the night's TODO notes: the sticky bars over a background picture, the You head's jump, Add friend in plain sight, ninety minutes before any leaderboard, leaderboards easy to browse, the XP boards, and the curly apostrophe in check-long-text.
+Still to build, in TODO order: 50, 54, 55, 59 to 62, 63 to 70, 71 to 73 (74 waits for your decision on the privacy promise); and from the night's TODO notes: the sticky bars over a background picture, the You head's jump, Add friend in plain sight, ninety minutes before any leaderboard, leaderboards easy to browse, the XP boards, and the curly apostrophe in check-long-text.
 
 ## 00. Release order (sorted 12 November 2026; read this first)
 
@@ -182,7 +182,7 @@ Design board (15 November 2026): https://claude.ai/artifact/4643o4uAaSAKhv3noQJf
     1. In `workers/api`: `npx wrangler d1 migrations apply guerillatype --remote` (migration 0028: four new tables and the inbox's `posts` column, additive, so the running Worker keeps working). Apply it before the deploy: the new Worker reads the column.
     2. `npx wrangler deploy`. Until then a post's page shows no Vote or Follow, the inbox shows no Posts you follow, and the desk shows no counts, asks or Merge.
     3. With an account more than a day old, vote on a post and check that the desk counts it once, that a status change on the desk puts one notice in that account's inbox, and that /board/ shows no count until 10.
-49. **A public roadmap** (M): Planned, Building and Live lately, from board posts only; the build keeps the last copy, and a build that cannot reach the service carries on with it. The `/roadmap` redirects go in this release. Needs 42, 47 and 48.
+49. **A public roadmap** (M): Planned, Building and Live lately, from board posts only; the build keeps the last copy, and a build that cannot reach the service carries on with it. The `/roadmap` redirects go in this release. Needs 42, 47 and 48. **Built 16 November 2026 on `task/49-roadmap`, not yet live** (the board's three answers in plans/boards.md, "Release 49": three short lists with no control, linked from What's new, the board and the guide but not the footer, and one quiet line when the latest cannot be loaded). /roadmap/ draws the board's copy (`src/_data/boardPosts.js`) and asks GET /board for the latest, as the board does; the /roadmap redirects are gone. No Worker change and nothing by hand: it fills once item 47's and 48's steps are done. Gates: `roadmap`, new, in both builds, and `changelog`, `menu-coverage`, `calm`, `voice`, `anchors`. Left for the release run: the ceilings of /roadmap/ from its first measure, and the raises the new sentences measure (/changelog/, /board/, /guide/, /privacy/), recorded in plans/boards.md.
 50. **Similar posts while writing, and the owner's priorities** (M): up to five published posts while someone writes on the contact form; the owner's private sort and notes; optional rough estimates. Needs 47 and 48.
 
 ### Tier 8: competing and comparing

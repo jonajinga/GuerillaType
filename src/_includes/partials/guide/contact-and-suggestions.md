@@ -7,6 +7,7 @@ Choose what you would like to do, and it shows only the fields that choice needs
 - **Suggest something to type:** a quote, a poem, an idiom, a parable, a short story, a book or a drill. Texts must be in the public domain.
 - **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
 - **Ideas and problems:** [the board](/board/), under You, shows the ideas, problems and requests for things to type that I have published, each with its status, my response and my updates. A post never shows who sent it and uses your words only if you tick the box that allows it. A problem about security or privacy is never published.
+- **Roadmap:** [the roadmap](/roadmap/) shows the posts I plan to build, those I am building, and those that went live in the last 60 days, each opening its post.
 
 Each kind of text's section of this guide has a **Suggest** link, under Sources and suggestions, that opens the contact page at the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Nothing is published on its own: a suggestion's source is checked before it is added, and a review or a note is published only if its writer asked, once I have read it.
 

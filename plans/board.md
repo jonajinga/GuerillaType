@@ -144,6 +144,8 @@ Sizes: **S** half a day, **M** a day or two, **L** several days.
 
 **Gate.** Only published posts appear; each group holds the right statuses; the page works from the build's copy when the service is down; the layout is the same components on phone, tablet and computer; the calm gate holds.
 
+**Built (16 November 2026, `task/49-roadmap`, not yet live).** As the board answered (plans/boards.md, "Release 49"): three short lists, one under another on a phone and side by side from a tablet up, in place of the plan's choice of group (49.1 A). No rough estimate shows yet: it comes with release 50.
+
 ## 50. Similar posts while writing, and the owner's priorities (M)
 
 **What it gives.** While someone writes an idea or a problem on the contact form, posts like it appear, so they can vote for one instead of writing it again. The owner gets a private view for deciding what to build next.
