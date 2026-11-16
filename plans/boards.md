@@ -375,3 +375,7 @@ Under the owner's rule: What's new joins the footer (owner, 15 November 2026), a
 ## Calm raises for release 43 (16 November 2026)
 
 Under the owner's rule, raised to what 43's own content measures and nothing else: the Pinned row under You (the You page and the header's You panel, one row), Pin on the four game pages (one control each in the first screen; the board put Pin in the test's More, and the games have no More, so their Pin sits in the game's bar), the guide's paragraph on pins, and 43's entry on What's new. /you/pinned/ and its help sheet get their ceilings from their first measure.
+
+## Calm raises for release 44 (16 November 2026)
+
+Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
