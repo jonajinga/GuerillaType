@@ -34,6 +34,34 @@ export const TEST_GROUPS = [
 ];
 /* Every run, in that order. */
 export const BOARD_ORDER = TEST_GROUPS.flatMap(([, list]) => list);
+
+/* The leaderboards hub (release 81; plans/boards.md, "Release 81, the
+   leaderboards hub"): every board, in five groups, [id, title, tests].
+   The texts everyone types the same come first, since they are the
+   boards of the day and the week; then the timed tests with the one
+   that adds punctuation and numbers, the word tests, the quotes, and a
+   board for each code word list. Every test is in exactly one group
+   (check-leaderboards-hub holds it). */
+export const HUB_GROUPS = [
+  ["shared", "Today, this week, and this year", ["daily", "weekly", "year"]],
+  ["timed", "Timed", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600", "time-60-pn"]],
+  ["words", "Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
+  ["quotes", "Quotes", ["quote-short", "quote-medium", "quote-long"]],
+  ["code", "Code", CODE_LISTS.map((c) => `code-${c}`)],
+];
+/* A board's name on the hub, where its group already says what kind it
+   is: "15 seconds", "Short quote", "Daily 50 words", "Python". */
+export function hubName(test) {
+  if (/^code-/.test(test)) return CODE_LIST_NAMES[test.slice(5)] || test;
+  if (test === "daily" || test === "time-60-pn") return NAMES[test].long;
+  return NAMES[test] ? NAMES[test].short : String(test || "");
+}
+/* What a board with no entry yet says, by the period it opens on. */
+export function noRunsText(test) {
+  const spec = boardSpec(test);
+  const when = spec && spec.daily ? "today" : spec && spec.yearly ? "this year" : "this week";
+  return `No runs yet ${when}. Be the first.`;
+}
 /* The daily boards, English first, then each language by its name. */
 export const DAILY_BOARDS = ["daily", ...RANKED_LANGS.map((c) => `daily-${c}`)];
 

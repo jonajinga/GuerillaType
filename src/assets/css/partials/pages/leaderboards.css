@@ -100,6 +100,45 @@
   .lb__acc-word{display:inline}
 }
 
+/* ── The hub (release 81; src/leaderboards.njk) ──────────────────
+   One page, two views: the hub (no board in the address) and a board.
+   The line of script in the page sets data-view before anything is
+   drawn. The hub is grouped lists in the site's usual form: each row is
+   a link to its board, the name and this period's leader at the left,
+   how many are on it and your place at the right, and a chevron. The
+   figures arrive later into room already held for them (a placeholder
+   of the same height), so nothing moves. From 900 px the groups flow
+   in two columns, each group kept whole. */
+.lb[data-view="hub"] .lb__board,.lb[data-view="hub"] .lb__back--board,
+.lb[data-view="board"] .lb-hub,.lb[data-view="board"] .lb__back--hub,.lb[data-view="board"] .lb-hub__actions{display:none}
+.lb-hub{display:flex;flex-direction:column;gap:var(--space-5)}
+.lb-hub__lang .glist__row > select{min-width:9rem}
+.lb-hub__row{align-items:center;padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.lb-hub__name{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
+/* The leader, or what an empty board says: one line held at the medal's
+   height, so the answer does not move the row. */
+.lb-hub__lead{display:block;min-height:1.5rem;margin-top:2px;font-size:var(--fs-200);line-height:1.5rem;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-hub__lead .lb__medal,.lb-hub__lead .lb-hub__place{vertical-align:top;margin:0 6px 0 0;line-height:1.5rem}
+.lb-hub__lead .lb-hub__place{display:inline-block;min-width:1.5rem;text-align:center;font-weight:var(--fw-semibold);color:var(--fg-1)}
+.lb-hub__who{color:var(--fg-0);font-weight:var(--fw-medium)}
+.lb-hub__figs{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:4.5rem;margin-left:auto;font-size:var(--fs-200);line-height:1.35;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.lb-hub__count{color:var(--fg-2)}
+.lb-hub__me{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.lb-hub__me:empty{display:none}
+.lb-hub__figs + .glist__chevron{margin-left:0}
+/* A placeholder for a figure that is on its way. */
+.lb-hub__ph{display:inline-block;width:9rem;max-width:100%;height:.75rem;border-radius:999px;background:var(--bg-3);vertical-align:middle}
+.lb-hub__ph--short{width:3.5rem}
+@media (prefers-reduced-motion:no-preference){
+  .lb-hub__ph{animation:lb-hub-wait 1.4s ease-in-out infinite alternate}
+  @keyframes lb-hub-wait{from{opacity:.55}to{opacity:1}}
+}
+@media (min-width:900px){
+  .lb-hub__lang{max-width:calc(50% - var(--space-6) / 2)}
+  .lb-hub__groups{display:block;columns:2;column-gap:var(--space-6)}
+  .lb-hub__group{break-inside:avoid;margin-bottom:var(--space-5)}
+}
+
 /* A row's sheet. */
 .lb-entry__who{display:flex;align-items:center;gap:var(--space-3);min-width:0;padding-top:var(--space-2)}
 .lb__disc--big{flex:none;width:3rem;height:3rem;margin:0;font-size:var(--fs-400)}
