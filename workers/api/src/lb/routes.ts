@@ -6,6 +6,7 @@ import { HANDLE_RE, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, r
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
 import { deleteRatingRows, recordRated } from "./rating.js";
 import { deletePlaceDays, openPeriod } from "./history.js";
+import { recordRivalRun } from "../social/rival.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
   rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, isQuoteBoard,
@@ -256,6 +257,9 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   /* Quotes and passages also count toward the season's rating (release
      37, Q6), from this Worker's own replayed numbers. */
   const rating = await recordRated(env, user.id, board, target, computed.wpm, t.i, now);
+  /* A rival (release 60): the run counts toward this week's speed, only
+     while Find me a rival is on (social/rival.ts). */
+  await recordRivalRun(env, user.id, computed.wpm, now);
   return json({
     accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
     period: primary.period, layout, windows, ...(rating ? { rating } : {}),
