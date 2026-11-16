@@ -620,3 +620,7 @@ Under the owner's rule, accounts on: the guide's paragraphs on suggestions and h
 ## Calm raises for release 47 (16 November 2026)
 
 Under the owner's rule, to what 47's own content measures: Ideas and problems under You (the You page and panel, one row), the guide's paragraph on the board, and 47's entry on What's new. /board/ and its Filters and help sheets get their ceilings from their first measure.
+
+## Calm raises for release 48 (16 November 2026)
+
+Under the owner's rule: How the board works gains its Votes part (48's board answers), accounts on, raised to what it measures; and 48's entry on What's new, in both builds.

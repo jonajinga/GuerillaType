@@ -30,6 +30,22 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 000. For the owner, by hand (the night of 15 to 16 November 2026; read this first)
+
+Released overnight, in this order, each with its gates passed in both builds and `upgrade`: race-compare, 41a, 41b, 41c, 41d, 41e, 41a part 2, 42, 43, 44, 45, 46, 51 and 52, 53 and 56, 57 and 58, 47 and 48. Everything that needs the account service falls back quietly until the Worker is deployed. The steps below are yours; nothing else waits on you.
+
+1. **Sign wrangler in** on this machine: `npx wrangler login` in `workers/api` (it opens the browser). Then, in `workers/api`:
+   - `npx wrangler d1 migrations apply guerillatype --remote`, which applies every migration not yet applied: 0020 (pictures, 41b), 0021 (accounts keep more, 41c), 0022 (group races, 41e), 0023 (messages, 46), 0024 (text speeds, 51), 0025 (word misses, 53), 0026 (suggestions and handicap duels, 57 and 58), 0027 (the board, 47), 0028 (votes and following, 48).
+   - `npx wrangler deploy`. This also brings the inbox's asks (task/inbox-asks), the group race, messages and the desk, the typical typist, personal bests counted across the site, words everyone misses, suggestions and handicap duels, the board, and votes and following on it.
+2. **Release 46, messages:** see item 46 in section 00 for every step: a Turnstile widget and `TURNSTILE_SITE_KEY` in the Pages build; `wrangler secret put` for `TURNSTILE_SECRET` and `OWNER_ALERT_TO` (and `RESEND_API_KEY` if missing); after the deploy, open /desk/, signed in, and set `OWNER_ACCOUNT` to the number it shows; a rate-limiting rule on /messages; then send yourself a test message and confirm it reaches the desk before the old form service is retired. Until then the contact form sends through the old service, as before.
+3. **Cloudflare Pages:** turn on Build cache in the project's build settings, with the framework preset Eleventy, so a release draws only the link-preview cards it changed (see the note below in section 00). Set preview branches to None if not done.
+4. **To look at on the live site** (the night's fixes you asked for): the practice page no longer scrolls the words away, and its footer waits for the end of a run; Books together offers any book from a list, its line is centered, and typing counts; shared runs no longer explain their link.
+5. **Local main on this machine** was moved to GitHub's main on 15 November; the old local history (17 October) is on GitHub as `backup/main-2026-10-17`.
+
+Gates on Windows: this machine runs the gates with a few local stand-ins (a Node server for `python3 -m http.server`, and a loader hook for modules imported by Windows path), since `release-check` assumes Linux. About 40 gates fail on Windows on main itself (line endings, `\` paths, "Chrome on Linux"); each release was judged against main on the same machine.
+
+Still to build, in TODO order: 49 (a public roadmap), 50, 54, 55, 59 to 62, 63 to 70, 71 to 73 (74 waits for your decision on the privacy promise); and from the night's TODO notes: the sticky bars over a background picture, the You head's jump, Add friend in plain sight, ninety minutes before any leaderboard, leaderboards easy to browse, the XP boards, and the curly apostrophe in check-long-text.
+
 ## 00. Release order (sorted 12 November 2026; read this first)
 
 **Pick up here (15 November 2026, 14:10):** notes/handoff-2026-11-15.md, "Fifth round", lists the five branches waiting to merge (task/race-compare and releases 41a to 41d), what their gates showed, and the order to merge them.

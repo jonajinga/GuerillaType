@@ -103,12 +103,13 @@ chk(/id="?board-post-counts"?[^>]*hidden/.test(shell), "a page with no copy has 
 if (accounts) {
   const acts = (/<div[^>]*id="?board-post-acts"?[\s\S]*?<\/div>/.exec(shell) || [""])[0];
   chk(/\bhidden\b/.test((/<div[^>]*id="?board-post-acts"?[^>]*>/.exec(acts) || [""])[0]) && /id="?board-vote"?[^>]*>Vote</.test(acts) && /class="?btn btn--primary"?[^>]*id="?board-vote"?/.test(acts)
-    && /id="?board-follow"?[^>]*>Follow</.test(acts) && /id="?board-vote-signin"?[^>]*href="?\/you\/account\/"?[^>]*hidden[^>]*>Sign in to vote</.test(acts),
+    /* The minifier writes a tag's attributes in any order. */
+    && /id="?board-follow"?[^>]*>Follow</.test(acts) && /<a\b(?=[^>]*\bid="?board-vote-signin\b)(?=[^>]*\bhref="?\/you\/account\/)(?=[^>]*\bhidden\b)[^>]*>Sign in to vote</.test(acts),
     "a post's page has Vote, the primary, Follow and Sign in to vote, hidden until the service answers (48.1 A)", acts);
   chk(sorts.join() === "Newest first,Most votes,By status", "/board/ sorts by Most votes (47.2 A's Top)", sorts.join());
   chk(/Counts show from 10, and never who voted\./.test(board), "How the board works says counts show from 10, never who voted");
   const inbox = read("you/inbox/index.html");
-  chk(/<li hidden data-inbox-pref-row="?posts"?>[\s\S]*?Posts you follow/.test(inbox), "the inbox has Posts you follow, hidden until the service sends it");
+  chk(/<li\b(?=[^>]*\bhidden\b)(?=[^>]*\bdata-inbox-pref-row="?posts\b)[^>]*>[\s\S]*?Posts you follow/.test(inbox), "the inbox has Posts you follow, hidden until the service sends it");
   chk(/a vote or a follow on a post is kept with your account/.test(priv) && /The board shows only how many voted, from 10, never who\./.test(priv),
     "the privacy page: a vote is kept with the account, and only counts show");
 } else {
