@@ -20,7 +20,7 @@ description: "Short drills on one part of the keyboard, on your own layout: a ke
 <p class="lc-note" data-touch-note><span>Drills of rows, hands, fingers and single keys are hidden on a touch screen.</span> <button type="button" class="btn" data-touch-show>Show them</button></p>
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
-{{ dl.rows(L) }}
+{{ dl.rows(L, site.accounts.enabled) }}
 {{ lc.tail(cfg) }}
 </div>
 

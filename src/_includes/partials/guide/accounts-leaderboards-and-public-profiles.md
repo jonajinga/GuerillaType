@@ -38,6 +38,8 @@ A ranked run is a test of a text the server picks. Nothing is sent when it ends:
 
 A time or word run gets fresh words on every run, drawn by the server from the language's list. Every run but the quotes, the Weekly challenge, the code and the text of the year is typed in the language last chosen in the leaderboards' Filters. A quote run gets a quote of its length, chosen by the server each time. The Daily is the same text for everyone that day, the Weekly challenge the same passage from a book of the library for everyone that week, and the text of the year one text all year. Days and weeks are UTC, and weeks start on Monday.
 
+When you finish the Daily, its card shows a picture of the run to post wherever you like: your speed, your accuracy and one block for each word, filled for a clean word and hollow for a missed one, with the day. A word is missed when it was still wrong as you moved on. The picture has no name and none of the words, and it is drawn on your device. Share hands it to your device's own share with a link to the Daily; where there is none, it offers to copy the picture and the link, save the picture, or copy the link alone.
+
 There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted. A run under 95% accuracy cannot be submitted either. When the run ends, nothing is sent. Submit, the first button on the card, sends it: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The card then shows your place, or why it was refused, and Submit becomes See the board.
 
 A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
@@ -78,10 +80,12 @@ Nobody else sees your rating or tier until you turn on Show my rating on [Your p
 
 ### Site totals
 
-The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted.
+The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
 
 A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.
 
 A run of one of the site's own quotes, poems, parables or idioms, typed from its start to its end without modifiers, also counts toward that text's typical typist: the middle speed of all its runs, which the pace cursor can race (Settings, under While you type). It is given only once 10 runs or more have typed the text.
 
 A run that sets a personal best also counts toward the day's personal bests, by the same UTC date. After yours, the results card says how many others set one that day, when they are 10 or more.
+
+A timed or word test on one of the site's lists of common words, finished without modifiers, also names the one word of that list you mistyped most. Every Monday those words make a drill, Words everyone misses, on the [Drills](/drills/) page: the 20 words people missed most the week before, in the language of your word list, each missed in 10 runs or more. The [Today](/today/) page shows the hardest word of the day, or of yesterday until a word of today has been missed in 10 runs. A language with fewer than 20 such words has no drill and no word of the day yet. Only words of the site's own lists are counted, never a word of a book, a quote or your own texts, and the word filter applies to them as it does to every list.

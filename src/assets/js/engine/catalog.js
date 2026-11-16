@@ -600,6 +600,10 @@ export function drillRecipe(id) {
   if ((m = /^sym-([a-z]+)$/.exec(s))) { const d = SYMBOLS.find((x) => x[0] === m[1]); if (d) return { family: "symbols", ch: d[1], list: "lang" }; }
   if ((m = /^cx-(code-[a-z]+)-(keywords|symbols|brackets)$/.exec(s))) return { family: "code", list: m[1], part: m[2] };
   if ((m = /^you-(keys|pairs|missed)$/.exec(s))) return { family: "yours", kind: m[1], list: m[1] === "missed" ? "missed" : "lang" };
+  /* Words everyone misses (release 53; engine/missed-words.js): this
+     week's words come from the account service, so the page hands
+     them in. Listed on /drills/ only in the build with accounts. */
+  if (s === "everyone-missed") return { family: "everyone", list: null };
   return null;
 }
 
@@ -656,6 +660,8 @@ export function generatedDrillText(id, ctx = {}) {
       if (ctx.picker) return ctx.picker(n);
       return pickN(words.length ? words : ["the"], n, rng).join(" ");
     }
+    /* Each of the week's words, then again in another order, to n. */
+    case "everyone": return words.length ? pickN(words, n, rng).join(" ") : "";
     default: return "";
   }
 }

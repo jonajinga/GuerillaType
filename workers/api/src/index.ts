@@ -129,6 +129,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/totals/pb") return totals.pbToday(request, env);
   const typicalText = match(pathname, "/totals/text/:key");
   if (typicalText && m === "GET") return totals.typical(request, env, typicalText.key!);
+  // Words everyone misses (release 53).
+  const missLang = match(pathname, "/totals/words/:lang");
+  if (missLang && m === "GET") return totals.everyone(request, env, missLang.lang!);
 
   // Social-lite (M9). See src/social/routes.ts.
   if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);

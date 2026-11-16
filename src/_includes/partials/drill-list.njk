@@ -5,9 +5,27 @@
    and finger of each are worked out from its keys for the person's
    keyboard layout (pages/drills-boot.js), and QWERTY's in the HTML
    (engine/mode-lists.js). A drill that follows the layout says so, and
-   shows that layout's keys once the script has read it. #}
-{% macro rows(L) %}
+   shows that layout's keys once the script has read it.
+
+   `everyone` (release 53, /drills/ in the build with accounts only): one
+   row more, Words everyone misses, this week's words people mistype
+   most in the language of the person's word list (engine/missed-words.js).
+   It is hidden, and left out of the list and its count, until the
+   account service answers with this week's words for that language
+   (pages/drills-boot.js); with no answer it never shows. #}
+{% macro rows(L, everyone = false) %}
 <ul class="lib-list lc-list">
+  {%- if everyone %}
+  <li class="lib-item lc-row lc-row--start drill-card" data-id="everyone-missed" data-everyone data-f-kind="words" data-s-newest="{{ L.rows.length }}" hidden>
+    <div class="lib-item__main">
+      <span class="lib-item__title" id="d-everyone-missed">Words everyone misses</span>
+      <p class="lib-item__line" data-everyone-line>The words people mistype most on this site. A new set comes every Monday.</p>
+      <p class="lc-meta"><span>Words</span></p>
+    </div>
+    <span class="lc-row__progress" data-lc-progress></span>
+    <a class="btn btn--small lib-item__type lc-start" href="/practice/?mode=words&amp;words=20&amp;drill=everyone-missed" aria-describedby="d-everyone-missed">Start</a>
+  </li>
+  {%- endif %}
   {%- for r in L.rows %}
   <li class="lib-item lc-row lc-row--start drill-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-row="{{ r.row }}" data-f-hand="{{ r.hand }}" data-f-finger="{{ r.finger }}" data-s-newest="{{ r.added }}" data-keys="{{ r.keys }}" data-chars="{{ r.chars }}"{% if r.positional %} data-positional{% endif %}{% if r.follows %} data-follows{% endif %}>
     <div class="lib-item__main">

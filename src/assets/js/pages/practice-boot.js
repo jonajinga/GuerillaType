@@ -8,6 +8,7 @@
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
@@ -2162,6 +2163,23 @@ async function buildText() {
        symbol, a code list's part, your keys): its text is made now, from
        its id and the list it names. */
     const recipe = drillRecipe(state.drillId);
+    /* Words everyone misses (release 53; engine/missed-words.js): this
+       week's 20 words of the language of the person's word list, from
+       the account service. Without them (no service, no answer, too few
+       words yet) the drill says so and types the list's common words. */
+    if (recipe && recipe.family === "everyone") {
+      const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      const lang = personLanguage(getActive() && getActive().settings);
+      const got = lang ? await everyoneWords(lang) : null;
+      /* The word filter in that language, here as well as at the
+         service. */
+      const blocked = got ? await lettersBlocked(lang) : null;
+      const words = got ? got.words.filter((w) => !blocked(w)) : [];
+      if (words.length) return generatedDrillText(state.drillId, { words });
+      state._drillNote = "The words everyone misses did not load, so this drill types common words instead. Try it again later.";
+      toast(state._drillNote);
+      return generatedDrillText(state.drillId, { words: (await drillWords(lay)).slice(0, 200) });
+    }
     if (recipe && recipe.family !== "places") {
       const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
       let words = [];
@@ -3649,14 +3667,17 @@ function handleFinish(result) {
      site's own texts, typed from its start to its end with no
      modifiers, names the text, for its typical typist (release 51); a
      run that set a personal best says so, and nothing more, for the
-     day's count (release 52). Sent here, once the recorder has said
+     day's count (release 52); a finished timed or word test on one of
+     the site's frequency lists names the one word of the list it
+     mistyped most, for the words everyone misses (release 53,
+     runMissed below). Sent here, once the recorder has said
      whether it was a best; `_pbCounted` tells the card the flag went. */
   result._pbCounted = false;
   if (!result.suspect) {
     const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
     const pb = !stopped && !!result._meta.newBest;
     const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy,
+      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
       text: whole ? siteText() : null, pb });
     result._pbCounted = sent && pb;
   }
@@ -4605,6 +4626,22 @@ function nextBookUrl() {
 function siteText() {
   const cm = state._customMeta;
   return cm && cm.kind === state.mode ? siteTextKey(cm.kind, cm.sourceId) : null;
+}
+
+/* The word everyone misses this run adds to (release 53;
+   engine/missed-words.js): on a timed or word test drawn from one of the
+   site's frequency lists ("en-1k", "de-10k"), never your own lists, the
+   one word of that list the run mistyped most, as the list writes it.
+   A word the list does not hold (British spelling, a number, added
+   punctuation) is passed over. Null for any other run. */
+function runMissed(result) {
+  if (state.mode !== "time" && state.mode !== "words") return null;
+  const id = state.language;
+  if (!listLanguage(id) || isOwnList(id)) return null;
+  const list = wordlistCache[id];
+  if (!Array.isArray(list) || !list.length) return null;
+  const words = new Set(list);
+  return runMissedWord(result.target, result.erroredCursors, (w) => words.has(w));
 }
 
 /* The quote this run typed, when it typed one of the site's quotes (from

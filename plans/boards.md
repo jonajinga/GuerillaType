@@ -448,6 +448,51 @@ How it was built, where the board did not decide:
 
 No new page, sheet or control: The typical typist is one more choice in an existing list (calm reads only a list's chosen value), the practice page shows nothing new, and the card's line shows only after a personal best with the service answering, which calm never meets. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
 
+## Release 53, words everyone misses (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: each Monday the Worker builds a drill from the words people miss most, from the site's own word lists only, per language, through the word filter. A word counts only after 10 or more runs missed it. The Today line shows the hardest word of the day. No account.
+
+- **53.1, A.** The drill is one row in Learn's list of drills (/drills/), so no new tab and no new page type (not only from the Today line).
+- **53.2, A.** The Today line is plain text, with nothing new to press (not a row that opens the drill).
+- **53.3, A.** The language is that of your current word list (not asked each time).
+- **53.4, A.** A drill is 20 words; a language with fewer than 20 words past the line of 10 has no drill and no Today word, never padded with other words (not 10 or 40).
+- **53.5, A.** Early in the day, when no word has reached 10 misses, the Today line keeps yesterday's hardest word until one does (not hidden).
+
+How it was built, where the board did not decide:
+
+- The record: the plan says the end-of-run record already reports a run's most-missed word; it did not (only the analytics did, to Umami), so the anonymous record of the site totals gains one optional field, `v`, on a finished timed or word test of one of the site's frequency lists ("en-1k", "de-10k"), with no modifiers and not resumed: the one word of the run's text with the most wrong keys (fixed or not), as the list writes it, and only a word of the list the run drew from. A drill, a quote, a book, Wikipedia, your own lists and the missed-words list name nothing.
+- The service counts a word per UTC day and language (word_misses, migration 0025 and made on first use) only when it is in that language's list of the 1,000 commonest words as the ranked boards keep it (engine/ranked-words, the lists the Worker already holds), and the word filter in that language lets it through. So "the site's own lists" are, at the service, the 1k list of each of the 41 languages with one; a word of a longer list that is not in the 1k list is sent and not counted. Days are kept 15 days.
+- "Each Monday the Worker builds a drill": the answer is worked out when asked, from the week before this one (Monday to Sunday, UTC), and cached five minutes, so this week's drill is the same all week without a scheduled job.
+- The drill is the row "Words everyone misses" on /drills/, kind Words, in the build with accounts only (a build without accounts asks no service). It is hidden, and out of the list and its count, until the service answers with 20 words for the language of the person's word list; then its line names the language. Start opens /practice/?mode=words&words=20&drill=everyone-missed, which types the 20 words twice over in two orders, through the word filter once more. Opened by its address with no answer, the drill says the words did not load and types common words of the list instead.
+- The Today line is a plain row at the end of the list on /today/ (Today left the home page for its own page on 14 November), so its coming moves nothing above it. Its label says which day the word is of: "Hardest word today", or "Hardest word yesterday" in the hours 53.5 keeps yesterday's.
+
+### Calm raises for release 53
+
+No new page, sheet or control that calm meets: the drill's row and the Today row show only when the account service answers, which calm never meets, and in a build without accounts they are not in the page. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
+
+## Release 56, a daily result to share (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a short daily test, the same for everyone; the result is a picture of speed, accuracy and one block for each word, drawn, not typed. No handle, no words, no color emoji. It reuses the share image code. Share copies the picture and a link to today's test. No account.
+
+- **56.1, A.** One daily thing: the existing daily ranked run, the Daily, with a new picture (not a separate daily test beside it). This settles the plan's open decision.
+- **56.2, A.** One Share button that uses the device's own share with the picture and the link, and where the device has none, a sheet (not always the sheet).
+- **56.3, A.** A block is missed when the word was wrong as you moved on (not any error while typing it, even one fixed).
+- **56.4, A.** Square, which fits any post (not wide, the link preview's shape).
+- **56.5, A.** The date is on the picture, "November 15, 2026" (not left off).
+
+How it was built, where the board did not decide:
+
+- 56.1 and "No account" pull two ways: the picture needs no account and nothing of it is sent, but the Daily it is drawn for is a ranked run, which needs an account and a ticket from the service. So the picture is on the card of a finished Daily, in any of its languages, and shows only in the build with accounts, signed in. The plan's "daily text from the daily picks" gave way to the Daily's own text with 56.1.
+- The picture is drawn in the browser on a canvas (share/daily-picture.js), in the share cards' colors and their Inter (lib/og/theme.js and the faces in assets/fonts/og, as share/local-card.js uses them), rather than through the card's satori tree: it is shapes and eight lines of text, and the canvas needs nothing more to load. It holds the title "GuerillaType daily run", the Daily's UTC day (with its language when it is not English), "Speed" and the speed in the person's unit, "Accuracy" and the accuracy (never 100% unless it was), one block a word (up to 10 a row), "Filled: a clean word. Hollow: a missed word.", and guerillatype.com. The board's drawing had the same parts.
+- The day is the one whose text was typed, found from the ticket's seed, so a Daily begun before midnight UTC and ended after it keeps its day.
+- Missed (56.3): a letter of the word still wrong when the run ended, or skipped; a mistake put right leaves it clean.
+- The card shows the picture under the ranked block, at most 20rem across, with words for a screen reader ("Your daily run, November 15, 2026: 61 wpm, 97% accuracy, 47 of 50 words clean."), and adds Share to the card's buttons, named "Share the daily picture" for a screen reader since the card's More has a Share of its own for the run. The link is today's Daily in its language, /practice/?ranked=daily or daily-<lang>, with nothing else.
+- The sheet (56.2's fallback) is the site's dialog with a short line, "The picture shows your speed, your accuracy and the blocks. It has no name and none of the words.", and three rows: Copy picture and link, Save picture, Copy link only, each saying what happened.
+
+### Calm for release 56
+
+No new page. The picture, Share and the sheet are on the card of a finished Daily, which needs an account and a ticket from the service, and calm types signed out without the service, so it cannot reach them and no calm state is added (a state calm cannot reach would fail it). The gate daily-result opens the same picture, Share and sheet on a stand-in card in a browser instead. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
+
 ## Calm raises for release 43 (16 November 2026)
 
 Under the owner's rule, raised to what 43's own content measures and nothing else: the Pinned row under You (the You page and the header's You panel, one row), Pin on the four game pages (one control each in the first screen; the board put Pin in the test's More, and the games have no More, so their Pin sits in the game's bar), the guide's paragraph on pins, and 43's entry on What's new. /you/pinned/ and its help sheet get their ceilings from their first measure.
@@ -467,3 +512,7 @@ Under the owner's rule, to what 46's own content measures: Messages under You (t
 ## Calm raises for releases 51 and 52 (16 November 2026)
 
 Under the owner's rule, accounts on: the guide's paragraphs on the typical typist and on personal bests counted across the site, and the two entries on What's new, raised to what they measure. Nothing else moved.
+
+## Calm raises for releases 53 and 56 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on words everyone misses and the Daily's picture, and the two entries on What's new, raised to what they measure. Nothing else moved.
