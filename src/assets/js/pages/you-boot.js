@@ -100,6 +100,7 @@ if (document.querySelector('[data-you-page="groups-race"]')) {
 /* ---- reading together (release 66), from each group on Groups ---- */
 if (document.querySelector('[data-you-page="groups-reading"]')) {
   import("./group-reading-page.js").then((m) => m.mountGroupReading()).catch((err) => console.warn("[boot] reading together", err));
+}
 /* ---- teams (release 65), under Compete ---- */
 if (document.querySelector('[data-you-page="teams"]')) {
   import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => console.warn("[boot] teams", err));

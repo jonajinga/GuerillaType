@@ -968,6 +968,10 @@ Under the owner's rule, to what 64's own content measures, accounts on: the This
 
 Under the owner's rule, to what 65's own content measures, accounts on: the guide's paragraph on teams (117.4 to 117.7 screens at 390, 92.3 to 92.6 at 1440) and 65's entry on What's new (40.9 to 41.4 and 28.2 to 28.6). /teams/ gets its ceilings from its first measure. Compete's Your team group shows only signed in; the privacy page stayed under its ceiling.
 
+## Calm raises for release 66 (16 November 2026)
+
+Under the owner's rule, to what 66's own content measures, accounts on: the guide's paragraph on reading together (117.7 to 117.9 screens at 390; 1440 stayed under) and 66's entry on What's new (41.4 to 41.9 and 28.6 to 28.9). /groups/reading/ gets its ceilings from its first measure. Groups' own page is unchanged signed out, since each group's Reading together row shows only signed in; the privacy page stayed under its ceiling. Accounts off: no raise.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
