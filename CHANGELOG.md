@@ -24,6 +24,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - People like you, a report in Stats, last under Speed and progress, only with accounts (61.1 A): the group's middle speed as a solid line and your own dashed (61.3 A), drawn in the browser from your profile and never sent, with Show my line (kept in this browser, `tt:people-mine`); Started at lists every band and opens on yours, and anyone can choose one (61.4 A); a band without a group says "I have no chart for your starting speed yet. Fewer than 10 typists began at ..." (61.5). It asks the service only once the report is opened. An older Worker (404) gets "People like you is not ready yet. Try again later."
 - The site totals page ends with three lists from the same answer, each hidden until it has a row: Achievements held most, Books read to the end most, Hardest letter pairs.
 - Gate: `npm run people-like-you` (node half always; browser half in both builds with a stand-in service). Worker tests: `workers/api/test/people.test.ts`. `check-stats-reports` and `check-stats-numbers` expect the new row with accounts. The privacy page, the guide (Stats, the site totals and Count my visits) say what is sent and shown.
+## The privacy page names Cloudflare's Turnstile Privacy Addendum (2026-11-16)
+
+- The Spam paragraph links Cloudflare's Turnstile Privacy Addendum, which invisible Turnstile asks of a site that uses it.
+
 ## Release 60: A rival (2026-11-16)
 
 - Rival, a row under You with accounts on (plans/boards.md, "Release 60, a rival"; every recommendation): Find me a rival, off until you turn it on. Once a week, in the first hourly sweep of the UTC week, the Worker pairs people who turned it on and type near each other's speed: within a tenth of the faster speed, or 5 wpm (`social/rival.js`, `inBand`). A speed is the average of the ranked runs the Worker replayed in the last four weeks, counted only while the switch is on, and at least three of them. One rival each; never someone either follows or blocked, or the rival just ended. A pairing lasts until either ends it or turns the switch off (60.2 A), and is replaced when the speeds part.
