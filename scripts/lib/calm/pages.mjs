@@ -34,6 +34,9 @@ export const PAGES = [
   /* A ranked run as a new visitor meets it: signed out (or, with accounts
      off, not available), the panel where the surface would be. */
   { slug: "practice-ranked", url: "/practice/?ranked=time-15", builds: BOTH },
+  /* A test link opened (release 45, plans/boards.md, Q6): the test it
+     sets up, with the line above the text and its Pin. */
+  { slug: "practice-test-link", url: "/practice/?mode=time&duration=30&lang=en-1k&punctuation=0&numbers=0&shared=1", builds: BOTH, test: true },
   { slug: "endurance", url: "/endurance/", builds: BOTH },
   /* A long run in full (release 33, plans/boards.md E1): as a new
      visitor meets it, with no run kept in the browser. */
@@ -68,6 +71,9 @@ export const PAGES = [
   /* The collections (release 41): their page, and the first of them,
      plays (notes/plays.md): the list and a play's page. */
   { slug: "collections", url: "/collections/", builds: BOTH },
+  /* A shared collection (release 44): the page its link opens, with a
+     quote, a poem, an idiom and a parable, as Share writes the link. */
+  { slug: "collection-shared", url: "/collections/shared/?v=1&n=1.3&e=q.q-thousand-miles_m.p-blake-tyger_i.id-acid-test_p.p-aesop-ant", builds: BOTH },
   { slug: "plays", url: "/plays/", builds: BOTH },
   { slug: "play", url: "/plays/hamlet-act-3-scene-1/", builds: BOTH },
   { slug: "quotes", url: "/quotes/", builds: BOTH },
@@ -112,8 +118,17 @@ export const PAGES = [
   /* Your collections, a page of their own under You since 14 November
      2026 (plans/quiet.md, section 7, answer 4). */
   { slug: "you-collections", url: "/you/collections/", builds: BOTH },
+  /* Pinned (release 43, plans/boards.md): You, then Pinned, in both
+     builds, as a new visitor meets it, with nothing pinned. */
+  { slug: "you-pinned", url: "/you/pinned/", builds: BOTH },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
+  /* Messages (release 46): a row on You in both builds, as a new
+     visitor meets it, with no message yet. */
+  { slug: "you-messages", url: "/you/messages/", builds: BOTH },
+  /* The owner's desk (release 46, 46.5 A): never linked, and to anyone
+     but the owner it holds only its title and a line. */
+  { slug: "desk", url: "/desk/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
   /* The rating (release 37, Q7): Compete's Rating row. */
@@ -234,14 +249,22 @@ export const STATES = [
     } },
   { slug: "results-card", name: "the results card, after ten words", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results",
     at: { 390: { depth: 0, steps: [{ run: true }] }, 1440: { depth: 0, steps: [{ run: true }] } } },
-  /* The card's More menu (S8) holds Share, Details and Edit this card;
-     Details opens under the card when its row is pressed. */
+  /* The card's More menu (S8) holds Share, Share this test (release 45,
+     for a test a link can set up), Details and Edit this card; Details
+     opens under the card when its row is pressed. */
   { slug: "results-more", name: "the results card's More menu", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-card-menu",
     at: { 390: { depth: 1, steps: [{ run: true }, cardMore] }, 1440: { depth: 1, steps: [{ run: true }, cardMore] } } },
   { slug: "results-details", name: "the results card's Details", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results-details",
     at: {
       390: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-card-details", opens: "#tt-results-details[open]" }] },
       1440: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-card-details", opens: "#tt-results-details[open]" }] },
+    } },
+  /* Share this test (release 45): the share sheet, for the test as it
+     is set up, one press from the card's More. */
+  { slug: "open-share-test", name: "Share this test's sheet", url: TEN_WORDS, builds: BOTH, test: true, scope: "#share-sheet",
+    at: {
+      390: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-share-test", opens: "#share-sheet[open]" }] },
+      1440: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-share-test", opens: "#share-sheet[open]" }] },
     } },
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {
@@ -271,6 +294,18 @@ export const STATES = [
      texts and Share (plans/quiet.md, section 7, answer 7). */
   { slug: "open-item-more", name: "a poem's More menu", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#corpus-more-menu",
     at: { 390: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] }, 1440: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] } } },
+  /* How pins work (release 43): the Pinned page's own information
+     sheet, its terms. */
+  { slug: "open-pinned-help", name: "How pins work", url: "/you/pinned/", builds: BOTH, scope: "#pinned-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
+  /* Add to collection (release 44): More, then its row, opens the sheet
+     of your collections; a new visitor has none yet, so it shows New
+     collection alone. Two levels, as the standard allows. */
+  { slug: "open-collect-sheet", name: "the Add to collection sheet", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#collect-sheet",
+    at: {
+      390: { depth: 2, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }, { press: "#corpus-collect", opens: "#collect-sheet[open]" }] },
+      1440: { depth: 2, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }, { press: "#corpus-collect", opens: "#collect-sheet[open]" }] },
+    } },
   /* A word list's source and licence, behind its information button. */
   { slug: "open-wordlist-about", name: "a word list's About", url: "/wordlists/en-1k/", builds: BOTH, scope: "#wordlist-about",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] } } },
@@ -287,6 +322,10 @@ export const STATES = [
       390: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
       1440: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
     } },
+  /* How messages are kept, behind Messages' information button (release
+     46): where they are, replies, and how long they are kept. */
+  { slug: "open-messages-help", name: "How messages are kept", url: "/you/messages/", builds: BOTH, scope: "#messages-help",
+    at: { 390: { depth: 1, steps: [{ press: "a.info-btn[data-opens='messages-help']", opens: "#messages-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn[data-opens='messages-help']", opens: "#messages-help[open]" }] } } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words

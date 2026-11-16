@@ -43,7 +43,7 @@
       97% and 70 wpm at 99% must not become a run that never happened.
 
    4. LAST WRITER, PER FIELD  (settings and preferences, the profile name,
-      quote collections). Each field carries the time it was last changed.
+      your collections). Each field carries the time it was last changed.
       Changing the theme on a laptop and the sound on a phone keeps both.
 
    And one cross-cutting rule: RESETS TRAVEL. Clearing a list on one
@@ -55,8 +55,10 @@
 
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "../engine/limits.js";
 import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP, isItemKey } from "../engine/social.js";
+import { isPinId, cleanPin, sharedPins, deviceOnly } from "../engine/pins.js";
 import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
+import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 
 /* ---------------- small helpers ---------------- */
@@ -490,6 +492,10 @@ export function toBlob(profile, deviceId, nowIso) {
        under keys of their own; an older build ignores them. */
     itemFavorites: arr(p.itemFavorites),
     itemRatings: obj(p.itemRatings),
+    /* Pins (release 43, engine/pins.js): each an address on this site
+       and the name the page gave it. A pin of the person's own text
+       stays on the device, as the text does. */
+    pins: sharedPins(p.pins),
 
     resets: obj(p.resets),
   };
@@ -581,7 +587,7 @@ export function mergeSnapshot(local, imported, opts = {}) {
   /* A backup is the person's own file, so its missed words come whole:
      toBlob() leaves out the ones from their own texts, which is right for
      a blob that goes to the server but drops them from a restore. */
-  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), missedWords: obj(I.missedWords) };
+  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), missedWords: obj(I.missedWords), pins: obj(I.pins) };
   const remotes = [snapshot];
   const epoch = latestEpoch(L, remotes);
   const localStale = str(L.modelEpoch) < epoch;
@@ -808,7 +814,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     settings = lwwFields(settings.values, r.settings, settings.ts, r.settingsAt, DEVICE_SETTINGS);
     prefs = lwwFields(prefs.values, r.preferences, prefs.ts, r.preferencesAt, DEVICE_PREFERENCES);
     if (str(r.nameAt) > nameAt && typeof r.name === "string" && r.name) { name = r.name; nameAt = str(r.nameAt); }
-    // A quote collection is one small list; the whole list goes to
+    // A collection is one small list; the whole list goes to
     // whoever changed it last, which is also how a deleted collection
     // stays deleted.
     if (str(r.collectionsAt) > collectionsAt) { collections = arr(r.collections); collectionsAt = str(r.collectionsAt); }
@@ -819,7 +825,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.preferencesAt = prefs.ts;
   P.name = name;
   P.nameAt = nameAt || null;
-  P.collections = collections;
+  /* In the schema 9 shape whoever sent it: a device on an older build
+     still sends its quotes as `ids`, which move over unchanged
+     (engine/collection-items.js). */
+  P.collections = collections.map(upgradeCollection);
   P.collectionsAt = collectionsAt || null;
 
   /* ---- social-lite (M9) ---- */
@@ -856,6 +865,12 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
                   each entry "<kind>:<id>", by the same two rules
                   (14 November 2026). Un-favouriting leaves the note
                   "fav:<kind>:<id>".
+     pins         pins (release 43, engine/pins.js). LAST WRITER PER
+                  PIN, as a preset's slot: unpinning writes { at,
+                  deleted: true }, and a move restamps each pin it
+                  reorders. A pin of the person's own text never comes
+                  from another device (toBlob leaves it out), and the
+                  local one is kept.
      inboxReadAt  gone with the inbox (8 November 2026): dropped from
                   the folded profile, so a device still on an older
                   build cannot bring the read mark back.
@@ -901,6 +916,9 @@ function foldSocial(P, L, remotes, resets) {
 
   const presets = lwwById(all.map((s) => s.presets), isPresetSlot, cleanPreset);
   put("presets", presets, !Object.keys(presets).length);
+
+  const pins = lwwById(all.map((s) => s.pins), isPinId, cleanPin);
+  put("pins", pins, !Object.keys(pins).length);
 
   const ratings = lwwById(all.map((s) => s.ratings), isQuoteId, cleanRating);
   put("ratings", ratings, !Object.keys(ratings).length);
@@ -1214,5 +1232,11 @@ export function comparable(profile) {
   p.settingsAt = without(p.settingsAt, DEVICE_SETTINGS);
   p.preferences = without(p.preferences, DEVICE_PREFERENCES);
   p.preferencesAt = without(p.preferencesAt, DEVICE_PREFERENCES);
+  /* A pin of the person's own text stays on its device. */
+  if (p.pins && typeof p.pins === "object") {
+    const pins = {};
+    for (const [k, v] of Object.entries(p.pins)) if (!deviceOnly(cleanPin(v))) pins[k] = v;
+    if (Object.keys(pins).length) p.pins = pins; else delete p.pins;
+  }
   return p;
 }

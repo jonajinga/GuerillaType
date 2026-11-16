@@ -109,6 +109,19 @@
   {% endminscript %}</script>
 
 {% include "partials/practice/shell/test-bar.njk" %}
+  {#- A test link, opened (release 45, plans/boards.md, Q6): one line
+      above the text that says what was shared and that the visitor's
+      settings stay as they are, with Pin (release 43's pins). Shown from
+      the first paint by html[data-test-link], which the head sets
+      (early-data.njk), so the text never moves for it; pages/test-link.js
+      wires Pin and takes the line away after the link's run, or at the
+      first choice in the bar. A link that named someone's own text or
+      word list opens the visitor's usual test, and the line says why. -#}
+  <div class="tt-test-link" id="tt-test-link">
+    <p class="tt-test-link__text" data-for="test">A shared test. Your own settings stay as they are.</p>
+    <p class="tt-test-link__text" data-for="refused">That link named someone's own text or word list, which cannot be shared. This is your usual test.</p>
+    <button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false" data-for="test">{% inlineSvg "pin" %}<span>Pin</span></button>
+  </div>
   {# On a phone, the actions of this kind of text (#tt-mode-acts, in the
      bar above), in a row of their own over the text, after the text's
      title (which the script further down puts after the bar's place). Empty, and not

@@ -246,6 +246,13 @@ export function presetsOf(profile) {
 }
 export const presetName = (slot, p) => (p && p.auto ? practiceLabel(p.practice) : `Preset ${slot}`);
 
+/* A preset's values alone, cleaned: what a pin made from a preset
+   carries (engine/pins.js, release 43). */
+export function presetValues(src) {
+  const s = src && typeof src === "object" ? src : {};
+  return { settings: pick(s.settings, PRESET_SETTINGS), preferences: pick(s.preferences, PRESET_PREFERENCES) };
+}
+
 /* What a preset would save right now from a profile. */
 export function capturePreset(profile, practice, auto, at) {
   const p = profile || {};

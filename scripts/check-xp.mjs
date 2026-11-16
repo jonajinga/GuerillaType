@@ -275,12 +275,12 @@ console.log("\n## F. The old XP is gone");
   store.setItem("tt:meta", JSON.stringify({ version: 7 }));
   storage.migrate();
   const [p] = JSON.parse(store.getItem("tt:profiles"));
-  chk(storage.SCHEMA_VERSION === 8 && JSON.parse(store.getItem("tt:meta")).version === 8 && p.version === 8, "schema 8 runs on a browser at 7");
+  chk(storage.SCHEMA_VERSION >= 8 && JSON.parse(store.getItem("tt:meta")).version === storage.SCHEMA_VERSION && p.version === storage.SCHEMA_VERSION, "schema 8 runs on a browser at 7, and the later steps after it");
   chk(!("xp" in p.lifetime) && Object.values(p.daily).every((d) => !("xp" in d)) && p.lifetime.sessions === 3 && p.daily[day].sessions === 3, "it removes the old XP from the lifetime and every day, and nothing else", JSON.stringify(p.lifetime));
   chk(!("xp" in p.sync.base.lifetime) && !("xp" in p.sync.base.daily[day]) && p.sync.base.lifetime.sessions === 1, "and from sync's stored base, so it is not uploaded as a difference");
   chk(same(p.skill, { tracks: {}, days: {}, peak: 0 }), "and gives the profile an empty skill object");
   const up = profiles.upgradeProfile(JSON.parse(JSON.stringify(v7)));
-  chk(!("xp" in up.lifetime) && !("xp" in up.daily[day]) && up.version === 8 && up.skill && up.skill.peak === 0, "a backup from before is read without its old XP");
+  chk(!("xp" in up.lifetime) && !("xp" in up.daily[day]) && up.version === storage.SCHEMA_VERSION && up.skill && up.skill.peak === 0, "a backup from before is read without its old XP");
 }
 
 /* ------------------------------------------------------------------ */

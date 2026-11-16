@@ -68,6 +68,13 @@ const ALIASES = {
   "bg-grid-hint": "bg-grid",
   "own-picture-hint": "own-picture",
   "card-parts-hint": "card-parts",
+  /* Release 43: the Presets group is one line to You, then Pinned. */
+  "preset-slot": "presets",
+  "preset-practice": "presets",
+  "preset-naming": "presets",
+  "preset-save": "presets",
+  "preset-list": "presets",
+  "preset-status": "presets",
 };
 
 /* Text an element shows, without what its lists and readouts hold. */

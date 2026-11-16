@@ -378,6 +378,11 @@ if (back) {
 // shipped fix never appeared.
 const page = document.body.dataset.page;
 const _v = window.__cssVersion ? "?v=" + window.__cssVersion : "";
+/* Pin on a list's Filters (release 43): the list bar is a macro imported
+   without the page's context, so its script is loaded here, with the
+   build's version, and only on a page that has a Pin to wire. Games and
+   the leaderboards load pin-here.js themselves. */
+if (document.querySelector(".lc-pin[data-pin-here]")) import("./pin-here.js" + _v).catch(() => {});
 const map = {
   practice: () => import("./pages/practice-boot.js" + _v),
   "practice-game": () => import("./pages/game-boot.js" + _v),

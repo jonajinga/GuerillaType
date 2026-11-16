@@ -157,6 +157,7 @@
   "history": "history-in-stats",
   "recent-runs": "recent-runs-in-stats",
   "games": "typing-games",
-  "assists": "test-assists"
+  "assists": "test-assists",
+  "tags-presets-and-favorites": "tags-pins-and-favorites"
  }
 }

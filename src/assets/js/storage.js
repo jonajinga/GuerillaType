@@ -2,6 +2,8 @@
    versioning. All app keys are tt:* so we don't collide with anything
    else on the same origin. */
 
+import { upgradeCollections } from "./engine/collection-items.js";
+
 const NS = "tt:";
 export const KEY_PROFILES = NS + "profiles";
 export const KEY_ACTIVE = NS + "active-profile";
@@ -19,7 +21,7 @@ export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /* What follows a person and what stays with a browser.
 
@@ -193,6 +195,7 @@ const STEPS = [
   [6, () => migrateV5ToV6()],
   [7, () => migrateV6ToV7()],
   [8, () => migrateV7ToV8()],
+  [9, () => migrateV8ToV9()],
 ];
 /* Fields of things the site no longer has, taken out of every profile
    quietly on load, whatever the schema version, so no bump is needed and
@@ -248,6 +251,37 @@ export function migrate() {
     if (to < SCHEMA_VERSION) setMeta({ version: to, migratedAt: new Date().toISOString() });
   }
   setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
+}
+
+/* v8 -> v9: a collection holds any of the site's texts.
+
+   Release 44 (TODO.md, item 44; plans/boards.md, releases 42 to 45). A
+   collection held quotes only, as `ids: [quoteId, ...]`; it now holds
+   `items: [{ kind, id }]`, a quote, a poem, an idiom or a parable
+   (engine/collection-items.js). Every quote collection moves over
+   unchanged: each quote it held becomes { kind: "quote", id } in the same
+   place, and its id, name and createdAt stay. sync's stored base, a copy
+   of the profile as last uploaded, moves the same way, so the move is not
+   taken for a change to upload. collectionsAt is not stamped: the lists
+   hold what they held.
+
+   Nothing else is touched. Written with setItem, not write(), so a
+   refused write throws and the marker stays at 8 for the next load. A
+   list in the old shape that arrives later (from a backup, a device on
+   an older build, or a tab still on one) is read in the new one
+   (profiles.js getCollections and upgradeProfile, sync/merge.js). */
+function migrateV8ToV9() {
+  const raw = localStorage.getItem(KEY_PROFILES);
+  if (!raw) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  for (const p of ps) {
+    if (!p || typeof p !== "object") continue;
+    upgradeCollections(p);
+    p.version = 9;
+  }
+  localStorage.setItem(KEY_PROFILES, JSON.stringify(ps));
 }
 
 /* v7 -> v8: the old XP is removed, and XP measures skill.

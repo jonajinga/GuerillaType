@@ -58,14 +58,25 @@
 .contact textarea{resize:vertical}
 .contact__check{gap:.6rem;align-items:flex-start;line-height:1.45;cursor:pointer}
 .contact__check input{width:20px;height:20px;margin-top:.15rem;flex:none;accent-color:var(--fg-0)}
-.contact__pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);align-items:start}
-@media (max-width:600px){.contact__pair{grid-template-columns:1fr}.contact .contact__group{padding:var(--space-4)}}
+@media (max-width:600px){.contact .contact__group{padding:var(--space-4)}}
+/* Turnstile's box, which it fills only for someone it is unsure of. */
+.contact__challenge:empty{display:none}
 .contact__send{justify-self:start;min-width:9rem}
 .contact__status{margin:0;min-height:1.5em;font-weight:var(--fw-medium)}
 .contact__status[data-kind="good"]{color:var(--good)}
 .contact__status[data-kind="bad"]{color:var(--bad)}
 .contact__status:focus{outline:none}
 .contact__privacy{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+
+/* After Send (release 46, 46.1): the reference and the two ways to the
+   message, in place of the form. */
+.contact-sent{max-width:var(--col-list);margin:var(--space-6) auto 0;display:grid;gap:var(--space-4)}
+.contact-sent[hidden],.contact[hidden]{display:none}
+.contact-sent p{margin:0}
+.contact-sent__note{padding:var(--space-3) var(--space-4);background:var(--bg-1);border-radius:var(--radius-sm)}
+.contact-sent__actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.contact-sent__actions .btn{min-height:44px;gap:.5rem}
+@media (max-width:600px){.contact-sent__actions{display:grid}}
 
 /* A question: the FAQ answers most like it. */
 .contact__faq{padding:var(--space-3) var(--space-4);background:var(--bg-0);border-radius:var(--radius-sm)}

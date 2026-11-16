@@ -1,0 +1,37 @@
+/* Messages kept on the site (release 46): You, then Messages
+   (src/you-messages.njk) and the owner's desk (src/desk.njk). The lists
+   are the grouped list (components/grouped-list.css); this holds a
+   thread's boxes, its answer box and the desk's few own pieces. */
+.msg-note{margin:0 0 var(--space-4);color:var(--fg-2);font-size:var(--fs-200)}
+.msg-row__title{display:block;overflow-wrap:anywhere}
+
+.msg-thread{display:grid;gap:var(--space-4)}
+.msg-thread[hidden]{display:none}
+.msg-thread__meta{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.msg-thread__entries{display:grid;gap:var(--space-3)}
+.msg-box{border:1px solid var(--rule-soft);border-radius:var(--radius);padding:var(--space-3) var(--space-4);display:grid;gap:var(--space-1)}
+.msg-box--reply{background:var(--bg-1);border-color:var(--bg-1)}
+.msg-box__label{margin:0;font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.msg-box__text{margin:0 0 var(--space-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg-box__text:last-child{margin-bottom:0}
+
+.msg-thread__answer{display:grid;gap:var(--space-3)}
+.msg-thread__answer[hidden]{display:none}
+.msg-thread__answer .field{display:grid;gap:var(--space-1);margin:0}
+.msg-thread__answer label{font-weight:var(--fw-medium)}
+.msg-thread__answer textarea{width:100%;min-height:var(--tap-target);padding:.6rem .75rem;font:inherit;color:var(--fg-0);resize:vertical}
+.msg-thread__answer .btn{justify-self:start;min-width:9rem;min-height:var(--tap-target)}
+.msg-thread .glist__footnote{margin:0}
+.msg-thread .glist__footnote:empty{display:none}
+
+/* The desk: one line of what the list shows, the publish box, and the
+   row of a thread's two buttons. */
+.desk-line{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-200)}
+.desk-filters{margin:0 0 var(--space-3)}
+.desk-actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.desk-actions .btn{min-height:var(--tap-target);flex:1 1 9rem}
+.desk-section[hidden]{display:none}
+.desk-page .glist__row input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0)}
+.desk-filters{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
+/* The title's way back and its buttons come and go with the view. */
+.messages-page .page-title [hidden],.desk-page .page-title [hidden]{display:none}

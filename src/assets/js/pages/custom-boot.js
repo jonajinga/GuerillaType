@@ -1295,7 +1295,7 @@ function savedItemHtml(it, here) {
       <div class="saved-item__head">
         <h3 class="saved-item__title">${title}</h3>
         <p class="saved-item__tags"><span class="saved-item__size">${(it.bytes / 1024).toFixed(1)} KB</span>${
-        it.forLesson ? '<span class="saved-item__pin">Pinned as lesson</span>' : ""
+        it.forLesson ? '<span class="saved-item__pin">Saved as lesson</span>' : ""
       }${it.sample ? '<span class="saved-item__sample">Sample</span>' : ""}${
         here && here.has(it.id) ? '<span class="saved-item__here">On this device only</span>' : ""
       }</p>
@@ -1344,7 +1344,7 @@ function savedItemHtml(it, here) {
         </div>
       </div>
       <div class="saved-item__manage">
-        <button class="btn btn--small" data-id="${it.id}" data-action="pin">${it.forLesson ? "Unpin" : "Save as lesson"}</button>
+        <button class="btn btn--small" data-id="${it.id}" data-action="pin">${it.forLesson ? "Remove from lessons" : "Save as lesson"}</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="rename">Rename</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="delete">Delete</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="play" aria-expanded="false" aria-controls="play-${it.id}">Word test</button>
@@ -1453,7 +1453,7 @@ function render() {
   list.querySelectorAll('[data-action="pin"]').forEach((b) => {
     b.addEventListener("click", () => {
       const it = togglePinAsLesson(b.dataset.id);
-      toast(it && it.forLesson ? `Pinned "${it.title}" to the lessons page.` : "Unpinned. It is no longer listed with the lessons.");
+      toast(it && it.forLesson ? `Saved "${it.title}" as a lesson, on the lessons page.` : "Removed from the lessons page.");
       render();
     });
   });

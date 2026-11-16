@@ -408,10 +408,11 @@ for (const path of ["/", "/practice/"]) {
   });
   /* What belongs to a run (plans/quiet.md, S3), with the guide in the
      place of the "How it works" window (plans/parity.md, section 11,
-     item 4). Quick settings went on 13 November 2026. */
-  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitemcheckbox:Tape", "menuitem:Settings", "menuitem:Guide", "menuitem:Send feedback"];
+     item 4). Quick settings went on 13 November 2026. Pin, a check
+     item, since release 43 (plans/boards.md, Q4). */
+  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitemcheckbox:Tape", "menuitemcheckbox:Pin", "menuitem:Settings", "menuitem:Guide", "menuitem:Send feedback"];
   chk(menu.open && menu.role === "menu" && menu.expanded === "true", "J. More opens a menu", JSON.stringify(menu));
-  chk(JSON.stringify(menu.shown) === JSON.stringify(want), "J. holding pause, end test, auto-advance, tape, Settings, the guide and feedback, and nothing else", menu.shown.join(", "));
+  chk(JSON.stringify(menu.shown) === JSON.stringify(want), "J. holding pause, end test, auto-advance, tape, Pin, Settings, the guide and feedback, and nothing else", menu.shown.join(", "));
   chk(menu.settings === "/settings/#while-you-type", "J. Settings is one row, a link to Settings at While you type", menu.settings);
   chk(!menu.quick && menu.minH >= 44, "J. no Quick settings, and every row is 44 px or more", JSON.stringify({ quick: menu.quick, minH: menu.minH }));
   chk(!menu.items.some((i) => /how it works/i.test(i)), "J. and no How it works: the help window is gone", menu.items.join(", "));

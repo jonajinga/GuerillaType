@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Your collections",
-  description: "Lists of quotes you choose, typed in the order you set. They are kept in this browser.",
+  description: "Lists of quotes, poems, idioms and parables you choose, typed in the order you set and shared by a link. They are kept in this browser.",
   pageSlug: "you-collections",
   permalink: "/you/collections/",
   noindex: true,
@@ -12,15 +12,17 @@
 }
 ---
 {#- Your collections (plans/quiet.md, section 7, answer 4): lists of
-    quotes you choose, typed in the order you set, on a page of their own
-    under You since 14 November 2026 (they were a section at the foot of
-    /quotes/, whose old addresses into it come here). In both builds:
-    a collection is kept in the profile, in this browser
+    the site's texts you choose, typed in the order you set, on a page of
+    their own under You since 14 November 2026 (they were a section at
+    the foot of /quotes/, whose old addresses into it come here). Since
+    release 44 a collection holds quotes, poems, idioms and parables
+    (engine/collection-items.js), and Share gives a link to it. In both
+    builds: a collection is kept in the profile, in this browser
     (engine/collections.js). New collection names one and opens the
     quotes to fill it (/quotes/?collect=<id>), as Add quotes does; each
-    collection types, reorders, renames and deletes here. Wired by
-    pages/collections-boot.js, which reads the quotes' words from
-    /data/quotes-list.json. -#}
+    collection types in order, reorders, shares, renames and deletes
+    here. Wired by pages/collections-boot.js, which reads what each text
+    is called from the site's own lists (util/collection-titles.js). -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page collections-page">
   {{ you.title("Your collections", "You", "/menu/you/") }}

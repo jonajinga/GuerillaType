@@ -304,7 +304,13 @@ const sections = [
           ...(ACCOUNTS ? [
             { label: "Inbox", href: "/you/inbox/", note: "inbox", keywords: "inbox notices race notices reactions duels runs from friends beat my run" },
           ] : []),
-          { label: "Stats", href: "/stats/", note: "you", pageBreak: ACCOUNTS, keywords: "your stats heatmap trend streak speed accuracy" },
+          /* Messages (release 46, plans/boards.md): the messages sent from
+             the contact page, with replies, after Inbox, in both builds.
+             It begins the group of rows everyone sees, since a message
+             needs no account (components/social.css keeps it shown
+             signed out). */
+          { label: "Messages", href: "/you/messages/", pageBreak: ACCOUNTS, keywords: "messages contact replies reply sent feedback thread" },
+          { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           /* Highlights and notes (the owner's answer 9 of 7 November 2026:
              /highlights/, under You), beside Personal bests: the owner's
@@ -312,10 +318,14 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
+          /* Pinned (release 43, plans/boards.md): every pin, in its
+             order, and Recent. In both builds: pins are kept in the
+             profile. */
+          { label: "Pinned", href: "/you/pinned/", keywords: "pinned pins pin shortcuts recent presets quick start my tests" },
           /* Your collections of quotes, a page of their own since 14
              November 2026 (plans/quiet.md, section 7, answer 4; the
              owner's answer of that day put the row here). */
-          { label: "Your collections", href: "/you/collections/", keywords: "collections quote collections playlist lists of quotes warm-up" },
+          { label: "Your collections", href: "/you/collections/", keywords: "collections quote collections playlist lists of quotes poems idioms parables share warm-up" },
           { label: "Settings", href: "/settings/", pageBreak: true, keywords: "settings profile theme layout preferences export" },
           /* The account's pages (plans/quiet.md, the profiles board):
              Friends and Your public page in a group of their own, then

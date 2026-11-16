@@ -28,7 +28,11 @@
     "MAIL_DAILY_LIMIT": "90",
     // Accounts created before this instant carry the Early adopter badge
     // (src/profile/routes.ts). The owner sets it; empty means nobody.
-    "EARLY_ADOPTER_BEFORE": "2027-01-01T00:00:00Z"
+    "EARLY_ADOPTER_BEFORE": "2027-01-01T00:00:00Z",
+    // The owner's alert of each new message (release 46), per UTC day,
+    // apart from MAIL_DAILY_LIMIT: 90 and 10 together keep under the
+    // provider's 100 a day. Past it, messages are kept; only alerts stop.
+    "ALERT_DAILY_LIMIT": "10"
   },
 
   // Hourly retention sweep (src/sweep.ts): expired sessions and sign-in
@@ -83,7 +87,12 @@
     // signed in, per address for the public reads (src/social/common.ts).
     // A board page is one read; a ranked run is a ticket and a submit.
     { "name": "SOCIAL_LIMIT", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
-    { "name": "TOTALS_LIMIT", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } }
+    { "name": "TOTALS_LIMIT", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } },
+    // Messages (release 46): sending, reading and answering, per client
+    // address. Five messages a day is the real limit (messages/routes.ts);
+    // this stops a burst. The owner adds a rate-limiting rule on
+    // /messages in the dashboard too.
+    { "name": "MESSAGE_LIMIT", "namespace_id": "1005", "simple": { "limit": 20, "period": 60 } }
   ]
 
   // Custom domain, enable once DNS is ready:
@@ -93,5 +102,8 @@
   //   STATE_SECRET      any long random string; signs the OAuth state
   //   GOOGLE_CLIENT_ID  GOOGLE_CLIENT_SECRET
   //   GITHUB_CLIENT_ID  GITHUB_CLIENT_SECRET
-  //   RESEND_API_KEY    sends the emailed sign-in links
+  //   RESEND_API_KEY    sends the emailed sign-in links, and the owner's alerts
+  //   OWNER_ACCOUNT     the owner's account id: the one account the desk opens for
+  //   OWNER_ALERT_TO    where the alert of each new message goes
+  //   TURNSTILE_SECRET  the spam challenge's secret key (Cloudflare Turnstile)
 }

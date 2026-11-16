@@ -42,4 +42,6 @@ export const GUIDE_ALIASES = {
   "recent-runs": "recent-runs-in-stats",
   "games": "typing-games",
   "assists": "test-assists",
+  /* Release 43: presets became pins, and the heading says so. */
+  "tags-presets-and-favorites": "tags-pins-and-favorites",
 };

@@ -4,7 +4,9 @@
      mountQuoteMarks(el, id, kind)  the favorite switch and the 1-to-5
                                     rating, on a quote's results card, in
                                     the reader's More, and in the More of a
-                                    poem's, an idiom's or a parable's page
+                                    poem's, an idiom's or a parable's page;
+                                    on the card, Add to collection too
+                                    (collect-ui.js; the More has its own row)
 
    Both draw from the profile each time they are mounted and write
    through personal.js, so the card, the quote page, the stats page and
@@ -128,7 +130,18 @@ export function mountQuoteMarks(el, quoteId, kind = "quote") {
       stars.append(b);
       return b;
     });
-    el.append(fav, stars);
+    /* Add to collection, beside Add to favorites (release 44): it opens
+       the sheet of your collections (collect-ui.js), loaded on the
+       first press. */
+    const collect = document.createElement("button");
+    collect.type = "button";
+    collect.className = "btn btn--small quote-marks__collect";
+    collect.dataset.collect = "";
+    collect.append(iconNode("list-plus"), document.createTextNode("Add to collection"));
+    collect.addEventListener("click", () => {
+      import("./collect-ui.js").then((m) => m.openCollectSheet({ kind, id: quoteId }, collect)).catch(() => say("This did not load. Check your connection, then try again."));
+    });
+    el.append(fav, collect, stars);
   }
   el.dataset.quoteId = quoteId;
   const say = note(el, "quote-marks__note");

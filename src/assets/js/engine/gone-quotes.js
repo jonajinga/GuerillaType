@@ -20,6 +20,7 @@
        collections, quietly, as forgetGone() below does. */
 
 import { getActive, updateActive } from "../profiles.js";
+import { quoteIdsOf, upgradeCollection } from "./collection-items.js";
 
 export const GONE_MESSAGE = "This quote is no longer on the site.";
 
@@ -44,7 +45,7 @@ export function heldQuoteIds(p) {
   for (const id of Object.keys((p.corpusProgress && p.corpusProgress.quote) || {})) ids.add(id);
   for (const f of Array.isArray(p.favorites) ? p.favorites : []) if (f && typeof f.id === "string") ids.add(f.id);
   for (const k of Object.keys(p.reading && typeof p.reading === "object" ? p.reading : {})) if (k.startsWith("quote:")) ids.add(k.slice(6));
-  for (const c of Array.isArray(p.collections) ? p.collections : []) for (const id of (c && Array.isArray(c.ids) ? c.ids : [])) ids.add(id);
+  for (const c of Array.isArray(p.collections) ? p.collections : []) for (const id of quoteIdsOf(c)) ids.add(id);
   return ids;
 }
 
@@ -75,8 +76,12 @@ export function forgetGone(gone) {
       if (!Object.keys(q.reading).length) delete q.reading;
     }
     if (Array.isArray(q.collections)) {
-      q.collections = q.collections.map((c) => (c && Array.isArray(c.ids) && c.ids.some((id) => drop.has(id))
-        ? { ...c, ids: c.ids.filter((id) => !drop.has(id)) } : c));
+      /* A quote's entry only: a poem may share an id's letters. */
+      const gone = (e) => e && e.kind === "quote" && drop.has(e.id);
+      q.collections = q.collections.map((c) => {
+        const u = upgradeCollection(c);
+        return u && Array.isArray(u.items) && u.items.some(gone) ? { ...u, items: u.items.filter((e) => !gone(e)) } : c;
+      });
     }
     return q;
   });

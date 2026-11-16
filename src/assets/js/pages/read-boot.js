@@ -258,6 +258,15 @@ function itemMore(kind, item) {
     el.append(fav, stars);
     import("../marks-ui.js").then((m) => m.mountQuoteMarks(el, item.id, kind)).catch(() => el.remove());
     rows.push(el);
+    /* Add to collection (release 44), under the favorite as on the
+       item's own page: More closes, then the sheet of your collections
+       opens (collect-ui.js, loaded with the first press). */
+    const collect = menuRow("button", "list-plus", "Add to collection", "reader__collect");
+    collect.addEventListener("click", () => {
+      const more = host.querySelector(".reader__more");
+      import("../collect-ui.js").then((m) => m.openCollectSheet({ kind, id: item.id }, more)).catch(() => {});
+    });
+    rows.push(collect);
   }
   /* A quote's own board (release 37; plans/boards.md, Q1), in a build
      with accounts: hidden until the account service has answered for
