@@ -382,7 +382,7 @@ try {
   let you = await youPage();
   chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/collections/,/you/friends/,/you/books/,/you/page/,/you/account/", "and lists Inbox, Your collections, Friends, Books together, Your public page and Account, with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/pinned/,/you/collections/,/you/friends/,/you/books/,/you/page/,/you/account/", "and lists Inbox, Pinned (release 43), Your collections, Friends, Books together, Your public page and Account, with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();
@@ -482,7 +482,7 @@ try {
   await openSettings();
   chk((await cardState()).signedOut && apiRequests.length === 0, "and the next visit is anonymous again: signed out, no API request", apiRequests.join(", "));
   you = await youPage();
-  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/collections/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Your collections, kept on the device, stays), and asks the API nothing", JSON.stringify(you));
+  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/pinned/,/you/collections/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Pinned and Your collections, which need no account, stay), and asks the API nothing", JSON.stringify(you));
   await openSettings();
   const meAfterSignout = await page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterSignout === 401, "the server agrees the session is gone", String(meAfterSignout));

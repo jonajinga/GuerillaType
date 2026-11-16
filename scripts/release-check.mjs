@@ -130,7 +130,7 @@ const LANE_BOTH = ["you-picture"];
    changelog lists the entries about accounts only in the build with
    them (release 42). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog"];
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

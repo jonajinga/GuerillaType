@@ -16,42 +16,13 @@
     {{ row.action("profile-delete", { label: "Delete this profile", danger: true }) }}
   {{ row.endgroup("profiles") }}
 
-  {# Presets (M9). Wired by pages/settings-personal.js. A preset has
-     no name anybody types: it is called by its slot letter, or after
-     the test it is for, both from fixed lists (engine/social.js). What
-     it saves is PRESET_SETTINGS and PRESET_PREFERENCES there; the
-     guide names them. #}
+  {# Presets (M9) are pins since release 43 (plans/boards.md, TODO.md
+     item 43): the eight lettered presets show under You, then Pinned,
+     each opening its test with the settings it saved (engine/pins.js),
+     and this group is one line to them. Its old controls' ids lead
+     here (scripts/lib/anchors/settings-ids.json, aliases). #}
   {{ row.group("presets") }}
-    <div class="settings__row glist__row" data-kind="select">
-      <label class="glist__label" for="preset-slot">Slot</label>
-      <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
-    </div>
-    <div class="settings__row glist__row" data-kind="select">
-      <label class="glist__label" for="preset-practice">For</label>
-      <select id="preset-practice">
-        <option value="time-15">time 15s</option>
-        <option value="time-30" selected>time 30s</option>
-        <option value="time-60">time 60s</option>
-        <option value="time-120">time 120s</option>
-        <option value="words-10">10 words</option>
-        <option value="words-25">25 words</option>
-        <option value="words-50">50 words</option>
-        <option value="words-100">100 words</option>
-        <option value="quote">quote</option>
-        <option value="adaptive">adaptive</option>
-        <option value="zen">zen</option>
-      </select>
-    </div>
-    <div class="settings__row glist__row" data-kind="select">
-      <label class="glist__label" for="preset-naming">Call it</label>
-      <select id="preset-naming">
-        <option value="letter">by its letter (Preset A)</option>
-        <option value="auto">after its test (time 30s)</option>
-      </select>
-    </div>
-    {{ row.action("preset-save", { label: "Save preset" }) }}
-    <ul class="presets__list" id="preset-list" aria-label="Saved presets"></ul>
-    <p class="settings-note" id="preset-status" role="status"></p>
+    {{ row.opens("presets-pinned", { label: "Your presets are pins now", href: "/you/pinned/" }) }}
   {{ row.endgroup("presets") }}
 
   {{ row.group("backup") }}

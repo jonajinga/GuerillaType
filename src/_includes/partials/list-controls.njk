@@ -80,6 +80,10 @@
       {%- if caller %}
       <div class="lc-sheet__more">{{ caller() }}</div>
       {%- endif %}
+      {#- Pin this list (release 43): the list with these filters and
+          this sort, under You, then Pinned; never the search, which is
+          words you typed (engine/pins.js). Shown by pin-here.js. -#}
+      <button type="button" class="btn lc-pin pin-btn" data-pin-here data-pin-name="main h1" data-pin-also="[data-lc-filter]" aria-pressed="false" hidden>{% inlineSvg "pin" %}<span>Pin this list</span></button>
     </div>
     <div class="lc-sheet__foot">
       <button type="button" class="btn" data-lc-clear>Clear filters</button>
@@ -96,6 +100,9 @@
   </div>
   <p class="visually-hidden" aria-live="polite" data-lc-live></p>
 </div>
+{#- Its Pin is wired by main.js, which loads pin-here.js when a page has
+    one: a macro imported without context has no cssVersion, and a
+    script without its build's version outlives a deploy (check-upgrade E). -#}
 {% endmacro %}
 
 {# Right at the start of the box that holds the list. When the address or

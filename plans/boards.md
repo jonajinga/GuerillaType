@@ -303,6 +303,19 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
 
+## Release 43, Pinned (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 43:
+
+- **As drawn.** One row at the top of the mode sheet on a phone, the same row at the top of the mode bar's Options on a tablet or a computer; the full list under You, then Pinned, with Move up and Move down for the keyboard, and dragging too.
+- **Q3, A.** Recent, the last five things started, is on for everyone, after the pins, marked with a dashed edge; Show recent and Clear recent are on the Pinned page.
+- **Q4.** Pin is in the test bar's More menu, so the test screen gains nothing.
+- Built without asking: Unpin beside Move up and Move down on the Pinned page; Pin on a game's start screen, on a leaderboard (accounts on) and in a list's Filters, the places outside the typing page where something starts; a pinned list never keeps its search, which is words a person typed; a preset's pin opens its test after putting back the preset's settings, as Apply and open did, so the board's line "Your saved settings stay as they are" is not used; a text kept for the lessons says Saved as lesson, so pin means one thing.
+
+### Calm raises for release 43
+
+To be measured on the first build and recorded here, under the owner's rule: /you/pinned/ and How pins work are new (ceilings from their first measure); Pin, one more control on the start screen of each game page (/practice/game/, /practice/race/, /practice/boss/, /practice/storm/), one more row in the test's More menu, one more row on /menu/you/ and in the header's You panel, one more control in a leaderboard's head (accounts on), and the guide's and the privacy page's new sentences may raise those by exactly what they measure. Settings' Presets group is one line now, so /settings/ should measure lower.
+
 ## Release 42, What's new (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
 
 Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 42:
@@ -343,3 +356,7 @@ Under the owner's rule, accounts on, measured against main (41d) on the same mac
 ## Calm raises for release 42 (16 November 2026)
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
+
+## Calm raises for release 43 (16 November 2026)
+
+Under the owner's rule, raised to what 43's own content measures and nothing else: the Pinned row under You (the You page and the header's You panel, one row), Pin on the four game pages (one control each in the first screen; the board put Pin in the test's More, and the games have no More, so their Pin sits in the game's bar), the guide's paragraph on pins, and 43's entry on What's new. /you/pinned/ and its help sheet get their ceilings from their first measure.

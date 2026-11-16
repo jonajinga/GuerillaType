@@ -133,6 +133,9 @@ const CSS_ORDER = [
   "components/results-card.css",
   "components/run-detail.css",
   "components/test-bar.css",
+  /* Pinned (release 43): the row of pins and Recent, Pin elsewhere,
+     and You, then Pinned. */
+  "components/pins.css",
   "components/modifiers.css",
   "components/site-search.css",
   "components/keyboard.css",
