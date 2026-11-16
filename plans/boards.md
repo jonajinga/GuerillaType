@@ -1179,6 +1179,23 @@ Where the board left it open, built without asking:
 - **Privacy.** The privacy page has a part, Classes. Its two sentences on what leaves the device now name being in a class, and the guide's sentence names joining one (`check-share-copy` and `check-progress-link` pinned with them).
 - **Migration 0047**; the Worker also makes both tables on first use.
 
+### Release 70, as built (16 November 2026, `task/70-family-groups`)
+
+Built on `task/75-classes`, on a class's rules and its code. The board's family screens (join a family, the notice; the family, as its maker sees it) and its note q70: 70.2 A (the maker sees minutes typed this week, speed, accuracy and whether the goal is met), 70.3 A (the notice above Join and at the top of the family's page), 70.4 A (the code works once and ends in seven days), 70.5 A (one goal for the family, in minutes), and Join reached from Groups with no new menu row. Where it was left open, built without asking:
+
+- **Three pages, as Classes.** /families/ (Join a family for everyone; signed in, the families you made, Make a family, and the families your account is in), /families/family/?id=<id> (the maker's view) and /families/join/ (a member, with or without an account). A Families row on Groups, beside Classes and shown signed out too; release 76 adds Families to Compete's Together group.
+- **Making one.** The class's sheet, with what you will see of each member (minutes typed this week, speed and accuracy now, whether they met the goal) and the box "I am an adult in this household." The site names the family. An account makes up to 3 families, and a family holds up to 12 members besides its maker.
+- **The code.** The class's form, three letters and four digits (the board's FAM-2193 has a 1, which a code never holds, so the page's example is FAM-2493). A family starts with one; it works once (used up as someone joins) and ends in seven days; New code makes another and ends the old one. The maker's view says when it ends, or that it was used or ended.
+- **Joining.** Signed in on Join a family, a person joins with their account, which is for people 13 or older (S.1 A); signed out, with no account, as a pupil joins a class, and the browser keeps a key. The maker cannot join their own family. Everyone gets a name the site picks, as pupils do, not their handle; the board's drawing shows such names. An account's family is listed on Families, and its row opens the member's view on any device signed in to that account.
+- **The goal (70.5).** 15, 30, 45, 60, 90 or 120 minutes a week each, 60 at first; Change the goal. A member's row says "75 min, goal met" or "10 min, 50 to go", with speed and accuracy. A member's own view says "25 of 60 min" or "Goal met: 75 min", from this browser.
+- **You, on the maker's view.** The drawing shows the maker as a row, "You". It is worked out in the maker's own browser from the open profile and sent nowhere, so the maker keeps no summary on the service.
+- **What a member's browser sends.** The class's summary with fewer parts, FAMILY_FIELDS: minutes this week, speed and accuracy, and whether the work is done; no lessons and no weakest keys, since 70.2 names neither. It goes when Practice or Join a family opens and four seconds after a run, as a pupil's does: with the key, or with the session for an account member, only while that account is signed in here.
+- **Work.** The same kinds as a class, on the same sheet, with the same card on Practice, "From your family" and "<the work>. It was set for your family.", under a class's card when a profile has both.
+- **Reused, not copied.** The family's code, work, summary, place store, sheet and card are the class's own modules, widened where they had to be (the sheet became a partial and a script; the card and the place store take either). On the Worker, social/families.ts takes its codes, keys, names, work and summaries from social/classes.ts. The gate `families` holds this.
+- **Keeping and leaving.** As a class: kept until the maker closes it or deletes their account, or a year after anyone last visited it; a member leaves at any time, and the maker can take one out (both ask for a typed word, as closing does); deleting a member's account takes them out.
+- **Privacy.** The privacy page has a part, Families, and its sentences on what leaves the device, and the guide's, now name a family too.
+- **Migration 0042**, held for 70; the Worker also makes both tables on first use.
+
 ## Release 76, the menu laid out again (https://claude.ai/artifact/68Ga7y3QmbYoBrapTLsNvp)
 
 Asked by the owner on 16 November 2026: the whole menu laid out again so every option is visible. Answered the same day: every recommendation, M.1 A to M.6 A and N.1 A to N.4 A. The drawings are the design.

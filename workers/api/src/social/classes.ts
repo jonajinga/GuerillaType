@@ -108,11 +108,13 @@ export function summaryOf(raw: string | null, week: string | null, fields: strin
   return s;
 }
 
-export async function readKeyed(request: Request): Promise<{ id: string; key: string; body: Record<string, unknown> }> {
+/* A keyed body: the place's id under `field` ("pupil" for a class,
+   "member" for a family, release 70) and its key. */
+export async function readKeyed(request: Request, field = "pupil"): Promise<{ id: string; key: string; body: Record<string, unknown> }> {
   const body = await readJsonObject(request, 4096, "That is more than a summary holds.");
-  const id = typeof body.pupil === "string" ? body.pupil : "";
+  const id = typeof body[field] === "string" ? body[field] as string : "";
   const key = typeof body.key === "string" ? body.key : "";
-  if (!PUPIL_RE.test(id) || !KEY_RE.test(key)) throw new HttpError(400, "bad_key", "That is not the key of a place in a class.");
+  if (!PUPIL_RE.test(id) || !KEY_RE.test(key)) throw new HttpError(400, "bad_key", "That is not the key of a place.");
   return { id, key, body };
 }
 

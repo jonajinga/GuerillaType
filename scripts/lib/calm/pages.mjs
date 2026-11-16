@@ -201,6 +201,12 @@ export const PAGES = [
   { slug: "classes", url: "/classes/", builds: ON },
   { slug: "classes-class", url: "/classes/class/", builds: ON },
   { slug: "classes-join", url: "/classes/join/", builds: ON },
+  /* Family groups (release 70), from Groups, as Classes: a maker's
+     families, one family (measured without the service) and Join a
+     family, which a child needs no account for. */
+  { slug: "families", url: "/families/", builds: ON },
+  { slug: "families-family", url: "/families/family/", builds: ON },
+  { slug: "families-join", url: "/families/join/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

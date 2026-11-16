@@ -190,10 +190,14 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    of a class or the age question, and drives the age question, making a
    class, a pupil joining with no account, the teacher's view, the work
    and the card on Practice with accounts against a stand-in service
-   (release 75). */
+   (release 75);
+   families holds that a build without accounts has no page, row or
+   word of a family, and drives making a family, the maker's view, a
+   child joining with no account and a member with one, and the card on
+   Practice with accounts against a stand-in service (release 70). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "classes"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "classes", "families"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

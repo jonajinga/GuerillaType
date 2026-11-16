@@ -376,6 +376,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Open decision.** Whether this waits for the school features or comes before them.
 
+**Decided and built.** After the school features, on a class's rules (70.6 A and 70.7 A, 16 November 2026), on `task/70-family-groups` (plans/boards.md, "Release 70, as built").
+
 ### Tier 11: last, or after a decision
 
 #### 71. Votes with fixed answers (M)

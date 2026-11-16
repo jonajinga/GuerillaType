@@ -60,6 +60,12 @@
           <span class="glist__label">Classes</span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
+        {#- Family groups (release 70), beside Classes: a child joins with
+            no account, so this row shows signed out too. -#}
+        <a class="glist__row" href="/families/" id="groups-families">
+          <span class="glist__label">Families</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
       </div>
     </div>
   </div>

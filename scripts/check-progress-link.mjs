@@ -71,7 +71,7 @@ const PRIVACY = [
   "A link lasts 30 days.",
   "Update with my latest stats replaces the numbers and starts the 30 days again, and Withdraw deletes them at once.",
   "A link past its end stops opening at once, and its numbers are deleted within the hour.",
-  "Signed out, pressing Share, making a progress link and being in a class are the only ways anything about your typing leaves this device",
+  "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device",
 ];
 
 const L = await import(pathToFileURL(join(ROOT, "src/assets/js/social/progress-link.js")).href);

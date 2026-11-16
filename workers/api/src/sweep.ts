@@ -18,6 +18,7 @@ import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
 import { sweepProgressLinks } from "./progress/routes.js";
 import { sweepClasses } from "./social/classes.js";
+import { sweepFamilies } from "./social/families.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -73,7 +74,9 @@ import type { Env } from "./env.js";
    - a progress link (release 73), once it is past its end, 30 days
      after it was made or last updated (progress/routes.ts);
    - a class (release 75), with its pupils' summaries, 365 days after
-     anyone last visited it (social/classes.ts);
+     anyone last visited it (social/classes.ts), and a family (release
+     70) with its members' summaries, on the same rule (social/
+     families.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -258,6 +261,8 @@ export async function runSweep(env: Env): Promise<void> {
      pupils' summaries (S.6 A). A few at a time, since each takes its
      pupils with it. */
   await inRounds(async () => (await sweepClasses(env, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
+  /* A family (release 70), on the same rule, with its members. */
+  await inRounds(async () => (await sweepFamilies(env, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

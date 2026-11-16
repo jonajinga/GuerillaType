@@ -2,9 +2,10 @@
    social/classes.js). A pupil has no account (S.3 A): joining hands the
    browser a key, and this keeps it, with the class's name, the pupil's
    own name in it and the work as the service last said, for each
-   profile, under STORE_KEY. Only this browser can send the profile's
-   summary or leave: clear its storage, and the place stays in the class,
-   with no summary sent again, until the teacher takes it out.
+   profile, under STORE_KEY (social/places.js keeps the store, as it
+   keeps a family's, release 70). Only this browser can send the
+   profile's summary or leave: clear its storage, and the place stays in
+   the class, with no summary sent again, until the teacher takes it out.
 
    sendSummary() builds the open profile's summary (stats/class-
    summary.js) and sends it, and keeps what the service says back. It is
@@ -13,54 +14,22 @@
    of it, forgets the place. Nothing here loads unless a place is kept,
    and the build without accounts has no way to make one. */
 
-import { getActive, hasStoredProfiles } from "../profiles.js";
+import { getActive } from "../profiles.js";
 import { buildSummary } from "../stats/class-summary.js";
 import { workDone } from "./classes.js";
+import { placeStore } from "./places.js";
 
 export const STORE_KEY = "tt:classes";
+const store = placeStore(STORE_KEY);
 
-/* The open profile's id, or "default" while this browser has stored no
-   profile yet: a new visitor's Default is not written down until it is
-   used, and its id is new on every page until then. A place kept under
-   "default" moves to the profile's id once there is one. */
-const profileId = () => {
-  try { return hasStoredProfiles() ? ((getActive() || {}).id || "default") : "default"; } catch { return "default"; }
-};
-
-function readAll() {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    return v && v.v === 1 && v.places && typeof v.places === "object" ? v.places : {};
-  } catch { return {}; }
-}
-function writeAll(places) {
-  try {
-    if (Object.keys(places).length) localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, places }));
-    else localStorage.removeItem(STORE_KEY);
-  } catch {}
-}
-
-/* Whether any profile here has a place: cheap, for main.js. */
-export function anyPlace() {
-  try { return !!localStorage.getItem(STORE_KEY); } catch { return false; }
-}
-
+export const anyPlace = () => store.anyPlace();
 /* The open profile's place: { pupil, key, name, me, work }, or null. */
-export function keptPlace(id = profileId()) {
-  const all = readAll();
-  if (!all[id] && id !== "default" && all.default) {
-    all[id] = all.default;
-    delete all.default;
-    writeAll(all);
-  }
-  const p = all[id];
+export function keptPlace() {
+  const p = store.keptPlace();
   return p && typeof p.pupil === "string" && typeof p.key === "string" ? p : null;
 }
-export function keepPlace(place, id = profileId()) {
-  const all = readAll();
-  if (place) all[id] = { pupil: place.pupil, key: place.key, name: place.name || "", me: place.me || "", work: place.work || null };
-  else delete all[id];
-  writeAll(all);
+export function keepPlace(place) {
+  store.keepPlace(place ? { pupil: place.pupil, key: place.key, name: place.name || "", me: place.me || "", work: place.work || null } : null);
 }
 
 let api = null;

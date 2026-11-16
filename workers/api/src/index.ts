@@ -37,6 +37,7 @@ import * as boardVotes from "./board/votes.js";
 import * as fixedVotes from "./votes/routes.js";
 import * as progress from "./progress/routes.js";
 import * as classes from "./social/classes.js";
+import * as families from "./social/families.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -314,6 +315,31 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (classWork && m === "DELETE") return classes.clearWork(request, env, ctx, classWork.id!);
   const classPupil = match(pathname, "/classes/:id/pupils/:pupil");
   if (classPupil && m === "DELETE") return classes.removePupil(request, env, ctx, classPupil.id!, classPupil.pupil!);
+
+  // Family groups (release 70), on a class's rules. See
+  // src/social/families.ts. Join takes an account when there is one; a
+  // child's routes (/family-members/me) need none. Fixed paths first.
+  if (m === "GET" && pathname === "/families") return families.list(request, env, ctx);
+  if (m === "POST" && pathname === "/families") return families.create(request, env, ctx);
+  if (m === "POST" && pathname === "/families/find") return families.find(request, env);
+  if (m === "POST" && pathname === "/families/join") return families.join(request, env, ctx);
+  if (m === "PUT" && pathname === "/family-members/me") return families.putKeyed(request, env);
+  if (m === "DELETE" && pathname === "/family-members/me") return families.leaveKeyed(request, env);
+  const oneFamily = match(pathname, "/families/:id");
+  if (oneFamily && m === "GET") return families.get(request, env, ctx, oneFamily.id!);
+  if (oneFamily && m === "DELETE") return families.close(request, env, ctx, oneFamily.id!);
+  const familyCode = match(pathname, "/families/:id/code");
+  if (familyCode && m === "POST") return families.code(request, env, ctx, familyCode.id!);
+  const familyGoal = match(pathname, "/families/:id/goal");
+  if (familyGoal && m === "PUT") return families.setGoal(request, env, ctx, familyGoal.id!);
+  const familyWork = match(pathname, "/families/:id/work");
+  if (familyWork && m === "PUT") return families.setWork(request, env, ctx, familyWork.id!);
+  if (familyWork && m === "DELETE") return families.clearWork(request, env, ctx, familyWork.id!);
+  const familyMe = match(pathname, "/families/:id/me");
+  if (familyMe && m === "PUT") return families.putMine(request, env, ctx, familyMe.id!);
+  if (familyMe && m === "DELETE") return families.leaveMine(request, env, ctx, familyMe.id!);
+  const familyMember = match(pathname, "/families/:id/members/:member");
+  if (familyMember && m === "DELETE") return families.removeMember(request, env, ctx, familyMember.id!, familyMember.member!);
 
   // A private progress link (release 73), no account. See
   // src/progress/routes.ts.

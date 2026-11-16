@@ -1161,6 +1161,10 @@ export async function mountSettings({ signal } = {}) {
        for the key that sends the summary and leaves. */
     let inClass = false;
     try { inClass = !!localStorage.getItem("tt:classes"); } catch {}
+    /* A child's place in a family (release 70, social/family-place.js),
+       the same. */
+    let inFamily = false;
+    try { inFamily = !!localStorage.getItem("tt:families"); } catch {}
     const ok = await confirmModal({
       title: "Delete everything in this browser?",
       message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
@@ -1168,7 +1172,8 @@ export async function mountSettings({ signal } = {}) {
         + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : "")
         + (progressLink ? " A progress link you made stays until it ends, and this browser can no longer withdraw it." : "")
-        + (inClass ? " Your place in a class stays until your teacher takes it out, and this browser can no longer leave it." : ""),
+        + (inClass ? " Your place in a class stays until your teacher takes it out, and this browser can no longer leave it." : "")
+        + (inFamily ? " A place in a family joined without an account stays until the person who made it takes it out." : ""),
       confirmLabel: "Delete everything",
       danger: true,
       typed: "delete",
