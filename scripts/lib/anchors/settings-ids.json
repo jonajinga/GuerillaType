@@ -1045,6 +1045,12 @@
   "pref-speechVolume-hint": "pref-speechVolume",
   "pref-singleKeyShortcutsOff-hint": "pref-singleKeyShortcutsOff",
   "pref-commandList-hint": "pref-commandList",
-  "pref-countVisits-hint": "pref-countVisits"
+  "pref-countVisits-hint": "pref-countVisits",
+  "preset-slot": "presets",
+  "preset-practice": "presets",
+  "preset-naming": "presets",
+  "preset-save": "presets",
+  "preset-list": "presets",
+  "preset-status": "presets"
  }
 }

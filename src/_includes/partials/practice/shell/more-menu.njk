@@ -38,6 +38,15 @@
             <span class="more-menu__icon">{% inlineSvg "wand-sparkles" %}</span>
             <span class="more-menu__label">Modifiers</span>
           </button>
+          {#- Pin (release 43, plans/boards.md, Q4): keeps what this page is
+              typing, as it is set up, under You, then Pinned, and at the
+              top of Options and of the phone's sheet. Checked while it is
+              pinned. Shown by pins-ui.js; never for a duel. -#}
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-pin" tabindex="-1" hidden>
+            <span class="more-menu__icon">{% inlineSvg "pin" %}</span>
+            <span class="more-menu__label">Pin</span>
+            <span class="more-menu__check">{% inlineSvg "check" %}</span>
+          </button>
           <a class="more-menu__item more-menu__item--rule" role="menuitem" id="tt-settings" href="/settings/#while-you-type" tabindex="-1">
             <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
             <span class="more-menu__label">Settings</span>

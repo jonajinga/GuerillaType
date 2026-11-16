@@ -49,30 +49,23 @@
    screen). On a touch screen Add to favorites is drawn 44 px tall too. */
 html[data-touch="true"] .quote-marks__fav{min-height:44px}
 
+/* ---- Add to collection (release 44; collect-ui.js) ----
+   On the results card, a button beside Add to favorites, as tall. The
+   sheet is the site's dialog (components/dialog.css) with grouped rows:
+   each collection a row whose check says the text is in it, then New
+   collection, a name and Make, in the same sheet. */
+.quote-marks__collect .icon{width:18px;height:18px}
+html[data-touch="true"] .quote-marks__collect{min-height:44px}
+.collect-sheet__row[aria-pressed="false"] .collect-sheet__check{visibility:hidden}
+.collect-sheet__check{color:var(--accent)}
+.collect-sheet__new{margin:0}
+.collect-sheet__make{display:flex;gap:var(--space-2);align-items:stretch}
+.collect-sheet__make input{flex:1 1 auto;min-width:0}
+.collect-sheet__make .btn{flex:none;min-height:44px}
+.collect-sheet__status:empty{display:none}
 
-/* ---- presets (Settings) ---- */
-.presets__save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem .9rem;margin:.25rem 0 var(--space-4)}
-.presets__field{display:flex;flex-direction:column;gap:.25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.presets__field select{min-height:44px}
-/* Fixed widths: a select sized by its text moves when the font arrives, and the presets are high on the Settings page now. */
-#preset-slot{width:4.5rem}
-#preset-practice{width:9.5rem}
-#preset-naming{width:16rem;max-width:100%}
-.presets__save .btn{min-height:44px}
-.presets__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
-.presets__item{
-  display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:.25rem 1rem;align-items:center;
-  padding:.6rem .8rem;border:1px solid var(--rule);
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0);
-}
-.presets__name strong{display:inline-block;min-width:1.4em}
-.presets__what{grid-column:1;color:var(--fg-2)}
-.presets__acts{grid-column:2;grid-row:1 / span 2;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
-.presets__empty{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-@media (max-width:600px){
-  .presets__item{grid-template-columns:1fr}
-  .presets__acts{grid-column:1;grid-row:auto;justify-content:flex-start}
-}
+
+/* ---- presets (Settings): pins since release 43 (components/pins.css) ---- */
 
 /* ---- people (plans/quiet.md, P4 and the profiles board) ----
    A person is a disc with the first letter of the handle, in one of
@@ -127,10 +120,10 @@ html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
    to open, and the Sign in row stands for Account: their groups are not
    shown. The header's panel and the phone menu keep the three links;
    each leads to a page that offers Sign in. */
-/* Your collections (/you/collections/) is kept in this browser, so it
-   shows signed out too, and so does Messages (/you/messages/, release
-   46), since a message needs no account. */
-html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/you/"]:not([href="/you/collections/"]):not([href="/you/messages/"])){display:none}
+/* Your collections (/you/collections/), Pinned (/you/pinned/, release
+   43) and Messages (/you/messages/, release 46) need no account, so they
+   show signed out too: a group holding one of them is not hidden for it. */
+html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/you/"]:not([href="/you/collections/"]):not([href="/you/pinned/"]):not([href="/you/messages/"])){display:none}
 
 /* Who you are, at the top of the You page (partials/you/header.njk). */
 .you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}

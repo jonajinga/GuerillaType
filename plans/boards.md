@@ -302,6 +302,59 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
+## Release 44, Collections of every kind (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 44, the board's two screens: a collection holds any library item in one list, typed in order; a shared link carries the entries and a generated name, and opening it shows Save and the list.
+
+- **Q5, A.** Save keeps a copy that is yours to change, not one that follows the sharer's list, which would need a server. No account, in either build.
+- Built without asking, from the board and the rules:
+  - A collection is { id, name, createdAt, items: [{ kind, id }] }: schema 9, which moves every quote collection over unchanged (each quote of `ids` becomes { kind: "quote", id } in its place; its id, name and date stay). The kinds are those with Add to favorites, so that Add to collection can sit wherever Add to favorites is: a quote, a poem, an idiom and a parable. The board's sketch showed a book; a book has no Add to favorites, so it is not one of the kinds yet.
+  - Add to collection: a button beside Add to favorites on a quote's results card, and a row under Favorite in the More of a poem's, an idiom's or a parable's page and of the reader. It opens one sheet of your collections, a row each with a check, and New collection with a name and Make in the same sheet, since a sheet never opens another.
+  - The board's Play in order is written Type in order (plans/copy.md: a text is typed). Each results card then offers Next in the collection, and after the last, Back to the collection.
+  - The link is /collections/shared/ (under Library, as the board drew it) with the entries in the query, not after the #, so every way to share carries them; the name is two words from the handles' lists, chosen by the collection's id, never the name you gave it. Up to 100 entries. The page loads no analytics and is not indexed. A text the site no longer has is left out, and the page says how many.
+
+### Calm raises for release 44
+
+To be measured on the first build and recorded here, under the owner's rule: /collections/shared/ and the Add to collection sheet (open-collect-sheet) are new, with ceilings from their first measure; a poem's More (open-item-more) gains its one row; /guide/ its line on collections and /privacy/ its line on a shared collection, in both builds, may rise by exactly what they measure.
+
+
+## Release 43, Pinned (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 43:
+
+- **As drawn.** One row at the top of the mode sheet on a phone, the same row at the top of the mode bar's Options on a tablet or a computer; the full list under You, then Pinned, with Move up and Move down for the keyboard, and dragging too.
+- **Q3, A.** Recent, the last five things started, is on for everyone, after the pins, marked with a dashed edge; Show recent and Clear recent are on the Pinned page.
+- **Q4.** Pin is in the test bar's More menu, so the test screen gains nothing.
+- Built without asking: Unpin beside Move up and Move down on the Pinned page; Pin on a game's start screen, on a leaderboard (accounts on) and in a list's Filters, the places outside the typing page where something starts; a pinned list never keeps its search, which is words a person typed; a preset's pin opens its test after putting back the preset's settings, as Apply and open did, so the board's line "Your saved settings stay as they are" is not used; a text kept for the lessons says Saved as lesson, so pin means one thing.
+
+### Calm raises for release 43
+
+To be measured on the first build and recorded here, under the owner's rule: /you/pinned/ and How pins work are new (ceilings from their first measure); Pin, one more control on the start screen of each game page (/practice/game/, /practice/race/, /practice/boss/, /practice/storm/), one more row in the test's More menu, one more row on /menu/you/ and in the header's You panel, one more control in a leaderboard's head (accounts on), and the guide's and the privacy page's new sentences may raise those by exactly what they measure. Settings' Presets group is one line now, so /settings/ should measure lower.
+
+## Release 45, Shared test links (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45 (read from the board and recorded here while building 45). For 45:
+
+- **As drawn.** Share this test sits under Share this run, its value "The setup only", with the line "A test of your own text or word list cannot be shared this way."; opening a test link sets the test up for one run and offers Pin.
+- **Q6, A.** On opening, one line above the text that says what was shared and that your settings stay as they are, with Pin (the drawing: "A shared test: Time 30s, English, punctuation. Your own settings stay as they are."), rather than the test alone.
+- Built without asking: Share this test is a row of the results card's More menu, right under Share (Share keeps its name, since a run is shared in one press there and gates pin it); it opens the site's share sheet, named Share this test, with one note, "The link holds the test's setup and nothing about you or this run." The line reads "A shared test. Your own settings stay as they are.": the setup is not repeated in it, since the test bar right above (the summary button on a phone) names the mode, the length and the word list, and the line must be in the first paint, before the page knows a word list's name. It stays with the results card so Pin is there after the run, and goes at the next test or at the first choice in the bar, when the address loses shared=1. The refusal is said when Share this test is pressed for a test of your own text or word list (the board's sentence, with what to do instead: "To share the run, use Share."), not shown beforehand; a link that names someone's own words anyway opens the visitor's usual test, and the line says why. Only a timed, word or quote test can be shared: zen, adaptive practice, Training and a quote from your favorites follow the person who types them. A link carries the setup the test bar writes and never the rules (the owner's decision of 1 November 2026: a link must not switch on somebody's assists), so each typist plays under their own test rules.
+
+### Calm raises for release 45
+
+To be measured on the first build and recorded here, under the owner's rule: a test link opened (/practice/?...&shared=1, its line and Pin) and Share this test's sheet are new (ceilings from their first measure); Share this test, one more row in the results card's More menu (results-more), and the guide's new paragraph in Sharing a run (/guide/) may raise those by exactly what they measure. Nothing else on the typing page changes for a visitor who has not opened a link.
+
+## Release 42, What's new (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 42:
+
+- **Q1, A.** One Filter button, which opens a sheet of the labels and New, Better and Fixed, rather than a row of chips: one control, quieter. Built as the list pages' shared bar and sheet (partials/list-controls.njk), so the page also has the search and a sort, Newest first or Oldest first.
+- **Q2, A.** No "New" mark on the footer's link.
+- The labels are one list, src/_data/changeLabels.js, for the board (release 47) to share: Typing test, Lessons and training, Library, Your texts, Languages and layouts, Stats, Games, Compete, Friends, You and your profile, Settings, Look and sound, Accessibility, Sharing, and Help and contact. A label no entry of a build uses is not offered in that build (Compete and Friends, with accounts off).
+- Built without asking: the entries for the visible fixes and the quiet redesign between the numbered releases have entries of their own, with no release number; an entry about accounts alone is left out of the build without them, and a line about accounts inside another entry likewise. Older entries speak in the past tense where a later release changed what they describe.
+
+### Calm raises for release 42
+
+To be measured on the first build and recorded here, under the owner's rule: /changelog/ and its Filters sheet are new (ceilings from their first measure); the footer's seventh link (every page's footer, and the phone menu's More), the guide's new line under Where to go next, and the site map's two new lines may raise those pages by exactly what they measure.
 
 ## Release 41e, a group race (15 November 2026)
 
@@ -356,3 +409,19 @@ How it was built, where the board did not decide (16 November 2026, `task/46-mes
 ### Calm and menu raises for release 46
 
 Under the owner's rule, by exactly what the release's own content measures. The menu caps (check-menu-coverage G), raised in the release's commit by the Messages row: all panels 43 to 44 without accounts and 54 to 55 with them; You's panel 11 to 12 with accounts on. New pages and a sheet, with ceilings from their first measure: /you/messages/, /desk/, and How messages are kept (open-messages-help). Pages whose ceilings the release raises, to be measured against main in each build and written here: /contact/ (the Sent state's words come only after Send; the form loses the name and email fields), /privacy/ (the Messages section), /guide/ (the contact paragraph), /menu/you/ (the Messages row), the header's You panel at 1440, /you/inbox/ with accounts on (the Replies line in its help), /reviews/ and /thanks-wall/.
+
+## Calm raises for release 42 (16 November 2026)
+
+Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
+
+## Calm raises for release 43 (16 November 2026)
+
+Under the owner's rule, raised to what 43's own content measures and nothing else: the Pinned row under You (the You page and the header's You panel, one row), Pin on the four game pages (one control each in the first screen; the board put Pin in the test's More, and the games have no More, so their Pin sits in the game's bar), the guide's paragraph on pins, and 43's entry on What's new. /you/pinned/ and its help sheet get their ceilings from their first measure.
+
+## Calm raises for release 44 (16 November 2026)
+
+Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
+
+## Calm raises for release 45 (16 November 2026)
+
+Under the owner's rule, to what 45's own content measures: Share this test in the results card's More (5 to 8 words, 3 to 4 first-screen controls), the guide's paragraph on shared tests, and 45's entry on What's new. A shared test's page and its share sheet get their ceilings from their first measure.

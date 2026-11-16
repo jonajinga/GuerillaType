@@ -5,6 +5,7 @@
 
 import { bestYearTotal, allMonthsMet } from "./periodic.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
+import { quoteIdsOf } from "./collection-items.js";
 import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, resolveDrillId, drillRecipe } from "./catalog.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
@@ -393,7 +394,9 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => s.mode === "quote" && s.chars >= 500),
     requires: (s) => s.mode === "quote" && s.chars >= 500 },
   { id: "quote-collector", name: "Quote collector", desc: "Build a collection with at least 5 quotes.", group: "Special",
-    test: (p) => (Array.isArray(p.collections) ? p.collections : []).some((c) => c && (c.ids || []).length >= 5) },
+    /* Quotes only, as it says, whatever else the collection holds
+       (engine/collection-items.js; schema 9). */
+    test: (p) => (Array.isArray(p.collections) ? p.collections : []).some((c) => quoteIdsOf(c).length >= 5) },
 
   // ── Phase 4.3 — additional achievement set ─────────────────────
   // Speed milestones (every 5 wpm)

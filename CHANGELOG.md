@@ -29,6 +29,50 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Migration 0023 (messages, their posts, published notes, the daily counts, the alert counts). Worker tests: `workers/api/test/messages.test.ts`. Gate: `npm run messages`, in both builds (release-check's LANE_BOTH, which starts the Worker in the accounts lane). `contact` routes the account service away and checks the fallback; the menu caps rise by the Messages row (44 and 55 panels, You's 12 with accounts on).
 - For the owner, by hand: TODO.md, section 00, item 46 (the Turnstile site key in the Pages build, migration 0023, the secrets `TURNSTILE_SECRET`, `OWNER_ALERT_TO` and `OWNER_ACCOUNT`, `wrangler deploy`, a rate-limiting rule on /messages, and a test message to the desk before the old form service is retired).
 
+## Release 45: shared test links (2026-11-15)
+
+Built, not yet live, on release 43 (Pinned). The owner's answer on the board for releases 42 to 45 (15 November 2026): Share this test sits under Share, and a test link opens with one line above the text, with Pin (Q6, A).
+
+- Share this test, in the results card's More menu under Share: the share sheet, named Share this test, with a link to the test as it is set up (a timed, word or quote test, with its length, word list, punctuation, numbers and modifiers) and a note that the link holds the setup and nothing about you or the run. No account, and nothing sent to this site.
+- Opening a test link sets that test up and stores nothing: the visitor's own test, word list, extras, modifiers and test rules stay as they were. One line above the text says "A shared test. Your own settings stay as they are.", with Pin; it is in the first paint, so the text never moves. It goes at the next test after the link's run, or at the first choice in the bar, and the address loses shared=1.
+- Never the rules: a link must not switch on somebody's assists (1 November 2026), so the practice settings a run's link carries for its replay are not in a test's link.
+- A test of your own text or word list (or a modifier that mixes one in) cannot be shared: Share this test says so and what to do instead. A link that names one anyway opens the visitor's usual test, and the line says why.
+- Zen, adaptive practice, Training, a quote from your favorites or a collection, lessons, drills, books, challenges, ranked runs and duels have no Share this test: each follows the person who types it, or has its own page to share.
+- The guide's Sharing a run says what a test link holds. New gate npm run shared-test (scripts/check-shared-test.mjs); check-results-card, check-screen-reader and check-practice-followups follow the card's new row.
+
+## Release 44: collections of every kind (2026-11-15)
+
+- A collection holds poems, idioms and parables as well as quotes. Your quote collections are just as they were: the same name, the same quotes, in the same order.
+- Add to collection sits wherever Add to favorites is: beside it on a quote's results card, and under Favorite in the More of a poem's, an idiom's or a parable's page and of the reader. It opens a sheet of your collections, where a press puts the text in one or takes it out, and New collection makes one with the text in it.
+- Your collections: Type in order types a collection one text after another, and each results card offers Next in the collection, then Back to the collection. A collection with more than quotes in it says what kind each text is.
+- Share, on a collection, gives a link that holds the texts in order and a name of two words the site chose, never the name you gave the list. Opening it shows the list, with Type in order and Save, which keeps a copy in your collections that is yours to change. No account is needed, and the link is never made of one of your own texts.
+- The privacy page says what a shared collection's link carries.
+
+## Release 43: Pinned (2026-11-15)
+
+Built, not yet live. The owner's answers on the board for releases 42 to 45 (15 November 2026): Recent on for everyone, after the pins, with a dashed edge; Pin in the test's More menu.
+
+- Pin, in the test's More menu, a check item: it keeps what the page is typing. A test as it is set up (its mode, length, word list, punctuation, numbers and modifiers, by its address), a ranked run, a lesson, a drill, a challenge, dictation, endurance, a poem, an idiom or a parable, a quote collection, a book at its page, and your own texts. A duel is not kept.
+- Pin on a game's start screen (the game with its mode), on a leaderboard (with accounts), and Pin this list in a list's Filters (its filters and sort; never its search, which is words you typed).
+- One row at the top of the test's Options on a tablet or a computer, and at the top of the test's sheet on a phone: the pins, then Recent, the last five things you started, with a dashed edge. Hidden while there is nothing in it.
+- You, then Pinned: a new row under You in both builds, after Achievements. Every pin in its order, each with Move up, Move down and Unpin (44 px each), and dragging with a mouse; how many of the twelve; Show recent and Clear recent; How pins work in its information sheet.
+- At most 12 pins; a thirteenth is refused, and the page says why.
+- The eight lettered presets are pins now, each named as before and opening its test after putting back the settings it saved. The Presets group in Settings is one line to You, then Pinned. Nothing is moved in storage, so a device on an older build keeps its presets; unpinning one deletes the preset too.
+- Pins sync with the profile, one record per pin, the later change winning, so an unpin or a move travels. A pin of your own text stays on its device, and so does Recent (in this browser, per profile).
+- Your texts: a text kept for the lessons now says Saved as lesson, with Remove from lessons, so pin means one thing.
+- The guide's Tags, presets and favorites is Tags, pins and favorites (the old address leads there); the privacy page says what a pin is and that Recent and your texts' pins stay on the device.
+
+## Release 42: What's new (2026-11-15)
+
+- A public page, What's new, at /changelog/: every change a visitor would notice, newest first, one entry per release, each with its date, a title, short lines marked New, Better or Fixed, and its labels. One Filters button opens the list pages' shared sheet, with a label (Typing test, Lessons and training, Library, Stats and the rest), New, Better or Fixed, and the sort; with scripts off the list is whole. The owner's answers of 15 November 2026: one Filter button, and no "New" mark on the link.
+- An RSS feed of the entries at /changelog/feed.xml, linked from the page's head and its feed button, and from the site map.
+- What's new sits in the footer right after Guide (and so in the phone menu's More and the search), and in the guide's Where to go next.
+- Entries for every release already live, 1 to 41d, and the visible fixes and the quiet redesign between them (55 in all; 43 in the build without accounts, which leaves out the twelve about accounts alone and the account lines of the rest). Written from these notes, leaving out every step done by hand, secret, service setting and the machinery.
+- The two /changelog redirects are gone from src/_redirects; the /roadmap pair stays for release 49.
+- The labels are one list, src/_data/changeLabels.js, for the board of release 47 to share.
+- New gate `npm run changelog` (scripts/check-changelog.mjs), run in both builds by release-check: every release from 1 has an entry, entries keep the voice and public-clean and name nothing behind the scenes, the redirects are gone, the feed is well-formed RSS 2.0 with an item per entry, and with BASE_URL the page lists the entries newest first and its filters narrow the list. check-menu-coverage pins the footer as Guide, What's new, Contact, Privacy, Terms, License and Site map, and no longer counts /changelog/ as a page taken off the site. Calm measures the page and its Filters sheet; their ceilings are written from the first build.
+- CLAUDE.md: every release adds its What's new entry in the same commit as the change.
+
 ## Release 41a, part 2: fewer words about privacy (2026-11-15)
 
 - The site already keeps far less than most, and people come to type, not to read about privacy. On the site's screens, privacy now comes down to one plain fact, under twelve words, and only where you must act or could lose something. Everything else stays on the privacy page and in the guide.

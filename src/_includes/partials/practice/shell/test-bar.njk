@@ -87,6 +87,15 @@
         <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote zen adaptive letters">
           <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span></button>
           <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
+            {#- Pinned (release 43, plans/boards.md): one row, the pins
+                and then Recent, the last five things started, with a
+                dashed edge. At the top of Options here; on a phone,
+                pins-ui.js moves it to the top of the sheet while the
+                sheet is open. Hidden while there is nothing in it. -#}
+            <div class="pins-row" id="tt-pins" role="group" aria-labelledby="tt-pins-title" hidden>
+              <h3 class="pins-row__title" id="tt-pins-title">Pinned</h3>
+              <div class="pins-row__list"></div>
+            </div>
             <div class="glist__group" data-group="extras" data-for="time words">
               <div class="glist__rows">
                 <button type="button" class="glist__row" id="tt-punct" role="switch" aria-checked="false"><span class="glist__label">Punctuation</span><span class="switch__track" aria-hidden="true"></span></button>

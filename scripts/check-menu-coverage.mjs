@@ -57,10 +57,12 @@
         look-round of 15 November 2026, by exactly its row); 54 with
         accounts on for Group race under Compete, release 41e (the
         owner's answer of 15 November 2026), a row shown only to someone
-        in a group, so a new visitor's panels show 53; 44 and 55 for Messages under You,
-        release 46 (the owner's answers of 15 November 2026), so a new
-        visitor's panels show 54 with accounts on; and the footer is exactly Guide, Contact, Privacy, Terms,
-        License and Site map (the owner's decisions of 8 November 2026);
+        in a group, so a new visitor's panels show 55; 56 and 45 with
+        Messages under You, release 46, and before it 55 and 44
+        with Pinned in You, release 43, which lets You's panel hold 12
+        with accounts on, by exactly its row; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
+        License and Site map (the owner's decisions of 8 November 2026,
+        and What's new from release 42, plans/board.md);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
         moved Games there on 1 November: Lessons, Drills, Challenges,
@@ -139,8 +141,10 @@ const EXEMPT = {
   "/contact-thanks/": "shown after the contact form is sent",
 };
 /* Taken off the public site (owner decision, 2026-10-08), and the blog
-   with its feed (owner decision, 31 October 2026). */
-const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml",
+   with its feed (owner decision, 31 October 2026). The changelog came
+   back as What's new in release 42 (owner, 15 November 2026), with its
+   own feed at /changelog/feed.xml; the roadmap comes back in release 49. */
+const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/blog/", "/feed.xml",
   /* The owner's decisions of 8 November 2026: about and the FAQ joined
      the guide, the support pages went because the site takes no payments,
      the inbox with its announcements. */
@@ -610,7 +614,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 55 : 44; /* + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026) */
+const PANEL_MAX = site.accounts.enabled ? 56 : 45; /* + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43) */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
@@ -624,9 +628,11 @@ const PANEL_MAX = site.accounts.enabled ? 55 : 44; /* + Messages under You, in b
 /* With accounts on, You may hold 10, for Inbox at the top of You
    (release 35, the owner's answer of 14 November 2026), and 11 for
    Books together (release 39, F10), which the owner is still to
-   confirm as a cap. */
-/* And 12 with accounts on for Messages, after Inbox (release 46). */
-const YOU_MAX = site.accounts.enabled ? 12 : 9;
+   confirm as a cap. Pinned (release 43, plans/boards.md) adds one row
+   in both builds: 12 with accounts on; without them You holds 7,
+   under the 9 it may. Messages (release 46) adds one more in both
+   builds: 13 with accounts on, 8 without. */
+const YOU_MAX = site.accounts.enabled ? 13 : 9;
 const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 2;
 chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 17 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or 17 with Today's and Shelves' rows across the top (Collections, release 41)`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
@@ -636,9 +642,9 @@ const inPanels = total - panelItems.filter((i) => i.headerButton).length;
    are in the panels and not shown (GROUP_ONLY, above). */
 const shownPanels = inPanels - GROUP_ONLY.length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.length + desk.header.length + GROUP_ONLY.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link (${GROUP_ONLY.length} only to someone in a group)`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
-const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
+const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
 chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
-  "G. the footer is Guide, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
+  "G. the footer is Guide, What's new, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
 
 // ------------------------------------- H. a phone, and every width
 {

@@ -11,7 +11,8 @@
 
    One Type button and one More (plans/quiet.md, section 7, answer 7).
    More holds Read, which opens the text in the reader (/read/,
-   src/read.njk), Save to my texts, Share, Favorite and the rating, and,
+   src/read.njk), Save to my texts, Share, Favorite and the rating, Add
+   to collection (release 44; collect-ui.js), and,
    while there is a mark to take off, the rows that take it off. It looks
    like the typing test's More (.more-menu, components/test-bar.css) and
    is a disclosure, not a menu, since the rating is a group of radios
@@ -58,6 +59,11 @@
           {%- endfor %}
         </span>
       </div>
+      {#- Add to collection (release 44): closes More, then opens the
+          sheet of your collections (collect-ui.js). -#}
+      <button type="button" class="more-menu__item" id="corpus-collect">
+        <span class="more-menu__icon">{% inlineSvg "list-plus" %}</span><span class="more-menu__label">Add to collection</span>
+      </button>
       {#- The marks' rows, shown only while the mark is on. -#}
       <button type="button" class="more-menu__item more-menu__item--rule" id="corpus-clear" hidden>
         <span class="more-menu__icon">{% inlineSvg "eraser" %}</span><span class="more-menu__label">Take the typed mark off</span>
@@ -101,6 +107,13 @@
   const ITEM = {{ ITEM | dump | safe }};
   menuButton(document.getElementById("corpus-more"), document.getElementById("corpus-more-menu"));
   mountQuoteMarks(document.getElementById("corpus-marks"), ITEM.id, ITEM.kind);
+  /* Add to collection: the sheet's script comes with the first press. */
+  const collectRow = document.getElementById("corpus-collect");
+  collectRow.addEventListener("click", () => {
+    import("/assets/js/collect-ui.js?v={{ cssVersion }}")
+      .then((m) => m.openCollectSheet({ kind: ITEM.kind, id: ITEM.id }, document.getElementById("corpus-more")))
+      .catch(() => toast("This did not load. Check your connection, then try again.", "bad"));
+  });
 
   /* The completion mark. corpusProgress[kind][id] is written by
      practice-boot's handleFinish when a run reaches the end of the

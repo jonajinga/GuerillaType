@@ -603,13 +603,14 @@ await p.waitForSelector(".reader__para", { timeout: 10000 });
 /* The buttons shown: Type this poem and one More (plans/quiet.md,
    section 7, answer 7); no text size and no Print (the owner's request
    of 8 November 2026). More holds the rest, and a poem's own: Save to
-   my texts, Share, and Favorite with its stars. No reading or typing
+   my texts, Share, Favorite with its stars, and Add to collection
+   (release 44). No reading or typing
    time is shown. */
 const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
 chk(same(names, ["More"]), "the reader's row: Type this poem and More", JSON.stringify(names));
 await p.click(".reader__more");
 const rows = await p.evaluate(() => ({ expanded: document.querySelector(".reader__more").getAttribute("aria-expanded"), focus: document.activeElement && document.activeElement.textContent.trim(), rows: [...document.querySelectorAll(".reader__menu .more-menu__item")].filter((b) => b.getClientRects().length).map((b) => b.querySelector(".more-menu__label").textContent), time: !!document.querySelector(".reader__time") }));
-chk(rows.expanded === "true" && same(rows.rows, ["Highlights and notes", "Zen", "Save to my texts", "Share", "Favorite"]) && rows.focus === "Highlights and notes" && !rows.time, "More opens on its first row: Highlights and notes, Zen, Save to my texts, Share, Favorite (with its stars, since 14 November 2026); no time line", JSON.stringify(rows));
+chk(rows.expanded === "true" && same(rows.rows, ["Highlights and notes", "Zen", "Save to my texts", "Share", "Favorite", "Add to collection"]) && rows.focus === "Highlights and notes" && !rows.time, "More opens on its first row: Highlights and notes, Zen, Save to my texts, Share, Favorite (with its stars, since 14 November 2026), Add to collection (release 44); no time line", JSON.stringify(rows));
 await p.keyboard.press("Escape");
 chk(await p.evaluate(() => document.querySelector(".reader__menu").hidden && document.activeElement === document.querySelector(".reader__more")), "Escape closes More and focus goes back to it");
 
