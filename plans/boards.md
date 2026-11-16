@@ -463,3 +463,7 @@ Under the owner's rule, to what 45's own content measures: Share this test in th
 ## Calm raises for release 46 (16 November 2026)
 
 Under the owner's rule, to what 46's own content measures: Messages under You (the You page and panel: one row), the privacy page's section on messages, the contact page's Sent, and 46's entry on What's new. /you/messages/, the desk and the Messages help get their ceilings from their first measure.
+
+## Calm raises for releases 51 and 52 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on the typical typist and on personal bests counted across the site, and the two entries on What's new, raised to what they measure. Nothing else moved.

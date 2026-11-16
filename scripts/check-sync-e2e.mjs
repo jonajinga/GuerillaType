@@ -150,7 +150,9 @@ async function device(name) {
     /* The site totals' anonymous count (release 19) goes from every
        visitor, signed in or not, without a cookie; it is checked by
        check-site-totals and left out here. Any other request counts. */
-    try { const u = new URL(r.url()); if (u.origin === apiUrl.origin && !(r.method() === "POST" && u.pathname === "/totals/run" && !r.headers()["cookie"])) apiCalls[name].push(`${r.method()} ${u.pathname}`); } catch {}
+    /* So do the typical typist's median (release 51) and the count of
+       personal bests today (release 52), read without a cookie. */
+    try { const u = new URL(r.url()); const anon = !r.headers()["cookie"] && ((r.method() === "POST" && u.pathname === "/totals/run") || (r.method() === "GET" && /^\/totals\/(pb|text\/[^/]+)$/.test(u.pathname))); if (u.origin === apiUrl.origin && !anon) apiCalls[name].push(`${r.method()} ${u.pathname}`); } catch {}
   });
   return { name, ctx, page };
 }
