@@ -321,8 +321,11 @@ try {
   await pA.waitForSelector(".suggest-choosing", { timeout: 10000 });
   chk((await pA.textContent(".suggest-choosing__text")) === `Choosing for ${b.handle}. Press a book to suggest it.`, "the Library says whom it is choosing for");
   chk(!/suggest|for=/i.test(new URL(pA.url()).search), "the address does not name the friend", pA.url());
-  const first = await pA.getAttribute("#library-list .lib-item__title", "href");
-  await pA.click("#library-list .lib-item__title");
+  /* The Library's script sorts and hides rows, so the first row in the
+     page may be a hidden one: take the first the page shows. */
+  const firstBook = pA.locator("#library-list .lib-item__title:visible").first();
+  const first = await firstBook.getAttribute("href");
+  await firstBook.click();
   await pA.waitForFunction((h) => (document.getElementById("toast") || {}).textContent === `Sent to ${h}.`, b.handle, { timeout: 10000 });
   chk(new URL(pA.url()).pathname === "/library/" && !(await pA.$(".suggest-choosing")), "a press on a book sends it, stays on the Library, and the bar goes", pA.url());
   rows = await inboxRows(pB);

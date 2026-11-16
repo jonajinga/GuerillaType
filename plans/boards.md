@@ -563,3 +563,7 @@ Under the owner's rule, accounts on: the guide's paragraphs on the typical typis
 ## Calm raises for releases 53 and 56 (16 November 2026)
 
 Under the owner's rule, accounts on: the guide's paragraphs on words everyone misses and the Daily's picture, and the two entries on What's new, raised to what they measure. Nothing else moved.
+
+## Calm raises for releases 57 and 58 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on suggestions and handicap duels, and the two entries on What's new, raised to what they measure. Nothing else moved.
