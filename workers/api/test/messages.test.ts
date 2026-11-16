@@ -98,8 +98,10 @@ describe("sending and reading, signed out", () => {
     expect(row.key_hash).not.toBe(key);
     expect(row.user_id).toBeNull();
     // No address and nothing about the browser is kept.
-    // `security` is the owner's mark on the desk (release 47, migration 0027).
-    expect(Object.keys(row).sort()).toEqual(["closed_at", "created_at", "fields", "id", "key_hash", "ref", "security", "status", "topic", "updated_at", "user_id", "visited_at"]);
+    // `security` is the owner's mark on the desk (release 47, migration 0027);
+    // `archived_at` and `owner_read_at` are the desk's archive and when the
+    // owner last opened it (release 77, migration 0048).
+    expect(Object.keys(row).sort()).toEqual(["archived_at", "closed_at", "created_at", "fields", "id", "key_hash", "owner_read_at", "ref", "security", "status", "topic", "updated_at", "user_id", "visited_at"]);
     expect(JSON.stringify(row)).not.toMatch(/203\.0\.|browser-/);
 
     const opened = await call("POST", `/messages/${id}/open`, { body: { key } });

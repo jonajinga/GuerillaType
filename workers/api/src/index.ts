@@ -318,6 +318,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/published") return messages.published(request, env);
   // The owner's desk: 404 to everyone but OWNER_ACCOUNT.
   if (m === "GET" && pathname === "/desk/messages") return messages.deskList(request, env, ctx);
+  // Release 77: the count of new threads, and Archive and Unarchive.
+  if (m === "GET" && pathname === "/desk/count") return messages.deskCount(request, env, ctx);
+  const deskArchive = match(pathname, "/desk/messages/:id/archive");
+  if (deskArchive && (m === "POST" || m === "DELETE")) return messages.deskArchive(request, env, ctx, deskArchive.id!, m === "POST");
   const desk = match(pathname, "/desk/messages/:id");
   if (desk && m === "GET") return messages.deskGet(request, env, ctx, desk.id!);
   if (desk && m === "DELETE") return messages.deskDelete(request, env, ctx, desk.id!);
@@ -345,6 +349,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const deskPostUpdate = match(pathname, "/desk/board/:n/updates");
   if (deskPostUpdate && m === "POST") return boardRoutes.deskUpdate(request, env, ctx, deskPostUpdate.n!);
   // The owner's priorities (release 50): size, private notes, estimate.
+  const deskPostArchive = match(pathname, "/desk/board/:n/archive");
+  if (deskPostArchive && (m === "POST" || m === "DELETE")) return boardRoutes.deskArchive(request, env, ctx, deskPostArchive.n!, m === "POST");
   const deskPostPlan = match(pathname, "/desk/board/:n/plan");
   if (deskPostPlan && m === "PUT") return boardRoutes.deskPlan(request, env, ctx, deskPostPlan.n!);
 

@@ -180,9 +180,12 @@ async function deskPost(env: Env, row: PostRow) {
   /* The owner sees the exact counts and the asks (release 48), and his
      own size, notes and estimate as set, even one whose month has passed
      (release 50). */
+  const arch = await env.DB.prepare(`SELECT 1 FROM board_archive WHERE post_id = ?`).bind(row.id).first();
   return {
     ...publicPost(row, ups), changelog: row.changelog, message, fromSender: !!row.from_sender, ...(await deskExtras(env, row.id)),
     plan: await planOf(env, row),
+    /* Release 77: archived on the desk, which only the desk reads. */
+    archived: !!arch,
   };
 }
 
@@ -212,9 +215,12 @@ export async function deskList(request: Request, env: Env, ctx: ExecutionContext
       .bind(...part).all<{ post_id: number; size: string | null }>();
     for (const x of s.results ?? []) sizes.set(x.post_id, x.size);
   }
+  /* Release 77: the posts archived on the desk, for its Archived filter. */
+  const archived = new Set(((await env.DB.prepare(`SELECT post_id FROM board_archive`).all<{ post_id: number }>()).results ?? []).map((x) => x.post_id));
   const now = new Date();
   return json({
     posts: rows.map((p) => ({
+      archived: archived.has(p.id),
       n: p.id, board: p.board, title: p.title, status: p.status, labels: labelsOf(p), at: p.created_at, updated: p.updated_at,
       message: p.message_id && p.ref ? { id: p.message_id, ref: p.ref } : null,
       votes: counts.get(p.id)?.votes ?? 0, asks: counts.get(p.id)?.asks ?? 0,
@@ -351,6 +357,20 @@ export async function deskPlan(request: Request, env: Env, ctx: ExecutionContext
          ON CONFLICT(post_id) DO UPDATE SET size = excluded.size, notes = excluded.notes, at = excluded.at`,
       ).bind(row.id, size, notes, at),
   ]);
+  return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
+}
+
+/* POST /desk/board/:n/archive -> { post }: out of the desk's board list
+   into its Archived filter; DELETE puts it back (release 77, the owner's
+   addition of 16 November 2026). The desk's own view only: the public
+   board and the roadmap are unchanged, and nobody is told. */
+export async function deskArchive(request: Request, env: Env, ctx: ExecutionContext, n: string, on: boolean): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const row = await postRow(env, n);
+  await (on
+    ? env.DB.prepare(`INSERT INTO board_archive (post_id, at) VALUES (?, ?) ON CONFLICT(post_id) DO NOTHING`).bind(row.id, nowIso())
+    : env.DB.prepare(`DELETE FROM board_archive WHERE post_id = ?`).bind(row.id)).run();
   return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
 }
 
