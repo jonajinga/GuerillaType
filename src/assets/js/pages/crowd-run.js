@@ -1,10 +1,11 @@
 /* A crowd of ghosts on the practice page (release 59; the rules are in
    engine/crowd.js, which says where the runs come from).
 
-   Loaded by practice-boot.js only on the daily text, with Ghosts on
-   the daily text on, so no other run downloads any of this.
+   Loaded by practice-boot.js only on the daily text, in a build with
+   accounts, with Ghosts on the daily text on, so no other run downloads
+   any of this.
 
-   Each ghost is an earlier run played through the real engine, headless
+   Each ghost is a run from today's daily board, played through the real engine, headless
    (share/replay.js, the same options and delivery the replay player and
    the ghost on /r/ use), once, before it is drawn: what is kept is when
    its typist first reached each place in the text. While the run goes,
@@ -22,12 +23,10 @@
    with them (59.4). */
 
 import {
-  CROWD_NOTE, SEEN_KEY, DEVICE_MAX, dayOfText, dailyLang, pickCrowd, ghost, sameRun,
-  boardRuns, boardGhost, placeAt, wordStep,
+  CROWD_NOTE, SEEN_KEY, dayOfText, dailyLang, pickCrowd, boardRuns, boardGhost, placeAt, wordStep,
 } from "../engine/crowd.js";
 import { recentAverage } from "../engine/pace-caret.js";
-import { list as listReplays, get as getReplay, textHash } from "../engine/replay-store.js";
-import { decodeLog, fromBase64Url, prefsFromMask } from "../share/codec.js";
+import { decodeLog, fromBase64Url } from "../share/codec.js";
 import { HeadlessRun, deliverEvent } from "../share/replay.js";
 
 const decode = (log) => decodeLog(fromBase64Url(log)).entries;
@@ -56,41 +55,17 @@ export function track(g, text, model) {
 }
 
 /* What has been played already, for Restart and Next on the same text:
-   a run of this browser by its id, a run of the board by its replay's
-   address. */
+   a run of the board, by its replay's address. */
 const played = new Map();
-/* The board's list, asked once a day for each visit. */
+/* The board's list, asked once a day for each visit; asked again on the
+   next run when it did not come. */
 const boards = new Map();
 
-/* This browser's own earlier runs of the text, newest first, each with
-   its speed: only runs that reached the end. */
-async function deviceGhosts(text, model) {
-  const hash = textHash(text);
-  const rows = (await listReplays()).filter((r) => r && r.textHash === hash).slice(0, DEVICE_MAX);
-  const out = [];
-  for (const row of rows) {
-    const key = `device:${row.id}:${hash}`;
-    if (!played.has(key)) {
-      const rec = await getReplay(row.id);
-      let t = null;
-      if (rec && Array.isArray(rec.keylog) && rec.keylog.length && rec.textHash === hash) {
-        const g = ghost({ from: "device", wpm: 0, entries: rec.keylog, prefs: prefsFromMask(rec.prefs) });
-        const tr = track(g, text, model);
-        t = tr.whole && tr.wpm > 0 ? { ghost: { ...g, wpm: Math.round(tr.wpm * 100) / 100 }, reach: tr.reach } : null;
-        await pause();
-      }
-      played.set(key, t);
-    }
-    const t = played.get(key);
-    if (t) out.push(t);
-  }
-  return out;
-}
-
 /* startCrowd({ engine, board, text, profile, current })
-   -> the crowd on screen, or null: not the daily text, no run near the
-      typist's speed, or the run already over. `current()` says the run
-      it was asked for is still the one on the page. */
+   -> the crowd on screen, or null: not the daily text, no service or no
+      answer from it, no run near the typist's speed, or the run already
+      over. `current()` says the run it was asked for is still the one on
+      the page. */
 export async function startCrowd({ engine, board, text, profile, current = () => true, win = window } = {}) {
   const t = Array.isArray(text) ? text.join(" ") : String(text || "");
   const day = dayOfText(board, t);
@@ -99,25 +74,25 @@ export async function startCrowd({ engine, board, text, profile, current = () =>
   const avg = recentAverage(profile, "words", 10);
   const you = avg ? avg.wpm : null;
 
-  const mine = await deviceGhosts(t, model);
+  /* Only runs submitted to today's daily board (the owner's answer). */
   const bkey = `${board}|${day}`;
   if (!boards.has(bkey)) boards.set(bkey, boardRuns(board, day, { win }));
   const theirs = await boards.get(bkey);
-  const chosen = pickCrowd([...mine.map((m) => ({ ...m, wpm: m.ghost.wpm })), ...theirs], you);
+  if (!theirs.length) boards.delete(bkey);
+  const chosen = pickCrowd(theirs, you);
 
   const tracks = [];
   for (const c of chosen) {
-    if (c.ghost) { tracks.push(c); continue; }
     const key = `board:${c.proof}`;
     if (!played.has(key)) {
       const g = await boardGhost(c, { board, day, text: t, decode }, { win });
       let tr = null;
-      if (g && !mine.some((m) => sameRun(m.ghost, g))) {
+      if (g) {
         const x = track(g, t, model);
         tr = x.whole ? { ghost: g, reach: x.reach } : null;
         await pause();
+        played.set(key, tr);
       }
-      played.set(key, tr);
     }
     if (played.get(key)) tracks.push(played.get(key));
   }

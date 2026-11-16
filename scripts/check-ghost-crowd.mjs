@@ -7,29 +7,32 @@
      A. The crowd: at most four, the nearest in speed to yours and each
         within 15% of it (59.1 A, 59.2 A); none near, none.
      B. Ghosts come only from runs submitted to today's daily board (an
-        entry with a replay of that board and day) or from this browser's
-        own runs of the same text, and never carry a handle.
+        entry with a replay of that board and day), and never carry a
+        handle.
      C. The board is read without a cookie or a referrer, by its id and
-        day alone; a build without accounts asks nothing; a replay is
-        fetched only from the board's own address.
+        day alone; a build without accounts asks nothing; no answer or an
+        error gives no runs and no error; a replay is fetched only from
+        the board's own address.
      D. The daily text is the daily board's words of the UTC day, built
         from the date; any other text has no crowd.
      E. Drawing: a ghost stands at the furthest place its typist had
         reached; with reduced motion, only at a word's start (59.5).
      F. The rules in the code and the sentences: the Settings switch
-        (59.3 A), on by default; the line under the text (59.4 A); the
-        guide's sentence true in each build; the daily text sets no
-        personal best; the Today page and the ranked Daily's ordinary
-        test lead to it.
+        (59.3 A), on by default, in a build with accounts only; the line
+        under the text (59.4 A), likewise; the guide's sentences; the
+        daily text sets no personal best; the Today page and the ranked
+        Daily's ordinary test lead to it.
    Browser (BASE_URL; in whichever build was made, read from the page's
    gt-api tag, the service answered by the gate itself):
-     G. Typing the daily text with earlier runs of it in this browser:
-        four faint cursors, near the typist's speed, hidden from screen
-        readers, with no text, moving as the run goes; the line shows
-        once, and not after a run with ghosts.
-     H. Accounts on: runs from today's board join the crowd, without a
-        cookie, only the chosen replays are fetched, and no handle is
-        anywhere on the page. Accounts off: nothing is asked.
+     G. Accounts on: typing the daily text against today's board gives
+        four faint cursors, near the typist's speed, all from the board,
+        hidden from screen readers, with no text, moving as the run goes;
+        the board asked once and only the four chosen replays, with no
+        cookie; no handle anywhere on the page; the line shows once, and
+        not after a run with ghosts. With the service not answering: no
+        ghost, no line, and the test runs as ever.
+     H. Accounts off: the daily text is there, with no ghost, no line,
+        no switch in Settings, and nothing asked.
      I. Reduced motion: ghosts stand only at a word's start.
      J. Ghosts on the daily text off, or an ordinary word test: no
         ghost, and nothing asked.
@@ -37,17 +40,16 @@
    Usage: node scripts/check-ghost-crowd.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-ghost-crowd.mjs */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import {
   CROWD_SIZE, NEAR_SHARE, CROWD_NOTE, GHOST_KEYS, crowdOn, isDailyBoard, dailyParamBoard, dailyLabel,
-  dailyTextFor, dayOfText, pickCrowd, ghost, boardCandidates, ghostFromProof, sameRun, boardRuns, boardGhost,
+  dailyTextFor, dayOfText, pickCrowd, ghost, boardCandidates, ghostFromProof, boardRuns, boardGhost,
   placeAt, wordStep,
 } from "../src/assets/js/engine/crowd.js";
 import { rankedText, dailySeed, utcDay, useRankedWords } from "../src/assets/js/engine/ranked.js";
 import { encodeLog, decodeLog, toBase64Url, fromBase64Url } from "../src/assets/js/share/codec.js";
 import { controls } from "../src/assets/js/util/settings-copy.js";
 import { DEFAULTS, KEYWORDS } from "../src/assets/js/util/settings-meta.js";
-import { readdirSync } from "node:fs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -60,7 +62,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").re
 
 const DAY = utcDay(Date.now());
 const TEXT = rankedText("daily", dailySeed(DAY));
-const HANDLES = ["SteadyHeron208", "QuietOtter419", "BrightFox112"];
+const HANDLES = ["SteadyHeron208", "QuietOtter419", "BrightFox112", "CalmLynx305", "SwiftCrane77"];
 /* A run typed through the text without a mistake, one key every
    12000 / wpm ms, as a keystroke log. */
 const keylogAt = (text, wpm) => Array.from(text).map((ch) => [ch, 12000 / wpm]);
@@ -82,7 +84,7 @@ console.log("\n## A. Four at most, near your speed");
   chk(pickCrowd([{ wpm: 0 }, { wpm: -3 }, { wpm: "x" }, {}], 40).length === 0, "a run with no speed is left out");
 }
 
-console.log("\n## B. Only submitted board runs and this browser's own, never a handle");
+console.log("\n## B. Only runs submitted to today's daily board, never a handle");
 {
   const board = {
     board: "daily", period: DAY,
@@ -98,6 +100,7 @@ console.log("\n## B. Only submitted board runs and this browser's own, never a h
   chk(c.every((x) => JSON.stringify(Object.keys(x).sort()) === '["from","proof","wpm"]'), "each keeps its speed and its replay's address, and nothing else");
   chk(!c.some((x) => "handle" in x || "pic" in x || "rank" in x), "no handle, picture or rank is kept");
   chk(boardCandidates({ ...board, period: "2020-01-01" }, "daily", DAY).length === 0 && boardCandidates({ ...board, board: "words-50" }, "daily", DAY).length === 0, "an answer for another day or board gives none");
+  chk(boardCandidates(null, "daily", DAY).length === 0 && boardCandidates({ board: "daily", period: DAY }, "daily", DAY).length === 0, "no answer, or no entries: none");
   const log = toBase64Url(encodeLog(keylogAt(TEXT, 44), { quantum: 1 }));
   const proof = { board: "daily", period: DAY, handle: HANDLES[2], seed: dailySeed(DAY), text: TEXT, prefs: 0, log, wpm: 44, raw: 44, acc: 100, ms: 70000, at: DAY + "T08:00:00Z" };
   const g = ghostFromProof(proof, { board: "daily", day: DAY, text: TEXT, decode });
@@ -106,11 +109,10 @@ console.log("\n## B. Only submitted board runs and this browser's own, never a h
   chk(ghostFromProof({ ...proof, text: TEXT + " more" }, { board: "daily", day: DAY, text: TEXT, decode }) === null, "a replay of another text is refused");
   chk(ghostFromProof({ ...proof, period: "2020-01-01" }, { board: "daily", day: DAY, text: TEXT, decode }) === null && ghostFromProof({ ...proof, board: "daily-pl" }, { board: "daily", day: DAY, text: TEXT, decode }) === null, "a replay of another day or board is refused");
   chk(ghostFromProof({ ...proof, log: "!!" }, { board: "daily", day: DAY, text: TEXT, decode }) === null, "a replay that does not decode is refused");
-  const own = ghost({ from: "device", wpm: 40.123, entries: [["a", 100]], prefs: { forgiveErrors: true }, handle: "Me123" });
-  chk(JSON.stringify(Object.keys(own)) === JSON.stringify(GHOST_KEYS) && !("handle" in own) && own.wpm === 40.12, "a ghost of this browser's own run keeps the same four parts", JSON.stringify(own));
-  chk(ghost({ from: "elsewhere", wpm: 1, entries: [] }).from === "device", "a ghost is from the board or from this browser, nothing else");
-  const mine = ghost({ from: "device", wpm: 44, entries: keylogAt(TEXT, 44) });
-  chk(sameRun(mine, g) && !sameRun(ghost({ from: "device", wpm: 40, entries: keylogAt(TEXT, 40) }), g), "your own run that is also on the board races once");
+  const any = ghost({ from: "device", wpm: 40.123, entries: [["a", 100]], prefs: { forgiveErrors: true }, handle: "Me123" });
+  chk(JSON.stringify(Object.keys(any)) === JSON.stringify(GHOST_KEYS) && any.from === "board" && !("handle" in any) && any.wpm === 40.12, "a ghost is a run of the board and holds the four parts only, whatever it is handed", JSON.stringify(any));
+  const run = read("src/assets/js/pages/crowd-run.js");
+  chk(!/replay-store/.test(run) && /pickCrowd\(theirs, you\)/.test(run), "the crowd is the board's runs alone: nothing of this browser's own runs is read");
 }
 
 console.log("\n## C. The board is read without a cookie, and only from its own address");
@@ -143,6 +145,7 @@ console.log("\n## C. The board is read without a cookie, and only from its own a
   const gw = fake([{ board: "daily", period: DAY, handle: HANDLES[1], text: TEXT, log, wpm: 41 }]);
   const g = await boardGhost(list[0], { board: "daily", day: DAY, text: TEXT, decode }, { win: gw });
   chk(g && g.from === "board" && gw.sent[0].url === `https://api.example${list[0].proof}` && gw.sent[0].init.credentials === "omit", "the chosen replay, without a cookie", JSON.stringify(gw.sent.map((s) => s.url)));
+  chk(await boardGhost(list[0], { board: "daily", day: DAY, text: TEXT, decode }, { win: fake(["fail"]) }) === null, "a replay that does not come gives no ghost, and no error");
 }
 
 console.log("\n## D. The daily text");
@@ -173,59 +176,62 @@ console.log("\n## F. The rules in the code, and the sentences");
 {
   chk(crowdOn({}) && crowdOn(null) && crowdOn({ crowdGhosts: true }) && !crowdOn({ crowdGhosts: false }), "Ghosts on the daily text is on unless turned off");
   const c = controls["pref-crowdGhosts"];
-  chk(c && c.label === "Ghosts on the daily text" && c.guide === "while-you-type-settings", "the Settings switch is named as the board drew it", JSON.stringify(c));
+  chk(c && c.label === "Ghosts on the daily text" && c.guide === "while-you-type-settings" && c.accountsOnly === true, "the Settings switch is named as the board drew it, in a build with accounts only", JSON.stringify(c));
   chk(DEFAULTS["pref-crowdGhosts"] === true && /ghost/.test(KEYWORDS["pref-crowdGhosts"] || ""), "Settings shows it on for a new profile, and finds it by ghost");
-  const prof = read("src/assets/js/profiles.js");
-  chk(/crowdGhosts: true,/.test(prof), "a new profile has it on");
+  chk(/crowdGhosts: true,/.test(read("src/assets/js/profiles.js")), "a new profile has it on");
   const parts = readdirSync(new URL("../src/_includes/partials/settings/", import.meta.url)).filter((f) => f.endsWith(".njk"));
   const homes = parts.filter((f) => read(`src/_includes/partials/settings/${f}`).includes("pref-crowdGhosts"));
-  chk(JSON.stringify(homes) === '["while-you-type.njk"]' && /row\.toggle\("pref-crowdGhosts"/.test(read("src/_includes/partials/settings/while-you-type.njk")), "one home: While you type, beside the pace cursor (59.3 A)", homes.join(", "));
+  const wyt = read("src/_includes/partials/settings/while-you-type.njk");
+  chk(JSON.stringify(homes) === '["while-you-type.njk"]' && /\{%- if site\.accounts\.enabled %\}[^%]*?\{#-[\s\S]*?-#\}\s*\{\{ row\.toggle\("pref-crowdGhosts"/.test(wyt), "one home: While you type, beside the pace cursor (59.3 A), with accounts on", homes.join(", "));
   const sb = read("src/assets/js/pages/settings-boot.js");
   chk(/"crowdGhosts",/.test(sb) && /DEFAULT_ON = new Set\([^)]*"crowdGhosts"/.test(sb), "the page reads and writes it, on by default");
   const shell = read("src/_includes/partials/practice/typing-shell.njk");
-  chk(CROWD_NOTE === "Faint cursors are earlier runs from today. They have no names." && shell.includes(`id="tt-crowd-note" hidden>${CROWD_NOTE}</p>`), "the line under the text is the board's (59.4 A), hidden until ghosts show");
+  chk(CROWD_NOTE === "Faint cursors are earlier runs from today. They have no names."
+    && shell.includes(`{%- if site.accounts.enabled %}\n  <p class="tt-crowd-note" id="tt-crowd-note" hidden>${CROWD_NOTE}</p>\n  {%- endif %}`), "the line under the text is the board's (59.4 A), hidden until ghosts show, with accounts on");
   const run = read("src/assets/js/pages/crowd-run.js");
   chk(/setAttribute\("aria-hidden", "true"\)/.test(run) && !/textContent = (?!CROWD_NOTE)/.test(run) && !/\.handle\b/.test(run), "a ghost is hidden from screen readers, holds no text, and no handle is read");
   chk(/SEEN_KEY, "1"/.test(run) && /this\.noteOn = !!this\.note && !seen\(win\)/.test(run), "the line goes once this browser has finished a run with ghosts");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/if \(state\._dailyText\) return "practice";/.test(boot), "the daily text sets no personal best");
-  chk(/pacePrefs\.crowdGhosts !== false/.test(boot) && /ranked\.spec && ranked\.spec\.daily \? ranked\.board : null\) : state\._dailyText/.test(boot), "the crowd comes on the daily text only, ranked or not, with the switch on");
+  chk(/pacePrefs\.crowdGhosts !== false && document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /ranked\.spec && ranked\.spec\.daily \? ranked\.board : null\) : state\._dailyText/.test(boot), "the crowd comes on the daily text only, ranked or not, with the switch on and the service in the build");
   chk(/if \(params\.has\("daily"\) && state\.mode === "words" && !challengeId\)/.test(boot), "the daily text is a words test the address asks for");
   const today = read("src/today.njk");
   chk(today.includes(`["daily", "Daily text", "/practice/?mode=words&words=50&lang=en-1k&daily=1", false]`), "the Today page leads to the daily text, in both builds");
   const rr = read("src/assets/js/pages/ranked-run.js");
   chk(/if \(spec\.daily\) return `\/practice\/\?mode=words&words=\$\{spec\.words \|\| 50\}&lang=\$\{spec\.lang \|\| "en"\}-1k&daily=\$\{encodeURIComponent\(spec\.id\)\}`;/.test(rr), "the ranked Daily's ordinary test is the same day's words, with no account");
   const guide = read("src/_includes/partials/guide/settings.md");
-  chk(guide.includes("- **Ghosts on the daily text:** on the daily text, the same 50 words for everyone today, up to four thin, faint cursors race with you.")
-    && guide.includes("{% if site.accounts.enabled %}runs already sent to today's daily board, and your own runs from this browser{% else %}your own runs from this browser{% endif %}"),
-  "the guide says where the ghosts come from, in each build");
+  chk(guide.includes("so it is never taken for your cursor.{% if site.accounts.enabled %}\n- **Ghosts on the daily text:** on the daily text, the same 50 words for everyone today, up to four thin, faint cursors race with you, with no account needed. Each is a run already sent to today's daily board, near your recent speed on word tests, and none has a name.")
+    && guide.includes("With no such run, or when the board cannot be reached, there is none. It starts on.{% endif %}"),
+  "the guide says the ghosts are runs sent to today's board, with accounts on only");
+  const lib = read("src/_includes/partials/guide/library.md");
+  chk(lib.includes("{% if site.accounts.enabled %}On the daily text, runs already sent to today's daily board near your speed race with you as faint cursors, with no names (Settings, under While you type, turns them off). {% endif %}"), "the guide's Today paragraph names the ghosts only with accounts");
   const privacy = read("src/privacy.md");
   chk(privacy.includes("the practice page asks, without a cookie, for today's daily board and the replays of up to four runs on it"), "the privacy page names the board's read, with accounts on");
+  const entry = read("src/changelog/release-59.md");
+  chk(/\{% if site\.accounts\.enabled -%\}\n- New: A crowd of ghosts:[^\n]*run already sent to today's daily board[^\n]*\n[^\n]*\n\{% endif -%\}/.test(entry), "What's new speaks of the ghosts only in a build with accounts");
 }
 
 if (B) {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const errors = [];
-  /* Earlier runs of today's text in this browser: four near 40 wpm, two
-     far from it. */
-  const OWN = [35, 39, 42, 45, 60, 25];
-  /* And on the board: two near, one far, one without a replay. */
-  const BOARD = [[HANDLES[0], 41], [HANDLES[1], 44], [HANDLES[2], 80]];
+  /* Today's board: four runs near 40 wpm, one far, one without a replay. */
+  const BOARD = [[HANDLES[0], 39], [HANDLES[1], 41], [HANDLES[2], 42], [HANDLES[3], 44], [HANDLES[4], 80]];
   const proofOf = (h, wpm) => ({ board: "daily", period: DAY, handle: h, seed: dailySeed(DAY), text: TEXT, prefs: 0, log: toBase64Url(encodeLog(keylogAt(TEXT, wpm).map(([c, d]) => [c, Math.round(d)]), { quantum: 1 })), wpm, raw: wpm, acc: 100, consistency: 90, ms: 60000, at: `${DAY}T07:00:00.000Z`, layout: null });
 
-  async function page({ reduced = false, crowdGhosts = true } = {}) {
+  async function page({ reduced = false, crowdGhosts = true, down = false } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", ...(reduced ? { reducedMotion: "reduce" } : {}) });
     const asked = [];
     await ctx.route(/\/lb\/daily(\?|\/proof\/)/, async (route) => {
       const r = route.request();
       const u = new URL(r.url());
       asked.push({ path: u.pathname, cookie: (await r.allHeaders()).cookie || "" });
+      if (down) return route.abort();
       const head = { "Access-Control-Allow-Origin": "*" };
       if (u.pathname === "/lb/daily") {
         const entries = BOARD.map(([h, w], i) => ({ rank: i + 1, handle: h, wpm: w, raw: w, acc: 100, consistency: 90, ms: 60000, at: `${DAY}T07:00:00.000Z`, layout: null, public: true, pic: null, proof: `/lb/daily/proof/${h}?period=${DAY}` }));
-        entries.push({ rank: 4, handle: "NoReplay77", wpm: 40, proof: null });
-        return route.fulfill({ status: 200, contentType: "application/json", headers: head, body: JSON.stringify({ board: "daily", period: DAY, layout: null, entries, total: 4, version: 2 }) });
+        entries.push({ rank: 6, handle: "NoReplay77", wpm: 40, proof: null });
+        return route.fulfill({ status: 200, contentType: "application/json", headers: head, body: JSON.stringify({ board: "daily", period: DAY, layout: null, entries, total: 6, version: 2 }) });
       }
       const h = decodeURIComponent(u.pathname.split("/").pop());
       const b = BOARD.find(([x]) => x === h);
@@ -236,7 +242,7 @@ if (B) {
     p.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
     await p.goto(`${B}/privacy/`, { waitUntil: "load" });
     await storeDefault(p);
-    await p.evaluate(async ({ text, own, keylogs, crowdGhosts }) => {
+    await p.evaluate(async ({ crowdGhosts }) => {
       const m = await import("/assets/js/profiles.js");
       const at = new Date().toISOString();
       m.updateActive((prof) => {
@@ -245,110 +251,125 @@ if (B) {
         prof.sessions = [38, 40, 42].map((w, i) => ({ id: `s_g${i}`, at, mode: "words", wpm: w, acc: 98 }));
         return prof;
       });
-      const rs = await import("/assets/js/engine/replay-store.js");
-      for (let i = 0; i < own.length; i++) await rs.save({ id: `s_own${i}`, keylog: keylogs[i], textHash: rs.textHash(text), prefs: 0 });
-    }, { text: TEXT, own: OWN, keylogs: OWN.map((w) => keylogAt(TEXT, w)), crowdGhosts });
+    }, { crowdGhosts });
     return { ctx, p, asked };
   }
   const crowd = (p) => p.evaluate(() => (window.__ttCrowd ? window.__ttCrowd.state() : null));
-  async function openDaily(p) {
+  async function openDaily(p, wait = true) {
     await p.goto(`${B}/practice/?mode=words&words=50&lang=en-1k&daily=1`, { waitUntil: "load" });
     await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 10000 });
-    await p.waitForFunction(() => window.__ttCrowd && window.__ttCrowd.state().length, null, { timeout: 8000 }).catch(() => {});
+    if (wait) await p.waitForFunction(() => window.__ttCrowd && window.__ttCrowd.state().length, null, { timeout: 8000 }).catch(() => {});
   }
   async function typeSome(p, n) {
     const t = await p.evaluate(() => window.__tt.target);
     await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
     await p.keyboard.type(String(t).slice(0, n), { delay: 70 });
   }
+  const noteShown = (p) => p.evaluate(() => { const n = document.getElementById("tt-crowd-note"); return n && !n.hidden ? n.textContent.trim() : ""; });
 
   const probe = await browser.newPage();
   await probe.goto(`${B}/today/`, { waitUntil: "load" });
   const accounts = await probe.evaluate(() => !!document.querySelector('meta[name="gt-api"]'));
   const row = await probe.evaluate(() => { const a = document.getElementById("today-daily"); return a ? { href: a.getAttribute("href"), text: a.textContent.trim() } : null; });
+  await probe.goto(`${B}/settings/`, { waitUntil: "load" });
+  await probe.waitForTimeout(500);
+  const sw = await probe.evaluate(() => { const el = document.getElementById("pref-crowdGhosts"); const n = document.getElementById("pref-crowdGhosts-name"); return el ? { on: el.checked, name: n && n.textContent.trim(), group: !!el.closest('[id="while-you-type"]') } : null; });
   await probe.close();
   console.log(`\n  (a build with accounts ${accounts ? "on" : "off"})`);
   chk(row && row.href === "/practice/?mode=words&words=50&lang=en-1k&daily=1" && /Daily text/.test(row.text), "the Today page has the Daily text row", JSON.stringify(row));
 
-  console.log("\n## G. A crowd from this browser's own runs");
-  {
-    const { ctx, p, asked } = await page();
-    await openDaily(p);
-    const target = await p.evaluate(() => window.__tt.target);
-    chk(target === TEXT, "the daily text is today's 50 words", String(target).slice(0, 60));
-    const caption = await p.evaluate(() => { const c = document.getElementById("tt-caption"); return c && !c.hidden ? c.textContent.trim() : ""; });
-    chk(/Daily text/.test(caption), "the line above the text names it", caption);
-    const s = await crowd(p);
-    const want = accounts ? 4 : 4;
-    chk(s && s.length === want, `${want} ghosts`, JSON.stringify(s));
-    chk(s && s.every((g) => Math.abs(g.wpm - 40) <= 6.01), "each within 15% of the typist's 40 wpm", JSON.stringify(s && s.map((g) => g.wpm)));
-    if (!accounts) chk(s && s.every((g) => g.from === "device") && asked.length === 0, "accounts off: all are this browser's own, and nothing is asked", JSON.stringify(asked));
-    const els = await p.evaluate(() => [...document.querySelectorAll(".tt-crowd-ghost")].map((e) => ({ hidden: e.getAttribute("aria-hidden"), text: e.textContent, html: e.innerHTML })));
-    chk(els.length === (s ? s.length : -1) && els.every((e) => e.hidden === "true" && !e.text && !e.html), "each is an empty mark hidden from screen readers", JSON.stringify(els));
-    await typeSome(p, 30);
-    await p.waitForTimeout(400);
-    const moved = await crowd(p);
-    chk(moved && moved.every((g) => g.on && g.index > 0) && moved.some((g) => g.index < 30), "they move as the run goes, each at its own pace", JSON.stringify(moved));
-    const note = await p.evaluate(() => { const n = document.getElementById("tt-crowd-note"); return n && !n.hidden ? n.textContent.trim() : ""; });
-    chk(note === CROWD_NOTE, "the line under the text says what they are", note);
-    if (accounts) {
-      chk(s && s.filter((g) => g.from === "board").length === 2 && s.filter((g) => g.from === "device").length === 2, "accounts on: two runs from today's board join two of this browser's own", JSON.stringify(s));
+  if (accounts) {
+    console.log("\n## G. Accounts on: a crowd from today's board");
+    chk(sw && sw.on && sw.name === "Ghosts on the daily text" && sw.group, "Settings has the switch under While you type, on", JSON.stringify(sw));
+    {
+      const { ctx, p, asked } = await page();
+      await openDaily(p);
+      const target = await p.evaluate(() => window.__tt.target);
+      chk(target === TEXT, "the daily text is today's 50 words", String(target).slice(0, 60));
+      const caption = await p.evaluate(() => { const c = document.getElementById("tt-caption"); return c && !c.hidden ? c.textContent.trim() : ""; });
+      chk(/Daily text/.test(caption), "the line above the text names it", caption);
+      const s = await crowd(p);
+      chk(s && s.length === 4 && s.every((g) => g.from === "board"), "four ghosts, every one a run of today's board", JSON.stringify(s));
+      chk(s && JSON.stringify(s.map((g) => g.wpm).sort((a, b) => a - b)) === "[39,41,42,44]", "the four within 15% of the typist's 40 wpm, the run at 80 left out", JSON.stringify(s && s.map((g) => g.wpm)));
       const lists = asked.filter((a) => a.path === "/lb/daily"), proofs = asked.filter((a) => a.path.startsWith("/lb/daily/proof/"));
-      chk(lists.length === 1 && proofs.length === 2 && asked.every((a) => !a.cookie), "the board asked once and only the two chosen replays, with no cookie", JSON.stringify(asked));
+      chk(lists.length === 1 && proofs.length === 4 && asked.every((a) => !a.cookie), "the board asked once and only the four chosen replays, with no cookie", JSON.stringify(asked));
+      const els = await p.evaluate(() => [...document.querySelectorAll(".tt-crowd-ghost")].map((e) => ({ hidden: e.getAttribute("aria-hidden"), text: e.textContent, html: e.innerHTML })));
+      chk(els.length === 4 && els.every((e) => e.hidden === "true" && !e.text && !e.html), "each is an empty mark hidden from screen readers", JSON.stringify(els));
+      await typeSome(p, 30);
+      await p.waitForTimeout(400);
+      const moved = await crowd(p);
+      chk(moved && moved.every((g) => g.on && g.index > 0) && moved.some((g) => g.index < 30), "they move as the run goes, each at its own pace", JSON.stringify(moved));
+      chk(await noteShown(p) === CROWD_NOTE, "the line under the text says what they are");
       const html = await p.content();
       chk(!HANDLES.some((h) => html.includes(h)) && !html.includes("NoReplay77"), "no handle is anywhere on the page");
+      /* Esc ends the run: a run finished with ghosts, so the line goes. */
+      await p.keyboard.press("Escape");
+      await p.waitForFunction(() => { const r = document.getElementById("tt-results"); return r && !r.hidden; }, null, { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(300);
+      chk(!(await p.evaluate(() => /New personal best/i.test((document.getElementById("tt-results") || {}).textContent || ""))), "the daily text sets no personal best");
+      await p.evaluate(() => window.ttRepeat && window.ttRepeat());
+      await p.waitForFunction(() => window.__ttCrowd && window.__ttCrowd.state().length, null, { timeout: 8000 }).catch(() => {});
+      await typeSome(p, 6);
+      await p.waitForTimeout(300);
+      const after = await p.evaluate(() => ({ note: !document.getElementById("tt-crowd-note").hidden, n: window.__ttCrowd ? window.__ttCrowd.state().length : 0 }));
+      chk(after.n === 4 && !after.note, "the next run still has its ghosts, and the line has gone", JSON.stringify(after));
+      chk(asked.length === lists.length + proofs.length, "and nothing more was asked for them");
+      await ctx.close();
     }
-    /* Esc ends the run: a run finished with ghosts, so the line goes. */
-    await p.keyboard.press("Escape");
-    await p.waitForFunction(() => { const r = document.getElementById("tt-results"); return r && !r.hidden; }, null, { timeout: 8000 }).catch(() => {});
-    await p.waitForTimeout(300);
-    const best = await p.evaluate(() => /New personal best/i.test((document.getElementById("tt-results") || {}).textContent || ""));
-    chk(!best, "the daily text sets no personal best");
-    await p.evaluate(() => window.ttRepeat && window.ttRepeat());
-    await p.waitForFunction(() => window.__ttCrowd && window.__ttCrowd.state().length, null, { timeout: 8000 }).catch(() => {});
-    await typeSome(p, 6);
-    await p.waitForTimeout(300);
-    const after = await p.evaluate(() => ({ note: !document.getElementById("tt-crowd-note").hidden, n: window.__ttCrowd ? window.__ttCrowd.state().length : 0 }));
-    chk(after.n > 0 && !after.note, "the next run still has its ghosts, and the line has gone", JSON.stringify(after));
-    await ctx.close();
-  }
-
-  console.log("\n## I. Reduced motion");
-  {
-    const { ctx, p } = await page({ reduced: true });
-    await openDaily(p);
-    await typeSome(p, 40);
-    await p.waitForTimeout(500);
-    const s = await crowd(p);
-    chk(s && s.length && s.every((g) => g.index === 0 || g.index >= TEXT.length || TEXT[g.index - 1] === " "), "each ghost stands at a word's start", JSON.stringify(s && s.map((g) => g.index)));
-    await ctx.close();
-  }
-
-  console.log("\n## J. Switched off, and other tests");
-  {
-    const { ctx, p, asked } = await page({ crowdGhosts: false });
-    await openDaily(p);
-    await typeSome(p, 8);
-    await p.waitForTimeout(800);
-    chk(await crowd(p) === null && await p.evaluate(() => document.querySelectorAll(".tt-crowd-ghost").length) === 0 && asked.length === 0, "Ghosts on the daily text off: none, and nothing asked", JSON.stringify(asked));
-    await ctx.close();
-  }
-  {
+    {
+      const { ctx, p, asked } = await page({ down: true });
+      await openDaily(p, false);
+      await p.waitForTimeout(1500);
+      await typeSome(p, 12);
+      await p.waitForTimeout(500);
+      const st = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
+      chk(asked.length >= 1 && await crowd(p) === null && await p.evaluate(() => document.querySelectorAll(".tt-crowd-ghost").length) === 0 && !(await noteShown(p)) && st === "running",
+        "the service not answering: no ghost, no line, and the test runs as ever", JSON.stringify({ asked: asked.length, st }));
+      await ctx.close();
+    }
+  } else {
+    console.log("\n## H. Accounts off: the daily text, and no crowd");
+    chk(sw === null, "Settings has no Ghosts on the daily text", JSON.stringify(sw));
     const { ctx, p, asked } = await page();
-    await p.goto(`${B}/practice/?mode=words&words=50&lang=en-1k`, { waitUntil: "load" });
-    await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 10000 });
-    await typeSome(p, 8);
-    await p.waitForTimeout(800);
-    chk(await crowd(p) === null && asked.length === 0, "an ordinary word test has no crowd and asks nothing", JSON.stringify(asked));
+    await openDaily(p, false);
+    chk(await p.evaluate(() => window.__tt.target) === TEXT, "the daily text is today's 50 words");
+    await typeSome(p, 20);
+    await p.waitForTimeout(1200);
+    chk(await crowd(p) === null && await p.evaluate(() => document.querySelectorAll(".tt-crowd-ghost").length === 0 && !document.getElementById("tt-crowd-note")) && asked.length === 0,
+      "no ghost, no line in the page, and nothing asked", JSON.stringify(asked));
     await ctx.close();
   }
-  {
-    const p = await browser.newPage();
-    await p.goto(`${B}/settings/`, { waitUntil: "load" });
-    await p.waitForTimeout(500);
-    const sw = await p.evaluate(() => { const el = document.getElementById("pref-crowdGhosts"); const n = document.getElementById("pref-crowdGhosts-name"); return el ? { on: el.checked, name: n && n.textContent.trim(), group: !!el.closest('[id="while-you-type"]') } : null; });
-    chk(sw && sw.on && sw.name === "Ghosts on the daily text" && sw.group, "Settings has the switch under While you type, on", JSON.stringify(sw));
-    await p.close();
+
+  if (accounts) {
+    console.log("\n## I. Reduced motion");
+    {
+      const { ctx, p } = await page({ reduced: true });
+      await openDaily(p);
+      await typeSome(p, 40);
+      await p.waitForTimeout(500);
+      const s = await crowd(p);
+      chk(s && s.length && s.every((g) => g.index === 0 || g.index >= TEXT.length || TEXT[g.index - 1] === " "), "each ghost stands at a word's start", JSON.stringify(s && s.map((g) => g.index)));
+      await ctx.close();
+    }
+
+    console.log("\n## J. Switched off, and other tests");
+    {
+      const { ctx, p, asked } = await page({ crowdGhosts: false });
+      await openDaily(p, false);
+      await typeSome(p, 8);
+      await p.waitForTimeout(800);
+      chk(await crowd(p) === null && await p.evaluate(() => document.querySelectorAll(".tt-crowd-ghost").length) === 0 && asked.length === 0, "Ghosts on the daily text off: none, and nothing asked", JSON.stringify(asked));
+      await ctx.close();
+    }
+    {
+      const { ctx, p, asked } = await page();
+      await p.goto(`${B}/practice/?mode=words&words=50&lang=en-1k`, { waitUntil: "load" });
+      await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 10000 });
+      await typeSome(p, 8);
+      await p.waitForTimeout(800);
+      chk(await crowd(p) === null && asked.length === 0, "an ordinary word test has no crowd and asks nothing", JSON.stringify(asked));
+      await ctx.close();
+    }
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

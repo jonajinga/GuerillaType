@@ -28,8 +28,11 @@
     {% call row.select("pref-paceCaretTag", { row: 'id="pref-paceCaretTag-row" hidden' }) %}{% endcall %}
     {{ row.select("pref-paceCaretStyle", { selected: "line" }) }}
     {{ row.toggle("pref-paceRepeat") }}
-    {#- A crowd of ghosts (release 59): on until turned off. -#}
+    {%- if site.accounts.enabled %}
+    {#- A crowd of ghosts (release 59): runs from today's daily board, so
+        only in a build with the account service. On until turned off. -#}
     {{ row.toggle("pref-crowdGhosts", { checked: true }) }}
+    {%- endif %}
   {{ row.endgroup("pace-cursor") }}
 
   {#- Test bar (S9): one list where Hide UI and Hide the mode bar were

@@ -3052,13 +3052,14 @@ function startEngine(target) {
     }
     /* A crowd of ghosts (release 59; pages/crowd-run.js): on the daily
        text, the ranked Daily or the same words typed as an ordinary run,
-       up to four faint cursors race beside any pace cursor: earlier runs
-       of the text from today near this person's speed, with no names.
-       They come when they are ready and run from the time the test
-       began. Ghosts on the daily text off, or any other text: none, and
-       nothing is loaded. */
+       up to four faint cursors race beside any pace cursor: runs already
+       submitted to today's daily board near this person's speed, with no
+       names. They come when they are ready and run from the time the
+       test began. A build without accounts, Ghosts on the daily text off,
+       or any other text: none, and nothing is loaded; no answer from the
+       service: none, and nothing says so. */
     const crowdBoard = ranked ? (ranked.spec && ranked.spec.daily ? ranked.board : null) : state._dailyText;
-    if (crowdBoard && engine.renderer && pacePrefs.crowdGhosts !== false) {
+    if (crowdBoard && engine.renderer && pacePrefs.crowdGhosts !== false && document.querySelector('meta[name="gt-api"]')) {
       const eng = engine;
       import("./crowd-run.js")
         .then((m) => m.startCrowd({ engine: eng, board: crowdBoard, text: target, profile: paceProfile, current: () => engine === eng && !eng.finished }))

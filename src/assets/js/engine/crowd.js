@@ -7,19 +7,15 @@
    live here, pure, so scripts/check-ghost-crowd.mjs can hold them in
    Node; pages/crowd-run.js draws the cursors.
 
-   Where the runs come from, and nowhere else:
-
-   - This browser's own earlier runs of the text (the replay store,
-     engine/replay-store.js, matched by the text's fingerprint). They
-     are the typist's own, on this device, so the crowd needs no
-     account and no service: a build without accounts, or a visitor who
-     is signed out, still races their own morning.
-   - In a build with accounts, today's daily board: only runs already
-     submitted to it, whose replays the board makes public (release 22).
-     The board is read without a cookie, and of each entry only its
-     speed and its replay's address are kept; the handle is dropped as
-     the answer is read, so no name can reach the page. Up to four
-     replays are fetched, for the runs chosen, and nothing else.
+   Where the runs come from, and nowhere else (the owner's answer: only
+   runs already submitted to a board, whose replays are public): today's
+   daily board, in a build with accounts. No account is needed to watch
+   them: the board is read without a cookie, and of each entry only its
+   speed and its replay's address are kept; the handle is dropped as the
+   answer is read, so no name can reach the page. Up to four replays are
+   fetched, for the runs chosen, and nothing else. A build without
+   accounts, or a service that does not answer, has no crowd: no ghost,
+   no line, and the test runs as ever.
 
    No handle, no count and no name is ever shown (59, decided). With no
    earlier run near the typist's speed, there is no ghost and no line
@@ -41,13 +37,10 @@ export const SEEN_KEY = "tt:crowd-seen";
    else). On unless turned off. */
 export const PREF = "crowdGhosts";
 export const crowdOn = (prefs) => !prefs || prefs[PREF] !== false;
-/* A ghost holds these and nothing more: where it came from (for the
-   gate), its speed, its keystrokes and the settings they were typed
+/* A ghost holds these and nothing more: where it came from (the board,
+   always), its speed, its keystrokes and the settings they were typed
    under. Never a handle. */
 export const GHOST_KEYS = Object.freeze(["from", "wpm", "entries", "prefs"]);
-/* The most of this browser's own earlier runs of the text that are
-   replayed to find their speeds. */
-export const DEVICE_MAX = 12;
 
 /* ── which daily text ────────────────────────────────────────────── */
 
@@ -124,10 +117,11 @@ export function pickCrowd(runs, yourWpm, size = CROWD_SIZE) {
     .map((x) => x.r);
 }
 
-/* A ghost, holding GHOST_KEYS only. */
-export function ghost({ from, wpm, entries, prefs }) {
+/* A ghost, holding GHOST_KEYS only. It is a run of the board, whatever
+   it is handed. */
+export function ghost({ wpm, entries, prefs }) {
   return {
-    from: from === "board" ? "board" : "device",
+    from: "board",
     wpm: Math.round(Number(wpm) * 100) / 100,
     entries: Array.isArray(entries) ? entries : [],
     prefs: prefs && typeof prefs === "object" ? { ...prefs } : {},
@@ -163,23 +157,7 @@ export function ghostFromProof(proof, { board, day, text, decode }) {
   if (!Array.isArray(entries) || !entries.length || !(Number(proof.wpm) > 0)) return null;
   /* A ranked run is typed with the default settings (engine/ranked.js
      RANKED_PREFS), so its share mask is 0. */
-  return ghost({ from: "board", wpm: proof.wpm, entries, prefs: {} });
-}
-
-/* Two logs of the same run: the same keys, and the same length of time
-   within a few milliseconds (a board's log is kept to the millisecond,
-   this browser's to a fraction of one). So a run of yours that is also
-   on the board races once. */
-export function sameRun(a, b) {
-  const x = (a && a.entries) || [], y = (b && b.entries) || [];
-  if (!x.length || x.length !== y.length) return false;
-  let tx = 0, ty = 0;
-  for (let i = 0; i < x.length; i++) {
-    if (x[i][0] !== y[i][0]) return false;
-    tx += Number(x[i][1]) || 0;
-    ty += Number(y[i][1]) || 0;
-  }
-  return Math.abs(tx - ty) <= Math.max(25, x.length);
+  return ghost({ wpm: proof.wpm, entries, prefs: {} });
 }
 
 const GET = { method: "GET", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer", cache: "no-store" };
@@ -191,8 +169,8 @@ function apiOf(w, opts) {
 }
 
 /* Today's daily board, as candidates, or [] with no service (a build
-   without accounts), no answer, or an error: the crowd is then this
-   browser's own runs, and nothing says so. Without a cookie. */
+   without accounts), no answer, or an error: then there is no crowd,
+   and nothing says so. Without a cookie. */
 export async function boardRuns(board, day, opts = {}) {
   try {
     const w = opts.win || (typeof window !== "undefined" ? window : null);
@@ -245,7 +223,7 @@ export function wordStep(text, p) {
 }
 
 export default {
-  CROWD_SIZE, NEAR_SHARE, CROWD_NOTE, SEEN_KEY, PREF, GHOST_KEYS, DEVICE_MAX,
+  CROWD_SIZE, NEAR_SHARE, CROWD_NOTE, SEEN_KEY, PREF, GHOST_KEYS,
   crowdOn, isDailyBoard, dailyParamBoard, dailyLang, dailyLabel, dailyTextFor, dayOfText,
-  pickCrowd, ghost, boardCandidates, ghostFromProof, sameRun, boardRuns, boardGhost, placeAt, wordStep,
+  pickCrowd, ghost, boardCandidates, ghostFromProof, boardRuns, boardGhost, placeAt, wordStep,
 };

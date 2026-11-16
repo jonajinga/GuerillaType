@@ -384,8 +384,11 @@
   {# A crowd of ghosts (release 59; pages/crowd-run.js): on the daily
      text, what the faint cursors are, once, until this browser has
      finished a run with them (the board's 59.4). Under the text, so it
-     moves nothing when it appears. #}
+     moves nothing when it appears. Only in a build with accounts, which
+     has the daily board the ghosts come from. #}
+  {%- if site.accounts.enabled %}
   <p class="tt-crowd-note" id="tt-crowd-note" hidden>Faint cursors are earlier runs from today. They have no names.</p>
+  {%- endif %}
   {# The daily goal (engine/daily-goal.js), when one is set in Settings:
      one quiet line, how far today has come, under the text and out of
      sight while a test runs. Off by default, so nothing shows. The

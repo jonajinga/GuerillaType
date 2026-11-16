@@ -145,8 +145,8 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    and draws the groups from a stand-in service (release 49);
    similar-posts reads each build's contact page and the index of the
    board's copy it carries (release 50); ghost-crowd types the daily
-   text against a crowd from this browser's runs in each, and from a
-   stand-in daily board with accounts (release 59). */
+   text in each, against a stand-in daily board with accounts and with
+   no crowd without them (release 59). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "ghost-crowd"];
