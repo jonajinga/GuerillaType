@@ -348,7 +348,8 @@ const apiCall = (p, method, path, body) => p.evaluate(async ([apiBase, m, pth, b
 }, [API, method, path, body]);
 async function openDesk(p, hash = "") {
   await p.goto(BASE + "/desk/" + hash, { waitUntil: "load" });
-  await p.waitForFunction((h) => (h ? !document.getElementById("desk-thread").hidden : !document.getElementById("desk-list-view").hidden)
+  /* From the desk itself only the address's # changes: wait for that message, not the one on screen. */
+  await p.waitForFunction((h) => (h ? !document.getElementById("desk-thread").hidden && document.getElementById("desk-thread").dataset.id === h.slice(1) : !document.getElementById("desk-list-view").hidden)
     || !document.getElementById("desk-other").hidden || !document.getElementById("desk-out").hidden, hash, { timeout: 15000 });
 }
 

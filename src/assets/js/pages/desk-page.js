@@ -114,6 +114,9 @@ function mount() {
 
   function render(m) {
     current = m;
+    /* Which message the thread shows: a change of address keeps the last
+       one on screen until the next arrives (check-messages waits for it). */
+    threadView.dataset.id = m.id || "";
     title.textContent = (TOPICS[m.topic] || {}).name || "Message";
     back.hidden = false;
     moreOpen.hidden = false;
