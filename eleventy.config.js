@@ -201,6 +201,9 @@ const CSS_ORDER = [
   "pages/contact.css",
   /* Messages kept on the site (release 46): You, then Messages, and the desk. */
   "pages/messages.css",
+  /* The owner's desk, designed again (release 77): its columns, chips,
+     a post's sections and the Save bar. */
+  "pages/desk.css",
   /* The board (release 47): Ideas and problems, and a post's page. */
   "pages/board.css",
   "pages/analytics.css",
@@ -275,6 +278,8 @@ const PAGE_BUNDLES = {
   /* You, then Messages, and the desk (release 46): the You pages' rows
      and a thread's boxes. */
   messages: ["pages/messages.css", "pages/profile.css"],
+  /* The desk (release 77): a thread's boxes and the desk's own sheet. */
+  desk: ["pages/messages.css", "pages/desk.css"],
   /* The board (release 47): a list page with the shared list bar, and a
      post's page, whose response and updates are a thread's boxes. */
   board: ["pages/quotes.css", "pages/list-controls.css", "pages/messages.css", "pages/board.css"],
@@ -335,7 +340,8 @@ const PAGE_CSS_RULES = [
   [/^\/p\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
-  [/^\/(you\/messages|desk)\/$/, "messages"],
+  [/^\/you\/messages\/$/, "messages"],
+  [/^\/desk\/$/, "desk"],
   // The board (release 47): /board/, a post's page, and /board/404.html,
   // which Pages serves for a post newer than the build; and the vote
   // with fixed answers at its top (release 71), /board/vote/.

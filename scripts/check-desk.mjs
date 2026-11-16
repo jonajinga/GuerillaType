@@ -1,0 +1,505 @@
+#!/usr/bin/env node
+/* The owner's desk, designed again (release 77; plans/boards.md, "Release
+   77, the desk designed again", D.1 A to D.7 A and the owner's notes).
+   The account service's own rules for the archive, the count of new
+   threads and the owner's notice are tested in
+   workers/api/test/desk.test.ts.
+
+   Node only, on the source and the built site (_site):
+     A. The shape (D.1 A): the places (Messages, Board, Write a post), the
+        list and the open item; the lists' filters and sort are chips on
+        one line (.seg, role="group").
+     B. A post's page (D.2 A to D.5 A): the sections The post, Your
+        response, Priorities, Linked messages and History, in that order;
+        one submit button, Save, in a bar at the foot, with Discard and
+        the line that counts the changes, and none of the old four saves;
+        every hint a line of its own under its field, named by the
+        field's aria-describedby, and none inside a label; the four
+        figures; Open on the board a link under the title; Take it down
+        last in the post's ⋯ sheet, marked as deleting, and confirmed
+        with the typed word delete; Archive in both ⋯ sheets and on the
+        thread.
+     C. The desk stays off the public site: no page but /desk/ links to
+        it, holds a piece of it (data-desk, a desk- id or class, a Desk
+        row) or a word of the Desk row; /desk/ is noindex and not in the
+        sitemap; the Desk row is drawn at run time only (desk-row.js,
+        loaded by social/notice-dot.js), and no template names it.
+     D. The service: migration 0048 adds the archive and the owner's
+        read mark, and a desk-only board_archive that the public answer
+        never reads; the inbox knows the notice "desk"; /inbox/count
+        carries `desk` for the owner alone.
+     E. What's new has no entry for 77 (check-changelog's NO_ENTRY), and
+        CHANGELOG.md records it.
+
+   In a browser (BASE_URL), against a stand-in service that answers as
+   the owner (never the real one), in either build:
+     L. On a computer (1440 x 900) the three columns sit side by side; a
+        message opens on the right with the list still beside it, and
+        reads as opened; Archive moves it from Open to Archived, and
+        Unarchive puts it back.
+     P. A post's page: the sections in order; the four figures, with a
+        count under 10 as "under 10"; Save off and "Everything is
+        saved." until something changes, then "2 changes, not saved.";
+        Not planned with no response turns the response's hint into the
+        error in place (aria-invalid, and the error is what
+        aria-describedby names) and sends nothing; once fixed, one Save
+        sends the post and the update, and the bar is back to saved;
+        Discard puts back what was loaded.
+     T. The post's ⋯ sheet: Archive, Merge, then Take it down last and in
+        red; Take it down asks for the typed word delete, stays off for a
+        near miss, and takes the post down once typed.
+     S. The board: chips to sort; sorted by Votes each row leads with its
+        votes (under 10 as "under 10"), and a post past its estimate is
+        marked Late; Archive on a post moves it to the Archived chip and
+        nothing is sent to the public board.
+     W. Write a post shows the board's card for it as it is typed.
+     M. On a phone (390 x 844): one screen at a time, the list then the
+        item with a way back; every chip row is one line (each chip's top
+        the same) and scrolls inside itself, and the page never scrolls
+        sideways; rows are at least 44 px and the text 16 px.
+     R. With accounts on, signed in: /inbox/count with `desk` draws a
+        Desk row with its count under You (the section page), and one
+        without `desk` draws none.
+
+   Usage: node scripts/check-desk.mjs
+          BASE_URL=http://127.0.0.1:8895 node scripts/check-desk.mjs */
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "_site");
+const BASE = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/$/, "") : "";
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail && !ok ? "  " + String(detail).slice(0, 400) : ""}`);
+}
+function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
+process.on("unhandledRejection", (err) => {
+  console.log(`  FAIL  unhandled rejection: ${err && err.message ? err.message : err}`);
+  console.log(`\nRUN ABORTED, the counts are partial.\n${pass} passed, ${fail + 1} failed`);
+  process.exit(1);
+});
+const src = (rel) => readFileSync(join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
+const site = (rel) => { try { return readFileSync(join(SITE, rel), "utf8"); } catch { return null; } };
+
+const deskHtml = site("desk/index.html");
+if (!deskHtml) die("_site/desk/index.html is missing. Build first.");
+const njk = src("src/desk.njk");
+const js = src("src/assets/js/pages/desk-page.js");
+
+/* The built page is minified (attributes unquoted and reordered), so it
+   is read as a list of tags with their attributes, in order. */
+const TAGS = [...deskHtml.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g)].map((m) => {
+  const attrs = {};
+  for (const a of m[3].matchAll(/([\w:-]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g)) attrs[a[1].toLowerCase()] = a[2] == null ? "" : a[2].replace(/^["']|["']$/g, "");
+  return { close: !!m[1], name: m[2].toLowerCase(), attrs, index: m.index, end: m.index + m[0].length };
+});
+const byId = (id) => TAGS.find((t) => !t.close && t.attrs.id === id);
+const hasClass = (t, c) => !!t && (" " + (t.attrs.class || "") + " ").includes(` ${c} `);
+/* The HTML of an element, from its tag to its matching close. */
+function inner(t) {
+  if (!t) return "";
+  let depth = 0;
+  for (let i = TAGS.indexOf(t); i < TAGS.length; i++) {
+    const x = TAGS[i];
+    if (x.name !== t.name) continue;
+    if (!x.close) depth++;
+    else if (--depth === 0) return deskHtml.slice(t.end, x.index);
+  }
+  return deskHtml.slice(t.end);
+}
+const within = (t) => { const s = t ? t.end : 0, e = s + inner(t).length; return TAGS.filter((x) => !x.close && x.index >= s && x.index < e); };
+const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+/* An element's own words, up to the next tag: the minifier drops the
+   optional end tags of p, dt and li. */
+const own = (t) => (t ? deskHtml.slice(t.end, deskHtml.indexOf("<", t.end)).replace(/\s+/g, " ").trim() : "");
+
+/* ================================================================ A */
+console.log("## A. The shape (D.1 A)");
+{
+  const [pl, li, it] = ["desk-places", "desk-list-pane", "desk-item-pane"].map(byId);
+  chk(!!pl && !!li && !!it && pl.index < li.index && li.index < it.index, "the places, the list and the open item, in that order");
+  const places = text(inner(pl));
+  chk(places === "Messages Board Write a post", "the places are Messages, Board and Write a post", places);
+  for (const id of ["desk-status-chips", "desk-board-sort", "desk-board-show"]) {
+    const t = byId(id);
+    chk(hasClass(t, "seg") && t.attrs.role === "group", `${id} is a row of chips (.seg, one line that scrolls)`);
+  }
+  const status = within(byId("desk-status-chips")).filter((t) => t.attrs["data-status"]).map((t) => t.attrs["data-status"]);
+  chk(status.join() === "open,answered,closed,archived", "the messages' chips: Open, Answered, Closed and Archived", status.join());
+  const sorts = within(byId("desk-board-sort")).filter((t) => t.attrs["data-sort"]).map((t) => t.attrs["data-sort"]);
+  chk(sorts.join() === "new,votes,asks,age,size", "the board's sort chips: Newest, Votes, Asks, Age and Size", sorts.join());
+  chk(!TAGS.some((t) => t.name === "select" && t.attrs.id === "desk-board-sort"), "and no Sort by menu");
+  const css = src("src/assets/css/partials/pages/desk.css");
+  chk(/@media \(min-width:64rem\)\{[\s\S]*grid-template-columns:var\(--desk-places\) var\(--desk-list\)/.test(css), "three columns from 64rem");
+  chk(/\.desk-chiprow\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/.test(css), "a chip row never wraps and scrolls inside itself");
+}
+
+/* ================================================================ B */
+console.log("\n## B. A post's page (D.2 A to D.5 A)");
+{
+  const form = byId("desk-post-form");
+  const inForm = within(form);
+  const titles = inForm.filter((t) => hasClass(t, "desk-block__title")).map((t) => text(inner(t)));
+  chk(titles.join("|") === "The post|Your response|Priorities|Linked messages|How it shows on the board|History",
+    "sections: The post, Your response, Priorities, Linked messages, then History (and the card while writing)", titles.join("|"));
+  const submits = inForm.filter((t) => t.name === "button" && t.attrs.type === "submit");
+  chk(submits.length === 1 && submits[0].attrs.id === "desk-post-save" && text(inner(submits[0])) === "Save", "one submit button, Save", submits.map((s) => s.attrs.id).join());
+  const ids = inForm.map((t) => t.attrs.id).filter(Boolean);
+  const bar = byId("desk-savebar");
+  const barIds = within(bar).map((t) => t.attrs.id);
+  chk(!!bar && barIds.join() === "desk-unsaved,desk-discard,desk-post-save" && ids.indexOf("desk-savebar") > ids.indexOf("desk-history"),
+    "in a bar at the foot, with the line of changes and Discard", barIds.join());
+  chk(!/Add the update|Save the priorities|Add the message/.test(deskHtml), "none of the old saves: Add the update, Save the priorities, Add the message");
+  chk(!/field__opt/.test(deskHtml) && !/<label\b(?:(?!<\/label>)[\s\S])*?desk-hint/.test(njk), "no hint inside a label");
+  const hints = TAGS.filter((t) => !t.close && hasClass(t, "desk-hint")).map((t) => t.attrs.id);
+  const described = new Set(TAGS.flatMap((t) => (t.attrs["aria-describedby"] || "").split(/\s+/)));
+  chk(hints.length >= 10 && hints.every((h) => described.has(h)), "every hint is a line of its own, named by its field's aria-describedby", hints.filter((h) => !described.has(h)).join(", "));
+  for (const [id, hint] of [["desk-plan-estimate", "Shows on the board and the roadmap."], ["desk-plan-size", "Only you see it."], ["desk-post-response", "Not planned needs one: it is the reason."]]) {
+    const field = byId(id);
+    const h = byId(field && field.attrs["aria-describedby"]);
+    chk(!!h && h.index > field.index && own(h) === hint && h.name === "p", `${id}: "${hint}" on its own line under the field`, own(h));
+  }
+  const dts = within(byId("desk-figures")).filter((t) => t.name === "dt").map(own);
+  chk(dts.join() === "Votes,Asks,Age,Estimate", "four figures: Votes, Asks, Age and Estimate", dts.join());
+  const open = byId("desk-post-open");
+  chk(!!open && open.name === "a" && text(inner(open)) === "Open on the board" && open.index < byId("desk-figures").index && open.index < form.index, "Open on the board is a link under the title");
+  const rows = within(byId("desk-post-more")).filter((t) => hasClass(t, "glist__row"));
+  chk(rows.map((r) => r.attrs.id).join() === "desk-post-archive,desk-merge-open,desk-post-delete", "the post's ⋯ sheet: Archive, Merge, then Take it down last", rows.map((r) => r.attrs.id).join());
+  chk(hasClass(rows[2], "glist__row--danger") && !rows.slice(0, 2).some((r) => hasClass(r, "glist__row--danger")), "Take it down alone is marked as deleting (red)");
+  const take = (/\$\("desk-post-delete"\)\.addEventListener[\s\S]*?confirmModal\(\{([\s\S]*?)\}\);/.exec(js) || [])[1] || "";
+  chk(/typed: "delete"/.test(take) && /danger: true/.test(take), "Take it down asks for the typed word delete", take.slice(0, 200));
+  const msgRows = within(byId("desk-more")).filter((t) => hasClass(t, "glist__row"));
+  chk(msgRows.some((r) => r.attrs.id === "desk-archive") && !!byId("desk-archive-btn"), "Archive in a message's ⋯ sheet and on the thread");
+  const last = msgRows[msgRows.length - 1];
+  chk(last && last.attrs.id === "desk-delete" && hasClass(last, "glist__row--danger"), "Delete is last in a message's sheet, marked");
+}
+
+/* ================================================================ C */
+console.log("\n## C. The desk stays off the public site");
+{
+  const offenders = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir)) {
+      const p = join(dir, e);
+      if (statSync(p).isDirectory()) { walk(p); continue; }
+      if (!e.endsWith(".html")) continue;
+      const rel = relative(SITE, p).replace(/\\/g, "/");
+      if (rel === "desk/index.html") continue;
+      const h = readFileSync(p, "utf8");
+      if (/href="?\/desk\/|data-desk\b|\bid="desk-|class="[^"]*\bdesk-|>\s*Desk\s*</.test(h)) offenders.push(rel);
+    }
+  };
+  walk(SITE);
+  chk(offenders.length === 0, "no page but /desk/ links to the desk, holds a piece of it or a Desk row", offenders.slice(0, 5).join(", "));
+  const robots = (deskHtml.match(/<meta\b[^>]*\bname=["']?robots["']?[^>]*>/i) || [""])[0];
+  chk(/noindex/.test(robots) && !/\/desk\//.test(site("sitemap.xml") || ""), "/desk/ is noindex and not in the sitemap");
+  const row = src("src/assets/js/desk-row.js");
+  chk(/a\[href="\/you\/messages\/"\]/.test(row) && /data-desk-row/.test(row) && /WHERE IT HOOKS/.test(row), "desk-row.js draws the Desk row after Messages, and says where it hooks");
+  chk(/import\("\.\.\/desk-row\.js"\)/.test(src("src/assets/js/social/notice-dot.js")), "loaded only by the dot on You, signed in");
+  const templates = [];
+  const walkSrc = (dir) => {
+    for (const e of readdirSync(dir)) {
+      const p = join(dir, e);
+      if (statSync(p).isDirectory()) { if (e !== "assets") walkSrc(p); continue; }
+      if (/\.(njk|md|js|json)$/.test(e) && !/desk\.njk$/.test(e) && /desk-row|\/desk\//.test(readFileSync(p, "utf8"))) templates.push(relative(ROOT, p));
+    }
+  };
+  walkSrc(join(ROOT, "src"));
+  chk(templates.length === 0, "no template or data file names the desk or its row", templates.join(", "));
+}
+
+/* ================================================================ D */
+console.log("\n## D. The service");
+{
+  const mig = join(ROOT, "workers/api/migrations/0048_desk_archive.sql");
+  const sql = existsSync(mig) ? src("workers/api/migrations/0048_desk_archive.sql") : "";
+  chk(/ALTER TABLE messages ADD COLUMN archived_at TEXT/.test(sql) && /ALTER TABLE messages ADD COLUMN owner_read_at TEXT/.test(sql) && /CREATE TABLE IF NOT EXISTS board_archive/.test(sql),
+    "migration 0048: the archive and the read mark on messages, and board_archive");
+  const board = src("workers/api/src/board/routes.ts");
+  const pub = board.slice(board.indexOf("function publicPost"), board.indexOf("async function updatesFor"));
+  chk(pub.length > 0 && !/archiv/i.test(pub), "the public answer never reads the archive");
+  const inbox = src("workers/api/src/social/inbox.ts");
+  chk(/"relay", "desk"\] as const/.test(inbox) && /isOwner\(env, user\.id\) \? \{ desk: await unreadCount\(env\) \} : \{\}/.test(inbox), "the inbox's notice \"desk\", and `desk` in its count for the owner alone");
+  chk(/case "desk":/.test(src("src/assets/js/pages/inbox-page.js")) && /\/desk\/#\$\{encodeURIComponent\(n\.desk\)\}/.test(src("src/assets/js/pages/inbox-page.js")), "the inbox page says it and opens the thread on the desk");
+}
+
+/* ================================================================ E */
+console.log("\n## E. What's new and CHANGELOG.md");
+{
+  chk(!existsSync(join(ROOT, "src/changelog/release-77.md")) && /const NO_ENTRY = \[77\]/.test(src("scripts/check-changelog.mjs")), "no public entry for 77, by check-changelog's NO_ENTRY");
+  chk(/## Release 77\b/.test(src("CHANGELOG.md")), "CHANGELOG.md records release 77");
+}
+
+if (!BASE) {
+  console.log(`\n${pass} passed, ${fail} failed   (node only; set BASE_URL for the browser half)`);
+  process.exit(fail ? 1 : 0);
+}
+
+/* ================================================================ browser */
+const { chromium } = await import("./lib/gate-browser.mjs");
+const MSG_API = ((/data-messages-api="?([^"\s>]+)/.exec(deskHtml) || [])[1] || "").replace(/\/$/, "");
+const apiTag = ((site("settings/index.html") || "").match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0] || "";
+const API = ((/\bcontent=["']?([^"'\s>]+)/.exec(apiTag) || [])[1] || "").replace(/\/$/, "");
+if (!MSG_API) die("/desk/ names no account service (data-messages-api).");
+const browser = await chromium.launch();
+const errors = [];
+const DAY = 86400000;
+const iso = (ms) => new Date(Date.now() - ms).toISOString();
+
+/* A stand-in service that answers as the owner, and keeps what is sent. */
+function standIn() {
+  const s = {
+    sent: [],
+    messages: [
+      { id: "msgAAAAAAAA1", ref: "M-4821", topic: "problem", title: "The cursor jumps back after Space", status: "open", at: iso(2 * 3600000), updated: iso(2 * 3600000), fields: { what_happened: "The cursor jumps back after Space." }, posts: [], left: 5, handle: null, unread: true, archived: false, security: false },
+      { id: "msgBBBBBBBB2", ref: "M-4817", topic: "idea", title: "Dictation more slowly", status: "open", at: iso(5 * 3600000), updated: iso(5 * 3600000), fields: { idea: "Dictation more slowly." }, posts: [], left: 5, handle: null, unread: false, archived: false, security: false },
+    ],
+    posts: [
+      { n: 14, board: "ideas", title: "Dvorak lessons", summary: "Lessons for the Dvorak layout.", status: "planned", labels: ["lessons"], response: "", changelog: null, at: iso(21 * DAY), updated: iso(DAY), votes: 34, asks: 12, followers: 3, size: "medium", estimate: "2026-12", estimatePassed: false, message: null, archived: false, askMessages: [], updates: [{ at: iso(2 * DAY), status: "planned", body: null }] },
+      { n: 15, board: "problems", title: "Caret jumps in Zen mode", summary: "It jumps.", status: "building", labels: [], response: "", changelog: null, at: iso(9 * DAY), updated: iso(DAY), votes: 21, asks: 3, followers: 0, size: "small", estimate: "2026-01", estimatePassed: true, message: null, archived: false, askMessages: [], updates: [] },
+      { n: 16, board: "type", title: "More sea shanties", summary: "Shanties.", status: "review", labels: [], response: "", changelog: null, at: iso(40 * DAY), updated: iso(DAY), votes: 3, asks: 0, followers: 0, size: null, estimate: null, estimatePassed: false, message: null, archived: false, askMessages: [], updates: [] },
+    ],
+  };
+  const full = (p) => ({ ...p, plan: { size: p.size, notes: p.notes || "", estimate: p.estimate, estimatePassed: p.estimatePassed } });
+  s.handle = async (r) => {
+    const req = r.request();
+    const u = new URL(req.url());
+    const h = { "access-control-allow-origin": new URL(BASE).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
+    if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: h });
+    const body = req.postData() ? JSON.parse(req.postData()) : null;
+    const m = req.method(), p = u.pathname;
+    s.sent.push(`${m} ${p}`);
+    const ok = (b) => r.fulfill({ status: 200, contentType: "application/json", headers: h, body: JSON.stringify(b) });
+    const no = () => r.fulfill({ status: 404, contentType: "application/json", headers: h, body: '{"error":"not_found","message":"No such endpoint."}' });
+    let x;
+    if (p === "/auth/me") return ok({ user: { id: "owner-1", handle: "Owner-001" } });
+    if (p === "/desk/count") return ok({ unread: s.messages.filter((q) => q.unread && !q.archived).length, open: 2 });
+    if (p === "/desk/messages") {
+      const st = u.searchParams.get("status") || "active";
+      const list = s.messages.filter((q) => (st === "archived" ? q.archived : !q.archived && (st === "active" ? q.status !== "closed" : st === "all" || q.status === st)));
+      const counts = { open: 0, answered: 0, closed: 0, archived: 0 };
+      for (const q of s.messages) counts[q.archived ? "archived" : q.status]++;
+      return ok({ messages: list, counts });
+    }
+    if ((x = /^\/desk\/messages\/([^/]+)(\/archive)?$/.exec(p))) {
+      const q = s.messages.find((y) => y.id === x[1]);
+      if (!q) return no();
+      if (x[2]) q.archived = m === "POST";
+      else q.unread = false;
+      return ok({ message: q });
+    }
+    if (p === "/desk/board") return ok({ posts: s.posts.map((q) => ({ ...q, summary: undefined })) });
+    if ((x = /^\/desk\/board\/(\d+)(\/[a-z]+)?$/.exec(p))) {
+      const q = s.posts.find((y) => y.n === Number(x[1]));
+      if (!q) return r.fulfill({ status: 404, contentType: "application/json", headers: h, body: '{"error":"no_post","message":"That post is not on the board."}' });
+      if (!x[2] && m === "DELETE") { s.posts = s.posts.filter((y) => y !== q); return ok({ ok: true }); }
+      if (!x[2] && m === "PUT") Object.assign(q, body);
+      if (x[2] === "/archive") q.archived = m === "POST";
+      if (x[2] === "/updates") q.updates.unshift({ at: new Date().toISOString(), status: null, body: body.text });
+      if (x[2] === "/plan") Object.assign(q, { size: body.size, notes: body.notes, estimate: body.estimate });
+      return ok({ post: full(q) });
+    }
+    if (p === "/inbox/count") return ok({ unseen: 0, groups: 0, ...(s.desk != null ? { desk: s.desk } : {}) });
+    return no();
+  };
+  return s;
+}
+
+const onDesk = async (p, hash = "") => {
+  await p.goto(BASE + "/desk/" + hash, { waitUntil: "load" });
+  await p.waitForFunction(() => !document.getElementById("desk-cols").hidden, null, { timeout: 10000 });
+};
+const box = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+
+try {
+  /* ---------------------------------------------------------------- L */
+  console.log("\n## L. On a computer: three columns, a message, the archive");
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(`desk: ${String(e).slice(0, 200)}`));
+  const s = standIn();
+  await p.route(`${MSG_API}/**`, s.handle);
+  await onDesk(p);
+  await p.waitForFunction(() => document.querySelectorAll("#desk-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
+  const [a, b, c] = [await box(p, "#desk-places"), await box(p, "#desk-list-pane"), await box(p, "#desk-item-pane")];
+  chk(a.x < b.x && b.x < c.x && Math.abs(a.y - b.y) < 4 && Math.abs(b.y - c.y) < 20 && c.w > 400, "the places, the list and the open item side by side", JSON.stringify([a, b, c]));
+  chk(await p.isVisible("#desk-empty"), "with nothing open yet, the right column says to choose");
+  chk(await p.$eval('#desk-list a.desk-row[href="#msgAAAAAAAA1"]', (e) => e.classList.contains("desk-row--new")), "a message not yet opened shows as new");
+  await p.click('#desk-list a.desk-row[href="#msgAAAAAAAA1"]');
+  await p.waitForFunction(() => document.getElementById("desk-thread").dataset.id === "msgAAAAAAAA1" && !document.getElementById("desk-thread").hidden, null, { timeout: 8000 });
+  chk(await p.isVisible("#desk-list-pane") && await p.isVisible("#desk-thread"), "a message opens on the right, with the list still beside it");
+  await p.waitForFunction(() => !document.querySelector('#desk-list a.desk-row[href="#msgAAAAAAAA1"]').classList.contains("desk-row--new"), null, { timeout: 5000 }).catch(() => {});
+  chk(!(await p.$eval('#desk-list a.desk-row[href="#msgAAAAAAAA1"]', (e) => e.classList.contains("desk-row--new"))), "and reads as opened");
+  chk(await p.isVisible("#desk-archive-btn") && (await p.textContent("#desk-archive-btn")).trim() === "Archive", "Archive is an action on the thread");
+  await p.click("#desk-archive-btn");
+  await p.waitForFunction(() => !document.querySelector('#desk-list a.desk-row[href="#msgAAAAAAAA1"]'), null, { timeout: 5000 }).catch(() => {});
+  chk(s.sent.includes("POST /desk/messages/msgAAAAAAAA1/archive") && !(await p.$('#desk-list a.desk-row[href="#msgAAAAAAAA1"]')), "Archive takes it out of Open");
+  await p.click('#desk-status-chips [data-status="archived"]');
+  await p.waitForFunction(() => !!document.querySelector('#desk-list a.desk-row[href="#msgAAAAAAAA1"]'), null, { timeout: 5000 }).catch(() => {});
+  chk(!!(await p.$('#desk-list a.desk-row[href="#msgAAAAAAAA1"]')), "and into Archived");
+  await p.click("#desk-more-open");
+  await p.waitForSelector("#desk-more[open]", { timeout: 5000 });
+  chk((await p.textContent("#desk-archive")).trim() === "Unarchive", "the ⋯ sheet offers Unarchive");
+  await p.click("#desk-archive");
+  await p.click('#desk-status-chips [data-status="open"]');
+  await p.waitForFunction(() => !!document.querySelector('#desk-list a.desk-row[href="#msgAAAAAAAA1"]'), null, { timeout: 5000 }).catch(() => {});
+  chk(s.sent.includes("DELETE /desk/messages/msgAAAAAAAA1/archive") && !!(await p.$('#desk-list a.desk-row[href="#msgAAAAAAAA1"]')), "Unarchive puts it back in Open");
+
+  /* ---------------------------------------------------------------- P */
+  console.log("\n## P. A post's page: sections, figures, one Save, hints");
+  await p.goto(BASE + "/desk/#post=14", { waitUntil: "load" });
+  await p.waitForFunction(() => document.getElementById("desk-post-view").dataset.n === "14" && !document.getElementById("desk-post-view").hidden, null, { timeout: 8000 });
+  const titles = await p.$$eval("#desk-post-form .desk-block:not([hidden]) .desk-block__title", (hs) => hs.map((h) => h.textContent.trim()));
+  chk(titles.join("|") === "The post|Your response|Priorities|Linked messages|History", "the sections, in order", titles.join("|"));
+  const figs = await p.$$eval("#desk-figures > div", (ds) => ds.map((d) => `${d.querySelector("dt").textContent}: ${d.querySelector("dd").textContent}`));
+  chk(figs[0] === "Votes: 34" && figs[1] === "Asks: 12" && figs[2] === "Age: 3 weeks" && /^Estimate: December 2026$/.test(figs[3]), "the four figures at the top", figs.join(" | "));
+  chk(await p.isVisible("#desk-post-open") && (await p.getAttribute("#desk-post-open", "href")) === "/board/14/", "Open on the board, a link under the title");
+  const hist = await p.$$eval("#desk-history li", (ls) => ls.map((l) => l.textContent));
+  chk(hist.length === 2 && /Status: Planned/.test(hist[0]) && /Published/.test(hist[1]), "History, newest first, at the end", hist.join(" | "));
+  chk(await p.isDisabled("#desk-post-save") && (await p.textContent("#desk-unsaved")) === "Everything is saved.", "Save is off, and the bar says everything is saved");
+  await p.fill("#desk-post-title", "Dvorak lessons, all of them");
+  await p.fill("#desk-update-text", "The home row is done.");
+  chk((await p.textContent("#desk-unsaved")) === "2 changes, not saved." && !(await p.isDisabled("#desk-post-save")), "two changes: the bar counts them", await p.textContent("#desk-unsaved"));
+  await p.selectOption("#desk-post-status", "not_planned");
+  const before = s.sent.length;
+  await p.click("#desk-post-save");
+  const err = await p.evaluate(() => {
+    const r = document.getElementById("desk-post-response");
+    const h = document.getElementById(r.getAttribute("aria-describedby"));
+    return { invalid: r.getAttribute("aria-invalid"), hint: h.textContent, error: h.classList.contains("desk-hint--error"), focus: document.activeElement === r };
+  });
+  chk(err.invalid === "true" && err.error && /^Not planned needs a reason\. Write one here\.$/.test(err.hint) && err.focus, "Not planned with no response: the hint turns into the error in place", JSON.stringify(err));
+  chk(s.sent.length === before, "and nothing is sent");
+  await p.fill("#desk-post-response", "Another layout is not planned this year.");
+  const restored = await p.$eval("#desk-post-response-hint", (h) => h.textContent);
+  chk(restored === "Not planned needs one: it is the reason.", "writing a response puts the hint back", restored);
+  await p.click("#desk-post-save");
+  await p.waitForFunction(() => document.getElementById("desk-status").textContent === "Saved.", null, { timeout: 8000 }).catch(() => {});
+  const sentNow = s.sent.slice(before);
+  chk(sentNow.filter((x) => x === "PUT /desk/board/14").length === 1 && sentNow.includes("POST /desk/board/14/updates") && !sentNow.includes("PUT /desk/board/14/plan"),
+    "one Save sends the post and the update, and nothing unchanged", sentNow.join(", "));
+  chk((await p.textContent("#desk-unsaved")) === "Everything is saved." && /The home row is done\./.test(await p.textContent("#desk-history")), "then the bar is saved, and the update is in History");
+  await p.fill("#desk-plan-notes", "Ask the class.");
+  await p.click("#desk-discard");
+  await p.waitForFunction(() => document.getElementById("desk-unsaved").textContent === "Everything is saved.", null, { timeout: 5000 }).catch(() => {});
+  chk((await p.inputValue("#desk-plan-notes")) === "", "Discard puts back what was loaded");
+
+  /* ---------------------------------------------------------------- T */
+  console.log("\n## T. The post's ⋯ sheet, and Take it down");
+  await p.click("#desk-more-open");
+  await p.waitForSelector("#desk-post-more[open]", { timeout: 5000 });
+  const sheet = await p.$$eval("#desk-post-more .glist__row", (rs) => rs.map((r) => ({ t: r.textContent.trim(), color: getComputedStyle(r).color })));
+  const ink = await p.$eval("#desk-post-archive", (r) => getComputedStyle(r).color);
+  chk(sheet.map((x) => x.t).join("|") === "Archive|Merge into another post|Take it down", "Archive, Merge, then Take it down last", sheet.map((x) => x.t).join("|"));
+  chk(sheet[2] && sheet[2].color !== ink && /^rgb\((1[5-9]\d|2\d\d), ?\d{1,2}, ?\d{1,2}\)$|^rgb\((2[0-5]\d), ?1[0-5]\d, ?1[0-5]\d\)$/.test(sheet[2].color), "in red", sheet[2] && sheet[2].color);
+  await p.click("#desk-post-delete");
+  await p.waitForSelector("#confirm-modal[open]", { timeout: 5000 });
+  const armed = await p.evaluate(() => document.querySelector("#confirm-modal [data-ok]").getAttribute("aria-disabled"));
+  chk(armed === "true" && /Take down "Dvorak lessons, all of them"\?/.test(await p.textContent("#confirm-modal")), "Take it down asks for the typed word first", armed);
+  await p.fill("#confirm-modal-typed", "Delete");
+  await p.click("#confirm-modal [data-ok]", { force: true });
+  chk(!s.sent.includes("DELETE /desk/board/14"), "a near miss does nothing");
+  await p.fill("#confirm-modal-typed", "delete");
+  await p.click("#confirm-modal [data-ok]");
+  await p.waitForFunction(() => location.hash === "#board", null, { timeout: 8000 }).catch(() => {});
+  chk(s.sent.includes("DELETE /desk/board/14") && new URL(p.url()).hash === "#board", "the word typed, the post is taken down");
+
+  /* ---------------------------------------------------------------- S */
+  console.log("\n## S. The board: chips, the figure first, Late, the archive");
+  await p.waitForFunction(() => document.querySelectorAll("#desk-board-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
+  await p.click('#desk-board-sort [data-sort="votes"]');
+  const rowsV = await p.$$eval("#desk-board-list a.desk-row", (as) => as.map((a) => ({ lead: a.querySelector(".desk-row__lead").firstChild.textContent, late: !!a.querySelector(".desk-pill--late"), t: a.querySelector(".desk-row__title").textContent })));
+  chk(rowsV.length === 2 && rowsV[0].lead === "21" && rowsV[1].lead === "under 10", "sorted by Votes, each row leads with its votes, under 10 as \"under 10\"", JSON.stringify(rowsV));
+  chk(rowsV[0].late && !rowsV[1].late, "a post past its estimate is marked Late");
+  chk((await p.getAttribute('#desk-board-sort [data-sort="votes"]', "aria-pressed")) === "true", "the chip pressed says which sort");
+  await p.click('#desk-board-list a.desk-row[href="#post=16"]');
+  await p.waitForFunction(() => document.getElementById("desk-post-view").dataset.n === "16", null, { timeout: 8000 });
+  await p.click("#desk-more-open");
+  await p.waitForSelector("#desk-post-more[open]", { timeout: 5000 });
+  await p.click("#desk-post-archive");
+  await p.waitForFunction(() => !document.querySelector('#desk-board-list a.desk-row[href="#post=16"]'), null, { timeout: 5000 }).catch(() => {});
+  chk(s.sent.includes("POST /desk/board/16/archive") && !(await p.$('#desk-board-list a.desk-row[href="#post=16"]')), "Archive takes a post out of the desk's list");
+  await p.click('#desk-board-show [data-show="archived"]');
+  chk(!!(await p.$('#desk-board-list a.desk-row[href="#post=16"]')), "and into Archived");
+  chk(!s.sent.some((x) => /^(PUT|POST|DELETE) \/board\//.test(x)), "nothing is sent to the public board");
+
+  /* ---------------------------------------------------------------- W */
+  console.log("\n## W. Write a post, with its card");
+  await p.click('.desk-place[data-place="new"]');
+  await p.waitForFunction(() => !document.getElementById("desk-preview").hidden, null, { timeout: 5000 });
+  await p.fill("#desk-post-title", "A speed graph for each lesson");
+  await p.fill("#desk-post-summary", "See how fast you typed each stage.");
+  const card = await p.evaluate(() => ({ t: document.getElementById("desk-card-title").textContent, s: document.getElementById("desk-card-summary").textContent, st: document.getElementById("desk-card-status").textContent }));
+  chk(card.t === "A speed graph for each lesson" && card.s === "See how fast you typed each stage." && card.st === "Planned", "the board's card shows the post as it is typed", JSON.stringify(card));
+  chk((await p.textContent("#desk-post-save")) === "Publish" && (await p.textContent("#desk-unsaved")) === "Not published.", "the bar says Not published, with Publish");
+  await ctx.close();
+
+  /* ---------------------------------------------------------------- M */
+  console.log("\n## M. On a phone: one screen at a time, chips on one line");
+  const pc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true });
+  const q = await pc.newPage();
+  q.on("pageerror", (e) => errors.push(`phone: ${String(e).slice(0, 200)}`));
+  const s2 = standIn();
+  await q.route(`${MSG_API}/**`, s2.handle);
+  await onDesk(q);
+  await q.waitForFunction(() => document.querySelectorAll("#desk-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
+  const lineOf = (sel) => q.$$eval(`${sel} > *`, (cs) => [...new Set(cs.map((c) => Math.round(c.getBoundingClientRect().top)))].length);
+  chk(await q.isVisible("#desk-list-pane") && !(await q.isVisible("#desk-item-pane")), "the list alone");
+  chk((await lineOf("#desk-status-chips")) === 1 && (await lineOf("#desk-list-view .desk-chiprow")) === 1, "the status chips and Kind are one line");
+  const wide = await q.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
+  chk(wide.doc <= wide.win, "the page never scrolls sideways", JSON.stringify(wide));
+  const rowH = await q.$$eval("#desk-list a.desk-row", (as) => Math.min(...as.map((a) => a.getBoundingClientRect().height)));
+  const font = await q.$eval("#desk-list .desk-row__title", (e) => parseFloat(getComputedStyle(e).fontSize));
+  chk(rowH >= 44 && font >= 16, "rows at least 44 px, text 16 px", `${rowH} ${font}`);
+  await q.click('#desk-list a.desk-row[href="#msgBBBBBBBB2"]');
+  await q.waitForFunction(() => document.getElementById("desk-thread").dataset.id === "msgBBBBBBBB2" && !document.getElementById("desk-thread").hidden, null, { timeout: 8000 });
+  chk(!(await q.isVisible("#desk-list-pane")) && await q.isVisible("#desk-back"), "then the message alone, with a way back");
+  await q.click("#desk-back");
+  await q.waitForFunction(() => document.querySelector(".desk-page").dataset.screen === "list", null, { timeout: 5000 }).catch(() => {});
+  chk(await q.isVisible("#desk-list-pane"), "and back to the list");
+  await q.goto(BASE + "/desk/#board", { waitUntil: "load" });
+  await q.waitForFunction(() => !document.getElementById("desk-board-sort-row").hidden, null, { timeout: 8000 });
+  chk((await lineOf("#desk-board-sort")) === 1, "the board's five sort chips are one line at 390 px");
+  const sortRow = await q.$eval("#desk-board-sort-row", (e) => ({ sw: e.scrollWidth, cw: e.clientWidth, ox: getComputedStyle(e).overflowX }));
+  chk(sortRow.ox === "auto", "and the row scrolls inside itself where they do not fit", JSON.stringify(sortRow));
+  const wide2 = await q.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  chk(wide2, "the page still never scrolls sideways");
+  await q.goto(BASE + "/desk/#post=14", { waitUntil: "load" });
+  await q.waitForFunction(() => document.getElementById("desk-post-view").dataset.n === "14", null, { timeout: 8000 });
+  const bar = await box(q, "#desk-savebar");
+  chk(bar.y + bar.h <= 844 && bar.y > 400, "the Save bar stays at the foot, clear of the tab bar", JSON.stringify(bar));
+  await pc.close();
+
+  /* ---------------------------------------------------------------- R */
+  if (API) {
+    console.log("\n## R. Accounts on: the Desk row under You, for the owner alone");
+    for (const [desk, want] of [[3, true], [null, false]]) {
+      const rc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      await rc.addInitScript(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "owner-1", handle: "Owner-001" }, expiresAt: new Date(Date.now() + 86400000).toISOString(), lastVerifiedAt: new Date().toISOString() })));
+      const r = await rc.newPage();
+      const s3 = standIn();
+      s3.desk = desk;
+      await r.route(`${API}/**`, s3.handle);
+      await r.goto(BASE + "/menu/you/", { waitUntil: "load" });
+      await r.waitForFunction(() => !!document.querySelector('[data-desk-row] a[href="/desk/"]'), null, { timeout: want ? 8000 : 2500 }).catch(() => {});
+      const row = await r.evaluate(() => {
+        const a = document.querySelector('.section-page [data-desk-row] a[href="/desk/"]');
+        const prev = a && a.closest("li").previousElementSibling;
+        return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), after: prev && prev.querySelector('a[href="/you/messages/"]') ? "messages" : "" } : null;
+      });
+      if (want) chk(!!row && /^Desk 3 new$/.test(row.text) && row.after === "messages", "the owner sees a Desk row after Messages, with its count", JSON.stringify(row));
+      else chk(!row, "an account that is not the owner sees none", JSON.stringify(row));
+      await rc.close();
+    }
+  }
+} finally {
+  await browser.close();
+}
+
+chk(!errors.length, "no page errors", errors.join(" | "));
+console.log(`\n${pass} passed, ${fail} failed   (accounts ${API ? "ON" : "OFF"} build)`);
+process.exit(fail ? 1 : 0);

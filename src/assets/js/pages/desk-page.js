@@ -1,123 +1,99 @@
-/* The owner's desk, /desk/ (release 46; plans/boards.md, 46.5 A).
+/* The owner's desk, /desk/ (release 46; plans/boards.md, 46.5 A), designed
+   again in release 77 (plans/boards.md, "Release 77, the desk designed
+   again", D.1 A to D.7 A and the owner's notes).
 
    Asks the account service for the messages (GET /desk/messages), which
    answers only the account in OWNER_ACCOUNT and 404 to anyone else. So
-   the page first asks, then: the list, newest first, with Filters (status
-   and kind); or, signed in with another account, that account's number,
-   which is what OWNER_ACCOUNT holds; or, signed out, the account
-   service's own sign-in, which comes back here.
+   the page first asks, then: the desk; or, signed in with another
+   account, that account's number, which is what OWNER_ACCOUNT holds; or,
+   signed out, the account service's own sign-in, which comes back here.
 
-   A message opens in place (#<id>): what the sender wrote, labeled as
-   the form labeled it, a signed-in sender's handle, the thread, the
-   reply box while the thread has room, Publish for a review or a note
-   whose sender allowed it, and More: Close the thread, Mark as about
-   security or privacy, and Delete. The sender's words are shown with
-   textContent only.
-
-   The board (release 47; plans/boards.md, "Release 47"), by the address:
-     #board            every post, newest first, and Write a post;
-     #publish=<id>     a post from that message: my words, or the
-                       sender's when they ticked the box; never for a
-                       message about security or privacy;
-     #new              a post of my own;
-     #post=<n>         a post to edit, with its dated updates, Open on the
-                       board, and Take it down.
-   A message's thread says which post was made from it. The service holds
-   every rule (workers/api/src/board/routes.ts); this only asks. */
+   The shape (D.1 A): three columns on a computer, the places, the list
+   and the open item; on a phone one screen at a time, which the root's
+   data-screen says ("list" or "item"), and the CSS shows. By the address:
+     (none)            the messages, by status chip and Kind;
+     #<id>             a message's thread: read, reply, Publish to board,
+                       publish a review or a note, Archive, and the ⋯
+                       sheet (Close, Archive, Mark as about security or
+                       privacy, Delete);
+     #board            the posts, Current or Archived, sorted by a chip;
+     #publish=<id>     a post from that message, in my words or the
+                       sender's when they ticked the box;
+     #new              Write a post, with the board's card as it is typed;
+     #post=<n>         a post's page in sections, with its four figures,
+                       one Save at the foot, and the ⋯ sheet (Archive,
+                       Merge, Take it down).
+   The sender's words are shown with textContent only. The service holds
+   every rule (workers/api/src/messages/routes.ts and board/routes.ts);
+   this only asks. */
 
 import * as msgs from "../messages/api.js";
 import { TOPICS, DESK_STATUS, shownFields } from "../messages/fields.js";
 import { entryBox, fieldsBox } from "../messages/view.js";
-import { BOARDS, STATUSES, BOARD_OF_TOPIC, MAX_LABELS, SIZES, senderWords, estimateFor, estimateLine } from "../board/fields.js";
+import { BOARDS, STATUSES, BOARD_OF_TOPIC, MAX_LABELS, SIZES, COUNT_FLOOR, senderWords, estimateFor, estimateLine } from "../board/fields.js";
 import { confirmModal } from "../util/modal.js";
-import { icon } from "../util/icons.js";
 
 const root = document.querySelector("[data-desk]");
 if (root) mount();
 
 function mount() {
   const $ = (id) => document.getElementById(id);
-  const title = $("desk-title"), back = $("desk-back"), moreOpen = $("desk-more-open");
-  const out = $("desk-out"), other = $("desk-other"), listView = $("desk-list-view"), threadView = $("desk-thread");
-  const boardView = $("desk-board-view"), postView = $("desk-post-view");
-  const list = $("desk-list"), showing = $("desk-showing"), status = $("desk-status");
-  const meta = $("desk-meta"), entries = $("desk-entries");
-  const publishRow = $("desk-publish-row"), publishBtn = $("desk-publish"), publishNote = $("desk-publish-note");
-  const replyForm = $("desk-reply"), replyText = $("desk-reply-text"), left = $("desk-left");
-  const filter = $("desk-filter"), more = $("desk-more"), securityBtn = $("desk-security");
-  const boardLine = $("desk-board-line"), boardRow = $("desk-board-row"), boardPublish = $("desk-board-publish");
-  const boardList = $("desk-board-list");
-  const postFrom = $("desk-post-from"), postForm = $("desk-post-form"), postSave = $("desk-post-save");
-  const pBoard = $("desk-post-board"), pTitle = $("desk-post-title"), pSummary = $("desk-post-summary");
-  const pWordsRow = $("desk-post-words-row"), pWords = $("desk-post-words"), pStatus = $("desk-post-status");
-  const pResponse = $("desk-post-response"), pChangelogRow = $("desk-post-changelog-row"), pChangelog = $("desk-post-changelog");
-  const updateForm = $("desk-update"), updateText = $("desk-update-text");
-  const postActions = $("desk-post-actions"), postOpen = $("desk-post-open"), postDelete = $("desk-post-delete");
-  const people = $("desk-post-people"), tally = $("desk-post-tally"), askList = $("desk-post-asks");
-  const askForm = $("desk-ask-form"), askRef = $("desk-ask-ref"), mergeForm = $("desk-merge-form"), mergeInto = $("desk-merge-into");
-  const sortRow = $("desk-board-sort-row"), sortSel = $("desk-board-sort");
-  const planForm = $("desk-plan-form"), planDue = $("desk-plan-due"), planEstimate = $("desk-plan-estimate");
-  const planSize = $("desk-plan-size"), planNotes = $("desk-plan-notes");
-  const labelBoxes = () => [...postForm.querySelectorAll('input[name="desk-post-label"]')];
-  const say = (m) => { status.textContent = m || ""; };
-  let current = null;
-  /* The post on screen: { n } to edit, or { message, words } to publish. */
-  let editing = null;
+  const say = (m) => { $("desk-status").textContent = m || ""; };
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  const out = $("desk-out"), other = $("desk-other"), cols = $("desk-cols");
+  const listView = $("desk-list-view"), boardView = $("desk-board-view");
+  const threadView = $("desk-thread"), postView = $("desk-post-view"), empty = $("desk-empty");
+  const itemHead = $("desk-item-head"), itemTitle = $("desk-item-title"), back = $("desk-back"), moreOpen = $("desk-more-open");
+  const list = $("desk-list"), showing = $("desk-showing"), boardList = $("desk-board-list");
+  const filter = $("desk-filter"), more = $("desk-more"), postMore = $("desk-post-more"), mergeSheet = $("desk-merge");
 
   for (const a of root.querySelectorAll("[data-desk-signin]")) {
     a.href = `${msgs.apiBase()}/auth/login?provider=${a.dataset.deskSignin}&redirect=${encodeURIComponent("/desk/")}`;
   }
 
-  const sections = [out, other, listView, threadView, boardView, postView];
-  const only = (s) => { for (const x of sections) x.hidden = x !== s; };
-  /* The title's way back: to the list (""), or to an address. */
-  const backTo = (label, hash) => {
-    back.hidden = false;
-    back.querySelector("span").textContent = label;
-    back.dataset.to = hash;
-    back.href = hash || "#";
-  };
+  /* ---- the frame ---- */
 
-  const pick = (name) => (filter.querySelector(`input[name="${name}"]:checked`) || {}).value || "all";
-  const describe = () => {
-    const st = pick("desk-status"), tp = pick("desk-topic");
-    const kind = tp === "all" ? "Every kind" : filter.querySelector(`input[name="desk-topic"][value="${tp}"]`).closest("label").textContent.trim();
-    const sts = filter.querySelector(`input[name="desk-status"][value="${st}"]`).closest("label").textContent.trim();
-    return `${kind}. ${sts}, newest first.`;
+  /* Which gate shows: the sign-in, another account's number, or the desk. */
+  const gate = (which) => {
+    out.hidden = which !== out;
+    other.hidden = which !== other;
+    cols.hidden = which !== cols;
+    if (which !== cols) listView.hidden = boardView.hidden = true;
   };
-
-  function row(href, titleText, subText, value) {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.className = "glist__row";
-    a.href = href;
-    const label = document.createElement("span");
-    label.className = "glist__label";
-    const t = document.createElement("span");
-    t.className = "msg-row__title";
-    t.textContent = titleText;
-    const sub = document.createElement("span");
-    sub.className = "glist__sub";
-    sub.textContent = subText;
-    label.append(t, sub);
-    const v = document.createElement("span");
-    v.className = "glist__value";
-    v.textContent = value;
-    const ch = document.createElement("span");
-    ch.className = "glist__chevron";
-    ch.setAttribute("aria-hidden", "true");
-    ch.innerHTML = icon("chevron-right");
-    a.append(label, v, ch);
-    li.append(a);
-    return li;
+  /* The place (Messages, Board or Write a post), and which screen a
+     phone shows. */
+  function frame(place, screen) {
+    gate(cols);
+    root.dataset.place = place;
+    root.dataset.screen = screen;
+    listView.hidden = place !== "messages";
+    boardView.hidden = place === "messages";
+    for (const a of root.querySelectorAll(".desk-place")) {
+      if (a.dataset.place === place) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
   }
-  const messageRow = (m) => row("#" + m.id, m.title || "Message",
-    [(TOPICS[m.topic] || {}).name || "Message", m.ref, msgs.dateText(m.updated), m.handle].filter(Boolean).join(", "), DESK_STATUS[m.status] || "");
-  const nothing = (ul) => {
-    const li = document.createElement("li");
-    li.className = "glist__row";
-    li.textContent = "Nothing here.";
-    ul.append(li);
+  /* The open item: none, the thread or the post. */
+  function item(which, titleText, backLabel, backHash) {
+    threadView.hidden = which !== threadView;
+    postView.hidden = which !== postView;
+    empty.hidden = !!which;
+    itemHead.hidden = !which;
+    itemTitle.textContent = titleText || "";
+    back.querySelector("span").textContent = backLabel || "Messages";
+    back.href = backHash || "#";
+    moreOpen.hidden = true;
+    moreOpen.removeAttribute("data-opens");
+  }
+  const showMore = (sheetId, label) => {
+    moreOpen.hidden = false;
+    moreOpen.dataset.opens = sheetId;
+    moreOpen.setAttribute("aria-label", label);
   };
 
   /* Who is asking, when the desk said no. */
@@ -126,33 +102,124 @@ function mount() {
       const me = await msgs.whoAmI();
       const id = me && me.user && me.user.id;
       other.textContent = id ? `This account cannot open the desk. Its number is ${id}.` : "This account cannot open the desk.";
-      only(other);
+      gate(other);
     } catch {
-      only(out);
+      gate(out);
     }
   }
   /* A failure: the desk's 404 means this is not the owner. */
-  const failed = (e) => (e.status === 404 && e.code === "not_found" ? whoIsHere() : (only(null), say(e.message)));
+  const failed = (e) => (e.status === 404 && e.code === "not_found" ? whoIsHere() : say(e.message));
 
-  async function showList() {
-    current = null;
-    editing = null;
-    title.textContent = "Desk";
-    back.hidden = true;
-    moreOpen.hidden = true;
-    say("");
-    try {
-      const r = await msgs.deskList(pick("desk-topic"), pick("desk-status"));
-      only(listView);
-      showing.textContent = describe();
-      list.textContent = "";
-      for (const m of r.messages) list.append(messageRow(m));
-      if (!r.messages.length) nothing(list);
-    } catch (e) {
-      if (e.status === 404) return whoIsHere();
-      only(null);
-      say(e.message);
+  /* A row of a list: an optional leading figure, the title (bold while
+     new), a line under it, and the status at the end. */
+  function row(href, o) {
+    const li = el("li");
+    const a = el("a", "desk-row" + (o.unread ? " desk-row--new" : ""));
+    a.href = href;
+    if (o.current) a.setAttribute("aria-current", "true");
+    if (o.lead != null) {
+      const lead = el("span", "desk-row__lead", o.lead);
+      if (o.leadSr) lead.append(el("span", "visually-hidden", ` ${o.leadSr}`));
+      a.append(lead);
+    } else {
+      const dot = el("span", "desk-row__dot");
+      dot.setAttribute("aria-hidden", "true");
+      a.append(dot);
     }
+    const main = el("span", "desk-row__main");
+    const t = el("span", "desk-row__title", o.title);
+    if (o.unread) t.append(el("span", "visually-hidden", ", new"));
+    main.append(t, el("span", "desk-row__sub", o.sub));
+    a.append(main);
+    const end = el("span", "desk-row__end");
+    if (o.late) end.append(el("span", "desk-pill desk-pill--late", "Late"));
+    if (o.status) end.append(el("span", "desk-pill", o.status));
+    if (o.age) end.append(el("span", "desk-row__age", o.age));
+    a.append(end);
+    li.append(a);
+    return li;
+  }
+  const nothing = (ul, text) => { ul.append(el("li", "desk-rows__none", text || "Nothing here.")); };
+
+  /* "2 h", "5 d", "3 w", "4 mo": how long ago, short. */
+  function ago(iso) {
+    const ms = Date.now() - Date.parse(iso);
+    if (!Number.isFinite(ms)) return "";
+    const h = Math.max(0, Math.floor(ms / 3600000));
+    if (h < 1) return "now";
+    if (h < 24) return `${h} h`;
+    const d = Math.floor(h / 24);
+    if (d < 14) return `${d} d`;
+    if (d < 60) return `${Math.floor(d / 7)} w`;
+    return `${Math.floor(d / 30)} mo`;
+  }
+  /* "3 weeks", in words, for a post's Age. */
+  function ageWords(iso) {
+    const d = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000));
+    const n = (v, one) => `${v} ${one}${v === 1 ? "" : "s"}`;
+    if (d < 14) return n(d, "day");
+    if (d < 60) return n(Math.floor(d / 7), "week");
+    if (d < 730) return n(Math.floor(d / 30), "month");
+    return n(Math.floor(d / 365), "year");
+  }
+  /* The board's floor (D.4 A): under 10 is "under 10", as on the board. */
+  const floor = (v) => (Number.isInteger(v) && v >= COUNT_FLOOR ? v.toLocaleString("en-US") : "under 10");
+  const monthName = (est) => {
+    const [y, m] = String(est).split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  };
+
+  /* ---- the messages ---- */
+
+  const statusChips = $("desk-status-chips");
+  let status = "open";
+  let current = null;
+  const topic = () => (filter.querySelector('input[name="desk-topic"]:checked') || {}).value || "all";
+  const topicName = () => {
+    const r = filter.querySelector('input[name="desk-topic"]:checked');
+    return r ? r.closest("label").textContent.trim() : "Every kind";
+  };
+
+  async function loadMessages() {
+    const r = await msgs.deskList(topic(), status);
+    $("desk-kind-name").textContent = topicName();
+    for (const b of statusChips.querySelectorAll("[data-status]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.status === status));
+      const n = r.counts ? r.counts[b.dataset.status] : null;
+      b.querySelector("[data-n]").textContent = Number.isInteger(n) && n > 0 ? String(n) : "";
+    }
+    const name = statusChips.querySelector(`[data-status="${status}"] span`).textContent;
+    showing.textContent = `${topicName()}. ${name}, newest first.`;
+    list.textContent = "";
+    for (const m of r.messages) {
+      list.append(row("#" + m.id, {
+        title: m.title || "Message",
+        sub: [(TOPICS[m.topic] || {}).name || "Message", m.ref, m.handle].filter(Boolean).join(", "),
+        status: status === "archived" ? DESK_STATUS[m.status] || "" : "",
+        age: ago(m.updated),
+        unread: !!m.unread,
+        current: current && current.id === m.id,
+      }));
+    }
+    if (!r.messages.length) nothing(list);
+    refreshCount();
+  }
+
+  /* The places' counts: the new messages, and the posts. */
+  async function refreshCount() {
+    try {
+      const c = await msgs.deskCount();
+      $("desk-count-messages").textContent = c.unread > 0 ? `${c.unread} new` : "";
+    } catch { $("desk-count-messages").textContent = ""; }
+  }
+
+  async function showList(keepItem) {
+    try {
+      if (!keepItem) { current = null; editing = null; item(null); }
+      /* The list shows once it is loaded, so it is never seen empty. */
+      await loadMessages();
+      frame("messages", "list");
+    } catch (e) { failed(e); }
   }
 
   function render(m) {
@@ -161,396 +228,118 @@ function mount() {
     /* Which message the thread shows: a change of address keeps the last
        one on screen until the next arrives (check-messages waits for it). */
     threadView.dataset.id = m.id || "";
-    title.textContent = (TOPICS[m.topic] || {}).name || "Message";
-    backTo("Desk", "");
-    moreOpen.hidden = false;
-    only(threadView);
-    meta.textContent = [`${m.ref}, sent ${msgs.dateText(m.at)}. ${DESK_STATUS[m.status] || ""}.`, m.handle ? `From ${m.handle}.` : "Sent signed out."].join(" ");
+    item(threadView, `${m.ref}, ${(TOPICS[m.topic] || {}).name || "Message"}`, "Messages", "#");
+    showMore("desk-more", "More: close, archive, mark as about security, delete");
+    $("desk-meta").textContent = [`Sent ${msgs.dateText(m.at)}. ${DESK_STATUS[m.status] || ""}${m.archived ? ", archived" : ""}.`, m.handle ? `From ${m.handle}.` : "Sent signed out."].join(" ");
+    const entries = $("desk-entries");
     entries.textContent = "";
     entries.append(fieldsBox(shownFields(m.topic, m.fields)));
     for (const p of m.posts || []) entries.append(entryBox(`${p.by === "owner" ? "Your reply" : "Their answer"}, ${msgs.dateText(p.at)}`, p.body, p.by === "owner"));
-    publishRow.hidden = !m.canPublish;
-    publishBtn.textContent = m.published ? "Take it down" : m.topic === "review" ? "Publish on the reviews page" : "Publish on the thanks wall";
+    const publishBtn = $("desk-publish"), publishNote = $("desk-publish-note");
+    publishBtn.hidden = !m.canPublish;
+    publishBtn.textContent = m.published ? "Take it off the page" : m.topic === "review" ? "Publish on the reviews page" : "Publish on the thanks wall";
     publishNote.hidden = !m.canPublish;
     publishNote.textContent = m.published ? "Published, with the name above." : `Only the ${m.topic === "review" ? "review" : "note"} and the name above are published.`;
-    /* The board: the post made from it, or why there can be none. An
-       account service older than the board sends neither. */
+    /* The board: the post made from it, or why there can be none. */
+    const boardLine = $("desk-board-line");
     boardLine.textContent = "";
     if (m.security) {
       boardLine.textContent = "About security or privacy: it is never published.";
     } else if (m.post) {
-      const a = document.createElement("a");
+      const a = el("a", null, m.post.title);
       a.href = `#post=${m.post.n}`;
-      a.textContent = m.post.title;
       boardLine.append("On the board as ", a, `: ${STATUSES[m.post.status] || ""}.`);
     }
     boardLine.hidden = !boardLine.textContent;
     const canBoard = "security" in m && !m.security && !m.post && m.topic !== "review" && m.topic !== "thanks";
-    boardRow.hidden = !canBoard;
-    boardPublish.href = `#publish=${m.id}`;
-    securityBtn.hidden = !("security" in m) || !!m.security;
+    $("desk-board-publish").hidden = !canBoard;
+    $("desk-board-publish").href = `#publish=${m.id}`;
+    $("desk-security").hidden = !("security" in m) || !!m.security;
+    $("desk-close").hidden = m.status === "closed";
+    /* The owner's note: Archive, on the thread and in its ⋯ sheet. An
+       account service older than release 77 sends no `archived`. */
+    const canArchive = "archived" in m;
+    for (const b of [$("desk-archive"), $("desk-archive-btn")]) {
+      b.hidden = !canArchive;
+      (b.querySelector(".glist__label") || b).textContent = m.archived ? "Unarchive" : "Archive";
+    }
     const open = m.status !== "closed" && m.left > 0;
-    replyForm.hidden = !open;
-    left.textContent = `${m.left} of six left in this thread.`;
+    $("desk-reply").hidden = !open;
+    $("desk-left").textContent = `${m.left} of six left in this thread.`;
+    for (const a of list.querySelectorAll(".desk-row")) {
+      if (a.getAttribute("href") === "#" + m.id) { a.setAttribute("aria-current", "true"); a.classList.remove("desk-row--new"); } else a.removeAttribute("aria-current");
+    }
   }
 
   async function openThread(id) {
     say("");
     try {
-      render((await msgs.deskGet(id)).message);
+      const m = (await msgs.deskGet(id)).message;
+      frame("messages", "item");
+      render(m);
+      /* The list beside it, on a computer; the thread is now read. */
+      loadMessages().catch(() => {});
     } catch (e) {
       if (e.status === 404) {
         /* The message is gone, or this is not the owner: the list says which. */
         history.replaceState(null, "", location.pathname);
         await showList();
-        if (!listView.hidden) say(e.message);
+        if (!cols.hidden) say(e.message);
         return;
       }
       say(e.message);
     }
   }
 
-  /* ---- the board ---- */
-
-  async function showBoard() {
-    current = null;
-    editing = null;
-    title.textContent = "Board";
-    backTo("Desk", "");
-    moreOpen.hidden = true;
-    say("");
-    try {
-      boardPosts = (await msgs.deskBoard()).posts;
-      only(boardView);
-      drawBoard();
-    } catch (e) { failed(e); }
-  }
-
-  /* My priorities (release 50): the posts in the order chosen, each with
-     its votes, asks, age and size when the service sends them, and a
-     mark when its estimate has passed (50.5 A). */
-  let boardPosts = [];
-  const SIZE_ORDER = { small: 0, medium: 1, large: 2 };
-  const days = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000));
-  const plural = (n, one) => `${n.toLocaleString("en-US")} ${one}${n === 1 ? "" : "s"}`;
-  function drawBoard() {
-    const ranked = boardPosts.some((p) => Number.isInteger(p.votes));
-    sortRow.hidden = !ranked;
-    const by = ranked ? sortSel.value : "new";
-    const time = (p) => Date.parse(p.at) || 0;
-    const order = {
-      new: (a, b) => time(b) - time(a) || b.n - a.n,
-      votes: (a, b) => b.votes - a.votes || time(b) - time(a),
-      asks: (a, b) => b.asks - a.asks || time(b) - time(a),
-      age: (a, b) => time(a) - time(b) || a.n - b.n,
-      size: (a, b) => (SIZE_ORDER[a.size] ?? 3) - (SIZE_ORDER[b.size] ?? 3) || time(b) - time(a),
-    }[by] || ((a, b) => time(b) - time(a));
-    boardList.textContent = "";
-    for (const p of [...boardPosts].sort(order)) {
-      const parts = [BOARDS[p.board] || "", p.message ? p.message.ref : "Your own", msgs.dateText(p.at)];
-      if (ranked) {
-        parts.push(plural(p.votes, "vote"), plural(p.asks, "ask"), plural(days(p.at), "day"), SIZES[p.size] ? SIZES[p.size].toLowerCase() : "no size yet");
-        if (p.estimatePassed) parts.push("estimate passed");
-      }
-      boardList.append(row(`#post=${p.n}`, p.title, parts.filter(Boolean).join(", "), STATUSES[p.status] || ""));
-    }
-    if (!boardPosts.length) nothing(boardList);
-  }
-  sortSel.addEventListener("change", drawBoard);
-
-  /* The estimate's choices: none, this month, this quarter, and the one
-     set, in words, when it is neither. */
-  function renderPlan(p) {
-    planForm.hidden = !(p.plan && typeof p.plan === "object");
-    if (planForm.hidden) return;
-    const now = new Date();
-    const choices = [["", "None"], [estimateFor("month", now), "This month"], [estimateFor("quarter", now), "By the end of this quarter"]];
-    const seen = new Set();
-    planEstimate.textContent = "";
-    const set = p.plan.estimate;
-    if (set && !choices.some((c) => c[0] === set)) {
-      const words = estimateLine({ estimate: set, status: "planned" }, now);
-      choices.splice(1, 0, [set, words ? words.replace(/^Expected /, "").replace(/\.$/, "") : `${set}, passed`]);
-    }
-    for (const [v, t] of choices) {
-      if (seen.has(v)) continue;
-      seen.add(v);
-      const o = document.createElement("option");
-      o.value = v;
-      o.textContent = t;
-      planEstimate.append(o);
-    }
-    planEstimate.value = set || "";
-    planDue.hidden = !p.plan.estimatePassed;
-    planSize.value = p.plan.size || "";
-    planNotes.value = p.plan.notes || "";
-  }
-  planForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!editing || !editing.n) return;
-    try {
-      renderPost((await msgs.deskBoardPlan(editing.n, { estimate: planEstimate.value || null, size: planSize.value || null, notes: planNotes.value })).post);
-      say("Saved.");
-    } catch (err) { say(err.message); }
+  statusChips.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-status]");
+    if (!b) return;
+    status = b.dataset.status;
+    showList(true);
   });
+  filter.addEventListener("change", () => { filter.close(); showList(true); });
 
-  function fillForm(p) {
-    pBoard.value = p.board || "ideas";
-    pTitle.value = p.title || "";
-    pSummary.value = p.summary || "";
-    pStatus.value = p.status || "review";
-    const on = new Set(p.labels || []);
-    for (const b of labelBoxes()) b.checked = on.has(b.value);
-    pResponse.value = p.response || "";
-    pChangelog.value = p.changelog || "";
-    pChangelogRow.hidden = pStatus.value !== "live";
-  }
-
-  /* #publish=<id>: a post from a message. */
-  async function showPublish(id) {
-    say("");
-    moreOpen.hidden = true;
-    try {
-      const m = (await msgs.deskGet(id)).message;
-      if (m.security || m.post) return openThread(id);
-      editing = { message: m.id, words: senderWords(m.topic, m.fields), allowed: !!m.boardWords };
-      title.textContent = "Publish to board";
-      backTo(m.ref, "#" + m.id);
-      only(postView);
-      postFrom.textContent = `From ${m.ref}. The post never shows who sent it.`;
-      fillForm({ board: BOARD_OF_TOPIC[m.topic] || "ideas", title: "", summary: "", status: "review", labels: [] });
-      pWordsRow.hidden = !editing.allowed || !editing.words;
-      pWords.checked = false;
-      postSave.textContent = "Publish";
-      updateForm.hidden = true;
-      postActions.hidden = true;
-      people.hidden = true;
-      planForm.hidden = true;
-    } catch (e) { failed(e); }
-  }
-
-  /* #new: a post of my own. */
-  function showNew() {
-    current = null;
-    editing = { message: null, words: "", allowed: false };
-    title.textContent = "Write a post";
-    backTo("Board", "#board");
-    moreOpen.hidden = true;
-    say("");
-    only(postView);
-    postFrom.textContent = "A post of your own, for work you plan.";
-    fillForm({ board: "ideas", status: "planned", labels: [] });
-    pWordsRow.hidden = true;
-    pWords.checked = false;
-    postSave.textContent = "Publish";
-    updateForm.hidden = true;
-    postActions.hidden = true;
-    people.hidden = true;
-    planForm.hidden = true;
-  }
-
-  function renderPost(p) {
-    editing = { n: p.n };
-    title.textContent = "A post";
-    backTo("Board", "#board");
-    moreOpen.hidden = true;
-    only(postView);
-    postView.dataset.n = String(p.n);
-    postFrom.textContent = (p.message ? `From ${p.message.ref}${p.fromSender ? ", in the sender's words" : ""}.` : "A post of your own.") + ` Published ${msgs.dateText(p.at)}.`;
-    fillForm(p);
-    pWordsRow.hidden = true;
-    postSave.textContent = "Save";
-    updateForm.hidden = false;
-    postActions.hidden = false;
-    postOpen.href = `/board/${p.n}/`;
-    renderPlan(p);
-    renderPeople(p);
-  }
-
-  /* Release 48: the exact counts, which only the owner sees, the
-     messages asking for the post, and Merge. An account service older
-     than votes sends no followers, and none of this shows. */
-  async function renderPeople(p) {
-    people.hidden = !(Number.isInteger(p.followers) && Array.isArray(p.askMessages));
-    if (people.hidden) return;
-    editing.title = p.title;
-    tally.textContent = `Votes: ${p.votes}. Followers: ${p.followers}. Messages asking for it: ${p.askMessages.length}.`;
-    askList.textContent = "";
-    for (const m of p.askMessages) {
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.href = `#${encodeURIComponent(m.id)}`;
-      a.textContent = m.ref;
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "btn";
-      rm.textContent = "Remove";
-      rm.setAttribute("aria-label", `Remove ${m.ref}`);
-      rm.addEventListener("click", async () => {
-        try { await msgs.deskBoardUnask(p.n, m.id); renderPost((await msgs.deskBoardGet(p.n)).post); say("Removed."); } catch (err) { say(err.message); }
-      });
-      li.append(a, " ", rm);
-      askList.append(li);
-    }
-    askList.hidden = !p.askMessages.length;
-    mergeInto.textContent = "";
-    try {
-      const all = (await msgs.deskBoard()).posts.filter((x) => x.n !== p.n);
-      for (const x of all) {
-        const o = document.createElement("option");
-        o.value = String(x.n);
-        o.textContent = `${x.title} (${STATUSES[x.status] || ""})`;
-        mergeInto.append(o);
-      }
-      mergeForm.hidden = !all.length;
-    } catch { mergeForm.hidden = true; }
-  }
-
-  askForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!editing || !editing.n) return;
-    const ref = askRef.value.trim();
-    if (!ref) { askRef.focus(); return; }
-    try {
-      await msgs.deskBoardAsk(editing.n, ref);
-      askRef.value = "";
-      renderPost((await msgs.deskBoardGet(editing.n)).post);
-      say("Added.");
-    } catch (err) { say(err.message); }
-  });
-
-  mergeForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!editing || !editing.n || !mergeInto.value) return;
-    const into = Number(mergeInto.value);
-    const name = mergeInto.selectedOptions[0] ? mergeInto.selectedOptions[0].textContent : "the other post";
-    /* Final, after one plain confirm (48.5 A). */
-    const ok = await confirmModal({
-      title: "Merge this post?",
-      message: `Its votes and followers move to ${name}, each account counted once, and its address leads there. Its sender and followers hear of the merge. It cannot be undone.`,
-      confirmLabel: "Merge",
-    });
-    if (!ok) return;
-    try {
-      await msgs.deskBoardMerge(editing.n, into);
-      location.hash = `#post=${into}`;
-      say("Merged.");
-    } catch (err) { say(err.message); }
-  });
-
-  /* #post=<n>: a post to edit. */
-  async function showPost(n) {
-    current = null;
-    say("");
-    try { renderPost((await msgs.deskBoardGet(n)).post); } catch (e) {
-      if (e.code === "no_post") { location.hash = "#board"; say(e.message); return; }
-      failed(e);
-    }
-  }
-
-  pStatus.addEventListener("change", () => { pChangelogRow.hidden = pStatus.value !== "live"; });
-  pWords.addEventListener("change", () => {
-    if (pWords.checked && editing && editing.words) pSummary.value = editing.words;
-  });
-  postForm.addEventListener("change", (e) => {
-    if (e.target.name !== "desk-post-label") return;
-    if (labelBoxes().filter((b) => b.checked).length > MAX_LABELS) { e.target.checked = false; say("At most four labels."); }
-  });
-
-  postForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!editing) return;
-    if (!postForm.checkValidity()) { postForm.reportValidity(); return; }
-    const post = {
-      board: pBoard.value,
-      title: pTitle.value,
-      summary: pSummary.value,
-      status: pStatus.value,
-      labels: labelBoxes().filter((b) => b.checked).map((b) => b.value),
-      response: pResponse.value,
-      ...(pStatus.value === "live" ? { changelog: pChangelog.value } : {}),
-    };
-    postSave.disabled = true;
-    try {
-      if (editing.n) {
-        renderPost((await msgs.deskBoardEdit(editing.n, post)).post);
-        say("Saved.");
-      } else {
-        const made = (await msgs.deskBoardCreate({ ...post, ...(editing.message ? { message: editing.message, fromSender: pWords.checked } : {}) })).post;
-        history.replaceState(null, "", `#post=${made.n}`);
-        renderPost(made);
-        say("Published.");
-      }
-    } catch (err) { say(err.message); } finally { postSave.disabled = false; }
-  });
-
-  updateForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!editing || !editing.n) return;
-    const text = updateText.value.trim();
-    if (!text) { updateText.focus(); return; }
-    try {
-      renderPost((await msgs.deskBoardUpdate(editing.n, text)).post);
-      updateText.value = "";
-      say("Added.");
-    } catch (err) { say(err.message); }
-  });
-
-  postDelete.addEventListener("click", async () => {
-    if (!editing || !editing.n) return;
-    const ok = await confirmModal({
-      title: "Take this post down?",
-      message: "It is deleted from the board at once, with its updates. The message it came from stays.",
-      confirmLabel: "Take it down",
-      danger: true,
-      typed: "delete",
-    });
-    if (!ok) return;
-    try {
-      await msgs.deskBoardDelete(editing.n);
-      location.hash = "#board";
-      say("Taken down.");
-    } catch (err) { say(err.message); }
-  });
-
-  /* ---- the thread ---- */
-
-  back.addEventListener("click", (e) => {
-    e.preventDefault();
-    const to = back.dataset.to || "";
-    if (to) { location.hash = to; return; }
-    history.replaceState(null, "", location.pathname);
-    showList();
-  });
-  filter.addEventListener("change", () => showList());
-
-  replyForm.addEventListener("submit", async (e) => {
+  $("desk-reply").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!current) return;
-    const text = replyText.value.trim();
-    if (!text) { replyText.focus(); return; }
+    const text = $("desk-reply-text").value.trim();
+    if (!text) { $("desk-reply-text").focus(); return; }
     try {
       render((await msgs.deskReply(current.id, text)).message);
-      replyText.value = "";
+      $("desk-reply-text").value = "";
       say("Sent.");
+      loadMessages().catch(() => {});
     } catch (err) { say(err.message); }
   });
 
-  publishBtn.addEventListener("click", async () => {
+  $("desk-publish").addEventListener("click", async () => {
     if (!current) return;
     try {
       render((await msgs.deskPublish(current.id, !current.published)).message);
-      say(current.published ? "Published." : "Taken down.");
+      say(current.published ? "Published." : "Taken off the page.");
     } catch (err) { say(err.message); }
   });
 
   $("desk-close").addEventListener("click", async () => {
     more.close();
     if (!current) return;
-    try { render((await msgs.deskClose(current.id)).message); say("Closed."); } catch (err) { say(err.message); }
+    try { render((await msgs.deskClose(current.id)).message); say("Closed."); loadMessages().catch(() => {}); } catch (err) { say(err.message); }
   });
 
-  securityBtn.addEventListener("click", async () => {
+  async function archiveMessage() {
+    more.close();
+    if (!current) return;
+    const on = !current.archived;
+    try {
+      render((await msgs.deskArchive(current.id, on)).message);
+      say(on ? "Archived. Find it under Archived." : "Unarchived.");
+      loadMessages().catch(() => {});
+    } catch (err) { say(err.message); }
+  }
+  $("desk-archive").addEventListener("click", archiveMessage);
+  $("desk-archive-btn").addEventListener("click", archiveMessage);
+
+  $("desk-security").addEventListener("click", async () => {
     more.close();
     if (!current) return;
     const ok = await confirmModal({
@@ -567,7 +356,7 @@ function mount() {
     if (!current) return;
     const ok = await confirmModal({
       title: "Delete this message?",
-      message: "It is deleted at once, with its thread and anything published in the sender's words.",
+      message: "It is deleted at once, with its thread and anything published in the sender's words. This cannot be undone.",
       confirmLabel: "Delete",
       danger: true,
       typed: "delete",
@@ -581,7 +370,541 @@ function mount() {
     } catch (err) { say(err.message); }
   });
 
-  function route() {
+  /* ---- the board ---- */
+
+  let boardPosts = [];
+  let sort = "new";
+  let show = "current";
+  const SIZE_ORDER = { small: 0, medium: 1, large: 2 };
+  const time = (p) => Date.parse(p.at) || 0;
+  const ORDER = {
+    new: (a, b) => time(b) - time(a) || b.n - a.n,
+    votes: (a, b) => b.votes - a.votes || time(b) - time(a),
+    asks: (a, b) => b.asks - a.asks || time(b) - time(a),
+    age: (a, b) => time(a) - time(b) || a.n - b.n,
+    size: (a, b) => (SIZE_ORDER[a.size] ?? 3) - (SIZE_ORDER[b.size] ?? 3) || time(b) - time(a),
+  };
+  /* D.6 A: each row puts first the figure it is sorted by. */
+  function lead(p, ranked) {
+    if (!ranked || sort === "new") return [new Date(p.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }), "published"];
+    if (sort === "votes") return [floor(p.votes), "votes"];
+    if (sort === "asks") return [floor(p.asks), "asks"];
+    if (sort === "age") return [ago(p.at), "old"];
+    return [SIZES[p.size] || "No size", "size"];
+  }
+
+  async function loadBoard() {
+    boardPosts = (await msgs.deskBoard()).posts;
+    drawBoard();
+  }
+  function drawBoard() {
+    const ranked = boardPosts.some((p) => Number.isInteger(p.votes));
+    $("desk-board-sort-row").hidden = !ranked;
+    if (!ranked) sort = "new";
+    for (const b of $("desk-board-sort").querySelectorAll("[data-sort]")) b.setAttribute("aria-pressed", String(b.dataset.sort === sort));
+    const archivedCount = boardPosts.filter((p) => p.archived).length;
+    const showRow = $("desk-board-show");
+    for (const b of showRow.querySelectorAll("[data-show]")) b.setAttribute("aria-pressed", String(b.dataset.show === show));
+    showRow.querySelector("[data-n]").textContent = archivedCount ? String(archivedCount) : "";
+    showRow.closest(".desk-chiprow").hidden = !boardPosts.some((p) => "archived" in p);
+    const shown = boardPosts.filter((p) => !!p.archived === (show === "archived"));
+    $("desk-count-board").textContent = String(boardPosts.filter((p) => !p.archived).length);
+    boardList.textContent = "";
+    for (const p of [...shown].sort(ORDER[sort] || ORDER.new)) {
+      const [figure, sr] = lead(p, ranked);
+      const sub = [BOARDS[p.board] || "", p.message ? p.message.ref : "Your own"];
+      if (ranked && sort !== "asks") sub.push(`${floor(p.asks)} asks`);
+      if (ranked && sort === "asks") sub.push(`${floor(p.votes)} votes`);
+      boardList.append(row(`#post=${p.n}`, {
+        lead: figure, leadSr: sr, title: p.title, sub: sub.filter(Boolean).join(", "),
+        status: STATUSES[p.status] || "", late: !!p.estimatePassed, current: editing && editing.n === p.n,
+      }));
+    }
+    if (!shown.length) nothing(boardList, show === "archived" ? "No archived posts." : "Nothing here.");
+  }
+  $("desk-board-sort").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sort]");
+    if (!b) return;
+    sort = b.dataset.sort;
+    drawBoard();
+  });
+  $("desk-board-show").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-show]");
+    if (!b) return;
+    show = b.dataset.show;
+    drawBoard();
+  });
+
+  async function showBoard() {
+    current = null;
+    editing = null;
+    say("");
+    try {
+      item(null);
+      await loadBoard();
+      frame("board", "list");
+    } catch (e) { failed(e); }
+  }
+
+  /* ---- a post's page ---- */
+
+  const form = $("desk-post-form");
+  const f = {
+    board: $("desk-post-board"), title: $("desk-post-title"), summary: $("desk-post-summary"), status: $("desk-post-status"),
+    response: $("desk-post-response"), changelog: $("desk-post-changelog"), update: $("desk-update-text"),
+    estimate: $("desk-plan-estimate"), size: $("desk-plan-size"), notes: $("desk-plan-notes"),
+  };
+  const words = $("desk-post-words");
+  const labelBoxes = () => [...form.querySelectorAll('input[name="desk-post-label"]')];
+  const labelsNow = () => labelBoxes().filter((b) => b.checked).map((b) => b.value);
+  /* The post on screen: { n, post } to edit, or { message, words } to publish. */
+  let editing = null;
+  /* What was loaded, to count what changed (D.2 A). */
+  let saved = {};
+  /* Linked messages to add and remove on Save. */
+  let addAsks = [], dropAsks = [];
+
+  const values = () => ({
+    board: f.board.value, title: f.title.value, summary: f.summary.value, status: f.status.value,
+    labels: labelsNow().join(","), response: f.response.value,
+    changelog: f.status.value === "live" ? f.changelog.value : saved.changelog,
+    update: f.update.value.trim(), estimate: f.estimate.value, size: f.size.value, notes: f.notes.value,
+  });
+  const PLAN_KEYS = ["estimate", "size", "notes"];
+  const POST_KEYS = ["board", "title", "summary", "status", "labels", "response", "changelog"];
+  function changes() {
+    if (!editing || !editing.n) return 0;
+    const v = values();
+    const keys = [...POST_KEYS, ...($("desk-plan").hidden ? [] : PLAN_KEYS)];
+    return keys.filter((k) => v[k] !== saved[k]).length + (v.update ? 1 : 0) + addAsks.length + dropAsks.length;
+  }
+  function paintBar() {
+    const save = $("desk-post-save"), discard = $("desk-discard"), line = $("desk-unsaved");
+    if (editing && !editing.n) {
+      save.textContent = "Publish";
+      line.textContent = "Not published.";
+      discard.disabled = false;
+      save.disabled = false;
+      return;
+    }
+    const n = changes();
+    save.textContent = "Save";
+    line.textContent = n ? `${n} ${n === 1 ? "change" : "changes"}, not saved.` : "Everything is saved.";
+    save.disabled = !n;
+    discard.disabled = !n;
+  }
+
+  /* D.3 A: the hint under a field turns into the error, in place. */
+  const hintOf = (input) => document.getElementById((input.getAttribute("aria-describedby") || "").split(" ")[0]);
+  function setError(input, message) {
+    const h = hintOf(input);
+    input.setAttribute("aria-invalid", "true");
+    if (h) { h.textContent = message; h.classList.add("desk-hint--error"); }
+  }
+  function clearError(input) {
+    if (input.getAttribute("aria-invalid") !== "true") return;
+    input.removeAttribute("aria-invalid");
+    const h = hintOf(input);
+    if (h) { h.textContent = h.dataset.hint || ""; h.classList.remove("desk-hint--error"); }
+  }
+  const clearAll = () => { for (const x of form.querySelectorAll("[aria-invalid]")) clearError(x); clearError($("desk-ask-ref")); clearError(form.querySelector("fieldset")); };
+  function check() {
+    clearAll();
+    const bad = [];
+    if (!f.title.value.trim()) bad.push([f.title, "Write a title."]);
+    if (!f.summary.value.trim()) bad.push([f.summary, "Write a summary."]);
+    if (f.status.value === "not_planned" && !f.response.value.trim()) bad.push([f.response, "Not planned needs a reason. Write one here."]);
+    if (f.status.value === "live" && !f.changelog.value) bad.push([f.changelog, "Live needs its entry in What's new. Choose one."]);
+    for (const [input, m] of bad) setError(input, m);
+    if (bad.length) bad[0][0].focus();
+    return !bad.length;
+  }
+
+  function fillForm(p) {
+    f.board.value = p.board || "ideas";
+    f.title.value = p.title || "";
+    f.summary.value = p.summary || "";
+    f.status.value = p.status || "review";
+    const on = new Set(p.labels || []);
+    for (const b of labelBoxes()) b.checked = on.has(b.value);
+    f.response.value = p.response || "";
+    f.changelog.value = p.changelog || "";
+    f.update.value = "";
+    $("desk-post-changelog-row").hidden = f.status.value !== "live";
+    clearAll();
+  }
+
+  /* The estimate's choices: none, this month, this quarter, and the one
+     set, in words, when it is neither. */
+  function fillPlan(p) {
+    const has = !!(p.plan && typeof p.plan === "object");
+    $("desk-plan").hidden = !has;
+    if (!has) return;
+    const now = new Date();
+    const choices = [["", "None"], [estimateFor("month", now), "This month"], [estimateFor("quarter", now), "By the end of this quarter"]];
+    const set = p.plan.estimate;
+    if (set && !choices.some((c) => c[0] === set)) {
+      const w = estimateLine({ estimate: set, status: "planned" }, now);
+      choices.splice(1, 0, [set, w ? w.replace(/^Expected /, "").replace(/\.$/, "") : `${monthName(set)}, passed`]);
+    }
+    const seen = new Set();
+    f.estimate.textContent = "";
+    for (const [v, t] of choices) {
+      if (seen.has(v)) continue;
+      seen.add(v);
+      const o = el("option", null, t);
+      o.value = v;
+      f.estimate.append(o);
+    }
+    f.estimate.value = set || "";
+    const h = $("desk-plan-estimate-hint");
+    h.dataset.hint = p.plan.estimatePassed ? "The estimate has passed. Choose a new one, or none." : "Shows on the board and the roadmap.";
+    h.textContent = h.dataset.hint;
+    f.size.value = p.plan.size || "";
+    f.notes.value = p.plan.notes || "";
+  }
+
+  /* D.4 A: Votes, Asks, Age and Estimate at the top. */
+  function figures(p) {
+    const has = Number.isInteger(p.votes) && Number.isInteger(p.asks);
+    $("desk-figures").hidden = !has;
+    if (!has) return;
+    $("desk-fig-votes").textContent = floor(p.votes);
+    $("desk-fig-asks").textContent = floor(p.asks);
+    $("desk-fig-age").textContent = ageWords(p.at);
+    const est = p.plan && p.plan.estimate;
+    $("desk-fig-estimate").textContent = est ? `${monthName(est)}${p.plan.estimatePassed ? ", late" : ""}` : "None";
+  }
+
+  /* D.4 A: History, newest first, at the end. */
+  function historyOf(p) {
+    const ol = $("desk-history");
+    ol.textContent = "";
+    const entries = (p.updates || []).map((u) => [u.at, u.body ? `Update: ${u.body}` : `Status: ${STATUSES[u.status] || ""}`]);
+    entries.push([p.at, p.message ? `Published from ${p.message.ref}${p.fromSender ? ", in the sender's words" : ""}.` : "Published, a post of your own."]);
+    entries.sort((a, b) => Date.parse(b[0]) - Date.parse(a[0]));
+    for (const [at, text] of entries) {
+      const li = el("li");
+      li.append(el("span", "desk-history__at", msgs.dateText(at)), el("span", "desk-history__text", text));
+      ol.append(li);
+    }
+    $("desk-history-block").hidden = false;
+  }
+
+  /* Linked messages (release 48): those asking for it, with Remove, and
+     those to add, all saved with Save. */
+  function drawAsks() {
+    const ul = $("desk-post-asks");
+    ul.textContent = "";
+    const linked = (editing.post.askMessages || []).filter((m) => !dropAsks.includes(m.id));
+    for (const m of linked) {
+      const li = el("li", "desk-ask");
+      const a = el("a", null, m.ref);
+      a.href = `#${encodeURIComponent(m.id)}`;
+      const rm = el("button", "btn", "Remove");
+      rm.type = "button";
+      rm.setAttribute("aria-label", `Remove ${m.ref}`);
+      rm.addEventListener("click", () => { dropAsks.push(m.id); drawAsks(); paintBar(); });
+      li.append(a, rm);
+      ul.append(li);
+    }
+    for (const ref of addAsks) {
+      const li = el("li", "desk-ask");
+      li.append(el("span", null, `${ref}, linked on Save`));
+      const rm = el("button", "btn", "Remove");
+      rm.type = "button";
+      rm.setAttribute("aria-label", `Remove ${ref}`);
+      rm.addEventListener("click", () => { addAsks = addAsks.filter((r) => r !== ref); drawAsks(); paintBar(); });
+      li.append(rm);
+      ul.append(li);
+    }
+    if (!ul.children.length) ul.append(el("li", "desk-rows__none", "No message is linked."));
+  }
+  $("desk-ask-add").addEventListener("click", () => {
+    const input = $("desk-ask-ref");
+    const ref = input.value.trim().toUpperCase();
+    clearError(input);
+    if (!/^M-[A-Z0-9]{4,8}$/.test(ref)) { setError(input, "A reference is M- and its digits, such as M-4821."); input.focus(); return; }
+    if (!addAsks.includes(ref)) addAsks.push(ref);
+    input.value = "";
+    drawAsks();
+    paintBar();
+  });
+  $("desk-ask-ref").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("desk-ask-add").click(); } });
+
+  /* D.7 A: the board's card for the post, as it is typed. */
+  function drawCard() {
+    const names = new Map(labelBoxes().map((b) => [b.value, b.closest("label").textContent.trim()]));
+    $("desk-card-title").textContent = f.title.value.trim() || "Its title";
+    $("desk-card-sub").textContent = [BOARDS[f.board.value] || "", ...labelsNow().map((id) => names.get(id) || id)].filter(Boolean).join(", ");
+    const s = f.summary.value.trim();
+    $("desk-card-summary").textContent = s.length > 160 ? s.slice(0, 157).trimEnd() + "..." : s;
+    $("desk-card-status").textContent = STATUSES[f.status.value] || "";
+  }
+
+  function openPostPage(titleText, backLabel, backHash) {
+    frame("board", "item");
+    item(postView, titleText, backLabel, backHash);
+    addAsks = [];
+    dropAsks = [];
+  }
+
+  /* #publish=<id>: a post from a message. */
+  async function showPublish(id) {
+    say("");
+    try {
+      const m = (await msgs.deskGet(id)).message;
+      if (m.security || m.post) return openThread(id);
+      current = null;
+      editing = { message: m.id, words: senderWords(m.topic, m.fields), allowed: !!m.boardWords };
+      openPostPage("Publish to board", m.ref, "#" + m.id);
+      $("desk-post-from").textContent = `From ${m.ref}. The post never shows who sent it.`;
+      newPage({ board: BOARD_OF_TOPIC[m.topic] || "ideas", title: "", summary: "", status: "review", labels: [] });
+      $("desk-post-words-row").hidden = !editing.allowed || !editing.words;
+      loadBoard().catch(() => {});
+    } catch (e) { failed(e); }
+  }
+
+  /* #new: a post of my own. */
+  function showNew() {
+    current = null;
+    say("");
+    editing = { message: null, words: "", allowed: false };
+    openPostPage("Write a post", "Board", "#board");
+    $("desk-post-from").textContent = "A post of your own, for work you plan.";
+    newPage({ board: "ideas", status: "planned", labels: [] });
+    root.dataset.place = "new";
+    for (const a of root.querySelectorAll(".desk-place")) {
+      if (a.dataset.place === "new") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
+    loadBoard().catch(() => {});
+  }
+
+  /* The page for a post not yet published: the post's fields and the
+     card, with Publish in the bar. */
+  function newPage(p) {
+    delete postView.dataset.n;
+    $("desk-post-open").hidden = true;
+    fillForm(p);
+    words.checked = false;
+    $("desk-post-words-row").hidden = true;
+    $("desk-figures").hidden = true;
+    $("desk-update-row").hidden = true;
+    $("desk-plan").hidden = true;
+    $("desk-post-people").hidden = true;
+    $("desk-history-block").hidden = true;
+    $("desk-preview").hidden = false;
+    saved = values();
+    drawCard();
+    paintBar();
+  }
+
+  function renderPost(p) {
+    editing = { n: p.n, post: p };
+    current = null;
+    openPostPage(p.title, "Board", "#board");
+    showMore("desk-post-more", "More: archive, merge, take it down");
+    postView.dataset.n = String(p.n);
+    $("desk-post-open").hidden = false;
+    $("desk-post-open").href = `/board/${p.n}/`;
+    $("desk-post-from").textContent = p.archived ? "Archived on the desk. The board shows it as before." : "";
+    fillForm(p);
+    $("desk-post-words-row").hidden = true;
+    $("desk-update-row").hidden = false;
+    $("desk-preview").hidden = true;
+    fillPlan(p);
+    figures(p);
+    historyOf(p);
+    const people = Number.isInteger(p.followers) && Array.isArray(p.askMessages);
+    $("desk-post-people").hidden = !people;
+    if (people) drawAsks();
+    const arch = $("desk-post-archive");
+    arch.hidden = !("archived" in p);
+    arch.querySelector(".glist__label").textContent = p.archived ? "Unarchive" : "Archive";
+    saved = values();
+    saved.update = "";
+    paintBar();
+    for (const a of boardList.querySelectorAll(".desk-row")) {
+      if (a.getAttribute("href") === `#post=${p.n}`) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    }
+  }
+
+  /* #post=<n>: a post to edit. */
+  async function showPost(n) {
+    say("");
+    try {
+      renderPost((await msgs.deskBoardGet(n)).post);
+      loadBoard().catch(() => {});
+    } catch (e) {
+      if (e.code === "no_post") { location.hash = "#board"; say(e.message); return; }
+      failed(e);
+    }
+  }
+
+  form.addEventListener("input", (e) => {
+    if (e.target.matches("[aria-invalid]")) clearError(e.target);
+    if (!$("desk-preview").hidden) drawCard();
+    paintBar();
+  });
+  form.addEventListener("change", (e) => {
+    if (e.target === f.status) $("desk-post-changelog-row").hidden = f.status.value !== "live";
+    if (e.target === words && words.checked && editing && editing.words) f.summary.value = editing.words;
+    if (e.target.name === "desk-post-label") {
+      const fs = form.querySelector("fieldset");
+      if (labelsNow().length > MAX_LABELS) { e.target.checked = false; setError(fs, "At most four. Untick one first."); } else clearError(fs);
+    }
+    if (!$("desk-preview").hidden) drawCard();
+    paintBar();
+  });
+
+  $("desk-discard").addEventListener("click", async () => {
+    if (editing && editing.n) {
+      try { renderPost((await msgs.deskBoardGet(editing.n)).post); say("Discarded."); } catch (err) { say(err.message); }
+    } else {
+      history.back();
+    }
+  });
+
+  /* D.2 A: one Save sends everything changed, in an order that can be
+     sent again after a failure: the post, the priorities, the linked
+     messages, then the update. What is sent counts as saved at once, so
+     after a failure the bar counts only what is left. */
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!editing) return;
+    if (!check()) { say("Some fields need a change. Each says what."); return; }
+    const save = $("desk-post-save");
+    const v = values();
+    const post = {
+      board: v.board, title: v.title, summary: v.summary, status: v.status,
+      labels: labelsNow(), response: v.response, ...(v.status === "live" ? { changelog: f.changelog.value } : {}),
+    };
+    save.disabled = true;
+    try {
+      if (!editing.n) {
+        const made = (await msgs.deskBoardCreate({ ...post, ...(editing.message ? { message: editing.message, fromSender: words.checked } : {}) })).post;
+        history.replaceState(null, "", `#post=${made.n}`);
+        lastHash = location.hash;
+        renderPost(made);
+        loadBoard().catch(() => {});
+        say("Published.");
+        return;
+      }
+      const n = editing.n;
+      if (POST_KEYS.some((k) => v[k] !== saved[k])) {
+        await msgs.deskBoardEdit(n, post);
+        for (const k of POST_KEYS) saved[k] = v[k];
+      }
+      if (!$("desk-plan").hidden && PLAN_KEYS.some((k) => v[k] !== saved[k])) {
+        await msgs.deskBoardPlan(n, { estimate: v.estimate || null, size: v.size || null, notes: v.notes });
+        for (const k of PLAN_KEYS) saved[k] = v[k];
+      }
+      while (dropAsks.length) { await msgs.deskBoardUnask(n, dropAsks[0]); dropAsks.shift(); }
+      while (addAsks.length) {
+        try { await msgs.deskBoardAsk(n, addAsks[0]); } catch (err) {
+          setError($("desk-ask-ref"), `${addAsks[0]}: ${err.message}`);
+          throw err;
+        }
+        addAsks.shift();
+      }
+      if (v.update) {
+        await msgs.deskBoardUpdate(n, v.update);
+        f.update.value = "";
+      }
+      renderPost((await msgs.deskBoardGet(n)).post);
+      loadBoard().catch(() => {});
+      say("Saved.");
+    } catch (err) {
+      say(err.message);
+      if (editing && editing.n) drawAsks();
+    } finally {
+      paintBar();
+    }
+  });
+
+  /* The post's ⋯ sheet. */
+  $("desk-post-archive").addEventListener("click", async () => {
+    postMore.close();
+    if (!editing || !editing.n) return;
+    const on = !editing.post.archived;
+    try {
+      renderPost((await msgs.deskBoardArchive(editing.n, on)).post);
+      await loadBoard();
+      say(on ? "Archived on the desk. The board shows it as before." : "Unarchived.");
+    } catch (err) { say(err.message); }
+  });
+
+  $("desk-merge-open").addEventListener("click", async () => {
+    postMore.close();
+    if (!editing || !editing.n) return;
+    const into = $("desk-merge-into");
+    into.textContent = "";
+    for (const x of boardPosts.filter((x) => x.n !== editing.n)) {
+      const o = el("option", null, `${x.title} (${STATUSES[x.status] || ""})`);
+      o.value = String(x.n);
+      into.append(o);
+    }
+    if (!into.options.length) { say("There is no other post to merge into."); return; }
+    mergeSheet.showModal();
+  });
+  $("desk-merge-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const into = $("desk-merge-into");
+    if (!editing || !editing.n || !into.value) return;
+    mergeSheet.close();
+    const name = into.selectedOptions[0] ? into.selectedOptions[0].textContent : "the other post";
+    /* Final, after one plain confirm (48.5 A). */
+    const ok = await confirmModal({
+      title: "Merge this post?",
+      message: `Its votes and followers move to ${name}, each account counted once, and its address leads there. Its sender and followers hear of the merge. It cannot be undone.`,
+      confirmLabel: "Merge",
+    });
+    if (!ok) return;
+    try {
+      await msgs.deskBoardMerge(editing.n, Number(into.value));
+      location.hash = `#post=${into.value}`;
+      say("Merged.");
+    } catch (err) { say(err.message); }
+  });
+
+  /* D.5 A: last in the sheet, in red, with a typed word. */
+  $("desk-post-delete").addEventListener("click", async () => {
+    postMore.close();
+    if (!editing || !editing.n) return;
+    const p = editing.post;
+    const votes = Number.isInteger(p.votes) && p.votes > 0 ? `, with its ${floor(p.votes)} votes` : "";
+    const ok = await confirmModal({
+      title: `Take down "${p.title}"?`,
+      message: `It leaves the board and the roadmap at once${votes}, and its updates go with it. The message it came from stays. This cannot be undone.`,
+      confirmLabel: "Take it down",
+      cancelLabel: "Keep it",
+      danger: true,
+      typed: "delete",
+    });
+    if (!ok) return;
+    try {
+      await msgs.deskBoardDelete(editing.n);
+      editing = null;
+      location.hash = "#board";
+      say("Taken down.");
+    } catch (err) { say(err.message); }
+  });
+
+  /* ---- the address ---- */
+
+  /* Leaving a post with changes not saved asks first. */
+  let lastHash = location.hash;
+  async function route() {
+    if (editing && editing.n && changes() && location.hash !== lastHash) {
+      const ok = await confirmModal({
+        title: "Leave without saving?",
+        message: "The changes on this post are not saved. Leave them, or stay and press Save.",
+        confirmLabel: "Leave",
+        cancelLabel: "Stay",
+      });
+      if (!ok) { history.replaceState(null, "", lastHash || location.pathname); return; }
+    }
+    lastHash = location.hash;
     const h = location.hash.slice(1);
     let m;
     if (h === "board") showBoard();
@@ -591,6 +914,19 @@ function mount() {
     else if (/^[A-Za-z0-9_-]{8,40}$/.test(h)) openThread(h);
     else showList();
   }
+  /* The way back on a phone, and the places: to the list. */
+  back.addEventListener("click", (e) => {
+    if (back.getAttribute("href") !== "#") return;
+    e.preventDefault();
+    history.pushState(null, "", location.pathname);
+    route();
+  });
+  root.querySelector('.desk-place[data-place="messages"]').addEventListener("click", (e) => {
+    e.preventDefault();
+    if (location.hash) history.pushState(null, "", location.pathname);
+    route();
+  });
   window.addEventListener("hashchange", route);
+  window.addEventListener("beforeunload", (e) => { if (editing && editing.n && changes()) e.preventDefault(); });
   route();
 }

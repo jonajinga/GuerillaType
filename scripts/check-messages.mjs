@@ -392,8 +392,10 @@ try {
   const owner = await signIn(pO, OWNER_EMAIL);
   chk(owner && owner.id === OWNER_ID, "the owner signs in to the account in OWNER_ACCOUNT", JSON.stringify(owner));
   await openDesk(pO);
-  const deskRows = await pO.$$eval("#desk-list a.glist__row", (as) => as.map((a) => ({ href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim() })));
-  chk(deskRows.some((r) => r.href === "#" + id && r.text.includes(ref) && /Open/.test(r.text)), "the desk lists it, Open", JSON.stringify(deskRows));
+  /* Release 77: the rows are the desk's own, under the Open chip. */
+  const deskRows = await pO.$$eval("#desk-list a.desk-row", (as) => as.map((a) => ({ href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim() })));
+  const chip = await pO.textContent('#desk-status-chips [aria-pressed="true"]');
+  chk(deskRows.some((r) => r.href === "#" + id && r.text.includes(ref)) && /^Open/.test(chip.trim()), "the desk lists it, Open", JSON.stringify(deskRows) + " " + chip);
   await openDesk(pO, "#" + id);
   await pO.fill("#desk-reply-text", "Thank you. Welsh fits the site well.");
   await pO.click("#desk-reply button[type=submit]");
@@ -449,7 +451,7 @@ try {
   await openDesk(pO, "#" + idR);
   chk(await pO.isVisible("#desk-publish") && /reviews page/.test(await pO.textContent("#desk-publish")), "the desk offers Publish on the reviews page");
   await pO.click("#desk-publish");
-  await pO.waitForFunction(() => /Take it down/.test(document.getElementById("desk-publish").textContent), null, { timeout: 10000 }).catch(() => {});
+  await pO.waitForFunction(() => /Take it off the page/.test(document.getElementById("desk-publish").textContent), null, { timeout: 10000 }).catch(() => {});
   await pQ.goto(BASE + "/reviews/", { waitUntil: "load" });
   await pQ.waitForFunction(() => document.querySelectorAll("[data-published] .review-card").length > 0, null, { timeout: 10000 }).catch(() => {});
   const cards = await pQ.$$eval("[data-published] .review-card", (as) => as.map((a) => a.textContent.replace(/\s+/g, " ").trim()));

@@ -13,40 +13,36 @@
 }
 ---
 {#- The owner's desk (release 46; plans/boards.md, 46.5 A): the messages
-    sent from the contact page, newest first, with filters by topic and
-    status; a message opens in place (#<id>) to read, reply, close,
-    delete, and for a review or a note whose sender allowed it, publish.
-    Never linked, never in the sitemap, marked noindex. The page itself
-    holds nothing: the account service answers its questions only for
-    the account in OWNER_ACCOUNT (messages/routes.ts), and 404 to anyone
-    else. Signed out, it offers the account service's own sign-in, since
-    the live site may be built without accounts. Wired by
-    pages/desk-page.js.
+    sent from the contact page, and the board (release 47) with its votes
+    and asks (48) and my priorities (50). Never linked, never in the
+    sitemap, marked noindex. The page itself holds nothing: the account
+    service answers its questions only for the account in OWNER_ACCOUNT
+    (messages/routes.ts), and 404 to anyone else. Signed out, it offers
+    the account service's own sign-in, since the live site may be built
+    without accounts.
 
-    The board (release 47; plans/boards.md, "Release 47"): a message
-    opens with Publish to board (#publish=<id>), which writes a post in
-    my words, or in the sender's when they ticked the box, and never
-    shows who sent it; More marks a message as about security or
-    privacy, which is then never published. Board (#board) lists every
-    post; a post (#post=<n>) is edited in place, with its status,
-    labels, response and dated updates, and Write a post (#new) makes
-    one of my own.
-
-    My priorities (release 50; plans/boards.md, "Release 50"): Board
-    sorts by votes, asks, age and my rough size, and marks a post whose
-    estimate has passed; a post carries its estimate, its size and my
-    private notes, which never leave the desk. -#}
-<div class="you-page desk-page" data-desk data-messages-api="{{ site.accounts.api }}">
-  <header class="page-title">
-    <a class="page-title__back" id="desk-back" href="#" hidden>{% inlineSvg "chevron-left" %}<span>Desk</span></a>
+    Designed again in release 77 (plans/boards.md, "Release 77, the desk
+    designed again", D.1 A to D.7 A and the owner's notes). On a computer,
+    three columns: the places (Messages, Board, Write a post), the list,
+    and the open item; on a phone, one screen at a time
+    (data-screen="list" or "item"), with the places as a row at the top
+    of a list, since the site's own tab bar holds the foot. The lists'
+    filters and sorts are chips on one line that scroll sideways inside
+    themselves, never wrapping (.seg). A post's page is in titled
+    sections, The post, Your response, Priorities, Linked messages and
+    History, with four figures at its top and one Save in a bar at the
+    foot that says how many changes are unsaved. Each field's hint is on
+    its own line under it, tied by aria-describedby, and turns into the
+    error in place. Take it down is last in the post's ⋯ sheet, in red,
+    and asks for a typed word. Messages and posts can be archived.
+    Wired by pages/desk-page.js. -#}
+<div class="desk-page" data-desk data-screen="list" data-place="messages" data-messages-api="{{ site.accounts.api }}">
+  <header class="page-title desk-head">
     <h1 class="page-title__heading" id="desk-title" tabindex="-1">Desk</h1>
-    <div class="page-title__actions">
-      <button type="button" class="btn btn--icon" id="desk-more-open" aria-label="More: close, mark as about security, delete" aria-haspopup="dialog" data-opens="desk-more" hidden>{% inlineSvg "ellipsis" %}</button>
-    </div>
   </header>
 
   {#- Signed out: the account service's sign-in, back here after. -#}
-  <section class="desk-section" id="desk-out" hidden>
+  <section class="desk-section desk-gate" id="desk-out" hidden>
     <div class="glist">
       <div class="glist__group">
         <div class="glist__rows">
@@ -58,202 +54,245 @@
   </section>
 
   {#- Signed in with another account: its number, for OWNER_ACCOUNT. -#}
-  <p class="desk-line desk-section" id="desk-other" hidden></p>
+  <p class="desk-line desk-section desk-gate" id="desk-other" hidden></p>
 
-  <section class="desk-section" id="desk-list-view" hidden>
-    <div class="desk-tabs">
-      <button type="button" class="btn desk-filters" aria-haspopup="dialog" data-opens="desk-filter">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
-      <a class="btn desk-filters" id="desk-board-open" href="#board"><span>Board</span></a>
-    </div>
-    <p class="desk-line" id="desk-showing"></p>
-    <div class="glist">
-      <div class="glist__group">
-        <ul class="glist__rows" id="desk-list" aria-labelledby="desk-title"></ul>
-      </div>
-    </div>
-  </section>
+  <div class="desk-cols" id="desk-cols" hidden>
+    {#- D.1 A: the places. A column on a computer, a row on a phone. -#}
+    <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
+      <a class="desk-place" href="#" data-place="messages"><span>Messages</span><span class="desk-place__n" id="desk-count-messages"></span></a>
+      <a class="desk-place" href="#board" data-place="board"><span>Board</span><span class="desk-place__n" id="desk-count-board"></span></a>
+      <a class="desk-place" href="#new" data-place="new"><span>Write a post</span></a>
+    </nav>
 
-  <section class="desk-section msg-thread" id="desk-thread" hidden>
-    <p class="msg-thread__meta" id="desk-meta"></p>
-    {#- The board (release 47): the post made from it, or why there can be none. -#}
-    <p class="msg-published" id="desk-board-line" hidden></p>
-    <div class="msg-thread__entries" id="desk-entries"></div>
-    <div class="desk-actions" id="desk-board-row" hidden>
-      <a class="btn" id="desk-board-publish" href="#">Publish to board</a>
-    </div>
-    <div class="desk-actions" id="desk-publish-row" hidden>
-      <button type="button" class="btn btn--primary" id="desk-publish"></button>
-    </div>
-    <p class="glist__footnote" id="desk-publish-note" hidden></p>
-    <form class="msg-thread__answer" id="desk-reply" novalidate hidden>
-      <div class="field">
-        <label for="desk-reply-text">Your reply</label>
-        <textarea id="desk-reply-text" rows="5" maxlength="4000" required></textarea>
-      </div>
-      <button type="submit" class="btn btn--primary">Send reply</button>
-      <p class="glist__footnote" id="desk-left"></p>
-    </form>
-  </section>
-
-  {#- The board (release 47): every post, newest first. -#}
-  <section class="desk-section" id="desk-board-view" hidden>
-    <div class="desk-tabs">
-      <a class="btn btn--primary" id="desk-board-new" href="#new">Write a post</a>
-      <a class="btn" href="/board/">Open the board</a>
-    </div>
-    {#- My priorities (release 50; plans/boards.md, "Release 50"): the
-        posts by votes, asks, age or my rough size, and a mark on a post
-        whose estimate has passed (50.5 A). Shown only when the account
-        service sends the counts, so an older one shows none. -#}
-    <div class="field desk-sort" id="desk-board-sort-row" hidden>
-      <label for="desk-board-sort">Sort by</label>
-      <select id="desk-board-sort">
-        <option value="new">Newest</option>
-        <option value="votes">Votes</option>
-        <option value="asks">Asks</option>
-        <option value="age">Age, oldest first</option>
-        <option value="size">Size, smallest first</option>
-      </select>
-    </div>
-    <div class="glist">
-      <div class="glist__group">
-        <ul class="glist__rows" id="desk-board-list" aria-labelledby="desk-title"></ul>
-      </div>
-    </div>
-  </section>
-
-  {#- A post: published from a message, my own, or one to edit. -#}
-  <section class="desk-section" id="desk-post-view" hidden>
-    <p class="desk-line" id="desk-post-from"></p>
-    <form class="desk-post-form" id="desk-post-form" novalidate>
-      <div class="field">
-        <label for="desk-post-board">Board</label>
-        <select id="desk-post-board">
-          {%- for id, name in boardLists.boards %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label for="desk-post-title">Title</label>
-        <input type="text" id="desk-post-title" maxlength="120" required>
-      </div>
-      <div class="field">
-        <label for="desk-post-summary">Summary</label>
-        <textarea id="desk-post-summary" rows="4" maxlength="2000" required></textarea>
-      </div>
-      <label class="desk-check" id="desk-post-words-row" hidden><input type="checkbox" id="desk-post-words"><span>Use the sender's words. They ticked the box that allows it.</span></label>
-      <div class="field">
-        <label for="desk-post-status">Status</label>
-        <select id="desk-post-status">
-          {%- for id, name in boardLists.statuses %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
-        </select>
-      </div>
-      <fieldset>
-        <legend>Labels, at most four</legend>
-        <div class="desk-labels">
-          {%- for l in changeLabels.labels %}
-          <label class="desk-check"><input type="checkbox" name="desk-post-label" value="{{ l.id }}"><span>{{ l.name }}</span></label>
-          {%- endfor %}
+    <div class="desk-list-pane" id="desk-list-pane">
+      {#- The messages: chips for the status, then Kind. -#}
+      <section class="desk-section" id="desk-list-view" aria-labelledby="desk-list-title" hidden>
+        <h2 class="desk-pane-title" id="desk-list-title">Messages</h2>
+        <div class="desk-chiprow">
+          <div class="seg desk-chips" id="desk-status-chips" role="group" aria-label="Status">
+            {%- for s in [["open", "Open"], ["answered", "Answered"], ["closed", "Closed"], ["archived", "Archived"]] %}
+            <button type="button" class="seg__opt" data-status="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>{{ s[1] }}</span><span class="desk-chip__n" data-n></span></button>
+            {%- endfor %}
+          </div>
+          <button type="button" class="btn desk-kind" id="desk-kind-open" aria-haspopup="dialog" data-opens="desk-filter">{% inlineSvg "sliders-horizontal" %}<span id="desk-kind-name">Every kind</span></button>
         </div>
-      </fieldset>
-      <div class="field">
-        <label for="desk-post-response">Your response <span class="field__opt">Not planned needs one: it is the reason.</span></label>
-        <textarea id="desk-post-response" rows="4" maxlength="2000"></textarea>
-      </div>
-      <div class="field" id="desk-post-changelog-row" hidden>
-        <label for="desk-post-changelog">Its entry in What's new</label>
-        <select id="desk-post-changelog">
-          <option value="">Choose the entry</option>
-          {%- for e in collections.whatsNew %}<option value="{{ e.fileSlug }}">{{ e.data.title }}, {{ e.date | readableDate }}</option>{% endfor %}
-        </select>
-      </div>
-      <button type="submit" class="btn btn--primary" id="desk-post-save">Publish</button>
-    </form>
-    <form class="desk-update" id="desk-update" novalidate hidden>
-      <div class="field">
-        <label for="desk-update-text">An update, dated today</label>
-        <textarea id="desk-update-text" rows="3" maxlength="2000" required></textarea>
-      </div>
-      <button type="submit" class="btn">Add the update</button>
-    </form>
-    {#- Votes, followers, the messages asking for it, and Merge (release
-        48; plans/boards.md, 48.4 A and 48.5 A). Shown only when the
-        account service sends the counts, so an older one shows none. -#}
-    {#- My priorities for the post (release 50): an estimate, which shows
-        on the board and the roadmap while its month is to come, and a
-        size and notes that only I see. Shown only when the account
-        service sends them. -#}
-    <form class="desk-update" id="desk-plan-form" novalidate hidden>
-      <p class="desk-line" id="desk-plan-due" hidden>The estimate has passed. Choose a new one, or none.</p>
-      <div class="field">
-        <label for="desk-plan-estimate">Estimate <span class="field__opt">Shows on the board and the roadmap.</span></label>
-        <select id="desk-plan-estimate"></select>
-      </div>
-      <div class="field">
-        <label for="desk-plan-size">Size <span class="field__opt">Only you see it.</span></label>
-        <select id="desk-plan-size">
-          <option value="">No size yet</option>
-          {%- for id, name in boardLists.sizes %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label for="desk-plan-notes">Private notes <span class="field__opt">Only you see them.</span></label>
-        <textarea id="desk-plan-notes" rows="4" maxlength="4000"></textarea>
-      </div>
-      <button type="submit" class="btn">Save the priorities</button>
-    </form>
-    <div class="desk-people" id="desk-post-people" hidden>
-      <p class="desk-line" id="desk-post-tally"></p>
-      <ul class="desk-asks" id="desk-post-asks"></ul>
-      <form class="desk-update" id="desk-ask-form" novalidate>
-        <div class="field">
-          <label for="desk-ask-ref">A message asking for it, by its reference</label>
-          <input type="text" id="desk-ask-ref" maxlength="12" autocomplete="off" spellcheck="false" required>
-        </div>
-        <button type="submit" class="btn">Add the message</button>
-      </form>
-      <form class="desk-update" id="desk-merge-form" novalidate>
-        <div class="field">
-          <label for="desk-merge-into">Merge into another post</label>
-          <select id="desk-merge-into" required></select>
-        </div>
-        <button type="submit" class="btn">Merge</button>
-      </form>
-    </div>
-    <div class="desk-actions" id="desk-post-actions" hidden>
-      <a class="btn" id="desk-post-open" href="/board/">Open on the board</a>
-      <button type="button" class="btn" id="desk-post-delete">Take it down</button>
-    </div>
-  </section>
+        <p class="desk-line" id="desk-showing" aria-live="polite"></p>
+        <ul class="desk-rows" id="desk-list" aria-labelledby="desk-list-title"></ul>
+      </section>
 
-  <p class="glist__footnote" id="desk-status" role="status" tabindex="-1"></p>
+      {#- The board: which posts, then the sort (D.6 A). -#}
+      <section class="desk-section" id="desk-board-view" aria-labelledby="desk-board-title" hidden>
+        <h2 class="desk-pane-title" id="desk-board-title">Board <a class="desk-pane-title__link" href="/board/">Open the board</a></h2>
+        <div class="desk-chiprow">
+          <div class="seg desk-chips" id="desk-board-show" role="group" aria-label="Which posts">
+            <button type="button" class="seg__opt" data-show="current" aria-pressed="true">Current</button>
+            <button type="button" class="seg__opt" data-show="archived" aria-pressed="false"><span>Archived</span><span class="desk-chip__n" data-n></span></button>
+          </div>
+        </div>
+        {#- Shown only when the account service sends the counts, so an
+            older one shows none. -#}
+        <div class="desk-chiprow" id="desk-board-sort-row" hidden>
+          <div class="seg desk-chips" id="desk-board-sort" role="group" aria-label="Sort by">
+            {%- for s in [["new", "Newest"], ["votes", "Votes"], ["asks", "Asks"], ["age", "Age"], ["size", "Size"]] %}
+            <button type="button" class="seg__opt" data-sort="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s[1] }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <ul class="desk-rows" id="desk-board-list" aria-labelledby="desk-board-title"></ul>
+      </section>
+    </div>
+
+    <div class="desk-item-pane" id="desk-item-pane">
+      <p class="desk-empty" id="desk-empty">Choose a message or a post.</p>
+
+      <div class="desk-item-head" id="desk-item-head" hidden>
+        <a class="desk-back" id="desk-back" href="#">{% inlineSvg "chevron-left" %}<span>Messages</span></a>
+        <div class="desk-item-head__row">
+          <h2 class="desk-item-title" id="desk-item-title" tabindex="-1"></h2>
+          <button type="button" class="btn btn--icon desk-more-btn" id="desk-more-open" aria-label="More" aria-haspopup="dialog" hidden>{% inlineSvg "ellipsis" %}</button>
+        </div>
+      </div>
+
+      {#- A message's thread. -#}
+      <section class="desk-section msg-thread" id="desk-thread" aria-labelledby="desk-item-title" hidden>
+        <p class="msg-thread__meta" id="desk-meta"></p>
+        {#- The board (release 47): the post made from it, or why there can be none. -#}
+        <p class="msg-published" id="desk-board-line" hidden></p>
+        <div class="msg-thread__entries" id="desk-entries"></div>
+        <form class="msg-thread__answer" id="desk-reply" novalidate hidden>
+          <div class="desk-field">
+            <label for="desk-reply-text">Your reply</label>
+            <textarea id="desk-reply-text" rows="5" maxlength="4000" required aria-describedby="desk-left"></textarea>
+            <p class="desk-hint" id="desk-left"></p>
+          </div>
+          <button type="submit" class="btn btn--primary">Send reply</button>
+        </form>
+        <div class="desk-actions" id="desk-thread-actions">
+          <a class="btn" id="desk-board-publish" href="#" hidden>Publish to board</a>
+          <button type="button" class="btn" id="desk-publish" hidden></button>
+          <button type="button" class="btn" id="desk-archive-btn">Archive</button>
+        </div>
+        <p class="desk-line" id="desk-publish-note" hidden></p>
+      </section>
+
+      {#- A post: published from a message, my own, or one to edit. -#}
+      <section class="desk-section desk-post" id="desk-post-view" aria-labelledby="desk-item-title" hidden>
+        <p class="desk-post-sub"><a id="desk-post-open" href="/board/" hidden>Open on the board</a> <span id="desk-post-from"></span></p>
+        {#- D.4 A: four figures (shown when the service sends the counts). -#}
+        <dl class="desk-figures" id="desk-figures" hidden>
+          <div><dt>Votes</dt><dd id="desk-fig-votes"></dd></div>
+          <div><dt>Asks</dt><dd id="desk-fig-asks"></dd></div>
+          <div><dt>Age</dt><dd id="desk-fig-age"></dd></div>
+          <div><dt>Estimate</dt><dd id="desk-fig-estimate"></dd></div>
+        </dl>
+        <form class="desk-post-form" id="desk-post-form" novalidate>
+          <section class="desk-block" aria-labelledby="desk-h-post">
+            <h3 class="desk-block__title" id="desk-h-post">The post</h3>
+            <div class="desk-field">
+              <label for="desk-post-board">Board</label>
+              <select id="desk-post-board" data-track="board">
+                {%- for id, name in boardLists.boards %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="desk-field">
+              <label for="desk-post-title">Title</label>
+              <input type="text" id="desk-post-title" maxlength="120" required data-track="title" aria-describedby="desk-post-title-hint">
+              <p class="desk-hint" id="desk-post-title-hint"></p>
+            </div>
+            <div class="desk-field">
+              <label for="desk-post-summary">Summary</label>
+              <textarea id="desk-post-summary" rows="4" maxlength="2000" required data-track="summary" aria-describedby="desk-post-summary-hint"></textarea>
+              <p class="desk-hint" id="desk-post-summary-hint"></p>
+            </div>
+            <label class="desk-check" id="desk-post-words-row" hidden><input type="checkbox" id="desk-post-words"><span>Use the sender's words. They ticked the box that allows it.</span></label>
+            <div class="desk-field">
+              <label for="desk-post-status">Status</label>
+              <select id="desk-post-status" data-track="status">
+                {%- for id, name in boardLists.statuses %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+              </select>
+            </div>
+            <fieldset class="desk-field" aria-describedby="desk-labels-hint">
+              <legend>Labels</legend>
+              <div class="desk-labels">
+                {%- for l in changeLabels.labels %}
+                <label class="desk-check"><input type="checkbox" name="desk-post-label" value="{{ l.id }}"><span>{{ l.name }}</span></label>
+                {%- endfor %}
+              </div>
+              <p class="desk-hint" id="desk-labels-hint" data-hint="At most four.">At most four.</p>
+            </fieldset>
+            <div class="desk-field" id="desk-post-changelog-row" hidden>
+              <label for="desk-post-changelog">Its entry in What's new</label>
+              <select id="desk-post-changelog" data-track="changelog" aria-describedby="desk-post-changelog-hint">
+                <option value="">Choose the entry</option>
+                {%- for e in collections.whatsNew %}<option value="{{ e.fileSlug }}">{{ e.data.title }}, {{ e.date | readableDate }}</option>{% endfor %}
+              </select>
+              <p class="desk-hint" id="desk-post-changelog-hint" data-hint="Live links to it.">Live links to it.</p>
+            </div>
+          </section>
+
+          <section class="desk-block" aria-labelledby="desk-h-response">
+            <h3 class="desk-block__title" id="desk-h-response">Your response</h3>
+            <div class="desk-field">
+              <label for="desk-post-response">Response</label>
+              <textarea id="desk-post-response" rows="4" maxlength="2000" data-track="response" aria-describedby="desk-post-response-hint"></textarea>
+              <p class="desk-hint" id="desk-post-response-hint" data-hint="Not planned needs one: it is the reason.">Not planned needs one: it is the reason.</p>
+            </div>
+            <div class="desk-field" id="desk-update-row" hidden>
+              <label for="desk-update-text">Add an update, dated today</label>
+              <textarea id="desk-update-text" rows="3" maxlength="2000" data-track="update" aria-describedby="desk-update-hint"></textarea>
+              <p class="desk-hint" id="desk-update-hint" data-hint="It goes out with Save, to the post's followers.">It goes out with Save, to the post's followers.</p>
+            </div>
+          </section>
+
+          {#- My priorities (release 50), shown only when the service sends them. -#}
+          <section class="desk-block" id="desk-plan" aria-labelledby="desk-h-plan" hidden>
+            <h3 class="desk-block__title" id="desk-h-plan">Priorities</h3>
+            <div class="desk-field">
+              <label for="desk-plan-estimate">Estimate</label>
+              <select id="desk-plan-estimate" data-track="estimate" aria-describedby="desk-plan-estimate-hint"></select>
+              <p class="desk-hint" id="desk-plan-estimate-hint" data-hint="Shows on the board and the roadmap.">Shows on the board and the roadmap.</p>
+            </div>
+            <div class="desk-field">
+              <label for="desk-plan-size">Size</label>
+              <select id="desk-plan-size" data-track="size" aria-describedby="desk-plan-size-hint">
+                <option value="">No size yet</option>
+                {%- for id, name in boardLists.sizes %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+              </select>
+              <p class="desk-hint" id="desk-plan-size-hint" data-hint="Only you see it.">Only you see it.</p>
+            </div>
+            <div class="desk-field">
+              <label for="desk-plan-notes">Private notes</label>
+              <textarea id="desk-plan-notes" rows="4" maxlength="4000" data-track="notes" aria-describedby="desk-plan-notes-hint"></textarea>
+              <p class="desk-hint" id="desk-plan-notes-hint" data-hint="Only you see them.">Only you see them.</p>
+            </div>
+          </section>
+
+          {#- Votes and asks (release 48), shown only when the service sends them. -#}
+          <section class="desk-block" id="desk-post-people" aria-labelledby="desk-h-asks" hidden>
+            <h3 class="desk-block__title" id="desk-h-asks">Linked messages</h3>
+            <ul class="desk-asks" id="desk-post-asks"></ul>
+            <div class="desk-field">
+              <label for="desk-ask-ref">Link a message that asks for it</label>
+              <div class="desk-inline">
+                <input type="text" id="desk-ask-ref" maxlength="12" autocomplete="off" spellcheck="false" aria-describedby="desk-ask-hint">
+                <button type="button" class="btn" id="desk-ask-add">Link</button>
+              </div>
+              <p class="desk-hint" id="desk-ask-hint" data-hint="Its reference, such as M-4821. It is linked with Save.">Its reference, such as M-4821. It is linked with Save.</p>
+            </div>
+          </section>
+
+          {#- Write a post (D.7 A): the board's card for it, as it is typed. -#}
+          <section class="desk-block" id="desk-preview" aria-labelledby="desk-h-preview" hidden>
+            <h3 class="desk-block__title" id="desk-h-preview">How it shows on the board</h3>
+            <div class="glist desk-card">
+              <div class="glist__group">
+                <div class="glist__rows">
+                  <div class="glist__row" id="desk-card">
+                    <span class="glist__label"><span class="desk-card__title" id="desk-card-title"></span><span class="glist__sub" id="desk-card-sub"></span><span class="desk-card__summary" id="desk-card-summary"></span></span>
+                    <span class="glist__value" id="desk-card-status"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="desk-block" id="desk-history-block" aria-labelledby="desk-h-history" hidden>
+            <h3 class="desk-block__title" id="desk-h-history">History</h3>
+            <ol class="desk-history" id="desk-history"></ol>
+          </section>
+
+          {#- D.2 A: one Save, in a bar at the foot. -#}
+          <div class="desk-savebar" id="desk-savebar">
+            <p class="desk-savebar__line" id="desk-unsaved" aria-live="polite"></p>
+            <button type="button" class="btn" id="desk-discard">Discard</button>
+            <button type="submit" class="btn btn--primary" id="desk-post-save">Save</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <p class="desk-line desk-status" id="desk-status" role="status" tabindex="-1"></p>
 
   <dialog class="dialog" id="desk-filter" aria-labelledby="desk-filter-title">
     <div class="dialog__head">
-      <h2 class="dialog__title" id="desk-filter-title">Filters</h2>
+      <h2 class="dialog__title" id="desk-filter-title">Kind</h2>
       <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
     </div>
     <div class="dialog__body">
       <div class="glist glist--inset">
-        <section class="glist__group" aria-labelledby="desk-filter-status">
-          <h3 class="glist__title" id="desk-filter-status">Status</h3>
-          <div class="glist__rows">
-            {%- for s in [["active", "Open and answered"], ["open", "Open"], ["answered", "Answered"], ["closed", "Closed"], ["all", "Every status"]] %}
-            <label class="glist__row"><span class="glist__label">{{ s[1] }}</span><input type="radio" name="desk-status" value="{{ s[0] }}"{% if loop.first %} checked{% endif %}></label>
-            {%- endfor %}
-          </div>
-        </section>
-        <section class="glist__group" aria-labelledby="desk-filter-topic">
-          <h3 class="glist__title" id="desk-filter-topic">Kind</h3>
+        <div class="glist__group">
           <div class="glist__rows">
             {%- for t in [["all", "Every kind"], ["problem", "Problems"], ["idea", "Ideas"], ["test", "Test feedback"], ["type", "Something to type"], ["game", "Game ideas"], ["review", "Reviews"], ["thanks", "Thanks"], ["question", "Questions"], ["other", "Other messages"]] %}
             <label class="glist__row"><span class="glist__label">{{ t[1] }}</span><input type="radio" name="desk-topic" value="{{ t[0] }}"{% if loop.first %} checked{% endif %}></label>
             {%- endfor %}
           </div>
-        </section>
+        </div>
       </div>
     </div>
   </dialog>
 
+  {#- A message's ⋯ sheet. -#}
   <dialog class="dialog" id="desk-more" aria-labelledby="desk-more-title">
     <div class="dialog__head">
       <h2 class="dialog__title" id="desk-more-title">More</h2>
@@ -263,10 +302,45 @@
       <div class="glist glist--inset">
         <div class="glist__rows">
           <button type="button" class="glist__row" id="desk-close"><span class="glist__label">Close the thread</span></button>
+          <button type="button" class="glist__row" id="desk-archive"><span class="glist__label">Archive</span></button>
           <button type="button" class="glist__row" id="desk-security"><span class="glist__label">Mark as about security or privacy</span></button>
-          <button type="button" class="glist__row" id="desk-delete"><span class="glist__label">Delete</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
+          <button type="button" class="glist__row glist__row--danger" id="desk-delete"><span class="glist__label">Delete</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  {#- A post's ⋯ sheet (D.5 A): Take it down last, in red. -#}
+  <dialog class="dialog" id="desk-post-more" aria-labelledby="desk-post-more-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-post-more-title">More</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="desk-post-archive"><span class="glist__label">Archive</span></button>
+          <button type="button" class="glist__row" id="desk-merge-open"><span class="glist__label">Merge into another post</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          <button type="button" class="glist__row glist__row--danger" id="desk-post-delete"><span class="glist__label">Take it down</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="desk-merge" aria-labelledby="desk-merge-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-merge-title">Merge into another post</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <form class="desk-merge-form" id="desk-merge-form" novalidate>
+        <div class="desk-field">
+          <label for="desk-merge-into">Merge into</label>
+          <select id="desk-merge-into" required aria-describedby="desk-merge-hint"></select>
+          <p class="desk-hint" id="desk-merge-hint">Its votes and followers move there. It cannot be undone.</p>
+        </div>
+        <button type="submit" class="btn btn--primary">Merge</button>
+      </form>
     </div>
   </dialog>
 </div>
