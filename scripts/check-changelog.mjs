@@ -72,9 +72,7 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    built (16 November 2026) before 54 and 55, which need an account and
    release 37's tiers. A number here may be missing until its own commit
    adds its entry and takes it off this list. */
-/* 62 was built (16 November 2026) beside 60 and 61, on branches of
-   their own; each comes off this list with its own entry. */
-const WAITING = [55, 60, 61];
+const WAITING = [55];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
