@@ -425,3 +425,7 @@ Under the owner's rule, to what 44's own content measures: Add to collection in 
 ## Calm raises for release 45 (16 November 2026)
 
 Under the owner's rule, to what 45's own content measures: Share this test in the results card's More (5 to 8 words, 3 to 4 first-screen controls), the guide's paragraph on shared tests, and 45's entry on What's new. A shared test's page and its share sheet get their ceilings from their first measure.
+
+## Calm raises for release 46 (16 November 2026)
+
+Under the owner's rule, to what 46's own content measures: Messages under You (the You page and panel: one row), the privacy page's section on messages, the contact page's Sent, and 46's entry on What's new. /you/messages/, the desk and the Messages help get their ceilings from their first measure.
