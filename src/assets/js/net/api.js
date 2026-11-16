@@ -110,6 +110,13 @@ export const getMyBadges = () => apiFetch("/me/badges", { quiet: true });
    it changes and after sign-in, quietly, as the publisher's calls are. */
 export const putMyPicture = (pic) =>
   apiFetch("/me/picture", { method: "PUT", quiet: true, body: JSON.stringify({ pic }) });
+/* A profile's facts for the totals from synced profiles (release 61;
+   workers/api/src/totals/people.ts), sent and deleted quietly by
+   social/profile-facts.js, as the publisher's calls are. */
+export const putProfileFacts = (profileId, facts) =>
+  apiFetch("/totals/profile/" + encodeURIComponent(profileId), { method: "PUT", quiet: true, body: JSON.stringify({ facts }) });
+export const deleteProfileFacts = (profileId) =>
+  apiFetch("/totals/profile/" + encodeURIComponent(profileId), { method: "DELETE", quiet: true });
 export const getPublicProfile = (handle) =>
   apiFetch("/u/" + encodeURIComponent(handle), { quiet: true, anonymous: true });
 

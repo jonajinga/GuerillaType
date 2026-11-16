@@ -105,7 +105,7 @@ if (!ON) {
     return { compete: links("compete"), you: links("you"), button: !!document.querySelector('[data-section="compete"] [data-section-button]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab),
       raceHidden: !!race && getComputedStyle(race.closest("li")).display === "none" };
   });
-  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Most improved", "Weekly hour", "Rating", "Site totals", "Groups", "Group race"]), "Compete is in the bar with its eight links (Site totals since release 19; one Ranked runs row since the quiet sweep; Most improved since release 54; Weekly hour since release 63; Rating since release 37; Groups since release 39, F7; Group race since release 41e)", JSON.stringify(c.compete));
+  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Most improved", "Weekly leagues", "Rating", "Site totals", "Groups", "Group race"]), "Compete is in the bar with its eight links (Site totals since release 19; one Ranked runs row since the quiet sweep; Most improved since release 54; Weekly leagues since release 55; Rating since release 37; Groups since release 39, F7; Group race since release 41e)", JSON.stringify(c.compete));
   chk(c.raceHidden, "Group race is shown only to someone in a group, so a visitor's panel does not show it (check-group-race shows it in a group)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());

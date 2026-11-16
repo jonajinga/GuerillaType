@@ -271,9 +271,9 @@ const sections = [
           /* Most improved (release 54, plans/boards.md, 54.3 A): a row of
              its own beside Ranked runs, with its own page. */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
-          /* The weekly typing hour (release 63, plans/boards.md): a row
-             of its own, whose value counts down to the hour. */
-          { label: "Weekly hour", href: "/weekly-hour/", keywords: "weekly hour typing hour sunday same text everyone one hour event countdown results" },
+          /* Weekly leagues (release 55, plans/boards.md, "Release 55"):
+             a row of its own beside Most improved, with its own page. */
+          { label: "Weekly leagues", href: "/leagues/", keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
           /* The rating (release 37; plans/boards.md, Q7): a row of its
              own with its own page. */
           { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
@@ -346,6 +346,9 @@ const sections = [
             { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends feed share follow following followers people block blocked handle" },
             /* Books together (release 39, plans/boards.md, F10). */
             { label: "Books together", href: "/you/books/", keywords: "books together type a book with a friend chapters reading together" },
+            /* A rival (release 60, plans/boards.md): the switch, Find
+               me a rival, and the rival once paired. */
+            { label: "Rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous" },
             { label: "Your public page", href: "/you/page/", keywords: "public page public profile show a public profile share pinned achievements favorites" },
             { label: "Account", href: "/you/account/", note: "account", pageBreak: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),

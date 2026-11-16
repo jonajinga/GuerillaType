@@ -35,7 +35,12 @@ eleventyComputed:
     layout. A row is a label and a chevron (N3), with no icon and no
     explanation. A row the data marks only: "group" (Group race,
     release 41e) is in the page for everyone and shown only to someone
-    in a group (components/social.css, html[data-in-group]). -#}
+    in a group (components/social.css, html[data-in-group]). On
+    Compete, signed in, social/rival-row.js adds one group after the
+    list, Your rival, only while you have a rival (release 60, 60.1 A);
+    signed out it asks nothing and draws nothing. Signed in,
+    lb/hour-row.js also adds This week's hour, with the weekly hour's
+    countdown, since Compete's panel is full (release 63). -#}
 {%- set p = section.page -%}
 <div class="section-page" data-section-page="{{ section.id }}">
   <header class="page-title">
@@ -83,4 +88,6 @@ eleventyComputed:
 </div>
 {%- if section.id == "compete" %}
 <script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/social/rival-row.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/lb/hour-row.js?v={{ cssVersion }}"></script>
 {%- endif %}

@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = resolve(__dirname, "..", "src", "_data", "communityStats.json");
-const SITE = "7627d387-9e08-4f42-92cd-a36f19785920";
+const SITE = "8efaa08b-353c-4d0e-9e94-a8e7d5c7a9d9";
 const BASE = "https://api.umami.is/v1";
 const KEY = process.env.UMAMI_API_KEY;
 

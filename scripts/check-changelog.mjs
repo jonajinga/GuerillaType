@@ -71,10 +71,9 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    posts, which need release 46 first (TODO.md, tier 7); 53 and 56 were
    built (16 November 2026) before 54 and 55, which need an account and
    release 37's tiers. A number here may be missing until its own commit
-   adds its entry and takes it off this list. 60, 61 and 62 were built
-   (16 November 2026) on branches of their own beside 63, the weekly
-   hour; each one's merge brings its entry and takes it off. */
-const WAITING = [55, 60, 61, 62];
+   adds its entry and takes it off this list. 55 took itself off with its
+   entry (16 November 2026), and none is waiting now. */
+const WAITING = [];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

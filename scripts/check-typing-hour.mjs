@@ -21,7 +21,7 @@
         leaderboards, so nothing is published before the close; under 10
         typists no list and no count; Remove my entries, the sweep and
         migration 0035.
-     D. The site: the row under Compete after Most improved, the page only
+     D. The site: no menu row (Compete is full); signed in, Compete's page draws This week's hour; the page only
         with accounts, the guide's section, the privacy paragraph, the
         What's new entry and the unranked run on the practice page.
    The build (when _site is there), in whichever mode it was made:
@@ -68,7 +68,7 @@ const CLOSE = OPEN + HOUR_MS;
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
   "is one hour a week when everyone types the same text. The results appear when the hour closes.",
-  "It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page and its row on Compete show the time in your own time zone.",
+  "It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page shows the time in your own time zone, and signed in, Compete's page counts down to it.",
   "The text is 60 seconds of the ranked words, chosen by the server and kept secret until the hour opens, so nobody can practice it before.",
   "With an account at least a day old, the button starts your one ranked run of the hour. There is no second, even if you do not submit the first, since everyone types the same text and a second try would be rehearsed.",
   "Start it by two minutes before the close, and submit it before the close; a run sent after it does not count.",
@@ -157,7 +157,12 @@ console.log("\n## D. The site's source");
 {
   const nav = read("src/_data/navigation.js");
   const compete = nav.slice(nav.indexOf('id: "compete"'), nav.indexOf('id: "you"'));
-  chk(/label: "Most improved"[\s\S]{0,300}?label: "Weekly hour", href: "\/weekly-hour\/"/.test(compete), "Weekly hour is a row under Compete, after Most improved");
+  /* Compete's panel is full once Weekly leagues is in it (release 55), so
+     the hour has no menu row: signed in, Compete's page draws a group of
+     its own, This week's hour (lb/hour-row.js). */
+  const hourRow = read("src/assets/js/lb/hour-row.js");
+  chk(!/label: "Weekly hour"/.test(compete) && /a\.href = "\/weekly-hour\/"/.test(hourRow) && /rowText\(Date\.now\(\)\)/.test(hourRow) && /lb\/hour-row\.js/.test(read("src/menu.njk")),
+    "no menu row; signed in, Compete's page draws This week's hour, counting down from the clock alone");
   chk(/permalink: on \? "\/weekly-hour\/" : false/.test(read("src/weekly-hour.11tydata.js")), "the page is built only with accounts");
   const page = read("src/weekly-hour.njk");
   chk(/href="\/guide\/#weekly-hour" aria-label="How the weekly hour works"/.test(page), "the information button opens the guide's Weekly hour");
@@ -209,7 +214,7 @@ if (!built) {
   } else {
     chk(existsSync(page), "the page is built");
     const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? site("menu/compete/index.html") : "";
-    chk(/href="?\/most-improved\/"?[\s\S]*?href="?\/weekly-hour\/"?/.test(compete), "Compete's page has Weekly hour after Most improved");
+    chk(!/href="?\/weekly-hour\/"?/.test(compete) && /lb\/hour-row\.js/.test(compete), "Compete's page holds no Weekly hour link, and loads the group that draws it signed in");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
   }
@@ -330,10 +335,10 @@ if (B && built && API) {
     await ctx.close();
   }
   {
-    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/compete/" });
-    await p.waitForTimeout(600);
-    const value = await p.evaluate(() => { const a = document.querySelector('a[href="/weekly-hour/"] [data-compete-value]'); return a && !a.hidden ? a.textContent.trim() : ""; });
-    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "Compete's row counts down to the hour, signed out, and asks the service nothing", `${value} ${JSON.stringify(asked)}`);
+    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/compete/", signedIn: true });
+    await p.waitForSelector("#compete-hour", { timeout: 10000 }).catch(() => {});
+    const value = await p.evaluate(() => { const a = document.querySelector('#compete-hour a[href="/weekly-hour/"] .glist__value'); return a && !a.hidden ? a.textContent.trim() : ""; });
+    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Compete's This week's hour counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
     await ctx.close();
   }
   {
