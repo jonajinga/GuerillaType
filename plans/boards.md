@@ -917,6 +917,35 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /groups/league answers 404: the page says "The group league is not ready yet. Try again later." and shows nothing else, and Groups, which then gets no `league` field, shows no row.
 - **Calm.** /group-league/ signed out is the title and the Sign in row; it gets its ceilings from its first measure. The page's signed-in part and Groups' new row show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide and 67's entry on What's new may rise by exactly what their new sentences measure, to be measured on the first build and recorded here.
 
+## Release 68, brackets and relays (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board, note q68 and its two drawings (68, a bracket; 68, a relay), read on 16 November 2026 while building; answered with every recommendation (TODO.md), and the board has no comment from the owner on 68.
+
+- **Decided on the board.** Inside a group, the maker sets up an elimination bracket of duels (release 35), or a relay in which each member types one part of a server-picked text and the times add up. Members only. Each person can leave at any time. The bracket advances only on finished duels, and relay times are the sum of replayed parts.
+- **68.1, A.** Seeding is random, so no one's stats are used (not by speed).
+- **68.2, A.** A round lasts three days. The one who has typed goes through; if neither has, the site picks one at random, so the bracket always ends (not a time the maker sets).
+- **68.3, A.** The relay's order is random, set when the maker starts it (not parts the members pick).
+- **68.4, A.** The handicap of release 58 is off in a bracket, and the maker may turn it on (not always on).
+- **68.5, A.** When a member leaves a relay, the next member takes the part (the relay does not end).
+
+### Release 68, as built (16 November 2026, `task/68-brackets`)
+
+Where the board left it open, built without asking:
+
+- **Where they live.** Two pages, /bracket/?g=<group> and /relay/?g=<group>, one group's each, as drawn, built only with accounts and kept out of the sitemap, as Groups is. Their way back reads "Groups" and takes the group's name once it is known, as the drawings' back link does, and leads to Groups, where the group is. They sit at the top level, not under /groups/, so the menu gate does not take them for items of Groups. Compete's panel is full, so there is no menu row and no cap moved. Each group on Groups has two more rows, Bracket and Relay, each with where it stands for you ("None yet", "Your turn", "Under way" or "Ended"); the guide's paragraph links both pages, which without a group in the address list your groups.
+- **The bracket page.** As drawn: the round and when it ends ("Round 1 of 2. Ends Thursday, November 19, at 3:40 PM."), then each round's duels as rows, "You against SteadyHeron208" and "Your turn", "SteadyHeron208 won", "Waiting", and a row "Final", "To be decided" for each round not open yet; Type your duel while yours is open; Leave the bracket, with the drawing's footnote. Rounds are groups of rows with their names, where the drawing has one list, so a bracket of three rounds reads plainly. For the group's maker when none is under way, a Handicap switch, off, and Start a bracket.
+- **The relay page.** As drawn: the drawing's line, a row for each part ("Part 1, SteadyHeron208", its time; "Part 2, you", "Your turn"; "Waiting"), Type part 2, the total so far as a row rather than a large figure, and the drawing's footnote; Leave the relay; for the maker when none is under way, Start a relay. No check icons beside typed parts: a typed part shows its time.
+- **A bracket's duels.** Every joined member is drawn in when it starts. The bracket is the smallest power of two that holds everyone (2 players, one round; 3 or 4, two; 5 to 8, three), with byes in the first round and never two in one duel. Each duel is the duel's text (25 common words, a fresh seed for each), typed once by each and replayed by the Worker. The duels live in their own table, not the inbox's duels, so two members need not be friends or have Duels turned on, as the people in a group already see each other.
+- **Who goes through.** The faster; at the same speed, the more accurate; then a random pick. With the handicap, the larger share over one's own average (social/handicap.js), a draw within half a point going to the more accurate, then a random pick; each player's average is recorded when they type, from the server's replayed runs when it holds five, else the browser's own figure. A handicap bracket needs an average, as a handicap duel does.
+- **Rounds.** The next round opens as soon as every duel of this one is decided, and lasts three days from then. A duel is decided when both have typed it, when one side is a bye or has left (the bracket, or the group), or when the round's time is up (68.2 A). The bracket is settled whenever anyone looks or types, and a decision is written once.
+- **Relays.** The site picks 100 common words (words-100) and splits them as evenly as words allow into one part for each joined member, in the order it draws (68.3 A). The parts go in order, one at a time; the member whose turn it is has 24 hours. Each part is replayed against its own slice of the text, and its time is the replay's; the relay's time is the sum of the parts typed, never a figure the browser sends. The board said nothing of a member who does not type: one whose day runs out is treated as one who leaves (68.5 A), so a relay cannot stall, and with nobody left to take a part, it ends unfinished.
+- **Leaving.** Leave the bracket puts the opponent through at once; Leave the relay hands the part, and any later part of theirs, to the next member still in. Leaving the group, being removed, or a block that takes someone out of a group does the same, deletes their speeds in its brackets, and leaves a part they typed in a relay with its time and no name.
+- **What each sees.** The people in the group see the bracket, who played whom and who went through, and the relay's parts and times. Only the two in a duel see its speeds, once both have typed it. Someone either of you has blocked shows as "Another member", and someone who has left the group as "A member who left".
+- **The inbox.** Every member has one notice for each bracket and relay, kinds bracket and relay, which comes back unread when a duel or a part is theirs to type, with Type it; otherwise Open. The maker has one too, read when they start it, since a bracket or a relay runs for days and their turn comes as well. Starting either costs one of the day's 20 sends, as a group race does. One bracket and one relay at a time in a group.
+- **How long.** A bracket or a relay, with its rows, is deleted 30 days after it began, as a group race is, and when its group is closed.
+- **An older account service.** It answers 404: the pages say "Brackets are not ready yet. Try again later." and "Relays are not ready yet. Try again later." and show nothing else, and Groups, which then gets no `bracket` or `relay` field, shows no rows.
+- **Calm.** /bracket/ and /relay/ signed out are the title and the Sign in row; they get their ceilings from their first measure. The pages' signed-in parts and Groups' new rows show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, Groups (its help gains a row) and 68's entry on What's new may rise by exactly what their new sentences measure, to be measured on the first build and recorded here.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -1000,6 +1029,10 @@ Under the owner's rule, to what 66's own content measures, accounts on: the guid
 ## Calm raises for release 67 (16 November 2026)
 
 Under the owner's rule, to what 67's own content measures, accounts on: the guide's paragraph on the group league (117.9 to 118.3 screens at 390, 92.6 to 93 at 1440) and 67's entry on What's new (41.9 to 42.5 and 28.9 to 29.3). /group-league/ gets its ceilings from its first measure. Each group's Group league row shows only signed in; the privacy page stayed under its ceiling. Accounts off: no raise.
+
+## Calm raises for release 68 (16 November 2026)
+
+Under the owner's rule, to what 68's own content measures, accounts on: the guide's paragraph on brackets and relays (118.3 to 118.9 screens at 390, 93 to 93.5 at 1440) and 68's entry on What's new (42.5 to 43.4 and 29.3 to 29.8). /bracket/ and /relay/ get their ceilings from their first measure. Each group's Bracket and Relay rows show only signed in; the privacy page stayed under its ceiling. Accounts off: no raise.
 
 ## The owner's answers of 16 November 2026
 

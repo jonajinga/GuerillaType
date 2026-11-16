@@ -1,8 +1,9 @@
 /* The friend group, feed, study partner and books together routes of
    the account API, as functions (workers/api/src/social/groups.ts,
-   feed.ts, partners.ts and together.ts; release 39), and the group
-   race's (group-races.ts, release 41e) and reading together's
-   (group-readings.ts, release 66).
+   feed.ts, partners.ts and together.ts; release 39), the group race's
+   (group-races.ts, release 41e), reading together's (group-readings.ts,
+   release 66), and the bracket's and relay's (bracket.ts and relay.ts,
+   release 68).
 
    Every call goes through apiFetch in net/api.js. Only pages that exist
    in builds with accounts import this, and only while somebody is
@@ -54,6 +55,28 @@ export const getLeague = () => apiFetch("/groups/league", { quiet: true });
 export const setLeague = (id, on) => apiFetch(`/groups/${enc(id)}/league`, { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* POST /groups/:id/name -> the same: a new generated name, until the group first enters */
 export const renameGroup = (id) => apiFetch(`/groups/${enc(id)}/name`, { method: "POST" });
+/* Brackets and relays (release 68; workers/api/src/social/bracket.ts
+   and relay.ts). */
+/* GET /groups/:id/bracket -> { group, bracket } */
+export const getBracket = (id) => apiFetch(`/groups/${enc(id)}/bracket`, { quiet: true });
+/* POST /groups/:id/bracket { handicap } -> { group, bracket }: the maker starts one */
+export const startBracket = (id, handicap) => apiFetch(`/groups/${enc(id)}/bracket`, { method: "POST", body: JSON.stringify({ handicap: !!handicap }) });
+/* POST /brackets/:id/leave -> { group, bracket } */
+export const leaveBracket = (id) => apiFetch(`/brackets/${enc(id)}/leave`, { method: "POST" });
+/* GET /bracket-matches/:id -> the duel */
+export const getBracketMatch = (id) => apiFetch(`/bracket-matches/${enc(id)}`, { quiet: true });
+/* POST /bracket-matches/:id/run { log, avg? } -> the duel, with your numbers */
+export const sendBracketRun = (id, log, avg) => apiFetch(`/bracket-matches/${enc(id)}/run`, { method: "POST", body: JSON.stringify(avg ? { log, avg } : { log }) });
+/* GET /groups/:id/relay -> { group, relay } */
+export const getGroupRelay = (id) => apiFetch(`/groups/${enc(id)}/relay`, { quiet: true });
+/* POST /groups/:id/relay -> { group, relay }: the maker starts one */
+export const startRelay = (id) => apiFetch(`/groups/${enc(id)}/relay`, { method: "POST" });
+/* POST /relays/:id/leave -> { group, relay } */
+export const leaveRelay = (id) => apiFetch(`/relays/${enc(id)}/leave`, { method: "POST" });
+/* GET /relays/:id -> the relay, with `open` and `part` when it is your turn */
+export const getRelay = (id) => apiFetch(`/relays/${enc(id)}`, { quiet: true });
+/* POST /relays/:id/run { log } -> the relay, with your part's time */
+export const sendRelayRun = (id, log) => apiFetch(`/relays/${enc(id)}/run`, { method: "POST", body: JSON.stringify({ log }) });
 
 /* GET /feed -> { events, prefs } */
 export const getFeed = () => apiFetch("/feed", { quiet: true });
@@ -115,6 +138,23 @@ export function readingErrorText(err) {
   }
 }
 
+/* An ApiError from the bracket routes (release 68), as a sentence. A
+   service from before release 68 knows none of them. */
+export function bracketErrorText(err) {
+  if (notReady(err)) return "Brackets are not ready yet. Try again later.";
+  switch (err && err.code) {
+    case "open": return "This group already has a bracket under way.";
+    case "alone": return "A bracket needs two people. Invite a friend first.";
+    case "typed": return "You have already typed this duel.";
+    case "ended": return (err && err.message) || "This duel is over.";
+    case "no_average": return "A handicap bracket needs your average. Type a few tests first.";
+    case "not_owner": return "Only the person who made the group can start a bracket.";
+    /* "That bracket is gone." or "That group is gone." */
+    case "not_found": return (err && err.message) || "That bracket is gone.";
+    default: return groupErrorText(err);
+  }
+}
+
 /* An ApiError from the group league routes, as a sentence. An account
    service from before release 67 answers 404 to every one. */
 export function leagueErrorText(err) {
@@ -123,6 +163,20 @@ export function leagueErrorText(err) {
     case "too_small": return `A group needs at least ${MIN_MEMBERS} members to enter. Invite more friends first.`;
     case "named": return "The name stays once the group has entered the group league.";
     case "not_owner": return "Only the person who made the group can do that.";
+    default: return groupErrorText(err);
+  }
+}
+
+/* An ApiError from the relay routes (release 68), as a sentence. */
+export function relayErrorText(err) {
+  if (notReady(err)) return "Relays are not ready yet. Try again later.";
+  switch (err && err.code) {
+    case "open": return "This group already has a relay under way.";
+    case "alone": return "A relay needs two people. Invite a friend first.";
+    case "not_turn": return "It is not your turn.";
+    case "ended": return "This relay has ended.";
+    case "not_owner": return "Only the person who made the group can start a relay.";
+    case "not_found": return (err && err.message) || "That relay is gone.";
     default: return groupErrorText(err);
   }
 }

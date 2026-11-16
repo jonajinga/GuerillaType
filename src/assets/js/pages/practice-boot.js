@@ -1008,10 +1008,13 @@ let activeChallenge = null;
 /* A duel (release 35, /practice/?duel=<id>) is driven the same way by
    pages/duel-run.js: the account service's text, the default settings,
    and its own block on the results card. So is a group race (release
-   41e, /practice/?grouprace=<id>), by the same module. */
+   41e, /practice/?grouprace=<id>), by the same module, and a bracket's
+   duel and a relay's part (release 68, ?bracket=<id> and ?relay=<id>). */
 const duelParam = params.get("duel");
 const groupRaceParam = duelParam ? null : params.get("grouprace");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : null);
+const bracketParam = duelParam || groupRaceParam ? null : params.get("bracket");
+const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.get("relay");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1020,6 +1023,8 @@ async function loadRanked() {
   try {
     if (duelParam) ranked = (await import("./duel-run.js")).createDuelRun({ id: duelParam, stage, hintEl });
     else if (groupRaceParam) ranked = (await import("./duel-run.js")).createGroupRaceRun({ id: groupRaceParam, stage, hintEl });
+    else if (bracketParam) ranked = (await import("./duel-run.js")).createBracketRun({ id: bracketParam, stage, hintEl });
+    else if (relayParam) ranked = (await import("./duel-run.js")).createRelayRun({ id: relayParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -6512,9 +6517,10 @@ function addressFor() {
    word list named; anything else (a lesson, a drill, a challenge, a
    book at its page, a ranked run, dictation, endurance, a text of your
    own) is the address it was opened with, which already says all of
-   it. A duel is one run between two people, and is not kept. */
+   it. A duel is one run between two people, and is not kept, nor is a
+   bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam) return null;
+  if (duelParam || bracketParam || relayParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };

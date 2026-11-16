@@ -179,6 +179,9 @@ export const PAGES = [
   { slug: "groups-reading", url: "/groups/reading/", builds: ON },
   /* The group league, from each group's row on Groups (release 67). */
   { slug: "group-league", url: "/group-league/", builds: ON },
+  /* A bracket and a relay, from each group's rows on Groups (release 68). */
+  { slug: "bracket", url: "/bracket/", builds: ON },
+  { slug: "relay", url: "/relay/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

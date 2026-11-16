@@ -5,6 +5,9 @@ import { generateGroupName } from "../auth/handle.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import { picturesFor } from "./pictures.js";
+import { closeStatements, leaveStatements } from "./group-games.js";
+import { bracketStatus } from "./bracket.js";
+import { relayStatus } from "./relay.js";
 import { leagueOn } from "./group-league.js";
 import type { Env } from "../env.js";
 
@@ -54,12 +57,14 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
 
 /* GET /groups -> { groups, invites, week }
 
-   groups: [{ id, name, mine, league, members: [{ handle, secs, me }], invited: [handle] }]
+   groups: [{ id, name, mine, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle] }]
    (`invited` only for the maker); invites: [{ id, name, from }]. A
    member whom the viewer has blocked, or who has blocked the viewer, is
    left out. `league` is whether the group is in the group league
    (release 67, social/group-league.ts), left out when that cannot be
-   told. */
+   told. `bracket` and `relay` (release 68, social/bracket.ts and
+   relay.ts) say where the group's latest stands for you: "none",
+   "turn", "open" or "ended". */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -98,6 +103,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     groups.push({
       id: g.id, name: g.name, mine,
       ...(inLeague ? { league: inLeague.has(g.id) } : {}),
+      bracket: await bracketStatus(env, g.id, user.id),
+      relay: await relayStatus(env, g.id, user.id),
       members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.secs, me: p.id === user.id })),
       ...(mine ? { invited: all.filter((p) => !p.joined).map((p) => p.handle) } : {}),
     });
@@ -134,12 +141,14 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
   if (!g) return json({ ok: true }, request, env);
   if (g.owner_id === user.id) {
     /* Its races and their runs go with it (release 41e), and its
-       readings with their progress and its marks (release 66). */
+       readings with their progress and its marks (release 66), and its
+       brackets and relays (release 68). */
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM group_reading_progress WHERE reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_readings WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_races WHERE group_id = ?`).bind(id),
+      ...closeStatements(env, id),
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM friend_groups WHERE id = ?`).bind(id),
     ]);
@@ -148,6 +157,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, user.id),
       dropRaceRuns(env, id, user.id),
       dropReadingProgress(env, id, user.id),
+      ...leaveStatements(env, user.id, "= ?", id),
     ]);
   }
   await dropIdleTime(env, user.id);
@@ -209,6 +219,7 @@ export async function removeMember(request: Request, env: Env, ctx: ExecutionCon
     env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, target),
     dropRaceRuns(env, id, target),
     dropReadingProgress(env, id, target),
+    ...leaveStatements(env, target, "= ?", id),
   ]);
   await dropIdleTime(env, target);
   return json({ ok: true }, request, env);

@@ -4,7 +4,7 @@
    (release 60), /teams/ under Compete (release 65),
    /groups/ under Compete (release 39) and /groups/race/ beside it
    (release 41e), /groups/reading/ (release 66), /group-league/ (release
-   67), and the identity header
+   67), /bracket/ and /relay/ (release 68), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -109,6 +109,13 @@ if (document.querySelector('[data-you-page="teams"]')) {
 /* ---- the group league (release 67), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="group-league"]')) {
   import("./group-league-page.js").then((m) => m.mountGroupLeague()).catch((err) => console.warn("[boot] group league", err));
+}
+/* ---- a bracket and a relay (release 68), from a group on Groups ---- */
+if (document.querySelector('[data-you-page="bracket"]')) {
+  import("./bracket-page.js").then((m) => m.mountBracket()).catch((err) => console.warn("[boot] bracket", err));
+}
+if (document.querySelector('[data-you-page="relay"]')) {
+  import("./relay-page.js").then((m) => m.mountRelay()).catch((err) => console.warn("[boot] relay", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {

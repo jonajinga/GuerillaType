@@ -172,10 +172,14 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    accounts against a stand-in service (release 66);
    group-vs-group holds that the build without accounts has no page or
    word of the group league, and drives the page and Groups' row with
-   accounts against a stand-in service (release 67). */
+   accounts against a stand-in service (release 67);
+   brackets holds that the build without accounts has no page or word
+   of a bracket or a relay, and drives both pages, Groups' rows and the
+   inbox's notices with accounts against a stand-in service
+   (release 68). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

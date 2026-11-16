@@ -13,6 +13,7 @@ import { sweepRuns } from "./lb/improved.js";
 import { sweepTeams } from "./social/teams.js";
 import { sweepHourRuns } from "./lb/hour.js";
 import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
+import { sweepGames } from "./social/group-games.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -34,7 +35,9 @@ import type { Env } from "./env.js";
    - the daily mail counters, after a week;
    - inbox notices, duels and group races with their runs, 30 days
      after they were made, and each day's count of notices sent, after
-     two days (social/inbox.ts, group-races.ts);
+     two days (social/inbox.ts, group-races.ts); brackets and relays with
+     their rows (release 68), 30 days after they began
+     (social/group-games.ts);
    - feed events, 14 days after they were made, and a week's time typed,
      two weeks after its week began (social/feed.ts, groups.ts);
    - leaderboard tickets that were never spent, once they have expired
@@ -80,6 +83,8 @@ const BATCH = 500;
 const MAX_ROUNDS = 20;
 const DELETED_USER_RECHECK_MS = DAY_MS;
 const MAIL_BUDGET_KEEP_DAYS = 7;
+/* Brackets or relays a round: each takes three statements with it. */
+const GAMES_BATCH = 50;
 
 /* Delete every R2 object under a prefix. R2 has no cascade and no
    delete-by-prefix, so list and delete in pages. `keep` spares the keys
@@ -155,6 +160,10 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM group_races WHERE id IN (SELECT id FROM group_races WHERE created_at < ? LIMIT ?)`,
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
+  /* A bracket or a relay (release 68), with its rows, 30 days after it
+     began, as a group race (social/group-games.ts). A few at a time,
+     since each takes several rows with it. */
+  await inRounds(async () => (await sweepGames(env, noticeCutoff, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
   await env.DB.prepare(`DELETE FROM send_budget WHERE day < ?`)
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
   /* A day's count of suggestions (release 57), after two days, as the

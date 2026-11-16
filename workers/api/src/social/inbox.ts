@@ -9,6 +9,8 @@ import * as codec from "../../../../src/assets/js/share/codec.js";
 import { WORD_LISTS } from "./word-lists.js";
 import { picturesFor } from "./pictures.js";
 import { noticeState } from "./group-races.js";
+import { bracketNotice } from "./bracket.js";
+import { relayNotice } from "./relay.js";
 import type { Env } from "../env.js";
 
 /* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -72,7 +74,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -87,9 +89,14 @@ export type Kind = typeof KINDS[number];
    A group race's notice (release 41e, social/group-races.ts) stands the
    same way, while the race is there and you are in its group. It is
    one notice for the whole race, and shows the race's state as it is
-   now: open, typed or ended. */
+   now: open, typed or ended.
+
+   A bracket's notice and a relay's (release 68, social/bracket.ts and
+   relay.ts) stand the same way, while the bracket or relay is there and
+   you are in its group. Each is one notice, which comes back unread when
+   a duel of the bracket, or a part of the relay, is yours to type. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay')
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
   OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
@@ -98,6 +105,10 @@ const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'gr
         WHERE bp.id = n.ref AND bp.b_id = n.user_id AND bp.joined = 0))
   OR (n.kind = 'group_race' AND EXISTS (SELECT 1 FROM group_races gr JOIN group_members gm ON gm.group_id = gr.group_id
         WHERE gr.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1))
+  OR (n.kind = 'bracket' AND EXISTS (SELECT 1 FROM brackets br JOIN group_members gm ON gm.group_id = br.group_id
+        WHERE br.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1))
+  OR (n.kind = 'relay' AND EXISTS (SELECT 1 FROM relays rl JOIN group_members gm ON gm.group_id = rl.group_id
+        WHERE rl.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1))
   OR (n.kind = 'message' AND EXISTS (SELECT 1 FROM messages m WHERE m.id = n.ref AND m.user_id = n.user_id))
   OR (n.kind = 'board' AND EXISTS (SELECT 1 FROM board_posts bp WHERE bp.id = CAST(n.ref AS INTEGER))))`;
 
@@ -205,7 +216,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const notices = [];
   /* A group race's notice names who started it whether or not you are
      friends: the people in a group see each other's handles (groups.ts). */
-  const named = (r: any) => r.ties === 2 || r.kind === "group_race";
+  const named = (r: any) => r.ties === 2 || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay";
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
@@ -241,6 +252,18 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       const st = await noticeState(env, r.ref, user.id);
       if (!st) continue;
       Object.assign(out, { race: r.ref, ...st });
+    }
+    if (r.kind === "bracket") {
+      /* A bracket (release 68): the duel of yours open now, if any. */
+      const st = await bracketNotice(env, r.ref, user.id);
+      if (!st) continue;
+      Object.assign(out, { bracket: r.ref, ...st });
+    }
+    if (r.kind === "relay") {
+      /* A relay (release 68): whether it is your turn, or its time. */
+      const st = await relayNotice(env, r.ref, user.id);
+      if (!st) continue;
+      Object.assign(out, { relay: r.ref, ...st });
     }
     notices.push(out);
   }
