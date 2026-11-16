@@ -5,7 +5,7 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 - **Type** starts a test with exactly that text.
 - **Save to my texts**, in More, adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
 - An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. On an entry's page the marks show between Previous and Next, and More has a row to take each one off. **Clear all marks** on a list takes off every typed mark and every read mark on it.
-- **Collections** are your own lists of quotes, typed in the order you set, on [Your collections](/you/collections/) under You.
+- **Collections** are your own lists of quotes, poems, idioms and parables, on [Your collections](/you/collections/) under You. **Add to collection** is beside Add to favorites. **Type in order** types a collection one text after another, and **Share** gives a link under a name the site chose, never yours, which anyone can **Save** as their own copy.
 
 <details class="article-more">
 <summary>Sources and suggestions</summary>

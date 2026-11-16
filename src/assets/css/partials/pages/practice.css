@@ -125,4 +125,9 @@ html[data-dictation=""] #tt-read-btn{display:none}
 .ranked-result__eyebrow{margin:0 0 .35rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .ranked-result__verdict{margin:0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
 .ranked-result__verdict[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
+/* The daily result's picture (release 56; share/daily-share.js): the
+   square the Share button sends, at most 20rem across, holding its
+   room before it is drawn. */
+.daily-result{margin:var(--space-4) 0}
+.daily-result__picture{display:block;width:100%;max-width:20rem;height:auto;aspect-ratio:1/1;border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-1)}
 .ranked-result__verdict[data-accepted="0"]{color:var(--fg-0);border-left:3px solid var(--bad);padding-left:.6em}

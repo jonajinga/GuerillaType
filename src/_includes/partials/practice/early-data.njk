@@ -20,6 +20,35 @@
 <script>{% minscript %}
 (function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
 {% endminscript %}</script>
+{#- A test link (release 45; engine/shared-test.js has the rules, and
+    reads a link the same way): ?shared=1 on a timed, word or quote test
+    marks <html> data-test-link="test", so the line above the text
+    (typing-shell.njk, #tt-test-link) is in the first paint and the text
+    never moves for it. A link that names someone's own text or word list
+    (custom=, book=custom:, lang=own-, or a modifier that mixes one in)
+    is refused: data-test-link="refused", and the address loses its
+    query here, first of all, so every script after this one and
+    practice-boot.js open the visitor's usual test. -#}
+<script>{% minscript %}
+(function(){
+  try{
+    var q = new URLSearchParams(location.search);
+    if (q.get("shared") !== "1") return;
+    var own = function (v) { return /^own-/i.test(v || ""); };
+    var mods = (q.get("mods") || "").split(/[._]/), mine = false;
+    for (var i = 0; i < mods.length; i++) if (own(mods[i])) mine = true;
+    if (q.has("custom") || /^custom:/i.test(q.get("book") || "") || q.get("mode") === "custom" || own(q.get("lang")) || mine) {
+      document.documentElement.setAttribute("data-test-link", "refused");
+      history.replaceState(history.state, "", location.pathname);
+      return;
+    }
+    var deep = ["lesson", "drill", "book", "challenge", "ranked", "duel", "dictation", "endurance", "tag", "collection", "qid"];
+    for (var k = 0; k < deep.length; k++) if (q.has(deep[k])) return;
+    var m = q.get("mode"), ql = q.get("quote") || "medium";
+    if (m === "time" || m === "words" || (m === "quote" && /^(short|medium|long|very-long|any|daily)$/.test(ql))) document.documentElement.setAttribute("data-test-link", "test");
+  }catch(e){}
+})();
+{% endminscript %}</script>
 <script>{% minscript %}
 (function(){
   try{

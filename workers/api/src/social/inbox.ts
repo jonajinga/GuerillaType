@@ -35,6 +35,9 @@ import type { Env } from "../env.js";
    - a group race: the person who made a group you are in started a race
      (group-races.ts, release 41e). It needs no switch, as an ask does:
      the race waits on the Group race page either way.
+   - a reply: the site's owner replied to a message you sent from the
+     contact form (messages/routes.ts, release 46). One notice a thread,
+     shown while the thread is yours; it needs no switch either.
    - a suggestion: a friend suggests a book, a quote, a poem, a shelf, a
      theme or a test from the site (suggest.ts, release 57), held as the
      site's own id for it.
@@ -57,7 +60,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "suggest", "duel_declined"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -74,7 +77,7 @@ export type Kind = typeof KINDS[number];
    one notice for the whole race, and shows the race's state as it is
    now: open, typed or ended. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message')
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
   OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
@@ -82,7 +85,8 @@ const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'gr
   OR (n.kind = 'book_ask' AND EXISTS (SELECT 1 FROM book_pairs bp
         WHERE bp.id = n.ref AND bp.b_id = n.user_id AND bp.joined = 0))
   OR (n.kind = 'group_race' AND EXISTS (SELECT 1 FROM group_races gr JOIN group_members gm ON gm.group_id = gr.group_id
-        WHERE gr.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1)))`;
+        WHERE gr.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1))
+  OR (n.kind = 'message' AND EXISTS (SELECT 1 FROM messages m WHERE m.id = n.ref AND m.user_id = n.user_id)))`;
 
 /* Tell `to` of an ask from `from`. An earlier notice of the same ask goes
    first, so asking again after a decline shows one notice, not two. */
@@ -200,6 +204,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       canReply: friend && r.reply == null && (r.kind === "race" || r.kind === "duel_result"),
     };
     if (r.kind === "duel" || r.kind === "duel_result" || r.kind === "duel_declined") out.duel = r.ref;
+    /* A reply to a message you sent (release 46): which thread. */
+    if (r.kind === "message") out.message = r.ref;
     if (r.kind === "duel") {
       const mineAt = r.a_id === user.id ? r.a_at : r.b_at;
       out.open = !!r.ends_at && r.ends_at > now && !mineAt;

@@ -7,7 +7,8 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
-import { sendRecord } from "../engine/site-totals.js";
+import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
@@ -35,6 +36,7 @@ import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, boo
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
@@ -379,6 +381,10 @@ import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
    of the phone's sheet, and Recent (pins-ui.js, pins.js). */
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
+/* Shared test links (release 45): Share this test on the card, and the
+   line above the text when a test link is opened (pages/test-link.js,
+   engine/shared-test.js). */
+import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTestLink } from "./test-link.js";
 /* Suggest to a friend in the test's More (release 57): the test as an
    item a friend's inbox can hold (social/suggest-item.js). */
 import { cleanItem as cleanSuggestItem } from "../social/suggest-item.js";
@@ -1604,15 +1610,18 @@ async function buildText() {
          another (the fallback below picks one). */
       if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
     } else if (params.get("collection")) {
-      const { getCollection, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
+      /* The older address, a collection's quotes in turn (before release
+         44, Type collection opened it; an address kept from then still
+         works). Type in order now goes from entry to entry instead
+         (collectionStep, below). */
+      const { collectionQuoteIds, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
       const collId = params.get("collection");
       // Activate the collection if it's not already active.
       const cur = (function(){ try { return JSON.parse(localStorage.getItem("tt:active-collection") || "null"); } catch { return null; } })();
       if (cur !== collId) setActiveCollection(collId);
-      const c = getCollection(collId);
       /* Only the quotes still on the site: one taken off since it was
          added is passed over (the quotes page lets it go). */
-      const live = c ? c.ids.filter((id) => all.some((x) => x.id === id)) : [];
+      const live = collectionQuoteIds(collId).filter((id) => all.some((x) => x.id === id));
       if (live.length) {
         const idx = getActiveIndex();
         const qid = live[idx % live.length];
@@ -2157,6 +2166,23 @@ async function buildText() {
        symbol, a code list's part, your keys): its text is made now, from
        its id and the list it names. */
     const recipe = drillRecipe(state.drillId);
+    /* Words everyone misses (release 53; engine/missed-words.js): this
+       week's 20 words of the language of the person's word list, from
+       the account service. Without them (no service, no answer, too few
+       words yet) the drill says so and types the list's common words. */
+    if (recipe && recipe.family === "everyone") {
+      const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      const lang = personLanguage(getActive() && getActive().settings);
+      const got = lang ? await everyoneWords(lang) : null;
+      /* The word filter in that language, here as well as at the
+         service. */
+      const blocked = got ? await lettersBlocked(lang) : null;
+      const words = got ? got.words.filter((w) => !blocked(w)) : [];
+      if (words.length) return generatedDrillText(state.drillId, { words });
+      state._drillNote = "The words everyone misses did not load, so this drill types common words instead. Try it again later.";
+      toast(state._drillNote);
+      return generatedDrillText(state.drillId, { words: (await drillWords(lay)).slice(0, 200) });
+    }
     if (recipe && recipe.family !== "places") {
       const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
       let words = [];
@@ -2960,6 +2986,23 @@ function startEngine(target) {
     if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
     else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
+    /* The typical typist (release 51; engine/site-totals.js): on one of
+       the site's own texts, the ghost races the middle speed of everyone
+       who typed it, once the account service has it from ten runs or
+       more. It comes when the answer does, and runs from the time the
+       test began, as any pace cursor does; with no answer, no service
+       (a build without accounts), or any other text, there is none. */
+    const typicalKey = !trainPace && !paceCaret && pacePrefs.paceCaret === "typical" && engine.renderer ? siteText() : null;
+    if (typicalKey) {
+      const eng = engine;
+      const shape = cursorLook(pacePrefs, paceProfile.settings).pace;
+      typicalSpeed(typicalKey).then((wpm) => {
+        if (!wpm || engine !== eng || eng.finished || paceCaret) return;
+        paceCaret = new PaceCaret(eng, wpm, shape);
+        paceCaret.typical = typicalKey;
+        window.__ttPaceCaret = paceCaret;
+      }).catch(() => {});
+    }
   }
   /* What else depends on the runs recorded so far, read fresh for the
      same reason: the recent average, the speed bar's scale, and the
@@ -3232,6 +3275,7 @@ function quietAids() {
 
 function handleFinish(result) {
   flushStarted();
+  testLinkRunEnded();
   roundRun(result);
   quietAids();
   stopFlash();
@@ -3309,14 +3353,6 @@ function handleFinish(result) {
     stopped,
   });
   if (stopped) Analytics.sessionStopped({ mode: state.mode, wpm, acc });
-  /* Site totals (engine/site-totals.js): an anonymous record, without
-     credentials, unless Count my visits is off or the browser asks not
-     to be tracked. A run flagged as faster than a person types is not
-     counted, as it counts toward nothing else. */
-  if (!result.suspect) {
-    sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy });
-  }
   // Bucketed distribution events feeding /community-stats/. Wrapped
   // in try/catch + Analytics.custom fallback so a stale cached
   // analytics.js (without these named helpers) can't crash the
@@ -3627,6 +3663,27 @@ function handleFinish(result) {
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
+  /* Site totals (engine/site-totals.js): an anonymous record, without
+     credentials, unless Count my visits is off or the browser asks not
+     to be tracked. A run flagged as faster than a person types is not
+     counted, as it counts toward nothing else. A run of one of the
+     site's own texts, typed from its start to its end with no
+     modifiers, names the text, for its typical typist (release 51); a
+     run that set a personal best says so, and nothing more, for the
+     day's count (release 52); a finished timed or word test on one of
+     the site's frequency lists names the one word of the list it
+     mistyped most, for the words everyone misses (release 53,
+     runMissed below). Sent here, once the recorder has said
+     whether it was a best; `_pbCounted` tells the card the flag went. */
+  result._pbCounted = false;
+  if (!result.suspect) {
+    const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
+    const pb = !stopped && !!result._meta.newBest;
+    const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
+      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
+      text: whole ? siteText() : null, pb });
+    result._pbCounted = sent && pb;
+  }
   /* The run's id, for the tag chips on its card (marks-ui.js): a tag is
      filed against the session the recorder just wrote. */
   result._sessionId = rec.saved === false ? null : (sessionId || null);
@@ -4564,6 +4621,32 @@ function nextBookUrl() {
   /* (bookHome is the article in the reader for a Wikipedia article.) */
 }
 
+/* The site text on screen, as the site totals name it (release 51;
+   engine/site-totals.js, siteTextKey): a quote, poem, parable or idiom
+   of the site's own, typed in its own mode. Null for anything else,
+   a person's own texts above all (a quote saved to My texts keeps its
+   id, but is typed as a text of one's own). */
+function siteText() {
+  const cm = state._customMeta;
+  return cm && cm.kind === state.mode ? siteTextKey(cm.kind, cm.sourceId) : null;
+}
+
+/* The word everyone misses this run adds to (release 53;
+   engine/missed-words.js): on a timed or word test drawn from one of the
+   site's frequency lists ("en-1k", "de-10k"), never your own lists, the
+   one word of that list the run mistyped most, as the list writes it.
+   A word the list does not hold (British spelling, a number, added
+   punctuation) is passed over. Null for any other run. */
+function runMissed(result) {
+  if (state.mode !== "time" && state.mode !== "words") return null;
+  const id = state.language;
+  if (!listLanguage(id) || isOwnList(id)) return null;
+  const list = wordlistCache[id];
+  if (!Array.isArray(list) || !list.length) return null;
+  const words = new Set(list);
+  return runMissedWord(result.target, result.erroredCursors, (w) => words.has(w));
+}
+
 /* The quote this run typed, when it typed one of the site's quotes (from
    quote mode, or a quote saved to My texts, which keeps its id), so its
    card can offer the favourite switch and the rating. */
@@ -4886,6 +4969,8 @@ function renderResults(r) {
     /* Edit, on the card: sliders-horizontal. */
     /* Send to a friend (release 35): send. */
     send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
+    /* Share this test (release 45): link. */
+    link: icon(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
     sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
   };
   /* One badge (the owner's decision of 1 November 2026): a new best for
@@ -4963,6 +5048,30 @@ function renderResults(r) {
      only bring back the same text (a lesson that sets its text, a text
      of your own in one part), the first action is Repeat itself. */
   const repeatAttrs = `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"`;
+  /* Where a run typed from a collection goes next (release 44): the
+     address names the collection (in=<its id>, or "shared" for a shared
+     link not saved, kept for this tab by the shared page) and the place
+     (ci=). Only while this run typed that very entry: after Previous
+     quote or a fresh draw, the card offers what it always did. */
+  function collectionStep() {
+    const coll = params.get("in");
+    if (!coll) return null;
+    const at = Number(params.get("ci"));
+    let entries = [], back = "/you/collections/";
+    if (coll === "shared") {
+      const playing = readPlaying();
+      if (!playing) return null;
+      entries = playing.entries;
+      back = playing.back;
+    } else {
+      entries = entriesOf((getActive().collections || []).find((c) => c && c.id === coll));
+    }
+    const here = entries[at];
+    const typed = state.mode === "quote" ? resultQuoteId() : state.mode === "idiom" ? params.get("iid") : params.get("pid");
+    if (!here || here.kind !== state.mode || here.id !== typed) return null;
+    return nextInCollection(entries, coll, at, back);
+  }
+
   function nextAction() {
     const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
     const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
@@ -4976,6 +5085,12 @@ function renderResults(r) {
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
     /* Training (the letters mode; release 24): the next lesson at once. */
     if (state.mode === "letters") return fresh("Next lesson", "The next training lesson, with the focus letter in every word.");
+    /* Typed from a collection (Type in order; release 44): the next entry
+       in it, whatever its kind, and after the last, the collection. */
+    const inColl = collectionStep();
+    if (inColl) return inColl.last
+      ? link("Back to the collection", inColl.href, "That was the last one in this collection.")
+      : link("Next in the collection", inColl.href, "Type the next one in this collection.");
     if (state.mode === "quote") {
       /* Next quote goes on through the quotes of this visit after a
          Previous quote, as the one in More does (ttQuoteStep), and past
@@ -5011,6 +5126,13 @@ function renderResults(r) {
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
   const shareBtn = r.failed ? "" : menuItem(ICONS.share, "Share", "button", `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"`);
+  /* Share this test (release 45, plans/boards.md): under Share, a link
+     to the test as it is set up, not to the run (pages/test-link.js).
+     For a test of your own text or word list it is there and says why
+     it cannot; for anything a link cannot set up (a lesson, a book, a
+     ranked run, zen) it is not there. */
+  const testOffer = (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
+  const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
   /* Send to a friend ("beat my run", release 35, R9): signed in, in a
      build with accounts, for a run of a public text. It stays hidden
      until the run's link is built and found to be one (revealSendRun). */
@@ -5103,6 +5225,7 @@ function renderResults(r) {
       <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
       <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
         ${shareBtn}
+        ${shareTestBtn}
         ${sendBtn}
         ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
         ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
@@ -5227,6 +5350,7 @@ function renderResults(r) {
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
+  paintNotAlone(r);
   paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
@@ -5244,6 +5368,14 @@ function renderResults(r) {
      the fragment-bearing one a promise later. A failed run has no
      button, and wireResultShare(null) only clears the previous run's
      local card. */
+  const shareTest = document.getElementById("tt-share-test");
+  /* Share this test (release 45): its sheet gives focus back to More as
+     it closes; a test of your own text opens none, and focus goes back
+     to More at once, since the menu that held the row has closed. */
+  if (shareTest) shareTest.addEventListener("click", () => {
+    const more = document.getElementById("tt-card-more");
+    shareThisTest(pinTarget(), more).then((ok) => { if (!ok && more && more.isConnected) more.focus({ preventScroll: true }); });
+  });
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs }).then(() => {
     /* A run that may be kept for a short link is a run of a public text,
        the one kind a friend can be sent (lib/og/short-run.js). */
@@ -5518,6 +5650,27 @@ function paintPercentile(r) {
     .then((line) => {
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
       card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
+      layoutCard();
+    })
+    .catch(() => {});
+}
+
+/* "41 others set a personal best today", one line under the figures
+   after a new personal best, and only then (release 52; plans/boards.md;
+   engine/site-totals.js, othersLine). Only with accounts, and only once
+   the service answers with ten others or more; this run's own flag is
+   taken out when it was sent. Nothing else is asked, and without an
+   answer the card stays as it is. */
+function paintNotAlone(r) {
+  if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || !(r._meta && r._meta.newBest)) return;
+  if (resultsEl.dataset.glarses === "true") return;
+  const card = resultsEl._card;
+  if (!card) return;
+  pbToday()
+    .then((total) => {
+      const line = othersLine(total, !!r._pbCounted);
+      if (!line || resultsEl._card !== card || resultsEl.hidden) return;
+      card.metaHtml += `<p class="results__meta" id="tt-not-alone">${htmlEscape(line)}</p>`;
       layoutCard();
     })
     .catch(() => {});
@@ -6227,6 +6380,8 @@ window.addEventListener("pagehide", flushStarted);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushStarted(); });
 /* Put the current test in the address, and nothing left over. */
 function rewriteAddress() {
+  /* A choice: a test link's line goes with the link (pages/test-link.js). */
+  syncTestLink({ choice: true });
   [...params.keys()].forEach((k) => params.delete(k));
   try { history.replaceState(history.state, "", addressFor()); } catch {}
   new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
@@ -6522,6 +6677,7 @@ if (sheet) {
 }
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
 try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
+try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
 
 /* Suggest to a friend (release 57), in More, in a build with accounts
    and signed in (the row is data-signed-in-only): a timed or a words
@@ -6989,6 +7145,9 @@ modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail
 
 async function boot() {
   flushStarted();
+  /* A test link's line goes once its run is over (pages/test-link.js). */
+  syncTestLink();
+  params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
   if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }

@@ -19,6 +19,7 @@ import * as groupRaces from "./social/group-races.js";
 import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
 import * as totals from "./totals/routes.js";
+import * as messages from "./messages/routes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -125,6 +126,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Site totals (release 19). See src/totals/routes.ts.
   if (m === "POST" && pathname === "/totals/run") return totals.record(request, env);
   if (m === "GET" && pathname === "/totals") return totals.read(request, env);
+  // The day's personal bests (release 52) and the typical typist (51).
+  if (m === "GET" && pathname === "/totals/pb") return totals.pbToday(request, env);
+  const typicalText = match(pathname, "/totals/text/:key");
+  if (typicalText && m === "GET") return totals.typical(request, env, typicalText.key!);
+  // Words everyone misses (release 53).
+  const missLang = match(pathname, "/totals/words/:lang");
+  if (missLang && m === "GET") return totals.everyone(request, env, missLang.lang!);
 
   // Social-lite (M9). See src/social/routes.ts.
   if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);
@@ -204,6 +212,32 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (pair && m === "DELETE") return together.leave(request, env, ctx, pair.id!);
   const pairJoin = match(pathname, "/together/:id/join");
   if (pairJoin && m === "POST") return together.join(request, env, ctx, pairJoin.id!);
+
+  // Messages kept on the site (release 46). See src/messages/routes.ts.
+  // The fixed paths sit above /messages/:id on purpose.
+  if (m === "POST" && pathname === "/messages") return messages.send(request, env, ctx);
+  if (m === "GET" && pathname === "/messages") return messages.mine(request, env, ctx);
+  if (m === "POST" && pathname === "/messages/read") return messages.read(request, env, ctx);
+  if (m === "POST" && pathname === "/messages/claim") return messages.claim(request, env, ctx);
+  const msg = match(pathname, "/messages/:id");
+  if (msg && m === "DELETE") return messages.remove(request, env, ctx, msg.id!);
+  const msgOpen = match(pathname, "/messages/:id/open");
+  if (msgOpen && m === "POST") return messages.open(request, env, ctx, msgOpen.id!);
+  const msgReply = match(pathname, "/messages/:id/reply");
+  if (msgReply && m === "POST") return messages.reply(request, env, ctx, msgReply.id!);
+  if (m === "GET" && pathname === "/published") return messages.published(request, env);
+  // The owner's desk: 404 to everyone but OWNER_ACCOUNT.
+  if (m === "GET" && pathname === "/desk/messages") return messages.deskList(request, env, ctx);
+  const desk = match(pathname, "/desk/messages/:id");
+  if (desk && m === "GET") return messages.deskGet(request, env, ctx, desk.id!);
+  if (desk && m === "DELETE") return messages.deskDelete(request, env, ctx, desk.id!);
+  const deskReply = match(pathname, "/desk/messages/:id/reply");
+  if (deskReply && m === "POST") return messages.deskReply(request, env, ctx, deskReply.id!);
+  const deskClose = match(pathname, "/desk/messages/:id/close");
+  if (deskClose && m === "POST") return messages.deskClose(request, env, ctx, deskClose.id!);
+  const deskPublish = match(pathname, "/desk/messages/:id/publish");
+  if (deskPublish && m === "POST") return messages.deskPublish(request, env, ctx, deskPublish.id!);
+  if (deskPublish && m === "DELETE") return messages.deskUnpublish(request, env, ctx, deskPublish.id!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }

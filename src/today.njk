@@ -51,6 +51,19 @@ permalink: "/today/"
           </a>
         </li>
         {%- endfor %}
+        {#- Words everyone misses (release 53; engine/missed-words.js), in
+            the build with accounts only: the hardest word of the day in
+            the language of the person's word list, plain text with
+            nothing to press (the board's 53.2). Hidden until the account
+            service answers; last, so its coming moves no row above it. #}
+        {%- if site.accounts.enabled %}
+        <li id="today-hardest" hidden>
+          <div class="glist__row">
+            <span class="glist__label" data-hardest-label>Hardest word today</span>
+            <span class="glist__value" data-hardest-word data-calm-content></span>
+          </div>
+        </li>
+        {%- endif %}
       </ul>
       <p class="glist__footnote">The same for everyone, and new each day at midnight UTC. {{ time.basis() }}</p>
     </div>

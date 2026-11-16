@@ -161,7 +161,7 @@ if (!existsSync(built)) {
     const name = c.label + (c.unit === "speed" ? " (wpm)" : "") + (c.spoken || "");
     if (straight(r.name) !== plain(name)) named.push(`${r.id}: "${r.name}", not "${plain(name)}"`);
     if (c.choices && !c.choicesFrom) {
-      const want = c.choices.map((o) => `${o.value}=${plain(o.label)}${o.group ? ` [${plain(o.group)}]` : ""}`).join("|");
+      const want = c.choices.filter((o) => accounts || !o.accountsOnly).map((o) =>`${o.value}=${plain(o.label)}${o.group ? ` [${plain(o.group)}]` : ""}`).join("|");
       const got = (r.options || []).map((o) => `${o.value}=${straight(o.label)}${o.group ? ` [${straight(o.group)}]` : ""}`).join("|");
       if (want !== got) listed.push(r.id);
     } else if (c.choices) {

@@ -121,16 +121,25 @@ const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap"];
 /* Run against both builds, and with accounts on in the accounts lane, since
    that half starts the Worker on PORT_API too (release 41b's you-picture). */
-const LANE_BOTH = ["you-picture"];
+/* And release 46's messages: the accounts-off half checks the form, the
+   fallback and Messages against a stand-in; the accounts-on half starts
+   the Worker with an owner and drives the desk. */
+const LANE_BOTH = ["you-picture", "messages"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
    each build (plans/quiet.md), anchors a list of ids for each, and
    settings-copy reads each build's Settings page against the words;
    changelog lists the entries about accounts only in the build with
-   them (release 42). */
+   them (release 42); typical-typist, not-alone and missed-words hold
+   that the ghost, the card's line, and the drill and the word of the
+   day are there only with accounts, answering for the service
+   themselves (releases 51 to 53); daily-result draws the Daily's
+   picture in each, and holds that the build without accounts has no
+   Daily to draw it on (release 56). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned"];
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
+  "typical-typist", "not-alone", "missed-words", "daily-result"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -302,6 +302,21 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
+## Release 44, Collections of every kind (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 44, the board's two screens: a collection holds any library item in one list, typed in order; a shared link carries the entries and a generated name, and opening it shows Save and the list.
+
+- **Q5, A.** Save keeps a copy that is yours to change, not one that follows the sharer's list, which would need a server. No account, in either build.
+- Built without asking, from the board and the rules:
+  - A collection is { id, name, createdAt, items: [{ kind, id }] }: schema 9, which moves every quote collection over unchanged (each quote of `ids` becomes { kind: "quote", id } in its place; its id, name and date stay). The kinds are those with Add to favorites, so that Add to collection can sit wherever Add to favorites is: a quote, a poem, an idiom and a parable. The board's sketch showed a book; a book has no Add to favorites, so it is not one of the kinds yet.
+  - Add to collection: a button beside Add to favorites on a quote's results card, and a row under Favorite in the More of a poem's, an idiom's or a parable's page and of the reader. It opens one sheet of your collections, a row each with a check, and New collection with a name and Make in the same sheet, since a sheet never opens another.
+  - The board's Play in order is written Type in order (plans/copy.md: a text is typed). Each results card then offers Next in the collection, and after the last, Back to the collection.
+  - The link is /collections/shared/ (under Library, as the board drew it) with the entries in the query, not after the #, so every way to share carries them; the name is two words from the handles' lists, chosen by the collection's id, never the name you gave it. Up to 100 entries. The page loads no analytics and is not indexed. A text the site no longer has is left out, and the page says how many.
+
+### Calm raises for release 44
+
+To be measured on the first build and recorded here, under the owner's rule: /collections/shared/ and the Add to collection sheet (open-collect-sheet) are new, with ceilings from their first measure; a poem's More (open-item-more) gains its one row; /guide/ its line on collections and /privacy/ its line on a shared collection, in both builds, may rise by exactly what they measure.
+
 
 ## Release 43, Pinned (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
 
@@ -315,6 +330,18 @@ Answered 15 November 2026: every recommendation of the board for releases 42 to 
 ### Calm raises for release 43
 
 To be measured on the first build and recorded here, under the owner's rule: /you/pinned/ and How pins work are new (ceilings from their first measure); Pin, one more control on the start screen of each game page (/practice/game/, /practice/race/, /practice/boss/, /practice/storm/), one more row in the test's More menu, one more row on /menu/you/ and in the header's You panel, one more control in a leaderboard's head (accounts on), and the guide's and the privacy page's new sentences may raise those by exactly what they measure. Settings' Presets group is one line now, so /settings/ should measure lower.
+
+## Release 45, Shared test links (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45 (read from the board and recorded here while building 45). For 45:
+
+- **As drawn.** Share this test sits under Share this run, its value "The setup only", with the line "A test of your own text or word list cannot be shared this way."; opening a test link sets the test up for one run and offers Pin.
+- **Q6, A.** On opening, one line above the text that says what was shared and that your settings stay as they are, with Pin (the drawing: "A shared test: Time 30s, English, punctuation. Your own settings stay as they are."), rather than the test alone.
+- Built without asking: Share this test is a row of the results card's More menu, right under Share (Share keeps its name, since a run is shared in one press there and gates pin it); it opens the site's share sheet, named Share this test, with one note, "The link holds the test's setup and nothing about you or this run." The line reads "A shared test. Your own settings stay as they are.": the setup is not repeated in it, since the test bar right above (the summary button on a phone) names the mode, the length and the word list, and the line must be in the first paint, before the page knows a word list's name. It stays with the results card so Pin is there after the run, and goes at the next test or at the first choice in the bar, when the address loses shared=1. The refusal is said when Share this test is pressed for a test of your own text or word list (the board's sentence, with what to do instead: "To share the run, use Share."), not shown beforehand; a link that names someone's own words anyway opens the visitor's usual test, and the line says why. Only a timed, word or quote test can be shared: zen, adaptive practice, Training and a quote from your favorites follow the person who types them. A link carries the setup the test bar writes and never the rules (the owner's decision of 1 November 2026: a link must not switch on somebody's assists), so each typist plays under their own test rules.
+
+### Calm raises for release 45
+
+To be measured on the first build and recorded here, under the owner's rule: a test link opened (/practice/?...&shared=1, its line and Pin) and Share this test's sheet are new (ceilings from their first measure); Share this test, one more row in the results card's More menu (results-more), and the guide's new paragraph in Sharing a run (/guide/) may raise those by exactly what they measure. Nothing else on the typing page changes for a visitor who has not opened a link.
 
 ## Release 42, What's new (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
 
@@ -353,9 +380,118 @@ How it was built, where the owner did not decide:
 
 Under the owner's rule, accounts on, measured against main (41d) on the same machine: /guide/ screens 111.3 to 111.4 at 390, and /privacy/ 24.9 to 25 at 390 and 15.4 to 15.5 at 1440, for 41e's sentence on a group race in each; /groups/race/, a new page, gets its ceilings from its first measure. With it, a correction to 41d's raises: the privacy page's words of interface at 1440, accounts on, rise 56 to 60 for "Power to the typists", which 41d's raise left out.
 
+## Release 46, Messages kept on the site (https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr)
+
+The tier 7 board (releases 46 to 50). The owner took every recommendation on 15 November 2026. Decided before the questions: the owner hears of each new message at once; a closed thread is kept 180 days, and a signed-out thread 180 days without a visit; a spam challenge from the start, beside the hidden field, the daily limits and the rate rule. From the plan and the site's rules: the email field goes; signed out, the browser keeps a private key and offers a private link; Messages is a row on You, after Inbox; deleting a thread asks you to type delete, as every delete does.
+
+- 46.1 A: after Send, the contact page says Sent, gives the reference, and offers Open the message and Copy private link, at the one moment the link matters.
+- 46.2 A: a thread holds six messages, the first and five more between the two; then it asks for a new message.
+- 46.3 A: the reference is M- and four random digits, such as M-4821, so it tells nobody how many messages arrive.
+- 46.4 A: the sender sees Sent, Answered and Closed; the desk says Open, Answered and Closed.
+- 46.5 A: the desk is at /desk/, never linked, not in the sitemap, marked noindex; the service refuses everyone but the owner, so the address need not be secret.
+- 46.6 A: the name field goes too; a review and a note keep The name to show.
+- 46.7 A: the spam challenge is Cloudflare's invisible check (Turnstile), which most people never see, named on the privacy page.
+- 46.8 A: the owner's alert mail holds the kind, the reference and a link to the desk, never the words.
+- 46.9 A: five messages a day for each account and each browser.
+- 46.10 A: the reviews page and the thanks wall read what the owner publishes when they open, and the build keeps a copy; a build that cannot reach the service carries on.
+
+How it was built, where the board did not decide (16 November 2026, `task/46-messages`):
+
+- The message keeps the form's own fields, by the names the form sends (src/assets/js/messages/fields.js), and the topic is the form's nine choices, so the desk filters by them.
+- The owner is told of each answer in a thread too, the same way, since it is a new message to read. Alerts have their own allowance of 10 a day (`ALERT_DAILY_LIMIT`), apart from the 90 sign-in mails, so a flood of messages cannot stop sign-in; past it the messages are kept and only the alerts stop.
+- An answer from the sender is one of the day's five. A closed thread takes no answer from either side.
+- Deleting a thread, by the sender or on the desk, takes down what was published from it. A thread the sweep deletes after 180 days leaves its published review or note in place.
+- A browser is counted for the five a day under the SHA-256 of a random number it keeps (`gt:browser`), for two days. Nothing about the browser is kept with a message.
+- A reply puts one notice in a signed-in sender's inbox, which the next reply replaces; it needs no switch.
+- Signed out, the desk offers the account service's own sign-in (Google and GitHub), since the live site may be built without accounts; signed in with another account, it gives that account's number, which is what `OWNER_ACCOUNT` holds.
+- Until the owner confirms the new route, a message the service cannot take (it cannot be reached, is not deployed, or has no Turnstile secret yet) goes to the old form service, without a reference.
+
+### Calm and menu raises for release 46
+
+Under the owner's rule, by exactly what the release's own content measures. The menu caps (check-menu-coverage G), raised in the release's commit by the Messages row: all panels 43 to 44 without accounts and 54 to 55 with them; You's panel 11 to 12 with accounts on. New pages and a sheet, with ceilings from their first measure: /you/messages/, /desk/, and How messages are kept (open-messages-help). Pages whose ceilings the release raises, to be measured against main in each build and written here: /contact/ (the Sent state's words come only after Send; the form loses the name and email fields), /privacy/ (the Messages section), /guide/ (the contact paragraph), /menu/you/ (the Messages row), the header's You panel at 1440, /you/inbox/ with accounts on (the Replies line in its help), /reviews/ and /thanks-wall/.
+
 ## Calm raises for release 42 (16 November 2026)
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
+
+## Release 51, the typical typist (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The tier 8 board (releases 51 to 56), answered 15 November 2026: every recommendation. Recorded here on 16 November 2026 from the board. Decided on the board: on a site text that 10 or more runs have typed, a ghost races at the middle speed of everyone who typed it; site texts only, never your own texts; no account. The ghost is the pace cursor at that speed. Nothing is sent when Count my visits is off, or Do Not Track or Global Privacy Control is on.
+
+- **51.1, A.** One more choice in Pace cursor, beside Off and My personal best, so there is one cursor and one setting (not a separate switch that runs two cursors at once).
+- **51.2, A.** On a text with fewer than 10 runs the choice stays in the list, so the list never moves, with one line that says why (not left out of the list).
+- **51.3, A.** The ghost keeps the speed the page loaded with for the whole test (not the newest middle speed mid-race).
+- **51.4, A.** When the test ends, the results card adds nothing.
+
+How it was built, where the board did not decide:
+
+- Pace cursor is a list in Settings, under While you type, which knows no text; so The typical typist is always in the list (51.2's "the list never moves"), and the line that says why is in the guide, behind the group's information button, as every setting's explanation is since the quiet redesign. On a text with fewer than 10 runs no ghost runs and the practice page shows nothing new.
+- A build without accounts talks to no service, so the choice is only in the build with accounts (settings-copy.js, `accountsOnly` on a choice). A profile that chose it and opens a build without accounts gets no ghost.
+- Site texts: the site's quotes, poems, parables and idioms, typed in their own mode, by a key of their kind and id (`q:`, `po:`, `pa:`, `id:`). A run counts toward a text only when it was typed from the text's start to its end with no modifiers; a run ended early, resumed partway, or flagged as too fast counts for nothing.
+- The middle speed comes from the record's existing speed band (10 wpm wide), counted per text for all time in a table of its own (text_speeds, migration 0024 and made on first use); inside the middle band the runs are taken as spread evenly, so the speed is a whole wpm. The page asks once per text for each visit, without a cookie, so Repeat and Next race the same speed (51.3).
+
+## Release 52, you are not alone (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026). Decided on the board: after a personal best only, the results card adds one line, from a count of personal bests per UTC day. No line under 10. The record carries only the flag. No account.
+
+- **52.1, A.** The wording: "[N] others set a personal best today." Short, with no "you".
+- **52.2, A.** The number printed is the day's total less one, under the word "others", since your own flag is in the count once sent.
+- **52.3, A.** The line shows only when the number printed is 10 or more, so no figure under 10 is ever shown.
+- **52.4, A.** "Today" is the service's UTC day, as the plan has it.
+
+How it was built, where the board did not decide:
+
+- A personal best is what the card already calls one (New personal best). The record's flag is `p: 1` on a finished run, nothing else; the service adds it to the day's counter "pb" of site_totals. The record is now sent once the recorder has decided the best, a moment later in the same function than before.
+- The card asks the service for the day's count only after a personal best, fresh and without a cookie, and takes one off only when this run's flag was sent (Count my visits on, no Do Not Track or Global Privacy Control); with the flag not sent, all of the count are others. The service gives no count under 10. The line is the card's plain meta line, like "Faster than N%", with no icon. Without an answer, or in a build without accounts, the card shows nothing new.
+
+### Calm raises for releases 51 and 52
+
+No new page, sheet or control: The typical typist is one more choice in an existing list (calm reads only a list's chosen value), the practice page shows nothing new, and the card's line shows only after a personal best with the service answering, which calm never meets. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
+
+## Release 53, words everyone misses (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: each Monday the Worker builds a drill from the words people miss most, from the site's own word lists only, per language, through the word filter. A word counts only after 10 or more runs missed it. The Today line shows the hardest word of the day. No account.
+
+- **53.1, A.** The drill is one row in Learn's list of drills (/drills/), so no new tab and no new page type (not only from the Today line).
+- **53.2, A.** The Today line is plain text, with nothing new to press (not a row that opens the drill).
+- **53.3, A.** The language is that of your current word list (not asked each time).
+- **53.4, A.** A drill is 20 words; a language with fewer than 20 words past the line of 10 has no drill and no Today word, never padded with other words (not 10 or 40).
+- **53.5, A.** Early in the day, when no word has reached 10 misses, the Today line keeps yesterday's hardest word until one does (not hidden).
+
+How it was built, where the board did not decide:
+
+- The record: the plan says the end-of-run record already reports a run's most-missed word; it did not (only the analytics did, to Umami), so the anonymous record of the site totals gains one optional field, `v`, on a finished timed or word test of one of the site's frequency lists ("en-1k", "de-10k"), with no modifiers and not resumed: the one word of the run's text with the most wrong keys (fixed or not), as the list writes it, and only a word of the list the run drew from. A drill, a quote, a book, Wikipedia, your own lists and the missed-words list name nothing.
+- The service counts a word per UTC day and language (word_misses, migration 0025 and made on first use) only when it is in that language's list of the 1,000 commonest words as the ranked boards keep it (engine/ranked-words, the lists the Worker already holds), and the word filter in that language lets it through. So "the site's own lists" are, at the service, the 1k list of each of the 41 languages with one; a word of a longer list that is not in the 1k list is sent and not counted. Days are kept 15 days.
+- "Each Monday the Worker builds a drill": the answer is worked out when asked, from the week before this one (Monday to Sunday, UTC), and cached five minutes, so this week's drill is the same all week without a scheduled job.
+- The drill is the row "Words everyone misses" on /drills/, kind Words, in the build with accounts only (a build without accounts asks no service). It is hidden, and out of the list and its count, until the service answers with 20 words for the language of the person's word list; then its line names the language. Start opens /practice/?mode=words&words=20&drill=everyone-missed, which types the 20 words twice over in two orders, through the word filter once more. Opened by its address with no answer, the drill says the words did not load and types common words of the list instead.
+- The Today line is a plain row at the end of the list on /today/ (Today left the home page for its own page on 14 November), so its coming moves nothing above it. Its label says which day the word is of: "Hardest word today", or "Hardest word yesterday" in the hours 53.5 keeps yesterday's.
+
+### Calm raises for release 53
+
+No new page, sheet or control that calm meets: the drill's row and the Today row show only when the account service answers, which calm never meets, and in a build without accounts they are not in the page. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
+
+## Release 56, a daily result to share (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a short daily test, the same for everyone; the result is a picture of speed, accuracy and one block for each word, drawn, not typed. No handle, no words, no color emoji. It reuses the share image code. Share copies the picture and a link to today's test. No account.
+
+- **56.1, A.** One daily thing: the existing daily ranked run, the Daily, with a new picture (not a separate daily test beside it). This settles the plan's open decision.
+- **56.2, A.** One Share button that uses the device's own share with the picture and the link, and where the device has none, a sheet (not always the sheet).
+- **56.3, A.** A block is missed when the word was wrong as you moved on (not any error while typing it, even one fixed).
+- **56.4, A.** Square, which fits any post (not wide, the link preview's shape).
+- **56.5, A.** The date is on the picture, "November 15, 2026" (not left off).
+
+How it was built, where the board did not decide:
+
+- 56.1 and "No account" pull two ways: the picture needs no account and nothing of it is sent, but the Daily it is drawn for is a ranked run, which needs an account and a ticket from the service. So the picture is on the card of a finished Daily, in any of its languages, and shows only in the build with accounts, signed in. The plan's "daily text from the daily picks" gave way to the Daily's own text with 56.1.
+- The picture is drawn in the browser on a canvas (share/daily-picture.js), in the share cards' colors and their Inter (lib/og/theme.js and the faces in assets/fonts/og, as share/local-card.js uses them), rather than through the card's satori tree: it is shapes and eight lines of text, and the canvas needs nothing more to load. It holds the title "GuerillaType daily run", the Daily's UTC day (with its language when it is not English), "Speed" and the speed in the person's unit, "Accuracy" and the accuracy (never 100% unless it was), one block a word (up to 10 a row), "Filled: a clean word. Hollow: a missed word.", and guerillatype.com. The board's drawing had the same parts.
+- The day is the one whose text was typed, found from the ticket's seed, so a Daily begun before midnight UTC and ended after it keeps its day.
+- Missed (56.3): a letter of the word still wrong when the run ended, or skipped; a mistake put right leaves it clean.
+- The card shows the picture under the ranked block, at most 20rem across, with words for a screen reader ("Your daily run, November 15, 2026: 61 wpm, 97% accuracy, 47 of 50 words clean."), and adds Share to the card's buttons, named "Share the daily picture" for a screen reader since the card's More has a Share of its own for the run. The link is today's Daily in its language, /practice/?ranked=daily or daily-<lang>, with nothing else.
+- The sheet (56.2's fallback) is the site's dialog with a short line, "The picture shows your speed, your accuracy and the blocks. It has no name and none of the words.", and three rows: Copy picture and link, Save picture, Copy link only, each saying what happened.
+
+### Calm for release 56
+
+No new page. The picture, Share and the sheet are on the card of a finished Daily, which needs an account and a ticket from the service, and calm types signed out without the service, so it cannot reach them and no calm state is added (a state calm cannot reach would fail it). The gate daily-result opens the same picture, Share and sheet on a stand-in card in a browser instead. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
 
 ## Calm raises for release 43 (16 November 2026)
 
@@ -407,3 +543,23 @@ Where the board left it open, built without asking:
 - **Details (58.1, B).** A folded Details under the line on the duel's page holds each speed and its average. The inbox's result is the line alone.
 - **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
 - **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.
+
+## Calm raises for release 44 (16 November 2026)
+
+Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
+
+## Calm raises for release 45 (16 November 2026)
+
+Under the owner's rule, to what 45's own content measures: Share this test in the results card's More (5 to 8 words, 3 to 4 first-screen controls), the guide's paragraph on shared tests, and 45's entry on What's new. A shared test's page and its share sheet get their ceilings from their first measure.
+
+## Calm raises for release 46 (16 November 2026)
+
+Under the owner's rule, to what 46's own content measures: Messages under You (the You page and panel: one row), the privacy page's section on messages, the contact page's Sent, and 46's entry on What's new. /you/messages/, the desk and the Messages help get their ceilings from their first measure.
+
+## Calm raises for releases 51 and 52 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on the typical typist and on personal bests counted across the site, and the two entries on What's new, raised to what they measure. Nothing else moved.
+
+## Calm raises for releases 53 and 56 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on words everyone misses and the Daily's picture, and the two entries on What's new, raised to what they measure. Nothing else moved.

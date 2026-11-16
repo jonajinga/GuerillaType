@@ -66,6 +66,14 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
    one is added here in the commit that adds its entry. */
 const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
 
+/* Releases built after later numbers: 51 and 52 were built (16 November
+   2026) before 47 to 50, the board, its votes, the roadmap and similar
+   posts, which need release 46 first (TODO.md, tier 7); 53 and 56 were
+   built (16 November 2026) before 54 and 55, which need an account and
+   release 37's tiers. A number here may be missing until its own commit
+   adds its entry and takes it off this list. */
+const WAITING = [47, 48, 49, 50, 54, 55];
+
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
 const BEHIND = [
@@ -159,8 +167,9 @@ chk(rel.every((e) => e.slug === `release-${e.fm.release}${e.fm.part ? `-part-${e
 const whole = rel.map((e) => String(e.fm.release)).filter((r) => /^\d+$/.test(r)).map(Number);
 const top = Math.max(0, ...whole);
 const gaps = [];
-for (let n = 1; n <= top; n++) if (!whole.includes(n)) gaps.push(n);
-chk(top >= 42 && gaps.length === 0, `every release from 1 to ${top} has an entry`, gaps.length ? `missing: ${gaps.join(", ")}` : "");
+for (let n = 1; n <= top; n++) if (!whole.includes(n) && !WAITING.includes(n)) gaps.push(n);
+chk(top >= 42 && gaps.length === 0, `every release from 1 to ${top} has an entry${WAITING.some((n) => n < top && !whole.includes(n)) ? ` (${WAITING.filter((n) => !whole.includes(n)).join(", ")} waiting)` : ""}`, gaps.length ? `missing: ${gaps.join(", ")}` : "");
+chk(WAITING.every((n) => !whole.includes(n)), "a release with an entry is off the waiting list", WAITING.filter((n) => whole.includes(n)).join(", "));
 const lettered = new Set(rel.map((e) => String(e.fm.release)));
 chk(LETTERED.every((r) => lettered.has(r)), `the lettered releases that are live have entries (${LETTERED.join(", ")})`, LETTERED.filter((r) => !lettered.has(r)).join(", "));
 

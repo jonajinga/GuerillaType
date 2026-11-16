@@ -2,12 +2,12 @@
 
 The site is free, and the best way to support it is feedback: what works, what does not, and what you would like to type. The [contact page](/contact/) takes all of it in one form: report a problem, suggest an idea or something to type, give feedback on a test, suggest a game, leave a review, say thanks or ask a question.
 
-Choose what you would like to do, and it shows only the fields that choice needs. It sends through Web3Forms, with no signup and no captcha, and an email address is asked for only if you want a reply. A question is matched against this guide as you type it, and the sections most like it are offered first.
+Choose what you would like to do, and it shows only the fields that choice needs. Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Messages. No signup and no email address are needed. A question is matched against this guide as you type it, and the sections most like it are offered first.
 
 - **Suggest something to type:** a quote, a poem, an idiom, a parable, a short story, a book or a drill. Texts must be in the public domain.
 - **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
 
-Each kind of text's section of this guide has a **Suggest** link, under Sources and suggestions, that opens the contact page at the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Nothing is published on its own: a suggestion's source is checked before it is added, and a review or a note is added by hand, only if its writer asked.
+Each kind of text's section of this guide has a **Suggest** link, under Sources and suggestions, that opens the contact page at the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Nothing is published on its own: a suggestion's source is checked before it is added, and a review or a note is published only if its writer asked, once I have read it.
 
 Especially welcome:
 

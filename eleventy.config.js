@@ -197,6 +197,8 @@ const CSS_ORDER = [
   "pages/list-controls.css",
   "pages/contribute.css",
   "pages/contact.css",
+  /* Messages kept on the site (release 46): You, then Messages, and the desk. */
+  "pages/messages.css",
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
@@ -265,6 +267,9 @@ const PAGE_BUNDLES = {
   settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/custom.css"],
   contact: ["pages/contact.css"],
+  /* You, then Messages, and the desk (release 46): the You pages' rows
+     and a thread's boxes. */
+  messages: ["pages/messages.css", "pages/profile.css"],
   lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
   drills: ["pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
   challenges: ["pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
@@ -312,6 +317,7 @@ const PAGE_CSS_RULES = [
   [/^\/u\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
+  [/^\/(you\/messages|desk)\/$/, "messages"],
   [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
@@ -322,6 +328,9 @@ const PAGE_CSS_RULES = [
   [/^\/today\/$/, "section"],
   // The collections (src/collections.njk): a short grouped list too.
   [/^\/collections\/$/, "section"],
+  // A shared collection (src/collections-shared.njk; release 44): a
+  // title, two buttons and a grouped list.
+  [/^\/collections\/shared\/$/, "section"],
   // The shelves (src/shelves.njk) are a grouped list too; a shelf
   // (src/shelf.njk) is a list page.
   [/^\/shelves\/$/, "section"],

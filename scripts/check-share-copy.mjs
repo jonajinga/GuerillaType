@@ -365,7 +365,7 @@ const MUST = [
   ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, a pin is an address on this site and the name the page gives it, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed.", "on"],
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
-  ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your quote collections, your notes, your word lists, and your texts and their titles.", "on"],
+  ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles.", "on"],
   ["/privacy/", "or from their public profile or a run of theirs that you watch: there is no search and no list of anyone's handles to browse.", "on"],
   ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
@@ -430,7 +430,7 @@ const MUST = [
   ["/guide/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
   ["/guide/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
-  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals and, after a run typed with a ranked run's setup, a request for how that run's board is spread across speeds, which carries nothing you typed.", "on"],
+  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, and anonymous requests for figures everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests or the words everyone misses, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],
@@ -480,7 +480,10 @@ const MUST = [
   ["/privacy/", "Nobody else can see them."],
   ["/privacy/", "The Mastodon server you share to, if you gave one."],
   ["/privacy/", "Wikipedia sees this site's request, not your address"],
-  ["/guide/", "It sends through Web3Forms, with no signup and no captcha"],
+  /* Release 46: the form sends to this site, which keeps the message. */
+  ["/guide/", "Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Messages."],
+  ["/privacy/", "No IP address and nothing about your browser is kept with it."],
+  ["/privacy/", "When a message arrives, the service tells me its topic and its reference, never its words."],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);

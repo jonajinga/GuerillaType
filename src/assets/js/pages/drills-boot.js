@@ -25,6 +25,8 @@ import { drillPlaces, drillSuits } from "../engine/mode-lists.js";
 import { positionalChars, resolveDrillId } from "../engine/catalog.js";
 import { drillRunDone } from "../engine/challenge-runner.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
+import { everyoneWords, personLanguage } from "../engine/missed-words.js";
+import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 
 /* /drills/, or a language's drills (/drills/fr/, key "drills-fr"). */
 const root = document.querySelector('[data-lc^="drills"]');
@@ -48,8 +50,14 @@ if (root) {
     document.documentElement.setAttribute("data-touch-show", "");
     if (list) list.redraw();
   });
+  /* Words everyone misses (release 53; engine/missed-words.js): a row in
+     the build with accounts only, left out until the account service
+     answers with this week's words in the language of the person's word
+     list. With no answer it never shows. */
+  const everyoneRow = document.querySelector("[data-everyone]");
+  let everyone = false;
   list = mountListControls({
-    skip: (r) => touchOnly && !showPlaces && placeRow(r),
+    skip: (r) => (r.el === everyoneRow && !everyone) || (touchOnly && !showPlaces && placeRow(r)),
     root,
     results: document.querySelector("[data-lc-results]"),
     prepare(rows) {
@@ -110,4 +118,15 @@ if (root) {
       return n ? ` · ${n} done` : "";
     },
   });
+  if (everyoneRow && list) {
+    const lang = personLanguage((getActive() || {}).settings);
+    everyoneWords(lang).then((got) => {
+      const name = lang === "en" ? "English" : RANKED_LANG_NAMES[lang];
+      if (!got || !name) return;
+      const line = everyoneRow.querySelector("[data-everyone-line]");
+      if (line) line.textContent = `The words people mistype most on this site, in ${name}. A new set comes every Monday.`;
+      everyone = true;
+      list.redraw();
+    }).catch(() => {});
+  }
 }

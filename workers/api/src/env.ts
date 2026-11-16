@@ -44,6 +44,26 @@ export interface Env {
   /* Accounts created before this instant (ISO 8601) carry the Early
      adopter badge. Unset: nobody does. */
   EARLY_ADOPTER_BEFORE?: string;
+
+  /* Messages kept on the site (release 46, messages/routes.ts). */
+  /* Limiter for sending and reading messages, keyed by client address
+     and kept only by the limiter itself. */
+  MESSAGE_LIMIT?: RateLimit;
+  /* The owner's account id: the one account the desk opens for. A Worker
+     secret, so no name or address is written in the repository. Unset:
+     the desk opens for nobody. */
+  OWNER_ACCOUNT?: string;
+  /* Where the alert of each new message goes. A Worker secret. Unset:
+     no alert is sent. */
+  OWNER_ALERT_TO?: string;
+  /* Alert mails per UTC day, apart from MAIL_DAILY_LIMIT; the two
+     together stay under the mail provider's daily quota. */
+  ALERT_DAILY_LIMIT?: string;
+  /* The secret half of the spam challenge (Cloudflare Turnstile; the
+     site key is the build's TURNSTILE_SITE_KEY). A Worker secret. Unset:
+     production refuses every new message with 503, so the form falls
+     back to the old form service; a local Worker accepts them. */
+  TURNSTILE_SECRET?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");
