@@ -230,7 +230,8 @@ console.log("\n## F. The build");
 const built = (p) => { try { return fs.readFileSync(path.join(SITE, p), "utf8"); } catch { return null; } };
 const pinnedHtml = built("you/pinned/index.html");
 if (pinnedHtml) {
-  const accounts = /<meta name="?gt-api"?/.test(built("settings/index.html") || "");
+  /* The minifier may write the meta's attributes in either order. */
+  const accounts = /<meta\b[^>]*\bname="?gt-api\b/.test(built("settings/index.html") || "");
   chk(/id="?pinned-list"?/.test(pinnedHtml) && /id="?recent-show"?/.test(pinnedHtml) && /id="?pinned-help"?/.test(pinnedHtml), `/you/pinned/ is built, with its list, Recent and How pins work (accounts ${accounts ? "on" : "off"})`);
   chk(accounts === /Your devices/.test(pinnedHtml), "its help names your devices only with accounts on");
   const you = built("menu/you/index.html") || "";
