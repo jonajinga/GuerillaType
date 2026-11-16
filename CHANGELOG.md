@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The privacy page names Cloudflare's Turnstile Privacy Addendum (2026-11-16)
+
+- The Spam paragraph links Cloudflare's Turnstile Privacy Addendum, which invisible Turnstile asks of a site that uses it.
+
 ## Release 60: A rival (2026-11-16)
 
 - Rival, a row under You with accounts on (plans/boards.md, "Release 60, a rival"; every recommendation): Find me a rival, off until you turn it on. Once a week, in the first hourly sweep of the UTC week, the Worker pairs people who turned it on and type near each other's speed: within a tenth of the faster speed, or 5 wpm (`social/rival.js`, `inBand`). A speed is the average of the ranked runs the Worker replayed in the last four weeks, counted only while the switch is on, and at least three of them. One rival each; never someone either follows or blocked, or the rival just ended. A pairing lasts until either ends it or turns the switch off (60.2 A), and is replaced when the speeds part.
