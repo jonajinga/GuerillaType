@@ -203,7 +203,8 @@ const built = (p) => { try { return fs.readFileSync(path.join(SITE, p), "utf8");
 const prHtml = built("practice/index.html");
 if (prHtml) {
   chk(/id="?tt-test-link"?/.test(prHtml) && /id="?tt-test-link-pin"?/.test(prHtml), "the typing page has the line and its Pin");
-  chk(/q\.get\("shared"\)/.test(prHtml) && prHtml.search(/q\.get\("shared"\)/) < prHtml.search(/global\.css/), "and the head reads a link before the stylesheet");
+  /* The minifier renames the inline script's variables. */
+  chk(/\.get\("shared"\)/.test(prHtml) && prHtml.search(/\.get\("shared"\)/) < prHtml.search(/global\.css/), "and the head reads a link before the stylesheet");
   const home = built("index.html") || "";
   chk(/id="?tt-test-link"?/.test(home), "so does the home page");
 } else {
