@@ -1,7 +1,7 @@
 /* Sending one's own events to the friends feed (release 39;
    plans/boards.md, F2 and F3), and, after a run, the day typed to a
    study partner (F9) and the chapter reached in a book typed together
-   (F10).
+   (F10) or read by a group (release 66).
 
    Loaded by main.js in builds with accounts, and only while the session
    cache says somebody is signed in. It listens for three things this
@@ -60,6 +60,8 @@ function partnerDay() {
 function bookProgress(mode) {
   if (mode !== "book") return;
   import("./together.js").then((m) => m.sendProgress()).catch(() => {});
+  /* A book a group is reading (release 66), by the same rule. */
+  import("./reading-send.js").then((m) => m.sendReadingProgress()).catch(() => {});
 }
 
 export function bootFeedShare() {

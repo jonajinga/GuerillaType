@@ -326,7 +326,7 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
   const sitemap = await (await fetch(B + "/sitemap/")).text();
   const guide = await (await fetch(B + "/guide/")).text();
   chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);
-  chk(/your last 100 runs as a line/.test(guide) && !/30 runs/.test(guide), "and so does the guide", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
+  chk(/your last 100 runs as a line/.test(guide) && !/your last 30 runs as a line/.test(guide), "and so does the guide", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
 }
 
 /* ── E. Recent runs: a run's real length ──────────────────────────── */
@@ -420,6 +420,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
       /* The page's contents are the shared component since 1 November
          2026 (partials/contents.njk; check-contents tests it). */
       toc: [...document.querySelectorAll("#stats-nav a.glist__row .glist__label")].map((a) => a.textContent.trim()),
+      accounts: !!document.querySelector('meta[name="gt-api"]'),
       charSub: (title(/Characters/) || {}).textContent || "",
       firstSlow: (document.querySelector("#perkey-list [data-ch]") || { getAttribute: () => "" }).getAttribute("data-ch"),
       finger: document.getElementById("perfinger-svg").textContent,
@@ -435,8 +436,9 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   /* The page is a summary and reports since 13 November 2026
      (plans/quiet.md, T1), ten in three groups since release 30
      (plans/boards.md, S1), eleven with Endurance (release 33), twelve with
-     Training (release 40, P8); its list of reports names them, in order. */
-  chk(h.toc.join(" | ") === "Summary | Progress | Endurance | Training | Habits | By kind of typing | Keys and fingers | Errors | Letters and words | Runs and bests | Library | Games | Achievements", "the list of reports names the summary and the twelve reports (Training since release 40), without the hidden print heading", h.toc.join(" | "));
+     Training (release 40, P8), and with accounts thirteen with People
+     like you (release 61); its list of reports names them, in order. */
+  chk(h.toc.join(" | ") === `Summary | Progress | Endurance | Training | Habits | By kind of typing${h.accounts ? " | People like you" : ""} | Keys and fingers | Errors | Letters and words | Runs and bests | Library | Games | Achievements`, "the list of reports names the summary and the twelve reports (Training since release 40; with accounts, People like you since release 61), without the hidden print heading", h.toc.join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "y", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);

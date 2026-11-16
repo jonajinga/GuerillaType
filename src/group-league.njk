@@ -1,0 +1,59 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Group league",
+  description: "Groups whose maker turned it on, placed each week by their members' typing, divided by their size. No member is named.",
+  pageSlug: "group-league",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/group-league/" : false),
+  },
+}
+---
+{#- Group against group (release 67; plans/social.md, section 6, 67, and
+    plans/boards.md, "Release 67, group against group"): under Compete,
+    beside Groups, reached from each group's Group league row on Groups
+    and from the guide. No menu row: Compete's panel is full.
+
+    - This week: every group in the league, highest score first, with
+      its generated name, its place and its score, and "Your group" on
+      your own (the first drawing). Never a member, never a size: the
+      account service sends neither.
+    - For each group you made (the second drawing): Enter the group
+      league, off until you turn it on; the group's name and, until it
+      first enters, Get a new name (67.4 A); and the rule that a group
+      needs 5 members (67.1 A), whose size is never shown.
+    - An account service from before release 67: the page says the
+      league is not ready, and shows nothing else.
+
+    Built only with accounts, asked for only signed in, and wired by
+    pages/group-league-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="group-league">
+  {{ you.title("Group league", "Compete", "/menu/compete/", "league-help", "How the group league works") }}
+
+  {{ you.signedOut("The group league is between groups of accounts, so the site knows whose runs count for which group.") }}
+
+  <div id="account-signed-in" class="glist" hidden aria-busy="true">
+    <p class="glist__footnote" id="league-status" role="status" hidden></p>
+
+    <section class="glist__group" id="league-week" aria-labelledby="league-week-h" hidden>
+      <h2 class="glist__title" id="league-week-h">This week</h2>
+      <ol class="glist__rows" id="league-table"></ol>
+      <p class="glist__footnote">A group's score is the characters its members typed correctly in ranked runs this week, divided by its size. Only groups whose maker turned this on are placed. No member is named.</p>
+    </section>
+
+    <div id="league-made"></div>
+  </div>
+
+  {{ you.help("league-help", "How the group league works", [
+    ["Entering", "The person who made a group turns on Enter the group league, here. It is off until they do. A group needs at least 5 members."],
+    ["The score", "Each week, a group's score is the characters its members typed correctly in ranked runs, which the site replays, divided by the number of members, whether they typed or not. A bigger group has no edge."],
+    ["What is shown", "Each group's name, place and score. Nobody sees who is in a group, or how many."],
+    ["The name", "The site names every group. Until a group first enters, the person who made it can get a new name. After that, the name stays."],
+    ["The week", "A week runs from Monday 00:00 UTC, as on the leaderboards. The league starts again each Monday."]
+  ]) }}
+</div>

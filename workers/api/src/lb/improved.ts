@@ -37,8 +37,9 @@ const CREATE = `CREATE TABLE IF NOT EXISTS lb_runs (
 let made = false;
 /* The table is made on first use as well as by migration 0030, so a
    Worker deployed before the migration is applied neither fails a
-   submission nor answers the board with an error. */
-async function ensureTable(env: Env): Promise<void> {
+   submission nor answers the board with an error. Weekly leagues
+   (release 55, lb/leagues.ts) read the same runs, so it is theirs too. */
+export async function ensureTable(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch([
     env.DB.prepare(CREATE),
