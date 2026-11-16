@@ -261,7 +261,7 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--focus);outline-o
    text is read it stays under the header, so Read is always at hand to
    switch back. (On a phone it is in the header already.) */
 .practice-page[data-reading] > .test-bar{position:sticky;top:var(--header-h, 56px);z-index:var(--z-sticky);background:var(--bg-0)}
-html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mix(in srgb, var(--bg-0) 88%, transparent)}
+/* Over a background picture: components/backdrop.css, one surface the width of the window. */
 .practice-page[data-reading] > .test-bar ~ .tt-read .reader__para{scroll-margin-top:calc(var(--header-h, 56px) + 60px)}
 .tt-read[hidden]{display:none}
 /* One paragraph alone shows no title (the owner's request of 8 November
