@@ -113,7 +113,7 @@ const shell = read("board/404.html");
 chk(!/noindex/.test(robotsOf(board)) && /<loc>[^<]*\/board\/<\/loc>/.test(read("sitemap.xml") || ""), "/board/ is public: not noindex, and in the sitemap");
 chk(/id="?lc-board"?/.test(board) && /data-lc-filter="?board"?/.test(board) && /data-lc-filter="?label"?/.test(board) && /data-lc-filter="?status"?/.test(board),
   "one line of search and Filters, with the board, the label and the status inside (47.1 A)");
-const sorts = [...((/data-lc-sort[^>]*>([\s\S]*?)<\/select>/.exec(board) || [])[1] || "").matchAll(/<option[^>]*>([^<]*)</g)].map((m) => m[1]);
+const sorts = [...((/data-lc-sort[^>]*>([\s\S]*?)<\/select>/.exec(board) || [])[1] || "").matchAll(/<option[^>]*>([^<]*)(?=<|$)/g)].map((m) => m[1].trim()); /* the minifier drops </option> */
 chk(sorts.join() === "Newest first,By status", "sorted New or by Status, and not by votes yet (47.2 A)", sorts.join());
 chk(/id="?board-help"?/.test(board) && /How the board works/.test(board) && /A post never shows who sent it\./.test(board), "its information sheet, How the board works, says a post never shows who sent it");
 const rows = [...board.matchAll(/<li\b[^>]*class="?lc-row board-row[\s\S]*?<\/li>/g)].map((m) => m[0]);
