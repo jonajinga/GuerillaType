@@ -96,6 +96,7 @@
     "votes": "node scripts/check-votes.mjs",
     "roadmap": "node scripts/check-roadmap.mjs",
     "similar-posts": "node scripts/check-similar-posts.mjs",
+    "ghost-crowd": "node scripts/check-ghost-crowd.mjs",
     "most-improved": "node scripts/check-most-improved.mjs",
     "shared-achievements": "node scripts/check-shared-achievements.mjs",
     "ranked-words": "node scripts/build-ranked-words.mjs",

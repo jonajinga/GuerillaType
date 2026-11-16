@@ -721,6 +721,8 @@ function reconcileFont() {
   if (el) { el.textContent = note || ""; el.hidden = !note; }
 }
 let paceCaret = null;
+/* A crowd of ghosts on the daily text (release 59; pages/crowd-run.js). */
+let crowd = null;
 /* Live burst: the speed of the last two seconds. Samples of
    (ms, correct chars) arrive from onTick at frame rate; the queue is
    trimmed to the window, so the cost per tick is constant. */
@@ -1450,6 +1452,28 @@ function decorated(text) {
   return decorate(String(text).split(" "), { punctuation: x.punctuation, numbers: x.numbers, lang: listLang() }).join(" ");
 }
 
+/* Today's daily text for the address's ?daily= (release 59), loaded only
+   when an address asks for it, so no other run downloads the frozen
+   words: { board, text, label }, or null for a board that is not a daily
+   one, or words that would not load. */
+async function dailyTextNow(v) {
+  try {
+    const crowdRules = await import("../engine/crowd.js");
+    const board = crowdRules.dailyParamBoard(v);
+    if (!board) return null;
+    const lang = crowdRules.dailyLang(board);
+    if (lang !== "en") {
+      const rk = await import("../engine/ranked.js");
+      if (!rk.hasRankedWords(lang)) rk.useRankedWords(lang, (await import(`../engine/ranked-words/${lang}.js`)).default);
+    }
+    const text = crowdRules.dailyTextFor(board, new Date().toISOString().slice(0, 10));
+    return text ? { board, text, label: crowdRules.dailyLabel(board) } : null;
+  } catch (err) {
+    console.warn("[daily]", err);
+    return null;
+  }
+}
+
 async function buildText() {
   /* Which text this run types, for coming back to the spot where it
      stops (engine/resume-spot.js). Set below for a book page or
@@ -1493,6 +1517,9 @@ async function buildText() {
   state._mods = plainTest() ? activeIds(state._modSet, state.mode) : [];
   state._repeatAsked = false;
   state._wordPractice = false;
+  /* The daily text (release 59), set below when the address asks for it. */
+  state._dailyText = null;
+  state._dailyLabel = null;
   /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
      with the run; set below for the two tests that use them. */
   state._extras = "";
@@ -1533,6 +1560,25 @@ async function buildText() {
        this person just missed, so it sets no test best. */
     state._wordPractice = true;
     return text;
+  }
+
+  /* The daily text (release 59; engine/crowd.js): today's 50 words of a
+     daily board, the same for everyone and the very words its ranked
+     run has today, typed as an ordinary run under the person's own
+     settings, from /practice/?mode=words&words=50&lang=en-1k&daily=1 (or
+     daily=<a language's daily board>). It needs no account: the words
+     are built in this browser from the date. It sets no personal best,
+     since one fixed text typed again and again is a rehearsed run, and
+     a choice in the test bar drops it with the address. */
+  if (params.has("daily") && state.mode === "words" && !challengeId) {
+    const daily = await dailyTextNow(params.get("daily"));
+    if (daily) {
+      state._dailyText = daily.board;
+      state._dailyLabel = daily.label;
+      state._mods = [];
+      state.words = daily.text.split(" ").length;
+      return daily.text;
+    }
   }
 
   // Resolve the challenge first — it overrides mode + source.
@@ -2829,6 +2875,7 @@ function startEngine(target) {
   state._lastTarget = target;
 
   if (paceCaret) { paceCaret.destroy(); paceCaret = null; }
+  if (crowd) { crowd.destroy(); crowd = null; window.__ttCrowd = null; }
   burstQ.length = 0;
   warned = false;
   stopFlash();
@@ -3002,6 +3049,27 @@ function startEngine(target) {
         paceCaret.typical = typicalKey;
         window.__ttPaceCaret = paceCaret;
       }).catch(() => {});
+    }
+    /* A crowd of ghosts (release 59; pages/crowd-run.js): on the daily
+       text, the ranked Daily or the same words typed as an ordinary run,
+       up to four faint cursors race beside any pace cursor: runs already
+       submitted to today's daily board near this person's speed, with no
+       names. They come when they are ready and run from the time the
+       test began. A build without accounts, Ghosts on the daily text off,
+       or any other text: none, and nothing is loaded; no answer from the
+       service: none, and nothing says so. */
+    const crowdBoard = ranked ? (ranked.spec && ranked.spec.daily ? ranked.board : null) : state._dailyText;
+    if (crowdBoard && engine.renderer && pacePrefs.crowdGhosts !== false && document.querySelector('meta[name="gt-api"]')) {
+      const eng = engine;
+      import("./crowd-run.js")
+        .then((m) => m.startCrowd({ engine: eng, board: crowdBoard, text: target, profile: paceProfile, current: () => engine === eng && !eng.finished }))
+        .then((c) => {
+          if (!c) return;
+          if (engine !== eng || crowd) { c.destroy(); return; }
+          crowd = c;
+          window.__ttCrowd = crowd;
+        })
+        .catch((err) => console.warn("[crowd]", err));
     }
   }
   /* What else depends on the runs recorded so far, read fresh for the
@@ -4401,6 +4469,9 @@ function captionParts() {
   /* A ranked run, once on the surface: one line naming its board
      (plans/quiet.md, section 7, the owner's answer of 14 November). */
   if (ranked) return [["tt-ranked-caption", esc(ranked.caption || `Ranked: ${ranked.label}`)]];
+  /* The daily text as an ordinary run (release 59): its name, so it is
+     not taken for a word test of the person's own. */
+  if (state._dailyText) return [["tt-attribution__cite", esc(state._dailyLabel || "Daily text")]];
   if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
@@ -5131,7 +5202,9 @@ function renderResults(r) {
      For a test of your own text or word list it is there and says why
      it cannot; for anything a link cannot set up (a lesson, a book, a
      ranked run, zen) it is not there. */
-  const testOffer = (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
+  /* The daily text (release 59) is the same for everyone already: its
+     own address is the link, and a test's link would carry other words. */
+  const testOffer = state._dailyText ? null : (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
   const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
   /* Send to a friend ("beat my run", release 35, R9): signed in, in a
      build with accounts, for a run of a public text. It stays hidden
@@ -5746,7 +5819,7 @@ function setupLinePlain(r) {
     return opt ? opt.textContent.trim() : id;
   };
   const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
-  const plainRun = !activeChallenge && !state._wordPractice && (ranked || plainTest());
+  const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && (ranked || plainTest());
   if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote")) {
     return setupWords({
       mode: r.mode,
@@ -5759,6 +5832,7 @@ function setupLinePlain(r) {
   let what;
   if (activeChallenge) what = "Challenge";
   else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
+  else if (state._dailyText) what = state._dailyLabel || "Daily text";
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
   else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
@@ -5876,6 +5950,8 @@ function paceBestKeys(target) {
 function runContext() {
   if (ranked || rankedParam) return "ranked";
   if (activeChallenge || state._wordPractice || !plainTest()) return "practice";
+  /* The daily text (release 59): one fixed text for the whole day. */
+  if (state._dailyText) return "practice";
   if (state._isRepeat) return "repeat";
   return null;
 }
@@ -6349,6 +6425,9 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept. */
 function pinTarget() {
   if (duelParam) return null;
+  /* The daily text (release 59): its own address, which brings the day's
+     words back, and its name. */
+  if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };
   const special = params.get("dictation") === "1" || params.get("endurance") === "1";
   const plain = plainTest() && !special;
   /* The practice page's address, from the home page too, so a test
@@ -7176,7 +7255,7 @@ async function boot() {
        until a run begins (engine/first-key.js). A lesson's own text
        never begins with one (scripts/check-first-key.mjs). A text typed
        as itself starts after its opening slashes (dropLeadSlashes). */
-    if (!ranked && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
+    if (!ranked && !state._dailyText && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
     else target = dropLeadSlashes(target);
     /* The early script's text (a quote, a book page, a lesson's set
        text, a poem) is this run's when it is the very same text: the
