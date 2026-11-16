@@ -326,6 +326,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** Only groups that opted in are placed, and scores are fair to group size.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 67"): the board's answers, every recommendation: 5 members to enter, every member the divisor, one league, a new generated name until the group first enters. A score is the characters typed correctly in ranked runs the server replayed. The page is /group-league/, reached from a row in each group on Groups, since Compete's panel is full. Gate: `group-vs-group`.
+
 #### 68. Brackets and relays (L)
 
 **What it gives.** Inside a group, friends play an elimination bracket of duels. In a relay, each member types one part of a text and the times add up.

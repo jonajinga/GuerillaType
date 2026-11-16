@@ -30,7 +30,10 @@
    2026), which starts the group race the Group race page starts
    (POST /groups/:id/race) and opens it at once, as Duel does. How many
    groups the answer holds is kept for the Group race row
-   (social/in-group.js). */
+   (social/in-group.js).
+
+   Every group has a Group league row (release 67), On or Off, to the
+   Group league page, where the group's maker turns it on. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
@@ -39,6 +42,7 @@ import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
 import { setInGroup } from "../social/in-group.js";
+import { icon } from "../util/icons.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -231,6 +235,29 @@ export function mountGroups() {
         li.firstChild.setAttribute("aria-haspopup", "dialog");
         ul.append(li);
       }
+    }
+    /* The group league (release 67): whether the group is in it, to the
+       Group league page, where its maker turns it on. An account service
+       from before release 67 sends no `league`, and there is no row. */
+    if (typeof g.league === "boolean") {
+      const lg = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = "/group-league/";
+      a.dataset.groupAction = "league";
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = "Group league";
+      const v = document.createElement("span");
+      v.className = "glist__value";
+      v.textContent = g.league ? "On" : "Off";
+      const ch = document.createElement("span");
+      ch.className = "glist__chevron";
+      ch.setAttribute("aria-hidden", "true");
+      ch.innerHTML = icon("chevron-right");
+      a.append(l, v, ch);
+      lg.append(a);
+      ul.append(lg);
     }
     const li = document.createElement("li");
     if (g.mine) {

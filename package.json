@@ -93,6 +93,7 @@
     "daily-result": "node scripts/check-daily-result.mjs",
     "suggest-handicap": "node scripts/check-suggest-handicap.mjs",
     "rival": "node scripts/check-rival.mjs",
+    "group-vs-group": "node scripts/check-group-vs-group.mjs",
     "board": "node scripts/check-board.mjs",
     "votes": "node scripts/check-votes.mjs",
     "roadmap": "node scripts/check-roadmap.mjs",

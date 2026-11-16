@@ -162,6 +162,8 @@ export const PAGES = [
   { slug: "groups", url: "/groups/", builds: ON },
   /* A group race, beside Groups (release 41e). */
   { slug: "groups-race", url: "/groups/race/", builds: ON },
+  /* The group league, from each group's row on Groups (release 67). */
+  { slug: "group-league", url: "/group-league/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

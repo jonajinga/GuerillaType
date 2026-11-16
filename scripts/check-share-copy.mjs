@@ -342,7 +342,9 @@ const MUST = [
   ["/privacy/", "Turning Share with friends off deletes everything you shared, and turning a kind off deletes what it shared.", "on"],
   ["/privacy/", "An item in the friends feed is deleted 14 days after it was made, or as soon as you turn off Share with friends or its kind.", "on"],
   ["/privacy/", "your friends see a personal best, a book finished or an achievement only after you turn on Share with friends", "on"],
-  ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all.", "on"],
+  /* Release 67: a group whose maker enters it in the group league is
+     seen by name, score and place. */
+  ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all, unless the person who made it enters it in the group league (see The group league).", "on"],
   ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
   ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */

@@ -2,8 +2,8 @@
    its Passkeys page, /you/friends/ and its People page, /you/page/,
    /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
    (release 60),
-   /groups/ under Compete (release 39) and /groups/race/ beside it
-   (release 41e), and the identity header
+   /groups/ under Compete (release 39), /groups/race/ beside it
+   (release 41e) and /group-league/ (release 67), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -96,6 +96,10 @@ if (document.querySelector('[data-you-page="groups"]')) {
 /* ---- a group race (release 41e), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="groups-race"]')) {
   import("./group-race-page.js").then((m) => m.mountGroupRace()).catch((err) => console.warn("[boot] group race", err));
+}
+/* ---- the group league (release 67), under Compete beside Groups ---- */
+if (document.querySelector('[data-you-page="group-league"]')) {
+  import("./group-league-page.js").then((m) => m.mountGroupLeague()).catch((err) => console.warn("[boot] group league", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {

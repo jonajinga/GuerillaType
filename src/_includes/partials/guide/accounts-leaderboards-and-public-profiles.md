@@ -24,6 +24,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Groups.** Compete → Groups holds small groups of friends, up to eight people, who see each other's time typed this week. The site names each group. The person who made it invites friends, and can remove someone or close the group. In a group, Duel and Type a book together start a duel or a book with a member who is your friend, as People and Books together do. Group race, beside it, shows only to someone in a group: the person who made the group starts a race on 25 words the site picks, and each member types it once within a day.
 
+**Group league.** Each group on Groups has a Group league row, which opens the [Group league](/group-league/). The person who made a group of 5 or more turns on Enter the group league there; it is off until they do. Each week a group's score is the characters its members typed correctly in ranked runs, divided by the number of members, whether they typed or not, so a bigger group has no edge. Everyone signed in sees each group's name, place and score, and nobody sees who is in a group or how many. Until a group first enters, the person who made it can get a new name for it; after that, the name stays.
+
 **Study partner.** Behind a friend's three dots under You → Friends → People, Study partner asks them; when they ask you back, each of you sees at the top of You whether the other typed today. You can have one, and either of you can end it there.
 
 **Books together.** You → Books together. Start a book together, choose a book you have typed in, then a friend; when they join, each of you sees the other's chapter there and on the book's page. Up to 5 at a time.
