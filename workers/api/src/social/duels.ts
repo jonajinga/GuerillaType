@@ -6,6 +6,7 @@ import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./i
 import { pictureFor } from "./pictures.js";
 import { duelFinished, tell } from "./shared.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
+import { recordTeamRun } from "./teams.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
 import type { Env } from "../env.js";
@@ -238,13 +239,15 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (a ? d.a_at : d.b_at) throw new HttpError(409, "typed", "You have already typed this duel.");
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
   if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your inbox.");
-  const { wpm, acc } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
+  const { wpm, acc, correctChars } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
   const at = nowIso();
   const col = a ? "a" : "b";
   const done = await env.DB.prepare(
     `UPDATE duels SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ? WHERE id = ? AND ${col}_at IS NULL`,
   ).bind(wpm, acc, at, id).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
+  /* A team (release 65): the run's characters count toward the week. */
+  await recordTeamRun(env, user.id, correctChars);
   const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
   let shared: string[] = [];
   if (after.a_at && after.b_at) {

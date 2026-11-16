@@ -23,6 +23,7 @@ import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
 import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
+import * as teams from "./social/teams.js";
 import * as totals from "./totals/routes.js";
 import * as people from "./totals/people.js";
 import * as messages from "./messages/routes.js";
@@ -242,6 +243,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/rival") return rival.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/rival/pair") return rival.end(request, env, ctx);
   if (m === "PUT" && pathname === "/rival/day") return rival.putDay(request, env, ctx);
+  // Teams by bandana color (release 65). See src/social/teams.ts.
+  if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
+  if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
+  if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
 
   // Messages kept on the site (release 46). See src/messages/routes.ts.
   // The fixed paths sit above /messages/:id on purpose.

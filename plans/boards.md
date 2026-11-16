@@ -840,6 +840,33 @@ Where the board did not decide:
 
 New: /site-book/ (accounts on), with its ceiling from its first measure; calm meets it with the service unreachable, so it measures the title, the line, the bar, Now open with its button, and the twelve chapters. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/library/ and the header's Library panel at 1440 by the This season's book row (accounts on), /guide/ by its section, /privacy/ by its two sentences, and 64's entry on What's new (accounts on).
 
+## Release 65, teams by bandana color (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board, note q65 and its two drawings (65 A, choose a color; 65 B, the site picks, then the totals), read on 16 November 2026 while building; answered with every recommendation (TODO.md), and the board has no comment from the owner on 65.
+
+- **Decided on the board.** Each person joins one team, a bandana color from release 38. The weekly totals come from replayed ranked runs and counted runs. Totals only; no member list. A person may change team once a season. Needs an account; without one, the page says so and the rest of Compete works.
+- **65.1, A.** Both on one screen: pick a color, or press Choose for me, with one primary button (as drawn in 65 A; not assign-only, 65 B).
+- **65.2, A.** Four teams a season, Red, Gold, Green and Blue, so each team is big enough to hide its members (not all eight colors).
+- **65.3, A.** A team's score is its typing that week divided by the people who typed, so a bigger team has no edge (not the plain total).
+- **65.4, A.** Every team shows its color and its name, so color is never the only sign (not color only).
+
+### Release 65, as built (16 November 2026, `task/65-teams`)
+
+Where the board left it open, built without asking:
+
+- **Where it lives.** One page, /teams/, under Compete (its back link and its place in the drawings), built only with accounts and kept out of the sitemap, as Groups is. Compete's panel holds 8 rows once 55 lands, its cap, so Teams has no menu row and no cap moved. Signed in, Compete's page draws one group after the list, Your team, with one row to /teams/: "<Color> team" and its place this week ("1st this week", or "Too few typed yet"), or "Choose a team" for someone on none (`social/team-row.js`, as Your rival is drawn), before a rival's group. Signed out, nothing is drawn, so Compete's page and every calm state are unchanged; the guide's paragraph links the page. The owner may prefer a menu row; that would raise Compete's cap by one.
+- **"Counted runs".** As release 58 read them: runs the server replayed itself. A ranked run accepted by POST /lb/submit, a duel's run and a group race's run, each from the Worker's own replay and never from a number the browser sends; a refused run counts nothing. The anonymous end-of-run record of the site totals is not used: it is anonymous, and its numbers are the browser's.
+- **"Typing".** The characters typed correctly in those runs, from the replay (`correctChars`), as the site-wide book (64.3 A) counts. A run over 20,000 characters is not one a person typed, and counts nothing.
+- **The score.** A team's characters that week divided by its members who typed that week, shown only once 3 have typed, so a score never stands for one person; until then the row says "Too few typed yet". Equal scores share a place. The value reads "4,210 characters each". A run counts for the team its typist is on when it is accepted, so a week's typing before a change stays with the old team.
+- **What is shown.** Every team's score and place, highest first, which team is yours ("Your team" under its name), and one line naming last week's leaders ("Last week, Gold won."). GET /teams answers no member list, no count of members and no count of typists, and needs a session, as the page does.
+- **The emblem (65.4 A).** The mark's head in the team's bandana (lib/og/picture.js), with ink and paper in the theme's colors (owner, 14 November 2026), beside the team's name, in place of the drawings' plain triangles.
+- **Choose for me (65.1 A).** At random among the teams with the fewest members, so picking and Choose for me together keep the teams even. Your team then says "Chosen by the site", as 65 B's card.
+- **Once a season.** The rating's seasons, calendar quarters. Joining for the first time is free; any later move is the season's one change. Change team shows "Open this season" or "From January 1, 2027"; while open it shows the same list with "Move to <Color>" and Cancel.
+- **Leaving.** Leave the team, beside Change team, as every social feature turns off in one step. It deletes your week's typing at once, so it leaves the team's score; the account service keeps that you left until the season ends, so leaving and joining again counts as the change and cannot be used to hop teams.
+- **The week.** The boards' week, from Monday 00:00 UTC. A week's typing is kept through the week after it, for last week's line, and the hourly sweep deletes it then.
+- **An older account service.** GET /teams answers 404: the page says "Teams are not ready yet. Try again later." and shows nothing else, and Compete shows no row.
+- **Calm.** /teams/ signed out is the title and the Sign in row; it gets its ceilings from its first measure. The signed-in page and Compete's row show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide and 65's entry on What's new may rise by exactly what their new sentences measure, to be measured on the first build and recorded here.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -911,3 +938,7 @@ Under the owner's rule, to what 63's own content measures, accounts on: the guid
 ## Calm raises for release 64 (16 November 2026)
 
 Under the owner's rule, to what 64's own content measures, accounts on: the This season's book row under Library, on Library's page (50 to 53 words, 20 to 21 first-screen controls and 1.7 to 1.9 screens at 390; 53 to 56 words at 1440) and in the header's Library panel at 1440 (34 to 37 words, 17 to 18 controls, 0.3 to 0.5 screens), the guide's section on the site's book (116.7 to 117.4 screens at 390, 91.8 to 92.3 at 1440), and 64's entry on What's new (40.4 to 40.9 and 27.9 to 28.2). /site-book/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
+
+## Calm raises for release 65 (16 November 2026)
+
+Under the owner's rule, to what 65's own content measures, accounts on: the guide's paragraph on teams (117.4 to 117.7 screens at 390, 92.3 to 92.6 at 1440) and 65's entry on What's new (40.9 to 41.4 and 28.2 to 28.6). /teams/ gets its ceilings from its first measure. Compete's Your team group shows only signed in; the privacy page stayed under its ceiling.

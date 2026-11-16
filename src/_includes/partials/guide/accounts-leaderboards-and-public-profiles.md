@@ -36,6 +36,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **A rival.** You → Rival. Turn on Find me a rival, and once a week, early each Monday (UTC), the site pairs you with someone who turned it on too and types near your speed, from the ranked runs you type while it is on. Each of you sees the other's handle, speed this week, change since last week and whether they practiced today there, and the handle with whether they practiced today under Your rival on Compete. Neither of you can send the other anything, and either of you can end it at once.
 
+**Teams.** Signed in, Your team on Compete opens [Teams](/teams/). Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members. Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and group races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed. Nobody sees who is on a team, or how many are. You can change team once a season, and leaving and joining again counts as that change.
+
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>
