@@ -9,6 +9,7 @@
    signed in. Reads are `quiet`, as the inbox's are. */
 
 import { apiFetch } from "./api.js";
+import { MIN_MEMBERS } from "../social/group-league.js";
 
 const enc = encodeURIComponent;
 
@@ -46,6 +47,13 @@ export const startReading = (id, book, chapters, starts) => apiFetch(`/groups/${
 export const stopReading = (id) => apiFetch(`/groups/${enc(id)}/reading`, { method: "DELETE" });
 /* PUT /groups/reading/progress { book, ch, done } -> { ok, kept } */
 export const putReadingProgress = (book, ch, done) => apiFetch("/groups/reading/progress", { method: "PUT", body: JSON.stringify({ book, ch, done }), quiet: true });
+/* Group against group (release 67; workers/api/src/social/group-league.ts). */
+/* GET /groups/league -> { week, resetsAt, min, groups: [{ name, score, place, yours? }], made: [{ id, name, on, named, enough, place }] } */
+export const getLeague = () => apiFetch("/groups/league", { quiet: true });
+/* PUT /groups/:id/league { on } -> the same: the group's maker only */
+export const setLeague = (id, on) => apiFetch(`/groups/${enc(id)}/league`, { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* POST /groups/:id/name -> the same: a new generated name, until the group first enters */
+export const renameGroup = (id) => apiFetch(`/groups/${enc(id)}/name`, { method: "POST" });
 
 /* GET /feed -> { events, prefs } */
 export const getFeed = () => apiFetch("/feed", { quiet: true });
@@ -102,6 +110,18 @@ export function readingErrorText(err) {
     case "open": return "This group is already reading a book.";
     case "alone": return "Reading together needs two people. Invite a friend first.";
     case "bad_start": return "The first chapter opens this week or next. Choose again.";
+    case "not_owner": return "Only the person who made the group can do that.";
+    default: return groupErrorText(err);
+  }
+}
+
+/* An ApiError from the group league routes, as a sentence. An account
+   service from before release 67 answers 404 to every one. */
+export function leagueErrorText(err) {
+  if (notReady(err)) return "The group league is not ready yet. Try again later.";
+  switch (err && err.code) {
+    case "too_small": return `A group needs at least ${MIN_MEMBERS} members to enter. Invite more friends first.`;
+    case "named": return "The name stays once the group has entered the group league.";
     case "not_owner": return "Only the person who made the group can do that.";
     default: return groupErrorText(err);
   }

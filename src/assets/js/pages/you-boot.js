@@ -3,7 +3,8 @@
    /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
    (release 60), /teams/ under Compete (release 65),
    /groups/ under Compete (release 39) and /groups/race/ beside it
-   (release 41e), /groups/reading/ (release 66), and the identity header
+   (release 41e), /groups/reading/ (release 66), /group-league/ (release
+   67), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -104,6 +105,10 @@ if (document.querySelector('[data-you-page="groups-reading"]')) {
 /* ---- teams (release 65), under Compete ---- */
 if (document.querySelector('[data-you-page="teams"]')) {
   import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => console.warn("[boot] teams", err));
+}
+/* ---- the group league (release 67), under Compete beside Groups ---- */
+if (document.querySelector('[data-you-page="group-league"]')) {
+  import("./group-league-page.js").then((m) => m.mountGroupLeague()).catch((err) => console.warn("[boot] group league", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {

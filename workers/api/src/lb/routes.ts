@@ -8,6 +8,7 @@ import { deleteRatingRows, recordRated } from "./rating.js";
 import { deletePlaceDays, openPeriod } from "./history.js";
 import { recordRivalRun } from "../social/rival.js";
 import { recordTeamRun } from "../social/teams.js";
+import { recordGroupLeagueRun } from "../social/group-league.js";
 import { deleteRuns, recordRun } from "./improved.js";
 import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
@@ -285,6 +286,10 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
      toward the week, only while the typist is on a team
      (social/teams.ts). */
   await recordTeamRun(env, user.id, v.correctChars, now);
+  /* Group against group (release 67): the replay's own characters typed
+     correctly count toward this week, only for someone in a group in
+     the group league (social/group-league.ts). */
+  await recordGroupLeagueRun(env, user.id, v.correctChars, now);
   /* Every accepted run of a windowed test is also kept for Most
      improved (release 54), with the Worker's own speed, best or not. */
   await recordRun(env, user.id, board, computed.wpm, t.i, now);

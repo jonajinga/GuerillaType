@@ -19,6 +19,8 @@ export async function clearAll(): Promise<void> {
     env.DB.prepare("DELETE FROM team_members"),
     env.DB.prepare("DELETE FROM shared_achievements"),
     env.DB.prepare("DELETE FROM shared_counts"),
+    env.DB.prepare("DELETE FROM group_league_typing"),
+    env.DB.prepare("DELETE FROM group_league"),
     env.DB.prepare("DELETE FROM rival_pairs"),
     env.DB.prepare("DELETE FROM rival_optins"),
     env.DB.prepare("DELETE FROM rival_speeds"),

@@ -25,6 +25,7 @@ import * as together from "./social/together.js";
 import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
+import * as groupLeague from "./social/group-league.js";
 import * as totals from "./totals/routes.js";
 import * as people from "./totals/people.js";
 import * as messages from "./messages/routes.js";
@@ -223,6 +224,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (race && m === "GET") return groupRaces.get(request, env, ctx, race.id!);
   const raceRun = match(pathname, "/group-races/:id/run");
   if (raceRun && m === "POST") return groupRaces.run(request, env, ctx, raceRun.id!);
+  // Group against group (release 67). See src/social/group-league.ts.
+  if (m === "GET" && pathname === "/groups/league") return groupLeague.get(request, env, ctx);
+  const leagueSwitch = match(pathname, "/groups/:id/league");
+  if (leagueSwitch && m === "PUT") return groupLeague.put(request, env, ctx, leagueSwitch.id!);
+  const groupName = match(pathname, "/groups/:id/name");
+  if (groupName && m === "POST") return groupLeague.rename(request, env, ctx, groupName.id!);
   const group = match(pathname, "/groups/:id");
   if (group && m === "DELETE") return groups.close(request, env, ctx, group.id!);
   const groupInvite = match(pathname, "/groups/:id/invite");
