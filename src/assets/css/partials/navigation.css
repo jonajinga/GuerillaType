@@ -74,7 +74,7 @@
 /* ---- A section's panel ---- */
 .section-panel{
   position:absolute;top:calc(100% + 6px);left:0;z-index:var(--z-popover);
-  min-width:220px;
+  min-width:220px;max-width:calc(100vw - 16px);
   /* As tall as its links and no taller; past the window it scrolls. */
   max-height:calc(100vh - var(--header-h, 56px) - 16px);
   max-height:calc(100dvh - var(--header-h, 56px) - 16px);
@@ -87,24 +87,24 @@
 /* A panel from a button at the right of the header (You) hangs from
    the button's right edge, so it never runs off the window. */
 .section-panel--end{left:auto;right:0}
-.section-panel__groups{display:flex;gap:var(--space-2);align-items:flex-start}
-.section-panel__group{min-width:12rem}
-/* Four groups (Learn: Lessons, Drills, Challenges and Games) sit two by
-   two, so the panel fits a tablet's width; from 1280 px, in one row. */
-.section-panel--4 .section-panel__groups{display:grid;grid-template-columns:repeat(2, minmax(12rem, auto));gap:var(--space-1) var(--space-2)}
-/* Library: Today, a group of one without a name, across the top, and
-   then its four groups as Learn's sit. */
-.section-panel--5 .section-panel__groups{display:grid;grid-template-columns:repeat(2, minmax(12rem, auto));gap:var(--space-1) var(--space-2)}
-.section-panel--5 .section-panel__group:first-child{grid-column:1 / -1}
-@media (min-width:1280px){
-  .section-panel--4 .section-panel__groups,.section-panel--5 .section-panel__groups{grid-template-columns:repeat(4, minmax(12rem, auto))}
+/* A section's groups side by side as columns, every row in view
+   (release 76, M.6): at most five groups of at most five rows (M.2), so
+   a panel is at most five columns and five rows tall. A column is at
+   least 11rem wide and at most 16rem; a note too long to sit beside its
+   link goes under it. Below 1024 px, a tablet, four or five groups sit
+   three to a row, so the panel fits the window. nav.js keeps an open
+   panel inside the window (place). */
+.section-panel__groups{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(11rem, 16rem);gap:var(--space-1) var(--space-3);align-items:start}
+.section-panel__group{min-width:0}
+@media (max-width:1023.98px){
+  .section-panel--4 .section-panel__groups,.section-panel--5 .section-panel__groups{grid-auto-flow:row;grid-template-columns:repeat(3, minmax(11rem, 16rem))}
 }
 .section-panel__label{
   margin:0;padding:.5rem .75rem .25rem;
   font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);
 }
 .section-panel__list{margin:0;padding:0;list-style:none}
-.section-panel__row{display:flex;align-items:center;gap:var(--space-3);border-radius:var(--radius-sm)}
+.section-panel__row{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);border-radius:var(--radius-sm)}
 .section-panel__row[hidden]{display:none}
 .section-panel__link{
   flex:1 1 auto;display:flex;align-items:center;min-height:44px;padding:0 .75rem;
@@ -117,8 +117,7 @@
 .section-panel__link:hover{color:var(--fg-0)}
 .section-panel__row:has(> .section-panel__link[aria-current="page"]){background:var(--bg-2)}
 .section-panel__link[aria-current="page"]{font-weight:var(--fw-semibold)}
-.section-panel__note{flex:0 0 auto;padding-right:.75rem;font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2);white-space:nowrap}
-.section-panel__note[hidden]{display:none}
+.section-panel__note{flex:0 1 auto;max-width:100%;padding:0 .75rem;font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2)}.section-panel__note[hidden]{display:none}
 /* You's panel: after its links, the Sound and Dark theme switches and
    the link under each, set off by a hairline. A switch is a row like a
    link, with its track (components/switch.css) at the right. */
@@ -385,21 +384,25 @@ html:has(.phone-menu[open]){overflow:hidden}
 .phone-menu__search .glist__label{color:var(--fg-2)}
 .phone-menu__install[hidden]{display:none}
 
-/* ---- The footer: one line of text links ----
-   Six short words fit one line from 375 px; on a narrower phone they
-   wrap to two, centered. Each link keeps a 44 px tall target, and the
-   side padding shrinks on a phone so the six fit on one line there. */
-.site-footer{
+/* ---- The footer: one line of five text links ----
+   Five short links fit one line from a 320 px phone (release 76, N.3),
+   centered. Each link keeps a 44 px tall target, and the side padding
+   shrinks on a phone so the five fit on one line there. */
+.site-footer{position:relative;
   margin-top:var(--space-12);
   padding:var(--space-4) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
   border-top:1px solid var(--rule-soft);background:transparent;color:var(--fg-2);
   font-family:var(--font-sans);font-size:var(--fs-200);text-align:center;
 }
-/* People online (assets/js/online.js), above the links on the home page.
-   Its height is kept while it is empty, and it is only made visible when
-   a count arrives, so it never moves anything. */
-.site-footer__online{margin:0 0 var(--space-1);max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
+/* People online (assets/js/online.js), on the home page: under the
+   links on a phone, and from 768 px at the right of their line, which
+   stays centered. Its room is kept while it is empty, and it is only
+   made visible when a count arrives, so it never moves anything. */
+.site-footer__online{margin:var(--space-1) 0 0;max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
 .site-footer__online[data-count]{visibility:visible}
+@media (min-width:768px){
+  .site-footer__online{position:absolute;right:max(var(--gutter), env(safe-area-inset-right));top:var(--space-4);margin:0;min-height:0;height:44px;line-height:44px;white-space:nowrap}
+}
 .site-footer__links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-1);margin:0;padding:0;list-style:none}
 .site-footer__links a{
   display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;

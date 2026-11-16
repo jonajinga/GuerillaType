@@ -13,15 +13,14 @@
 
    Accounts ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:<port>),
    against the real Worker started here with a throwaway local D1:
-     S. Signed out: the Group race row is in Compete's panel and page
-        and is never shown, not even for a frame (html[data-in-group] is
-        never set); /groups/race/ offers Sign in.
-     N. Signed in, in no group: the same, and the page says to make a
-        group on Groups.
-     Y. In a group: the row shows from the first frame on Compete's page
-        (the mark is set before the row is drawn), in the header's
-        Compete panel, and on a phone, where the bar's Compete tab
-        opens the page that holds it.
+     S. Signed out: no Group race row in Compete's panel or page since
+        release 76 (M.4), and html[data-in-group] is never set;
+        /groups/race/ offers Sign in, and its one way back is the
+        breadcrumb to Groups, the page it is an item of.
+     N. Signed in, in no group: the page says to make a group on Groups.
+     Y. In a group: the group on Groups has a Group race row, to its
+        part of the Group race page, which the row opens; Compete has
+        none.
      G. The maker starts a race from Start a race on Groups, which opens
         it at once; the text is 25 words; the verdict line says it was
         sent.
@@ -155,12 +154,15 @@ console.log("## S. Signed out");
   await page.waitForTimeout(500);
   const s = await rowState(page);
   const mark = await markOf(page);
-  chk(s.page && s.panel, "the Group race row is in Compete's page and panel", JSON.stringify(s));
-  chk(!s.pageShown && s.panelHidden, "and a visitor sees neither", JSON.stringify(s));
-  chk(mark && !mark.ever && mark.atRow === false, "not for a frame: the page is never marked as in a group", JSON.stringify(mark));
+  /* Release 76 (M.4): Group race left Compete's menu for each group's
+     own rows inside Groups. */
+  chk(!s.page && !s.panel && !(await page.$("[data-group-only]")), "no Group race row in Compete's page or panel (M.4)", JSON.stringify(s));
+  chk(mark && !mark.ever, "and the page is never marked as in a group", JSON.stringify(mark));
   await page.goto(B + RACE, { waitUntil: "load" });
   await page.waitForTimeout(500);
   chk(await page.isVisible("#account-signed-out"), "/groups/race/ signed out offers Sign in");
+  const crumb = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Breadcrumb"] a')].map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+  chk(JSON.stringify(crumb) === '[["Groups","/groups/"]]', "and its one way back is Groups, the page it is an item of", JSON.stringify(crumb));
   await ctx.close();
 }
 
@@ -254,11 +256,6 @@ try {
   chk(!!(a && a.handle && b && b.handle && c && c.handle), "three accounts signed in", JSON.stringify([a, b, c]));
 
   console.log("\n## N. Signed in, in no group");
-  await pA.goto(B + "/menu/compete/", { waitUntil: "load" });
-  await pA.waitForTimeout(1500);
-  const n = await rowState(pA);
-  const nm = await markOf(pA);
-  chk(!n.pageShown && n.panelHidden && !nm.ever, "the row is not shown, not for a frame", JSON.stringify({ n, nm }));
   const empty = await racePage(pA);
   chk(empty.none && empty.groups.length === 0, "Group race says to make a group on Groups", JSON.stringify(empty));
 
@@ -273,30 +270,19 @@ try {
     await apiCall(p, "POST", `/groups/${g1.id}/join`);
   }
 
-  console.log("\n## Y. In a group, the row shows");
-  /* Groups learns that A is in one; from then on the row is drawn shown. */
+  console.log("\n## Y. In a group, its Group race row");
+  /* Release 76 (M.4): each group on Groups has a Group race row, to its
+     part of the Group race page; Compete's menu has none. */
   await pA.goto(B + "/groups/", { waitUntil: "load" });
-  await pA.waitForSelector('#groups-list [data-group-action="race"]', { timeout: 15000 });
+  await pA.waitForSelector('#groups-list [data-group-action="race-page"]', { timeout: 15000 });
+  const y = await pA.$$eval('#groups-list [data-group-action="race-page"]', (as) => as.map((a) => [a.querySelector(".glist__label").textContent, a.getAttribute("href")]));
+  chk(JSON.stringify(y) === JSON.stringify([["Group race", `/groups/race/#race-${g1.id}-h`]]), "the group on Groups has a Group race row, to its part of the Group race page", JSON.stringify(y));
+  await Promise.all([pA.waitForURL((u) => u.pathname === RACE), pA.click('#groups-list [data-group-action="race-page"]')]);
+  chk(new URL(pA.url()).pathname === RACE, "and the row opens it");
   await pA.goto(B + "/menu/compete/", { waitUntil: "load" });
   await pA.waitForTimeout(300);
-  const y = await rowState(pA);
-  const ym = await markOf(pA);
-  chk(y.pageShown && ym.atRow === true, "on Compete's page, from the first frame: the mark is there before the row", JSON.stringify({ y, ym }));
-  await pA.click("#section-button-compete");
-  await pA.waitForSelector("#section-panel-compete:not([hidden])");
-  chk(await pA.isVisible('#section-panel-compete a[href="/groups/race/"]'), "in the header's Compete panel, beside Groups");
-  const order = await pA.$$eval("#section-panel-compete a", (els) => els.map((e) => e.textContent.trim()));
-  chk(order.indexOf("Group race") === order.indexOf("Groups") + 1, "right after Groups", order.join(", "));
-  await pA.keyboard.press("Escape");
-  /* B, on a phone: the Group race page learns it too; then the bar's
-     Compete tab opens the page with the row. */
-  await racePage(pB);
-  await pB.goto(B + "/", { waitUntil: "load" });
-  await Promise.all([pB.waitForURL(/\/menu\/compete\/$/), pB.click('.tab-bar a[data-tab="compete"]')]);
-  await pB.waitForTimeout(300);
-  const yb = await rowState(pB);
-  const ybm = await markOf(pB);
-  chk(yb.pageShown && ybm.atRow === true, "on a phone, the Compete tab's page shows it from the first frame", JSON.stringify({ yb, ybm }));
+  const yc = await rowState(pA);
+  chk(!yc.page && !yc.panel, "Compete still has no Group race row", JSON.stringify(yc));
 
   console.log("\n## G. Start a race, on Groups");
   await pA.goto(B + "/groups/", { waitUntil: "load" });

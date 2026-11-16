@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* check-teams: release 65, Teams by bandana color (plans/social.md,
    section 6, 65; plans/boards.md, "Release 65, teams by bandana
-   color"; social/teams.js, pages/teams-page.js, social/team-row.js,
+   color"; social/teams.js, pages/teams-page.js, lb/compete-values.js,
    the Worker's src/social/teams.ts). The account service's own rules
    (joining, the change once a season, counting, the sweep) are tested
    in workers/api/test/teams.test.ts.
@@ -23,9 +23,10 @@
         score and place and your own team, and no member list, no count
         of members and no count of typists; the routes, the sweep and
         migration 0037.
-     C. The site's source: no menu row (Compete's panel is full), the
+     C. The site's source: a menu row, Teams, in Compete's Together
+        group (release 76, M.3), the
         page built only with accounts, every team shown by its emblem and
-        its name (65.4 A), Compete's row drawn signed in only, and the
+        its name (65.4 A), the row's value written signed in only, and the
         guide's and the privacy page's sentences, as pinned here (a
         sentence a gate pins changes with the gate). 65's entry on What's
         new is about accounts, order 80.
@@ -42,9 +43,9 @@
         me sends "any". On a team: Your team, This week highest first
         with Too few typed yet, Your team marked, last week's line, and
         no handle anywhere; Change team, Cancel, and a used change said
-        plainly. Compete's row: "<Color> team" and its place, or Choose a
-        team. A service from before release 65: not ready, nothing else,
-        and no row on Compete.
+        plainly. Compete's Teams row: "<Color>, <place> this week", or
+        Choose a team. A service from before release 65: not ready,
+        nothing else, and no value on Compete's row.
 
    Usage: node scripts/check-teams.mjs
           BASE_URL=http://localhost:8765 node scripts/check-teams.mjs */
@@ -54,7 +55,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BANDANAS } from "../lib/og/picture.js";
 import {
-  MIN_TYPISTS, TEAMS, TEAM_IDS, changeText, lastWeekText, leadersOf, pickForMe, rankTeams, scoreOf, scoreText, seasonDateText, standingText,
+  MIN_TYPISTS, TEAMS, TEAM_IDS, changeText, lastWeekText, leadersOf, pickForMe, rankTeams, scoreOf, scoreText, seasonDateText, standingText, teamRowText,
 } from "../src/assets/js/social/teams.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -70,14 +71,14 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
-  "Signed in, Your team on Compete opens Teams.",
+  "Compete → Teams.",
   "Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members.",
   "Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and group races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed.",
   "Nobody sees who is on a team, or how many are.",
   "You can change team once a season, and leaving and joining again counts as that change.",
 ];
 const PRIVACY = [
-  "Signed in, Your team on Compete opens Teams, where you can join one of four teams, Red, Gold, Green or Blue, by picking one or letting the site pick; nothing is kept until you do.",
+  "Compete → Teams is where you can join one of four teams, Red, Gold, Green or Blue, by picking one or letting the site pick; nothing is kept until you do.",
   "The account service then keeps your team, whether the site chose it, when you joined, and the season you last changed team.",
   "While you are on a team, it keeps for each week the characters you typed correctly in runs it replayed (ranked runs, duels and group races) and how many runs, nothing else about them.",
   "Everyone signed in sees each team's score, its characters that week divided by the number of its members who typed, once 3 have typed; nobody sees who is on a team, how many are, or anyone's own typing.",
@@ -140,7 +141,8 @@ console.log("\n## B. The account service");
 console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  chk(!/\/teams\//.test(nav), "no menu row: Compete's panel is full, and its row is drawn on Compete's page");
+  const together = nav.slice(nav.indexOf('label: "Together"'), nav.indexOf('id: "you"'));
+  chk(/\{ label: "Teams", href: "\/teams\/"/.test(together), "a menu row, Teams, in Compete's Together group (release 76, M.3)");
   chk(/permalink: on \? "\/teams\/" : false/.test(read("src/teams.11tydata.js")), "the page is built only with accounts");
   const page = read("src/teams.njk");
   chk(/data-you-page="teams"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");
@@ -149,9 +151,12 @@ console.log("\n## C. The site's source");
   chk(/<button type="button" class="btn btn--primary" id="teams-join">Join a team<\/button>/.test(page) && /id="teams-any">Choose for me</.test(page) && (page.match(/btn--primary/g) || []).length === 1, "one primary button, Join, and Choose for me (65.1 A)");
   chk(squash(page).includes(PAGE_NOTE) && /once 3 have typed/.test(PAGE_NOTE) && MIN_TYPISTS === 3, "the page says how a score is made, with the rule's own number");
   chk(!/handle|member list|data-members/i.test(page.replace(/\{#[\s\S]*?#\}/g, "").replace(/\{#-[\s\S]*?-#\}/g, "")), "the page has no place for a member list or a handle");
-  const row = read("src/assets/js/social/team-row.js");
-  chk(/hasAttribute\("data-signed-in"\)\) return/.test(row) && /a\.href = "\/teams\/"/.test(row), "Compete's row is drawn signed in only, and opens the page");
-  chk(/social\/team-row\.js/.test(read("src/menu.njk")), "Compete's page loads it");
+  const values = read("src/assets/js/lb/compete-values.js");
+  chk(/if \(u\.pathname === "\/teams\/"\) return \{ kind: "team" \};/.test(values) && /if \(!who\) \{ for \(const slot of slots\)/.test(values) && /teamRowText\(box\)/.test(values),
+    "the row's value is written signed in only (lb/compete-values.js)");
+  chk(!existsSync(join(ROOT, "src/assets/js/social/team-row.js")) && !/team-row\.js/.test(read("src/menu.njk")), "and Compete's page draws no group of its own for it");
+  chk(teamRowText(null) === "" && teamRowText({ mine: { team: null } }) === "Choose a team" && teamRowText({ mine: { team: "gold" }, teams: [{ id: "gold", place: 1 }] }) === "Gold, 1st this week" && teamRowText({ mine: { team: "red" }, teams: [{ id: "red", place: null }] }) === "Red, too few typed yet",
+    "the row's value: Gold, 1st this week; Red, too few typed yet; Choose a team");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md").replace(/\[Teams\]\(\/teams\/\)/g, "Teams"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how teams work", missingG.join(" | "));
@@ -191,7 +196,7 @@ if (!built) {
   const page = join(SITE, "teams", "index.html");
   if (!API) {
     chk(!existsSync(page), "no Teams page");
-    chk(!/\/teams\//.test(site("guide/index.html")) && !/\/assets\/js\/social\/team-row\.js/.test(site("index.html")), "no link to it");
+    chk(!/\/teams\//.test(site("guide/index.html")) && !/href="?\/teams\//.test(site("index.html")), "no link to it");
     chk(!/Teams by bandana color|Choose for me|\*\*Teams\.\*\*/.test(guide + priv + changes) && !/\bTeams\. /.test(guide + priv), "the guide, the privacy page and What's new say nothing of teams");
   } else {
     chk(existsSync(page), "the page is built");
@@ -255,6 +260,12 @@ if (B && built && API) {
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
+  /* The value of Compete's Teams row (release 76, M.3), as shown. */
+  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
+  const waitTeamValue = async (p) => {
+    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
+    return teamValue(p);
+  };
   /* A row's label without its hidden "Your team" line, which shows only
      on your own team's row. */
   const week = (p) => p.$$eval("#teams-table li", (ls) => ls.map((l) => [...l.querySelectorAll(".glist__label, [data-score]")].map((s) => {
@@ -268,7 +279,7 @@ if (B && built && API) {
     chk(await vis(p, "#account-signed-out") && !(await vis(p, "#account-signed-in")), "signed out: the Sign in row, and nothing of teams");
     await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
     await p.waitForTimeout(500);
-    chk(!asked.length && !(await p.$("#compete-team")), "and nothing asked of the service, here or on Compete", asked.join(" | "));
+    chk(!asked.length && (await teamValue(p)) === "", "and nothing asked of the service, here or on Compete, whose Teams row shows no value", asked.join(" | "));
     await ctx.close();
   }
   {
@@ -307,15 +318,14 @@ if (B && built && API) {
     await p.click("#teams-change");
     chk(!(await vis(p, "#teams-choose")) && (await txt(p, "#teams-status")) === "You have changed team this season. You can change again from January 1, 2027.", "and Change team says so plainly");
     await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
-    await p.waitForSelector("#compete-team", { timeout: 5000 }).catch(() => {});
-    const row = await p.$eval("#compete-team", (s) => [s.querySelector("h2").textContent, s.querySelector("a").getAttribute("href"), [...s.querySelectorAll("a span")].map((x) => x.textContent.trim()).filter(Boolean).join(" = ")]).catch(() => null);
-    chk(JSON.stringify(row) === '["Your team","/teams/","Gold team = 1st this week"]', "Compete: Your team, its place this week, to the Teams page", JSON.stringify(row));
+    const row = await waitTeamValue(p);
+    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [a.closest("section").querySelector(".glist__title").textContent, a.querySelector(".glist__label").textContent].join(" / "))) === "Together / Teams",
+      "Compete: the Teams row in Together, with your team and its place this week", row);
     await ctx.close();
   }
   {
     const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/compete/" });
-    await p.waitForSelector("#compete-team", { timeout: 5000 }).catch(() => {});
-    chk((await txt(p, "#compete-team a")) === "Choose a team", "on no team, Compete's row says Choose a team");
+    chk((await waitTeamValue(p)) === "Choose a team", "on no team, Compete's Teams row says Choose a team");
     await ctx.close();
   }
   {
@@ -325,7 +335,7 @@ if (B && built && API) {
     chk(!(await vis(p, "#teams-choose")) && !(await vis(p, "#teams-week")) && !(await vis(p, "#teams-actions")), "and nothing else shows");
     await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
     await p.waitForTimeout(800);
-    chk(!(await p.$("#compete-team")), "and Compete shows no row");
+    chk((await teamValue(p)) === "", "and Compete's Teams row shows no value");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

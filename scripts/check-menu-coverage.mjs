@@ -71,25 +71,33 @@
         holds 8, its most); 61 with accounts on for This season's book
         after Library's Today and Shelves, release 64 (Compete's panel
         being full), by exactly its row, which lets Library's top group
-        hold 3 and its panel 18 with accounts on; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
-        License and Site map (the owner's decisions of 8 November 2026,
-        and What's new from release 42, plans/board.md);
-        at most 8 in a section's panel (Settings, a header button, is not
-        in You's), or 14 in one of four groups of at most five (Learn, since the owner
-        moved Games there on 1 November: Lessons, Drills, Challenges,
-        Games; Library, since Rhymes, Self-talk and Facts came), so a
-        panel stays at most four short lists; Library's Today and Shelves
-        are a fifth group of two rows, across the top.
+        hold 3 and its panel 18 with accounts on.
+        Release 76, the menu laid out again (plans/boards.md, M.1 to M.6
+        and N.1 to N.4, the owner's answers of 16 November 2026), replaces
+        the per-panel caps above (8 rows a panel, 14 in four groups, the
+        top group across Library) with one rule for every section: titled
+        groups of at most five rows, at most five groups, every page a
+        row (M.1, M.2). The total grows by exactly its new rows: 64 with
+        accounts on (Weekly hour, Teams, Share my progress and Your
+        picture come in, Group race goes to each group's rows inside
+        Groups, M.4) and 47 without (Your picture); Rival moves from You
+        to Compete and Site totals from Compete to Library, Letter
+        practice and Adaptive practice from Practice to Learn's Training
+        group, without changing the total. Each section's groups are
+        named exactly as the board draws them. The footer is exactly
+        Guide, What's new, Contact, Privacy and Site map (N.3, which
+        changes the owner's decision of 8 November 2026 on its seven
+        links; Terms and License are on the site map and at the foot of
+        the privacy page, two clicks away).
      H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
         are the section pages, one for each, and nothing else; the phone
         menu holds what the tabs do not, Settings and the footer's
         links, and where the bar does not show (740x360) the section
         pages first. Every place the header's panels offer is a tab and
-        a row away on a phone; only Learn's shortcuts (three drills, a
-        challenge and three games, N2) are one page further, on the
-        page their row opens. From 768 px every width offers the same
-        first clicks: 1440x900, 1024x768 and 768x1024 through the
-        header's panels.
+        a row away on a phone: since release 76 every section page lists
+        all its section's rows, Learn's shortcuts too (M.1). From 768 px
+        every width offers the same first clicks: 1440x900, 1024x768 and
+        768x1024 through the header's panels.
      I. Breadcrumbs (plans/navigation.md, section 12), read from every
         built page: an item page (an address one level under a page the
         menus link: a book, a quote, a poem, an idiom, a fable, a word
@@ -196,8 +204,8 @@ const drills = await imp("src/_data/drills.js");
 const challenges = await imp("src/_data/challenges.js");
 /* Library's links: Today and Shelves, then fifteen collections; with
    accounts on, This season's book after Shelves (release 64), by exactly
-   its row. */
-const LIBRARY_MAX = site.accounts.enabled ? 18 : 17;
+   its row, and Site totals after it (release 76, N.1). */
+const LIBRARY_MAX = site.accounts.enabled ? 19 : 17;
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -349,30 +357,36 @@ for (const u of rowPages) await readLinks(u);
      and not shown. Signed in, check-account-card reads the page. The
      Inbox row (release 35) is hidden with them: an inbox belongs to an
      account (check-inbox S). */
-  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/books/", "/you/rival/", "/you/page/", "/you/account/"];
+  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/books/", "/you/page/", "/you/account/"];
   const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
+  /* The rows the data marks signedIn (src/menu.njk hides them, and a
+     group of them alone, signed out) are exactly these, in the build
+     with accounts; none without. Your rival left You for Compete in
+     release 76, where every row shows signed out. */
+  const marked = panelItems.filter((i) => i.signedIn).map((i) => i.href);
+  chk(JSON.stringify(marked) === JSON.stringify(site.accounts.enabled ? SIGNED_IN_ROWS : []) && panelItems.filter((i) => i.signedIn).every((i) => i.section === "you"),
+    "J. the rows only someone signed in sees are You's Inbox, Friends, Books together, Your public page and Account", marked.join(" "));
   const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)) && !GROUP_ONLY.includes(i.href));
-  /* Your picture (release 38, A5): one row at the very top of You, in
-     both builds, over the Sign in row when signed out
-     (partials/you/header.njk). It is not in the navigation data, since
-     it is not a menu link; a new visitor's row says None. */
-  const YOU_TOP = [["Your picture", "/you/picture/"]];
+  /* Your picture (release 38, A5) is a row of You's Yours group since
+     release 76, in both builds; on the You page it shows the picture and
+     names it, and a new visitor's row says None. Signed out, with
+     accounts, one Sign in row comes first (partials/you/header.njk). */
   const listedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s).filter(([, h]) => !GROUP_ONLY.includes(h)));
-  const expectedShown = (s) => (s.id === "you" ? [...YOU_TOP, ...listedShown(s)] : listedShown(s));
+  const expectedShown = (s) => listedShown(s);
   const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
   chk(JSON.stringify(primaryOf(byId.practice)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
     "J. Start typing, to the test, and the lesson button (Start lessons, then Next lesson) are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
-  /* Training, a row of its own beside Lessons, and the lesson button
-     named Start lessons until a lesson is passed (the owner's
-     look-round of 15 November 2026). */
-  chk(JSON.stringify(expected(byId.learn)) === JSON.stringify([["Start lessons", byId.learn.page.primary.href], ["Lessons", "/lessons/"], ["Training", "/lessons/?view=training"], ["Drills", "/drills/"], ["Challenges", "/challenges/"], ["Games", "/games/"]]),
-    "J. Learn's page lists Start lessons, Lessons, Training, Drills, Challenges and Games (N2)", expected(byId.learn).map(([l]) => l).join(", "));
-  /* Today, a group of one without a name, comes first (the owner's
-     decision of 14 November 2026: today's picks left the home page for
-     /today/, opened from the top of Library), and Shelves beside it (the
-     owner's answer of 14 November 2026 on release 34). */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!site.accounts.enabled || byId.library.page.links[2].href === "/site-book/"),
-    `J. Library's page lists Today and Shelves${site.accounts.enabled ? " and This season's book" : ""}, then its fifteen collections under their four group names`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  /* Every section's page lists every row of its section under the
+     group names, as the panel does (release 76, M.1): Learn's too, so
+     its shortcuts are rows of the page (N2's five links gave way). */
+  chk(secPages.every((s) => JSON.stringify(expected(s)) === JSON.stringify(s.groups.flatMap((g) => g.items).map((i) => [i.label, i.href])) && s.page.groups.every((g) => !!g.label)),
+    "J. every section page lists all its section's rows, in the panel's order, under its titled groups (M.1)", secPages.map((s) => `${s.id} ${expected(s).length}`).join(", "));
+  chk(JSON.stringify(expected(byId.learn)) === JSON.stringify([["Start lessons", byId.learn.page.primary.href], ["All lessons", "/lessons/"], ["Letter practice", "/practice/?mode=letters"], ["Adaptive practice", "/practice/?mode=adaptive"], ["Training", "/lessons/?view=training"], ["Home row", "/practice/?drill=home-row"], ["Top row", "/practice/?drill=top-row"], ["Bottom row", "/practice/?drill=bottom-row"], ["All drills", "/drills/"], ["Sprint", "/practice/?mode=time&duration=60&challenge=sp-60-60"], ["All challenges", "/challenges/"], ["Catch the Word", "/practice/game/"], ["Typing Race", "/practice/race/"], ["Boss Battle", "/practice/boss/"], ["All games", "/games/"]]),
+    "J. Learn's page: Start lessons, then Lessons, Training (Letter practice, Adaptive practice and Training), Drills, Challenges and Games (N.2)", expected(byId.learn).map(([l]) => l).join(", "));
+  /* The whole site comes first (N.1): Today, Shelves and, with
+     accounts, This season's book and Site totals. */
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["The whole site", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!site.accounts.enabled || (byId.library.page.links[2].href === "/site-book/" && byId.library.page.links[3].href === "/totals/")),
+    `J. Library's page lists The whole site (Today, Shelves${site.accounts.enabled ? ", This season's book and Site totals" : ""}), then its fifteen collections under their four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   /* A row may carry its group's name ("Lessons" for "All lessons"), so
      the data is held to the menus by address. */
   const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
@@ -439,8 +453,14 @@ for (const u of rowPages) await readLinks(u);
       if (repeats(hrefs).length) bad.repeat.push(`${where}: ${repeats(hrefs).join(" ")}`);
       /* No explanation: the title, the button, the group names and the
          row labels are every word on the page of a new visitor. */
-      const allowed = [s.label, ...(s.id === "you" ? ["Your picture None"] : []), ...(signedOutYou(s) ? ["Sign in Optional"] : []), ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.flatMap((g) => [...(g.label ? [g.label] : []), ...shownItems(s, g).map((i) => i.label)])].join(" ");
-      if (got.words !== allowed || JSON.stringify(got.groups) !== JSON.stringify(s.page.groups.filter((g) => g.label).map((g) => g.label))) bad.words.push(`${where}: "${got.words.slice(0, 160)}"`);
+      /* Your picture's row says None for a new visitor (release 38, A7). */
+      const said = (i) => (i.href === "/you/picture/" ? `${i.label} None` : i.label);
+      const allowed = [s.label, ...(signedOutYou(s) ? ["Sign in Optional"] : []), ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.filter((g) => shownItems(s, g).length).flatMap((g) => [...(g.label ? [g.label] : []), ...shownItems(s, g).map(said)])].join(" ");
+      /* The weekly hour's row counts down from the clock alone, for
+         everyone (release 76, M.3; lb/compete-values.js): its value is
+         the one word a new visitor sees beside a label on Compete. */
+      const words = s.id === "compete" ? got.words.replace(/^(.* Weekly hour) (?:Opens in (?:\d+ d )?\d+ h|Opens in \d+ min|Open now)( .*)$/, "$1$2") : got.words;
+      if (words !== allowed || JSON.stringify(got.groups) !== JSON.stringify(s.page.groups.filter((g) => g.label).map((g) => g.label))) bad.words.push(`${where}: "${got.words.slice(0, 160)}"`);
       const least = size.touch ? 48 : 44;
       for (const r of got.rows) {
         rowsSeen++;
@@ -522,7 +542,7 @@ for (const u of rowPages) await readLinks(u);
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction(() => document.querySelector("main [data-next-lesson]").hidden, null, { timeout: 8000 }).catch(() => {});
     const done = await pg.evaluate(() => ({ hidden: document.querySelector("main [data-next-lesson]").offsetParent === null, first: document.querySelector("main .glist__row .glist__label").textContent.trim(), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-    chk(done.hidden && done.first === "Lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, and the list stays", JSON.stringify(done));
+    chk(done.hidden && done.first === "All lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, and the list stays", JSON.stringify(done));
 
     await pg.goto(B + "/menu/you/", { waitUntil: "load" });
     await pg.waitForTimeout(200);
@@ -618,54 +638,71 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-/* One more since Settings came back into You's panel (N6), one more
-   for Your collections in You (the owner's answer of 14 November 2026),
-   and with
-   accounts on two more for Friends and Your public page in You (the
-   quiet redesign, the profiles board). */
-/* And one more for Today, at the top of Library (the owner's decision
-   of 14 November 2026). */
-/* And one more for Shelves, under Today (the owner's answer of 14
-   November 2026 on release 34). */
-/* And with accounts on one more for Inbox, at the top of You (release
-   35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 61 : 46; /* + This season's book under Library, with accounts on (release 64, the tier 10 board's answers of 15 November 2026; Compete's panel was full), by exactly its row, + Weekly leagues under Compete, with accounts on (release 55), by exactly its row, + Most improved under Compete, with accounts on (release 54, 54.3 A), by exactly its row, + Ideas and problems under You, in both builds (release 47, owner, 15 November 2026), + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43), and with accounts on Rival under You (release 60, the tier 9 board's answers of 15 November 2026), by exactly its row */
-/* Four groups of at most four hold 13 at most: Library's, since Rhymes,
-   Self-talk and Facts came (plans/navigation.md, section 17). */
-/* Release 27 put First and last lines among Library's long texts, the
-   owner having allowed the caps to grow: 14 in all, five in a group. */
-/* Today, at the top of Library since 14 November 2026, is a fifth
-   group of one row, across the top of the panel (navigation.css,
-   .section-panel--5): 15 in all. You may hold 9, for Your collections
-   (the owner's answer of 14 November 2026). */
-/* Shelves joined Today across the top (release 34, the owner's answer
-   of 14 November 2026): two rows there, 16 in all. */
-/* With accounts on, You may hold 10, for Inbox at the top of You
-   (release 35, the owner's answer of 14 November 2026), and 11 for
-   Books together (release 39, F10), which the owner is still to
-   confirm as a cap. Pinned (release 43, plans/boards.md) adds one row
-   in both builds: 12 with accounts on; without them You holds 7,
-   under the 9 it may. Messages (release 46) adds one more in both
-   builds: 13 with accounts on, 8 without. Ideas and problems (release
-   47) adds one more in both builds: 14 with accounts on, 9 without.
-   Rival (release 60) adds one more with accounts on: 15. */
-const YOU_MAX = site.accounts.enabled ? 15 : 9;
-/* This season's book (release 64) joins Today and Shelves across the
-   top with accounts on, by exactly its row: three rows there, and 18 in
-   Library's panel (LIBRARY_MAX, at the top). */
-const TOP_ROWS = site.accounts.enabled ? 3 : 2;
-const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === TOP_ROWS;
-chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= LIBRARY_MAX && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or ${LIBRARY_MAX} with Today's and Shelves' rows across the top (Collections, release 41${site.accounts.enabled ? ", and This season's book, release 64" : ""})`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+/* Before release 76 the total grew row by row under the owner's word
+   (see G at the top), to 61 with accounts on and 46 without. Release 76
+   (M.1 to M.4, N.1, N.2) adds exactly its new rows: with accounts on
+   Weekly hour, Teams, Share my progress and Your picture, less Group
+   race, which went to each group's rows inside Groups (64); without
+   them Your picture (47). */
+const PANEL_MAX = site.accounts.enabled ? 64 : 46 + 1;
+/* M.2: at most five groups in a section, each with a title and at most
+   five rows. */
+chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= 5 && s.groups.every((g) => typeof g.label === "string" && g.label && g.items.length >= 1 && g.items.length <= 5)),
+  "G. every section is titled groups of at most five rows, at most five groups (M.1, M.2)", perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
+/* The groups, named and ordered as the board draws them (Compete, You,
+   N.1 to N.4). Classes (75) and Families (70) join Compete's Together
+   when they are built. */
+const GROUPS = {
+  practice: ["Type a test", "Other ways to type"],
+  learn: ["Lessons", "Training", "Drills", "Challenges", "Games"],
+  library: ["The whole site", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
+  ...(site.accounts.enabled ? { compete: ["Boards", "This week", "Together"] } : {}),
+  you: site.accounts.enabled ? ["Messages", "Your progress", "People", "Yours", "Account"] : ["Messages", "Your progress", "Yours", "Account"],
+};
+const groupsNow = Object.fromEntries(nav.sections.map((s) => [s.id, s.groups.map((g) => g.label)]));
+chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's groups are the board's, in its order", JSON.stringify(groupsNow));
+const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
+const ROWS = [
+  ["practice", "Type a test", ["Start typing", "Today's quote", "Your texts"]],
+  ["practice", "Other ways to type", ["Endurance", "Dictation"]],
+  ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
+  ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book", "Site totals"] : ["Today", "Shelves"]],
+  ...(site.accounts.enabled ? [
+    ["compete", "Boards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues"]],
+    ["compete", "This week", ["Weekly hour", "Your rival"]],
+    ["compete", "Together", ["Groups", "Teams"]],
+    ["you", "People", ["Friends", "Books together", "Your public page"]],
+  ] : []),
+  ["you", "Messages", site.accounts.enabled ? ["Inbox", "Messages", "Ideas and problems"] : ["Messages", "Ideas and problems"]],
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Highlights and notes"]],
+  ["you", "Yours", ["Pinned", "Your collections", "Your picture"]],
+  ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
+];
+const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
+chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Compete and You are the board's (M.1, N.1, N.2)", wrongRows.join(" | "));
+chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.section === "compete" && i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/"),
+  "G. Group race is not a menu row (M.4), Site totals left Compete (N.1) and Your rival left You");
 /* A link the header showed as a button of its own would not be in a
-   panel; none is, so the panels hold all 39 (46 with accounts on). */
+   panel; none is, so the panels hold all 47 (64 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 /* A new visitor is in no group, so the rows only someone in a group sees
    are in the panels and not shown (GROUP_ONLY, above). */
 const shownPanels = inPanels - GROUP_ONLY.length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.length + desk.header.length + GROUP_ONLY.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link (${GROUP_ONLY.length} only to someone in a group)`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
-const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
+const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Site map", "/sitemap/"]];
 chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
-  "G. the footer is Guide, What's new, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
+  "G. the footer is Guide, What's new, Contact, Privacy and Site map (N.3)", nav.footer.map((i) => i.label).join(", "));
+/* Terms and License, off the footer since N.3: on the site map and in
+   a line at the foot of the privacy page, both one footer click away. */
+{
+  const priv = await readFile(join(ROOT, "privacy", "index.html"), "utf8");
+  const map = await readFile(join(ROOT, "sitemap", "index.html"), "utf8");
+  const main = (h) => (h.match(/<main\b[\s\S]*?<\/main>/) || [""])[0];
+  const links = (h) => [...main(h).matchAll(/<a\b[^>]*href="?([^"\s>]+)/g)].map((m) => m[1]);
+  const tail = links(priv).slice(-2);
+  chk(JSON.stringify(tail) === JSON.stringify(["/terms/", "/license/"]) && links(map).includes("/terms/") && links(map).includes("/license/"),
+    "G. Terms and License are the last two links of the privacy page, and on the site map (N.3)", `privacy ends ${tail.join(" ")}`);
+}
 
 // ------------------------------------- H. a phone, and every width
 {
@@ -684,9 +721,9 @@ chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(
   const phone2 = step(phone1), phone3 = step(phone2);
   const deskFirst = [...new Set([...desk.menu, ...desk.header, ...desk.footer].map((u) => norm(u)).filter(Boolean))];
   const further = deskFirst.filter((u) => !phone2.has(u));
-  const learnOwn = new Set(panelItems.filter((i) => i.section === "learn").map((i) => norm(i.href)));
-  chk(deskFirst.length >= 30 && further.every((u) => learnOwn.has(u) && phone3.has(u)) && further.length <= 7,
-    "H. on a phone every place the header offers is a tab and a row away; only Learn's shortcuts are one page further", `${deskFirst.length} places, ${further.length} a page further: ${further.join(" ") || "none"}`);
+  void phone3;
+  chk(deskFirst.length >= 30 && further.length === 0,
+    "H. on a phone every place the header offers is a tab and a row away, Learn's shortcuts too (M.1)", `${deskFirst.length} places, ${further.length} a page further: ${further.join(" ") || "none"}`);
   const sideFirst = new Set(allFirst(side).map((u) => norm(u)).filter(Boolean));
   chk([...phone1].every((u) => sideFirst.has(u)), "H. held sideways the menu and the footer offer every first press the bar and the menu do", [...phone1].filter((u) => !sideFirst.has(u)).join(" "));
 }

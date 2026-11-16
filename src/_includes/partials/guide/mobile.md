@@ -6,7 +6,7 @@ On a phone that button, the way back, Restart, and More sit in the header, besid
 
 While you type, the button that names the test gives way to Pause and End test, beside Restart, and comes back when the run ends; a phone has no Esc key. Where the bar sits above the text instead (on a tablet, or a phone held sideways), and with the test bar hidden, an End test button sits beside the time left while you type.
 
-On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library,{% if site.accounts.enabled %} Compete,{% endif %} and You, and the Menu button sits at the top right. Each tab opens a short list of its places: Learn's begins with Start lessons, which reads Next lesson once you have passed a lesson, then Lessons, Training, Drills, Challenges, and Games.
+On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library,{% if site.accounts.enabled %} Compete,{% endif %} and You, and the Menu button sits at the top right. Each tab opens every place in its section, in titled groups of at most five: Learn's begins with Start lessons, which reads Next lesson once you have passed a lesson, then its groups Lessons, Training, Drills, Challenges, and Games. On a computer, a section's button in the header opens the same groups side by side.
 
 Typing uses your phone's own keyboard, unless you turn on the **typing keyboard** (Settings, Keyboard, This device, or On-screen keyboard under More): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for.
 

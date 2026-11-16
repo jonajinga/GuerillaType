@@ -179,7 +179,7 @@ console.log("\n## B. The account service");
 console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  chk(!/\/bracket\/|\/relay\//.test(nav), "no menu row: Compete's panel is full, and each group on Groups links both pages");
+  chk(!/\/bracket\/|\/relay\//.test(nav), "no menu row: what a group does stays on its own rows inside Groups (release 76, M.4), and each group on Groups links both pages");
   for (const [file, url, slug] of [["src/bracket.njk", "/bracket/", "bracket"], ["src/relay.njk", "/relay/", "relay"]]) {
     const page = read(file);
     chk(page.includes(`data.site && data.site.accounts && data.site.accounts.enabled ? "${url}" : false`) && page.includes(`data-you-page="${slug}"`) && /you\.signedOut\(/.test(page),

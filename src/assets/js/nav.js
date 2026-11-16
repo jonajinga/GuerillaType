@@ -247,7 +247,7 @@ doc.addEventListener("keydown", (e) => {
    page, where it is the filled button, as soon as this file runs, and
    in the header's Learn panel, which is closed until pressed, once the
    page is idle. The label sits alone on its line, on a full-width button
-   and in a panel column at least 12rem wide, so the change moves
+   and in a panel column at least 11rem wide, so the change moves
    nothing. Once the page is idle, the link also goes to the first lesson
    not yet passed, in teaching order; the order is fetched only then.
    With every lesson passed the link goes. Nothing is stored. */
