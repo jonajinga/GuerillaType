@@ -124,6 +124,19 @@
   {% endif %}
     </div>
     </div>
+    {%- if site.accounts.enabled %}
+    {#- Popular passages (release 74; plans/boards.md, "Release 74"): the
+        three passages of this text that most devices highlighted or typed
+        to the end, each a test of that passage. Hidden until the account
+        service answers with one counted 10 times or more
+        (pages/popular-passages.js); the build without accounts has none
+        of it (74.5 A). -#}
+    <section class="glist__group book-details__popular" id="book-popular" aria-labelledby="book-popular-title" hidden>
+      <h3 class="glist__title" id="book-popular-title">Popular passages</h3>
+      <ul class="glist__rows" id="book-popular-list"></ul>
+      <p class="glist__footnote">Each counts the devices that highlighted it or typed it to the end, never who. A passage shows from 10.</p>
+    </section>
+    {%- endif %}
     <ul class="glist__rows book-details__actions">
       {# Wired by src/assets/js/share/share.js, which binds every
          button[data-share] on every page. Data only here. #}
@@ -712,4 +725,13 @@
       details.querySelector(".dialog__close").focus();
     });
   }
+  {%- if site.accounts.enabled %}
+
+  /* Popular passages (release 74): asked of the account service the
+     first time the details open, and drawn in them only when there is
+     one to show (pages/popular-passages.js). */
+  import("/assets/js/pages/popular-passages.js?v={{ cssVersion }}")
+    .then((m) => m.mountPopular({ slug, details, loadChapter, chapters: CHAPTERS.length }))
+    .catch(() => {});
+  {%- endif %}
 </script>

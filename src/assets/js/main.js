@@ -72,6 +72,17 @@ if (document.querySelector('meta[name="gt-api"]')) {
     const id = e && e.detail && e.detail.id;
     import("./engine/ticker.js").then((m) => m.sendEvent(m.makeEvent("book", id))).catch(() => {});
   });
+  /* Popular passages (release 74): a highlight on a site book counts its
+     passage once for this device, by the book's own numbers alone, and
+     only with Count passages on (engine/popular-passages.js). */
+  window.addEventListener("gt:highlight-made", (e) => {
+    const d = (e && e.detail) || {};
+    if (!/^book:[a-z0-9]/.test(String(d.text || ""))) return;
+    import("./engine/popular-passages.js").then((m) => {
+      const slug = m.bookOfText(d.text);
+      if (slug) m.countPassages(slug, d.ch, [d.para]);
+    }).catch(() => {});
+  });
   /* The dot on You for a notice waiting in the inbox (release 35). Only
      signed in, by the session cache; signed out, nothing is loaded. */
   if (document.documentElement.hasAttribute("data-signed-in")) {
