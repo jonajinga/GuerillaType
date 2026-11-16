@@ -5,6 +5,7 @@ import { generateGroupName } from "../auth/handle.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import { picturesFor } from "./pictures.js";
+import { leagueOn } from "./group-league.js";
 import type { Env } from "../env.js";
 
 /* Small friend groups (release 39; plans/boards.md, F7, F8 and Groups
@@ -53,10 +54,12 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
 
 /* GET /groups -> { groups, invites, week }
 
-   groups: [{ id, name, mine, members: [{ handle, secs, me }], invited: [handle] }]
+   groups: [{ id, name, mine, league, members: [{ handle, secs, me }], invited: [handle] }]
    (`invited` only for the maker); invites: [{ id, name, from }]. A
    member whom the viewer has blocked, or who has blocked the viewer, is
-   left out. */
+   left out. `league` is whether the group is in the group league
+   (release 67, social/group-league.ts), left out when that cannot be
+   told. */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -71,6 +74,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ).bind(user.id).all<any>();
   const groups = [];
   const invites = [];
+  const inLeague = await leagueOn(env, user.id);
   for (const g of rows.results ?? []) {
     if (!g.joined) {
       if (!(await blockedEitherWay(env, user.id, g.owner_id))) invites.push({ id: g.id, name: g.name, from: g.owner_handle });
@@ -93,6 +97,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     const pics = await picturesFor(env, user.id, all.filter((p) => p.joined).map((p) => p.handle));
     groups.push({
       id: g.id, name: g.name, mine,
+      ...(inLeague ? { league: inLeague.has(g.id) } : {}),
       members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.secs, me: p.id === user.id })),
       ...(mine ? { invited: all.filter((p) => !p.joined).map((p) => p.handle) } : {}),
     });

@@ -7,6 +7,7 @@ import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
+import { sweepGroupLeague } from "./social/group-league.js";
 import { sweepRuns } from "./lb/improved.js";
 import type { Env } from "./env.js";
 
@@ -41,6 +42,9 @@ import type { Env } from "./env.js";
    - a rival's weekly speeds, five weeks after the week began, and the
      record that a week's pairing ran, after eight (social/rival.ts),
      which also pairs rivals in the first run of each UTC week;
+   - the group league's weekly typing (release 67), once its week has
+     ended, and anyone's who is in no group in the league
+     (social/group-league.ts);
    - Most improved's runs (release 54), once their week is older than
      the four weeks before this one (lb/improved.ts);
    - the daily record of leaderboard places, a year after its day
@@ -188,6 +192,14 @@ export async function runSweep(env: Env): Promise<void> {
     await pairRivals(env, nowMs);
   } catch (e) {
     console.error("[guerillatype-api] the weekly pairing of rivals failed", e);
+  }
+  /* Group against group (release 67): a week's typing once the week
+     has ended, and the typing of anyone in no group in the league
+     (social/group-league.ts). A failure must not stop what follows. */
+  try {
+    await sweepGroupLeague(env, nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] the group league's sweep failed", e);
   }
   await inRounds(() => sweepPlaceDays(env, nowMs, BATCH));
   if (new Date(nowMs).getUTCHours() >= RECORD_FROM_HOUR) {
