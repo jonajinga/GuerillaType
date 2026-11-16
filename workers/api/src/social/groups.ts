@@ -5,6 +5,7 @@ import { generateGroupName } from "../auth/handle.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import { picturesFor } from "./pictures.js";
+import { bossSummary, dropBossParts, dropGroupBoss } from "./shared-boss.js";
 import type { Env } from "../env.js";
 
 /* Small friend groups (release 39; plans/boards.md, F7, F8 and Groups
@@ -53,8 +54,10 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
 
 /* GET /groups -> { groups, invites, week }
 
-   groups: [{ id, name, mine, members: [{ handle, secs, me }], invited: [handle] }]
-   (`invited` only for the maker); invites: [{ id, name, from }]. A
+   groups: [{ id, name, mine, members: [{ handle, secs, me }], invited: [handle],
+   boss, bossWins }] (`invited` only for the maker; `boss` and
+   `bossWins`, release 69, as social/shared-boss.ts bossSummary has
+   them); invites: [{ id, name, from }]. A
    member whom the viewer has blocked, or who has blocked the viewer, is
    left out. */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -91,10 +94,13 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* Each member's picture as you may see it: a friend's always, anyone
        else's only while their public page is on (social/pictures.ts). */
     const pics = await picturesFor(env, user.id, all.filter((p) => p.joined).map((p) => p.handle));
+    /* The group's boss and its marks (release 69). */
+    const boss = await bossSummary(env, g.id);
     groups.push({
       id: g.id, name: g.name, mine,
       members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.secs, me: p.id === user.id })),
       ...(mine ? { invited: all.filter((p) => !p.joined).map((p) => p.handle) } : {}),
+      ...(boss ? { boss: boss.boss, bossWins: boss.wins } : {}),
     });
   }
   return json({ groups, invites, week }, request, env);
@@ -128,10 +134,12 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
   const g = await groupOf(env, id);
   if (!g) return json({ ok: true }, request, env);
   if (g.owner_id === user.id) {
-    /* Its races and their runs go with it (release 41e). */
+    /* Its races and their runs go with it (release 41e), and its boss,
+       the damage done to it and its marks (release 69). */
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_races WHERE group_id = ?`).bind(id),
+      ...dropGroupBoss(env, id),
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM friend_groups WHERE id = ?`).bind(id),
     ]);
@@ -139,6 +147,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, user.id),
       dropRaceRuns(env, id, user.id),
+      dropBossParts(env, id, user.id),
     ]);
   }
   await dropIdleTime(env, user.id);
@@ -199,6 +208,7 @@ export async function removeMember(request: Request, env: Env, ctx: ExecutionCon
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, target),
     dropRaceRuns(env, id, target),
+    dropBossParts(env, id, target),
   ]);
   await dropIdleTime(env, target);
   return json({ ok: true }, request, env);

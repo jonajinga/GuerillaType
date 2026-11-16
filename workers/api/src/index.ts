@@ -17,6 +17,7 @@ import * as suggest from "./social/suggest.js";
 import * as feed from "./social/feed.js";
 import * as groups from "./social/groups.js";
 import * as groupRaces from "./social/group-races.js";
+import * as sharedBoss from "./social/shared-boss.js";
 import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
 import * as rival from "./social/rival.js";
@@ -196,6 +197,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (race && m === "GET") return groupRaces.get(request, env, ctx, race.id!);
   const raceRun = match(pathname, "/group-races/:id/run");
   if (raceRun && m === "POST") return groupRaces.run(request, env, ctx, raceRun.id!);
+  // A shared boss (release 69). See src/social/shared-boss.ts.
+  const groupBoss = match(pathname, "/groups/:id/boss");
+  if (groupBoss && m === "GET") return sharedBoss.get(request, env, ctx, groupBoss.id!);
+  if (groupBoss && m === "POST") return sharedBoss.start(request, env, ctx, groupBoss.id!);
+  if (groupBoss && m === "DELETE") return sharedBoss.stop(request, env, ctx, groupBoss.id!);
   const group = match(pathname, "/groups/:id");
   if (group && m === "DELETE") return groups.close(request, env, ctx, group.id!);
   const groupInvite = match(pathname, "/groups/:id/invite");

@@ -7,6 +7,7 @@ import { picturesFor } from "./pictures.js";
 import { DUEL_BOARD } from "./duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { groupOf, notFound, notOwner } from "./groups.js";
+import { recordBossDamage } from "./shared-boss.js";
 import type { Env } from "../env.js";
 
 /* A group race (release 41e; plans/boards.md, "Release 41e, a group
@@ -192,11 +193,14 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   const had = await env.DB.prepare(`SELECT 1 FROM group_race_runs WHERE race_id = ? AND user_id = ?`).bind(id, user.id).first();
   if (had) throw new HttpError(409, "typed", "You have already typed this race.");
   if (r.ends_at <= nowIso()) throw new HttpError(410, "ended", "This race has ended.");
-  const { wpm, acc } = checkedRun(r.board, r.seed, body.log, gone);
+  const { wpm, acc, correct } = checkedRun(r.board, r.seed, body.log, gone);
   const done = await env.DB.prepare(
     `INSERT INTO group_race_runs (race_id, user_id, wpm, acc, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
   ).bind(id, user.id, wpm, acc, nowIso()).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this race.");
+  /* A counted run: damage to the boss of each group this person is in
+     (release 69, social/shared-boss.ts). */
+  await recordBossDamage(env, user.id, correct);
   await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'group_race' AND ref = ? AND user_id = ?`).bind(id, user.id).run();
   return json(await raceView(env, r, user.id), request, env);
 }
