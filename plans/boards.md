@@ -812,3 +812,7 @@ Under the owner's rule, to what 60's own content measures, accounts on: the Riva
 ## Calm raises for release 61 (16 November 2026)
 
 Under the owner's rule, to what 61's own content measures, accounts on: People like you in the list of Stats' reports, which every report shows at 1440 (3 words more on each: errors, habits, by kind, library, endurance and training; the library report 1.6 to 1.8 screens), the guide's lines on People like you and the site totals (115.5 to 116 screens at 390, 90.8 to 91.2 at 1440), and 61's entry on What's new (38.2 to 38.9 and 26.4 to 26.9). /stats/#people-like-you gets its ceilings from its first measure. The privacy page and /totals/ stayed under their ceilings.
+
+## Calm raises for release 62 (16 November 2026)
+
+Under the owner's rule, to what 62's own content measures, accounts on: the guide's paragraph on achievements earned together (116 to 116.4 screens at 390, 91.2 to 91.5 at 1440) and 62's entry on What's new (38.9 to 39.4 and 26.9 to 27.2). The Together section, the duel line and the inbox's notice show only signed in, out of the calm gate's reach; the privacy page stayed under its ceiling.
