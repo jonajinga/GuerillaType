@@ -44,7 +44,7 @@ Released overnight, in this order, each with its gates passed in both builds and
 
 Gates on Windows: this machine runs the gates with a few local stand-ins (a Node server for `python3 -m http.server`, and a loader hook for modules imported by Windows path), since `release-check` assumes Linux. About 40 gates fail on Windows on main itself (line endings, `\` paths, "Chrome on Linux"); each release was judged against main on the same machine.
 
-Still to release, in TODO order: 66 to 69 and 71 to 73, each built on its own branch and pushed to GitHub, waiting for its gates and merge (notes/handoff-2026-11-16.md) (70 waits for a school features board, as you answered on the board; 74 waits for your decision on the privacy promise); and from the night's TODO notes: the You head's jump, Add friend in plain sight, ninety minutes before any leaderboard, leaderboards easy to browse (Compete's panel is full at 8 rows since 55; the weekly hour is drawn on Compete's page, signed in, instead of a menu row), the XP boards, the curly apostrophe in check-long-text, and an empty Ideas and problems board saying two things.
+Still to release, in TODO order: 66 to 69 and 71 to 73, each built on its own branch and pushed to GitHub, waiting for its gates and merge (notes/handoff-2026-11-16.md) (70 waits for the school features board, drawn on 16 November 2026 for your answers; 74 is decided and comes after 73); and from the night's TODO notes: the You head's jump, Add friend in plain sight, ninety minutes before any leaderboard, leaderboards easy to browse (Compete's panel is full at 8 rows since 55; the weekly hour is drawn on Compete's page, signed in, instead of a menu row), the XP boards, the curly apostrophe in check-long-text, and an empty Ideas and problems board saying two things.
 
 ## 00. Release order (sorted 12 November 2026; read this first)
 
@@ -143,6 +143,8 @@ The owner's answers of 14 November 2026 (`plans/quiet.md`, section 7): every pag
 
 **Add friend, in plain sight (owner, 2026-11-15).** A public profile has a clear Add friend button (a friend request), and so does every other place a person's handle appears where it makes sense: a leaderboard row, the feed, a group's members, a duel, a shared run. One press sends the request; the button then says it was sent. Not yet sorted into the release order.
 
+**The whole menu, laid out again so every option is visible (owner, 2026-11-16).** The owner wants the complete menu laid out differently, so all options are visible. Since release 55, Compete's panel is full at the quiet standard's 8 rows, and the weekly hour (63) and teams (65) are only lines that Compete's page draws when signed in; 66 to 69, 71 and 73 add more places reached only from other pages. Board first: a design board with two or three layouts of every section's menu (header panels, the phone's section pages and the bottom bar), with every option on it, and the change it asks of the quiet standard's 8-row cap, before anything is built. Do this together with "Leaderboards easy to browse" below.
+
 **Leaderboards easy to browse (owner, 2026-11-15).** Moving between the many boards (each test, language, layout, window, quote and the rest) is not easy enough, and the boards will draw people to the site: they need a better way to look through them. Board first: a design board for the owner, starting from release 31's Filters sheet (plans/boards.md), before anything is built.
 
 **XP leaderboards (owner, 2026-11-15; the owner wants Claude's thoughts before deciding).** Two boards: one of skill XP, and one of XP with no limit (earned by practice), each by day, week, month and year.
@@ -218,7 +220,7 @@ Design board (15 November 2026): https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmX
 
 ### Tier 11: last, or after a decision
 Design board (15 November 2026): https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
-71. **Votes with fixed answers** (M). 72. **A quiet ticker** (M). 73. **A private progress link** (M). 74. **Popular passages** (L): not built until the owner decides on the change to the privacy promise. [plans/social.md](plans/social.md), section 6.
+71. **Votes with fixed answers** (M). 72. **A quiet ticker** (M). 73. **A private progress link** (M). 74. **Popular passages** (L): **the owner said yes on 16 November 2026**: the privacy promise gains one sentence (74.1 A), the switch is off until turned on and needs Count my visits too (74.2 A), a passage you highlight or finish typing counts once per device (74.3 A), only the book's own passage number is sent (74.4 A), nothing with accounts off (74.5 A), and the top three show (74.6 A). Build it after 73, from the tier 11 board. [plans/social.md](plans/social.md), section 6.
 
 The order can change at any time; the owner says which release comes next.
 

@@ -942,3 +942,9 @@ Under the owner's rule, to what 64's own content measures, accounts on: the This
 ## Calm raises for release 65 (16 November 2026)
 
 Under the owner's rule, to what 65's own content measures, accounts on: the guide's paragraph on teams (117.4 to 117.7 screens at 390, 92.3 to 92.6 at 1440) and 65's entry on What's new (40.9 to 41.4 and 28.2 to 28.6). /teams/ gets its ceilings from its first measure. Compete's Your team group shows only signed in; the privacy page stayed under its ceiling.
+
+## The owner's answers of 16 November 2026
+
+- **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
+- **Release 73, Withdraw:** asks once in a sheet, with no typed word (73.5 A, as built on `task/73-progress-link`). The owner made this the one exception to the rule that anything deleted for good asks for a typed word: a progress link is only a copy of your stats, and your own stats are untouched. `typed-confirm` should list it as allowed.
+- **The menu:** the owner wants the whole menu laid out again so every option is visible (TODO.md, "The whole menu, laid out again"). A design board comes first.
