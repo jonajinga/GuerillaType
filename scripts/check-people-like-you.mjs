@@ -142,7 +142,7 @@ console.log("\n## G. Everyone's facts into the answer");
 /* ================================================================ W */
 console.log("\n## W. The Worker");
 {
-  const svc = readFileSync(join(ROOT, "workers/api/src/totals/people.ts"), "utf8");
+  const svc = readFileSync(join(ROOT, "workers/api/src/totals/people.ts"), "utf8").replace(/\r\n/g, "\n");
   chk(/import \{ cleanFacts, answerOf \} from "\.\.\/\.\.\/\.\.\/\.\.\/src\/assets\/js\/engine\/profile-totals\.js"/.test(svc), "the Worker takes its rules from the same file as the site");
   const read = (svc.match(/export async function readTotals[^]*?\n}\n/) || [""])[0];
   chk(/FROM profile_totals/.test(read) && !/profile_facts|user_id|handle/.test(read), "everyone is given only the day's stored answer", read.slice(0, 300));
