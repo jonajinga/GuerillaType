@@ -25,6 +25,7 @@ import * as people from "./totals/people.js";
 import * as messages from "./messages/routes.js";
 import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
+import * as progress from "./progress/routes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -230,6 +231,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/rival") return rival.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/rival/pair") return rival.end(request, env, ctx);
   if (m === "PUT" && pathname === "/rival/day") return rival.putDay(request, env, ctx);
+
+  // A private progress link (release 73), no account. See
+  // src/progress/routes.ts.
+  if (m === "GET" && pathname === "/progress") return progress.about(request, env);
+  if (m === "POST" && pathname === "/progress") return progress.make(request, env);
+  const progressLink = match(pathname, "/progress/:code");
+  if (progressLink && m === "GET") return progress.read(request, env, progressLink.code!);
+  if (progressLink && m === "PUT") return progress.update(request, env, progressLink.code!);
+  if (progressLink && m === "DELETE") return progress.withdraw(request, env, progressLink.code!);
 
   // Messages kept on the site (release 46). See src/messages/routes.ts.
   // The fixed paths sit above /messages/:id on purpose.
