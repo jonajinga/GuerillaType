@@ -17,6 +17,28 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 58: Handicap duels (2026-11-16)
+
+Built, not yet live; with accounts only. Needs migration 0026 (shared with 57) and the Worker deployed. The board's answers of 15 November 2026 are in plans/boards.md, "Releases 57 and 58".
+
+- Duel, behind a friend's three dots on People, opens a new-duel sheet: the friend, a Handicap switch (off), and Send duel. A plain duel is as it was; Duel on a group and Duel on this text stay plain.
+- A handicap duel scores each player against their own average of their last 30 runs: the server's replayed runs (leaderboard entries, duel runs and group race runs) when it holds at least 5, else the browser's own average, marked as not replayed. The averages are recorded when the duel is made, or the invitee's when they accept. The larger share over one's own average wins; within half a point is a draw.
+- The invitee's inbox: "<handle> invites you to a handicap duel.", their own average, and Accept handicap and Decline. They cannot type it before accepting. Declining ends the duel, and the one who asked gets a notice that says only that.
+- The result is one line: each share, who won, and whose average was not replayed; Details holds the speeds and averages. The inbox's result is the same line.
+- With an account service from before release 58, the sheet shows no Handicap switch and Send duel sends a plain duel.
+- The privacy page and the guide say what a handicap duel keeps and who sees it.
+
+## Release 57: Suggest to a friend (2026-11-16)
+
+Built, not yet live; with accounts only. Needs migration 0026 and the Worker deployed. The owner took every recommendation of the board for releases 57 to 62 on 15 November 2026 (plans/boards.md, "Releases 57 and 58").
+
+- Suggest to a friend: one of the site's books (a book's details), poems (its More), quotes (its More in the reader), shelves (a shelf's Filters), themes (Settings, Look, the theme in use) or tests (the test's More, for a timed or a words test of a 1,000-word list). Signed in only. A sheet lists your friends; one who has not turned on Suggestions from friends is greyed, Not taking suggestions. Choose a friend, then Send; the sheet closes and the page says Sent to them. Under Send, how many of today's five are left.
+- Suggest something, behind a friend's three dots on People, opens the Library choosing for them: a bar says so, and a press on a book sends it. Who it is for is kept in the tab only, never in the address.
+- A suggestion is a new inbox notice that holds the item's kind and the site's own id for it, or a test's mode, length and word list, and nothing else. The Inbox page names it by the site's own title and shows nothing it cannot find; Open goes to it, and a theme has Use it.
+- Suggestions from friends, a new switch on the Inbox page, off until turned on; shown only once the account service knows it. Five suggestions a day from one account, counted on the server, each also one of the day's 20 sends. Block applies; the notice goes after 30 days.
+- With an account service from before release 57, the sheet says suggestions are not ready, and the Inbox page shows no switch for them.
+- The privacy page and the guide say what a suggestion keeps and where Suggest is.
+
 ## Release 56: A daily result to share (2026-11-16)
 
 - The card of a finished Daily (the daily ranked run, in any language; build with accounts only, since the Daily needs an account and a ticket) shows a square picture of the run, drawn in the browser (share/daily-picture.js, canvas, in the share cards' colors and Inter from lib/og): "GuerillaType daily run", the Daily's UTC day (and its language when not English), the speed in your unit, the accuracy (never 100% unless it was), one block a word, filled when clean and hollow when missed, a line that says so, and guerillatype.com. No handle, no name, none of the words; the blocks are shapes, not characters, so no emoji. A word is missed when a letter of it was still wrong as you moved on, or was skipped (the board's 56.3); square (56.4), dated (56.5). The day is the one whose text was typed, found from the ticket's seed.

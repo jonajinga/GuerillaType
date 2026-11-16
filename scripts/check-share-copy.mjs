@@ -315,11 +315,17 @@ const MUST = [
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* The inbox (release 35): what a notice is, what it keeps, who can
      send which, the daily limit, and how long a notice lasts. */
-  ["/privacy/", "Nothing in a notice is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a group's generated name, or a book of the library.", "on"],
+  ["/privacy/", "Nothing in a notice is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a group's generated name, a book of the library, or which of the site's own things a friend suggests.", "on"],
   ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
   ["/privacy/", "Your inbox names the sender only if you are friends; anyone else shows as Someone.", "on"],
   ["/privacy/", "Race notices are on until you turn them off on the Inbox page.", "on"],
-  ["/privacy/", "Duels, runs from friends, reactions and phrases are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them.", "on"],
+  ["/privacy/", "Duels, runs from friends, reactions and phrases, and suggestions from friends are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them.", "on"],
+  /* Suggest to a friend (release 57): what a suggestion keeps, and its
+     own daily cap. */
+  ["/privacy/", "Your inbox names it by the site's own title for it, and shows nothing it cannot find.", "on"],
+  ["/privacy/", "At most 5 of them can be suggestions, counted the same way.", "on"],
+  /* Handicap duels (release 58): the average kept, and who sees it. */
+  ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
   ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],

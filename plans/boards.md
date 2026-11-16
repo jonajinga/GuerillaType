@@ -497,6 +497,53 @@ No new page. The picture, Share and the sheet are on the card of a finished Dail
 
 Under the owner's rule, raised to what 43's own content measures and nothing else: the Pinned row under You (the You page and the header's You panel, one row), Pin on the four game pages (one control each in the first screen; the board put Pin in the test's More, and the games have no More, so their Pin sits in the game's bar), the guide's paragraph on pins, and 43's entry on What's new. /you/pinned/ and its help sheet get their ceilings from their first measure.
 
+## Releases 57 and 58 (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The board for tier 9, releases 57 to 62 (TODO.md, section 00). Answered 15 November 2026: every recommendation. For 57 and 58, as the board drew and asked them:
+
+### 57, Suggest to a friend
+
+- **Decided on the board.** Suggest sits in two places only: a row on an item's own page ("Suggest to a friend") and a friend's sheet ("Suggest something"). A book, quote, poem, collection, theme or test from the site can be sent, only to a mutual friend, and only when that friend has turned on "Suggestions from friends", off to begin with, on the Inbox page. Mute and Block apply. A notice holds an item and nothing else. The sheet shows how many suggestions are left today.
+- **57.1, A.** One daily cap in all, 5, counted on the server.
+- **57.2, A.** A friend whose switch is off is listed but greyed, "Not taking suggestions".
+- **57.3, A.** A notice stays 30 days, then goes.
+- **57.4, A.** "Suggest something" in a friend's sheet opens the Library with a bar, "Choosing for <handle>", and a press on a book sends it.
+- **57.5, A.** After sending, the sheet closes and the page says "Sent to <handle>."
+
+### 58, Handicap duels
+
+- **Decided on the board.** A handicap switch on the new-duel page, off by default, and a plain duel is unchanged. Both players must accept. The server records each player's average from their last 30 counted runs when the duel is made. The winner beats their own average by the larger share, and the result says so in one line, with each player's share.
+- **58.1, B.** The result is the line alone, with a Details row for the speeds.
+- **58.2, A.** The other player sees your average only if you accept.
+- **58.3, A.** If the invitee declines, the duel ends.
+- **58.4, A.** A player whose average the server could not replay: the duel still runs, and the result says "<handle>'s average is from runs I could not replay".
+- **58.5.** Shares within 0.5 points are a draw, and the line says "Both of you beat your averages by about the same share."
+
+### Release 57, as built (16 November 2026, `task/57-58`)
+
+Where the board left it open, built without asking:
+
+- **The item's own page, one place each.** A book: its details, beside Share. A poem: its More. A quote, which has no page of its own: its More in the reader. A collection: read as one of the library's shelves, since a person's own quote collection carries a name they typed; in the shelf's Filters, beside Pin this list. A theme: Settings, under Look, "Suggest this theme to a friend", for the theme in use. A test: the test's More, beside Pin, for a timed or a words test of one of the site's 1,000-word lists. Every row shows only signed in.
+- **Mute.** The site has no Mute yet; Block applies, as for every notice, and the site's words name Block only.
+- **Dismiss.** A suggestion has Open and the inbox's Delete, as every notice has, rather than a Dismiss button of its own; a theme has Use it, which puts the theme on, since a theme has no page.
+- **What a notice holds.** The item's kind and the site's own id, or a test's mode, length and list, rebuilt by the account service (social/suggest-item.js). The service checks an id's shape and a test's list; the Inbox page names an item by the site's own title, and shows "something this site no longer has", with no Open, for an id it cannot find, so no words of the sender's ever show.
+- **The cap.** Five a day, each also one of the day's 20 sends. The same item to the same friend again replaces the notice still in their inbox.
+- **An older account service.** The sheet says suggestions are not ready; the Inbox page shows the switch only once the service answers with it.
+- **Calm.** The sheet and the Library's bar show only signed in, and the calm gate measures signed out, so no state of the gate reaches them. With accounts on, the privacy page, the guide, the Inbox page's help and 57's entry on What's new may rise by exactly what their new sentences measure.
+
+### Release 58, as built (16 November 2026, `task/57-58`)
+
+Where the board left it open, built without asking:
+
+- **The new-duel page.** The site had none: Duel in a friend's sheet started a duel at once. It now opens a small sheet, once the friend's sheet has closed, with the friend, the Handicap switch (off) and Send duel; the switch's sentence is the board's. Duel on a group and Duel on this text stay plain duels, so the switch has one home.
+- **"Counted runs".** The server keeps no list of a person's runs, so its average is of the last 30 runs it replayed itself: leaderboard entries (one run kept on several boards' windows counts once), duel runs and group race runs, and only when there are at least 5. Without them, the browser's own average of its last 30 runs (the one Settings' Recent average reads) is used and marked as not replayed, which the result says (58.4). A handicap duel with neither is refused, and the page says to type a few tests first.
+- **When an average is seen (58.2).** Each sees their own; the other's shows only once both have typed it, which needs the handicap accepted. The invitation shows the invitee their own average before they answer.
+- **Declined (58.3).** The duel ends at once; the ask leaves the inbox, and the one who asked gets a notice, "<handle> declined your handicap duel.", and nothing more.
+- **The words.** The line is "You beat your average by 12%, and SteadyHeron208 beat theirs by 7%. You won.", with "were 3% under" for a share below the average. A draw where either share is below zero says "Both of you ended about the same share from your averages.", since the board's draw line says both beat theirs.
+- **Details (58.1, B).** A folded Details under the line on the duel's page holds each speed and its average. The inbox's result is the line alone.
+- **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
+- **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -516,3 +563,7 @@ Under the owner's rule, accounts on: the guide's paragraphs on the typical typis
 ## Calm raises for releases 53 and 56 (16 November 2026)
 
 Under the owner's rule, accounts on: the guide's paragraphs on words everyone misses and the Daily's picture, and the two entries on What's new, raised to what they measure. Nothing else moved.
+
+## Calm raises for releases 57 and 58 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on suggestions and handicap duels, and the two entries on What's new, raised to what they measure. Nothing else moved.

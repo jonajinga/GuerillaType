@@ -47,6 +47,16 @@
             <span class="more-menu__label">Pin</span>
             <span class="more-menu__check">{% inlineSvg "check" %}</span>
           </button>
+          {%- if site.accounts.enabled %}
+          {#- Suggest to a friend (release 57): a timed or a words test of
+              one of the site's 1,000-word lists, as it is set up, to a
+              friend's inbox. Signed in only; practice-boot.js shows it
+              for such a test and writes the test into it as More opens. -#}
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-suggest" tabindex="-1" data-signed-in-only data-suggest hidden>
+            <span class="more-menu__icon">{% inlineSvg "hand-heart" %}</span>
+            <span class="more-menu__label">Suggest to a friend</span>
+          </button>
+          {%- endif %}
           <a class="more-menu__item more-menu__item--rule" role="menuitem" id="tt-settings" href="/settings/#while-you-type" tabindex="-1">
             <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
             <span class="more-menu__label">Settings</span>

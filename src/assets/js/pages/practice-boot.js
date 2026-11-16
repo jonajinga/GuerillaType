@@ -385,6 +385,9 @@ import { noteStarted } from "../pins.js";
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
 import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTestLink } from "./test-link.js";
+/* Suggest to a friend in the test's More (release 57): the test as an
+   item a friend's inbox can hold (social/suggest-item.js). */
+import { cleanItem as cleanSuggestItem } from "../social/suggest-item.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -6675,6 +6678,34 @@ if (sheet) {
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
 try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
 try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
+
+/* Suggest to a friend (release 57), in More, in a build with accounts
+   and signed in (the row is data-signed-in-only): a timed or a words
+   test of one of the site's 1,000-word lists, as it is set up. Anything
+   else (a lesson, a book, a ranked run, a duel, a text of your own, a
+   list of your own) hides the row. Read as More opens, never while
+   somebody types; main.js opens the sheet (social/suggest.js). */
+function suggestTest() {
+  if (duelParam || groupRaceParam || rankedParam || params.get("dictation") === "1" || params.get("endurance") === "1" || !plainTest()) return null;
+  const m = barMode();
+  if (m !== "time" && m !== "words") return null;
+  return cleanSuggestItem({ kind: "test", mode: m, n: Number(m === "time" ? state.duration : state.words), lang: state.language });
+}
+{
+  const row = document.getElementById("tt-suggest");
+  if (row) {
+    const sync = () => {
+      let t = null;
+      try { t = suggestTest(); } catch {}
+      row.hidden = !t;
+      if (t) row.dataset.suggestItem = JSON.stringify(t);
+      else delete row.dataset.suggestItem;
+    };
+    sync();
+    const more = document.getElementById("tt-more");
+    if (more) for (const ev of ["click", "keydown"]) more.addEventListener(ev, () => setTimeout(sync, 0));
+  }
+}
 
 /* ── More (decision 17) ────────────────────────────────────────────
    A menu button: Enter, Space or Down opens it on the first item, Up
