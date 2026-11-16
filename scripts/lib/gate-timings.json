@@ -54,6 +54,8 @@
  "menu-subtext": 9,
  "menu-subtext@accounts": 25,
  "metrics": 0,
+ "missed-words": 40,
+ "missed-words@accounts": 80,
  "mode-bar": 95,
  "modifiers": 69,
  "nav-scroll": 16,

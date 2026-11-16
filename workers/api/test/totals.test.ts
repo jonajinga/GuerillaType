@@ -79,6 +79,65 @@ describe("site totals", () => {
     expect((await post({ ...REC, p: true })).status).toBe(400);
     expect((await post({ ...REC, o: "early", p: 1 })).status).toBe(400);
   });
+  it("counts a missed word only from the site's list, and builds the drill from ten runs a word (release 53)", async () => {
+    const words = async (lang: string) => {
+      const req = new Request(`https://api.guerillatype.com/totals/words/${lang}`, { headers: { Origin: ORIGIN } });
+      return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
+    };
+    const RUN = { ...REC, l: "en-1k" };
+    const day = new Date().toISOString().slice(0, 10);
+    const misses = async () => (await env.DB.prepare("SELECT day, lang, word, n FROM word_misses ORDER BY word").all<any>()).results;
+    /* A word of the English list is counted, by the day and language. */
+    expect((await post({ ...RUN, v: "the" })).status).toBe(200);
+    expect(await misses()).toEqual([{ day, lang: "en", word: "the", n: 1 }]);
+    /* A word in no list of the site's, a list of no language, and a test
+       that is not timed or of words: nothing is counted. */
+    expect((await post({ ...RUN, v: "Pinocchio" })).status).toBe(200);
+    expect((await post({ ...RUN, l: "code-js", v: "the" })).status).toBe(200);
+    expect((await post({ ...RUN, l: "english", v: "the" })).status).toBe(200);
+    expect(await misses()).toEqual([{ day, lang: "en", word: "the", n: 1 }]);
+    expect((await post({ ...RUN, m: "quote", v: "the" })).status).toBe(400);
+    expect((await post({ ...RUN, o: "early", v: "the" })).status).toBe(400);
+    expect((await post({ ...RUN, v: "two words" })).status).toBe(400);
+    expect((await post({ ...RUN, v: "x".repeat(40) })).status).toBe(400);
+    const cols = (await env.DB.prepare("PRAGMA table_info(word_misses)").all<any>()).results.map((c: any) => c.name);
+    expect(cols).toEqual(["day", "lang", "word", "n"]);
+
+    /* Fewer than 20 words past ten runs: no drill and no word of the day. */
+    let res = await words("en");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
+    let j = await res.json<any>();
+    expect(j.words).toBe(null);
+    expect(j.hardest).toBe(null);
+    /* Last week (Monday to Sunday before this week's Monday): 21 words
+       of the list, 19 of them missed in 10 runs or more, then a 20th. */
+    const dayMs = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
+    const monday = dayMs - ((new Date(dayMs).getUTCDay() + 6) % 7) * 86400000;
+    const lastWeek = (i: number) => new Date(monday - (7 - i) * 86400000).toISOString().slice(0, 10);
+    const LIST = ["of", "and", "to", "in", "that", "is", "was", "he", "for", "it", "with", "as", "his", "on", "be", "at", "by", "this", "had", "not", "are"];
+    const put = (d: string, w: string | undefined, n: number) => env.DB.prepare("INSERT INTO word_misses (day, lang, word, n) VALUES (?, 'en', ?, ?)").bind(d, w as string, n).run();
+    /* Monday to Saturday, so that on a Monday yesterday holds no word
+       past ten runs. */
+    for (let i = 0; i < 19; i++) await put(lastWeek(i % 6), LIST[i], 30 - i);
+    await put(lastWeek(0), LIST[19], 5);
+    await put(lastWeek(6), LIST[20], 9);
+    j = await (await words("en")).json<any>();
+    expect(j.words).toBe(null);
+    await put(lastWeek(3), LIST[19], 5);
+    j = await (await words("en")).json<any>();
+    expect(j.words).toEqual(LIST.slice(0, 20));
+    /* Today has no word past ten runs, and yesterday none: no word of the
+       day yet. Ten runs today make "the" the word. */
+    expect(j.hardest).toBe(null);
+    for (let i = 0; i < 9; i++) expect((await post({ ...RUN, v: "the" })).status).toBe(200);
+    j = await (await words("en")).json<any>();
+    expect(j.hardest).toBe("the");
+    expect(j.when).toBe("today");
+    expect(j.week).toBe(new Date(monday).toISOString().slice(0, 10));
+    /* A language the site has no list for is not one. */
+    expect((await words("xx")).status).toBe(404);
+    expect((await words("EN")).status).toBe(404);
+  });
   it("refuses a record the site never sends, and another site's", async () => {
     expect((await post({ ...REC, extra: 1 })).status).toBe(400);
     expect((await post({ ...REC, c: 99999 })).status).toBe(400);

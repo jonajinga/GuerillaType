@@ -102,7 +102,7 @@ Reactions, phrases, nudges, duels and the feed are small rows in the account ser
 
 ## 6. More social features (15 November 2026)
 
-The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51 and 52 are built (16 November 2026, not yet live; plans/boards.md, "Release 51" and "Release 52"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
+The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51, 52 and 53 are built (16 November 2026, not yet live; plans/boards.md, "Release 51", "Release 52" and "Release 53"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
 
 ### Tier 8: competing and comparing
 

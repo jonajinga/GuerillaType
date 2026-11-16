@@ -8,7 +8,9 @@
    its mode, word list language and layout, its characters, keys and
    seconds, and its speed and accuracy rounded into bands; for one of
    the site's own texts typed to its end, which one (release 51, below);
-   and for a personal best, that it was one (release 52, below).
+   for a personal best, that it was one (release 52, below); and for a
+   timed or word test on one of the site's frequency lists, the one word
+   of that list the run mistyped most (release 53, engine/missed-words.js).
    No id of a person or a run, no cookie, nothing typed. The service adds it to the day's counters at
    once and keeps nothing of it on its own; the day is the service's own
    UTC date. Nothing is sent when Count my visits is off, or when the
@@ -24,6 +26,8 @@
    record and to build the page's answer (workers/api/src/totals), the
    page to make the record, and scripts/check-site-totals.mjs to test
    both in node. */
+
+import { isMissWord } from "./missed-words.js";
 
 export const MIN_SHOWN = 10;
 
@@ -65,9 +69,13 @@ export function makeRecord(run) {
     a: accBand(r.acc),
   };
   /* Releases 51 and 52 (below): which of the site's texts a finished
-     run typed, and that it set a personal best. Nothing else of either. */
+     run typed, and that it set a personal best. Nothing else of either.
+     Release 53 (engine/missed-words.js): on a timed or word test, the
+     one word of the site's list the run mistyped most, which the page
+     picks (runMissedWord) and the service checks against the list. */
   if (o === "done" && isTextKey(r.text)) rec.t = r.text;
   if (o === "done" && r.pb === true) rec.p = 1;
+  if (o === "done" && (rec.m === "time" || rec.m === "words") && isMissWord(r.miss)) rec.v = r.miss;
   return rec;
 }
 
@@ -79,9 +87,11 @@ export function recordRows(rec) {
   const r = rec && typeof rec === "object" ? rec : null;
   if (!r || !OUTCOMES.includes(r.o)) return null;
   if (r.o === "restart") return Object.keys(r).length === 1 ? [["run:restart", 1]] : null;
-  /* The nine fields every finished run has, and the two a finished run
-     may add: a site text's key (release 51), and the flag of a personal
-     best (release 52), which is 1 or absent. */
+  /* The nine fields every finished run has, and the three a finished
+     run may add: a site text's key (release 51), the flag of a personal
+     best (release 52), which is 1 or absent, and on a timed or word test
+     one word (release 53), which counts only if it is in the site's list
+     (engine/missed-words.js, missedWordOf). */
   const keys = Object.keys(r);
   if (BASE_FIELDS.some((f) => !keys.includes(f))) return null;
   for (const f of keys) {
@@ -89,6 +99,7 @@ export function recordRows(rec) {
     if (r.o !== "done") return null;
     if (f === "t" && isTextKey(r.t)) continue;
     if (f === "p" && r.p === 1) continue;
+    if (f === "v" && isMissWord(r.v) && (r.m === "time" || r.m === "words")) continue;
     return null;
   }
   for (const f of ["m", "l", "k"]) if (typeof r[f] !== "string" || !WORD.test(r[f])) return null;

@@ -2,6 +2,8 @@ import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js
 import { clientKey } from "../auth/routes.js";
 import type { Env } from "../env.js";
 import { recordRows, summarize, textSpeed, typicalOf, isTextKey, pbCount } from "../../../../src/assets/js/engine/site-totals.js";
+import { missedWordOf, everyoneOf, drillDays, shiftDay, isLang } from "../../../../src/assets/js/engine/missed-words.js";
+import { siteLists, blocked } from "./lists.js";
 
 /* Site totals (release 19; src/assets/js/engine/site-totals.js says what
    is counted and why). The routes:
@@ -24,9 +26,23 @@ import { recordRows, summarize, textSpeed, typicalOf, isTextKey, pbCount } from 
    GET /totals/pb    the day's count of personal bests (release 52):
                      { day, pb }, pb null under ten. Not cached, so the
                      run just sent is in it.
+   GET /totals/words/:lang
+                     words everyone misses (release 53): { lang, week,
+                     words, hardest, when }, the 20 words of the site's
+                     list missed most last week, and the hardest word of
+                     today or, until one has ten runs, of yesterday
+                     (when says which), each from ten runs or more, or
+                     null.
+                     Cached for five minutes.
 
-   The tables are made on first use as well as by migrations 0011 and
-   0024, so the counters start without a manual step. */
+   A finished timed or word test may also name the one word of the
+   site's list it mistyped most (release 53); the word is counted per
+   UTC day and language (word_misses) only when it is in that language's
+   list and the word filter lets it through (./lists.ts). The days are
+   kept for 15 days (sweep.ts), long enough for last week's drill.
+
+   The tables are made on first use as well as by migrations 0011, 0024
+   and 0025, so the counters start without a manual step. */
 
 const CREATE = `CREATE TABLE IF NOT EXISTS site_totals (
   day TEXT NOT NULL,
@@ -40,12 +56,21 @@ const CREATE_SPEEDS = `CREATE TABLE IF NOT EXISTS text_speeds (
   n    INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (text, band)
 ) WITHOUT ROWID`;
+const CREATE_MISSES = `CREATE TABLE IF NOT EXISTS word_misses (
+  day  TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  word TEXT NOT NULL,
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (lang, day, word)
+) WITHOUT ROWID`;
 let made = false;
 async function ensureTable(env: Env): Promise<void> {
   if (made) return;
-  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(CREATE_SPEEDS)]);
+  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(CREATE_SPEEDS), env.DB.prepare(CREATE_MISSES)]);
   made = true;
 }
+/* How long the misses of a day are kept (sweep.ts). */
+export const MISSES_KEEP_DAYS = 15;
 
 const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const noTable = (e: unknown) => /no such table/i.test(String(e));
@@ -70,6 +95,10 @@ export async function record(request: Request, env: Env): Promise<Response> {
   const speed = textSpeed(rec) as [string, number] | null;
   if (speed) {
     writes.push(env.DB.prepare(`INSERT INTO text_speeds (text, band, n) VALUES (?, ?, 1) ON CONFLICT (text, band) DO UPDATE SET n = n + 1`).bind(speed[0], speed[1]));
+  }
+  const miss = missedWordOf(rec, siteLists(), blocked) as [string, string] | null;
+  if (miss) {
+    writes.push(env.DB.prepare(`INSERT INTO word_misses (day, lang, word, n) VALUES (?, ?, ?, 1) ON CONFLICT (lang, day, word) DO UPDATE SET n = n + 1`).bind(day, miss[0], miss[1]));
   }
   await env.DB.batch(writes);
   return json({ ok: true }, request, env);
@@ -114,4 +143,47 @@ export async function pbToday(request: Request, env: Env): Promise<Response> {
     if (!noTable(e)) throw e;
   }
   return json({ day, pb: pbCount(n) }, request, env);
+}
+
+/* Words everyone misses (release 53), for one language: the 20 words of
+   the site's list missed most last week (Monday to Sunday, UTC), and
+   the hardest word of today, or of yesterday until a word of today has
+   ten runs. Public and the same for everyone; nothing of the request is
+   kept. A language with no list of the site's is not one. */
+export async function everyone(request: Request, env: Env, lang: string): Promise<Response> {
+  const lists = siteLists();
+  if (!isLang(lang) || !lists.has(lang)) throw new HttpError(404, "no_language", "No such language.");
+  const today = utcDay(Date.now());
+  const { week, from, to } = drillDays(today) as { week: string; from: string; to: string };
+  const yesterday = shiftDay(today, -1) as string;
+  type Row = { word: string; n: number };
+  let weekRows: Row[] = [], todayRows: Row[] = [], yesterdayRows: Row[] = [];
+  try {
+    const [w, t, y] = await env.DB.batch<Row>([
+      env.DB.prepare(`SELECT word, SUM(n) AS n FROM word_misses WHERE lang = ? AND day >= ? AND day <= ? GROUP BY word HAVING SUM(n) >= 10 ORDER BY SUM(n) DESC, word LIMIT 80`).bind(lang, from, to),
+      env.DB.prepare(`SELECT word, n FROM word_misses WHERE lang = ? AND day = ? AND n >= 10 ORDER BY n DESC, word LIMIT 20`).bind(lang, today),
+      env.DB.prepare(`SELECT word, n FROM word_misses WHERE lang = ? AND day = ? AND n >= 10 ORDER BY n DESC, word LIMIT 20`).bind(lang, yesterday),
+    ]);
+    weekRows = w?.results || [];
+    todayRows = t?.results || [];
+    yesterdayRows = y?.results || [];
+  } catch (e) {
+    /* No table yet: nothing has been counted. */
+    if (!noTable(e)) throw e;
+  }
+  const list = lists.get(lang)!;
+  const allowed = (word: string) => list.has(word.normalize("NFC").toLowerCase()) && !blocked(word, lang);
+  const build = everyoneOf as unknown as (counts: { week: Row[]; today: Row[]; yesterday: Row[] }, allowed: (word: string) => boolean) => { words: string[] | null; hardest: string | null; when: string | null };
+  const t = build({ week: weekRows, today: todayRows, yesterday: yesterdayRows }, allowed);
+  return json({ lang, week, words: t.words, hardest: t.hardest, when: t.when }, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+}
+
+/* The misses of days older than MISSES_KEEP_DAYS (sweep.ts). */
+export async function sweepMisses(env: Env): Promise<void> {
+  const before = shiftDay(utcDay(Date.now()), -MISSES_KEEP_DAYS) as string;
+  try {
+    await env.DB.prepare(`DELETE FROM word_misses WHERE day < ?`).bind(before).run();
+  } catch (e) {
+    if (!noTable(e)) throw e;
+  }
 }

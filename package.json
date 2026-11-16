@@ -86,6 +86,7 @@
     "group-race": "node scripts/check-group-race.mjs",
     "typical-typist": "node scripts/check-typical-typist.mjs",
     "not-alone": "node scripts/check-not-alone.mjs",
+    "missed-words": "node scripts/check-missed-words.mjs",
     "ranked-words": "node scripts/build-ranked-words.mjs",
     "bigram-chord": "node scripts/check-bigram-chord.mjs",
     "adaptive-drills": "node scripts/check-adaptive-drills.mjs",
