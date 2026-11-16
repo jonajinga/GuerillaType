@@ -56,7 +56,7 @@ export const practicedToday = (day, today) => typeof day === "string" && day ===
 /* The line the page and the Compete row show when there is no rival.
    `box` is GET /rival's answer. */
 export function waitingText(box) {
-  if (!box || !box.on) return "";
+  if (!box || !box.on || box.rival) return "";
   if (box.ended) return "The pairing ended. I look again on Monday.";
   if (box.mine && Number(box.mine.runs) < Number(box.min || MIN_RUNS)) {
     return "No rival yet. Type a few ranked runs, so I know your speed, and I look again on Monday.";
