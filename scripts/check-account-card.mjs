@@ -98,7 +98,7 @@ const settingsHtml = readFileSync(SETTINGS, "utf8");
 const API = apiOf(settingsHtml);
 const PAGES = ["/", "/practice/", "/settings/", "/stats/", "/lessons/", "/r/", "/menu/you/"];
 /* With accounts on, the account's own pages too: signed out, they ask the API nothing. */
-const YOU_PAGES = ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/page/"];
+const YOU_PAGES = ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/rival/", "/you/page/"];
 
 /* Is this URL the account API, or shaped like a call to it? */
 const looksLikeApi = (u) => {
@@ -129,7 +129,7 @@ if (!API) {
        your picture, level and streak, from this browser alone. */
     chk(!/account-card|data-account-line|data-account-root|signin-google|account-panel|you-boot|you-partner/i.test(html), `${p} carries no account markup`);
   }
-  for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/page/", "/groups/", "/groups/race/"]) {
+  for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/rival/", "/you/page/", "/groups/", "/groups/race/"]) {
     chk((await fetch(B + p)).status === 404, `${p} is not built`);
   }
 
@@ -383,7 +383,7 @@ try {
   let you = await youPage();
   chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/pinned/,/you/collections/,/you/friends/,/you/books/,/you/page/,/you/account/", "and lists Inbox, Messages (release 46), Ideas and problems (release 47), Pinned (release 43), Your collections, Friends, Books together, Your public page and Account, with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/pinned/,/you/collections/,/you/friends/,/you/books/,/you/rival/,/you/page/,/you/account/", "and lists Inbox, Messages (release 46), Ideas and problems (release 47), Pinned (release 43), Your collections, Friends, Books together, Rival (release 60), Your public page and Account, with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();

@@ -153,6 +153,8 @@ export const PAGES = [
   { slug: "you-friends-people", url: "/you/friends/people/", builds: ON },
   /* Books together, a row on You (release 39, F10). */
   { slug: "you-books", url: "/you/books/", builds: ON },
+  /* A rival, a row on You (release 60). */
+  { slug: "you-rival", url: "/you/rival/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },

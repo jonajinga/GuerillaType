@@ -1,0 +1,68 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Rival",
+  description: "A typist near your speed, paired once a week. Neither of you can write to the other.",
+  pageSlug: "you-rival",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/rival/" : false),
+  },
+}
+---
+{#- A rival (release 60; plans/social.md, section 6, and plans/boards.md,
+    "Release 60, a rival"): a row on You, and the Your rival row on
+    Compete opens it too (60.1 A). With a rival: their handle, whether
+    they practiced today, their speed this week, the change since last
+    week and your own speed this week (60.4, as drawn), and End pairing.
+    Then the switch, Find me a rival, off until you turn it on, and
+    what it does. Nothing here can send the rival anything. Built only
+    with accounts, asked for only signed in, and wired by
+    pages/rival-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="rival">
+  {{ you.title("Rival", "You", "/menu/you/", "rival-help", "How a rival works") }}
+
+  {{ you.signedOut("A rival is paired between accounts, so the site knows whose speeds are whose.") }}
+
+  <div id="account-signed-in" class="glist" hidden aria-busy="true">
+    <p class="glist__footnote" id="rival-status" role="status" hidden></p>
+
+    <section class="glist__group" id="rival-now" aria-labelledby="rival-now-h" hidden>
+      <h2 class="glist__title" id="rival-now-h">Your rival</h2>
+      <ul class="glist__rows">
+        <li class="glist__row"><span class="glist__label" id="rival-handle"></span></li>
+        <li class="glist__row"><span class="glist__label">Practiced today</span><span class="glist__value" id="rival-today"></span></li>
+        <li class="glist__row"><span class="glist__label">Their speed this week</span><span class="glist__value" id="rival-week"></span></li>
+        <li class="glist__row"><span class="glist__label">Change since last week</span><span class="glist__value" id="rival-change"></span></li>
+        <li class="glist__row"><span class="glist__label">Your speed this week</span><span class="glist__value" id="rival-mine"></span></li>
+      </ul>
+      <p class="glist__footnote">You cannot send this rival anything. To become friends, you would both have to follow each other, as with anyone.</p>
+    </section>
+
+    <div class="glist__group" id="rival-end-group" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="rival-end"><span class="glist__label">End pairing</span></button>
+      </div>
+      <p class="glist__footnote">It ends now for both of you.</p>
+    </div>
+
+    <div class="glist__group" id="rival-switch">
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">Find me a rival</span><span class="switch"><input type="checkbox" id="rival-on" disabled><span class="switch__track"></span></span></label></li>
+      </ul>
+      <p class="glist__footnote">I pair you with a typist near your speed. You see their handle, their speed this week and whether they practiced today. They see the same about you. Neither of you can write to the other, and either of you can end the pairing at once. Your speed comes from your ranked runs.</p>
+    </div>
+  </div>
+
+  {{ you.help("rival-help", "How a rival works", [
+    ["Pairing", "Turn on Find me a rival, and once a week, early each Monday (UTC), I pair you with someone who turned it on too and types near your speed. You have one rival at a time, and never someone you follow or who follows you."],
+    ["Your speed", "The average of the ranked runs you type while the switch is on, over the last four weeks. I need three of them before I can pair you."],
+    ["What each of you sees", "The other's handle, their speed this week, the change since last week, and whether they practiced today. Nothing else."],
+    ["Nothing to send", "Rivals cannot send each other anything. To become friends, you would both have to follow each other, as with anyone."],
+    ["Ending", "End pairing ends it at once, for both of you, and your rival is told only that it ended. Turning the switch off ends it too, and deletes what was kept for it. If your speeds move apart, each of you gets a new rival on Monday."]
+  ]) }}
+</div>

@@ -6,6 +6,7 @@ import { FEED_TTL_DAYS } from "./social/feed.js";
 import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
+import { pairRivals, sweepRivals } from "./social/rival.js";
 import { sweepRuns } from "./lb/improved.js";
 import type { Env } from "./env.js";
 
@@ -37,6 +38,9 @@ import type { Env } from "./env.js";
      a signed-out sender's thread 180 days after its last visit, with
      their replies; each day's message counts after two days, and the
      owner's alert counts after a week (messages/routes.ts);
+   - a rival's weekly speeds, five weeks after the week began, and the
+     record that a week's pairing ran, after eight (social/rival.ts),
+     which also pairs rivals in the first run of each UTC week;
    - Most improved's runs (release 54), once their week is older than
      the four weeks before this one (lb/improved.ts);
    - the daily record of leaderboard places, a year after its day
@@ -173,6 +177,18 @@ export async function runSweep(env: Env): Promise<void> {
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */
   const nowMs = Date.now();
+
+  /* A rival (release 60): a week's speeds five weeks after it began,
+     and, in the first sweep of each UTC week, the weekly pairing
+     (social/rival.ts). A failure must not stop what follows; the
+     pairing is claimed for the week only as it starts, so a failure
+     after that waits a week, and the pairings that stand are kept. */
+  try {
+    await sweepRivals(env, nowMs);
+    await pairRivals(env, nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] the weekly pairing of rivals failed", e);
+  }
   await inRounds(() => sweepPlaceDays(env, nowMs, BATCH));
   if (new Date(nowMs).getUTCHours() >= RECORD_FROM_HOUR) {
     try {
