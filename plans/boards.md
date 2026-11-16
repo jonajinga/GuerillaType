@@ -434,6 +434,31 @@ How it was built, where the board did not decide (16 November 2026, `task/47-boa
 
 Under the owner's rule, by exactly what the release's own content measures. The menu caps (check-menu-coverage G), raised in the release's commit by the Ideas and problems row: all panels 45 to 46 without accounts and 56 to 57 with them; You's panel 13 to 14 with accounts on (9 without, which it already allowed). New page and sheets, with ceilings from their first measure: /board/, the board's Filters (open-board-filters) and How the board works (open-board-help). Pages whose ceilings the release may raise, to be measured against main in each build and written here: /menu/you/ and the header's You panel (the row), /contact/ (the two boxes and the board's link), /privacy/ (the board's paragraph), /guide/ (the board's line), /you/messages/ (Published as, only in a thread), /desk/ (only for the owner), and 47's entry on What's new.
 
+## Release 48, Votes, following and merging (https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr)
+
+The tier 7 board's questions for 48, read from the board on 16 November 2026 while building; the owner took every recommendation on 15 November 2026. From the plan: one vote per account per post, from an account at least a day old; a vote can be taken back; counts only, never voters. A vote follows the post. The sender always hears. A merge combines votes and followers, each account once, and the old address leads to the new post. Signed out, Vote opens Sign in; with accounts off there is no Vote.
+
+- 48.1 A: two buttons under the title, Vote (the primary) and Follow.
+- 48.2 A: no figure until 10 votes.
+- 48.3 A: the asks through the contact form keep the same rule, shown from 10.
+- 48.4 A: the owner adds each message to its post on the desk; the count is worked out from them, and those senders hear of changes too.
+- 48.5 A: a merge is final, after one plain confirm.
+- 48.6 A: the inbox's new switch, Posts you follow, starts on.
+- 48.7 A: votes close on a post that is Live or Not planned, and the count stays.
+
+How it was built, where the board did not decide (16 November 2026, `task/48-votes`):
+
+- Vote and Follow, and Most votes, are only in the build with accounts. The count line ("12 votes. Also asked for through the contact form by 10 people.", or "Asked for ..." alone when votes are under 10) is in both builds, since the asks need no account. A post under 10 votes has no count to sort by, so Most votes puts the posts with a count first and keeps the rest newest first.
+- Signed out, the buttons give way to one link, Sign in to vote, to /you/account/. Pressing Vote again takes the vote back and leaves the follow as it is; Follow turns following off or on for that post alone. Votes closed hide Vote and keep Follow.
+- A notice is one a post, which the newest change replaces: "Word lists for Welsh is now Building.", "... has an update.", or after a merge "Welsh language support is now part of Word lists for Welsh.", under Ideas and problems, with Open. It goes to followers whose switch is on, and always to the signed-in senders of the post's message and of its asks, each account once, never to the owner. An edit that keeps the status sends nothing.
+- An ask is added on the desk's post page by the message's reference (M-4821), and can be removed there. A message asks for one post at most, is not also a post of its own, and goes when the message goes, so the count falls when a message is deleted or swept.
+- A merge moves votes, followers and asks to the other post, each account once, makes the old post's message an ask of it so its sender keeps hearing, tells the old post's hearers, and deletes the old post. Its number answers `{ merged: <n> }`, and its page (or /board/404.html after the next build) leads there; a later merge carries earlier numbers along.
+- With an older Worker, GET /board/<n>/me answers 404, so a post's page shows neither button; the inbox's switch shows only when the service sends it; the desk shows no counts, asks or Merge.
+
+### Calm raises for release 48
+
+Under the owner's rule, by exactly what the release's own content measures. No new page or sheet. Pages and sheets whose ceilings the release may raise, to be measured against main in each build and written here: How the board works (open-board-help, the Votes paragraph, accounts on), the board's Filters (open-board-filters, Most votes, accounts on), How the inbox works and /you/inbox/ (Posts you follow, accounts on), /privacy/ (the board's paragraph, both builds), /desk/ (only for the owner), and 48's entry on What's new.
+
 ## Calm raises for release 42 (16 November 2026)
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.

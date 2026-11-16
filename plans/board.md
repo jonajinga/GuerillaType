@@ -127,6 +127,8 @@ Sizes: **S** half a day, **M** a day or two, **L** several days.
 
 **Gate.** One vote per account; counts are correct after a merge; no voter is ever shown; notices go only to followers whose switch is on.
 
+**Built (16 November 2026, `task/48-votes`, not yet live).** As the board answered (plans/boards.md, "Release 48": every recommendation). Vote, Follow and Most votes are in the build with accounts; the count of asks shows in both. The owner's steps by hand are in TODO.md, section 00, item 48.
+
 ## 49. A public roadmap (M)
 
 **What it gives.** A page, Roadmap, that shows what is planned, what is being built, and what went live lately, so visitors can see where the site is going.

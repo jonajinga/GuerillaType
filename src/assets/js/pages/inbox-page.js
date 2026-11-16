@@ -47,6 +47,7 @@ import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { discNode } from "../social/person.js";
 import { $ } from "../util/dom.js";
+import { STATUSES } from "../board/fields.js";
 import { placeText, untilText } from "../social/group-race.js";
 
 let api = null;
@@ -186,6 +187,14 @@ export function noticeText(n, titles, names) {
     case "message":
       /* My reply to a message you sent (release 46): one notice a thread. */
       return [`A reply to your message ${d.ref || ""}.`, day];
+    case "board": {
+      /* A post on the board you follow, or that your message asked for,
+         changed (release 48): one notice a post, the newest change. */
+      const t = typeof d.title === "string" ? d.title : "A post";
+      if (typeof d.merged === "string") return [`${d.merged} is now part of ${t}.`, sub("Ideas and problems", day)];
+      if (d.status && STATUSES[d.status]) return [`${t} is now ${STATUSES[d.status]}.`, sub("Ideas and problems", day)];
+      return [`${t} has an update.`, sub("Ideas and problems", day)];
+    }
     case "suggest": {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
@@ -310,6 +319,8 @@ export function mountInbox() {
       li.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
     } else if (n.kind === "message" && n.message) {
       li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
+    } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
+      li.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
     } else if (ASK_PAGES[n.kind]) {
       li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
     } else if (sug && n.data.kind === "theme") {

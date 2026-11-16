@@ -53,6 +53,8 @@ function mount() {
   const pResponse = $("desk-post-response"), pChangelogRow = $("desk-post-changelog-row"), pChangelog = $("desk-post-changelog");
   const updateForm = $("desk-update"), updateText = $("desk-update-text");
   const postActions = $("desk-post-actions"), postOpen = $("desk-post-open"), postDelete = $("desk-post-delete");
+  const people = $("desk-post-people"), tally = $("desk-post-tally"), askList = $("desk-post-asks");
+  const askForm = $("desk-ask-form"), askRef = $("desk-ask-ref"), mergeForm = $("desk-merge-form"), mergeInto = $("desk-merge-into");
   const labelBoxes = () => [...postForm.querySelectorAll('input[name="desk-post-label"]')];
   const say = (m) => { status.textContent = m || ""; };
   let current = null;
@@ -256,6 +258,7 @@ function mount() {
       postSave.textContent = "Publish";
       updateForm.hidden = true;
       postActions.hidden = true;
+      people.hidden = true;
     } catch (e) { failed(e); }
   }
 
@@ -275,6 +278,7 @@ function mount() {
     postSave.textContent = "Publish";
     updateForm.hidden = true;
     postActions.hidden = true;
+    people.hidden = true;
   }
 
   function renderPost(p) {
@@ -291,7 +295,79 @@ function mount() {
     updateForm.hidden = false;
     postActions.hidden = false;
     postOpen.href = `/board/${p.n}/`;
+    renderPeople(p);
   }
+
+  /* Release 48: the exact counts, which only the owner sees, the
+     messages asking for the post, and Merge. An account service older
+     than votes sends no followers, and none of this shows. */
+  async function renderPeople(p) {
+    people.hidden = !(Number.isInteger(p.followers) && Array.isArray(p.askMessages));
+    if (people.hidden) return;
+    editing.title = p.title;
+    tally.textContent = `Votes: ${p.votes}. Followers: ${p.followers}. Messages asking for it: ${p.askMessages.length}.`;
+    askList.textContent = "";
+    for (const m of p.askMessages) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `#${encodeURIComponent(m.id)}`;
+      a.textContent = m.ref;
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "btn";
+      rm.textContent = "Remove";
+      rm.setAttribute("aria-label", `Remove ${m.ref}`);
+      rm.addEventListener("click", async () => {
+        try { await msgs.deskBoardUnask(p.n, m.id); renderPost((await msgs.deskBoardGet(p.n)).post); say("Removed."); } catch (err) { say(err.message); }
+      });
+      li.append(a, " ", rm);
+      askList.append(li);
+    }
+    askList.hidden = !p.askMessages.length;
+    mergeInto.textContent = "";
+    try {
+      const all = (await msgs.deskBoard()).posts.filter((x) => x.n !== p.n);
+      for (const x of all) {
+        const o = document.createElement("option");
+        o.value = String(x.n);
+        o.textContent = `${x.title} (${STATUSES[x.status] || ""})`;
+        mergeInto.append(o);
+      }
+      mergeForm.hidden = !all.length;
+    } catch { mergeForm.hidden = true; }
+  }
+
+  askForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!editing || !editing.n) return;
+    const ref = askRef.value.trim();
+    if (!ref) { askRef.focus(); return; }
+    try {
+      await msgs.deskBoardAsk(editing.n, ref);
+      askRef.value = "";
+      renderPost((await msgs.deskBoardGet(editing.n)).post);
+      say("Added.");
+    } catch (err) { say(err.message); }
+  });
+
+  mergeForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!editing || !editing.n || !mergeInto.value) return;
+    const into = Number(mergeInto.value);
+    const name = mergeInto.selectedOptions[0] ? mergeInto.selectedOptions[0].textContent : "the other post";
+    /* Final, after one plain confirm (48.5 A). */
+    const ok = await confirmModal({
+      title: "Merge this post?",
+      message: `Its votes and followers move to ${name}, each account counted once, and its address leads there. Its sender and followers hear of the merge. It cannot be undone.`,
+      confirmLabel: "Merge",
+    });
+    if (!ok) return;
+    try {
+      await msgs.deskBoardMerge(editing.n, into);
+      location.hash = `#post=${into}`;
+      say("Merged.");
+    } catch (err) { say(err.message); }
+  });
 
   /* #post=<n>: a post to edit. */
   async function showPost(n) {

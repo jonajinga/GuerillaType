@@ -14,7 +14,7 @@
    On the built site (_site):
      B. /board/ is built, public (in the sitemap, not noindex), with the
         search and Filters (board, label, status, and New and Status as
-        the sorts), its information sheet, and the true line for an
+        the sorts, and Most votes with accounts, release 48), its information sheet, and the true line for an
         empty copy; /board/404.html is built and noindex; no row of the
         build's copy holds a sender.
      C. Ideas and problems is a row under You, after Messages, in both
@@ -114,7 +114,9 @@ chk(!/noindex/.test(robotsOf(board)) && /<loc>[^<]*\/board\/<\/loc>/.test(read("
 chk(/id="?lc-board"?/.test(board) && /data-lc-filter="?board"?/.test(board) && /data-lc-filter="?label"?/.test(board) && /data-lc-filter="?status"?/.test(board),
   "one line of search and Filters, with the board, the label and the status inside (47.1 A)");
 const sorts = [...((/data-lc-sort[^>]*>([\s\S]*?)<\/select>/.exec(board) || [])[1] || "").matchAll(/<option[^>]*>([^<]*)</g)].map((m) => m[1]);
-chk(sorts.join() === "Newest first,By status", "sorted New or by Status, and not by votes yet (47.2 A)", sorts.join());
+const accountsBuilt = existsSync(join(SITE, "you", "inbox", "index.html"));
+chk(sorts.join() === (accountsBuilt ? "Newest first,Most votes,By status" : "Newest first,By status"),
+  "sorted New or by Status, and by Most votes only in the build with accounts, where people can vote (47.2 A, release 48)", sorts.join());
 chk(/id="?board-help"?/.test(board) && /How the board works/.test(board) && /A post never shows who sent it\./.test(board), "its information sheet, How the board works, says a post never shows who sent it");
 const rows = [...board.matchAll(/<li\b[^>]*class="?lc-row board-row[\s\S]*?<\/li>/g)].map((m) => m[0]);
 const copy = /data-board-copy="?([0-9-]*)"?/.exec(board);

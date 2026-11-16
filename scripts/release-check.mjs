@@ -127,7 +127,9 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
 /* And release 47's board: the accounts-off half checks the page against
    a stand-in and the service unreachable; the accounts-on half starts
    the Worker with an owner and publishes from the desk. */
-const LANE_BOTH = ["you-picture", "messages", "board"];
+/* And release 48's votes: both halves drive a post's page against a
+   stand-in service. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for

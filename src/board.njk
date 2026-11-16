@@ -38,7 +38,11 @@
     { key: "label", label: "Label", all: "Every label", options: labelOpts },
     { key: "status", label: "Status", all: "Every status", options: [["review", "Under review"], ["planned", "Planned"], ["building", "Building"], ["live", "Live"], ["not_planned", "Not planned"]] }
   ],
-  sorts: [["", "Newest first", 1], ["status", "By status", 1]] } %}
+  sorts: ([["", "Newest first", 1], ["votes", "Most votes", -1], ["status", "By status", 1]] if site.accounts.enabled else [["", "Newest first", 1], ["status", "By status", 1]]) } %}
+{#- Most votes (release 48, 47.2 A's Top) only where people can vote: the
+    build with accounts. A post under 10 votes has no count to sort by
+    (no count under 10 is shown), so those keep their newest-first order
+    after the rest. -#}
 {{ lc.bar(cfg) }}
 <p class="board-line" id="board-state" role="status">{% if not posts.length %}{% if boardPosts.at %}Nothing is on the board yet.{% else %}No posts to show.{% endif %}{% endif %}</p>
 <div class="lc-results" data-lc-results>
@@ -47,7 +51,7 @@
   <div class="glist__group">
     <ul class="glist__rows" id="board-list" aria-labelledby="board-title">
       {%- for p in posts %}
-      <li class="lc-row board-row" data-id="{{ p.n }}" data-f-board="{{ p.board }}" data-f-status="{{ p.status }}" data-f-label="{{ p.labels | join(' ') }}" data-s-status="{{ boardLists.order.indexOf(p.status) }}" data-more="{{ p.summary }} {{ p.response or '' }}">
+      <li class="lc-row board-row" data-id="{{ p.n }}" data-f-board="{{ p.board }}" data-f-status="{{ p.status }}" data-f-label="{{ p.labels | join(' ') }}" data-s-status="{{ boardLists.order.indexOf(p.status) }}"{% if p.votes %} data-s-votes="{{ p.votes }}"{% endif %} data-more="{{ p.summary }} {{ p.response or '' }}">
         <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span><span class="glist__sub">{{ boardLists.boards[p.board] }}{% for l in p.labels %}, {{ l | labelName }}{% endfor %}</span></span><span class="glist__value">{{ boardLists.statuses[p.status] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
       </li>
       {%- endfor %}
@@ -60,11 +64,14 @@
 <script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
 
 {% import "partials/you/macros.njk" as you %}
+{%- if site.accounts.enabled %}
+{% set votesHelp = [["Votes", "With an account at least a day old, Vote counts you once for a post, and pressing it again takes the vote back. A vote follows the post, so your inbox tells you when it changes, unless you turn Follow off on the post or Posts you follow off in the inbox. Counts show from 10, and never who voted. Voting closes when a post is Live or Not planned."]] %}
+{%- else %}{% set votesHelp = [] %}{% endif %}
 {{ you.help("board-help", "How the board works", [
   ["What is here", "Ideas, problems and requests for things to type that people sent from the contact page, and work I plan myself. I write each post in my words, or in the sender's if they ticked the box that allows it."],
   ["Who sent it", "A post never shows who sent it. A problem about security or privacy is never published."],
   ["Statuses", "Under review, Planned, Building, Live and Not planned. Not planned always says why, and Live links to its entry in What's new."],
   ["Add yours", "Write to me from the <a href=\"/contact/\">contact page</a>. Your message stays private, under You, then Messages, and shows the post if I publish one."]
-], "", "contact-and-suggestions") }}
+].concat(votesHelp), "", "contact-and-suggestions") }}
 </div>
 <script type="module" src="/assets/js/pages/board-page.js?v={{ cssVersion }}"></script>

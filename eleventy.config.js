@@ -23,7 +23,7 @@ import * as esbuild from "esbuild";
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
-import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER } from "./src/assets/js/board/fields.js";
+import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine } from "./src/assets/js/board/fields.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -962,6 +962,8 @@ export default function (eleventyConfig) {
     return changeLabels.filter((l) => used.has(l.id)).map((l) => [l.id, l.name]);
   });
   eleventyConfig.addFilter("boardLabelMap", () => Object.fromEntries(changeLabels.map((l) => [l.id, l.name])));
+  /* A post's votes and asks in words, each from 10 (release 48). */
+  eleventyConfig.addFilter("boardCountLine", (post) => boardCountLine(post));
   eleventyConfig.addFilter("boardEntryMap", (entries) => Object.fromEntries((entries || []).map((e) => [e.fileSlug, e.data.title])));
 
   /* The title of a work in a byline or caption, set as the Standard

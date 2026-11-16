@@ -19,6 +19,21 @@
     <p class="board-post__tags" id="board-post-tags">
       {%- if post %}<span class="board-tag">{{ boardLists.statuses[post.status] }}</span> <span class="board-tag">{{ boardLists.boards[post.board] }}</span>{% for l in post.labels %} <span class="board-tag">{{ l | labelName }}</span>{% endfor %}{% endif -%}
     </p>
+    {%- if site.accounts.enabled %}
+    {#- Vote and Follow (release 48, 48.1 A), Vote the primary. Hidden
+        until the account service answers for this account
+        (pages/board-post.js): an older service, or none, shows neither.
+        Signed out, Vote opens Sign in. Voting closes on a post that is
+        Live or Not planned (48.7 A), and Follow stays. -#}
+    <div class="board-acts" id="board-post-acts" hidden>
+      <button type="button" class="btn btn--primary" id="board-vote" aria-pressed="false">Vote</button>
+      <a class="btn btn--primary" id="board-vote-signin" href="/you/account/" hidden>Sign in to vote</a>
+      <button type="button" class="btn" id="board-follow" aria-pressed="false">Follow</button>
+    </div>
+    <p class="board-line" id="board-acts-state" role="status"></p>
+    {%- endif %}
+    {%- set counts = (post | boardCountLine) if post else "" %}
+    <p class="board-line" id="board-post-counts"{% if not counts %} hidden{% endif %}>{{ counts }}</p>
     <div class="msg-box msg-box--reply" id="board-post-response"{% if not (post and post.response) %} hidden{% endif %}>
       <p class="msg-box__label" id="board-post-response-label">My response{% if post and post.responseAt %}, {{ post.responseAt | readableDate }}{% endif %}</p>
       <p class="msg-box__text" id="board-post-response-text">{{ post.response if post else "" }}</p>
