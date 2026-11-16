@@ -19,6 +19,7 @@ import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
 import * as totals from "./totals/routes.js";
 import * as messages from "./messages/routes.js";
+import * as boardRoutes from "./board/routes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -221,6 +222,22 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const deskPublish = match(pathname, "/desk/messages/:id/publish");
   if (deskPublish && m === "POST") return messages.deskPublish(request, env, ctx, deskPublish.id!);
   if (deskPublish && m === "DELETE") return messages.deskUnpublish(request, env, ctx, deskPublish.id!);
+  const deskSecurity = match(pathname, "/desk/messages/:id/security");
+  if (deskSecurity && m === "POST") return messages.deskSecurity(request, env, ctx, deskSecurity.id!);
+
+  // The board (release 47). See src/board/routes.ts. Public: the posts;
+  // the desk: 404 to everyone but OWNER_ACCOUNT, as above.
+  if (m === "GET" && pathname === "/board") return boardRoutes.list(request, env);
+  const post = match(pathname, "/board/:n");
+  if (post && m === "GET") return boardRoutes.get(request, env, post.n!);
+  if (m === "GET" && pathname === "/desk/board") return boardRoutes.deskList(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/board") return boardRoutes.deskCreate(request, env, ctx);
+  const deskPost = match(pathname, "/desk/board/:n");
+  if (deskPost && m === "GET") return boardRoutes.deskGet(request, env, ctx, deskPost.n!);
+  if (deskPost && m === "PUT") return boardRoutes.deskEdit(request, env, ctx, deskPost.n!);
+  if (deskPost && m === "DELETE") return boardRoutes.deskDelete(request, env, ctx, deskPost.n!);
+  const deskPostUpdate = match(pathname, "/desk/board/:n/updates");
+  if (deskPostUpdate && m === "POST") return boardRoutes.deskUpdate(request, env, ctx, deskPostUpdate.n!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }

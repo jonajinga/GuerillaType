@@ -9,6 +9,8 @@ import { putNotice } from "../social/inbox.js";
 import {
   TOPICS, PUBLISHABLE, THREAD_CAP, POST_MAX, cleanFields, titleOf,
 } from "../../../../src/assets/js/messages/fields.js";
+import { boardAllowed, isSecurity } from "../../../../src/assets/js/board/fields.js";
+import { postOfMessage } from "../board/routes.js";
 
 /* Messages kept on the site (release 46; plans/board.md, release 46, and
    plans/boards.md, "Release 46").
@@ -64,6 +66,7 @@ const BROWSER_RE = /^[A-Za-z0-9_-]{16,64}$/;
 type Row = {
   id: string; ref: string; topic: string; fields: string; user_id: string | null; key_hash: string | null;
   status: string; created_at: string; updated_at: string; visited_at: string; closed_at: string | null;
+  security?: number;   // release 47 (migration 0027): the owner marked it as about security or privacy
 };
 type Post = { by_owner: number; body: string; at: string };
 
@@ -77,9 +80,14 @@ async function limit(env: Env, request: Request): Promise<void> {
 
 const gone = () => new HttpError(404, "not_found", "That message is not here. It may have been deleted.");
 
-const parseFields = (row: Row): Record<string, string> => {
+export const parseFields = (row: Row): Record<string, string> => {
   try { return JSON.parse(row.fields) ?? {}; } catch { return {}; }
 };
+
+/* About security or privacy, by the sender's box or the owner's mark on
+   the desk (release 47, 47.4 A): never published, on the board or
+   anywhere else. */
+export const isSecurityRow = (row: Row): boolean => !!row.security || isSecurity(parseFields(row));
 
 /* Today's count of messages for each key, or refuse. Each key's count
    only rises while it is under the limit, in one statement each. */
@@ -198,6 +206,12 @@ function thread(row: Row, posts: Post[]) {
     left: Math.max(0, THREAD_CAP - 1 - posts.length),
     account: !!row.user_id,
   };
+}
+
+/* The thread, and the board's post made from it, if there is one
+   (release 47): "Published as", its status and its dated changes. */
+async function threadWithPost(env: Env, row: Row, posts: Post[]) {
+  return { ...thread(row, posts), post: await postOfMessage(env, row.id) };
 }
 
 const keyOf = (body: Record<string, unknown>) => (typeof body.key === "string" && KEY_RE.test(body.key) ? body.key : null);
@@ -321,7 +335,7 @@ export async function open(request: Request, env: Env, ctx: ExecutionContext, id
   const key = keyOf(body);
   const { row } = await senderRow(env, request, ctx, id, key);
   await visited(env, row, !!key);
-  return json({ message: thread(row, await postsOf(env, row.id)) }, request, env);
+  return json({ message: await threadWithPost(env, row, await postsOf(env, row.id)) }, request, env);
 }
 
 /* POST /messages/:id/reply { key?, text, browser } -> { message }
@@ -340,7 +354,7 @@ export async function reply(request: Request, env: Env, ctx: ExecutionContext, i
   await visited(env, row, !!key);
   alertLater(env, request, ctx, { id: row.id, ref: row.ref, topic: row.topic, answer: true });
   const fresh = await env.DB.prepare(`SELECT * FROM messages WHERE id = ?`).bind(row.id).first<Row>();
-  return json({ message: thread(fresh!, await postsOf(env, row.id)) }, request, env);
+  return json({ message: await threadWithPost(env, fresh!, await postsOf(env, row.id)) }, request, env);
 }
 
 /* DELETE /messages/:id { key? } -> { ok }: gone for good, with its
@@ -354,9 +368,12 @@ export async function remove(request: Request, env: Env, ctx: ExecutionContext, 
   return json({ ok: true }, request, env);
 }
 
+/* A board post in the sender's words goes with the thread; one in the
+   owner's words stays, unlinked (release 47, migration 0027). */
 async function deleteThread(env: Env, id: string): Promise<void> {
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM published_notes WHERE message_id = ?`).bind(id),
+    env.DB.prepare(`DELETE FROM board_posts WHERE message_id = ? AND from_sender = 1`).bind(id),
     env.DB.prepare(`DELETE FROM notices WHERE kind = 'message' AND ref = ?`).bind(id),
     env.DB.prepare(`DELETE FROM messages WHERE id = ?`).bind(id),
   ]);
@@ -382,6 +399,8 @@ export async function claim(request: Request, env: Env, ctx: ExecutionContext): 
       env.DB.prepare(`UPDATE messages SET user_id = ? WHERE id = ? AND user_id IS NULL AND key_hash = ?`).bind(user.id, id, await sha256Hex(key)),
       env.DB.prepare(`UPDATE published_notes SET user_id = ? WHERE message_id = ? AND user_id IS NULL
                         AND EXISTS (SELECT 1 FROM messages m WHERE m.id = ? AND m.user_id = ?)`).bind(user.id, id, id, user.id),
+      env.DB.prepare(`UPDATE board_posts SET user_id = ? WHERE message_id = ? AND from_sender = 1 AND user_id IS NULL
+                        AND EXISTS (SELECT 1 FROM messages m WHERE m.id = ? AND m.user_id = ?)`).bind(user.id, id, id, user.id),
     ]);
     claimed += r[0]?.meta.changes ?? 0;
   }
@@ -392,7 +411,7 @@ export async function claim(request: Request, env: Env, ctx: ExecutionContext): 
 
 /* The owner, or a 404 for everyone else: the desk says nothing of
    itself to anybody but the account in OWNER_ACCOUNT. */
-async function requireOwner(request: Request, env: Env, ctx: ExecutionContext): Promise<string> {
+export async function requireOwner(request: Request, env: Env, ctx: ExecutionContext): Promise<string> {
   const s = await authenticate(request, env, ctx);
   const owner = env.OWNER_ACCOUNT || "";
   if (!s || !owner || !timingSafeEqual(s.user.id, owner)) throw new HttpError(404, "not_found", "No such endpoint.");
@@ -420,7 +439,7 @@ export async function deskList(request: Request, env: Env, ctx: ExecutionContext
   return json({ messages: (r.results ?? []).map((row) => ({ ...summary(row), handle: row.handle ?? null })) }, request, env);
 }
 
-async function deskRow(env: Env, id: string): Promise<Row & { handle: string | null }> {
+export async function deskRow(env: Env, id: string): Promise<Row & { handle: string | null }> {
   if (!ID_RE.test(id)) throw gone();
   const row = await env.DB.prepare(`SELECT m.*, u.handle FROM messages m LEFT JOIN users u ON u.id = m.user_id WHERE m.id = ?`)
     .bind(id).first<Row & { handle: string | null }>();
@@ -431,12 +450,33 @@ async function deskRow(env: Env, id: string): Promise<Row & { handle: string | n
 async function deskThread(env: Env, row: Row & { handle: string | null }) {
   const fields = parseFields(row);
   const pub = await env.DB.prepare(`SELECT 1 FROM published_notes WHERE message_id = ?`).bind(row.id).first();
+  const security = isSecurityRow(row);
   return {
-    ...thread(row, await postsOf(env, row.id)),
+    ...(await threadWithPost(env, row, await postsOf(env, row.id))),
     handle: row.handle ?? null,
-    canPublish: Object.prototype.hasOwnProperty.call(PUBLISHABLE, row.topic) && fields.permission_publish === "yes",
+    canPublish: !security && Object.prototype.hasOwnProperty.call(PUBLISHABLE, row.topic) && fields.permission_publish === "yes",
     published: !!pub,
+    // The board (release 47): never for a message about security or
+    // privacy; in the sender's words only when they ticked the box.
+    security,
+    boardWords: !security && boardAllowed(fields),
   };
+}
+
+/* POST /desk/messages/:id/security -> { message }: the owner marks a
+   message as about security or privacy (47.4 A). It can then never be
+   published, and whatever was published from it is taken down. The mark
+   cannot be taken off. */
+export async function deskSecurity(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const row = await deskRow(env, id);
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE messages SET security = 1 WHERE id = ?`).bind(row.id),
+    env.DB.prepare(`DELETE FROM board_posts WHERE message_id = ?`).bind(row.id),
+    env.DB.prepare(`DELETE FROM published_notes WHERE message_id = ?`).bind(row.id),
+  ]);
+  return json({ message: await deskThread(env, await deskRow(env, id)) }, request, env);
 }
 
 /* GET /desk/messages/:id -> { message } */
@@ -491,7 +531,7 @@ export async function deskPublish(request: Request, env: Env, ctx: ExecutionCont
   const row = await deskRow(env, id);
   const fields = parseFields(row);
   const words = (PUBLISHABLE as Record<string, string>)[row.topic];
-  if (!words || fields.permission_publish !== "yes" || !fields[words]) {
+  if (!words || fields.permission_publish !== "yes" || !fields[words] || isSecurityRow(row)) {
     throw new HttpError(409, "not_allowed", "Only a review or a note whose sender allowed it can be published.");
   }
   await env.DB.prepare(

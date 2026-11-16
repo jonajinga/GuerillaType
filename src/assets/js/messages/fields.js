@@ -24,15 +24,16 @@ export const TOPICS = Object.freeze({
     fields: {
       what_happened: T("What happened?", 4000), what_expected: T("What did you expect?", 2000),
       page: T("Which page?", 400), browser: T("Browser and device", 300),
+      security: T("This is about security or privacy", 3), permission_board: T("You may publish this on the board", 3),
     },
   },
   idea: {
     name: "Idea", title: "Your idea",
-    fields: { idea: T("Your idea", 4000), why_it_helps: T("How would it help you?", 2000) },
+    fields: { idea: T("Your idea", 4000), why_it_helps: T("How would it help you?", 2000), permission_board: T("You may publish this on the board", 3) },
   },
   test: {
     name: "Test feedback", title: "Your feedback on a test",
-    fields: { feedback: T("Your feedback", 4000), test: T("The test", 400) },
+    fields: { feedback: T("Your feedback", 4000), test: T("The test", 400), permission_board: T("You may publish this on the board", 3) },
   },
   type: {
     name: "Something to type", title: "Your suggestion",
@@ -51,7 +52,7 @@ export const TOPICS = Object.freeze({
       book_author: T("Author", 160), book_year: T("Year published", 4), book_url: T("Its Project Gutenberg page", 400),
       drill_words: T("Its words or sequences", 4000), why_it_matters: T("What it trains", 500),
       source_url: T("A link to the source", 400), why_it_belongs: T("Why it belongs here", 600),
-      public_domain: T("It is in the public domain", 3),
+      public_domain: T("It is in the public domain", 3), permission_board: T("You may publish this on the board", 3),
     },
   },
   game: {
@@ -59,6 +60,7 @@ export const TOPICS = Object.freeze({
     fields: {
       game_name: T("A name for the game", 80), how_it_plays: T("How does it play?", 2000),
       why_fun: T("Why would it be fun?", 800), typing_habit: T("What typing habit would it build?", 600),
+      permission_board: T("You may publish this on the board", 3),
     },
   },
   review: {
@@ -80,7 +82,12 @@ export const TOPICS = Object.freeze({
 });
 
 /* Fields that are a choice or a box, never a title. */
-const NOT_TITLES = new Set(["kind", "public_domain", "permission_publish", "display_name"]);
+const NOT_TITLES = new Set(["kind", "public_domain", "permission_publish", "display_name", "permission_board", "security"]);
+/* The boxes: "yes" when ticked, and left out otherwise. The board's two
+   (release 47): "You may publish this on the board" on the five topics
+   that can become a post, and "This is about security or privacy" on a
+   problem, which is then never published (plans/boards.md, 47.4 A). */
+const BOXES = ["public_domain", "permission_publish", "permission_board", "security"];
 
 /* What a published review or note shows: its words, and the name. */
 export const PUBLISHABLE = Object.freeze({ review: "what_you_love", thanks: "message" });
@@ -98,7 +105,7 @@ export function cleanFields(topic, raw) {
     if (s) out[name] = s;
   }
   if (out.kind && !Object.prototype.hasOwnProperty.call(TYPE_KINDS, out.kind)) delete out.kind;
-  for (const box of ["public_domain", "permission_publish"]) if (box in out && out[box] !== "yes") delete out[box];
+  for (const box of BOXES) if (box in out && out[box] !== "yes") delete out[box];
   return Object.keys(out).some((k) => !NOT_TITLES.has(k)) ? out : null;
 }
 
@@ -122,7 +129,7 @@ export function shownFields(topic, fields) {
   for (const [name, spec] of Object.entries(t.fields)) {
     if (!fields[name]) continue;
     if (name === "kind") out.push([spec.label, TYPE_KINDS[fields[name]] || fields[name]]);
-    else if (name === "public_domain" || name === "permission_publish") out.push([spec.label + ".", "Yes"]);
+    else if (BOXES.includes(name)) out.push([spec.label + ".", "Yes"]);
     else out.push([spec.label, fields[name]]);
   }
   return out;
