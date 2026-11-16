@@ -29,6 +29,27 @@ export const STATUSES = Object.freeze({
 });
 export const STATUS_ORDER = Object.freeze(Object.keys(STATUSES));
 
+/* Votes close on a post that is Live or Not planned, and its count stays
+   (release 48, 48.7 A). */
+export const VOTES_CLOSED = Object.freeze(["live", "not_planned"]);
+
+/* No count about people is shown under 10 (plans/board.md, Rules every
+   release keeps; 48.2 A and 48.3 A): not votes, not the asks through the
+   contact form. Under it the service sends null. */
+export const COUNT_FLOOR = 10;
+const count = (v) => (Number.isInteger(v) && v >= COUNT_FLOOR ? v : null);
+
+/* A post's counts in words, or "" when neither reaches 10: "12 votes.
+   Also asked for through the contact form by 10 people." The asks are
+   messages, counted apart from votes (plans/board.md, release 48). */
+export function countLine(p) {
+  const v = count(p && p.votes), a = count(p && p.asks);
+  const out = [];
+  if (v) out.push(`${v.toLocaleString("en-US")} votes.`);
+  if (a) out.push(`${v ? "Also asked" : "Asked"} for through the contact form by ${a.toLocaleString("en-US")} people.`);
+  return out.join(" ");
+}
+
 /* The labels are What's new's (src/_data/changeLabels.js), by id. They
    are copied here, ids only, because this file is read by the browser
    and the service, which cannot read src/_data; scripts/check-board.mjs
@@ -108,6 +129,9 @@ export function cleanPublicPost(p) {
     changelog: p.status === "live" && typeof p.changelog === "string" && CHANGELOG_RE.test(p.changelog) ? p.changelog : null,
     at: p.at,
     updated: str(p.updated) || p.at,
+    /* Release 48: null under 10, and null from a service older than votes. */
+    votes: count(p.votes),
+    asks: count(p.asks),
     updates: (Array.isArray(p.updates) ? p.updates : [])
       .filter((u) => u && typeof u.at === "string" && (typeof u.body === "string" || own(STATUSES, u.status)))
       .map((u) => ({ at: u.at, status: typeof u.body === "string" ? null : u.status, body: str(u.body) })),

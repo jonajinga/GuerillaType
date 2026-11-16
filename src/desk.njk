@@ -156,6 +156,27 @@
       </div>
       <button type="submit" class="btn">Add the update</button>
     </form>
+    {#- Votes, followers, the messages asking for it, and Merge (release
+        48; plans/boards.md, 48.4 A and 48.5 A). Shown only when the
+        account service sends the counts, so an older one shows none. -#}
+    <div class="desk-people" id="desk-post-people" hidden>
+      <p class="desk-line" id="desk-post-tally"></p>
+      <ul class="desk-asks" id="desk-post-asks"></ul>
+      <form class="desk-update" id="desk-ask-form" novalidate>
+        <div class="field">
+          <label for="desk-ask-ref">A message asking for it, by its reference</label>
+          <input type="text" id="desk-ask-ref" maxlength="12" autocomplete="off" spellcheck="false" required>
+        </div>
+        <button type="submit" class="btn">Add the message</button>
+      </form>
+      <form class="desk-update" id="desk-merge-form" novalidate>
+        <div class="field">
+          <label for="desk-merge-into">Merge into another post</label>
+          <select id="desk-merge-into" required></select>
+        </div>
+        <button type="submit" class="btn">Merge</button>
+      </form>
+    </div>
     <div class="desk-actions" id="desk-post-actions" hidden>
       <a class="btn" id="desk-post-open" href="/board/">Open on the board</a>
       <button type="button" class="btn" id="desk-post-delete">Take it down</button>

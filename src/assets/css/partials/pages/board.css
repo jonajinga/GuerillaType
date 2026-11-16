@@ -18,6 +18,11 @@
   font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);line-height:1.4;
   color:var(--fg-1);border:1px solid var(--rule);padding:0 .4rem}
 .board-tag + .board-tag{color:var(--fg-2);border-color:var(--rule-soft)}
+/* Vote and Follow (release 48, 48.1 A): two buttons side by side, each
+   44 px tall (.btn), sharing the row on a phone. */
+.board-acts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.board-acts > .btn{flex:1 1 9rem;max-width:16rem}
+.board-post > .board-line{margin:0}
 .board-post__h{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .board-post__text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:40em}
 .board-post__live{margin:0}

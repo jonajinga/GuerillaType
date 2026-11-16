@@ -4,7 +4,7 @@
    again from the account service's latest. Everything a post holds is
    set as text. */
 
-import { BOARDS, STATUSES, STATUS_ORDER, subLine } from "./fields.js";
+import { BOARDS, STATUSES, STATUS_ORDER, subLine, countLine } from "./fields.js";
 import { icon } from "../util/icons.js";
 
 /* The labels' names and What's new's entries, from the page (the build
@@ -37,6 +37,8 @@ export function rowEl(p, names) {
   li.dataset.fStatus = p.status;
   li.dataset.fLabel = (p.labels || []).join(" ");
   li.dataset.sStatus = String(STATUS_ORDER.indexOf(p.status));
+  /* Most votes (release 48): only a count of 10 or more is sent. */
+  if (p.votes) li.dataset.sVotes = String(p.votes);
   li.dataset.more = [p.summary, p.response || ""].join(" ");
   const a = el("a", "glist__row");
   a.href = `/board/${p.n}/`;
@@ -63,6 +65,12 @@ export function drawPost(p, names, entries) {
   tags.textContent = "";
   for (const t of [STATUSES[p.status], BOARDS[p.board], ...(p.labels || []).map((id) => names[id] || id)]) {
     if (t) { tags.append(el("span", "board-tag", t)); tags.append(" "); }
+  }
+  /* Votes and asks (release 48), each only from 10. */
+  const counts = $("board-post-counts");
+  if (counts) {
+    counts.textContent = countLine(p);
+    counts.hidden = !counts.textContent;
   }
   const resp = $("board-post-response");
   resp.hidden = !p.response;

@@ -135,7 +135,7 @@ describe("a post never carries the sender", () => {
       expect(text).not.toContain(sent.id);
       expect(text).not.toContain("I write Welsh at work");
     }
-    expect(Object.keys(one.body.post).sort()).toEqual(["at", "board", "changelog", "labels", "n", "response", "responseAt", "status", "summary", "title", "updated", "updates"]);
+    expect(Object.keys(one.body.post).sort()).toEqual(["asks", "at", "board", "changelog", "labels", "n", "response", "responseAt", "status", "summary", "title", "updated", "updates", "votes"]);
     expect(Object.keys(all.body.posts[0]).sort()).toEqual(Object.keys(one.body.post).sort());
   });
 

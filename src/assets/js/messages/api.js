@@ -131,7 +131,15 @@ export const deskBoardCreate = (post) => call("POST", "/desk/board", post);
 export const deskBoardEdit = (n, post) => call("PUT", `/desk/board/${encodeURIComponent(n)}`, post);
 export const deskBoardUpdate = (n, text) => call("POST", `/desk/board/${encodeURIComponent(n)}/updates`, { text });
 export const deskBoardDelete = (n) => call("DELETE", `/desk/board/${encodeURIComponent(n)}`, {});
-export const deskSecurity = (id) => call("POST", `/desk/messages/${encodeURIComponent(id)}/security`, {});
+/* Votes, following and merging (release 48). An account service older
+   than votes answers these with 404 not_found. */
+export const boardMine = (n) => call("GET", `/board/${encodeURIComponent(n)}/me`);
+export const boardVote = (n, on) => call(on ? "POST" : "DELETE", `/board/${encodeURIComponent(n)}/vote`, {});
+export const boardFollow = (n, on) => call("PUT", `/board/${encodeURIComponent(n)}/follow`, { on });
+export const deskBoardAsk = (n, ref) => call("POST", `/desk/board/${encodeURIComponent(n)}/asks`, { ref });
+export const deskBoardUnask = (n, id) => call("DELETE", `/desk/board/${encodeURIComponent(n)}/asks/${encodeURIComponent(id)}`, {});
+export const deskBoardMerge = (n, into) => call("POST", `/desk/board/${encodeURIComponent(n)}/merge`, { into });
+export const deskSecurity =(id) => call("POST", `/desk/messages/${encodeURIComponent(id)}/security`, {});
 
 /* ---- words ---- */
 
