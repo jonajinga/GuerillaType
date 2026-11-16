@@ -1175,6 +1175,14 @@ Under the owner's rule (16 November 2026, M.1 A: every page a row), to what 76's
 
 Under the owner's rule, to what 74's own content measures, accounts on: the guide's sentence on Count passages (119.8 to 120.1 screens at 390) and 74's entry on What's new (46.7 to 47.3 and 31.9 to 32.3). The privacy page, with its one added sentence at the end of the first item (74.1 A), stayed under its ceilings and has no small control; so did Settings and the book page. Accounts off: no raise.
 
+## Calm raises for release 75 (16 November 2026)
+
+Under the owner's rule, to what 75's own content measures, accounts on: the Classes row in Compete's Together group (Compete's page 38 to 39 words and 17 to 18 first-screen controls at 390; 41 to 42 and 16 to 17 at 1440), the guide's paragraph on classes (120.1 to 120.7 screens at 390, 94.3 to 94.8 at 1440), the privacy page's part on classes and the age question (3.8 to 4.1 and 3 to 3.3), and 75's entry on What's new (47.3 to 48 and 32.3 to 32.8). /classes/, /classes/class/ and /classes/join/ get their ceilings from their first measure. Accounts off: no raise.
+
+### Release 75 at its merge (16 November 2026)
+
+Classes sits in Compete's Together group after Teams, as release 76 left room for (S.7 A), so Groups' own Classes row, a stopgap until the menu had one, went. A class and Join a class are items of Classes: their way back is the layout's breadcrumb (menu-coverage, I), with a new title macro for item pages (`you.itemTitle`, src/_includes/partials/you/macros.njk). The privacy page's first item is main's line with 75's words, "or being in a class".
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
