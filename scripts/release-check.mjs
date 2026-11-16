@@ -146,10 +146,14 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    similar-posts reads each build's contact page and the index of the
    board's copy it carries (release 50); most-improved holds that the
    build without accounts has no page, row or word of it, and drives
-   the page with accounts against a stand-in service (release 54). */
+   the page with accounts against a stand-in service (release 54);
+   shared-achievements holds that the build without accounts has no
+   Together section or word of it, and draws the section and the
+   inbox's notice with accounts against a stand-in service (release
+   62). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "shared-achievements"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -45,6 +45,45 @@ export function bookAchievements(pair) {
   return out;
 }
 
+/* ---- the words, for the site ---- */
+
+const listText = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`);
+
+/* The line on a duel's result, and in the inbox: "You and SteadyHeron208
+   earned First duel." Empty for no ids. */
+export function earnedLine(ids, handle) {
+  const names = (ids || []).map(sharedById).filter(Boolean).map((a) => a.name);
+  if (!names.length) return "";
+  return `You and ${handle || "your friend"} earned ${listText(names)}.`;
+}
+
+/* A group's heading in Achievements. */
+export const togetherTitle = (handle) => `Together with ${handle || "a former friend"}`;
+
+/* The date an achievement was earned, "November 15, 2026". */
+export function earnedDate(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+/* What one friend's group shows (62's drawing): every achievement while
+   more can be earned with them, else only those earned. Each row is
+   { a, earned, state }: "Earned November 15, 2026", "4 of 10" for a
+   count of duels on its way, or "Not yet". */
+export function groupRows(friend) {
+  const got = new Map(((friend && friend.earned) || []).map((e) => [e.id, e.at]));
+  const open = !!(friend && friend.open);
+  return SHARED_ACHIEVEMENTS.filter((a) => open || got.has(a.id)).map((a) => {
+    if (got.has(a.id)) {
+      const day = earnedDate(got.get(a.id));
+      return { a, earned: true, state: day ? `Earned ${day}` : "Earned" };
+    }
+    const n = Number(friend.duels) || 0;
+    if (a.kind === "duels" && a.need > 1 && n > 0) return { a, earned: false, state: `${Math.min(n, a.need)} of ${a.need}` };
+    return { a, earned: false, state: "Not yet" };
+  });
+}
+
 /* From a profile's typed marks for one book (bookProgress[slug].typed,
    keys "<chapter>:p<paragraph>", each with the ISO time `at` it was
    typed) and the book's outline (its chapters, each with `n`

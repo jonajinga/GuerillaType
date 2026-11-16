@@ -259,6 +259,9 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 @media (max-width:479.98px){
   .ach-group__peek .ach-peek:nth-child(n+4){display:none}
 }
+/* Achievements together (release 62; stats/together-view.js): the same
+   groups, one for each friend, and one line under them. */
+.ach-together__note{margin:var(--space-3) 0 0}
 @media (min-width:900px){
   .ach-group__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .ach-group__list .ach:nth-child(2)::before{display:none}

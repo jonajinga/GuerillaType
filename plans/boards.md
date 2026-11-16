@@ -658,6 +658,33 @@ Where the board left it open, built without asking:
 - **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
 - **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.
 
+## Release 62, shared achievements (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: Together in Achievements, one achievement opened, A on the duel's result, and B in the inbox for the one who was away.
+
+- **Decided on the board.** The achievements are earned by two friends from real events only, at the same moment, once each. They live in Achievements under You, in a group "Together with" each friend. Nothing is taken away once earned. It needs an account, duels (release 35) and typing a book together (release 39).
+- **62.1, A.** A line on the duel's result for the one who is there, and an inbox notice for the one who is not, so each friend hears once, where they are (not the inbox notice only).
+- **62.2, A.** Four: First duel; Ten duels finished with the same friend; A chapter side by side; A book side by side (not only the plan's two, and no streak, which would need a rule for a missed day).
+- **62.3, A.** Duels are counted with one friend at a time: ten duels means ten with them (not ten with anyone, shared with the last friend).
+- **62.4, A.** When a friendship ends, the achievement stays on both lists, with the handle; if that account is deleted it reads "A former friend" (not hidden until you are friends again).
+- **62.5.** Finished duels of every kind count, handicap and plain (recommended).
+
+### Release 62, as built (16 November 2026, `task/62-shared-achievements`)
+
+Where the board left it open, built without asking:
+
+- **Where they live.** "Achievements under You" is the Achievements report in Stats, which You's Achievements row opens. It gains a section, Together, after All achievements: a group for each friend, "Together with <handle>", which opens as the other groups do. Only in the build with accounts, and shown only signed in, once the account service answers with a friend. The drawing of one achievement opened ("Earned with", "Earned by") is folded into its row: the name, what it asks, and "Earned" with the date.
+- **Which friends.** A group for each friend you earned one with or finished a duel with; none for a friend with neither. While you are friends it holds all four, each with "Earned November 15, 2026", "4 of 10" (Ten duels finished, on its way) or "Not yet"; for a former friend, only what you earned, since no more can be.
+- **A catalog of its own.** The four live in social/shared-achievements.js, shared by the Worker and the site, not in engine/achievements.js: a profile judges its own catalog itself, and these are judged by the account service from what both friends did. They are not in the profile's count or on a public profile.
+- **Real events.** A duel counts when the run that makes it typed by both has been replayed by the Worker, once (duels.counted, so two runs arriving together cannot count it twice). A book cannot be replayed, so a chapter or a book rests on each device's typed marks, as a book together's chapter always has: each sends the time it last finished a whole chapter (every paragraph typed) and the time it finished the whole book, and a time from before the two joined does not count, so a chapter typed alone is not side by side. The two need not have typed the same chapter.
+- **62.1 for a book.** Nobody is at a result when a book's progress arrives (it is sent after a run, in the background), so both get the inbox notice.
+- **The notice.** A new kind, shared, with Open to the Together section, and no switch: it comes only from what the two did. It shows while you are friends, as a duel's notice does; the achievement stays in Stats either way.
+- **A block** (the board spoke of a friendship ending): the achievement stays with both, without the other's handle ("a former friend"), and the count of duels between the two goes. The inbox help's Blocking sentence now says "deletes everything between you in the inbox", and the privacy page's How long says that deleting either account deletes every notice and duel between the two, since an achievement earned together outlives both.
+- **A deleted account.** The other keeps it as a former friend's, with nothing of the deleted account kept: its id becomes NULL, and a random tie, shared by the two rows of a pair, keeps two former friends apart.
+- **Nothing back-filled.** Duels finished and chapters typed before the deploy do not count. The duels still in the table could have been counted; the plainest rule is from the deploy on.
+- **An older account service.** GET /shared-achievements answers 404 and the section stays hidden; a duel's result says nothing more. An older site sends the chapter alone, and the Worker keeps what it had.
+- **Calm.** The section and the line on a duel's result show only signed in, out of the calm gate's reach. With accounts on, the guide, the privacy page, the inbox help and 62's entry on What's new may rise by exactly what their new sentences measure.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
