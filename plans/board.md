@@ -110,6 +110,8 @@ Sizes: **S** half a day, **M** a day or two, **L** several days.
 
 **Decided (owner, 15 November 2026).** The board lives under You, as Ideas and problems, with links from the contact page, the guide and the roadmap.
 
+**Built (16 November 2026, `task/47-board`, not yet live).** As the board answered (plans/boards.md, "Release 47"); the roadmap's link comes with release 49. The owner's steps by hand are in TODO.md, section 00, item 47.
+
 ## 48. Votes, following and merging (M)
 
 **What it gives.** People with an account vote for the posts they want and follow posts to hear when they change. The owner merges duplicates.

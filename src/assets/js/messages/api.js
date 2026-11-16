@@ -119,6 +119,20 @@ export const whoAmI = () => call("GET", "/auth/me");
 
 export const published = (topic) => call("GET", `/published?topic=${encodeURIComponent(topic)}`, undefined, { anonymous: true });
 
+/* ---- the board (release 47) ---- */
+
+/* What anyone reads: no cookie goes with it. */
+export const boardPosts = () => call("GET", "/board", undefined, { anonymous: true });
+export const boardPost = (n) => call("GET", `/board/${encodeURIComponent(n)}`, undefined, { anonymous: true });
+/* The owner's. */
+export const deskBoard = () => call("GET", "/desk/board");
+export const deskBoardGet = (n) => call("GET", `/desk/board/${encodeURIComponent(n)}`);
+export const deskBoardCreate = (post) => call("POST", "/desk/board", post);
+export const deskBoardEdit = (n, post) => call("PUT", `/desk/board/${encodeURIComponent(n)}`, post);
+export const deskBoardUpdate = (n, text) => call("POST", `/desk/board/${encodeURIComponent(n)}/updates`, { text });
+export const deskBoardDelete = (n) => call("DELETE", `/desk/board/${encodeURIComponent(n)}`, {});
+export const deskSecurity = (id) => call("POST", `/desk/messages/${encodeURIComponent(id)}/security`, {});
+
 /* ---- words ---- */
 
 export function dateText(iso) {

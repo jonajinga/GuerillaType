@@ -23,6 +23,7 @@ import * as esbuild from "esbuild";
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
+import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER } from "./src/assets/js/board/fields.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -199,6 +200,8 @@ const CSS_ORDER = [
   "pages/contact.css",
   /* Messages kept on the site (release 46): You, then Messages, and the desk. */
   "pages/messages.css",
+  /* The board (release 47): Ideas and problems, and a post's page. */
+  "pages/board.css",
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
@@ -270,6 +273,9 @@ const PAGE_BUNDLES = {
   /* You, then Messages, and the desk (release 46): the You pages' rows
      and a thread's boxes. */
   messages: ["pages/messages.css", "pages/profile.css"],
+  /* The board (release 47): a list page with the shared list bar, and a
+     post's page, whose response and updates are a thread's boxes. */
+  board: ["pages/quotes.css", "pages/list-controls.css", "pages/messages.css", "pages/board.css"],
   lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
   drills: ["pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
   challenges: ["pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
@@ -318,6 +324,9 @@ const PAGE_CSS_RULES = [
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/(you\/messages|desk)\/$/, "messages"],
+  // The board (release 47): /board/, a post's page, and /board/404.html,
+  // which Pages serves for a post newer than the build.
+  [/^\/board\/(\d+\/|404\.html)?$/, "board"],
   [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
@@ -941,6 +950,19 @@ export default function (eleventyConfig) {
     return CHANGE_KINDS.filter((k) => used.has(k.id)).map((k) => [k.id, k.name]);
   });
   eleventyConfig.addFilter("labelName", (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name);
+
+  /* The board (release 47): its fixed lists, the same ones the account
+     service holds posts to (src/assets/js/board/fields.js); the labels
+     its posts use, for the Label filter, in What's new's order; the
+     labels' names and What's new's titles for the pages' scripts, which
+     draw the service's latest posts the way the build drew its copy. */
+  eleventyConfig.addGlobalData("boardLists", { boards: BOARDS, statuses: BOARD_STATUSES, order: BOARD_STATUS_ORDER });
+  eleventyConfig.addFilter("boardLabelOptions", (posts) => {
+    const used = new Set((posts || []).flatMap((p) => p.labels || []));
+    return changeLabels.filter((l) => used.has(l.id)).map((l) => [l.id, l.name]);
+  });
+  eleventyConfig.addFilter("boardLabelMap", () => Object.fromEntries(changeLabels.map((l) => [l.id, l.name])));
+  eleventyConfig.addFilter("boardEntryMap", (entries) => Object.fromEntries((entries || []).map((e) => [e.fileSlug, e.data.title])));
 
   /* The title of a work in a byline or caption, set as the Standard
      Ebooks manual sets it (8.2.11): in italics when the work stands

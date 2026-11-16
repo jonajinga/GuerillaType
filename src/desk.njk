@@ -9,6 +9,7 @@
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
   hidePageHeader: true,
+  eleventyImport: { collections: ["whatsNew"] },
 }
 ---
 {#- The owner's desk (release 46; plans/boards.md, 46.5 A): the messages
@@ -20,13 +21,22 @@
     the account in OWNER_ACCOUNT (messages/routes.ts), and 404 to anyone
     else. Signed out, it offers the account service's own sign-in, since
     the live site may be built without accounts. Wired by
-    pages/desk-page.js. -#}
+    pages/desk-page.js.
+
+    The board (release 47; plans/boards.md, "Release 47"): a message
+    opens with Publish to board (#publish=<id>), which writes a post in
+    my words, or in the sender's when they ticked the box, and never
+    shows who sent it; More marks a message as about security or
+    privacy, which is then never published. Board (#board) lists every
+    post; a post (#post=<n>) is edited in place, with its status,
+    labels, response and dated updates, and Write a post (#new) makes
+    one of my own. -#}
 <div class="you-page desk-page" data-desk data-messages-api="{{ site.accounts.api }}">
   <header class="page-title">
     <a class="page-title__back" id="desk-back" href="#" hidden>{% inlineSvg "chevron-left" %}<span>Desk</span></a>
     <h1 class="page-title__heading" id="desk-title" tabindex="-1">Desk</h1>
     <div class="page-title__actions">
-      <button type="button" class="btn btn--icon" id="desk-more-open" aria-label="More: close, delete" aria-haspopup="dialog" data-opens="desk-more" hidden>{% inlineSvg "ellipsis" %}</button>
+      <button type="button" class="btn btn--icon" id="desk-more-open" aria-label="More: close, mark as about security, delete" aria-haspopup="dialog" data-opens="desk-more" hidden>{% inlineSvg "ellipsis" %}</button>
     </div>
   </header>
 
@@ -46,7 +56,10 @@
   <p class="desk-line desk-section" id="desk-other" hidden></p>
 
   <section class="desk-section" id="desk-list-view" hidden>
-    <button type="button" class="btn desk-filters" aria-haspopup="dialog" data-opens="desk-filter">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
+    <div class="desk-tabs">
+      <button type="button" class="btn desk-filters" aria-haspopup="dialog" data-opens="desk-filter">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
+      <a class="btn desk-filters" id="desk-board-open" href="#board"><span>Board</span></a>
+    </div>
     <p class="desk-line" id="desk-showing"></p>
     <div class="glist">
       <div class="glist__group">
@@ -57,7 +70,12 @@
 
   <section class="desk-section msg-thread" id="desk-thread" hidden>
     <p class="msg-thread__meta" id="desk-meta"></p>
+    {#- The board (release 47): the post made from it, or why there can be none. -#}
+    <p class="msg-published" id="desk-board-line" hidden></p>
     <div class="msg-thread__entries" id="desk-entries"></div>
+    <div class="desk-actions" id="desk-board-row" hidden>
+      <a class="btn" id="desk-board-publish" href="#">Publish to board</a>
+    </div>
     <div class="desk-actions" id="desk-publish-row" hidden>
       <button type="button" class="btn btn--primary" id="desk-publish"></button>
     </div>
@@ -70,6 +88,78 @@
       <button type="submit" class="btn btn--primary">Send reply</button>
       <p class="glist__footnote" id="desk-left"></p>
     </form>
+  </section>
+
+  {#- The board (release 47): every post, newest first. -#}
+  <section class="desk-section" id="desk-board-view" hidden>
+    <div class="desk-tabs">
+      <a class="btn btn--primary" id="desk-board-new" href="#new">Write a post</a>
+      <a class="btn" href="/board/">Open the board</a>
+    </div>
+    <div class="glist">
+      <div class="glist__group">
+        <ul class="glist__rows" id="desk-board-list" aria-labelledby="desk-title"></ul>
+      </div>
+    </div>
+  </section>
+
+  {#- A post: published from a message, my own, or one to edit. -#}
+  <section class="desk-section" id="desk-post-view" hidden>
+    <p class="desk-line" id="desk-post-from"></p>
+    <form class="desk-post-form" id="desk-post-form" novalidate>
+      <div class="field">
+        <label for="desk-post-board">Board</label>
+        <select id="desk-post-board">
+          {%- for id, name in boardLists.boards %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="desk-post-title">Title</label>
+        <input type="text" id="desk-post-title" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="desk-post-summary">Summary</label>
+        <textarea id="desk-post-summary" rows="4" maxlength="2000" required></textarea>
+      </div>
+      <label class="desk-check" id="desk-post-words-row" hidden><input type="checkbox" id="desk-post-words"><span>Use the sender's words. They ticked the box that allows it.</span></label>
+      <div class="field">
+        <label for="desk-post-status">Status</label>
+        <select id="desk-post-status">
+          {%- for id, name in boardLists.statuses %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+      <fieldset>
+        <legend>Labels, at most four</legend>
+        <div class="desk-labels">
+          {%- for l in changeLabels.labels %}
+          <label class="desk-check"><input type="checkbox" name="desk-post-label" value="{{ l.id }}"><span>{{ l.name }}</span></label>
+          {%- endfor %}
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="desk-post-response">Your response <span class="field__opt">Not planned needs one: it is the reason.</span></label>
+        <textarea id="desk-post-response" rows="4" maxlength="2000"></textarea>
+      </div>
+      <div class="field" id="desk-post-changelog-row" hidden>
+        <label for="desk-post-changelog">Its entry in What's new</label>
+        <select id="desk-post-changelog">
+          <option value="">Choose the entry</option>
+          {%- for e in collections.whatsNew %}<option value="{{ e.fileSlug }}">{{ e.data.title }}, {{ e.date | readableDate }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn--primary" id="desk-post-save">Publish</button>
+    </form>
+    <form class="desk-update" id="desk-update" novalidate hidden>
+      <div class="field">
+        <label for="desk-update-text">An update, dated today</label>
+        <textarea id="desk-update-text" rows="3" maxlength="2000" required></textarea>
+      </div>
+      <button type="submit" class="btn">Add the update</button>
+    </form>
+    <div class="desk-actions" id="desk-post-actions" hidden>
+      <a class="btn" id="desk-post-open" href="/board/">Open on the board</a>
+      <button type="button" class="btn" id="desk-post-delete">Take it down</button>
+    </div>
   </section>
 
   <p class="glist__footnote" id="desk-status" role="status" tabindex="-1"></p>
@@ -110,6 +200,7 @@
       <div class="glist glist--inset">
         <div class="glist__rows">
           <button type="button" class="glist__row" id="desk-close"><span class="glist__label">Close the thread</span></button>
+          <button type="button" class="glist__row" id="desk-security"><span class="glist__label">Mark as about security or privacy</span></button>
           <button type="button" class="glist__row" id="desk-delete"><span class="glist__label">Delete</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
         </div>
       </div>

@@ -33,6 +33,14 @@ pageSlug: contact
   Field names are the ones the old forms sent, so the messages read the
   same in the inbox; src/assets/js/messages/fields.js lists them.
 #}
+{#- The board's box (release 47; plans/board.md, release 47): on the five
+    topics that can become a post. Unticked, a post is in my words. -#}
+{% macro boardCheck() %}
+    <label class="contact__check contact__board-check">
+      <input type="checkbox" name="permission_board" value="yes">
+      <span>You may publish this on the board as I wrote it. A post never shows who sent it.</span>
+    </label>
+{% endmacro %}
 <header class="page-title contact__head">
   <h1 class="page-title__heading" id="contact-title" tabindex="-1">Get in touch</h1>
 </header>
@@ -94,6 +102,13 @@ pageSlug: contact
       <input type="text" id="c-browser" name="browser" maxlength="300" data-fill="browser">
       <span class="field__hint">Filled in from your browser to help me reproduce the problem. Clear it if you would rather not send it.</span>
     </div>
+    {#- The board (release 47, 47.4 A): a problem about security or
+        privacy is never published, and the box below then goes. -#}
+    <label class="contact__check">
+      <input type="checkbox" name="security" value="yes">
+      <span>This is about security or privacy. It is never published.</span>
+    </label>
+    {{ boardCheck() }}
   </fieldset>
 
   {# ---- Suggest an idea ---- #}
@@ -107,6 +122,7 @@ pageSlug: contact
       <label for="c-idea-why">How would it help you? <span class="field__opt">Optional</span></label>
       <textarea id="c-idea-why" name="why_it_helps" rows="3" maxlength="2000"></textarea>
     </div>
+    {{ boardCheck() }}
   </fieldset>
 
   {# ---- Give feedback on a test ---- #}
@@ -120,6 +136,7 @@ pageSlug: contact
       <label for="c-test-feedback">Your feedback</label>
       <textarea id="c-test-feedback" name="feedback" rows="5" maxlength="4000" data-required></textarea>
     </div>
+    {{ boardCheck() }}
   </fieldset>
 
   {# ---- Suggest something to type ---- #}
@@ -212,6 +229,7 @@ pageSlug: contact
       <input type="checkbox" name="public_domain" value="yes" data-required>
       <span>It is in the public domain (in the United States, published before 1929, or released under CC0).</span>
     </label>
+    {{ boardCheck() }}
   </fieldset>
 
   {# ---- Suggest a game ---- #}
@@ -221,6 +239,7 @@ pageSlug: contact
     <div class="field"><label for="c-game-how">How does it play?</label><textarea id="c-game-how" name="how_it_plays" rows="5" maxlength="2000" data-required></textarea></div>
     <div class="field"><label for="c-game-fun">Why would it be fun? <span class="field__opt">Optional</span></label><textarea id="c-game-fun" name="why_fun" rows="3" maxlength="800"></textarea></div>
     <div class="field"><label for="c-game-habit">What typing habit would it build? <span class="field__opt">Optional</span></label><textarea id="c-game-habit" name="typing_habit" rows="3" maxlength="600"></textarea></div>
+    {{ boardCheck() }}
   </fieldset>
 
   {# ---- Leave a review ---- #}
@@ -272,7 +291,9 @@ pageSlug: contact
     <div class="contact__challenge" id="contact-challenge"></div>
     <button type="submit" class="btn btn--primary contact__send">Send</button>
     <p class="contact__status" id="contact-status" role="status" tabindex="-1"></p>
-    <p class="contact__privacy">Nothing you send is published unless you say so.</p>
+    <p class="contact__privacy">Your words are published only if you tick a box that says so.</p>
+    {#- The board (release 47, owner, 15 November 2026): linked from here. -#}
+    <p class="contact__privacy"><a href="/board/">Ideas and problems</a> shows what others asked for, and what I plan to do.</p>
   </div>
 </form>
 

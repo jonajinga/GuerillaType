@@ -35,3 +35,24 @@
 .desk-filters{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
 /* The title's way back and its buttons come and go with the view. */
 .messages-page .page-title [hidden],.desk-page .page-title [hidden]{display:none}
+
+/* The board (release 47): "Published as" in a sender's thread, and on
+   the desk the form a post is written in, with its update box. */
+.msg-published{margin:0}
+.msg-published a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
+.desk-tabs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:0 0 var(--space-3)}
+.desk-tabs .btn{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
+.desk-post-form{display:grid;gap:var(--space-4)}
+.desk-post-form[hidden]{display:none}
+.desk-post-form .field{display:grid;gap:var(--space-1);margin:0}
+.desk-post-form label,.desk-post-form legend{font-weight:var(--fw-medium)}
+.desk-post-form input[type=text],.desk-post-form textarea,.desk-post-form select{width:100%;min-height:var(--tap-target);padding:.6rem .75rem;font:inherit;color:var(--fg-0)}
+.desk-post-form textarea{resize:vertical}
+.desk-post-form fieldset{margin:0;padding:0;border:0;display:grid;gap:var(--space-1)}
+.desk-check{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);font-weight:var(--fw-regular)}
+.desk-check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--fg-0)}
+.desk-labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:0 var(--space-3)}
+.desk-post-form .btn,.desk-update .btn{justify-self:start;min-width:9rem;min-height:var(--tap-target)}
+.desk-update{display:grid;gap:var(--space-3)}
+.desk-update[hidden]{display:none}
+.desk-update textarea{width:100%;min-height:var(--tap-target);padding:.6rem .75rem;font:inherit;color:var(--fg-0);resize:vertical}

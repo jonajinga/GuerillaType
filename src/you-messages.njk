@@ -56,6 +56,8 @@
   {#- One thread, opened in place. -#}
   <div id="messages-thread-view" class="msg-thread" hidden>
     <p class="msg-thread__meta" id="msg-meta"></p>
+    {#- The board (release 47): the post I made from this message. -#}
+    <p class="msg-published" id="msg-published" hidden>Published as <a id="msg-published-link" href="/board/"></a>: <span id="msg-published-status"></span>.</p>
     <div class="msg-thread__entries" id="msg-entries"></div>
     <form class="msg-thread__answer" id="msg-answer" novalidate hidden>
       <div class="field">

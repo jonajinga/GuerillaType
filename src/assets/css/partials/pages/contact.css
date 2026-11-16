@@ -67,6 +67,11 @@
 .contact__status[data-kind="bad"]{color:var(--bad)}
 .contact__status:focus{outline:none}
 .contact__privacy{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+/* The board (release 47): a problem about security or privacy is never
+   published, so its board box goes while that box is ticked. The link
+   to the board is a 44 px target. */
+.contact__group:has(input[name="security"]:checked) .contact__board-check{display:none}
+.contact__privacy a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
 
 /* After Send (release 46, 46.1): the reference and the two ways to the
    message, in place of the form. */

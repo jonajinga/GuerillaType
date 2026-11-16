@@ -124,7 +124,10 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
 /* And release 46's messages: the accounts-off half checks the form, the
    fallback and Messages against a stand-in; the accounts-on half starts
    the Worker with an owner and drives the desk. */
-const LANE_BOTH = ["you-picture", "messages"];
+/* And release 47's board: the accounts-off half checks the page against
+   a stand-in and the service unreachable; the accounts-on half starts
+   the Worker with an owner and publishes from the desk. */
+const LANE_BOTH = ["you-picture", "messages", "board"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for

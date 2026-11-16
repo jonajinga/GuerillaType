@@ -1,0 +1,70 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Ideas and problems",
+  description: "The ideas, problems and requests for things to type that I have published, each with its status and my response.",
+  pageSlug: "board",
+  permalink: "/board/",
+  hideBreadcrumbs: true,
+}
+---
+{#- The board (release 47; plans/board.md, release 47, and plans/boards.md,
+    "Release 47"): Ideas and problems, under You (owner, 15 November
+    2026), at /board/ (47.5 A). Ideas, Problems and Things to type that
+    the owner published from the desk, newest first, each opening its
+    post at /board/<n>/. One line of controls, the search and Filters,
+    with the board, the label, the status and the sort inside (47.1 A);
+    New and Status are the sorts until votes come (47.2 A).
+
+    The rows are the build's copy (src/_data/boardPosts.js), so the list
+    is whole without a script; pages/board-page.js asks the account
+    service for the latest when the page opens and draws the same rows
+    from it, then runs the shared list controls. When the latest cannot
+    be loaded, the line above the list says so, and the copy stays. No
+    row names who sent anything: a post never holds it. -#}
+{% import "partials/list-controls.njk" as lc %}
+{% set posts = boardPosts.posts %}
+{% set labelOpts = posts | boardLabelOptions %}
+<div class="board-page" data-board data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ boardPosts.at }}">
+<header class="page-title lc-head">
+  <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
+  <h1 class="page-title__heading" id="board-title">Ideas and problems</h1>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/#contact-and-suggestions" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
+  <p class="page-title__lede">What people have asked for, and what I plan to do about it.</p>
+</header>
+{% set cfg = { key: "board", one: "post", many: "posts", search: "Search the board", placeholder: "Search posts", searchId: "board-search", countId: "board-count", total: posts.length,
+  filters: [
+    { key: "board", label: "Board", all: "Every board", options: [["ideas", "Ideas"], ["problems", "Problems"], ["type", "Things to type"]] },
+    { key: "label", label: "Label", all: "Every label", options: labelOpts },
+    { key: "status", label: "Status", all: "Every status", options: [["review", "Under review"], ["planned", "Planned"], ["building", "Building"], ["live", "Live"], ["not_planned", "Not planned"]] }
+  ],
+  sorts: [["", "Newest first", 1], ["status", "By status", 1]] } %}
+{{ lc.bar(cfg) }}
+<p class="board-line" id="board-state" role="status">{% if not posts.length %}{% if boardPosts.at %}Nothing is on the board yet.{% else %}No posts to show.{% endif %}{% endif %}</p>
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<div class="glist">
+  <div class="glist__group">
+    <ul class="glist__rows" id="board-list" aria-labelledby="board-title">
+      {%- for p in posts %}
+      <li class="lc-row board-row" data-id="{{ p.n }}" data-f-board="{{ p.board }}" data-f-status="{{ p.status }}" data-f-label="{{ p.labels | join(' ') }}" data-s-status="{{ boardLists.order.indexOf(p.status) }}" data-more="{{ p.summary }} {{ p.response or '' }}">
+        <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span><span class="glist__sub">{{ boardLists.boards[p.board] }}{% for l in p.labels %}, {{ l | labelName }}{% endfor %}</span></span><span class="glist__value">{{ boardLists.statuses[p.status] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</div>
+{{ lc.tail(cfg) }}
+</div>
+
+<script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
+
+{% import "partials/you/macros.njk" as you %}
+{{ you.help("board-help", "How the board works", [
+  ["What is here", "Ideas, problems and requests for things to type that people sent from the contact page, and work I plan myself. I write each post in my words, or in the sender's if they ticked the box that allows it."],
+  ["Who sent it", "A post never shows who sent it. A problem about security or privacy is never published."],
+  ["Statuses", "Under review, Planned, Building, Live and Not planned. Not planned always says why, and Live links to its entry in What's new."],
+  ["Add yours", "Write to me from the <a href=\"/contact/\">contact page</a>. Your message stays private, under You, then Messages, and shows the post if I publish one."]
+], "", "contact-and-suggestions") }}
+</div>
+<script type="module" src="/assets/js/pages/board-page.js?v={{ cssVersion }}"></script>

@@ -310,6 +310,10 @@ const sections = [
              needs no account (components/social.css keeps it shown
              signed out). */
           { label: "Messages", href: "/you/messages/", pageBreak: ACCOUNTS, keywords: "messages contact replies reply sent feedback thread" },
+          /* The board (release 47, plans/boards.md): Ideas and problems,
+             under You (owner, 15 November 2026), after Messages, in both
+             builds: anyone may read it. */
+          { label: "Ideas and problems", href: "/board/", keywords: "ideas problems board feature requests bugs suggestions planned building live things to type status" },
           { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           /* Highlights and notes (the owner's answer 9 of 7 November 2026:

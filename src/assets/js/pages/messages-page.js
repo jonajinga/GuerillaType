@@ -22,6 +22,7 @@
 import * as msgs from "../messages/api.js";
 import { TOPICS, SENDER_STATUS, shownFields } from "../messages/fields.js";
 import { entryBox, fieldsBox } from "../messages/view.js";
+import { STATUSES } from "../board/fields.js";
 import { confirmModal } from "../util/modal.js";
 import { icon } from "../util/icons.js";
 
@@ -49,6 +50,7 @@ function mount() {
   const meta = $("msg-meta"), entries = $("msg-entries"), answerForm = $("msg-answer"), answerText = $("msg-answer-text");
   const left = $("msg-left"), ended = $("msg-ended"), threadStatus = $("msg-status");
   const more = $("msg-more"), copyBtn = $("msg-copy"), deleteBtn = $("msg-delete");
+  const published = $("msg-published"), publishedLink = $("msg-published-link"), publishedStatus = $("msg-published-status");
 
   /* More, beside the title while a thread is open. */
   const moreBtn = document.createElement("button");
@@ -157,6 +159,17 @@ function mount() {
     for (const p of m.posts || []) {
       entries.append(entryBox(`${p.by === "owner" ? "Reply" : "Your answer"}, ${msgs.dateText(p.at)}`, p.body, p.by === "owner"));
     }
+    /* The board (release 47): the post made from this message, with its
+       status, and every change since, newest first. An older account
+       service sends no `post`, and nothing shows. */
+    published.hidden = !m.post;
+    if (m.post) {
+      publishedLink.href = `/board/${encodeURIComponent(m.post.n)}/`;
+      publishedLink.textContent = m.post.title;
+      publishedStatus.textContent = STATUSES[m.post.status] || "";
+      const changes = (m.post.updates || []).map((u) => `${msgs.dateText(u.at)}: ${u.body || `${STATUSES[u.status] || ""}.`}`);
+      if (changes.length) entries.append(entryBox("Changes on the board", changes.join("\n"), true));
+    }
     const open = m.status !== "closed" && m.left > 0;
     answerForm.hidden = !open;
     left.textContent = `A thread holds six messages. ${m.left === 1 ? "One is" : `${m.left} are`} left.`;
@@ -176,6 +189,7 @@ function mount() {
     moreBtn.hidden = false;
     entries.textContent = "";
     meta.textContent = "";
+    published.hidden = true;
     answerForm.hidden = true;
     ended.hidden = true;
     sayThread("");
