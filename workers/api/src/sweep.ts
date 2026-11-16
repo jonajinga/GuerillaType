@@ -9,6 +9,7 @@ import { sweepMisses } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
 import { sweepRuns } from "./lb/improved.js";
+import { sweepHourRuns } from "./lb/hour.js";
 import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import type { Env } from "./env.js";
 
@@ -44,7 +45,8 @@ import type { Env } from "./env.js";
      record that a week's pairing ran, after eight (social/rival.ts),
      which also pairs rivals in the first run of each UTC week;
    - Most improved's runs (release 54), once their week is older than
-     the four weeks before this one (lb/improved.ts);
+     the four weeks before this one (lb/improved.ts), and the weekly
+     hour's runs (release 63) the same (lb/hour.ts);
    - a week's places on the weekly leagues' boards, once the week after
      it has ended, and the record that a week was placed, after eight
      weeks (lb/leagues.ts), which also moves and places the leagues in
@@ -188,6 +190,8 @@ export async function runSweep(env: Env): Promise<void> {
      four weeks before this one, when no board can use it. */
   const runsAt = Date.now();
   await inRounds(() => sweepRuns(env, runsAt, BATCH));
+  /* The weekly hour (release 63): the same horizon. */
+  await inRounds(() => sweepHourRuns(env, runsAt, BATCH));
   /* Weekly leagues (release 55): in the first sweep of each UTC week,
      last week's moves and this week's boards, while last week's runs
      are still kept above; every hour, old places. The week is claimed

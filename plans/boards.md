@@ -790,6 +790,29 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /shared-achievements answers 404 and the section stays hidden; a duel's result says nothing more. An older site sends the chapter alone, and the Worker keeps what it had.
 - **Calm.** The section and the line on a duel's result show only signed in, out of the calm gate's reach. With accounts on, the guide, the privacy page, the inbox help and 62's entry on What's new may rise by exactly what their new sentences measure.
 
+## Release 63, a weekly typing hour (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board (releases 63 to 70; TODO.md, tier 10), answered 15 November 2026: every recommendation. Recorded here on 16 November 2026 from the board's note q63; the board has no comment of the owner's. Decided on the board: each week everyone types the same text within one hour, and the results appear when the hour closes. The text is fixed by the server. Anyone can type it; an account is needed to rank. A run counts only inside the hour, and the board publishes only after it closes. Compete shows the countdown, and the board after the hour. During the hour the card holds one button, "Type the hour's text".
+
+- **63.1, A.** Every Sunday at 16:00 UTC, shown in each person's own time: one time to remember (not three times in turn). This settles the plan's open decision.
+- **63.2, A.** One counted run in the hour, because everyone types the same text and a second try would be rehearsed (not the best of three).
+- **63.3, A.** A timed 60 seconds on the hour's text, so it compares with Ranked 60s (not one passage typed to its end).
+- **63.4, A.** The top ten and your own place. The number who typed is shown only at 10 or more, so a small first hour shows only your result (not the whole board).
+
+As built (16 November 2026, on `task/63-typing-hour`), where the board did not decide:
+
+- **Where it lives.** A row, Weekly hour, under Compete after Most improved, opens /weekly-hour/ (accounts on only, like every Compete page: the build without accounts has no page, row or word of it). The row's value counts down, "Opens in 2 d 4 h" or "Open now", from the clock alone, for everyone, and asks the service nothing. The drawing put the countdown in a card on Compete itself; Compete's page stays a list of rows (plans/quiet.md, N3), and the card is the first thing on the hour's page. The owner may want the card on Compete instead.
+- **The card.** Before the hour: "Next hour", the time left ("2 d 4 h 12 min") and "Opens Sunday, November 22, at 5:00 PM, your time." During it: "Open now", the time left, "Closes at 6:00 PM, your time. Start your run by 5:58 PM.", and one button, Type the hour's text. Signed in, it starts the one ranked run (/practice/?ranked=hour); signed out, or once that run has started, it opens the same text unranked (/practice/?mode=time&duration=60&hour=1), under the person's own settings, with no personal best. One line on the card says anyone can type it and only a run from an account is ranked. The page asks again when the hour opens or closes, by the service's clock.
+- **The text, fixed by the server.** 60 seconds of the ranked English words, as Ranked 60s (engine/ranked.js, board "hour", which is in no list of boards), shuffled by a seed that is an HMAC of the ISO week under the service's secret, so nobody can work it out or practice it before the hour opens. GET /lb/hour gives the seed to anyone only while the hour is open; every ticket of the hour carries the same seed.
+- **One run, inside the hour.** A person's first ticket of the hour is their one start, whether or not they submit it: it writes their row (hour_runs, migration 0035, also made on first use), and a second ticket is refused ("You have already started this hour's ranked run..."). A ticket is given from the open until two minutes before the close, so a minute's run and its Submit fit; a run is accepted only before the close, and one sent after is refused before its ticket is spent. The account must be a day old, as for every ranked run. Submit stays an explicit act.
+- **Nothing published before the close.** The hour's runs are kept apart from lb_entries, so no leaderboard, place, spread, proof, report, Most improved or rating reaches them, and the card of a submitted run says "Your run is in", with the server's speed and no place. GET /lb/hour shows the latest hour that has closed, until the next one closes: the top ten by speed (ties to the earlier run), with the people you blocked hidden and places kept, and how many typed it, both only at 10 or more; your own speed, accuracy and place, to you alone, the place only when the list is shown. Under 10: "Fewer than 10 people typed it, so there is no list." No keystroke log is kept, so the board has no Watch.
+- **Keeping.** A row is kept through its week and the four after it, then the hourly sweep deletes it. Remove my entries deletes your rows, but the row of an hour that has not closed keeps its start, its numbers cleared, so removing is not a second try; deleting the account deletes everything. The guide's Weekly hour section and the privacy page's paragraph say so (accounts on).
+- **An older service** answers 404: "The weekly hour is not ready yet. Try again later.", and nothing else shows.
+
+### Calm for release 63
+
+New: /weekly-hour/ (accounts on), with its ceiling from its first measure; calm meets it with the service unreachable, so it measures the title, the information button and one line. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Weekly hour row and its value (accounts on; menu cap 58 to 59 in menu-coverage), /guide/ by its Weekly hour section, /privacy/ by its paragraph and two sentences, and 63's entry on What's new (accounts on).
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -849,3 +872,11 @@ Under the owner's rule, to what 62's own content measures, accounts on: the guid
 ## Calm raises for release 55 (16 November 2026)
 
 Under the owner's rule, to what 55's own content measures, accounts on: the Weekly leagues row on Compete's page (25 to 27 words and 14 to 15 first-screen controls at 390; 28 to 30 and 13 to 14 at 1440) and 55's entry on What's new (39.4 to 40 screens at 390, 27.2 to 27.6 at 1440). /leagues/ gets its ceilings from its first measure. The guide and the privacy page stayed under their ceilings. Compete's panel now holds 8 rows, its most.
+
+### Release 63 at its merge (16 November 2026): no menu row
+
+Compete's panel holds 8 rows, its most under the quiet standard, once Weekly leagues (55) is in it, so Weekly hour has no row in the menu. Signed in, Compete's page draws one group of its own after the list, "This week's hour", with one row to /weekly-hour/ and its countdown from the clock alone (lb/hour-row.js), as Your rival is drawn (60). The guide's Weekly hour section links the page for everyone. The owner may prefer another order of Compete's rows; that belongs with "leaderboards easy to browse" in TODO.md.
+
+## Calm raises for release 63 (16 November 2026)
+
+Under the owner's rule, to what 63's own content measures, accounts on: the guide's Weekly hour section (116.4 to 116.7 screens at 390, 91.5 to 91.8 at 1440) and 63's entry on What's new (40 to 40.4 and 27.6 to 27.9). /weekly-hour/ gets its ceilings from its first measure. Compete's page is unchanged signed out, since the hour's group is drawn only signed in; the privacy page stayed under its ceiling.

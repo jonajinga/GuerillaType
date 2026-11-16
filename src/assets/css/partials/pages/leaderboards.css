@@ -127,3 +127,17 @@
    column, and a grouped list whose row is the run, a link. */
 .ranked{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto;font-family:var(--font-sans)}
 .ranked__run,.ranked__run:hover,.ranked__run:visited{color:inherit;text-decoration:none}
+
+/* The weekly hour (/weekly-hour/, src/weekly-hour.njk; release 63): the
+   section pages' column, a card that counts down to the hour or holds
+   its one button, and the last hour's board as a grouped list. */
+.hour{--page-col:34rem}
+.hour-card{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-4) 0 var(--space-5)}
+.hour-card[hidden]{display:none}
+.hour-card:hover{transform:none}
+.hour-card p{margin:0;max-width:none}
+.hour-card__label{font-size:var(--fs-200);color:var(--fg-2)}
+.hour-card__big{font-size:2rem;font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums}
+.hour-card__line{font-size:var(--fs-300);color:var(--fg-1)}
+.hour-card__note{font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.hour-card__action{margin-top:var(--space-2)}

@@ -278,7 +278,7 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** Runs count only inside the hour, and the board publishes only after it closes.
 
-**Open decision.** The day and hour, or a rotation.
+**Decided** (the tier 10 board, 15 November 2026): every Sunday from 16:00 to 17:00 UTC, shown in each person's own time; one counted run; a timed 60 seconds; the top ten and your own place, with the count only at 10 or more. Built 16 November 2026 (plans/boards.md, "Release 63").
 
 #### 64. A site-wide book (L)
 

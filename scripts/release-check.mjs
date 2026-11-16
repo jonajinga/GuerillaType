@@ -157,10 +157,13 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    62);
    leagues holds that the build without accounts has no page, row or
    word of them, and drives the page with accounts against a stand-in
-   service (release 55). */
+   service (release 55);
+   typing-hour holds that the build without accounts has no page, row
+   or word of the weekly hour, and drives the page, the Compete row and
+   the hour's runs with accounts against a stand-in service (release 63). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
