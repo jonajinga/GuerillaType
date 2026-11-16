@@ -693,3 +693,7 @@ Under the owner's rule: How the board works gains its Votes part (48's board ans
 ## Calm raises for release 49 (16 November 2026)
 
 Under the owner's rule, to what 49's own content measures: the line "The roadmap shows what comes next." with its link, in the lede of the board and of What's new (one link each), and 49's entry on What's new. /roadmap/ gets its ceilings from its first measure.
+
+## Calm raises for release 54 (16 November 2026)
+
+Under the owner's rule, to what 54's own content measures, accounts on: the Most improved row on Compete's page (23 to 25 words and 13 to 14 first-screen controls at 390; 26 to 28 and 12 to 13 at 1440), the guide's Most improved section (114.5 to 114.8 screens at 390, 90.1 to 90.3 at 1440), and 54's entry on What's new (36.7 to 37.2 and 25.4 to 25.7). The privacy page's paragraph stayed under its ceiling. /most-improved/ and its Filters sheet get their ceilings from their first measure.
