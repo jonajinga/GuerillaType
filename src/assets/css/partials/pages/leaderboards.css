@@ -141,3 +141,16 @@
 .hour-card__line{font-size:var(--fs-300);color:var(--fg-1)}
 .hour-card__note{font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 .hour-card__action{margin-top:var(--space-2)}
+
+/* Weekly leagues, a list page (owner, 16 November 2026: better
+   formatting): the list pages' column; the league's name with room
+   under it; a note as a card in the rows' fill, its text at the rows'
+   inset; a one-line note (last week's move, an empty board) at that
+   inset too; the action under it at the page's edge; Leave set apart. */
+.lb--list{--page-col:34rem}
+.lb--list .lb__head{margin-bottom:var(--space-4)}
+.wl-note{padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.wl-note p{margin:0;font-size:var(--fs-300);line-height:1.5;color:var(--fg-0)}
+.wl-line{margin:0;padding:0 var(--space-4);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
+.wl-actions{margin:var(--space-2) 0 0}
+.wl-leave{margin-top:var(--space-6)}

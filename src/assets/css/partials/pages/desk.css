@@ -7,8 +7,10 @@
    screen at a time by the root's data-screen, with the places as a row
    at the top of a list, since the site's tab bar holds the foot.
    D.7 A: the site's own 16 px text and rows at least 44 px tall. The
-   owner's note: chips are one line (.seg) that scrolls sideways inside
-   itself; the page never does. */
+   owner's note: chips are one line. Then (owner, 16 November 2026: "I
+   don't like the way those chips are presented"): a choice fills the
+   list's width in equal parts and never scrolls, and Kind is a row of
+   its own under it, as a selector. */
 .desk-page{--desk-places:12rem;--desk-list:27rem;width:100%;font-size:var(--fs-300)}
 .desk-page [hidden]{display:none !important}
 .desk-head{margin-bottom:var(--space-4)}
@@ -33,13 +35,13 @@
 /* A list's title, and its chips: one line, scrolling inside itself. */
 .desk-pane-title{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:var(--space-3) 0;font-size:var(--fs-500)}
 .desk-pane-title__link{font-size:var(--fs-200);font-weight:var(--fw-regular)}
-.desk-chiprow{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);min-width:0;max-width:100%;margin:0 0 var(--space-3);overflow-x:auto;scrollbar-width:none}
-.desk-chiprow::-webkit-scrollbar{display:none}
-.desk-chips{flex:0 0 auto;max-width:none;overflow:visible}
-.desk-chips .seg__opt{gap:.4rem}
+.desk-chiprow{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);min-width:0;margin:0 0 var(--space-3)}
+.desk-chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;overflow:hidden}
+.desk-chips .seg__opt{min-width:0;justify-content:center;gap:.35rem;padding-inline:.4rem;white-space:nowrap}
 .desk-chip__n{color:var(--fg-2);font-variant-numeric:tabular-nums}
 .desk-chip__n:empty{display:none}
-.desk-kind{flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap}
+.desk-kind{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap}
+.desk-kind::after{content:"";width:.45em;height:.45em;margin-left:.15rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-.15em) rotate(45deg)}
 
 /* A row: a leading figure or a dot, the title and a line under it, and
    the status and age at the end. 44 px at the least. */
@@ -55,9 +57,9 @@
 .desk-row--new .desk-row__dot{background:var(--fg-0);border-color:var(--fg-0)}
 .desk-row__lead{min-width:3.25rem;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;font-size:var(--fs-300);white-space:nowrap}
 .desk-row__main{display:grid;gap:2px;min-width:0}
-.desk-row__title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-row__title{overflow-wrap:anywhere}
 .desk-row--new .desk-row__title{font-weight:var(--fw-semibold)}
-.desk-row__sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-row__sub{overflow-wrap:anywhere;color:var(--fg-2);font-size:var(--fs-200)}
 .desk-row__end{display:flex;align-items:center;gap:var(--space-2)}
 .desk-row__age{color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums;white-space:nowrap}
 .desk-pill{padding:1px var(--space-2);border:1px solid var(--rule);font-size:var(--fs-200);white-space:nowrap}
@@ -148,7 +150,8 @@
   .desk-cols{grid-template-columns:var(--desk-places) var(--desk-list) minmax(0,1fr);gap:0;align-items:start;border-top:1px solid var(--rule-soft)}
   .desk-places{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));flex-direction:column;gap:0;border-bottom:0;padding:var(--space-2) var(--space-3) 0 0}
   .desk-place{border-bottom:0;padding:0 var(--space-3);border-radius:var(--radius)}
-  .desk-place[aria-current]{background:var(--bg-1);box-shadow:inset 3px 0 0 var(--fg-0)}
+  .desk-place[aria-current]{background:var(--bg-1)}
+  .desk-place:hover{color:var(--fg-0);background:var(--bg-1)}
   .desk-list-pane{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));max-height:calc(100vh - var(--header-h, 58px) - var(--space-5));overflow-y:auto;overscroll-behavior:contain;padding:0 var(--space-3);border-left:1px solid var(--rule-soft);border-right:1px solid var(--rule-soft);scrollbar-width:thin}
   .desk-item-pane{padding:var(--space-3) 0 0 var(--space-5)}
   .desk-back{display:none}
