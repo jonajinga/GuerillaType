@@ -1,0 +1,119 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Desk",
+  description: "The owner's desk.",
+  pageSlug: "desk",
+  permalink: "/desk/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- The owner's desk (release 46; plans/boards.md, 46.5 A): the messages
+    sent from the contact page, newest first, with filters by topic and
+    status; a message opens in place (#<id>) to read, reply, close,
+    delete, and for a review or a note whose sender allowed it, publish.
+    Never linked, never in the sitemap, marked noindex. The page itself
+    holds nothing: the account service answers its questions only for
+    the account in OWNER_ACCOUNT (messages/routes.ts), and 404 to anyone
+    else. Signed out, it offers the account service's own sign-in, since
+    the live site may be built without accounts. Wired by
+    pages/desk-page.js. -#}
+<div class="you-page desk-page" data-desk data-messages-api="{{ site.accounts.api }}">
+  <header class="page-title">
+    <a class="page-title__back" id="desk-back" href="#" hidden>{% inlineSvg "chevron-left" %}<span>Desk</span></a>
+    <h1 class="page-title__heading" id="desk-title" tabindex="-1">Desk</h1>
+    <div class="page-title__actions">
+      <button type="button" class="btn btn--icon" id="desk-more-open" aria-label="More: close, delete" aria-haspopup="dialog" data-opens="desk-more" hidden>{% inlineSvg "ellipsis" %}</button>
+    </div>
+  </header>
+
+  {#- Signed out: the account service's sign-in, back here after. -#}
+  <section class="desk-section" id="desk-out" hidden>
+    <div class="glist">
+      <div class="glist__group">
+        <div class="glist__rows">
+          <a class="glist__row" data-desk-signin="google" href="#"><span class="glist__label">Sign in with Google</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          <a class="glist__row" data-desk-signin="github" href="#"><span class="glist__label">Sign in with GitHub</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {#- Signed in with another account: its number, for OWNER_ACCOUNT. -#}
+  <p class="desk-line desk-section" id="desk-other" hidden></p>
+
+  <section class="desk-section" id="desk-list-view" hidden>
+    <button type="button" class="btn desk-filters" aria-haspopup="dialog" data-opens="desk-filter">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
+    <p class="desk-line" id="desk-showing"></p>
+    <div class="glist">
+      <div class="glist__group">
+        <ul class="glist__rows" id="desk-list" aria-labelledby="desk-title"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="desk-section msg-thread" id="desk-thread" hidden>
+    <p class="msg-thread__meta" id="desk-meta"></p>
+    <div class="msg-thread__entries" id="desk-entries"></div>
+    <div class="desk-actions" id="desk-publish-row" hidden>
+      <button type="button" class="btn btn--primary" id="desk-publish"></button>
+    </div>
+    <p class="glist__footnote" id="desk-publish-note" hidden></p>
+    <form class="msg-thread__answer" id="desk-reply" novalidate hidden>
+      <div class="field">
+        <label for="desk-reply-text">Your reply</label>
+        <textarea id="desk-reply-text" rows="5" maxlength="4000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn--primary">Send reply</button>
+      <p class="glist__footnote" id="desk-left"></p>
+    </form>
+  </section>
+
+  <p class="glist__footnote" id="desk-status" role="status" tabindex="-1"></p>
+
+  <dialog class="dialog" id="desk-filter" aria-labelledby="desk-filter-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-filter-title">Filters</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <section class="glist__group" aria-labelledby="desk-filter-status">
+          <h3 class="glist__title" id="desk-filter-status">Status</h3>
+          <div class="glist__rows">
+            {%- for s in [["active", "Open and answered"], ["open", "Open"], ["answered", "Answered"], ["closed", "Closed"], ["all", "Every status"]] %}
+            <label class="glist__row"><span class="glist__label">{{ s[1] }}</span><input type="radio" name="desk-status" value="{{ s[0] }}"{% if loop.first %} checked{% endif %}></label>
+            {%- endfor %}
+          </div>
+        </section>
+        <section class="glist__group" aria-labelledby="desk-filter-topic">
+          <h3 class="glist__title" id="desk-filter-topic">Kind</h3>
+          <div class="glist__rows">
+            {%- for t in [["all", "Every kind"], ["problem", "Problems"], ["idea", "Ideas"], ["test", "Test feedback"], ["type", "Something to type"], ["game", "Game ideas"], ["review", "Reviews"], ["thanks", "Thanks"], ["question", "Questions"], ["other", "Other messages"]] %}
+            <label class="glist__row"><span class="glist__label">{{ t[1] }}</span><input type="radio" name="desk-topic" value="{{ t[0] }}"{% if loop.first %} checked{% endif %}></label>
+            {%- endfor %}
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="desk-more" aria-labelledby="desk-more-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-more-title">More</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="desk-close"><span class="glist__label">Close the thread</span></button>
+          <button type="button" class="glist__row" id="desk-delete"><span class="glist__label">Delete</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</div>
+<script type="module" src="/assets/js/pages/desk-page.js?v={{ cssVersion }}"></script>

@@ -36,6 +36,7 @@ import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, boo
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
@@ -376,6 +377,14 @@ let mascotRun = null;
    stretch screen. */
 import { countRun } from "../engine/breaks.js";
 import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
+/* Pinned (release 43): Pin in More, the row at the top of Options and
+   of the phone's sheet, and Recent (pins-ui.js, pins.js). */
+import { mountPracticePins } from "../pins-ui.js";
+import { noteStarted } from "../pins.js";
+/* Shared test links (release 45): Share this test on the card, and the
+   line above the text when a test link is opened (pages/test-link.js,
+   engine/shared-test.js). */
+import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTestLink } from "./test-link.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -1598,15 +1607,18 @@ async function buildText() {
          another (the fallback below picks one). */
       if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
     } else if (params.get("collection")) {
-      const { getCollection, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
+      /* The older address, a collection's quotes in turn (before release
+         44, Type collection opened it; an address kept from then still
+         works). Type in order now goes from entry to entry instead
+         (collectionStep, below). */
+      const { collectionQuoteIds, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
       const collId = params.get("collection");
       // Activate the collection if it's not already active.
       const cur = (function(){ try { return JSON.parse(localStorage.getItem("tt:active-collection") || "null"); } catch { return null; } })();
       if (cur !== collId) setActiveCollection(collId);
-      const c = getCollection(collId);
       /* Only the quotes still on the site: one taken off since it was
          added is passed over (the quotes page lets it go). */
-      const live = c ? c.ids.filter((id) => all.some((x) => x.id === id)) : [];
+      const live = collectionQuoteIds(collId).filter((id) => all.some((x) => x.id === id));
       if (live.length) {
         const idx = getActiveIndex();
         const qid = live[idx % live.length];
@@ -2923,7 +2935,7 @@ function startEngine(target) {
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); },
+    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -3259,6 +3271,8 @@ function quietAids() {
 }
 
 function handleFinish(result) {
+  flushStarted();
+  testLinkRunEnded();
   roundRun(result);
   quietAids();
   stopFlash();
@@ -4952,6 +4966,8 @@ function renderResults(r) {
     /* Edit, on the card: sliders-horizontal. */
     /* Send to a friend (release 35): send. */
     send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
+    /* Share this test (release 45): link. */
+    link: icon(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
     sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
   };
   /* One badge (the owner's decision of 1 November 2026): a new best for
@@ -5029,6 +5045,30 @@ function renderResults(r) {
      only bring back the same text (a lesson that sets its text, a text
      of your own in one part), the first action is Repeat itself. */
   const repeatAttrs = `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"`;
+  /* Where a run typed from a collection goes next (release 44): the
+     address names the collection (in=<its id>, or "shared" for a shared
+     link not saved, kept for this tab by the shared page) and the place
+     (ci=). Only while this run typed that very entry: after Previous
+     quote or a fresh draw, the card offers what it always did. */
+  function collectionStep() {
+    const coll = params.get("in");
+    if (!coll) return null;
+    const at = Number(params.get("ci"));
+    let entries = [], back = "/you/collections/";
+    if (coll === "shared") {
+      const playing = readPlaying();
+      if (!playing) return null;
+      entries = playing.entries;
+      back = playing.back;
+    } else {
+      entries = entriesOf((getActive().collections || []).find((c) => c && c.id === coll));
+    }
+    const here = entries[at];
+    const typed = state.mode === "quote" ? resultQuoteId() : state.mode === "idiom" ? params.get("iid") : params.get("pid");
+    if (!here || here.kind !== state.mode || here.id !== typed) return null;
+    return nextInCollection(entries, coll, at, back);
+  }
+
   function nextAction() {
     const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
     const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
@@ -5042,6 +5082,12 @@ function renderResults(r) {
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
     /* Training (the letters mode; release 24): the next lesson at once. */
     if (state.mode === "letters") return fresh("Next lesson", "The next training lesson, with the focus letter in every word.");
+    /* Typed from a collection (Type in order; release 44): the next entry
+       in it, whatever its kind, and after the last, the collection. */
+    const inColl = collectionStep();
+    if (inColl) return inColl.last
+      ? link("Back to the collection", inColl.href, "That was the last one in this collection.")
+      : link("Next in the collection", inColl.href, "Type the next one in this collection.");
     if (state.mode === "quote") {
       /* Next quote goes on through the quotes of this visit after a
          Previous quote, as the one in More does (ttQuoteStep), and past
@@ -5077,6 +5123,13 @@ function renderResults(r) {
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
   const shareBtn = r.failed ? "" : menuItem(ICONS.share, "Share", "button", `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"`);
+  /* Share this test (release 45, plans/boards.md): under Share, a link
+     to the test as it is set up, not to the run (pages/test-link.js).
+     For a test of your own text or word list it is there and says why
+     it cannot; for anything a link cannot set up (a lesson, a book, a
+     ranked run, zen) it is not there. */
+  const testOffer = (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
+  const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
   /* Send to a friend ("beat my run", release 35, R9): signed in, in a
      build with accounts, for a run of a public text. It stays hidden
      until the run's link is built and found to be one (revealSendRun). */
@@ -5169,6 +5222,7 @@ function renderResults(r) {
       <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
       <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
         ${shareBtn}
+        ${shareTestBtn}
         ${sendBtn}
         ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
         ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
@@ -5311,6 +5365,14 @@ function renderResults(r) {
      the fragment-bearing one a promise later. A failed run has no
      button, and wireResultShare(null) only clears the previous run's
      local card. */
+  const shareTest = document.getElementById("tt-share-test");
+  /* Share this test (release 45): its sheet gives focus back to More as
+     it closes; a test of your own text opens none, and focus goes back
+     to More at once, since the menu that held the row has closed. */
+  if (shareTest) shareTest.addEventListener("click", () => {
+    const more = document.getElementById("tt-card-more");
+    shareThisTest(pinTarget(), more).then((ok) => { if (!ok && more && more.isConnected) more.focus({ preventScroll: true }); });
+  });
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs }).then(() => {
     /* A run that may be kept for a short link is a run of a public text,
        the one kind a friend can be sent (lib/og/short-run.js). */
@@ -6275,8 +6337,48 @@ function addressFor() {
   if (mods) q.set("mods", mods);
   return `${location.pathname}?${q.toString()}${location.hash}`;
 }
+/* What Pin keeps, and what Recent records (release 43, engine/pins.js):
+   the address of what this page is typing and its name. A test the
+   bar describes is its address as addressFor() writes it, with its
+   word list named; anything else (a lesson, a drill, a challenge, a
+   book at its page, a ranked run, dictation, endurance, a text of your
+   own) is the address it was opened with, which already says all of
+   it. A duel is one run between two people, and is not kept. */
+function pinTarget() {
+  if (duelParam) return null;
+  const special = params.get("dictation") === "1" || params.get("endurance") === "1";
+  const plain = plainTest() && !special;
+  /* The practice page's address, from the home page too, so a test
+     pinned on either is one pin. */
+  const url = "/practice/" + (plain ? "?" + addressFor().split("#")[0].split("?")[1] : location.search);
+  let label = testLabel();
+  /* A drill is named by its id, which is its name in words. */
+  if (state.drillId && !state.lessonId) label = `Drill: ${String(state.drillId).replace(/-/g, " ")}`;
+  if (plain && WORD_STREAM_MODES.has(barMode())) {
+    const sel = document.getElementById("tt-wordlist");
+    const name = sel && sel.value === state.language && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.trim() : "";
+    if (name) label += `, ${name}`;
+  }
+  if (rankedParam) label = `Ranked: ${label}`;
+  else if (params.get("dictation") === "1") label = `Dictation: ${label}`;
+  else if (params.get("endurance") === "1") label = `Endurance: ${label}`;
+  return { url, label };
+}
+/* Recent is written when the run ends, or the page moves on to another
+   test or away, never on the key that begins it: writing it reads the
+   profile, which is too slow for that key. */
+let startedPending = false;
+function flushStarted() {
+  if (!startedPending) return;
+  startedPending = false;
+  try { noteStarted(pinTarget()); } catch {}
+}
+window.addEventListener("pagehide", flushStarted);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushStarted(); });
 /* Put the current test in the address, and nothing left over. */
 function rewriteAddress() {
+  /* A choice: a test link's line goes with the link (pages/test-link.js). */
+  syncTestLink({ choice: true });
   [...params.keys()].forEach((k) => params.delete(k));
   try { history.replaceState(history.state, "", addressFor()); } catch {}
   new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
@@ -6327,6 +6429,7 @@ function syncModeBar() {
 /* A choice from the bar or the sheet. `change` holds what changed:
    mode, duration, words, quote or language. */
 async function applyChoice(change, { viaKeyboard = false } = {}) {
+  flushStarted();
   const keep = viaKeyboard ? document.activeElement : null;
   // Whatever the page was showing, it is now a plain test.
   activeChallenge = null;
@@ -6570,6 +6673,8 @@ if (sheet) {
   });
 }
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
+try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
+try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
 
 /* ── More (decision 17) ────────────────────────────────────────────
    A menu button: Enter, Space or Down opens it on the first item, Up
@@ -7008,6 +7113,10 @@ async function openMods(opener, viaKeyboard = false) {
 modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail === 0));
 
 async function boot() {
+  flushStarted();
+  /* A test link's line goes once its run is over (pages/test-link.js). */
+  syncTestLink();
+  params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
   if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }

@@ -376,7 +376,7 @@ console.log("\nF. During a run");
   await p.tap("#tt-more");
   await p.waitForTimeout(250);
   const r = await p.evaluate(() => ({ open: !document.getElementById("tt-more-menu").hidden, labels: [...document.querySelectorAll("#tt-more-menu .more-menu__item")].filter((i) => i.getClientRects().length).map((i) => i.textContent.trim()), running: window.__tt.running, paused: !!window.__tt._pauseAt }));
-  chk(r.open && r.labels.join(", ") === "Pause, End test, Auto-advance, Tape, Settings, Search, Guide, Send feedback", "F. More opens during a run, with the same rows (Search too, on a phone)", JSON.stringify(r.labels));
+  chk(r.open && r.labels.join(", ") === "Pause, End test, Auto-advance, Tape, Pin, Settings, Search, Guide, Send feedback", "F. More opens during a run, with the same rows (Search too, on a phone)", JSON.stringify(r.labels));
   chk(r.running && !r.paused, "F. and opening it neither pauses nor ends the run", JSON.stringify(r));
   await ctx.close();
 }

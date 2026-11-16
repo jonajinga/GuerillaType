@@ -356,10 +356,10 @@ const MUST = [
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */
-  ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed.", "on"],
+  ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, a pin is an address on this site and the name the page gives it, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed.", "on"],
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
-  ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your quote collections, your notes, your word lists, and your texts and their titles.", "on"],
+  ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles.", "on"],
   ["/privacy/", "or from their public profile or a run of theirs that you watch: there is no search and no list of anyone's handles to browse.", "on"],
   ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
@@ -474,7 +474,10 @@ const MUST = [
   ["/privacy/", "Nobody else can see them."],
   ["/privacy/", "The Mastodon server you share to, if you gave one."],
   ["/privacy/", "Wikipedia sees this site's request, not your address"],
-  ["/guide/", "It sends through Web3Forms, with no signup and no captcha"],
+  /* Release 46: the form sends to this site, which keeps the message. */
+  ["/guide/", "Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Messages."],
+  ["/privacy/", "No IP address and nothing about your browser is kept with it."],
+  ["/privacy/", "When a message arrives, the service tells me its topic and its reference, never its words."],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);

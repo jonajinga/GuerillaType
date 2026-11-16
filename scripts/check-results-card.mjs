@@ -11,7 +11,8 @@
         More, all inside the window and none under the sticky header
         or the practice bar, with no scrolling of our own. A run that
         went well has no words above the numbers. More is a menu that
-        holds Share, Details and Edit this card, each row 44 px or
+        holds Share, Share this test (release 45, for a test a link can
+        set up), Details and Edit this card, each row 44 px or
         more; Escape closes it, back on More. The chart's tick text is
         drawn at 12 px or more, and no button on the card has a
         tooltip.
@@ -166,7 +167,7 @@ for (const size of [
       return { role: m.getAttribute("role"), expanded: document.getElementById("tt-card-more").getAttribute("aria-expanded"), rows: rows.map((i) => `${i.id}:${i.textContent.trim()}`), roles: rows.every((i) => i.getAttribute("role") === "menuitem"),
         minH: Math.min(...rows.map((i) => i.getBoundingClientRect().height)), inside: r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5, focus: document.activeElement && document.activeElement.id, edit: document.getElementById("tt-card-edit").getAttribute("href") };
     });
-    chk(menu.role === "menu" && menu.expanded === "true" && menu.roles && JSON.stringify(menu.rows) === JSON.stringify(["tt-share:Share", "tt-card-details:Details", "tt-card-edit:Edit this card"]), `A. ${size.name}: More is a menu that holds Share, Details and Edit this card`, JSON.stringify(menu));
+    chk(menu.role === "menu" && menu.expanded === "true" && menu.roles && JSON.stringify(menu.rows) === JSON.stringify(["tt-share:Share", "tt-share-test:Share this test", "tt-card-details:Details", "tt-card-edit:Edit this card"]), `A. ${size.name}: More is a menu that holds Share, Share this test, Details and Edit this card`, JSON.stringify(menu));
     chk(menu.minH >= 44 && menu.inside && menu.focus === "tt-share" && menu.edit === "/settings/#results-card", `A. ${size.name}: its rows are 44 px or more, inside the window, with focus on the first`, JSON.stringify(menu));
     await p.keyboard.press("Escape");
     const shut = await p.evaluate(() => ({ hidden: document.getElementById("tt-card-menu").hidden, focus: document.activeElement && document.activeElement.id, card: !document.getElementById("tt-results").hidden }));

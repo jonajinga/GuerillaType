@@ -4,6 +4,7 @@ import { NOTICE_TTL_DAYS } from "./social/inbox.js";
 import { RECORD_FROM_HOUR, recordPlaces, sweepPlaceDays } from "./lb/history.js";
 import { FEED_TTL_DAYS } from "./social/feed.js";
 import { weekTimeCutoff } from "./social/groups.js";
+import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
 import type { Env } from "./env.js";
 
@@ -31,6 +32,10 @@ import type { Env } from "./env.js";
      two weeks after its week began (social/feed.ts, groups.ts);
    - leaderboard tickets that were never spent, once they have expired
      (a spent ticket is deleted when it is spent, in lb/routes.ts);
+   - messages (release 46): a closed thread 180 days after it closed and
+     a signed-out sender's thread 180 days after its last visit, with
+     their replies; each day's message counts after two days, and the
+     owner's alert counts after a week (messages/routes.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -141,6 +146,15 @@ export async function runSweep(env: Env): Promise<void> {
   await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
 
+  /* Messages (release 46): a closed thread 180 days after it closed, a
+     signed-out sender's thread 180 days after its last visit, each day's
+     message counts after two days, and the owner's alert counts after a
+     week. */
+  await inRounds(() => sweepMessages(env, BATCH));
+  await env.DB.prepare(`DELETE FROM message_budget WHERE day < ?`)
+    .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
+  await env.DB.prepare(`DELETE FROM alert_budget WHERE day < ?`)
+    .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);

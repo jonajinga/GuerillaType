@@ -270,6 +270,25 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
+/* A test link, opened (release 45; typing-shell.njk, #tt-test-link): one
+   quiet line above the text, in the text's column, with Pin at its end.
+   Shown only while <html> carries data-test-link, which the head sets
+   before the first paint, so the text is drawn under it from the start
+   and never moves for it. Its words may wrap on a phone; they are set
+   in the markup, so its height is known in the first paint too. */
+.tt-test-link{display:none}
+html[data-test-link="test"] .tt-test-link,
+html[data-test-link="refused"] .tt-test-link{
+  display:flex;align-items:center;gap:var(--space-2);
+  box-sizing:border-box;width:100%;max-width:var(--tt-col, var(--typing-max-width, 1100px));margin:var(--space-2) auto 0;padding-inline:var(--tt-inset, 0px);
+}
+.tt-test-link__text{flex:1;min-width:0;margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+.tt-test-link [data-for]{display:none}
+html[data-test-link="test"] .tt-test-link [data-for="test"],
+html[data-test-link="refused"] .tt-test-link [data-for="refused"]{display:revert}
+html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex;flex:none;min-height:44px;min-width:44px}
+.tt-test-link__pin .icon{width:16px;height:16px}
+
 /* The caption: one quiet line under the text, on a phone too (the quiet
    sweep, plans/quiet.md, section 7, stream F), for what passing takes,
    where the text is from, or how far through it you are. Its parts sit

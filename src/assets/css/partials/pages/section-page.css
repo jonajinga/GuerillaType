@@ -23,3 +23,13 @@
    italics (plans/copy.md). */
 .today-page__line{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .today-page__line cite{font-style:italic}
+
+/* A shared collection (src/collections-shared.njk; release 44): the
+   site's name for the list under "A shared collection", Save and Type in
+   order, then its texts as rows that open each one. A plain line says
+   when the link holds nothing to show. */
+.shared-collection__kicker{margin:var(--space-4) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.shared-collection__kicker[hidden],.shared-collection__actions[hidden],.shared-collection__none[hidden]{display:none}
+.shared-collection__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
+.shared-collection__none{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}
+.shared-collection #shared-status:empty{display:none}

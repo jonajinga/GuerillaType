@@ -124,9 +124,9 @@ const PROFILE_AND_DATA = {
     {
       id: "presets",
       title: "Presets",
-      sub: "Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.",
+      sub: "Your presets are pins now, under You, then Pinned. Each one opens its test and puts back the settings it saved.",
       footnote: null,
-      guide: "tags-presets-and-favorites",
+      guide: "tags-pins-and-favorites",
       controls: {},
     },
     {
@@ -1861,7 +1861,7 @@ const AFTER_A_RUN = {
       title: "Result tags",
       sub: "Words you can put on a finished run from its results card, and filter your history by on the stats page. Choose up to 16 to offer.",
       footnote: null,
-      guide: "tags-presets-and-favorites",
+      guide: "tags-pins-and-favorites",
       controls: {},
     },
   ],

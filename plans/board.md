@@ -88,6 +88,8 @@ Sizes: **S** half a day, **M** a day or two, **L** several days.
 
 **Deploy order.** The live site runs with accounts off, so from this release the contact form depends on the Worker in both builds. The form keeps today's form service as its fallback until the owner has deployed the Worker and confirmed that a message reaches the desk; a later commit then removes the old service and its settings.
 
+**Built (16 November 2026, `task/46-messages`, not yet live).** As the board answered (plans/boards.md, "Release 46"); the owner's steps by hand are in TODO.md, section 00, item 46.
+
 ## 47. The board (L)
 
 **What it gives.** A public page where anyone can read the ideas, problems and requests for things to type that the owner has published, with each one's status and the owner's response.

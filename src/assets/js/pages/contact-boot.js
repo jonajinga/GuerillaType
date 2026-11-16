@@ -16,7 +16,20 @@
      arrow keys only move between the types, as a radio group should,
      so a keyboard user can look through them without being carried off;
    - a question shows the three parts of the guide most like it;
-   - the form is sent in place and the answer appears on this page. */
+   - the form is sent in place and the answer appears on this page.
+
+   Release 46 (plans/board.md and plans/boards.md, "Release 46"): the
+   message goes to the account service (messages/api.js), which keeps
+   it for its sender and the owner. The page then says Sent, gives the
+   reference, and offers Open the message and, signed out, Copy private
+   link (46.1); this browser keeps the message's key. When the service
+   cannot be reached, is not there yet or fails, the message goes to the
+   old form service instead, as before, until the owner retires it. The
+   spam challenge is Cloudflare Turnstile, loaded once a topic is
+   chosen, and only when the build has its site key (46.7). */
+
+import * as msgs from "../messages/api.js";
+import { TOPICS } from "../messages/fields.js";
 
 const form = document.getElementById("contact-form");
 if (form) {
@@ -31,6 +44,48 @@ if (form) {
   };
   const KIND_NAMES = { quote: "quote", poem: "poem", idiom: "idiom", parable: "parable", story: "short story", speech: "speech", play: "play", book: "book", drill: "drill" };
   const params = new URLSearchParams(location.search);
+
+  /* ---- The spam challenge (46.7) ----
+     Cloudflare Turnstile, drawn only for someone it is unsure of
+     ("interaction-only"). Loaded once a topic is chosen, so a visitor who
+     only looks never loads it, and only when the build has a site key. */
+  const SITE_KEY = form.dataset.turnstile || "";
+  let tsToken = "", tsWidget = null, tsLoading = null;
+  function loadChallenge() {
+    if (!SITE_KEY) return Promise.resolve();
+    if (tsLoading) return tsLoading;
+    tsLoading = new Promise((resolve) => {
+      window.gtTurnstileReady = () => {
+        try {
+          tsWidget = window.turnstile.render("#contact-challenge", {
+            sitekey: SITE_KEY,
+            appearance: "interaction-only",
+            callback: (t) => { tsToken = t; },
+            "expired-callback": () => { tsToken = ""; },
+            "error-callback": () => { tsToken = ""; },
+          });
+        } catch {}
+        resolve();
+      };
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=gtTurnstileReady";
+      s.async = true;
+      s.onerror = () => resolve();
+      document.head.append(s);
+    });
+    return tsLoading;
+  }
+  /* The token, waiting up to ten seconds for the check to finish. */
+  async function challengeToken() {
+    if (!SITE_KEY) return "";
+    await loadChallenge();
+    for (let i = 0; i < 40 && !tsToken; i++) await new Promise((r) => setTimeout(r, 250));
+    return tsToken;
+  }
+  function resetChallenge() {
+    tsToken = "";
+    try { if (tsWidget != null) window.turnstile.reset(tsWidget); } catch {}
+  }
 
   const choice = () => (form.querySelector('input[name="about"]:checked') || {}).value || "";
 
@@ -61,6 +116,7 @@ if (form) {
     if (c === "type") q.set("kind", kindSelect.value); else q.delete("kind");
     const next = q.toString();
     history.replaceState(null, "", location.pathname + (next ? "?" + next : ""));
+    if (c) loadChallenge();
   }
 
   /* ---- The choice from the address, and what can be filled in ---- */
@@ -185,21 +241,74 @@ if (form) {
     const send = form.querySelector(".contact__send");
     send.disabled = true;
     say("Sending…");
+    const c = choice();
+    const published = c === "review" || c === "thanks" ? " If you allowed it, it will appear on the site once I have read it." : "";
     try {
-      const res = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok || out.success === false) throw new Error(out.message || `HTTP ${res.status}`);
-      const c = choice();
-      form.reset();
-      for (const r of form.querySelectorAll('input[name="about"]')) r.checked = r.value === c;
-      sync();
-      say(c === "review" || c === "thanks"
-        ? "Sent. Thank you. If you allowed it, it will appear on the site once I have read it."
-        : "Sent. Thank you. If you left an email, I will reply there.", "good");
-    } catch {
-      say("It did not send. Check your connection and press Send again.", "bad");
+      let out;
+      try {
+        out = await msgs.send(c, fieldsOf(c), await challengeToken());
+      } catch (err) {
+        if (!(err instanceof msgs.MessageError) || !err.unreachable) throw err;
+        /* The account service cannot take it yet: the old form service. */
+        await sendByFormService();
+        form.reset();
+        for (const r of form.querySelectorAll('input[name="about"]')) r.checked = r.value === c;
+        sync();
+        say("Sent. Thank you." + published, "good");
+        return;
+      }
+      if (out.key) msgs.keep(out);
+      showSent(out, published);
+    } catch (err) {
+      say(err instanceof msgs.MessageError && !err.unreachable ? err.message : "It did not send. Check your connection and press Send again.", "bad");
     } finally {
       send.disabled = false;
+      resetChallenge();
     }
   });
+
+  /* The chosen topic's fields as typed: the ones in view (the rest are
+     disabled, so FormData leaves them out), by the names fields.js lists. */
+  function fieldsOf(c) {
+    const data = new FormData(form);
+    const out = {};
+    for (const name of Object.keys((TOPICS[c] || { fields: {} }).fields)) {
+      const v = data.get(name);
+      if (typeof v === "string" && v.trim()) out[name] = v;
+    }
+    return out;
+  }
+
+  async function sendByFormService() {
+    const res = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || out.success === false) throw new Error(out.message || `HTTP ${res.status}`);
+  }
+
+  /* Sent (46.1 A): the reference, where the reply will be, Open the
+     message, and, while it lives only in this browser, its private link. */
+  function showSent(out, published) {
+    const title = document.getElementById("contact-title");
+    const panel = document.getElementById("contact-sent");
+    const note = document.getElementById("contact-sent-note");
+    const copy = document.getElementById("contact-sent-copy");
+    const copied = document.getElementById("contact-sent-status");
+    form.reset();
+    form.hidden = true;
+    title.textContent = "Sent";
+    document.getElementById("contact-sent-ref").textContent =
+      `Your message is ${out.ref}. My reply will appear beside it, under You, then Messages.${published}`;
+    document.getElementById("contact-sent-open").href = `/you/messages/#${encodeURIComponent(out.id)}`;
+    note.hidden = copy.hidden = !out.key;
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(msgs.privateLink(out));
+        copied.textContent = "Copied.";
+      } catch {
+        copied.textContent = "It could not be copied. Open the message and copy its link there.";
+      }
+    };
+    panel.hidden = false;
+    title.focus({ preventScroll: false });
+  }
 }
