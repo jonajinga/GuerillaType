@@ -1258,6 +1258,16 @@ part("#training-svg", () => mountTraining({
     root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
   },
 }));
+/* People like you (release 61; stats/people-view.js): only in the build
+   with accounts, whose markup has it, so a build without accounts loads
+   none of it and asks no service. Its row's figure is your own starting
+   band. */
+if (root.querySelector("#people-svg")) {
+  part("#people-svg", async () => (await import("../stats/people-view.js" + (VQ ? "?" + VQ : ""))).mountPeople({
+    root, profile, unit: UNIT, fromZero, signal,
+    onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+  }));
+}
 root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.addEventListener("click", () => {
   sumRange = b.dataset.range;
   Analytics.statsTabSwitched({ tab: "summary", view: sumRange });

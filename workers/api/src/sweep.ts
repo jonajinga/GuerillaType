@@ -6,6 +6,7 @@ import { FEED_TTL_DAYS } from "./social/feed.js";
 import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
+import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
 import { sweepRuns } from "./lb/improved.js";
 import type { Env } from "./env.js";
@@ -169,6 +170,15 @@ export async function runSweep(env: Env): Promise<void> {
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);
+  /* Totals from synced profiles and People like you (release 61): the
+     day's answer, worked out at the first sweep of the UTC day. A
+     failure here must not stop the deletions below it; the next hour
+     tries again. */
+  try {
+    await buildProfileTotals(env);
+  } catch (e) {
+    console.error("[guerillatype-api] working out the totals from synced profiles failed; retrying next hour", e);
+  }
   /* Most improved (release 54): a run once its week is older than the
      four weeks before this one, when no board can use it. */
   const runsAt = Date.now();

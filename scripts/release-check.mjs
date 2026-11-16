@@ -148,10 +148,12 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    build without accounts has no page, row or word of it, and drives
    the page with accounts against a stand-in service (release 54);
    ghost-crowd types the daily text in each, against a stand-in daily
-   board with accounts and with no crowd without them (release 59). */
+   board with accounts and with no crowd without them (release 59);
+   people-like-you holds that the report is only in the build with
+   accounts, and draws it there from a stand-in service (release 61). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

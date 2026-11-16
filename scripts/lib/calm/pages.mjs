@@ -113,6 +113,11 @@ export const PAGES = [
   /* The Training report of release 40 (plans/boards.md, P8), opened by
      its address: a new visitor's, with no lesson yet. */
   { slug: "stats-training", url: "/stats/#training-report", builds: BOTH },
+  /* People like you, release 61 (plans/boards.md, "Release 61, people
+     like you"), opened by its address: only with accounts, where its
+     groups come from the account service, which calm never meets, so it
+     measures the page's lines, its two rows and no chart. */
+  { slug: "stats-people", url: "/stats/#people-like-you", builds: ON },
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   /* Your collections, a page of their own under You since 14 November
