@@ -1241,6 +1241,10 @@ Where the board left it open, built without asking:
 
 Under the owner's rule, to what 78's own content measures, accounts on: the guide's Notifications section (121.1 to 122 screens at 390, 95.1 to 95.8 at 1440) and 78's entry on What's new (48.6 to 49.5 and 33.2 to 33.7). Settings, the inbox and the privacy page stayed under their ceilings. Accounts off: no raise. The gate offline fails the same five checks on this machine on main itself (every page load after its server stops times out), so it is not 78's; it should be run on another machine. At the merge, the desk's notice (77) was joined to push: it is written outside putNotice, so noticeOwner calls the hook itself, and a sender's answer reads "An answer in M-...".
 
+## Calm raises for the small fixes of 16 November 2026
+
+The owner asked on 16 November 2026 for better formatting on Weekly leagues and on the desk, and said search was extremely slow. Accounts on: /leagues/ shows one more control in its first screen (8 to 9 at 1440, 9 to 10 at 390), its information button, now beside the title as on the other list pages, where before it showed only once the league had loaded; and the entry "Small fixes" on What's new (33.7 to 34 and 49.5 to 49.8 screens). Accounts off: What's new by the same entry's search line (26.8 to 27.1 and 18.6 to 18.8 screens). The desk is out of the calm gate's reach signed in; the gate desk holds its chips to one line across the list, every label whole, with no ellipsis. Search: entries made once per load, a growing query scores only the last one's matches, one search a frame, and the search page draws a group's first 50 with Show all (the gate search pins it).
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
