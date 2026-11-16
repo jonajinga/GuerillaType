@@ -949,3 +949,17 @@ Under the owner's rule, to what 65's own content measures, accounts on: the guid
 - **Release 73, Withdraw:** asks once in a sheet, with no typed word (73.5 A, as built on `task/73-progress-link`). The owner made this the one exception to the rule that anything deleted for good asks for a typed word: a progress link is only a copy of your stats, and your own stats are untouched. `typed-confirm` should list it as allowed.
 - **The menu:** the owner wants the whole menu laid out again so every option is visible (TODO.md, "The whole menu, laid out again"). A design board comes first.
 - **School features and family groups:** the board is drawn, https://claude.ai/artifact/RszFVMs6yMchyzP9ysvGio (16 November 2026), with seven questions on classes, children and accounts (S.1 to S.7) and two on family groups (70.6 and 70.7), each with a recommendation. Release 70 is built from its answers.
+
+## School features (https://claude.ai/artifact/RszFVMs6yMchyzP9ysvGio)
+
+Answered 16 November 2026 by the owner: every recommendation, S.1 A to S.7 A, and 70.6 A and 70.7 A. Release 75, classes, is built from them, and then release 70, family groups, on the same rules.
+
+- **S.1, A.** An account is for people 13 or older. Sign-in asks once, "Are you 13 or older?", and keeps only the answer, never a birth date. Younger children use the site without an account, and join a class or a family with its code. A lawyer reads this before launch.
+- **S.2, A.** Any account makes a class after ticking "I am a teacher, or another adult in charge of these pupils".
+- **S.3, A.** A pupil joins with the class code and no account; the browser gets a generated name only the teacher sees, and sends the class only the summary in S.4.
+- **S.4, A.** For each pupil, the teacher sees lessons passed, speed and accuracy now, minutes typed this week and the five weakest keys; no run, and nothing typed.
+- **S.5, A, and the owner's addition.** One piece of work at a time, shown at the top of a pupil's Practice until it is done. It may be a lesson stage, a test setup, **Training** (Learn's Training, the letters mode, release 24) or the **adaptive** mode (the adaptive drills and course, plans/adaptive-training.md). A family's maker can set the same kinds of work (owner, 16 November 2026).
+- **S.6, A.** A class is kept until the teacher closes it, or 12 months after anyone last visited it. A pupil can leave at any time, and their summary goes at once.
+- **S.7, A.** Classes sit beside Groups, in the menu the owner wants laid out again so every option is visible.
+- **70.6, A.** Family groups follow the same rules: the maker ticks "I am an adult in this household"; a member 13 or older joins with their account, a younger child by the code with no account; every member is told the maker sees their summary; anyone can leave at any time.
+- **70.7, A.** Family groups are built after classes, on the same rules.
