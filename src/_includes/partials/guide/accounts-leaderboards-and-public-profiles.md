@@ -141,3 +141,11 @@ A run that sets a personal best also counts toward the day's personal bests, by 
 A timed or word test on one of the site's lists of common words, finished without modifiers, also names the one word of that list you mistyped most. Every Monday those words make a drill, Words everyone misses, on the [Drills](/drills/) page: the 20 words people missed most the week before, in the language of your word list, each missed in 10 runs or more. The [Today](/today/) page shows the hardest word of the day, or of yesterday until a word of today has been missed in 10 runs. A language with fewer than 20 such words has no drill and no word of the day yet. Only words of the site's own lists are counted, never a word of a book, a quote or your own texts, and the word filter applies to them as it does to every list.
 
 The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row counts 10 people or more, and a list with no such row is not shown. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.
+
+### The site's book
+
+Each season I choose one book of the library, and everyone types it together, a chapter at a time. [This season's book](/site-book/), under Library, shows how much of it the site has typed, as a percent and in characters, and the chapter now open, with a button to type it.
+
+Only the open chapter counts. A run of it, finished or ended early, adds the characters you typed correctly, up to the chapter's length; a run of another book or another chapter adds nothing. When the site has typed the open chapter's characters once over, the next chapter opens, whatever the date. The page shows no figure until ten runs have counted.
+
+A run is counted through the same anonymous record as the site totals, which then names the book and the chapter and nothing more: no name, no account and nothing you typed. After a run of the book, the results card says how many characters it added, or which chapter counts now. Nothing is counted when your runs are kept out of the site totals (see the [privacy page](/privacy/#site-totals)).

@@ -68,7 +68,10 @@
         on, by exactly its row; 59 with accounts on for Most improved
         under Compete, release 54 (54.3 A), by exactly its row; 60 with accounts on for Weekly leagues under
         Compete, release 55, by exactly its row (Compete's panel then
-        holds 8, its most); and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
+        holds 8, its most); 61 with accounts on for This season's book
+        after Library's Today and Shelves, release 64 (Compete's panel
+        being full), by exactly its row, which lets Library's top group
+        hold 3 and its panel 18 with accounts on; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026,
         and What's new from release 42, plans/board.md);
         at most 8 in a section's panel (Settings, a header button, is not
@@ -191,6 +194,10 @@ const site = await imp("src/_data/site.js");
 const lessons = await imp("src/_data/lessons.js");
 const drills = await imp("src/_data/drills.js");
 const challenges = await imp("src/_data/challenges.js");
+/* Library's links: Today and Shelves, then fifteen collections; with
+   accounts on, This season's book after Shelves (release 64), by exactly
+   its row. */
+const LIBRARY_MAX = site.accounts.enabled ? 18 : 17;
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -364,8 +371,8 @@ for (const u of rowPages) await readLinks(u);
      decision of 14 November 2026: today's picks left the home page for
      /today/, opened from the top of Library), and Shelves beside it (the
      owner's answer of 14 November 2026 on release 34). */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 17 && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/",
-    "J. Library's page lists Today and Shelves, then its fifteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!site.accounts.enabled || byId.library.page.links[2].href === "/site-book/"),
+    `J. Library's page lists Today and Shelves${site.accounts.enabled ? " and This season's book" : ""}, then its fifteen collections under their four group names`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   /* A row may carry its group's name ("Lessons" for "All lessons"), so
      the data is held to the menus by address. */
   const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
@@ -622,7 +629,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 60 : 46; /* + Weekly leagues under Compete, with accounts on (release 55), by exactly its row, + Most improved under Compete, with accounts on (release 54, 54.3 A), by exactly its row, + Ideas and problems under You, in both builds (release 47, owner, 15 November 2026), + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43), and with accounts on Rival under You (release 60, the tier 9 board's answers of 15 November 2026), by exactly its row */
+const PANEL_MAX = site.accounts.enabled ? 61 : 46; /* + This season's book under Library, with accounts on (release 64, the tier 10 board's answers of 15 November 2026; Compete's panel was full), by exactly its row, + Weekly leagues under Compete, with accounts on (release 55), by exactly its row, + Most improved under Compete, with accounts on (release 54, 54.3 A), by exactly its row, + Ideas and problems under You, in both builds (release 47, owner, 15 November 2026), + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43), and with accounts on Rival under You (release 60, the tier 9 board's answers of 15 November 2026), by exactly its row */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
@@ -643,8 +650,12 @@ const PANEL_MAX = site.accounts.enabled ? 60 : 46; /* + Weekly leagues under Com
    47) adds one more in both builds: 14 with accounts on, 9 without.
    Rival (release 60) adds one more with accounts on: 15. */
 const YOU_MAX = site.accounts.enabled ? 15 : 9;
-const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 2;
-chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 17 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or 17 with Today's and Shelves' rows across the top (Collections, release 41)`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+/* This season's book (release 64) joins Today and Shelves across the
+   top with accounts on, by exactly its row: three rows there, and 18 in
+   Library's panel (LIBRARY_MAX, at the top). */
+const TOP_ROWS = site.accounts.enabled ? 3 : 2;
+const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === TOP_ROWS;
+chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= LIBRARY_MAX && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or ${LIBRARY_MAX} with Today's and Shelves' rows across the top (Collections, release 41${site.accounts.enabled ? ", and This season's book, release 64" : ""})`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;

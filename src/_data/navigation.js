@@ -195,6 +195,14 @@ const sections = [
              shelves (src/shelves.njk; plans/content-modes.md, Quiet
              standard). */
           { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
+          /* The site's book (release 64): one book everyone types together
+             this season, beside Today, the other thing the same for
+             everyone. With accounts only, as its page: its progress comes
+             from the account service. Compete's panel was full (eight
+             rows), so it sits here, by the books. */
+          ...(ACCOUNTS ? [
+            { label: "This season's book", href: "/site-book/", keywords: "site book season book everyone together shared book chapter progress community reading" },
+          ] : []),
         ],
       },
       {

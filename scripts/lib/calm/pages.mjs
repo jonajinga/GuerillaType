@@ -152,6 +152,8 @@ export const PAGES = [
   /* Weekly leagues (release 55): Compete's Weekly leagues row. */
   { slug: "leagues", url: "/leagues/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
+  /* This season's book (release 64): Library's row after Shelves. */
+  { slug: "site-book", url: "/site-book/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
   /* The account's pages under You (plans/quiet.md, the profiles board). */
   { slug: "you-account", url: "/you/account/", builds: ON },

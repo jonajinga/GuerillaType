@@ -94,6 +94,8 @@
     "suggest-handicap": "node scripts/check-suggest-handicap.mjs",
     "people-like-you": "node scripts/check-people-like-you.mjs",
     "rival": "node scripts/check-rival.mjs",
+    "site-book": "node scripts/check-site-book.mjs",
+    "site-book-season": "node scripts/site-book-season.mjs",
     "board": "node scripts/check-board.mjs",
     "votes": "node scripts/check-votes.mjs",
     "roadmap": "node scripts/check-roadmap.mjs",

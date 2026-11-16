@@ -813,6 +813,33 @@ As built (16 November 2026, on `task/63-typing-hour`), where the board did not d
 
 New: /weekly-hour/ (accounts on), with its ceiling from its first measure; calm meets it with the service unreachable, so it measures the title, the information button and one line. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Weekly hour row and its value (accounts on; menu cap 58 to 59 in menu-coverage), /guide/ by its Weekly hour section, /privacy/ by its paragraph and two sentences, and 63's entry on What's new (accounts on).
 
+## Release 64, a site-wide book (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board (releases 63 to 70; TODO.md, tier 10), answered 15 November 2026: every recommendation. Recorded here on 16 November 2026 from the board's note q64 and its two drawings, the site's book and the card after a run of it; the board has no comment of the owner's. Decided on the board: the owner picks a book each season. Every run on that book adds its characters to one shared total, through the anonymous end-of-run record. The page shows the progress and the chapter now open. No account; totals only, no names; only runs of that book count. The total is computed from the records.
+
+- **64.1, A.** The first book is *Alice's Adventures in Wonderland* (public domain, twelve chapters), so one season is one book (not a longer classic over two seasons).
+- **64.2, A.** The next chapter opens when the site has typed the open chapter's characters once over: the crowd sets the pace and there is no calendar (not one chapter a week). A quiet season moves slowly, and that is accepted.
+- **64.3, A.** What counts is the characters typed correctly in the open chapter (not every character, errors too).
+- **64.4, A.** The page shows the percent and "[N] of [M] characters" (not the percent alone).
+
+### Release 64, as built (16 November 2026, `task/64-site-book`)
+
+Where the board did not decide:
+
+- **The setting.** The book is one setting, `src/assets/js/engine/site-book-season.js`: the season (a calendar quarter, as the rating's), the book's slug, and each chapter's characters as the book's page counts them. `npm run site-book-season -- <slug> <season>` writes it from the library's own file, refusing a book that is missing or held back; `npm run site-book` fails if the sizes and the book part. The first is season 2026-Q4, *Alice's Adventures in Wonderland*, 140,694 characters. The counts are kept by season and book, so a new choice starts from nothing; a season that ends with no new choice keeps its book, and the page never names the season. The site and the account service must be deployed together when the book changes; between the two, the page says "The book is changing. Try again in a few minutes."
+- **Where it lives.** A row, This season's book, in Library's top group after Today and Shelves, opens /site-book/, with accounts on only, like /totals/: the progress comes from the account service, and the build without accounts has no page, row or word of it. The drawing put the page under Compete (its back link and tab); Compete's panel is full, so it sits in Library, by the books, and its back link and tab are Library's. The owner may want it under Compete instead. With accounts on, Library's top group holds 3 rows, its panel 18 and the panels 60 (`check-menu-coverage`), by exactly this row.
+- **The page, as drawn.** The book's title in italics; one line, "This season, everyone types one book together, by Lewis Carroll. Only totals are counted, never names."; a bar and "37% of the book. 53,412 of 140,694 characters."; Now open, the chapter with its title and "41% typed"; one button, Type chapter 3 (the chapter's first page); and Chapters, each Done, Open or Not yet open, with a link to the book in the library. The drawing's rows were links; here they are plain rows, so the button is the one way in, and the open chapter's row is not a second link to the same place. Until the answer comes, the first chapter shows open and the line says "Loading the progress."
+- **No small numbers.** As on the site totals, no figure until ten runs have counted this season: the line reads "Too few runs yet to show the progress." and the open chapter shows no percent. The open chapter itself is always shown.
+- **What a run sends.** A run of the season's book, finished or ended early, adds one field to the site totals' record: the book and the chapter ("alice-in-wonderland:2"). A run of any other book names no book. Nothing is sent when Count my visits is off or the browser asks not to be tracked, as for every record.
+- **What counts.** The service adds the record's correct characters to its chapter's count only when that chapter is open (engine/site-book.js, `bookCount`), and at most the chapter's length, so one run cannot carry the book. A run of a chapter that closed while it was typed adds nothing; the card says which chapter counts now. The progress is computed from the counts alone, each chapter taken up to its length (`progressOf`).
+- **After a run (the second drawing).** The card keeps its three buttons and More; under the figures one line, from the service's answer: "Your run added 1,204 characters to the site's book. It is 41% typed.", "the site's book" a link to the page; or "Only chapter 3 counts toward the site's book now."; or, after the last chapter, "The site has typed the whole of this season's book." The drawing's Keep typing and Back to the book buttons are left out: the card's own Next page continues the chapter. Its footnote, that only correct characters count and no name goes with them, is in the guide.
+- **The guide and the privacy page.** The guide (accounts on) has The site's book, behind the page's information button; the privacy page's Site totals says a run of the book names the book and chapter, and what the service keeps.
+- **An older account service** answers 404: "The site's book is not ready yet. Try again later."
+
+### Calm for release 64
+
+New: /site-book/ (accounts on), with its ceiling from its first measure; calm meets it with the service unreachable, so it measures the title, the line, the bar, Now open with its button, and the twelve chapters. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/library/ and the header's Library panel at 1440 by the This season's book row (accounts on), /guide/ by its section, /privacy/ by its two sentences, and 64's entry on What's new (accounts on).
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -880,3 +907,7 @@ Compete's panel holds 8 rows, its most under the quiet standard, once Weekly lea
 ## Calm raises for release 63 (16 November 2026)
 
 Under the owner's rule, to what 63's own content measures, accounts on: the guide's Weekly hour section (116.4 to 116.7 screens at 390, 91.5 to 91.8 at 1440) and 63's entry on What's new (40 to 40.4 and 27.6 to 27.9). /weekly-hour/ gets its ceilings from its first measure. Compete's page is unchanged signed out, since the hour's group is drawn only signed in; the privacy page stayed under its ceiling.
+
+## Calm raises for release 64 (16 November 2026)
+
+Under the owner's rule, to what 64's own content measures, accounts on: the This season's book row under Library, on Library's page (50 to 53 words, 20 to 21 first-screen controls and 1.7 to 1.9 screens at 390; 53 to 56 words at 1440) and in the header's Library panel at 1440 (34 to 37 words, 17 to 18 controls, 0.3 to 0.5 screens), the guide's section on the site's book (116.7 to 117.4 screens at 390, 91.8 to 92.3 at 1440), and 64's entry on What's new (40.4 to 40.9 and 27.9 to 28.2). /site-book/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.

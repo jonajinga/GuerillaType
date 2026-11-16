@@ -206,7 +206,8 @@ const CSS_ORDER = [
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
-  /* /totals/, built with accounts only (src/totals.njk). */
+  /* /totals/ and /site-book/ (release 64), built with accounts only
+     (src/totals.njk, src/site-book.njk). */
   "pages/totals.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
@@ -318,6 +319,8 @@ const PAGE_CSS_RULES = [
   [/^\/drills\/[a-z]{2}\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
+  // The site's book (release 64) shares the totals' sheet.
+  [/^\/site-book\/$/, "totals"],
   [/^\/leaderboards\/$/, "leaderboards"],
   // The Ranked runs page (src/ranked.njk) is the boards' companion.
   [/^\/ranked\/$/, "leaderboards"],

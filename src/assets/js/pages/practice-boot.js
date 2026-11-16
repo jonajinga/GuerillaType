@@ -8,6 +8,7 @@
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
@@ -388,6 +389,10 @@ import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTest
 /* Suggest to a friend in the test's More (release 57): the test as an
    item a friend's inbox can hold (social/suggest-item.js). */
 import { cleanItem as cleanSuggestItem } from "../social/suggest-item.js";
+
+/* Each results card by its run, for the site's book's line (release 64,
+   paintSiteBook). */
+const cardOfRun = new WeakMap();
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -2181,6 +2186,9 @@ async function buildText() {
     const book = state._book;
     if (state._continue) { state._continue = false; continueBook(book); }
     const chIx = (state.bookCh != null && book.chapters[state.bookCh]) ? state.bookCh : 0;
+    /* The chapter on screen, for the site's book (release 64; siteBookRun
+       below). */
+    state._bookChIx = chIx;
     // A library book arrives a part at a time: fetch the part that holds
     // this chapter if it is not here yet (the next chapter, say).
     if (book.chapters[chIx] && !Array.isArray(book.chapters[chIx].paragraphs)) {
@@ -3784,7 +3792,9 @@ function handleFinish(result) {
      day's count (release 52); a finished timed or word test on one of
      the site's frequency lists names the one word of the list it
      mistyped most, for the words everyone misses (release 53,
-     runMissed below). Sent here, once the recorder has said
+     runMissed below); a run of the site's book names its chapter, and
+     the service's answer gives the card its line (release 64,
+     siteBookRun and paintSiteBook below). Sent here, once the recorder has said
      whether it was a best; `_pbCounted` tells the card the flag went. */
   result._pbCounted = false;
   if (!result.suspect) {
@@ -3792,7 +3802,8 @@ function handleFinish(result) {
     const pb = !stopped && !!result._meta.newBest;
     const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
       chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
-      text: whole ? siteText() : null, pb });
+      text: whole ? siteText() : null, pb, book: siteBookRun() },
+    { onBook: (answer) => { result._siteBook = answer; paintSiteBook(result); } });
     result._pbCounted = sent && pb;
   }
   /* The run's id, for the tag chips on its card (marks-ui.js): a tag is
@@ -4746,6 +4757,14 @@ function siteText() {
   return cm && cm.kind === state.mode ? siteTextKey(cm.kind, cm.sourceId) : null;
 }
 
+/* The site's book (release 64; engine/site-book.js, runBookKey): on a
+   run of this season's book, "slug:chapter", for the record; null for
+   any other run, so no other book is ever named. */
+function siteBookRun() {
+  if (state.mode !== "book" || !state.bookSlug || !state._book) return null;
+  return runBookKey(state.bookSlug, state._bookChIx);
+}
+
 /* The word everyone misses this run adds to (release 53;
    engine/missed-words.js): on a timed or word test drawn from one of the
    site's frequency lists ("en-1k", "de-10k"), never your own lists, the
@@ -5468,6 +5487,8 @@ function renderResults(r) {
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
   paintNotAlone(r);
+  cardOfRun.set(r, resultsEl._card);
+  paintSiteBook(r);
   paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
@@ -5791,6 +5812,28 @@ function paintNotAlone(r) {
       layoutCard();
     })
     .catch(() => {});
+}
+
+/* The site's book (release 64; plans/boards.md, "Release 64"): after a
+   run of this season's book, one line under the figures saying what the
+   service counted ("Your run added 1,204 characters to the site's book.
+   It is 41% typed."), with a link to the book's page; or, for a chapter
+   that is not the open one, which chapter counts now (engine/site-book.js,
+   cardLine). Painted when both the card and the service's answer are
+   here, whichever comes last, and once. Without an answer, nothing.
+   cardOfRun (at the top) pairs a run with its card. */
+function paintSiteBook(r) {
+  const card = cardOfRun.get(r);
+  /* Not resultsEl.hidden: the card is made while the results are still
+     hidden, and a quick answer is painted then. A card no longer shown
+     is no longer resultsEl._card. */
+  if (!card || resultsEl._card !== card || !r._siteBook || r._siteBookShown) return;
+  const line = cardLine(r._siteBook);
+  if (!line) return;
+  r._siteBookShown = true;
+  const html = htmlEscape(line).replace("the site’s book", `<a href="${SITE_BOOK_PATH}">the site’s book</a>`);
+  card.metaHtml += `<p class="results__meta" id="tt-site-book">${html}</p>`;
+  layoutCard();
 }
 
 /* A quote's own board (release 37; plans/boards.md, Q1 to Q3): See the
