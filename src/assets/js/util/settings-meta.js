@@ -107,6 +107,7 @@ export const DEFAULTS = {
   "pref-cardMascot": true,
   "pref-commandList": "flat",
   "pref-countVisits": true,
+  "pref-countPassages": false,
   "pref-backgroundUrl": "",
   "pref-quickRestart": "off",
   "pref-paragraphRestart": "tab",
@@ -494,6 +495,7 @@ export const KEYWORDS = {
   "pref-cardMascot": "gorilla mascot picture personal best plain results card",
   "pref-commandList": "command line single list menus submenus palette",
   "pref-countVisits": "analytics umami tracking counting cookies consent privacy",
+  "pref-countPassages": "popular passages highlights count books privacy",
   /* The results card's layout: the group, and each of its controls. */
   "results-card": "results card result screen summary layout edit customize arrange order parts preset minimal standard everything custom",
   "pref-resultsCard": "results card layout preset minimal standard everything custom summary result screen",

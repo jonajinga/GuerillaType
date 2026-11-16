@@ -72,6 +72,38 @@ if (document.querySelector('meta[name="gt-api"]')) {
     const id = e && e.detail && e.detail.id;
     import("./engine/ticker.js").then((m) => m.sendEvent(m.makeEvent("book", id))).catch(() => {});
   });
+  /* Popular passages (release 74): a highlight on a site book counts its
+     passage once for this device, by the book's own numbers alone, and
+     only with Count passages on (engine/popular-passages.js). */
+  window.addEventListener("gt:highlight-made", (e) => {
+    const d = (e && e.detail) || {};
+    if (!/^book:[a-z0-9]/.test(String(d.text || ""))) return;
+    import("./engine/popular-passages.js").then((m) => {
+      const slug = m.bookOfText(d.text);
+      if (slug) m.countPassages(slug, d.ch, [d.para]);
+    }).catch(() => {});
+  });
+  /* Classes (release 75): a pupil needs no account, so this is not tied
+     to signing in. Only when this browser keeps a place in a class
+     (social/class-place.js): the class's work at the top of Practice,
+     and the summary sent after a run, a few seconds after the last. */
+  /* A family (release 70) the same way, for a member with or without an
+     account (social/family-place.js). */
+  let inClass = false, inFamily = false;
+  try { inClass = !!localStorage.getItem("tt:classes"); inFamily = !!localStorage.getItem("tt:families"); } catch {}
+  if (inClass || inFamily) {
+    if (["practice", "index", "home"].includes(document.body.dataset.page)) {
+      import("./social/class-work-card.js").then((m) => m.mountWorkCards()).catch(() => {});
+    }
+    let classTimer = 0;
+    window.addEventListener("gt:run-recorded", () => {
+      clearTimeout(classTimer);
+      classTimer = setTimeout(() => {
+        if (inClass) import("./social/class-place.js").then((m) => m.sendSummary()).catch(() => {});
+        if (inFamily) import("./social/family-place.js").then((m) => m.sendSummary()).catch(() => {});
+      }, 4000);
+    });
+  }
   /* The dot on You for a notice waiting in the inbox (release 35). Only
      signed in, by the session cache; signed out, nothing is loaded. */
   if (document.documentElement.hasAttribute("data-signed-in")) {
@@ -487,6 +519,18 @@ const map = {
   "relay": () => import("./pages/you-boot.js" + _v),
   /* A shared boss (release 69), from a group's Boss row on Groups. */
   "groups-boss": () => import("./pages/you-boot.js" + _v),
+  /* Classes (release 75), from Groups: a teacher's classes and one
+     class, wired as the You pages are; and Join a class, which needs no
+     account and so is not an account page. */
+  "classes": () => import("./pages/you-boot.js" + _v),
+  "classes-class": () => import("./pages/you-boot.js" + _v),
+  "classes-join": () => import("./pages/class-join-page.js" + _v).then((m) => m.mountClassJoin()),
+  /* Family groups (release 70), from Groups, as Classes: the maker's
+     families and one family, and Join a family, with or without an
+     account. */
+  "families": () => import("./pages/you-boot.js" + _v),
+  "families-family": () => import("./pages/you-boot.js" + _v),
+  "families-join": () => import("./pages/family-join-page.js" + _v).then((m) => m.mountFamilyJoin()),
   /* The You page's head and Your picture row, in both builds (releases
      41b and 38), and with accounts, the study partner's line. */
   "menu-you": () => Promise.all([

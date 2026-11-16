@@ -556,6 +556,16 @@ export async function mountSettings({ signal } = {}) {
         } catch {}
       });
     }
+    /* Count passages (release 74), with accounts only: this device's own
+       answer too, off until turned on, in tt:count-passages
+       (engine/popular-passages.js). */
+    const cp = document.getElementById("pref-countPassages");
+    if (cp) {
+      try { cp.checked = localStorage.getItem("tt:count-passages") === "1"; } catch { cp.checked = false; }
+      cp.addEventListener("change", () => {
+        try { localStorage.setItem("tt:count-passages", cp.checked ? "1" : "0"); } catch {}
+      });
+    }
   }
   /* Settings > After a run > Results card (settings-card.js). A move
      changes no control, so it asks for the changed markers itself. */
@@ -1157,13 +1167,23 @@ export async function mountSettings({ signal } = {}) {
        same, for the key that withdraws it. */
     let progressLink = false;
     try { progressLink = !!localStorage.getItem("tt:progress-links"); } catch {}
+    /* A place in a class (release 75, social/class-place.js): the same,
+       for the key that sends the summary and leaves. */
+    let inClass = false;
+    try { inClass = !!localStorage.getItem("tt:classes"); } catch {}
+    /* A child's place in a family (release 70, social/family-place.js),
+       the same. */
+    let inFamily = false;
+    try { inFamily = !!localStorage.getItem("tt:families"); } catch {}
     const ok = await confirmModal({
       title: "Delete everything in this browser?",
       message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
         + (signedIn ? " It also signs you out of your account on this device." : "")
         + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : "")
-        + (progressLink ? " A progress link you made stays until it ends, and this browser can no longer withdraw it." : ""),
+        + (progressLink ? " A progress link you made stays until it ends, and this browser can no longer withdraw it." : "")
+        + (inClass ? " Your place in a class stays until your teacher takes it out, and this browser can no longer leave it." : "")
+        + (inFamily ? " A place in a family joined without an account stays until the person who made it takes it out." : ""),
       confirmLabel: "Delete everything",
       danger: true,
       typed: "delete",

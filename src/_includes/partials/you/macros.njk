@@ -21,6 +21,22 @@
 <p id="account-status" class="you-notice" role="status" hidden></p>
 {% endmacro %}
 
+{#- The same for an item page, whose way back is the layout's breadcrumb
+    to its collection (menu-coverage, I): no back link of its own
+    (release 75, a class and joining one, items of Classes). -#}
+{% macro itemTitle(heading, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles") %}
+<header class="page-title">
+  <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
+  {%- if infoId %}
+  <div class="page-title__actions">
+    <a class="info-btn" href="/guide/#{{ guide }}" aria-label="{{ infoLabel }}" aria-haspopup="dialog" data-opens="{{ infoId }}">{% inlineSvg "info" %}</a>
+  </div>
+  {%- endif %}
+</header>
+<p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+<p id="account-status" class="you-notice" role="status" hidden></p>
+{% endmacro %}
+
 {#- The information sheet the title's button opens (release 41a, the
     same sheet as every other information button's): a title, a list of
     terms, More in the guide and Close. `rows` is a list of [term, words];

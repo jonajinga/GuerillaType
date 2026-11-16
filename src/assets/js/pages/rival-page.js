@@ -20,7 +20,7 @@ import { $ } from "../util/dom.js";
 import { todayIso } from "../util/format.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { changeText, practicedToday, waitingText, weekText } from "../social/rival.js";
-import { rememberRival } from "../social/rival-row.js";
+import { rememberRival } from "../social/rival-day.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/rival-api.js"));

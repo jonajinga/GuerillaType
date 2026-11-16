@@ -31,11 +31,14 @@ import * as bracket from "./social/bracket.js";
 import * as relay from "./social/relay.js";
 import * as totals from "./totals/routes.js";
 import * as people from "./totals/people.js";
+import * as passages from "./totals/passages.js";
 import * as messages from "./messages/routes.js";
 import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
 import * as fixedVotes from "./votes/routes.js";
 import * as progress from "./progress/routes.js";
+import * as classes from "./social/classes.js";
+import * as families from "./social/families.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -152,6 +155,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // A quiet ticker (release 72).
   if (m === "POST" && pathname === "/totals/event") return totals.tickerEvent(request, env);
   if (m === "GET" && pathname === "/totals/ticker") return totals.ticker(request, env);
+  // Popular passages (release 74). See src/totals/passages.ts.
+  if (m === "POST" && pathname === "/totals/passages") return passages.count(request, env);
+  const passageBook = match(pathname, "/totals/passages/:book");
+  if (passageBook && m === "GET") return passages.top(request, env, passageBook.book!);
   // The day's personal bests (release 52) and the typical typist (51).
   if (m === "GET" && pathname === "/totals/pb") return totals.pbToday(request, env);
   // The site's book (release 64).
@@ -293,6 +300,51 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
   if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
+
+  // Classes (release 75). See src/social/classes.ts. A teacher's routes
+  // are signed in; a pupil's (find, join, /pupils/me) need no account.
+  // The fixed paths sit above /classes/:id on purpose.
+  if (m === "GET" && pathname === "/classes") return classes.list(request, env, ctx);
+  if (m === "POST" && pathname === "/classes") return classes.create(request, env, ctx);
+  if (m === "POST" && pathname === "/classes/find") return classes.find(request, env);
+  if (m === "POST" && pathname === "/classes/join") return classes.join(request, env);
+  if (m === "PUT" && pathname === "/pupils/me") return classes.putMe(request, env);
+  if (m === "DELETE" && pathname === "/pupils/me") return classes.leave(request, env);
+  const oneClass = match(pathname, "/classes/:id");
+  if (oneClass && m === "GET") return classes.get(request, env, ctx, oneClass.id!);
+  if (oneClass && m === "DELETE") return classes.close(request, env, ctx, oneClass.id!);
+  const className = match(pathname, "/classes/:id/name");
+  if (className && m === "POST") return classes.rename(request, env, ctx, className.id!);
+  const classWork = match(pathname, "/classes/:id/work");
+  if (classWork && m === "PUT") return classes.setWork(request, env, ctx, classWork.id!);
+  if (classWork && m === "DELETE") return classes.clearWork(request, env, ctx, classWork.id!);
+  const classPupil = match(pathname, "/classes/:id/pupils/:pupil");
+  if (classPupil && m === "DELETE") return classes.removePupil(request, env, ctx, classPupil.id!, classPupil.pupil!);
+
+  // Family groups (release 70), on a class's rules. See
+  // src/social/families.ts. Join takes an account when there is one; a
+  // child's routes (/family-members/me) need none. Fixed paths first.
+  if (m === "GET" && pathname === "/families") return families.list(request, env, ctx);
+  if (m === "POST" && pathname === "/families") return families.create(request, env, ctx);
+  if (m === "POST" && pathname === "/families/find") return families.find(request, env);
+  if (m === "POST" && pathname === "/families/join") return families.join(request, env, ctx);
+  if (m === "PUT" && pathname === "/family-members/me") return families.putKeyed(request, env);
+  if (m === "DELETE" && pathname === "/family-members/me") return families.leaveKeyed(request, env);
+  const oneFamily = match(pathname, "/families/:id");
+  if (oneFamily && m === "GET") return families.get(request, env, ctx, oneFamily.id!);
+  if (oneFamily && m === "DELETE") return families.close(request, env, ctx, oneFamily.id!);
+  const familyCode = match(pathname, "/families/:id/code");
+  if (familyCode && m === "POST") return families.code(request, env, ctx, familyCode.id!);
+  const familyGoal = match(pathname, "/families/:id/goal");
+  if (familyGoal && m === "PUT") return families.setGoal(request, env, ctx, familyGoal.id!);
+  const familyWork = match(pathname, "/families/:id/work");
+  if (familyWork && m === "PUT") return families.setWork(request, env, ctx, familyWork.id!);
+  if (familyWork && m === "DELETE") return families.clearWork(request, env, ctx, familyWork.id!);
+  const familyMe = match(pathname, "/families/:id/me");
+  if (familyMe && m === "PUT") return families.putMine(request, env, ctx, familyMe.id!);
+  if (familyMe && m === "DELETE") return families.leaveMine(request, env, ctx, familyMe.id!);
+  const familyMember = match(pathname, "/families/:id/members/:member");
+  if (familyMember && m === "DELETE") return families.removeMember(request, env, ctx, familyMember.id!, familyMember.member!);
 
   // A private progress link (release 73), no account. See
   // src/progress/routes.ts.

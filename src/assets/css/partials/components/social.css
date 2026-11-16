@@ -92,9 +92,6 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .disc{--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .disc[data-pic]{background-color:var(--bg-2);overflow:hidden;background-repeat:no-repeat}
 .disc[data-pic] svg{display:block;width:100%;height:100%}
-/* The Your picture row at the top of You (release 38, A5), a group of
-   its own. */
-.you-picture{margin-bottom:var(--space-4)}
 /* The mascot (release 38, A8): the whole mark on the page, in the
    theme's ink and paper, still, where a page would be empty. */
 .mascot{display:block;width:max-content;margin:0 auto var(--space-3);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
@@ -110,7 +107,8 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
    html[data-signed-in] is set before the first paint (base.njk), so
    neither flashes. Builds with accounts only. */
 html:not([data-signed-in]) [data-signed-in-only],html[data-signed-in] [data-signed-out-only]{display:none !important}
-/* What only somebody in a group sees: the Group race row (release 41e).
+/* What only somebody in a group sees (a row marked only: "group";
+   none since release 76 moved Group race inside Groups).
    html[data-in-group] is set before the first paint too (base.njk;
    social/in-group.js). */
 html:not([data-in-group]) [data-group-only]{display:none !important}
@@ -123,14 +121,12 @@ html:not([data-in-group]) [data-group-only]{display:none !important}
    part holds; pages/you-boot.js writes in what the session cache knows. */
 html[data-signed-in] [data-account-root] > #account-signed-in.glist[hidden]{display:flex}
 html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
-/* On the You page, signed out, there are no friends and no public page
-   to open, and the Sign in row stands for Account: their groups are not
-   shown. The header's panel and the phone menu keep the three links;
+/* On the You page, signed out, there is no inbox, no friends and no
+   public page to open, and the Sign in row stands for Account: the rows
+   the data marks signedIn carry [data-signed-in-only] (src/menu.njk),
+   and so does a group of such rows alone (People), so the rule above
+   hides them. The header's panel and the phone menu keep the links;
    each leads to a page that offers Sign in. */
-/* Your collections (/you/collections/), Pinned (/you/pinned/, release
-   43) and Messages (/you/messages/, release 46) need no account, so they
-   show signed out too: a group holding one of them is not hidden for it. */
-html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/you/"]:not([href="/you/collections/"]):not([href="/you/pinned/"]):not([href="/you/messages/"])){display:none}
 
 /* Who you are, at the top of the You page (partials/you/header.njk). */
 .you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}
@@ -213,3 +209,17 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 .tag-chip{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
 .tag-chip:hover{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
 .tag-chip[aria-pressed="true"]{background:var(--fg-0);border-color:transparent;color:var(--bg-0)}
+
+/* ---- classes (release 75) ----
+   The box a teacher ticks before making a class (S.2 A), and the
+   class's work at the top of a pupil's Practice (S.5 A), drawn as the
+   board's fifth screen: a quiet box with its class's name, the work and
+   Start it. The code reads as a code. */
+.class-adult{align-items:flex-start}
+.class-adult input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--fg-0)}
+.class-code{font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--fg-0)}
+.class-work{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-radius:var(--radius-lg);background:var(--bg-0)}
+.class-work__top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+.class-work__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.class-work__class,.class-work__what{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
+.class-work__go{align-self:flex-start;min-height:var(--tap-target)}

@@ -369,6 +369,8 @@ let vErrorsOut = [];
 
 try {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
+  /* Sign-in asks once whether you are 13 or older (release 75, S.1 A); this browser has said yes. */
+  await ctx.addInitScript(() => { try { localStorage.setItem("tt:age13", "yes"); } catch {} });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
