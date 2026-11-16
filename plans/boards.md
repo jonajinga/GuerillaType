@@ -561,6 +561,29 @@ How it was built, where the board did not decide:
 
 No new page, sheet or control that calm meets: the drill's row and the Today row show only when the account service answers, which calm never meets, and in a build without accounts they are not in the page. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
 
+## Release 54, most improved (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a weekly board that ranks gain over your own speed: the best replayed speed this week against your average of the four weeks before. Replayed ranked runs only. It needs an account. Players without enough runs are left off, and the guide says how the gain is measured.
+
+- **54.1, A.** 5 runs in each period, so one lucky run cannot decide it (not 3 or 10). This settles the plan's open decision.
+- **54.2, A.** The gain is ranked and shown in percent, "+12%", which is fair across speeds, so a beginner can win (not "+N wpm").
+- **54.3, A.** The board is a row in the Compete list beside Ranked runs (not a chip on the ranked board).
+- **54.4, A.** A player who is not listed yet is told what is missing, with the counts for both periods (not shown only the board).
+- **54.5, A.** The top 20 and your own row (not everyone).
+
+How it was built, where the board did not decide:
+
+- Which runs: a gain compares one board's runs, since a 15-second run and a 10-minute one, or English and Polish, are not the same speed; so the page has a board for each ranked run in each language, chosen in a Filters sheet of the test and the language, as the leaderboards' (release 31). Only the windowed tests count: timed, word, quote, punctuation and code runs, whose text is new on every run. The Daily, the Weekly challenge and the text of the year are left out, since typing the same text all day, week or year again would measure memory, and so is a quote's own board. The page opens on the 60-second test, in the language the leaderboards remember.
+- The runs: the boards keep only a person's best in each window, and an average needs every run, so the service now keeps each run it accepts on a windowed test (lb_runs, migration 0030, also made on first use): the board, the ISO week its ticket was issued in, its own replayed speed and the time, best or not, while its week is this week or one of the four before. Remove my entries deletes them, the account's deletion cascades, and the hourly sweep deletes older ones. Nothing is back-filled: the first gains show once people have 5 runs in the four weeks before and 5 in the week.
+- "Only people on the boards": a run is kept only after its typist pressed Submit, and a person is listed only while they hold an entry on that board for all time. The list shows handles, places and gains, never a speed; the people you blocked are hidden for you, and places stay the board's, as on the leaderboards.
+- The gain is a whole percent; a gain under 1% (a best no higher than the average, or barely) is not listed. Ties go to the faster best, then the handle. Your own row: Place (when listed), Gain ("None yet" when under 1%), Best this week and Average of the four weeks before, in your speed unit; short of runs, the line "You are not on this board yet. You need 5 ranked runs this week and 5 in the four weeks before." with "Runs this week" and "Runs in the four weeks before", each as "N of 5", and Start a ranked run of the board on screen. Signed out, the board shows with one line: "Your own gain needs an account."
+- A week is the boards' week, from Monday 00:00 UTC; the board shows only this week, with "Resets in" by the service's clock, as the leaderboards do. Closed weeks are not shown: a past week's board would need its own four weeks before, a run kept nine weeks instead of five.
+- An account service from before release 54 answers 404 for the board: the page says "Most improved is not ready yet. Try again later." and shows nothing else, Filters included. The build without accounts has no page, no row and no word of it.
+
+### Calm raises for release 54
+
+New: /most-improved/ and its Filters sheet (open-improved-filters), with ceilings from their first measure. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Most improved row (accounts on; menu cap 57 to 58 in menu-coverage), /guide/ by its Most improved section, /privacy/ by its paragraph and sentence, and 54's entry on What's new.
+
 ## Release 56, a daily result to share (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
 
 The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a short daily test, the same for everyone; the result is a picture of speed, accuracy and one block for each word, drawn, not typed. No handle, no words, no color emoji. It reuses the share image code. Share copies the picture and a link to today's test. No account.
