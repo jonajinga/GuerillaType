@@ -99,3 +99,14 @@ export const setRatingPublic = (on) =>
    404. */
 export const getImproved = (board) =>
   apiFetch(`/lb/improved?board=${enc(board)}`, { quiet: true });
+
+/* Weekly leagues (release 55; workers/api/src/lb/leagues.ts).
+   GET /leagues -> { week, now, resetsAt, up, down, size, min, version,
+   signedIn, on, level?, moved?: { dir, from } | null, board?: { members,
+   listed, entries: [{ rank, handle, speed, move, me? }] } | null }.
+   Signed out it is the rules only. PUT /leagues { on } joins or leaves,
+   and answers the same. An account service from before release 55
+   answers 404. */
+export const getLeagues = () => apiFetch("/leagues", { quiet: true });
+export const setLeagues = (on) =>
+  apiFetch("/leagues", { method: "PUT", body: JSON.stringify({ on: !!on }) });

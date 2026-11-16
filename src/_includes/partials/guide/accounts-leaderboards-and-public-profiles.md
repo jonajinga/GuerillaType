@@ -100,6 +100,20 @@ The board lists the 20 largest gains of the week by handle, and shows the gains,
 
 </details>
 
+### Weekly leagues
+
+<details class="article-more"><summary>How the leagues work</summary>
+
+[Weekly leagues](/leagues/), under Compete, puts you on a board of about 30 typists near your speed each week. It is off until you join, and Leave weekly leagues, on the same page, takes you out at once.
+
+There are five leagues, named for the rating's tiers: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze. Weeks start on Monday at 00:00 UTC, and early each Monday I place everyone who joined and submitted a ranked run the week before: each league's typists are sorted by the average speed of their runs that week and cut into boards of about 30. A board that would have fewer than 10 typists joins the board nearest to it in speed, so no board has fewer than 10. If you join during a week, you get your first board on the next Monday, if you submitted a ranked run that week.
+
+Your score for the week is your best ranked run of the week, as the server measured it. The same runs count as for Most improved: the timed and word runs, the quotes, punctuation and numbers, and code, in any language. When the week ends, the top 5 on a board move up a league and the bottom 5 move down. A board with fewer than 25 typists listed moves one in six each way, rounded up, and a typist listed alone moves nowhere. Nobody moves up from Diamond or down from Bronze. A week without a ranked run keeps your league, and you are not listed that week.
+
+The board lists, by handle, the typists on it who submitted a ranked run this week, with their best speed of the week, in three groups: Moves up, Stays and Moves down. Nothing else about anyone is shown, and nothing can be sent to anyone from a board. The people you blocked are hidden for you. After a move, one line at the top of the page says which league you came from.
+
+</details>
+
 ### Site totals
 
 The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).

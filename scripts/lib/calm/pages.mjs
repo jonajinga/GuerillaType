@@ -147,6 +147,8 @@ export const PAGES = [
   { slug: "rating", url: "/rating/", builds: ON },
   /* Most improved (release 54, 54.3 A): Compete's Most improved row. */
   { slug: "most-improved", url: "/most-improved/", builds: ON },
+  /* Weekly leagues (release 55): Compete's Weekly leagues row. */
+  { slug: "leagues", url: "/leagues/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
   /* The account's pages under You (plans/quiet.md, the profiles board). */

@@ -584,6 +584,35 @@ How it was built, where the board did not decide:
 
 New: /most-improved/ and its Filters sheet (open-improved-filters), with ceilings from their first measure. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Most improved row (accounts on; menu cap 57 to 58 in menu-coverage), /guide/ by its Most improved section, /privacy/ by its paragraph and sentence, and 54's entry on What's new.
 
+## Release 55, weekly leagues (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same tier 8 board, the same answers (15 November 2026: every recommendation; no comment on the board says otherwise), read again and recorded here on 16 November 2026 while building. Three drawings: joining, the league page as three groups (A), and as one list with two lines (B).
+
+- **Decided on the board.** Each Monday the hourly job places you on a board of about 30 typists near your speed, from the last week's ranked players. Scores come from replayed ranked runs. Leagues use the seasons' tiers as their levels. Generated handles only. Off until you join, and off again in one step. Strangers can send nothing.
+- **55.1, A.** The top 5 move up and the bottom 5 move down, about one in six each way. Nobody moves up from the top league or down from the lowest (not 3 and 3, or 10 and 10).
+- **55.2, A.** The board is three plain groups, Moves up, Stays and Moves down, a list each, which reads aloud better (not one list with a line before the moves up and after the moves down).
+- **55.3, A.** A move is told in one line at the top of the league page (not also a notice in the inbox).
+- **55.4, A.** A week with no ranked run: you are not listed and you keep your league (not moved down).
+- **55.5, A.** A group of fewer than 10 joins the nearest group by speed, so no board has fewer than 10 handles (not an empty board that week).
+
+### Release 55, as built (16 November 2026, `task/55-leagues`)
+
+Where the board left it open, built without asking:
+
+- **One page.** Weekly leagues is a row under Compete, after Most improved and before Rating, opening /leagues/, built only with accounts. Before you join, the page says what the leagues are, with the drawing's note on what others see, and Join weekly leagues (signed out: "Weekly leagues need an account."). The drawing's Off row beside the button is left out, since the button says the same. A member sees "<Tier> league", "This week" and "Resets in", the move line, the three groups and Leave weekly leagues, one press with no question, as "off again in one step" asks. Leaving deletes the member's league, move and places; joining again starts in Bronze.
+- **The levels.** The rating's five tiers by name (engine/rating.js, TIERS), as leagues. Everyone starts in Bronze, not in their rating's tier: a tier on a board others see would show a rating its owner may have kept private (release 37's switch).
+- **The score.** A week's score is the best ranked run of the week as the Worker replayed it, read from the runs Most improved keeps (lb_runs, release 54): the windowed tests (timed, word, quote, punctuation and code runs), in any test and language. The Daily, the Weekly challenge and the text of the year are left out for the same reason as on Most improved. Nothing new is recorded from POST /lb/submit, and Remove my entries, which deletes those runs, takes the week's score with it.
+- **"From the last week's ranked players".** Early each Monday (the first hourly sweep of a Monday, UTC), the Worker places every member with a ranked run in the week before, by the average speed of that week's runs. A member with no run that week has no board for the week and keeps their league; the page says "You have no board this week." with Start a ranked run. A Worker first deployed later in a week places nobody until the next Monday, so "each Monday" stays true.
+- **Cutting the boards.** Each league's placed members, sorted by speed, are cut into round(n / 30) boards (at least one), as even as they can be. Then, while any board has fewer than 10 and another is left, the smallest joins the board whose middle speed is nearest, whichever league that is (55.5 A); each member keeps their own league, so a board can hold two leagues, and the moves go by each member's own. With fewer than 10 members placed in all, there is no board that week.
+- **Moving on a smaller list.** Only members with a run in the week are listed and can move (55.4 A). With 25 or more listed, 5 up and 5 down as decided; with fewer, one in six each way, rounded up (12 listed: 2 and 2), and nobody alone on a board moves. Ties go to the earlier best, then the handle.
+- **What a row shows.** Place, handle ("You" for your own, marked), and the best speed of the week in the reader's unit: the drawing's "[N] wpm". Never the speed a member was placed by, nor anyone's league. The people you blocked are hidden for you, and places stay the board's. A row has nothing to press, and no route sends anything to a member: a board is only read.
+- **The move line (55.3 A).** "Last week you moved up from Bronze." or "...moved down from Gold.", for the week after the move.
+- **An older account service.** GET /leagues answers 404: the page says "Weekly leagues are not ready yet. Try again later." and shows nothing else. The build without accounts has no page, row or word of it.
+
+### Calm for release 55
+
+New: /leagues/ (accounts on), with ceilings from its first measure; calm meets it signed out, with the intro and "Weekly leagues need an account." when the service answers, or the line that the leagues could not be reached. No sheet. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Weekly leagues row (accounts on; menu cap 58 to 59 in menu-coverage, which release 60's Rival row also raises by one), /guide/ by its Weekly leagues section, /privacy/ by its paragraph and sentence, and 55's entry on What's new.
+
 ## Release 56, a daily result to share (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
 
 The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a short daily test, the same for everyone; the result is a picture of speed, accuracy and one block for each word, drawn, not typed. No handle, no words, no color emoji. It reuses the share image code. Share copies the picture and a link to today's test. No account.
@@ -816,3 +845,7 @@ Under the owner's rule, to what 61's own content measures, accounts on: People l
 ## Calm raises for release 62 (16 November 2026)
 
 Under the owner's rule, to what 62's own content measures, accounts on: the guide's paragraph on achievements earned together (116 to 116.4 screens at 390, 91.2 to 91.5 at 1440) and 62's entry on What's new (38.9 to 39.4 and 26.9 to 27.2). The Together section, the duel line and the inbox's notice show only signed in, out of the calm gate's reach; the privacy page stayed under its ceiling.
+
+## Calm raises for release 55 (16 November 2026)
+
+Under the owner's rule, to what 55's own content measures, accounts on: the Weekly leagues row on Compete's page (25 to 27 words and 14 to 15 first-screen controls at 390; 28 to 30 and 13 to 14 at 1440) and 55's entry on What's new (39.4 to 40 screens at 390, 27.2 to 27.6 at 1440). /leagues/ gets its ceilings from its first measure. The guide and the privacy page stayed under their ceilings. Compete's panel now holds 8 rows, its most.

@@ -154,10 +154,13 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    shared-achievements holds that the build without accounts has no
    Together section or word of it, and draws the section and the
    inbox's notice with accounts against a stand-in service (release
-   62). */
+   62);
+   leagues holds that the build without accounts has no page, row or
+   word of them, and drives the page with accounts against a stand-in
+   service (release 55). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

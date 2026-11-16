@@ -102,7 +102,7 @@ Reactions, phrases, nudges, duels and the feed are small rows in the account ser
 
 ## 6. More social features (15 November 2026)
 
-The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51, 52, 53, 54 and 56 are built (16 November 2026, not yet live; plans/boards.md, "Release 51", "Release 52", "Release 53", "Release 54" and "Release 56"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
+The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51 to 56 are built (16 November 2026; plans/boards.md, "Release 51", "Release 52", "Release 53", "Release 54", "Release 55, weekly leagues" and "Release 56"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
 
 ### Tier 8: competing and comparing
 
@@ -169,6 +169,8 @@ The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 1
 **Rules.** Generated handles only. Off until a person joins. Strangers in a league can send nothing to one another.
 
 **Gate.** Leagues are built and moved as described, from replayed runs, and nothing can be sent between strangers.
+
+**Decided** (the tier 8 board, 15 November 2026): the top 5 move up and the bottom 5 down; three groups, Moves up, Stays and Moves down; one line on the page after a move; a week with no ranked run keeps your league; a group under 10 joins the nearest by speed. Built 16 November 2026 (plans/boards.md, "Release 55, weekly leagues").
 
 #### 56. A daily result to share (M)
 
