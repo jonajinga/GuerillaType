@@ -19,6 +19,7 @@ import * as groups from "./social/groups.js";
 import * as groupRaces from "./social/group-races.js";
 import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
+import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
 import * as totals from "./totals/routes.js";
 import * as people from "./totals/people.js";
@@ -184,6 +185,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (duel && m === "GET") return duels.get(request, env, ctx, duel.id!);
   const duelRun = match(pathname, "/duels/:id/run");
   if (duelRun && m === "POST") return duels.run(request, env, ctx, duelRun.id!);
+  // Shared achievements (release 62). See src/social/shared.ts.
+  if (m === "GET" && pathname === "/shared-achievements") return shared.list(request, env, ctx);
 
   // The friends feed and friend groups (release 39). See
   // src/social/feed.ts and groups.ts. Fixed paths above /:id.

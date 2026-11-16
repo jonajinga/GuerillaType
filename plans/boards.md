@@ -734,6 +734,33 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /totals/profiles answers 404: the report says "People like you is not ready yet. Try again later.", and the site totals page shows none of the three lists.
 - **Calm.** The report's lines and two rows are measured signed out without the service: /stats/#people-like-you (accounts on) gets its ceilings from its first measure. With accounts on, /stats/ gains one row, and the guide, the privacy page and 61's entry on What's new may rise by exactly what their new content measures. The totals page's lists show only with the service answering, which calm never meets.
 
+## Release 62, shared achievements (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: Together in Achievements, one achievement opened, A on the duel's result, and B in the inbox for the one who was away.
+
+- **Decided on the board.** The achievements are earned by two friends from real events only, at the same moment, once each. They live in Achievements under You, in a group "Together with" each friend. Nothing is taken away once earned. It needs an account, duels (release 35) and typing a book together (release 39).
+- **62.1, A.** A line on the duel's result for the one who is there, and an inbox notice for the one who is not, so each friend hears once, where they are (not the inbox notice only).
+- **62.2, A.** Four: First duel; Ten duels finished with the same friend; A chapter side by side; A book side by side (not only the plan's two, and no streak, which would need a rule for a missed day).
+- **62.3, A.** Duels are counted with one friend at a time: ten duels means ten with them (not ten with anyone, shared with the last friend).
+- **62.4, A.** When a friendship ends, the achievement stays on both lists, with the handle; if that account is deleted it reads "A former friend" (not hidden until you are friends again).
+- **62.5.** Finished duels of every kind count, handicap and plain (recommended).
+
+### Release 62, as built (16 November 2026, `task/62-shared-achievements`)
+
+Where the board left it open, built without asking:
+
+- **Where they live.** "Achievements under You" is the Achievements report in Stats, which You's Achievements row opens. It gains a section, Together, after All achievements: a group for each friend, "Together with <handle>", which opens as the other groups do. Only in the build with accounts, and shown only signed in, once the account service answers with a friend. The drawing of one achievement opened ("Earned with", "Earned by") is folded into its row: the name, what it asks, and "Earned" with the date.
+- **Which friends.** A group for each friend you earned one with or finished a duel with; none for a friend with neither. While you are friends it holds all four, each with "Earned November 15, 2026", "4 of 10" (Ten duels finished, on its way) or "Not yet"; for a former friend, only what you earned, since no more can be.
+- **A catalog of its own.** The four live in social/shared-achievements.js, shared by the Worker and the site, not in engine/achievements.js: a profile judges its own catalog itself, and these are judged by the account service from what both friends did. They are not in the profile's count or on a public profile.
+- **Real events.** A duel counts when the run that makes it typed by both has been replayed by the Worker, once (duels.counted, so two runs arriving together cannot count it twice). A book cannot be replayed, so a chapter or a book rests on each device's typed marks, as a book together's chapter always has: each sends the time it last finished a whole chapter (every paragraph typed) and the time it finished the whole book, and a time from before the two joined does not count, so a chapter typed alone is not side by side. The two need not have typed the same chapter.
+- **62.1 for a book.** Nobody is at a result when a book's progress arrives (it is sent after a run, in the background), so both get the inbox notice.
+- **The notice.** A new kind, shared, with Open to the Together section, and no switch: it comes only from what the two did. It shows while you are friends, as a duel's notice does; the achievement stays in Stats either way.
+- **A block** (the board spoke of a friendship ending): the achievement stays with both, without the other's handle ("a former friend"), and the count of duels between the two goes. The inbox help's Blocking sentence now says "deletes everything between you in the inbox", and the privacy page's How long says that deleting either account deletes every notice and duel between the two, since an achievement earned together outlives both.
+- **A deleted account.** The other keeps it as a former friend's, with nothing of the deleted account kept: its id becomes NULL, and a random tie, shared by the two rows of a pair, keeps two former friends apart.
+- **Nothing back-filled.** Duels finished and chapters typed before the deploy do not count. The duels still in the table could have been counted; the plainest rule is from the deploy on.
+- **An older account service.** GET /shared-achievements answers 404 and the section stays hidden; a duel's result says nothing more. An older site sends the chapter alone, and the Worker keeps what it had.
+- **Calm.** The section and the line on a duel's result show only signed in, out of the calm gate's reach. With accounts on, the guide, the privacy page, the inbox help and 62's entry on What's new may rise by exactly what their new sentences measure.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -785,3 +812,7 @@ Under the owner's rule, to what 60's own content measures, accounts on: the Riva
 ## Calm raises for release 61 (16 November 2026)
 
 Under the owner's rule, to what 61's own content measures, accounts on: People like you in the list of Stats' reports, which every report shows at 1440 (3 words more on each: errors, habits, by kind, library, endurance and training; the library report 1.6 to 1.8 screens), the guide's lines on People like you and the site totals (115.5 to 116 screens at 390, 90.8 to 91.2 at 1440), and 61's entry on What's new (38.2 to 38.9 and 26.4 to 26.9). /stats/#people-like-you gets its ceilings from its first measure. The privacy page and /totals/ stayed under their ceilings.
+
+## Calm raises for release 62 (16 November 2026)
+
+Under the owner's rule, to what 62's own content measures, accounts on: the guide's paragraph on achievements earned together (116 to 116.4 screens at 390, 91.2 to 91.5 at 1440) and 62's entry on What's new (38.9 to 39.4 and 26.9 to 27.2). The Together section, the duel line and the inbox's notice show only signed in, out of the calm gate's reach; the privacy page stayed under its ceiling.
