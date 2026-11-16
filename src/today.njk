@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Today"
-description: "Today's book, passage, fact, and speech, the same for everyone. They change each day at midnight UTC."
+description: "Today's book, passage, fact, speech, and daily text, the same for everyone. They change each day at midnight UTC."
 pageSlug: "today"
 permalink: "/today/"
 ---
@@ -23,6 +23,11 @@ permalink: "/today/"
     (src/daily-data.njk). Each line keeps its room from the first paint,
     so filling it moves nothing; until then, or without the script, each
     row opens its kind's list.
+    The daily text (release 59) is the daily board's 50 words, built in
+    the browser from the date (engine/crowd.js), so it needs no account
+    and its row is a plain link: an ordinary run of the words the ranked
+    Daily has today, with up to four faint cursors of runs from today's
+    daily board in a build with accounts.
     The picks are rows of a catalog (plans/quiet.md, "What counts as
     content"), so they are marked data-calm-content. -#}
 {%- import "partials/time.njk" as time -%}
@@ -32,7 +37,8 @@ permalink: "/today/"
   ["passage", "Passage", "/quotes/", true],
   ["fact", "Fact", "/facts/", true],
   ["speech", "Speech", "/speeches/", true],
-  ["speech-whole", "The whole speech", "/speeches/", false]
+  ["speech-whole", "The whole speech", "/speeches/", false],
+  ["daily", "Daily text", "/practice/?mode=words&words=50&lang=en-1k&daily=1", false]
 ] -%}
 <div class="section-page today-page" id="today">
   <header class="page-title">

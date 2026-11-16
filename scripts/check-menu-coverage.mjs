@@ -65,7 +65,8 @@
         with accounts on, by exactly its row; 58 with accounts on for
         Rival under You, release 60 (the tier 9 board's answers of 15
         November 2026), which lets You's panel hold 15 with accounts
-        on, by exactly its row; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
+        on, by exactly its row; 59 with accounts on for Most improved
+        under Compete, release 54 (54.3 A), by exactly its row; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026,
         and What's new from release 42, plans/board.md);
         at most 8 in a section's panel (Settings, a header button, is not
@@ -619,7 +620,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 58 : 46; /* + Ideas and problems under You, in both builds (release 47, owner, 15 November 2026), + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43), and with accounts on Rival under You (release 60, the tier 9 board's answers of 15 November 2026), by exactly its row */
+const PANEL_MAX = site.accounts.enabled ? 59 : 46; /* + Most improved under Compete, with accounts on (release 54, 54.3 A), by exactly its row, + Ideas and problems under You, in both builds (release 47, owner, 15 November 2026), + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43), and with accounts on Rival under You (release 60, the tier 9 board's answers of 15 November 2026), by exactly its row */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the

@@ -90,3 +90,12 @@ export const getRatingBoard = (season) =>
 /* PUT /rating/public { on } -> { public }. The switch on Your public page. */
 export const setRatingPublic = (on) =>
   apiFetch("/rating/public", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+
+/* Most improved (release 54; workers/api/src/lb/improved.ts).
+   GET /lb/improved?board= -> { board, week, now, resetsAt, need, weeksBefore, top,
+   entries: [{ rank, handle, gain }], me?, version }. Public, like a board:
+   signed in it adds `me`, your own runs, best, average, gain and place,
+   seen by you alone. An account service from before release 54 answers
+   404. */
+export const getImproved = (board) =>
+  apiFetch(`/lb/improved?board=${enc(board)}`, { quiet: true });

@@ -136,7 +136,11 @@ const anonymousRead = (r) => !r.headers()["cookie"] && ((r.method() === "POST" &
   /* The typical typist's median (release 51) and the count of personal
      bests today (release 52), asked for without a cookie and checked by
      check-typical-typist and check-not-alone. */
-  || (r.method() === "GET" && /^\/totals\/(pb|text\/[^/]+)$/.test(new URL(r.url()).pathname)));
+  || (r.method() === "GET" && /^\/totals\/(pb|text\/[^/]+)$/.test(new URL(r.url()).pathname))
+  /* Today's daily board and the replays of up to four runs on it, on
+     the daily text (release 59), asked for without a cookie and checked
+     by check-ghost-crowd. */
+  || (r.method() === "GET" && /^\/lb\/daily(-[a-z]{2})?(\/proof\/[^/]+)?$/.test(new URL(r.url()).pathname)));
 page.on("request", (r) => { if (looksLikeApi(r.url()) && !anonymousRead(r)) apiSeen.push(r.method() + " " + r.url()); });
 
 try {

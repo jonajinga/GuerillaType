@@ -700,6 +700,10 @@ const WHILE_YOU_TYPE = {
           ],
         },
         "pref-paceRepeat": { label: "Race your last try on Repeat", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        /* Release 59: faint cursors of runs from today's daily board on the
+           daily text, the board's one home for them (59.3). On by default;
+           only in a build with the account service, which has the board. */
+        "pref-crowdGhosts": { label: "Ghosts on the daily text", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true },
       },
     },
     {

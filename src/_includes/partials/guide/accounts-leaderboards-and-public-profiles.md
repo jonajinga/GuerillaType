@@ -84,6 +84,20 @@ Nobody else sees your rating or tier until you turn on Show my rating on [Your p
 
 </details>
 
+### Most improved
+
+<details class="article-more"><summary>How the gain is measured</summary>
+
+[Most improved](/most-improved/), under Compete, ranks the week's gains over each typist's own past speed, not top speed, so a beginner can win it. Filters chooses the run and the language.
+
+There is a board for each ranked run whose text is new every time: the timed and word runs, the quotes, punctuation and numbers, and code, in each language where the run has one. The Daily, the Weekly challenge and the text of the year do not count, since their text stays the same, and neither does a quote's own board.
+
+Every run you submit that the server accepts counts, your best or not. Your gain is your best run this week against the average of all your runs in the four weeks before, on the same board, in percent: a best of 66 wpm against an average of 60 wpm is a gain of 10%. You need 5 runs this week and 5 in the four weeks before. Weeks start on Monday at 00:00 UTC, and every board starts empty then.
+
+The board lists the 20 largest gains of the week by handle, and shows the gains, not anyone's speed. A gain under 1% is not listed. Signed in, Your gain shows your place, your gain, your best this week and your average, seen by you alone, or how many runs you still need in each period. Remove my entries, under More on the leaderboards page, takes you off it with your entries.
+
+</details>
+
 ### Site totals
 
 The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).

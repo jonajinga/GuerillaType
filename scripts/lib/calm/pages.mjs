@@ -140,6 +140,8 @@ export const PAGES = [
   { slug: "ranked", url: "/ranked/", builds: ON },
   /* The rating (release 37, Q7): Compete's Rating row. */
   { slug: "rating", url: "/rating/", builds: ON },
+  /* Most improved (release 54, 54.3 A): Compete's Most improved row. */
+  { slug: "most-improved", url: "/most-improved/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
   /* The account's pages under You (plans/quiet.md, the profiles board). */
@@ -341,6 +343,14 @@ export const STATES = [
     at: {
       390: { depth: 1, steps: [{ press: "#lc-board [data-lc-open]", opens: "#lc-board-sheet[open]" }] },
       1440: { depth: 1, steps: [{ press: "#lc-board [data-lc-open]", opens: "#lc-board-sheet[open]" }] },
+    } },
+  /* Most improved's Filters (release 54): the test and its language,
+     as on the leaderboards. Its button stays while the service cannot
+     be reached, as it is for calm. */
+  { slug: "open-improved-filters", name: "Most improved's Filters", url: "/most-improved/", builds: ON, scope: "#mi-filters",
+    at: {
+      390: { depth: 1, steps: [{ press: "#mi-filters-open", opens: "#mi-filters[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#mi-filters-open", opens: "#mi-filters[open]" }] },
     } },
   /* How the board works, behind its information button (release 47). */
   { slug: "open-board-help", name: "How the board works", url: "/board/", builds: BOTH, scope: "#board-help",
