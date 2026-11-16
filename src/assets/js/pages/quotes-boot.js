@@ -17,14 +17,16 @@
    random, and clears the marks. Favorite and rating are in the reader
    under the quote, and on its results card.
 
-   A collection is a list of quotes you choose, typed in the order you
-   set. The collections have their own page under You
+   A collection is a list of the site's texts you choose (quotes, poems,
+   idioms and parables), typed in the order you set. The collections
+   have their own page under You
    (/you/collections/, pages/collections-boot.js); its Add quotes opens
    this list with ?collect=<id>, and each row's Read becomes Add or
    Remove until Done, which goes back there. */
 
 import { mountListControls } from "../util/list-controls.js";
 import { addToCollection, removeFromCollection, getCollection } from "../engine/collections.js";
+import { quoteIdsOf, countLabel, COLLECTION_CAP } from "../engine/collection-items.js";
 import { toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
@@ -234,7 +236,7 @@ clearBtn.addEventListener("click", async () => {
 /* While a collection is being filled, each row's Read is a button that
    adds the quote to it or removes it, shown on a phone too. */
 function setActions() {
-  const inColl = new Set(collectingFor ? (getCollection(collectingFor) || {}).ids || [] : []);
+  const inColl = new Set(collectingFor ? quoteIdsOf(getCollection(collectingFor)) : []);
   for (const r of rows) {
     const old = r.el.querySelector(".lib-item__type");
     let next;
@@ -260,8 +262,12 @@ document.getElementById("quotes-list").addEventListener("click", (e) => {
   const id = btn.closest(".lib-item").dataset.id;
   if (!c) return;
   const adding = btn.dataset.action === "coll-add";
-  if (adding) addToCollection(collectingFor, id);
-  else removeFromCollection(collectingFor, id);
+  const entry = { kind: "quote", id };
+  if (adding) {
+    const got = addToCollection(collectingFor, entry);
+    if (got === "full") { toast(`A collection holds up to ${COLLECTION_CAP}. Remove one to add another.`, "bad"); return; }
+    if (!got) { toast("Not saved: this browser has no room left.", "bad"); return; }
+  } else removeFromCollection(collectingFor, entry);
   btn.dataset.action = adding ? "coll-remove" : "coll-add";
   btn.textContent = adding ? "Remove" : "Add";
   toast(adding ? `Added to "${c.name}".` : `Removed from "${c.name}".`);
@@ -272,7 +278,7 @@ function syncCollectingBar() {
   const c = collectingFor && getCollection(collectingFor);
   if (!c) { collsBar.hidden = true; return; }
   activeCollName.textContent = c.name;
-  activeCollCount.textContent = `· ${plural(c.ids.length, "quote", "quotes")}`;
+  activeCollCount.textContent = `· ${countLabel(c.items)}`;
   collsBar.hidden = false;
 }
 

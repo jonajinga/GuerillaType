@@ -49,6 +49,21 @@
    screen). On a touch screen Add to favorites is drawn 44 px tall too. */
 html[data-touch="true"] .quote-marks__fav{min-height:44px}
 
+/* ---- Add to collection (release 44; collect-ui.js) ----
+   On the results card, a button beside Add to favorites, as tall. The
+   sheet is the site's dialog (components/dialog.css) with grouped rows:
+   each collection a row whose check says the text is in it, then New
+   collection, a name and Make, in the same sheet. */
+.quote-marks__collect .icon{width:18px;height:18px}
+html[data-touch="true"] .quote-marks__collect{min-height:44px}
+.collect-sheet__row[aria-pressed="false"] .collect-sheet__check{visibility:hidden}
+.collect-sheet__check{color:var(--accent)}
+.collect-sheet__new{margin:0}
+.collect-sheet__make{display:flex;gap:var(--space-2);align-items:stretch}
+.collect-sheet__make input{flex:1 1 auto;min-width:0}
+.collect-sheet__make .btn{flex:none;min-height:44px}
+.collect-sheet__status:empty{display:none}
+
 
 /* ---- presets (Settings): pins since release 43 (components/pins.css) ---- */
 

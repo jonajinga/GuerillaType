@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 44: collections of every kind (2026-11-15)
+
+- A collection holds poems, idioms and parables as well as quotes. Your quote collections are just as they were: the same name, the same quotes, in the same order.
+- Add to collection sits wherever Add to favorites is: beside it on a quote's results card, and under Favorite in the More of a poem's, an idiom's or a parable's page and of the reader. It opens a sheet of your collections, where a press puts the text in one or takes it out, and New collection makes one with the text in it.
+- Your collections: Type in order types a collection one text after another, and each results card offers Next in the collection, then Back to the collection. A collection with more than quotes in it says what kind each text is.
+- Share, on a collection, gives a link that holds the texts in order and a name of two words the site chose, never the name you gave the list. Opening it shows the list, with Type in order and Save, which keeps a copy in your collections that is yours to change. No account is needed, and the link is never made of one of your own texts.
+- The privacy page says what a shared collection's link carries.
+
 ## Release 43: Pinned (2026-11-15)
 
 Built, not yet live. The owner's answers on the board for releases 42 to 45 (15 November 2026): Recent on for everyone, after the pins, with a dashed edge; Pin in the test's More menu.

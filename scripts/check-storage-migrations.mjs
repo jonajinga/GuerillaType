@@ -59,6 +59,15 @@
       the settings file and comes back from it; Reset settings returns
       Standard.
 
+   L. Schema 9 (release 44): a collection holds any of the site's texts
+      as { kind, id }, and every quote collection moves over unchanged:
+      its id, its name, its date and its quotes in their order. sync's
+      stored base moves too, the list is not stamped, nothing else is
+      touched, a full disk leaves schema 8 for the next load, and the old
+      shape is read as the new wherever it comes from (a tab still on the
+      old build, a backup). Quote collector still counts quotes only.
+      (A device on schema 8 folded in by sync: check-sync-merge.)
+
    Usage: node scripts/check-storage-migrations.mjs
           npm run storage-migrations */
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -126,7 +135,7 @@ function v4Profile(id, name, over = {}) {
 }
 const BEST = (wpm) => ({ wpm, acc: 95, at: "2026-06-02T00:00:00.000Z" });
 
-chk(SCHEMA_VERSION === 8, "this gate was written for schema 8 (extend it with the schema)", SCHEMA_VERSION);
+chk(SCHEMA_VERSION === 9, "this gate was written for schema 9 (extend it with the schema)", SCHEMA_VERSION);
 
 /* ------------------------------------------------------------------ */
 console.log("\n## A. The silent skip: a browser with data and no version marker");
@@ -241,7 +250,10 @@ console.log("\n## B. Schema 6 moves lesson bests and quote collections into the 
   chk(ps[1].lessonBests["1"].wpm === 30 && ps[0].lessonBests["7"].wpm === 40 && ps[1].lessonBests["7"].wpm === 40,
     "every profile gets the bests: they were shared, so each has been looking at the same list");
   chk(!("9" in ps[0].lessonBests), "an unreadable best is skipped");
-  chk(same(ps[0].collections, colls) && same(ps[1].collections, colls), "every profile gets the collections");
+  /* In the shape of the current schema: since schema 9 each quote is an
+     entry, { kind: "quote", id }, in its place (section L). */
+  const asItems = [{ id: "c_one", name: "Stoics", createdAt: "2026-06-01T00:00:00.000Z", items: [{ kind: "quote", id: "q1" }, { kind: "quote", id: "q2" }] }];
+  chk(same(ps[0].collections, asItems) && same(ps[1].collections, asItems), "every profile gets the collections", JSON.stringify(ps[0].collections));
   chk(ps[0].collectionsAt && ps[1].collectionsAt, "stamped, so sync knows when the list was last touched");
   chk(!keys().some((k) => /^tt:lesson-best-/.test(k)) && store.getItem("tt:collections") === null,
     "the old keys are gone", keys().join(","));
@@ -635,11 +647,11 @@ console.log("\n## I. Schema 8 removes the old XP, and nothing else");
   const before = get("tt:profiles");
   migrate();
   const ps = get("tt:profiles");
-  chk(get("tt:meta").version === 8 && ps.every((p) => p.version === 8), "a browser at 7 is migrated to 8");
+  chk(get("tt:meta").version === SCHEMA_VERSION && ps.every((p) => p.version === SCHEMA_VERSION), "a browser at 7 is migrated through 8 to the current schema");
   chk(ps.every((p) => !("xp" in p.lifetime) && Object.values(p.daily).every((d) => !("xp" in d))), "the old XP is gone from the lifetime and from every day", JSON.stringify(ps[0].lifetime));
   chk(ps.every((p) => !("xp" in p.sync.base.lifetime) && !("xp" in p.sync.base.daily["2026-10-02"])), "and from sync's stored base");
   chk(ps.every((p) => same(p.skill, { tracks: {}, days: {}, peak: 0 })), "every profile gains an empty skill object");
-  const strip = (p) => { const q = JSON.parse(JSON.stringify(p)); delete q.lifetime.xp; for (const d of Object.values(q.daily)) delete d.xp; delete q.sync.base.lifetime.xp; delete q.sync.base.daily["2026-10-02"].xp; delete q.skill; q.version = 8; return q; };
+  const strip = (p) => { const q = JSON.parse(JSON.stringify(p)); delete q.lifetime.xp; for (const d of Object.values(q.daily)) delete d.xp; delete q.sync.base.lifetime.xp; delete q.sync.base.daily["2026-10-02"].xp; delete q.skill; q.version = SCHEMA_VERSION; return q; };
   chk(ps.every((p, i) => same(strip(p), strip(before[i]))), "nothing else is touched: runs, totals, days, bests, achievements, sync's base");
   store.writes = 0;
   migrate();
@@ -653,21 +665,23 @@ console.log("\n## I. Schema 8 removes the old XP, and nothing else");
   chk(threw && get("tt:meta").version === 7 && store.getItem("tt:profiles") === untouched, "a refused write leaves the profiles and the marker at 7");
   store.refuse = null;
   migrate();
-  chk(get("tt:meta").version === 8 && !("xp" in get("tt:profiles")[0].lifetime), "and the next load finishes schema 8");
+  chk(get("tt:meta").version === SCHEMA_VERSION && !("xp" in get("tt:profiles")[0].lifetime), "and the next load finishes schema 8, and the rest");
 
   const up = profiles.upgradeProfile(v7("p_cccccc", "Old backup"));
-  chk(!("xp" in up.lifetime) && Object.values(up.daily).every((d) => !("xp" in d)) && up.version === 8 && same(up.skill, { tracks: {}, days: {}, peak: 0 }), "a backup from schema 7 is read without its old XP");
+  chk(!("xp" in up.lifetime) && Object.values(up.daily).every((d) => !("xp" in d)) && up.version === SCHEMA_VERSION && same(up.skill, { tracks: {}, days: {}, peak: 0 }), "a backup from schema 7 is read without its old XP");
 }
 
 console.log("\n## J. The inbox's read mark is removed quietly, and nothing else");
 {
-  const v8 = (id, name, over = {}) => ({ ...v4Profile(id, name), version: 8, testBests: {}, skill: { tracks: {}, days: {}, peak: 0 }, ...over });
+  /* Profiles at the current schema: the mark goes whatever the schema,
+     and a load with nothing else to do is how a browser meets it. */
+  const v8 = (id, name, over = {}) => ({ ...v4Profile(id, name), version: SCHEMA_VERSION, testBests: {}, skill: { tracks: {}, days: {}, peak: 0 }, ...over });
   const marked = (id, name) => v8(id, name, { inboxReadAt: "2026-11-01T00:00:00.000Z", sync: { mode: "account", base: { inboxReadAt: "2026-10-30T00:00:00.000Z", lifetime: { sessions: 1 } } } });
-  reset({ "tt:profiles": [marked("p_aaaaaa", "Default"), v8("p_bbbbbb", "Work")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 } });
+  reset({ "tt:profiles": [marked("p_aaaaaa", "Default"), v8("p_bbbbbb", "Work")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: SCHEMA_VERSION } });
   const before = get("tt:profiles");
   migrate();
   const ps = get("tt:profiles");
-  chk(get("tt:meta").version === 8, "no schema bump: the marker stays at 8", get("tt:meta").version);
+  chk(get("tt:meta").version === SCHEMA_VERSION, `no schema bump: the marker stays at ${SCHEMA_VERSION}`, get("tt:meta").version);
   chk(ps.every((p) => !("inboxReadAt" in p) && !(p.sync && "inboxReadAt" in p.sync.base)), "the read mark is gone from every profile and from sync's stored base");
   const strip = (p) => { const q = JSON.parse(JSON.stringify(p)); delete q.inboxReadAt; if (q.sync) delete q.sync.base.inboxReadAt; return q; };
   chk(ps.every((p, i) => same(p, strip(before[i]))), "nothing else is touched");
@@ -675,12 +689,12 @@ console.log("\n## J. The inbox's read mark is removed quietly, and nothing else"
   migrate();
   chk(store.writes === 0, "a second load writes nothing");
 
-  reset({ "tt:profiles": [v8("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 } });
+  reset({ "tt:profiles": [v8("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: SCHEMA_VERSION } });
   store.writes = 0;
   migrate();
   chk(store.writes === 0, "a browser with no read mark is not written to");
 
-  reset({ "tt:profiles": [marked("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 } });
+  reset({ "tt:profiles": [marked("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: SCHEMA_VERSION } });
   store.refuse = (k) => k === "tt:profiles";
   let threw = false;
   try { migrate(); } catch { threw = true; }
@@ -732,6 +746,73 @@ console.log("\n## K. The results card's layout");
     "the settings file carries the layout", JSON.stringify({ r: file.preferences.resultsCard, h: file.preferences.cardHead }));
   profiles.resetSettings();
   chk(L.cardLayout(profiles.getActive().preferences).preset === "standard", "Reset settings brings back Standard", JSON.stringify(profiles.getActive().preferences.resultsCard));
+}
+
+console.log("\n## L. Schema 9: a collection holds any of the site's texts, and quote collections move over unchanged");
+{
+  const quoteColl = (id, name, ids) => ({ id, name, ids, createdAt: "2026-06-01T00:00:00.000Z" });
+  const v8 = (id, name, over = {}) => ({ ...v4Profile(id, name), version: 8, testBests: {}, skill: { tracks: {}, days: {}, peak: 0 }, ...over });
+  const colls = [quoteColl("c_aaaaaa", "Stoics", ["q-seneca-a", "q-aurelius-b", "q-epictetus-c"]), quoteColl("c_bbbbbb", "Empty", [])];
+  reset({
+    "tt:profiles": [
+      v8("p_aaaaaa", "Default", { collections: colls, collectionsAt: "2026-10-01T00:00:00.000Z", sync: { mode: "account", base: { collections: colls, lifetime: { sessions: 1 } } } }),
+      v8("p_bbbbbb", "Work"),
+      null,
+    ],
+    "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 },
+  });
+  const before = get("tt:profiles");
+  migrate();
+  const ps = get("tt:profiles");
+  chk(get("tt:meta").version === 9 && ps[0].version === 9 && ps[1].version === 9 && ps[2] === null, "a browser at 8 is migrated to 9, stepping over a null entry");
+  const want = [
+    { id: "c_aaaaaa", name: "Stoics", createdAt: "2026-06-01T00:00:00.000Z", items: [{ kind: "quote", id: "q-seneca-a" }, { kind: "quote", id: "q-aurelius-b" }, { kind: "quote", id: "q-epictetus-c" }] },
+    { id: "c_bbbbbb", name: "Empty", createdAt: "2026-06-01T00:00:00.000Z", items: [] },
+  ];
+  chk(same(ps[0].collections, want), "each quote collection keeps its id, its name, its date and its quotes in their order, each quote now { kind: \"quote\", id }", JSON.stringify(ps[0].collections));
+  chk(ps[0].collections.every((c) => !("ids" in c)), "and the old `ids` goes");
+  chk(same(ps[0].sync.base.collections, want), "sync's stored base moves the same way, so the move is not taken for a change to upload");
+  chk(ps[0].collectionsAt === "2026-10-01T00:00:00.000Z", "the list is not stamped: it holds what it held");
+  chk(!("collections" in ps[1]), "a profile with no list is left without one");
+  const strip = (p) => { const q = JSON.parse(JSON.stringify(p)); delete q.collections; if (q.sync) delete q.sync.base.collections; q.version = 9; return q; };
+  chk(ps.slice(0, 2).every((p, i) => same(strip(p), strip(before[i]))), "nothing else is touched");
+  chk(same(profiles.getCollections(), want), "the profile reads them back as they are");
+  store.writes = 0;
+  migrate();
+  chk(store.writes === 0, "a second load writes nothing");
+
+  // A full disk: the step throws, the marker stays at 8, and the next load finishes.
+  reset({ "tt:profiles": [v8("p_aaaaaa", "Default", { collections: colls })], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 } });
+  const untouched = store.getItem("tt:profiles");
+  store.refuse = (k) => k === "tt:profiles";
+  let threw = false;
+  try { migrate(); } catch { threw = true; }
+  chk(threw && get("tt:meta").version === 8 && store.getItem("tt:profiles") === untouched, "a refused write leaves the profiles and the marker at 8");
+  chk(same(profiles.getCollections(), want), "meanwhile the page reads the old shape as the new");
+  store.refuse = null;
+  migrate();
+  chk(get("tt:meta").version === 9 && same(get("tt:profiles")[0].collections, want), "and the next load finishes schema 9");
+
+  // A tab still on the old build writes a quote collection in the old shape.
+  profiles.updateActive((p) => { p.collections = [...p.collections, quoteColl("c_cccccc", "Old tab", ["q-x"])]; return p; });
+  chk(same(profiles.getCollections()[2], { id: "c_cccccc", name: "Old tab", createdAt: "2026-06-01T00:00:00.000Z", items: [{ kind: "quote", id: "q-x" }] }),
+    "a collection written in the old shape after the move is read in the new");
+
+  // A backup from schema 8.
+  const up = profiles.upgradeProfile(v8("p_dddddd", "Old backup", { collections: colls }));
+  chk(up.version === SCHEMA_VERSION && same(up.collections, want), "a backup from schema 8 is read with its collections moved over");
+
+  // Quote collector counts quotes, whatever else a collection holds.
+  const { evaluate } = await mod("src/assets/js/engine/achievements.js");
+  const four = ["a", "b", "c", "d"].map((x) => ({ kind: "quote", id: `q-${x}` }));
+  const others = [{ kind: "poem", id: "p-blake-tyger" }, { kind: "idiom", id: "id-acid-test" }, { kind: "parable", id: "p-aesop-ant" }];
+  const pm = profiles.upgradeProfile(v8("p_eeeeee", "Plain"));
+  pm.collections = [{ id: "c_mixed1", name: "Mixed", createdAt: "2026-11-15T00:00:00.000Z", items: [...others, ...four] }];
+  chk(!evaluate(pm, null).unlocked.includes("quote-collector"), "four quotes and three other texts are not five quotes (Quote collector)");
+  pm.collections[0].items.push({ kind: "quote", id: "q-e" });
+  chk(evaluate(pm, null).unlocked.includes("quote-collector"), "a fifth quote earns it");
+  pm.collections = [quoteColl("c_old5", "Old", ["q1", "q2", "q3", "q4", "q5"])];
+  chk(evaluate(pm, null).unlocked.includes("quote-collector"), "and so do five quotes in the old shape");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

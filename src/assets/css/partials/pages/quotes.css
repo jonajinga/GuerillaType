@@ -161,6 +161,9 @@
 .collection__list li{display:flex;align-items:center;gap:var(--space-2);counter-increment:coll;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
 .collection__list li::before{content:counter(coll);min-width:1.5em;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .collection__text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A row's kind (Poem, Idiom), in a collection that holds more than
+   quotes (release 44). */
+.collection__kind{flex:none;color:var(--fg-2)}
 .collection__row-actions{display:flex;flex:none}
 .collection__row-actions .btn--icon{color:var(--fg-2)}
 .collection__row-actions .btn--icon .icon{width:18px;height:18px}

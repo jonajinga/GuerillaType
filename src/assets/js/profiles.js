@@ -1,4 +1,5 @@
 import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, dropRetiredFields, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { upgradeCollection, upgradeCollections } from "./engine/collection-items.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
@@ -714,10 +715,13 @@ export function setLessonBest(key, record) {
   });
 }
 
-/* ── Quote collections ───────────────────────────────────────── */
+/* ── Your collections ────────────────────────────────────────── */
+/* In the schema 9 shape (engine/collection-items.js), whatever wrote
+   them: a list folded in from a device on an older build, or written by
+   a tab still on one, still holds its quotes as `ids`. */
 export function getCollections() {
   const p = getActive();
-  return (p && Array.isArray(p.collections)) ? p.collections : [];
+  return (p && Array.isArray(p.collections)) ? p.collections.map(upgradeCollection).filter((c) => c && Array.isArray(c.items)) : [];
 }
 export function saveCollections(list) {
   return updateActive((p) => { p.collections = Array.isArray(list) ? list : []; return p; });
@@ -840,6 +844,9 @@ export function upgradeProfile(p) {
   /* And fields of things the site no longer has, such as the inbox's
      read mark (storage.js dropRetiredFields). */
   dropRetiredFields(out);
+  /* And from before schema 9, quote collections, moved over unchanged
+     (storage.js migrateV8ToV9). */
+  upgradeCollections(out);
   out.version = SCHEMA_VERSION;
   return out;
 }
