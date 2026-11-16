@@ -151,6 +151,11 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
        block stands (social/rival.ts). */
     env.DB.prepare(`DELETE FROM rival_pairs WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
       .bind(user.id, target, target, user.id),
+    /* Shared achievements (release 62): the count of duels the two
+       finished goes. What they earned together stays with each (62.4),
+       shown without the other's handle while the block stands. */
+    env.DB.prepare(`DELETE FROM shared_counts WHERE (lo_id = ? AND hi_id = ?) OR (lo_id = ? AND hi_id = ?)`)
+      .bind(user.id, target, target, user.id),
   ]);
   return json({ ok: true }, request, env);
 }

@@ -43,6 +43,7 @@ import { boardName, dailyLanguage, preflight, reasonText, errorText, periodPhras
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit, speedText } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
+import { localTime, UNRANKED_URL } from "../lb/hour.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
@@ -50,6 +51,8 @@ const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
    daily board's is the same day's words, typed as an ordinary run with
    no account (release 59; practice-boot.js, dailyTextNow). */
 function ordinaryUrl(spec) {
+  /* The weekly hour (release 63): the same text, unranked. */
+  if (spec.hour) return UNRANKED_URL;
   if (spec.daily) return `/practice/?mode=words&words=${spec.words || 50}&lang=${spec.lang || "en"}-1k&daily=${encodeURIComponent(spec.id)}`;
   if (spec.yearly) { const t = yearText(new Date().getUTCFullYear()); if (t) return `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(t.id)}`; }
   if (spec.list === "quote") return `/practice/?mode=quote&quote=${spec.bucket}`;
@@ -74,6 +77,10 @@ function ordinaryUrl(spec) {
 export function createRankedRun({ board, stage, hintEl } = {}) {
   const spec = boardSpec(board);
   if (!spec) return null;
+  /* The weekly hour (release 63; lb/hour.js): its other run is the same
+     text unranked, and its board is its own page. */
+  const ordinaryLabel = spec.hour ? "Type it unranked" : "Ordinary test";
+  const boardLink = spec.hour ? "/weekly-hour/" : `/leaderboards/?board=${encodeURIComponent(board)}`;
 
   let ticket = null;        // the response of POST /lb/ticket for the run on screen
   let text = "";            // rankedText(board, ticket.seed)
@@ -116,7 +123,21 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
       <p class="ranked-panel__body">The server replays each ranked run before it reaches a board, so it has to know whose run it is.</p>
       <p class="ranked-panel__actions">
         <a class="btn btn--primary" id="tt-ranked-signin" href="/settings/#account-card">Sign in</a>
-        <a class="btn" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">Ordinary test</a>
+        <a class="btn" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">${ordinaryLabel}</a>
+      </p>`);
+  }
+
+  /* The weekly hour refused a start (release 63): it is not open, or
+     this person has started their one ranked run of it. Trying again
+     cannot help, so the panel offers the hour's page and the same text
+     unranked. */
+  function paintHourShut(note) {
+    show(`
+      <h2 class="ranked-panel__title" id="tt-ranked-title">${htmlEscape(boardName(board))}, ranked</h2>
+      <p class="ranked-panel__body ranked-panel__note" id="tt-ranked-note" role="alert">${htmlEscape(note)}</p>
+      <p class="ranked-panel__actions">
+        <a class="btn btn--primary" id="tt-ranked-hour" href="/weekly-hour/">Weekly hour</a>
+        <a class="btn" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">${ordinaryLabel}</a>
       </p>`);
   }
 
@@ -128,7 +149,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
       <p class="ranked-panel__body ranked-panel__note" id="tt-ranked-note" role="alert">${htmlEscape(note)}</p>
       <p class="ranked-panel__actions">
         <button type="button" class="btn btn--primary" id="tt-ranked-start">Try again</button>
-        <a class="btn" href="${ordinaryUrl(spec)}">Ordinary test</a>
+        <a class="btn" href="${ordinaryUrl(spec)}">${ordinaryLabel}</a>
       </p>`);
   }
 
@@ -202,6 +223,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         return text;
       } catch (err) {
         if (err && err.code === "unauthenticated") { paintSignedOut(); return null; }
+        if (err && (err.code === "hour_closed" || err.code === "hour_typed")) { paintHourShut(errorText(err)); return null; }
         paintRefused(errorText(err));
       }
     }
@@ -253,7 +275,6 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     box.className = "ranked-result";
     box.id = "tt-ranked-result";
     box.setAttribute("aria-label", "Leaderboard");
-    const boardLink = `/leaderboards/?board=${encodeURIComponent(board)}`;
     const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
     const verdictId = "tt-ranked-verdict";
     const eyebrow = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>`;
@@ -266,7 +287,9 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>`;
     } else {
       box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}" role="status">Not submitted. Submit puts your best on the public board, under your handle.</p>`;
+        <p class="ranked-result__verdict" id="${verdictId}" role="status">${spec.hour
+          ? "Not submitted. This is your one ranked run of the hour: Submit puts it on the hour's board, under your handle, which is shown when the hour closes."
+          : "Not submitted. Submit puts your best on the public board, under your handle."}</p>`;
     }
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);
@@ -290,7 +313,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     const actions = resultsEl.querySelector(".results__actions");
     const nextBtn = actions && actions.querySelector(".btn--primary");
     const next = nextBtn && nextBtn.querySelector(".results__btn-label");
-    if (next && /Next test/.test(next.textContent)) {
+    if (next && /Next test/.test(next.textContent) && !spec.hour) {
       next.textContent = "Another ranked run";
       nextBtn.setAttribute("aria-label", "Another ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
@@ -301,7 +324,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
       a.className = "btn results__btn ranked-result__board";
       a.id = "tt-ranked-board";
       a.href = boardLink;
-      a.innerHTML = `${icon("trophy")}<span class="results__btn-label">See the board</span>`;
+      a.innerHTML = `${icon("trophy")}<span class="results__btn-label">${spec.hour ? "Weekly hour" : "See the board"}</span>`;
       return a;
     };
     let first;
@@ -358,6 +381,12 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     const unit = speedUnit();
     if (!res.accepted) return `Not accepted: ${inUnit(reasonText(res.reason), unit)}`;
     const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
+    /* The weekly hour gives no place until it closes (release 63). */
+    if (spec.hour) {
+      const closes = Date.parse(res.hour && res.hour.closesAt);
+      const when = Number.isFinite(closes) ? ` at ${localTime(closes)}, your time` : "";
+      return `Your run is in, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.`;
+    }
     const w = shownWindow(res);
     const where = Array.isArray(res.windows) ? periodPhrase(w.period) : spec.daily ? "today's board" : "the board";
     const best = w.best || res.best || {};

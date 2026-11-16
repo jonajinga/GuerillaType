@@ -1479,6 +1479,31 @@ async function dailyTextNow(v) {
   }
 }
 
+/* The weekly hour's text (release 63; engine/hour.js, lb/hour.js) for
+   the address's ?hour=1: while the hour is open, the account service
+   gives its seed to anyone, and the text is built here from it, the very
+   words of the hour's ranked run. Asked once a page; null outside the
+   hour, in a build without accounts, or with no answer, and the run is
+   then an ordinary timed test. */
+let hourTextAsked = null;
+function hourTextNow() {
+  if (!hourTextAsked) {
+    hourTextAsked = (async () => {
+      if (!document.querySelector('meta[name="gt-api"]')) return null;
+      try {
+        const [lb, rk] = await Promise.all([import("../net/lb-api.js"), import("../engine/ranked.js")]);
+        const d = await lb.getHour();
+        return d && d.state === "open" && rk.isSeed(d.seed) ? rk.rankedText("hour", d.seed) : null;
+      } catch (err) {
+        console.warn("[hour]", err);
+        return null;
+      }
+    })();
+  }
+  return hourTextAsked;
+}
+const HOUR_LABEL = "Weekly hour text";
+
 async function buildText() {
   /* Which text this run types, for coming back to the spot where it
      stops (engine/resume-spot.js). Set below for a book page or
@@ -1525,6 +1550,8 @@ async function buildText() {
   /* The daily text (release 59), set below when the address asks for it. */
   state._dailyText = null;
   state._dailyLabel = null;
+  /* The weekly hour's text, unranked (release 63), set below likewise. */
+  state._hourText = false;
   /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
      with the run; set below for the two tests that use them. */
   state._extras = "";
@@ -1583,6 +1610,22 @@ async function buildText() {
       state._mods = [];
       state.words = daily.text.split(" ").length;
       return daily.text;
+    }
+  }
+
+  /* The weekly hour's text, unranked (release 63): the 60 seconds of
+     text everyone types this hour, from /practice/?mode=time&duration=60&hour=1,
+     under the person's own settings. It is ranked only from the Weekly
+     hour page, signed in; here it sets no personal best, since everyone
+     types the same words all hour, and a choice in the test bar drops it
+     with the address. Outside the hour it is an ordinary timed test. */
+  if (params.get("hour") === "1" && state.mode === "time" && !challengeId) {
+    const text = await hourTextNow();
+    if (text) {
+      state._hourText = true;
+      state._mods = [];
+      state.duration = 60;
+      return text;
     }
   }
 
@@ -4483,6 +4526,7 @@ function captionParts() {
   /* The daily text as an ordinary run (release 59): its name, so it is
      not taken for a word test of the person's own. */
   if (state._dailyText) return [["tt-attribution__cite", esc(state._dailyLabel || "Daily text")]];
+  if (state._hourText) return [["tt-attribution__cite", esc(HOUR_LABEL)]];
   if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
@@ -5223,7 +5267,7 @@ function renderResults(r) {
      ranked run, zen) it is not there. */
   /* The daily text (release 59) is the same for everyone already: its
      own address is the link, and a test's link would carry other words. */
-  const testOffer = state._dailyText ? null : (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
+  const testOffer = state._dailyText || state._hourText ? null : (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
   const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
   /* Send to a friend ("beat my run", release 35, R9): signed in, in a
      build with accounts, for a run of a public text. It stays hidden
@@ -5859,7 +5903,7 @@ function setupLinePlain(r) {
     return opt ? opt.textContent.trim() : id;
   };
   const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
-  const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && (ranked || plainTest());
+  const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && !state._hourText && (ranked || plainTest());
   if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote")) {
     return setupWords({
       mode: r.mode,
@@ -5873,6 +5917,7 @@ function setupLinePlain(r) {
   if (activeChallenge) what = "Challenge";
   else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
   else if (state._dailyText) what = state._dailyLabel || "Daily text";
+  else if (state._hourText) what = HOUR_LABEL;
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
   else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
@@ -5992,6 +6037,8 @@ function runContext() {
   if (activeChallenge || state._wordPractice || !plainTest()) return "practice";
   /* The daily text (release 59): one fixed text for the whole day. */
   if (state._dailyText) return "practice";
+  /* The weekly hour's text (release 63): one fixed text for the hour. */
+  if (state._hourText) return "practice";
   if (state._isRepeat) return "repeat";
   return null;
 }
@@ -6468,6 +6515,9 @@ function pinTarget() {
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };
+  /* The weekly hour's text (release 63): its address, which types it
+     again while the hour is open. */
+  if (state._hourText && params.has("hour")) return { url: "/practice/" + location.search, label: HOUR_LABEL };
   const special = params.get("dictation") === "1" || params.get("endurance") === "1";
   const plain = plainTest() && !special;
   /* The practice page's address, from the home page too, so a test
@@ -7295,7 +7345,7 @@ async function boot() {
        until a run begins (engine/first-key.js). A lesson's own text
        never begins with one (scripts/check-first-key.mjs). A text typed
        as itself starts after its opening slashes (dropLeadSlashes). */
-    if (!ranked && !state._dailyText && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
+    if (!ranked && !state._dailyText && !state._hourText && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
     else target = dropLeadSlashes(target);
     /* The early script's text (a quote, a book page, a lesson's set
        text, a poem) is this run's when it is the very same text: the

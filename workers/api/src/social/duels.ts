@@ -4,6 +4,7 @@ import { nowIso, randomToken } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./inbox.js";
 import { pictureFor } from "./pictures.js";
+import { duelFinished, tell } from "./shared.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
@@ -220,7 +221,9 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   return json(view(d, user.id, other, await pictureFor(env, user.id, other)), request, env);
 }
 
-/* POST /duels/:id/run { log } -> the duel, with your numbers.
+/* POST /duels/:id/run { log } -> the duel, with your numbers, and
+   `shared`: the ids of the shared achievements finishing it earned you
+   and your friend (release 62), most often none.
 
    The log is share/codec.js's, base64url, as a ranked run sends it. The
    numbers kept are the Worker's replay of it (social/replay.ts, which a
@@ -243,6 +246,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   ).bind(wpm, acc, at, id).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
   const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
+  let shared: string[] = [];
   if (after.a_at && after.b_at) {
     /* Both have typed it: the result to each, and the ask is done. */
     await env.DB.batch([
@@ -255,12 +259,17 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     } : {});
     await putNotice(env, after.a_id, after.b_id, "duel_result", { mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc }, ...extra(ha) }, id);
     await putNotice(env, after.b_id, after.a_id, "duel_result", { mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc }, ...extra(hb) }, id);
+    /* Shared achievements (release 62): the duel counts once for the
+       two, and what it earns is told to the one who is not here; the
+       one who finished it reads it on the result (62.1 A). */
+    shared = await duelFinished(env, after);
+    await tell(env, a ? after.b_id : after.a_id, user.id, shared);
   } else {
     /* Your own ask is answered by typing it. */
     await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'duel' AND ref = ? AND user_id = ?`).bind(id, user.id).run();
   }
   const other = await otherHandle(env, after, user.id);
-  return json(view(after, user.id, other, await pictureFor(env, user.id, other)), request, env);
+  return json({ ...view(after, user.id, other, await pictureFor(env, user.id, other)), shared }, request, env);
 }
 
 /* The one asked to a handicap duel, before they have answered: the duel,
