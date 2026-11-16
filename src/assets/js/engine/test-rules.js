@@ -33,7 +33,11 @@
 import { noteForCode } from "./modifiers.js";
 
 /* The three kinds of run that are tests. */
-export const TEST_MODES = new Set(["time", "words", "quote"]);
+/* Dialogue (release 82) is a test as a quote is: a passage of a chosen
+   length, its best kept by the length of the passage typed. */
+export const TEST_MODES = new Set(["time", "words", "quote", "dialogue"]);
+/* The tests whose text is their own, with no word list and no extras. */
+const OWN_TEXT = new Set(["quote", "dialogue"]);
 
 export const MIN_BEST_SECONDS = 15;
 export const MIN_BEST_WORDS = 10;
@@ -255,6 +259,7 @@ export function lengthWords(mode, length) {
   if (mode === "time") return n === 1 ? "1 second" : `${count(n)} seconds`;
   if (mode === "words") return n === 1 ? "1 word" : `${count(n)} words`;
   if (mode === "quote") return `${String(length || "any").replace("-", " ")} quote`;
+  if (mode === "dialogue") return `${String(length || "any")} dialogue`;
   return "";
 }
 
@@ -266,7 +271,7 @@ export function lengthWords(mode, length) {
 export function setupWords(s, opts = {}) {
   const setup = s || {};
   const parts = [lengthWords(setup.mode, setup.length)];
-  if (setup.mode !== "quote" && setup.list) parts.push(opts.listName ? opts.listName(setup.list) : setup.list);
+  if (!OWN_TEXT.has(setup.mode) && setup.list) parts.push(opts.listName ? opts.listName(setup.list) : setup.list);
   parts.push(extrasWords(setup.extras));
   if (setup.rule && setup.rule !== "standard") parts.push(setup.rule);
   if (opts.layout && setup.layout) parts.push(opts.layoutName ? opts.layoutName(setup.layout) : setup.layout);
@@ -307,7 +312,7 @@ export const QUOTE_LENGTHS = ["short", "medium", "long", "very-long"];
 export function testKey(setup) {
   const s = setup || {};
   if (!TEST_MODES.has(s.mode) || s.length == null || s.length === "") return null;
-  const quote = s.mode === "quote";
+  const quote = OWN_TEXT.has(s.mode);
   return [
     `${s.mode}:${s.length}`,
     quote ? "-" : (s.list || "-"),
@@ -327,7 +332,7 @@ export function parseTestKey(key) {
   if (at < 1 || !TEST_MODES.has(mode) || !length) return null;
   return {
     mode,
-    length: mode === "quote" ? length : Number(length),
+    length: OWN_TEXT.has(mode) ? length : Number(length),
     list: list === "-" ? "" : list,
     extras: extras === "-" ? "" : extras,
     rule,
@@ -349,15 +354,16 @@ export function setupOfRun(run) {
     const m = /^w:(\d+)$/.exec(r.len || "");
     length = m ? Number(m[1]) : (r.link && Number(r.link.words) > 0 ? Number(r.link.words) : null);
   } else {
-    const m = /^q:([a-z]+)$/.exec(r.len || "");
+    /* "q:long", or "g:long" for a dialogue passage. */
+    const m = (r.mode === "dialogue" ? /^g:([a-z]+)$/ : /^q:([a-z]+)$/).exec(r.len || "");
     length = m ? m[1] : null;
   }
   if (length == null) return null;
   return {
     mode: r.mode,
     length,
-    list: r.mode === "quote" ? "" : (r.lang || ""),
-    extras: r.mode === "quote" ? "" : (r.extras || ""),
+    list: OWN_TEXT.has(r.mode) ? "" : (r.lang || ""),
+    extras: OWN_TEXT.has(r.mode) ? "" : (r.extras || ""),
     rule: RULE_WORDS.includes(r.rule) ? r.rule : "standard",
     layout: r.layout || "qwerty",
   };

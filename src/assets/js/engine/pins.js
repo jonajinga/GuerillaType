@@ -53,7 +53,7 @@ export const PIN_KINDS = Object.freeze(["test", "ranked", "board", "lesson", "dr
 
 const LIST_PATH = /^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines|lessons|drills|challenges|wordlists|shelves\/[a-z0-9-]{1,60}|drills\/[a-z]{2})\/$/;
 const GAME_PATH = /^\/practice\/(game|race|boss|storm)\/$/;
-const PLAIN_MODES = new Set(["time", "words", "quote", "zen", "adaptive", "letters", "tape", "tape-zen"]);
+const PLAIN_MODES = new Set(["time", "words", "quote", "dialogue", "zen", "adaptive", "letters", "tape", "tape-zen"]);
 
 /* The address, as a pin keeps it: the path and the query of a page of
    this site, with no fragment; null for anything else. A list's search
@@ -95,7 +95,7 @@ export function kindOfUrl(url) {
   if (q.get("challenge")) return "challenge";
   if (book) return "book";
   if (q.get("collection")) return "collection";
-  if (q.get("qid") || q.get("pid") || q.get("iid") || ["idiom", "poem", "parable"].includes(q.get("mode"))) return "library";
+  if (q.get("qid") || q.get("did") || q.get("pid") || q.get("iid") || ["idiom", "poem", "parable"].includes(q.get("mode"))) return "library";
   if (!q.has("mode") || PLAIN_MODES.has(q.get("mode"))) return "test";
   return null;
 }

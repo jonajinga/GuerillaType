@@ -75,8 +75,14 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    entry (16 November 2026). 70, family groups, is built after 74 and
    75 (owner, 16 November 2026), so it stays here until its own commit
    once 71 is on main. 76 landed first; 74, 75 and 70 took themselves
-   off with their entries, and none is waiting now. */
-const WAITING = [];
+   off with their entries, and none is waiting now. 82, Dialogue mode,
+   was built (16 November 2026) before 79 to 81: 81, the leaderboards
+   hub, is built beside it and lands first, and takes itself off with its
+   entry; 80, a quieter test header, waits for the owner's answers on its
+   board; 79 (task/79-polish) went live as the entry "Small fixes" and
+   has no numbered entry of its own, which is for its own commit to
+   settle (an entry, or NO_ENTRY below). */
+const WAITING = [79, 80, 81];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

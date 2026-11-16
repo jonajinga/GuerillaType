@@ -825,7 +825,7 @@ part("#mode-bests", () => {
       layout: twoLayouts,
       layoutName,
     });
-    const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : Number(s.length));
+    const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : s.mode === "dialogue" ? ["short", "medium", "long"].indexOf(s.length) : Number(s.length));
     const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
     const card = ({ key, b, name }) => {
       const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
@@ -844,7 +844,7 @@ part("#mode-bests", () => {
     const byQuote = qrows
       .map((r) => ({ ...r, name: quoteBestWords(r.b, r.s, { layout: twoLayouts, layoutName }) }))
       .sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
-    const KINDS = [["time", "Timed tests"], ["words", "Word tests"], ["quote", "Quotes"]];
+    const KINDS = [["time", "Timed tests"], ["words", "Word tests"], ["quote", "Quotes"], ["dialogue", "Dialogue"]];
     mb.innerHTML = KINDS.map(([mode, title]) => {
       const group = rows.filter((r) => r.s.mode === mode)
         .map((r) => ({ ...r, name: label(r.s) }))

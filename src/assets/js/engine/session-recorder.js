@@ -223,7 +223,7 @@ export function recordSession(result, modelSerialized, link) {
      itself: "w:50" for fifty words, "q:long" for a long quote (the
      quotes page's own three lengths). The history table could not say
      either before, because only a share link carried the word count. */
-  const len = lengthTag(result);
+  const len = lengthTag(result) || dialogueTag(result);
   if (len) entry.len = len;
   /* An endurance run's splits (pages/endurance-run.js; release 25):
      each minute's speed and accuracy, [[wpm, acc], ...]. Past 240
@@ -682,6 +682,11 @@ function lengthTag(result) {
   }
   if (result.mode === "quote") return `q:${quoteBucket({ text: t })}`;
   return null;
+}
+/* A dialogue passage is typed as paragraphs, so its length is the one
+   the page worked out from them (engine/dialogue.js, dialogueBucket). */
+function dialogueTag(result) {
+  return result.mode === "dialogue" && /^(short|medium|long)$/.test(result.dialogueLen || "") ? `g:${result.dialogueLen}` : null;
 }
 
 /* Keep the TRIGRAM_CAP most-sampled trigrams. Ranked by sample count

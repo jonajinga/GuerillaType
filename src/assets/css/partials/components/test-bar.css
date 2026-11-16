@@ -143,6 +143,7 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 .mode-bar[data-mode="time"] [data-for]:not([data-for~="time"]),
 .mode-bar[data-mode="words"] [data-for]:not([data-for~="words"]),
 .mode-bar[data-mode="quote"] [data-for]:not([data-for~="quote"]),
+.mode-bar[data-mode="dialogue"] [data-for]:not([data-for~="dialogue"]),
 .mode-bar[data-mode="zen"] [data-for]:not([data-for~="zen"]),
 .mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
 .mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
@@ -167,10 +168,16 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 /* Between 1024 and 1200 px the choices sit a little closer, so a quote
    test, with five lengths and its own three actions, stays on one line. */
 @media (max-width:1199.98px){
-  .test-bar__modes .mode-bar__opt{padding:0 .3rem}
+  .test-bar__modes .mode-bar__opt{padding:0 .2rem}
   .test-bar__modes .mode-bar > * + *{margin-left:3px;padding-left:3px}
   .test-bar__modes .mode-bar__divider{margin:0 2px}
 }
+/* Since Dialogue joined the modes (release 82), a quote test's Options
+   is its icon alone at every width, its word still its name for a screen
+   reader (a quote names no word list, so the button holds nothing else):
+   with five lengths, its three actions and Read, the bar stays on one
+   line. */
+.test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__options-btn > span:not(.mode-bar__options-value){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Zen, adaptive and letters, after a thin line: practice the bar also
    starts (the owner's decision of 1 November 2026). */
@@ -406,8 +413,12 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .mode-sheet .mode-bar > * + *{margin:0;padding:0;border:0;border-image:none}
 .mode-sheet .mode-bar__cluster{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);gap:var(--space-1)}
 .mode-sheet .mode-bar__cluster > .mode-bar__group{display:contents}
-.mode-sheet .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:var(--space-1)}
+/* Four to a row: the four tests, then the three kinds of practice
+   (release 82 brought Dialogue, the fourth test). */
+.mode-sheet .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:var(--space-1)}
 .mode-sheet .mode-bar__cluster[data-for="quote"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
+/* Dialogue's four lengths on one row, as the modes are. */
+.mode-sheet .mode-bar__cluster[data-for="dialogue"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
 .mode-sheet .mode-bar__label{position:static;width:auto;height:auto;margin:0;padding:0 0 2px;clip:auto;overflow:visible;grid-column:1 / -1;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-semibold)}
 .mode-sheet .mode-bar__opt{min-height:var(--tap-row);padding:0 .25rem;border:0;border-radius:var(--radius);font-size:var(--fs-300);background-color:var(--bg-1);color:var(--fg-0)}
 .mode-sheet .mode-bar__opt[aria-checked="true"]{background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}

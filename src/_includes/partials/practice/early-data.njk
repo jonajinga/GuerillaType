@@ -103,6 +103,15 @@
         f.push("/data/quotes/" + qn + ".json");
       }
     }
+    else if (m === "dialogue" || (!m && !deep && saved.m === "dialogue")) {
+      /* One dialogue file (engine/dialogue.js, dialogueShardOf, a hand
+         copy): the passage's own, or one at random, which
+         typing-shell.njk then picks from (window.__ttDialogueShard). */
+      var DS = 64, did = q.get("did"), dn;
+      if (did) { var gh = 2166136261; for (var gi = 0; gi < did.length; gi++) { gh ^= did.charCodeAt(gi); gh = Math.imul(gh, 16777619); } dn = (gh >>> 0) % DS; }
+      else dn = window.__ttDialogueShard = Math.floor(Math.random() * DS);
+      f.push("/data/dialogue/" + dn + ".json");
+    }
     else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
     else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");
     else if (m === "idiom" && q.has("iid")) f.push("/data/idioms.json");

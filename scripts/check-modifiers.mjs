@@ -170,9 +170,9 @@ console.log("\nD. combinations");
   chk(M.cleanOn(["backward", "randomCaps", "capitals", "morePunct", "moreNumbers", "madeUp", "noLetter", "mixed", "fade", "mirror", "upsideDown", "layouts", "hideAhead"]).length === 13, "the rest combine freely");
   const s = M.makeSet(["backward", "fade", "memory", "layouts", "mixed"], { layouts: ["qwerty"], lists: ["en-1k", "es-1k"] });
   chk(M.activeIds(s, "quote").join() === "fade,memory", "a quote keeps its words, so only the view applies", M.activeIds(s, "quote").join());
-  chk(!M.activeIds(s, "time").includes("memory") && M.activeIds(s, "words").includes("memory"), "memory works on word and quote tests only");
+  chk(!M.activeIds(s, "time").includes("memory") && M.activeIds(s, "words").includes("memory") && M.activeIds(s, "dialogue").includes("memory"), "memory works on word, quote and dialogue tests only");
   chk(!M.activeIds(s, "words").includes("layouts") && M.idleReason("layouts", "words", s) === "Choose two layouts or more.", "layout cycling needs two layouts, and says so");
-  chk(M.idleReason("backward", "quote", s) === "A quote keeps its own words." && M.idleReason("memory", "time", s) === "Memory works on word and quote tests.", "an idle modifier says why");
+  chk(M.idleReason("backward", "quote", s) === "A quote keeps its own words." && M.idleReason("backward", "dialogue", s) === "A dialogue passage keeps its own words." && M.idleReason("memory", "time", s) === "Memory works on word, quote and dialogue tests.", "an idle modifier says why");
   chk(M.activeIds(s, "lesson").length === 0, "nothing applies outside the mode bar's tests");
 }
 
