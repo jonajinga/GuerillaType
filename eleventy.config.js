@@ -321,6 +321,8 @@ const PAGE_CSS_RULES = [
   [/^\/leaderboards\/$/, "leaderboards"],
   // The Ranked runs page (src/ranked.njk) is the boards' companion.
   [/^\/ranked\/$/, "leaderboards"],
+  // Most improved (release 54): the boards' head, Filters and a grouped list.
+  [/^\/most-improved\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],

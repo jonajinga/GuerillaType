@@ -118,7 +118,7 @@ const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8")
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
-const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap"];
+const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap", "rival"];
 /* Run against both builds, and with accounts on in the accounts lane, since
    that half starts the Worker on PORT_API too (release 41b's you-picture). */
 /* And release 46's messages: the accounts-off half checks the form, the
@@ -144,12 +144,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    Daily to draw it on (release 56); roadmap reads each build's copy
    and draws the groups from a stand-in service (release 49);
    similar-posts reads each build's contact page and the index of the
-   board's copy it carries (release 50); people-like-you holds that
-   the report is only in the build with accounts, and draws it there
-   from a stand-in service (release 61). */
+   board's copy it carries (release 50); most-improved holds that the
+   build without accounts has no page, row or word of it, and drives
+   the page with accounts against a stand-in service (release 54);
+   ghost-crowd types the daily text in each, against a stand-in daily
+   board with accounts and with no crowd without them (release 59);
+   people-like-you holds that the report is only in the build with
+   accounts, and draws it there from a stand-in service (release 61). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "people-like-you"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

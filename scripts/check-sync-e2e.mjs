@@ -150,9 +150,11 @@ async function device(name) {
     /* The site totals' anonymous count (release 19) goes from every
        visitor, signed in or not, without a cookie; it is checked by
        check-site-totals and left out here. Any other request counts. */
-    /* So do the typical typist's median (release 51) and the count of
-       personal bests today (release 52), read without a cookie. */
-    try { const u = new URL(r.url()); const anon = !r.headers()["cookie"] && ((r.method() === "POST" && u.pathname === "/totals/run") || (r.method() === "GET" && /^\/totals\/(pb|text\/[^/]+)$/.test(u.pathname))); if (u.origin === apiUrl.origin && !anon) apiCalls[name].push(`${r.method()} ${u.pathname}`); } catch {}
+    /* So do the typical typist's median (release 51), the count of
+       personal bests today (release 52), and today's daily board with
+       the replays of its chosen runs on the daily text (release 59),
+       read without a cookie. */
+    try { const u = new URL(r.url()); const anon = !r.headers()["cookie"] && ((r.method() === "POST" && u.pathname === "/totals/run") || (r.method() === "GET" && /^\/totals\/(pb|text\/[^/]+)$/.test(u.pathname)) || (r.method() === "GET" && /^\/lb\/daily(-[a-z]{2})?(\/proof\/[^/]+)?$/.test(u.pathname))); if (u.origin === apiUrl.origin && !anon) apiCalls[name].push(`${r.method()} ${u.pathname}`); } catch {}
   });
   return { name, ctx, page };
 }

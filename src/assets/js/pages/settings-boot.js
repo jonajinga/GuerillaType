@@ -304,6 +304,7 @@ export async function mountSettings({ signal } = {}) {
     /* Follow my system (theme-auto.js). Off until turned on. */
     "themeFollowSystem",
     "paceRepeat",   // a pace cursor at the last try's speed on Repeat
+    "crowdGhosts",  // ghosts on the daily text (release 59), on
     "repeatQuotes", // a quick restart mid-quote keeps the quote
     /* How the text looks (util/text-look.js), every one off by default.
        Highlight is a choice now, with the selects below. */
@@ -423,7 +424,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "cardMascot"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "cardMascot", "crowdGhosts"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

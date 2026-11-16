@@ -102,7 +102,7 @@ Reactions, phrases, nudges, duels and the feed are small rows in the account ser
 
 ## 6. More social features (15 November 2026)
 
-The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51, 52, 53 and 56 are built (16 November 2026, not yet live; plans/boards.md, "Release 51", "Release 52", "Release 53" and "Release 56"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
+The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51, 52, 53, 54 and 56 are built (16 November 2026, not yet live; plans/boards.md, "Release 51", "Release 52", "Release 53", "Release 54" and "Release 56"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
 
 ### Tier 8: competing and comparing
 
@@ -156,7 +156,7 @@ The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 1
 
 **Gate.** The gain is computed from replayed runs only, and players without enough runs are left off.
 
-**Open decision.** How many runs a player needs in each period. Recommended: 5.
+**Decided** (the tier 8 board, 15 November 2026): 5 runs in each period. Built 16 November 2026 (plans/boards.md, "Release 54").
 
 #### 55. Weekly leagues (L)
 
@@ -221,6 +221,8 @@ The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 1
 **Rules.** Only runs already submitted to a board, whose replays are public. No handle shown. A Settings switch to hide ghosts.
 
 **Gate.** Ghosts come only from submitted board runs and never show a handle.
+
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 59"): the board's answers, with ghosts only from today's daily board, and, since racing them needs no account, the daily text typed as an ordinary run from the Today page as well as the ranked Daily. Gate: `ghost-crowd`.
 
 #### 60. A rival (M)
 

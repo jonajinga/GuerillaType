@@ -146,6 +146,11 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
       .bind(user.id, target, target, user.id),
     env.DB.prepare(`DELETE FROM book_pairs WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
       .bind(user.id, target, target, user.id),
+    /* A rival (release 60): the pairing between the two goes. Neither
+       is told, and the weekly pairing never pairs them again while the
+       block stands (social/rival.ts). */
+    env.DB.prepare(`DELETE FROM rival_pairs WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
+      .bind(user.id, target, target, user.id),
   ]);
   return json({ ok: true }, request, env);
 }

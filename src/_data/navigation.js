@@ -268,6 +268,9 @@ const sections = [
           /* One row for the five ranked runs (plans/quiet.md, section 7,
              answer 3): its page lists them, and a tap starts one. */
           { label: "Ranked runs", href: "/ranked/", keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
+          /* Most improved (release 54, plans/boards.md, 54.3 A): a row of
+             its own beside Ranked runs, with its own page. */
+          { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
           /* The rating (release 37; plans/boards.md, Q7): a row of its
              own with its own page. */
           { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
@@ -340,6 +343,9 @@ const sections = [
             { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends feed share follow following followers people block blocked handle" },
             /* Books together (release 39, plans/boards.md, F10). */
             { label: "Books together", href: "/you/books/", keywords: "books together type a book with a friend chapters reading together" },
+            /* A rival (release 60, plans/boards.md): the switch, Find
+               me a rival, and the rival once paired. */
+            { label: "Rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous" },
             { label: "Your public page", href: "/you/page/", keywords: "public page public profile show a public profile share pinned achievements favorites" },
             { label: "Account", href: "/you/account/", note: "account", pageBreak: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),

@@ -32,6 +32,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Handicap duels.** Duel, behind a friend's three dots under You → Friends → People, opens a new duel with a Handicap switch, off at first. With it on, each of you is scored against your own average of your last 30 runs, and the one who beats theirs by the larger share wins; within half a point it is a draw. Your friend accepts the handicap in their inbox before typing, or declines it, which ends the duel. Neither of you sees the other's average until both have typed it. The result says whose average is not from runs the server replayed.
 
+**A rival.** You → Rival. Turn on Find me a rival, and once a week, early each Monday (UTC), the site pairs you with someone who turned it on too and types near your speed, from the ranked runs you type while it is on. Each of you sees the other's handle, speed this week, change since last week and whether they practiced today there, and the handle with whether they practiced today under Your rival on Compete. Neither of you can send the other anything, and either of you can end it at once.
+
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>
@@ -79,6 +81,20 @@ A run counts once you press Submit and the server accepts it. Its points are its
 A season is a calendar quarter, and every rating starts at nothing on its first day. A tier is reached by fixed points, the same every season: Bronze with your first rated run, Silver at 70, Gold at 90, Platinum at 110 and Diamond at 130.
 
 Nobody else sees your rating or tier until you turn on Show my rating on [Your public page](/you/page/). Then the Rating page lists your handle, rating and tier for the season, and your public page shows them. Turn it off and they are hidden again within a minute. Remove my entries, under More on the leaderboards page, deletes your rating with your entries.
+
+</details>
+
+### Most improved
+
+<details class="article-more"><summary>How the gain is measured</summary>
+
+[Most improved](/most-improved/), under Compete, ranks the week's gains over each typist's own past speed, not top speed, so a beginner can win it. Filters chooses the run and the language.
+
+There is a board for each ranked run whose text is new every time: the timed and word runs, the quotes, punctuation and numbers, and code, in each language where the run has one. The Daily, the Weekly challenge and the text of the year do not count, since their text stays the same, and neither does a quote's own board.
+
+Every run you submit that the server accepts counts, your best or not. Your gain is your best run this week against the average of all your runs in the four weeks before, on the same board, in percent: a best of 66 wpm against an average of 60 wpm is a gain of 10%. You need 5 runs this week and 5 in the four weeks before. Weeks start on Monday at 00:00 UTC, and every board starts empty then.
+
+The board lists the 20 largest gains of the week by handle, and shows the gains, not anyone's speed. A gain under 1% is not listed. Signed in, Your gain shows your place, your gain, your best this week and your average, seen by you alone, or how many runs you still need in each period. Remove my entries, under More on the leaderboards page, takes you off it with your entries.
 
 </details>
 

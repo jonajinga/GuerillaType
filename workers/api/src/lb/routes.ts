@@ -6,6 +6,8 @@ import { HANDLE_RE, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, r
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
 import { deleteRatingRows, recordRated } from "./rating.js";
 import { deletePlaceDays, openPeriod } from "./history.js";
+import { recordRivalRun } from "../social/rival.js";
+import { deleteRuns, recordRun } from "./improved.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
   rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, isQuoteBoard,
@@ -256,6 +258,12 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   /* Quotes and passages also count toward the season's rating (release
      37, Q6), from this Worker's own replayed numbers. */
   const rating = await recordRated(env, user.id, board, target, computed.wpm, t.i, now);
+  /* A rival (release 60): the run counts toward this week's speed, only
+     while Find me a rival is on (social/rival.ts). */
+  await recordRivalRun(env, user.id, computed.wpm, now);
+  /* Every accepted run of a windowed test is also kept for Most
+     improved (release 54), with the Worker's own speed, best or not. */
+  await recordRun(env, user.id, board, computed.wpm, t.i, now);
   return json({
     accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
     period: primary.period, layout, windows, ...(rating ? { rating } : {}),
@@ -528,6 +536,8 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   /* The record of places (lb/history.ts) was counted from these
      entries, so it goes with them. */
   await deletePlaceDays(env, user.id);
+  /* Most improved's runs (release 54) were kept from these submissions. */
+  await deleteRuns(env, user.id);
   await deletePrefix(env, `u/${user.id}/lb/`);
   return json({ ok: true, removed: runs?.n ?? 0 }, request, env);
 }

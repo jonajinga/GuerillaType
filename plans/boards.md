@@ -561,6 +561,29 @@ How it was built, where the board did not decide:
 
 No new page, sheet or control that calm meets: the drill's row and the Today row show only when the account service answers, which calm never meets, and in a build without accounts they are not in the page. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
 
+## Release 54, most improved (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a weekly board that ranks gain over your own speed: the best replayed speed this week against your average of the four weeks before. Replayed ranked runs only. It needs an account. Players without enough runs are left off, and the guide says how the gain is measured.
+
+- **54.1, A.** 5 runs in each period, so one lucky run cannot decide it (not 3 or 10). This settles the plan's open decision.
+- **54.2, A.** The gain is ranked and shown in percent, "+12%", which is fair across speeds, so a beginner can win (not "+N wpm").
+- **54.3, A.** The board is a row in the Compete list beside Ranked runs (not a chip on the ranked board).
+- **54.4, A.** A player who is not listed yet is told what is missing, with the counts for both periods (not shown only the board).
+- **54.5, A.** The top 20 and your own row (not everyone).
+
+How it was built, where the board did not decide:
+
+- Which runs: a gain compares one board's runs, since a 15-second run and a 10-minute one, or English and Polish, are not the same speed; so the page has a board for each ranked run in each language, chosen in a Filters sheet of the test and the language, as the leaderboards' (release 31). Only the windowed tests count: timed, word, quote, punctuation and code runs, whose text is new on every run. The Daily, the Weekly challenge and the text of the year are left out, since typing the same text all day, week or year again would measure memory, and so is a quote's own board. The page opens on the 60-second test, in the language the leaderboards remember.
+- The runs: the boards keep only a person's best in each window, and an average needs every run, so the service now keeps each run it accepts on a windowed test (lb_runs, migration 0030, also made on first use): the board, the ISO week its ticket was issued in, its own replayed speed and the time, best or not, while its week is this week or one of the four before. Remove my entries deletes them, the account's deletion cascades, and the hourly sweep deletes older ones. Nothing is back-filled: the first gains show once people have 5 runs in the four weeks before and 5 in the week.
+- "Only people on the boards": a run is kept only after its typist pressed Submit, and a person is listed only while they hold an entry on that board for all time. The list shows handles, places and gains, never a speed; the people you blocked are hidden for you, and places stay the board's, as on the leaderboards.
+- The gain is a whole percent; a gain under 1% (a best no higher than the average, or barely) is not listed. Ties go to the faster best, then the handle. Your own row: Place (when listed), Gain ("None yet" when under 1%), Best this week and Average of the four weeks before, in your speed unit; short of runs, the line "You are not on this board yet. You need 5 ranked runs this week and 5 in the four weeks before." with "Runs this week" and "Runs in the four weeks before", each as "N of 5", and Start a ranked run of the board on screen. Signed out, the board shows with one line: "Your own gain needs an account."
+- A week is the boards' week, from Monday 00:00 UTC; the board shows only this week, with "Resets in" by the service's clock, as the leaderboards do. Closed weeks are not shown: a past week's board would need its own four weeks before, a run kept nine weeks instead of five.
+- An account service from before release 54 answers 404 for the board: the page says "Most improved is not ready yet. Try again later." and shows nothing else, Filters included. The build without accounts has no page, no row and no word of it.
+
+### Calm raises for release 54
+
+New: /most-improved/ and its Filters sheet (open-improved-filters), with ceilings from their first measure. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Most improved row (accounts on; menu cap 57 to 58 in menu-coverage), /guide/ by its Most improved section, /privacy/ by its paragraph and sentence, and 54's entry on What's new.
+
 ## Release 56, a daily result to share (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
 
 The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a short daily test, the same for everyone; the result is a picture of speed, accuracy and one block for each word, drawn, not typed. No handle, no words, no color emoji. It reuses the share image code. Share copies the picture and a link to today's test. No account.
@@ -635,6 +658,56 @@ Where the board left it open, built without asking:
 - **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
 - **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.
 
+## Release 59, a crowd of ghosts (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The same tier 9 board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: ghosts appear only on the daily ranked text, drawn from runs already sent to its board, whose replays are public. No handle, no count and no name is shown. They are faint, thin cursors, and the text and your own cursor keep their look. One Settings switch hides them. With no earlier runs today, there is nothing to show and no line about it.
+
+- **59.1, A.** Four ghosts (not eight, and not a number chosen in Settings).
+- **59.2, A.** The runs nearest in speed to yours, within about 15%, the same ones for the whole run (not a spread from slow to fast).
+- **59.3, A.** The switch is in Settings, beside the pace cursor, and nowhere else (not also in the test's Options): "Ghosts on the daily text".
+- **59.4, A.** The line under the text is kept: "Faint cursors are earlier runs from today. They have no names." It goes after a person's first run with ghosts.
+- **59.5.** With reduced motion, ghosts step a word at a time instead of gliding (decided).
+
+How it was built, where the board did not decide:
+
+- **No account.** TODO.md, tier 9, says all but 59 need an account, and the ranked Daily needs one (and a build with accounts). So the daily text is also an ordinary run: /practice/?mode=words&words=50&lang=en-1k&daily=1 (daily=<board> for a language's daily board) types the very words the day's daily board has, built in the browser from the UTC date by engine/ranked.js, in both builds. It is a row, Daily text, on the Today page, in both builds; and the ranked Daily's "Ordinary test", shown signed out or in a build without accounts, opens the same day's words in its language. It is typed with the person's own settings and sets no personal best: one fixed text typed all day is a rehearsed run. A choice in the test bar leaves it, with the address. The crowd comes on the ranked Daily and on this ordinary run alike, and racing it needs no account (the plan's "No account to watch").
+- **Where the runs come from.** Only from the board, as decided (a first build that also raced the typist's own runs from this browser was taken back on 16 November 2026, to keep to the answer): in the build with accounts, today's daily board is read without a cookie through the route the leaderboards already have (GET /lb/<board>?period=<day>), of each entry only its speed and its replay's address are kept, the handle is dropped as the answer is read, and only the chosen replays, at most four, are fetched (GET /lb/<board>/proof/...). Only runs that reached the end of the text race. With no answer from the service there is no crowd and no line, and the test runs as ever; a build without accounts has no crowd, no switch and no line, and asks nothing. check-social and check-sync-e2e allow the two cookie-less reads. No Worker change and no migration.
+- **"Near your speed".** The average of your last ten word tests, as Recent average reads it; with none yet, the middle of the runs stands in.
+- **The ghosts.** Each run is played once through the real engine, headless (share/replay.js), for when its typist first reached each place; a 1 px cursor, fainter than the pace cursor, then stands at the furthest place reached at the run's own time, held by Pause like the pace cursor. Hidden from screen readers, with no text. They show beside any pace cursor; The typical typist (release 51) is not one of them, since the line says the cursors are earlier runs from today, and a middle speed is not one.
+- **The switch and the line.** Both are in the build with accounts only, since a build without it has no board for the ghosts to come from (settings-copy.js, `accountsOnly`). The line sits under the text (#tt-crowd-note), when the ghosts first move; once this browser has finished a run with them (a mark in localStorage, tt:crowd-seen), it does not show again. It hides behind the results card, as the font notice does.
+- **Privacy.** With accounts on, the privacy page and the guide's privacy line name the read of today's daily board; nothing about the person or the run is sent, and the choice of runs is made in the browser. The build without accounts asks nothing.
+
+### Calm for release 59
+
+No new page and no sheet, so no calm state is added: the ghosts and the line show only on the daily text, which the calm gate does not open. /today/ gains one row and the guide a sentence on the daily text, in both builds; Settings gains one switch under While you type, the guide a paragraph on it and a sentence on the ghosts, and the privacy page a sentence, accounts on; and 59's entry on What's new, in both builds. Under the owner's rule, /today/, /guide/ and /changelog/ (both builds), and /settings/ (and Settings over the page) and /privacy/ (accounts on) may rise by exactly what these measure, to be measured on the first build and recorded here.
+
+## Release 60, a rival (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The same board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: the opt-in, the rival line on Compete (A) and on Type's Today line (B), and the rival opened.
+
+- **Decided on the board.** Both of you turn it on, in Rival under You (off to begin with, off again in one step). The Worker pairs two typists in the same speed band. Each sees the other's generated handle, a weekly speed and whether they practiced today. Nothing can be sent between rivals: no messages, reactions or duels. Either of you ends the pairing at once, with no word to the other beyond that it ended.
+- **60.1, A.** The rival line sits on Compete, as one row in its own group, "Your rival"; Type stays as quiet as it is.
+- **60.2, A.** A pairing lasts until either of you ends it, with a new rival found if your speed leaves the band.
+- **60.3, A.** No shortcut to friendship on the rival page: the contest stays anonymous.
+- **60.4.** The rival page shows, as drawn, practiced today, their speed this week, the change since last week, and your own speed. Nothing more.
+- **60.5.** With no rival to give, the row says "No rival yet. I look again on Monday." (decided).
+
+### Release 60, as built (16 November 2026, `task/60-rival`)
+
+Where the board left it open, built without asking:
+
+- **One page.** Rival under You is /you/rival/: the rival, when there is one, with End pairing ("It ends now for both of you.", as drawn), then the switch, Find me a rival, with the drawing's sentence. Compete's row opens the same page. With accounts on, You's panel holds 15 links and the panels 58, by exactly this row.
+- **Compete's row.** Drawn by the browser after the list, signed in and only with a rival: the rival's handle and "Practiced today" or "Not yet today". It is not a menu link, so Compete's panel is unchanged and the row never shows to someone without a rival.
+- **The band.** Within a tenth of the faster speed, or 5 wpm, whichever is wider (social/rival.js), so a slow and a fast typist each have a fair band. Two speeds that part beyond it end the pairing at the next weekly pairing.
+- **The speed.** "Ranked runs for speed": the average of the ranked runs the Worker replayed and accepted in the last four weeks, counted from POST /lb/submit only while the switch is on, and at least three of them. The leaderboards keep only each window's best, which would make "speed this week" a best. Their speed this week and the change since last week come from the same counts; a week with no ranked run reads "No ranked runs yet", and a change without both weeks "Not known yet".
+- **Practiced today.** As for a study partner: the other's device sends the day it typed, in its own date, only while it has a rival, and the page compares it with this device's date.
+- **Once a week.** The first hourly sweep of each UTC week, early on Monday, claims the week and pairs; nothing pairs in between, so a new switch waits for Monday, as 60.5 says.
+- **Anonymous.** Nobody is paired with someone either of them follows or blocked, or with the rival they just had. The page shows no picture and no link. Two rivals who come to follow each other are friends, and stay rivals.
+- **Ending.** End pairing and the switch turned off both end it at once for both; the other's page says "The pairing ended. I look again on Monday." until the next weekly pairing. Block deletes it, and neither is told.
+- **Too few runs.** With the switch on and fewer than three ranked runs, the line is "No rival yet. Type a few ranked runs, so I know your speed, and I look again on Monday."
+- **An older account service.** GET /rival answers 404: the page says "Rivals are not ready yet. Try again later." and shows no switch, and Compete shows no row.
+- **Calm.** The page's signed-in part and Compete's row show only signed in, out of the calm gate's reach; /you/rival/ gets its ceilings from its first measure. With accounts on, the privacy page, the guide, You's panel (one row) and 60's entry on What's new may rise by exactly what their new content measures.
+
 ## Release 61, people like you (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
 
 The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: the row in Stats (A), the page (A), the chart inline in Stats (B), and a group under 10.
@@ -696,3 +769,15 @@ Under the owner's rule: How the board works gains its Votes part (48's board ans
 ## Calm raises for release 49 (16 November 2026)
 
 Under the owner's rule, to what 49's own content measures: the line "The roadmap shows what comes next." with its link, in the lede of the board and of What's new (one link each), and 49's entry on What's new. /roadmap/ gets its ceilings from its first measure.
+
+## Calm raises for release 54 (16 November 2026)
+
+Under the owner's rule, to what 54's own content measures, accounts on: the Most improved row on Compete's page (23 to 25 words and 13 to 14 first-screen controls at 390; 26 to 28 and 12 to 13 at 1440), the guide's Most improved section (114.5 to 114.8 screens at 390, 90.1 to 90.3 at 1440), and 54's entry on What's new (36.7 to 37.2 and 25.4 to 25.7). The privacy page's paragraph stayed under its ceiling. /most-improved/ and its Filters sheet get their ceilings from their first measure.
+
+## Calm raises for release 59 (16 November 2026)
+
+Under the owner's rule, to what 59's own content measures, in both builds: the Daily text row on /today/ (2 words and 1 first-screen control at each width), the guide's lines on the daily text and its ghosts (0.2 to 0.4 screens), and 59's entry on What's new (0.2 to 0.5 screens). Settings and the privacy page stayed under their ceilings.
+
+## Calm raises for release 60 (16 November 2026)
+
+Under the owner's rule, to what 60's own content measures, accounts on: the Rival row in the header's You panel at 1440 (30 to 31 words, 18 to 19 first-screen controls), the guide's lines on a rival (115.2 to 115.5 screens at 390, 90.6 to 90.8 at 1440), and 60's entry on What's new (37.7 to 38.2 and 26.1 to 26.4). /you/rival/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
