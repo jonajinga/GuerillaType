@@ -19,6 +19,7 @@ import { sweepVoteMarks } from "./votes/routes.js";
 import { sweepProgressLinks } from "./progress/routes.js";
 import { sweepClasses } from "./social/classes.js";
 import { sweepFamilies } from "./social/families.js";
+import { sweepPush } from "./push/send.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -77,6 +78,9 @@ import type { Env } from "./env.js";
      anyone last visited it (social/classes.ts), and a family (release
      70) with its members' summaries, on the same rule (social/
      families.ts);
+   - a device's notifications (release 78) once its session has gone,
+     and notices held for a gathered notification, sent or dropped
+     (push/send.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -263,6 +267,14 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await sweepClasses(env, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
   /* A family (release 70), on the same rule, with its members. */
   await inRounds(async () => (await sweepFamilies(env, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
+  /* Notifications (release 78): a device whose session has gone, and
+     notices held 15 minutes or more, sent as one or dropped in quiet
+     hours. A failure must not stop what follows. */
+  try {
+    await sweepPush(env, BATCH);
+  } catch (e) {
+    console.error("[guerillatype-api] the notifications sweep failed; retrying next hour", e);
+  }
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

@@ -52,6 +52,15 @@ export function clearSession() {
   /* The books the account's groups are reading, and its place in each
      as the account service holds it (social/reading-send.js, release 66). */
   try { localStorage.removeItem("gt:reading"); } catch {}
+  /* This device's notifications (release 78): the account service
+     deletes them with the session, and the browser forgets its push
+     address too (social/push-device.js). */
+  try {
+    const w = navigator.serviceWorker;
+    if (w && "PushManager" in window) {
+      w.getRegistration().then((r) => r && r.pushManager.getSubscription()).then((s) => s && s.unsubscribe()).catch(() => {});
+    }
+  } catch {}
 }
 
 export const isExpired = (s) =>

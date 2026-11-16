@@ -6,6 +6,7 @@ import { DAY_MS, isoIn, nowIso, randomToken, sha256Hex, timingSafeEqual } from "
 import { isDev, isLoopbackRequest, type Env } from "../env.js";
 import { cacheHeaders, limitClient, readJsonObject } from "../social/common.js";
 import { putNotice } from "../social/inbox.js";
+import { pushNotice } from "../push/send.js";
 import {
   TOPICS, PUBLISHABLE, THREAD_CAP, POST_MAX, cleanFields, titleOf,
 } from "../../../../src/assets/js/messages/fields.js";
@@ -208,13 +209,18 @@ export async function alertOwner(env: Env, request: Request, m: { id: string; re
 export async function noticeOwner(env: Env, m: { id: string; ref: string; topic: string; answer: boolean }): Promise<void> {
   const owner = env.OWNER_ACCOUNT || "";
   if (!owner) return;
-  await env.DB.batch([
+  const id = randomToken(12), data = { ref: m.ref, topic: m.topic, answer: m.answer };
+  const [, made] = await env.DB.batch([
     env.DB.prepare(`DELETE FROM notices WHERE user_id = ? AND kind = 'desk' AND ref = ?`).bind(owner, m.id),
     env.DB.prepare(
       `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at)
        SELECT ?, id, id, 'desk', ?, ?, ? FROM users WHERE id = ?`,
-    ).bind(randomToken(12), JSON.stringify({ ref: m.ref, topic: m.topic, answer: m.answer }), m.id, nowIso(), owner),
+    ).bind(id, JSON.stringify(data), m.id, nowIso(), owner),
   ]);
+  /* And on the owner's devices, when they turned notifications on
+     (release 78, P.6 A): putNotice pushes every other kind; this one is
+     written here, so it pushes here. Only when the notice was made. */
+  if (made && made.meta && made.meta.changes) await pushNotice(env, { id, user_id: owner, from_id: owner, kind: "desk", data, ref: m.id });
 }
 
 const alertLater = (env: Env, request: Request, ctx: ExecutionContext, m: { id: string; ref: string; topic: string; answer: boolean }) => {

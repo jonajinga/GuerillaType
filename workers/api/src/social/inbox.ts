@@ -12,6 +12,7 @@ import { noticeState } from "./group-races.js";
 import { bracketNotice } from "./bracket.js";
 import { relayNotice } from "./relay.js";
 import { isOwner, unreadCount } from "../messages/routes.js";
+import { clearHeld, pushNotice } from "../push/send.js";
 import type { Env } from "../env.js";
 
 /* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -173,11 +174,15 @@ export async function spendSend(env: Env, userId: string): Promise<void> {
   if (!r) throw new HttpError(429, "daily_limit", `You can send ${DAILY_SENDS} a day. Try again tomorrow.`);
 }
 
+/* Every notice goes through here, and from here to the recipient's
+   devices that turned notifications on (release 78, push/send.ts),
+   which decides by the notice's kind whether and what to send. */
 export async function putNotice(env: Env, to: string, from: string, kind: Kind, data: unknown, ref: string | null = null) {
   const id = randomToken(12);
   await env.DB.prepare(
     `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
   ).bind(id, to, from, kind, JSON.stringify(data), ref, nowIso()).run();
+  await pushNotice(env, { id, user_id: to, from_id: from, kind, data, ref });
   return id;
 }
 
@@ -312,6 +317,9 @@ export async function seen(request: Request, env: Env, ctx: ExecutionContext): P
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE user_id = ? AND seen = 0`).bind(user.id).run();
+  /* Seen, so nothing held for a gathered notification is left to send
+     (release 78, P.4). */
+  await clearHeld(env, user.id);
   return json({ ok: true }, request, env);
 }
 

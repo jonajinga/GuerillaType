@@ -203,10 +203,14 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    build, drives the desk designed again (three columns, one Save, the
    archive, Take it down's typed word, chips on one line at 390 px)
    against a stand-in service in each, and with accounts the Desk row
-   under You for the owner alone (release 77). */
+   under You for the owner alone (release 77);
+   push holds that a build without accounts has no offer, no Settings
+   rows, no handler in the service worker and no word of notifications,
+   and drives the inbox's offer, Not now, Settings' rows and the iPhone
+   steps with accounts against a stand-in service (release 78). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -1,6 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import type { Env } from "../env.js";
+import { pushStored } from "../push/send.js";
 import { requireUser } from "../auth/session.js";
 import { limitUser, readJsonObject } from "../social/common.js";
 import { requireOwner } from "../messages/routes.js";
@@ -163,7 +164,10 @@ export function noticeSteps(env: Env, from: number, to: number, owner: string, d
 }
 
 export async function notify(env: Env, post: { id: number; title: string }, owner: string, change: { status?: string; update?: true }) {
+  const since = nowIso();
   await env.DB.batch(noticeSteps(env, post.id, post.id, owner, { n: post.id, title: post.title, ...change }));
+  /* And to the hearers' devices (release 78, Board news). */
+  await pushStored(env, { kind: "board", ref: String(post.id), since });
 }
 
 /* -------------------------------------------------------------- the desk */
@@ -232,5 +236,6 @@ export async function deskMerge(request: Request, env: Env, ctx: ExecutionContex
     env.DB.prepare(`INSERT INTO board_merges (from_n, into_n, at) VALUES (?, ?, ?)`).bind(from.id, into.id, at),
     env.DB.prepare(`DELETE FROM board_posts WHERE id = ?`).bind(from.id),
   ]);
+  await pushStored(env, { kind: "board", ref: String(into.id), since: at });
   return json({ into: into.id }, request, env);
 }

@@ -25,7 +25,12 @@
    there, and shows nothing it cannot find: "something this site no
    longer has", with Delete only. Open goes to it; a theme has Use it,
    which puts the theme on, as choosing it in Settings does. The switch
-   for it shows only once the account service has answered with it. */
+   for it shows only once the account service has answered with it.
+
+   Notifications (release 78): once something has arrived, the offer at
+   the top asks "Get these on this device?" (offer, below), and a
+   notification pressed on a device opens /you/inbox/#notice-<id>, which
+   marks that notice (opened). */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { itemHref, testName } from "../social/suggest-item.js";
@@ -446,12 +451,80 @@ export function mountInbox() {
     });
   }
 
+  /* A notification pressed on a device (release 78) opens the inbox at
+     /you/inbox/#notice-<id>: that notice is marked and brought into
+     view, with focus on its first action. */
+  function opened() {
+    const m = /^#notice-([A-Za-z0-9_-]{8,40})$/.exec(location.hash);
+    for (const li of list.querySelectorAll("[data-opened]")) li.removeAttribute("data-opened");
+    if (!m) return;
+    const li = [...list.querySelectorAll("li[data-id]")].find((x) => x.dataset.id === m[1]);
+    if (!li) return;
+    li.setAttribute("data-opened", "");
+    li.scrollIntoView({ block: "center" });
+    const first = li.querySelector("a, button");
+    if (first) first.focus({ preventScroll: true });
+  }
+  window.addEventListener("hashchange", opened);
+
+  /* The offer at the top (release 78, P.2 A): see src/you-inbox.njk. */
+  const pushBox = $("#inbox-push");
+  async function offer(notices, mine) {
+    if (!pushBox) return;
+    pushBox.hidden = true;
+    if (!notices.length) return;
+    const pd = await import("../social/push-device.js");
+    if (mine !== seq || pd.offerHidden()) return;
+    const steps = pd.needsHomeScreen();
+    if (!steps && (!pd.canPush() || pd.permission() === "denied")) return;
+    let info;
+    try { info = await (await import("../net/push-api.js")).getPush(); } catch { return; }
+    if (mine !== seq || !info || !info.key) return;
+    if (!steps) {
+      const sub = await pd.currentSubscription();
+      if (mine !== seq || (info.device && sub && sub.endpoint === info.device.endpoint)) return;
+    }
+    const row = pushBox.querySelector(".inbox-push__row");
+    const on = $("#inbox-push-on");
+    const later = $("#inbox-push-later");
+    const pushSay = $("#inbox-push-status");
+    const tell = (msg) => { pushSay.textContent = msg || ""; pushSay.hidden = !msg; };
+    row.hidden = false;
+    tell("");
+    $("#inbox-push-sub").hidden = steps;
+    $("#inbox-push-steps").hidden = !steps;
+    on.hidden = steps;
+    on.disabled = later.disabled = false;
+    on.onclick = async () => {
+      on.disabled = later.disabled = true;
+      const r = await pd.turnOn(info.key, info.defaults || {});
+      if (r.ok) {
+        row.hidden = true;
+        tell("Notifications are on for this device. Settings, under Account, then Notifications, changes what they tell you.");
+        return;
+      }
+      if (r.why === "denied") {
+        row.hidden = true;
+        tell("This browser blocks notifications from this site. Allow them in the browser's settings to turn these on.");
+        return;
+      }
+      on.disabled = later.disabled = false;
+      tell(r.why === "dismissed" ? "" : "Notifications could not be turned on. Check your connection and try again.");
+    };
+    later.onclick = () => {
+      pd.hideOffer();
+      pushBox.hidden = true;
+    };
+    pushBox.hidden = false;
+  }
+
   let titles = null;
   let names = {};
   let seq = 0;
   async function load(session) {
     const mine = ++seq;
     list.textContent = "";
+    if (pushBox) pushBox.hidden = true;
     if (!session) return;
     list.setAttribute("aria-busy", "true");
     let box;
@@ -480,6 +553,10 @@ export function mountInbox() {
     }
     for (const n of notices) list.append(row(n));
     if (!notices.length) empty();
+    /* After pages/you-boot.js has shown the list in place of the kept
+       copy, and kept it without the mark. */
+    setTimeout(opened, 0);
+    offer(notices, mine);
     paintPrefs(box && box.prefs);
     if (box && box.unseen) {
       try { await (await loadApi()).markSeen(); } catch {}

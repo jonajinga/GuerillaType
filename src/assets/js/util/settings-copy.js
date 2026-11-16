@@ -83,6 +83,13 @@
    settings, and the header's panels unless `headerLabel` says
    otherwise), `startLabel` (Start here), and `short` on a choice. */
 
+/* The hours of the day, for quiet hours (release 78): each hour's minute
+   after midnight, and its name. */
+const HOURS = Array.from({ length: 24 }, (_, h) => ({
+  value: String(h * 60),
+  label: h === 0 ? "Midnight" : h === 12 ? "Noon" : `${h % 12} ${h < 12 ? "AM" : "PM"}`,
+}));
+
 /* ═══════════════════════════ Account ═══════════════════════════ */
 const ACCOUNT = {
   id: "account",
@@ -102,6 +109,50 @@ const ACCOUNT = {
          there. The public page's switch, once "Show a public profile"
          here, is "Public page" on /you/page/. */
       controls: {},
+    },
+    /* Notifications on this device (release 78; plans/boards.md, P.1 A
+       to P.6 A), one level down from the account's rows. Each device has
+       its own switches, kept by the account service with the device
+       (pages/push-settings.js), not in a profile, so none has a default
+       here. The five groups' names are social/push-rules.js's, and
+       check-push holds the two the same. */
+    {
+      id: "push-device",
+      title: "Notifications",
+      sub: null,
+      footnote: null,
+      guide: "notifications",
+      controls: {
+        "push-on": { label: "On this device", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+      },
+    },
+    {
+      id: "push-kinds",
+      title: "Tell me about",
+      sub: null,
+      footnote: "At most one every 15 minutes. More arriving sooner come together in the next.",
+      guide: "notifications",
+      controls: {
+        "push-duels": { label: "Duels and races", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-replies": { label: "Replies to my messages", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-asks": { label: "Asks from friends", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-social": { label: "Reactions and runs", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-board": { label: "Board news", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        /* The site owner's own (P.6 A), shown only to the owner's account. */
+        "push-owner": { label: "New messages on the desk", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+      },
+    },
+    {
+      id: "push-quiet-group",
+      title: null,
+      sub: null,
+      footnote: "What arrives in quiet hours waits in your inbox, with no notification later.",
+      guide: "notifications",
+      controls: {
+        "push-quiet": { label: "Quiet hours", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-quiet-from": { label: "From", hint: null, guide: "notifications", oldNames: [], accountsOnly: true, choices: HOURS },
+        "push-quiet-to": { label: "Until", hint: null, guide: "notifications", oldNames: [], accountsOnly: true, choices: HOURS },
+      },
     },
   ],
 };
