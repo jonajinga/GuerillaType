@@ -963,3 +963,4 @@ Answered 16 November 2026 by the owner: every recommendation, S.1 A to S.7 A, an
 - **S.7, A.** Classes sit beside Groups, in the menu the owner wants laid out again so every option is visible.
 - **70.6, A.** Family groups follow the same rules: the maker ticks "I am an adult in this household"; a member 13 or older joins with their account, a younger child by the code with no account; every member is told the maker sees their summary; anyone can leave at any time.
 - **70.7, A.** Family groups are built after classes, on the same rules.
+- **The drawings.** The owner approved the school features board as drawn (16 November 2026): the seven screens are the design for 75 and 70, with set work also offering Training and the adaptive mode.
