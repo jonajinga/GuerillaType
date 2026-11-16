@@ -124,7 +124,8 @@ console.log("\n## D. The site's source");
 {
   const nav = read("src/_data/navigation.js");
   const compete = nav.slice(nav.indexOf('id: "compete"'), nav.indexOf('id: "you"'));
-  chk(/label: "Ranked runs"[\s\S]{0,400}?label: "Most improved", href: "\/most-improved\/"/.test(compete), "Most improved is a row under Compete, beside Ranked runs (54.3 A)");
+  /* Release 76 (M.1) puts Rating between them, in Compete's Boards group. */
+  chk(/label: "Boards"[\s\S]*?label: "Ranked runs"[\s\S]{0,400}?label: "Rating"[\s\S]{0,300}?label: "Most improved", href: "\/most-improved\/"/.test(compete), "Most improved is a row under Compete, in Boards after Ranked runs and Rating (54.3 A; release 76, M.1)");
   chk(/\.\.\.\(ACCOUNTS \? \[\{\s*id: "compete"/.test(nav), "Compete, with its rows, only with accounts");
   chk(/permalink: on \? "\/most-improved\/" : false/.test(read("src/most-improved.11tydata.js")), "the page is built only with accounts");
   const page = read("src/most-improved.njk");

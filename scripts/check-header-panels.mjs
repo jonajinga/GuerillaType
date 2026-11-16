@@ -71,9 +71,10 @@ const panel = await p.evaluate(() => {
    (plans/quiet.md, section 7, answer 4), comes before Settings. */
 /* With accounts on, the Inbox (release 35) comes first and the account's
    rows (Books together, Friends, Your public page, Account) come later,
-   so the six are checked in their order among the rest. */
+   so the six are checked in their order among the rest. Release 76
+   put Achievements before Highlights and notes, in Your progress. */
 {
-  const six = ["Stats", "Personal bests", "Highlights and notes", "Achievements", "Your collections", "Settings"];
+  const six = ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Your collections", "Settings"];
   chk(panel.links.filter((l) => six.includes(l)).join() === six.join(), "its links, Your collections and Settings among them", panel.links.join(", "));
 }
 chk(panel.tools.join() === "switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme" && panel.tracks === 2 && panel.named === "Sound and theme",

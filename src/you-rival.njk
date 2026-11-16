@@ -1,7 +1,7 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Rival",
+  title: "Your rival",
   description: "A typist near your speed, paired once a week. Neither of you can write to the other.",
   pageSlug: "you-rival",
   noindex: true,
@@ -14,8 +14,9 @@
 }
 ---
 {#- A rival (release 60; plans/social.md, section 6, and plans/boards.md,
-    "Release 60, a rival"): a row on You, and the Your rival row on
-    Compete opens it too (60.1 A). With a rival: their handle, whether
+    "Release 60, a rival"): Compete's Your rival row opens it, in its
+    This week group since release 76 (it was a row on You before). With
+    a rival: their handle, whether
     they practiced today, their speed this week, the change since last
     week and your own speed this week (60.4, as drawn), and End pairing.
     Then the switch, Find me a rival, off until you turn it on, and
@@ -24,7 +25,7 @@
     pages/rival-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="rival">
-  {{ you.title("Rival", "You", "/menu/you/", "rival-help", "How a rival works") }}
+  {{ you.title("Your rival", "Compete", "/menu/compete/", "rival-help", "How a rival works") }}
 
   {{ you.signedOut("A rival is paired between accounts, so the site knows whose speeds are whose.") }}
 
