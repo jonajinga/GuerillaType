@@ -938,3 +938,7 @@ Under the owner's rule, to what 63's own content measures, accounts on: the guid
 ## Calm raises for release 64 (16 November 2026)
 
 Under the owner's rule, to what 64's own content measures, accounts on: the This season's book row under Library, on Library's page (50 to 53 words, 20 to 21 first-screen controls and 1.7 to 1.9 screens at 390; 53 to 56 words at 1440) and in the header's Library panel at 1440 (34 to 37 words, 17 to 18 controls, 0.3 to 0.5 screens), the guide's section on the site's book (116.7 to 117.4 screens at 390, 91.8 to 92.3 at 1440), and 64's entry on What's new (40.4 to 40.9 and 27.9 to 28.2). /site-book/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
+
+## Calm raises for release 65 (16 November 2026)
+
+Under the owner's rule, to what 65's own content measures, accounts on: the guide's paragraph on teams (117.4 to 117.7 screens at 390, 92.3 to 92.6 at 1440) and 65's entry on What's new (40.9 to 41.4 and 28.2 to 28.6). /teams/ gets its ceilings from its first measure. Compete's Your team group shows only signed in; the privacy page stayed under its ceiling.

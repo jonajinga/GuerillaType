@@ -181,7 +181,9 @@ if (!built) {
   const site = (p) => readFileSync(join(SITE, p), "utf8");
   API = apiOf(site("index.html"));
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
-  const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
+  /* Inline tags (a link, emphasis) go without a space, so "opens
+     <a>Teams</a>." reads "opens Teams.". */
+  const text = (html) => squash(html.replace(/<\/?(a|em|strong|code|i|b)\b[^>]*>/g, "").replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
   const guide = text(site("guide/index.html"));
   const priv = text(site("privacy/index.html"));
@@ -253,7 +255,13 @@ if (B && built && API) {
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
-  const week = (p) => p.$$eval("#teams-table li", (ls) => ls.map((l) => [...l.querySelectorAll(".glist__label, [data-score]")].map((s) => s.textContent.trim()).join(" = ")));
+  /* A row's label without its hidden "Your team" line, which shows only
+     on your own team's row. */
+  const week = (p) => p.$$eval("#teams-table li", (ls) => ls.map((l) => [...l.querySelectorAll(".glist__label, [data-score]")].map((s) => {
+    const c = s.cloneNode(true);
+    c.querySelectorAll("[hidden]").forEach((h) => h.remove());
+    return c.textContent.trim();
+  }).join(" = ")));
 
   {
     const { ctx, p, asked } = await open(() => ({ body: VIEW({}) }));
