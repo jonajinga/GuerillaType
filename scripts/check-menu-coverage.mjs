@@ -62,7 +62,10 @@
         problems under You, release 47, which lets You's panel hold 14
         with accounts on, by exactly its row, and before them 55 and 44
         with Pinned in You, release 43, which lets You's panel hold 12
-        with accounts on, by exactly its row; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
+        with accounts on, by exactly its row; 58 with accounts on for
+        Rival under You, release 60 (the tier 9 board's answers of 15
+        November 2026), which lets You's panel hold 15 with accounts
+        on, by exactly its row; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026,
         and What's new from release 42, plans/board.md);
         at most 8 in a section's panel (Settings, a header button, is not
@@ -336,7 +339,7 @@ for (const u of rowPages) await readLinks(u);
      and not shown. Signed in, check-account-card reads the page. The
      Inbox row (release 35) is hidden with them: an inbox belongs to an
      account (check-inbox S). */
-  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/books/", "/you/page/", "/you/account/"];
+  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/books/", "/you/rival/", "/you/page/", "/you/account/"];
   const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
   const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)) && !GROUP_ONLY.includes(i.href));
   /* Your picture (release 38, A5): one row at the very top of You, in
@@ -616,7 +619,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 57 : 46; /* + Ideas and problems under You, in both builds (release 47, owner, 15 November 2026), + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43) */
+const PANEL_MAX = site.accounts.enabled ? 58 : 46; /* + Ideas and problems under You, in both builds (release 47, owner, 15 November 2026), + Messages under You, in both builds (release 46, the owner's answers of 15 November 2026), + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026)  and Pinned in You (release 43), and with accounts on Rival under You (release 60, the tier 9 board's answers of 15 November 2026), by exactly its row */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
@@ -634,8 +637,9 @@ const PANEL_MAX = site.accounts.enabled ? 57 : 46; /* + Ideas and problems under
    in both builds: 12 with accounts on; without them You holds 7,
    under the 9 it may. Messages (release 46) adds one more in both
    builds: 13 with accounts on, 8 without. Ideas and problems (release
-   47) adds one more in both builds: 14 with accounts on, 9 without. */
-const YOU_MAX = site.accounts.enabled ? 14 : 9;
+   47) adds one more in both builds: 14 with accounts on, 9 without.
+   Rival (release 60) adds one more with accounts on: 15. */
+const YOU_MAX = site.accounts.enabled ? 15 : 9;
 const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 2;
 chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 17 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or 17 with Today's and Shelves' rows across the top (Collections, release 41)`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a

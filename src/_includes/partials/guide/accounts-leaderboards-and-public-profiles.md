@@ -32,6 +32,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Handicap duels.** Duel, behind a friend's three dots under You → Friends → People, opens a new duel with a Handicap switch, off at first. With it on, each of you is scored against your own average of your last 30 runs, and the one who beats theirs by the larger share wins; within half a point it is a draw. Your friend accepts the handicap in their inbox before typing, or declines it, which ends the duel. Neither of you sees the other's average until both have typed it. The result says whose average is not from runs the server replayed.
 
+**A rival.** You → Rival. Turn on Find me a rival, and once a week, early each Monday (UTC), the site pairs you with someone who turned it on too and types near your speed, from the ranked runs you type while it is on. Each of you sees the other's handle, speed this week, change since last week and whether they practiced today there, and the handle with whether they practiced today under Your rival on Compete. Neither of you can send the other anything, and either of you can end it at once.
+
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>

@@ -635,6 +635,33 @@ Where the board left it open, built without asking:
 - **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
 - **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.
 
+## Release 60, a rival (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The same board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: the opt-in, the rival line on Compete (A) and on Type's Today line (B), and the rival opened.
+
+- **Decided on the board.** Both of you turn it on, in Rival under You (off to begin with, off again in one step). The Worker pairs two typists in the same speed band. Each sees the other's generated handle, a weekly speed and whether they practiced today. Nothing can be sent between rivals: no messages, reactions or duels. Either of you ends the pairing at once, with no word to the other beyond that it ended.
+- **60.1, A.** The rival line sits on Compete, as one row in its own group, "Your rival"; Type stays as quiet as it is.
+- **60.2, A.** A pairing lasts until either of you ends it, with a new rival found if your speed leaves the band.
+- **60.3, A.** No shortcut to friendship on the rival page: the contest stays anonymous.
+- **60.4.** The rival page shows, as drawn, practiced today, their speed this week, the change since last week, and your own speed. Nothing more.
+- **60.5.** With no rival to give, the row says "No rival yet. I look again on Monday." (decided).
+
+### Release 60, as built (16 November 2026, `task/60-rival`)
+
+Where the board left it open, built without asking:
+
+- **One page.** Rival under You is /you/rival/: the rival, when there is one, with End pairing ("It ends now for both of you.", as drawn), then the switch, Find me a rival, with the drawing's sentence. Compete's row opens the same page. With accounts on, You's panel holds 15 links and the panels 58, by exactly this row.
+- **Compete's row.** Drawn by the browser after the list, signed in and only with a rival: the rival's handle and "Practiced today" or "Not yet today". It is not a menu link, so Compete's panel is unchanged and the row never shows to someone without a rival.
+- **The band.** Within a tenth of the faster speed, or 5 wpm, whichever is wider (social/rival.js), so a slow and a fast typist each have a fair band. Two speeds that part beyond it end the pairing at the next weekly pairing.
+- **The speed.** "Ranked runs for speed": the average of the ranked runs the Worker replayed and accepted in the last four weeks, counted from POST /lb/submit only while the switch is on, and at least three of them. The leaderboards keep only each window's best, which would make "speed this week" a best. Their speed this week and the change since last week come from the same counts; a week with no ranked run reads "No ranked runs yet", and a change without both weeks "Not known yet".
+- **Practiced today.** As for a study partner: the other's device sends the day it typed, in its own date, only while it has a rival, and the page compares it with this device's date.
+- **Once a week.** The first hourly sweep of each UTC week, early on Monday, claims the week and pairs; nothing pairs in between, so a new switch waits for Monday, as 60.5 says.
+- **Anonymous.** Nobody is paired with someone either of them follows or blocked, or with the rival they just had. The page shows no picture and no link. Two rivals who come to follow each other are friends, and stay rivals.
+- **Ending.** End pairing and the switch turned off both end it at once for both; the other's page says "The pairing ended. I look again on Monday." until the next weekly pairing. Block deletes it, and neither is told.
+- **Too few runs.** With the switch on and fewer than three ranked runs, the line is "No rival yet. Type a few ranked runs, so I know your speed, and I look again on Monday."
+- **An older account service.** GET /rival answers 404: the page says "Rivals are not ready yet. Try again later." and shows no switch, and Compete shows no row.
+- **Calm.** The page's signed-in part and Compete's row show only signed in, out of the calm gate's reach; /you/rival/ gets its ceilings from its first measure. With accounts on, the privacy page, the guide, You's panel (one row) and 60's entry on What's new may rise by exactly what their new content measures.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
