@@ -25,6 +25,7 @@ import * as people from "./totals/people.js";
 import * as messages from "./messages/routes.js";
 import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
+import * as fixedVotes from "./votes/routes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -289,6 +290,14 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (deskAsk && m === "DELETE") return boardVotes.deskUnask(request, env, ctx, deskAsk.n!, deskAsk.id!);
   const deskMerge = match(pathname, "/desk/board/:n/merge");
   if (deskMerge && m === "POST") return boardVotes.deskMerge(request, env, ctx, deskMerge.n!);
+
+  // Votes with fixed answers (release 71). See src/votes/routes.ts.
+  // Public: the vote now, with its result once closed; signed in: this
+  // account's mark, and a vote. The fixed path sits above /votes/:id.
+  if (m === "GET" && pathname === "/votes") return fixedVotes.get(request, env);
+  if (m === "GET" && pathname === "/votes/me") return fixedVotes.mine(request, env, ctx);
+  const castVote = match(pathname, "/votes/:id");
+  if (castVote && m === "POST") return fixedVotes.cast(request, env, ctx, castVote.id!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }

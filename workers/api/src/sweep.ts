@@ -9,6 +9,7 @@ import { sweepMisses } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
 import { sweepRuns } from "./lb/improved.js";
+import { sweepVoteMarks } from "./votes/routes.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -170,6 +171,9 @@ export async function runSweep(env: Env): Promise<void> {
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);
+  /* Votes with fixed answers (release 71): the marks that an account
+     voted, once their vote has closed. The counts stay. */
+  await sweepVoteMarks(env);
   /* Totals from synced profiles and People like you (release 61): the
      day's answer, worked out at the first sweep of the UTC day. A
      failure here must not stop the deletions below it; the next hour
