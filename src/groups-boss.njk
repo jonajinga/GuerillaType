@@ -9,13 +9,13 @@
   hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
-    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/groups/boss/" : false),
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/group-boss/" : false),
   },
 }
 ---
 {#- A shared boss (release 69; plans/social.md, section 6, and
     plans/boards.md, "Release 69, a shared boss"): one group's boss, at
-    /groups/boss/?group=<id>, opened from the Boss row of that group on
+    /group-boss/?group=<id>, opened from the Boss row of that group on
     Groups, which is the only way here, so Compete's panel is unchanged.
     As the board draws it: the group's name to go back, the boss's
     picture (its own icon from Boss Battle) and name, the health left as

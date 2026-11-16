@@ -360,7 +360,7 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** Damage is computed from counted runs only, and the boss resets weekly.
 
-**Built** 16 November 2026, not yet live (plans/boards.md, "Release 69"): the board's answers, every recommendation: 2,000 health per member, one point a correct character up to 500 a run, each member sees only their own part and the group's total, the maker picks one of Boss Battle's five, and a win leaves a mark while a loss costs nothing. Counted runs are the runs the server replayed: ranked runs with a ticket, duels and group races. The page is /groups/boss/, reached from a Boss row in each group on Groups, since Compete's panel is full. Gate: `shared-boss`.
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 69"): the board's answers, every recommendation: 2,000 health per member, one point a correct character up to 500 a run, each member sees only their own part and the group's total, the maker picks one of Boss Battle's five, and a win leaves a mark while a loss costs nothing. Counted runs are the runs the server replayed: ranked runs with a ticket, duels and group races. The page is /group-boss/, reached from a Boss row in each group on Groups, since Compete's panel is full. Gate: `shared-boss`.
 
 #### 70. Family groups (L)
 

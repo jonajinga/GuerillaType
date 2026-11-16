@@ -107,7 +107,7 @@
 /* A name inside a row is a shade heavier than the row, not bold. */
 .you-page .glist__label strong{font-weight:var(--fw-medium)}
 
-/* A shared boss (release 69, /groups/boss/): the boss's own icon from
+/* A shared boss (release 69, /group-boss/): the boss's own icon from
    Boss Battle, its name, and a bar of the health left, as the board
    draws it. */
 .boss-now{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5);text-align:center}

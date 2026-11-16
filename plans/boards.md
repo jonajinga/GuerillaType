@@ -1034,6 +1034,15 @@ Under the owner's rule, to what 67's own content measures, accounts on: the guid
 
 Under the owner's rule, to what 68's own content measures, accounts on: the guide's paragraph on brackets and relays (118.3 to 118.9 screens at 390, 93 to 93.5 at 1440) and 68's entry on What's new (42.5 to 43.4 and 29.3 to 29.8). /bracket/ and /relay/ get their ceilings from their first measure. Each group's Bracket and Relay rows show only signed in; the privacy page stayed under its ceiling. Accounts off: no raise.
 
+## Calm raises for release 69 (16 November 2026)
+
+Under the owner's rule, to what 69's own content measures, accounts on: the guide's paragraph on a shared boss (118.9 to 119.4 screens at 390, 93.5 to 93.8 at 1440) and 69's entry on What's new (43.4 to 43.9 and 29.8 to 30.2). /group-boss/ gets its ceilings from its first measure. Each group's Boss row shows only signed in; the privacy page stayed under its ceiling. Accounts off: no raise.
+
+### Release 69 at its merge (16 November 2026): the boss at /group-boss/, and a loop in the Worker's imports
+
+- **The address.** Built at /groups/boss/, the page was an item of Groups, and every item page has one link back, the breadcrumb named as the menu names it (menu-coverage, I). The board draws the group's name as the way back instead, so the page moved to /group-boss/, beside /group-league/ and /bracket/, which keep their drawn back link the same way. Nothing else changed.
+- **A loop.** 69 has social/duels.ts import social/shared-boss.ts, which imports social/groups.ts, which imports 68's social/bracket.ts, which imports duels.ts: so the bracket's board, read from DUEL_BOARD while the module loaded, was still unset, and every bracket match was refused. bracket.ts now reads the board when a match is made.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
@@ -1088,7 +1097,7 @@ The tier 10 board, read again on 16 November 2026 while building; answered 15 No
 
 Where the board left it open, built without asking:
 
-- **One page, from Groups.** A group's boss is /groups/boss/?group=<id>, as drawn: the group's name to go back, the boss's picture and name, the health left as a bar and as "Health left: 2,200 of 6,000. The group has done 3,800 damage this week.", "Falls by Sunday, or it stays. 3 days left.", Type to hurt the boss, and Your part this week. Compete's panel is at its cap, so there is no menu row: each group on Groups has a Boss row to it, with the boss's name, "Beaten this week", "From Monday", or for the maker of a group with none, "Start one". Menu caps are unchanged.
+- **One page, from Groups.** A group's boss is /group-boss/?group=<id>, as drawn: the group's name to go back, the boss's picture and name, the health left as a bar and as "Health left: 2,200 of 6,000. The group has done 3,800 damage this week.", "Falls by Sunday, or it stays. 3 days left.", Type to hurt the boss, and Your part this week. Compete's panel is at its cap, so there is no menu row: each group on Groups has a Boss row to it, with the boss's name, "Beaten this week", "From Monday", or for the maker of a group with none, "Start one". Menu caps are unchanged.
 - **The picture.** The boss's own Lucide icon from Boss Battle (games/boss.js), drawn large, so the shared boss is the game's boss. The board's drawing of a creature is not used; the owner may want a drawing of each boss instead (a picture, which the rules allow).
 - **The numbers.** 2,000 health for each member (69.1) and at most 500 damage a run (69.2), in social/shared-boss.js, which the Worker and the site share. A 60-second ranked run at 40 wpm does about 200; a member who types ten such runs a week does their share. The health follows the members the group has now, and the total is the sum of the current members' parts, so a member who leaves takes both with them.
 - **Counted runs.** The server keeps no list of a person's runs, so a counted run is one this Worker replayed and accepted itself, as for a handicap duel (release 58): a ranked run sent with a ticket (POST /lb/submit), a duel's run and a group race's run. Its damage is the correct characters of the Worker's own replay. A run sent to a quote's own board needs no ticket, so the same run could be sent again; it does no damage. A run typed before a person joined, or before the boss's first Monday, does none either.
@@ -1098,4 +1107,4 @@ Where the board left it open, built without asking:
 - **Deletions.** A member's part goes when they leave or are removed, on a block between them and the group's maker, and with their account; the hourly sweep deletes a week's parts once the week is over; closing the group deletes the boss, its parts and its marks.
 - **An older account service.** GET /groups/:id/boss answers 404: the page says "Shared bosses are not ready yet. Try again later." and shows nothing else, and Groups shows no Boss row, since the older GET /groups sends no `boss`.
 - **Migration 0041** (0032 to 0040 are releases 61 to 68 and 55, on their own branches).
-- **Calm.** The page's signed-in part and Groups' rows show only signed in, out of the calm gate's reach; /groups/boss/ gets its ceilings from its first measure. With accounts on, the privacy page (a paragraph and a sentence in How long), the guide (a paragraph) and 69's entry on What's new may rise by exactly what their new content measures.
+- **Calm.** The page's signed-in part and Groups' rows show only signed in, out of the calm gate's reach; /group-boss/ gets its ceilings from its first measure. With accounts on, the privacy page (a paragraph and a sentence in How long), the guide (a paragraph) and 69's entry on What's new may rise by exactly what their new content measures.

@@ -42,7 +42,7 @@
    an account service from before release 68 sends neither, and then
    there are no rows.
    Each group has a Boss row (release 69, plans/boards.md, "Release 69,
-   a shared boss") to its boss's page, /groups/boss/?group=<id>, with the
+   a shared boss") to its boss's page, /group-boss/?group=<id>, with the
    boss's name, "Beaten this week", "From Monday", or for the maker of a
    group with none, "Start one"; and Bosses beaten, the group's mark,
    once it has beaten one (social/shared-boss.js). */
@@ -328,7 +328,7 @@ export function mountGroups() {
       const li = document.createElement("li");
       const a = document.createElement("a");
       a.className = "glist__row";
-      a.href = `/groups/boss/?group=${encodeURIComponent(g.id)}`;
+      a.href = `/group-boss/?group=${encodeURIComponent(g.id)}`;
       a.dataset.groupAction = "boss";
       const l = document.createElement("span");
       l.className = "glist__label";

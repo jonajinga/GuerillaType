@@ -1,4 +1,4 @@
-/* The Boss page, /groups/boss/?group=<id> (release 69; plans/boards.md,
+/* The Boss page, /group-boss/?group=<id> (release 69; plans/boards.md,
    "Release 69, a shared boss").
 
    Builds with accounts only (src/groups-boss.njk), mounted by

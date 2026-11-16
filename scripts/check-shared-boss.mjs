@@ -29,7 +29,7 @@
         the gate).
    Browser (BASE_URL; the service is answered by the gate itself, in
    whichever build was made, read from the page's gt-api tag):
-     E. Accounts off: no /groups/boss/ and no /groups/.
+     E. Accounts off: no /group-boss/ and no /groups/.
      F. Accounts on: signed out, the one Sign in row and nothing asked;
         a member's view, as drawn; the maker's Start a boss and what it
         sends; a boss to come; a boss beaten; an older service; no group
@@ -122,11 +122,11 @@ console.log("\n## C. The account service");
     "a ranked run does damage only once every refusal is past, from the Worker's own replay, and never from a quote's own board");
   const duels = read("workers/api/src/social/duels.ts");
   const duelRun = duels.slice(duels.indexOf("export async function run"));
-  chk(duelRun.indexOf("await recordBossDamage(env, user.id, correct);") > duelRun.indexOf('throw new HttpError(409, "typed"'), "a duel's run does damage once it is accepted");
+  chk(duelRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > duelRun.indexOf('throw new HttpError(409, "typed"'), "a duel's run does damage once it is accepted");
   const races = read("workers/api/src/social/group-races.ts");
   const raceRun = races.slice(races.indexOf("export async function run"));
-  chk(raceRun.indexOf("await recordBossDamage(env, user.id, correct);") > raceRun.indexOf('throw new HttpError(409, "typed"'), "a group race's run does damage once it is accepted");
-  chk(/correct: Number\(v\.correctChars\) \|\| 0/.test(read("workers/api/src/social/replay.ts")), "the correct characters are the replay's, not the browser's");
+  chk(raceRun.indexOf("await recordBossDamage(env, user.id, correctChars);") > raceRun.indexOf('throw new HttpError(409, "typed"'), "a group race's run does damage once it is accepted");
+  chk(/correctChars: v\.correctChars \}/.test(read("workers/api/src/social/replay.ts")), "the correct characters are the replay's, not the browser's");
   const callers = ["lb/routes.ts", "social/duels.ts", "social/group-races.ts"];
   const others = ["social/groups.ts", "social/routes.ts", "social/inbox.ts", "totals/routes.ts", "sync/routes.ts", "index.ts"].filter((f) => /recordBossDamage\(/.test(read(`workers/api/src/${f}`)));
   chk(callers.every((f) => /recordBossDamage\(/.test(read(`workers/api/src/${f}`))) && !others.length, "and nothing else does damage", others.join(" "));
@@ -151,15 +151,15 @@ console.log("\n## C. The account service");
 console.log("\n## D. The site's source");
 {
   const page = read("src/groups-boss.njk");
-  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/groups\/boss\/" : false\)/.test(page), "the page is built only with accounts");
+  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/group-boss\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/you\.title\("Boss", "Groups", "\/groups\/", "boss-help"/.test(page), "it goes back to Groups");
   chk(page.includes(`"2,000 for each member of the group, so a small group can win."`) && HEALTH_PER_MEMBER === 2000 && page.includes("up to 500 a run") && RUN_CAP === 500, "its help says the rules' numbers");
   chk(/id="boss-type" href="\/ranked\/"[^>]*>Type to hurt the boss</.test(page), "Type to hurt the boss opens the ranked runs");
-  chk(!/\/groups\/boss\//.test(read("src/_data/navigation.js")), "no menu row: Compete's panel stays at its cap");
+  chk(!/\/group-boss\//.test(read("src/_data/navigation.js")), "no menu row: Compete's panel stays at its cap");
   const gp = read("src/assets/js/pages/groups-page.js");
-  chk(/if \("boss" in g\)/.test(gp) && /a\.href = `\/groups\/boss\/\?group=\$\{encodeURIComponent\(g\.id\)\}`;/.test(gp), "each group on Groups has a Boss row to its boss, when the service sends one");
+  chk(/if \("boss" in g\)/.test(gp) && /a\.href = `\/group-boss\/\?group=\$\{encodeURIComponent\(g\.id\)\}`;/.test(gp), "each group on Groups has a Boss row to its boss, when the service sends one");
   chk(/"groups-boss": \(\) => import\("\.\/pages\/you-boot\.js" \+ _v\)/.test(read("src/assets/js/main.js")) && /data-you-page="groups-boss"/.test(read("src/assets/js/pages/you-boot.js")), "the page is wired");
-  chk(/slug: "groups-boss", url: "\/groups\/boss\/", builds: ON/.test(read("scripts/lib/calm/pages.mjs")), "the calm gate measures it");
+  chk(/slug: "groups-boss", url: "\/group-boss\/", builds: ON/.test(read("scripts/lib/calm/pages.mjs")), "the calm gate measures it");
   const icons = read("src/assets/js/util/icons.js");
   chk(BOSS_LIST.every((b) => new RegExp(`(^|\\s)"?${b.icon}"?: '`, "m").test(icons)), "each boss's picture is a Lucide icon the site has");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
@@ -190,7 +190,7 @@ if (B) {
   if (!API) {
     console.log("\n## E. Accounts off");
     const p = await browser.newPage();
-    for (const path of ["/groups/boss/", "/groups/"]) {
+    for (const path of ["/group-boss/", "/groups/"]) {
       const res = await p.goto(`${B}${path}`, { waitUntil: "load" });
       chk(!res || res.status() === 404, `there is no ${path}`, res && res.status());
     }
@@ -238,7 +238,7 @@ if (B) {
         await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
       }
       await p.goto(`${B}${url}`, { waitUntil: "load" });
-      if (signedIn && url.startsWith("/groups/boss/")) {
+      if (signedIn && url.startsWith("/group-boss/")) {
         await p.waitForFunction(() => document.getElementById("account-signed-in").getAttribute("aria-busy") === "false", null, { timeout: 10000 }).catch(() => {});
       }
       return { ctx, p, asked, posted };
@@ -264,7 +264,7 @@ if (B) {
     });
 
     {
-      const { ctx, p, asked } = await open("/groups/boss/?group=g1", { signedIn: false });
+      const { ctx, p, asked } = await open("/group-boss/?group=g1", { signedIn: false });
       await p.waitForTimeout(600);
       const s = await state(p);
       chk(s.signedOut && !s.now && !s.start, "signed out: the one Sign in row", JSON.stringify(s).slice(0, 300));
@@ -272,7 +272,7 @@ if (B) {
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/groups/boss/?group=g1", { boss: VIEW({ boss: LIVE }) });
+      const { ctx, p } = await open("/group-boss/?group=g1", { boss: VIEW({ boss: LIVE }) });
       const s = await state(p);
       chk(s.back === "Amber Harbor", "the back link carries the group's name, as drawn", s.back);
       chk(s.now && s.face && /icon--turtle/.test(s.faceIcon) && s.name === "The Slow Key", "the boss's picture and name, from Boss Battle", JSON.stringify([s.faceIcon, s.name]));
@@ -283,7 +283,7 @@ if (B) {
     }
     {
       const scheduled = { ...LIVE, id: "deadline", active: false, from: nextWeek, week: nextWeek, endsAt: weekEnd(nextWeek), damage: 0, mine: 0 };
-      const { ctx, p, posted } = await open("/groups/boss/?group=g1", { boss: VIEW({ group: { ...GROUP, mine: true } }), onPost: (b) => VIEW({ group: { ...GROUP, mine: true }, boss: { ...scheduled, id: b.boss } }) });
+      const { ctx, p, posted } = await open("/group-boss/?group=g1", { boss: VIEW({ group: { ...GROUP, mine: true } }), onPost: (b) => VIEW({ group: { ...GROUP, mine: true }, boss: { ...scheduled, id: b.boss } }) });
       let s = await state(p);
       chk(s.start && JSON.stringify(s.options) === JSON.stringify(BOSS_LIST.map((b) => b.name)), "the maker, with no boss: Start a boss, from Boss Battle's five (69.4 A)", JSON.stringify(s.options));
       chk(s.per === "2,000 per member" && s.starts === mondayText(firstWeek()), "the health per member and the Monday it starts, as drawn", `${s.per} | ${s.starts}`);
@@ -297,31 +297,31 @@ if (B) {
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/groups/boss/?group=g1", { boss: VIEW({ wins: 2, boss: { ...LIVE, damage: 6000, won: true } }) });
+      const { ctx, p } = await open("/group-boss/?group=g1", { boss: VIEW({ wins: 2, boss: { ...LIVE, damage: 6000, won: true } }) });
       const s = await state(p);
       chk(s.when === "The group beat The Slow Key this week. It comes back at full health on Monday." && s.type === null && s.wins === "2", "a boss beaten: said so, no button, and the mark (69.5 A)", JSON.stringify(s).slice(0, 300));
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/groups/boss/?group=g1", { boss: VIEW() });
+      const { ctx, p } = await open("/group-boss/?group=g1", { boss: VIEW() });
       const s = await state(p);
       chk(s.status === "No boss yet. The person who made the group starts one." && !s.start && !s.now, "a member, with no boss: who starts one", s.status);
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/groups/boss/?group=g1", { boss: 404 });
+      const { ctx, p } = await open("/group-boss/?group=g1", { boss: 404 });
       const s = await state(p);
       chk(s.status === "Shared bosses are not ready yet. Try again later." && !s.now && !s.start && !s.groups && !s.stop, "an older service: not ready, and nothing else shows", JSON.stringify(s).slice(0, 300));
       await ctx.close();
     }
     {
-      const { ctx, p, asked } = await open("/groups/boss/");
+      const { ctx, p, asked } = await open("/group-boss/");
       const s = await state(p);
       chk(s.status === "Open a group's boss from Groups." && s.groups && asked.length === 0, "no group named: the row to Groups, and nothing asked", JSON.stringify([s.status, asked]));
       await ctx.close();
     }
     {
-      const { ctx, p } = await open("/groups/boss/?group=gone");
+      const { ctx, p } = await open("/group-boss/?group=gone");
       const s = await state(p);
       chk(s.status === "That group is gone." && s.groups, "a group that is gone says so, with the row to Groups", s.status);
       await ctx.close();
@@ -340,7 +340,7 @@ if (B) {
         boss: (() => { const a = s.querySelector('a[data-group-action="boss"]'); return a ? { href: a.getAttribute("href"), value: (a.querySelector(".glist__value") || {}).textContent || "" } : null; })(),
         beaten: [...s.querySelectorAll(".glist__row")].filter((r) => /^Bosses beaten/.test(r.textContent)).map((r) => r.querySelector(".glist__value").textContent),
       })));
-      chk(rows[0] && rows[0].boss && rows[0].boss.href === "/groups/boss/?group=g1" && rows[0].boss.value === "The Slow Key" && JSON.stringify(rows[0].beaten) === '["2"]',
+      chk(rows[0] && rows[0].boss && rows[0].boss.href === "/group-boss/?group=g1" && rows[0].boss.value === "The Slow Key" && JSON.stringify(rows[0].beaten) === '["2"]',
         "Groups: a Boss row to the group's boss, with its name, and Bosses beaten (69.5 A)", JSON.stringify(rows[0]));
       chk(rows[1] && rows[1].boss && rows[1].boss.value === "Start one" && !rows[1].beaten.length, "the maker of a group with no boss: Start one", JSON.stringify(rows[1]));
       chk(rows[2] && rows[2].boss === null, "an older service, which sends no boss: no Boss row", JSON.stringify(rows[2]));

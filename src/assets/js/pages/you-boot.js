@@ -4,7 +4,7 @@
    (release 60), /teams/ under Compete (release 65),
    /groups/ under Compete (release 39) and /groups/race/ beside it
    (release 41e), /groups/reading/ (release 66), /group-league/ (release
-   67), /bracket/ and /relay/ (release 68), a group's boss at /groups/boss/
+   67), /bracket/ and /relay/ (release 68), a group's boss at /group-boss/
    (release 69), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).

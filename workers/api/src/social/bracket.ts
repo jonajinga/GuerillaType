@@ -48,7 +48,11 @@ import type { Env } from "../env.js";
    speeds go (social/group-games.ts). A bracket and its rows go 30 days
    after it began (src/sweep.ts), and when the group is closed. */
 
-export const BRACKET_BOARD = DUEL_BOARD;
+/* A duel's board, read when a match is made: social/duels.ts imports
+   social/shared-boss.ts (release 69), which imports social/groups.ts,
+   which imports this file, so DUEL_BOARD is not yet set while this
+   module loads. */
+const bracketBoard = () => DUEL_BOARD;
 const MAX_WPM = 400;
 
 export interface BracketRow {
@@ -88,7 +92,7 @@ async function leftOf(env: Env, bracketId: string): Promise<Set<string>> {
 const matchStatement = (env: Env, bracketId: string, round: number, slot: number, a: string | null, b: string | null) =>
   env.DB.prepare(
     `INSERT OR IGNORE INTO bracket_matches (id, bracket_id, round, slot, a_id, b_id, board, seed) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(randomToken(12), bracketId, round, slot, a, b, BRACKET_BOARD, randomSeed());
+  ).bind(randomToken(12), bracketId, round, slot, a, b, bracketBoard(), randomSeed());
 
 /* Settle the bracket as the rules stand at `nowMs`: decide every match
    that can be decided, and open the next round once every match of this
