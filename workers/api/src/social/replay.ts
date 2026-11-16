@@ -19,13 +19,14 @@ export const MAX_LOG_CHARS = 64 * 1024;
    the result shows it. */
 const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
 
-/* The log `log` on `board` with `seed` -> { wpm, acc, ms }: the speed
-   and accuracy to two places, and the time in whole milliseconds. 400
-   for a log that cannot be read, 422 for a run that does not count, and
-   `gone` for a board this Worker no longer knows. `target`, when given,
-   is the part of that text the run was typed on (a relay's part,
-   release 68, social/relay.ts); otherwise it is the whole text. */
-export function checkedRun(board: string, seed: number, log: unknown, gone: () => HttpError, target?: string): { wpm: number; acc: number; ms: number } {
+/* The log `log` on `board` with `seed` -> { wpm, acc, ms, correctChars }:
+   the speed and accuracy to two places, the time in whole milliseconds,
+   and `correctChars` (release 65), what a team counts. 400 for a log
+   that cannot be read, 422 for a run that does not count, and `gone`
+   for a board this Worker no longer knows. `target`, when given, is the
+   part of that text the run was typed on (a relay's part, release 68,
+   social/relay.ts); otherwise it is the whole text. */
+export function checkedRun(board: string, seed: number, log: unknown, gone: () => HttpError, target?: string): { wpm: number; acc: number; ms: number; correctChars: number } {
   if (typeof log !== "string" || log.length > MAX_LOG_CHARS) throw new HttpError(400, "bad_log", "That run could not be read.");
   let entries: [string, number][];
   try {
@@ -41,5 +42,5 @@ export function checkedRun(board: string, seed: number, log: unknown, gone: () =
   if (bad) throw new HttpError(422, "refused", bad === "stopped" || bad === "paused" || bad === "short"
     ? "Only a run typed to the end counts. Type it again."
     : "This run could not be counted. Type it again.");
-  return { wpm: round2(v.wpm), acc: round2(v.acc), ms: Math.round(v.ms) };
+  return { wpm: round2(v.wpm), acc: round2(v.acc), ms: Math.round(v.ms), correctChars: v.correctChars };
 }

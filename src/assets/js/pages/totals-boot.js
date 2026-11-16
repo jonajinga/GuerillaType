@@ -113,4 +113,54 @@ async function load() {
   }
 }
 
-if (root) { wireRange(); load(); }
+/* From synced profiles (release 61; GET /totals/profiles, worked out once
+   a day): the achievements held most, the books read to their end most
+   and the hardest letter pairs, each row from 10 people or more. A list
+   with no row stays hidden, and so does all of it when the service has
+   nothing yet, or is from before release 61. Names come from the site's
+   own lists; a row whose id this build does not know is left out. */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const peopleText = (n) => `${fmt(n)} people`;
+async function bookNames() {
+  try {
+    const r = await fetch("/data/library-list.json");
+    const j = r.ok ? await r.json() : null;
+    return new Map(((j && j.books) || []).map((b) => [b[0], b[1]]));
+  } catch { return new Map(); }
+}
+async function achievementNames() {
+  try {
+    const m = await import("../engine/achievements.js");
+    return (id) => { const a = m.byId(id); return a ? a.name : null; };
+  } catch { return () => null; }
+}
+export function profileRows(t, names) {
+  const rows = {
+    achievements: (t.achievements || []).map((x) => ({ name: names.ach(x.id), people: x.people })),
+    books: (t.books || []).map((x) => ({ name: names.books.get(x.id) || null, people: x.people })),
+    pairs: (t.pairs || []).map((x) => ({ name: x.pair, people: x.people, pair: true })),
+  };
+  for (const k of Object.keys(rows)) rows[k] = rows[k].filter((r) => r.name && r.people >= 10);
+  return rows;
+}
+async function loadProfiles() {
+  let t = null;
+  try {
+    const r = await fetch(`${root.dataset.api}/totals/profiles`, { credentials: "omit" });
+    if (!r.ok) return;
+    t = await r.json();
+  } catch { return; }
+  if (!t || !t.day) return;
+  const want = (t.books || []).length;
+  const [ach, books] = await Promise.all([(t.achievements || []).length ? achievementNames() : () => null, want ? bookNames() : new Map()]);
+  const rows = profileRows(t, { ach, books });
+  for (const [key, list] of Object.entries(rows)) {
+    const group = root.querySelector(`[data-profile-group="${key}"]`);
+    const body = root.querySelector(`[data-profile-list="${key}"]`);
+    if (!group || !body || !list.length) continue;
+    body.innerHTML = list.map((x) => `<li class="glist__row"><span class="glist__label${x.pair ? " totals__pair" : ""}">${esc(x.name)}</span><span class="glist__value">${peopleText(x.people)}</span></li>`).join("");
+    group.hidden = false;
+  }
+}
+
+if (root) { wireRange(); load(); loadProfiles(); }

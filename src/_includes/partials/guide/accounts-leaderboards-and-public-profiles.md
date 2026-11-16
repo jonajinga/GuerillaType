@@ -22,7 +22,9 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **What friends did.** You → Friends lists your friends' personal bests, books finished and achievements from the last 14 days. Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go. Turning one off deletes what it shared.
 
-**Groups.** Compete → Groups holds small groups of friends, up to eight people, who see each other's time typed this week. The site names each group. The person who made it invites friends, and can remove someone or close the group. In a group, Duel and Type a book together start a duel or a book with a member who is your friend, as People and Books together do. Group race, beside it, shows only to someone in a group: the person who made the group starts a race on 25 words the site picks, and each member types it once within a day.
+**Groups.** Compete → Groups holds small groups of friends, up to eight people, who see each other's time typed this week. The site names each group. The person who made it invites friends, and can remove someone or close the group. In a group, Duel and Type a book together start a duel or a book with a member who is your friend, as People and Books together do. Group race, beside it, shows only to someone in a group: the person who made the group starts a race on 25 words the site picks, and each member types it once within a day. Reading together, in each group, is a book the group types one chapter a week: the person who made the group chooses it, a new chapter opens each Monday (UTC), and the chapters before it stay open. Each member sees the others' chapter, and when everyone has typed the book to its end, the group earns a mark.
+
+**Group league.** Each group on Groups has a Group league row, which opens the [Group league](/group-league/). The person who made a group of 5 or more turns on Enter the group league there; it is off until they do. Each week a group's score is the characters its members typed correctly in ranked runs, divided by the number of members, whether they typed or not, so a bigger group has no edge. Everyone signed in sees each group's name, place and score, and nobody sees who is in a group or how many. Until a group first enters, the person who made it can get a new name for it; after that, the name stays.
 
 **Brackets and relays.** Each group on Groups has a Bracket row and a Relay row. In a [bracket](/bracket/), the person who made the group starts an elimination bracket of duels, and everyone in the group is drawn into it at random. Each duel is 25 common words, typed once by each of the two, and a round lasts three days: if only one of the two has typed by then, that one goes through, and if neither has, the site picks one. The handicap, which scores each player against their own average, is off unless the person who made the group turns it on. In a [relay](/relay/), the site picks 100 common words and splits them into one part for each member, in an order it draws at random. The parts go in order, and each member has a day to type theirs once it opens; your inbox says when it does. The relay's time is the sum of the parts, each measured by replaying the keystrokes. Anyone can leave either at any time: in a bracket, their opponent goes through, and in a relay, the next member takes their part. Only the people in the group see them.
 
@@ -30,11 +32,15 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Books together.** You → Books together. Start a book together, choose a book you have typed in, then a friend; when they join, each of you sees the other's chapter there and on the book's page. Up to 5 at a time.
 
+**Achievements together.** Four achievements are earned by two friends together, and both of you earn one at the same moment: First duel and Ten duels finished, from duels you both typed, of any kind, and A chapter side by side and A book side by side, once each of you has typed every paragraph of a chapter, or of the whole book, of a book you type together, after you both joined it. Stats → Achievements shows them under Together, a group for each friend. The one who finishes a duel sees it on the result, and the other gets a notice in the inbox; for a book, both get one. Nothing is taken away once earned, even if you stop being friends.
+
 **Suggestions.** Suggest to a friend sends a friend one of the site's books, quotes, poems, shelves, themes or tests: it is in a book's details, the More of a poem, of a quote in the reader and of a test, a shelf's Filters, and Settings, under Look. Behind a friend's three dots under You → Friends → People, Suggest something opens the Library, and a press on a book sends it to them. A friend gets suggestions only after turning on Suggestions from friends on the Inbox page. You can send five a day.
 
 **Handicap duels.** Duel, behind a friend's three dots under You → Friends → People, opens a new duel with a Handicap switch, off at first. With it on, each of you is scored against your own average of your last 30 runs, and the one who beats theirs by the larger share wins; within half a point it is a draw. Your friend accepts the handicap in their inbox before typing, or declines it, which ends the duel. Neither of you sees the other's average until both have typed it. The result says whose average is not from runs the server replayed.
 
 **A rival.** You → Rival. Turn on Find me a rival, and once a week, early each Monday (UTC), the site pairs you with someone who turned it on too and types near your speed, from the ranked runs you type while it is on. Each of you sees the other's handle, speed this week, change since last week and whether they practiced today there, and the handle with whether they practiced today under Your rival on Compete. Neither of you can send the other anything, and either of you can end it at once.
+
+**Teams.** Signed in, Your team on Compete opens [Teams](/teams/). Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members. Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and group races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed. Nobody sees who is on a team, or how many are. You can change team once a season, and leaving and joining again counts as that change.
 
 ### Ranked runs
 
@@ -100,6 +106,34 @@ The board lists the 20 largest gains of the week by handle, and shows the gains,
 
 </details>
 
+### Weekly leagues
+
+<details class="article-more"><summary>How the leagues work</summary>
+
+[Weekly leagues](/leagues/), under Compete, puts you on a board of about 30 typists near your speed each week. It is off until you join, and Leave weekly leagues, on the same page, takes you out at once.
+
+There are five leagues, named for the rating's tiers: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze. Weeks start on Monday at 00:00 UTC, and early each Monday I place everyone who joined and submitted a ranked run the week before: each league's typists are sorted by the average speed of their runs that week and cut into boards of about 30. A board that would have fewer than 10 typists joins the board nearest to it in speed, so no board has fewer than 10. If you join during a week, you get your first board on the next Monday, if you submitted a ranked run that week.
+
+Your score for the week is your best ranked run of the week, as the server measured it. The same runs count as for Most improved: the timed and word runs, the quotes, punctuation and numbers, and code, in any language. When the week ends, the top 5 on a board move up a league and the bottom 5 move down. A board with fewer than 25 typists listed moves one in six each way, rounded up, and a typist listed alone moves nowhere. Nobody moves up from Diamond or down from Bronze. A week without a ranked run keeps your league, and you are not listed that week.
+
+The board lists, by handle, the typists on it who submitted a ranked run this week, with their best speed of the week, in three groups: Moves up, Stays and Moves down. Nothing else about anyone is shown, and nothing can be sent to anyone from a board. The people you blocked are hidden for you. After a move, one line at the top of the page says which league you came from.
+
+</details>
+
+### Weekly hour
+
+<details class="article-more"><summary>How the weekly hour works</summary>
+
+[Weekly hour](/weekly-hour/) is one hour a week when everyone types the same text. The results appear when the hour closes.
+
+It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page shows the time in your own time zone, and signed in, Compete's page counts down to it. The text is 60 seconds of the ranked words, chosen by the server and kept secret until the hour opens, so nobody can practice it before.
+
+Anyone can type it, with the button on the page. Without an account, or once your ranked run has started, the run is not ranked and sets no personal best. With an account at least a day old, the button starts your one ranked run of the hour. There is no second, even if you do not submit the first, since everyone types the same text and a second try would be rehearsed. Start it by two minutes before the close, and submit it before the close; a run sent after it does not count.
+
+When the hour closes, the page shows its board: the top ten by speed and how many typed it, and, signed in, your own speed, accuracy and place. When fewer than 10 people typed it, there is no list and no count, and you see only your own result. The board shows until the next hour closes. Remove my entries, under More on the leaderboards page, takes your runs of the hour off it too.
+
+</details>
+
 ### Site totals
 
 The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
@@ -111,3 +145,13 @@ A run of one of the site's own quotes, poems, parables or idioms, typed from its
 A run that sets a personal best also counts toward the day's personal bests, by the same UTC date. After yours, the results card says how many others set one that day, when they are 10 or more.
 
 A timed or word test on one of the site's lists of common words, finished without modifiers, also names the one word of that list you mistyped most. Every Monday those words make a drill, Words everyone misses, on the [Drills](/drills/) page: the 20 words people missed most the week before, in the language of your word list, each missed in 10 runs or more. The [Today](/today/) page shows the hardest word of the day, or of yesterday until a word of today has been missed in 10 runs. A language with fewer than 20 such words has no drill and no word of the day yet. Only words of the site's own lists are counted, never a word of a book, a quote or your own texts, and the word filter applies to them as it does to every list.
+
+The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row counts 10 people or more, and a list with no such row is not shown. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.
+
+### The site's book
+
+Each season I choose one book of the library, and everyone types it together, a chapter at a time. [This season's book](/site-book/), under Library, shows how much of it the site has typed, as a percent and in characters, and the chapter now open, with a button to type it.
+
+Only the open chapter counts. A run of it, finished or ended early, adds the characters you typed correctly, up to the chapter's length; a run of another book or another chapter adds nothing. When the site has typed the open chapter's characters once over, the next chapter opens, whatever the date. The page shows no figure until ten runs have counted.
+
+A run is counted through the same anonymous record as the site totals, which then names the book and the chapter and nothing more: no name, no account and nothing you typed. After a run of the book, the results card says how many characters it added, or which chapter counts now. Nothing is counted when your runs are kept out of the site totals (see the [privacy page](/privacy/#site-totals)).

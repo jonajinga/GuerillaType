@@ -3,6 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
 import { cleanPicture, limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
+import { bookProgressed } from "./shared.js";
 import type { Env } from "../env.js";
 
 /* Typing a book together (release 39; plans/boards.md, F10). On the
@@ -22,19 +23,25 @@ export const MAX_TOGETHER = 5;     // books together one person is in, asked or 
 const MAX_CHAPTER = 9999;
 const BOOK_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
-type Row = { id: string; book: string; a_id: string; b_id: string; joined: number; a_ch: number | null; b_ch: number | null; at: string };
+type Row = {
+  id: string; book: string; a_id: string; b_id: string; joined: number; a_ch: number | null; b_ch: number | null; at: string;
+  a_whole_at: string | null; b_whole_at: string | null; a_done_at: string | null; b_done_at: string | null;
+};
 
 async function rowsOf(env: Env, userId: string): Promise<Row[]> {
   const r = await env.DB.prepare(
-    `SELECT id, book, a_id, b_id, joined, a_ch, b_ch, at FROM book_pairs WHERE a_id = ? OR b_id = ? ORDER BY at DESC`,
+    `SELECT id, book, a_id, b_id, joined, a_ch, b_ch, at, a_whole_at, b_whole_at, a_done_at, b_done_at
+       FROM book_pairs WHERE a_id = ? OR b_id = ? ORDER BY at DESC`,
   ).bind(userId, userId).all<Row>();
   return r.results ?? [];
 }
 
-/* GET /together -> { books: [{ id, book, with, pic, joined, asked, me, them }] }
+/* GET /together -> { books: [{ id, book, with, pic, joined, asked, me, them, whole, done }] }
 
    `asked` is true for the one who asked; `me` and `them` are chapters,
-   or null before a device has said. */
+   or null before a device has said. `whole` and `done` are your own
+   times as last sent (release 62): the last whole chapter you finished
+   and the whole book, or null. */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -55,6 +62,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     books.push({
       id: r.id, book: r.book, with: h.handle, pic: cleanPicture(h.pic), joined: !!r.joined, asked: mine,
       me: mine ? r.a_ch : r.b_ch, them: mine ? r.b_ch : r.a_ch,
+      whole: mine ? r.a_whole_at : r.b_whole_at, done: mine ? r.a_done_at : r.b_done_at,
     });
   }
   return json({ books }, request, env);
@@ -115,20 +123,48 @@ export async function leave(request: Request, env: Env, ctx: ExecutionContext, i
   return json({ ok: true }, request, env);
 }
 
-/* PUT /together/progress { book, ch } -> { ok, kept }: the chapter this
-   person has reached in a book, from their own device, for every pair
-   of theirs on that book. Kept only where there is such a pair. */
+/* A time a device sent for a whole chapter or book (release 62): an ISO
+   time, not later than a few minutes from now, as the Worker writes it;
+   null for none; undefined for anything else. */
+const AHEAD_MS = 5 * 60 * 1000;
+function timeOf(v: unknown): string | null | undefined {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "string" || v.length > 40) return undefined;
+  const t = Date.parse(v);
+  if (!Number.isFinite(t) || t > Date.now() + AHEAD_MS || t < Date.UTC(2020, 0, 1)) return undefined;
+  return new Date(t).toISOString();
+}
+
+/* PUT /together/progress { book, ch, whole?, done? } -> { ok, kept }:
+   the chapter this person has reached in a book, from their own device,
+   for every pair of theirs on that book. Kept only where there is such
+   a pair. Since release 62 it may carry `whole`, the time they last
+   finished a whole chapter of it, and `done`, the time they finished
+   every chapter, each an ISO time or null, which the shared achievements
+   are judged from (shared.ts) once both have sent them. */
 export async function putProgress(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
-  const body = await readJsonObject(request, 256, "Too much to save.");
+  const body = await readJsonObject(request, 512, "Too much to save.");
   const ch = body.ch;
   if (typeof body.book !== "string" || !BOOK_ID.test(body.book)) throw new HttpError(400, "bad_book", "That is not a book of the library.");
   if (typeof ch !== "number" || !Number.isInteger(ch) || ch < 0 || ch > MAX_CHAPTER) throw new HttpError(400, "bad_chapter", "That is not a chapter.");
-  const r = await env.DB.batch([
+  /* An older site sends neither: what is kept stays as it is. */
+  const sendsTimes = "whole" in body || "done" in body;
+  const done = timeOf(body.done);
+  let whole = timeOf(body.whole);
+  if (whole === undefined || done === undefined) throw new HttpError(400, "bad_time", "That is not a time.");
+  /* A whole book is a whole chapter too. */
+  if (done && (!whole || whole < done)) whole = done;
+  const r = await env.DB.batch(sendsTimes ? [
+    env.DB.prepare(`UPDATE book_pairs SET a_ch = ?, a_whole_at = ?, a_done_at = ? WHERE book = ? AND a_id = ?`).bind(ch, whole, done, body.book, user.id),
+    env.DB.prepare(`UPDATE book_pairs SET b_ch = ?, b_whole_at = ?, b_done_at = ? WHERE book = ? AND b_id = ?`).bind(ch, whole, done, body.book, user.id),
+  ] : [
     env.DB.prepare(`UPDATE book_pairs SET a_ch = ? WHERE book = ? AND a_id = ?`).bind(ch, body.book, user.id),
     env.DB.prepare(`UPDATE book_pairs SET b_ch = ? WHERE book = ? AND b_id = ?`).bind(ch, body.book, user.id),
   ]);
-  return json({ ok: true, kept: r.some((x) => (x.meta?.changes ?? 0) > 0) }, request, env);
+  const kept = r.some((x) => (x.meta?.changes ?? 0) > 0);
+  if (kept && sendsTimes) await bookProgressed(env, user.id, body.book);
+  return json({ ok: true, kept }, request, env);
 }

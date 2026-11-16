@@ -8,6 +8,7 @@ import { picturesFor } from "./pictures.js";
 import { closeStatements, leaveStatements } from "./group-games.js";
 import { bracketStatus } from "./bracket.js";
 import { relayStatus } from "./relay.js";
+import { leagueOn } from "./group-league.js";
 import type { Env } from "../env.js";
 
 /* Small friend groups (release 39; plans/boards.md, F7, F8 and Groups
@@ -56,12 +57,14 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
 
 /* GET /groups -> { groups, invites, week }
 
-   groups: [{ id, name, mine, bracket, relay, members: [{ handle, secs, me }], invited: [handle] }]
+   groups: [{ id, name, mine, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle] }]
    (`invited` only for the maker); invites: [{ id, name, from }]. A
    member whom the viewer has blocked, or who has blocked the viewer, is
-   left out. `bracket` and `relay` (release 68, social/bracket.ts and
-   relay.ts) say where the group's latest stands for you: "none", "turn",
-   "open" or "ended". */
+   left out. `league` is whether the group is in the group league
+   (release 67, social/group-league.ts), left out when that cannot be
+   told. `bracket` and `relay` (release 68, social/bracket.ts and
+   relay.ts) say where the group's latest stands for you: "none",
+   "turn", "open" or "ended". */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -76,6 +79,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ).bind(user.id).all<any>();
   const groups = [];
   const invites = [];
+  const inLeague = await leagueOn(env, user.id);
   for (const g of rows.results ?? []) {
     if (!g.joined) {
       if (!(await blockedEitherWay(env, user.id, g.owner_id))) invites.push({ id: g.id, name: g.name, from: g.owner_handle });
@@ -98,6 +102,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     const pics = await picturesFor(env, user.id, all.filter((p) => p.joined).map((p) => p.handle));
     groups.push({
       id: g.id, name: g.name, mine,
+      ...(inLeague ? { league: inLeague.has(g.id) } : {}),
       bracket: await bracketStatus(env, g.id, user.id),
       relay: await relayStatus(env, g.id, user.id),
       members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.secs, me: p.id === user.id })),
@@ -136,8 +141,11 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
   if (!g) return json({ ok: true }, request, env);
   if (g.owner_id === user.id) {
     /* Its races and their runs go with it (release 41e), and its
+       readings with their progress and its marks (release 66), and its
        brackets and relays (release 68). */
     await env.DB.batch([
+      env.DB.prepare(`DELETE FROM group_reading_progress WHERE reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`).bind(id),
+      env.DB.prepare(`DELETE FROM group_readings WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_races WHERE group_id = ?`).bind(id),
       ...closeStatements(env, id),
@@ -148,6 +156,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, user.id),
       dropRaceRuns(env, id, user.id),
+      dropReadingProgress(env, id, user.id),
       ...leaveStatements(env, user.id, "= ?", id),
     ]);
   }
@@ -209,6 +218,7 @@ export async function removeMember(request: Request, env: Env, ctx: ExecutionCon
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, target),
     dropRaceRuns(env, id, target),
+    dropReadingProgress(env, id, target),
     ...leaveStatements(env, target, "= ?", id),
   ]);
   await dropIdleTime(env, target);
@@ -236,6 +246,13 @@ export async function putTime(request: Request, env: Env, ctx: ExecutionContext)
    removed (release 41e, social/group-races.ts). */
 const dropRaceRuns = (env: Env, groupId: string, userId: string) =>
   env.DB.prepare(`DELETE FROM group_race_runs WHERE user_id = ? AND race_id IN (SELECT id FROM group_races WHERE group_id = ?)`)
+    .bind(userId, groupId);
+
+/* A member's place in a group's readings goes when they leave it or are
+   removed (release 66, social/group-readings.ts). The rest may then
+   finish without them, which the next read of the readings sees. */
+const dropReadingProgress = (env: Env, groupId: string, userId: string) =>
+  env.DB.prepare(`DELETE FROM group_reading_progress WHERE user_id = ? AND reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`)
     .bind(userId, groupId);
 
 /* Someone in no group keeps no week's time. */

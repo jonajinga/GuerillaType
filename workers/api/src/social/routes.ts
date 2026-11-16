@@ -141,6 +141,14 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
     env.DB.prepare(`DELETE FROM group_race_runs WHERE user_id = ? AND race_id IN
       (SELECT r.id FROM group_races r JOIN friend_groups g ON g.id = r.group_id WHERE g.owner_id = ?)`)
       .bind(user.id, target),
+    /* Group reading schedules (release 66): a place in a reading goes
+       with the place in the group. */
+    env.DB.prepare(`DELETE FROM group_reading_progress WHERE user_id = ? AND reading_id IN
+      (SELECT r.id FROM group_readings r JOIN friend_groups g ON g.id = r.group_id WHERE g.owner_id = ?)`)
+      .bind(target, user.id),
+    env.DB.prepare(`DELETE FROM group_reading_progress WHERE user_id = ? AND reading_id IN
+      (SELECT r.id FROM group_readings r JOIN friend_groups g ON g.id = r.group_id WHERE g.owner_id = ?)`)
+      .bind(user.id, target),
     /* Brackets and relays (release 68): as leaving the group does. */
     ...leaveStatements(env, target, "IN (SELECT id FROM friend_groups WHERE owner_id = ?)", user.id),
     ...leaveStatements(env, user.id, "IN (SELECT id FROM friend_groups WHERE owner_id = ?)", target),
@@ -154,6 +162,11 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
        is told, and the weekly pairing never pairs them again while the
        block stands (social/rival.ts). */
     env.DB.prepare(`DELETE FROM rival_pairs WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
+      .bind(user.id, target, target, user.id),
+    /* Shared achievements (release 62): the count of duels the two
+       finished goes. What they earned together stays with each (62.4),
+       shown without the other's handle while the block stands. */
+    env.DB.prepare(`DELETE FROM shared_counts WHERE (lo_id = ? AND hi_id = ?) OR (lo_id = ? AND hi_id = ?)`)
       .bind(user.id, target, target, user.id),
   ]);
   return json({ ok: true }, request, env);

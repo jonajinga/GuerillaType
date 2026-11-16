@@ -31,6 +31,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { itemHref, testName } from "../social/suggest-item.js";
 import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
 import { browserAverage } from "../social/my-average.js";
+import { earnedLine } from "../social/shared-achievements.js";
 
 /* Your average for a handicap duel you were asked to (release 58): the
    one the account service recorded from replayed runs, or this
@@ -216,6 +217,10 @@ export function noticeText(n, titles, names) {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
+    case "shared":
+      /* A shared achievement (release 62): earned with this friend, from
+         a duel they finished while you were away, or a book together. */
+      return [earnedLine([d.ach], n.from) || `You and ${n.from || "a friend"} earned an achievement together.`, day];
     default:
       return ["", day];
   }
@@ -344,6 +349,8 @@ export function mountInbox() {
       li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       li.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+    } else if (n.kind === "shared") {
+      li.append(action("Open", "open", { href: "/stats/#achievements-together", aria: "Open your achievements together" }));
     } else if (ASK_PAGES[n.kind]) {
       li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
     } else if (sug && n.data.kind === "theme") {
