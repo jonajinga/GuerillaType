@@ -644,3 +644,7 @@ Under the owner's rule, to what 47's own content measures: Ideas and problems un
 ## Calm raises for release 48 (16 November 2026)
 
 Under the owner's rule: How the board works gains its Votes part (48's board answers), accounts on, raised to what it measures; and 48's entry on What's new, in both builds.
+
+## Calm raises for release 49 (16 November 2026)
+
+Under the owner's rule, to what 49's own content measures: the line "The roadmap shows what comes next." with its link, in the lede of the board and of What's new (one link each), and 49's entry on What's new. /roadmap/ gets its ceilings from its first measure.
