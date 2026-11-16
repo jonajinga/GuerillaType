@@ -845,3 +845,7 @@ Under the owner's rule, to what 61's own content measures, accounts on: People l
 ## Calm raises for release 62 (16 November 2026)
 
 Under the owner's rule, to what 62's own content measures, accounts on: the guide's paragraph on achievements earned together (116 to 116.4 screens at 390, 91.2 to 91.5 at 1440) and 62's entry on What's new (38.9 to 39.4 and 26.9 to 27.2). The Together section, the duel line and the inbox's notice show only signed in, out of the calm gate's reach; the privacy page stayed under its ceiling.
+
+## Calm raises for release 55 (16 November 2026)
+
+Under the owner's rule, to what 55's own content measures, accounts on: the Weekly leagues row on Compete's page (25 to 27 words and 14 to 15 first-screen controls at 390; 28 to 30 and 13 to 14 at 1440) and 55's entry on What's new (39.4 to 40 screens at 390, 27.2 to 27.6 at 1440). /leagues/ gets its ceilings from its first measure. The guide and the privacy page stayed under their ceilings. Compete's panel now holds 8 rows, its most.
