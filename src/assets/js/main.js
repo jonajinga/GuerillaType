@@ -456,6 +456,10 @@ const map = {
   wikipedia: () => import("./pages/wikipedia-boot.js" + _v),
   "share-result": () => import("./pages/share-boot.js" + _v),
   "public-profile": () => import("./pages/u-boot.js" + _v),
+  /* A private progress link (release 73), builds with accounts only:
+     Share my progress, from Stats, and the link's own page, /p/<code>. */
+  "you-progress-link": () => import("./pages/progress-link-page.js" + _v).then((m) => m.mountProgressLink()),
+  "progress-view": () => import("./pages/progress-view.js" + _v).then((m) => m.mountProgressView()),
   /* The You pages and the You section page's header (builds with
      accounts only; plans/quiet.md, the profiles board). */
   /* With the Your picture row beside the handle (release 41b). */

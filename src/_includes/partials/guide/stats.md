@@ -51,6 +51,16 @@ A group of fewer than 10 people is not shown, and neither is a week that fewer t
 
 </details>
 
+<h3 id="progress-link">Share my progress</h3>
+
+<details class="article-more"><summary>A link for a teacher, a parent or a friend</summary>
+
+**Share my progress**, beside Print stats, makes a link to a page of a few of your stats that someone else can read and nobody can change: your five weakest keys, your speed and accuracy over your last 30 runs, and the days you practiced. It shows nothing you typed, none of your own texts, and not your name. You need no account.
+
+Nothing is sent until you press **Make a link**. The link lasts 30 days; **Update with my latest stats** replaces what it shows and starts the 30 days again, and **Withdraw** deletes it at once. Each profile has one link, which you can give to as many people as you like. Only this browser can update or withdraw it. It is never listed or searched.
+
+</details>
+
 {% endif -%}
 <h3 id="library-in-stats">Library</h3>
 

@@ -22,8 +22,9 @@
           BASE_URL=http://127.0.0.1:8765 node scripts/check-typed-confirm.mjs */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const JS = join(ROOT, "src/assets/js");
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`); };
@@ -32,6 +33,9 @@ const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  $
 const ALLOWED = new Map([
   ["Reset every setting?", "settings go back to their defaults; nothing the person made is deleted"],
   ["Could not sign out on the server", "asked after Delete everything was already confirmed by typing"],
+  /* The owner's one exception (16 November 2026, plans/boards.md, 73.5
+     A): a progress link is only a copy of your stats, which stay. */
+  ["Withdraw this link?", "a progress link is a copy of your stats; withdrawing it asks once (owner, 73.5 A)"],
 ]);
 const DESTRUCTIVE = /\b(delete|clear|remove|erase|forget|reset)\b/i;
 

@@ -16,6 +16,7 @@ import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
+import { sweepProgressLinks } from "./progress/routes.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -68,6 +69,8 @@ import type { Env } from "./env.js";
      they left in has ended (social/teams.ts);
    - a shared boss's damage (release 69), each member's part of a week,
      once the week is over (social/shared-boss.ts);
+   - a progress link (release 73), once it is past its end, 30 days
+     after it was made or last updated (progress/routes.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -245,6 +248,9 @@ export async function runSweep(env: Env): Promise<void> {
      week is over. The marks of the weeks a boss fell stay with the
      group. */
   await sweepBosses(env, runsAt);
+  /* A progress link (release 73), once it is past its end; until the
+     sweep comes, GET /progress/:code already answers that it has ended. */
+  await inRounds(() => sweepProgressLinks(env, BATCH));
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

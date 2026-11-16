@@ -1153,12 +1153,17 @@ export async function mountSettings({ signal } = {}) {
        go. Said only when there are any. */
     let shortLinks = false;
     try { shortLinks = !!localStorage.getItem("tt:short-links"); } catch {}
+    /* A progress link (release 73, pages/progress-link-page.js): the
+       same, for the key that withdraws it. */
+    let progressLink = false;
+    try { progressLink = !!localStorage.getItem("tt:progress-links"); } catch {}
     const ok = await confirmModal({
       title: "Delete everything in this browser?",
       message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
         + (signedIn ? " It also signs you out of your account on this device." : "")
         + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
-        + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
+        + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : "")
+        + (progressLink ? " A progress link you made stays until it ends, and this browser can no longer withdraw it." : ""),
       confirmLabel: "Delete everything",
       danger: true,
       typed: "delete",

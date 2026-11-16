@@ -998,6 +998,33 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /totals/ticker answers 404 and the page shows no line.
 - **Calm.** The line is hidden in the markup and shows only with the service answering, which calm never meets, so /totals/ measures as before. With accounts on, the guide (a paragraph in Site totals, and Count my visits), the privacy page (a paragraph in Site totals) and 72's entry on What's new may rise by exactly what their new content measures.
 
+## Release 73, a private progress link (https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn)
+
+The tier 11 board ("GuerillaType boards: releases 71 to 74", note q73), read on 16 November 2026 while building; answered 15 November 2026 with every recommendation (TODO.md, tier 11), and no comment on the board. Six drawings: Make a link with one length (A) and with a choice of length (B), the link made, Withdraw asked once, the link's page as a teacher sees it, and a link that has ended.
+
+- **Decided on the board.** Off until made. Make a link uploads a snapshot of your stats under a random code: no text, no keystrokes, nothing from your own texts. The link's page is read only. Withdraw deletes it at once. You can update it by hand. It is never listed or searched, and it expires.
+- **73.1, A.** 30 days, one fixed length; no choice of 7, 30 or 90. Update starts the days again.
+- **73.2, A.** No account. The key that withdraws the link stays in this browser, as with short links, so Withdraw works only from this browser; if it is cleared, the link still ends on its date.
+- **73.3, A.** No name at all: the page says "A typist's progress", never a handle.
+- **73.4, A.** The five weakest keys with speed and accuracy, speed and accuracy now, and days practiced. No run-by-run list, no times of day, no modes, no chart of speed over time.
+- **73.5, A.** Withdraw asks once, because it cannot be undone; the question opens from the page, not from another sheet.
+- **73.6, A.** One link at a time, which you may give to several people; no list of links.
+
+### Release 73, as built (16 November 2026, `task/73-progress-link`)
+
+Where the board left it open, built without asking:
+
+- **Where it lives.** Share my progress is a row in Stats' list of reports, beside Print stats, the other way to show your stats to someone, and opens /you/progress-link/. No menu row: the board draws none, and You's panel stays as it is. The page's way back is to Stats (the drawing's says You, which the page is reached through). Only in the build with accounts, since the account service keeps the link; using it needs no account (73.2 A).
+- **The snapshot** (social/progress-link.js, shared with the Worker as rival.js is, and built by stats/progress-snapshot.js): `{ v, wpm, acc, days, keys }`. Speed and accuracy now are the average of the last 30 runs that count (a run flagged as faster than a person types is left out, as on Stats); days practiced are the days with a run or a game, as Stats counts them; the weakest keys are the five with the lowest accuracy among those pressed 20 times or more, the slower first on a tie, the space bar left out, each with its accuracy in whole percent and its speed (Stats' own numbers, stats/key-numbers.js). The service refuses anything more, field by field, rather than dropping it: a field it does not know, a key of two characters, a sixth key or a number out of range.
+- **The service** (workers/api/src/progress/routes.ts, migration 0045): GET /progress (how long a link lasts, so an older service is told apart), POST /progress, GET, PUT and DELETE /progress/:code. Anonymous: no cookie or session is read, and the client address is only the rate limiter's key. It keeps the code (12 characters from 31 that cannot be mistaken for one another), the SHA-256 of the key, the snapshot, the UTC day it was taken and the moment it ends; nothing else. GET is never cached, so Withdraw is felt at once; a link past its end answers "gone" at once and the hourly sweep deletes it.
+- **One at a time** (73.6 A) is one link for each profile in this browser, kept in localStorage under `tt:progress-links` with its key, written only when a link is made, updated or withdrawn. The page offers Make a link only when the open profile has none; a link that has ended is forgotten when the page next opens, with "Your last link has ended. You can make a new one." Delete everything in Settings says the link stays until it ends and this browser can no longer withdraw it, as it says of short links.
+- **The link's page**, /p/<code>: a Pages Function (functions/p/[[code]].js) serves the static shell for any code, never cached, noindex, no referrer; the page reads the code from its address and asks the service without a cookie. No analytics, so the code never reaches the counting service. Speeds are in the reader's own unit when their browser has chosen one, and wpm otherwise. "Taken on" gives the day the numbers were taken. Withdrawn, past its end, or never made, it says "This link has ended", as drawn.
+- **Withdraw** asks with the site's confirmation, "Withdraw this link?", Withdraw and Keep the link, as drawn, with no word to type: the board chose to ask once, and nothing of the person's own is deleted, only what the link showed.
+- **Help.** The page's information button opens How a progress link works (what it shows, making it, how long, Withdraw, one at a time), with More in the guide to the guide's Share my progress, under Stats.
+- **Privacy.** The privacy page has a part, A progress link (what it sends, what is kept, how long), and its list of what stays on this device names the key; "nothing leaves your device unless..." and "the only ways anything about your typing leaves this device" name making a progress link, on the privacy page and in the guide. All with accounts only.
+- **An older account service.** GET /progress answers 404: the page says "Progress links are not ready yet. Try again later." and offers nothing to press.
+- **Calm.** /you/progress-link/ and /p/ (accounts on) get their ceilings from their first measure: the first measured without the service, the second with no code, so it says the link has ended. With accounts on, /stats/ gains one row in its list of reports, which every report shows at 1440, and the guide, the privacy page and 73's entry on What's new may rise by exactly what their new content measures.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
@@ -1106,6 +1133,14 @@ Under the owner's rule, to what 71's own content measures, accounts on: 71's ent
 ## Calm raises for release 72 (16 November 2026)
 
 Under the owner's rule, to what 72's own content measures, accounts on: the guide's sentences on the ticker (119.4 to 119.8 screens at 390, 93.8 to 94.1 at 1440) and 72's entry on What's new (44.6 to 45.2 and 30.6 to 31). The ticker's line on /totals/ shows only once the service answers with an event, out of the calm gate's reach, and /totals/ stayed under its ceiling; so did the privacy page. Accounts off: no raise. At the merge, the gate ticker accepts the site's reduced-motion rule, which sets every transition to 0.01 ms rather than 0.
+
+## Calm raises for release 73 (16 November 2026)
+
+Under the owner's rule, to what 73's own content measures, accounts on: Share my progress at the end of Stats' list of reports, which every report shows at 1440 (3 words more on each: errors, habits, by kind, library, endurance, training and People like you; errors and habits 1.3 to 1.5 screens), the privacy page's part on a progress link (3.5 to 3.8 screens at 390; at 1440, 63 to 66 words, 22 to 23 first-screen controls, its entry in the page's contents, and 2.8 to 3 screens), and 73's entry on What's new (45.2 to 45.7 and 31 to 31.3). /you/progress-link/ and /p/ get their ceilings from their first measure. Accounts off: no raise.
+
+### Release 73 at its merge (16 November 2026): one sentence moved
+
+As built, the privacy page's first list item read "unless you press Share, make a progress link, look up ...". At 390 px those words moved its site totals link to the bottom edge of the first screen, under the phone's bottom bar, which calm counts as a small control (a link in a line of text with another target within 24 px), and the privacy page is marked final. The promise is unchanged, now in its own sentence at the end of that item: "Making a progress link sends a few of your stats, with or without an account." A second fix was not made: calm could leave fixed bars out when it judges a link in a line of text, since the page scrolls under them; that is a change to the gate, for the owner (TODO.md, section 000). `typed-confirm` now lists Withdraw this link? as the owner's one exception (73.5 A), and finds its folder on Windows too.
 
 ## The owner's answers of 16 November 2026
 

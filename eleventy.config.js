@@ -331,6 +331,8 @@ const PAGE_CSS_RULES = [
   // Weekly leagues (release 55): the boards' head and grouped lists.
   [/^\/leagues\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
+  // A private progress link (release 73), as a teacher sees it.
+  [/^\/p\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/(you\/messages|desk)\/$/, "messages"],

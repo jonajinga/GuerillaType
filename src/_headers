@@ -92,5 +92,12 @@
 /s/*
   X-Robots-Tag: noindex
 
+# Private progress links (release 73, functions/p/[[code]].js). The
+# Function sets its own headers; this covers the static shell behind it.
+/p/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
 /*.html
   Cache-Control: public, max-age=300, must-revalidate
