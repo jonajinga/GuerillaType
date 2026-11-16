@@ -964,3 +964,20 @@ Answered 16 November 2026 by the owner: every recommendation, S.1 A to S.7 A, an
 - **70.6, A.** Family groups follow the same rules: the maker ticks "I am an adult in this household"; a member 13 or older joins with their account, a younger child by the code with no account; every member is told the maker sees their summary; anyone can leave at any time.
 - **70.7, A.** Family groups are built after classes, on the same rules.
 - **The drawings.** The owner approved the school features board as drawn (16 November 2026): the seven screens are the design for 75 and 70, with set work also offering Training and the adaptive mode.
+
+## Release 76, the menu laid out again (https://claude.ai/artifact/68Ga7y3QmbYoBrapTLsNvp)
+
+Asked by the owner on 16 November 2026: the whole menu laid out again so every option is visible. Answered the same day: every recommendation, M.1 A to M.6 A and N.1 A to N.4 A. The drawings are the design.
+
+- **M.1, A.** Every section's menu is in titled groups of at most five rows, the way Learn already is, and every page has a row.
+- **M.2, A.** A section holds at most five groups of five rows. This replaces the quiet standard's 8 rows a panel (plans/quiet.md and check-menu-coverage change with it).
+- **M.3, A.** Weekly hour, Your rival and Teams become real rows in the build with accounts, their values filled in when signed in; the lines Compete's page draws (lb/hour-row.js, social/rival-row.js, social/team-row.js) go.
+- **M.4, A.** What a group does (its race, reading, league, bracket, relay and boss) stays on each group's own rows inside Groups; Group race's menu row goes there too.
+- **M.5, A.** Five tabs on the phone, as now.
+- **M.6, A.** On a computer, a section's panel shows its groups side by side as columns, all in view.
+- **Compete:** Boards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues), This week (Weekly hour, Your rival), Together (Groups, Teams, Classes, Families).
+- **You:** Messages (Inbox, Messages, Ideas and problems), Your progress (Stats, Personal bests, Achievements, Highlights and notes, Share my progress), People (Friends, Books together, Your public page), Yours (Pinned, Your collections, Your picture), Account (Account, Settings). Rival moves to Compete.
+- **N.1, A.** Site totals leaves Compete (the owner's ask) for Library's first group, The whole site: Today, Shelves, This season's book, Site totals.
+- **N.2, A.** Training has one home: Learn's Training group, with Letter practice and Adaptive practice; Practice keeps Type a test (Start typing, Today's quote, Your texts) and Other ways to type (Endurance, Dictation). Learn: Lessons, Training, Drills, Challenges, Games.
+- **N.3, A.** The footer is one line of five links at today's size: Guide, What's new, Contact, Privacy and Site map. Terms and License move to the Site map and to a line at the foot of the privacy page. This changes the owner's decision of 8 November 2026 on the footer's seven links; the gates that pin them (check-menu-coverage, check-bottom-bar, check-menu-subtext) change in the same commit. The people online line stays, under the links on a phone and at the right on a computer.
+- **N.4, A.** Library's groups as drawn: The whole site, Long texts, Short texts, Poems and songs, Words and facts.
