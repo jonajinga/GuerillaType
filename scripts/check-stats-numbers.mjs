@@ -438,7 +438,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
      (plans/boards.md, S1), eleven with Endurance (release 33), twelve with
      Training (release 40, P8), and with accounts thirteen with People
      like you (release 61); its list of reports names them, in order. */
-  chk(h.toc.join(" | ") === `Summary | Progress | Endurance | Training | Habits | By kind of typing${h.accounts ? " | People like you" : ""} | Keys and fingers | Errors | Letters and words | Runs and bests | Library | Games | Achievements`, "the list of reports names the summary and the twelve reports (Training since release 40; with accounts, People like you since release 61), without the hidden print heading", h.toc.join(" | "));
+  chk(h.toc.join(" | ") === `Summary | Progress | Endurance | Training | Habits | By kind of typing${h.accounts ? " | People like you" : ""} | Keys and fingers | Errors | Letters and words | Runs and bests | Library | Games | Achievements${h.accounts ? " | Share my progress" : ""}`, "the list of reports names the summary and the twelve reports (Training since release 40; with accounts, People like you since release 61, and Share my progress after them, beside Print stats, since release 73), without the hidden print heading", h.toc.join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "y", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);
