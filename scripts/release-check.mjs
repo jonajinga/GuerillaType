@@ -208,6 +208,12 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    rows, no handler in the service worker and no word of notifications,
    and drives the inbox's offer, Not now, Settings' rows and the iPhone
    steps with accounts against a stand-in service (release 78);
+   leaderboards-hub holds that a build without accounts has no page,
+   and drives the hub with accounts against a stand-in service: every
+   board in its group with its leader, count and your place, rows that
+   do not move when the figures arrive, the language, an older service
+   that does not know the hub, and a press to a board with All
+   leaderboards as its first link (release 81);
    dialogue holds Dialogue mode's passages to their rules (books of
    fiction and stories only, the edition's own words, their source, the
    lengths, no headings or footnote marks, no duplicates), and runs the
@@ -215,7 +221,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    another, nothing shifts, and the menu's row is there (release 82). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "dialogue"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

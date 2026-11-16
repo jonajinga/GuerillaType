@@ -313,7 +313,7 @@ const MUST = [
   ["/privacy/", "Remove my entries, under More on the leaderboards page, deletes every entry and every keystroke log of yours at once, and deleting your account does the same.", "on"],
   /* The boards load on open, for everyone (plans/quiet.md, section 7,
      answer 2): what that request is, and that nothing of it is kept. */
-  ["/privacy/", "Opening the leaderboards page asks the account service for the board on screen.", "on"],
+  ["/privacy/", "Opening the leaderboards page asks the account service for the boards on screen: on the first page, each board's leader and how many are on it; on a board, its entries.", "on"],
   ["/privacy/", "Signed out, the request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
   ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],

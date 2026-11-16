@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Leaderboards"
-description: "Ranked 15-second, 60-second and 50-word tests, and a daily 50-word run everyone types the same. Every number was measured by the server from the run's keystrokes."
+description: "Every leaderboard on one page: the daily, weekly and yearly texts, timed and word tests, quotes, and code, each with its leader and how many are on it. Every number was measured by the server from the run's keystrokes."
 pageSlug: leaderboards
 ---
 {#
@@ -9,7 +9,28 @@ pageSlug: leaderboards
   (leaderboards.11tydata.js explains why), and painted by
   assets/js/pages/leaderboards-boot.js.
 
-  What the markup promises before any script runs:
+  Two views of one page (release 81; plans/boards.md, "Release 81, the
+  leaderboards hub"). /leaderboards/ with no board in the address is the
+  hub: every board there is, in five groups, each row its name, this
+  period's leader, how many are on it and, signed in, your place, and a
+  press opens that board. /leaderboards/?board=<id> is one board, as
+  before, with "All leaderboards" as its first link. The one line of
+  script under the opening tag picks the view before anything is drawn,
+  so neither view flashes into the other; the hub is painted by
+  assets/js/pages/leaderboards-hub.js, the board by leaderboards-boot.js.
+
+  What the hub promises:
+  - Every row is drawn here, in English, with a placeholder for its
+    figures, so the answer fills the rows without moving them.
+  - One request for every figure (GET /lb/hub), public and cached
+    signed out, sent without a cookie; with the cookie signed in.
+  - A figure is the service's, or nothing: a board with nobody on it
+    this period says so. An older service that does not know the hub
+    leaves every row with its name only, and nothing says anything is
+    wrong.
+  - One language control for the boards that have languages.
+
+  What the board's markup promises before any script runs:
   - The board loads on open, for everyone (plans/quiet.md, section 7,
     answer 2). Signed out, the request is the public board, with no
     cookie and nothing about the visitor; the privacy page says so.
@@ -41,13 +62,63 @@ pageSlug: leaderboards
   board opens on this week; arrows beside the window's name reach the
   closed ones. Your pinned row opens near me.
 #}
-<div class="lb" id="lb">
+<div class="lb" id="lb" data-view="hub">
+  <script>{% minscript %}
+    /* The view, before anything is drawn: a board when the address names one. */
+    try { if (new URLSearchParams(location.search).has("board")) document.getElementById("lb").dataset.view = "board"; } catch (e) {}
+  {% endminscript %}</script>
   <header class="page-title lb__title">
-    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    {#- The hub goes back to Compete; a board goes back to the hub. -#}
+    <a class="page-title__back lb__back lb__back--hub" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <a class="page-title__back lb__back lb__back--board" id="lb-all" href="/leaderboards/">{% inlineSvg "chevron-left" %}<span>All leaderboards</span></a>
     <h1 class="page-title__heading">Leaderboards</h1>
+    <div class="page-title__actions lb-hub__actions">
+      <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
+    </div>
   </header>
 
   <p class="lb__status" id="lb-status" role="status" hidden></p>
+
+  {#- The hub. The language applies to the boards that have one; the
+      footnote says the figures' periods, and with another language
+      than English, which boards stay English. -#}
+  <section class="lb-hub" id="lb-hub" aria-label="Every leaderboard">
+    <div class="glist lb-hub__lang">
+      <div class="glist__group">
+        <div class="glist__rows">
+          <label class="glist__row">
+            <span class="glist__label">Language</span>
+            <select class="lib-select" id="lb-hub-lang">{% for l in rankedLangs %}<option value="{{ l.code }}"{% if l.code == "en" %} selected{% endif %}>{{ l.name }}</option>{% endfor %}</select>
+          </label>
+        </div>
+        <p class="glist__footnote" id="lb-hub-note">Each board shows this week, the Daily today, and the text of the year this year.<span id="lb-hub-english" hidden> Quotes, the weekly challenge, the text of the year, and code are in English.</span></p>
+      </div>
+    </div>
+    <div class="glist lb-hub__groups" id="lb-hub-groups">
+      {%- for g in leaderboardHub %}
+      <div class="glist__group lb-hub__group">
+        <h2 class="glist__title" id="lb-hub-{{ g.id }}">{{ g.title }}</h2>
+        <ul class="glist__rows" aria-labelledby="lb-hub-{{ g.id }}">
+          {%- for r in g.rows %}
+          <li>
+            <a class="glist__row lb-hub__row" href="/leaderboards/?board={{ r.test }}" data-hub-test="{{ r.test }}">
+              <span class="glist__label">
+                <span class="lb-hub__name">{{ r.name }}</span>
+                <span class="lb-hub__lead" data-hub-lead><span class="lb-hub__ph" aria-hidden="true"></span></span>
+              </span>
+              <span class="lb-hub__figs" data-hub-figs>
+                <span class="lb-hub__count" data-hub-count><span class="lb-hub__ph lb-hub__ph--short" aria-hidden="true"></span></span>
+                <span class="lb-hub__me" data-hub-me></span>
+              </span>
+              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
+      {%- endfor %}
+    </div>
+  </section>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
     <div class="lb__head">

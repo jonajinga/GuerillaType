@@ -1,4 +1,6 @@
-/* /leaderboards/: the boards, painted from GET /lb/:board.
+/* /leaderboards/?board=<id>: one board, painted from GET /lb/:board.
+   With no board in the address the page is the hub, painted by
+   leaderboards-hub.js (release 81; see the end of this file).
 
    Who asks for what, which is the part of this page that matters most:
 
@@ -815,4 +817,8 @@ async function boot() {
   load();
 }
 
-boot();
+/* Release 81: with no board in the address the page is the hub, which
+   leaderboards-hub.js paints; the page's own line of script has already
+   chosen the view. A board is the address with ?board=, as before. */
+if (params.has("board")) boot();
+else import("./leaderboards-hub.js");
