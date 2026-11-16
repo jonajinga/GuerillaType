@@ -1,0 +1,33 @@
+{#- Set work (release 75, S.5 A, and the owner's addition): one piece at
+    a time, a lesson stage, a test, Training or adaptive practice. One
+    sheet, shared by a class (src/classes-class.njk) and a family (release
+    70, src/families-family.njk), and wired by pages/work-sheet.js, which
+    fills the stages and the tests from social/classes.js. `who` names
+    whose Practice it shows on: "each pupil's" or "each member's". -#}
+{% macro workSheet(who) %}
+<dialog class="dialog" id="work-sheet" aria-labelledby="work-sheet-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="work-sheet-title">Set work</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body">
+    <div class="glist glist--inset">
+      <div class="glist__group">
+        <div class="glist__rows">
+          <label class="glist__row"><span class="glist__label">Kind</span><select id="work-kind">
+            <option value="stage">A lesson stage</option>
+            <option value="test">A test</option>
+            <option value="training">Training</option>
+            <option value="adaptive">Adaptive practice</option>
+          </select></label>
+          <label class="glist__row" id="work-stage-row"><span class="glist__label">Stage</span><select id="work-stage"></select></label>
+          <label class="glist__row" id="work-test-row" hidden><span class="glist__label">Test</span><select id="work-test"></select></label>
+          <button type="button" class="glist__row" id="work-set"><span class="glist__label">Set the work</span></button>
+          <button type="button" class="glist__row" id="work-clear" hidden><span class="glist__label">Take the work away</span></button>
+        </div>
+        <p class="glist__footnote" id="work-note">It shows at the top of {{ who }} Practice until they have done it.</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+{% endmacro %}

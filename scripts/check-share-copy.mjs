@@ -262,8 +262,8 @@ const MUST = [
   /* A private progress link (release 73) sends a few stats when it is
      made, with or without an account. */
   ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
-  ["/privacy/", "Making a progress link sends a few of your stats, with or without an account.", "on"],
-  ["/privacy/", "Signed out, pressing Share and making a progress link are the only ways anything about your typing leaves this device", "on"],
+  ["/privacy/", "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.", "on"],
+  ["/privacy/", "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
   /* Release 41c: word lists and texts go to the account too. */
@@ -354,7 +354,7 @@ const MUST = [
   /* A group race (release 41e): what it keeps, who sees it, how long. */
   ["/privacy/", "A group race keeps each member's speed, which the server works out by replaying the keystrokes, and only the group sees it.", "on"],
   ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
-  ["/guide/", "Group race, beside it, shows only to someone in a group:", "on"],
+  ["/guide/", "Each group has a Group race row:", "on"],
   ["/you/friends/", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */
@@ -438,7 +438,7 @@ const MUST = [
   ["/guide/", "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
   /* Release 72 added the quiet ticker's note of a book read to its end
      or a lesson stage passed. */
-  ["/guide/", "Signed out, nothing leaves your device unless you press Share, make a progress link, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
+  ["/guide/", "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],

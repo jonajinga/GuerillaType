@@ -95,6 +95,7 @@ Every page, in both builds, at 390x844 (a phone) and at 1440x900 (a computer):
 7. **One setting, one home.** A setting is changed in one place.
 8. **One component of each kind:** one list row, one switch, one sheet, one button of each weight.
 9. **At most five tabs** in the bar.
+10. **Menus in groups.** Since release 76 (plans/boards.md, M.1 and M.2, the owner's answers of 16 November 2026), every section's menu is titled groups of at most five rows, at most five groups, and every page has a row. This replaces the 8 rows a panel (14 in four groups) that the quiet redesign kept from plans/navigation.md, standard 2; `check-menu-coverage`, G, holds it.
 
 ## 4. The phases
 

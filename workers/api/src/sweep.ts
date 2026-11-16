@@ -17,6 +17,8 @@ import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
 import { sweepProgressLinks } from "./progress/routes.js";
+import { sweepClasses } from "./social/classes.js";
+import { sweepFamilies } from "./social/families.js";
 import { sweepPush } from "./push/send.js";
 import type { Env } from "./env.js";
 
@@ -72,6 +74,10 @@ import type { Env } from "./env.js";
      once the week is over (social/shared-boss.ts);
    - a progress link (release 73), once it is past its end, 30 days
      after it was made or last updated (progress/routes.ts);
+   - a class (release 75), with its pupils' summaries, 365 days after
+     anyone last visited it (social/classes.ts), and a family (release
+     70) with its members' summaries, on the same rule (social/
+     families.ts);
    - a device's notifications (release 78) once its session has gone,
      and notices held for a gathered notification, sent or dropped
      (push/send.ts);
@@ -255,6 +261,12 @@ export async function runSweep(env: Env): Promise<void> {
   /* A progress link (release 73), once it is past its end; until the
      sweep comes, GET /progress/:code already answers that it has ended. */
   await inRounds(() => sweepProgressLinks(env, BATCH));
+  /* A class (release 75) nobody has visited for a year, with its
+     pupils' summaries (S.6 A). A few at a time, since each takes its
+     pupils with it. */
+  await inRounds(async () => (await sweepClasses(env, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
+  /* A family (release 70), on the same rule, with its members. */
+  await inRounds(async () => (await sweepFamilies(env, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
   /* Notifications (release 78): a device whose session has gone, and
      notices held 15 minutes or more, sent as one or dropped in quiet
      hours. A failure must not stop what follows. */

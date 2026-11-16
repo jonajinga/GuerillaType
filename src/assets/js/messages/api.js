@@ -114,6 +114,9 @@ export const deskClose = (id) => call("POST", `/desk/messages/${encodeURICompone
 export const deskDelete = (id) => call("DELETE", `/desk/messages/${encodeURIComponent(id)}`, {});
 export const deskPublish = (id, on) => call(on ? "POST" : "DELETE", `/desk/messages/${encodeURIComponent(id)}/publish`, {});
 export const whoAmI = () => call("GET", "/auth/me");
+/* Release 77: the archive, and the count of threads new to the owner. */
+export const deskArchive = (id, on) => call(on ? "POST" : "DELETE", `/desk/messages/${encodeURIComponent(id)}/archive`, {});
+export const deskCount = () => call("GET", "/desk/count");
 
 /* ---- what is published ---- */
 
@@ -132,6 +135,7 @@ export const deskBoardEdit = (n, post) => call("PUT", `/desk/board/${encodeURICo
 export const deskBoardUpdate = (n, text) => call("POST", `/desk/board/${encodeURIComponent(n)}/updates`, { text });
 export const deskBoardDelete = (n) => call("DELETE", `/desk/board/${encodeURIComponent(n)}`, {});
 /* The owner's priorities (release 50): { estimate, size, notes }. */
+export const deskBoardArchive = (n, on) => call(on ? "POST" : "DELETE", `/desk/board/${encodeURIComponent(n)}/archive`, {});
 export const deskBoardPlan = (n, plan) => call("PUT", `/desk/board/${encodeURIComponent(n)}/plan`, plan);
 /* Votes, following and merging (release 48). An account service older
    than votes answers these with 404 not_found. */

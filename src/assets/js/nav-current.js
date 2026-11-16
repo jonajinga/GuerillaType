@@ -17,15 +17,18 @@
    A section's own page, /menu/<section>/ (plans/quiet.md, N7), is in
    its section, and so is every page its list names (decision 6: a
    section page and every page in that section mark its tab): Endurance
-   and Dictation are Practice's, Today, the shelves, the site's book, First and last lines
-   and the authors are Library's, Highlights and notes is You's, and the ranked
-   runs and the site totals are Compete's. */
+   and Dictation are Practice's, Today, the shelves, the site's book, First and last lines,
+   the authors and, since release 76 (N.1), the site totals are Library's,
+   Highlights and notes is You's, and the ranked runs, the weekly hour and
+   the teams are Compete's. Letter practice and adaptive practice are
+   Learn's since release 76 (N.2), in its Training group. */
 
 const PRACTICE = /^\/(custom|endurance|dictation)\//;
 const LEARN = /^\/(lessons|drills|challenges|games)\//;
-const LIBRARY = /^\/(today|shelves|site-book|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
+const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights)\//;
-const COMPETE = /^\/(leaderboards|ranked|totals)\//;
+const COMPETE = /^\/(leaderboards|ranked|weekly-hour|teams)\//;
+const TRAINING = new Set(["letters", "adaptive"]);
 const SECTION_PAGE = /^\/menu\/(practice|learn|library|compete|you)\/$/;
 
 export function sectionOf(pathname, search) {
@@ -33,7 +36,7 @@ export function sectionOf(pathname, search) {
   const q = new URLSearchParams(search || "");
   if (p === "/" || p === "/practice/" || p === "/index.html") {
     if (q.has("ranked")) return "compete";
-    if (q.has("lesson") || q.has("drill") || q.has("challenge")) return "learn";
+    if (q.has("lesson") || q.has("drill") || q.has("challenge") || TRAINING.has(q.get("mode"))) return "learn";
     return "practice";
   }
   const own = SECTION_PAGE.exec(p);

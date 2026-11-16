@@ -32,6 +32,9 @@
    groups the answer holds is kept for the Group race row
    (social/in-group.js).
 
+   Every group has a Group race row (release 76, M.4: Group race left
+   Compete's menu for each group's own rows), a link to its part of the
+   Group race page, /groups/race/.
    Every group has Reading together (release 66), a link to its part of
    the Reading together page, /groups/reading/, where its maker picks a
    book and the members see one another's chapter.
@@ -49,7 +52,7 @@
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
-import { localDayIso } from "../util/format.js";
+import { weekSecs } from "../stats/week-time.js";
 import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
@@ -70,18 +73,9 @@ function chevron() {
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
 
-/* This week's time typed, in seconds, from the daily record. */
-export function weekSecs(profile, now = new Date()) {
-  const daily = (profile && profile.daily) || {};
-  const back = (now.getDay() + 6) % 7;
-  const monday = localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back));
-  const today = localDayIso(now);
-  let ms = 0;
-  for (const [day, d] of Object.entries(daily)) {
-    if (day >= monday && day <= today && d && Number.isFinite(d.timeMs)) ms += Math.max(0, d.timeMs);
-  }
-  return Math.round(ms / 1000);
-}
+/* This week's time typed, in seconds, from the daily record (moved to
+   stats/week-time.js with release 75, which a class's summary uses). */
+export { weekSecs };
 
 /* "1 hr 5 min", "12 min", "Under a minute", or "None yet". */
 export function weekText(secs) {
@@ -278,6 +272,19 @@ export function mountGroups() {
     ra.append(rl);
     reading.append(ra);
     ul.append(reading);
+    /* Group race (release 41e): its row moved here from Compete's menu
+       in release 76 (M.4), to the group's part of the Group race page. */
+    const raceRow = document.createElement("li");
+    const rc = document.createElement("a");
+    rc.className = "glist__row";
+    rc.href = `/groups/race/#race-${encodeURIComponent(g.id)}-h`;
+    rc.dataset.groupAction = "race-page";
+    const rcl = document.createElement("span");
+    rcl.className = "glist__label";
+    rcl.textContent = "Group race";
+    rc.append(rcl, chevron());
+    raceRow.append(rc);
+    ul.append(raceRow);
     /* The group league (release 67): whether the group is in it, to the
        Group league page, where its maker turns it on. An account service
        from before release 67 sends no `league`, and there is no row. */

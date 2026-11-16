@@ -1008,6 +1008,20 @@ mounted.add(card);
 
   /* A sign-in comes back to the sign-in page, which says "You are
      signed in" and shows the account. */
+  /* The age question (release 75, S.1 A): asked once in this browser,
+     before the ways to sign in, and only the answer is kept. Yes shows
+     the ways; No says accounts are for people 13 or older, and that a
+     class's code needs none. The line in src/you-account.njk reads the
+     answer before the first paint (html[data-age13]). */
+  const answerAge = (yes) => {
+    const v = yes ? "yes" : "no";
+    try { localStorage.setItem("tt:age13", v); } catch {}
+    document.documentElement.setAttribute("data-age13", v);
+    const next = yes ? $("#signin-google") : $("#signin-under a");
+    if (next) next.focus();
+  };
+  listen("#signin-age-yes", "click", () => answerAge(true));
+  listen("#signin-age-no", "click", () => answerAge(false));
   listen("#signin-google", "click", () => beginLogin("google", "/you/account/"));
   listen("#signin-github", "click", () => beginLogin("github", "/you/account/"));
 

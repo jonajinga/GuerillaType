@@ -11,6 +11,7 @@ import { picturesFor } from "./pictures.js";
 import { noticeState } from "./group-races.js";
 import { bracketNotice } from "./bracket.js";
 import { relayNotice } from "./relay.js";
+import { isOwner, unreadCount } from "../messages/routes.js";
 import { clearHeld, pushNotice } from "../push/send.js";
 import type { Env } from "../env.js";
 
@@ -57,6 +58,15 @@ import type { Env } from "../env.js";
      comes only from what the two of you did. It shows while you are
      friends; the achievement itself stays in Stats either way.
 
+   - a new message on the desk (release 77; plans/boards.md, "Release
+     77, the desk designed again", the owner's notes): only the account
+     in OWNER_ACCOUNT gets one, for each new message sent from the
+     contact page and each answer in a thread (messages/routes.ts,
+     noticeOwner). One notice a thread, which the newest replaces, shown
+     while the thread is there, and seen once the owner opens the thread
+     on the desk. It holds the topic and the reference, never the words,
+     and needs no switch.
+
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
    publishes nothing (the owner's exception of 14 November 2026); the
@@ -75,7 +85,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -97,7 +107,7 @@ export type Kind = typeof KINDS[number];
    you are in its group. Each is one notice, which comes back unread when
    a duel of the bracket, or a part of the relay, is yours to type. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk')
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
   OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
@@ -111,6 +121,7 @@ const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'gr
   OR (n.kind = 'relay' AND EXISTS (SELECT 1 FROM relays rl JOIN group_members gm ON gm.group_id = rl.group_id
         WHERE rl.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1))
   OR (n.kind = 'message' AND EXISTS (SELECT 1 FROM messages m WHERE m.id = n.ref AND m.user_id = n.user_id))
+  OR (n.kind = 'desk' AND EXISTS (SELECT 1 FROM messages m WHERE m.id = n.ref))
   OR (n.kind = 'board' AND EXISTS (SELECT 1 FROM board_posts bp WHERE bp.id = CAST(n.ref AS INTEGER))))`;
 
 /* Tell `to` of an ask from `from`. An earlier notice of the same ask goes
@@ -237,6 +248,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (r.kind === "duel" || r.kind === "duel_result" || r.kind === "duel_declined") out.duel = r.ref;
     /* A reply to a message you sent (release 46): which thread. */
     if (r.kind === "message") out.message = r.ref;
+    /* A new message on the desk, for the owner (release 77): which thread. */
+    if (r.kind === "desk") out.desk = r.ref;
     /* A post you follow, or one your message asked for (release 48). */
     if (r.kind === "board") out.post = Number(r.ref);
     if (r.kind === "duel") {
@@ -291,7 +304,11 @@ export async function count(request: Request, env: Env, ctx: ExecutionContext): 
     ).bind(user.id, since).first<{ n: number }>(),
     env.DB.prepare(`SELECT COUNT(*) AS n FROM group_members WHERE user_id = ? AND joined = 1`).bind(user.id).first<{ n: number }>(),
   ]);
-  return json({ unseen: r?.n ?? 0, groups: g?.n ?? 0 }, request, env);
+  /* The owner alone also hears how many threads on the desk are new
+     (release 77), for the Desk row under You; anyone else gets no `desk`
+     at all, so the answer says nothing of the desk to them. */
+  const desk = isOwner(env, user.id) ? { desk: await unreadCount(env) } : {};
+  return json({ unseen: r?.n ?? 0, groups: g?.n ?? 0, ...desk }, request, env);
 }
 
 /* POST /inbox/seen -> { ok }: everything in the inbox has been seen. */

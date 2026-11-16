@@ -14,6 +14,14 @@
 
    - the row to the weekly hour (/weekly-hour/, release 63): "Opens in
      2 d 4 h" or "Open now", from the clock alone, for everyone.
+   - signed in, the row to your rival (/you/rival/, release 60): with a
+     rival, "Practiced today" or "Not yet today" (GET /rival), and the
+     day this browser typed goes to the service as the Rival page sends
+     it (social/rival-day.js); with none, nothing;
+   - signed in, the row to the teams (/teams/, release 65): "Gold, 1st
+     this week", or "Choose a team" (GET /teams, social/teams.js).
+   The last three became real menu rows in release 76 (M.3), in place
+   of the groups Compete's page used to draw for them.
 
    Signed out, every other value stays empty and nothing is asked of the
    account service: the promise that an anonymous visit never calls it
@@ -24,6 +32,9 @@
 import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from "./boards.js";
 import { boardFor, boardSpec } from "../engine/ranked.js";
 import { rowText } from "./hour.js";
+import { todayIso } from "../util/format.js";
+import { practicedToday } from "../social/rival.js";
+import { teamRowText } from "../social/teams.js";
 
 const slots = [...document.querySelectorAll("[data-compete-value]")];
 const KEEP_KEY = "tt:compete-values";
@@ -56,7 +67,31 @@ function wants(slot) {
   }
   if (u.pathname === "/practice/" && isDaily(u.searchParams.get("ranked"))) return { kind: "reset" };
   if (u.pathname === "/weekly-hour/") return { kind: "hour" };
+  if (u.pathname === "/you/rival/") return { kind: "rival" };
+  if (u.pathname === "/teams/") return { kind: "team" };
   return null;
+}
+
+/* Your rival's row: whether they practiced today, by their device's
+   date against this one's, as the Rival page says it. An answer without
+   a rival, an older service or no answer leave it empty. */
+async function paintRival(list, who) {
+  let box = null;
+  try { box = await (await import("../net/rival-api.js")).getRival(); } catch { box = null; }
+  if (handle() !== who) return;
+  const a = account && account.getAccount();
+  const uid = a && a.user ? a.user.id : null;
+  if (uid && box) import("../social/rival-day.js").then((m) => m.rememberRival(uid, box)).catch(() => {});
+  const r = box && box.rival;
+  for (const slot of list) set(slot, r ? (practicedToday(r.day, todayIso()) ? "Practiced today" : "Not yet today") : "");
+}
+
+/* The Teams row: your team and where it stands this week. */
+async function paintTeam(list, who) {
+  let box = null;
+  try { box = await (await import("../net/teams-api.js")).getTeams(); } catch { box = null; }
+  if (handle() !== who) return;
+  for (const slot of list) set(slot, teamRowText(box));
 }
 
 /* The weekly hour's row (release 63): "Opens in 2 d 4 h", or "Open
@@ -131,6 +166,10 @@ async function paint() {
     timer = setInterval(() => { if (!document.hidden) paintHour(hours); }, 60000);
   }
   if (!who) { for (const slot of slots) if (!hours.includes(slot)) set(slot, ""); return; }
+  const rivals = rows.filter((r) => r.w.kind === "rival").map((r) => r.slot);
+  const teams = rows.filter((r) => r.w.kind === "team").map((r) => r.slot);
+  if (rivals.length) paintRival(rivals, who);
+  if (teams.length) paintTeam(teams, who);
   const need = new Set();
   for (const { w } of rows) {
     if (w.kind === "place") need.add(w.board);

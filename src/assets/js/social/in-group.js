@@ -1,6 +1,8 @@
-/* Whether the person signed in is in a group (release 41e): the Group
-   race row in Compete's panel and on its page shows only then
-   ([data-group-only], components/social.css).
+/* Whether the person signed in is in a group (release 41e): a menu row
+   marked only: "group" shows only then ([data-group-only],
+   components/social.css). Group race was that row until release 76
+   moved it to each group's own rows inside Groups (M.4); no row uses
+   the mark now, and it is kept for one that will.
 
    The mark is html[data-in-group], set before the first paint by the
    early script in layouts/base.njk from what this browser last learned,

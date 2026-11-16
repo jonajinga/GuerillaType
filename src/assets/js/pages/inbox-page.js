@@ -210,6 +210,10 @@ export function noticeText(n, titles, names) {
     case "message":
       /* My reply to a message you sent (release 46): one notice a thread. */
       return [`A reply to your message ${d.ref || ""}.`, day];
+    case "desk":
+      /* The owner's account only (release 77): a new message, or an
+         answer in a thread, one notice a thread. */
+      return [d.answer ? `An answer in ${d.ref || "a message"}.` : `A new message, ${d.ref || ""}.`, day];
     case "board": {
       /* A post on the board you follow, or that your message asked for,
          changed (release 48): one notice a post, the newest change. */
@@ -350,6 +354,8 @@ export function mountInbox() {
       li.append(action("Type it", "relay", { href: `/practice/?relay=${encodeURIComponent(n.relay)}` }));
     } else if ((n.kind === "bracket" || n.kind === "relay") && n.group) {
       li.append(action("Open", "open", { href: `/${n.kind}/?g=${encodeURIComponent(n.group)}`, aria: n.kind === "bracket" ? "Open the bracket" : "Open the relay" }));
+    } else if (n.kind === "desk" && n.desk) {
+      li.append(action("Open", "open", { href: `/desk/#${encodeURIComponent(n.desk)}`, aria: "Open the message" }));
     } else if (n.kind === "message" && n.message) {
       li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {

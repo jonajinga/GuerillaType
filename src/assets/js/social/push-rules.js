@@ -42,6 +42,8 @@ export const GROUP_IDS = Object.freeze([...GROUPS.map((g) => g.id), OWNER_GROUP.
 /* Every inbox kind (workers/api/src/social/inbox.ts, KINDS) and its
    group. A later kind joins a group with one line here. */
 export const KIND_GROUP = Object.freeze({
+  /* The owner's desk (release 77): a new message or an answer in one. */
+  desk: "owner",
   race: "duels",
   duel: "duels",
   duel_result: "duels",
@@ -226,6 +228,9 @@ export function lineFor(n, who) {
 export function ownerLine(d) {
   const ref = d && typeof d.ref === "string" && REF.test(d.ref) ? ` ${d.ref}` : "";
   const topic = d && typeof d.topic === "string" && Object.prototype.hasOwnProperty.call(TOPICS, d.topic) ? `: ${TOPICS[d.topic].name}` : "";
+  /* A sender's answer in a thread (release 77 writes `answer`), as the
+     inbox says it: "An answer in M-4821". */
+  if (d && d.answer === true) return `An answer in${ref || " a message"}${topic}.`;
   return `New message${ref}${topic}.`;
 }
 /* And where it goes: the thread on the desk, by the notice's ref, the

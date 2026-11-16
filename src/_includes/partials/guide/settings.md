@@ -4,7 +4,7 @@ The [settings page](/settings/) is a short list of groups: {% if site.accounts.e
 
 A setting shows its name and its value; what it does is explained here, and the information button beside a group's title opens the first paragraph of that group's part of this guide, with **More in the guide** for the rest. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile in it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
-Settings opens over the page you are on, as Stats does: from the Settings button at the top right of the header, the menu on a phone, the Settings row of a test's More menu or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
+Settings opens over the page you are on, as Stats does: from Settings in You's menu, the Menu on a phone, the Settings row of a test's More menu or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
 
 - **Groups.** On a phone, press a group to open it, and **Settings** at the top to go back to the list. On a wide screen the list stays on the left, with the group beside it. Where the list shows a value, it is the group's most used setting: your profile, word list, typing font, theme, key sound, and keyboard layout.
 - **One level down.** A long picker opens from its row: the themes, the background pictures, a theme of your own, and the results card's layout. The row shows the choice now made, and the name of the group at the top goes back. Nothing sits deeper than that.
@@ -196,7 +196,9 @@ If you use a screen reader, the words come through one of the two, never both. W
 <h3 id="privacy-settings">Privacy</h3>
 
 **Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/), with the books read to their end and the lesson stages passed for the line at the top of that page, and the facts your browser sends for them from your synced profiles when you sign in{% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs, no book or stage, and none of those facts{% endif %}.
-
+{% if site.accounts.enabled %}
+**Count passages**, off until you turn it on, counts a passage of a book on this site once on this device when you highlight it or type it to the end, by the book and the passage's number alone, for the popular passages in a book's details, and sends nothing while Count my visits is off.
+{% endif %}
 The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
 
 <h3 id="profile-and-data-settings">Profile and data</h3>

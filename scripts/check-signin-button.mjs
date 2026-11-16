@@ -9,8 +9,9 @@
         button shows the handle's first letter in place of its icon
         (release 41b; plans/boards.md, 41b.1), and the button does not
         move.
-     C. Compete is a section of the header with Leaderboards, Ranked runs
-        and Site totals; You no longer lists them; the phone's bottom bar
+     C. Compete is a section of the header with its three groups of
+        release 76 (Boards, This week, Together; Site totals is Library's
+        since then); You does not list the boards; the phone's bottom bar
         still has its five tabs.
      D. /leaderboards/, /ranked/ and a ranked address belong to Compete.
    Accounts OFF: no button, no Compete, no Account row.
@@ -100,13 +101,17 @@ if (!ON) {
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
   const c = await p.evaluate(() => {
-    const links = (id) => [...document.querySelectorAll(`#section-panel-${id} a`)].map((a) => a.textContent.trim());
-    const race = document.querySelector('#section-panel-compete a[href="/groups/race/"]');
-    return { compete: links("compete"), you: links("you"), button: !!document.querySelector('[data-section="compete"] [data-section-button]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab),
-      raceHidden: !!race && getComputedStyle(race.closest("li")).display === "none" };
+    const links = (id) => [...document.querySelectorAll(`#section-panel-${id} .section-panel__groups a`)].map((a) => a.textContent.trim());
+    const groups = [...document.querySelectorAll("#section-panel-compete .section-panel__label")].map((l) => l.textContent.trim());
+    return { compete: links("compete"), groups, you: links("you"), button: !!document.querySelector('[data-section="compete"] [data-section-button]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab),
+      race: !!document.querySelector('#section-panel-compete a[href="/groups/race/"]') };
   });
-  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Most improved", "Weekly leagues", "Rating", "Site totals", "Groups", "Group race"]), "Compete is in the bar with its eight links (Site totals since release 19; one Ranked runs row since the quiet sweep; Most improved since release 54; Weekly leagues since release 55; Rating since release 37; Groups since release 39, F7; Group race since release 41e)", JSON.stringify(c.compete));
-  chk(c.raceHidden, "Group race is shown only to someone in a group, so a visitor's panel does not show it (check-group-race shows it in a group)");
+  /* Release 76 (M.1 to M.4, N.1): Compete in three groups, Boards, This
+     week and Together; Site totals moved to Library, Group race to each
+     group's rows inside Groups, and Your rival came from You. */
+  chk(c.button && JSON.stringify(c.groups) === JSON.stringify(["Boards", "This week", "Together"]) && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival", "Groups", "Teams", "Classes", "Families"]),
+    "Compete is in the bar: Boards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues), This week (Weekly hour, Your rival) and Together (Groups, Teams, Classes, Families)", JSON.stringify({ groups: c.groups, links: c.compete }));
+  chk(!c.race && !c.compete.includes("Site totals"), "no Group race or Site totals row in Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());
   await ctx.close();
@@ -114,6 +119,8 @@ if (!ON) {
   console.log("\nD. the section a page belongs to");
   chk(sectionOf("/leaderboards/") === "compete" && sectionOf("/ranked/") === "compete" && sectionOf("/practice/", "?ranked=time-15") === "compete" && sectionOf("/practice/", "?ranked=daily") === "compete", "the boards and ranked runs are Compete's");
   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
+  chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "compete" && sectionOf("/teams/") === "compete" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
+    "release 76: the site totals are Library's, the weekly hour and the teams Compete's, letter and adaptive practice Learn's");
 }
 
 await browser.close();

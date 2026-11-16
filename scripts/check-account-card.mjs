@@ -222,6 +222,8 @@ const HANDLE = /^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/;
 
 try {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
+  /* Sign-in asks once whether you are 13 or older (release 75, S.1 A); this browser has said yes. */
+  await ctx.addInitScript(() => { try { localStorage.setItem("tt:age13", "yes"); } catch {} });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -383,7 +385,7 @@ try {
   let you = await youPage();
   chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/pinned/,/you/collections/,/you/friends/,/you/books/,/you/rival/,/you/page/,/you/account/", "and lists Inbox, Messages (release 46), Ideas and problems (release 47), Pinned (release 43), Your collections, Friends, Books together, Rival (release 60), Your public page and Account, with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, Inbox, Messages, Ideas and problems, Share my progress, Friends, Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();
@@ -483,7 +485,7 @@ try {
   await openSettings();
   chk((await cardState()).signedOut && apiRequests.length === 0, "and the next visit is anonymous again: signed out, no API request", apiRequests.join(", "));
   you = await youPage();
-  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/messages/,/board/,/you/pinned/,/you/collections/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Messages, Ideas and problems, Pinned and Your collections, which need no account, stay), and asks the API nothing", JSON.stringify(you));
+  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/messages/,/board/,/you/progress-link/,/you/pinned/,/you/collections/,/you/picture/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Messages, Ideas and problems, Share my progress, Pinned, Your collections and Your picture, which need no account, stay), and asks the API nothing", JSON.stringify(you));
   await openSettings();
   const meAfterSignout = await page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterSignout === 401, "the server agrees the session is gone", String(meAfterSignout));
@@ -544,6 +546,8 @@ try {
   console.log("\n## I. Profiles in your account, from the keyboard (an imitation API, so the profiles can be set up)");
   {
     const mock = await browser.newContext({ serviceWorkers: "block" });
+    /* Sign-in asks once whether you are 13 or older (release 75, S.1 A); this browser has said yes. */
+    await mock.addInitScript(() => { try { localStorage.setItem("tt:age13", "yes"); } catch {} });
     const mp = await mock.newPage();
     const mErrors = [];
     mp.on("pageerror", (e) => mErrors.push(String(e)));

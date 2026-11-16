@@ -3678,6 +3678,15 @@ function handleFinish(result) {
         if ((ends[i] || 0) <= reached && !skippedWithin(result, start, ends[i] || 0)) completedIds.push(pid);
       });
     }
+    /* Popular passages (release 74): each paragraph typed to the end, of
+       a site book, counts once for this device, by the book's own
+       numbers alone, only with Count passages on and the service in the
+       build, and never from a run flagged as faster than a person types
+       (engine/popular-passages.js). */
+    if (completedIds.length && !result.suspect && document.querySelector('meta[name="gt-api"]')) {
+      const slug = state.bookSlug, ch = state.bookCh || 0, done = completedIds.slice();
+      import("../engine/popular-passages.js").then((m) => { if (m.isSiteBook(slug)) m.countPassages(slug, ch, done); }).catch(() => {});
+    }
     updateActive((p) => {
       p.bookProgress = p.bookProgress || {};
       let bp = p.bookProgress[state.bookSlug] = p.bookProgress[state.bookSlug] || { typed: {}, lastChapter: 0, lastParagraphId: null };

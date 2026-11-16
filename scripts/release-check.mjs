@@ -186,13 +186,31 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    progress-link holds that a build without accounts has no page, row
    or word of a progress link, and makes, reads, updates and withdraws
    one with accounts against a stand-in service (release 73);
+   popular-passages holds that a build without accounts has no switch
+   or section and sends nothing, and shows a book's three passages and
+   sends a highlight's numbers once with accounts against a stand-in
+   service (release 74);
+   classes holds that a build without accounts has no page, row or word
+   of a class or the age question, and drives the age question, making a
+   class, a pupil joining with no account, the teacher's view, the work
+   and the card on Practice with accounts against a stand-in service
+   (release 75);
+   families holds that a build without accounts has no page, row or
+   word of a family, and drives making a family, the maker's view, a
+   child joining with no account and a member with one, and the card on
+   Practice with accounts against a stand-in service (release 70);
+   desk holds that no page but /desk/ holds a word of the desk in either
+   build, drives the desk designed again (three columns, one Save, the
+   archive, Take it down's typed word, chips on one line at 390 px)
+   against a stand-in service in each, and with accounts the Desk row
+   under You for the owner alone (release 77);
    push holds that a build without accounts has no offer, no Settings
    rows, no handler in the service worker and no word of notifications,
    and drives the inbox's offer, Not now, Settings' rows and the iPhone
    steps with accounts against a stand-in service (release 78). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "push"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

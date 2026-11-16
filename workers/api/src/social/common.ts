@@ -18,6 +18,10 @@ async function limitKey(env: Env, key: string): Promise<void> {
   if (!success) throw new HttpError(429, "rate_limited", "Too many requests. Try again shortly.");
 }
 export const limitUser = (env: Env, userId: string) => limitKey(env, "u:" + userId);
+/* A class (release 75): a pupil has no account, and a class's pupils
+   often share one address, so a pupil's writes are keyed by the pupil
+   and a known code by its class, not by address. */
+export const limitBy = (env: Env, key: string) => limitKey(env, key);
 export const limitClient = (env: Env, request: Request) =>
   limitKey(env, "ip:" + clientKey(request.headers.get("CF-Connecting-IP")));
 
