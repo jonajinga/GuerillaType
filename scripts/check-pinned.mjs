@@ -199,7 +199,10 @@ chk(panelAt > 0 && bar.indexOf('id="tt-pins"') > panelAt && bar.indexOf('id="tt-
 chk(/sheetBody\.prepend\(box\)/.test(read("src/assets/js/pins-ui.js")), "and moves to the top of the phone's sheet while it is open");
 for (const [f, what] of [["src/_includes/partials/game-shell.njk", "a game's start screen"], ["src/leaderboards.njk", "a leaderboard"], ["src/_includes/partials/list-controls.njk", "a list's Filters"]]) {
   const s = read(f);
-  chk(/data-pin-here/.test(s) && /\/assets\/js\/pin-here\.js/.test(s), `Pin on ${what}`);
+  /* The list bar is a macro imported without the page's context, so
+     main.js loads its script, with the build's version. */
+  const loads = /\/assets\/js\/pin-here\.js/.test(s) || (/list-controls/.test(f) && /\.lc-pin\[data-pin-here\][\s\S]{0,80}pin-here\.js/.test(read("src/assets/js/main.js")));
+  chk(/data-pin-here/.test(s) && loads, `Pin on ${what}`);
 }
 const navSrc = read("src/_data/navigation.js");
 const youAt = navSrc.indexOf('id: "you"');
