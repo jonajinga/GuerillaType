@@ -1142,6 +1142,31 @@ Under the owner's rule, to what 73's own content measures, accounts on: Share my
 
 As built, the privacy page's first list item read "unless you press Share, make a progress link, look up ...". At 390 px those words moved its site totals link to the bottom edge of the first screen, under the phone's bottom bar, which calm counts as a small control (a link in a line of text with another target within 24 px), and the privacy page is marked final. The promise is unchanged, now in its own sentence at the end of that item: "Making a progress link sends a few of your stats, with or without an account." A second fix was not made: calm could leave fixed bars out when it judges a link in a line of text, since the page scrolls under them; that is a change to the gate, for the owner (TODO.md, section 000). `typed-confirm` now lists Withdraw this link? as the owner's one exception (73.5 A), and finds its folder on Windows too.
 
+## Release 77, the desk designed again (https://claude.ai/artifact/Fv8wGub1XK9jcCmd8YgVJR)
+
+Answered 16 November 2026 by the owner: every recommendation, D.1 A to D.7 A. The drawings are the design.
+
+- **D.1, A.** On a computer, three columns: places (Messages, Board, Write a post), the list, the open item. On a phone, one screen at a time.
+- **D.2, A.** A post's page in titled sections with one Save in a bar at the foot, which says how many changes are unsaved.
+- **D.3, A.** A field's hint on its own line under the field, tied to it; a broken rule turns the hint into the error in place.
+- **D.4, A.** Votes, Asks, Age and Estimate as four figures at the top of a post (under 10 shown as "under 10"), and History, newest first, in its own section at the end.
+- **D.5, A.** Take it down in the ⋯ sheet, last, in red, asking for a typed word; Open on the board becomes a link under the title.
+- **D.6, A.** The board's sort as a row of chips; each row puts the figure it is sorted by first, with its status; a post past its estimate is marked Late.
+- **D.7, A.** The site's own 16 px and 44 px rows, with the quiet checks applying to the desk; Write a post shows the board's card for the post as it is typed.
+- **The owner's notes.** Chips never wrap to a second line. An archive: a message can be archived, which takes it out of the lists to an Archived filter without deleting it (the sender sees nothing change). A row to the desk in the You menu, shown only to the owner's account. The owner's account is told of a new message on the site too, not only by email.
+
+## Release 78, notifications on people's devices (https://claude.ai/artifact/WB7ny3A2rkzQyZHX79LQxp)
+
+Asked by the owner on 16 November 2026: the site should send notifications to people's phones and computers (web push), so they come back to their inbox. Answered the same day: every recommendation, P.1 A to P.6 A. The drawings are the design.
+
+- **Always.** Accounts only; off until a person turns it on, on each device; the browser asks only after a press of ours. The account service keeps each device's push address and keys, deleted when turned off, on signing out of that device, or with the account. The payload is encrypted for the device. A key pair for sending, set by the owner with `wrangler secret put`. No outside service.
+- **P.1, A.** A switch for each kind, grouped in five rows: Duels and races, Replies to my messages, Asks from friends (on by default once push is on); Reactions and runs, Board news (off by default).
+- **P.2, A.** Offered at the top of the inbox once something has arrived there ("Get these on this device?", Turn on, Not now; Not now hides it for 30 days), and always in Settings. Never on the typing pages.
+- **P.3, A.** Who and what, never what was typed: "BraveFinch sent you a duel." Pressing it opens that notice.
+- **P.4, A.** At most one every 15 minutes, more gathered into one ("3 new in your inbox"); quiet hours 10 PM to 8 AM in the person's own time, on by default and changeable; what arrives then waits in the inbox, with no notification later.
+- **P.5, A.** On an iPhone or iPad in Safari, two short steps to add the site to the Home Screen, in place of Turn on.
+- **P.6, A.** The owner's account gets a push for each new message on the desk, a kind of its own, on by default for the owner alone, riding on release 77's inbox notice.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
