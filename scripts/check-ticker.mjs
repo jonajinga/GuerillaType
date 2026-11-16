@@ -281,7 +281,7 @@ if (B) {
       await p.waitForFunction(() => { const el = document.querySelector("[data-ticker]"); return el && !el.hidden; }, null, { timeout: 8000 }).catch(() => {});
       const a = await line(p);
       chk(a && a.text === "Someone passed a lesson stage a few minutes ago.", "a slug the site's list does not name is passed over for the next event", JSON.stringify(a));
-      chk(a && a.anim === "none" && /^0s(, 0s)*$/.test(a.trans), "with reduced motion, the line has no animation and no transition", JSON.stringify(a && [a.anim, a.trans]));
+      chk(a && a.anim === "none" && a.trans.split(", ").every((t) => parseFloat(t) <= 0.0001), "with reduced motion, the line has no animation and no transition", JSON.stringify(a && [a.anim, a.trans]));
       await ctx.close();
     }
     {

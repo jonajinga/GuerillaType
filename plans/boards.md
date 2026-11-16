@@ -1103,6 +1103,10 @@ Under the owner's rule, to what 71's own content measures, accounts on: 71's ent
 
 /board/vote/ is an item of Ideas and problems, and every item page has one link back, the breadcrumb named as the menu names it (menu-coverage, I). The page drew the same link, Ideas and problems, by hand with the breadcrumb hidden; it now shows the layout's breadcrumb, which reads and goes the same, and gains the BreadcrumbList the rule asks for. The gate fixed-votes reads an answer's own name apart from the hidden words ", your answer" that follow the check.
 
+## Calm raises for release 72 (16 November 2026)
+
+Under the owner's rule, to what 72's own content measures, accounts on: the guide's sentences on the ticker (119.4 to 119.8 screens at 390, 93.8 to 94.1 at 1440) and 72's entry on What's new (44.6 to 45.2 and 30.6 to 31). The ticker's line on /totals/ shows only once the service answers with an event, out of the calm gate's reach, and /totals/ stayed under its ceiling; so did the privacy page. Accounts off: no raise. At the merge, the gate ticker accepts the site's reduced-motion rule, which sets every transition to 0.01 ms rather than 0.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
