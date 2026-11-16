@@ -32,6 +32,9 @@
    groups the answer holds is kept for the Group race row
    (social/in-group.js).
 
+   Every group has Reading together (release 66), a link to its part of
+   the Reading together page, /groups/reading/, where its maker picks a
+   book and the members see one another's chapter.
    Every group has a Group league row (release 67), On or Off, to the
    Group league page, where the group's maker turns it on. */
 
@@ -236,6 +239,19 @@ export function mountGroups() {
         ul.append(li);
       }
     }
+    /* Reading together (release 66): the group's book, one chapter a
+       week, on its own page, for every member. */
+    const reading = document.createElement("li");
+    const ra = document.createElement("a");
+    ra.className = "glist__row";
+    ra.href = `/groups/reading/#reading-${encodeURIComponent(g.id)}`;
+    ra.dataset.groupAction = "reading";
+    const rl = document.createElement("span");
+    rl.className = "glist__label";
+    rl.textContent = "Reading together";
+    ra.append(rl);
+    reading.append(ra);
+    ul.append(reading);
     /* The group league (release 67): whether the group is in it, to the
        Group league page, where its maker turns it on. An account service
        from before release 67 sends no `league`, and there is no row. */

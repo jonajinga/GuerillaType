@@ -149,13 +149,33 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    the page with accounts against a stand-in service (release 54);
    ghost-crowd types the daily text in each, against a stand-in daily
    board with accounts and with no crowd without them (release 59);
+   people-like-you holds that the report is only in the build with
+   accounts, and draws it there from a stand-in service (release 61);
+   shared-achievements holds that the build without accounts has no
+   Together section or word of it, and draws the section and the
+   inbox's notice with accounts against a stand-in service (release
+   62);
+   leagues holds that the build without accounts has no page, row or
+   word of them, and drives the page with accounts against a stand-in
+   service (release 55);
+   typing-hour holds that the build without accounts has no page, row
+   or word of the weekly hour, and drives the page, the Compete row and
+   the hour's runs with accounts against a stand-in service (release 63);
+   site-book holds that the build without accounts has no page, row or
+   record of the site's book, and drives the page and a run of the book
+   with accounts against a stand-in service (release 64);
+   teams holds that the build without accounts has no page, row or word
+   of it, and drives the page and Compete's row with accounts against a
+   stand-in service (release 65);
+   reading-schedules holds that the build without accounts has no
+   Reading together page or word of it, and drives the page with
+   accounts against a stand-in service (release 66);
    group-vs-group holds that the build without accounts has no page or
    word of the group league, and drives the page and Groups' row with
    accounts against a stand-in service (release 67). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd",
-  "group-vs-group"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

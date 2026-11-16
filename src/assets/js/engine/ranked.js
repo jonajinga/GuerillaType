@@ -184,8 +184,19 @@ export const boardLang = (board) => { const s = boardSpec(board); return (s && s
 
 export const BOARD_IDS = Object.freeze(Object.keys(BOARDS));
 
+/* The weekly typing hour (release 63; engine/hour.js): a 60-second run
+   on the ranked words, like "time-60", whose seed only the account
+   service knows until the hour opens. Its period is the ISO week. It is
+   not in BOARDS, so the Ranked runs page, the leaderboards and Most
+   improved never list it: it has a page of its own. */
+const HOUR_SPEC = Object.freeze({
+  id: "hour", test: "hour", mode: "time", duration: 60, words: TESTS["time-60"].words,
+  daily: false, weekly: false, yearly: false, windowed: false, hour: true, ttlMin: 10,
+});
+
 export function boardSpec(board) {
   if (Object.prototype.hasOwnProperty.call(BOARDS, board)) return BOARDS[board];
+  if (board === "hour") return HOUR_SPEC;
   return isQuoteBoard(board) ? quoteBoardSpec(board) : null;
 }
 
@@ -214,7 +225,7 @@ export function periodFor(board, ms) {
   const spec = boardSpec(board);
   if (!spec) return null;
   if (spec.yearly) return utcDay(ms).slice(0, 4);
-  if (spec.weekly) return periodOf("week", ms);
+  if (spec.weekly || spec.hour) return periodOf("week", ms);
   return spec.daily ? utcDay(ms) : "all";
 }
 

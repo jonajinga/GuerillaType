@@ -1,9 +1,10 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
    its Passkeys page, /you/friends/ and its People page, /you/page/,
    /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
-   (release 60),
-   /groups/ under Compete (release 39), /groups/race/ beside it
-   (release 41e) and /group-league/ (release 67), and the identity header
+   (release 60), /teams/ under Compete (release 65),
+   /groups/ under Compete (release 39) and /groups/race/ beside it
+   (release 41e), /groups/reading/ (release 66), /group-league/ (release
+   67), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -96,6 +97,14 @@ if (document.querySelector('[data-you-page="groups"]')) {
 /* ---- a group race (release 41e), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="groups-race"]')) {
   import("./group-race-page.js").then((m) => m.mountGroupRace()).catch((err) => console.warn("[boot] group race", err));
+}
+/* ---- reading together (release 66), from each group on Groups ---- */
+if (document.querySelector('[data-you-page="groups-reading"]')) {
+  import("./group-reading-page.js").then((m) => m.mountGroupReading()).catch((err) => console.warn("[boot] reading together", err));
+}
+/* ---- teams (release 65), under Compete ---- */
+if (document.querySelector('[data-you-page="teams"]')) {
+  import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => console.warn("[boot] teams", err));
 }
 /* ---- the group league (release 67), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="group-league"]')) {

@@ -15,6 +15,10 @@ const DAY = 86_400_000;
 
 export async function clearAll(): Promise<void> {
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM team_typing"),
+    env.DB.prepare("DELETE FROM team_members"),
+    env.DB.prepare("DELETE FROM shared_achievements"),
+    env.DB.prepare("DELETE FROM shared_counts"),
     env.DB.prepare("DELETE FROM group_league_typing"),
     env.DB.prepare("DELETE FROM group_league"),
     env.DB.prepare("DELETE FROM rival_pairs"),
@@ -25,6 +29,8 @@ export async function clearAll(): Promise<void> {
     env.DB.prepare("DELETE FROM book_pairs"),
     env.DB.prepare("DELETE FROM feed_events"),
     env.DB.prepare("DELETE FROM feed_prefs"),
+    env.DB.prepare("DELETE FROM group_reading_progress"),
+    env.DB.prepare("DELETE FROM group_readings"),
     env.DB.prepare("DELETE FROM group_race_runs"),
     env.DB.prepare("DELETE FROM group_races"),
     env.DB.prepare("DELETE FROM group_members"),
@@ -39,7 +45,11 @@ export async function clearAll(): Promise<void> {
     env.DB.prepare("DELETE FROM ratings"),
     env.DB.prepare("DELETE FROM rating_texts"),
     env.DB.prepare("DELETE FROM lb_flags"),
+    env.DB.prepare("DELETE FROM league_places"),
+    env.DB.prepare("DELETE FROM league_members"),
+    env.DB.prepare("DELETE FROM league_weeks"),
     env.DB.prepare("DELETE FROM lb_runs"),
+    env.DB.prepare("DELETE FROM hour_runs"),
     env.DB.prepare("DELETE FROM lb_entries"),
     env.DB.prepare("DELETE FROM place_days"),
     env.DB.prepare("DELETE FROM lb_tickets"),

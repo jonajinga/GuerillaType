@@ -87,6 +87,15 @@ export const KEY_YOU_PICTURE = NS + "you-picture";
 // Share without my name, on the share sheet (release 41b, share.js):
 // "1" while it is on. Remembered in this browser only.
 export const KEY_SHARE_UNNAMED = NS + "share-unnamed";
+// The facts this browser last sent for the totals from synced profiles
+// (release 61, social/profile-facts.js): { account, sent: { "<profile
+// id>": { json, at } } }, so unchanged facts are not sent again, and so
+// it knows which to delete when Count my visits is turned off. A hint
+// only: the account service keeps the facts.
+export const KEY_FACTS_SENT = NS + "facts-sent";
+// Show my line, on People like you in Stats (release 61): "0" while it
+// is off. Remembered in this browser only.
+export const KEY_PEOPLE_MINE = NS + "people-mine";
 
 /* A stable per-browser id. Needed because the adaptive model merges as
    a per-device counter (see sync/merge.js) -- two devices each keep
