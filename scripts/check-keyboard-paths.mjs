@@ -395,10 +395,10 @@ console.log("\nK. the header's sections are disclosures");
   const home = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("ArrowDown");
   const second = await p.evaluate(() => document.activeElement.textContent.trim());
-  /* The Practice panel ends at Your texts since Games moved to Learn
-     (1 November; plans/parity.md, section 11, item 2). Its labels are
-     set with curly quotes by the build (the style review's curly-copy). */
-  chk(last === "Your texts" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+  /* The Practice panel ends at Dictation since release 76 (N.2: Type a
+     test, then Other ways to type). Its labels are set with curly
+     quotes by the build (the style review's curly-copy). */
+  chk(last === "Dictation" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));

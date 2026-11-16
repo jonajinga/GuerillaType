@@ -21,8 +21,9 @@
         addresses, "page" on the section's own page (/menu/learn/) and
         "true" on every other page of the section, the games included
         in Learn's since 1 November; pages about the site mark none.
-        With accounts on, the leaderboards, a ranked run and the site
-        totals mark Compete.
+        With accounts on, the leaderboards, a ranked run, the weekly hour
+        and the teams mark Compete, and the site totals Library (release
+        76, N.1); letter and adaptive practice mark Learn (N.2).
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
         (a phone keyboard), a run in progress (and it stays away if the
@@ -173,7 +174,7 @@ console.log("\nB. the current tab");
     ["/", "practice", "true"], ["/practice/", "practice", "true"], ["/endurance/", "practice", "true"], ["/dictation/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
     ["/custom/", "practice", "true"], ["/games/", "learn", "true"], ["/practice/race/", "learn", "true"], ["/practice/storm/", "learn", "true"],
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
-    ["/practice/?drill=home-row", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
+    ["/practice/?drill=home-row", "learn", "true"], ["/practice/?mode=letters", "learn", "true"], ["/practice/?mode=adaptive", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
     ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wikipedia/", "library", "true"], ["/wordlists/", "library", "true"],
     ["/stories/", "library", "true"], [`/stories/${stories[0]}/`, "library", "true"],
@@ -183,7 +184,7 @@ console.log("\nB. the current tab");
     ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "compete", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];

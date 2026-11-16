@@ -74,8 +74,10 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    adds its entry and takes it off this list. 55 took itself off with its
    entry (16 November 2026). 70, family groups, is built after 74 and
    75 (owner, 16 November 2026), so it stays here until its own commit
-   once 71 is on main. */
-const WAITING = [70];
+   once 71 is on main. 74 and 75 join it with release 76, the menu laid
+   out again, which is built first (TODO.md: 76, then 74, then 75 and 70)
+   so they land in the new menu: each takes itself off with its entry. */
+const WAITING = [70, 74, 75];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

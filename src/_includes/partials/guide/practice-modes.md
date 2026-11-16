@@ -74,7 +74,7 @@ The model keeps a rolling average of your speed and errors for every character a
 
 <h3 id="letters-mode">Letters</h3>
 
-[Letter practice](/practice/?mode=letters) teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone. When every unlocked letter is fast and accurate enough, the next letter unlocks and joins the words.
+[Letter practice](/practice/?mode=letters), in Learn's Training group with Adaptive practice, teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone. When every unlocked letter is fast and accurate enough, the next letter unlocks and joins the words.
 
 The letter you are least sure of, the *focus letter*, is in every word, so it gets the most practice. A run lasts about 45 seconds at first: as many words as your unlocked letters take that long at your own speed, and **Lesson length** in Settings changes it.
 

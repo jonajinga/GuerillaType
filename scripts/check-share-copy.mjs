@@ -354,7 +354,7 @@ const MUST = [
   /* A group race (release 41e): what it keeps, who sees it, how long. */
   ["/privacy/", "A group race keeps each member's speed, which the server works out by replaying the keystrokes, and only the group sees it.", "on"],
   ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
-  ["/guide/", "Group race, beside it, shows only to someone in a group:", "on"],
+  ["/guide/", "Each group has a Group race row:", "on"],
   ["/you/friends/", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */

@@ -35,8 +35,8 @@ const PAGES = [
   { title: "Words mode", url: "/practice/?mode=words&words=25", section: "Practice" },
   { title: "Quote mode", url: "/practice/?mode=quote", section: "Practice" },
   { title: "Zen mode", url: "/practice/?mode=zen", section: "Practice" },
-  { title: "Adaptive practice", url: "/practice/?mode=adaptive", section: "Practice" },
-  { title: "Letter practice", url: "/practice/?mode=letters", section: "Practice", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
+  { title: "Adaptive practice", url: "/practice/?mode=adaptive", section: "Learn" },
+  { title: "Letter practice", url: "/practice/?mode=letters", section: "Learn", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
   { title: "Your texts", url: "/custom/", section: "Practice" },
   { title: "Lessons", url: "/lessons/", section: "Learn" },
   { title: "Drills", url: "/drills/", section: "Learn" },
@@ -106,8 +106,10 @@ const PAGES = [
   { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
   { title: "About this site", url: "/guide/#about", section: "More", keywords: "about why this exists free open public domain" },
   { title: "Privacy", url: "/privacy/", section: "More" },
-  { title: "Terms", url: "/terms/", section: "More" },
-  { title: "License", url: "/license/", section: "More" },
+  /* Off the footer since release 76 (N.3), so their old description
+     words live here now. */
+  { title: "Terms", url: "/terms/", section: "More", keywords: "terms of use plain-english" },
+  { title: "License", url: "/license/", section: "More", keywords: "license cc0 public domain dedication copyright code open free third party credits" },
   { title: "Site map", url: "/sitemap/", section: "More" },
   { title: "Contact", url: "/contact/", section: "More" },
 ];
