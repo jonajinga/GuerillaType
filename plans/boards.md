@@ -1289,6 +1289,10 @@ The owner asked on 16 November 2026: "develop a 'Dialogue' mode which only shows
 - **The way in.** A row, Dialogue, in Practice's Type a test, after Today's quote (4 of its 5 rows), opening /practice/?mode=dialogue; the menu's total grows by that row in both builds. The phone sheet's modes are four to a row: the four tests, then zen, adaptive and letters. With the new mode in the bar, a quote test's Options shows its icon alone at every width (its name kept for a screen reader; a quote names no word list, so the button held only the word), and between 1,024 and 1,200 px the choices sit a little closer, so a quote test with its five lengths, its three actions and Read stays on one line from 1,024 px to 1,440 px. The command line knows "dialogue" and each length; Pin and Recent keep a dialogue test as a test.
 - **Words.** The guide's Practice modes has a Dialogue part; What's new has release 82's entry.
 
+## Calm raises for release 82 (16 November 2026)
+
+Under the owner's word of 16 November 2026 (a Dialogue mode), to what 82's own content measures, in both builds: Dialogue's button among the modes (one more first-screen control at 1440 on the test pages, /, /practice/, letters, a right-to-left list and a test's link; one more word and control in the test's setup on a phone), its row in Practice's Type a test (one more word on /menu/practice/), the guide's part on Dialogue (107.8 to 108.6 and 85 to 85.6 screens off, 122 to 122.8 and 95.8 to 96.4 on) and 82's entry on What's new (27.3 to 28 and 19 to 19.4 off, 50.6 to 51.3 and 34.6 to 35.1 on). Every figure is in scripts/lib/calm/ceilings, raised with this note. Dialogue passages keep their books' own words, as the word filter's rule for literature has it (CLAUDE.md): some keep period dialect or slurs as printed; an id list in scripts/lib/dialogue.mjs can hold any back.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
