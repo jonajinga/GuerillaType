@@ -6,7 +6,6 @@
   pageSlug: "families-family",
   noindex: true,
   eleventyExcludeFromCollections: true,
-  hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/families/family/" : false),
@@ -27,7 +26,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/you/work-sheet.njk" as work %}
 <div class="you-page" data-account-root data-you-page="families-family">
-  {{ you.title("A family", "Families", "/families/", "family-help", "How a family works") }}
+  {{ you.itemTitle("A family", "family-help", "How a family works") }}
 
   {{ you.signedOut("Only the person who made a family sees it.") }}
 

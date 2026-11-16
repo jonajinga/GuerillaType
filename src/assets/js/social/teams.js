@@ -20,7 +20,7 @@
 
    Shared, unchanged, by the account service (workers/api/src/social/
    teams.ts, which keeps and counts) and the site (pages/teams-page.js
-   and social/team-row.js, which say it). Pure: no DOM. */
+   and lb/compete-values.js, which say it). Pure: no DOM. */
 
 /* The teams, in the order the page lists them when scores tie. Each id
    is a bandana's id in lib/og/picture.js, and each name its name. */
@@ -122,7 +122,18 @@ export function standingText(table, id) {
   return t && t.place ? `${placeText(t.place)} this week` : "Too few typed yet";
 }
 
+/* The value of Compete's Teams row (release 76, M.3), from GET /teams:
+   "Gold, 1st this week", "Gold, too few typed yet", "Choose a team"
+   while you are on none, or "" when the answer has no `mine`. */
+export function teamRowText(box) {
+  if (!box || !box.mine) return "";
+  const team = box.mine.team;
+  if (!isTeam(team)) return "Choose a team";
+  const standing = standingText(box.teams, team);
+  return `${teamName(team)}, ${standing.charAt(0).toLowerCase()}${standing.slice(1)}`;
+}
+
 export default {
   TEAMS, TEAM_IDS, MIN_TYPISTS, isTeam, teamName, scoreOf, rankTeams, leadersOf, pickForMe, placeText, scoreText,
-  seasonDateText, lastWeekText, changeText, standingText,
+  seasonDateText, lastWeekText, changeText, standingText, teamRowText,
 };

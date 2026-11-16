@@ -386,6 +386,11 @@ export function mountHighlights(opts) {
     for (const r of over.slice(1)) recs = recs.filter((x) => x.id !== r.id);
     try { getSelection().removeAllRanges(); } catch {}
     const span = toRaw(surface.n, s, e);
+    /* Popular passages (release 74): the text, the chapter and the
+       paragraph the highlight starts in, never its words. main.js counts
+       it, only for a site book with Count passages on
+       (engine/popular-passages.js). */
+    try { dispatchEvent(new CustomEvent("gt:highlight-made", { detail: { text, ch: surface.meta.ch, para: surface.paraAt(span.start) } })); } catch {}
     const n = words(surface.raw.slice(span.start, span.end));
     o.say(over.length ? `Highlight extended to ${plural(n, "word")}.` : `Highlighted ${plural(n, "word")}.`);
     return saved;

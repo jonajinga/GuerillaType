@@ -1142,6 +1142,47 @@ Under the owner's rule, to what 73's own content measures, accounts on: Share my
 
 As built, the privacy page's first list item read "unless you press Share, make a progress link, look up ...". At 390 px those words moved its site totals link to the bottom edge of the first screen, under the phone's bottom bar, which calm counts as a small control (a link in a line of text with another target within 24 px), and the privacy page is marked final. The promise is unchanged, now in its own sentence at the end of that item: "Making a progress link sends a few of your stats, with or without an account." A second fix was not made: calm could leave fixed bars out when it judges a link in a line of text, since the page scrolls under them; that is a change to the gate, for the owner (TODO.md, section 000). `typed-confirm` now lists Withdraw this link? as the owner's one exception (73.5 A), and finds its folder on Windows too.
 
+## Release 77, the desk designed again (https://claude.ai/artifact/Fv8wGub1XK9jcCmd8YgVJR)
+
+Answered 16 November 2026 by the owner: every recommendation, D.1 A to D.7 A. The drawings are the design.
+
+- **D.1, A.** On a computer, three columns: places (Messages, Board, Write a post), the list, the open item. On a phone, one screen at a time.
+- **D.2, A.** A post's page in titled sections with one Save in a bar at the foot, which says how many changes are unsaved.
+- **D.3, A.** A field's hint on its own line under the field, tied to it; a broken rule turns the hint into the error in place.
+- **D.4, A.** Votes, Asks, Age and Estimate as four figures at the top of a post (under 10 shown as "under 10"), and History, newest first, in its own section at the end.
+- **D.5, A.** Take it down in the ⋯ sheet, last, in red, asking for a typed word; Open on the board becomes a link under the title.
+- **D.6, A.** The board's sort as a row of chips; each row puts the figure it is sorted by first, with its status; a post past its estimate is marked Late.
+- **D.7, A.** The site's own 16 px and 44 px rows, with the quiet checks applying to the desk; Write a post shows the board's card for the post as it is typed.
+- **The owner's notes.** Chips never wrap to a second line. An archive: a message can be archived, which takes it out of the lists to an Archived filter without deleting it (the sender sees nothing change). A row to the desk in the You menu, shown only to the owner's account. The owner's account is told of a new message on the site too, not only by email.
+
+## Release 78, notifications on people's devices (https://claude.ai/artifact/WB7ny3A2rkzQyZHX79LQxp)
+
+Asked by the owner on 16 November 2026: the site should send notifications to people's phones and computers (web push), so they come back to their inbox. Answered the same day: every recommendation, P.1 A to P.6 A. The drawings are the design.
+
+- **Always.** Accounts only; off until a person turns it on, on each device; the browser asks only after a press of ours. The account service keeps each device's push address and keys, deleted when turned off, on signing out of that device, or with the account. The payload is encrypted for the device. A key pair for sending, set by the owner with `wrangler secret put`. No outside service.
+- **P.1, A.** A switch for each kind, grouped in five rows: Duels and races, Replies to my messages, Asks from friends (on by default once push is on); Reactions and runs, Board news (off by default).
+- **P.2, A.** Offered at the top of the inbox once something has arrived there ("Get these on this device?", Turn on, Not now; Not now hides it for 30 days), and always in Settings. Never on the typing pages.
+- **P.3, A.** Who and what, never what was typed: "BraveFinch sent you a duel." Pressing it opens that notice.
+- **P.4, A.** At most one every 15 minutes, more gathered into one ("3 new in your inbox"); quiet hours 10 PM to 8 AM in the person's own time, on by default and changeable; what arrives then waits in the inbox, with no notification later.
+- **P.5, A.** On an iPhone or iPad in Safari, two short steps to add the site to the Home Screen, in place of Turn on.
+- **P.6, A.** The owner's account gets a push for each new message on the desk, a kind of its own, on by default for the owner alone, riding on release 77's inbox notice.
+
+## Calm raises for release 76 (16 November 2026)
+
+Under the owner's rule (16 November 2026, M.1 A: every page a row), to what 76's own content measures, in both builds: each section page now lists every row under its group's name, so Learn's page grows the most (words 22 to 47 at 390 with accounts off, 23 to 48 with them; first-screen controls 13 to 17 and 14 to 18; 1.4 to 1.7 screens), and Practice, Library, Compete and You by their new rows and group titles; the header's Library and You panels at 1440 by their new rows (You 22 to 29 words off, 31 to 41 on); the guide's lines on where things are (84.8 to 85 screens at 1440 off, 94.1 to 94.3 on); and 76's entry on What's new. Every figure is in scripts/lib/calm/ceilings, raised with this note. The gate bottom-bar now waits for the typing engine before reading it after a second page load (a race on this machine, not a loosening). `search` fails one check here on main's own behavior ("/" during a first run), as the handoff of 16 November lists; 76 changed only search's words.
+
+## Calm raises for release 74 (16 November 2026)
+
+Under the owner's rule, to what 74's own content measures, accounts on: the guide's sentence on Count passages (119.8 to 120.1 screens at 390) and 74's entry on What's new (46.7 to 47.3 and 31.9 to 32.3). The privacy page, with its one added sentence at the end of the first item (74.1 A), stayed under its ceilings and has no small control; so did Settings and the book page. Accounts off: no raise.
+
+## Calm raises for release 75 (16 November 2026)
+
+Under the owner's rule, to what 75's own content measures, accounts on: the Classes row in Compete's Together group (Compete's page 38 to 39 words and 17 to 18 first-screen controls at 390; 41 to 42 and 16 to 17 at 1440), the guide's paragraph on classes (120.1 to 120.7 screens at 390, 94.3 to 94.8 at 1440), the privacy page's part on classes and the age question (3.8 to 4.1 and 3 to 3.3), and 75's entry on What's new (47.3 to 48 and 32.3 to 32.8). /classes/, /classes/class/ and /classes/join/ get their ceilings from their first measure. Accounts off: no raise.
+
+### Release 75 at its merge (16 November 2026)
+
+Classes sits in Compete's Together group after Teams, as release 76 left room for (S.7 A), so Groups' own Classes row, a stopgap until the menu had one, went. A class and Join a class are items of Classes: their way back is the layout's breadcrumb (menu-coverage, I), with a new title macro for item pages (`you.itemTitle`, src/_includes/partials/you/macros.njk). The privacy page's first item is main's line with 75's words, "or being in a class".
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
@@ -1163,6 +1204,33 @@ Answered 16 November 2026 by the owner: every recommendation, S.1 A to S.7 A, an
 - **70.6, A.** Family groups follow the same rules: the maker ticks "I am an adult in this household"; a member 13 or older joins with their account, a younger child by the code with no account; every member is told the maker sees their summary; anyone can leave at any time.
 - **70.7, A.** Family groups are built after classes, on the same rules.
 - **The drawings.** The owner approved the school features board as drawn (16 November 2026): the seven screens are the design for 75 and 70, with set work also offering Training and the adaptive mode.
+
+## Release 74, popular passages (https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn)
+
+The tier 11 board ("GuerillaType boards: releases 71 to 74", note q74), read on 16 November 2026 while building; answered the same day with every recommendation ("The owner's answers of 16 November 2026", above), and no comment on the board. Four drawings: a book's page with its popular passages, the switch in Settings under Privacy, the promise changed (A) and kept (B).
+
+- **Decided on the board.** A book's page shows the passages most people highlighted or typed, as counts only. The browser sends an anonymous count for a passage of a site book and nothing else. No passage shows under 10. Its own switch, and nothing sent when Count my visits is off.
+- **74.1, A.** The privacy promise gains one sentence.
+- **74.2, A.** The switch is off until turned on, and needs Count my visits on as well.
+- **74.3, A.** A passage you highlight or finish typing counts, once for each passage on each device (not highlights only).
+- **74.4, A.** Only the book's own passage number from the site's data is sent, never words you selected.
+- **74.5, A.** With accounts off, neither the section nor the switch is there.
+- **74.6, A.** The top three show, each opening a test of that passage.
+
+### Release 74, as built (16 November 2026, `task/74-popular-passages`)
+
+Where the board left it open, built without asking:
+
+- **A passage** is one paragraph of a site book: the book's slug, the chapter's index and the paragraph's index in it, the numbers of the site's data (every paragraph's id is `p<index>`, the key reading progress uses). A count is `{ b, c, p: [indexes] }`, up to 40 paragraphs of one chapter at once (a page of a play holds about thirty speeches), and nothing else (engine/popular-passages.js, shared with the Worker as ticker.js is). A **site book** is any text typed as a book with a slug of its own: the library's books, stories, speeches and plays. A person's texts, Wikipedia articles, songs, rhymes, tongue twisters, self-talk and facts carry a prefix the slug's pattern refuses, so they are never sent.
+- **What counts** (74.3 A). A highlight counts the paragraph it starts in, in the reader or on the practice page (highlights/controller.js announces `gt:highlight-made` with the text, chapter and paragraph; main.js sends). A paragraph counts when a run types it to the end, the same paragraphs practice-boot.js marks typed, never from a run flagged as faster than a person types. Each passage once per device: the device keeps which it sent under `tt:passages-counted` (at most 5,000, the oldest forgotten first), written before the count goes; Delete everything clears it with every `tt:` key.
+- **The switch** (74.2 A): Count passages, the second row of Settings' Privacy group, under Count my visits, with accounts only. A device's own answer, as Count my visits is (`tt:count-passages`, "1" on), not a profile's preference, since the count is once per device. It is not greyed out while Count my visits is off; its words in the guide and Search say it then sends nothing. The command line can turn it on and off.
+- **Where the three show** (74.6 A). The drawing puts them on the book's page under its title; since the quiet redesign that page opens on the text, and everything else about a book is in its details (the sheet the cover or information button opens). So Popular passages is a group in the details, above Share and Reset progress, on every page that uses the book reader (books, stories, speeches, plays). It is asked for the first time the details open, never with the page, and stays hidden until the service answers with a passage counted 10 times or more that the book still has. Each row: the passage's first words (about 48 characters, cut at a word), "14 times", and a link to the practice page on that passage alone (`/practice/?book=<slug>&ch=<c>&p=p<n>`). Its footnote: "Each counts the devices that highlighted it or typed it to the end, never who. A passage shows from 10."
+- **"14 times", not "14 people".** The drawing says "[N] people"; a count is of devices, and one person with two devices counts twice, so the row says times. The owner may want the drawing's word.
+- **What the Worker keeps** (migration 0046, `popular_passages`, also made on first use): the book, the chapter, the paragraph and a count; no person, run, device, time or address, so nothing joins anyone to a passage. POST /totals/passages is checked like the site totals' record (origin, TOTALS_LIMIT by address, a 512-byte cap, no cookie read); GET /totals/passages/:book gives the three highest counts of 10 or more, the earlier passage first on a tie, cached five minutes. Nothing ages out, so the sweep is unchanged. A book split again later keeps its old counts under the old numbers; a passage the book no longer has is passed over by the page.
+- **The promise's one sentence** (74.1 A), at the end of the first item of Privacy at a glance with accounts on, after the progress link's: "Count passages, off until you turn it on in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end." The privacy page's Site totals has a paragraph, Popular passages, on what is sent and kept, and its list of what stays on this device names the switch and the passages sent. The guide's Privacy settings has one sentence on Count passages, with accounts only. The guide's own privacy summary is unchanged.
+- **No menu row**, and no page of its own.
+- **An older account service** answers 404 to GET and the details show nothing; a count sent to it is lost, and that passage is not sent again from this device.
+- **Calm.** The section is hidden in the markup and shows only once the details open with the service answering, out of the calm gate's reach, so the book pages measure as before. With accounts on, the privacy page (its first item's sentence, the Site totals paragraph and one list item), the guide (one sentence in Privacy settings), Settings (one row in Privacy) and 74's entry on What's new may rise by exactly what their new content measures. Ceilings are left for the merge. Accounts off: nothing changes.
 
 ### Release 75, as built (16 November 2026, `task/75-classes`)
 
@@ -1212,6 +1280,23 @@ Asked by the owner on 16 November 2026: the whole menu laid out again so every o
 - **N.2, A.** Training has one home: Learn's Training group, with Letter practice and Adaptive practice; Practice keeps Type a test (Start typing, Today's quote, Your texts) and Other ways to type (Endurance, Dictation). Learn: Lessons, Training, Drills, Challenges, Games.
 - **N.3, A.** The footer is one line of five links at today's size: Guide, What's new, Contact, Privacy and Site map. Terms and License move to the Site map and to a line at the foot of the privacy page. This changes the owner's decision of 8 November 2026 on the footer's seven links; the gates that pin them (check-menu-coverage, check-bottom-bar, check-menu-subtext) change in the same commit. The people online line stays, under the links on a phone and at the right on a computer.
 - **N.4, A.** Library's groups as drawn: The whole site, Long texts, Short texts, Poems and songs, Words and facts.
+
+### Release 76, as built (16 November 2026, `task/76-menu`)
+
+Where the board left it open, built without asking:
+
+- **One rule, one data file.** `src/_data/navigation.js` holds every section as titled groups; `check-menu-coverage` G holds at most five groups of at most five rows, the board's group names and rows, and the total by exactly the new rows: 64 links with accounts on (Weekly hour, Teams, Share my progress and Your picture in, Group race out) and 47 without (Your picture). `pageBreak`, `pageRow` and the "groups" kind of section page went: every section page now lists all its rows under the group names, as its panel does, so Learn's page lists Letter practice, the drills, Sprint and the games too (quiet N2's five-link Learn page gives way to M.1).
+- **The filled buttons stay.** Start typing and Start lessons (Next lesson) stay filled buttons above the list on Practice's and Learn's pages (N1), where the drawings show them as rows; in the header's panels they are rows, as before.
+- **Values (M.3) on Compete's page only.** `lb/compete-values.js` writes them: the weekly hour's countdown from the clock alone, for everyone, as before; signed in, Your rival's "Practiced today" or "Not yet today" (GET /rival; nothing without a rival), and Teams' "Gold, 1st this week", "Gold, too few typed yet" or "Choose a team" (GET /teams). The header's panels show no values, so no page but Compete's asks the account service for them. The drawn values for Rating, Weekly leagues and Groups are not built (not asked); they can come later the same way.
+- **Your rival.** The row shows whether your rival practiced today, not their handle (the drawing's value); the Rival page is titled Your rival, keeps /you/rival/, and goes back to Compete. The privacy page's sentence "on their Rival page and on Compete" is unchanged: the handle still shows on the Rival page, so it still bounds what is shown. `social/rival-row.js` became `social/rival-day.js`, which only sends the day this browser typed; Compete's page still tells it about the rival, as before.
+- **Classes and Families** have no row: a comment in Compete's Together group says where 75 and 70 add theirs, after Teams.
+- **Group race (M.4)** is a row on each group on Groups, "Group race", to that group's part of /groups/race/, beside Reading together; Start a race stays the maker's button. /groups/race/ is now an item of Groups: its back link to Compete became the breadcrumb to Groups, with its BreadcrumbList (`check-menu-coverage` I). `only: "group"` and `social/in-group.js` stay, unused by any row.
+- **You.** Your picture's row, which sat alone at the top of the You page, is the Yours group's row, in both builds, still drawn with its disc and name. Signed out, Inbox and Account hide, and so does People as a whole, under the one Sign in row; Share my progress shows signed out, since it needs no sign-in (73.2 A). The rows are marked `signedIn` in the data, in place of the old rule that hid groups by address.
+- **Sections marked current.** /totals/ marks Library and goes back to Library; /weekly-hour/ and /teams/ mark Compete; letter and adaptive practice mark Learn. Pages under /you/ still mark none, as before.
+- **The panels (M.6).** From 1024 px one column a group, each 11 to 16 rem wide, every row in view; from 768 to 1023 px, a section of four or five groups sits three to a row, so it fits a tablet. A note too long for its column (Stats' line, who is signed in) goes under its link.
+- **The footer (N.3).** The five links stay centered, at today's size, where the drawing put them at the left; the people-online line, on the home page only, sits under them on a phone and at the right of their line from 768 px, keeping its room so it moves nothing. The phone menu's More holds the same five. The privacy page ends with "The terms say how the site may be used, and the license says what you may copy from it." Search still finds Terms and License by their old words (`search.js`).
+- **The guide** says where things are now: Compete → Your rival, Compete → Teams, Compete → Weekly hour, each group's Group race row, the site totals under Library, letter practice in Learn's Training, Share my progress under You, and how the tabs and panels lay out groups; two older lines that still named a Settings button in the header now name You's menu. The privacy page's rival and teams sentences name Compete.
+- **Calm.** No ceilings written; the merge raises them.
 
 ## Release 69, a shared boss (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
 

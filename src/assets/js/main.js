@@ -72,6 +72,17 @@ if (document.querySelector('meta[name="gt-api"]')) {
     const id = e && e.detail && e.detail.id;
     import("./engine/ticker.js").then((m) => m.sendEvent(m.makeEvent("book", id))).catch(() => {});
   });
+  /* Popular passages (release 74): a highlight on a site book counts its
+     passage once for this device, by the book's own numbers alone, and
+     only with Count passages on (engine/popular-passages.js). */
+  window.addEventListener("gt:highlight-made", (e) => {
+    const d = (e && e.detail) || {};
+    if (!/^book:[a-z0-9]/.test(String(d.text || ""))) return;
+    import("./engine/popular-passages.js").then((m) => {
+      const slug = m.bookOfText(d.text);
+      if (slug) m.countPassages(slug, d.ch, [d.para]);
+    }).catch(() => {});
+  });
   /* Classes (release 75): a pupil needs no account, so this is not tied
      to signing in. Only when this browser keeps a place in a class
      (social/class-place.js): the class's work at the top of Practice,

@@ -155,7 +155,7 @@ console.log("\n## D. The site's source");
   chk(/you\.title\("Boss", "Groups", "\/groups\/", "boss-help"/.test(page), "it goes back to Groups");
   chk(page.includes(`"2,000 for each member of the group, so a small group can win."`) && HEALTH_PER_MEMBER === 2000 && page.includes("up to 500 a run") && RUN_CAP === 500, "its help says the rules' numbers");
   chk(/id="boss-type" href="\/ranked\/"[^>]*>Type to hurt the boss</.test(page), "Type to hurt the boss opens the ranked runs");
-  chk(!/\/group-boss\//.test(read("src/_data/navigation.js")), "no menu row: Compete's panel stays at its cap");
+  chk(!/\/group-boss\//.test(read("src/_data/navigation.js")), "no menu row: what a group does stays on its own rows inside Groups (release 76, M.4)");
   const gp = read("src/assets/js/pages/groups-page.js");
   chk(/if \("boss" in g\)/.test(gp) && /a\.href = `\/group-boss\/\?group=\$\{encodeURIComponent\(g\.id\)\}`;/.test(gp), "each group on Groups has a Boss row to its boss, when the service sends one");
   chk(/"groups-boss": \(\) => import\("\.\/pages\/you-boot\.js" \+ _v\)/.test(read("src/assets/js/main.js")) && /data-you-page="groups-boss"/.test(read("src/assets/js/pages/you-boot.js")), "the page is wired");

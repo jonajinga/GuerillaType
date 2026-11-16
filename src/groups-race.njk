@@ -6,7 +6,6 @@
   pageSlug: "groups-race",
   noindex: true,
   eleventyExcludeFromCollections: true,
-  hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/groups/race/" : false),
@@ -14,8 +13,10 @@
 }
 ---
 {#- A group race (release 41e; plans/boards.md, "Release 41e, a group
-    race"): under Compete, beside Groups, and in Compete's panel and
-    page only for someone in a group. One group of rows for each group
+    race"). Reached from each group's Group race row on Groups since
+    release 76 (M.4), so it is an item of Groups and has the one link
+    back to it, the breadcrumb (partials/nav/breadcrumbs.njk), as
+    Reading together has; it has no menu row. One group of rows for each group
     you are in: its race, open or the latest, with each member's speed
     once you may see it, fastest first; Type the race while it is open
     and you have not typed it; and, for the group's maker when no race
@@ -26,7 +27,14 @@
     pages/group-race-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-race">
-  {{ you.title("Group race", "Compete", "/menu/compete/", "race-help", "How a group race works") }}
+  <header class="page-title">
+    <h1 class="page-title__heading" id="you-title" tabindex="-1">Group race</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#accounts-leaderboards-and-public-profiles" aria-label="How a group race works" aria-haspopup="dialog" data-opens="race-help">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+  <p id="account-status" class="you-notice" role="status" hidden></p>
 
   {{ you.signedOut("A group race is between accounts, so the site knows who typed what.") }}
 

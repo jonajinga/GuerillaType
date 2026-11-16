@@ -32,6 +32,9 @@
    groups the answer holds is kept for the Group race row
    (social/in-group.js).
 
+   Every group has a Group race row (release 76, M.4: Group race left
+   Compete's menu for each group's own rows), a link to its part of the
+   Group race page, /groups/race/.
    Every group has Reading together (release 66), a link to its part of
    the Reading together page, /groups/reading/, where its maker picks a
    book and the members see one another's chapter.
@@ -269,6 +272,19 @@ export function mountGroups() {
     ra.append(rl);
     reading.append(ra);
     ul.append(reading);
+    /* Group race (release 41e): its row moved here from Compete's menu
+       in release 76 (M.4), to the group's part of the Group race page. */
+    const raceRow = document.createElement("li");
+    const rc = document.createElement("a");
+    rc.className = "glist__row";
+    rc.href = `/groups/race/#race-${encodeURIComponent(g.id)}-h`;
+    rc.dataset.groupAction = "race-page";
+    const rcl = document.createElement("span");
+    rcl.className = "glist__label";
+    rcl.textContent = "Group race";
+    rc.append(rcl, chevron());
+    raceRow.append(rc);
+    ul.append(raceRow);
     /* The group league (release 67): whether the group is in it, to the
        Group league page, where its maker turns it on. An account service
        from before release 67 sends no `league`, and there is no row. */

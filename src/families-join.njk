@@ -6,7 +6,6 @@
   pageSlug: "families-join",
   noindex: true,
   eleventyExcludeFromCollections: true,
-  hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/families/join/" : false),
@@ -25,7 +24,7 @@
     by pages/family-join-page.js; nothing here asks anyone to sign in. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-you-page="families-join">
-  {{ you.title("Join a family", "Families", "/families/", "fjoin-help", "How joining a family works") }}
+  {{ you.itemTitle("Join a family", "fjoin-help", "How joining a family works") }}
 
   <p class="you-notice family-told" id="fjoin-told">The person who made this family will see your minutes typed this week, your speed and accuracy, and whether you met the family's goal. Nothing you type. You can leave at any time.</p>
 

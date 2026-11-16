@@ -21,8 +21,9 @@
         otherwise (70.6 A); it takes its work, keys, names and summaries
         from the class's module; nothing sends a notice; migration 0042
         only adds.
-     C. The site: the three pages are built only with accounts; no menu
-        row; Groups has a Families row; the work sheet is one partial and
+     C. The site: the three pages are built only with accounts; a row in
+        Compete's Together group after Classes, and the family pages go
+        back by the breadcrumb; the work sheet is one partial and
         one script, shared with a class; the card on Practice is the
         class's, for both; the notice comes before the code (70.3 A);
         the privacy page, the guide and 70's entry, as pinned here.
@@ -134,8 +135,9 @@ console.log("\n## C. The site");
   for (const [f, url] of [["src/families.njk", "/families/"], ["src/families-family.njk", "/families/family/"], ["src/families-join.njk", "/families/join/"]]) {
     chk(read(f).includes(`permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "${url}" : false)`), `${url} is built only with accounts`);
   }
-  chk(!read("src/_data/navigation.js").includes("/families/"), "no menu row names it yet: the menu laid out again (release 76) adds it");
-  chk(/<a class="glist__row" href="\/families\/" id="groups-families">/.test(read("src/groups.njk")), "Groups has a Families row");
+  chk(/\{ label: "Classes", href: "\/classes\/"[^\n]*\n\s*\{ label: "Families", href: "\/families\/"/.test(read("src/_data/navigation.js")), "a Families row in Compete's Together group, after Classes (release 76, 70.6 A)");
+  chk(!read("src/groups.njk").includes('id="groups-families"'), "Groups has no row of its own to Families: the menu has it");
+  chk(["src/families-family.njk", "src/families-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a family and joining one go back to Families by the breadcrumb");
   const cls = read("src/classes-class.njk"), fam = read("src/families-family.njk");
   chk(/\{\{ work\.workSheet\("each pupil's"\) \}\}/.test(cls) && /\{\{ work\.workSheet\("each member's"\) \}\}/.test(fam) && !/id="work-kind"/.test(cls + fam), "the Set work sheet is one partial, shared with a class");
   const cp = read("src/assets/js/pages/classes-page.js"), fp = read("src/assets/js/pages/families-page.js");
@@ -395,7 +397,7 @@ if (B && built) {
         return null;
       }, { url: "/groups/" });
       await p.waitForTimeout(600);
-      chk((await p.getAttribute("#groups-families", "href")) === "/families/" && await p.isVisible("#groups-families"), "Groups has a row to Families");
+      chk(await p.locator("#groups-families").count() === 0, "Groups draws no row to Families: the menu has it");
       await ctx.close();
     }
     {

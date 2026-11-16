@@ -49,26 +49,9 @@
     </div>
   </div>
 
-  {#- Beside Groups (release 75, S.7 A): Classes, for a teacher, and
-      for a pupil, who needs no account to join one, so the row shows
-      signed out too. A row in Compete's menu comes with the menu laid
-      out again (release 76). -#}
-  <div class="glist" id="groups-beside">
-    <div class="glist__group">
-      <div class="glist__rows">
-        <a class="glist__row" href="/classes/" id="groups-classes">
-          <span class="glist__label">Classes</span>
-          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-        </a>
-        {#- Family groups (release 70), beside Classes: a child joins with
-            no account, so this row shows signed out too. -#}
-        <a class="glist__row" href="/families/" id="groups-families">
-          <span class="glist__label">Families</span>
-          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-        </a>
-      </div>
-    </div>
-  </div>
+  {#- Classes (release 75) and Families (release 70, S.7 A) sit beside
+      Groups in Compete's Together group of the menu (release 76), so
+      Groups has no row to them. -#}
 
   {#- Invite: the maker's friends, one row each. One dialog for every
       group: the script writes which one it is for as it opens. -#}
