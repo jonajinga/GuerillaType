@@ -108,6 +108,74 @@ export function cleanLabels(v) {
   return out.length <= MAX_LABELS ? out : null;
 }
 
+/* The owner's priorities (release 50; plans/board.md, release 50, and
+   plans/boards.md, "Release 50"). A rough size and private notes are the
+   owner's alone: they live in their own table and only the desk reads
+   them. A rough estimate is public once set: the month the post is
+   expected by, "YYYY-MM", chosen on the desk as this month or the end of
+   this quarter, and put in words each time a page opens (50.4 A). Once
+   its month has passed it stops showing, and the desk marks the post for
+   a new one (50.5 A). Nor does it show on a post that is Live or Not
+   planned. */
+export const SIZES = Object.freeze({ small: "Small", medium: "Medium", large: "Large" });
+export const NOTES_MAX = 4000;
+export const ESTIMATE_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+const pad2 = (n) => String(n).padStart(2, "0");
+/* "2026-11": the month of `now`, local in a browser, UTC on the service. */
+export function monthKey(now = new Date(), utc = false) {
+  return utc ? `${now.getUTCFullYear()}-${pad2(now.getUTCMonth() + 1)}` : `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+}
+/* The month an estimate names: "month" is this month, "quarter" the
+   quarter's last month (March, June, September or December). */
+export function estimateFor(choice, now = new Date()) {
+  if (choice === "month") return monthKey(now);
+  if (choice === "quarter") return `${now.getFullYear()}-${pad2(Math.ceil((now.getMonth() + 1) / 3) * 3)}`;
+  return null;
+}
+export const estimatePassed = (estimate, now = new Date(), utc = false) =>
+  ESTIMATE_RE.test(estimate || "") && estimate < monthKey(now, utc);
+/* Is the estimate one to show: set, not passed, on a post still to come? */
+export const estimateShown = (estimate, status, now = new Date(), utc = false) =>
+  ESTIMATE_RE.test(estimate || "") && !estimatePassed(estimate, now, utc) && !VOTES_CLOSED.includes(status);
+/* "Expected this month." or "Expected by the end of December.", or ""
+   when there is none to show. */
+export function estimateLine(p, now = new Date()) {
+  if (!p || !estimateShown(p.estimate, p.status, now)) return "";
+  if (p.estimate === monthKey(now)) return "Expected this month.";
+  const [y, m] = p.estimate.split("-").map(Number);
+  const name = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  return `Expected by the end of ${name}${y !== now.getFullYear() ? ` ${y}` : ""}.`;
+}
+
+/* Similar posts while someone writes (release 50; 50.2 A): the contact
+   page carries the build's copy of the published posts, cut to what the
+   match needs, and matches in the browser, so nothing typed leaves it
+   before Send. Up to five, best first; only posts in the copy, which
+   holds only published posts. */
+export const SIMILAR_MAX = 5;
+export const similarIndex = (posts) => cleanPublicPosts(posts).map((p) => ({
+  n: p.n, title: p.title, summary: p.summary.slice(0, 300), status: p.status,
+}));
+const SIMILAR_STOP = new Set(("a an and are as at be by can do does for from has have how i if in is it its me my no not of on or so " +
+  "than that the their them then there this to too was what when where which who why will with would you your").split(" "));
+/* Words of three letters or more, without the common ones, and without
+   a plural's last s, so "words" finds "word". */
+export const similarWords = (s) => (String(s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+  .filter((w) => w.length > 2 && !SIMILAR_STOP.has(w))
+  .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w));
+export function similarPosts(text, index, max = SIMILAR_MAX) {
+  const asked = [...new Set(similarWords(text))];
+  if (!asked.length || !Array.isArray(index)) return [];
+  const hit = (w) => asked.some((a) => a === w || (a.length > 4 && w.length > 4 && a.slice(0, 5) === w.slice(0, 5)));
+  const hits = (s) => new Set(similarWords(s).filter(hit)).size;
+  return index
+    .map((p) => ({ p, score: 2 * hits(p.title) + hits(p.summary) }))
+    .filter((x) => x.score >= 2)
+    .sort((a, b) => b.score - a.score || b.p.n - a.p.n)
+    .slice(0, max)
+    .map((x) => x.p);
+}
+
 /* Posts as the public answer gives them (GET /board), kept to the
    fields anyone may read, each checked against its list: what the
    build's copy (src/_data/boardPosts.js) and the board's pages accept.
@@ -129,6 +197,8 @@ export function cleanPublicPost(p) {
     changelog: p.status === "live" && typeof p.changelog === "string" && CHANGELOG_RE.test(p.changelog) ? p.changelog : null,
     at: p.at,
     updated: str(p.updated) || p.at,
+    /* Release 50: the month a post is expected by, when the owner set one. */
+    estimate: typeof p.estimate === "string" && ESTIMATE_RE.test(p.estimate) ? p.estimate : null,
     /* Release 48: null under 10, and null from a service older than votes. */
     votes: count(p.votes),
     asks: count(p.asks),

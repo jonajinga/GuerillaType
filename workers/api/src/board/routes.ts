@@ -5,6 +5,7 @@ import { cacheHeaders, limitClient, readJsonObject } from "../social/common.js";
 import { deskRow, isSecurityRow, parseFields, requireOwner } from "../messages/routes.js";
 import {
   BOARDS, STATUSES, TITLE_MAX, SUMMARY_MAX, RESPONSE_MAX, UPDATE_MAX, CHANGELOG_RE,
+  SIZES, NOTES_MAX, ESTIMATE_RE, estimatePassed, estimateShown,
   boardAllowed, cleanLabels, cleanText,
 } from "../../../../src/assets/js/board/fields.js";
 import { countsFor, deskExtras, mergedInto, notify, shown } from "./votes.js";
@@ -30,7 +31,10 @@ import { countsFor, deskExtras, mergedInto, notify, shown } from "./votes.js";
    - the board, the status and the labels come from the fixed lists;
      Not planned always comes with a reason (the response), and Live
      names its What's new entry;
-   - nothing is public until the owner publishes it.
+   - nothing is public until the owner publishes it;
+   - the owner's size and private notes (release 50) never leave the
+     desk's routes; his rough estimate is public only while its month is
+     to come, and never on a post that is Live or Not planned.
 
    GET /board and GET /board/:n are public, carry no cookie and nothing
    about the visitor, and are what the board's pages and the build's copy
@@ -44,7 +48,9 @@ type PostRow = {
   id: number; board: string; title: string; summary: string; status: string; labels: string;
   response: string | null; response_at: string | null; changelog: string | null; from_sender: number;
   message_id: string | null; user_id: string | null; created_at: string; updated_at: string;
+  estimate?: string | null;
 };
+type PrivateRow = { post_id: number; size: string | null; notes: string | null; at: string };
 type UpdateRow = { id: string; post_id: number; status: string | null; body: string | null; at: string };
 
 const noPost = () => new HttpError(404, "no_post", "That post is not on the board. It may have been taken down.");
@@ -69,6 +75,10 @@ function publicPost(row: PostRow, updates: UpdateRow[], counts?: { votes: number
     response: row.response,
     responseAt: row.response_at,
     changelog: row.status === "live" ? row.changelog : null,
+    /* Release 50: the owner's rough estimate, only while it is to come
+       (50.5 A). The size and the notes are never here: they live in a
+       table of their own, which only the desk reads. */
+    estimate: estimateShown(row.estimate, row.status, new Date(), true) ? row.estimate : null,
     at: row.created_at,
     updated: row.updated_at,
     updates: updates.map((u) => ({ at: u.at, status: u.status, body: u.body })),
@@ -167,8 +177,19 @@ async function deskPost(env: Env, row: PostRow) {
     const m = await env.DB.prepare(`SELECT id, ref FROM messages WHERE id = ?`).bind(row.message_id).first<{ id: string; ref: string }>();
     if (m) message = { id: m.id, ref: m.ref };
   }
-  /* The owner sees the exact counts and the asks (release 48). */
-  return { ...publicPost(row, ups), changelog: row.changelog, message, fromSender: !!row.from_sender, ...(await deskExtras(env, row.id)) };
+  /* The owner sees the exact counts and the asks (release 48), and his
+     own size, notes and estimate as set, even one whose month has passed
+     (release 50). */
+  return {
+    ...publicPost(row, ups), changelog: row.changelog, message, fromSender: !!row.from_sender, ...(await deskExtras(env, row.id)),
+    plan: await planOf(env, row),
+  };
+}
+
+async function planOf(env: Env, row: PostRow) {
+  const p = await env.DB.prepare(`SELECT * FROM board_private WHERE post_id = ?`).bind(row.id).first<PrivateRow>();
+  const estimate = row.estimate && ESTIMATE_RE.test(row.estimate) ? row.estimate : null;
+  return { size: p?.size ?? null, notes: p?.notes ?? "", estimate, estimatePassed: estimatePassed(estimate, new Date(), true) };
 }
 
 /* GET /desk/board -> { posts }: every post, newest first, with the
@@ -178,10 +199,28 @@ export async function deskList(request: Request, env: Env, ctx: ExecutionContext
   const r = await env.DB.prepare(
     `SELECT p.*, m.ref AS ref FROM board_posts p LEFT JOIN messages m ON m.id = p.message_id ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
   ).bind(MAX_POSTS).all<PostRow & { ref: string | null }>();
+  const rows = r.results ?? [];
+  /* The owner's priorities (release 50): the exact counts, his size and
+     his estimate, so the desk can sort by votes, asks, age and size, and
+     mark a post whose estimate has passed (50.5 A). Never the notes. */
+  const ids = rows.map((p) => p.id);
+  const counts = await countsFor(env, ids);
+  const sizes = new Map<number, string | null>();
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const s = await env.DB.prepare(`SELECT post_id, size FROM board_private WHERE post_id IN (${part.map(() => "?").join(",")})`)
+      .bind(...part).all<{ post_id: number; size: string | null }>();
+    for (const x of s.results ?? []) sizes.set(x.post_id, x.size);
+  }
+  const now = new Date();
   return json({
-    posts: (r.results ?? []).map((p) => ({
+    posts: rows.map((p) => ({
       n: p.id, board: p.board, title: p.title, status: p.status, labels: labelsOf(p), at: p.created_at, updated: p.updated_at,
       message: p.message_id && p.ref ? { id: p.message_id, ref: p.ref } : null,
+      votes: counts.get(p.id)?.votes ?? 0, asks: counts.get(p.id)?.asks ?? 0,
+      size: sizes.get(p.id) ?? null,
+      estimate: p.estimate && ESTIMATE_RE.test(p.estimate) ? p.estimate : null,
+      estimatePassed: estimatePassed(p.estimate, now, true) && p.status !== "live" && p.status !== "not_planned",
     })),
   }, request, env);
 }
@@ -277,6 +316,41 @@ export async function deskUpdate(request: Request, env: Env, ctx: ExecutionConte
     env.DB.prepare(`UPDATE board_posts SET updated_at = ? WHERE id = ?`).bind(at, row.id),
   ]);
   await notify(env, { id: row.id, title: row.title }, owner, { update: true });
+  return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
+}
+
+/* PUT /desk/board/:n/plan { size, notes, estimate } -> { post }: the
+   owner's priorities for a post (release 50). The size (small, medium,
+   large or null) and the notes are private; the estimate ("YYYY-MM" or
+   null) shows on the board and the roadmap while its month is to come.
+   Nothing here notifies anyone. */
+export async function deskPlan(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await requireOwner(request, env, ctx);
+  const row = await postRow(env, n);
+  const body = await readJsonObject(request, 16 * 1024, "Those notes are too long.");
+  const bad = (m: string) => new HttpError(400, "bad_plan", m);
+  const size = body.size === null || body.size === undefined || body.size === "" ? null : body.size;
+  if (size !== null && !has(SIZES, size)) throw bad("Choose a size: small, medium or large.");
+  let notes: string | null = null;
+  if (typeof body.notes === "string" && body.notes.trim()) {
+    notes = cleanText(body.notes, NOTES_MAX);
+    if (!notes) throw bad(`Notes can be at most ${NOTES_MAX.toLocaleString("en-US")} characters.`);
+  } else if (body.notes !== undefined && body.notes !== null && typeof body.notes !== "string") {
+    throw bad("Notes are words.");
+  }
+  const estimate = body.estimate === null || body.estimate === undefined || body.estimate === "" ? null : body.estimate;
+  if (estimate !== null && (typeof estimate !== "string" || !ESTIMATE_RE.test(estimate))) throw bad("Choose an estimate: this month or this quarter.");
+  const at = nowIso();
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE board_posts SET estimate = ? WHERE id = ?`).bind(estimate, row.id),
+    size === null && notes === null
+      ? env.DB.prepare(`DELETE FROM board_private WHERE post_id = ?`).bind(row.id)
+      : env.DB.prepare(
+        `INSERT INTO board_private (post_id, size, notes, at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(post_id) DO UPDATE SET size = excluded.size, notes = excluded.notes, at = excluded.at`,
+      ).bind(row.id, size, notes, at),
+  ]);
   return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
 }
 

@@ -41,11 +41,24 @@ pageSlug: contact
       <span>You may publish this on the board as I wrote it. A post never shows who sent it.</span>
     </label>
 {% endmacro %}
+{#- Similar posts while writing (release 50; plans/boards.md, 50.1 to
+    50.3 A): on the same five topics, up to five published posts like
+    the words typed so far, each opening its post, with Vote in the
+    build with accounts. pages/contact-boot.js matches in the browser
+    against the build's copy of the board (c-board-index), so nothing
+    typed leaves before Send; opening a post keeps the draft. -#}
+{% macro similarBox() %}
+    <div class="contact__faq contact__similar" data-similar hidden>
+      <p class="contact__faq-title">These posts may already ask for it:</p>
+      <ul class="contact__similar-list" data-similar-list></ul>
+      <p class="contact__similar-state" role="status" data-similar-state></p>
+    </div>
+{% endmacro %}
 <header class="page-title contact__head">
   <h1 class="page-title__heading" id="contact-title" tabindex="-1">Get in touch</h1>
 </header>
 
-<form id="contact-form" class="contact" action="{{ web3forms.endpoint }}" method="POST" novalidate data-messages-api="{{ site.accounts.api }}"{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
+<form id="contact-form" class="contact" action="{{ web3forms.endpoint }}" method="POST" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
   <input type="hidden" name="access_key" value="{{ web3forms.accessKey }}">
   <input type="hidden" name="subject" value="[GuerillaType] Message" data-subject>
   <input type="hidden" name="from_name" value="guerillatype.com">
@@ -89,6 +102,7 @@ pageSlug: contact
       <label for="c-problem">What happened?</label>
       <textarea id="c-problem" name="what_happened" rows="5" maxlength="4000" data-required></textarea>
     </div>
+    {{ similarBox() }}
     <div class="field">
       <label for="c-expected">What did you expect? <span class="field__opt">Optional</span></label>
       <textarea id="c-expected" name="what_expected" rows="3" maxlength="2000"></textarea>
@@ -118,6 +132,7 @@ pageSlug: contact
       <label for="c-idea">Your idea</label>
       <textarea id="c-idea" name="idea" rows="5" maxlength="4000" data-required></textarea>
     </div>
+    {{ similarBox() }}
     <div class="field">
       <label for="c-idea-why">How would it help you? <span class="field__opt">Optional</span></label>
       <textarea id="c-idea-why" name="why_it_helps" rows="3" maxlength="2000"></textarea>
@@ -136,6 +151,7 @@ pageSlug: contact
       <label for="c-test-feedback">Your feedback</label>
       <textarea id="c-test-feedback" name="feedback" rows="5" maxlength="4000" data-required></textarea>
     </div>
+    {{ similarBox() }}
     {{ boardCheck() }}
   </fieldset>
 
@@ -224,6 +240,7 @@ pageSlug: contact
       <div class="field"><label for="c-drill-words">Its words or sequences</label><textarea id="c-drill-words" name="drill_words" rows="8" maxlength="4000" data-required></textarea></div>
       <div class="field"><label for="c-drill-why">What it trains</label><textarea id="c-drill-why" name="why_it_matters" rows="3" maxlength="500" data-required></textarea></div>
     </div>
+    {{ similarBox() }}
 
     <label class="contact__check" data-kind-check="quote poem parable story book play">
       <input type="checkbox" name="public_domain" value="yes" data-required>
@@ -237,6 +254,7 @@ pageSlug: contact
     <legend class="visually-hidden">Suggest a game</legend>
     <div class="field"><label for="c-game-name">A name for the game</label><input type="text" id="c-game-name" name="game_name" maxlength="80" data-required></div>
     <div class="field"><label for="c-game-how">How does it play?</label><textarea id="c-game-how" name="how_it_plays" rows="5" maxlength="2000" data-required></textarea></div>
+    {{ similarBox() }}
     <div class="field"><label for="c-game-fun">Why would it be fun? <span class="field__opt">Optional</span></label><textarea id="c-game-fun" name="why_fun" rows="3" maxlength="800"></textarea></div>
     <div class="field"><label for="c-game-habit">What typing habit would it build? <span class="field__opt">Optional</span></label><textarea id="c-game-habit" name="typing_habit" rows="3" maxlength="600"></textarea></div>
     {{ boardCheck() }}
@@ -277,6 +295,7 @@ pageSlug: contact
       <ul class="contact__faq-list" id="c-faq-list"></ul>
     </div>
     <script type="application/json" id="c-faq-index">{{ faqIndex | dump | safe }}</script>
+    <script type="application/json" id="c-board-index">{{ boardPosts.posts | boardSimilarIndex | safe }}</script>
   </fieldset>
 
   {# ---- Something else ---- #}

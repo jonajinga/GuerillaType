@@ -87,3 +87,13 @@
 .contact__faq{padding:var(--space-3) var(--space-4);background:var(--bg-0);border-radius:var(--radius-sm)}
 .contact__faq-title{margin:0 0 .35rem;font-size:var(--fs-200);color:var(--fg-2)}
 .contact__faq-list{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+/* An idea or a problem: published posts like it (release 50), each a
+   44 px row that opens the post, with Vote beside it when it can be. */
+.contact__similar-list{margin:0;padding:0;list-style:none;display:grid;gap:.25rem}
+.contact__similar-row{display:flex;align-items:center;gap:var(--space-2)}
+.contact__similar-link{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;color:var(--fg-1);text-decoration:none}
+.contact__similar-link:hover>span:first-child{text-decoration:underline}
+.contact__similar-sub{font-size:var(--fs-200);color:var(--fg-2)}
+.contact__similar-vote{flex:none;min-height:44px}
+.contact__similar-state:empty{display:none}
+.contact__similar-state{margin:.35rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}

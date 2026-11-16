@@ -4,7 +4,7 @@
    again from the account service's latest. Everything a post holds is
    set as text. */
 
-import { BOARDS, STATUSES, STATUS_ORDER, subLine, countLine } from "./fields.js";
+import { BOARDS, STATUSES, STATUS_ORDER, subLine, countLine, estimateLine } from "./fields.js";
 import { icon } from "../util/icons.js";
 
 /* The labels' names and What's new's entries, from the page (the build
@@ -65,6 +65,12 @@ export function drawPost(p, names, entries) {
   tags.textContent = "";
   for (const t of [STATUSES[p.status], BOARDS[p.board], ...(p.labels || []).map((id) => names[id] || id)]) {
     if (t) { tags.append(el("span", "board-tag", t)); tags.append(" "); }
+  }
+  /* The owner's rough estimate (release 50), only while it is to come. */
+  const est = $("board-post-estimate");
+  if (est) {
+    est.textContent = estimateLine(p);
+    est.hidden = !est.textContent;
   }
   /* Votes and asks (release 48), each only from 10. */
   const counts = $("board-post-counts");

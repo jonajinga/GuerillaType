@@ -30,7 +30,12 @@
     privacy, which is then never published. Board (#board) lists every
     post; a post (#post=<n>) is edited in place, with its status,
     labels, response and dated updates, and Write a post (#new) makes
-    one of my own. -#}
+    one of my own.
+
+    My priorities (release 50; plans/boards.md, "Release 50"): Board
+    sorts by votes, asks, age and my rough size, and marks a post whose
+    estimate has passed; a post carries its estimate, its size and my
+    private notes, which never leave the desk. -#}
 <div class="you-page desk-page" data-desk data-messages-api="{{ site.accounts.api }}">
   <header class="page-title">
     <a class="page-title__back" id="desk-back" href="#" hidden>{% inlineSvg "chevron-left" %}<span>Desk</span></a>
@@ -96,6 +101,20 @@
       <a class="btn btn--primary" id="desk-board-new" href="#new">Write a post</a>
       <a class="btn" href="/board/">Open the board</a>
     </div>
+    {#- My priorities (release 50; plans/boards.md, "Release 50"): the
+        posts by votes, asks, age or my rough size, and a mark on a post
+        whose estimate has passed (50.5 A). Shown only when the account
+        service sends the counts, so an older one shows none. -#}
+    <div class="field desk-sort" id="desk-board-sort-row" hidden>
+      <label for="desk-board-sort">Sort by</label>
+      <select id="desk-board-sort">
+        <option value="new">Newest</option>
+        <option value="votes">Votes</option>
+        <option value="asks">Asks</option>
+        <option value="age">Age, oldest first</option>
+        <option value="size">Size, smallest first</option>
+      </select>
+    </div>
     <div class="glist">
       <div class="glist__group">
         <ul class="glist__rows" id="desk-board-list" aria-labelledby="desk-title"></ul>
@@ -159,6 +178,29 @@
     {#- Votes, followers, the messages asking for it, and Merge (release
         48; plans/boards.md, 48.4 A and 48.5 A). Shown only when the
         account service sends the counts, so an older one shows none. -#}
+    {#- My priorities for the post (release 50): an estimate, which shows
+        on the board and the roadmap while its month is to come, and a
+        size and notes that only I see. Shown only when the account
+        service sends them. -#}
+    <form class="desk-update" id="desk-plan-form" novalidate hidden>
+      <p class="desk-line" id="desk-plan-due" hidden>The estimate has passed. Choose a new one, or none.</p>
+      <div class="field">
+        <label for="desk-plan-estimate">Estimate <span class="field__opt">Shows on the board and the roadmap.</span></label>
+        <select id="desk-plan-estimate"></select>
+      </div>
+      <div class="field">
+        <label for="desk-plan-size">Size <span class="field__opt">Only you see it.</span></label>
+        <select id="desk-plan-size">
+          <option value="">No size yet</option>
+          {%- for id, name in boardLists.sizes %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="desk-plan-notes">Private notes <span class="field__opt">Only you see them.</span></label>
+        <textarea id="desk-plan-notes" rows="4" maxlength="4000"></textarea>
+      </div>
+      <button type="submit" class="btn">Save the priorities</button>
+    </form>
     <div class="desk-people" id="desk-post-people" hidden>
       <p class="desk-line" id="desk-post-tally"></p>
       <ul class="desk-asks" id="desk-post-asks"></ul>

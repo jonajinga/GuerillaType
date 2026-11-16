@@ -54,6 +54,8 @@
 .desk-labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:0 var(--space-3)}
 .desk-post-form .btn,.desk-update .btn{justify-self:start;min-width:9rem;min-height:var(--tap-target)}
 .desk-update{display:grid;gap:var(--space-3)}
+.desk-update[hidden],.desk-sort[hidden]{display:none}
+.desk-sort{margin:0 0 var(--space-3)}
 /* A post's votes, followers and asks, and Merge (release 48). */
 .desk-people{display:grid;gap:var(--space-3)}
 .desk-people [hidden]{display:none}
