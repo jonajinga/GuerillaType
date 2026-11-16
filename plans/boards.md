@@ -876,3 +876,7 @@ Under the owner's rule, to what 55's own content measures, accounts on: the Week
 ### Release 63 at its merge (16 November 2026): no menu row
 
 Compete's panel holds 8 rows, its most under the quiet standard, once Weekly leagues (55) is in it, so Weekly hour has no row in the menu. Signed in, Compete's page draws one group of its own after the list, "This week's hour", with one row to /weekly-hour/ and its countdown from the clock alone (lb/hour-row.js), as Your rival is drawn (60). The guide's Weekly hour section links the page for everyone. The owner may prefer another order of Compete's rows; that belongs with "leaderboards easy to browse" in TODO.md.
+
+## Calm raises for release 63 (16 November 2026)
+
+Under the owner's rule, to what 63's own content measures, accounts on: the guide's Weekly hour section (116.4 to 116.7 screens at 390, 91.5 to 91.8 at 1440) and 63's entry on What's new (40 to 40.4 and 27.6 to 27.9). /weekly-hour/ gets its ceilings from its first measure. Compete's page is unchanged signed out, since the hour's group is drawn only signed in; the privacy page stayed under its ceiling.
