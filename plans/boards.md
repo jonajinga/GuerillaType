@@ -512,3 +512,7 @@ Under the owner's rule, to what 46's own content measures: Messages under You (t
 ## Calm raises for releases 51 and 52 (16 November 2026)
 
 Under the owner's rule, accounts on: the guide's paragraphs on the typical typist and on personal bests counted across the site, and the two entries on What's new, raised to what they measure. Nothing else moved.
+
+## Calm raises for releases 53 and 56 (16 November 2026)
+
+Under the owner's rule, accounts on: the guide's paragraphs on words everyone misses and the Daily's picture, and the two entries on What's new, raised to what they measure. Nothing else moved.
