@@ -7,7 +7,8 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
-import { sendRecord } from "../engine/site-totals.js";
+import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
@@ -384,6 +385,9 @@ import { noteStarted } from "../pins.js";
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
 import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTestLink } from "./test-link.js";
+/* Suggest to a friend in the test's More (release 57): the test as an
+   item a friend's inbox can hold (social/suggest-item.js). */
+import { cleanItem as cleanSuggestItem } from "../social/suggest-item.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -2162,6 +2166,23 @@ async function buildText() {
        symbol, a code list's part, your keys): its text is made now, from
        its id and the list it names. */
     const recipe = drillRecipe(state.drillId);
+    /* Words everyone misses (release 53; engine/missed-words.js): this
+       week's 20 words of the language of the person's word list, from
+       the account service. Without them (no service, no answer, too few
+       words yet) the drill says so and types the list's common words. */
+    if (recipe && recipe.family === "everyone") {
+      const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      const lang = personLanguage(getActive() && getActive().settings);
+      const got = lang ? await everyoneWords(lang) : null;
+      /* The word filter in that language, here as well as at the
+         service. */
+      const blocked = got ? await lettersBlocked(lang) : null;
+      const words = got ? got.words.filter((w) => !blocked(w)) : [];
+      if (words.length) return generatedDrillText(state.drillId, { words });
+      state._drillNote = "The words everyone misses did not load, so this drill types common words instead. Try it again later.";
+      toast(state._drillNote);
+      return generatedDrillText(state.drillId, { words: (await drillWords(lay)).slice(0, 200) });
+    }
     if (recipe && recipe.family !== "places") {
       const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
       let words = [];
@@ -2965,6 +2986,23 @@ function startEngine(target) {
     if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
     else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
+    /* The typical typist (release 51; engine/site-totals.js): on one of
+       the site's own texts, the ghost races the middle speed of everyone
+       who typed it, once the account service has it from ten runs or
+       more. It comes when the answer does, and runs from the time the
+       test began, as any pace cursor does; with no answer, no service
+       (a build without accounts), or any other text, there is none. */
+    const typicalKey = !trainPace && !paceCaret && pacePrefs.paceCaret === "typical" && engine.renderer ? siteText() : null;
+    if (typicalKey) {
+      const eng = engine;
+      const shape = cursorLook(pacePrefs, paceProfile.settings).pace;
+      typicalSpeed(typicalKey).then((wpm) => {
+        if (!wpm || engine !== eng || eng.finished || paceCaret) return;
+        paceCaret = new PaceCaret(eng, wpm, shape);
+        paceCaret.typical = typicalKey;
+        window.__ttPaceCaret = paceCaret;
+      }).catch(() => {});
+    }
   }
   /* What else depends on the runs recorded so far, read fresh for the
      same reason: the recent average, the speed bar's scale, and the
@@ -3315,14 +3353,6 @@ function handleFinish(result) {
     stopped,
   });
   if (stopped) Analytics.sessionStopped({ mode: state.mode, wpm, acc });
-  /* Site totals (engine/site-totals.js): an anonymous record, without
-     credentials, unless Count my visits is off or the browser asks not
-     to be tracked. A run flagged as faster than a person types is not
-     counted, as it counts toward nothing else. */
-  if (!result.suspect) {
-    sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy });
-  }
   // Bucketed distribution events feeding /community-stats/. Wrapped
   // in try/catch + Analytics.custom fallback so a stale cached
   // analytics.js (without these named helpers) can't crash the
@@ -3633,6 +3663,27 @@ function handleFinish(result) {
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
+  /* Site totals (engine/site-totals.js): an anonymous record, without
+     credentials, unless Count my visits is off or the browser asks not
+     to be tracked. A run flagged as faster than a person types is not
+     counted, as it counts toward nothing else. A run of one of the
+     site's own texts, typed from its start to its end with no
+     modifiers, names the text, for its typical typist (release 51); a
+     run that set a personal best says so, and nothing more, for the
+     day's count (release 52); a finished timed or word test on one of
+     the site's frequency lists names the one word of the list it
+     mistyped most, for the words everyone misses (release 53,
+     runMissed below). Sent here, once the recorder has said
+     whether it was a best; `_pbCounted` tells the card the flag went. */
+  result._pbCounted = false;
+  if (!result.suspect) {
+    const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
+    const pb = !stopped && !!result._meta.newBest;
+    const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
+      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
+      text: whole ? siteText() : null, pb });
+    result._pbCounted = sent && pb;
+  }
   /* The run's id, for the tag chips on its card (marks-ui.js): a tag is
      filed against the session the recorder just wrote. */
   result._sessionId = rec.saved === false ? null : (sessionId || null);
@@ -4570,6 +4621,32 @@ function nextBookUrl() {
   /* (bookHome is the article in the reader for a Wikipedia article.) */
 }
 
+/* The site text on screen, as the site totals name it (release 51;
+   engine/site-totals.js, siteTextKey): a quote, poem, parable or idiom
+   of the site's own, typed in its own mode. Null for anything else,
+   a person's own texts above all (a quote saved to My texts keeps its
+   id, but is typed as a text of one's own). */
+function siteText() {
+  const cm = state._customMeta;
+  return cm && cm.kind === state.mode ? siteTextKey(cm.kind, cm.sourceId) : null;
+}
+
+/* The word everyone misses this run adds to (release 53;
+   engine/missed-words.js): on a timed or word test drawn from one of the
+   site's frequency lists ("en-1k", "de-10k"), never your own lists, the
+   one word of that list the run mistyped most, as the list writes it.
+   A word the list does not hold (British spelling, a number, added
+   punctuation) is passed over. Null for any other run. */
+function runMissed(result) {
+  if (state.mode !== "time" && state.mode !== "words") return null;
+  const id = state.language;
+  if (!listLanguage(id) || isOwnList(id)) return null;
+  const list = wordlistCache[id];
+  if (!Array.isArray(list) || !list.length) return null;
+  const words = new Set(list);
+  return runMissedWord(result.target, result.erroredCursors, (w) => words.has(w));
+}
+
 /* The quote this run typed, when it typed one of the site's quotes (from
    quote mode, or a quote saved to My texts, which keeps its id), so its
    card can offer the favourite switch and the rating. */
@@ -5273,6 +5350,7 @@ function renderResults(r) {
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
+  paintNotAlone(r);
   paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
@@ -5572,6 +5650,27 @@ function paintPercentile(r) {
     .then((line) => {
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
       card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
+      layoutCard();
+    })
+    .catch(() => {});
+}
+
+/* "41 others set a personal best today", one line under the figures
+   after a new personal best, and only then (release 52; plans/boards.md;
+   engine/site-totals.js, othersLine). Only with accounts, and only once
+   the service answers with ten others or more; this run's own flag is
+   taken out when it was sent. Nothing else is asked, and without an
+   answer the card stays as it is. */
+function paintNotAlone(r) {
+  if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || !(r._meta && r._meta.newBest)) return;
+  if (resultsEl.dataset.glarses === "true") return;
+  const card = resultsEl._card;
+  if (!card) return;
+  pbToday()
+    .then((total) => {
+      const line = othersLine(total, !!r._pbCounted);
+      if (!line || resultsEl._card !== card || resultsEl.hidden) return;
+      card.metaHtml += `<p class="results__meta" id="tt-not-alone">${htmlEscape(line)}</p>`;
       layoutCard();
     })
     .catch(() => {});
@@ -6579,6 +6678,34 @@ if (sheet) {
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
 try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
 try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
+
+/* Suggest to a friend (release 57), in More, in a build with accounts
+   and signed in (the row is data-signed-in-only): a timed or a words
+   test of one of the site's 1,000-word lists, as it is set up. Anything
+   else (a lesson, a book, a ranked run, a duel, a text of your own, a
+   list of your own) hides the row. Read as More opens, never while
+   somebody types; main.js opens the sheet (social/suggest.js). */
+function suggestTest() {
+  if (duelParam || groupRaceParam || rankedParam || params.get("dictation") === "1" || params.get("endurance") === "1" || !plainTest()) return null;
+  const m = barMode();
+  if (m !== "time" && m !== "words") return null;
+  return cleanSuggestItem({ kind: "test", mode: m, n: Number(m === "time" ? state.duration : state.words), lang: state.language });
+}
+{
+  const row = document.getElementById("tt-suggest");
+  if (row) {
+    const sync = () => {
+      let t = null;
+      try { t = suggestTest(); } catch {}
+      row.hidden = !t;
+      if (t) row.dataset.suggestItem = JSON.stringify(t);
+      else delete row.dataset.suggestItem;
+    };
+    sync();
+    const more = document.getElementById("tt-more");
+    if (more) for (const ev of ["click", "keydown"]) more.addEventListener(ev, () => setTimeout(sync, 0));
+  }
+}
 
 /* ── More (decision 17) ────────────────────────────────────────────
    A menu button: Enter, Space or Down opens it on the first item, Up

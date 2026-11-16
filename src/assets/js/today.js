@@ -70,4 +70,22 @@ if (el) {
     } catch { /* each row keeps its kind's list */ }
   };
   load();
+
+  /* The hardest word of the day (release 53; engine/missed-words.js):
+     in the build with accounts only, once the account service answers
+     for the language of the person's word list. With no answer the row
+     stays hidden. */
+  const hardest = document.getElementById("today-hardest");
+  if (hardest && document.querySelector('meta[name="gt-api"]')) {
+    Promise.all([import("./engine/missed-words.js"), import("./profiles.js")])
+      .then(async ([m, profiles]) => {
+        const p = profiles.getActive() || {};
+        const line = m.hardestLine(await m.everyoneWords(m.personLanguage(p.settings)));
+        if (!line) return;
+        hardest.querySelector("[data-hardest-label]").textContent = line[0];
+        hardest.querySelector("[data-hardest-word]").textContent = line[1];
+        hardest.hidden = false;
+      })
+      .catch(() => {});
+  }
 }

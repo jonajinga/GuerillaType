@@ -135,7 +135,9 @@ if (B) {
     if (ACCOUNTS) {
       chk(sent.length === 1, "accounts on: a finished run sends one record", String(sent.length));
       const r = sent[0] ? JSON.parse(sent[0].body) : {};
-      chk(r.o === "done" && r.m === "words" && Object.keys(r).length === 9 && !sent[0].body.includes(t.split(" ")[0] + " "), "it is the run's record, with none of its words", sent[0] && sent[0].body);
+      /* A first test of its setup is a personal best, so the record may
+         carry release 52's flag, p: 1 (check-not-alone.mjs). */
+      chk(r.o === "done" && r.m === "words" && Object.keys(r).filter((k) => k !== "p").length === 9 && (r.p === undefined || r.p === 1) && !sent[0].body.includes(t.split(" ")[0] + " "), "it is the run's record, with none of its words", sent[0] && sent[0].body);
       chk(sent[0] && !sent[0].cookie, "no cookie goes with it");
       /* A restart in the middle of a run. */
       await p.goto(`${B}/practice/?mode=time&duration=30`, { waitUntil: "load" });

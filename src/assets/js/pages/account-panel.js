@@ -747,6 +747,9 @@ mounted.add(card);
     /* Send a phrase (release 39, F4) is for a friend too. */
     const phrase = fr.more.querySelector('[data-action="phrase"]');
     if (phrase) phrase.hidden = !mutual;
+    /* Suggest something (release 57, 57.4) is for a friend too. */
+    const suggest = fr.more.querySelector('[data-action="suggest"]');
+    if (suggest) suggest.hidden = !mutual;
     /* Study partner (release 39, F9) is for a friend too. */
     const partner = fr.more.querySelector('[data-action="partner"]');
     if (partner) partner.hidden = !mutual;
@@ -762,23 +765,55 @@ mounted.add(card);
     if (h) await block(h);
   });
 
-  /* Duel: the account service picks the text and asks the friend; the
-     duel opens here at once, so the one who asked types it first. */
+  /* Duel: the new-duel sheet (release 58), once friends-more has
+     closed, with the friend and the Handicap switch, off to begin with;
+     Send duel has the account service pick the text and ask the friend,
+     and the duel opens here at once, so the one who asked types it
+     first. The switch shows only when the service answers for averages
+     (GET /duels/average), so an older one offers a plain duel alone. */
+  const duelNew = $("#duel-new");
+  let duelFor = "";
   if (fr.more) listen(fr.more.querySelector('[data-action="duel"]'), "click", async () => {
     const h = moreFor;
     fr.more.close();
-    if (!h) return;
+    if (!h || !duelNew) return;
+    duelFor = h;
+    const row = $("#duel-new-handicap-row"), sw = $("#duel-new-handicap"), note = $("#duel-new-note");
+    $("#duel-new-friend").textContent = h;
+    $("#duel-new-who").textContent = h;
+    sw.checked = false;
+    sw.disabled = false;
+    row.hidden = true;
+    note.hidden = true;
+    duelNew.showModal();
     try {
       const m = await import("../net/inbox-api.js");
-      const d = await m.startDuel(h);
-      location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
-    } catch (e) {
-      const m = await import("../net/inbox-api.js");
-      frSay(e && e.code === "open" ? `You already have a duel open with ${h}.`
-        : e && e.code === "off" ? `${h} has duels turned off.`
-        : m.inboxErrorText(e));
-    }
+      await m.getDuelAverage();
+      if (duelFor === h && duelNew.open) row.hidden = false;
+    } catch { /* an older service: a plain duel only */ }
   });
+  if (duelNew) {
+    listen($("#duel-new-handicap"), "change", () => { $("#duel-new-note").hidden = !$("#duel-new-handicap").checked; });
+    listen($("#duel-new-send"), "click", async () => {
+      const h = duelFor;
+      const handicap = !$("#duel-new-handicap-row").hidden && $("#duel-new-handicap").checked;
+      duelNew.close();
+      if (!h) return;
+      const m = await import("../net/inbox-api.js");
+      try {
+        let d;
+        if (handicap) {
+          const { browserAverage } = await import("../social/my-average.js");
+          d = await m.startHandicapDuel(h, browserAverage());
+        } else d = await m.startDuel(h);
+        location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
+      } catch (e) {
+        frSay(e && e.code === "open" ? `You already have a duel open with ${h}.`
+          : e && e.code === "off" ? `${h} has duels turned off.`
+          : m.inboxErrorText(e));
+      }
+    });
+  }
 
   /* Send a phrase (release 39, F4 and F5): the site's phrases in a
      sheet of their own, opened once friends-more has closed. The list
@@ -818,6 +853,16 @@ mounted.add(card);
     phraseFor = moreFor;
     fr.more.close();
     if (phraseFor) phraseSheet.showModal();
+  });
+
+  /* Suggest something (release 57, 57.4): the Library opens, choosing
+     for this friend (social/suggest.js); a press on a book sends it. */
+  if (fr.more) listen(fr.more.querySelector('[data-action="suggest"]'), "click", async () => {
+    const h = moreFor;
+    fr.more.close();
+    if (!h) return;
+    const m = await import("../social/suggest.js");
+    if (!m.startChoosing(h)) frSay("This browser could not keep who you are choosing for. Use Suggest to a friend on a book's page instead.");
   });
 
   /* Study partner (release 39, F9): ask a friend, say yes to one who

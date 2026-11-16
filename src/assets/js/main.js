@@ -76,7 +76,23 @@ if (document.querySelector('meta[name="gt-api"]')) {
     /* A book typed together with a friend: a line on its page (F10). */
     const together = document.getElementById("book-together");
     if (together) import("./social/together.js").then((m) => m.mountBookLine(together)).catch(() => {});
+    /* Suggest to a friend (release 57): choosing a book for a friend on
+       the Library's pages, while this tab is doing so. */
+    let choosing = false;
+    try { choosing = !!sessionStorage.getItem("gt:suggest-for"); } catch {}
+    if (choosing && /^\/library\/(page\/\d+\/)?$/.test(location.pathname)) {
+      import("./social/suggest.js").then((m) => m.mountChoosing()).catch(() => {});
+    }
   }
+  /* Suggest to a friend (release 57): any control marked data-suggest
+     opens the sheet. Delegated, so a row a script draws later (the
+     reader's More) is wired too. The rows are shown only signed in. */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-suggest]");
+    if (!b || b.disabled) return;
+    e.preventDefault();
+    import("./social/suggest.js").then((m) => m.openSuggest(b)).catch(() => {});
+  });
 }
 
 /* The background sound goes on from the last page (bg-sound-ui.js,

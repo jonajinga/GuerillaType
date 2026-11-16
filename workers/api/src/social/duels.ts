@@ -6,6 +6,7 @@ import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./i
 import { pictureFor } from "./pictures.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
+import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
 import type { Env } from "../env.js";
 
 /* Duels (release 35; plans/boards.md, R7 and R8).
@@ -27,10 +28,24 @@ import type { Env } from "../env.js";
 
    The friend must have Duels turned on. One duel at a time between the
    same two, and a duel stays open DUEL_HOURS; the rows go 30 days after
-   the duel began (src/sweep.ts), with the notices. */
+   the duel began (src/sweep.ts), with the notices.
+
+   Release 58 (plans/boards.md, "Releases 57 and 58"): a handicap duel,
+   the switch on the new-duel sheet. Each player is scored against their
+   own average (social/handicap.js): the larger share over it wins, and
+   shares within half a point are a draw. The averages are recorded when
+   the duel is made, each the player's last 30 runs the server replayed
+   (leaderboard entries, duel runs and group race runs) when it holds at
+   least 5, else the figure the player's browser sends, marked as not
+   replayed; the result says which. The one asked must accept the
+   handicap before typing (their average is recorded then if it was not
+   before), and only then does the other see it, with the result
+   (58.2); declining ends the duel, and the one who asked hears only
+   that (58.3). A plain duel is unchanged. */
 
 export const DUEL_BOARD = "words-25";
 export const DUEL_HOURS = 24;
+const MAX_WPM = 400;
 
 function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]!;
@@ -40,10 +55,57 @@ interface DuelRow {
   id: string; a_id: string; b_id: string; board: string; seed: number; created_at: string; ends_at: string;
   a_wpm: number | null; a_acc: number | null; a_at: string | null;
   b_wpm: number | null; b_acc: number | null; b_at: string | null;
+  handicap: number; a_avg: number | null; a_avg_replayed: number | null;
+  b_avg: number | null; b_avg_replayed: number | null; b_ok: number | null;
 }
 
-/* POST /duels { to, board? } -> { id, board, seed, endsAt }. `board`,
-   when given, is a quote's own board; without it, DUEL_BOARD. */
+type Average = { avg: number; replayed: boolean };
+const round2 = (x: number) => Math.round(x * 100) / 100;
+
+/* The average of a player's last AVG_RUNS runs the server replayed, and
+   how many there were: their leaderboard entries (one run kept on
+   several boards' windows counts once), their duel runs and their group
+   race runs. */
+export async function replayedAverage(env: Env, userId: string): Promise<{ avg: number | null; runs: number }> {
+  const r = await env.DB.prepare(
+    `SELECT COUNT(*) AS n, AVG(wpm) AS avg FROM (
+       SELECT wpm, at FROM (
+         SELECT DISTINCT wpm, at FROM lb_entries WHERE user_id = ?1
+         UNION ALL SELECT a_wpm AS wpm, a_at AS at FROM duels WHERE a_id = ?1 AND a_at IS NOT NULL
+         UNION ALL SELECT b_wpm AS wpm, b_at AS at FROM duels WHERE b_id = ?1 AND b_at IS NOT NULL
+         UNION ALL SELECT wpm, at FROM group_race_runs WHERE user_id = ?1
+       ) WHERE wpm > 0 ORDER BY at DESC LIMIT ?2)`,
+  ).bind(userId, AVG_RUNS).first<{ n: number; avg: number | null }>();
+  const runs = r?.n ?? 0;
+  return { avg: runs && r?.avg ? round2(r.avg) : null, runs };
+}
+
+/* The average recorded for a player: the replayed one when there are at
+   least MIN_REPLAYED runs to it, else the browser's own figure, or null
+   when there is neither. */
+async function averageFor(env: Env, userId: string, given: unknown): Promise<Average | null> {
+  const r = await replayedAverage(env, userId);
+  if (r.avg != null && r.runs >= MIN_REPLAYED) return { avg: r.avg, replayed: true };
+  if (typeof given === "number" && Number.isFinite(given) && given > 0 && given <= MAX_WPM) return { avg: round2(given), replayed: false };
+  return null;
+}
+const noAverage = () => new HttpError(409, "no_average", "A handicap duel needs your average. Type a few tests first.");
+
+/* GET /duels/average -> { avg, runs }: the average the server would
+   record for you now from replayed runs, null under MIN_REPLAYED runs.
+   The new-duel sheet asks before it offers the handicap. */
+export async function average(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const r = await replayedAverage(env, user.id);
+  return json({ avg: r.runs >= MIN_REPLAYED ? r.avg : null, runs: r.runs, min: MIN_REPLAYED }, request, env);
+}
+
+/* POST /duels { to, board?, handicap?, avg? } -> { id, board, seed, endsAt, handicap }.
+   `board`, when given, is a quote's own board; without it, DUEL_BOARD.
+   `handicap: true` makes it a handicap duel; `avg` is the browser's own
+   average of its last 30 runs, used only when the server has too few
+   replayed runs of yours. */
 export async function start(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -54,6 +116,8 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     if (typeof body.board !== "string" || !isQuoteBoard(body.board)) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
     board = body.board;
   }
+  if (body.handicap !== undefined && typeof body.handicap !== "boolean") throw new HttpError(400, "bad_handicap", "The handicap is on or off.");
+  const handicap = body.handicap === true;
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
   if (target === user.id) throw new HttpError(400, "self", "That is your own handle.");
   if (!target || !(await areFriends(env, user.id, target)) || (await blockedEitherWay(env, user.id, target))) {
@@ -66,15 +130,31 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
        AND (a_at IS NULL OR b_at IS NULL)`,
   ).bind(now, user.id, target, target, user.id).first();
   if (open) throw new HttpError(409, "open", "You already have a duel open with them.");
+  /* A handicap duel: the asker's average now, the other's when the
+     server holds enough of their replayed runs, else when they accept. */
+  let mineAvg: Average | null = null, theirsAvg: Average | null = null;
+  if (handicap) {
+    mineAvg = await averageFor(env, user.id, body.avg);
+    if (!mineAvg) throw noAverage();
+    theirsAvg = await averageFor(env, target, undefined);
+  }
   await spendSend(env, user.id);
   const id = randomToken(12);
   const seed = randomSeed();
   const endsAt = new Date(Date.now() + DUEL_HOURS * 3600_000).toISOString();
-  await env.DB.prepare(
-    `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(id, user.id, target, board, seed, now, endsAt).run();
-  await putNotice(env, target, user.id, "duel", {}, id);
-  return json({ id, board, seed, endsAt }, request, env);
+  if (handicap) {
+    await env.DB.prepare(
+      `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at, handicap, a_avg, a_avg_replayed, b_avg, b_avg_replayed)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
+    ).bind(id, user.id, target, board, seed, now, endsAt, mineAvg!.avg, +mineAvg!.replayed,
+      theirsAvg ? theirsAvg.avg : null, theirsAvg ? +theirsAvg.replayed : null).run();
+  } else {
+    await env.DB.prepare(
+      `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(id, user.id, target, board, seed, now, endsAt).run();
+  }
+  await putNotice(env, target, user.id, "duel", handicap ? { handicap: true } : {}, id);
+  return json({ id, board, seed, endsAt, handicap }, request, env);
 }
 
 async function mine(env: Env, userId: string, id: string): Promise<DuelRow> {
@@ -98,6 +178,28 @@ function view(d: DuelRow, me: string, other: string | null, pic: string | null =
     mine: mineAt ? { wpm: a ? d.a_wpm : d.b_wpm, acc: a ? d.a_acc : d.b_acc } : null,
     theirs: both ? { wpm: a ? d.b_wpm : d.a_wpm, acc: a ? d.b_acc : d.a_acc } : null,
     theyTyped: !!theirsAt,
+    handicap: handicapView(d, me),
+  };
+}
+
+/* A handicap duel as one of its two sees it, or null for a plain duel.
+   Your own average always; the other's, and both shares, only once both
+   have typed it, which needs the handicap accepted (58.2). */
+function handicapView(d: DuelRow, me: string) {
+  if (!d.handicap) return null;
+  const a = d.a_id === me;
+  const avg = (v: number | null, r: number | null) => (v == null ? null : { avg: v, replayed: r === 1 });
+  const mine = a ? avg(d.a_avg, d.a_avg_replayed) : avg(d.b_avg, d.b_avg_replayed);
+  const theirs = a ? avg(d.b_avg, d.b_avg_replayed) : avg(d.a_avg, d.a_avg_replayed);
+  const both = !!(d.a_at && d.b_at && d.b_ok === 1);
+  const myWpm = a ? d.a_wpm : d.b_wpm, theirWpm = a ? d.b_wpm : d.a_wpm;
+  return {
+    asked: !a,
+    accepted: d.b_ok === 1,
+    declined: d.b_ok === 0,
+    mine,
+    theirs: both ? theirs : null,
+    shares: both && mine && theirs ? { mine: shareOf(myWpm, mine.avg), theirs: shareOf(theirWpm, theirs.avg) } : null,
   };
 }
 
@@ -132,6 +234,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   const a = d.a_id === user.id;
   if (a ? d.a_at : d.b_at) throw new HttpError(409, "typed", "You have already typed this duel.");
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
+  if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your inbox.");
   const { wpm, acc } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
   const at = nowIso();
   const col = a ? "a" : "b";
@@ -145,13 +248,66 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM notices WHERE kind = 'duel' AND ref = ?`).bind(id),
     ]);
-    await putNotice(env, after.a_id, after.b_id, "duel_result", { mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc } }, id);
-    await putNotice(env, after.b_id, after.a_id, "duel_result", { mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc } }, id);
+    /* A handicap duel's result carries each side's average and share. */
+    const ha = handicapView(after, after.a_id), hb = handicapView(after, after.b_id);
+    const extra = (h: ReturnType<typeof handicapView>) => (h && h.shares ? {
+      handicap: { mine: { ...h.mine, share: h.shares.mine }, theirs: { ...h.theirs, share: h.shares.theirs } },
+    } : {});
+    await putNotice(env, after.a_id, after.b_id, "duel_result", { mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc }, ...extra(ha) }, id);
+    await putNotice(env, after.b_id, after.a_id, "duel_result", { mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc }, ...extra(hb) }, id);
   } else {
     /* Your own ask is answered by typing it. */
     await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'duel' AND ref = ? AND user_id = ?`).bind(id, user.id).run();
   }
   const other = await otherHandle(env, after, user.id);
   return json(view(after, user.id, other, await pictureFor(env, user.id, other)), request, env);
+}
+
+/* The one asked to a handicap duel, before they have answered: the duel,
+   or a refusal. */
+async function askedHandicap(env: Env, userId: string, id: string): Promise<DuelRow> {
+  const d = await mine(env, userId, id);
+  if (!d.handicap || d.b_id !== userId) throw new HttpError(404, "not_found", "That duel is gone.");
+  if (d.b_ok != null) throw new HttpError(409, "answered", "You have already answered this one.");
+  if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
+  return d;
+}
+
+/* POST /duels/:id/accept { avg? } -> the duel. The one asked accepts the
+   handicap (58.2); their average is recorded now if it was not when the
+   duel was made, from replayed runs or, without enough of them, `avg`,
+   their browser's own figure. */
+export async function accept(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to send.");
+  const d = await askedHandicap(env, user.id, id);
+  let avg: Average | null = d.b_avg != null ? { avg: d.b_avg, replayed: d.b_avg_replayed === 1 } : null;
+  if (!avg) avg = await averageFor(env, user.id, body.avg);
+  if (!avg) throw noAverage();
+  const done = await env.DB.prepare(
+    `UPDATE duels SET b_ok = 1, b_avg = ?, b_avg_replayed = ? WHERE id = ? AND b_ok IS NULL`,
+  ).bind(avg.avg, +avg.replayed, id).run();
+  if (!done.meta.changes) throw new HttpError(409, "answered", "You have already answered this one.");
+  const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
+  const other = await otherHandle(env, after, user.id);
+  return json(view(after, user.id, other, await pictureFor(env, user.id, other)), request, env);
+}
+
+/* POST /duels/:id/decline -> { ok }. The duel ends (58.3); its ask
+   leaves the inbox, and the one who asked gets a notice that says only
+   that it was declined. */
+export async function decline(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const d = await askedHandicap(env, user.id, id);
+  const done = await env.DB.prepare(`UPDATE duels SET b_ok = 0, ends_at = ? WHERE id = ? AND b_ok IS NULL`)
+    .bind(nowIso(), id).run();
+  if (!done.meta.changes) throw new HttpError(409, "answered", "You have already answered this one.");
+  await env.DB.prepare(`DELETE FROM notices WHERE kind = 'duel' AND ref = ?`).bind(id).run();
+  await putNotice(env, d.a_id, user.id, "duel_declined", {}, id);
+  return json({ ok: true }, request, env);
 }
 

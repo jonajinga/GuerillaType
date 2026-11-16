@@ -315,11 +315,17 @@ const MUST = [
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* The inbox (release 35): what a notice is, what it keeps, who can
      send which, the daily limit, and how long a notice lasts. */
-  ["/privacy/", "Nothing in a notice is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a group's generated name, or a book of the library.", "on"],
+  ["/privacy/", "Nothing in a notice is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a group's generated name, a book of the library, or which of the site's own things a friend suggests.", "on"],
   ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
   ["/privacy/", "Your inbox names the sender only if you are friends; anyone else shows as Someone.", "on"],
   ["/privacy/", "Race notices are on until you turn them off on the Inbox page.", "on"],
-  ["/privacy/", "Duels, runs from friends, reactions and phrases are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them.", "on"],
+  ["/privacy/", "Duels, runs from friends, reactions and phrases, and suggestions from friends are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them.", "on"],
+  /* Suggest to a friend (release 57): what a suggestion keeps, and its
+     own daily cap. */
+  ["/privacy/", "Your inbox names it by the site's own title for it, and shows nothing it cannot find.", "on"],
+  ["/privacy/", "At most 5 of them can be suggestions, counted the same way.", "on"],
+  /* Handicap duels (release 58): the average kept, and who sees it. */
+  ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
   ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
@@ -424,7 +430,7 @@ const MUST = [
   ["/guide/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
   ["/guide/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
-  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals and, after a run typed with a ranked run's setup, a request for how that run's board is spread across speeds, which carries nothing you typed.", "on"],
+  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, and anonymous requests for figures everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests or the words everyone misses, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],

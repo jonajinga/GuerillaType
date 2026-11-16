@@ -34,7 +34,10 @@ eleventyComputed:
   filters: filters,
   sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1]],
   random: { id: "shelf-random", label: "Random text", tip: "Type one picked at random from the ones shown" } } %}
-{% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+{#- Suggest to a friend (release 57): this shelf, to a friend's inbox,
+    beside Pin in the Filters sheet. Signed in only; social/suggest.js
+    closes the sheet before its own opens. -#}
+{% call lc.bar(cfg) %}{{ time.basis() }}{% if site.accounts.enabled %}<button type="button" class="btn lc-suggest" data-signed-in-only data-suggest data-suggest-item='{"kind":"shelf","id":"{{ shelf.id }}"}' data-suggest-name="{{ shelf.name }}">{% inlineSvg "hand-heart" %}<span>Suggest to a friend</span></button>{% endif %}{% endcall %}
 {#- Which rows have a cover: a book's from the library's sheets, a
     story's from the stories' (coverSheets.at, null without one). -#}
 {%- set covered = [] %}

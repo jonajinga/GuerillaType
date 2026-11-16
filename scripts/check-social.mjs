@@ -132,7 +132,11 @@ const apiSeen = [];
    reader's More, also checked by check-leaderboards. */
 const anonymousRead = (r) => !r.headers()["cookie"] && ((r.method() === "POST" && /\/totals\/run$/.test(new URL(r.url()).pathname))
   || (r.method() === "GET" && /^\/lb\/[^/]+\/spread$/.test(new URL(r.url()).pathname))
-  || (r.method() === "GET" && /^\/lb\/q-[a-z0-9-]+$/.test(new URL(r.url()).pathname)));
+  || (r.method() === "GET" && /^\/lb\/q-[a-z0-9-]+$/.test(new URL(r.url()).pathname))
+  /* The typical typist's median (release 51) and the count of personal
+     bests today (release 52), asked for without a cookie and checked by
+     check-typical-typist and check-not-alone. */
+  || (r.method() === "GET" && /^\/totals\/(pb|text\/[^/]+)$/.test(new URL(r.url()).pathname)));
 page.on("request", (r) => { if (looksLikeApi(r.url()) && !anonymousRead(r)) apiSeen.push(r.method() + " " + r.url()); });
 
 try {

@@ -5,6 +5,7 @@ import { RECORD_FROM_HOUR, recordPlaces, sweepPlaceDays } from "./lb/history.js"
 import { FEED_TTL_DAYS } from "./social/feed.js";
 import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
+import { sweepMisses } from "./totals/routes.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -133,6 +134,10 @@ export async function runSweep(env: Env): Promise<void> {
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
   await env.DB.prepare(`DELETE FROM send_budget WHERE day < ?`)
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
+  /* A day's count of suggestions (release 57), after two days, as the
+     sends'. */
+  await env.DB.prepare(`DELETE FROM suggest_budget WHERE day < ?`)
+    .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
 
   /* The friends feed and friend groups (release 39): an event 14 days
      after it was made (F3), a week's time two weeks after its week
@@ -154,6 +159,9 @@ export async function runSweep(env: Env): Promise<void> {
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
   await env.DB.prepare(`DELETE FROM alert_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
+  /* Words everyone misses (release 53): a day's misses after 15 days,
+     once no drill can be built from them. */
+  await sweepMisses(env);
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

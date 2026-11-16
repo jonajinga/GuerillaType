@@ -13,6 +13,11 @@
     {{ row.action("settings-theme-toggle", { label: "Switch between light and dark", attrs: 'onclick="window.toggleTheme && window.toggleTheme()"' }) }}
     {{ row.toggle("pref-themeFollowSystem") }}
     {{ row.opens("settings-theme-open", { label: settingsCopy.title("theme"), labelId: "settings-theme-label", sub: "theme-picker", value: "settings-theme-name", row: 'id="settings-theme-row"' }) }}
+    {%- if site.accounts.enabled %}
+    {#- Suggest to a friend (release 57): the theme in use, to a friend's
+        inbox. Signed in only (social/suggest.js; main.js opens it). -#}
+    {{ row.action("settings-theme-suggest", { label: "Suggest this theme to a friend", attrs: 'data-suggest data-suggest-live="theme"', row: "data-signed-in-only" }) }}
+    {%- endif %}
     {{ row.select("pref-randomTheme") }}
     {{ row.opens("theme-builder-open", { label: settingsCopy.title("own-theme"), sub: "theme-builder-more", row: 'id="own-theme"' }) }}
   {{ row.endgroup("theme") }}

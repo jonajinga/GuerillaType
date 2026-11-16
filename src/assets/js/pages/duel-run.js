@@ -31,6 +31,7 @@ import { RANKED_ENGINE } from "../lb/boards.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { placeText } from "../social/group-race.js";
+import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -43,6 +44,14 @@ const tryAgain = `<button type="button" class="btn btn--primary" onclick="locati
 function duelResult(d) {
   const mine = Number(d.mine && d.mine.wpm) || 0, theirs = Number(d.theirs && d.theirs.wpm) || 0;
   const them = d.with || "your friend";
+  /* A handicap duel (release 58): the line alone, each share over its
+     own average and who won by it, with whose average was not replayed
+     (58.1, B; 58.4); the speeds are in Details. */
+  const h = d.handicap;
+  if (h && h.shares) {
+    return [sharesLine(h.shares.mine, h.shares.theirs, them), verdictLine(h.shares.mine, h.shares.theirs, them),
+      replayNote(h.mine && h.mine.replayed, h.theirs && h.theirs.replayed, them)].filter(Boolean).join(" ");
+  }
   const gap = Math.abs(mine - theirs);
   const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${d.with || "Your friend"} won by ${speed(gap)}.`;
   return `You typed ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`;
@@ -57,12 +66,28 @@ const DUEL = {
   notHere: ["Duels are not available here", "Duels are not part of this version of the site."],
   needAccount: ["Duels need an account", "A duel is between two friends, so the site has to know who is who."],
   gone: ["This duel is gone", "Its link is not one the site made.", "It was deleted, or one of you blocked the other.", "Its text is not one this version of the site has."],
-  closed: (d) => (d.mine
+  closed: (d) => (d.handicap && d.handicap.declined
+    ? ["This duel has ended", d.handicap.asked ? "You declined the handicap." : `${d.with || "Your friend"} declined the handicap.`]
+    : d.mine
     ? ["You have typed this duel", d.theirs ? duelResult(d) : `Its result reaches your inbox once ${d.with || "your friend"} has typed it.`]
     : ["This duel has ended", "A duel stays open for 24 hours."]),
-  name: (d) => (d && d.with ? `Duel with ${d.with}` : "Duel"),
+  name: (d) => `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${d.with}` : ""}`,
   sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}` : `Sent. Its result reaches your inbox once ${d.with || "your friend"} has typed it.`),
+  /* A handicap duel the one asked has not accepted yet (release 58): it
+     is accepted in the inbox, and only then typed. */
+  blocked: (d) => (d.handicap && d.handicap.asked && !d.handicap.accepted
+    ? ["Accept the handicap first", "This is a handicap duel. Accept it in your inbox, then type it."] : null),
+  details: (d) => handicapDetails(d),
 };
+
+/* Details, under a handicap duel's line (58.1, B): each player's speed
+   and the average it was scored against. */
+function handicapDetails(d) {
+  const h = d && d.handicap;
+  if (!h || !h.shares || !h.mine || !h.theirs || !d.mine || !d.theirs) return "";
+  const row = (who, wpm, avg) => `<li>${htmlEscape(who)}: ${htmlEscape(speed(wpm))}, average ${htmlEscape(speed(avg))}</li>`;
+  return `<details class="duel-details"><summary>Details</summary><ul class="duel-details__list">${row("You", d.mine.wpm, h.mine.avg)}${row(d.with || "Your friend", d.theirs.wpm, h.theirs.avg)}</ul></details>`;
+}
 
 /* ---- a group race ---- */
 function raceSoFar(r) {
@@ -101,10 +126,11 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
   panel.setAttribute("aria-labelledby", `${P}-title`);
   stage.parentNode.insertBefore(panel, stage);
 
-  function show(title, body, actions = "") {
+  /* `extra` is markup the kind built itself (a handicap duel's Details). */
+  function show(title, body, actions = "", extra = "") {
     panel.innerHTML = `
       ${title ? `<h2 class="ranked-panel__title" id="${P}-title">${htmlEscape(title)}</h2>` : ""}
-      <p class="ranked-panel__body" id="${P}-note">${htmlEscape(body)}</p>
+      <p class="ranked-panel__body" id="${P}-note">${htmlEscape(body)}</p>${extra}
       ${actions ? `<p class="ranked-panel__actions">${actions}</p>` : ""}`;
     panel.hidden = false;
     stage.hidden = true;
@@ -141,9 +167,11 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     item = d;
     if (!d.open) {
       const [title, body] = kind.closed(d);
-      show(title, body, kind.back);
+      show(title, body, kind.back, kind.details ? kind.details(d) : "");
       return null;
     }
+    const stop = kind.blocked && kind.blocked(d);
+    if (stop) { show(stop[0], stop[1], kind.back); return null; }
     /* A duel on a quote's own board (release 41b, Duel on this text):
        its text is the frozen quote, loaded first. */
     if (/^q-/.test(String(d.board || ""))) {
@@ -211,6 +239,8 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         item = d;
         verdict.textContent = kind.sent(d);
         verdict.dataset.sent = "1";
+        const more = kind.details ? kind.details(d) : "";
+        if (more) box.insertAdjacentHTML("beforeend", more);
       } catch (e) {
         const m = await loadApi();
         verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);
