@@ -73,8 +73,11 @@ export const askTogether = (book, to) => apiFetch("/together", { method: "POST",
 export const joinTogether = (id) => apiFetch(`/together/${enc(id)}/join`, { method: "POST" });
 /* DELETE /together/:id -> { ok }: leave, decline or take back */
 export const leaveTogether = (id) => apiFetch(`/together/${enc(id)}`, { method: "DELETE" });
-/* PUT /together/progress { book, ch } -> { ok, kept } */
-export const putTogetherProgress = (book, ch) => apiFetch("/together/progress", { method: "PUT", body: JSON.stringify({ book, ch }), quiet: true });
+/* PUT /together/progress { book, ch, whole, done } -> { ok, kept }.
+   `whole` and `done` (release 62): when this profile last typed a whole
+   chapter of the book, and all of it, ISO times or null. */
+export const putTogetherProgress = (book, ch, whole = null, done = null) =>
+  apiFetch("/together/progress", { method: "PUT", body: JSON.stringify({ book, ch, whole, done }), quiet: true });
 
 /* An account service from before release 39: it knows none of these. */
 export const notReady = (err) => !!err && err.status === 404 && err.message === "No such endpoint.";

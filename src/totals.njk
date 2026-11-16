@@ -11,6 +11,10 @@ pageSlug: totals
   number's place is in the markup, so nothing moves when the numbers
   come. A figure from fewer than ten runs reads "Too few".
 
+  The last three lists (release 61) come from GET /totals/profiles:
+  totals worked out from synced profiles, once a day, each row from 10
+  people or more, hidden until there is a row.
+
   The page is figures and their names. What is counted, what is left
   out and why is in the guide, behind the information button, and on
   the privacy page. Names for the modes, word lists and layouts come
@@ -76,6 +80,19 @@ pageSlug: totals
         {%- for i in range(0, h[2]) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-band-text></span></li>{% endfor %}
       </ol>
       <p class="totals__axis" aria-hidden="true"><span>{{ h[3] }}</span><span>{{ h[4] }}</span></p>
+    </section>
+    {%- endfor %}
+
+    {#- From synced profiles (release 61; engine/profile-totals.js): the
+        achievements held most, the books read to their end most and the
+        hardest letter pairs, each from 10 people or more, worked out
+        once a day. Each stays hidden until the service has rows for it,
+        and they are last on the page, so showing them moves nothing. #}
+    {%- set LISTS = [["achievements", "Achievements held most"], ["books", "Books read to the end most"], ["pairs", "Hardest letter pairs"]] %}
+    {%- for s in LISTS %}
+    <section class="glist__group" data-profile-group="{{ s[0] }}" aria-labelledby="totals-p-{{ s[0] }}" hidden>
+      <h2 class="glist__title" id="totals-p-{{ s[0] }}">{{ s[1] }}</h2>
+      <ul class="glist__rows" data-profile-list="{{ s[0] }}"></ul>
     </section>
     {%- endfor %}
   </div>

@@ -32,6 +32,8 @@ import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { placeText } from "../social/group-race.js";
 import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
+import { earnedLine } from "../social/shared-achievements.js";
+import { icon } from "../util/icons.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -78,6 +80,10 @@ const DUEL = {
   blocked: (d) => (d.handicap && d.handicap.asked && !d.handicap.accepted
     ? ["Accept the handicap first", "This is a handicap duel. Accept it in your inbox, then type it."] : null),
   details: (d) => handicapDetails(d),
+  /* Shared achievements (release 62): what finishing the duel earned you
+     and your friend, said on the result to the one who finished it; the
+     other hears in the inbox (62.1 A). */
+  earned: (d) => earnedLine(d && d.shared, d && d.with),
 };
 
 /* Details, under a handicap duel's line (58.1, B): each player's speed
@@ -241,6 +247,8 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         verdict.dataset.sent = "1";
         const more = kind.details ? kind.details(d) : "";
         if (more) box.insertAdjacentHTML("beforeend", more);
+        const won = kind.earned ? kind.earned(d) : "";
+        if (won) box.insertAdjacentHTML("beforeend", `<p class="ranked-result__earned" id="${P}-earned" role="status">${icon("trophy")}<span>${htmlEscape(won)}</span></p>`);
       } catch (e) {
         const m = await loadApi();
         verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);

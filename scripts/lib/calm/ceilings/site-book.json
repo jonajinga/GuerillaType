@@ -1,0 +1,8 @@
+{
+  "page": "/site-book/",
+  "final": false,
+  "on": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 168, "first": 11, "screens": 1.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 171, "first": 10, "screens": 1.6 }
+  }
+}

@@ -584,6 +584,35 @@ How it was built, where the board did not decide:
 
 New: /most-improved/ and its Filters sheet (open-improved-filters), with ceilings from their first measure. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Most improved row (accounts on; menu cap 57 to 58 in menu-coverage), /guide/ by its Most improved section, /privacy/ by its paragraph and sentence, and 54's entry on What's new.
 
+## Release 55, weekly leagues (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The same tier 8 board, the same answers (15 November 2026: every recommendation; no comment on the board says otherwise), read again and recorded here on 16 November 2026 while building. Three drawings: joining, the league page as three groups (A), and as one list with two lines (B).
+
+- **Decided on the board.** Each Monday the hourly job places you on a board of about 30 typists near your speed, from the last week's ranked players. Scores come from replayed ranked runs. Leagues use the seasons' tiers as their levels. Generated handles only. Off until you join, and off again in one step. Strangers can send nothing.
+- **55.1, A.** The top 5 move up and the bottom 5 move down, about one in six each way. Nobody moves up from the top league or down from the lowest (not 3 and 3, or 10 and 10).
+- **55.2, A.** The board is three plain groups, Moves up, Stays and Moves down, a list each, which reads aloud better (not one list with a line before the moves up and after the moves down).
+- **55.3, A.** A move is told in one line at the top of the league page (not also a notice in the inbox).
+- **55.4, A.** A week with no ranked run: you are not listed and you keep your league (not moved down).
+- **55.5, A.** A group of fewer than 10 joins the nearest group by speed, so no board has fewer than 10 handles (not an empty board that week).
+
+### Release 55, as built (16 November 2026, `task/55-leagues`)
+
+Where the board left it open, built without asking:
+
+- **One page.** Weekly leagues is a row under Compete, after Most improved and before Rating, opening /leagues/, built only with accounts. Before you join, the page says what the leagues are, with the drawing's note on what others see, and Join weekly leagues (signed out: "Weekly leagues need an account."). The drawing's Off row beside the button is left out, since the button says the same. A member sees "<Tier> league", "This week" and "Resets in", the move line, the three groups and Leave weekly leagues, one press with no question, as "off again in one step" asks. Leaving deletes the member's league, move and places; joining again starts in Bronze.
+- **The levels.** The rating's five tiers by name (engine/rating.js, TIERS), as leagues. Everyone starts in Bronze, not in their rating's tier: a tier on a board others see would show a rating its owner may have kept private (release 37's switch).
+- **The score.** A week's score is the best ranked run of the week as the Worker replayed it, read from the runs Most improved keeps (lb_runs, release 54): the windowed tests (timed, word, quote, punctuation and code runs), in any test and language. The Daily, the Weekly challenge and the text of the year are left out for the same reason as on Most improved. Nothing new is recorded from POST /lb/submit, and Remove my entries, which deletes those runs, takes the week's score with it.
+- **"From the last week's ranked players".** Early each Monday (the first hourly sweep of a Monday, UTC), the Worker places every member with a ranked run in the week before, by the average speed of that week's runs. A member with no run that week has no board for the week and keeps their league; the page says "You have no board this week." with Start a ranked run. A Worker first deployed later in a week places nobody until the next Monday, so "each Monday" stays true.
+- **Cutting the boards.** Each league's placed members, sorted by speed, are cut into round(n / 30) boards (at least one), as even as they can be. Then, while any board has fewer than 10 and another is left, the smallest joins the board whose middle speed is nearest, whichever league that is (55.5 A); each member keeps their own league, so a board can hold two leagues, and the moves go by each member's own. With fewer than 10 members placed in all, there is no board that week.
+- **Moving on a smaller list.** Only members with a run in the week are listed and can move (55.4 A). With 25 or more listed, 5 up and 5 down as decided; with fewer, one in six each way, rounded up (12 listed: 2 and 2), and nobody alone on a board moves. Ties go to the earlier best, then the handle.
+- **What a row shows.** Place, handle ("You" for your own, marked), and the best speed of the week in the reader's unit: the drawing's "[N] wpm". Never the speed a member was placed by, nor anyone's league. The people you blocked are hidden for you, and places stay the board's. A row has nothing to press, and no route sends anything to a member: a board is only read.
+- **The move line (55.3 A).** "Last week you moved up from Bronze." or "...moved down from Gold.", for the week after the move.
+- **An older account service.** GET /leagues answers 404: the page says "Weekly leagues are not ready yet. Try again later." and shows nothing else. The build without accounts has no page, row or word of it.
+
+### Calm for release 55
+
+New: /leagues/ (accounts on), with ceilings from its first measure; calm meets it signed out, with the intro and "Weekly leagues need an account." when the service answers, or the line that the leagues could not be reached. No sheet. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Weekly leagues row (accounts on; menu cap 58 to 59 in menu-coverage, which release 60's Rival row also raises by one), /guide/ by its Weekly leagues section, /privacy/ by its paragraph and sentence, and 55's entry on What's new.
+
 ## Release 56, a daily result to share (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
 
 The same board, the same answers (15 November 2026: every recommendation), recorded here on 16 November 2026 from the board. Decided on the board: a short daily test, the same for everyone; the result is a picture of speed, accuracy and one block for each word, drawn, not typed. No handle, no words, no color emoji. It reuses the share image code. Share copies the picture and a link to today's test. No account.
@@ -708,6 +737,136 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /rival answers 404: the page says "Rivals are not ready yet. Try again later." and shows no switch, and Compete shows no row.
 - **Calm.** The page's signed-in part and Compete's row show only signed in, out of the calm gate's reach; /you/rival/ gets its ceilings from its first measure. With accounts on, the privacy page, the guide, You's panel (one row) and 60's entry on What's new may rise by exactly what their new content measures.
 
+## Release 61, people like you (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: the row in Stats (A), the page (A), the chart inline in Stats (B), and a group under 10.
+
+- **Decided on the board.** First finish release 19's totals worked out from synced profiles. The Worker groups account holders by their speed in their first week and keeps each group's middle speed at each later week. A group under 10 is left out, and nothing in the chart points to a person.
+- **61.1, A.** A row in Stats that opens its own page: Stats stays short, and the chart has room (not the chart inline under the speed row).
+- **61.2, A.** A group is 10 wpm wide, for example 30 to 39, so groups reach 10 people sooner (not 5 wpm).
+- **61.3, A.** Your own line is dashed, on by default, and shown to you alone (not off until you turn on Show my line).
+- **61.4, A.** Someone without an account can open the page and pick Started at by hand (not asked to make an account first).
+- **61.5.** A group under 10: the page says so in plain words, as drawn, and offers no other chart (decided). The chart's own text is 12 px or more, and the two lines differ by weight and dash, not by color alone.
+
+### Release 61, as built (16 November 2026, `task/61-people-like-you`)
+
+Where the board left it open, built without asking:
+
+- **Release 19's totals.** Its unfinished part was "totals worked out from synced profiles (achievements held, books finished, hardest pairs)". The account service never reads a synced profile (the copies are merged in the browser, and the merge rule lives in one place), so a signed-in browser works a profile's facts out and sends them after a sync, and the service keeps them only for a profile its account syncs (PUT /totals/profile/:id). The facts are the speed of each of the profile's first five weeks, the achievements it holds, the library books read to their end and its five hardest letter pairs: no name, no date, nothing typed (engine/profile-totals.js, shared with the Worker). Challenge counts, release 19's other unfinished part, are not from synced profiles and stay for later.
+- **Books finished** are books read to their end, the read mark (engine/reading.js), as the friends feed counts a book finished: what a profile records without the library's paragraph counts. The totals page says "Books read to the end most".
+- **Hardest pairs** are a profile's five letter pairs with the highest recent error rate, of 20 presses or more (the adaptive model's record); a pair counts once for each person who has it among their five.
+- **Count my visits.** The facts follow the anonymous end-of-run record: nothing is sent with Count my visits off, Do Not Track or Global Privacy Control, and such a browser deletes what it sent at its next sync. A profile's facts also go when it leaves the account, and with the account.
+- **A day behind.** The service works its answer out once a UTC day, at the first hourly sweep, and gives the same to everyone all day (GET /totals/profiles), as the stats plan asks for anything that could show a pattern. A person is an account: two profiles of one account in a group are one person toward the 10. A week fewer than 10 of a group reached is not drawn either.
+- **The first five weeks.** "Their first month" is five weeks counted from the first run, as drawn; a week is the average speed of its runs, as Stats' average speed counts them, and a week not over yet is not sent. When a profile no longer keeps the runs of its first weeks (it keeps its latest thousand, and fewer on a full device), nothing is sent for them rather than a guess.
+- **The page.** A report in Stats, People like you, last under Speed and progress, as the other reports open one level down; only in the build with accounts, since its groups come from the account service. Its row shows your own starting band. It asks the service only once the report is opened, without a cookie. Started at lists every band from 0 to 9 wpm to 150 wpm and faster, so the list never moves, and opens on your own; a band without a group gets 61.5's words. Show my line is remembered in this browser only. Bands and speeds are in the person's unit.
+- **The site totals page** ends with three lists, each hidden until it has a row: the achievements held most, the books read to the end most and the hardest letter pairs, the first ten of each, from 10 people or more.
+- **An older account service.** GET /totals/profiles answers 404: the report says "People like you is not ready yet. Try again later.", and the site totals page shows none of the three lists.
+- **Calm.** The report's lines and two rows are measured signed out without the service: /stats/#people-like-you (accounts on) gets its ceilings from its first measure. With accounts on, /stats/ gains one row, and the guide, the privacy page and 61's entry on What's new may rise by exactly what their new content measures. The totals page's lists show only with the service answering, which calm never meets.
+
+## Release 62, shared achievements (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: Together in Achievements, one achievement opened, A on the duel's result, and B in the inbox for the one who was away.
+
+- **Decided on the board.** The achievements are earned by two friends from real events only, at the same moment, once each. They live in Achievements under You, in a group "Together with" each friend. Nothing is taken away once earned. It needs an account, duels (release 35) and typing a book together (release 39).
+- **62.1, A.** A line on the duel's result for the one who is there, and an inbox notice for the one who is not, so each friend hears once, where they are (not the inbox notice only).
+- **62.2, A.** Four: First duel; Ten duels finished with the same friend; A chapter side by side; A book side by side (not only the plan's two, and no streak, which would need a rule for a missed day).
+- **62.3, A.** Duels are counted with one friend at a time: ten duels means ten with them (not ten with anyone, shared with the last friend).
+- **62.4, A.** When a friendship ends, the achievement stays on both lists, with the handle; if that account is deleted it reads "A former friend" (not hidden until you are friends again).
+- **62.5.** Finished duels of every kind count, handicap and plain (recommended).
+
+### Release 62, as built (16 November 2026, `task/62-shared-achievements`)
+
+Where the board left it open, built without asking:
+
+- **Where they live.** "Achievements under You" is the Achievements report in Stats, which You's Achievements row opens. It gains a section, Together, after All achievements: a group for each friend, "Together with <handle>", which opens as the other groups do. Only in the build with accounts, and shown only signed in, once the account service answers with a friend. The drawing of one achievement opened ("Earned with", "Earned by") is folded into its row: the name, what it asks, and "Earned" with the date.
+- **Which friends.** A group for each friend you earned one with or finished a duel with; none for a friend with neither. While you are friends it holds all four, each with "Earned November 15, 2026", "4 of 10" (Ten duels finished, on its way) or "Not yet"; for a former friend, only what you earned, since no more can be.
+- **A catalog of its own.** The four live in social/shared-achievements.js, shared by the Worker and the site, not in engine/achievements.js: a profile judges its own catalog itself, and these are judged by the account service from what both friends did. They are not in the profile's count or on a public profile.
+- **Real events.** A duel counts when the run that makes it typed by both has been replayed by the Worker, once (duels.counted, so two runs arriving together cannot count it twice). A book cannot be replayed, so a chapter or a book rests on each device's typed marks, as a book together's chapter always has: each sends the time it last finished a whole chapter (every paragraph typed) and the time it finished the whole book, and a time from before the two joined does not count, so a chapter typed alone is not side by side. The two need not have typed the same chapter.
+- **62.1 for a book.** Nobody is at a result when a book's progress arrives (it is sent after a run, in the background), so both get the inbox notice.
+- **The notice.** A new kind, shared, with Open to the Together section, and no switch: it comes only from what the two did. It shows while you are friends, as a duel's notice does; the achievement stays in Stats either way.
+- **A block** (the board spoke of a friendship ending): the achievement stays with both, without the other's handle ("a former friend"), and the count of duels between the two goes. The inbox help's Blocking sentence now says "deletes everything between you in the inbox", and the privacy page's How long says that deleting either account deletes every notice and duel between the two, since an achievement earned together outlives both.
+- **A deleted account.** The other keeps it as a former friend's, with nothing of the deleted account kept: its id becomes NULL, and a random tie, shared by the two rows of a pair, keeps two former friends apart.
+- **Nothing back-filled.** Duels finished and chapters typed before the deploy do not count. The duels still in the table could have been counted; the plainest rule is from the deploy on.
+- **An older account service.** GET /shared-achievements answers 404 and the section stays hidden; a duel's result says nothing more. An older site sends the chapter alone, and the Worker keeps what it had.
+- **Calm.** The section and the line on a duel's result show only signed in, out of the calm gate's reach. With accounts on, the guide, the privacy page, the inbox help and 62's entry on What's new may rise by exactly what their new sentences measure.
+
+## Release 63, a weekly typing hour (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board (releases 63 to 70; TODO.md, tier 10), answered 15 November 2026: every recommendation. Recorded here on 16 November 2026 from the board's note q63; the board has no comment of the owner's. Decided on the board: each week everyone types the same text within one hour, and the results appear when the hour closes. The text is fixed by the server. Anyone can type it; an account is needed to rank. A run counts only inside the hour, and the board publishes only after it closes. Compete shows the countdown, and the board after the hour. During the hour the card holds one button, "Type the hour's text".
+
+- **63.1, A.** Every Sunday at 16:00 UTC, shown in each person's own time: one time to remember (not three times in turn). This settles the plan's open decision.
+- **63.2, A.** One counted run in the hour, because everyone types the same text and a second try would be rehearsed (not the best of three).
+- **63.3, A.** A timed 60 seconds on the hour's text, so it compares with Ranked 60s (not one passage typed to its end).
+- **63.4, A.** The top ten and your own place. The number who typed is shown only at 10 or more, so a small first hour shows only your result (not the whole board).
+
+As built (16 November 2026, on `task/63-typing-hour`), where the board did not decide:
+
+- **Where it lives.** A row, Weekly hour, under Compete after Most improved, opens /weekly-hour/ (accounts on only, like every Compete page: the build without accounts has no page, row or word of it). The row's value counts down, "Opens in 2 d 4 h" or "Open now", from the clock alone, for everyone, and asks the service nothing. The drawing put the countdown in a card on Compete itself; Compete's page stays a list of rows (plans/quiet.md, N3), and the card is the first thing on the hour's page. The owner may want the card on Compete instead.
+- **The card.** Before the hour: "Next hour", the time left ("2 d 4 h 12 min") and "Opens Sunday, November 22, at 5:00 PM, your time." During it: "Open now", the time left, "Closes at 6:00 PM, your time. Start your run by 5:58 PM.", and one button, Type the hour's text. Signed in, it starts the one ranked run (/practice/?ranked=hour); signed out, or once that run has started, it opens the same text unranked (/practice/?mode=time&duration=60&hour=1), under the person's own settings, with no personal best. One line on the card says anyone can type it and only a run from an account is ranked. The page asks again when the hour opens or closes, by the service's clock.
+- **The text, fixed by the server.** 60 seconds of the ranked English words, as Ranked 60s (engine/ranked.js, board "hour", which is in no list of boards), shuffled by a seed that is an HMAC of the ISO week under the service's secret, so nobody can work it out or practice it before the hour opens. GET /lb/hour gives the seed to anyone only while the hour is open; every ticket of the hour carries the same seed.
+- **One run, inside the hour.** A person's first ticket of the hour is their one start, whether or not they submit it: it writes their row (hour_runs, migration 0035, also made on first use), and a second ticket is refused ("You have already started this hour's ranked run..."). A ticket is given from the open until two minutes before the close, so a minute's run and its Submit fit; a run is accepted only before the close, and one sent after is refused before its ticket is spent. The account must be a day old, as for every ranked run. Submit stays an explicit act.
+- **Nothing published before the close.** The hour's runs are kept apart from lb_entries, so no leaderboard, place, spread, proof, report, Most improved or rating reaches them, and the card of a submitted run says "Your run is in", with the server's speed and no place. GET /lb/hour shows the latest hour that has closed, until the next one closes: the top ten by speed (ties to the earlier run), with the people you blocked hidden and places kept, and how many typed it, both only at 10 or more; your own speed, accuracy and place, to you alone, the place only when the list is shown. Under 10: "Fewer than 10 people typed it, so there is no list." No keystroke log is kept, so the board has no Watch.
+- **Keeping.** A row is kept through its week and the four after it, then the hourly sweep deletes it. Remove my entries deletes your rows, but the row of an hour that has not closed keeps its start, its numbers cleared, so removing is not a second try; deleting the account deletes everything. The guide's Weekly hour section and the privacy page's paragraph say so (accounts on).
+- **An older service** answers 404: "The weekly hour is not ready yet. Try again later.", and nothing else shows.
+
+### Calm for release 63
+
+New: /weekly-hour/ (accounts on), with its ceiling from its first measure; calm meets it with the service unreachable, so it measures the title, the information button and one line. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/compete/ and the header's Compete panel at 1440 by the Weekly hour row and its value (accounts on; menu cap 58 to 59 in menu-coverage), /guide/ by its Weekly hour section, /privacy/ by its paragraph and two sentences, and 63's entry on What's new (accounts on).
+
+## Release 64, a site-wide book (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board (releases 63 to 70; TODO.md, tier 10), answered 15 November 2026: every recommendation. Recorded here on 16 November 2026 from the board's note q64 and its two drawings, the site's book and the card after a run of it; the board has no comment of the owner's. Decided on the board: the owner picks a book each season. Every run on that book adds its characters to one shared total, through the anonymous end-of-run record. The page shows the progress and the chapter now open. No account; totals only, no names; only runs of that book count. The total is computed from the records.
+
+- **64.1, A.** The first book is *Alice's Adventures in Wonderland* (public domain, twelve chapters), so one season is one book (not a longer classic over two seasons).
+- **64.2, A.** The next chapter opens when the site has typed the open chapter's characters once over: the crowd sets the pace and there is no calendar (not one chapter a week). A quiet season moves slowly, and that is accepted.
+- **64.3, A.** What counts is the characters typed correctly in the open chapter (not every character, errors too).
+- **64.4, A.** The page shows the percent and "[N] of [M] characters" (not the percent alone).
+
+### Release 64, as built (16 November 2026, `task/64-site-book`)
+
+Where the board did not decide:
+
+- **The setting.** The book is one setting, `src/assets/js/engine/site-book-season.js`: the season (a calendar quarter, as the rating's), the book's slug, and each chapter's characters as the book's page counts them. `npm run site-book-season -- <slug> <season>` writes it from the library's own file, refusing a book that is missing or held back; `npm run site-book` fails if the sizes and the book part. The first is season 2026-Q4, *Alice's Adventures in Wonderland*, 140,694 characters. The counts are kept by season and book, so a new choice starts from nothing; a season that ends with no new choice keeps its book, and the page never names the season. The site and the account service must be deployed together when the book changes; between the two, the page says "The book is changing. Try again in a few minutes."
+- **Where it lives.** A row, This season's book, in Library's top group after Today and Shelves, opens /site-book/, with accounts on only, like /totals/: the progress comes from the account service, and the build without accounts has no page, row or word of it. The drawing put the page under Compete (its back link and tab); Compete's panel is full, so it sits in Library, by the books, and its back link and tab are Library's. The owner may want it under Compete instead. With accounts on, Library's top group holds 3 rows, its panel 18 and the panels 60 (`check-menu-coverage`), by exactly this row.
+- **The page, as drawn.** The book's title in italics; one line, "This season, everyone types one book together, by Lewis Carroll. Only totals are counted, never names."; a bar and "37% of the book. 53,412 of 140,694 characters."; Now open, the chapter with its title and "41% typed"; one button, Type chapter 3 (the chapter's first page); and Chapters, each Done, Open or Not yet open, with a link to the book in the library. The drawing's rows were links; here they are plain rows, so the button is the one way in, and the open chapter's row is not a second link to the same place. Until the answer comes, the first chapter shows open and the line says "Loading the progress."
+- **No small numbers.** As on the site totals, no figure until ten runs have counted this season: the line reads "Too few runs yet to show the progress." and the open chapter shows no percent. The open chapter itself is always shown.
+- **What a run sends.** A run of the season's book, finished or ended early, adds one field to the site totals' record: the book and the chapter ("alice-in-wonderland:2"). A run of any other book names no book. Nothing is sent when Count my visits is off or the browser asks not to be tracked, as for every record.
+- **What counts.** The service adds the record's correct characters to its chapter's count only when that chapter is open (engine/site-book.js, `bookCount`), and at most the chapter's length, so one run cannot carry the book. A run of a chapter that closed while it was typed adds nothing; the card says which chapter counts now. The progress is computed from the counts alone, each chapter taken up to its length (`progressOf`).
+- **After a run (the second drawing).** The card keeps its three buttons and More; under the figures one line, from the service's answer: "Your run added 1,204 characters to the site's book. It is 41% typed.", "the site's book" a link to the page; or "Only chapter 3 counts toward the site's book now."; or, after the last chapter, "The site has typed the whole of this season's book." The drawing's Keep typing and Back to the book buttons are left out: the card's own Next page continues the chapter. Its footnote, that only correct characters count and no name goes with them, is in the guide.
+- **The guide and the privacy page.** The guide (accounts on) has The site's book, behind the page's information button; the privacy page's Site totals says a run of the book names the book and chapter, and what the service keeps.
+- **An older account service** answers 404: "The site's book is not ready yet. Try again later."
+
+### Calm for release 64
+
+New: /site-book/ (accounts on), with its ceiling from its first measure; calm meets it with the service unreachable, so it measures the title, the line, the bar, Now open with its button, and the twelve chapters. Raised by exactly what the release adds, to be measured on the first build and recorded here: /menu/library/ and the header's Library panel at 1440 by the This season's book row (accounts on), /guide/ by its section, /privacy/ by its two sentences, and 64's entry on What's new (accounts on).
+
+## Release 65, teams by bandana color (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board, note q65 and its two drawings (65 A, choose a color; 65 B, the site picks, then the totals), read on 16 November 2026 while building; answered with every recommendation (TODO.md), and the board has no comment from the owner on 65.
+
+- **Decided on the board.** Each person joins one team, a bandana color from release 38. The weekly totals come from replayed ranked runs and counted runs. Totals only; no member list. A person may change team once a season. Needs an account; without one, the page says so and the rest of Compete works.
+- **65.1, A.** Both on one screen: pick a color, or press Choose for me, with one primary button (as drawn in 65 A; not assign-only, 65 B).
+- **65.2, A.** Four teams a season, Red, Gold, Green and Blue, so each team is big enough to hide its members (not all eight colors).
+- **65.3, A.** A team's score is its typing that week divided by the people who typed, so a bigger team has no edge (not the plain total).
+- **65.4, A.** Every team shows its color and its name, so color is never the only sign (not color only).
+
+### Release 65, as built (16 November 2026, `task/65-teams`)
+
+Where the board left it open, built without asking:
+
+- **Where it lives.** One page, /teams/, under Compete (its back link and its place in the drawings), built only with accounts and kept out of the sitemap, as Groups is. Compete's panel holds 8 rows once 55 lands, its cap, so Teams has no menu row and no cap moved. Signed in, Compete's page draws one group after the list, Your team, with one row to /teams/: "<Color> team" and its place this week ("1st this week", or "Too few typed yet"), or "Choose a team" for someone on none (`social/team-row.js`, as Your rival is drawn), before a rival's group. Signed out, nothing is drawn, so Compete's page and every calm state are unchanged; the guide's paragraph links the page. The owner may prefer a menu row; that would raise Compete's cap by one.
+- **"Counted runs".** As release 58 read them: runs the server replayed itself. A ranked run accepted by POST /lb/submit, a duel's run and a group race's run, each from the Worker's own replay and never from a number the browser sends; a refused run counts nothing. The anonymous end-of-run record of the site totals is not used: it is anonymous, and its numbers are the browser's.
+- **"Typing".** The characters typed correctly in those runs, from the replay (`correctChars`), as the site-wide book (64.3 A) counts. A run over 20,000 characters is not one a person typed, and counts nothing.
+- **The score.** A team's characters that week divided by its members who typed that week, shown only once 3 have typed, so a score never stands for one person; until then the row says "Too few typed yet". Equal scores share a place. The value reads "4,210 characters each". A run counts for the team its typist is on when it is accepted, so a week's typing before a change stays with the old team.
+- **What is shown.** Every team's score and place, highest first, which team is yours ("Your team" under its name), and one line naming last week's leaders ("Last week, Gold won."). GET /teams answers no member list, no count of members and no count of typists, and needs a session, as the page does.
+- **The emblem (65.4 A).** The mark's head in the team's bandana (lib/og/picture.js), with ink and paper in the theme's colors (owner, 14 November 2026), beside the team's name, in place of the drawings' plain triangles.
+- **Choose for me (65.1 A).** At random among the teams with the fewest members, so picking and Choose for me together keep the teams even. Your team then says "Chosen by the site", as 65 B's card.
+- **Once a season.** The rating's seasons, calendar quarters. Joining for the first time is free; any later move is the season's one change. Change team shows "Open this season" or "From January 1, 2027"; while open it shows the same list with "Move to <Color>" and Cancel.
+- **Leaving.** Leave the team, beside Change team, as every social feature turns off in one step. It deletes your week's typing at once, so it leaves the team's score; the account service keeps that you left until the season ends, so leaving and joining again counts as the change and cannot be used to hop teams.
+- **The week.** The boards' week, from Monday 00:00 UTC. A week's typing is kept through the week after it, for last week's line, and the hourly sweep deletes it then.
+- **An older account service.** GET /teams answers 404: the page says "Teams are not ready yet. Try again later." and shows nothing else, and Compete shows no row.
+- **Calm.** /teams/ signed out is the title and the Sign in row; it gets its ceilings from its first measure. The signed-in page and Compete's row show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide and 65's entry on What's new may rise by exactly what their new sentences measure, to be measured on the first build and recorded here.
+
 ## Release 66, group reading schedules (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
 
 The tier 10 board, note q66 and its two drawings (a group's weekly chapter, and the maker sets a schedule), read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation (TODO.md), and the board holds no comment that says otherwise.
@@ -780,3 +939,70 @@ Under the owner's rule, to what 59's own content measures, in both builds: the D
 ## Calm raises for release 60 (16 November 2026)
 
 Under the owner's rule, to what 60's own content measures, accounts on: the Rival row in the header's You panel at 1440 (30 to 31 words, 18 to 19 first-screen controls), the guide's lines on a rival (115.2 to 115.5 screens at 390, 90.6 to 90.8 at 1440), and 60's entry on What's new (37.7 to 38.2 and 26.1 to 26.4). /you/rival/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
+
+## Calm raises for release 61 (16 November 2026)
+
+Under the owner's rule, to what 61's own content measures, accounts on: People like you in the list of Stats' reports, which every report shows at 1440 (3 words more on each: errors, habits, by kind, library, endurance and training; the library report 1.6 to 1.8 screens), the guide's lines on People like you and the site totals (115.5 to 116 screens at 390, 90.8 to 91.2 at 1440), and 61's entry on What's new (38.2 to 38.9 and 26.4 to 26.9). /stats/#people-like-you gets its ceilings from its first measure. The privacy page and /totals/ stayed under their ceilings.
+
+## Calm raises for release 62 (16 November 2026)
+
+Under the owner's rule, to what 62's own content measures, accounts on: the guide's paragraph on achievements earned together (116 to 116.4 screens at 390, 91.2 to 91.5 at 1440) and 62's entry on What's new (38.9 to 39.4 and 26.9 to 27.2). The Together section, the duel line and the inbox's notice show only signed in, out of the calm gate's reach; the privacy page stayed under its ceiling.
+
+## Calm raises for release 55 (16 November 2026)
+
+Under the owner's rule, to what 55's own content measures, accounts on: the Weekly leagues row on Compete's page (25 to 27 words and 14 to 15 first-screen controls at 390; 28 to 30 and 13 to 14 at 1440) and 55's entry on What's new (39.4 to 40 screens at 390, 27.2 to 27.6 at 1440). /leagues/ gets its ceilings from its first measure. The guide and the privacy page stayed under their ceilings. Compete's panel now holds 8 rows, its most.
+
+### Release 63 at its merge (16 November 2026): no menu row
+
+Compete's panel holds 8 rows, its most under the quiet standard, once Weekly leagues (55) is in it, so Weekly hour has no row in the menu. Signed in, Compete's page draws one group of its own after the list, "This week's hour", with one row to /weekly-hour/ and its countdown from the clock alone (lb/hour-row.js), as Your rival is drawn (60). The guide's Weekly hour section links the page for everyone. The owner may prefer another order of Compete's rows; that belongs with "leaderboards easy to browse" in TODO.md.
+
+## Calm raises for release 63 (16 November 2026)
+
+Under the owner's rule, to what 63's own content measures, accounts on: the guide's Weekly hour section (116.4 to 116.7 screens at 390, 91.5 to 91.8 at 1440) and 63's entry on What's new (40 to 40.4 and 27.6 to 27.9). /weekly-hour/ gets its ceilings from its first measure. Compete's page is unchanged signed out, since the hour's group is drawn only signed in; the privacy page stayed under its ceiling.
+
+## Calm raises for release 64 (16 November 2026)
+
+Under the owner's rule, to what 64's own content measures, accounts on: the This season's book row under Library, on Library's page (50 to 53 words, 20 to 21 first-screen controls and 1.7 to 1.9 screens at 390; 53 to 56 words at 1440) and in the header's Library panel at 1440 (34 to 37 words, 17 to 18 controls, 0.3 to 0.5 screens), the guide's section on the site's book (116.7 to 117.4 screens at 390, 91.8 to 92.3 at 1440), and 64's entry on What's new (40.4 to 40.9 and 27.9 to 28.2). /site-book/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
+
+## Calm raises for release 65 (16 November 2026)
+
+Under the owner's rule, to what 65's own content measures, accounts on: the guide's paragraph on teams (117.4 to 117.7 screens at 390, 92.3 to 92.6 at 1440) and 65's entry on What's new (40.9 to 41.4 and 28.2 to 28.6). /teams/ gets its ceilings from its first measure. Compete's Your team group shows only signed in; the privacy page stayed under its ceiling.
+
+## The owner's answers of 16 November 2026
+
+- **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
+- **Release 73, Withdraw:** asks once in a sheet, with no typed word (73.5 A, as built on `task/73-progress-link`). The owner made this the one exception to the rule that anything deleted for good asks for a typed word: a progress link is only a copy of your stats, and your own stats are untouched. `typed-confirm` should list it as allowed.
+- **The menu:** the owner wants the whole menu laid out again so every option is visible (TODO.md, "The whole menu, laid out again"). A design board comes first.
+- **School features and family groups:** the board is drawn, https://claude.ai/artifact/RszFVMs6yMchyzP9ysvGio (16 November 2026), with seven questions on classes, children and accounts (S.1 to S.7) and two on family groups (70.6 and 70.7), each with a recommendation. Release 70 is built from its answers.
+
+## School features (https://claude.ai/artifact/RszFVMs6yMchyzP9ysvGio)
+
+Answered 16 November 2026 by the owner: every recommendation, S.1 A to S.7 A, and 70.6 A and 70.7 A. Release 75, classes, is built from them, and then release 70, family groups, on the same rules.
+
+- **S.1, A.** An account is for people 13 or older. Sign-in asks once, "Are you 13 or older?", and keeps only the answer, never a birth date. Younger children use the site without an account, and join a class or a family with its code. A lawyer reads this before launch.
+- **S.2, A.** Any account makes a class after ticking "I am a teacher, or another adult in charge of these pupils".
+- **S.3, A.** A pupil joins with the class code and no account; the browser gets a generated name only the teacher sees, and sends the class only the summary in S.4.
+- **S.4, A.** For each pupil, the teacher sees lessons passed, speed and accuracy now, minutes typed this week and the five weakest keys; no run, and nothing typed.
+- **S.5, A, and the owner's addition.** One piece of work at a time, shown at the top of a pupil's Practice until it is done. It may be a lesson stage, a test setup, **Training** (Learn's Training, the letters mode, release 24) or the **adaptive** mode (the adaptive drills and course, plans/adaptive-training.md). A family's maker can set the same kinds of work (owner, 16 November 2026).
+- **S.6, A.** A class is kept until the teacher closes it, or 12 months after anyone last visited it. A pupil can leave at any time, and their summary goes at once.
+- **S.7, A.** Classes sit beside Groups, in the menu the owner wants laid out again so every option is visible.
+- **70.6, A.** Family groups follow the same rules: the maker ticks "I am an adult in this household"; a member 13 or older joins with their account, a younger child by the code with no account; every member is told the maker sees their summary; anyone can leave at any time.
+- **70.7, A.** Family groups are built after classes, on the same rules.
+- **The drawings.** The owner approved the school features board as drawn (16 November 2026): the seven screens are the design for 75 and 70, with set work also offering Training and the adaptive mode.
+
+## Release 76, the menu laid out again (https://claude.ai/artifact/68Ga7y3QmbYoBrapTLsNvp)
+
+Asked by the owner on 16 November 2026: the whole menu laid out again so every option is visible. Answered the same day: every recommendation, M.1 A to M.6 A and N.1 A to N.4 A. The drawings are the design.
+
+- **M.1, A.** Every section's menu is in titled groups of at most five rows, the way Learn already is, and every page has a row.
+- **M.2, A.** A section holds at most five groups of five rows. This replaces the quiet standard's 8 rows a panel (plans/quiet.md and check-menu-coverage change with it).
+- **M.3, A.** Weekly hour, Your rival and Teams become real rows in the build with accounts, their values filled in when signed in; the lines Compete's page draws (lb/hour-row.js, social/rival-row.js, social/team-row.js) go.
+- **M.4, A.** What a group does (its race, reading, league, bracket, relay and boss) stays on each group's own rows inside Groups; Group race's menu row goes there too.
+- **M.5, A.** Five tabs on the phone, as now.
+- **M.6, A.** On a computer, a section's panel shows its groups side by side as columns, all in view.
+- **Compete:** Boards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues), This week (Weekly hour, Your rival), Together (Groups, Teams, Classes, Families).
+- **You:** Messages (Inbox, Messages, Ideas and problems), Your progress (Stats, Personal bests, Achievements, Highlights and notes, Share my progress), People (Friends, Books together, Your public page), Yours (Pinned, Your collections, Your picture), Account (Account, Settings). Rival moves to Compete.
+- **N.1, A.** Site totals leaves Compete (the owner's ask) for Library's first group, The whole site: Today, Shelves, This season's book, Site totals.
+- **N.2, A.** Training has one home: Learn's Training group, with Letter practice and Adaptive practice; Practice keeps Type a test (Start typing, Today's quote, Your texts) and Other ways to type (Endurance, Dictation). Learn: Lessons, Training, Drills, Challenges, Games.
+- **N.3, A.** The footer is one line of five links at today's size: Guide, What's new, Contact, Privacy and Site map. Terms and License move to the Site map and to a line at the foot of the privacy page. This changes the owner's decision of 8 November 2026 on the footer's seven links; the gates that pin them (check-menu-coverage, check-bottom-bar, check-menu-subtext) change in the same commit. The people online line stays, under the links on a phone and at the right on a computer.
+- **N.4, A.** Library's groups as drawn: The whole site, Long texts, Short texts, Poems and songs, Words and facts.
