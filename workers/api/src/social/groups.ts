@@ -128,8 +128,11 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
   const g = await groupOf(env, id);
   if (!g) return json({ ok: true }, request, env);
   if (g.owner_id === user.id) {
-    /* Its races and their runs go with it (release 41e). */
+    /* Its races and their runs go with it (release 41e), and its
+       readings with their progress and its marks (release 66). */
     await env.DB.batch([
+      env.DB.prepare(`DELETE FROM group_reading_progress WHERE reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`).bind(id),
+      env.DB.prepare(`DELETE FROM group_readings WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_races WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ?`).bind(id),
@@ -139,6 +142,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, user.id),
       dropRaceRuns(env, id, user.id),
+      dropReadingProgress(env, id, user.id),
     ]);
   }
   await dropIdleTime(env, user.id);
@@ -199,6 +203,7 @@ export async function removeMember(request: Request, env: Env, ctx: ExecutionCon
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM group_members WHERE group_id = ? AND user_id = ?`).bind(id, target),
     dropRaceRuns(env, id, target),
+    dropReadingProgress(env, id, target),
   ]);
   await dropIdleTime(env, target);
   return json({ ok: true }, request, env);
@@ -225,6 +230,13 @@ export async function putTime(request: Request, env: Env, ctx: ExecutionContext)
    removed (release 41e, social/group-races.ts). */
 const dropRaceRuns = (env: Env, groupId: string, userId: string) =>
   env.DB.prepare(`DELETE FROM group_race_runs WHERE user_id = ? AND race_id IN (SELECT id FROM group_races WHERE group_id = ?)`)
+    .bind(userId, groupId);
+
+/* A member's place in a group's readings goes when they leave it or are
+   removed (release 66, social/group-readings.ts). The rest may then
+   finish without them, which the next read of the readings sees. */
+const dropReadingProgress = (env: Env, groupId: string, userId: string) =>
+  env.DB.prepare(`DELETE FROM group_reading_progress WHERE user_id = ? AND reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`)
     .bind(userId, groupId);
 
 /* Someone in no group keeps no week's time. */
