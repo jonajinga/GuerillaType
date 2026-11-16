@@ -1155,6 +1155,18 @@ Answered 16 November 2026 by the owner: every recommendation, D.1 A to D.7 A. Th
 - **D.7, A.** The site's own 16 px and 44 px rows, with the quiet checks applying to the desk; Write a post shows the board's card for the post as it is typed.
 - **The owner's notes.** Chips never wrap to a second line. An archive: a message can be archived, which takes it out of the lists to an Archived filter without deleting it (the sender sees nothing change). A row to the desk in the You menu, shown only to the owner's account. The owner's account is told of a new message on the site too, not only by email.
 
+## Release 78, notifications on people's devices (https://claude.ai/artifact/WB7ny3A2rkzQyZHX79LQxp)
+
+Asked by the owner on 16 November 2026: the site should send notifications to people's phones and computers (web push), so they come back to their inbox. Answered the same day: every recommendation, P.1 A to P.6 A. The drawings are the design.
+
+- **Always.** Accounts only; off until a person turns it on, on each device; the browser asks only after a press of ours. The account service keeps each device's push address and keys, deleted when turned off, on signing out of that device, or with the account. The payload is encrypted for the device. A key pair for sending, set by the owner with `wrangler secret put`. No outside service.
+- **P.1, A.** A switch for each kind, grouped in five rows: Duels and races, Replies to my messages, Asks from friends (on by default once push is on); Reactions and runs, Board news (off by default).
+- **P.2, A.** Offered at the top of the inbox once something has arrived there ("Get these on this device?", Turn on, Not now; Not now hides it for 30 days), and always in Settings. Never on the typing pages.
+- **P.3, A.** Who and what, never what was typed: "BraveFinch sent you a duel." Pressing it opens that notice.
+- **P.4, A.** At most one every 15 minutes, more gathered into one ("3 new in your inbox"); quiet hours 10 PM to 8 AM in the person's own time, on by default and changeable; what arrives then waits in the inbox, with no notification later.
+- **P.5, A.** On an iPhone or iPad in Safari, two short steps to add the site to the Home Screen, in place of Turn on.
+- **P.6, A.** The owner's account gets a push for each new message on the desk, a kind of its own, on by default for the owner alone, riding on release 77's inbox notice.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
