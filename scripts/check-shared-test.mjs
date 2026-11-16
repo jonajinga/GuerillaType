@@ -226,7 +226,10 @@ if (B) {
     const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 500)));
-    p.on("request", (r) => { try { if (API && new URL(r.url()).origin === API) api.push(r.url()); } catch {} });
+    /* A board's spread of speeds is the anonymous request every finished
+       test of a board's shape makes with accounts on (the privacy page,
+       "What a link carries"); it carries nothing typed and no link. */
+    p.on("request", (r) => { try { const u = new URL(r.url()); if (API && u.origin === API && !/^\/lb\/[^/]+\/spread$/.test(u.pathname)) api.push(r.url()); } catch {} });
     return p;
   };
   const profileOf = (p) => p.evaluate(() => {
