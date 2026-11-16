@@ -22,6 +22,8 @@ import * as esbuild from "esbuild";
 /* Theme token blocks are generated from one data file; see the long
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
+import changeLabelsData from "./src/_data/changeLabels.js";
+const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
@@ -320,10 +322,15 @@ const PAGE_CSS_RULES = [
   [/^\/today\/$/, "section"],
   // The collections (src/collections.njk): a short grouped list too.
   [/^\/collections\/$/, "section"],
+  // A shared collection (src/collections-shared.njk; release 44): a
+  // title, two buttons and a grouped list.
+  [/^\/collections\/shared\/$/, "section"],
   // The shelves (src/shelves.njk) are a grouped list too; a shelf
   // (src/shelf.njk) is a list page.
   [/^\/shelves\/$/, "section"],
   [/^\/shelves\/[^/]+\/$/, "corpus"],
+  // What's new (release 42): a list page with the shared list bar.
+  [/^\/changelog\/$/, "corpus"],
   [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r)\/$/, ""],
 ];
 export function pageCssFor(url) {
@@ -890,6 +897,44 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("isoDate", (date) =>
     DateTime.fromJSDate(new Date(date), { zone: "utc" }).toISO()
   );
+  /* An RSS 2.0 date ("Sun, 15 Nov 2026 00:00:00 GMT"), for the feed of
+     What's new. */
+  eleventyConfig.addFilter("rfc822", (date) => new Date(date).toUTCString());
+
+  /* What's new (release 42, plans/board.md): one Markdown file per
+     release in src/changelog/, newest first by `order` (the dates of a
+     busy day are the same). An entry marked `accounts: true` tells of
+     something only the build with accounts has, so the build without
+     them leaves it out, as src/_data/site.js decides (GT_ACCOUNTS=1).
+     The entries are not pages of their own (src/changelog/
+     changelog.11tydata.json); /changelog/ and its feed list them. */
+  const ACCOUNTS_ON = process.env.GT_ACCOUNTS === "1";
+  eleventyConfig.addCollection("whatsNew", (api) => api.getFilteredByGlob("./src/changelog/*.md")
+    .filter((e) => ACCOUNTS_ON || !e.data.accounts)
+    .sort((a, b) => Number(b.data.order) - Number(a.data.order)));
+  /* Each line of an entry begins "New:", "Better:" or "Fixed:". The page
+     shows the word as a small tag before the line, and marks the line
+     with its kind, so the filter can say which lines it found. */
+  const KIND_RE = new RegExp(`<li>(${CHANGE_KINDS.map((k) => k.name).join("|")}):\\s*`, "g");
+  eleventyConfig.addFilter("whatsNewLines", (html) => String(html || "")
+    .replace(/<ul>/g, '<ul class="changelog__lines">')
+    .replace(KIND_RE, (m, name) => `<li data-kind="${name.toLowerCase()}"><span class="changelog__kind">${name}<span class="visually-hidden">:</span></span> `));
+  /* The kinds an entry holds, for its row's filter ("new fixed"). */
+  eleventyConfig.addFilter("whatsNewKinds", (html) => {
+    const found = new Set([...String(html || "").matchAll(KIND_RE)].map((m) => m[1].toLowerCase()));
+    return CHANGE_KINDS.map((k) => k.id).filter((id) => found.has(id)).join(" ");
+  });
+  /* The filters' choices: only the labels and kinds this build's entries
+     use, in the order of src/_data/changeLabels.js. */
+  eleventyConfig.addFilter("whatsNewLabelOptions", (entries) => {
+    const used = new Set((entries || []).flatMap((e) => e.data.labels || []));
+    return changeLabels.filter((l) => used.has(l.id)).map((l) => [l.id, l.name]);
+  });
+  eleventyConfig.addFilter("whatsNewKindOptions", (entries) => {
+    const used = new Set((entries || []).flatMap((e) => [...String(e.content || "").matchAll(KIND_RE)].map((m) => m[1].toLowerCase())));
+    return CHANGE_KINDS.filter((k) => used.has(k.id)).map((k) => [k.id, k.name]);
+  });
+  eleventyConfig.addFilter("labelName", (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name);
 
   /* The title of a work in a byline or caption, set as the Standard
      Ebooks manual sets it (8.2.11): in italics when the work stands

@@ -1,19 +1,30 @@
 /* Your collections (src/you-collections.njk; plans/quiet.md, section 7,
-   answer 4). A collection is a list of quotes you choose, typed in the
-   order you set, kept in the profile (engine/collections.js). Each one
-   shows its quotes, which move up and down and come out, and Type
-   collection, Add quotes (the list of quotes, filling this one:
-   /quotes/?collect=<id>, pages/quotes-boot.js), Rename and Delete. New
-   collection names one and opens the list to fill it.
+   answer 4; release 44). A collection is a list of the site's texts you
+   choose, a quote, a poem, an idiom or a parable, typed in the order you
+   set, kept in the profile (engine/collections.js). Each one shows its
+   texts, which move up and down and come out, and Type in order, Add
+   quotes (the list of quotes, filling this one: /quotes/?collect=<id>,
+   pages/quotes-boot.js), Share, Rename and Delete. New collection names
+   one and opens the list of quotes to fill it; a poem, an idiom or a
+   parable is added from Add to collection in its More (collect-ui.js).
 
-   The quotes' words come from /data/quotes-list.json, the list /quotes/
-   reads; until it arrives, or if it cannot, a collection still shows
-   its name, its count and its buttons. */
+   Type in order opens the first text on the practice page, and each
+   results card offers the next (practice-boot.js, collectionStep).
+   Share gives a link that carries the entries and a generated name,
+   never this list's own name (engine/collection-items.js, shareUrl);
+   opening it shows the collection and Save (pages/collection-shared-
+   boot.js).
+
+   What each text is called comes from the site's own lists (util/
+   collection-titles.js); until they arrive, or if they cannot, a
+   collection still shows its name, its count and its buttons. */
 
 import {
   listCollections, createCollection, renameCollection, deleteCollection,
   removeFromCollection, reorderCollection, getCollection,
 } from "../engine/collections.js";
+import { entryKey, entryTypeHref, countLabel, shareUrl, generatedName, KIND_NAMES, sameEntry } from "../engine/collection-items.js";
+import { loadTitles } from "../util/collection-titles.js";
 import { htmlEscape, toast } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { icon } from "../util/icons.js";
@@ -22,50 +33,61 @@ import { getActive } from "../profiles.js";
 
 const grid = document.getElementById("collections-grid");
 const newBtn = document.getElementById("collection-new");
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const fillHref = (id) => `/quotes/?collect=${encodeURIComponent(id)}`;
 
-/* id -> the quote's words, one line. */
-let texts = null;
-fetch("/data/quotes-list.json")
-  .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-  .then((d) => {
-    texts = new Map((d.rows || []).map((q) => [q[0], String(q[1] || "").replace(/[ \t]*\n+[ \t]*/g, " / ")]));
+/* "kind:id" -> what the text is called, and which kinds' lists came. */
+let names = null;
+function loadNames() {
+  const all = listCollections().flatMap((c) => c.items);
+  loadTitles(all).then((got) => {
+    names = got;
     render();
-    forgetGoneMarks();
-  })
-  .catch((e) => { console.warn("[collections] quotes", e); });
+    if (names.loaded.has("quote")) forgetGoneMarks();
+  });
+}
+
+/* With a kind's list loaded, a text no longer in it is left out. */
+const shownOf = (c) => (names ? c.items.filter((e) => !names.loaded.has(e.kind) || names.titles.has(entryKey(e))) : c.items.slice());
 
 function render() {
   const colls = listCollections();
   if (!colls.length) {
-    grid.innerHTML = `<p class="lib-empty">No collections yet. Make one with New collection, then add quotes to it from the list of quotes.</p>`;
+    grid.innerHTML = `<p class="lib-empty">No collections yet. Make one with New collection, or press Add to collection beside Add to favorites.</p>`;
     return;
   }
   grid.innerHTML = colls.map((c) => {
-    /* With the words loaded, a quote no longer on the site is left out. */
-    const items = texts ? c.ids.filter((qid) => texts.has(qid)) : c.ids.slice();
+    const items = shownOf(c);
+    const mixed = new Set(items.map((e) => e.kind)).size > 1 || items.some((e) => e.kind !== "quote");
     const id = htmlEscape(c.id);
+    const first = items.length ? c.items.findIndex((e) => sameEntry(e, items[0])) : -1;
+    const name = generatedName(c.id);
+    const titled = names && items.every((e) => names.titles.has(entryKey(e)));
     return `
       <article class="collection" data-id="${id}">
         <header class="collection__head">
           <h2 class="collection__name">${htmlEscape(c.name)}</h2>
-          <span class="collection__count">${plural(items.length, "quote", "quotes")}</span>
+          <span class="collection__count">${countLabel(items)}</span>
         </header>
-        ${items.length && texts ? `<ol class="collection__list">
-          ${items.map((qid, i) => `
-            <li data-qid="${htmlEscape(qid)}" data-idx="${i}">
-              <span class="collection__text">${htmlEscape(texts.get(qid))}</span>
+        ${items.length && titled ? `<ol class="collection__list">
+          ${items.map((e, i) => `
+            <li data-key="${htmlEscape(entryKey(e))}" data-idx="${i}">
+              <span class="collection__text">${htmlEscape(names.titles.get(entryKey(e)))}</span>
+              ${mixed ? `<span class="collection__kind">${KIND_NAMES[e.kind]}</span>` : ""}
               <span class="collection__row-actions">
                 <button type="button" class="btn btn--icon" data-coll="up" aria-label="Move up" data-tip="Move up"${i === 0 ? " disabled" : ""}>${icon("chevron-up")}</button>
                 <button type="button" class="btn btn--icon" data-coll="down" aria-label="Move down" data-tip="Move down"${i === items.length - 1 ? " disabled" : ""}>${icon("chevron-down")}</button>
                 <button type="button" class="btn btn--icon" data-coll="remove" aria-label="Remove from the collection" data-tip="Remove from the collection">${icon("x")}</button>
               </span>
             </li>`).join("")}
-        </ol>` : items.length ? "" : `<p class="collection__empty">No quotes in it yet. Press Add quotes, then Add beside each quote you want.</p>`}
+        </ol>` : items.length ? "" : `<p class="collection__empty">Nothing in it yet. Press Add quotes, or Add to collection in the More of a poem, an idiom or a parable.</p>`}
         <div class="collection__actions">
-          ${items.length ? `<a class="btn btn--small btn--primary" href="/practice/?mode=quote&amp;collection=${encodeURIComponent(c.id)}">Type collection</a>` : ""}
+          ${items.length ? `<a class="btn btn--small btn--primary" href="${htmlEscape(entryTypeHref(items[0], c.id, first))}">Type in order</a>` : ""}
           <a class="btn btn--small" data-coll="edit" href="${htmlEscape(fillHref(c.id))}">Add quotes</a>
+          ${items.length ? `<button type="button" class="btn btn--small" data-share
+            data-share-title="${htmlEscape(`${name}, a collection to type`)}"
+            data-share-text="${htmlEscape(`${countLabel(items)} to type in order on GuerillaType.`)}"
+            data-share-url="${htmlEscape(shareUrl(location.origin, { id: c.id, items }))}"
+            data-share-kind="collection">Share</button>` : ""}
           <button type="button" class="btn btn--small" data-coll="rename">Rename</button>
           <button type="button" class="btn btn--small" data-coll="delete">Delete</button>
         </div>
@@ -73,28 +95,35 @@ function render() {
   }).join("");
 }
 
+const entryOfKey = (key) => {
+  const i = String(key || "").indexOf(":");
+  return i > 0 ? { kind: key.slice(0, i), id: key.slice(i + 1) } : null;
+};
+
 grid.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-coll]");
   if (!btn) return;
   const id = btn.closest(".collection").dataset.id;
-  const li = btn.closest("li[data-qid]");
+  const li = btn.closest("li[data-key]");
   const act = btn.dataset.coll;
   const sel = (s) => grid.querySelector(`.collection[data-id="${CSS.escape(id)}"] ${s}`);
   if (act === "up" || act === "down") {
-    /* The index among the quotes shown; a gone quote is left out of
-       those, so the move is made on the collection's own list. */
+    /* The index among the texts shown; one no longer on the site is
+       left out of those, so the move is made on the collection's own
+       list. */
     const c = getCollection(id);
-    const from = c ? c.ids.indexOf(li.dataset.qid) : -1;
-    const shown = [...li.parentNode.children].map((x) => x.dataset.qid);
-    const to = c ? c.ids.indexOf(shown[Number(li.dataset.idx) + (act === "up" ? -1 : 1)]) : -1;
+    const at = (key) => (c ? c.items.findIndex((x) => sameEntry(x, entryOfKey(key))) : -1);
+    const shown = [...li.parentNode.children].map((x) => x.dataset.key);
+    const from = at(li.dataset.key);
+    const to = at(shown[Number(li.dataset.idx) + (act === "up" ? -1 : 1)]);
     if (from < 0 || to < 0) return;
     reorderCollection(id, from, to);
     render();
-    // Focus stays with the quote that moved, on the same button if it can.
-    const moved = sel(`li[data-qid="${CSS.escape(li.dataset.qid)}"]`);
+    // Focus stays with the text that moved, on the same button if it can.
+    const moved = sel(`li[data-key="${CSS.escape(li.dataset.key)}"]`);
     if (moved) (moved.querySelector(`[data-coll="${act}"]:not([disabled])`) || moved.querySelector("[data-coll]:not([disabled])")).focus();
   } else if (act === "remove") {
-    removeFromCollection(id, li.dataset.qid);
+    removeFromCollection(id, entryOfKey(li.dataset.key));
     render();
     const again = sel('[data-coll="edit"]');
     if (again) again.focus();
@@ -108,7 +137,7 @@ grid.addEventListener("click", async (e) => {
     const cur = getCollection(id);
     const ok = await confirmModal({
       title: `Delete the collection "${cur ? cur.name : ""}"?`,
-      message: "The collection is deleted. The quotes in it are not.",
+      message: "The collection is deleted. The texts in it are not.",
       confirmLabel: "Delete collection",
       danger: true,
       typed: "delete",
@@ -124,19 +153,21 @@ newBtn.addEventListener("click", async () => {
   const name = await promptModal({ title: "New collection", label: "Name", placeholder: "Morning warm-up", maxLength: 80, confirmLabel: "Make collection" });
   if (!name) return;
   const c = createCollection(name);
+  if (!c) { toast("Not saved: this browser has no room left.", "bad"); return; }
   toast(`Made the collection "${c.name}". Add quotes to it from the list.`);
   location.href = fillHref(c.id);
 });
 
 /* Back here from the list or a test: the browser may show the page from
-   memory, so draw the collections again. */
-window.addEventListener("pageshow", (e) => { if (e.persisted) render(); });
+   memory, so draw the collections again, and name what was added since. */
+window.addEventListener("pageshow", (e) => { if (e.persisted) { render(); loadNames(); } });
 
 /* A quote taken off the site (engine/gone-quotes.js) is let go from the
    collections quietly, as on /quotes/. */
 function forgetGoneMarks() {
-  if (![...heldQuoteIds(getActive())].some((id) => !texts.has(id))) return;
+  if (![...heldQuoteIds(getActive())].some((id) => !names.titles.has(entryKey({ kind: "quote", id })))) return;
   goneQuoteIds().then((gone) => { if (forgetGone(gone)) render(); });
 }
 
 render();
+loadNames();

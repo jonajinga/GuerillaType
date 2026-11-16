@@ -164,7 +164,7 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **practice page** | the page you type on | typing surface, practice surface, typing area |
 | **your texts** | texts you import or paste | custom text, imported texts, own texts |
 | **library** | the books | corpus |
-| **collection** | a list of quotes you make | (no other meaning) |
+| **collection** | a list you make of quotes, poems, idioms and parables (Your collections; release 44), or one of the site's own groups of texts in Library, such as the plays | (no other meaning) |
 | **stats** | the stats page, everywhere | insights, dashboard |
 | **keyboard layout** | QWERTY, Dvorak and the rest | layout (alone, on first mention) |
 | **delete** | gone for good (a profile, a text, an account) | wipe, remove |

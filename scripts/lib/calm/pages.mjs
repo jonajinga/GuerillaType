@@ -71,6 +71,9 @@ export const PAGES = [
   /* The collections (release 41): their page, and the first of them,
      plays (notes/plays.md): the list and a play's page. */
   { slug: "collections", url: "/collections/", builds: BOTH },
+  /* A shared collection (release 44): the page its link opens, with a
+     quote, a poem, an idiom and a parable, as Share writes the link. */
+  { slug: "collection-shared", url: "/collections/shared/?v=1&n=1.3&e=q.q-thousand-miles_m.p-blake-tyger_i.id-acid-test_p.p-aesop-ant", builds: BOTH },
   { slug: "plays", url: "/plays/", builds: BOTH },
   { slug: "play", url: "/plays/hamlet-act-3-scene-1/", builds: BOTH },
   { slug: "quotes", url: "/quotes/", builds: BOTH },
@@ -140,6 +143,8 @@ export const PAGES = [
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },
   /* Friend groups, under Compete (release 39, plans/boards.md, F7). */
   { slug: "groups", url: "/groups/", builds: ON },
+  /* A group race, beside Groups (release 41e). */
+  { slug: "groups-race", url: "/groups/race/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
@@ -153,6 +158,10 @@ export const PAGES = [
   { slug: "license", url: "/license/", builds: BOTH },
   { slug: "contact", url: "/contact/", builds: BOTH },
   { slug: "contact-thanks", url: "/contact-thanks/", builds: BOTH },
+  /* What's new (release 42, plans/board.md): the public changelog, a
+     list page with the shared list bar. Its entries are rows (.lc-row),
+     so their words are content; the build with accounts lists more. */
+  { slug: "changelog", url: "/changelog/", builds: BOTH },
   { slug: "search", url: "/search/", builds: BOTH },
   { slug: "sitemap", url: "/sitemap/", builds: BOTH },
   { slug: "why-contribute", url: "/why-contribute/", builds: BOTH },
@@ -283,6 +292,14 @@ export const STATES = [
      sheet, its terms. */
   { slug: "open-pinned-help", name: "How pins work", url: "/you/pinned/", builds: BOTH, scope: "#pinned-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
+  /* Add to collection (release 44): More, then its row, opens the sheet
+     of your collections; a new visitor has none yet, so it shows New
+     collection alone. Two levels, as the standard allows. */
+  { slug: "open-collect-sheet", name: "the Add to collection sheet", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#collect-sheet",
+    at: {
+      390: { depth: 2, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }, { press: "#corpus-collect", opens: "#collect-sheet[open]" }] },
+      1440: { depth: 2, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }, { press: "#corpus-collect", opens: "#collect-sheet[open]" }] },
+    } },
   /* A word list's source and licence, behind its information button. */
   { slug: "open-wordlist-about", name: "a word list's About", url: "/wordlists/en-1k/", builds: BOTH, scope: "#wordlist-about",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] } } },
@@ -291,6 +308,14 @@ export const STATES = [
      are the guide's, so they count as content (data-calm-content). */
   { slug: "open-info-sheet", name: "an information sheet", url: "/games/", builds: BOTH, scope: "dialog.info-sheet",
     at: { 390: { depth: 1, steps: [{ press: "a.info-btn", opens: "dialog.info-sheet[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn", opens: "dialog.info-sheet[open]" }] } } },
+  /* What's new's Filters (release 42; the owner's answer of 15 November
+     2026: one Filter button that opens a sheet): the label, New, Better
+     or Fixed, and the sort, in the list pages' shared sheet. */
+  { slug: "open-changelog-filters", name: "What's new's Filters", url: "/changelog/", builds: BOTH, scope: "#lc-changelog-sheet",
+    at: {
+      390: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
+    } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words

@@ -360,7 +360,9 @@ const note = await page.evaluate(() => {
   return el ? { hidden: el.hidden, text: el.textContent } : null;
 });
 chk(!!note && note.hidden === false, "B. the sheet shows the local-picture caption");
-chk(!!note && note.text === "The picture includes your text and is made on your device",
+/* One plain fact, under twelve words (release 41a, part 2): the picture
+   holds the text. Where it is made is on the privacy page and in the guide. */
+chk(!!note && note.text === "The picture includes your text.",
   "B. and it says exactly that", JSON.stringify(note && note.text));
 
 await page.evaluate(() => { window.__ttEvents.length = 0; });

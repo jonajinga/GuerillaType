@@ -14,10 +14,10 @@
 # Pages taken off the public site (owner decision, 2026-10-08). A rule
 # here is read before Pages looks for a file, which also gets past the
 # stale copy of /roadmap/ that Cloudflare kept serving after the deploy.
+# /changelog came back as What's new in release 42 (owner, 15 November
+# 2026); /roadmap comes back in release 49, which takes its pair away.
 /roadmap / 301
 /roadmap/ / 301
-/changelog / 301
-/changelog/ / 301
 /cost /contact/ 301
 /cost/ /contact/ 301
 /analytics /privacy/ 301

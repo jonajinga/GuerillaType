@@ -54,7 +54,7 @@
         page's script has run does the same. A history entry left by an
         old sheet ({ gtSheet }) is ignored, with no error.
      I. The phone menu (N4, N5): one modal dialog named Menu, focus on
-        its heading. It holds what the tabs do not, ten rows: Search;
+        its heading. It holds what the tabs do not: Search;
         Sound and Dark theme, a switch each; Settings; and under More
         the footer's links. Every row is at least 48 px tall, and the
         whole fits one screen at 390x844. Sound turns every sound off
@@ -569,8 +569,10 @@ console.log("\nI. the phone menu");
   const m = await read(p);
   chk(m.open && m.modal && m.name === "Menu" && m.focus === "phone-menu-title" && m.dialogs === 1, "Menu opens one modal dialog named Menu, with focus on its heading", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
   const want = [["Search", null], ["Sound", null], ["Dark theme", null], ["Settings", "/settings/"], ...footer];
-  chk(JSON.stringify(m.rows.map((r) => [r.label, r.href])) === JSON.stringify(want) && m.rows.length === 10 && JSON.stringify(m.groups) === '["More"]',
-    "it holds Search, Sound, Dark theme, Settings and, under More, the footer's links: ten rows", JSON.stringify(m.rows.map((r) => r.label)));
+  /* The page sets apostrophes curly (What’s new, release 42); the data has them straight. */
+  const asData = (t) => String(t).replace(/’/g, "'");
+  chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(want) && m.rows.length === want.length && JSON.stringify(m.groups) === '["More"]',
+    `it holds Search, Sound, Dark theme, Settings and, under More, the footer's links: ${want.length} rows`, JSON.stringify(m.rows.map((r) => r.label)));
   chk(!m.rows.some((r) => r.section), "with the bar showing it does not list the sections", JSON.stringify(m.rows.filter((r) => r.section).map((r) => r.label)));
   chk(m.rows.every((r) => r.h >= 48), "every row is at least 48 px tall", m.rows.map((r) => r.h).join(" "));
   chk(m.rows.filter((r) => r.tag === "A").every((r) => r.chevron) && m.rows.filter((r) => r.tag === "BUTTON").every((r) => !r.chevron), "a row that opens a page ends in a chevron, and no other does", JSON.stringify(m.rows.map((r) => [r.label, r.chevron])));
@@ -646,7 +648,7 @@ console.log("\nI. the phone menu");
   await q.waitForTimeout(250);
   const l = await read(q);
   const first = l.rows.slice(0, sections.length);
-  chk(JSON.stringify(first.map((r) => [r.label, r.href])) === JSON.stringify(sections) && first.every((r) => r.section && r.tag === "A" && r.chevron && r.h >= 48) && l.rows.length === 10 + sections.length,
+  chk(JSON.stringify(first.map((r) => [r.label, r.href])) === JSON.stringify(sections) && first.every((r) => r.section && r.tag === "A" && r.chevron && r.h >= 48) && l.rows.length === 4 + footer.length + sections.length,
     `held sideways, with no bar, the menu lists the ${sections.length} sections first, each to its page`, JSON.stringify(l.rows.map((r) => r.label)));
   chk(first.filter((r) => r.current).map((r) => r.label).join() === "Learn", "and marks the section of the page shown", JSON.stringify(first.map((r) => [r.label, r.current])));
   const reach = await q.evaluate(() => {

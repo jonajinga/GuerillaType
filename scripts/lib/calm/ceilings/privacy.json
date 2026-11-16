@@ -2,11 +2,11 @@
   "page": "/privacy/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 19, "first": 8, "screens": 10.8, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 14, "screens": 7.2 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 21, "first": 9, "screens": 2.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 16, "screens": 2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 20, "first": 11, "screens": 24.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 56, "first": 20, "screens": 15.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 22, "first": 11, "screens": 3.3, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 62, "first": 21, "screens": 2.6 }
   }
 }

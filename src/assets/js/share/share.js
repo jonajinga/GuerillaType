@@ -191,7 +191,7 @@ async function askMastodonHost() {
     answer = await mod.promptModal({
       title: "Your Mastodon server",
       label: "Server address",
-      message: "Mastodon has no single address. Enter the server you post from; it is kept in this browser.",
+      message: "Mastodon has no single address. Enter the server you post from.",
       placeholder: "mastodon.social",
       confirmLabel: "Save",
     });
@@ -238,12 +238,16 @@ export function setLocalCard(src) {
              link shared again from /r/;
      public  a run of a public text whose link stayed long, because no
              short link could be made (for any reason) or it was deleted;
-     short   a short link: the run is kept on this site. */
+     short   a short link: the run is kept on this site.
+   Sharing makes the run public, so the sheet says one plain fact, under
+   twelve words: who can open it, and for how long (release 41a, part 2;
+   plans/boards.md, 41a.4). Where the words travel, and what this site
+   keeps, is on the privacy page and in the guide. */
 const RUN_NOTE = {
-  plain: "The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.",
-  public: "The whole run travels in the link: the numbers, and after the #, what you typed. Anyone with the link can read it.",
-  shortMade: (until) => `This link opens a copy of the run kept on this site${until ? ` until ${until}` : " for a year"}. Anyone with the link can open it. It holds no account and no address.`,
-  shortShared: "This link opens a copy of the run kept on this site for up to a year. Anyone with the link can open it. It holds no account and no address.",
+  plain: "Anyone with the link can read what you typed.",
+  public: "Anyone with the link can see the whole run.",
+  shortMade: (until) => `Anyone with the link can open it ${until ? `until ${until}` : "for a year"}.`,
+  shortShared: "Anyone with the link can open it for up to a year.",
 };
 /* Share this test (release 45; pages/test-link.js): the link is the
    test's address, with nothing of the run or of the person in it. */
@@ -423,7 +427,7 @@ function ensureSheet() {
         <p class="share-sheet__note" data-share-short-note></p>
         <button type="button" class="btn btn--small share-sheet__delete" data-share-delete hidden>${ICONS.trash}<span>Delete this link</span></button>
       </div>
-      <p class="share-sheet__note share-sheet__note--local" data-share-local-note hidden>The picture includes your text and is made on your device</p>
+      <p class="share-sheet__note share-sheet__note--local" data-share-local-note hidden>The picture includes your text.</p>
     </div>
   `;
   document.body.appendChild(el);

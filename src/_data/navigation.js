@@ -55,7 +55,10 @@
      headerButton
                the Lucide icon of a button of its own in the header's
                tools from 768 px (Settings), so that section's panel
-               leaves the link out: one address once in the header.
+               leaves the link out: one address once in the header;
+     only      "group": shown, in the panel and on the section's page,
+               only to someone signed in who is in a group (Group race,
+               release 41e; [data-group-only], components/social.css).
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
@@ -272,6 +275,9 @@ const sections = [
           { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
           /* Friend groups (release 39, F7): small groups of friends. */
           { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join" },
+          /* A group race (release 41e): shown only to someone in a group
+             (only: "group"), beside Groups (the owner, 15 November 2026). */
+          { label: "Group race", href: "/groups/race/", only: "group", keywords: "group race friends same text one day" },
         ],
       },
     ],
@@ -313,7 +319,7 @@ const sections = [
           /* Your collections of quotes, a page of their own since 14
              November 2026 (plans/quiet.md, section 7, answer 4; the
              owner's answer of that day put the row here). */
-          { label: "Your collections", href: "/you/collections/", keywords: "collections quote collections playlist lists of quotes warm-up" },
+          { label: "Your collections", href: "/you/collections/", keywords: "collections quote collections playlist lists of quotes poems idioms parables share warm-up" },
           { label: "Settings", href: "/settings/", pageBreak: true, keywords: "settings profile theme layout preferences export" },
           /* The account's pages (plans/quiet.md, the profiles board):
              Friends and Your public page in a group of their own, then
@@ -337,9 +343,11 @@ const sections = [
    under "More" in the phone menu (decision 41; the owner's decisions of 8 November 2026 made
    it these six). The about page and the FAQ are sections of the guide
    now, the support page is gone because the site takes no payments, and
-   the inbox is gone with its announcements. */
+   the inbox is gone with its announcements. What's new, the public
+   changelog, joined them after the guide in release 42 (plans/board.md). */
 const footer = [
   { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know about faq questions answered" },
+  { label: "What's new", href: "/changelog/", keywords: "what's new changelog changes updates recent release notes news feed rss" },
   { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   { label: "Terms", href: "/terms/", keywords: "terms of use plain-english" },

@@ -181,7 +181,8 @@ await phone.goto(`${B}/`, { waitUntil: "load" });
 await phone.click("#header-menu");
 await phone.waitForTimeout(300);
 const rows = await phone.$$eval("#phone-menu .glist__row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
-chk(rows.length === 10 && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
+/* Search, Sound, Dark theme and Settings, then the footer's links (What's new since release 42). */
+chk(rows.length === 4 + nav.footer.length && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 
 const land = await browser.newPage({ viewport: { width: 568, height: 320 }, serviceWorkers: "block", hasTouch: true, isMobile: true });

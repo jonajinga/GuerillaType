@@ -235,6 +235,7 @@ Answered 15 November 2026: every recommendation ("Yeah get it all done").
 - **41a.2, A.** More in the guide opens the guide at that section in the same tab; Back returns to the page.
 - **41a.3, A.** The privacy page: the at-a-glance list, then each section folded under its heading; every fact and every link into the page stays.
 - **41a.4, A.** One plain fact, under twelve words, only where a person must act or could lose something.
+- **Calm after 41a part 2 (accounts off, measured on the branch).** The privacy page, folded under its headings, goes from 10.8 to 2.5 screens at 390 and 7.2 to 2 at 1440, and its folded headings bring first-screen controls from 8 to 9 at 390 and 14 to 16 at 1440; a shared run's page loses about half its words of interface, and its first screen holds up to 14 controls where it held 10, the footer's links having moved up. Raised, and lowered, by exactly what 41a part 2 measures. With accounts on: the privacy page goes from 25 to 3.3 screens at 390 and 15.5 to 2.6 at 1440, its first screen at 1440 from 20 to 21 controls; a run's page loses about half its words of interface.
 - **41b.1, A.** The tab bar says You under your picture.
 - **41b.2, A.** Share without my name is a switch on the share sheet, remembered.
 - **41b.3, A.** On a friend's run, Duel on this text and Send a phrase are in the run page's More.
@@ -301,6 +302,21 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
+## Release 44, Collections of every kind (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 44, the board's two screens: a collection holds any library item in one list, typed in order; a shared link carries the entries and a generated name, and opening it shows Save and the list.
+
+- **Q5, A.** Save keeps a copy that is yours to change, not one that follows the sharer's list, which would need a server. No account, in either build.
+- Built without asking, from the board and the rules:
+  - A collection is { id, name, createdAt, items: [{ kind, id }] }: schema 9, which moves every quote collection over unchanged (each quote of `ids` becomes { kind: "quote", id } in its place; its id, name and date stay). The kinds are those with Add to favorites, so that Add to collection can sit wherever Add to favorites is: a quote, a poem, an idiom and a parable. The board's sketch showed a book; a book has no Add to favorites, so it is not one of the kinds yet.
+  - Add to collection: a button beside Add to favorites on a quote's results card, and a row under Favorite in the More of a poem's, an idiom's or a parable's page and of the reader. It opens one sheet of your collections, a row each with a check, and New collection with a name and Make in the same sheet, since a sheet never opens another.
+  - The board's Play in order is written Type in order (plans/copy.md: a text is typed). Each results card then offers Next in the collection, and after the last, Back to the collection.
+  - The link is /collections/shared/ (under Library, as the board drew it) with the entries in the query, not after the #, so every way to share carries them; the name is two words from the handles' lists, chosen by the collection's id, never the name you gave it. Up to 100 entries. The page loads no analytics and is not indexed. A text the site no longer has is left out, and the page says how many.
+
+### Calm raises for release 44
+
+To be measured on the first build and recorded here, under the owner's rule: /collections/shared/ and the Add to collection sheet (open-collect-sheet) are new, with ceilings from their first measure; a poem's More (open-item-more) gains its one row; /guide/ its line on collections and /privacy/ its line on a shared collection, in both builds, may rise by exactly what they measure.
+
 
 ## Release 43, Pinned (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
 
@@ -326,3 +342,52 @@ Answered 15 November 2026: every recommendation of the board for releases 42 to 
 ### Calm raises for release 45
 
 To be measured on the first build and recorded here, under the owner's rule: a test link opened (/practice/?...&shared=1, its line and Pin) and Share this test's sheet are new (ceilings from their first measure); Share this test, one more row in the results card's More menu (results-more), and the guide's new paragraph in Sharing a run (/guide/) may raise those by exactly what they measure. Nothing else on the typing page changes for a visitor who has not opened a link.
+
+## Release 42, What's new (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 42:
+
+- **Q1, A.** One Filter button, which opens a sheet of the labels and New, Better and Fixed, rather than a row of chips: one control, quieter. Built as the list pages' shared bar and sheet (partials/list-controls.njk), so the page also has the search and a sort, Newest first or Oldest first.
+- **Q2, A.** No "New" mark on the footer's link.
+- The labels are one list, src/_data/changeLabels.js, for the board (release 47) to share: Typing test, Lessons and training, Library, Your texts, Languages and layouts, Stats, Games, Compete, Friends, You and your profile, Settings, Look and sound, Accessibility, Sharing, and Help and contact. A label no entry of a build uses is not offered in that build (Compete and Friends, with accounts off).
+- Built without asking: the entries for the visible fixes and the quiet redesign between the numbered releases have entries of their own, with no release number; an entry about accounts alone is left out of the build without them, and a line about accounts inside another entry likewise. Older entries speak in the past tense where a later release changed what they describe.
+
+### Calm raises for release 42
+
+To be measured on the first build and recorded here, under the owner's rule: /changelog/ and its Filters sheet are new (ceilings from their first measure); the footer's seventh link (every page's footer, and the phone menu's More), the guide's new line under Where to go next, and the site map's two new lines may raise those pages by exactly what they measure.
+
+## Release 41e, a group race (15 November 2026)
+
+The owner's answers of 15 November 2026, in chat, on the plan for the group race (TODO.md, section 00, 41e). Built on task/41e-group-race.
+
+1. **The text.** 25 common words, as a duel: the account service picks a seed for engine/ranked.js on the duel's board (DUEL_BOARD), the same text for every member.
+2. **Who sees which speed.** The others' speeds stay hidden from a member until they have typed it; everyone's show once the day is over. Before that a member sees only who has typed it, and the order of the rows says nothing either.
+3. **One notice.** Each member gets one notice in the inbox, which updates itself: open until when, then your place so far, then ended. No second notice when the race ends.
+4. **Where it starts.** The group's maker starts a race from the Group race page (/groups/race/, under Compete beside Groups) and from Start a race on each of their groups on Groups, beside Duel, Type a book together and Invite a friend (41d). On Groups it opens the race at once, as Duel does there.
+
+Taken without asking, as defaults:
+
+- A member who joins while a race is open may type it.
+- The result shows speed only, with no accuracy.
+
+How it was built, where the owner did not decide:
+
+- One race open at a time in a group, and a race needs two members; starting one is one of the day's 20 sends. Only a run typed to the end counts, replayed by the account service as a duel's is (social/replay.ts, which the duel now shares). A race and its runs are deleted 30 days after it began, as a duel; closing the group deletes its races, and leaving it (or being removed or blocked out of it) deletes your runs in it.
+- The Group race row is shown only to someone signed in who is in a group, from the first frame: html[data-in-group] is set before the first paint from what this browser last heard for that account (gt:in-group, written from GET /inbox/count, Groups and Group race, and forgotten on sign-out). The panels hold 54 links with accounts on (check-menu-coverage G), and a new visitor's show 53.
+- The notice names whoever started the race even when the two are not friends, since the people in a group already see each other's handles.
+
+### Calm raises for release 41e
+
+Under the owner's rule, accounts on, measured against main (41d) on the same machine: /guide/ screens 111.3 to 111.4 at 390, and /privacy/ 24.9 to 25 at 390 and 15.4 to 15.5 at 1440, for 41e's sentence on a group race in each; /groups/race/, a new page, gets its ceilings from its first measure. With it, a correction to 41d's raises: the privacy page's words of interface at 1440, accounts on, rise 56 to 60 for "Power to the typists", which 41d's raise left out.
+
+## Calm raises for release 42 (16 November 2026)
+
+Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
+
+## Calm raises for release 43 (16 November 2026)
+
+Under the owner's rule, raised to what 43's own content measures and nothing else: the Pinned row under You (the You page and the header's You panel, one row), Pin on the four game pages (one control each in the first screen; the board put Pin in the test's More, and the games have no More, so their Pin sits in the game's bar), the guide's paragraph on pins, and 43's entry on What's new. /you/pinned/ and its help sheet get their ceilings from their first measure.
+
+## Calm raises for release 44 (16 November 2026)
+
+Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.

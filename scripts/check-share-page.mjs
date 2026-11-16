@@ -24,7 +24,9 @@
      C. /r/ opened with a fixture query and a fragment containing
         SECRET-ZEBRA: every request the page makes is inspected, and
         none of them carries the secret, the encoded replay, or a "#"
-        at all. The numbers and the text render. The page says noindex.
+        at all. The numbers and the text render. The page says noindex,
+        and nothing about what the link carries or who receives it
+        (release 41a, part 2: the privacy page keeps those facts).
      D. A query the validator refuses (wpm=9999) shows the plain
         "not a result I can show" state, and throws nothing.
      E. lib/og/r-meta.js in Node: a fixture query names the right
@@ -759,14 +761,14 @@ const tryHref = await pageC.getAttribute("#tt-try", "href");
 chk(tryHref === "/practice/?mode=words", "C. Try this yourself deep-links to the same kind of run", tryHref);
 chk(cErrors.length === 0, "C. the page threw nothing", cErrors.join(" | "));
 
-/* The promise, in the words a reader actually sees. Asserted verbatim
-   because it is a claim about behaviour, and the two must not drift
-   apart quietly. */
-const footnote = (await pageC.textContent('[data-r="footnote"]') || "").replace(/\s+/g, " ").trim();
-const WANT_FOOTNOTE = "The numbers and the public id travel in the address. "
-  + "The text they typed and the replay, if any, sit after the # in the address. "
-  + "This site and its analytics never receive them; they travel only where you choose to send the link.";
-chk(footnote === WANT_FOOTNOTE, "C. the privacy footnote says what actually happens, word for word", footnote);
+/* The page used to end with a note on what the address carries, and
+   say "Their numbers ... are in the link" under the heading. The owner
+   took both off (15 November 2026, release 41a, part 2): whoever opens
+   a run has nothing to do about it, and the privacy page keeps the
+   facts. The behaviour those sentences promised is asserted above. */
+const runWords = await pageC.evaluate(() => document.getElementById("tt-shared").innerText.replace(/\s+/g, " "));
+chk(!(await pageC.$('[data-r="footnote"]')) && !/in the (?:link|address)|never receive|after the #/i.test(runWords),
+  "C. the page says nothing about what the link carries", runWords.slice(-160));
 
 const robots = await pageC.getAttribute('meta[name="robots"]', "content");
 chk(/noindex/.test(robots || ""), "C. the template carries noindex", robots || "(absent)");
@@ -1054,7 +1056,7 @@ await pageH.close();
     chk(seen.shown && seen.href === `/u/${HANDLE}` && seen.text === HANDLE, "H. /r/ shows the handle, linked to the public page once it is public", JSON.stringify(seen));
     chk(seen.pic && !seen.lone, "H. with the picture beside it, not alone", JSON.stringify(seen));
     chk(asked.length >= 1 && asked.every((a) => !a.cookie), "H. the public page is asked about without a cookie", JSON.stringify(asked));
-    chk(/Their numbers, their handle, and their picture are in the link/.test(seen.sub), "H. the line under the heading says the link holds the handle and the picture", seen.sub);
+    chk(!/in the link/.test(seen.sub), "H. the line under the heading says nothing about what the link holds (release 41a, part 2)", seen.sub);
     const q = await context.newPage();
     await q.goto(`${B}/r/?${SHARE_Q}&by=NobodyHere123`, { waitUntil: "load" });
     await q.waitForSelector("#tt-shared-by:not([hidden])", { timeout: 10000 }).catch(() => {});
@@ -1074,14 +1076,14 @@ await pageH.close();
   await lone.waitForSelector('#tt-shared-pic:not([hidden])[data-pic="mark"]', { timeout: 10000 }).catch(() => {});
   const loneSeen = await lone.evaluate(() => ({ pic: !document.getElementById("tt-shared-pic").hidden, named: !!document.getElementById("tt-shared-by") && !document.getElementById("tt-shared-by").hidden, sub: document.getElementById("tt-shared-sub").textContent }));
   chk(loneSeen.pic && !loneSeen.named, "H. a picture with no handle shows alone, naming nobody", JSON.stringify(loneSeen));
-  chk(/Their numbers and their picture are in the link/.test(loneSeen.sub), "H. and the line says the link holds the picture", loneSeen.sub);
+  chk(!/in the link/.test(loneSeen.sub), "H. and the line under the heading says nothing about what the link holds", loneSeen.sub);
   const plain = await context.newPage();
   await plain.goto(`${B}/r/?${SHARE_Q}`, { waitUntil: "load" });
   await plain.waitForFunction(() => !document.getElementById("tt-shared").hidden, null, { timeout: 10000 }).catch(() => {});
   const named = await plain.evaluate(() => { const b = document.getElementById("tt-shared-by"); return { by: !!b && !b.hidden, pic: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent }; });
   chk(!named.by && !named.pic, "H. a link without a handle or a picture names nobody on /r/", JSON.stringify(named));
   chk(await plain.evaluate(() => document.getElementById("tt-shared-heading").textContent) === "Someone typed this", "H. and its heading is Someone typed this");
-  chk(/Their numbers are in the link\. Nothing else about them is\./.test(named.sub) || /Their numbers are in the link; nothing else about them is\./.test(named.sub), "H. and says only the numbers are in it", named.sub);
+  chk(!/in the link|nothing else about them/i.test(named.sub), "H. and the line under the heading says nothing about what the link holds", named.sub);
   await p.close(); await plain.close(); await lone.close();
 }
 
