@@ -134,7 +134,8 @@ const page = (() => { try { return readFileSync(join(SITE, "contact", "index.htm
 if (!page) {
   console.log("  SKIP  no _site/contact/index.html: build first for D");
 } else {
-  const m = /<script type="application\/json" id="c-board-index">([\s\S]*?)<\/script>/.exec(page);
+  /* The minifier drops quotes and may reorder a tag's attributes. */
+  const m = /<script\b(?=[^>]*\bid="?c-board-index\b)(?=[^>]*\btype="?application\/json\b)[^>]*>([\s\S]*?)<\/script>/.exec(page);
   let index = null;
   try { index = JSON.parse(m[1]); } catch {}
   chk(Array.isArray(index), "the contact page carries the index as JSON");
@@ -144,7 +145,8 @@ if (!page) {
     const copy = (() => { try { return readFileSync(join(SITE, "board", "index.html"), "utf8"); } catch { return ""; } })();
     chk(index.every((p) => copy.includes(`/board/${p.n}/`)), "every entry is a post in the build's copy of the board");
   }
-  chk((page.match(/data-similar hidden/g) || []).length === 5, "five boxes, hidden until something matches", (page.match(/data-similar hidden/g) || []).length);
+  const boxes = (page.match(/<[a-z]+\b(?=[^>]*\bhidden\b)(?=[^>]*\bdata-similar(?=[\s>]))[^>]*>/g) || []).length;
+  chk(boxes === 5, "five boxes, hidden until something matches", boxes);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
