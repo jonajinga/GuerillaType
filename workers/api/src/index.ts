@@ -9,6 +9,8 @@ import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
+import * as hour from "./lb/hour.js";
+import * as leagues from "./lb/leagues.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as inbox from "./social/inbox.js";
@@ -17,9 +19,16 @@ import * as suggest from "./social/suggest.js";
 import * as feed from "./social/feed.js";
 import * as groups from "./social/groups.js";
 import * as groupRaces from "./social/group-races.js";
+import * as groupReadings from "./social/group-readings.js";
+import * as sharedBoss from "./social/shared-boss.js";
 import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
+import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
+import * as teams from "./social/teams.js";
+import * as groupLeague from "./social/group-league.js";
+import * as bracket from "./social/bracket.js";
+import * as relay from "./social/relay.js";
 import * as totals from "./totals/routes.js";
 import * as people from "./totals/people.js";
 import * as messages from "./messages/routes.js";
@@ -120,6 +129,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/lb/mine") return lb.mine(request, env, ctx);
   // Most improved (release 54). See src/lb/improved.ts.
   if (m === "GET" && pathname === "/lb/improved") return improved.board(request, env, ctx);
+  // The weekly typing hour (release 63). See src/lb/hour.ts.
+  if (m === "GET" && pathname === "/lb/hour") return hour.board(request, env, ctx);
+  // Weekly leagues (release 55). See src/lb/leagues.ts.
+  if (m === "GET" && pathname === "/leagues") return leagues.get(request, env, ctx);
+  if (m === "PUT" && pathname === "/leagues") return leagues.put(request, env, ctx);
   // The rating, seasons and tiers (release 37). See src/lb/rating.ts.
   if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
   if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
@@ -136,6 +150,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/totals") return totals.read(request, env);
   // The day's personal bests (release 52) and the typical typist (51).
   if (m === "GET" && pathname === "/totals/pb") return totals.pbToday(request, env);
+  // The site's book (release 64).
+  if (m === "GET" && pathname === "/totals/book") return totals.book(request, env);
   const typicalText = match(pathname, "/totals/text/:key");
   if (typicalText && m === "GET") return totals.typical(request, env, typicalText.key!);
   // Words everyone misses (release 53).
@@ -185,6 +201,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (duel && m === "GET") return duels.get(request, env, ctx, duel.id!);
   const duelRun = match(pathname, "/duels/:id/run");
   if (duelRun && m === "POST") return duels.run(request, env, ctx, duelRun.id!);
+  // Shared achievements (release 62). See src/social/shared.ts.
+  if (m === "GET" && pathname === "/shared-achievements") return shared.list(request, env, ctx);
 
   // The friends feed and friend groups (release 39). See
   // src/social/feed.ts and groups.ts. Fixed paths above /:id.
@@ -200,10 +218,46 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/groups/races") return groupRaces.list(request, env, ctx);
   const groupRace = match(pathname, "/groups/:id/race");
   if (groupRace && m === "POST") return groupRaces.start(request, env, ctx, groupRace.id!);
+  // Group reading schedules (release 66). See src/social/group-readings.ts.
+  if (m === "GET" && pathname === "/groups/readings") return groupReadings.list(request, env, ctx);
+  if (m === "PUT" && pathname === "/groups/reading/progress") return groupReadings.putProgress(request, env, ctx);
+  const groupReading = match(pathname, "/groups/:id/reading");
+  if (groupReading && m === "POST") return groupReadings.start(request, env, ctx, groupReading.id!);
+  if (groupReading && m === "DELETE") return groupReadings.stop(request, env, ctx, groupReading.id!);
   const race = match(pathname, "/group-races/:id");
   if (race && m === "GET") return groupRaces.get(request, env, ctx, race.id!);
   const raceRun = match(pathname, "/group-races/:id/run");
   if (raceRun && m === "POST") return groupRaces.run(request, env, ctx, raceRun.id!);
+  // Group against group (release 67). See src/social/group-league.ts.
+  if (m === "GET" && pathname === "/groups/league") return groupLeague.get(request, env, ctx);
+  const leagueSwitch = match(pathname, "/groups/:id/league");
+  if (leagueSwitch && m === "PUT") return groupLeague.put(request, env, ctx, leagueSwitch.id!);
+  const groupName = match(pathname, "/groups/:id/name");
+  if (groupName && m === "POST") return groupLeague.rename(request, env, ctx, groupName.id!);
+  // Brackets and relays (release 68). See src/social/bracket.ts and relay.ts.
+  const groupBracket = match(pathname, "/groups/:id/bracket");
+  if (groupBracket && m === "POST") return bracket.start(request, env, ctx, groupBracket.id!);
+  if (groupBracket && m === "GET") return bracket.get(request, env, ctx, groupBracket.id!);
+  const bracketLeave = match(pathname, "/brackets/:id/leave");
+  if (bracketLeave && m === "POST") return bracket.leave(request, env, ctx, bracketLeave.id!);
+  const bracketMatch = match(pathname, "/bracket-matches/:id");
+  if (bracketMatch && m === "GET") return bracket.getMatch(request, env, ctx, bracketMatch.id!);
+  const bracketRun = match(pathname, "/bracket-matches/:id/run");
+  if (bracketRun && m === "POST") return bracket.runMatch(request, env, ctx, bracketRun.id!);
+  const groupRelay = match(pathname, "/groups/:id/relay");
+  if (groupRelay && m === "POST") return relay.start(request, env, ctx, groupRelay.id!);
+  if (groupRelay && m === "GET") return relay.get(request, env, ctx, groupRelay.id!);
+  const relayOne = match(pathname, "/relays/:id");
+  if (relayOne && m === "GET") return relay.getRelay(request, env, ctx, relayOne.id!);
+  const relayRun = match(pathname, "/relays/:id/run");
+  if (relayRun && m === "POST") return relay.run(request, env, ctx, relayRun.id!);
+  const relayLeave = match(pathname, "/relays/:id/leave");
+  if (relayLeave && m === "POST") return relay.leave(request, env, ctx, relayLeave.id!);
+  // A shared boss (release 69). See src/social/shared-boss.ts.
+  const groupBoss = match(pathname, "/groups/:id/boss");
+  if (groupBoss && m === "GET") return sharedBoss.get(request, env, ctx, groupBoss.id!);
+  if (groupBoss && m === "POST") return sharedBoss.start(request, env, ctx, groupBoss.id!);
+  if (groupBoss && m === "DELETE") return sharedBoss.stop(request, env, ctx, groupBoss.id!);
   const group = match(pathname, "/groups/:id");
   if (group && m === "DELETE") return groups.close(request, env, ctx, group.id!);
   const groupInvite = match(pathname, "/groups/:id/invite");
@@ -231,6 +285,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/rival") return rival.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/rival/pair") return rival.end(request, env, ctx);
   if (m === "PUT" && pathname === "/rival/day") return rival.putDay(request, env, ctx);
+  // Teams by bandana color (release 65). See src/social/teams.ts.
+  if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
+  if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
+  if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
 
   // Messages kept on the site (release 46). See src/messages/routes.ts.
   // The fixed paths sit above /messages/:id on purpose.

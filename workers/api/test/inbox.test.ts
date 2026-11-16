@@ -257,8 +257,13 @@ describe("duels", () => {
     const vb = await rb.json<any>();
     expect(vb.theirs.wpm).toBe(va.mine.wpm);
 
-    const resA = (await inbox(a)).notices;
+    const boxA = (await inbox(a)).notices;
     const resB = (await inbox(b)).notices;
+    /* Release 62: the first duel the two finished earns First duel; A,
+       who was away, hears of it here, and B read it on the result. */
+    expect(vb.shared).toEqual(["duel-first"]);
+    expect(boxA.filter((n: any) => n.kind === "shared").map((n: any) => n.data.ach)).toEqual(["duel-first"]);
+    const resA = boxA.filter((n: any) => n.kind !== "shared");
     expect(resA.map((n: any) => n.kind)).toEqual(["duel_result"]);
     expect(resB.map((n: any) => n.kind)).toEqual(["duel_result"]);
     expect(resA[0].data.mine.wpm).toBe(va.mine.wpm);

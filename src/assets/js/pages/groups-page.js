@@ -30,7 +30,22 @@
    2026), which starts the group race the Group race page starts
    (POST /groups/:id/race) and opens it at once, as Duel does. How many
    groups the answer holds is kept for the Group race row
-   (social/in-group.js). */
+   (social/in-group.js).
+
+   Every group has Reading together (release 66), a link to its part of
+   the Reading together page, /groups/reading/, where its maker picks a
+   book and the members see one another's chapter.
+   Every group has a Group league row (release 67), On or Off, to the
+   Group league page, where the group's maker turns it on.
+   Each group also has a Bracket row and a Relay row (release 68), to
+   /bracket/ and /relay/ for that group, with where each stands for you;
+   an account service from before release 68 sends neither, and then
+   there are no rows.
+   Each group has a Boss row (release 69, plans/boards.md, "Release 69,
+   a shared boss") to its boss's page, /group-boss/?group=<id>, with the
+   boss's name, "Beaten this week", "From Monday", or for the maker of a
+   group with none, "Start one"; and Bosses beaten, the group's mark,
+   once it has beaten one (social/shared-boss.js). */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
@@ -39,6 +54,18 @@ import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
 import { setInGroup } from "../social/in-group.js";
+import { icon } from "../util/icons.js";
+import { rowText as bossRowText, winsText as bossWinsText } from "../social/shared-boss.js";
+import { iconNode } from "../util/icons.js";
+
+/* A row's chevron, as the templates draw it. */
+function chevron() {
+  const s = document.createElement("span");
+  s.className = "glist__chevron";
+  s.setAttribute("aria-hidden", "true");
+  s.append(iconNode("chevron-right"));
+  return s;
+}
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -63,6 +90,12 @@ export function weekText(secs) {
   if (s < 60) return "Under a minute";
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return h ? (m ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
+}
+
+/* Where a group's bracket or relay stands for you (release 68), as its
+   row on Groups says it. */
+export function gameText(state) {
+  return { turn: "Your turn", open: "Under way", ended: "Ended" }[state] || "None yet";
 }
 
 /* A row; with `who`, a person's row with their disc first: a friend's
@@ -231,6 +264,88 @@ export function mountGroups() {
         li.firstChild.setAttribute("aria-haspopup", "dialog");
         ul.append(li);
       }
+    }
+    /* Reading together (release 66): the group's book, one chapter a
+       week, on its own page, for every member. */
+    const reading = document.createElement("li");
+    const ra = document.createElement("a");
+    ra.className = "glist__row";
+    ra.href = `/groups/reading/#reading-${encodeURIComponent(g.id)}`;
+    ra.dataset.groupAction = "reading";
+    const rl = document.createElement("span");
+    rl.className = "glist__label";
+    rl.textContent = "Reading together";
+    ra.append(rl);
+    reading.append(ra);
+    ul.append(reading);
+    /* The group league (release 67): whether the group is in it, to the
+       Group league page, where its maker turns it on. An account service
+       from before release 67 sends no `league`, and there is no row. */
+    if (typeof g.league === "boolean") {
+      const lg = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = "/group-league/";
+      a.dataset.groupAction = "league";
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = "Group league";
+      const v = document.createElement("span");
+      v.className = "glist__value";
+      v.textContent = g.league ? "On" : "Off";
+      const ch = document.createElement("span");
+      ch.className = "glist__chevron";
+      ch.setAttribute("aria-hidden", "true");
+      ch.innerHTML = icon("chevron-right");
+      a.append(l, v, ch);
+      lg.append(a);
+      ul.append(lg);
+    }
+    /* A bracket and a relay (release 68): a row each, to its page, with
+       where it stands for you, only when the account service says. */
+    for (const [label, kind, path] of [["Bracket", "bracket", "/bracket/"], ["Relay", "relay", "/relay/"]]) {
+      if (typeof g[kind] !== "string") continue;
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = `${path}?g=${encodeURIComponent(g.id)}`;
+      a.dataset.groupAction = kind;
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = label;
+      const v = document.createElement("span");
+      v.className = "glist__value";
+      v.textContent = gameText(g[kind]);
+      a.append(l, v);
+      li.append(a);
+      ul.append(li);
+    }
+    /* The group's boss (release 69): one row to its page, for everyone in
+       the group, saying how the boss stands; and the mark of the bosses
+       it has beaten. An account service from before release 69 sends no
+       `boss`, and the rows are left out. */
+    if ("boss" in g) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = `/group-boss/?group=${encodeURIComponent(g.id)}`;
+      a.dataset.groupAction = "boss";
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = "Boss";
+      a.append(l);
+      const said = bossRowText(g.boss) || (g.mine ? "Start one" : "");
+      if (said) {
+        const v = document.createElement("span");
+        v.className = "glist__value";
+        v.textContent = said;
+        a.append(v);
+      }
+      a.append(chevron());
+      li.append(a);
+      ul.append(li);
+      const wins = bossWinsText(g.bossWins);
+      if (wins) ul.append(row("Bosses beaten", wins));
     }
     const li = document.createElement("li");
     if (g.mine) {

@@ -8,7 +8,13 @@ import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
+import { sweepGroupLeague } from "./social/group-league.js";
 import { sweepRuns } from "./lb/improved.js";
+import { sweepTeams } from "./social/teams.js";
+import { sweepHourRuns } from "./lb/hour.js";
+import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
+import { sweepGames } from "./social/group-games.js";
+import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
 import type { Env } from "./env.js";
 
@@ -31,7 +37,9 @@ import type { Env } from "./env.js";
    - the daily mail counters, after a week;
    - inbox notices, duels and group races with their runs, 30 days
      after they were made, and each day's count of notices sent, after
-     two days (social/inbox.ts, group-races.ts);
+     two days (social/inbox.ts, group-races.ts); brackets and relays with
+     their rows (release 68), 30 days after they began
+     (social/group-games.ts);
    - feed events, 14 days after they were made, and a week's time typed,
      two weeks after its week began (social/feed.ts, groups.ts);
    - leaderboard tickets that were never spent, once they have expired
@@ -43,8 +51,21 @@ import type { Env } from "./env.js";
    - a rival's weekly speeds, five weeks after the week began, and the
      record that a week's pairing ran, after eight (social/rival.ts),
      which also pairs rivals in the first run of each UTC week;
+   - the group league's weekly typing (release 67), once its week has
+     ended, and anyone's who is in no group in the league
+     (social/group-league.ts);
    - Most improved's runs (release 54), once their week is older than
-     the four weeks before this one (lb/improved.ts);
+     the four weeks before this one (lb/improved.ts), and the weekly
+     hour's runs (release 63) the same (lb/hour.ts);
+   - a week's places on the weekly leagues' boards, once the week after
+     it has ended, and the record that a week was placed, after eight
+     weeks (lb/leagues.ts), which also moves and places the leagues in
+     the first run of each UTC week;
+   - a team's weekly typing (release 65), once its week is older than
+     last week, and the row of someone who left a team, once the season
+     they left in has ended (social/teams.ts);
+   - a shared boss's damage (release 69), each member's part of a week,
+     once the week is over (social/shared-boss.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -66,6 +87,8 @@ const BATCH = 500;
 const MAX_ROUNDS = 20;
 const DELETED_USER_RECHECK_MS = DAY_MS;
 const MAIL_BUDGET_KEEP_DAYS = 7;
+/* Brackets or relays a round: each takes three statements with it. */
+const GAMES_BATCH = 50;
 
 /* Delete every R2 object under a prefix. R2 has no cascade and no
    delete-by-prefix, so list and delete in pages. `keep` spares the keys
@@ -141,6 +164,10 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM group_races WHERE id IN (SELECT id FROM group_races WHERE created_at < ? LIMIT ?)`,
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
+  /* A bracket or a relay (release 68), with its rows, 30 days after it
+     began, as a group race (social/group-games.ts). A few at a time,
+     since each takes several rows with it. */
+  await inRounds(async () => (await sweepGames(env, noticeCutoff, GAMES_BATCH)) * (BATCH / GAMES_BATCH));
   await env.DB.prepare(`DELETE FROM send_budget WHERE day < ?`)
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
   /* A day's count of suggestions (release 57), after two days, as the
@@ -187,6 +214,32 @@ export async function runSweep(env: Env): Promise<void> {
      four weeks before this one, when no board can use it. */
   const runsAt = Date.now();
   await inRounds(() => sweepRuns(env, runsAt, BATCH));
+  /* Teams (release 65): a week's typing once it is older than last
+     week, and the rows of people who left in an earlier season. A
+     failure must not stop the deletions below. */
+  try {
+    await sweepTeams(env, runsAt);
+  } catch (e) {
+    console.error("[guerillatype-api] the sweep of teams' weekly typing failed; retrying next hour", e);
+  }
+  /* The weekly hour (release 63): the same horizon. */
+  await inRounds(() => sweepHourRuns(env, runsAt, BATCH));
+  /* Weekly leagues (release 55): in the first sweep of each UTC week,
+     last week's moves and this week's boards, while last week's runs
+     are still kept above; every hour, old places. The week is claimed
+     as the placing starts, so a failure after that waits a week and
+     the boards that stand are kept. A failure must not stop what
+     follows. */
+  try {
+    await placeLeagues(env, runsAt);
+    await sweepLeagues(env, runsAt);
+  } catch (e) {
+    console.error("[guerillatype-api] the weekly leagues' placing failed", e);
+  }
+  /* A shared boss (release 69): each member's part of a week once the
+     week is over. The marks of the weeks a boss fell stay with the
+     group. */
+  await sweepBosses(env, runsAt);
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */
@@ -202,6 +255,14 @@ export async function runSweep(env: Env): Promise<void> {
     await pairRivals(env, nowMs);
   } catch (e) {
     console.error("[guerillatype-api] the weekly pairing of rivals failed", e);
+  }
+  /* Group against group (release 67): a week's typing once the week
+     has ended, and the typing of anyone in no group in the league
+     (social/group-league.ts). A failure must not stop what follows. */
+  try {
+    await sweepGroupLeague(env, nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] the group league's sweep failed", e);
   }
   await inRounds(() => sweepPlaceDays(env, nowMs, BATCH));
   if (new Date(nowMs).getUTCHours() >= RECORD_FROM_HOUR) {

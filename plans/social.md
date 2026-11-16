@@ -102,7 +102,7 @@ Reactions, phrases, nudges, duels and the feed are small rows in the account ser
 
 ## 6. More social features (15 November 2026)
 
-The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51, 52, 53, 54 and 56 are built (16 November 2026, not yet live; plans/boards.md, "Release 51", "Release 52", "Release 53", "Release 54" and "Release 56"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
+The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 11): releases 51 to 74. Releases 51 to 56 are built (16 November 2026; plans/boards.md, "Release 51", "Release 52", "Release 53", "Release 54", "Release 55, weekly leagues" and "Release 56"); nothing else here is built yet. The rules of plans/board.md, "Rules every release keeps", hold for every one of them, with this plan's rules above. Each release that adds a page, a sheet or a section starts with a design board for the owner; the open decisions below are asked there. Release 74 is not built until the owner decides on the change to the privacy promise.
 
 ### Tier 8: competing and comparing
 
@@ -169,6 +169,8 @@ The owner's release order of 15 November 2026 (TODO.md, section 00, tiers 8 to 1
 **Rules.** Generated handles only. Off until a person joins. Strangers in a league can send nothing to one another.
 
 **Gate.** Leagues are built and moved as described, from replayed runs, and nothing can be sent between strangers.
+
+**Decided** (the tier 8 board, 15 November 2026): the top 5 move up and the bottom 5 down; three groups, Moves up, Stays and Moves down; one line on the page after a move; a week with no ranked run keeps your league; a group under 10 joins the nearest by speed. Built 16 November 2026 (plans/boards.md, "Release 55, weekly leagues").
 
 #### 56. A daily result to share (M)
 
@@ -276,7 +278,7 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** Runs count only inside the hour, and the board publishes only after it closes.
 
-**Open decision.** The day and hour, or a rotation.
+**Decided** (the tier 10 board, 15 November 2026): every Sunday from 16:00 to 17:00 UTC, shown in each person's own time; one counted run; a timed 60 seconds; the top ten and your own place, with the count only at 10 or more. Built 16 November 2026 (plans/boards.md, "Release 63").
 
 #### 64. A site-wide book (L)
 
@@ -302,6 +304,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** Totals are computed from the allowed runs, and no member list is shown.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 65"): the board's answers, every recommendation: four teams, a color picked or Choose for me, a week's score divided by the members who typed, from the runs the server replayed (ranked runs, duels and group races). The page is /teams/, reached from a row on Compete's page signed in, since Compete's panel is full. Gate: `teams`.
+
 #### 66. Group reading schedules (M)
 
 **What it gives.** A group picks a book and the site sets one chapter a week. Each member's progress shows beside the others', and the group earns a mark when everyone finishes.
@@ -313,6 +317,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 **Rules.** Members only see one another's progress. No messages.
 
 **Gate.** The schedule moves weekly, and progress shows only to members.
+
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 66"): the board's answers, on a Reading together page reached from each group on Groups, with the maker's sheet as drawn. Gate: `reading-schedules`.
 
 #### 67. Group against group (M)
 
@@ -326,6 +332,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** Only groups that opted in are placed, and scores are fair to group size.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 67"): the board's answers, every recommendation: 5 members to enter, every member the divisor, one league, a new generated name until the group first enters. A score is the characters typed correctly in ranked runs the server replayed. The page is /group-league/, reached from a row in each group on Groups, since Compete's panel is full. Gate: `group-vs-group`.
+
 #### 68. Brackets and relays (L)
 
 **What it gives.** Inside a group, friends play an elimination bracket of duels. In a relay, each member types one part of a text and the times add up.
@@ -338,6 +346,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** The bracket advances only on finished duels, and relay times are the sum of replayed parts.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 68"): the board's answers, every recommendation: random seeding, three days a round, a random relay order, the handicap off unless the maker turns it on, the next member taking the part of one who leaves. The pages are /bracket/ and /relay/, reached from each group's rows on Groups, since Compete's panel is full. Gate: `brackets`.
+
 #### 69. A shared boss (L)
 
 **What it gives.** Boss Battle played by a whole group across a week. Every run a member types does damage to one shared boss, and the group wins if it falls by Sunday.
@@ -349,6 +359,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 **Rules.** Members see the group's total, not a ranking of members.
 
 **Gate.** Damage is computed from counted runs only, and the boss resets weekly.
+
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 69"): the board's answers, every recommendation: 2,000 health per member, one point a correct character up to 500 a run, each member sees only their own part and the group's total, the maker picks one of Boss Battle's five, and a win leaves a mark while a loss costs nothing. Counted runs are the runs the server replayed: ranked runs with a ticket, duels and group races. The page is /group-boss/, reached from a Boss row in each group on Groups, since Compete's panel is full. Gate: `shared-boss`.
 
 #### 70. Family groups (L)
 

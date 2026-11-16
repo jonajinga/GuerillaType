@@ -31,6 +31,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { itemHref, testName } from "../social/suggest-item.js";
 import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
 import { browserAverage } from "../social/my-average.js";
+import { earnedLine } from "../social/shared-achievements.js";
 
 /* Your average for a handicap duel you were asked to (release 58): the
    one the account service recorded from replayed runs, or this
@@ -49,6 +50,7 @@ import { discNode } from "../social/person.js";
 import { $ } from "../util/dom.js";
 import { STATUSES } from "../board/fields.js";
 import { placeText, untilText } from "../social/group-race.js";
+import { timeText as relayTime } from "../social/relay.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/inbox-api.js"));
@@ -184,6 +186,22 @@ export function noticeText(n, titles, names) {
         : `Open until ${untilText(n.endsAt)}`;
       return [`${n.from ? `${n.from} started` : "Someone started"} a race in ${d.name || "your group"}.`, sub(state, day)];
     }
+    case "bracket": {
+      /* One notice for the whole bracket (release 68), as it is now; it
+         comes back unread when a duel of yours opens. */
+      const by = d.mine ? "You" : who;
+      const state = n.ended ? (n.won ? "The bracket has ended. You won it." : "The bracket has ended.")
+        : n.match ? `A duel of yours is open until ${untilText(n.endsAt)}.` : "";
+      return [`${by} started a bracket in ${d.name || "your group"}.`, sub(state, day)];
+    }
+    case "relay": {
+      /* One notice for the whole relay (release 68); it comes back unread
+         when your part opens. */
+      const by = d.mine ? "You" : who;
+      const state = n.ended ? (n.finished ? `The relay is done: ${relayTime(n.totalMs)} in all.` : "The relay has ended.")
+        : n.turn ? `Your part is open until ${untilText(n.turnEndsAt)}.` : "";
+      return [`${by} started a relay in ${d.name || "your group"}.`, sub(state, day)];
+    }
     case "message":
       /* My reply to a message you sent (release 46): one notice a thread. */
       return [`A reply to your message ${d.ref || ""}.`, day];
@@ -199,6 +217,10 @@ export function noticeText(n, titles, names) {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
+    case "shared":
+      /* A shared achievement (release 62): earned with this friend, from
+         a duel they finished while you were away, or a book together. */
+      return [earnedLine([d.ach], n.from) || `You and ${n.from || "a friend"} earned an achievement together.`, day];
     default:
       return ["", day];
   }
@@ -317,10 +339,18 @@ export function mountInbox() {
       li.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
     } else if (n.kind === "group_race") {
       li.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
+    } else if (n.kind === "bracket" && n.match) {
+      li.append(action("Type it", "bracket", { href: `/practice/?bracket=${encodeURIComponent(n.match)}` }));
+    } else if (n.kind === "relay" && n.turn) {
+      li.append(action("Type it", "relay", { href: `/practice/?relay=${encodeURIComponent(n.relay)}` }));
+    } else if ((n.kind === "bracket" || n.kind === "relay") && n.group) {
+      li.append(action("Open", "open", { href: `/${n.kind}/?g=${encodeURIComponent(n.group)}`, aria: n.kind === "bracket" ? "Open the bracket" : "Open the relay" }));
     } else if (n.kind === "message" && n.message) {
       li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       li.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+    } else if (n.kind === "shared") {
+      li.append(action("Open", "open", { href: "/stats/#achievements-together", aria: "Open your achievements together" }));
     } else if (ASK_PAGES[n.kind]) {
       li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
     } else if (sug && n.data.kind === "theme") {

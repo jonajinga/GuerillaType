@@ -10,7 +10,8 @@
    the site's own texts typed to its end, which one (release 51, below);
    for a personal best, that it was one (release 52, below); and for a
    timed or word test on one of the site's frequency lists, the one word
-   of that list the run mistyped most (release 53, engine/missed-words.js).
+   of that list the run mistyped most (release 53, engine/missed-words.js);
+   for a run of the site's book, its chapter (release 64, engine/site-book.js).
    No id of a person or a run, no cookie, nothing typed. The service adds it to the day's counters at
    once and keeps nothing of it on its own; the day is the service's own
    UTC date. Nothing is sent when Count my visits is off, or when the
@@ -28,6 +29,7 @@
    both in node. */
 
 import { isMissWord } from "./missed-words.js";
+import { isBookKey } from "./site-book.js";
 
 export const MIN_SHOWN = 10;
 
@@ -76,6 +78,10 @@ export function makeRecord(run) {
   if (o === "done" && isTextKey(r.text)) rec.t = r.text;
   if (o === "done" && r.pb === true) rec.p = 1;
   if (o === "done" && (rec.m === "time" || rec.m === "words") && isMissWord(r.miss)) rec.v = r.miss;
+  /* Release 64 (engine/site-book.js): a run of the site's book, finished
+     or ended early, names the book and its chapter, and nothing else of
+     it; the page passes the key only for the season's book. */
+  if (rec.m === "book" && isBookKey(r.book)) rec.b = r.book;
   return rec;
 }
 
@@ -96,6 +102,10 @@ export function recordRows(rec) {
   if (BASE_FIELDS.some((f) => !keys.includes(f))) return null;
   for (const f of keys) {
     if (BASE_FIELDS.includes(f)) continue;
+    /* The site's book (release 64): a run of a book, finished or ended
+       early, may name a book and chapter; it adds no counter here, and
+       engine/site-book.js (bookCount) decides whether it counts. */
+    if (f === "b" && r.m === "book" && isBookKey(r.b)) continue;
     if (r.o !== "done") return null;
     if (f === "t" && isTextKey(r.t)) continue;
     if (f === "p" && r.p === 1) continue;
@@ -331,7 +341,9 @@ export function mayCount(win) {
 
 /* Send a record to the service, without credentials, and never wait for
    it. `api` is the service's origin (the page's gt-api meta tag), absent
-   in a build without accounts. */
+   in a build without accounts. A record that names the site's book
+   (release 64) hands the service's answer about it, { added, ch, open,
+   pct }, to `opts.onBook` when there is one; nothing waits for it. */
 export function sendRecord(run, opts = {}) {
   try {
     const w = opts.win || (typeof window !== "undefined" ? window : null);
@@ -340,7 +352,12 @@ export function sendRecord(run, opts = {}) {
     if (!api) return false;
     const rec = makeRecord(run);
     if (!rec) return false;
-    w.fetch(`${api}/totals/run`, { method: "POST", body: JSON.stringify(rec), headers: { "Content-Type": "text/plain" }, credentials: "omit", keepalive: true, mode: "cors", referrerPolicy: "no-referrer" }).catch(() => {});
+    const sent = w.fetch(`${api}/totals/run`, { method: "POST", body: JSON.stringify(rec), headers: { "Content-Type": "text/plain" }, credentials: "omit", keepalive: true, mode: "cors", referrerPolicy: "no-referrer" });
+    if (rec.b && typeof opts.onBook === "function") {
+      Promise.resolve(sent).then((r) => (r && r.ok ? r.json() : null))
+        .then((j) => { if (j && j.book && typeof j.book === "object") opts.onBook(j.book); })
+        .catch(() => {});
+    } else Promise.resolve(sent).catch(() => {});
     return true;
   } catch { return false; }
 }
