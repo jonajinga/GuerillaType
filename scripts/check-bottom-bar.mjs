@@ -240,6 +240,8 @@ console.log("\nC. when it steps aside");
   chk(!st.shown && /running/.test(st.hide) && !/focus/.test(st.hide), "with the keyboard closed mid-run, it stays away", JSON.stringify(st));
   await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
+  /* The characters can be drawn before the engine sets window.__tt. */
+  await p.waitForFunction(() => window.__tt && typeof window.__tt.target === "string", null, { timeout: 15000 });
   const target = await p.evaluate(() => window.__tt && window.__tt.target);
   await p.focus("#tt-input");
   await p.keyboard.type(target, { delay: 15 });
