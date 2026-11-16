@@ -143,6 +143,8 @@ export const PAGES = [
   /* Most improved (release 54, 54.3 A): Compete's Most improved row. */
   { slug: "most-improved", url: "/most-improved/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
+  /* This season's book (release 64): Library's row after Shelves. */
+  { slug: "site-book", url: "/site-book/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
   /* The account's pages under You (plans/quiet.md, the profiles board). */
   { slug: "you-account", url: "/you/account/", builds: ON },
