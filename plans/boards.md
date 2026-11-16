@@ -781,3 +781,7 @@ Under the owner's rule, to what 59's own content measures, in both builds: the D
 ## Calm raises for release 60 (16 November 2026)
 
 Under the owner's rule, to what 60's own content measures, accounts on: the Rival row in the header's You panel at 1440 (30 to 31 words, 18 to 19 first-screen controls), the guide's lines on a rival (115.2 to 115.5 screens at 390, 90.6 to 90.8 at 1440), and 60's entry on What's new (37.7 to 38.2 and 26.1 to 26.4). /you/rival/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
+
+## Calm raises for release 61 (16 November 2026)
+
+Under the owner's rule, to what 61's own content measures, accounts on: People like you in the list of Stats' reports, which every report shows at 1440 (3 words more on each: errors, habits, by kind, library, endurance and training; the library report 1.6 to 1.8 screens), the guide's lines on People like you and the site totals (115.5 to 116 screens at 390, 90.8 to 91.2 at 1440), and 61's entry on What's new (38.2 to 38.9 and 26.4 to 26.9). /stats/#people-like-you gets its ceilings from its first measure. The privacy page and /totals/ stayed under their ceilings.
