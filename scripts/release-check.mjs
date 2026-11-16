@@ -186,6 +186,10 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    progress-link holds that a build without accounts has no page, row
    or word of a progress link, and makes, reads, updates and withdraws
    one with accounts against a stand-in service (release 73);
+   popular-passages holds that a build without accounts has no switch
+   or section and sends nothing, and shows a book's three passages and
+   sends a highlight's numbers once with accounts against a stand-in
+   service (release 74);
    classes holds that a build without accounts has no page, row or word
    of a class or the age question, and drives the age question, making a
    class, a pupil joining with no account, the teacher's view, the work
@@ -193,7 +197,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    (release 75). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "classes"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -1,20 +1,13 @@
-{#- The footer: one line of text links, from src/_data/navigation.js, the
-    same list the phone menu shows under More (decision 41 of 31 October;
-    the owner's decisions of 8 November 2026 made it these six, with no
-    icons, and took the copyright line away when the site's own work was
-    dedicated to the public domain; What's new, the public changelog,
-    made it seven in release 42). It wraps to two lines only on the
-    narrowest phones. check-menu-coverage counts these links as a first
-    click: a page the footer reaches is one click from every page. -#}
+{#- The footer: one line of five text links, from src/_data/navigation.js,
+    the same list the phone menu shows under More (decision 41 of 31
+    October; release 76, N.3: Guide, What's new, Contact, Privacy and
+    Site map, at the size the footer had, on one line from a 320 px
+    phone; Terms and License are on the site map and in a line at the
+    foot of the privacy page). No icons, and no copyright line since the
+    site's own work was dedicated to the public domain. check-menu-
+    coverage counts these links as a first click: a page the footer
+    reaches is one click from every page. -#}
 <footer class="site-footer" role="contentinfo">
-  {#- People online, on the home page only (TODO.md, section 5a): Umami's
-      count of visitors on the site now, from /api/online
-      (functions/api/online.js), filled in by assets/js/online.js. The
-      line keeps its height while empty and is only made visible, so it
-      never moves the page; below site.online.min it stays hidden. -#}
-  {%- if pageSlug == "home" %}
-  <p class="site-footer__online" id="site-online" data-min="{{ site.online.min }}"></p>
-  {%- endif %}
   <nav class="site-footer__nav" aria-label="More">
     <ul class="site-footer__links">
       {%- for i in navigation.footer %}
@@ -22,4 +15,14 @@
       {%- endfor %}
     </ul>
   </nav>
+  {#- People online, on the home page only (TODO.md, section 5a): Umami's
+      count of visitors on the site now, from /api/online
+      (functions/api/online.js), filled in by assets/js/online.js. Under
+      the links on a phone, and at the right of their line from 768 px
+      (release 76, N.3). The line keeps its room while empty and is only
+      made visible, so it never moves the page; below site.online.min it
+      stays hidden. -#}
+  {%- if pageSlug == "home" %}
+  <p class="site-footer__online" id="site-online" data-min="{{ site.online.min }}"></p>
+  {%- endif %}
 </footer>

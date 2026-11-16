@@ -1997,6 +1997,14 @@ const PRIVACY = {
           guide: "privacy-settings",
           oldNames: [],
         },
+        /* Popular passages (release 74; engine/popular-passages.js). */
+        "pref-countPassages": {
+          label: "Count passages",
+          hint: "On, this device counts a passage of a book on this site once when you highlight it or type it to the end, for the popular passages in a book's details. It sends the book and the passage's number, never a name, an account or any text. It sends nothing while Count my visits is off. Off until you turn it on, and kept on this device only.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
       },
     },
   ],

@@ -556,6 +556,16 @@ export async function mountSettings({ signal } = {}) {
         } catch {}
       });
     }
+    /* Count passages (release 74), with accounts only: this device's own
+       answer too, off until turned on, in tt:count-passages
+       (engine/popular-passages.js). */
+    const cp = document.getElementById("pref-countPassages");
+    if (cp) {
+      try { cp.checked = localStorage.getItem("tt:count-passages") === "1"; } catch { cp.checked = false; }
+      cp.addEventListener("change", () => {
+        try { localStorage.setItem("tt:count-passages", cp.checked ? "1" : "0"); } catch {}
+      });
+    }
   }
   /* Settings > After a run > Results card (settings-card.js). A move
      changes no control, so it asks for the changed markers itself. */

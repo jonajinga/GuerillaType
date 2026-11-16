@@ -142,7 +142,7 @@ console.log("\n## B. The account service");
 
 console.log("\n## C. The site's source");
 {
-  chk(!/group-league/.test(read("src/_data/navigation.js")), "no menu row: Compete's panel is full, and each group on Groups links the page");
+  chk(!/group-league/.test(read("src/_data/navigation.js")), "no menu row: what a group does stays on its own rows inside Groups (release 76, M.4), and each group on Groups links the page");
   const page = read("src/group-league.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/group-league\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/data-you-page="group-league"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");

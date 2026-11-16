@@ -31,6 +31,7 @@ import * as bracket from "./social/bracket.js";
 import * as relay from "./social/relay.js";
 import * as totals from "./totals/routes.js";
 import * as people from "./totals/people.js";
+import * as passages from "./totals/passages.js";
 import * as messages from "./messages/routes.js";
 import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
@@ -153,6 +154,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // A quiet ticker (release 72).
   if (m === "POST" && pathname === "/totals/event") return totals.tickerEvent(request, env);
   if (m === "GET" && pathname === "/totals/ticker") return totals.ticker(request, env);
+  // Popular passages (release 74). See src/totals/passages.ts.
+  if (m === "POST" && pathname === "/totals/passages") return passages.count(request, env);
+  const passageBook = match(pathname, "/totals/passages/:book");
+  if (passageBook && m === "GET") return passages.top(request, env, passageBook.book!);
   // The day's personal bests (release 52) and the typical typist (51).
   if (m === "GET" && pathname === "/totals/pb") return totals.pbToday(request, env);
   // The site's book (release 64).

@@ -16,7 +16,7 @@
 
    Shared, unchanged, by the account service (workers/api/src/social/
    rival.ts, which pairs) and the site (pages/rival-page.js and
-   social/rival-row.js, which say it). Pure: no DOM. */
+   lb/compete-values.js, which say it). Pure: no DOM. */
 
 export const MIN_RUNS = 3;
 export const SPEED_WEEKS = 4;
