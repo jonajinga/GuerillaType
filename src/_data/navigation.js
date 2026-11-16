@@ -271,6 +271,9 @@ const sections = [
           /* Most improved (release 54, plans/boards.md, 54.3 A): a row of
              its own beside Ranked runs, with its own page. */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
+          /* The weekly typing hour (release 63, plans/boards.md): a row
+             of its own, whose value counts down to the hour. */
+          { label: "Weekly hour", href: "/weekly-hour/", keywords: "weekly hour typing hour sunday same text everyone one hour event countdown results" },
           /* The rating (release 37; plans/boards.md, Q7): a row of its
              own with its own page. */
           { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },

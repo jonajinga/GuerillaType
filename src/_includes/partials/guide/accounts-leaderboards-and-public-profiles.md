@@ -96,6 +96,20 @@ The board lists the 20 largest gains of the week by handle, and shows the gains,
 
 </details>
 
+### Weekly hour
+
+<details class="article-more"><summary>How the weekly hour works</summary>
+
+[Weekly hour](/weekly-hour/), under Compete, is one hour a week when everyone types the same text. The results appear when the hour closes.
+
+It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page and its row on Compete show the time in your own time zone. The text is 60 seconds of the ranked words, chosen by the server and kept secret until the hour opens, so nobody can practice it before.
+
+Anyone can type it, with the button on the page. Without an account, or once your ranked run has started, the run is not ranked and sets no personal best. With an account at least a day old, the button starts your one ranked run of the hour. There is no second, even if you do not submit the first, since everyone types the same text and a second try would be rehearsed. Start it by two minutes before the close, and submit it before the close; a run sent after it does not count.
+
+When the hour closes, the page shows its board: the top ten by speed and how many typed it, and, signed in, your own speed, accuracy and place. When fewer than 10 people typed it, there is no list and no count, and you see only your own result. The board shows until the next hour closes. Remove my entries, under More on the leaderboards page, takes your runs of the hour off it too.
+
+</details>
+
 ### Site totals
 
 The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).

@@ -2,6 +2,7 @@ import { b64urlText, hmacSha256, randomToken, textFromB64url, timingSafeEqual } 
 import { HttpError } from "../http.js";
 import { secretOf } from "../auth/state.js";
 import { MAX_TTL_MIN, boardSpec, dailySeed, periodFor, ticketTtlMs, weeklySeed, yearSeed } from "../../../../src/assets/js/engine/ranked.js";
+import { hourSeed } from "./hour.js";
 import type { Env } from "../env.js";
 
 /* Leaderboard tickets.
@@ -56,7 +57,8 @@ export async function issueTicket(env: Env, userId: string, board: string, nowMs
     u: userId,
     b: board,
     /* The year's board types the year's passage: its seed is the year. */
-    s: spec.yearly ? yearSeed(period) : spec.daily ? dailySeed(period) : spec.weekly ? weeklySeed(period) : randomSeed(),
+    /* The weekly hour's seed (release 63) is the week's, kept secret. */
+    s: spec.yearly ? yearSeed(period) : spec.daily ? dailySeed(period) : spec.weekly ? weeklySeed(period) : spec.hour ? await hourSeed(env, period) : randomSeed(),
     i: nowMs,
   };
   const body = b64urlText(JSON.stringify(payload));

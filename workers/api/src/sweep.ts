@@ -7,6 +7,7 @@ import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
 import { sweepRuns } from "./lb/improved.js";
+import { sweepHourRuns } from "./lb/hour.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -38,7 +39,8 @@ import type { Env } from "./env.js";
      their replies; each day's message counts after two days, and the
      owner's alert counts after a week (messages/routes.ts);
    - Most improved's runs (release 54), once their week is older than
-     the four weeks before this one (lb/improved.ts);
+     the four weeks before this one (lb/improved.ts), and the weekly
+     hour's runs (release 63) the same (lb/hour.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -169,6 +171,8 @@ export async function runSweep(env: Env): Promise<void> {
      four weeks before this one, when no board can use it. */
   const runsAt = Date.now();
   await inRounds(() => sweepRuns(env, runsAt, BATCH));
+  /* The weekly hour (release 63): the same horizon. */
+  await inRounds(() => sweepHourRuns(env, runsAt, BATCH));
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

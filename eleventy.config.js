@@ -323,6 +323,8 @@ const PAGE_CSS_RULES = [
   [/^\/ranked\/$/, "leaderboards"],
   // Most improved (release 54): the boards' head, Filters and a grouped list.
   [/^\/most-improved\/$/, "leaderboards"],
+  // The weekly hour (release 63): the boards' column, a card and a grouped list.
+  [/^\/weekly-hour\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
