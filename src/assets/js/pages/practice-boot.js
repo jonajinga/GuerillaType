@@ -5824,7 +5824,10 @@ function paintNotAlone(r) {
    cardOfRun (at the top) pairs a run with its card. */
 function paintSiteBook(r) {
   const card = cardOfRun.get(r);
-  if (!card || resultsEl._card !== card || resultsEl.hidden || !r._siteBook || r._siteBookShown) return;
+  /* Not resultsEl.hidden: the card is made while the results are still
+     hidden, and a quick answer is painted then. A card no longer shown
+     is no longer resultsEl._card. */
+  if (!card || resultsEl._card !== card || !r._siteBook || r._siteBookShown) return;
   const line = cardLine(r._siteBook);
   if (!line) return;
   r._siteBookShown = true;
