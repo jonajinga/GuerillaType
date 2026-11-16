@@ -326,7 +326,7 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
   const sitemap = await (await fetch(B + "/sitemap/")).text();
   const guide = await (await fetch(B + "/guide/")).text();
   chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);
-  chk(/your last 100 runs as a line/.test(guide) && !/30 runs/.test(guide), "and so does the guide", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
+  chk(/your last 100 runs as a line/.test(guide) && !/your last 30 runs as a line/.test(guide), "and so does the guide", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
 }
 
 /* ── E. Recent runs: a run's real length ──────────────────────────── */

@@ -293,7 +293,10 @@ const ANSWER = {
   const sixty = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length }));
   chk(/^Typists who began at 60 to 69 wpm/.test(sixty.line) && sixty.dots === 2, "a week fewer than 10 reached is not drawn", JSON.stringify(sixty));
   const page = await p.evaluate(() => document.getElementById("people-like-you").outerHTML);
-  chk(!/u-\w|handle|user_id|profile_id|[0-9a-f]{8}-[0-9a-f]{4}-/.test(page), "nothing on the page holds an id or a handle");
+  /* "u-" only at the start of a word: class names such as menu-title
+     hold it too. */
+  const leak = /(?<![\w-])u-\w|handle|user_id|profile_id|[0-9a-f]{8}-[0-9a-f]{4}-/.exec(page);
+  chk(!leak, "nothing on the page holds an id or a handle", leak && page.slice(Math.max(0, leak.index - 60), leak.index + 60));
   await ctx.close();
 }
 {
@@ -307,7 +310,7 @@ const ANSWER = {
   watch(p);
   await p.goto(B + "/totals/", { waitUntil: "networkidle" });
   await p.waitForTimeout(800);
-  const lists = await p.evaluate(() => Object.fromEntries(["achievements", "books", "pairs"].map((k) => [k, [...document.querySelectorAll(`[data-profile-list="${k}"] li`)].map((li) => li.textContent.trim().replace(/\s+/g, " ")), ])));
+  const lists = await p.evaluate(() => Object.fromEntries(["achievements", "books", "pairs"].map((k) => [k, [...document.querySelectorAll(`[data-profile-list="${k}"] li`)].map((li) => [...li.children].map((c) => c.textContent.trim()).join(" ").replace(/\s+/g, " ")), ])));
   chk(lists.achievements.length === 1 && /^First keystroke 140 people$/.test(lists.achievements[0]), "the site totals list the achievements held most, by name, and leave out an id this build does not know", JSON.stringify(lists.achievements));
   chk(/^Walden.* 12 people$/.test(lists.books[0] || ""), "the books read to the end most, by title", JSON.stringify(lists.books));
   chk(lists.pairs[0] === "th 41 people", "and the hardest letter pairs", JSON.stringify(lists.pairs));
