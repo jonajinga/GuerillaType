@@ -1266,6 +1266,10 @@ Asked by the owner on 16 November 2026: "Leaderboards goes straight to 15s test 
 - **Layout.** One column on a phone. From 900 px the groups flow in two columns, each kept whole, with Language over the first.
 - **Gate.** `check-leaderboards-hub` (node always; browser with accounts against a stand-in service), in release-check's BOTH_BUILDS; `check-leaderboards` B opens the hub, then a board from it, against the real Worker. Worker tests in workers/api/test/lb-hub.test.ts. Calm: no ceilings written; the merge raises /leaderboards/ by what the hub measures (its rows, names and the Language control replace the board's first screen with the account service unreachable). Measured on the branch, accounts on, 390 and 1440: no small control and no tiny text (the page stays final); words 120 and 123 (ceilings 29 and 32), first-screen controls 19 and 32 (9 and 8), screens 3.4 and 1.9 (1.4 and 1.3). With the service unreachable the rows show their names only, so the words are the 39 board names, the five group titles, Language and its footnote, and the one line saying the boards could not be reached.
 
+## Calm raises for release 81 (16 November 2026)
+
+Under the owner's word of 16 November 2026 ("a main hub for leaderboards that shows all available leaderboards"), to what the hub itself measures, accounts on: /leaderboards/ now lists all 39 boards in five groups, each a row with its leader, its count and your place (words 29 to 120 at 390 and 32 to 123 at 1440; first-screen controls 9 to 19 and 8 to 32; 1.4 to 3.4 and 1.3 to 1.9 screens). The page stays final: no small control, no tiny text. 81's entry on What's new: 50.1 to 50.6 and 34.2 to 34.6 screens. Accounts off: no page, no raise.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
