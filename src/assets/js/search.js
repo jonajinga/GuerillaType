@@ -281,17 +281,29 @@ function fieldScore(n, h, loose) {
   for (const c of h) { if (c === n[k]) k++; if (k === n.length) return 10; }
   return 0;
 }
+/* Speed (owner, 16 November 2026: "search is extremely slow"): every
+   key used to rebuild the pages' entries and score all of the ~13,000
+   texts. Now the entries are made once each time the texts arrive, and
+   a query that only grows ("w", "wi", "win") scores just what the last
+   one matched: every way a field matches (it starts with the words,
+   holds them, or holds their letters in order) still holds for the
+   shorter query, so nothing is lost. */
+let entries = null, entriesOf = -1, last = null;
 function search(q) {
   const n = low(q).trim();
   if (!n) return [];
-  const out = [];
-  for (const e of allPages().map(pageEntry).concat(texts)) {
+  const gen = loaded ? 1 : 0;
+  if (!entries || entriesOf !== gen) { entries = allPages().map(pageEntry).concat(texts); entriesOf = gen; last = null; }
+  const pool = last && n.startsWith(last.n) ? last.hits : entries;
+  const hits = [], out = [];
+  for (const e of pool) {
     let s = 0;
     for (const [h, w, loose] of e.f) s += w * fieldScore(n, h, loose);
     /* The old description words count only as a whole phrase. */
     if (e.kw && e.kw.includes(n)) s += 40;
-    if (s > 0) out.push({ ...e, score: s * (e.mult || 1) });
+    if (s > 0) { hits.push(e); out.push({ ...e, score: s * (e.mult || 1) }); }
   }
+  last = { n, hits };
   out.sort((a, b) => b.score - a.score);
   return out;
 }
@@ -316,11 +328,14 @@ function loadCommandLine() {
 /* How many commands a search lists among the pages, unless it names a
    setting whose choices it then lists ("theme", "keyboard layout"). */
 const COMMANDS_SHOWN = 5;
+/* The search page: results drawn at first in each group. */
+const PAGE_GROUP_SHOWN = 50;
 const CHOICES_SHOWN = 40;
 /* "open stats", "go to settings": the pages are found by the rest. */
 const pageQuery = (q) => q.replace(/^(open|go to|show)\s+(?=\S)/i, "");
 let active = -1;
 let statusTimer = 0;
+let renderFrame = 0;
 
 function searchIcon() {
   const svg = document.querySelector("#header-search svg");
@@ -353,7 +368,9 @@ function build() {
   none = el.querySelector(".site-search__none");
   status = el.querySelector("[role=status]");
   seeAll = el.querySelector(".site-search__see-all");
-  input.addEventListener("input", render);
+  /* One search a frame however fast the keys come; Enter and the
+     arrows (onKey) draw at once if one is waiting. */
+  input.addEventListener("input", () => { if (!renderFrame) renderFrame = requestAnimationFrame(() => { renderFrame = 0; render(); }); });
   input.addEventListener("keydown", onKey);
   /* Focus leaves the field in the same moment the dialog closes. Opened
      by a key with nothing focused, the browser has nothing to give focus
@@ -474,6 +491,9 @@ function setActive(i, scroll = true) {
 }
 
 function onKey(e) {
+  /* A search still waiting for its frame is drawn first, so a key acts
+     on the results of what was typed. */
+  if (renderFrame && /^(Enter|ArrowDown|ArrowUp|Home|End|PageUp|PageDown)$/.test(e.key)) { cancelAnimationFrame(renderFrame); renderFrame = 0; render(); }
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     if (!shown.length) return;
     e.preventDefault();
@@ -640,17 +660,36 @@ if (pageInput && pageOut) {
       return;
     }
     const groups = KINDS.map(([kind, name]) => [kind, name, hits.filter((h) => h.kind === kind)]).filter(([, , list]) => list.length);
+    /* A group draws its first PAGE_GROUP_SHOWN results, and Show all
+       draws the rest: a short query ("f") matches thousands, and drawing
+       them all at each key made typing slow. The heading's count is the
+       whole group's. */
+    pageGroups = new Map(groups.map(([kind, , list]) => [kind, list]));
     pageOut.innerHTML = groups.map(([kind, name, list]) => `
       <section class="search-group" aria-labelledby="search-group-${kind.toLowerCase()}">
         <h2 class="search-group__title" id="search-group-${kind.toLowerCase()}">${name} <span class="search-group__count">${list.length}</span></h2>
         <ul class="search-group__list">
-          ${list.map((r) => `<li><a class="search-result" href="${esc(r.url)}"><span class="search-result__title">${esc(r.title)}</span>${r.sub ? `<span class="search-result__sub">${esc(r.sub)}</span>` : ""}${r.body ? `<span class="search-result__excerpt">${esc(r.body)}</span>` : ""}</a></li>`).join("")}
-        </ul>
+          ${list.slice(0, PAGE_GROUP_SHOWN).map(item).join("")}
+        </ul>${list.length > PAGE_GROUP_SHOWN ? `
+        <button type="button" class="btn search-group__more" data-search-more="${kind}">Show all ${list.length.toLocaleString("en-US")}</button>` : ""}
       </section>`).join("");
   };
+  let pageGroups = new Map();
+  pageOut.addEventListener("click", (e) => {
+    const more = e.target.closest("[data-search-more]");
+    if (!more) return;
+    const list = pageGroups.get(more.dataset.searchMore) || [];
+    const ul = more.parentElement.querySelector(".search-group__list");
+    ul.insertAdjacentHTML("beforeend", list.slice(PAGE_GROUP_SHOWN).map(item).join(""));
+    const next = ul.children[PAGE_GROUP_SHOWN];
+    more.remove();
+    if (next) next.querySelector("a").focus();
+  });
+  function item(r) { return `<li><a class="search-result" href="${esc(r.url)}"><span class="search-result__title">${esc(r.title)}</span>${r.sub ? `<span class="search-result__sub">${esc(r.sub)}</span>` : ""}${r.body ? `<span class="search-result__excerpt">${esc(r.body)}</span>` : ""}</a></li>`; }
 
+  let pageFrame = 0;
   pageInput.addEventListener("input", () => {
-    renderPage();
+    if (!pageFrame) pageFrame = requestAnimationFrame(() => { pageFrame = 0; renderPage(); });
     const q = pageInput.value.trim();
     history.replaceState(null, "", q ? `?q=${encodeURIComponent(q)}` : location.pathname);
   });

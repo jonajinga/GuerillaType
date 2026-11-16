@@ -22,19 +22,23 @@ pageSlug: leagues
     nothing else.
   How the leagues work is in the guide, behind the information button.
 #}
-<div class="lb" id="wl">
+{#- A list page (owner, 16 November 2026: "better formatting"): the
+    list pages' column, the information button beside the title, the
+    league's name with room under it, a note as a card with its action
+    under it, and Leave set apart at the end. -#}
+<div class="lb lb--list" id="wl">
   <header class="page-title lb__title">
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading">Weekly leagues</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#weekly-leagues" aria-label="How the leagues work">{% inlineSvg "info" %}</a>
+    </div>
   </header>
 
   <div class="lb__head" id="wl-head" hidden>
     <div class="lb__head-main">
       <h2 class="lb__heading" id="wl-heading" tabindex="-1"></h2>
       <p class="lb__sub"><span>This week</span><span class="lb__reset" id="wl-reset" hidden></span></p>
-    </div>
-    <div class="lb__head-actions">
-      <a class="info-btn" href="/guide/#weekly-leagues" aria-label="How the leagues work">{% inlineSvg "info" %}</a>
     </div>
   </div>
 
@@ -50,9 +54,9 @@ pageSlug: leagues
     </div>
 
     {#- A member: last week's move, in one line at the top (55.3 A). -#}
-    <p class="glist__footnote" id="wl-moved" hidden></p>
-    <div class="glist__group" id="wl-none" hidden>
-      <p class="glist__footnote" id="wl-none-text"></p>
+    <p class="wl-line" id="wl-moved" hidden></p>
+    <div class="glist__group wl-note" id="wl-none" hidden>
+      <p id="wl-none-text"></p>
     </div>
 
     {#- This week's board, in three groups (55.2 A). -#}
@@ -68,12 +72,12 @@ pageSlug: leagues
       <h2 class="glist__title" id="wl-down-h">Moves down</h2>
       <ol class="glist__rows" id="wl-down-rows" aria-labelledby="wl-down-h"></ol>
     </div>
-    <p class="glist__footnote" id="wl-empty" hidden></p>
-    <p class="glist__footnote" id="wl-unlisted" hidden></p>
-    <p class="glist__footnote" id="wl-play-row" hidden><a class="btn" id="wl-play" href="/ranked/">Start a ranked run</a></p>
+    <p class="wl-line" id="wl-empty" hidden></p>
+    <p class="wl-line" id="wl-unlisted" hidden></p>
+    <p class="wl-actions" id="wl-play-row" hidden><a class="btn btn--primary" id="wl-play" href="/ranked/">Start a ranked run</a></p>
 
     {#- Off again in one step. -#}
-    <div class="glist__group" id="wl-leave" hidden>
+    <div class="glist__group wl-leave" id="wl-leave" hidden>
       <div class="glist__rows">
         <button type="button" class="glist__row glist__row--danger" id="wl-leave-btn"><span class="glist__label">Leave weekly leagues</span></button>
       </div>

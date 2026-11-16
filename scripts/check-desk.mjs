@@ -135,7 +135,7 @@ console.log("## A. The shape (D.1 A)");
   chk(!TAGS.some((t) => t.name === "select" && t.attrs.id === "desk-board-sort"), "and no Sort by menu");
   const css = src("src/assets/css/partials/pages/desk.css");
   chk(/@media \(min-width:64rem\)\{[\s\S]*grid-template-columns:var\(--desk-places\) var\(--desk-list\)/.test(css), "three columns from 64rem");
-  chk(/\.desk-chiprow\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/.test(css), "a chip row never wraps and scrolls inside itself");
+  chk(/\.desk-chips\{[^}]*grid-auto-flow:column[^}]*grid-auto-columns:minmax\(0,1fr\)/.test(css) && !/text-overflow:ellipsis/.test(css), "a choice is one line in equal parts across the list, and nothing on the desk ends in an ellipsis (owner, 16 November 2026)");
 }
 
 /* ================================================================ B */
@@ -328,6 +328,7 @@ try {
   const [a, b, c] = [await box(p, "#desk-places"), await box(p, "#desk-list-pane"), await box(p, "#desk-item-pane")];
   chk(a.x < b.x && b.x < c.x && Math.abs(a.y - b.y) < 4 && Math.abs(b.y - c.y) < 20 && c.w > 400, "the places, the list and the open item side by side", JSON.stringify([a, b, c]));
   chk(await p.isVisible("#desk-empty"), "with nothing open yet, the right column says to choose");
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/desk-1440.png" });
   chk(await p.$eval('#desk-list a.desk-row[href="#msgAAAAAAAA1"]', (e) => e.classList.contains("desk-row--new")), "a message not yet opened shows as new");
   await p.click('#desk-list a.desk-row[href="#msgAAAAAAAA1"]');
   await p.waitForFunction(() => document.getElementById("desk-thread").dataset.id === "msgAAAAAAAA1" && !document.getElementById("desk-thread").hidden, null, { timeout: 8000 });
@@ -449,7 +450,15 @@ try {
   await q.waitForFunction(() => document.querySelectorAll("#desk-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
   const lineOf = (sel) => q.$$eval(`${sel} > *`, (cs) => [...new Set(cs.map((c) => Math.round(c.getBoundingClientRect().top)))].length);
   chk(await q.isVisible("#desk-list-pane") && !(await q.isVisible("#desk-item-pane")), "the list alone");
-  chk((await lineOf("#desk-status-chips")) === 1 && (await lineOf("#desk-list-view .desk-chiprow")) === 1, "the status chips and Kind are one line");
+  /* The owner, 16 November 2026: a choice fills the list's width in
+     equal parts on one line, every label whole, and Kind is a row of
+     its own under it. */
+  const fits = (sel) => q.$eval(sel, (g) => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); const opts = [...g.children]; return { fill: Math.abs(r.width - p.width) < 2, whole: opts.every((o) => o.scrollWidth <= o.clientWidth + 1), scroll: g.scrollWidth <= g.clientWidth + 1 }; });
+  const st = await fits("#desk-status-chips");
+  chk((await lineOf("#desk-status-chips")) === 1 && st.fill && st.whole && st.scroll, "the status chips are one line across the list, every label whole", JSON.stringify(st));
+  const kindBelow = await q.evaluate(() => document.getElementById("desk-kind-open").getBoundingClientRect().top >= document.getElementById("desk-status-chips").getBoundingClientRect().bottom);
+  chk(kindBelow, "and Kind is a row of its own under them");
+  if (process.env.SHOTS) await q.screenshot({ path: process.env.SHOTS + "/desk-list-390.png" });
   const wide = await q.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
   chk(wide.doc <= wide.win, "the page never scrolls sideways", JSON.stringify(wide));
   const rowH = await q.$$eval("#desk-list a.desk-row", (as) => Math.min(...as.map((a) => a.getBoundingClientRect().height)));
@@ -463,9 +472,9 @@ try {
   chk(await q.isVisible("#desk-list-pane"), "and back to the list");
   await q.goto(BASE + "/desk/#board", { waitUntil: "load" });
   await q.waitForFunction(() => !document.getElementById("desk-board-sort-row").hidden, null, { timeout: 8000 });
-  chk((await lineOf("#desk-board-sort")) === 1, "the board's five sort chips are one line at 390 px");
-  const sortRow = await q.$eval("#desk-board-sort-row", (e) => ({ sw: e.scrollWidth, cw: e.clientWidth, ox: getComputedStyle(e).overflowX }));
-  chk(sortRow.ox === "auto", "and the row scrolls inside itself where they do not fit", JSON.stringify(sortRow));
+  const so = await fits("#desk-board-sort");
+  chk((await lineOf("#desk-board-sort")) === 1 && so.fill && so.whole && so.scroll, "the board's five sort chips are one line across the list at 390 px, every label whole, nothing to scroll", JSON.stringify(so));
+  if (process.env.SHOTS) await q.screenshot({ path: process.env.SHOTS + "/desk-board-390.png" });
   const wide2 = await q.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   chk(wide2, "the page still never scrolls sideways");
   await q.goto(BASE + "/desk/#post=14", { waitUntil: "load" });

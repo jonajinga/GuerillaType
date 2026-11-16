@@ -484,7 +484,7 @@ console.log("\nI. the search page");
       const i = document.getElementById("search-page-input");
       const f = i.closest(".search-page__field");
       const ic = getComputedStyle(i), fc = getComputedStyle(f);
-      const groups = [...document.querySelectorAll(".search-group")].map((g) => ({ title: g.querySelector(".search-group__title").firstChild.textContent.trim(), count: Number(g.querySelector(".search-group__count").textContent), n: g.querySelectorAll(".search-result").length }));
+      const groups = [...document.querySelectorAll(".search-group")].map((g) => ({ title: g.querySelector(".search-group__title").firstChild.textContent.trim(), count: Number(g.querySelector(".search-group__count").textContent), n: g.querySelectorAll(".search-result").length, more: (g.querySelector(".search-group__more") || {}).textContent || "" }));
       const res = [...document.querySelectorAll(".search-result")];
       const rc = res[0] ? getComputedStyle(res[0]) : null;
       return {
@@ -501,11 +501,30 @@ console.log("\nI. the search page");
     chk(r.value === "frost" && r.focus, `${label}: a query in the address fills the field, with focus in it`, JSON.stringify({ value: r.value, focus: r.focus }));
     chk(r.field.fill !== "rgba(0, 0, 0, 0)" && r.field.border === "0px" && r.field.inputBorder === "0px" && r.field.outline === "none" && r.field.shadow === "none", `${label}: the field is a fill with no border, outline or ring`, JSON.stringify(r.field));
     chk(/2px/.test(r.underline), `${label}: its focus is a line under it`, r.underline);
-    chk(r.groups.length >= 2 && r.groups.every((g) => g.count === g.n && g.n > 0) && r.groups.map((g) => g.title).every((t) => ["Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
+    /* A group draws its first 50, and Show all says how many it holds
+       (owner, 16 November 2026: search was slow). */
+    chk(r.groups.length >= 2 && r.groups.every((g) => g.n > 0 && (g.count === g.n ? !g.more : g.n === 50 && g.more === `Show all ${g.count.toLocaleString("en-US")}`)) && r.groups.map((g) => g.title).every((t) => ["Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
     chk(r.cardBorder === "0px" && r.cta === 0, `${label}: no outlined cards, no kind label in each row, no "Open" call to action`, JSON.stringify({ border: r.cardBorder, cta: r.cta }));
     chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words, then its author and work`, JSON.stringify(r.quoteRow));
     chk(!r.poemRow || JSON.stringify(r.poemRow) === '["search-result__title","search-result__sub","search-result__excerpt"]', `${label}: a poem adds a short excerpt`, JSON.stringify(r.poemRow));
-    chk(r.summary === `${r.total} ${r.total === 1 ? "result" : "results"} for "frost"`, `${label}: the summary counts what is listed`, JSON.stringify(r.summary));
+    const all = r.groups.reduce((n, g) => n + g.count, 0);
+    chk(r.summary === `${all} ${all === 1 ? "result" : "results"} for "frost"`, `${label}: the summary counts every result, as the headings do`, JSON.stringify(r.summary));
+    await ctx.close();
+  }
+  {
+    /* A short query matches thousands: each group draws its first 50,
+       and Show all draws the rest, focus on the first new one. */
+    const ctx = await desk();
+    const p = await ctx.newPage(); watch(p, "I many");
+    await p.goto(B + "/search/?q=the", { waitUntil: "load" });
+    await p.waitForSelector(".search-group__more", { timeout: 15000 }).catch(() => {});
+    const before = await p.evaluate(() => { const g = document.querySelector(".search-group__more").closest(".search-group"); return { n: g.querySelectorAll(".search-result").length, count: Number(g.querySelector(".search-group__count").textContent), id: g.getAttribute("aria-labelledby") }; }).catch(() => null);
+    chk(before && before.n === 50 && before.count > 50, "I. a big group draws its first 50, its heading counting them all", JSON.stringify(before));
+    if (before) {
+      await p.click(".search-group__more");
+      const after = await p.evaluate((id) => { const g = document.querySelector(`[aria-labelledby="${id}"]`); const items = g.querySelectorAll(".search-result"); return { n: items.length, more: !!g.querySelector(".search-group__more"), focus: document.activeElement === items[50] }; }, before.id);
+      chk(after.n === before.count && !after.more && after.focus, "I. Show all draws the rest, and focus goes to the first new one", JSON.stringify(after));
+    }
     await ctx.close();
   }
   const ctx = await desk();
