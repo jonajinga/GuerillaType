@@ -1131,6 +1131,10 @@ if (!BASE) {
     }
     /* A NASA picture's credit says public domain and links its page. */
     const nasa = SP.SPACE_BACKGROUNDS.find((b) => b.source === "nasa");
+    /* Settings draws the chosen picture's credit alone (16 November
+       2026), so the NASA picture is chosen first. */
+    await page.evaluate((id) => { const s = document.getElementById("pref-background"); s.value = id; s.dispatchEvent(new Event("change", { bubbles: true })); }, nasa.id);
+    await page.waitForTimeout(200);
     const nc = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return p && { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; }, nasa.id);
     chk(!!nc && straight(nc.text).includes(straight(nasa.credit)) && /public domain/.test(nc.text) && nc.links.join() === SP.spacePage(nasa), "a NASA picture's credit names NASA's credit, says public domain and links its page", JSON.stringify(nc));
     /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
