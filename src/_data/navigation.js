@@ -271,6 +271,9 @@ const sections = [
           /* Most improved (release 54, plans/boards.md, 54.3 A): a row of
              its own beside Ranked runs, with its own page. */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
+          /* Weekly leagues (release 55, plans/boards.md, "Release 55"):
+             a row of its own beside Most improved, with its own page. */
+          { label: "Weekly leagues", href: "/leagues/", keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
           /* The rating (release 37; plans/boards.md, Q7): a row of its
              own with its own page. */
           { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
