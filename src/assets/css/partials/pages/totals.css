@@ -36,3 +36,8 @@
 .totals__empty{display:block;line-height:2rem;color:var(--fg-2)}
 .totals__figures .is-few{color:var(--fg-2)}
 @media (forced-colors:active){.totals__day-bar,.totals__bar{background:CanvasText}}
+
+/* From synced profiles (release 61): each list waits, hidden, until the
+   service has a row for it (.glist__group would show it). */
+.totals [data-profile-group][hidden]{display:none}
+.totals__pair{font-family:var(--font-mono)}

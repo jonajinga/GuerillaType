@@ -244,8 +244,9 @@ if (B) {
   const nav = await p.evaluate(() => ({
     groups: [...document.querySelectorAll("#stats-nav .glist__group")].map((g) => g.querySelector(".glist__title").textContent.trim() + ": " + [...g.querySelectorAll(".glist__label")].map((l) => l.textContent.trim()).join(", ")),
     pv: Object.fromEntries([...document.querySelectorAll("#stats-nav [data-preview]")].map((e) => [e.dataset.preview, e.textContent.trim()])),
+    accounts: !!document.querySelector('meta[name="gt-api"]'),
   }));
-  chk(nav.groups.join(" | ") === "Speed and progress: Progress, Endurance, Training, Habits, By kind of typing | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, Games, Achievements", "twelve reports in three groups, Endurance after Progress (S1; release 33) and Training after it (release 40, P8; its row shows from the first Training lesson)", nav.groups.join(" | "));
+  chk(nav.groups.join(" | ") === `Speed and progress: Progress, Endurance, Training, Habits, By kind of typing${nav.accounts ? ", People like you" : ""} | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, Games, Achievements`, "twelve reports in three groups, Endurance after Progress (S1; release 33) and Training after it (release 40, P8; its row shows from the first Training lesson); with accounts, People like you last in the first group (release 61)", nav.groups.join(" | "));
   chk(nav.pv.errors === "Most: next key" && nav.pv.habits === "Fastest at 9 pm" && nav.pv["by-kind"] === "Fastest: quotes" && nav.pv["library-stats"] === "1 story typed", "each new row shows its finding (S2)", JSON.stringify(nav.pv));
 
   const report = async (id) => {

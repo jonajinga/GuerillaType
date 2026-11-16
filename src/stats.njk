@@ -50,14 +50,17 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {%- endmacro -%}
 {#- The reports, in three groups (S1). A report marked hidden has its
     row shown by its own script once it has something to show: Training
-    (release 40, P8) once there is a Training lesson. -#}
+    (release 40, P8) once there is a Training lesson. A report marked
+    accounts is only in the build with accounts: People like you
+    (release 61) draws its groups from the account service. -#}
 {%- set groups = [
   { title: "Speed and progress", reports: [
     { id: "progress", label: "Progress" },
     { id: "endurance-report", label: "Endurance" },
     { id: "training-report", label: "Training", hidden: true },
     { id: "habits", label: "Habits" },
-    { id: "by-kind", label: "By kind of typing" }
+    { id: "by-kind", label: "By kind of typing" },
+    { id: "people-like-you", label: "People like you", accounts: true }
   ] },
   { title: "Keys and errors", reports: [
     { id: "keys-and-fingers", label: "Keys and fingers" },
@@ -98,9 +101,9 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <section class="glist__group" aria-labelledby="reports-{{ loop.index }}">
       <h3 class="glist__title" id="reports-{{ loop.index }}">{{ g.title }}</h3>
       <ul class="glist__rows">
-        {%- for r in g.reports %}
+        {%- for r in g.reports %}{% if not r.accounts or site.accounts.enabled %}
         <li{% if r.hidden %} hidden data-report-row="{{ r.id }}"{% endif %}><a class="glist__row" href="#{{ r.id }}"><span class="glist__label">{{ r.label }}</span><span class="glist__value" data-preview="{{ r.id }}"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
-        {%- endfor %}
+        {%- endif %}{% endfor %}
       </ul>
     </section>
     {%- endfor %}
@@ -298,6 +301,32 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <table class="visually-hidden"><caption id="training-caption">The average confidence of your letters, each day you had a lesson</caption><thead><tr><th scope="col">Day</th><th scope="col">Confidence</th></tr></thead><tbody id="training-rows"></tbody></table>
   </section>
 </section>
+
+{% if site.accounts.enabled -%}
+{# ───────────── People like you (release 61; stats/people-view.js) ─────────────
+   How typists who started at a speed went on over their first five
+   weeks: the middle speed of each group of 10 people or more, from the
+   account service, worked out once a day. Your own line is drawn here
+   from this browser's profile, dashed, and is never sent. A group under
+   10 says so and draws nothing (61.5). Only in the build with accounts. #}
+<section class="stats-view stats-category" id="people-like-you" data-stats-view data-off aria-labelledby="people-like-you-title">
+  {{ topi("people-like-you-title", "People like you", "people-like-you", "People like you") }}
+  <p class="stats-section__lede" id="people-line" role="status">Loading the groups.</p>
+  <p class="stats-section__note" id="people-why" hidden>I show a group only when it has 10 people or more, so that no line can point to one person.</p>
+  <div class="stats-chart people__chart" id="people-chart" aria-hidden="true" hidden><svg id="people-svg"></svg></div>
+  <ul class="people__key" id="people-key" hidden>
+    <li><span class="people__swatch people__swatch--group" aria-hidden="true"></span>The group's middle speed</li>
+    <li id="people-key-mine"><span class="people__swatch people__swatch--mine" aria-hidden="true"></span>Your speed</li>
+  </ul>
+  <table class="visually-hidden"><caption>The group's middle speed and yours, in each of the first five weeks</caption><thead><tr><th scope="col">Week</th><th scope="col">The group</th><th scope="col">You</th></tr></thead><tbody id="people-rows"></tbody></table>
+  <div class="glist people__picks">
+    <ul class="glist__rows">
+      <li><label class="glist__row"><span class="glist__label">Started at</span><select id="people-band"></select></label></li>
+      <li><label class="glist__row"><span class="glist__label">Show my line</span><span class="switch"><input type="checkbox" id="people-mine" checked><span class="switch__track"></span></span></label></li>
+    </ul>
+  </div>
+</section>
+{%- endif %}
 
 {# ───────────── Habits (S4, S5; stats/reports-paint.js) ─────────────
    When you type and how fast, by the browser's own clock: speed by

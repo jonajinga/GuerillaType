@@ -635,6 +635,32 @@ Where the board left it open, built without asking:
 - **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
 - **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.
 
+## Release 61, people like you (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: the row in Stats (A), the page (A), the chart inline in Stats (B), and a group under 10.
+
+- **Decided on the board.** First finish release 19's totals worked out from synced profiles. The Worker groups account holders by their speed in their first week and keeps each group's middle speed at each later week. A group under 10 is left out, and nothing in the chart points to a person.
+- **61.1, A.** A row in Stats that opens its own page: Stats stays short, and the chart has room (not the chart inline under the speed row).
+- **61.2, A.** A group is 10 wpm wide, for example 30 to 39, so groups reach 10 people sooner (not 5 wpm).
+- **61.3, A.** Your own line is dashed, on by default, and shown to you alone (not off until you turn on Show my line).
+- **61.4, A.** Someone without an account can open the page and pick Started at by hand (not asked to make an account first).
+- **61.5.** A group under 10: the page says so in plain words, as drawn, and offers no other chart (decided). The chart's own text is 12 px or more, and the two lines differ by weight and dash, not by color alone.
+
+### Release 61, as built (16 November 2026, `task/61-people-like-you`)
+
+Where the board left it open, built without asking:
+
+- **Release 19's totals.** Its unfinished part was "totals worked out from synced profiles (achievements held, books finished, hardest pairs)". The account service never reads a synced profile (the copies are merged in the browser, and the merge rule lives in one place), so a signed-in browser works a profile's facts out and sends them after a sync, and the service keeps them only for a profile its account syncs (PUT /totals/profile/:id). The facts are the speed of each of the profile's first five weeks, the achievements it holds, the library books read to their end and its five hardest letter pairs: no name, no date, nothing typed (engine/profile-totals.js, shared with the Worker). Challenge counts, release 19's other unfinished part, are not from synced profiles and stay for later.
+- **Books finished** are books read to their end, the read mark (engine/reading.js), as the friends feed counts a book finished: what a profile records without the library's paragraph counts. The totals page says "Books read to the end most".
+- **Hardest pairs** are a profile's five letter pairs with the highest recent error rate, of 20 presses or more (the adaptive model's record); a pair counts once for each person who has it among their five.
+- **Count my visits.** The facts follow the anonymous end-of-run record: nothing is sent with Count my visits off, Do Not Track or Global Privacy Control, and such a browser deletes what it sent at its next sync. A profile's facts also go when it leaves the account, and with the account.
+- **A day behind.** The service works its answer out once a UTC day, at the first hourly sweep, and gives the same to everyone all day (GET /totals/profiles), as the stats plan asks for anything that could show a pattern. A person is an account: two profiles of one account in a group are one person toward the 10. A week fewer than 10 of a group reached is not drawn either.
+- **The first five weeks.** "Their first month" is five weeks counted from the first run, as drawn; a week is the average speed of its runs, as Stats' average speed counts them, and a week not over yet is not sent. When a profile no longer keeps the runs of its first weeks (it keeps its latest thousand, and fewer on a full device), nothing is sent for them rather than a guess.
+- **The page.** A report in Stats, People like you, last under Speed and progress, as the other reports open one level down; only in the build with accounts, since its groups come from the account service. Its row shows your own starting band. It asks the service only once the report is opened, without a cookie. Started at lists every band from 0 to 9 wpm to 150 wpm and faster, so the list never moves, and opens on your own; a band without a group gets 61.5's words. Show my line is remembered in this browser only. Bands and speeds are in the person's unit.
+- **The site totals page** ends with three lists, each hidden until it has a row: the achievements held most, the books read to the end most and the hardest letter pairs, the first ten of each, from 10 people or more.
+- **An older account service.** GET /totals/profiles answers 404: the report says "People like you is not ready yet. Try again later.", and the site totals page shows none of the three lists.
+- **Calm.** The report's lines and two rows are measured signed out without the service: /stats/#people-like-you (accounts on) gets its ceilings from its first measure. With accounts on, /stats/ gains one row, and the guide, the privacy page and 61's entry on What's new may rise by exactly what their new content measures. The totals page's lists show only with the service answering, which calm never meets.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.

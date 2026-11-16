@@ -120,7 +120,8 @@
   "assists"
  ],
  "accountsOn": [
-  "accounts-leaderboards-and-public-profiles"
+  "accounts-leaderboards-and-public-profiles",
+  "people-like-you"
  ],
  "accountsOff": [
   "why-no-leaderboards"

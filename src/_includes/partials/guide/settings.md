@@ -194,7 +194,7 @@ If you use a screen reader, the words come through one of the two, never both. W
 
 <h3 id="privacy-settings">Privacy</h3>
 
-**Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/){% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs{% endif %}.
+**Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/), with the facts your browser sends for them from your synced profiles when you sign in{% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs and none of those facts{% endif %}.
 
 The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
 
