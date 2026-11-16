@@ -36,6 +36,7 @@ import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
 import * as fixedVotes from "./votes/routes.js";
 import * as progress from "./progress/routes.js";
+import * as push from "./push/routes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -302,6 +303,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (progressLink && m === "GET") return progress.read(request, env, progressLink.code!);
   if (progressLink && m === "PUT") return progress.update(request, env, progressLink.code!);
   if (progressLink && m === "DELETE") return progress.withdraw(request, env, progressLink.code!);
+
+  // Notifications on people's devices (release 78). See src/push/.
+  if (pathname === "/push/subscription") {
+    if (m === "GET") return push.get(request, env, ctx);
+    if (m === "PUT") return push.put(request, env, ctx);
+    if (m === "DELETE") return push.remove(request, env, ctx);
+  }
 
   // Messages kept on the site (release 46). See src/messages/routes.ts.
   // The fixed paths sit above /messages/:id on purpose.

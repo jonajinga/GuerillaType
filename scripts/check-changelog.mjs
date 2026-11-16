@@ -74,8 +74,14 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    adds its entry and takes it off this list. 55 took itself off with its
    entry (16 November 2026). 70, family groups, is built after 74 and
    75 (owner, 16 November 2026), so it stays here until its own commit
-   once 71 is on main. */
-const WAITING = [70];
+   once 71 is on main. 78, notifications on people's devices, was built
+   (16 November 2026, task/78-push) beside 74 (popular passages), 75
+   (classes), 76 (the menu laid out again) and 77 (the desk designed
+   again), each on its own branch and none on main yet, so each waits
+   here until its own commit adds its entry and takes it off. 77 is the
+   owner's desk, which visitors never see, so it may come with no public
+   entry: its merge then leaves it here, with a word saying so. */
+const WAITING = [70, 74, 75, 76, 77];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

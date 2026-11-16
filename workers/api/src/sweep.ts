@@ -17,6 +17,7 @@ import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
 import { sweepProgressLinks } from "./progress/routes.js";
+import { sweepPush } from "./push/send.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -71,6 +72,9 @@ import type { Env } from "./env.js";
      once the week is over (social/shared-boss.ts);
    - a progress link (release 73), once it is past its end, 30 days
      after it was made or last updated (progress/routes.ts);
+   - a device's notifications (release 78) once its session has gone,
+     and notices held for a gathered notification, sent or dropped
+     (push/send.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -251,6 +255,14 @@ export async function runSweep(env: Env): Promise<void> {
   /* A progress link (release 73), once it is past its end; until the
      sweep comes, GET /progress/:code already answers that it has ended. */
   await inRounds(() => sweepProgressLinks(env, BATCH));
+  /* Notifications (release 78): a device whose session has gone, and
+     notices held 15 minutes or more, sent as one or dropped in quiet
+     hours. A failure must not stop what follows. */
+  try {
+    await sweepPush(env, BATCH);
+  } catch (e) {
+    console.error("[guerillatype-api] the notifications sweep failed; retrying next hour", e);
+  }
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

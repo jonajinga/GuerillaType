@@ -151,6 +151,14 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 .inbox__row > .btn{flex:none}
 .inbox__icon{margin-right:calc(var(--space-2) * -1)}
 .inbox__empty{color:var(--fg-2)}
+/* A notice opened from a notification (release 78) is marked until the
+   next press, by an outline, not color alone. */
+.inbox__row[data-opened]{outline:2px solid var(--fg-1);outline-offset:-2px}
+/* The offer at the top of the inbox (release 78, P.2): the question and
+   its line, then Turn on and Not now, which wrap under it on a phone. */
+.inbox-push__row{flex-wrap:wrap;row-gap:var(--space-2)}
+.inbox-push__row .glist__label{flex:1 1 14rem;min-width:0}
+.inbox-push__acts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 /* The friends feed (release 39; src/you-friends.njk): a friend's disc,
    then what they did and the day. A book's row links to its page. */
 .feed__row .glist__label{flex:1 1 auto;min-width:0;color:inherit;text-decoration:none}

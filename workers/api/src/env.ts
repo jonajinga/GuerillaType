@@ -64,6 +64,17 @@ export interface Env {
      production refuses every new message with 503, so the form falls
      back to the old form service; a local Worker accepts them. */
   TURNSTILE_SECRET?: string;
+
+  /* Notifications on people's devices (release 78, src/push/). The key
+     pair the service signs with (VAPID, RFC 8292), each base64url: the
+     public key's 65 bytes and the private key's 32 (scripts/push-keys.mjs
+     makes a pair), and the subject, an https address of the site, never
+     an email address. Worker secrets. With any of the three unset, every
+     push route answers that notifications are not ready, nothing is sent,
+     and the site offers nothing. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  VAPID_SUBJECT?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");

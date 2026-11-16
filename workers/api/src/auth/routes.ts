@@ -3,8 +3,9 @@ import { authorizeUrl, exchangeCode, fetchProfile, isProviderName } from "./prov
 import { clearCookie, mintSession, readSessionToken, requireUser, revokeAllForUser, revokeSession, sessionCookie } from "./session.js";
 import { clearStateCookie, mintState, verifyState } from "./state.js";
 import { listIdentities, rerollHandle as rerollHandleFor, resolveUser } from "../db.js";
-import { nowIso } from "../crypto.js";
+import { nowIso, sha256Hex } from "../crypto.js";
 import { sweepUserPrefix } from "../sweep.js";
+import { dropSessionDevice, dropUserDevices, dropUserDevicesStep, ensurePushTable } from "../push/store.js";
 import type { Env } from "../env.js";
 
 /* Only same-origin app paths.
@@ -188,7 +189,11 @@ export async function rerollHandle(request: Request, env: Env, ctx: ExecutionCon
 export async function logout(request: Request, env: Env): Promise<Response> {
   assertTrustedOrigin(request, env);
   const token = readSessionToken(request, env);
-  if (token) await revokeSession(env, token);
+  if (token) {
+    /* This device's notifications end with its session (release 78). */
+    await dropSessionDevice(env, await sha256Hex(token));
+    await revokeSession(env, token);
+  }
   return json({ ok: true }, request, env, { headers: { "Set-Cookie": clearCookie(env) } });
 }
 
@@ -228,12 +233,16 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
 
+  /* Every device's notifications go in the same batch (release 78); the
+     table is made first, so a missing one cannot fail the deletion. */
+  await ensurePushTable(env);
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO deleted_users (id, deleted_at) VALUES (?, ?)
        ON CONFLICT (id) DO UPDATE SET deleted_at = excluded.deleted_at`,
     ).bind(user.id, nowIso()),
     env.DB.prepare(`DELETE FROM magic_links WHERE email = ?`).bind(user.email),
+    dropUserDevicesStep(env, user.id),
     env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id),
   ]);
 
@@ -254,6 +263,7 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
 export async function logoutAll(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
+  await dropUserDevices(env, user.id);
   await revokeAllForUser(env, user.id);
   return json({ ok: true }, request, env, { headers: { "Set-Cookie": clearCookie(env) } });
 }

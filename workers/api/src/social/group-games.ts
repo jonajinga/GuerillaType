@@ -1,6 +1,7 @@
 import { HttpError } from "../http.js";
 import { nowIso, randomToken } from "../crypto.js";
 import type { Env } from "../env.js";
+import { pushStored } from "../push/send.js";
 
 /* What a bracket and a relay share (release 68; social/bracket.ts and
    social/relay.ts): the group they belong to, who is in it, the one
@@ -78,6 +79,8 @@ export async function touchNotice(env: Env, kind: "bracket" | "relay", ref: stri
   await env.DB.prepare(
     `UPDATE notices SET seen = 0, at = ? WHERE kind = ? AND ref = ? AND user_id IN (${userIds.map(() => "?").join(",")})`,
   ).bind(nowIso(), kind, ref, ...userIds).run();
+  /* Your turn reaches your devices too (release 78). */
+  await pushStored(env, { kind, ref, userIds, turn: true });
 }
 
 /* The maker's own notice of what they started, read already: unlike a

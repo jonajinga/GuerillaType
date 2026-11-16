@@ -275,6 +275,52 @@ self.addEventListener("fetch", (event) => {
   })());
 });
 
+{% if site.accounts.enabled %}
+/* Notifications on people's devices (release 78; plans/boards.md, P.3
+   and P.5). Only a device that turned them on, signed in to the build
+   with accounts, is ever sent one: the account service encrypts it for
+   this browser alone, and it holds a title, one line (who and what,
+   never what was typed), where pressing it goes, and a tag, so a newer
+   one about the same notice replaces the older. A browser requires that
+   every push shows a notification, so one that cannot be read still
+   shows the plain line. Neither handler uses the worker's caches at all. */
+self.addEventListener("push", (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch {}
+  const title = typeof d.title === "string" && d.title ? d.title.slice(0, 80) : "GuerillaType";
+  const body = typeof d.body === "string" && d.body ? d.body.slice(0, 200) : "Something new in your inbox.";
+  const url = typeof d.url === "string" && /^\/(?!\/)[^\s]*$/.test(d.url) ? d.url : "/you/inbox/";
+  const tag = typeof d.tag === "string" && /^[\w-]{1,64}$/.test(d.tag) ? d.tag : "gt-inbox";
+  event.waitUntil(self.registration.showNotification(title, {
+    body, tag, data: { url },
+    icon: "/assets/img/gt-icon-192.png",
+    badge: "/assets/img/gt-icon-48.png",
+  }));
+});
+
+/* Pressing one opens what it is about: that notice in the inbox, or the
+   desk's thread for the owner's own (P.6). A window of the site already
+   open goes there; otherwise a new one opens. Only this site's own
+   addresses are opened. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const want = (event.notification.data && event.notification.data.url) || "/you/inbox/";
+  const url = new URL(/^\/(?!\/)/.test(want) ? want : "/you/inbox/", self.location.origin).href;
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of open) {
+      if (new URL(c.url).origin !== self.location.origin) continue;
+      try {
+        await c.focus();
+        if ("navigate" in c) await c.navigate(url);
+        return;
+      } catch {}
+    }
+    await self.clients.openWindow(url);
+  })());
+});
+
+{% endif %}
 /* A page names the theme files it uses (main.js, keepThemeOffline): the
    one it opened in, fetched before this worker controlled the page on a
    first visit, and the one on the other side of the light and dark
