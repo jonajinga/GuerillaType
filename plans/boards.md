@@ -720,3 +720,7 @@ Under the owner's rule, to what 49's own content measures: the line "The roadmap
 ## Calm raises for release 54 (16 November 2026)
 
 Under the owner's rule, to what 54's own content measures, accounts on: the Most improved row on Compete's page (23 to 25 words and 13 to 14 first-screen controls at 390; 26 to 28 and 12 to 13 at 1440), the guide's Most improved section (114.5 to 114.8 screens at 390, 90.1 to 90.3 at 1440), and 54's entry on What's new (36.7 to 37.2 and 25.4 to 25.7). The privacy page's paragraph stayed under its ceiling. /most-improved/ and its Filters sheet get their ceilings from their first measure.
+
+## Calm raises for release 59 (16 November 2026)
+
+Under the owner's rule, to what 59's own content measures, in both builds: the Daily text row on /today/ (2 words and 1 first-screen control at each width), the guide's lines on the daily text and its ghosts (0.2 to 0.4 screens), and 59's entry on What's new (0.2 to 0.5 screens). Settings and the privacy page stayed under their ceilings.
