@@ -8,6 +8,7 @@ import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
 import { sweepRuns } from "./lb/improved.js";
+import { sweepTeams } from "./social/teams.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -43,6 +44,9 @@ import type { Env } from "./env.js";
      which also pairs rivals in the first run of each UTC week;
    - Most improved's runs (release 54), once their week is older than
      the four weeks before this one (lb/improved.ts);
+   - a team's weekly typing (release 65), once its week is older than
+     last week, and the row of someone who left a team, once the season
+     they left in has ended (social/teams.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -173,6 +177,14 @@ export async function runSweep(env: Env): Promise<void> {
      four weeks before this one, when no board can use it. */
   const runsAt = Date.now();
   await inRounds(() => sweepRuns(env, runsAt, BATCH));
+  /* Teams (release 65): a week's typing once it is older than last
+     week, and the rows of people who left in an earlier season. A
+     failure must not stop the deletions below. */
+  try {
+    await sweepTeams(env, runsAt);
+  } catch (e) {
+    console.error("[guerillatype-api] the sweep of teams' weekly typing failed; retrying next hour", e);
+  }
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */
