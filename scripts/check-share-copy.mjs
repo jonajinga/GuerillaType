@@ -261,7 +261,8 @@ const MUST = [
   ["/privacy/", "Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "off"],
   /* A private progress link (release 73) sends a few stats when it is
      made, with or without an account. */
-  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, make a progress link, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
+  ["/privacy/", "Making a progress link sends a few of your stats, with or without an account.", "on"],
   ["/privacy/", "Signed out, pressing Share and making a progress link are the only ways anything about your typing leaves this device", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],

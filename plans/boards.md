@@ -1134,6 +1134,14 @@ Under the owner's rule, to what 71's own content measures, accounts on: 71's ent
 
 Under the owner's rule, to what 72's own content measures, accounts on: the guide's sentences on the ticker (119.4 to 119.8 screens at 390, 93.8 to 94.1 at 1440) and 72's entry on What's new (44.6 to 45.2 and 30.6 to 31). The ticker's line on /totals/ shows only once the service answers with an event, out of the calm gate's reach, and /totals/ stayed under its ceiling; so did the privacy page. Accounts off: no raise. At the merge, the gate ticker accepts the site's reduced-motion rule, which sets every transition to 0.01 ms rather than 0.
 
+## Calm raises for release 73 (16 November 2026)
+
+Under the owner's rule, to what 73's own content measures, accounts on: Share my progress at the end of Stats' list of reports, which every report shows at 1440 (3 words more on each: errors, habits, by kind, library, endurance, training and People like you; errors and habits 1.3 to 1.5 screens), the privacy page's part on a progress link (3.5 to 3.8 screens at 390; at 1440, 63 to 66 words, 22 to 23 first-screen controls, its entry in the page's contents, and 2.8 to 3 screens), and 73's entry on What's new (45.2 to 45.7 and 31 to 31.3). /you/progress-link/ and /p/ get their ceilings from their first measure. Accounts off: no raise.
+
+### Release 73 at its merge (16 November 2026): one sentence moved
+
+As built, the privacy page's first list item read "unless you press Share, make a progress link, look up ...". At 390 px those words moved its site totals link to the bottom edge of the first screen, under the phone's bottom bar, which calm counts as a small control (a link in a line of text with another target within 24 px), and the privacy page is marked final. The promise is unchanged, now in its own sentence at the end of that item: "Making a progress link sends a few of your stats, with or without an account." A second fix was not made: calm could leave fixed bars out when it judges a link in a line of text, since the page scrolls under them; that is a change to the gate, for the owner (TODO.md, section 000). `typed-confirm` now lists Withdraw this link? as the owner's one exception (73.5 A), and finds its folder on Windows too.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
