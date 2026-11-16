@@ -5,7 +5,7 @@ import { RECORD_FROM_HOUR, recordPlaces, sweepPlaceDays } from "./lb/history.js"
 import { FEED_TTL_DAYS } from "./social/feed.js";
 import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
-import { sweepMisses } from "./totals/routes.js";
+import { sweepMisses, sweepTicker } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
 import { sweepGroupLeague } from "./social/group-league.js";
@@ -54,6 +54,8 @@ import type { Env } from "./env.js";
    - the group league's weekly typing (release 67), once its week has
      ended, and anyone's who is in no group in the league
      (social/group-league.ts);
+   - the ticker's events (release 72), 16 minutes after their minute
+     (totals/routes.ts, which also deletes them with each new event);
    - Most improved's runs (release 54), once their week is older than
      the four weeks before this one (lb/improved.ts), and the weekly
      hour's runs (release 63) the same (lb/hour.ts);
@@ -201,6 +203,9 @@ export async function runSweep(env: Env): Promise<void> {
   /* Votes with fixed answers (release 71): the marks that an account
      voted, once their vote has closed. The counts stay. */
   await sweepVoteMarks(env);
+  /* A quiet ticker (release 72): a minute's event after 16 minutes; the
+     next event deletes them too, so this only clears a quiet hour. */
+  await sweepTicker(env);
   /* Totals from synced profiles and People like you (release 61): the
      day's answer, worked out at the first sweep of the UTC day. A
      failure here must not stop the deletions below it; the next hour

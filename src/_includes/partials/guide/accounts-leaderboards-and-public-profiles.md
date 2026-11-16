@@ -148,6 +148,8 @@ A run that sets a personal best also counts toward the day's personal bests, by 
 
 A timed or word test on one of the site's lists of common words, finished without modifiers, also names the one word of that list you mistyped most. Every Monday those words make a drill, Words everyone misses, on the [Drills](/drills/) page: the 20 words people missed most the week before, in the language of your word list, each missed in 10 runs or more. The [Today](/today/) page shows the hardest word of the day, or of yesterday until a word of today has been missed in 10 runs. A language with fewer than 20 such words has no drill and no word of the day yet. Only words of the site's own lists are counted, never a word of a book, a quote or your own texts, and the word filter applies to them as it does to every list.
 
+Under the title, one line may say what someone did a few minutes ago: finished a book of the library, set a personal best, or passed a lesson stage. It names no one, no place and none of your texts. It shows something only once it is five minutes old, and only on a day of 10 finished runs or more, so one visitor alone is never the one it means. The line is set when the page opens and does not change while you read.
+
 The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row counts 10 people or more, and a list with no such row is not shown. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.
 
 ### The site's book

@@ -2,7 +2,8 @@
    the account service (workers/api, src/totals; engine/site-totals.js).
    Every place is in the markup already, so filling it moves nothing. A
    figure the service leaves out (fewer than ten runs) reads "Too few";
-   the guide says why. */
+   the guide says why. Under the title, the quiet ticker's one line
+   (release 72), set once with the numbers. */
 
 const root = document.querySelector("[data-totals]");
 const MODES = {
@@ -100,12 +101,44 @@ function wireRange() {
   }
 }
 
+/* A quiet ticker (release 72; engine/ticker.js): the line for the first
+   event the page can say, or null. A book is named only from the
+   site's own list of books. Asked once, when the page opens. */
+async function tickerSoon() {
+  try {
+    const m = await import("../engine/ticker.js");
+    const events = await m.tickerEvents({ api: root.dataset.api });
+    if (!events.length) return null;
+    const titles = events.some((e) => e && e.kind === "book") ? await bookNames() : new Map();
+    return m.tickerLine(events, titles);
+  } catch { return null; }
+}
+/* How long the numbers wait for the line, at most, once they are in. */
+const TICKER_WAIT_MS = 1500;
+/* The line, as text and an italic title; nothing when there is none. */
+function showTicker(parts) {
+  const el = root.querySelector("[data-ticker]");
+  if (!el || !parts) return;
+  el.replaceChildren(...parts.map(([text, title]) => {
+    if (!title) return document.createTextNode(text);
+    const i = document.createElement("i");
+    i.textContent = text;
+    return i;
+  }));
+  el.hidden = false;
+}
+
 async function load() {
   const status = root.querySelector("[data-totals-status]");
+  /* Asked beside the totals and shown with them, so the page changes
+     once, when the numbers come. A line later than that is left out
+     rather than move the page under the reader. */
+  const line = tickerSoon();
   try {
     const r = await fetch(`${root.dataset.api}/totals`, { credentials: "omit" });
     if (!r.ok) throw new Error(String(r.status));
     const t = await r.json();
+    showTicker(await Promise.race([line, new Promise((done) => setTimeout(() => done(null), TICKER_WAIT_MS))]));
     paint(t);
     status.textContent = t.since ? `Counting since ${new Date(`${t.since}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.` : "Nothing has been counted yet.";
   } catch {

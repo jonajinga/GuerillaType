@@ -7,6 +7,11 @@
 .totals{--page-col:44rem;max-width:var(--page-col);margin:0 auto;font-family:var(--font-sans)}
 .totals .page-title{margin-bottom:var(--space-2)}
 .totals__status{min-height:1.5em;margin:0 0 var(--space-4);max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+/* A quiet ticker (release 72): one line in a thin frame, as the board
+   drew it. It is set once and never animated, so reduced motion has
+   nothing to stop. */
+.totals__ticker{margin:calc(-1 * var(--space-2)) 0 var(--space-4);max-width:none;padding:var(--space-2) var(--space-3);border:1px solid var(--rule);border-radius:var(--radius);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);animation:none;transition:none}
+.totals__ticker[hidden]{display:none}
 .totals__range{margin-bottom:var(--space-2)}
 .totals__range .seg__opt{padding:0 .3rem}
 /* All four periods are in each row; the root says which one shows. */

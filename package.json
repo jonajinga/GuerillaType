@@ -93,6 +93,7 @@
     "daily-result": "node scripts/check-daily-result.mjs",
     "suggest-handicap": "node scripts/check-suggest-handicap.mjs",
     "people-like-you": "node scripts/check-people-like-you.mjs",
+    "ticker": "node scripts/check-ticker.mjs",
     "rival": "node scripts/check-rival.mjs",
     "reading-schedules": "node scripts/check-reading-schedules.mjs",
     "teams": "node scripts/check-teams.mjs",

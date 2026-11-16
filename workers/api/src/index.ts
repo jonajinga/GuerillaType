@@ -148,6 +148,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Site totals (release 19). See src/totals/routes.ts.
   if (m === "POST" && pathname === "/totals/run") return totals.record(request, env);
   if (m === "GET" && pathname === "/totals") return totals.read(request, env);
+  // A quiet ticker (release 72).
+  if (m === "POST" && pathname === "/totals/event") return totals.tickerEvent(request, env);
+  if (m === "GET" && pathname === "/totals/ticker") return totals.ticker(request, env);
   // The day's personal bests (release 52) and the typical typist (51).
   if (m === "GET" && pathname === "/totals/pb") return totals.pbToday(request, env);
   // The site's book (release 64).

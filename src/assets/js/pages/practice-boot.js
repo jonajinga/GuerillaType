@@ -9,6 +9,7 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
+import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
@@ -32,7 +33,7 @@ import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/pi
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
@@ -3886,6 +3887,13 @@ function handleFinish(result) {
     // here is cleared in an export and on the person's other devices.
     const best = getLessonBest(lessonKey);
     const passed = lessonPassed(result.wpm, result.accuracy);
+    /* A quiet ticker (release 72; engine/ticker.js): the run that passes
+       the last lesson of a stage still to pass says so, and which stage
+       not, unless Count my visits is off. Read before this run's best is
+       written. A lesson of one's own text is in no stage. */
+    if (passed && !best && state.lessonId != null && !result.suspect && !result._notSaved && stageJustPassed(state.lessonId, lessonBestsOf())) {
+      sendEvent(makeEvent("stage"));
+    }
     if (passed && (!best || result.wpm > best.wpm)) {
       setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
     }
