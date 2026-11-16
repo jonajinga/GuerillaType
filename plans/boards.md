@@ -734,6 +734,32 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /totals/profiles answers 404: the report says "People like you is not ready yet. Try again later.", and the site totals page shows none of the three lists.
 - **Calm.** The report's lines and two rows are measured signed out without the service: /stats/#people-like-you (accounts on) gets its ceilings from its first measure. With accounts on, /stats/ gains one row, and the guide, the privacy page and 61's entry on What's new may rise by exactly what their new content measures. The totals page's lists show only with the service answering, which calm never meets.
 
+## Release 71, votes with fixed answers (https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn)
+
+The tier 11 board ("GuerillaType boards: releases 71 to 74", note q71), read on 16 November 2026 while building; answered 15 November 2026 with every recommendation (TODO.md, tier 11), and no comment on the board. Five drawings: the vote at the top of the board (A) and a Votes row in Compete (B), the vote before voting, the results after voting, and fewer than 10 votes.
+
+- **Decided on the board.** Small votes. I write each question and its fixed answers in a data file. One vote for each account, counted in the Worker, from an account at least a day old. Results show after you vote, or when the vote closes. No result under 10 votes. No one's vote is shown to anyone. With accounts off, the section is not on the page.
+- **71.1, A.** At the top of the board, one vote at a time; no row in Compete and no list of votes.
+- **71.2, A.** The Worker keeps a mark that an account has voted and, apart from it, a count for each answer, with nothing joining the two. The privacy page says so.
+- **71.3, A.** A check beside your own answer, kept on this device only; a cleared browser loses the check but not the vote.
+- **71.4, A.** A closed vote's result stays in the same place for everyone until the next vote opens, then it goes.
+
+### Release 71, as built (16 November 2026, `task/71-votes`)
+
+Where the board left it open, built without asking:
+
+- **The data file.** src/assets/js/votes/list.js, shared with the Worker as the board's fields are: an id, the question (at most 120 characters), two to six answers (each an id and at most 40 characters) and the days it opens and closes, in UTC. A vote is open from the start of its first day to the end of its last. `npm run fixed-votes` refuses a list with an id twice, an answer twice, a day that is not a day, or two votes open at once. The Worker reads the file when it is deployed, so a new question needs the deploy as well as the push.
+- **The first vote** is the board's drawing, "Which keyboard layout do you use?" (QWERTY, Dvorak, Colemak, Another layout), from Monday November 23 to Sunday November 29, 2026. The owner may change the question, the answers or the days before it opens.
+- **Where.** The board (Ideas and problems, under You, since release 47; the drawing's Board under Compete is that page) gets one group, Vote, above the list, with one row: the question, and Open or Closed. The row opens /board/vote/, a page of its own reached only from that row, with no menu row: the drawings' second and third screens, with their way back to the board. Both are built only with accounts, and the row stays hidden until the account service answers with a vote, so before the first vote opens, or with an older service, the board is as it was.
+- **The vote's page.** The question as its title; under it "Choose one. You see the results after you vote. Open until November 29, 2026."; the answers as rows with a radio, and Vote. Signed out, Sign in to vote in Vote's place; an account under a day old, "Voting opens 24 hours after an account is created." Vote with no answer chosen says "Choose one of the answers, then press Vote."
+- **The result.** Each answer's share in whole percents that add up to 100, with a bar under it that draws the same number, and "Your vote is counted. 34 votes so far." Under 10 votes there is no result and no count, only "Results show when at least 10 people have voted." (not the drawing's "Come back after [date]", since a closed vote under 10 never gets one). Closed: "Voting closed on November 29, 2026. 34 votes." with the result, or "Fewer than 10 people voted, so there is no result."
+- **The check** is shown with any result this device's choice belongs to, signed in or not, closed or open, since the service cannot say which answer was yours.
+- **Final.** A vote cannot be changed or taken back: with nothing joining a mark to a count, there is no count to take it from. For the same reason a deleted account's answer stays in its count.
+- **No row order either.** The two tables keep no time and are WITHOUT ROWID, so the order the marks were written in cannot be matched against the counts. The hourly sweep deletes the marks of every vote but the open one; once a vote closes, everyone sees its result and nothing needs them.
+- **Help.** The page's information button opens How a vote works (one at a time, voting, results, nobody's vote), with More in the guide to the guide's part on contact and suggestions; How the board works is unchanged.
+- **An older account service.** GET /votes answers 404: the board shows no row, and the vote's page says "Votes are not ready yet. Try again later."
+- **Calm.** /board/vote/ and How a vote works (accounts on) get their ceilings from their first measure; the page measures signed out without the service, so it shows its title and the line that the vote could not be loaded. /board/ gains its group only when the service answers, which calm never meets. With accounts on, the privacy page and 71's entry on What's new may rise by exactly what their new content measures.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.

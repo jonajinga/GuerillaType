@@ -138,6 +138,12 @@ export const PAGES = [
      on You in both builds, a list page with the shared list bar. Its
      posts are rows (.lc-row), so their words are content. */
   { slug: "board", url: "/board/", builds: BOTH },
+  /* A vote with fixed answers (release 71, plans/boards.md, "Release
+     71"), opened from its row at the top of the board: only with
+     accounts. Its question comes from the account service, which calm
+     never meets, so it measures the title and the line that says the
+     vote could not be loaded. */
+  { slug: "board-vote", url: "/board/vote/", builds: ON },
   /* The roadmap (release 49, plans/boards.md): the board's posts in
      three groups, the board's rows, in both builds. */
   { slug: "roadmap", url: "/roadmap/", builds: BOTH },
@@ -360,6 +366,10 @@ export const STATES = [
   /* How the board works, behind its information button (release 47). */
   { slug: "open-board-help", name: "How the board works", url: "/board/", builds: BOTH, scope: "#board-help",
     at: { 390: { depth: 1, steps: [{ press: "a.info-btn[data-opens='board-help']", opens: "#board-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn[data-opens='board-help']", opens: "#board-help[open]" }] } } },
+  /* How a vote works, behind the vote page's information button
+     (release 71), with accounts only. */
+  { slug: "open-vote-help", name: "How a vote works", url: "/board/vote/", builds: ON, scope: "#vote-help",
+    at: { 390: { depth: 1, steps: [{ press: "a.info-btn[data-opens='vote-help']", opens: "#vote-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn[data-opens='vote-help']", opens: "#vote-help[open]" }] } } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words
