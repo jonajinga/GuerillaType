@@ -263,7 +263,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>`;
     } else {
       box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}" role="status">Not submitted. Submitting sends this run's keystrokes; the server replays them, and if they are faster than your entry, its numbers, your keyboard layout and the keystroke record go on the public board under your handle.</p>`;
+        <p class="ranked-result__verdict" id="${verdictId}" role="status">Not submitted. Submit puts your best on the public board, under your handle.</p>`;
     }
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);

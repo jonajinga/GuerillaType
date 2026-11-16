@@ -124,9 +124,9 @@ const PROFILE_AND_DATA = {
     {
       id: "presets",
       title: "Presets",
-      sub: "Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.",
+      sub: "Your presets are pins now, under You, then Pinned. Each one opens its test and puts back the settings it saved.",
       footnote: null,
-      guide: "tags-presets-and-favorites",
+      guide: "tags-pins-and-favorites",
       controls: {},
     },
     {
@@ -134,8 +134,9 @@ const PROFILE_AND_DATA = {
       title: "Backup and transfer",
       sub: 'Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.',
       subAccounts: 'Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result, or sign in. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.',
-      footnote: "Everything stays on your device until you export it, or share a result.",
-      footnoteAccounts: "Everything stays on your device until you export it, or share a result, or sign in.",
+      /* No note (release 41a, part 2): where your data stays is on the
+         privacy page and in the guide. */
+      footnote: null,
       guide: "profile-and-data-settings",
       controls: {},
     },
@@ -880,7 +881,7 @@ const LOOK = {
       id: "background-address",
       title: null,
       sub: null,
-      footnote: "Your browser loads the picture from that site on every page, so that site sees your IP address and when you visit.",
+      footnote: "That site sees your IP address on every page.",
       controls: {},
     },
     {
@@ -1009,7 +1010,7 @@ const TEXT_AND_CURSOR = {
       page: "font-page",
       title: null,
       sub: null,
-      footnote: "Only the font you pick is downloaded. A font file of yours stays in this browser.",
+      footnote: "Only the font you pick is downloaded.",
       guide: "text-and-cursor-settings",
       controls: {
         "pref-typingFont": {
@@ -1857,7 +1858,7 @@ const AFTER_A_RUN = {
       title: "Result tags",
       sub: "Words you can put on a finished run from its results card, and filter your history by on the stats page. Choose up to 16 to offer.",
       footnote: null,
-      guide: "tags-presets-and-favorites",
+      guide: "tags-pins-and-favorites",
       controls: {},
     },
   ],
@@ -1979,7 +1980,7 @@ const PRIVACY = {
       title: null,
       sub: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device. What is not: no cookies of any kind, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
       subAccounts: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device, and in your account too if you sign in. What is not: no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else), no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
-      footnote: "This site sets no cookie for tracking, shows no ads, and sells or shares nothing.",
+      footnote: "No tracking cookie, no ads, and nothing sold or shared.",
       guide: "privacy-settings",
       controls: {
         "pref-countVisits": {

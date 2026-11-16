@@ -67,6 +67,9 @@ pageSlug: leaderboards
       <div class="lb__head-actions">
         <a class="btn btn--primary lb__play" id="lb-play" href="/ranked/" aria-describedby="lb-heading" hidden>Play</a>
         <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
+        {#- Pin (release 43): this board, as the filters show it, under
+            You, then Pinned. Shown by pin-here.js. -#}
+        <button type="button" class="btn btn--quiet btn--icon pin-btn" id="lb-pin" aria-pressed="false" aria-label="Pin this board" data-tip="Pin" data-pin-here data-pin-name="#lb-heading" data-pin-prefix="Leaderboard: " hidden>{% inlineSvg "pin" %}</button>
         <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
         <button type="button" class="btn btn--quiet btn--icon lb__more-open" id="lb-more-open" aria-label="More" aria-haspopup="dialog" aria-controls="lb-more" hidden>{% inlineSvg "ellipsis" %}</button>
       </div>
@@ -219,7 +222,7 @@ pageSlug: leaderboards
       <label><input type="radio" name="reason" value="impossible"> The numbers are not humanly possible</label>
       <label><input type="radio" name="reason" value="other"> Something else is wrong with it</label>
     </fieldset>
-    <p class="lb-report__note">The report goes to the site's owner, marked as yours, and is shown to nobody else. The entry stays up until it has been looked at.</p>
+    <p class="lb-report__note">Only the site's owner sees it, marked as yours. The entry stays up until it has been looked at.</p>
     <div class="info-modal__actions">
       <button type="submit" class="btn" value="cancel">Cancel</button>
       <button type="submit" class="btn btn--primary" value="send" id="lb-report-send">Send report</button>
@@ -228,3 +231,4 @@ pageSlug: leaderboards
 </dialog>
 
 <script type="module" src="/assets/js/pages/leaderboards-boot.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/pin-here.js?v={{ cssVersion }}"></script>

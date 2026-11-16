@@ -369,10 +369,11 @@ chk(rowShare.tag === "BUTTON" && rowShare.type === "button" && rowShare.ds.share
   "A. the row's action is a button[data-share], the same contract as the card",
   `${rowShare.tag} type=${rowShare.type}`);
 chk(rowShare.label === "Share", "A. it reads Share", JSON.stringify(rowShare.label));
-/* Changed with short links (1 November 2026): the old tooltip said the
-   text sits after the #, which a short link to a public run does not
-   do. This one is true with the store bound and without it. */
-chk(rowShare.tip === "Share this run. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.",
+/* Changed with short links (1 November 2026), and again in release 41a,
+   part 2 (15 November 2026): the tooltip says what the button does, and
+   the share sheet says who can open the link. Where the run is kept is
+   on the privacy page. */
+chk(rowShare.tip === "Share this run.",
   "A. with the tooltip the brief specifies", JSON.stringify(rowShare.tip));
 chk(!/[—–]/.test(rowShare.tip || ""), "A. and no dash in it that is not a hyphen");
 /* A words run is a run of a public word list, so its Share may make a

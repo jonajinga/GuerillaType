@@ -116,7 +116,9 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped });
   if (!check.ok) return;
 
-  const tip = "Send this run to the quote's board. The server replays your keystrokes; if the run is faster than your entry, its numbers, your keyboard layout and the keystroke record go on the public board under your handle.";
+  /* One plain fact where the press makes something public (release 41a,
+     part 2): what the server replays and keeps is on the privacy page. */
+  const tip = "Send your best to the quote's public board, under your handle.";
   const verdict = document.createElement("p");
   verdict.className = "results__meta results__quote-verdict";
   verdict.id = "tt-quote-verdict";

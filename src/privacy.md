@@ -13,6 +13,8 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 
 ## What stays on your device
 
+<details class="article-more"><summary>What is kept, and where</summary>
+
 All of it:
 
 - Profiles, settings, runs, daily activity, your texts and your word lists.
@@ -21,6 +23,8 @@ All of it:
 - Theme preference, keyboard layout selection.
 - The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
 - The keys that can delete the short links this browser made, if it made any.
+- The Mastodon server you share to, if you gave one.
+- Your pins, and Recent: the last five things you started.
 {%- if site.accounts.enabled %}
 - Whether Share without my name is on.{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
@@ -34,9 +38,13 @@ This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev too
 
 **Highlights and notes.** The passages you highlight and the notes you write are kept in this browser's IndexedDB storage, in a database named `gt-highlights`, one set per profile. {% if site.accounts.enabled %}Signed in, they also go to your own account with the rest of the profile, so your other devices have them, apart from those on a text of yours kept on this device only. {% endif %}Nobody else can see them. They are never in a share link, a link preview, a public profile or the analytics. They are in the backup file Export JSON saves, and deleting the profile, or Delete everything, deletes them.
 
-{% if site.accounts.enabled %}Signed in, a copy of each profile is kept in your account too, so that another device you sign in on can have it, unless you keep that profile on this device only, under You → Account. So are your word lists, the keys that delete your short links, the keystroke replay of each personal best, and your texts, up to 100,000 characters each and 1,000,000 in all. A text past that stays on this device, and Your texts marks it On this device only. Three things never go: the keystroke replays of other runs, the words you mistype in a text of your own, and your background picture. They stay on the device they were made on.{% endif %}
+{% if site.accounts.enabled %}Signed in, a copy of each profile is kept in your account too, so that another device you sign in on can have it, unless you keep that profile on this device only, under You → Account. So are your word lists, the keys that delete your short links, the keystroke replay of each personal best, and your texts, up to 100,000 characters each and 1,000,000 in all. A text past that stays on this device, and Your texts marks it On this device only. Three things never go: the keystroke replays of other runs, the words you mistype in a text of your own, and your background picture. They stay on the device they were made on. So do Recent, the last five things you started, and a pin of one of your own texts.{% endif %}
+
+</details>
 
 <h2 id="wikipedia-articles">Wikipedia articles</h2>
+
+<details class="article-more"><summary>How an article is fetched and kept</summary>
 
 When you search Wikipedia here, open today's featured article or open an article, your browser asks this site, and this site asks Wikipedia. Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what.
 
@@ -48,9 +56,13 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **Pictures.** An article's lead picture is shown only when its license allows it, and it comes through this site too, so Wikimedia's picture servers never see your address either.
 
+</details>
+
 <h2 id="sharing-a-result-or-a-page">Sharing a result or a page</h2>
 
-{% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds and a quote's board, which carry nothing you typed. Signed in, sync is the other way, and it goes only to your own account. The inbox's Tell, Send to a friend and a duel send a run only when you use them (see The inbox, under If you sign in), and your friends see a personal best, a book finished or an achievement only after you turn on Share with friends (see The friends feed).{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
+<details class="article-more"><summary>What a link carries</summary>
+
+{% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds and a quote's board, which carry nothing you typed. Signed in, sync is the other way, and it goes only to your own account. The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them (see The inbox, under If you sign in), and your friends see a personal best, a book finished or an achievement only after you turn on Share with friends (see The friends feed).{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
 
 **What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration, and character counts, and for a words test how many words it had. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, {% if site.accounts.enabled %}your handle when you share signed in, {% endif %}a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed, or for a Wikipedia article its number, the version and the page of it.{% if site.accounts.enabled %}{% endif %} That is everything the site puts before the `#`. It never carries the text you typed, the title of one of your texts, or your keystrokes.
 
@@ -78,7 +90,11 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **A collection.** A collection you share carries in its address which quotes, poems, idioms and parables it holds, in their order, and a name of two words this site chose, never the name you gave it.
 
+</details>
+
 ## Optional aggregate analytics, currently active
+
+<details class="article-more"><summary>What is counted, and what is not</summary>
 
 This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless aggregate analytics platform.
 
@@ -106,7 +122,13 @@ Umami can be turned off for your device in Settings, under Privacy: with Count m
 
 {% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
 
+Umami is the only analytics this site runs.
+
+</details>
+
 {% if site.accounts.enabled %}<h2 id="site-totals">Site totals</h2>
+
+<details class="article-more"><summary>What a run sends</summary>
 
 The [site totals](/totals/) page shows what everyone has typed here together. When a run ends, or is begun again before its end, your browser sends the account service a short record: how the run ended, its kind (a timed test, a quote, a lesson and so on), its word list and keyboard layout, how many characters and keystrokes it had and how many seconds it took, and its speed and accuracy rounded into bands (60 to 69 wpm, 97% to under 98%). It carries no name, no account, no cookie and nothing you typed, and it is sent the same way whether you are signed in or not.
 
@@ -114,9 +136,11 @@ The service adds the record to that day's counters at once and does not keep it.
 
 Nothing is sent when Count my visits is off in Settings, under Privacy, or when your browser asks sites not to track you (Do Not Track or Global Privacy Control).
 
-{% endif %}Umami is the only analytics this site runs.
+</details>
 
-{% if site.accounts.enabled %}<h2 id="if-you-sign-in">If you sign in</h2>
+<h2 id="if-you-sign-in">If you sign in</h2>
+
+<details class="article-more"><summary>What is stored, and for how long</summary>
 
 Signing in is optional, and nothing on this site is locked behind it. It exists for one reason: to keep your profiles, word lists and texts the same on every device you use.
 
@@ -124,11 +148,11 @@ Signing in is optional, and nothing on this site is locked behind it. It exists 
 
 **Your picture.** The picture you chose on You, as its name in the site's own list of drawings and pictures, never a file. Your browser sends it when you sign in and when you change it. Your friends see it always, wherever they see you: People, the feed, the inbox, groups, books together, duels, and your study partner. Nobody either of you has blocked sees it. Anyone else sees it only while your public page is on, there and on the leaderboards, and on a run you share. Choosing No picture keeps the letter of your handle instead, and deleting your account deletes it.
 
-**What sync stores.** For each profile in your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, your level and XP with the per-key timing they are measured from, lesson and challenge progress, book and quote bookmarks, the Wikipedia articles you opened (their titles, the version you read and your place in each), daily activity, the adaptive model's per-key timing, your letter practice (the letters unlocked and each letter's recent timing), and the words you have mistyped in public texts. Also the small choices you make in the profile: the result tags you offer and the ones on each run, your settings presets, your favorites and ratings of quotes, poems, idioms, and parables. And your highlights, on texts from the library, on Wikipedia articles and on your texts in your account: the words highlighted, where they are in the text, their style and your notes on them. And the keystroke replay of each personal best, as Stats and Type this test use it, deleted from your account when the best is beaten.
+**What sync stores.** For each profile in your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, your level and XP with the per-key timing they are measured from, lesson and challenge progress, book and quote bookmarks, the Wikipedia articles you opened (their titles, the version you read and your place in each), daily activity, the adaptive model's per-key timing, your letter practice (the letters unlocked and each letter's recent timing), and the words you have mistyped in public texts. Also the small choices you make in the profile: the result tags you offer and the ones on each run, your settings presets, your pins, your favorites and ratings of quotes, poems, idioms, and parables. And your highlights, on texts from the library, on Wikipedia articles and on your texts in your account: the words highlighted, where they are in the text, their style and your notes on them. And the keystroke replay of each personal best, as Stats and Type this test use it, deleted from your account when the best is beaten.
 
-For the account as a whole, every profile seeing them as every profile on a device does, one compressed copy per device of your word lists, the keys that can delete the short links you made, and the list of your texts with their titles and their settings (how a word test draws from one, whether it is pinned as a lesson). Then the words of each of your texts, held once for all your devices, up to 100,000 characters a text and 1,000,000 in all, counted by the server; a text past that stays on its device, with its title and your highlights on it.
+For the account as a whole, every profile seeing them as every profile on a device does, one compressed copy per device of your word lists, the keys that can delete the short links you made, and the list of your texts with their titles and their settings (how a word test draws from one, whether it is saved as a lesson). Then the words of each of your texts, held once for all your devices, up to 100,000 characters a text and 1,000,000 in all, counted by the server; a text past that stays on its device, with its title and your highlights on it.
 
-Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed. These do: the name of the profile, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles. They travel so that every device you sign in on has them, and they are as private as the rest: nobody but you can see them, and nothing of them is ever shared through the account. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
+Tags come from a fixed list of words, settings presets are named by a letter or by their test, a pin is an address on this site and the name the page gives it, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed. These do: the name of the profile, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles. They travel so that every device you sign in on has them, and they are as private as the rest: nobody but you can see them, and nothing of them is ever shared through the account. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
 
 **What sync never stores.** The text you typed in a run, apart from your own texts and word lists. The keystroke replays of runs that are not personal bests. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. A text of yours past 100,000 characters, or past the 1,000,000 your account holds, its title, and your highlights and notes on it. The words you mistype in your own texts. A profile you keep on this device only. The keyboard layout and keyboard settings of a device, and the text size and line width chosen on it, which describe the machine and its screen and stay with it.
 
@@ -162,7 +186,7 @@ Duels, runs from friends, reactions and phrases are off until you turn them on o
 
 **The friends feed.** Under You → Friends, you see what your friends did in the last 14 days: a new personal best, a book finished or an achievement earned. Nothing of yours is shared until you turn on Share with friends there; it is off until you do. Beneath it, a switch for each of the three kinds says which go. While it is on and one of them happens, your browser sends the account service the speed and the kind of test, which book of the library it was, or which of the site's achievements, and never the text you typed. The account service keeps that with your account and the time, and only while the switch and its kind are on. Only your friends see it, and never anyone you have blocked or who has blocked you. Turning Share with friends off deletes everything you shared, and turning a kind off deletes what it shared.
 
-**Groups.** Under Compete → Groups, you can make a small group of friends, up to eight people. The site names it with two words; nobody types a name. The account service keeps the group's name, who made it, who is in it or invited, and the times. The person who made it invites friends one at a time, and an invitation waits on the Groups page until it is joined or declined. The people in a group see each other's handles and time typed this week, and nobody else sees the group at all. Your time this week is worked out in your browser from your own record and sent when you open the Groups page; the account service keeps it, a number of seconds for the week, only while you are in a group. Leaving deletes your place in it, and closing a group deletes it. Block takes each of you out of the other's groups.
+**Groups.** Under Compete → Groups, you can make a small group of friends, up to eight people. The site names it with two words; nobody types a name. The account service keeps the group's name, who made it, who is in it or invited, and the times. The person who made it invites friends one at a time, and an invitation waits on the Groups page until it is joined or declined. The people in a group see each other's handles and time typed this week, and nobody else sees the group at all. Your time this week is worked out in your browser from your own record and sent when you open the Groups page; the account service keeps it, a number of seconds for the week, only while you are in a group. Leaving deletes your place in it, and closing a group deletes it. Block takes each of you out of the other's groups. A group race keeps each member's speed, which the server works out by replaying the keystrokes, and only the group sees it.
 
 **Study partners.** Behind a friend's three dots on the People page, under You → Friends, you can ask them to be your study partner, and they say yes by asking you back. You can have one. The account service keeps the two accounts, the time, and the last day each of you typed, as your own device dates it; your browser sends that date when you type, and only while you have a partner. Your partner sees your handle and whether you typed today, at the top of You, and nothing else. Either of you can end it, which deletes it, and the other is not told.
 
@@ -170,18 +194,28 @@ Duels, runs from friends, reactions and phrases are off until you turn them on o
 
 **Where it lives.** On Cloudflare's network, in a database and an object store under this site's account. The emailed sign-in link is sent through Resend, which sees your address and the message and nothing else.
 
-**How long.** A session lasts 30 days at most. Signing out deletes its record at once, and Sign out everywhere deletes every one; an expired session's record is deleted within the hour. A passkey's record is deleted when you remove the passkey or delete your account. A sign-in link works for 15 minutes. The record of a link that was used is deleted within about an hour and a half of sending; the record of one that was never used is kept for about a day, because it is what limits how many links one address can be sent in a day. A leaderboard entry, in any window, stays until you press Remove my entries or delete your account. A notice in the inbox, and a duel, is deleted 30 days after it was made, or sooner when you delete it; deleting either account deletes everything between the two. A group stays until the person who made it closes it or deletes their account; a week's time typed is deleted two weeks after the week began, or as soon as you are in no group. An item in the friends feed is deleted 14 days after it was made, or as soon as you turn off Share with friends or its kind. A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you. A record that a profile was deleted, or kept on a device only (its id and the time, nothing else), is kept for up to a year, so a device that has not heard about it cannot bring the profile back. A deleted highlight leaves the same kind of record in the profile's copy (its id, its text and the time, nothing else) for up to a year, for the same reason, and so does a deleted word list or text in your devices' copies (its id and the time), and a deleted short link's key until the link would have expired. A text's words leave your account when you delete the text, or when it grows past 100,000 characters. A personal best's replay leaves it when the best is beaten. Your account and everything stored for it stay until you delete the account, which is immediate: every profile copy, every session, every link, and every text, word list and replay. The account's random id alone is kept for about a day afterwards, so its storage can be checked once more for anything an upload in flight left behind. The copy of your progress in your browser is not touched by any of this.
+**How long.** A session lasts 30 days at most. Signing out deletes its record at once, and Sign out everywhere deletes every one; an expired session's record is deleted within the hour. A passkey's record is deleted when you remove the passkey or delete your account. A sign-in link works for 15 minutes. The record of a link that was used is deleted within about an hour and a half of sending; the record of one that was never used is kept for about a day, because it is what limits how many links one address can be sent in a day. A leaderboard entry, in any window, stays until you press Remove my entries or delete your account. A notice in the inbox, and a duel, is deleted 30 days after it was made, or sooner when you delete it; deleting either account deletes everything between the two. A group stays until the person who made it closes it or deletes their account, and a race in it is deleted 30 days after it began; a week's time typed is deleted two weeks after the week began, or as soon as you are in no group. An item in the friends feed is deleted 14 days after it was made, or as soon as you turn off Share with friends or its kind. A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you. A record that a profile was deleted, or kept on a device only (its id and the time, nothing else), is kept for up to a year, so a device that has not heard about it cannot bring the profile back. A deleted highlight leaves the same kind of record in the profile's copy (its id, its text and the time, nothing else) for up to a year, for the same reason, and so does a deleted word list or text in your devices' copies (its id and the time), and a deleted short link's key until the link would have expired. A text's words leave your account when you delete the text, or when it grows past 100,000 characters. A personal best's replay leaves it when the best is beaten. Your account and everything stored for it stay until you delete the account, which is immediate: every profile copy, every session, every link, and every text, word list and replay. The account's random id alone is kept for about a day afterwards, so its storage can be checked once more for anything an upload in flight left behind. The copy of your progress in your browser is not touched by any of this.
 
 **Logs.** The account service keeps no log of ordinary requests. When a request fails with an error, Cloudflare keeps a record of that error for a few days so it can be fixed.
 
+</details>
+
 {% endif %}## Cookies
+
+<details class="article-more"><summary>Cookies and your browser's storage</summary>
 
 {% if site.accounts.enabled %}Signed out, this site uses no cookies. Signed in, one first-party cookie holds your session: it is HttpOnly, not readable by scripts, and sent only to this site's account service. Starting a Google or GitHub sign-in sets one more, short-lived cookie that ties the provider's answer to this browser; it lasts at most ten minutes and is removed when the sign-in completes. There is no other cookie, and nothing in either is used for tracking.{% else %}This site uses no cookies.{% endif %} Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
 
+</details>
+
 ## Your data, your call
+
+<details class="article-more"><summary>Export, import, and delete</summary>
 
 - **Export:** Settings → Export JSON gives you your full profile, with its highlights and notes. The [highlights page](/highlights/) also exports them, as Markdown or plain text.
 - **Import:** Settings → Import JSON brings it back on another device.
 - **Delete:** Settings → Delete everything deletes everything from this device.
 {% if site.accounts.enabled %}- **Remove my entries:** Compete → Leaderboards → More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
 - **Delete account:** You → Account → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}
+
+</details>

@@ -12,6 +12,7 @@
    an hour. Any other failure shows nothing. */
 
 import { readSession } from "../auth/session.js";
+import { setInGroup } from "./in-group.js";
 
 const KEY = "gt:notice-count";
 const FRESH_MS = 2 * 60 * 1000;
@@ -63,6 +64,10 @@ export async function bootNoticeDot() {
     const api = await import("../net/inbox-api.js");
     const r = await api.getNoticeCount();
     setNoticeCount(r && r.unseen, uid);
+    /* How many groups you are in (release 41e), for the Group race row.
+       An account service from before it says nothing, and what this
+       browser knew stays. */
+    if (r && typeof r.groups === "number") setInGroup(uid, r.groups);
   } catch (e) {
     if (e && e.status === 404) write({ absent: true, at: Date.now(), uid });
     paintNoticeCount(0);

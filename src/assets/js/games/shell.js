@@ -37,6 +37,9 @@ import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { Analytics } from "../analytics.js";
 import { loadWords } from "./words.js";
+/* Recent (release 43): a round begun is something started. */
+import { noteStarted } from "../pins.js";
+import { pinHereTarget } from "../pins-ui.js";
 import { baseLetter } from "../engine/plain-keys.js";
 
 /* A round with fewer right keys than this is not kept, as the practice
@@ -370,6 +373,7 @@ export function runGame(game) {
     state = "loading";
     root.dataset.state = "loading";
     preload();
+    try { noteStarted(pinHereTarget(document.getElementById("gx-pin"))); } catch {}
     if (round && round.destroy) round.destroy();
     el.start.hidden = true;
     el.end.hidden = true;

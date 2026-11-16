@@ -11,10 +11,10 @@
         finished run's card offers the chips; pressing them files the
         tags on that session with a time, and pressing again takes one
         off. The stats page's History filters by tag and shows them.
-     P. Presets. Save the current settings into a slot for a test, named
-        after the test or by its letter; change a setting; Apply puts it
-        back (in the profile and on the page); "Apply and open" links to
-        the test; Delete leaves a deletion stamp, not a hole.
+     P. Presets, which are pins since release 43: Settings' Presets
+        group is one line to You, then Pinned, and a preset a profile
+        holds is a pin there, named after its test (check-pinned holds
+        the rest).
      F. Favourites and ratings. On a quote's page: favourite, rate,
         clear the rating, un-favourite (which leaves a reset note). On a
         quote run's results card: the same controls. The quotes page
@@ -231,48 +231,26 @@ try {
   await page.selectOption('#history-root [data-filter="tag"]', "travel");
   chk((await page.textContent("#history-root [data-history-count]")) === "1 of 3 runs", "another tag, another set");
 
-  /* ---- P. presets ---- */
-  console.log("\n## P. Presets");
+  /* ---- P. presets, which are pins since release 43 ---- */
+  console.log("\n## P. Presets, now pins");
+  /* A preset saved by an older build, as a profile holds it. */
+  await page.evaluate(() => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+    for (const p of ps) p.presets = { A: { at: "2026-11-01T00:00:00.000Z", practice: "time-60", auto: true, settings: {}, preferences: { difficulty: "expert" } } };
+    localStorage.setItem("tt:profiles", JSON.stringify(ps));
+  });
   await page.goto(B + "/settings/", { waitUntil: "load" });
-  await page.waitForSelector("#preset-list", { timeout: 10000 });
-  /* The list is drawn once Settings has mounted its cards. */
-  await page.waitForSelector("#preset-list li", { timeout: 10000 }).catch(() => {});
-  chk(/No presets yet/.test(await page.textContent("#preset-list")), "no presets to begin with");
-  await page.selectOption("#pref-difficulty", "expert");
-  await page.selectOption("#set-language", "en-5k").catch(() => {});
-  await page.selectOption("#preset-slot", "A");
-  await page.selectOption("#preset-practice", "time-60");
-  await page.selectOption("#preset-naming", "auto");
-  await page.click("#preset-save");
-  let pP = await profileOf(page);
-  const a = pP.presets && pP.presets.A;
-  chk(a && a.practice === "time-60" && a.auto === true && a.preferences.difficulty === "expert", "saving puts the settings in use into slot A, for a 60-second test", JSON.stringify(a));
-  chk(a && !("layout" in a.settings) && !("themePreset" in a.preferences) && !("typingFontLocal" in a.preferences), "but not the keyboard layout, the theme or a local font");
-  chk((await page.textContent('#preset-list [data-slot="A"] .presets__name')).includes("time 60s"), "named after its test", await page.textContent('#preset-list [data-slot="A"] .presets__name'));
-  chk((await page.$eval("#preset-slot", (s) => s.value)) === "B", "the slot picker moves on to the next free slot");
-  await page.selectOption("#preset-naming", "letter");
-  await page.selectOption("#preset-practice", "quote");
-  await page.click("#preset-save");
-  chk((await page.textContent('#preset-list [data-slot="B"] .presets__name')).includes("Preset B"), "or by its letter");
-  await page.selectOption("#pref-difficulty", "normal");
-  pP = await profileOf(page);
-  chk(pP.preferences.difficulty === "normal", "a setting changed after saving");
-  await page.click('#preset-list [data-preset-apply="A"]');
-  pP = await profileOf(page);
-  chk(pP.preferences.difficulty === "expert", "Apply puts it back in the profile");
-  chk(pP.preferencesAt && pP.preferencesAt.difficulty, "as an ordinary, stamped change of that setting");
-  chk((await page.$eval("#pref-difficulty", (s) => s.value)) === "expert", "and on the page", await page.$eval("#pref-difficulty", (s) => s.value));
-  chk(/applied/.test(await page.textContent("#preset-status")), "and says so");
-  chk((await page.getAttribute('#preset-list [data-preset-open="A"]', "href")) === "/practice/?mode=time&duration=60", "Apply and open goes to the preset's test");
-  await page.click('#preset-list [data-preset-delete="B"]');
-  await confirmDialog(page);
-  await page.waitForFunction(() => !document.querySelector('#preset-list [data-slot="B"]'), null, { timeout: 5000 });
-  pP = await profileOf(page);
-  chk(pP.presets.B && pP.presets.B.deleted === true && /^\d{4}-/.test(pP.presets.B.at), "Delete leaves a deletion stamp in the slot, so the deletion can travel", JSON.stringify(pP.presets.B));
-  chk(await page.$$eval("#preset-list .presets__item", (els) => els.length) === 1, "and the list shows one preset");
-  await page.reload({ waitUntil: "load" });
-  await page.waitForSelector('#preset-list [data-slot="A"]', { timeout: 10000 });
-  chk(await page.$$eval("#preset-list .presets__item", (els) => els.length) === 1, "both survive a reload");
+  await page.waitForSelector("#presets", { state: "attached", timeout: 10000 });
+  const line = await page.evaluate(() => {
+    const g = document.getElementById("presets");
+    const rows = [...g.querySelectorAll(".glist__row")];
+    return { rows: rows.length, href: (g.querySelector("a#presets-pinned") || { getAttribute: () => null }).getAttribute("href"), old: !!document.querySelector("#preset-slot, #preset-save, #preset-list") };
+  });
+  chk(line.rows === 1 && line.href === "/you/pinned/" && !line.old, "Settings' Presets group is one line, to You, then Pinned", JSON.stringify(line));
+  await page.goto(B + "/you/pinned/", { waitUntil: "load" });
+  await page.waitForSelector("#pinned-list .pinned-row", { timeout: 10000 }).catch(() => {});
+  const shown = await page.$$eval("#pinned-list .pinned-row a", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+  chk(shown.length === 1 && shown[0][0] === "Time 60s" && shown[0][1] === "/practice/?mode=time&duration=60", "and the preset is a pin there, named after its test", JSON.stringify(shown));
 
   /* ---- F. favourites and ratings ---- */
   console.log("\n## F. Favourite quotes and ratings");

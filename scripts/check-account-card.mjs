@@ -129,7 +129,7 @@ if (!API) {
        your picture, level and streak, from this browser alone. */
     chk(!/account-card|data-account-line|data-account-root|signin-google|account-panel|you-boot|you-partner/i.test(html), `${p} carries no account markup`);
   }
-  for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/page/", "/groups/"]) {
+  for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/page/", "/groups/", "/groups/race/"]) {
     chk((await fetch(B + p)).status === 404, `${p} is not built`);
   }
 
@@ -382,7 +382,7 @@ try {
   let you = await youPage();
   chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/collections/,/you/friends/,/you/books/,/you/page/,/you/account/", "and lists Inbox, Your collections, Friends, Books together, Your public page and Account, with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/pinned/,/you/collections/,/you/friends/,/you/books/,/you/page/,/you/account/", "and lists Inbox, Pinned (release 43), Your collections, Friends, Books together, Your public page and Account, with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();
@@ -420,7 +420,10 @@ try {
     let k = await pk();
     chk(k.status === "No passkeys yet." && k.rows.length === 0 && k.add, "signed in, the card says there are no passkeys and offers Add a passkey", JSON.stringify(k).slice(0, 200));
     const workerMax = Number((readFileSync(join(ROOT, "workers", "api", "src", "auth", "passkey.ts"), "utf8").match(/MAX_PASSKEYS = (\d+)/) || [])[1]);
-    chk(workerMax > 0 && k.about.includes(`An account holds up to ${workerMax}.`) && /Its id and public key, a name taken from your browser, and the dates it was added and last used\./.test(k.about), "the card says what is kept, and the limit the account service holds", String(workerMax));
+    /* What is kept about a passkey left the sheet in release 41a, part 2
+       (plans/boards.md, 41a.4): the privacy page keeps it, and
+       check-share-copy holds that it does. The limit stays. */
+    chk(workerMax > 0 && k.about.includes(`An account holds up to ${workerMax}.`) && !/Its id and public key/.test(k.about), "the sheet says the limit the account service holds, and leaves what is kept to the privacy page", String(workerMax));
     await page.click("#passkey-add");
     await page.waitForFunction(() => document.querySelectorAll("#passkeys-list li").length === 1, null, { timeout: 15000 }).catch(() => {});
     k = await pk();
@@ -479,7 +482,7 @@ try {
   await openSettings();
   chk((await cardState()).signedOut && apiRequests.length === 0, "and the next visit is anonymous again: signed out, no API request", apiRequests.join(", "));
   you = await youPage();
-  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/collections/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Your collections, kept on the device, stays), and asks the API nothing", JSON.stringify(you));
+  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "/you/pinned/,/you/collections/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Pinned and Your collections, which need no account, stay), and asks the API nothing", JSON.stringify(you));
   await openSettings();
   const meAfterSignout = await page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterSignout === 401, "the server agrees the session is gone", String(meAfterSignout));

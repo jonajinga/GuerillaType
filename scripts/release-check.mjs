@@ -118,7 +118,7 @@ const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8")
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
-const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox"];
+const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race"];
 /* Run against both builds, and with accounts on in the accounts lane, since
    that half starts the Worker on PORT_API too (release 41b's you-picture). */
 const LANE_BOTH = ["you-picture"];
@@ -126,9 +126,11 @@ const LANE_BOTH = ["you-picture"];
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
    each build (plans/quiet.md), anchors a list of ids for each, and
-   settings-copy reads each build's Settings page against the words. */
+   settings-copy reads each build's Settings page against the words;
+   changelog lists the entries about accounts only in the build with
+   them (release 42). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy"];
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

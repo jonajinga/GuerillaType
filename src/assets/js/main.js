@@ -378,6 +378,11 @@ if (back) {
 // shipped fix never appeared.
 const page = document.body.dataset.page;
 const _v = window.__cssVersion ? "?v=" + window.__cssVersion : "";
+/* Pin on a list's Filters (release 43): the list bar is a macro imported
+   without the page's context, so its script is loaded here, with the
+   build's version, and only on a page that has a Pin to wire. Games and
+   the leaderboards load pin-here.js themselves. */
+if (document.querySelector(".lc-pin[data-pin-here]")) import("./pin-here.js" + _v).catch(() => {});
 const map = {
   practice: () => import("./pages/practice-boot.js" + _v),
   "practice-game": () => import("./pages/game-boot.js" + _v),
@@ -440,6 +445,8 @@ const map = {
   "you-inbox": () => import("./pages/you-boot.js" + _v),
   /* Groups (release 39, F7): under Compete, wired as the You pages are. */
   "groups": () => import("./pages/you-boot.js" + _v),
+  /* A group race (release 41e), beside Groups. */
+  "groups-race": () => import("./pages/you-boot.js" + _v),
   /* The You page's head and Your picture row, in both builds (releases
      41b and 38), and with accounts, the study partner's line. */
   "menu-you": () => Promise.all([

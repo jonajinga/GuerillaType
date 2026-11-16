@@ -752,6 +752,9 @@ try {
   await laptop.page.waitForFunction((id) => !JSON.parse(localStorage.getItem("tt:profiles") || "[]").some((p) => p && p.id === id), laptopId, { timeout: 10000 }).catch(() => {});
   L = await profiles(laptop);
   chk(!L.some((p) => p.id === laptopId) && L.length === 1 && L[0].lifetime.sessions === 0, "and is left with a fresh Default", L.map((p) => p.name + ":" + p.lifetime.sessions).join(","));
+  /* The card's status is written when the cycle ends, a moment after the
+     removal on a busy machine ("Syncing…" until then). */
+  await laptop.page.waitForFunction(() => !/^Syncing/.test(document.getElementById("sync-status").textContent), null, { timeout: 15000 }).catch(() => {});
   st = await cardState(laptop);
   chk(/removed because it was deleted on another device/.test(st.status), "the card says why", st.status);
   const laptopDefault = L[0].id;

@@ -115,6 +115,9 @@ export const PAGES = [
   /* Your collections, a page of their own under You since 14 November
      2026 (plans/quiet.md, section 7, answer 4). */
   { slug: "you-collections", url: "/you/collections/", builds: BOTH },
+  /* Pinned (release 43, plans/boards.md): You, then Pinned, in both
+     builds, as a new visitor meets it, with nothing pinned. */
+  { slug: "you-pinned", url: "/you/pinned/", builds: BOTH },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
@@ -137,6 +140,8 @@ export const PAGES = [
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },
   /* Friend groups, under Compete (release 39, plans/boards.md, F7). */
   { slug: "groups", url: "/groups/", builds: ON },
+  /* A group race, beside Groups (release 41e). */
+  { slug: "groups-race", url: "/groups/race/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
@@ -150,6 +155,10 @@ export const PAGES = [
   { slug: "license", url: "/license/", builds: BOTH },
   { slug: "contact", url: "/contact/", builds: BOTH },
   { slug: "contact-thanks", url: "/contact-thanks/", builds: BOTH },
+  /* What's new (release 42, plans/board.md): the public changelog, a
+     list page with the shared list bar. Its entries are rows (.lc-row),
+     so their words are content; the build with accounts lists more. */
+  { slug: "changelog", url: "/changelog/", builds: BOTH },
   { slug: "search", url: "/search/", builds: BOTH },
   { slug: "sitemap", url: "/sitemap/", builds: BOTH },
   { slug: "why-contribute", url: "/why-contribute/", builds: BOTH },
@@ -268,6 +277,10 @@ export const STATES = [
      texts and Share (plans/quiet.md, section 7, answer 7). */
   { slug: "open-item-more", name: "a poem's More menu", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#corpus-more-menu",
     at: { 390: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] }, 1440: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] } } },
+  /* How pins work (release 43): the Pinned page's own information
+     sheet, its terms. */
+  { slug: "open-pinned-help", name: "How pins work", url: "/you/pinned/", builds: BOTH, scope: "#pinned-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
   /* Add to collection (release 44): More, then its row, opens the sheet
      of your collections; a new visitor has none yet, so it shows New
      collection alone. Two levels, as the standard allows. */
@@ -284,6 +297,14 @@ export const STATES = [
      are the guide's, so they count as content (data-calm-content). */
   { slug: "open-info-sheet", name: "an information sheet", url: "/games/", builds: BOTH, scope: "dialog.info-sheet",
     at: { 390: { depth: 1, steps: [{ press: "a.info-btn", opens: "dialog.info-sheet[open]" }] }, 1440: { depth: 1, steps: [{ press: "a.info-btn", opens: "dialog.info-sheet[open]" }] } } },
+  /* What's new's Filters (release 42; the owner's answer of 15 November
+     2026: one Filter button that opens a sheet): the label, New, Better
+     or Fixed, and the sort, in the list pages' shared sheet. */
+  { slug: "open-changelog-filters", name: "What's new's Filters", url: "/changelog/", builds: BOTH, scope: "#lc-changelog-sheet",
+    at: {
+      390: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#lc-changelog [data-lc-open]", opens: "#lc-changelog-sheet[open]" }] },
+    } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words
