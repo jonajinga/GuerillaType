@@ -72,6 +72,9 @@
 .book-details__read-clear.btn--icon{margin:-12px 0 -12px .15rem;vertical-align:middle;color:var(--fg-2)}
 .book-details__read-clear.btn--icon .icon{width:15px;height:15px}
 .book-details__actions{list-style:none;margin:0;padding:0}
+/* Popular passages (release 74): above the actions, with accounts only. */
+.book-details__popular{margin:0 0 var(--space-4)}
+.book-details__popular[hidden]{display:none}
 @media (max-width:400px){
   .book-details__about--cover{grid-template-columns:96px minmax(0,1fr)}
   .book-details__cover img{width:96px;height:144px}

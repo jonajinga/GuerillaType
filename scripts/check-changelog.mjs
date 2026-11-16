@@ -74,8 +74,10 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    adds its entry and takes it off this list. 55 took itself off with its
    entry (16 November 2026). 70, family groups, is built after 74 and
    75 (owner, 16 November 2026), so it stays here until its own commit
-   once 71 is on main. */
-const WAITING = [70];
+   once 71 is on main. 74 was built (16 November 2026) beside 76, the
+   menu laid out again, which lands first; 75, classes, and then 70 come
+   after it, so all three wait here until their own commits. */
+const WAITING = [70, 75, 76];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

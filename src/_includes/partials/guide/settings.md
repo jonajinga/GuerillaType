@@ -196,7 +196,9 @@ If you use a screen reader, the words come through one of the two, never both. W
 <h3 id="privacy-settings">Privacy</h3>
 
 **Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/), with the books read to their end and the lesson stages passed for the line at the top of that page, and the facts your browser sends for them from your synced profiles when you sign in{% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs, no book or stage, and none of those facts{% endif %}.
-
+{% if site.accounts.enabled %}
+**Count passages**, off until you turn it on, counts a passage of a book on this site once on this device when you highlight it or type it to the end, by the book and the passage's number alone, for the popular passages in a book's details, and sends nothing while Count my visits is off.
+{% endif %}
 The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
 
 <h3 id="profile-and-data-settings">Profile and data</h3>
