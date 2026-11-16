@@ -907,3 +907,7 @@ Compete's panel holds 8 rows, its most under the quiet standard, once Weekly lea
 ## Calm raises for release 63 (16 November 2026)
 
 Under the owner's rule, to what 63's own content measures, accounts on: the guide's Weekly hour section (116.4 to 116.7 screens at 390, 91.5 to 91.8 at 1440) and 63's entry on What's new (40 to 40.4 and 27.6 to 27.9). /weekly-hour/ gets its ceilings from its first measure. Compete's page is unchanged signed out, since the hour's group is drawn only signed in; the privacy page stayed under its ceiling.
+
+## Calm raises for release 64 (16 November 2026)
+
+Under the owner's rule, to what 64's own content measures, accounts on: the This season's book row under Library, on Library's page (50 to 53 words, 20 to 21 first-screen controls and 1.7 to 1.9 screens at 390; 53 to 56 words at 1440) and in the header's Library panel at 1440 (34 to 37 words, 17 to 18 controls, 0.3 to 0.5 screens), the guide's section on the site's book (116.7 to 117.4 screens at 390, 91.8 to 92.3 at 1440), and 64's entry on What's new (40.4 to 40.9 and 27.9 to 28.2). /site-book/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
