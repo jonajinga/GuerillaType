@@ -47,6 +47,15 @@ export function getBoard(board, { period, friends, layout, near, anonymous } = {
   return apiFetch(`/lb/${enc(board)}${qs ? "?" + qs : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 }
 
+/* GET /lb/hub?lang= -> { lang, now, version, boards: [{ board, period,
+   total, leader: { rank, handle, wpm } | null, me? }] }: every board of
+   a language at once, for the leaderboards hub (release 81). Signed out
+   it is asked for without credentials, the same public answer for
+   everyone; signed in, with them, for your own place and your blocks.
+   An older service answers 404 (no_board). */
+export const getHub = (lang, { anonymous } = {}) =>
+  apiFetch(`/lb/hub?lang=${enc(lang || "en")}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+
 /* GET /lb/:board/proof/:handle?period=&layout= -> { board, period,
    handle, seed, text, prefs, log, wpm, raw, acc, consistency, ms, at,
    layout }. Public. */

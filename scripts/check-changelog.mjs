@@ -75,14 +75,18 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    entry (16 November 2026). 70, family groups, is built after 74 and
    75 (owner, 16 November 2026), so it stays here until its own commit
    once 71 is on main. 76 landed first; 74, 75 and 70 took themselves
-   off with their entries, and none is waiting now. */
-const WAITING = [];
+   off with their entries. 81, the leaderboards hub, was built (16
+   November 2026) while 80, a quieter test header, waits for the owner's
+   answers on its board, and takes itself off when its entry lands. */
+const WAITING = [80];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
    (CLAUDE.md, owner, 15 November 2026), so What's new says nothing of
-   it; CHANGELOG.md, kept off the site, records it. */
-const NO_ENTRY = [77];
+   it; CHANGELOG.md, kept off the site, records it. 79 was the day's
+   polish (task/79-polish), which went out under no number, as the
+   entry "Small fixes" of November 16. */
+const NO_ENTRY = [77, 79];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

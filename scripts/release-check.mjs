@@ -207,10 +207,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    push holds that a build without accounts has no offer, no Settings
    rows, no handler in the service worker and no word of notifications,
    and drives the inbox's offer, Not now, Settings' rows and the iPhone
-   steps with accounts against a stand-in service (release 78). */
+   steps with accounts against a stand-in service (release 78);
+   leaderboards-hub holds that a build without accounts has no page,
+   and drives the hub with accounts against a stand-in service: every
+   board in its group with its leader, count and your place, rows that
+   do not move when the figures arrive, the language, an older service
+   that does not know the hub, and a press to a board with All
+   leaderboards as its first link (release 81). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

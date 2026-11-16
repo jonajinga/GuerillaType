@@ -12,8 +12,10 @@
    ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8796):
      This half starts the real Worker (`wrangler dev`, local D1 and R2 in
      a throwaway directory) and drives the real pages against it.
-     B. A signed-out visitor: the leaderboards page loads the board on
-        open, with one public board request and no cookie, and no
+     B. A signed-out visitor: the leaderboards page opens on the hub
+        (release 81) with one public request for every board, and a
+        press on a row loads its board
+        with one public board request and no cookie, and no
         button stands in the way (plans/quiet.md, section 7, answer 2);
         the Ranked runs page lists the five runs, asks for nothing, and
         says a ranked run needs an account; ranked mode says so too,
@@ -306,11 +308,20 @@ try {
   ap.on("pageerror", (e) => errors.push("anon: " + String(e)));
   let anonApi = [];
   ap.on("request", (r) => { if (looksLikeApi(r.url())) anonApi.push({ m: r.method(), p: new URL(r.url()).pathname + new URL(r.url()).search, cookie: r.headers().cookie || "" }); });
+  /* Release 81: /leaderboards/ is the hub, every board at once from one
+     public request (check-leaderboards-hub holds the rest); a press on a
+     row opens that board, as the board always opened. */
   await ap.goto(B + "/leaderboards/", { waitUntil: "load" });
+  await ap.waitForFunction(() => !document.querySelector("#lb-hub .lb-hub__ph"), null, { timeout: 15000 }).catch(() => {});
+  await ap.waitForTimeout(400);
+  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === "/lb/hub?lang=en" && !anonApi[0].cookie, "opening it makes one public request for every board, with no cookie", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
+  chk(await ap.evaluate(() => /^No runs yet this week\./.test(document.querySelector('[data-hub-test="time-15"] [data-hub-lead]').textContent.trim())), "the real service answers it: an empty board says so", await ap.evaluate(() => document.querySelector('[data-hub-test="time-15"]').textContent.replace(/\s+/g, " ")));
+  anonApi = [];
+  await Promise.all([ap.waitForURL((u) => u.search === "?board=time-15", { timeout: 15000 }), ap.click('[data-hub-test="time-15"]')]);
   await ap.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
   await ap.waitForTimeout(600);
   chk(await ap.evaluate(() => !document.getElementById("lb-gate") && !document.getElementById("lb-show")), "the leaderboards page has no button in front of the board");
-  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === `/lb/time-15?period=${WEEK}`, "opening it makes one public board request, for this week's board", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
+  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === `/lb/time-15?period=${WEEK}`, "a board from the hub makes one public board request, for this week's board", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
   chk(anonApi.length === 1 && !anonApi[0].cookie, "with no cookie on it");
   chk(await ap.evaluate(() => /Nobody is on this board yet/.test(document.getElementById("lb-empty").textContent) && !document.getElementById("lb-empty").hidden), "an empty board says so");
   chk(await ap.evaluate(() => document.getElementById("lb-who-field").hidden && document.getElementById("lb-more-open").hidden), "no friends filter and no More (Remove my entries) while signed out");

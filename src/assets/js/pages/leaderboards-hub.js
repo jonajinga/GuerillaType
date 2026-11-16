@@ -1,0 +1,206 @@
+/* /leaderboards/ with no board in the address: the hub (release 81;
+   plans/boards.md, "Release 81, the leaderboards hub").
+
+   Every board is already in the markup, in its group, in English, with
+   a placeholder where its figures go (src/leaderboards.njk). This
+   script points the rows at the language chosen, asks for every figure
+   at once, and writes them into the room held for them, so nothing
+   moves when they arrive.
+
+   - The language: the one chosen last on this device, in the hub's own
+     control or in a board's Filters (tt:lb-lang, which the Ranked runs
+     page reads too); before any choice, the language of the person's
+     word list setting when it has boards; else English. Choosing one
+     here remembers it. Only the boards that have languages change; the
+     footnote then says which stay English.
+   - One request, GET /lb/hub?lang=. Signed out it goes without
+     credentials: the public answer, the same for everyone and cached
+     for a minute, as a board's is (the privacy page, "Looking at the
+     boards"). Signed in it carries the session, for your own place and
+     the people you blocked.
+   - A figure is the service's or nothing. A board nobody has typed in
+     its period says so ("No runs yet this week. Be the first."), and
+     the press on it opens the board, whose Play starts a run. An older
+     service, which does not know the hub (404), leaves each row its
+     name, and nothing says anything is wrong. Any other failure leaves
+     the names too, with one line saying what happened.
+   - Nothing on the page is anyone's words: a leader is a generated
+     handle and a speed. */
+
+import { boardFor, RANKED_LANGS } from "../engine/ranked.js";
+import { ordinal, noRunsText } from "../lb/boards.js";
+import { getActive } from "../profiles.js";
+import { speedUnit, preciseText } from "../util/speed-unit.js";
+
+const $ = (id) => document.getElementById(id);
+const LANG_KEY = "tt:lb-lang";
+const UNIT = speedUnit();
+const pick = $("lb-hub-lang");
+const english = $("lb-hub-english");
+const status = $("lb-status");
+const rows = [...document.querySelectorAll("[data-hub-test]")].map((a) => ({
+  a,
+  test: a.dataset.hubTest,
+  lead: a.querySelector("[data-hub-lead]"),
+  figs: a.querySelector("[data-hub-figs]"),
+  count: a.querySelector("[data-hub-count]"),
+  me: a.querySelector("[data-hub-me]"),
+}));
+
+const isLang = (l) => l === "en" || RANKED_LANGS.includes(l);
+
+/* The language the hub opens in. */
+function startLang() {
+  try {
+    const s = localStorage.getItem(LANG_KEY);
+    if (isLang(s)) return s;
+  } catch {}
+  try {
+    const p = getActive();
+    const l = String((p && p.settings && p.settings.language) || "").split("-")[0];
+    if (isLang(l)) return l;
+  } catch {}
+  return "en";
+}
+
+let lang = startLang();
+let account = null;
+let seq = 0;
+
+const signedIn = () => !!(account && account.getAccount());
+
+function say(text) {
+  status.textContent = text || "";
+  status.hidden = !text;
+}
+
+function placeholder(short) {
+  const s = document.createElement("span");
+  s.className = short ? "lb-hub__ph lb-hub__ph--short" : "lb-hub__ph";
+  s.setAttribute("aria-hidden", "true");
+  return s;
+}
+
+function span(cls, text) {
+  const s = document.createElement("span");
+  s.className = cls;
+  s.textContent = text;
+  return s;
+}
+
+/* Each row to its board in the language chosen; the footnote's second
+   sentence only with another language than English. */
+function paintLanguage() {
+  if (pick) pick.value = lang;
+  if (english) english.hidden = lang === "en";
+  for (const r of rows) r.a.setAttribute("href", `/leaderboards/?board=${encodeURIComponent(boardFor(r.test, lang))}`);
+}
+
+/* While the figures are on their way: the placeholders, in the room
+   the figures will take. */
+function waiting() {
+  for (const r of rows) {
+    r.lead.hidden = false;
+    r.figs.hidden = false;
+    r.lead.replaceChildren(placeholder(false));
+    r.count.replaceChildren(placeholder(true));
+    r.me.textContent = "";
+  }
+}
+
+/* No figures to show: each row its name alone. */
+function namesOnly() {
+  for (const r of rows) {
+    r.lead.replaceChildren();
+    r.count.replaceChildren();
+    r.me.textContent = "";
+    r.lead.hidden = true;
+    r.figs.hidden = true;
+  }
+}
+
+function fill(data) {
+  const by = new Map(data.boards.map((b) => [b.board, b]));
+  for (const r of rows) {
+    const b = by.get(boardFor(r.test, lang));
+    if (!b) {
+      r.lead.replaceChildren();
+      r.count.replaceChildren();
+      r.me.textContent = "";
+      r.lead.hidden = r.figs.hidden = true;
+      continue;
+    }
+    r.lead.hidden = r.figs.hidden = false;
+    const l = b.leader;
+    if (l && l.handle) {
+      const rank = Number(l.rank) || 1;
+      const mark = span(rank <= 3 ? `lb__medal lb__medal--${rank}` : "lb-hub__place", String(rank));
+      mark.setAttribute("aria-hidden", "true");
+      r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), span("lb-hub__who", l.handle), document.createTextNode(", "), span("lb-hub__speed", preciseText(l.wpm, UNIT)));
+    } else {
+      r.lead.replaceChildren(document.createTextNode(noRunsText(r.test)));
+    }
+    const n = Number(b.total) || 0;
+    r.count.textContent = n ? `${n.toLocaleString("en-US")} ${n === 1 ? "person" : "people"}` : "";
+    r.me.textContent = b.me && b.me.rank ? `You: ${ordinal(b.me.rank)}` : "";
+    /* An empty board's line has the row's whole width, so it stays on
+       one line, as its placeholder did. */
+    r.figs.hidden = !n && !r.me.textContent;
+  }
+}
+
+async function load() {
+  const mine = ++seq;
+  say("");
+  if (!document.querySelector('meta[name="gt-api"]')) { namesOnly(); return; }
+  waiting();
+  try {
+    const lb = await import("../net/lb-api.js");
+    const data = await lb.getHub(lang, { anonymous: !signedIn() });
+    if (mine !== seq) return;
+    if (!data || !Array.isArray(data.boards)) { namesOnly(); return; }
+    fill(data);
+  } catch (err) {
+    if (mine !== seq) return;
+    namesOnly();
+    /* An older service does not know the hub: the names are the page. */
+    if (err && (err.status === 404 || err.code === "no_board")) return;
+    say(err && err.offline
+      ? "The boards could not be reached. Check the connection and try again."
+      : err && err.code === "rate_limited"
+        ? "Too many requests just now. Wait a minute and try again."
+        : "The boards could not be loaded. Try again in a minute.");
+  }
+}
+
+async function boot() {
+  paintLanguage();
+  if (pick) {
+    pick.addEventListener("change", () => {
+      lang = isLang(pick.value) ? pick.value : "en";
+      try { localStorage.setItem(LANG_KEY, lang); } catch {}
+      paintLanguage();
+      load();
+    });
+  }
+  if (document.querySelector('meta[name="gt-api"]')) {
+    try {
+      account = await import("../account.js");
+      await account.bootAccount();
+      let who = signedIn() ? account.getAccount().user.handle : null;
+      /* Signing in or out in another tab: the figures again, as the
+         person now is. */
+      account.onAccountChange(() => {
+        const now = signedIn() ? account.getAccount().user.handle : null;
+        if (now === who) return;
+        who = now;
+        load();
+      });
+    } catch {
+      account = null;
+    }
+  }
+  load();
+}
+
+boot();
