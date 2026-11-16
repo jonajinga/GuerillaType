@@ -24,6 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - People like you, a report in Stats, last under Speed and progress, only with accounts (61.1 A): the group's middle speed as a solid line and your own dashed (61.3 A), drawn in the browser from your profile and never sent, with Show my line (kept in this browser, `tt:people-mine`); Started at lists every band and opens on yours, and anyone can choose one (61.4 A); a band without a group says "I have no chart for your starting speed yet. Fewer than 10 typists began at ..." (61.5). It asks the service only once the report is opened. An older Worker (404) gets "People like you is not ready yet. Try again later."
 - The site totals page ends with three lists from the same answer, each hidden until it has a row: Achievements held most, Books read to the end most, Hardest letter pairs.
 - Gate: `npm run people-like-you` (node half always; browser half in both builds with a stand-in service). Worker tests: `workers/api/test/people.test.ts`. `check-stats-reports` and `check-stats-numbers` expect the new row with accounts. The privacy page, the guide (Stats, the site totals and Count my visits) say what is sent and shown.
+
 ## The privacy page names Cloudflare's Turnstile Privacy Addendum (2026-11-16)
 
 - The Spam paragraph links Cloudflare's Turnstile Privacy Addendum, which invisible Turnstile asks of a site that uses it.
