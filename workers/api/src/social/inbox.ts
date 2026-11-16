@@ -33,6 +33,9 @@ import type { Env } from "../env.js";
    - a group race: the person who made a group you are in started a race
      (group-races.ts, release 41e). It needs no switch, as an ask does:
      the race waits on the Group race page either way.
+   - a suggestion: a friend suggests a book, a quote, a poem, a shelf, a
+     theme or a test from the site (suggest.ts, release 57), held as the
+     site's own id for it.
 
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
@@ -52,7 +55,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "suggest"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -88,15 +91,15 @@ export async function putAsk(env: Env, to: string, from: string, kind: typeof AS
   return putNotice(env, to, from, kind, data, ref);
 }
 
-export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean };
-export const DEFAULT_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false };
+export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean };
+export const DEFAULT_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false };
 const PREF_KEYS = Object.keys(DEFAULT_PREFS) as (keyof Prefs)[];
 
 export async function prefsOf(env: Env, userId: string): Promise<Prefs> {
-  const r = await env.DB.prepare(`SELECT race, reactions, runs, duels FROM inbox_prefs WHERE user_id = ?`)
+  const r = await env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions FROM inbox_prefs WHERE user_id = ?`)
     .bind(userId).first<Record<keyof Prefs, number>>();
   if (!r) return { ...DEFAULT_PREFS };
-  return { race: !!r.race, reactions: !!r.reactions, runs: !!r.runs, duels: !!r.duels };
+  return { race: !!r.race, reactions: !!r.reactions, runs: !!r.runs, duels: !!r.duels, suggestions: !!r.suggestions };
 }
 
 export async function blockedEitherWay(env: Env, a: string, b: string): Promise<boolean> {
@@ -185,7 +188,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase"
+    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest"
       || (ASK_KINDS as readonly string[]).includes(r.kind))) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
@@ -248,7 +251,7 @@ export async function remove(request: Request, env: Env, ctx: ExecutionContext, 
   return json({ ok: true }, request, env);
 }
 
-/* PUT /inbox/prefs { race?, reactions?, runs?, duels? } -> { prefs } */
+/* PUT /inbox/prefs { race?, reactions?, runs?, duels?, suggestions? } -> { prefs } */
 export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -261,10 +264,10 @@ export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext
     next[k] = body[k] as boolean;
   }
   await env.DB.prepare(
-    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, at) VALUES (?, ?, ?, ?, ?, ?)
+    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, at) VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id) DO UPDATE SET race = excluded.race, reactions = excluded.reactions,
-       runs = excluded.runs, duels = excluded.duels, at = excluded.at`,
-  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, nowIso()).run();
+       runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, at = excluded.at`,
+  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, nowIso()).run();
   return json({ prefs: next }, request, env);
 }
 

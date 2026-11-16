@@ -43,6 +43,12 @@ export const getDuel = (id) => apiFetch(`/duels/${enc(id)}`, { quiet: true });
 /* POST /duels/:id/run { log } -> the duel, with your numbers */
 export const sendDuelRun = (id, log) => apiFetch(`/duels/${enc(id)}/run`, { method: "POST", body: JSON.stringify({ log }) });
 
+/* GET /suggest -> { cap, left, friends: [{ handle, pic, open }] }
+   (release 57). An account service from before it answers 404. */
+export const getSuggest = () => apiFetch("/suggest", { quiet: true });
+/* POST /suggest { to, item } -> { ok, left } */
+export const suggestTo = (to, item) => apiFetch("/suggest", { method: "POST", body: JSON.stringify({ to, item }) });
+
 /* An account service from before release 35: it knows none of these. */
 export const notReady = (err) => !!err && err.status === 404 && err.message === "No such endpoint.";
 
@@ -52,6 +58,7 @@ export function inboxErrorText(err) {
   if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
     case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
+    case "suggest_limit": return "You have sent all 5 suggestions for today. You can send more tomorrow.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
     case "not_friend": return "You can send this only to a friend.";

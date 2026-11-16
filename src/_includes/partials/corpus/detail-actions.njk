@@ -46,6 +46,13 @@
         data-share-kind="{{ ITEM.kind }}">
         <span class="more-menu__icon">{% inlineSvg "share-2" %}</span><span class="more-menu__label">Share</span>
       </button>
+      {%- if site.accounts.enabled and ITEM.kind == "poem" %}
+      {#- Suggest to a friend (release 57): a poem, to a friend's inbox.
+          Signed in only (social/suggest.js). -#}
+      <button type="button" class="more-menu__item" id="corpus-suggest" data-signed-in-only data-suggest data-suggest-item='{"kind":"poem","id":"{{ ITEM.id }}"}'>
+        <span class="more-menu__icon">{% inlineSvg "hand-heart" %}</span><span class="more-menu__label">Suggest to a friend</span>
+      </button>
+      {%- endif %}
       {#- Favorite stays open when pressed, so the stars under it can
           follow; marks-ui.js says what each press did. -#}
       <div class="quote-marks corpus-page__marks" id="corpus-marks">

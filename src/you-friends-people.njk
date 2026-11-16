@@ -83,6 +83,10 @@
           {#- Send a phrase (release 39, F4): a friend only, above Block
               and Report. It opens the phrases in a sheet of their own. -#}
           <button type="button" class="glist__row" data-action="phrase" hidden><span class="glist__label">Send a phrase</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          {#- Suggest something (release 57, 57.4): a friend only. It opens
+              the Library, choosing for them: a press on a book sends it
+              (social/suggest.js). -#}
+          <button type="button" class="glist__row" data-action="suggest" hidden><span class="glist__label">Suggest something</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
           {#- Study partner (release 39, F9): a friend only. Asks them, or
               says yes when they asked, or ends it when they are yours. -#}
           <button type="button" class="glist__row" data-action="partner" hidden><span class="glist__label">Study partner</span></button>

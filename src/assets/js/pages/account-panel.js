@@ -747,6 +747,9 @@ mounted.add(card);
     /* Send a phrase (release 39, F4) is for a friend too. */
     const phrase = fr.more.querySelector('[data-action="phrase"]');
     if (phrase) phrase.hidden = !mutual;
+    /* Suggest something (release 57, 57.4) is for a friend too. */
+    const suggest = fr.more.querySelector('[data-action="suggest"]');
+    if (suggest) suggest.hidden = !mutual;
     /* Study partner (release 39, F9) is for a friend too. */
     const partner = fr.more.querySelector('[data-action="partner"]');
     if (partner) partner.hidden = !mutual;
@@ -818,6 +821,16 @@ mounted.add(card);
     phraseFor = moreFor;
     fr.more.close();
     if (phraseFor) phraseSheet.showModal();
+  });
+
+  /* Suggest something (release 57, 57.4): the Library opens, choosing
+     for this friend (social/suggest.js); a press on a book sends it. */
+  if (fr.more) listen(fr.more.querySelector('[data-action="suggest"]'), "click", async () => {
+    const h = moreFor;
+    fr.more.close();
+    if (!h) return;
+    const m = await import("../social/suggest.js");
+    if (!m.startChoosing(h)) frSay("This browser could not keep who you are choosing for. Use Suggest to a friend on a book's page instead.");
   });
 
   /* Study partner (release 39, F9): ask a friend, say yes to one who

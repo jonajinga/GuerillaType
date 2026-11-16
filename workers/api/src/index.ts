@@ -12,6 +12,7 @@ import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as inbox from "./social/inbox.js";
 import * as duels from "./social/duels.js";
+import * as suggest from "./social/suggest.js";
 import * as feed from "./social/feed.js";
 import * as groups from "./social/groups.js";
 import * as groupRaces from "./social/group-races.js";
@@ -148,6 +149,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (note && m === "DELETE") return inbox.remove(request, env, ctx, note.id!);
   const replyTo = match(pathname, "/inbox/:id/reply");
   if (replyTo && m === "POST") return inbox.reply(request, env, ctx, replyTo.id!);
+  // Suggest to a friend (release 57). See src/social/suggest.ts.
+  if (m === "GET" && pathname === "/suggest") return suggest.list(request, env, ctx);
+  if (m === "POST" && pathname === "/suggest") return suggest.send(request, env, ctx);
   if (m === "POST" && pathname === "/duels") return duels.start(request, env, ctx);
   const duel = match(pathname, "/duels/:id");
   if (duel && m === "GET") return duels.get(request, env, ctx, duel.id!);

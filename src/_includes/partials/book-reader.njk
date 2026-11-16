@@ -134,6 +134,12 @@
         data-share-url="{{ site.url }}{{ page.url }}"
         data-share-image="{{ site.url }}{% if book.kind == "speech" or book.kind == "play" %}{{ site.ogImage }}{% else %}/og/{% if book.kind == "story" %}story{% else %}book{% endif %}/{{ book.slug }}.png{% endif %}"
         data-share-kind="book"><span class="glist__icon">{% inlineSvg "share-2" %}</span><span class="glist__label">Share</span></button></li>
+      {%- if site.accounts.enabled and page.url.indexOf("/library/") == 0 %}
+      {#- Suggest to a friend (release 57): a book of the library, to a
+          friend's inbox. Signed in only; social/suggest.js closes these
+          details before its sheet opens. -#}
+      <li data-signed-in-only><button type="button" class="glist__row" id="book-suggest" data-suggest data-suggest-item='{"kind":"book","id":"{{ book.slug }}"}' data-suggest-name="{{ book.title }}"><span class="glist__icon">{% inlineSvg "hand-heart" %}</span><span class="glist__label">Suggest to a friend</span></button></li>
+      {%- endif %}
       <li><button type="button" class="glist__row glist__row--danger" id="book-reset"><span class="glist__icon">{% inlineSvg "eraser" %}</span><span class="glist__label">Reset progress</span></button></li>
     </ul>
   </div>

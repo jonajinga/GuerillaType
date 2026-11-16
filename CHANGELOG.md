@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 57: Suggest to a friend (2026-11-16)
+
+Built, not yet live; with accounts only. Needs migration 0026 and the Worker deployed. The owner took every recommendation of the board for releases 57 to 62 on 15 November 2026 (plans/boards.md, "Releases 57 and 58").
+
+- Suggest to a friend: one of the site's books (a book's details), poems (its More), quotes (its More in the reader), shelves (a shelf's Filters), themes (Settings, Look, the theme in use) or tests (the test's More, for a timed or a words test of a 1,000-word list). Signed in only. A sheet lists your friends; one who has not turned on Suggestions from friends is greyed, Not taking suggestions. Choose a friend, then Send; the sheet closes and the page says Sent to them. Under Send, how many of today's five are left.
+- Suggest something, behind a friend's three dots on People, opens the Library choosing for them: a bar says so, and a press on a book sends it. Who it is for is kept in the tab only, never in the address.
+- A suggestion is a new inbox notice that holds the item's kind and the site's own id for it, or a test's mode, length and word list, and nothing else. The Inbox page names it by the site's own title and shows nothing it cannot find; Open goes to it, and a theme has Use it.
+- Suggestions from friends, a new switch on the Inbox page, off until turned on; shown only once the account service knows it. Five suggestions a day from one account, counted on the server, each also one of the day's 20 sends. Block applies; the notice goes after 30 days.
+- With an account service from before release 57, the sheet says suggestions are not ready, and the Inbox page shows no switch for them.
+- The privacy page and the guide say what a suggestion keeps and where Suggest is.
+
 ## Release 43: Pinned (2026-11-15)
 
 Built, not yet live. The owner's answers on the board for releases 42 to 45 (15 November 2026): Recent on for everyone, after the pins, with a dashed edge; Pin in the test's More menu.

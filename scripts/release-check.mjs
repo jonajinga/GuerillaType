@@ -118,7 +118,7 @@ const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8")
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
-const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race"];
+const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap"];
 /* Run against both builds, and with accounts on in the accounts lane, since
    that half starts the Worker on PORT_API too (release 41b's you-picture). */
 const LANE_BOTH = ["you-picture"];

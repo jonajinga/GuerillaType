@@ -28,6 +28,7 @@ export async function clearAll(): Promise<void> {
     env.DB.prepare("DELETE FROM duels"),
     env.DB.prepare("DELETE FROM inbox_prefs"),
     env.DB.prepare("DELETE FROM send_budget"),
+    env.DB.prepare("DELETE FROM suggest_budget"),
     env.DB.prepare("DELETE FROM rating_public"),
     env.DB.prepare("DELETE FROM ratings"),
     env.DB.prepare("DELETE FROM rating_texts"),

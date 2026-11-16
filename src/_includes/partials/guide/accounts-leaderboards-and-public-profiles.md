@@ -28,6 +28,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Books together.** You → Books together. Start a book together, choose a book you have typed in, then a friend; when they join, each of you sees the other's chapter there and on the book's page. Up to 5 at a time.
 
+**Suggestions.** Suggest to a friend sends a friend one of the site's books, quotes, poems, shelves, themes or tests: it is in a book's details, the More of a poem, of a quote in the reader and of a test, a shelf's Filters, and Settings, under Look. Behind a friend's three dots under You → Friends → People, Suggest something opens the Library, and a press on a book sends it to them. A friend gets suggestions only after turning on Suggestions from friends on the Inbox page. You can send five a day.
+
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>

@@ -17,9 +17,18 @@
    A group race (release 41e) leaves one notice, which says how the race
    stands now: open until when, your place so far, or ended. Type it
    opens the race while it is open and untyped; Open goes to Group race
-   after that. */
+   after that.
+
+   A suggestion (release 57) holds a kind and the site's own id for one
+   of its things (social/suggest-item.js). The page names it by the
+   site's own title, read from the site's lists when such a notice is
+   there, and shows nothing it cannot find: "something this site no
+   longer has", with Delete only. Open goes to it; a theme has Use it,
+   which puts the theme on, as choosing it in Settings does. The switch
+   for it shows only once the account service has answered with it. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
+import { itemHref, testName } from "../social/suggest-item.js";
 import { PHRASES } from "../social/phrases.js";
 import { setNoticeCount } from "../social/notice-dot.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -51,6 +60,47 @@ let lib = null;
 const loadTitles = () => (lib ||= fetch("/data/library-list.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)
   .then((j) => new Map(((j && j.books) || []).map((b) => [b[0], b[1]]))));
 
+/* The names of what friends suggest (release 57), each from the list the
+   site's own pages read, fetched only when a suggestion needs it:
+   { books, quotes (id -> author), poems, shelves, themes }, each a Map. */
+const fetchJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const NAMES = {
+  books: () => loadTitles(),
+  quotes: () => fetchJson("/data/quotes-list.json").then((j) => {
+    const authors = (j && j.authors) || [];
+    return new Map(((j && j.rows) || []).map((q) => [q[0], (authors[q[2]] && authors[q[2]][0]) || ""]));
+  }),
+  poems: () => fetchJson("/data/poetry.json").then((j) => new Map((Array.isArray(j) ? j : []).map((p) => [p.id, p.title]))),
+  themes: () => fetchJson("/data/themes.json").then((j) => new Map((Array.isArray(j) ? j : []).map((t) => [t.id, t.name]))),
+  shelves: async () => {
+    try { return new Map(JSON.parse(document.getElementById("inbox-shelves").textContent)); } catch { return new Map(); }
+  },
+};
+const LIST_OF = { book: "books", quote: "quotes", poem: "poems", theme: "themes", shelf: "shelves" };
+async function loadNames(notices) {
+  const want = new Set(notices.filter((n) => n.kind === "suggest" && n.data).map((n) => LIST_OF[n.data.kind]).filter(Boolean));
+  const out = {};
+  await Promise.all([...want].map(async (k) => { out[k] = await NAMES[k](); }));
+  return out;
+}
+
+/* A suggestion in words: [line, the part in italics or ""], or null for
+   a thing the site cannot find. `names` is loadNames' answer. */
+export function suggestion(n, names = {}) {
+  const who = n.from || "Someone";
+  const d = n.data || {};
+  const get = (k) => (names[LIST_OF[d.kind]] && names[LIST_OF[d.kind]].get(d.id)) || "";
+  switch (d.kind) {
+    case "book": { const t = get(); return t ? [`${who} suggests ${t}.`, t] : null; }
+    case "quote": { if (!names.quotes || !names.quotes.has(d.id)) return null; const a = get(); return [a ? `${who} suggests a quote by ${a}.` : `${who} suggests a quote.`, ""]; }
+    case "poem": { const t = get(); return t ? [`${who} suggests the poem “${t}”.`, ""] : null; }
+    case "shelf": { const t = get(); return t ? [`${who} suggests the shelf ${t}.`, ""] : null; }
+    case "theme": { const t = get(); return t ? [`${who} suggests the theme ${t}.`, ""] : null; }
+    case "test": { const t = testName(d); return t ? [`${who} suggests a test: ${t}.`, ""] : null; }
+    default: return null;
+  }
+}
+
 /* Where each ask is answered (15 November 2026): the notice points there. */
 export const ASK_PAGES = {
   group_invite: { href: "/groups/", aria: "Open Groups, to join or decline" },
@@ -60,7 +110,7 @@ export const ASK_PAGES = {
 
 /* What a notice says: [line, sub]. The sub ends with the day. `titles`
    maps a library book's id to its title. */
-export function noticeText(n, titles) {
+export function noticeText(n, titles, names) {
   const who = n.from || "Someone";
   const d = n.data || {};
   const day = dayText(n.at);
@@ -101,6 +151,10 @@ export function noticeText(n, titles) {
         : n.typed ? `You typed it: ${placeText(n.place, n.of)} so far.`
         : `Open until ${untilText(n.endsAt)}`;
       return [`${n.from ? `${n.from} started` : "Someone started"} a race in ${d.name || "your group"}.`, sub(state, day)];
+    }
+    case "suggest": {
+      const s = suggestion(n, names);
+      return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
     default:
       return ["", day];
@@ -160,12 +214,13 @@ export function mountInbox() {
     li.dataset.kind = n.kind;
     li.dataset.id = n.id;
     if (!n.seen) li.dataset.new = "";
-    const [line, subText] = noticeText(n, titles);
+    const [line, subText] = noticeText(n, titles, names);
+    const sug = n.kind === "suggest" ? suggestion(n, names) : null;
     const what = document.createElement("span");
     what.className = "glist__label";
     const main = document.createElement("span");
     main.className = "inbox__line";
-    const title = n.kind === "book_ask" && titles && titles.get(n.data && n.data.book);
+    const title = (n.kind === "book_ask" && titles && titles.get(n.data && n.data.book)) || (sug && sug[1]);
     if (title) {
       /* A book's title in italics, as everywhere on the site. */
       const i = document.createElement("i");
@@ -193,6 +248,26 @@ export function mountInbox() {
       li.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
     } else if (ASK_PAGES[n.kind]) {
       li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
+    } else if (sug && n.data.kind === "theme") {
+      /* A theme has no page: Use it puts it on, as Settings does. */
+      li.append(action("Use it", "theme", {
+        onClick: async (ev) => {
+          const b = ev.currentTarget;
+          b.disabled = true;
+          const name = names.themes && names.themes.get(n.data.id);
+          try {
+            const m = await import("../util/theme-choose.js");
+            const r = await m.chooseTheme(n.data.id);
+            say(r === "failed" ? "That theme did not load. Check your connection and try again." : `Your theme is now ${name}. Settings, under Look, changes it.`);
+          } catch {
+            say("That theme did not load. Check your connection and try again.");
+          } finally {
+            b.disabled = false;
+          }
+        },
+      }));
+    } else if (sug && itemHref(n.data)) {
+      li.append(action("Open", "open", { href: itemHref(n.data) }));
     } else if (n.canReply) {
       li.append(action("React", "react", {
         onClick: () => {
@@ -230,6 +305,10 @@ export function mountInbox() {
   }
 
   function paintPrefs(prefs) {
+    /* A switch the account service does not know yet stays hidden. */
+    for (const li of switches.querySelectorAll("[data-inbox-pref-row]")) {
+      li.hidden = !(prefs && Object.prototype.hasOwnProperty.call(prefs, li.dataset.inboxPrefRow));
+    }
     for (const input of switches.querySelectorAll("[data-inbox-pref]")) {
       const k = input.dataset.inboxPref;
       input.checked = !!(prefs && prefs[k]);
@@ -257,6 +336,7 @@ export function mountInbox() {
   }
 
   let titles = null;
+  let names = {};
   let seq = 0;
   async function load(session) {
     const mine = ++seq;
@@ -281,6 +361,10 @@ export function mountInbox() {
     const notices = Array.isArray(box && box.notices) ? box.notices : [];
     if (notices.some((n) => n.kind === "book_ask")) {
       titles = await loadTitles();
+      if (mine !== seq) return;
+    }
+    if (notices.some((n) => n.kind === "suggest")) {
+      names = await loadNames(notices);
       if (mine !== seq) return;
     }
     for (const n of notices) list.append(row(n));

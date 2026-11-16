@@ -128,6 +128,10 @@ export async function runSweep(env: Env): Promise<void> {
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
   await env.DB.prepare(`DELETE FROM send_budget WHERE day < ?`)
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
+  /* A day's count of suggestions (release 57), after two days, as the
+     sends'. */
+  await env.DB.prepare(`DELETE FROM suggest_budget WHERE day < ?`)
+    .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
 
   /* The friends feed and friend groups (release 39): an event 14 days
      after it was made (F3), a week's time two weeks after its week

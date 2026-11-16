@@ -269,6 +269,15 @@ function itemMore(kind, item) {
     import("../lb/quote-board.js").then((m) => m.revealWhenAnswered(board, item.id)).catch(() => {});
     rows.push(board);
   }
+  /* Suggest to a friend (release 57), for a quote, in a build with
+     accounts: signed in only (social/suggest.js; main.js opens it). */
+  if (kind === "quote" && /^[a-z0-9][a-z0-9-]{0,119}$/.test(String(item.id || "")) && document.querySelector('meta[name="gt-api"]')) {
+    const suggest = menuRow("button", "hand-heart", "Suggest to a friend", "reader__suggest");
+    suggest.setAttribute("data-signed-in-only", "");
+    suggest.setAttribute("data-suggest", "");
+    suggest.dataset.suggestItem = JSON.stringify({ kind: "quote", id: item.id });
+    rows.push(suggest);
+  }
   return rows;
 }
 
