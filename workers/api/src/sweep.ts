@@ -7,6 +7,7 @@ import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses } from "./totals/routes.js";
 import { sweepRuns } from "./lb/improved.js";
+import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -39,6 +40,10 @@ import type { Env } from "./env.js";
      owner's alert counts after a week (messages/routes.ts);
    - Most improved's runs (release 54), once their week is older than
      the four weeks before this one (lb/improved.ts);
+   - a week's places on the weekly leagues' boards, once the week after
+     it has ended, and the record that a week was placed, after eight
+     weeks (lb/leagues.ts), which also moves and places the leagues in
+     the first run of each UTC week;
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -169,6 +174,18 @@ export async function runSweep(env: Env): Promise<void> {
      four weeks before this one, when no board can use it. */
   const runsAt = Date.now();
   await inRounds(() => sweepRuns(env, runsAt, BATCH));
+  /* Weekly leagues (release 55): in the first sweep of each UTC week,
+     last week's moves and this week's boards, while last week's runs
+     are still kept above; every hour, old places. The week is claimed
+     as the placing starts, so a failure after that waits a week and
+     the boards that stand are kept. A failure must not stop what
+     follows. */
+  try {
+    await placeLeagues(env, runsAt);
+    await sweepLeagues(env, runsAt);
+  } catch (e) {
+    console.error("[guerillatype-api] the weekly leagues' placing failed", e);
+  }
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

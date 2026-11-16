@@ -9,6 +9,7 @@ import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
+import * as leagues from "./lb/leagues.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as inbox from "./social/inbox.js";
@@ -117,6 +118,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/lb/mine") return lb.mine(request, env, ctx);
   // Most improved (release 54). See src/lb/improved.ts.
   if (m === "GET" && pathname === "/lb/improved") return improved.board(request, env, ctx);
+  // Weekly leagues (release 55). See src/lb/leagues.ts.
+  if (m === "GET" && pathname === "/leagues") return leagues.get(request, env, ctx);
+  if (m === "PUT" && pathname === "/leagues") return leagues.put(request, env, ctx);
   // The rating, seasons and tiers (release 37). See src/lb/rating.ts.
   if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
   if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
