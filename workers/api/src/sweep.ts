@@ -5,7 +5,7 @@ import { RECORD_FROM_HOUR, recordPlaces, sweepPlaceDays } from "./lb/history.js"
 import { FEED_TTL_DAYS } from "./social/feed.js";
 import { weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
-import { sweepMisses } from "./totals/routes.js";
+import { sweepMisses, sweepTicker } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
 import { sweepRuns } from "./lb/improved.js";
@@ -42,6 +42,8 @@ import type { Env } from "./env.js";
    - a rival's weekly speeds, five weeks after the week began, and the
      record that a week's pairing ran, after eight (social/rival.ts),
      which also pairs rivals in the first run of each UTC week;
+   - the ticker's events (release 72), 16 minutes after their minute
+     (totals/routes.ts, which also deletes them with each new event);
    - Most improved's runs (release 54), once their week is older than
      the four weeks before this one (lb/improved.ts);
    - the daily record of leaderboard places, a year after its day
@@ -170,6 +172,9 @@ export async function runSweep(env: Env): Promise<void> {
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);
+  /* A quiet ticker (release 72): a minute's event after 16 minutes; the
+     next event deletes them too, so this only clears a quiet hour. */
+  await sweepTicker(env);
   /* Totals from synced profiles and People like you (release 61): the
      day's answer, worked out at the first sweep of the UTC day. A
      failure here must not stop the deletions below it; the next hour

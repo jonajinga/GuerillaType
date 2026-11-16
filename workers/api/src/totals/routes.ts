@@ -4,6 +4,7 @@ import type { Env } from "../env.js";
 import { recordRows, summarize, textSpeed, typicalOf, isTextKey, pbCount } from "../../../../src/assets/js/engine/site-totals.js";
 import { missedWordOf, everyoneOf, drillDays, shiftDay, isLang } from "../../../../src/assets/js/engine/missed-words.js";
 import { siteLists, blocked } from "./lists.js";
+import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from "../../../../src/assets/js/engine/ticker.js";
 
 /* Site totals (release 19; src/assets/js/engine/site-totals.js says what
    is counted and why). The routes:
@@ -35,14 +36,26 @@ import { siteLists, blocked } from "./lists.js";
                      null.
                      Cached for five minutes.
 
+   POST /totals/event
+                     a quiet ticker (release 72): one anonymous event,
+                     a library book read to its end or a lesson stage
+                     passed, sent like the record above. A finished run
+                     whose record says it set a personal best is the
+                     third kind, and needs no event of its own.
+   GET /totals/ticker
+                     the events 5 to 15 minutes old, newest first,
+                     { events: [{ kind, book? }] }, no time and nothing
+                     else, and none on a day of fewer than ten finished
+                     runs. Cached for a minute.
+
    A finished timed or word test may also name the one word of the
    site's list it mistyped most (release 53); the word is counted per
    UTC day and language (word_misses) only when it is in that language's
    list and the word filter lets it through (./lists.ts). The days are
    kept for 15 days (sweep.ts), long enough for last week's drill.
 
-   The tables are made on first use as well as by migrations 0011, 0024
-   and 0025, so the counters start without a manual step. */
+   The tables are made on first use as well as by migrations 0011, 0024,
+   0025 and 0044, so the counters start without a manual step. */
 
 const CREATE = `CREATE TABLE IF NOT EXISTS site_totals (
   day TEXT NOT NULL,
@@ -63,10 +76,19 @@ const CREATE_MISSES = `CREATE TABLE IF NOT EXISTS word_misses (
   n    INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (lang, day, word)
 ) WITHOUT ROWID`;
+/* A quiet ticker (release 72; engine/ticker.js): one row a minute and
+   kind, a book's slug for a book, and nothing else. A row older than
+   KEEP_MIN minutes is deleted with the next write and by the sweep. */
+const CREATE_TICKER = `CREATE TABLE IF NOT EXISTS ticker (
+  m    INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  book TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (m, kind)
+) WITHOUT ROWID`;
 let made = false;
 async function ensureTable(env: Env): Promise<void> {
   if (made) return;
-  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(CREATE_SPEEDS), env.DB.prepare(CREATE_MISSES)]);
+  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(CREATE_SPEEDS), env.DB.prepare(CREATE_MISSES), env.DB.prepare(CREATE_TICKER)]);
   made = true;
 }
 /* How long the misses of a day are kept (sweep.ts). */
@@ -100,8 +122,70 @@ export async function record(request: Request, env: Env): Promise<Response> {
   if (miss) {
     writes.push(env.DB.prepare(`INSERT INTO word_misses (day, lang, word, n) VALUES (?, ?, ?, 1) ON CONFLICT (lang, day, word) DO UPDATE SET n = n + 1`).bind(day, miss[0], miss[1]));
   }
+  /* A personal best is also the ticker's (release 72): the flag alone,
+     at this minute. */
+  if (rows.some(([k]) => k === "pb")) writes.push(...tickerWrites(env, "pb", ""));
   await env.DB.batch(writes);
   return json({ ok: true }, request, env);
+}
+
+/* The ticker's row for an event at this minute, and the deletion of rows
+   too old to show. */
+function tickerWrites(env: Env, kind: string, book: string): D1PreparedStatement[] {
+  const now = minuteOf(Date.now());
+  return [
+    env.DB.prepare(`INSERT INTO ticker (m, kind, book) VALUES (?, ?, ?) ON CONFLICT (m, kind) DO UPDATE SET book = excluded.book`).bind(now, kind, book),
+    env.DB.prepare(`DELETE FROM ticker WHERE m < ?`).bind(now - KEEP_MIN),
+  ];
+}
+
+/* A quiet ticker (release 72): one event, checked as the record is, by
+   origin and the same rate limit, and read without a cookie. */
+export async function tickerEvent(request: Request, env: Env): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  if (env.TOTALS_LIMIT) {
+    const { success } = await env.TOTALS_LIMIT.limit({ key: "ip:" + clientKey(request.headers.get("CF-Connecting-IP")) });
+    if (!success) throw new HttpError(429, "rate_limited", "Too many requests. Try again shortly.");
+  }
+  const body = await readBodyCapped(request, 256, "The event is too large.");
+  let rec: unknown = null;
+  try { rec = JSON.parse(new TextDecoder().decode(body)); } catch { rec = null; }
+  const ev = eventRow(rec) as { kind: string; book: string } | null;
+  if (!ev) throw new HttpError(400, "bad_event", "That is not an event this site sends.");
+  await ensureTable(env);
+  await env.DB.batch(tickerWrites(env, ev.kind, ev.book));
+  return json({ ok: true }, request, env);
+}
+
+/* The ticker's events, the same for everyone; nothing of the request is
+   kept. */
+export async function ticker(request: Request, env: Env): Promise<Response> {
+  const now = minuteOf(Date.now());
+  type Row = { m: number; kind: string; book: string };
+  let rows: Row[] = [];
+  let runs = 0;
+  try {
+    const t = await env.DB.prepare(`SELECT m, kind, book FROM ticker WHERE m <= ? AND m >= ? ORDER BY m DESC LIMIT 20`).bind(now - LATE_MIN, now - SHOWN_MIN).all<Row>();
+    rows = t.results || [];
+    if (rows.length) {
+      const d = await env.DB.prepare(`SELECT n FROM site_totals WHERE day = ? AND k = 'run:done'`).bind(utcDay(Date.now())).first<{ n: number }>();
+      runs = Number(d?.n) || 0;
+    }
+  } catch (e) {
+    /* No table yet: nothing to say. */
+    if (!noTable(e)) throw e;
+  }
+  const answer = tickerAnswer as unknown as (rows: Row[], nowMin: number, runsToday: number) => { events: Array<{ kind: string; book?: string }> };
+  return json(answer(rows, now, runs), request, env, { headers: { "Cache-Control": "public, max-age=60" } });
+}
+
+/* The ticker's rows too old to show (sweep.ts). */
+export async function sweepTicker(env: Env): Promise<void> {
+  try {
+    await env.DB.prepare(`DELETE FROM ticker WHERE m < ?`).bind(minuteOf(Date.now()) - KEEP_MIN).run();
+  } catch (e) {
+    if (!noTable(e)) throw e;
+  }
 }
 
 export async function read(request: Request, env: Env): Promise<Response> {
