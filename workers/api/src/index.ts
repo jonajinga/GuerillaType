@@ -19,6 +19,7 @@ import * as suggest from "./social/suggest.js";
 import * as feed from "./social/feed.js";
 import * as groups from "./social/groups.js";
 import * as groupRaces from "./social/group-races.js";
+import * as groupReadings from "./social/group-readings.js";
 import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
 import * as shared from "./social/shared.js";
@@ -212,6 +213,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/groups/races") return groupRaces.list(request, env, ctx);
   const groupRace = match(pathname, "/groups/:id/race");
   if (groupRace && m === "POST") return groupRaces.start(request, env, ctx, groupRace.id!);
+  // Group reading schedules (release 66). See src/social/group-readings.ts.
+  if (m === "GET" && pathname === "/groups/readings") return groupReadings.list(request, env, ctx);
+  if (m === "PUT" && pathname === "/groups/reading/progress") return groupReadings.putProgress(request, env, ctx);
+  const groupReading = match(pathname, "/groups/:id/reading");
+  if (groupReading && m === "POST") return groupReadings.start(request, env, ctx, groupReading.id!);
+  if (groupReading && m === "DELETE") return groupReadings.stop(request, env, ctx, groupReading.id!);
   const race = match(pathname, "/group-races/:id");
   if (race && m === "GET") return groupRaces.get(request, env, ctx, race.id!);
   const raceRun = match(pathname, "/group-races/:id/run");

@@ -72,7 +72,9 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    built (16 November 2026) before 54 and 55, which need an account and
    release 37's tiers. A number here may be missing until its own commit
    adds its entry and takes it off this list. 55 took itself off with its
-   entry (16 November 2026), and none is waiting now. */
+   entry (16 November 2026), and none is waiting now. 70 is held
+   for later (16 November 2026); it goes on this list once a higher
+   release reaches main. */
 const WAITING = [];
 
 /* Words of the machinery and of the work behind it. An entry says what a

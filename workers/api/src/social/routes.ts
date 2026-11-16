@@ -140,6 +140,14 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
     env.DB.prepare(`DELETE FROM group_race_runs WHERE user_id = ? AND race_id IN
       (SELECT r.id FROM group_races r JOIN friend_groups g ON g.id = r.group_id WHERE g.owner_id = ?)`)
       .bind(user.id, target),
+    /* Group reading schedules (release 66): a place in a reading goes
+       with the place in the group. */
+    env.DB.prepare(`DELETE FROM group_reading_progress WHERE user_id = ? AND reading_id IN
+      (SELECT r.id FROM group_readings r JOIN friend_groups g ON g.id = r.group_id WHERE g.owner_id = ?)`)
+      .bind(target, user.id),
+    env.DB.prepare(`DELETE FROM group_reading_progress WHERE user_id = ? AND reading_id IN
+      (SELECT r.id FROM group_readings r JOIN friend_groups g ON g.id = r.group_id WHERE g.owner_id = ?)`)
+      .bind(user.id, target),
     /* Study partners and books together (release 39, F9 and F10):
        every one between the two, asked or joined. */
     env.DB.prepare(`DELETE FROM study_partners WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)

@@ -1,7 +1,8 @@
 /* The friend group, feed, study partner and books together routes of
    the account API, as functions (workers/api/src/social/groups.ts,
    feed.ts, partners.ts and together.ts; release 39), and the group
-   race's (group-races.ts, release 41e).
+   race's (group-races.ts, release 41e) and reading together's
+   (group-readings.ts, release 66).
 
    Every call goes through apiFetch in net/api.js. Only pages that exist
    in builds with accounts import this, and only while somebody is
@@ -35,6 +36,16 @@ export const getRaces = () => apiFetch("/groups/races", { quiet: true });
 export const getRace = (id) => apiFetch(`/group-races/${enc(id)}`, { quiet: true });
 /* POST /group-races/:id/run { log } -> the race, with your speed */
 export const sendRaceRun = (id, log) => apiFetch(`/group-races/${enc(id)}/run`, { method: "POST", body: JSON.stringify({ log }) });
+
+/* Group reading schedules (release 66; workers/api/src/social/group-readings.ts). */
+/* GET /groups/readings -> { readings: [{ group: { id, name, mine, size }, reading, marks }] } */
+export const getReadings = () => apiFetch("/groups/readings", { quiet: true });
+/* POST /groups/:id/reading { book, chapters, starts } -> the reading: the group's maker starts one */
+export const startReading = (id, book, chapters, starts) => apiFetch(`/groups/${enc(id)}/reading`, { method: "POST", body: JSON.stringify({ book, chapters, starts }) });
+/* DELETE /groups/:id/reading -> { ok }: the maker stops it */
+export const stopReading = (id) => apiFetch(`/groups/${enc(id)}/reading`, { method: "DELETE" });
+/* PUT /groups/reading/progress { book, ch, done } -> { ok, kept } */
+export const putReadingProgress = (book, ch, done) => apiFetch("/groups/reading/progress", { method: "PUT", body: JSON.stringify({ book, ch, done }), quiet: true });
 
 /* GET /feed -> { events, prefs } */
 export const getFeed = () => apiFetch("/feed", { quiet: true });
@@ -81,6 +92,18 @@ export function groupErrorText(err) {
     case "unauthenticated": return "You are signed out. Sign in again to use groups.";
     case "not_found": return "That group is gone.";
     default: return (err && err.message) || "Something went wrong. Try again.";
+  }
+}
+
+/* An ApiError from the reading routes (release 66), as a sentence. */
+export function readingErrorText(err) {
+  if (notReady(err)) return "Reading together is not ready yet. Try again later.";
+  switch (err && err.code) {
+    case "open": return "This group is already reading a book.";
+    case "alone": return "Reading together needs two people. Invite a friend first.";
+    case "bad_start": return "The first chapter opens this week or next. Choose again.";
+    case "not_owner": return "Only the person who made the group can do that.";
+    default: return groupErrorText(err);
   }
 }
 
