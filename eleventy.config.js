@@ -206,7 +206,8 @@ const CSS_ORDER = [
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
-  /* /totals/, built with accounts only (src/totals.njk). */
+  /* /totals/ and /site-book/ (release 64), built with accounts only
+     (src/totals.njk, src/site-book.njk). */
   "pages/totals.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
@@ -318,18 +319,25 @@ const PAGE_CSS_RULES = [
   [/^\/drills\/[a-z]{2}\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
+  // The site's book (release 64) shares the totals' sheet.
+  [/^\/site-book\/$/, "totals"],
   [/^\/leaderboards\/$/, "leaderboards"],
   // The Ranked runs page (src/ranked.njk) is the boards' companion.
   [/^\/ranked\/$/, "leaderboards"],
   // Most improved (release 54): the boards' head, Filters and a grouped list.
   [/^\/most-improved\/$/, "leaderboards"],
+  // The weekly hour (release 63): the boards' column, a card and a grouped list.
+  [/^\/weekly-hour\/$/, "leaderboards"],
+  // Weekly leagues (release 55): the boards' head and grouped lists.
+  [/^\/leagues\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/(you\/messages|desk)\/$/, "messages"],
   // The board (release 47): /board/, a post's page, and /board/404.html,
-  // which Pages serves for a post newer than the build.
-  [/^\/board\/(\d+\/|404\.html)?$/, "board"],
+  // which Pages serves for a post newer than the build; and the vote
+  // with fixed answers at its top (release 71), /board/vote/.
+  [/^\/board\/(\d+\/|404\.html|vote\/)?$/, "board"],
   // The roadmap (release 49): the board's posts in three groups, drawn
   // as the board's rows.
   [/^\/roadmap\/$/, "board"],

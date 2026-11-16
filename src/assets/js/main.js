@@ -466,12 +466,23 @@ const map = {
   "you-books": () => import("./pages/you-boot.js" + _v),
   /* A rival (release 60), a row on You. */
   "you-rival": () => import("./pages/you-boot.js" + _v),
+  /* Teams (release 65), under Compete, wired as the You pages are. */
+  "teams": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
   "you-inbox": () => import("./pages/you-boot.js" + _v),
   /* Groups (release 39, F7): under Compete, wired as the You pages are. */
   "groups": () => import("./pages/you-boot.js" + _v),
   /* A group race (release 41e), beside Groups. */
   "groups-race": () => import("./pages/you-boot.js" + _v),
+  /* Reading together (release 66), from each group on Groups. */
+  "groups-reading": () => import("./pages/you-boot.js" + _v),
+  /* The group league (release 67), beside Groups. */
+  "group-league": () => import("./pages/you-boot.js" + _v),
+  /* A bracket and a relay (release 68), each opened from its group on Groups. */
+  "bracket": () => import("./pages/you-boot.js" + _v),
+  "relay": () => import("./pages/you-boot.js" + _v),
+  /* A shared boss (release 69), from a group's Boss row on Groups. */
+  "groups-boss": () => import("./pages/you-boot.js" + _v),
   /* The You page's head and Your picture row, in both builds (releases
      41b and 38), and with accounts, the study partner's line. */
   "menu-you": () => Promise.all([

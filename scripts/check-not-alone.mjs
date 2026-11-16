@@ -115,7 +115,7 @@ console.log("\n## D. The card asks fresh, and takes only a count of 10 or more")
 console.log("\n## E. The rules in the code");
 {
   const boot = readFileSync(new URL("../src/assets/js/pages/practice-boot.js", import.meta.url), "utf8");
-  chk(/const pb = !stopped && !!result\._meta\.newBest;/.test(boot) && /text: whole \? siteText\(\) : null, pb \}\);/.test(boot), "the flag is the card's own New personal best, and the record is sent after the recorder decides it");
+  chk(/const pb = !stopped && !!result\._meta\.newBest;/.test(boot) && /text: whole \? siteText\(\) : null, pb, book: siteBookRun\(\) \},/.test(boot), "the flag is the card's own New personal best, and the record is sent after the recorder decides it");
   chk(/result\._pbCounted = sent && pb;/.test(boot), "the card knows whether this run's flag was sent");
   chk(/function paintNotAlone\(r\) \{\s*if \(!document\.querySelector\('meta\[name="gt-api"\]'\) \|\| !r \|\| r\.failed \|\| r\._notSaved \|\| !\(r\._meta && r\._meta\.newBest\)\) return;/.test(boot), "the card asks only after a personal best, and only with accounts");
   chk(/othersLine\(total, !!r\._pbCounted\)/.test(boot) && /paintNotAlone\(r\);/.test(boot), "the line is othersLine's, on every card");

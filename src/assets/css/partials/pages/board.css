@@ -23,6 +23,28 @@
 .board-acts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .board-acts > .btn{flex:1 1 9rem;max-width:16rem}
 .board-post > .board-line{margin:0}
+
+/* A vote with fixed answers (release 71; src/board-vote.njk): its row at
+   the top of the board, and its page: the answers as rows of 44 px with
+   a radio at the end, as on the contact page, then Vote; after voting,
+   each answer's share in words and a bar under it that only draws the
+   same number. Your own answer has a check, kept on this device. */
+.board-vote[hidden],.board-vote-page [hidden]{display:none}
+.board-vote{margin-bottom:var(--space-4)}
+.board-vote-page{display:grid;gap:var(--space-3)}
+.board-vote-page > .board-line,.board-vote__form > .board-line{margin:0}
+.board-vote__form{display:grid;gap:var(--space-3)}
+.board-vote__form fieldset{border:0;margin:0;padding:0;min-width:0}
+.board-vote__choice input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
+.board-vote__choice:has(input:checked){font-weight:var(--fw-semibold)}
+.board-vote__choice:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.glist__rows > li.board-vote__share{display:grid;gap:.4rem;padding:var(--space-3) var(--space-4);border-top:1px solid var(--sep)}
+.glist__rows > li.board-vote__share:first-child{border-top:0}
+.board-vote__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:1.5rem}
+.board-vote__top .glist__label{display:inline-flex;align-items:center;gap:.4rem}
+.board-vote__mine svg{width:1rem;height:1rem;vertical-align:middle}
+.board-vote__meter{display:block;height:6px;background:var(--rule-soft);overflow:hidden}
+.board-vote__meter > i{display:block;height:100%;background:var(--fg-0)}
 .board-post__h{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .board-post__text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:40em}
 .board-post__live{margin:0}

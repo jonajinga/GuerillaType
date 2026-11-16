@@ -259,7 +259,7 @@ const MUST = [
   /* Wikipedia (8 November 2026): looking up an article asks this site. */
   /* A background picture from an address (9 November 2026) asks that site for it. */
   ["/privacy/", "Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "off"],
-  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals, a ranked board's spread of speeds, a quote's board and today's daily board.", "on"],
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
   /* Release 41c: word lists and texts go to the account too. */
@@ -342,7 +342,9 @@ const MUST = [
   ["/privacy/", "Turning Share with friends off deletes everything you shared, and turning a kind off deletes what it shared.", "on"],
   ["/privacy/", "An item in the friends feed is deleted 14 days after it was made, or as soon as you turn off Share with friends or its kind.", "on"],
   ["/privacy/", "your friends see a personal best, a book finished or an achievement only after you turn on Share with friends", "on"],
-  ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all.", "on"],
+  /* Release 67: a group whose maker enters it in the group league is
+     seen by name, score and place. */
+  ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all, unless the person who made it enters it in the group league (see The group league).", "on"],
   ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
   ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */

@@ -1,9 +1,11 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
    its Passkeys page, /you/friends/ and its People page, /you/page/,
    /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
-   (release 60),
+   (release 60), /teams/ under Compete (release 65),
    /groups/ under Compete (release 39) and /groups/race/ beside it
-   (release 41e), and the identity header
+   (release 41e), /groups/reading/ (release 66), /group-league/ (release
+   67), /bracket/ and /relay/ (release 68), a group's boss at /group-boss/
+   (release 69), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -96,6 +98,29 @@ if (document.querySelector('[data-you-page="groups"]')) {
 /* ---- a group race (release 41e), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="groups-race"]')) {
   import("./group-race-page.js").then((m) => m.mountGroupRace()).catch((err) => console.warn("[boot] group race", err));
+}
+/* ---- reading together (release 66), from each group on Groups ---- */
+if (document.querySelector('[data-you-page="groups-reading"]')) {
+  import("./group-reading-page.js").then((m) => m.mountGroupReading()).catch((err) => console.warn("[boot] reading together", err));
+}
+/* ---- teams (release 65), under Compete ---- */
+if (document.querySelector('[data-you-page="teams"]')) {
+  import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => console.warn("[boot] teams", err));
+}
+/* ---- the group league (release 67), under Compete beside Groups ---- */
+if (document.querySelector('[data-you-page="group-league"]')) {
+  import("./group-league-page.js").then((m) => m.mountGroupLeague()).catch((err) => console.warn("[boot] group league", err));
+}
+/* ---- a bracket and a relay (release 68), from a group on Groups ---- */
+if (document.querySelector('[data-you-page="bracket"]')) {
+  import("./bracket-page.js").then((m) => m.mountBracket()).catch((err) => console.warn("[boot] bracket", err));
+}
+if (document.querySelector('[data-you-page="relay"]')) {
+  import("./relay-page.js").then((m) => m.mountRelay()).catch((err) => console.warn("[boot] relay", err));
+}
+/* ---- a shared boss (release 69), from a group's Boss row on Groups ---- */
+if (document.querySelector('[data-you-page="groups-boss"]')) {
+  import("./boss-page.js").then((m) => m.mountBoss()).catch((err) => console.warn("[boot] boss", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {

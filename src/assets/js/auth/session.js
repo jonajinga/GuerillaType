@@ -49,6 +49,9 @@ export function clearSession() {
   /* Whether the account has a rival, and the last day this browser
      told it (social/rival-row.js, release 60). */
   try { localStorage.removeItem("gt:rival"); } catch {}
+  /* The books the account's groups are reading, and its place in each
+     as the account service holds it (social/reading-send.js, release 66). */
+  try { localStorage.removeItem("gt:reading"); } catch {}
 }
 
 export const isExpired = (s) =>

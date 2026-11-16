@@ -4,6 +4,7 @@ import type { Env } from "../env.js";
 import { recordRows, summarize, textSpeed, typicalOf, isTextKey, pbCount } from "../../../../src/assets/js/engine/site-totals.js";
 import { missedWordOf, everyoneOf, drillDays, shiftDay, isLang } from "../../../../src/assets/js/engine/missed-words.js";
 import { siteLists, blocked } from "./lists.js";
+import { SITE_BOOK, seasonKey, countsOf, bookCount, progressOf } from "../../../../src/assets/js/engine/site-book.js";
 import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from "../../../../src/assets/js/engine/ticker.js";
 
 /* Site totals (release 19; src/assets/js/engine/site-totals.js says what
@@ -47,6 +48,17 @@ import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from 
                      { events: [{ kind, book? }] }, no time and nothing
                      else, and none on a day of fewer than ten finished
                      runs. Cached for a minute.
+   GET /totals/book  the site's book (release 64): { season, slug, open,
+                     typed, total, pct, chapterPct }, from the counts of
+                     the season's book alone (engine/site-book.js,
+                     progressOf), the figures null under ten runs.
+                     Cached for a minute.
+
+   A run of the site's book may name its chapter (`b`); the service adds
+   the run's correct characters to that chapter's count only when it is
+   the season's book and the open chapter (engine/site-book.js,
+   bookCount), and answers the record with { ok, book: { added, ch,
+   open, pct } }, so the results card can say what counted.
 
    A finished timed or word test may also name the one word of the
    site's list it mistyped most (release 53); the word is counted per
@@ -55,7 +67,7 @@ import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from 
    kept for 15 days (sweep.ts), long enough for last week's drill.
 
    The tables are made on first use as well as by migrations 0011, 0024,
-   0025 and 0044, so the counters start without a manual step. */
+   0025, 0036 and 0044, so the counters start without a manual step. */
 
 const CREATE = `CREATE TABLE IF NOT EXISTS site_totals (
   day TEXT NOT NULL,
@@ -76,6 +88,13 @@ const CREATE_MISSES = `CREATE TABLE IF NOT EXISTS word_misses (
   n    INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (lang, day, word)
 ) WITHOUT ROWID`;
+const CREATE_BOOK = `CREATE TABLE IF NOT EXISTS site_book (
+  season TEXT NOT NULL,
+  ch     INTEGER NOT NULL,
+  n      INTEGER NOT NULL DEFAULT 0,
+  runs   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (season, ch)
+) WITHOUT ROWID`;
 /* A quiet ticker (release 72; engine/ticker.js): one row a minute and
    kind, a book's slug for a book, and nothing else. A row older than
    KEEP_MIN minutes is deleted with the next write and by the sweep. */
@@ -88,8 +107,33 @@ const CREATE_TICKER = `CREATE TABLE IF NOT EXISTS ticker (
 let made = false;
 async function ensureTable(env: Env): Promise<void> {
   if (made) return;
-  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(CREATE_SPEEDS), env.DB.prepare(CREATE_MISSES), env.DB.prepare(CREATE_TICKER)]);
+  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(CREATE_SPEEDS), env.DB.prepare(CREATE_MISSES), env.DB.prepare(CREATE_BOOK), env.DB.prepare(CREATE_TICKER)]);
   made = true;
+}
+
+type BookRow = { ch: number; n: number; runs: number };
+type BookAnswer = { added: number; ch: number | null; open: number | null; pct: number | null };
+/* The season's rows of the site's book (release 64). */
+async function bookRows(env: Env, key: string): Promise<BookRow[]> {
+  const r = await env.DB.prepare(`SELECT ch, n, runs FROM site_book WHERE season = ?`).bind(key).all<BookRow>();
+  return r.results || [];
+}
+/* What a record adds to the site's book, and the answer about it: only
+   through bookCount, so only the season's book and its open chapter. */
+async function addToBook(env: Env, rec: Record<string, unknown>): Promise<BookAnswer> {
+  const key = seasonKey() as string | null;
+  const asked = typeof rec.b === "string" ? Number(rec.b.split(":")[1]) : null;
+  if (!SITE_BOOK || !key) return { added: 0, ch: asked, open: null, pct: null };
+  const rows = await bookRows(env, key);
+  const counts = countsOf(rows) as number[];
+  const add = bookCount(rec, counts) as { ch: number; add: number } | null;
+  if (add) {
+    await env.DB.prepare(`INSERT INTO site_book (season, ch, n, runs) VALUES (?, ?, ?, 1) ON CONFLICT (season, ch) DO UPDATE SET n = n + excluded.n, runs = runs + 1`).bind(key, add.ch, add.add).run();
+    const row = rows.find((r) => Number(r.ch) === add.ch);
+    if (row) { row.n = Number(row.n) + add.add; row.runs = Number(row.runs) + 1; } else rows.push({ ch: add.ch, n: add.add, runs: 1 });
+  }
+  const p = progressOf(rows) as { open: number | null; pct: number | null };
+  return { added: add ? add.add : 0, ch: asked, open: p.open, pct: p.pct };
 }
 /* How long the misses of a day are kept (sweep.ts). */
 export const MISSES_KEEP_DAYS = 15;
@@ -126,7 +170,27 @@ export async function record(request: Request, env: Env): Promise<Response> {
      at this minute. */
   if (rows.some(([k]) => k === "pb")) writes.push(...tickerWrites(env, "pb", ""));
   await env.DB.batch(writes);
+  /* The site's book (release 64): after the counters, so a record the
+     book does not take still counts on the site totals. */
+  const r = rec as Record<string, unknown>;
+  if (typeof r.b === "string") return json({ ok: true, book: await addToBook(env, r) }, request, env);
   return json({ ok: true }, request, env);
+}
+
+/* The site's book (release 64): the season's progress, computed from
+   its rows. Public and the same for everyone; nothing of the request is
+   kept. */
+export async function book(request: Request, env: Env): Promise<Response> {
+  const key = seasonKey() as string | null;
+  if (!key) throw new HttpError(404, "no_book", "There is no book this season.");
+  let rows: BookRow[] = [];
+  try {
+    rows = await bookRows(env, key);
+  } catch (e) {
+    /* No table yet: nothing has been counted. */
+    if (!noTable(e)) throw e;
+  }
+  return json(progressOf(rows), request, env, { headers: { "Cache-Control": "public, max-age=60" } });
 }
 
 /* The ticker's row for an event at this minute, and the deletion of rows

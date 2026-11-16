@@ -8,6 +8,7 @@
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
@@ -389,6 +390,10 @@ import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTest
 /* Suggest to a friend in the test's More (release 57): the test as an
    item a friend's inbox can hold (social/suggest-item.js). */
 import { cleanItem as cleanSuggestItem } from "../social/suggest-item.js";
+
+/* Each results card by its run, for the site's book's line (release 64,
+   paintSiteBook). */
+const cardOfRun = new WeakMap();
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -1004,10 +1009,13 @@ let activeChallenge = null;
 /* A duel (release 35, /practice/?duel=<id>) is driven the same way by
    pages/duel-run.js: the account service's text, the default settings,
    and its own block on the results card. So is a group race (release
-   41e, /practice/?grouprace=<id>), by the same module. */
+   41e, /practice/?grouprace=<id>), by the same module, and a bracket's
+   duel and a relay's part (release 68, ?bracket=<id> and ?relay=<id>). */
 const duelParam = params.get("duel");
 const groupRaceParam = duelParam ? null : params.get("grouprace");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : null);
+const bracketParam = duelParam || groupRaceParam ? null : params.get("bracket");
+const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.get("relay");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1016,6 +1024,8 @@ async function loadRanked() {
   try {
     if (duelParam) ranked = (await import("./duel-run.js")).createDuelRun({ id: duelParam, stage, hintEl });
     else if (groupRaceParam) ranked = (await import("./duel-run.js")).createGroupRaceRun({ id: groupRaceParam, stage, hintEl });
+    else if (bracketParam) ranked = (await import("./duel-run.js")).createBracketRun({ id: bracketParam, stage, hintEl });
+    else if (relayParam) ranked = (await import("./duel-run.js")).createRelayRun({ id: relayParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -1475,6 +1485,31 @@ async function dailyTextNow(v) {
   }
 }
 
+/* The weekly hour's text (release 63; engine/hour.js, lb/hour.js) for
+   the address's ?hour=1: while the hour is open, the account service
+   gives its seed to anyone, and the text is built here from it, the very
+   words of the hour's ranked run. Asked once a page; null outside the
+   hour, in a build without accounts, or with no answer, and the run is
+   then an ordinary timed test. */
+let hourTextAsked = null;
+function hourTextNow() {
+  if (!hourTextAsked) {
+    hourTextAsked = (async () => {
+      if (!document.querySelector('meta[name="gt-api"]')) return null;
+      try {
+        const [lb, rk] = await Promise.all([import("../net/lb-api.js"), import("../engine/ranked.js")]);
+        const d = await lb.getHour();
+        return d && d.state === "open" && rk.isSeed(d.seed) ? rk.rankedText("hour", d.seed) : null;
+      } catch (err) {
+        console.warn("[hour]", err);
+        return null;
+      }
+    })();
+  }
+  return hourTextAsked;
+}
+const HOUR_LABEL = "Weekly hour text";
+
 async function buildText() {
   /* Which text this run types, for coming back to the spot where it
      stops (engine/resume-spot.js). Set below for a book page or
@@ -1521,6 +1556,8 @@ async function buildText() {
   /* The daily text (release 59), set below when the address asks for it. */
   state._dailyText = null;
   state._dailyLabel = null;
+  /* The weekly hour's text, unranked (release 63), set below likewise. */
+  state._hourText = false;
   /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
      with the run; set below for the two tests that use them. */
   state._extras = "";
@@ -1579,6 +1616,22 @@ async function buildText() {
       state._mods = [];
       state.words = daily.text.split(" ").length;
       return daily.text;
+    }
+  }
+
+  /* The weekly hour's text, unranked (release 63): the 60 seconds of
+     text everyone types this hour, from /practice/?mode=time&duration=60&hour=1,
+     under the person's own settings. It is ranked only from the Weekly
+     hour page, signed in; here it sets no personal best, since everyone
+     types the same words all hour, and a choice in the test bar drops it
+     with the address. Outside the hour it is an ordinary timed test. */
+  if (params.get("hour") === "1" && state.mode === "time" && !challengeId) {
+    const text = await hourTextNow();
+    if (text) {
+      state._hourText = true;
+      state._mods = [];
+      state.duration = 60;
+      return text;
     }
   }
 
@@ -2139,6 +2192,9 @@ async function buildText() {
     const book = state._book;
     if (state._continue) { state._continue = false; continueBook(book); }
     const chIx = (state.bookCh != null && book.chapters[state.bookCh]) ? state.bookCh : 0;
+    /* The chapter on screen, for the site's book (release 64; siteBookRun
+       below). */
+    state._bookChIx = chIx;
     // A library book arrives a part at a time: fetch the part that holds
     // this chapter if it is not here yet (the next chapter, say).
     if (book.chapters[chIx] && !Array.isArray(book.chapters[chIx].paragraphs)) {
@@ -3742,7 +3798,9 @@ function handleFinish(result) {
      day's count (release 52); a finished timed or word test on one of
      the site's frequency lists names the one word of the list it
      mistyped most, for the words everyone misses (release 53,
-     runMissed below). Sent here, once the recorder has said
+     runMissed below); a run of the site's book names its chapter, and
+     the service's answer gives the card its line (release 64,
+     siteBookRun and paintSiteBook below). Sent here, once the recorder has said
      whether it was a best; `_pbCounted` tells the card the flag went. */
   result._pbCounted = false;
   if (!result.suspect) {
@@ -3750,7 +3808,8 @@ function handleFinish(result) {
     const pb = !stopped && !!result._meta.newBest;
     const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
       chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
-      text: whole ? siteText() : null, pb });
+      text: whole ? siteText() : null, pb, book: siteBookRun() },
+    { onBook: (answer) => { result._siteBook = answer; paintSiteBook(result); } });
     result._pbCounted = sent && pb;
   }
   /* The run's id, for the tag chips on its card (marks-ui.js): a tag is
@@ -4480,6 +4539,7 @@ function captionParts() {
   /* The daily text as an ordinary run (release 59): its name, so it is
      not taken for a word test of the person's own. */
   if (state._dailyText) return [["tt-attribution__cite", esc(state._dailyLabel || "Daily text")]];
+  if (state._hourText) return [["tt-attribution__cite", esc(HOUR_LABEL)]];
   if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
@@ -4708,6 +4768,14 @@ function nextBookUrl() {
 function siteText() {
   const cm = state._customMeta;
   return cm && cm.kind === state.mode ? siteTextKey(cm.kind, cm.sourceId) : null;
+}
+
+/* The site's book (release 64; engine/site-book.js, runBookKey): on a
+   run of this season's book, "slug:chapter", for the record; null for
+   any other run, so no other book is ever named. */
+function siteBookRun() {
+  if (state.mode !== "book" || !state.bookSlug || !state._book) return null;
+  return runBookKey(state.bookSlug, state._bookChIx);
 }
 
 /* The word everyone misses this run adds to (release 53;
@@ -5212,7 +5280,7 @@ function renderResults(r) {
      ranked run, zen) it is not there. */
   /* The daily text (release 59) is the same for everyone already: its
      own address is the link, and a test's link would carry other words. */
-  const testOffer = state._dailyText ? null : (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
+  const testOffer = state._dailyText || state._hourText ? null : (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
   const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
   /* Send to a friend ("beat my run", release 35, R9): signed in, in a
      build with accounts, for a run of a public text. It stays hidden
@@ -5432,6 +5500,8 @@ function renderResults(r) {
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
   paintNotAlone(r);
+  cardOfRun.set(r, resultsEl._card);
+  paintSiteBook(r);
   paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
@@ -5757,6 +5827,28 @@ function paintNotAlone(r) {
     .catch(() => {});
 }
 
+/* The site's book (release 64; plans/boards.md, "Release 64"): after a
+   run of this season's book, one line under the figures saying what the
+   service counted ("Your run added 1,204 characters to the site's book.
+   It is 41% typed."), with a link to the book's page; or, for a chapter
+   that is not the open one, which chapter counts now (engine/site-book.js,
+   cardLine). Painted when both the card and the service's answer are
+   here, whichever comes last, and once. Without an answer, nothing.
+   cardOfRun (at the top) pairs a run with its card. */
+function paintSiteBook(r) {
+  const card = cardOfRun.get(r);
+  /* Not resultsEl.hidden: the card is made while the results are still
+     hidden, and a quick answer is painted then. A card no longer shown
+     is no longer resultsEl._card. */
+  if (!card || resultsEl._card !== card || !r._siteBook || r._siteBookShown) return;
+  const line = cardLine(r._siteBook);
+  if (!line) return;
+  r._siteBookShown = true;
+  const html = htmlEscape(line).replace("the site’s book", `<a href="${SITE_BOOK_PATH}">the site’s book</a>`);
+  card.metaHtml += `<p class="results__meta" id="tt-site-book">${html}</p>`;
+  layoutCard();
+}
+
 /* A quote's own board (release 37; plans/boards.md, Q1 to Q3): See the
    board in the card's More, and Submit for a run the server would take,
    third on the card when it would make the top ten and in More
@@ -5827,7 +5919,7 @@ function setupLinePlain(r) {
     return opt ? opt.textContent.trim() : id;
   };
   const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
-  const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && (ranked || plainTest());
+  const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && !state._hourText && (ranked || plainTest());
   if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote")) {
     return setupWords({
       mode: r.mode,
@@ -5841,6 +5933,7 @@ function setupLinePlain(r) {
   if (activeChallenge) what = "Challenge";
   else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
   else if (state._dailyText) what = state._dailyLabel || "Daily text";
+  else if (state._hourText) what = HOUR_LABEL;
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
   else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
@@ -5960,6 +6053,8 @@ function runContext() {
   if (activeChallenge || state._wordPractice || !plainTest()) return "practice";
   /* The daily text (release 59): one fixed text for the whole day. */
   if (state._dailyText) return "practice";
+  /* The weekly hour's text (release 63): one fixed text for the hour. */
+  if (state._hourText) return "practice";
   if (state._isRepeat) return "repeat";
   return null;
 }
@@ -6430,12 +6525,16 @@ function addressFor() {
    word list named; anything else (a lesson, a drill, a challenge, a
    book at its page, a ranked run, dictation, endurance, a text of your
    own) is the address it was opened with, which already says all of
-   it. A duel is one run between two people, and is not kept. */
+   it. A duel is one run between two people, and is not kept, nor is a
+   bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam) return null;
+  if (duelParam || bracketParam || relayParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };
+  /* The weekly hour's text (release 63): its address, which types it
+     again while the hour is open. */
+  if (state._hourText && params.has("hour")) return { url: "/practice/" + location.search, label: HOUR_LABEL };
   const special = params.get("dictation") === "1" || params.get("endurance") === "1";
   const plain = plainTest() && !special;
   /* The practice page's address, from the home page too, so a test
@@ -7263,7 +7362,7 @@ async function boot() {
        until a run begins (engine/first-key.js). A lesson's own text
        never begins with one (scripts/check-first-key.mjs). A text typed
        as itself starts after its opening slashes (dropLeadSlashes). */
-    if (!ranked && !state._dailyText && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
+    if (!ranked && !state._dailyText && !state._hourText && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
     else target = dropLeadSlashes(target);
     /* The early script's text (a quote, a book page, a lesson's set
        text, a poem) is this run's when it is the very same text: the
