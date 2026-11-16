@@ -1,0 +1,13 @@
+{
+  "opens": "How the board works",
+  "page": "/board/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 3, "screens": 0.7, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 3, "screens": 0.7, "depth": 1, "layers": 1 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 3, "screens": 0.7, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 3, "screens": 0.7, "depth": 1, "layers": 1 }
+  }
+}

@@ -616,3 +616,7 @@ Under the owner's rule, accounts on: the guide's paragraphs on words everyone mi
 ## Calm raises for releases 57 and 58 (16 November 2026)
 
 Under the owner's rule, accounts on: the guide's paragraphs on suggestions and handicap duels, and the two entries on What's new, raised to what they measure. Nothing else moved.
+
+## Calm raises for release 47 (16 November 2026)
+
+Under the owner's rule, to what 47's own content measures: Ideas and problems under You (the You page and panel, one row), the guide's paragraph on the board, and 47's entry on What's new. /board/ and its Filters and help sheets get their ceilings from their first measure.

@@ -113,7 +113,7 @@ const shell = read("board/404.html");
 chk(!/noindex/.test(robotsOf(board)) && /<loc>[^<]*\/board\/<\/loc>/.test(read("sitemap.xml") || ""), "/board/ is public: not noindex, and in the sitemap");
 chk(/id="?lc-board"?/.test(board) && /data-lc-filter="?board"?/.test(board) && /data-lc-filter="?label"?/.test(board) && /data-lc-filter="?status"?/.test(board),
   "one line of search and Filters, with the board, the label and the status inside (47.1 A)");
-const sorts = [...((/data-lc-sort[^>]*>([\s\S]*?)<\/select>/.exec(board) || [])[1] || "").matchAll(/<option[^>]*>([^<]*)</g)].map((m) => m[1]);
+const sorts = [...((/data-lc-sort[^>]*>([\s\S]*?)<\/select>/.exec(board) || [])[1] || "").matchAll(/<option[^>]*>([^<]*)(?=<|$)/g)].map((m) => m[1].trim()); /* the minifier drops </option> */
 const accountsBuilt = existsSync(join(SITE, "you", "inbox", "index.html"));
 chk(sorts.join() === (accountsBuilt ? "Newest first,Most votes,By status" : "Newest first,By status"),
   "sorted New or by Status, and by Most votes only in the build with accounts, where people can vote (47.2 A, release 48)", sorts.join());
