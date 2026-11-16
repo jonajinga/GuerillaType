@@ -70,7 +70,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 3. **Bundle 3 (S), built 12 November, with: Continue typing in the paragraph view; no mention of open source; the guide's sticky contents; Read as an icon; Stats text moved to the guide; the music gate's section S needs a real Chrome to run:** the letters mode (`task/letter-unlock`, one gate to fix); music that plays on across pages (`task/music-continuity`, changelog and gates left).
 4. **Bundle 4 (S), built 12 November:** the sign-in icon in the header; Account and Profile at the top of Settings; Leaderboards and Ranked runs in the navigation bar.
 5. **Bundle 5 (S), built 12 November:** typed confirmation before anything is deleted for good; handles link to public profiles; sharing a profile; a Compete tab in the phone's bottom bar. Owner, by hand: redeploy the Worker (`wrangler deploy` in `workers/api`) so followers carry the public flag; until then their handles stay plain text.
-6. **Bundle 6 (S), built 12 November:** people online (Umami's count, hidden under 5). Owner, by hand: set the `UMAMI_API_KEY` secret on the Pages project; until then the line stays hidden.
+6. **Bundle 6 (S), built 12 November:** people online (Umami's count, hidden under 5). Owner, 16 November 2026: Umami's API keys are not open to the owner's Umami account for now, so no `UMAMI_API_KEY` is set and the line stays hidden, as built (/api/online answers null). Nothing else waits on it. Later, if wanted: our own anonymous presence count (section 5a, "People online", the second step) needs no Umami key.
 
 ### Tier 2: finish the paused branches (S to M; written, needs building and gates)
 7. Fonts and text layout (`task/fonts-layout`). **Built 12 November.**
