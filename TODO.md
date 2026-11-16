@@ -32,7 +32,7 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## 000. For the owner, by hand (the night of 15 to 16 November 2026; read this first)
 
-Released overnight, in this order, each with its gates passed in both builds and `upgrade`: race-compare, 41a, 41b, 41c, 41d, 41e, 41a part 2, 42, 43, 44, 45, 46, 51 and 52, 53 and 56, 57 and 58, 47 and 48. Everything that needs the account service falls back quietly until the Worker is deployed. The steps below are yours; nothing else waits on you.
+Released overnight, in this order, each with its gates passed in both builds and `upgrade`: race-compare, 41a, 41b, 41c, 41d, 41e, 41a part 2, 42, 43, 44, 45, 46, 51 and 52, 53 and 56, 57 and 58, 47, 48 and 49. Everything that needs the account service falls back quietly until the Worker is deployed. The steps below are yours; nothing else waits on you.
 
 1. **Sign wrangler in** on this machine: `npx wrangler login` in `workers/api` (it opens the browser). Then, in `workers/api`:
    - `npx wrangler d1 migrations apply guerillatype --remote`, which applies every migration not yet applied: 0020 (pictures, 41b), 0021 (accounts keep more, 41c), 0022 (group races, 41e), 0023 (messages, 46), 0024 (text speeds, 51), 0025 (word misses, 53), 0026 (suggestions and handicap duels, 57 and 58), 0027 (the board, 47), 0028 (votes and following, 48).
