@@ -104,7 +104,7 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **How long.** {% if site.accounts.enabled %}A closed message is deleted 180 days after it closes, and one sent signed out 180 days after it was last opened.{% else %}A message is deleted 180 days after it closes, or 180 days after it was last opened, whichever comes first.{% endif %} Delete, under its More, deletes it at once, with its replies and anything published in your words{% if site.accounts.enabled %}, and Delete account deletes every one{% endif %}.
 
-**Spam.** Cloudflare Turnstile checks that a person is sending; it runs in your browser while you use the form, and most people never see it. To allow five messages a day, the service counts each day's messages from this browser under a hash of a random number the browser keeps (`gt:browser`){% if site.accounts.enabled %}, and signed in, your account's{% endif %}, and deletes each day's count after two days.
+**Spam.** Cloudflare Turnstile checks that a person is sending; it runs in your browser while you use the form, and most people never see it. What Turnstile collects, and what Cloudflare does with it, is in Cloudflare's [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/). To allow five messages a day, the service counts each day's messages from this browser under a hash of a random number the browser keeps (`gt:browser`){% if site.accounts.enabled %}, and signed in, your account's{% endif %}, and deletes each day's count after two days.
 
 **Reviews and notes of thanks.** One is published only if you tick the box that allows it, and only after I have read it: its words and the name you gave, nothing else.
 
