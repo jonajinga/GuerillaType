@@ -98,7 +98,7 @@ console.log(`\n## B. The built pages (accounts ${accounts ? "on" : "off"})`);
 const shell = read("board/404.html");
 const board = read("board/index.html");
 const priv = read("privacy/index.html");
-const sorts = [...((/data-lc-sort[^>]*>([\s\S]*?)<\/select>/.exec(board) || [])[1] || "").matchAll(/<option[^>]*>([^<]*)</g)].map((m) => m[1]);
+const sorts = [...((/data-lc-sort[^>]*>([\s\S]*?)<\/select>/.exec(board) || [])[1] || "").matchAll(/<option[^>]*>([^<]*)(?=<|$)/g)].map((m) => m[1].trim());
 chk(/id="?board-post-counts"?[^>]*hidden/.test(shell), "a page with no copy has the count line, hidden until there is a count");
 if (accounts) {
   const acts = (/<div[^>]*id="?board-post-acts"?[\s\S]*?<\/div>/.exec(shell) || [""])[0];
@@ -147,8 +147,16 @@ async function open(n, handler) {
     if (!out) return r.fulfill({ status: 404, contentType: "application/json", headers: cors, body: JSON.stringify({ error: "not_found", message: "No such endpoint." }) });
     return r.fulfill({ status: out.status || 200, contentType: "application/json", headers: cors, body: JSON.stringify(out.body) });
   });
+  /* A post newer than the build has no page of its own: Pages serves the
+     nearest 404.html, the board's shell, which a plain local server does
+     not. A merged post's page moves to the post it went into this way. */
+  await p.route(/\/board\/[1-9]\d*\/$/, async (r) => {
+    const path = new URL(r.request().url()).pathname;
+    if (existsSync(join(SITE, path, "index.html"))) return r.continue();
+    return r.fulfill({ status: 404, contentType: "text/html", body: readFileSync(join(SITE, "board", "404.html"), "utf8") });
+  });
   await p.goto(`${BASE}/board/404.html?n=${n}`, { waitUntil: "load" });
-  await p.waitForFunction(() => !!document.querySelector("[data-board-post]").dataset.boardLoaded, null, { timeout: 15000 }).catch(() => {});
+  await p.waitForFunction(() => { const r = document.querySelector("[data-board-post]"); return !!(r && r.dataset.boardLoaded); }, null, { timeout: 15000 }).catch(() => {});
   return { p, ctx, seen };
 }
 const vis = (p, sel) => p.isVisible(sel).catch(() => false);
