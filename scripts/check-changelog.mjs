@@ -75,9 +75,9 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    entry (16 November 2026). 70, family groups, is built after 74 and
    75 (owner, 16 November 2026), so it stays here until its own commit
    once 71 is on main. 76 landed first; 74, 75 and 70 took themselves
-   off with their entries. 81, the leaderboards hub, was built (16
-   November 2026) while 80, a quieter test header, waits for the owner's
-   answers on its board, and takes itself off when its entry lands. */
+   off with their entries. 81, the leaderboards hub, and 82, Dialogue
+   mode, took themselves off with theirs (16 November 2026); 80, a
+   quieter test header, waits for the owner's answers on its board. */
 const WAITING = [80];
 
 /* Releases that never get a public entry: 77, the owner's desk designed

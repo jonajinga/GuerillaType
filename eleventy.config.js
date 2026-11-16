@@ -5,6 +5,8 @@ import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
+import { dialogueCollector, writeDialogue } from "./scripts/lib/dialogue.mjs";
+import bookMetaData from "./src/_data/bookMeta.js";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
 import { timeLine, scopedLine, typeTime, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
@@ -447,6 +449,11 @@ export default function (eleventyConfig) {
   // faster on this ~290-book directory. Wrapped in a single
   // eleventy.before hook so it runs before pagination starts.
   eleventyConfig.on("eleventy.before", () => {
+    /* Dialogue mode's passages (release 82, scripts/lib/dialogue.mjs):
+       gathered from the stories and the books of fiction as their parts
+       are written below, which reads each file once, and written to
+       /data/dialogue/ at the end. */
+    const dialogue = dialogueCollector({ meta: bookMetaData });
     try {
       const src = path.resolve("src/data");
       const dest = path.resolve("_site/data");
@@ -512,7 +519,7 @@ export default function (eleventyConfig) {
         for (const f of fs.readdirSync(storiesDir)) {
           if (f.endsWith(".json")) fs.rmSync(path.join(booksOut, f), { force: true });
         }
-        writeBookParts(storiesDir, booksOut, new Set(), libraryGenericTitles());
+        writeBookParts(storiesDir, booksOut, new Set(), libraryGenericTitles(), dialogue.story);
         /* Eleventy never deletes old output: a story taken off the list
            would keep its page, its card and its files. */
         const live = new Set(fs.readdirSync(storiesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
@@ -589,9 +596,16 @@ export default function (eleventyConfig) {
        practice page fetches one chapter's part, not the whole book
        (scripts/lib/book-parts.mjs). None for a draft. */
     try {
-      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"), DRAFT_SLUGS, libraryGenericTitles());
+      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"), DRAFT_SLUGS, libraryGenericTitles(), dialogue.book);
     } catch (e) {
       console.warn("[book-parts] failed:", e.message);
+    }
+    try {
+      const { passages, works } = dialogue.result();
+      writeDialogue(path.resolve("_site/data/dialogue"), passages);
+      console.log(`[dialogue] ${passages.length} passages from ${works.story} stories and ${works.book} books`);
+    } catch (e) {
+      console.warn("[dialogue] failed:", e.message);
     }
   });
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });

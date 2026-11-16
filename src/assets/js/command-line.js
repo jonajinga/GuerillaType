@@ -483,6 +483,7 @@ function testUrl(c) {
   if (c.duration) q.set("duration", String(c.duration));
   if (c.words) q.set("words", String(c.words));
   if (c.quote) q.set("quote", c.quote);
+  if (c.dialogue) q.set("dialogue", c.dialogue);
   return `/practice/?${q}`;
 }
 function startTest(c) {
@@ -493,11 +494,12 @@ function startTest(c) {
 const testTitle = (c) => (c.mode === "time" ? `Start a ${c.duration}-second test`
   : c.mode === "words" ? `Start a ${c.words}-word test`
   : c.mode === "quote" ? (c.quote === "any" ? "Start a quote test of any length" : c.quote ? `Start a ${c.quote} quote test` : "Start a quote test")
+  : c.mode === "dialogue" ? (c.dialogue === "any" ? "Start a dialogue test of any length" : c.dialogue ? `Start a ${c.dialogue} dialogue test` : "Start a dialogue test")
   : `Start ${c.mode} practice`);
 function testEntry(c, phrases, extra = {}) {
   const practice = !!(bar.modes.find((m) => m.id === c.mode) || {}).practice;
   return entry({
-    id: `test:${c.mode}:${c.duration || c.words || c.quote || ""}`, kind: "test", name: `${c.mode} test`, value: String(c.duration || c.words || c.quote || ""),
+    id: `test:${c.mode}:${c.duration || c.words || c.quote || c.dialogue || ""}`, kind: "test", name: `${c.mode} test`, value: String(c.duration || c.words || c.quote || c.dialogue || ""),
     kw: c.mode === "time" ? "seconds timed" : c.mode === "words" ? "words count" : "",
     phrases, ...extra,
     view: () => ({ title: testTitle(c), sub: practice ? "Practice" : "Test" }),
@@ -508,11 +510,14 @@ function buildBar(b) {
   if (!b || !Array.isArray(b.modes)) return;
   bar = b;
   for (const m of b.modes) {
-    if (m.id === "time" || m.id === "words" || m.id === "quote") continue;
+    if (m.id === "time" || m.id === "words" || m.id === "quote" || m.id === "dialogue") continue;
     testEntry({ mode: m.id }, [m.name, `${m.name} mode`, `${m.name} practice`]);
   }
   testEntry({ mode: "quote" }, ["quote", "quote test", "quote mode"]);
   for (const q of b.quotes || []) testEntry({ mode: "quote", quote: q }, [`quote ${q}`, `${q} quote`, `${q} quotes`]);
+  /* Dialogue (release 82), and each of its lengths. */
+  if ((b.modes || []).some((m) => m.id === "dialogue")) testEntry({ mode: "dialogue" }, ["dialogue", "dialogue test", "dialogue mode", "conversation"]);
+  for (const g of b.dialogues || []) testEntry({ mode: "dialogue", dialogue: g }, [`dialogue ${g}`, `${g} dialogue`]);
   for (const d of b.durations || []) testEntry({ mode: "time", duration: d }, [String(d), `${d}s`, `${d} seconds`, `${d} second`, `time ${d}`, `${d} second test`]);
   for (const n of b.words || []) testEntry({ mode: "words", words: n }, [`${n} words`, `words ${n}`, `word ${n}`, `${n} word test`, [String(n), 260]]);
   /* Punctuation, numbers and tape, as the bar names them. */

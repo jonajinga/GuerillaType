@@ -29,11 +29,12 @@ import { shuffle } from "../util/rng.js";
 
 /* The modes a modifier can change. Words come from a list in a timed
    test, a word test, zen and adaptive practice; a quote keeps its own
-   words. The view and the layout can change for all five. Memory needs
-   a text that does not grow while it is hidden: a word test or a quote. */
+   words, and so does a passage of dialogue (release 82). The view and
+   the layout can change for all six. Memory needs a text that does not
+   grow while it is hidden: a word test, a quote or a passage. */
 export const LIST_MODES = new Set(["time", "words", "zen", "adaptive"]);
-export const VIEW_MODES = new Set(["time", "words", "quote", "zen", "adaptive"]);
-const FIXED_MODES = new Set(["words", "quote"]);
+export const VIEW_MODES = new Set(["time", "words", "quote", "dialogue", "zen", "adaptive"]);
+const FIXED_MODES = new Set(["words", "quote", "dialogue"]);
 
 /* Every modifier, in the order the dialog and Settings list them.
    `label` is how a run's note names it ("with backward, mirrored"). */
@@ -71,7 +72,7 @@ export const ALL_MODIFIERS = [
   { id: "readAhead", kind: "view", name: "Read ahead", label: "read ahead",
     hint: "Once you start, the word you are on is hidden, so you type it from memory while you read on." },
   { id: "memory", kind: "view", name: "Memory", label: "memory",
-    hint: "The words show for a few seconds, then hide. For word and quote tests." },
+    hint: "The words show for a few seconds, then hide. For word, quote and dialogue tests." },
   /* Added 9 November 2026 (notes/modifiers.md): the rest of what other
      typing tests offer, written fresh, each within the house rules. */
   { id: "allCaps", kind: "words", name: "All capitals", label: "all capitals",
@@ -156,7 +157,7 @@ export const modifierById = (id) => BY_ID.get(id) || null;
    its warning (notes/modifiers.md). */
 const EVERY_TEST = "For every test in the test bar.";
 export const MODIFIER_GROUPS = [
-  { kind: "words", title: "The words", tests: "For timed and word tests, zen and adaptive practice. A quote keeps its own words.", footnote: null },
+  { kind: "words", title: "The words", tests: "For timed and word tests, zen and adaptive practice. A quote or a passage of dialogue keeps its own words.", footnote: null },
   { kind: "view", title: "The view", tests: EVERY_TEST, footnote: null },
   { kind: "motion", title: "Motion", tests: EVERY_TEST,
     footnote: "Warning: these move the text or the page all through a run, which can make people with vestibular disorders or motion sickness dizzy or ill. None moves while your device is set to reduce motion." },
@@ -344,8 +345,9 @@ export function activeIds(set, mode) {
 export function idleReason(id, mode, set = null) {
   const m = BY_ID.get(id);
   if (!m || appliesTo(id, mode, set)) return "";
-  if (id === "memory" && VIEW_MODES.has(mode)) return "Memory works on word and quote tests.";
+  if (id === "memory" && VIEW_MODES.has(mode)) return "Memory works on word, quote and dialogue tests.";
   if (m.kind === "words" && mode === "quote") return "A quote keeps its own words.";
+  if (m.kind === "words" && mode === "dialogue") return "A dialogue passage keeps its own words.";
   if (set && id === "layouts" && set.layouts.length < 2) return "Choose two layouts or more.";
   if (set && id === "mixed" && set.lists.length < 2) return "Choose two word lists or more.";
   return "Not for this test.";

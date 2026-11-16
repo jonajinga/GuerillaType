@@ -93,6 +93,9 @@ const sections = [
         items: [
           { label: "Start typing", href: "/", pagePrimary: true, keywords: "test typing test start begin timed words quote zen tape" },
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", keywords: "daily quote one quote per day shared" },
+          /* Dialogue (release 82): spoken lines from the library's books
+             and short stories, a passage to a test. */
+          { label: "Dialogue", href: "/practice/?mode=dialogue", keywords: "dialogue conversation spoken lines speech said characters books stories" },
           { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
         ],
       },

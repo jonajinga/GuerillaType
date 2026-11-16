@@ -838,7 +838,7 @@ export class TypingEngine {
         this.mode === "challenge" || this.mode === "lesson" || this.mode === "drill" ||
         this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" ||
         this.mode === "idiom" || this.mode === "poem" || this.mode === "parable" ||
-        this.mode === "tape") {
+        this.mode === "dialogue" || this.mode === "tape") {
       if (this.cursor >= this.targetArr.length) {
         if (this.quickEnd || this._wordClean()) this.finish();
         else this._waitForFix();
@@ -1437,7 +1437,7 @@ export class TypingEngine {
           const left = Math.max(0, this.wordsTarget - wordsDone + (this.cursor > 0 && this.targetArr[this.cursor - 1] !== " " ? 1 : 0));
           tel.textContent = String(Math.min(this.wordsTarget, left));
           if (tlb) tlb.textContent = left === 1 ? "word left" : "words left";
-        } else if (this.mode === "quote" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
+        } else if (this.mode === "quote" || this.mode === "dialogue" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
           const pct = this.targetArr.length ? Math.round((this.cursor / this.targetArr.length) * 100) : 0;
           tel.textContent = `${pct}%`;
           if (tlb) tlb.textContent = "complete";

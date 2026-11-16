@@ -78,8 +78,11 @@ export function opening(chapter, starts) {
    no parts are written for them, and any an earlier build left behind
    are removed, so a draft has no files under /data/books/. `generic`,
    the titles that need their author when they stand alone
-   (lib/book-title.js genericTitles), gives an outline its `alone`. */
-export function writeBookParts(srcDir, outDir, skip = new Set(), generic = new Set()) {
+   (lib/book-title.js genericTitles), gives an outline its `alone`.
+   `visit`, when given, is handed each work as it is read, so another
+   pass over the text (Dialogue mode's passages, scripts/lib/dialogue.mjs)
+   need not read every file again. */
+export function writeBookParts(srcDir, outDir, skip = new Set(), generic = new Set(), visit = null) {
   if (!fs.existsSync(srcDir)) return { books: 0, parts: 0 };
   let books = 0, parts = 0;
   for (const f of fs.readdirSync(srcDir)) {
@@ -91,6 +94,7 @@ export function writeBookParts(srcDir, outDir, skip = new Set(), generic = new S
     let book;
     try { book = JSON.parse(fs.readFileSync(path.join(srcDir, f), "utf8")); } catch { continue; }
     if (!book || !Array.isArray(book.chapters)) continue;
+    if (visit) visit(book, f.replace(/\.json$/, ""));
     /* The address the practice page asks for is the file's name, which
        is the slug the library links with. */
     const slug = f.replace(/\.json$/, "");

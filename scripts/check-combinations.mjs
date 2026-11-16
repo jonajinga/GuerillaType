@@ -9,7 +9,8 @@
    phone or tablet held upright: touch, a mobile viewport) and at 1024
    and 1440 px (a computer), in a dark theme and, for the two broadest
    combinations, a light one, on a word test, a timed test, today's
-   quote, a book page and the first lesson (with the hand guide), with a
+   quote, a long passage of dialogue (release 82), a book page and the
+   first lesson (with the hand guide), with a
    run going, Caps Lock on, and then the
    results card:
 
@@ -64,11 +65,13 @@ const TESTS = [
   ["words", "/practice/?mode=words&words=10", "words"],
   ["time", "/practice/?mode=time&duration=30", "time"],
   ["quote", "/practice/?mode=quote&quote=daily", "quote"],
+  /* Dialogue (release 82): a long passage, one line to each speech. */
+  ["dialogue", "/practice/?mode=dialogue&dialogue=long", "dialogue"],
   ["book", "/practice/?book=pride-and-prejudice&ch=0&page=0", "book"],
   /* The first lesson shows the hand guide (release 17) under the text,
      with or without the on-screen keyboard. */
   ["lesson", "/practice/?lesson=1", "lesson"],
-].slice(0, QUICK ? 1 : 5);
+].slice(0, QUICK ? 1 : 6);
 /* COMBO_ONLY="390,everything, text" narrows the run to the cases whose
    label holds every comma-separated part, for looking into one. */
 const ONLY = (process.env.COMBO_ONLY || "").split(",").map((x) => x.trim()).filter(Boolean);
