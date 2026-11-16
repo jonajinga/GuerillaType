@@ -324,6 +324,8 @@ const MUST = [
      own daily cap. */
   ["/privacy/", "Your inbox names it by the site's own title for it, and shows nothing it cannot find.", "on"],
   ["/privacy/", "At most 5 of them can be suggestions, counted the same way.", "on"],
+  /* Handicap duels (release 58): the average kept, and who sees it. */
+  ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
   ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],

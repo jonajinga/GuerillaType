@@ -1,8 +1,8 @@
 -- Numbered 0026 (16 November 2026): 0023 is release 46's, 0024 release
 -- 51's and 0025 release 53's.
 --
--- Suggest to a friend (release 57; plans/boards.md, "Releases 57 and
--- 58").
+-- Suggest to a friend (release 57) and handicap duels (release 58;
+-- plans/boards.md, "Releases 57 and 58").
 --
 -- Additive only, so the Worker that is running keeps working between
 -- this migration and the deploy of the Worker that reads it.
@@ -27,3 +27,24 @@ CREATE TABLE suggest_budget (
   n        INTEGER NOT NULL,
   PRIMARY KEY (user_id, day)
 );
+
+-- Handicap duels (release 58): a duel (migration 0014) whose players are
+-- each scored against their own average. Nothing here is words a person
+-- wrote: a flag, two averages in wpm, whether each came from runs the
+-- server replayed, and the invitee's answer. The rows go with the duel,
+-- 30 days after it began (src/sweep.ts), or with either account.
+--   handicap        1 for a handicap duel; 0, a plain one, as before
+--   a_avg, b_avg    each player's average when it was recorded: the one
+--                   who asked, when the duel was made; the one asked,
+--                   then or when they accepted
+--   a_avg_replayed, b_avg_replayed
+--                   1 when the average is of runs the server replayed,
+--                   0 when it is the browser's own figure
+--   b_ok            the one asked: NULL until they answer, 1 accepted,
+--                   0 declined (which ends the duel)
+ALTER TABLE duels ADD COLUMN handicap INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE duels ADD COLUMN a_avg REAL;
+ALTER TABLE duels ADD COLUMN a_avg_replayed INTEGER;
+ALTER TABLE duels ADD COLUMN b_avg REAL;
+ALTER TABLE duels ADD COLUMN b_avg_replayed INTEGER;
+ALTER TABLE duels ADD COLUMN b_ok INTEGER;

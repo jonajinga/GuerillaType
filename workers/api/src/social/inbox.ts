@@ -29,7 +29,9 @@ import type { Env } from "../env.js";
      and its words, when it carries words, all from the language's
      frozen list.
    - a duel: a friend asks you to type a fresh text the site picks; and a
-     duel's result, once both have typed it (duels.ts).
+     duel's result, once both have typed it (duels.ts). A handicap duel
+     (release 58) asks you to accept the handicap first, and if you
+     decline, the one who asked gets a notice that says only that.
    - a group race: the person who made a group you are in started a race
      (group-races.ts, release 41e). It needs no switch, as an ask does:
      the race waits on the Group race page either way.
@@ -55,7 +57,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "suggest"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "suggest", "duel_declined"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -169,7 +171,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       `SELECT n.id, n.kind, n.data, n.ref, n.reply, n.at, n.seen, n.from_id, u.handle,
               (SELECT COUNT(*) FROM follows f WHERE (f.user_id = n.user_id AND f.follows_id = n.from_id)
                                                  OR (f.user_id = n.from_id AND f.follows_id = n.user_id)) AS ties,
-              d.ends_at, d.a_id, d.a_at, d.b_at
+              d.ends_at, d.a_id, d.a_at, d.b_at, d.handicap, d.b_ok, d.b_avg, d.b_avg_replayed
          FROM notices n
          JOIN users u ON u.id = n.from_id
          LEFT JOIN duels d ON d.id = n.ref AND n.kind = 'duel'
@@ -188,7 +190,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest"
+    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined"
       || (ASK_KINDS as readonly string[]).includes(r.kind))) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
@@ -197,11 +199,19 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       reply: r.reply ?? null,
       canReply: friend && r.reply == null && (r.kind === "race" || r.kind === "duel_result"),
     };
-    if (r.kind === "duel" || r.kind === "duel_result") out.duel = r.ref;
+    if (r.kind === "duel" || r.kind === "duel_result" || r.kind === "duel_declined") out.duel = r.ref;
     if (r.kind === "duel") {
       const mineAt = r.a_id === user.id ? r.a_at : r.b_at;
       out.open = !!r.ends_at && r.ends_at > now && !mineAt;
       out.endsAt = r.ends_at ?? null;
+      /* A handicap duel (release 58): whether you have accepted it, and
+         your own average, when the server has recorded it already. */
+      if (r.handicap) {
+        out.handicap = {
+          accepted: r.b_ok === 1,
+          mine: r.b_avg == null ? null : { avg: r.b_avg, replayed: r.b_avg_replayed === 1 },
+        };
+      }
     }
     if (r.kind === "group_race") {
       /* The race as it is now: open, typed (your place so far) or ended. */

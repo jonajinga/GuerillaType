@@ -394,3 +394,16 @@ Where the board left it open, built without asking:
 - **The cap.** Five a day, each also one of the day's 20 sends. The same item to the same friend again replaces the notice still in their inbox.
 - **An older account service.** The sheet says suggestions are not ready; the Inbox page shows the switch only once the service answers with it.
 - **Calm.** The sheet and the Library's bar show only signed in, and the calm gate measures signed out, so no state of the gate reaches them. With accounts on, the privacy page, the guide, the Inbox page's help and 57's entry on What's new may rise by exactly what their new sentences measure.
+
+### Release 58, as built (16 November 2026, `task/57-58`)
+
+Where the board left it open, built without asking:
+
+- **The new-duel page.** The site had none: Duel in a friend's sheet started a duel at once. It now opens a small sheet, once the friend's sheet has closed, with the friend, the Handicap switch (off) and Send duel; the switch's sentence is the board's. Duel on a group and Duel on this text stay plain duels, so the switch has one home.
+- **"Counted runs".** The server keeps no list of a person's runs, so its average is of the last 30 runs it replayed itself: leaderboard entries (one run kept on several boards' windows counts once), duel runs and group race runs, and only when there are at least 5. Without them, the browser's own average of its last 30 runs (the one Settings' Recent average reads) is used and marked as not replayed, which the result says (58.4). A handicap duel with neither is refused, and the page says to type a few tests first.
+- **When an average is seen (58.2).** Each sees their own; the other's shows only once both have typed it, which needs the handicap accepted. The invitation shows the invitee their own average before they answer.
+- **Declined (58.3).** The duel ends at once; the ask leaves the inbox, and the one who asked gets a notice, "<handle> declined your handicap duel.", and nothing more.
+- **The words.** The line is "You beat your average by 12%, and SteadyHeron208 beat theirs by 7%. You won.", with "were 3% under" for a share below the average. A draw where either share is below zero says "Both of you ended about the same share from your averages.", since the board's draw line says both beat theirs.
+- **Details (58.1, B).** A folded Details under the line on the duel's page holds each speed and its average. The inbox's result is the line alone.
+- **An older account service.** The sheet asks GET /duels/average before it shows the switch; without an answer, it offers a plain duel only.
+- **Calm.** The new-duel sheet and the invitation show only signed in, out of the calm gate's reach. With accounts on, the privacy page, the guide, the Inbox page's help and 58's entry on What's new may rise by exactly what their new sentences measure.

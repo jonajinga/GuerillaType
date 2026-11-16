@@ -153,6 +153,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/suggest") return suggest.list(request, env, ctx);
   if (m === "POST" && pathname === "/suggest") return suggest.send(request, env, ctx);
   if (m === "POST" && pathname === "/duels") return duels.start(request, env, ctx);
+  // Handicap duels (release 58): above /duels/:id on purpose.
+  if (m === "GET" && pathname === "/duels/average") return duels.average(request, env, ctx);
+  const duelAccept = match(pathname, "/duels/:id/accept");
+  if (duelAccept && m === "POST") return duels.accept(request, env, ctx, duelAccept.id!);
+  const duelDecline = match(pathname, "/duels/:id/decline");
+  if (duelDecline && m === "POST") return duels.decline(request, env, ctx, duelDecline.id!);
   const duel = match(pathname, "/duels/:id");
   if (duel && m === "GET") return duels.get(request, env, ctx, duel.id!);
   const duelRun = match(pathname, "/duels/:id/run");

@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 58: Handicap duels (2026-11-16)
+
+Built, not yet live; with accounts only. Needs migration 0026 (shared with 57) and the Worker deployed. The board's answers of 15 November 2026 are in plans/boards.md, "Releases 57 and 58".
+
+- Duel, behind a friend's three dots on People, opens a new-duel sheet: the friend, a Handicap switch (off), and Send duel. A plain duel is as it was; Duel on a group and Duel on this text stay plain.
+- A handicap duel scores each player against their own average of their last 30 runs: the server's replayed runs (leaderboard entries, duel runs and group race runs) when it holds at least 5, else the browser's own average, marked as not replayed. The averages are recorded when the duel is made, or the invitee's when they accept. The larger share over one's own average wins; within half a point is a draw.
+- The invitee's inbox: "<handle> invites you to a handicap duel.", their own average, and Accept handicap and Decline. They cannot type it before accepting. Declining ends the duel, and the one who asked gets a notice that says only that.
+- The result is one line: each share, who won, and whose average was not replayed; Details holds the speeds and averages. The inbox's result is the same line.
+- With an account service from before release 58, the sheet shows no Handicap switch and Send duel sends a plain duel.
+- The privacy page and the guide say what a handicap duel keeps and who sees it.
+
 ## Release 57: Suggest to a friend (2026-11-16)
 
 Built, not yet live; with accounts only. Needs migration 0026 and the Worker deployed. The owner took every recommendation of the board for releases 57 to 62 on 15 November 2026 (plans/boards.md, "Releases 57 and 58").

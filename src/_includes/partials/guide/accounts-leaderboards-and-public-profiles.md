@@ -30,6 +30,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Suggestions.** Suggest to a friend sends a friend one of the site's books, quotes, poems, shelves, themes or tests: it is in a book's details, the More of a poem, of a quote in the reader and of a test, a shelf's Filters, and Settings, under Look. Behind a friend's three dots under You → Friends → People, Suggest something opens the Library, and a press on a book sends it to them. A friend gets suggestions only after turning on Suggestions from friends on the Inbox page. You can send five a day.
 
+**Handicap duels.** Duel, behind a friend's three dots under You → Friends → People, opens a new duel with a Handicap switch, off at first. With it on, each of you is scored against your own average of your last 30 runs, and the one who beats theirs by the larger share wins; within half a point it is a draw. Your friend accepts the handicap in their inbox before typing, or declines it, which ends the duel. Neither of you sees the other's average until both have typed it. The result says whose average is not from runs the server replayed.
+
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>

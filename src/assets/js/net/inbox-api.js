@@ -38,6 +38,18 @@ export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST"
    this text); without it the service picks a fresh text. */
 export const startDuel = (to, board) =>
   apiFetch("/duels", { method: "POST", body: JSON.stringify(board ? { to, board } : { to }) });
+/* POST /duels { to, handicap: true, avg? } (release 58): a handicap duel.
+   `avg` is this browser's average of its last 30 runs, which the service
+   uses only when it has too few replayed runs of yours. */
+export const startHandicapDuel = (to, avg) =>
+  apiFetch("/duels", { method: "POST", body: JSON.stringify(avg ? { to, handicap: true, avg } : { to, handicap: true }) });
+/* GET /duels/average -> { avg, runs, min } (release 58). A service from
+   before it answers 404 (it reads "average" as a duel's id), and the
+   new-duel sheet then offers no handicap. */
+export const getDuelAverage = () => apiFetch("/duels/average", { quiet: true });
+/* POST /duels/:id/accept { avg? } -> the duel; POST /duels/:id/decline -> { ok } */
+export const acceptDuel = (id, avg) => apiFetch(`/duels/${enc(id)}/accept`, { method: "POST", body: JSON.stringify(avg ? { avg } : {}) });
+export const declineDuel = (id) => apiFetch(`/duels/${enc(id)}/decline`, { method: "POST" });
 /* GET /duels/:id -> the duel */
 export const getDuel = (id) => apiFetch(`/duels/${enc(id)}`, { quiet: true });
 /* POST /duels/:id/run { log } -> the duel, with your numbers */
@@ -59,6 +71,9 @@ export function inboxErrorText(err) {
   switch (err && err.code) {
     case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
     case "suggest_limit": return "You have sent all 5 suggestions for today. You can send more tomorrow.";
+    case "no_average": return "A handicap duel needs your average. Type a few tests first.";
+    case "accept_first": return "Accept the handicap first, in your inbox.";
+    case "answered": return "You have already answered this one.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
     case "not_friend": return "You can send this only to a friend.";

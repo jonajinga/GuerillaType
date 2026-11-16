@@ -97,6 +97,27 @@
     </div>
   </dialog>
 
+  {#- A new duel (release 58): Duel in a friend's sheet opens this once
+      friends-more has closed. The friend, the Handicap switch, off to
+      begin with and shown only once the account service has answered
+      for it, and Send duel. A plain duel is as it was. -#}
+  <dialog class="dialog" id="duel-new" aria-labelledby="duel-new-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="duel-new-title">New duel</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <div class="glist__row"><span class="glist__label">Friend</span><span class="glist__value" id="duel-new-friend"></span></div>
+          <label class="glist__row" id="duel-new-handicap-row" hidden><span class="glist__label">Handicap</span><span class="switch"><input type="checkbox" id="duel-new-handicap"><span class="switch__track"></span></span></label>
+        </div>
+      </div>
+      <p class="glist__footnote" id="duel-new-note" hidden>Each of you is scored against your own average from your last 30 counted runs. The winner beats their own average by the larger share. <span id="duel-new-who"></span> must accept the handicap too.</p>
+      <button type="button" class="btn btn--primary duel-new__send" id="duel-new-send">Send duel</button>
+    </div>
+  </dialog>
+
   {#- The site's phrases, one row each (release 39, F5). The script
       writes whose sheet it is as it opens; friends-more closes first,
       since one dialog never opens over another. -#}

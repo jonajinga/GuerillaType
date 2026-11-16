@@ -160,6 +160,13 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 /* Choosing a book for a friend, at the top of the Library (57.4). */
 .suggest-choosing{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--bg-2);font-family:var(--font-sans)}
 .suggest-choosing__text{flex:1 1 14rem;margin:0}
+/* A new duel (release 58): Send duel, full width, under the switch. And
+   a handicap duel's result: Details, folded, under its line (58.1). */
+.duel-new__send{display:flex;width:100%;margin:var(--space-4) 0 0}
+.duel-details{margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.duel-details > summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.duel-details__list{margin:0;padding:0;list-style:none}
+.duel-details__list li{padding:2px 0}
 
 /* ---- history (stats) ---- */
 .history__tags{white-space:normal}

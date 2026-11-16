@@ -29,6 +29,18 @@
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { itemHref, testName } from "../social/suggest-item.js";
+import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
+import { browserAverage } from "../social/my-average.js";
+
+/* Your average for a handicap duel you were asked to (release 58): the
+   one the account service recorded from replayed runs, or this
+   browser's, which Accept handicap sends. Null with neither. */
+function handicapAverage(n) {
+  const rec = n && n.handicap && n.handicap.mine;
+  if (rec && rec.avg > 0) return { avg: rec.avg, replayed: !!rec.replayed };
+  const own = browserAverage();
+  return own ? { avg: own, replayed: false } : null;
+}
 import { PHRASES } from "../social/phrases.js";
 import { setNoticeCount } from "../social/notice-dot.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -127,11 +139,30 @@ export function noticeText(n, titles, names) {
       return [`${who} sent you a run to beat: ${speed(d.wpm)}.`, day];
     case "duel": {
       const state = n.open ? `Open until ${timeText(n.endsAt)}` : n.endsAt && Date.parse(n.endsAt) > Date.now() ? "You typed it. The result comes when they have." : "This duel has ended.";
-      return [`${who} asked you to a duel.`, sub(state, day)];
+      /* A handicap duel (release 58): accept it first, with your own
+         average beside the ask; the other sees it only if you do (58.2). */
+      if (n.handicap && !n.handicap.accepted) {
+        const avg = handicapAverage(n);
+        const yours = !avg ? "A handicap duel needs your average. Type a few tests first."
+          : `Your average is ${speed(avg.avg)}, ${avg.replayed ? "from runs I replayed" : "from your last 30 runs in this browser"}. ${who} sees it only if you accept.`;
+        return [`${who} invites you to a handicap duel.`, sub(n.open ? yours : "This duel has ended.", day)];
+      }
+      return [n.handicap ? `${who} asked you to a handicap duel.` : `${who} asked you to a duel.`, sub(state, day)];
     }
+    case "duel_declined":
+      return [`${who} declined your handicap duel.`, day];
     case "duel_result": {
       const mine = Number(d.mine && d.mine.wpm) || 0, theirs = Number(d.theirs && d.theirs.wpm) || 0;
       const them = n.from || "they";
+      /* A handicap duel's result: each share over its own average, and
+         who won by it (release 58, 58.1: the line alone). */
+      const h = d.handicap;
+      if (h && h.mine && h.theirs) {
+        const other = n.from || "your friend";
+        const line = sharesLine(h.mine.share, h.theirs.share, other);
+        return [`Handicap duel: ${line.charAt(0).toLowerCase()}${line.slice(1)} ${verdictLine(h.mine.share, h.theirs.share, other)}`,
+          sub(replayNote(h.mine.replayed, h.theirs.replayed, other), said, day)];
+      }
       const gap = Math.abs(mine - theirs);
       const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${n.from || "They"} won by ${speed(gap)}.`;
       return [`Duel: you ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`, sub(said, day)];
@@ -240,6 +271,34 @@ export function mountInbox() {
     li.append(discNode(n.from || "", "", n.from ? n.pic : ""), what);
     if (n.kind === "run" && n.data && n.data.q) {
       li.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
+    } else if (n.kind === "duel" && n.open && n.handicap && !n.handicap.accepted) {
+      /* A handicap duel (release 58): Accept handicap, which sends your
+         average if the service has none of its own, or Decline, which
+         ends the duel (58.3). Typing it comes after Accept. */
+      const answer = (accept) => async (ev) => {
+        const b = ev.currentTarget;
+        for (const x of li.querySelectorAll("[data-action]")) x.disabled = true;
+        try {
+          const m = await loadApi();
+          if (accept) {
+            const avg = handicapAverage(n);
+            await m.acceptDuel(n.duel, avg && !avg.replayed ? avg.avg : undefined);
+            n.handicap = { ...n.handicap, accepted: true };
+            li.replaceWith(row(n));
+            say("Accepted. Type it when you are ready.");
+          } else {
+            await m.declineDuel(n.duel);
+            li.remove();
+            if (!list.children.length) empty();
+            say(`Declined. The duel has ended, and all ${n.from ? `${n.from} learns` : "they learn"} is that you declined.`);
+          }
+        } catch (e) {
+          for (const x of li.querySelectorAll("[data-action]")) x.disabled = false;
+          b.focus();
+          say((await loadApi()).inboxErrorText(e));
+        }
+      };
+      li.append(action("Accept handicap", "accept", { onClick: answer(true) }), action("Decline", "decline", { onClick: answer(false) }));
     } else if (n.kind === "duel" && n.open) {
       li.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
     } else if (n.kind === "group_race" && n.open) {

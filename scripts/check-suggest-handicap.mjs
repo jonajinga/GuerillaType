@@ -13,7 +13,8 @@
 
    Accounts OFF:
      O. No page has a Suggest row or a data-suggest control; the Inbox
-        page is not built; the privacy page says nothing of suggestions.
+        page is not built; the privacy page says nothing of suggestions
+        or handicap duels.
 
    Accounts ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:<port>),
    against the real Worker started here with a throwaway local D1:
@@ -38,6 +39,20 @@
      W. An account service from before release 57: the sheet says
         suggestions are not ready, and the Inbox page shows no switch
         for them.
+   Release 58, Handicap duels:
+     H. Duel, in B's sheet, opens the new-duel sheet with the Handicap
+        switch, off. With no runs anywhere, a handicap duel is refused
+        and says why. After a test each, A sends one: the caption says
+        Handicap duel. B's inbox invites B, with Accept handicap and
+        Decline and B's own average, and no Type it; the duel's address
+        asks B to accept first. B accepts, types it, and the line gives
+        each share over its average, who won, and that the averages are
+        not replayed, with Details for the speeds. A's inbox has the
+        result as one line. A plain duel's line is unchanged.
+     D. B declines the next one: it leaves B's inbox, and A's says only
+        that B declined.
+     V. An account service from before release 58: the new-duel sheet
+        shows no Handicap switch, and Send duel sends a plain duel.
 
    Usage: BASE_URL=http://localhost:8940 node scripts/check-suggest-handicap.mjs
    (with accounts on, use localhost, not 127.0.0.1, so cookies stick). */
@@ -75,6 +90,15 @@ console.log("## N. What an item may hold");
   chk(testName({ kind: "test", mode: "time", n: 60, lang: "en-1k" }) === "60 seconds, English", "a test reads 60 seconds, English", testName({ kind: "test", mode: "time", n: 60, lang: "en-1k" }));
   chk(itemHref({ kind: "book", id: "walden" }) === "/library/walden/" && itemHref({ kind: "theme", id: "light" }) === null, "a book opens its page; a theme has no page");
 }
+console.log("\n## N. How a handicap duel is scored and said");
+{
+  const h = await import(pathToFileURL(join(ROOT, "src/assets/js/social/handicap.js")).href);
+  chk(h.shareOf(56, 50) === 12 && h.shareOf(45, 50) === -10, "a share is the run over the average, in percent");
+  chk(h.winnerOf(12, 7) === "mine" && h.winnerOf(7, 12) === "theirs" && h.winnerOf(7.2, 7.6) === "draw", "the larger share wins, and within half a point is a draw");
+  chk(h.sharesLine(12, 7, "Ada") === "You beat your average by 12%, and Ada beat theirs by 7%.", "the line says each share", h.sharesLine(12, 7, "Ada"));
+  chk(h.verdictLine(7.2, 7.6, "Ada") === "Both of you beat your averages by about the same share.", "a draw says so, in the board's words");
+  chk(h.replayNote(true, false, "Ada") === "Ada's average is from runs I could not replay.", "an average not replayed is named", h.replayNote(true, false, "Ada"));
+}
 
 const { chromium } = await import("./lib/gate-browser.mjs");
 const SETTINGS = join(ROOT, "_site", "settings", "index.html");
@@ -105,7 +129,7 @@ if (!API) {
   chk(!/Suggest to a friend/.test(html), "a book's page says nothing of suggesting it");
   chk(!existsSync(join(ROOT, "_site", "you", "inbox", "index.html")), "the Inbox page is not built");
   await page.goto(B + "/privacy/", { waitUntil: "load" });
-  chk(!/suggest/i.test(await page.evaluate(() => document.querySelector("main").textContent)), "the privacy page says nothing of suggestions");
+  chk(!/suggest|handicap/i.test(await page.evaluate(() => document.querySelector("main").textContent)), "the privacy page says nothing of suggestions or handicap duels");
   await ctx.close();
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
@@ -212,6 +236,29 @@ async function openBookSheet(p, slug = "walden") {
   await p.click("#book-suggest");
   await p.waitForSelector("#suggest-sheet[open]");
   await p.waitForFunction(() => !/Finding your friends/.test(document.getElementById("suggest-status").textContent), null, { timeout: 10000 });
+}
+/* Release 58: the new-duel sheet, from a friend's three dots on People. */
+async function openNewDuel(p, handle) {
+  await p.goto(B + "/you/friends/people/", { waitUntil: "load" });
+  await p.waitForSelector(`#friends-following .friends__row[data-handle="${handle}"] [data-action="more"]`, { timeout: 15000 });
+  await p.click(`#friends-following .friends__row[data-handle="${handle}"] [data-action="more"]`);
+  await p.waitForSelector("#friends-more[open]");
+  await p.click('#friends-more [data-action="duel"]');
+  await p.waitForSelector("#duel-new[open]");
+}
+const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+async function typeSurface(p) {
+  await p.click(".tt-stage").catch(() => {});
+  const t = await surfaceText(p);
+  for (const ch of t) await p.keyboard.type(ch, { delay: 80 + Math.floor(Math.random() * 60) });
+}
+/* One plain test typed to the end, so the browser has a run to average. */
+async function typeTest(p) {
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
+  await p.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await p.waitForTimeout(300);
+  await typeSurface(p);
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
 }
 const sheetState = (p, handle) => p.evaluate((h) => {
   const row = document.querySelector(`#suggest-list [data-handle="${h}"]`);
@@ -332,6 +379,82 @@ try {
   await inboxRows(pB);
   chk(!(await pB.isVisible("label:has(#inbox-suggestions)")), "the Inbox page shows no switch the service does not know");
   await pB.unroute(`${API}/inbox`);
+
+  console.log("\n## H. A handicap duel");
+  await setSwitch(pB, "inbox-duels", true);
+  await openNewDuel(pA, b.handle);
+  await pA.waitForSelector("#duel-new-handicap-row:not([hidden])", { timeout: 10000 });
+  chk(!(await pA.isChecked("#duel-new-handicap")) && !(await pA.isVisible("#duel-new-note")), "Duel opens the new-duel sheet, with the Handicap switch off");
+  await pA.click("label#duel-new-handicap-row");
+  chk(await pA.isVisible("#duel-new-note") && /must accept the handicap too\.$/.test(await pA.textContent("#duel-new-note")), "turned on, it says how the score works and that B must accept");
+  await pA.click("#duel-new-send");
+  await pA.waitForFunction(() => /needs your average/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
+  chk(true, "with no runs anywhere, a handicap duel is refused, and the page says why");
+  await typeTest(pA);
+  await typeTest(pB);
+  await openNewDuel(pA, b.handle);
+  await pA.waitForSelector("#duel-new-handicap-row:not([hidden])", { timeout: 10000 });
+  await pA.click("label#duel-new-handicap-row");
+  await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }), pA.click("#duel-new-send")]);
+  const duelId = new URL(pA.url()).searchParams.get("duel");
+  await pA.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await pA.waitForTimeout(300);
+  const caption = await pA.evaluate(() => (document.querySelector(".tt-ranked-caption") || {}).textContent || "");
+  chk(caption === `Handicap duel with ${b.handle}`, "the caption says Handicap duel", caption);
+  await typeSurface(pA);
+  await pA.waitForFunction(() => /^Sent\./.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  rows = await inboxRows(pB);
+  let ask = rows.find((r) => r.kind === "duel");
+  chk(ask && ask.text === `${a.handle} invites you to a handicap duel.`, "B's inbox invites B to a handicap duel", JSON.stringify(rows));
+  chk(ask && ask.actions.includes("accept") && ask.actions.includes("decline") && !ask.actions.includes("duel"), "with Accept handicap and Decline, and no Type it", ask && ask.actions.join());
+  const askSub = await pB.evaluate(() => (document.querySelector('#inbox-list [data-kind="duel"] .glist__sub') || {}).textContent || "");
+  chk(/^Your average is .+, from your last 30 runs in this browser\. .+ sees it only if you accept\./.test(askSub), "and B's own average, which A sees only if B accepts", askSub);
+  await pB.goto(B + `/practice/?duel=${duelId}`, { waitUntil: "load" });
+  await pB.waitForSelector("#tt-duel:not([hidden])", { timeout: 15000 });
+  chk(/Accept the handicap first/.test(await pB.textContent("#tt-duel")), "the duel's address asks B to accept first");
+  await inboxRows(pB);
+  await Promise.all([
+    pB.waitForResponse((r) => r.url().endsWith(`/duels/${duelId}/accept`), { timeout: 10000 }),
+    pB.click('#inbox-list [data-kind="duel"] [data-action="accept"]'),
+  ]);
+  await pB.waitForSelector('#inbox-list [data-kind="duel"] [data-action="duel"]', { timeout: 10000 });
+  chk(true, "accepted, the ask has Type it");
+  await Promise.all([pB.waitForURL(/\/practice\/\?duel=/), pB.click('#inbox-list [data-kind="duel"] [data-action="duel"]')]);
+  await pB.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  await pB.waitForTimeout(300);
+  await typeSurface(pB);
+  await pB.waitForFunction(() => /^Sent\. You /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
+  const verdict = await pB.textContent("#tt-duel-verdict");
+  chk(/^Sent\. You (beat your average by \d+%|were \d+% under your average|matched your average), and .+\. (You won\.|.+ won\.|Both of you .+\.)/.test(verdict), "B's line gives each share over its average, and who won", verdict);
+  chk(/Your average is from runs I could not replay\. .+'s average is from runs I could not replay\.$/.test(verdict), "and says neither average is of replayed runs", verdict);
+  chk(await pB.evaluate(() => !!document.querySelector("#tt-duel-result details.duel-details") && !document.querySelector("#tt-duel-result details.duel-details").open), "Details holds the speeds, folded");
+  rows = await inboxRows(pA);
+  chk(rows.some((r) => r.kind === "duel_result" && /^Handicap duel: you (beat|were|matched) .+\. (You won|.+ won|Both of you .+)\.$/.test(r.text)), "A's inbox has the result in one line", JSON.stringify(rows));
+
+  console.log("\n## D. Declined");
+  const again = await apiCall(pA, "POST", "/duels", { to: b.handle, handicap: true, avg: 40 });
+  chk(again.status === 200, "A asks again", JSON.stringify(again));
+  await inboxRows(pB);
+  await Promise.all([
+    pB.waitForResponse((r) => r.url().endsWith("/decline"), { timeout: 10000 }),
+    pB.click('#inbox-list [data-kind="duel"] [data-action="decline"]'),
+  ]);
+  chk(!(await pB.$('#inbox-list [data-kind="duel"]')), "declined, the ask leaves B's inbox");
+  rows = await inboxRows(pA);
+  chk(rows.some((r) => r.kind === "duel_declined" && r.text === `${b.handle} declined your handicap duel.`), "A's inbox says only that B declined", JSON.stringify(rows));
+
+  console.log("\n## V. An account service from before release 58");
+  await pA.route(`${API}/duels/average`, (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found", message: "That duel is gone." }) }));
+  await openNewDuel(pA, b.handle);
+  await pA.waitForTimeout(800);
+  chk(!(await pA.isVisible("#duel-new-handicap-row")), "the new-duel sheet shows no Handicap switch");
+  let plainBody = null;
+  pA.on("request", (r) => { if (r.url() === `${API}/duels` && r.method() === "POST") plainBody = r.postData(); });
+  await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }), pA.click("#duel-new-send")]);
+  chk(plainBody && !/handicap/.test(plainBody), "and Send duel sends a plain duel", plainBody);
+  await pA.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+  chk((await pA.evaluate(() => (document.querySelector(".tt-ranked-caption") || {}).textContent || "")) === `Duel with ${b.handle}`, "whose caption is as it was");
+  await pA.unroute(`${API}/duels/average`);
 } finally {
   await ctxA.close().catch(() => {});
   await ctxB.close().catch(() => {});

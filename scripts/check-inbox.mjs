@@ -24,8 +24,9 @@
         the dot. Once A and B are friends, B's next notice names B.
      X. Reactions: off until B turns them on, on the Inbox page; then A
         reacts "Nice run." and B's inbox shows it.
-     D. A duel: Duel is in a friend's sheet on Friends; B has Duels off,
-        and A is told; with Duels on, A's press opens the duel at once,
+     D. A duel: Duel is in a friend's sheet on Friends, and opens the
+        new-duel sheet (release 58), the handicap off; B has Duels off,
+        and A is told; with Duels on, Send duel opens the duel at once,
         A types it, B gets the ask, types it, and both inboxes hold the
         result.
      F. Send to a friend: in a finished run's More; B has Runs from
@@ -343,15 +344,22 @@ try {
   /* Release 39, F4: Send a phrase sits below Duel, above Block. */
   chk(await pA.isVisible('#friends-more [data-action="phrase"]'), "Send a phrase is in a friend's sheet, above Block");
   await shot(pA, "5-friend-sheet-duel");
+  /* Release 58: Duel opens the new-duel sheet, with the friend and the
+     Handicap switch, off; Send duel there sends it. */
   await pA.click('#friends-more [data-action="duel"]');
+  await pA.waitForSelector("#duel-new[open]");
+  chk((await pA.textContent("#duel-new-friend")) === b.handle && !(await pA.isChecked("#duel-new-handicap")), "Duel opens the new-duel sheet, with the friend and the handicap off");
+  await pA.click("#duel-new-send");
   await pA.waitForFunction(() => /duels turned off/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
   chk(true, "with B's Duels off, A is told");
   await setSwitch(pB, "inbox-duels", true);
   await pA.goto(B + "/you/friends/people/", { waitUntil: "load" });
   await pA.waitForSelector(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`, { timeout: 15000 });
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
-  await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }), pA.click('#friends-more [data-action="duel"]')]);
-  chk(true, "Duel opens the duel at once for the one who asked");
+  await pA.click('#friends-more [data-action="duel"]');
+  await pA.waitForSelector("#duel-new[open]");
+  await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }), pA.click("#duel-new-send")]);
+  chk(true, "Send duel opens the duel at once for the one who asked");
   await pA.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
   await pA.waitForTimeout(300);
   const caption = await pA.evaluate(() => (document.querySelector(".tt-ranked-caption") || {}).textContent || "");
