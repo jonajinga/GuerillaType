@@ -179,7 +179,14 @@ console.log("\n## S. The service's source");
   for (const f of ["social/duels.ts", "social/groups.ts", "social/partners.ts", "social/together.ts", "social/suggest.ts", "social/shared.ts", "social/group-races.ts", "social/bracket.ts", "social/relay.ts", "messages/routes.ts"]) {
     if (/INSERT INTO notices/.test(read(`workers/api/src/${f}`))) writes.push(f);
   }
-  chk(writes.length === 0, "nothing else writes a notice past the hook", writes.join(", "));
+  /* The desk's notice (release 77) is written in its own batch, replacing
+     the thread's last one, and goes to the hook itself (P.6 A). */
+  const desk = read("workers/api/src/messages/routes.ts");
+  const deskNotice = (/export async function noticeOwner[^]*?\n\}/.exec(desk) || [""])[0];
+  const deskOk = /INSERT INTO notices/.test(deskNotice) && /await pushNotice\(env, \{ id, user_id: owner, from_id: owner, kind: "desk", data, ref: m\.id \}\)/.test(deskNotice)
+    && (desk.match(/INSERT INTO notices/g) || []).length === 1;
+  chk(deskOk, "the desk's notice goes to the push hook itself, and is the messages routes' one notice written past putNotice");
+  chk(writes.filter((f) => f !== "messages/routes.ts").length === 0, "nothing else writes a notice past the hook", writes.join(", "));
   const send = read("workers/api/src/push/send.ts");
   const payloads = [...send.matchAll(/sendTo\(env, d, ([^,]+\([^)]*\)[^,]*),/g)].map((m) => m[1]);
   chk(payloads.length === 2 && payloads.every((x) => /^payloadFor\(/.test(x)), "what is sent is payloadFor's alone", payloads.join(" | "));
