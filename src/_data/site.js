@@ -21,7 +21,7 @@ export default {
   ogImageAlt: "GuerillaType. Power to the typists.",
   // Analytics — fill these in to enable. Both are optional; both are
   // privacy-friendly and require no cookie banner.
-  umami: { enabled: true, src: "https://cloud.umami.is/script.js", websiteId: "7627d387-9e08-4f42-92cd-a36f19785920" },
+  umami: { enabled: true, src: "https://cloud.umami.is/script.js", websiteId: "8efaa08b-353c-4d0e-9e94-a8e7d5c7a9d9" },
   /* People online (functions/api/online.js, lib/online/count.js): the
      home page shows "12 people online" above the footer's links, from Umami's count
      of visitors on the site now, and hides the line below `min`. */

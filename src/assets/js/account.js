@@ -43,6 +43,7 @@ function set(session, opts) {
   followWithSync(opts);
   followWithPublisher();
   followWithPicture();
+  followWithFacts();
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
   /* For what follows sign-in without loading this module: the You
      button (social/you-button.js) and the You page's head. */
@@ -60,6 +61,21 @@ function followWithPicture() {
     pictureSync.then((m) => { if (m && current === session) m.startPictureSync(session.user); });
   } else if (pictureSync) {
     pictureSync.then((m) => { if (m && !current) m.stopPictureSync(); });
+  }
+}
+
+/* The open profile's facts for the totals from synced profiles (release
+   61): sent after a sync when they change, and only while Count my
+   visits is on (social/profile-facts.js). Fetched only while somebody is
+   signed in. */
+let factsSync = null;
+function followWithFacts() {
+  const session = current;
+  if (session) {
+    if (!factsSync) factsSync = import("./social/profile-facts.js").catch(() => { factsSync = null; return null; });
+    factsSync.then((m) => { if (m && current === session) m.startProfileFacts(session.user); });
+  } else if (factsSync) {
+    factsSync.then((m) => { if (m && !current) m.stopProfileFacts(); });
   }
 }
 

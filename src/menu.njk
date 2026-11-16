@@ -38,10 +38,11 @@ eleventyComputed:
     in a group (components/social.css, html[data-in-group]). On
     Compete, signed in, social/rival-row.js adds one group after the
     list, Your rival, only while you have a rival (release 60, 60.1 A);
-    and social/team-row.js one group, Your team, with one row to the
-    Teams page (release 65), before the rival's: Compete's panel is full,
-    so Teams has no menu row. Signed out they ask nothing and draw
-    nothing. -#}
+    signed out it asks nothing and draws nothing. Signed in,
+    lb/hour-row.js also adds This week's hour, with the weekly hour's
+    countdown, and social/team-row.js one group, Your team, with one row
+    to the Teams page (release 65): Compete's panel is full (release 63
+    and 65). Signed out they ask nothing and draw nothing. -#}
 {%- set p = section.page -%}
 <div class="section-page" data-section-page="{{ section.id }}">
   <header class="page-title">
@@ -90,5 +91,6 @@ eleventyComputed:
 {%- if section.id == "compete" %}
 <script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/social/rival-row.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/lb/hour-row.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/social/team-row.js?v={{ cssVersion }}"></script>
 {%- endif %}

@@ -52,8 +52,14 @@ export const acceptDuel = (id, avg) => apiFetch(`/duels/${enc(id)}/accept`, { me
 export const declineDuel = (id) => apiFetch(`/duels/${enc(id)}/decline`, { method: "POST" });
 /* GET /duels/:id -> the duel */
 export const getDuel = (id) => apiFetch(`/duels/${enc(id)}`, { quiet: true });
-/* POST /duels/:id/run { log } -> the duel, with your numbers */
+/* POST /duels/:id/run { log } -> the duel, with your numbers, and since
+   release 62 `shared`, the ids of the shared achievements it earned */
 export const sendDuelRun = (id, log) => apiFetch(`/duels/${enc(id)}/run`, { method: "POST", body: JSON.stringify({ log }) });
+
+/* GET /shared-achievements -> { friends: [{ with, open, duels, earned: [{ id, at }] }] }
+   (release 62, workers/api/src/social/shared.ts). An account service
+   from before it answers 404. */
+export const getSharedAchievements = () => apiFetch("/shared-achievements", { quiet: true });
 
 /* GET /suggest -> { cap, left, friends: [{ handle, pic, open }] }
    (release 57). An account service from before it answers 404. */

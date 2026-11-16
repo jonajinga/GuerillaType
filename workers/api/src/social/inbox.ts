@@ -47,6 +47,12 @@ import type { Env } from "../env.js";
      and always the signed-in senders of the messages behind it. One
      notice a post, which the newest change replaces, shown while the
      post is there.
+   - a shared achievement: you and a friend earned one together
+     (shared.ts, release 62), from a duel the friend finished while you
+     were away, or from a book you type together. It holds the
+     achievement's id from the site's own list and needs no switch: it
+     comes only from what the two of you did. It shows while you are
+     friends; the achievement itself stays in Stats either way.
 
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
@@ -66,7 +72,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -203,7 +209,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined"
+    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined" || r.kind === "shared"
       || (ASK_KINDS as readonly string[]).includes(r.kind))) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}

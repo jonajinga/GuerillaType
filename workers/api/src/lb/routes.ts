@@ -9,6 +9,8 @@ import { deletePlaceDays, openPeriod } from "./history.js";
 import { recordRivalRun } from "../social/rival.js";
 import { recordTeamRun } from "../social/teams.js";
 import { deleteRuns, recordRun } from "./improved.js";
+import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
+import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
   rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, isQuoteBoard,
@@ -98,9 +100,12 @@ export async function ticket(request: Request, env: Env, ctx: ExecutionContext):
   const body = await readJsonObject(request, 1024, "Request too large.");
   const board = typeof body.board === "string" ? body.board : "";
   if (!boardSpec(board)) throw new HttpError(400, "bad_board", "No such board.");
-  const now = Date.now();
+  const now = isHourBoard(board) ? hourClock.now() : Date.now();
   // Refused here as well as at submit, so nobody types a whole run first.
   if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
+  /* The weekly hour (release 63; lb/hour.ts): only inside the hour, and
+     one start a week, written before the ticket so a second is refused. */
+  if (isHourBoard(board)) await startHour(env, user.id, now);
   const { response } = await issueTicket(env, user.id, board, now);
   return json(response, request, env);
 }
@@ -135,7 +140,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     throw new HttpError(400, "bad_request", "A ticket, a log and the claimed numbers are required.");
   }
 
-  const now = Date.now();
+  const now = isHourBoard(body.board) ? hourClock.now() : Date.now();
   let t: { n: string; u: string; b: string; s: number; i: number };
   if (quoteRun) {
     if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
@@ -146,6 +151,10 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     if (body.board !== undefined && body.board !== t.b) throw new HttpError(400, "wrong_board", "That ticket is for another board.");
     if (now > t.i + ticketTtlMs(t.b)) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
     if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
+    /* The weekly hour (release 63): a run counts only inside the hour,
+       so one sent after the close is refused before its ticket is spent.
+       (`now` is the hour's clock, which is Date.now outside the tests.) */
+    if (isHourBoard(t.b)) assertCounts(periodFor(t.b, t.i)!, now);
 
     // Spend it. From here on the ticket is gone whatever the verdict.
     const spent = await env.DB.prepare(`DELETE FROM lb_tickets WHERE nonce = ? AND user_id = ? AND board = ?`)
@@ -197,6 +206,16 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   }
   // A run cannot have taken longer than the ticket has existed.
   if (!quoteRun && now - t.i < v.ms) return refuse("too_quick", [], computed);
+
+  /* The weekly hour (release 63; lb/hour.ts): the run is kept on the
+     person's row of the week, not on a leaderboard, and no place is
+     given: the board is published when the hour closes. */
+  if (spec.hour) {
+    await recordHourRun(env, user.id, period, computed, now);
+    return json({
+      accepted: true, board, period, computed, hour: { closesAt: new Date(closesAt(period)!).toISOString() },
+    }, request, env);
+  }
 
   /* Best only, in every period the run counts toward (a test's week,
      month, season and all time; the daily board's day; the year's
@@ -363,7 +382,7 @@ const WINDOW_GLOB: Record<string, string> = {
    this window that has an entry, so the page knows how far back its
    arrows go (L7). */
 export async function board(request: Request, env: Env, ctx: ExecutionContext, boardId: string): Promise<Response> {
-  if (!boardSpec(boardId)) throw new HttpError(404, "no_board", "No such board.");
+  if (!boardSpec(boardId) || isHourBoard(boardId)) throw new HttpError(404, "no_board", "No such board.");
   const url = new URL(request.url);
   const session = await authenticate(request, env, ctx);
   if (session) await limitUser(env, session.user.id); else await limitClient(env, request);
@@ -442,7 +461,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
    (plans/boards.md, L8 and L9). Under ten entries the bands are left
    out. Public and the same for everyone: no session is read. */
 export async function spread(request: Request, env: Env, boardId: string): Promise<Response> {
-  if (!boardSpec(boardId)) throw new HttpError(404, "no_board", "No such board.");
+  if (!boardSpec(boardId) || isHourBoard(boardId)) throw new HttpError(404, "no_board", "No such board.");
   await limitClient(env, request);
   const url = new URL(request.url);
   const period = periodParam(url, boardId);
@@ -468,7 +487,7 @@ export async function spread(request: Request, env: Env, boardId: string): Promi
    cached for a minute. */
 export async function proof(request: Request, env: Env, boardId: string, handle: string): Promise<Response> {
   await limitClient(env, request);
-  if (!boardSpec(boardId) || !HANDLE_RE.test(handle)) throw new HttpError(404, "not_found", "No such proof.");
+  if (!boardSpec(boardId) || isHourBoard(boardId) || !HANDLE_RE.test(handle)) throw new HttpError(404, "not_found", "No such proof.");
   const url = new URL(request.url);
   const period = periodParam(url, boardId);
   const layout = layoutParam(url);
@@ -543,6 +562,8 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   await deletePlaceDays(env, user.id);
   /* Most improved's runs (release 54) were kept from these submissions. */
   await deleteRuns(env, user.id);
+  /* The weekly hour's runs (release 63), kept from these submissions too. */
+  await deleteHourRuns(env, user.id);
   await deletePrefix(env, `u/${user.id}/lb/`);
   return json({ ok: true, removed: runs?.n ?? 0 }, request, env);
 }
@@ -557,7 +578,7 @@ export async function report(request: Request, env: Env, ctx: ExecutionContext):
   await limitUser(env, user.id);
   const body = await readJsonObject(request, 1024, "Request too large.");
   const { board: b, period, handle, reason } = body;
-  if (typeof b !== "string" || !boardSpec(b)) throw new HttpError(400, "bad_board", "No such board.");
+  if (typeof b !== "string" || !boardSpec(b) || isHourBoard(b)) throw new HttpError(400, "bad_board", "No such board.");
   if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
   if (typeof reason !== "string" || !REPORT_REASONS.includes(reason)) throw new HttpError(400, "bad_reason", "Reason must be bot, impossible or other.");
   if (typeof handle !== "string") throw new HttpError(400, "bad_handle", "A handle is required.");

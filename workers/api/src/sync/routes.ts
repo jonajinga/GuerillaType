@@ -421,6 +421,15 @@ export async function forget(
     ).bind(user.id, user.id, MAX_TOMBSTONES),
   ]);
 
+  /* Its facts for the totals (release 61, totals/people.ts), which come
+     from synced profiles only. Apart from the batch, so a service whose
+     table is not made yet still deletes the profile. */
+  try {
+    await env.DB.prepare(`DELETE FROM profile_facts WHERE user_id = ? AND profile_id = ?`).bind(user.id, profileId).run();
+  } catch (e) {
+    if (!/no such table/i.test(String(e))) throw e;
+  }
+
   // Anything still listed now was written after the batch by a device
   // that explicitly brought the profile back (resurrect=1), and is kept.
   const { results: relisted } = await env.DB.prepare(
