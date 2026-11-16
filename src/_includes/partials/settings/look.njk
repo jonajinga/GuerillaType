@@ -95,13 +95,14 @@
       <div class="theme-grid__scroll">
       {% for mode in ["light", "dark"] %}
       <h4 class="theme-grid__heading" id="theme-grid-{{ mode }}" data-theme-section="{{ mode }}">{{ "Light" if mode == "light" else "Dark" }}</h4>
-      <ul class="theme-grid__list" data-calm-content data-theme-section="{{ mode }}" aria-labelledby="theme-grid-{{ mode }}" aria-describedby="theme-grid-hint">
-        {%- for t in themes %}{% if t.mode == mode %}
-        <li class="theme-card" data-theme-id="{{ t.id }}" data-mode="{{ mode }}"><button type="button" class="theme-card__pick" aria-pressed="false" tabindex="-1"><span class="theme-card__swatch" style="--sw-bg:{{ t.tokens['bg-0'] }};--sw-fg:{{ t.tokens['fg-0'] }};--sw-mute:{{ t.tokens['fg-2'] }};--sw-ac:{{ t.tokens.accent }};--sw-2:{{ t.tokens.secondary }}" aria-hidden="true"><span class="theme-card__typed">ty</span><span class="theme-card__cursor"></span><span class="theme-card__untyped">pe</span><span class="theme-card__chips"><span></span><span></span></span></span><span class="theme-card__name">{{ t.name }}</span></button><button type="button" class="theme-card__star" aria-pressed="false" tabindex="-1" aria-label="Favorite: {{ t.name }}"><svg class="icon icon-use" aria-hidden="true" focusable="false"><use href="#theme-star"/></svg></button></li>
-        {%- endif %}{% endfor %}
-      </ul>
+      <ul class="theme-grid__list" data-calm-content data-theme-section="{{ mode }}" aria-labelledby="theme-grid-{{ mode }}" aria-describedby="theme-grid-hint"></ul>
       {% endfor %}
       </div>
+      {#- The cards' data, one row a theme: [id, mode, name, bg-0, fg-0,
+          fg-2, accent, secondary]. settings-themes.js draws the cards
+          from it (owner, 16 November 2026: Settings loaded slowly; the
+          188 cards drawn here were a quarter of the page). -#}
+      <script type="application/json" id="theme-grid-data">[{% for t in themes %}{% if not loop.first %},{% endif %}{{ [t.id, t.mode, t.name, t.tokens['bg-0'], t.tokens['fg-0'], t.tokens['fg-2'], t.tokens.accent, t.tokens.secondary] | dump | safe }}{% endfor %}]</script>
     </div>
   {{ row.endsubpage() }}
 
@@ -133,14 +134,8 @@
           </div>
           <p class="settings-note own-picture__status" id="own-picture-status" role="status"></p>
         </div>
-        {% for b in backgrounds %}
-        <p class="settings-note background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
-        {% endfor %}
-        {#- A Space picture's credit line, exactly as its source gives it,
-            then its source page and its license. -#}
-        {% for b in spaceBackgrounds %}
-        <p class="settings-note background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}. Credit: {{ b.creditLine }} <a href="{{ b.page }}" rel="noopener">{{ b.sourceName }}</a>, {% if b.licenseUrl %}<a href="{{ b.licenseUrl }}" rel="noopener license">{{ b.license }}</a>{% else %}{{ b.license }}{% endif %}.</p>
-        {% endfor %}
+        {#- The chosen picture's credit is drawn by settings-boot.js
+            (pictureCredit), here, after Your picture. -#}
     {# A picture from an address (the owner's decision of 9 November
        2026): off unless chosen. backdrop.js shows it with no referrer. #}
     {{ row.group("background-address") }}

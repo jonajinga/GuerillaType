@@ -212,6 +212,8 @@ const CSS_ORDER = [
   /* /totals/ and /site-book/ (release 64), built with accounts only
      (src/totals.njk, src/site-book.njk). */
   "pages/totals.css",
+  /* /search/ (16 November 2026), out of global.css. */
+  "pages/search.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
@@ -249,6 +251,8 @@ const CSS_ORDER = [
    carry it. */
 const PAGE_BUNDLES = {
   totals: ["pages/totals.css"],
+  /* The search page (16 November 2026), out of global.css. */
+  search: ["pages/search.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/leaderboards.css", "pages/profile.css", "pages/list-controls.css"],
@@ -324,6 +328,7 @@ const PAGE_CSS_RULES = [
   [/^\/drills\/[a-z]{2}\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
+  [/^\/search\/$/, "search"],
   // The site's book (release 64) shares the totals' sheet.
   [/^\/site-book\/$/, "totals"],
   [/^\/leaderboards\/$/, "leaderboards"],

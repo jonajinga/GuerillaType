@@ -19,7 +19,8 @@ import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { syncModControls, mountModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb, renderCoverGroups, ensureBackgroundOption } from "../background-picker.js";
-import { isCoverBackground, coverCredit as coverCreditParts } from "../engine/backgrounds.js";
+import { isCoverBackground, coverCredit as coverCreditParts, BACKGROUNDS, museumPage, sourceOf } from "../engine/backgrounds.js";
+import { SPACE_BACKGROUNDS, spacePage, spaceSource } from "../engine/space-backgrounds.js";
 import { TAGS } from "../engine/social.js";
 import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
@@ -1021,9 +1022,36 @@ export async function mountSettings({ signal } = {}) {
       const on = !!pick.value;
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
       if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
-      document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
+      pictureCredit();
       coverCredit();
     };
+    /* A museum or Space picture's credit, one line, drawn for the
+       chosen picture alone from the same lists the build reads
+       (_data/backgrounds.js, _data/spaceBackgrounds.js), as it was
+       written for every picture in the page before (owner, 16 November
+       2026: Settings loaded slowly; the ~400 hidden credits were more
+       than a quarter of the page). */
+    function pictureCredit() {
+      const old = document.querySelector("[data-background-credit]");
+      if (old && old.dataset.backgroundCredit === pick.value) return;
+      if (old) old.remove();
+      const link = (href, text, rel = "noopener") => { const a = document.createElement("a"); a.href = href; a.rel = rel; a.textContent = text; return a; };
+      const p = document.createElement("p");
+      p.className = "settings-note background-credit";
+      p.dataset.backgroundCredit = pick.value;
+      const m = BACKGROUNDS.find((b) => b.id === pick.value);
+      const sp = m ? null : SPACE_BACKGROUNDS.find((b) => b.id === pick.value);
+      if (m) {
+        const src = sourceOf(m);
+        p.append(`${m.title}, ${m.artist}, ${m.year}. `, link(museumPage(m), src.name), `, ${src.license}.`);
+      } else if (sp) {
+        const src = spaceSource(sp);
+        const line = /[.]$/.test(sp.credit) ? sp.credit : sp.credit + ".";
+        p.append(`${sp.title}. Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, ".");
+      } else return;
+      const own = document.getElementById("own-picture");
+      if (own) own.after(p);
+    }
     /* A cover's credit, in the same place and form as a museum
        picture's: one line, drawn from the list of covers. */
     function coverCredit() {

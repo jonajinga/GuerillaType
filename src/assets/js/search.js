@@ -335,7 +335,6 @@ const CHOICES_SHOWN = 40;
 const pageQuery = (q) => q.replace(/^(open|go to|show)\s+(?=\S)/i, "");
 let active = -1;
 let statusTimer = 0;
-let renderFrame = 0;
 
 function searchIcon() {
   const svg = document.querySelector("#header-search svg");
@@ -368,9 +367,10 @@ function build() {
   none = el.querySelector(".site-search__none");
   status = el.querySelector("[role=status]");
   seeAll = el.querySelector(".site-search__see-all");
-  /* One search a frame however fast the keys come; Enter and the
-     arrows (onKey) draw at once if one is waiting. */
-  input.addEventListener("input", () => { if (!renderFrame) renderFrame = requestAnimationFrame(() => { renderFrame = 0; render(); }); });
+  /* Drawn at each key: a growing query scores only the last one's
+     matches (search), so this stays quick, and what is shown is always
+     what was typed. */
+  input.addEventListener("input", render);
   input.addEventListener("keydown", onKey);
   /* Focus leaves the field in the same moment the dialog closes. Opened
      by a key with nothing focused, the browser has nothing to give focus
@@ -491,9 +491,6 @@ function setActive(i, scroll = true) {
 }
 
 function onKey(e) {
-  /* A search still waiting for its frame is drawn first, so a key acts
-     on the results of what was typed. */
-  if (renderFrame && /^(Enter|ArrowDown|ArrowUp|Home|End|PageUp|PageDown)$/.test(e.key)) { cancelAnimationFrame(renderFrame); renderFrame = 0; render(); }
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     if (!shown.length) return;
     e.preventDefault();
@@ -687,9 +684,8 @@ if (pageInput && pageOut) {
   });
   function item(r) { return `<li><a class="search-result" href="${esc(r.url)}"><span class="search-result__title">${esc(r.title)}</span>${r.sub ? `<span class="search-result__sub">${esc(r.sub)}</span>` : ""}${r.body ? `<span class="search-result__excerpt">${esc(r.body)}</span>` : ""}</a></li>`; }
 
-  let pageFrame = 0;
   pageInput.addEventListener("input", () => {
-    if (!pageFrame) pageFrame = requestAnimationFrame(() => { pageFrame = 0; renderPage(); });
+    renderPage();
     const q = pageInput.value.trim();
     history.replaceState(null, "", q ? `?q=${encodeURIComponent(q)}` : location.pathname);
   });

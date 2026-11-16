@@ -30,9 +30,50 @@ import { Analytics } from "../analytics.js";
 
 const NOT_SAVED = "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.";
 
+/* The cards, drawn from the page's data (#theme-grid-data: [id, mode,
+   name, bg-0, fg-0, fg-2, accent, secondary] a theme), in its order,
+   into the list of their mode. The page used to carry the 188 cards
+   drawn, a quarter of its weight (owner, 16 November 2026: Settings
+   loaded slowly). Each is as the template drew it. */
+function drawCards(grid) {
+  const data = document.getElementById("theme-grid-data");
+  if (!data || grid.querySelector(".theme-card")) return;
+  let rows = [];
+  try { rows = JSON.parse(data.textContent); } catch { return; }
+  const lists = new Map([...grid.querySelectorAll("ul.theme-grid__list[data-theme-section]")].map((u) => [u.dataset.themeSection, u]));
+  const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+  const frags = new Map();
+  for (const [id, mode, name, bg, fg, mute, ac, second] of rows) {
+    if (!lists.has(mode)) continue;
+    const li = el("li", "theme-card");
+    li.dataset.themeId = id;
+    li.dataset.mode = mode;
+    const pick = el("button", "theme-card__pick");
+    pick.type = "button"; pick.setAttribute("aria-pressed", "false"); pick.tabIndex = -1;
+    const sw = el("span", "theme-card__swatch");
+    sw.setAttribute("aria-hidden", "true");
+    sw.setAttribute("style", `--sw-bg:${bg};--sw-fg:${fg};--sw-mute:${mute};--sw-ac:${ac};--sw-2:${second}`);
+    const typed = el("span", "theme-card__typed"); typed.textContent = "ty";
+    const untyped = el("span", "theme-card__untyped"); untyped.textContent = "pe";
+    const chips = el("span", "theme-card__chips"); chips.append(el("span"), el("span"));
+    sw.append(typed, el("span", "theme-card__cursor"), untyped, chips);
+    const nm = el("span", "theme-card__name"); nm.textContent = name;
+    pick.append(sw, nm);
+    const star = el("button", "theme-card__star");
+    star.type = "button"; star.setAttribute("aria-pressed", "false"); star.tabIndex = -1;
+    star.setAttribute("aria-label", `Favorite: ${name}`);
+    star.innerHTML = '<svg class="icon icon-use" aria-hidden="true" focusable="false"><use href="#theme-star"/></svg>';
+    li.append(pick, star);
+    if (!frags.has(mode)) frags.set(mode, document.createDocumentFragment());
+    frags.get(mode).append(li);
+  }
+  for (const [mode, f] of frags) lists.get(mode).append(f);
+}
+
 export function mountThemeGrid({ onChoose, signal } = {}) {
   const grid = document.getElementById("theme-grid");
   if (!grid) return null;
+  drawCards(grid);
   const root = document.documentElement;
   const cards = [...grid.querySelectorAll(".theme-card")];
   const byId = new Map(cards.map((c) => [c.dataset.themeId, c]));
