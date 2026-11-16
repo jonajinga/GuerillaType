@@ -1237,6 +1237,10 @@ Where the board left it open, built without asking:
 3. Apply migration 0049 with the others (`npm run db:migrate:remote` in `workers/api`), or let the first request make the table.
 4. Keep the private key nowhere else. A new pair later stops every device's notifications until each turns them on again.
 
+## Calm raises for release 78 (16 November 2026)
+
+Under the owner's rule, to what 78's own content measures, accounts on: the guide's Notifications section (121.1 to 122 screens at 390, 95.1 to 95.8 at 1440) and 78's entry on What's new (48.6 to 49.5 and 33.2 to 33.7). Settings, the inbox and the privacy page stayed under their ceilings. Accounts off: no raise. The gate offline fails the same five checks on this machine on main itself (every page load after its server stops times out), so it is not 78's; it should be run on another machine. At the merge, the desk's notice (77) was joined to push: it is written outside putNotice, so noticeOwner calls the hook itself, and a sender's answer reads "An answer in M-...".
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
