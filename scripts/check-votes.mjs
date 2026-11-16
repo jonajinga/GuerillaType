@@ -79,7 +79,8 @@ const B = await mod("src/assets/js/board/fields.js");
     "migration 0028: one vote and one follow per account and post, each going with the account");
   chk(/ALTER TABLE inbox_prefs ADD COLUMN posts INTEGER NOT NULL DEFAULT 1/.test(mig), "the inbox's switch, Posts you follow, starts on (48.6 A)");
   const inbox = src("workers/api/src/social/inbox.ts");
-  chk(/"duel_declined", "board"\] as const/.test(inbox) && /posts: true \}/.test(inbox), "the inbox has the notice kind board, and posts on by default");
+  /* Release 68 adds bracket and relay after it. */
+  chk(/"duel_declined", "board"(?:, "[a-z_]+")*\] as const/.test(inbox) && /posts: true \}/.test(inbox), "the inbox has the notice kind board, and posts on by default");
   const votes = src("workers/api/src/board/votes.ts");
   chk(!/handle|email/.test(votes.replace(/\/\*[\s\S]*?\*\//g, "")), "the votes module reads no handle and no email: only counts leave it");
   chk(existsSync(join(ROOT, "workers/api/test/board-votes.test.ts")), "the Worker tests are there (workers/api/test/board-votes.test.ts)");

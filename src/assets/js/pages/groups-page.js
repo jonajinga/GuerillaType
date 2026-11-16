@@ -30,7 +30,12 @@
    2026), which starts the group race the Group race page starts
    (POST /groups/:id/race) and opens it at once, as Duel does. How many
    groups the answer holds is kept for the Group race row
-   (social/in-group.js). */
+   (social/in-group.js).
+
+   Each group also has a Bracket row and a Relay row (release 68), to
+   /bracket/ and /relay/ for that group, with where each stands for you;
+   an account service from before release 68 sends neither, and then
+   there are no rows. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
@@ -63,6 +68,12 @@ export function weekText(secs) {
   if (s < 60) return "Under a minute";
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return h ? (m ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
+}
+
+/* Where a group's bracket or relay stands for you (release 68), as its
+   row on Groups says it. */
+export function gameText(state) {
+  return { turn: "Your turn", open: "Under way", ended: "Ended" }[state] || "None yet";
 }
 
 /* A row; with `who`, a person's row with their disc first: a friend's
@@ -231,6 +242,25 @@ export function mountGroups() {
         li.firstChild.setAttribute("aria-haspopup", "dialog");
         ul.append(li);
       }
+    }
+    /* A bracket and a relay (release 68): a row each, to its page, with
+       where it stands for you, only when the account service says. */
+    for (const [label, kind, path] of [["Bracket", "bracket", "/bracket/"], ["Relay", "relay", "/relay/"]]) {
+      if (typeof g[kind] !== "string") continue;
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = `${path}?g=${encodeURIComponent(g.id)}`;
+      a.dataset.groupAction = kind;
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = label;
+      const v = document.createElement("span");
+      v.className = "glist__value";
+      v.textContent = gameText(g[kind]);
+      a.append(l, v);
+      li.append(a);
+      ul.append(li);
     }
     const li = document.createElement("li");
     if (g.mine) {

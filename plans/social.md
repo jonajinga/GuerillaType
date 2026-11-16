@@ -338,6 +338,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** The bracket advances only on finished duels, and relay times are the sum of replayed parts.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 68"): the board's answers, every recommendation: random seeding, three days a round, a random relay order, the handicap off unless the maker turns it on, the next member taking the part of one who leaves. The pages are /bracket/ and /relay/, reached from each group's rows on Groups, since Compete's panel is full. Gate: `brackets`.
+
 #### 69. A shared boss (L)
 
 **What it gives.** Boss Battle played by a whole group across a week. Every run a member types does damage to one shared boss, and the group wins if it falls by Sunday.
