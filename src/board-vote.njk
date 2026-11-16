@@ -6,7 +6,6 @@
   pageSlug: "board-vote",
   noindex: true,
   eleventyExcludeFromCollections: true,
-  hideBreadcrumbs: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/board/vote/" : false),
   },
@@ -27,7 +26,6 @@
 {% import "partials/you/macros.njk" as you %}
 <div class="board-vote-page" data-fixed-vote data-messages-api="{{ site.accounts.api }}">
   <header class="page-title">
-    <a class="page-title__back" href="/board/">{% inlineSvg "chevron-left" %}<span>Ideas and problems</span></a>
     <h1 class="page-title__heading" id="vote-title" tabindex="-1">Vote</h1>
     <div class="page-title__actions"><a class="info-btn" href="/guide/#contact-and-suggestions" aria-label="How a vote works" aria-haspopup="dialog" data-opens="vote-help">{% inlineSvg "info" %}</a></div>
   </header>

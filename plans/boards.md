@@ -1069,6 +1069,14 @@ Under the owner's rule, to what 69's own content measures, accounts on: the guid
 - **The address.** Built at /groups/boss/, the page was an item of Groups, and every item page has one link back, the breadcrumb named as the menu names it (menu-coverage, I). The board draws the group's name as the way back instead, so the page moved to /group-boss/, beside /group-league/ and /bracket/, which keep their drawn back link the same way. Nothing else changed.
 - **A loop.** 69 has social/duels.ts import social/shared-boss.ts, which imports social/groups.ts, which imports 68's social/bracket.ts, which imports duels.ts: so the bracket's board, read from DUEL_BOARD while the module loaded, was still unset, and every bracket match was refused. bracket.ts now reads the board when a match is made.
 
+## Calm raises for release 71 (16 November 2026)
+
+Under the owner's rule, to what 71's own content measures, accounts on: 71's entry on What's new (43.9 to 44.6 screens at 390, 30.2 to 30.6 at 1440). /board/vote/ and its information sheet, How a vote works, get their ceilings from their first measure. The board's vote row shows only while a vote is open, out of the calm gate's reach; the guide and the privacy page stayed under their ceilings. Accounts off: no raise.
+
+### Release 71 at its merge (16 November 2026): the vote's way back
+
+/board/vote/ is an item of Ideas and problems, and every item page has one link back, the breadcrumb named as the menu names it (menu-coverage, I). The page drew the same link, Ideas and problems, by hand with the breadcrumb hidden; it now shows the layout's breadcrumb, which reads and goes the same, and gains the BreadcrumbList the rule asks for. The gate fixed-votes reads an answer's own name apart from the hidden words ", your answer" that follow the check.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.

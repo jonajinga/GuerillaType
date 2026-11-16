@@ -258,7 +258,7 @@ async function open(path, handler, { mine = null } = {}) {
 }
 const vis = (p, sel) => p.isVisible(sel).catch(() => false);
 const text = (p, sel) => p.textContent(sel).then((t) => (t || "").trim()).catch(() => "");
-const shares = (p) => p.evaluate(() => [...document.querySelectorAll("#vote-shares li")].map((li) => ({ label: li.querySelector(".glist__label").textContent.trim(), pct: li.querySelector(".glist__value").textContent, check: !!li.querySelector(".board-vote__mine svg"), bar: li.querySelector(".board-vote__meter > i").style.width })));
+const shares = (p) => p.evaluate(() => [...document.querySelectorAll("#vote-shares li")].map((li) => ({ label: li.querySelector(".glist__label").firstChild.textContent.trim(), pct: li.querySelector(".glist__value").textContent, check: !!li.querySelector(".board-vote__mine svg"), bar: li.querySelector(".board-vote__meter > i").style.width })));
 const now = (open, result = null) => ({ body: { vote: VOTE, open, result } });
 
 /* The board's row. */
