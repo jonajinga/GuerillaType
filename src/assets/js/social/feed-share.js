@@ -54,6 +54,8 @@ function partnerDay() {
   const uid = s && s.user && s.user.id;
   if (!uid) return;
   import("./partner-line.js").then((m) => m.sendDay(uid)).catch(() => {});
+  /* With a rival (release 60), the same day, by the same rule. */
+  import("./rival-row.js").then((m) => m.sendRivalDay(uid)).catch(() => {});
 }
 function bookProgress(mode) {
   if (mode !== "book") return;

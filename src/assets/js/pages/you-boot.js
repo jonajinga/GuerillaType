@@ -1,6 +1,7 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
    its Passkeys page, /you/friends/ and its People page, /you/page/,
-   /you/inbox/ (release 35), /you/books/ (release 39, F10),
+   /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
+   (release 60),
    /groups/ under Compete (release 39) and /groups/race/ beside it
    (release 41e), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
@@ -95,6 +96,10 @@ if (document.querySelector('[data-you-page="groups"]')) {
 /* ---- a group race (release 41e), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="groups-race"]')) {
   import("./group-race-page.js").then((m) => m.mountGroupRace()).catch((err) => console.warn("[boot] group race", err));
+}
+/* ---- a rival (release 60), a row on You ---- */
+if (document.querySelector('[data-you-page="rival"]')) {
+  import("./rival-page.js").then((m) => m.mountRival()).catch((err) => console.warn("[boot] rival", err));
 }
 /* ---- books together (release 39, F10), a row on You ---- */
 if (document.querySelector('[data-you-page="books"]')) {

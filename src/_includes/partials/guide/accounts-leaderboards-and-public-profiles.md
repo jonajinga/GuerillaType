@@ -34,6 +34,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Handicap duels.** Duel, behind a friend's three dots under You → Friends → People, opens a new duel with a Handicap switch, off at first. With it on, each of you is scored against your own average of your last 30 runs, and the one who beats theirs by the larger share wins; within half a point it is a draw. Your friend accepts the handicap in their inbox before typing, or declines it, which ends the duel. Neither of you sees the other's average until both have typed it. The result says whose average is not from runs the server replayed.
 
+**A rival.** You → Rival. Turn on Find me a rival, and once a week, early each Monday (UTC), the site pairs you with someone who turned it on too and types near your speed, from the ranked runs you type while it is on. Each of you sees the other's handle, speed this week, change since last week and whether they practiced today there, and the handle with whether they practiced today under Your rival on Compete. Neither of you can send the other anything, and either of you can end it at once.
+
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>
@@ -109,3 +111,5 @@ A run of one of the site's own quotes, poems, parables or idioms, typed from its
 A run that sets a personal best also counts toward the day's personal bests, by the same UTC date. After yours, the results card says how many others set one that day, when they are 10 or more.
 
 A timed or word test on one of the site's lists of common words, finished without modifiers, also names the one word of that list you mistyped most. Every Monday those words make a drill, Words everyone misses, on the [Drills](/drills/) page: the 20 words people missed most the week before, in the language of your word list, each missed in 10 runs or more. The [Today](/today/) page shows the hardest word of the day, or of yesterday until a word of today has been missed in 10 runs. A language with fewer than 20 such words has no drill and no word of the day yet. Only words of the site's own lists are counted, never a word of a book, a quote or your own texts, and the word filter applies to them as it does to every list.
+
+The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row counts 10 people or more, and a list with no such row is not shown. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.

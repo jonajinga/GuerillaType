@@ -1,0 +1,361 @@
+#!/usr/bin/env node
+/* A rival (release 60; plans/social.md, section 6, and plans/boards.md,
+   "Release 60, a rival"), the site side, in a real browser, in whichever
+   mode the site was BUILT (read from the gt-api tag, as
+   check-suggest-handicap.mjs does). The account service's own rules,
+   among them that only opted-in players are paired and nothing can be
+   sent between rivals, are tested in workers/api/test/rival.test.ts.
+
+   Node only, always:
+     N. social/rival.js: the band is within a tenth of the faster speed,
+        or 5 wpm; the change reads "Up 12 wpm", "Down 3 wpm", "The same"
+        or "Not known yet"; the waiting lines are the board's (60.5).
+        The Worker's rival routes write no notice and send nothing to a
+        person. The privacy page's sentences on a rival are as pinned
+        here (a sentence a gate pins changes with the gate).
+
+   Accounts OFF:
+     O. The Rival page is not built, no page loads social/rival-row.js,
+        and the privacy page says nothing of a rival.
+
+   Accounts ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:<port>),
+   against the real Worker started here with a throwaway local D1:
+     S. Signed out: the Rival page shows the one Sign in row, and
+        neither it nor Compete asks the account service about a rival.
+     T. The switch: Find me a rival starts off. A turns it on, and the
+        page says it needs a few ranked runs. B turns it on; C does not.
+     R. Paired (the weekly pairing's row written straight into the
+        local D1, with each week's ranked runs): A's Rival page shows B's
+        handle, Not yet for practiced today, B's speed this week, Up 12
+        wpm since last week, and A's own speed; no picture, no link to B
+        and nothing to press but End pairing. Compete has one group,
+        Your rival, with B's handle and Not yet today, to the Rival page.
+        B sends the day it typed, and A's page says Yes.
+     X. Nothing can be sent between them: a phrase, a duel and a
+        suggestion are refused as not to a friend, and B's inbox stays
+        empty.
+     E. A ends the pairing: A's page says it ended for both; B's says
+        only that the pairing ended; Compete shows B no rival. A turns
+        the switch off, and it stays off.
+     W. An account service from before release 60: the Rival page says
+        rivals are not ready and shows no switch; Compete shows no row.
+
+   Usage: BASE_URL=http://localhost:8940 node scripts/check-rival.mjs
+   (with accounts on, use localhost, not 127.0.0.1, so cookies stick). */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail && !ok ? "  " + String(detail).slice(0, 400) : ""}`);
+}
+function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
+process.on("unhandledRejection", (err) => {
+  console.log(`  FAIL  unhandled rejection: ${err && err.message ? err.message : err}`);
+  console.log(`\nRUN ABORTED, the counts are partial.\n${pass} passed, ${fail + 1} failed`);
+  process.exit(1);
+});
+
+/* The privacy page's sentences on a rival, accounts on. */
+const PRIVACY = [
+  "Under You → Rival, Find me a rival is off until you turn it on.",
+  "While it is on, the account service keeps that it is on, and for each week the number of your ranked runs it replayed and the sum of their speeds, nothing else about them; once a week it pairs you with someone else who turned it on and types near your speed, never someone either of you follows or blocked.",
+  "Your rival sees your handle, your speed this week and last week, and whether you typed today, on their Rival page and on Compete, and nothing else: no picture, no link and no way to send you anything.",
+  "Either of you can end the pairing, which deletes it, and the other is told only that it ended; each of you keeps the other as your last rival, so you are not paired again straight away.",
+  "Turning the switch off ends it too, and deletes everything kept for it.",
+  "A rival stays until either of you ends it, turns Find me a rival off or deletes their account, or until your speeds move apart; Block deletes it, and a week's count of your ranked runs is deleted five weeks after the week began.",
+  "and a rival sees your speed this week and whether you typed today only after you turn on Find me a rival (see A rival).",
+];
+
+/* ================================================================ node */
+console.log("## N. The band, the words, and what the service can send");
+{
+  const r = await import(pathToFileURL(join(ROOT, "src/assets/js/social/rival.js")).href);
+  chk(r.inBand(60, 66) && !r.inBand(60, 67) && r.inBand(20, 25) && !r.inBand(20, 26), "two speeds are near within a tenth of the faster, or 5 wpm");
+  chk(r.changeText(62, 50) === "Up 12 wpm" && r.changeText(47, 50) === "Down 3 wpm" && r.changeText(50.2, 50) === "The same" && r.changeText(50, null) === "Not known yet",
+    "the change since last week reads Up, Down, The same or Not known yet", [r.changeText(62, 50), r.changeText(47, 50), r.changeText(50.2, 50), r.changeText(50, null)].join(" | "));
+  chk(r.weekText(null) === "No ranked runs yet" && r.weekText(61.6) === "62 wpm", "a week with no ranked run says so");
+  chk(r.waitingText({ on: true, mine: { runs: 5 }, min: 3 }) === "No rival yet. I look again on Monday.", "no rival: the board's line (60.5)");
+  chk(r.waitingText({ on: true, ended: true, mine: { runs: 5 }, min: 3 }) === "The pairing ended. I look again on Monday.", "ended by the other: only that it ended");
+  chk(r.waitingText({ on: true, rival: { handle: "AmberBeacon917" }, mine: { runs: 5 }, min: 3 }) === "", "paired: no waiting line");
+  chk(/Type a few ranked runs/.test(r.waitingText({ on: true, mine: { runs: 1 }, min: 3 })) && r.waitingText({ on: false }) === "", "too few runs asks for ranked runs; off says nothing");
+  const svc = readFileSync(join(ROOT, "workers/api/src/social/rival.ts"), "utf8");
+  chk(!/putNotice|putAsk|INSERT INTO notices|spendSend/.test(svc), "the Worker's rival routes write no notice and send nothing to a person");
+  const priv = readFileSync(join(ROOT, "src/privacy.md"), "utf8");
+  const missing = PRIVACY.filter((s) => !priv.includes(s));
+  chk(!missing.length, "the privacy page's sentences on a rival are as pinned", missing.join(" | "));
+}
+
+const { chromium } = await import("./lib/gate-browser.mjs");
+const SETTINGS = join(ROOT, "_site", "settings", "index.html");
+if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first.");
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+const API = apiOf(readFileSync(SETTINGS, "utf8"));
+const browser = await chromium.launch();
+const errors = [];
+const mainText = (p) => p.evaluate(() => (document.querySelector("main") || document.body).textContent.replace(/\s+/g, " "));
+
+/* ================================================================ off */
+if (!API) {
+  console.log("\n## O. Accounts off: no rival anywhere");
+  chk(!existsSync(join(ROOT, "_site", "you", "rival", "index.html")), "the Rival page is not built");
+  const pages = [];
+  const walk = (d) => { for (const n of readdirSync(d)) { const f = join(d, n); if (statSync(f).isDirectory()) { if (n !== "og" && n !== "assets") walk(f); } else if (n === "index.html") pages.push(f); } };
+  walk(join(ROOT, "_site"));
+  const loading = pages.filter((f) => readFileSync(f, "utf8").includes("rival-row.js"));
+  chk(pages.length > 100 && !loading.length, "no page loads social/rival-row.js", loading.slice(0, 5).join(" "));
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
+  chk(!/rival/i.test(await mainText(page)), "the privacy page says nothing of a rival");
+  await ctx.close();
+  chk(!errors.length, "no page errors", errors.join(" | "));
+  await browser.close();
+  console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
+  process.exit(fail ? 1 : 0);
+}
+
+/* ================================================================ on */
+let apiUrl;
+try { apiUrl = new URL(API); } catch { die(`The gt-api tag is not a URL: ${API}`); }
+if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") {
+  die(`This build points at ${API}. This gate drives a LOCAL Worker only.`);
+}
+
+console.log("\n## S. Signed out");
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const asked = [];
+  page.on("request", (r) => { if (r.url().startsWith(API) && /\/rival/.test(r.url())) asked.push(r.url()); });
+  await page.goto(B + "/you/rival/", { waitUntil: "load" });
+  await page.waitForTimeout(500);
+  chk(await page.isVisible("#account-signed-out") && !(await page.isVisible("#account-signed-in")), "the Rival page shows the one Sign in row");
+  await page.goto(B + "/menu/compete/", { waitUntil: "load" });
+  await page.waitForTimeout(500);
+  chk(!(await page.$("#compete-rival")), "Compete has no Your rival group");
+  chk(asked.length === 0, "nothing asked the account service about a rival", asked.join(" "));
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
+  const text = (await mainText(page)).replace(/[‘’]/g, "'");
+  const missing = PRIVACY.filter((s) => !text.includes(s));
+  chk(!missing.length, "the privacy page says what a rival keeps and shows", missing.join(" | "));
+  await ctx.close();
+}
+
+const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
+if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
+const stateDir = mkdtempSync(join(tmpdir(), "gt-rival-"));
+const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
+const wr = (...a) => spawnSync(process.execPath, [WRANGLER, ...a], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+const mig = wr("d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir);
+if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
+let apiLog = "";
+const api = spawn(process.execPath, [
+  WRANGLER, "dev", "--port", apiUrl.port || "80", "--persist-to", stateDir,
+  "--local-upstream", apiUrl.host, "--upstream-protocol", "http",
+  "--var", `APP_ORIGIN:${B}`,
+  "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
+  "--var", "DEV_LINKS:1",
+  "--show-interactive-dev-session=false",
+], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
+api.stdout.on("data", (d) => { apiLog += d; });
+api.stderr.on("data", (d) => { apiLog += d; });
+function stopApi() {
+  try { api.kill("SIGTERM"); } catch {}
+  try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
+}
+process.on("exit", stopApi);
+process.on("SIGINT", () => { stopApi(); process.exit(130); });
+let up = false;
+for (let i = 0; i < 120 && !up; i++) {
+  try { up = (await fetch(`${API}/health`)).ok; } catch {}
+  if (!up) await new Promise((r) => setTimeout(r, 500));
+}
+if (!up) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
+
+async function signIn(p, email) {
+  await p.goto(B + "/you/account/", { waitUntil: "load" });
+  const asked = await p.evaluate(async ([apiBase, address]) => {
+    const r = await fetch(apiBase + "/auth/email", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: address, redirect: "/you/account/" }),
+    });
+    return r.json();
+  }, [API, email]);
+  if (!asked || !asked.devLink) throw new Error("no dev link: " + JSON.stringify(asked));
+  await p.goto(asked.devLink, { waitUntil: "load" });
+  await Promise.all([p.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), p.click("button[type=submit]")]);
+  await p.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
+  return p.evaluate(async (apiBase) => (await (await fetch(apiBase + "/auth/me", { credentials: "include" })).json()).user, API);
+}
+const apiCall = (p, method, path, body) => p.evaluate(async ([apiBase, m, pth, b]) => {
+  const r = await fetch(apiBase + pth, { method: m, credentials: "include", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined });
+  return { status: r.status, body: await r.json().catch(() => null) };
+}, [API, method, path, body]);
+const sql = (command) => {
+  const r = wr("d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command", command);
+  return r.status === 0 ? null : (r.stdout || "") + (r.stderr || "");
+};
+const safeId = (id) => { if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("unexpected id " + id); return id; };
+/* The Monday of the UTC week that holds `ms`, as the Worker keeps it. */
+const weekOf = (ms) => {
+  const d = new Date(ms);
+  const back = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back)).toISOString().slice(0, 10);
+};
+
+/* The Rival page, once it has its answer. */
+async function rivalPage(p) {
+  await p.goto(B + "/you/rival/", { waitUntil: "load" });
+  await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
+  await p.waitForFunction(() => document.getElementById("account-signed-in").getAttribute("aria-busy") === "false", null, { timeout: 15000 });
+  return p.evaluate(() => {
+    const vis = (e) => !!e && !e.hidden && e.offsetParent !== null;
+    const t = (id) => (document.getElementById(id) || {}).textContent || "";
+    const now = document.getElementById("rival-now");
+    return {
+      paired: vis(now), handle: t("rival-handle"), today: t("rival-today"), week: t("rival-week"), change: t("rival-change"), mine: t("rival-mine"),
+      status: vis(document.getElementById("rival-status")) ? t("rival-status") : "",
+      switchShown: vis(document.getElementById("rival-switch")), on: document.getElementById("rival-on").checked,
+      end: vis(document.getElementById("rival-end")),
+      links: now ? now.querySelectorAll("a").length : 0, discs: now ? now.querySelectorAll(".disc, img").length : 0,
+      buttons: [...document.querySelectorAll("#account-signed-in button")].filter(vis).map((b) => b.textContent.trim()),
+    };
+  });
+}
+async function setSwitch(p, on) {
+  await rivalPage(p);
+  await p.waitForSelector("#rival-on:not([disabled])");
+  if ((await p.isChecked("#rival-on")) !== on) {
+    await Promise.all([
+      p.waitForResponse((r) => r.url() === `${API}/rival` && r.request().method() === "PUT", { timeout: 10000 }),
+      p.click("label:has(#rival-on)"),
+    ]);
+    await p.waitForFunction(() => !document.getElementById("rival-on").disabled, null, { timeout: 10000 });
+  }
+}
+async function competeRow(p) {
+  await p.goto(B + "/menu/compete/", { waitUntil: "load" });
+  await p.waitForTimeout(1200);
+  return p.evaluate(() => {
+    const g = document.getElementById("compete-rival");
+    if (!g) return null;
+    return {
+      title: g.querySelector(".glist__title").textContent,
+      rows: [...g.querySelectorAll("a.glist__row")].map((a) => ({ href: a.getAttribute("href"), label: a.querySelector(".glist__label").textContent, value: a.querySelector(".glist__value").textContent })),
+    };
+  });
+}
+
+const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+const ctxB = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+const ctxC = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+const pA = await ctxA.newPage(), pB = await ctxB.newPage(), pC = await ctxC.newPage();
+for (const [n, p] of [["A", pA], ["B", pB], ["C", pC]]) p.on("pageerror", (e) => errors.push(`${n}: ${String(e).slice(0, 200)}`));
+
+try {
+  const a = await signIn(pA, "rival-a@example.com");
+  const b = await signIn(pB, "rival-b@example.com");
+  const c = await signIn(pC, "rival-c@example.com");
+  chk(!!(a && a.handle && b && b.handle && c && c.handle), "three accounts signed in", JSON.stringify([a, b, c]));
+
+  console.log("\n## T. The switch");
+  let st = await rivalPage(pA);
+  chk(st.switchShown && !st.on && !st.paired && st.status === "", "Find me a rival starts off, with no rival and no line", JSON.stringify(st));
+  await setSwitch(pA, true);
+  st = await rivalPage(pA);
+  chk(st.on && /^No rival yet\. Type a few ranked runs/.test(st.status), "on, with no ranked runs, the page asks for a few", JSON.stringify(st));
+  await setSwitch(pB, true);
+  st = await rivalPage(pC);
+  chk(!st.on, "C leaves it off");
+
+  console.log("\n## R. Paired");
+  const now = Date.now();
+  const [A, Bid, C] = [safeId(a.id), safeId(b.id), safeId(c.id)];
+  const seeded = sql(
+    `INSERT INTO rival_speeds (user_id, week, n, sum) VALUES ('${A}', '${weekOf(now)}', 3, 180), ('${Bid}', '${weekOf(now)}', 3, 186), ('${Bid}', '${weekOf(now - 7 * 86400000)}', 2, 100);` +
+    ` INSERT INTO rival_pairs (a_id, b_id, at) VALUES ('${A}', '${Bid}', '${new Date(now).toISOString()}');`);
+  chk(seeded === null, "the week's runs and the pairing are in the local database", seeded);
+  void C;
+  st = await rivalPage(pA);
+  chk(st.paired && st.handle === b.handle, "A's Rival page names B", JSON.stringify(st));
+  chk(st.today === "Not yet" && st.week === "62 wpm" && st.change === "Up 12 wpm" && st.mine === "60 wpm",
+    "with Not yet, B's speed this week, Up 12 wpm and A's own speed", JSON.stringify(st));
+  chk(st.links === 0 && st.discs === 0, "and no link to B and no picture", JSON.stringify(st));
+  chk(JSON.stringify(st.buttons) === JSON.stringify(["End pairing"]) && st.status === "", "the only thing to press is End pairing", JSON.stringify(st));
+  let row = await competeRow(pA);
+  chk(row && row.title === "Your rival" && row.rows.length === 1 && row.rows[0].label === b.handle && row.rows[0].value === "Not yet today" && row.rows[0].href === "/you/rival/",
+    "Compete has one group, Your rival, with B's handle and Not yet today, to the Rival page", JSON.stringify(row));
+  row = await competeRow(pC);
+  chk(row === null, "C, with the switch off, has no Your rival group");
+  st = await rivalPage(pB);
+  chk(st.paired && st.handle === a.handle && st.change === "Not known yet", "B's page names A; A typed no ranked run last week", JSON.stringify(st));
+  const today = await pB.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+  const day = await apiCall(pB, "PUT", "/rival/day", { day: today });
+  chk(day.status === 200 && day.body && day.body.kept === true, "B's browser sends the day it typed", JSON.stringify(day));
+  st = await rivalPage(pA);
+  chk(st.today === "Yes", "and A's page says B practiced today", JSON.stringify(st));
+  row = await competeRow(pA);
+  chk(row && row.rows[0].value === "Practiced today", "and so does Compete", JSON.stringify(row));
+
+  console.log("\n## X. Nothing can be sent between rivals");
+  await apiCall(pB, "PUT", "/inbox/prefs", { duels: true, runs: true, reactions: true, suggestions: true });
+  const tries = [
+    await apiCall(pA, "POST", "/inbox/phrase", { to: b.handle, phrase: 0 }),
+    await apiCall(pA, "POST", "/duels", { to: b.handle }),
+    await apiCall(pA, "POST", "/suggest", { to: b.handle, item: { kind: "book", id: "walden" } }),
+  ];
+  chk(tries.every((t) => t.status === 404 && t.body && t.body.error === "not_friend"), "a phrase, a duel and a suggestion are refused as not to a friend", JSON.stringify(tries));
+  const inbox = await apiCall(pB, "GET", "/inbox");
+  chk(inbox.status === 200 && Array.isArray(inbox.body.notices) && inbox.body.notices.length === 0, "and B's inbox is empty", JSON.stringify(inbox.body && inbox.body.notices));
+
+  console.log("\n## E. Ending");
+  await rivalPage(pA);
+  await Promise.all([
+    pA.waitForResponse((r) => r.url() === `${API}/rival/pair` && r.request().method() === "DELETE", { timeout: 10000 }),
+    pA.click("#rival-end"),
+  ]);
+  await pA.waitForFunction(() => document.getElementById("rival-now").hidden, null, { timeout: 10000 });
+  chk((await pA.textContent("#rival-status")) === "The pairing ended for both of you. I look again on Monday.", "A's page says it ended for both", await pA.textContent("#rival-status"));
+  st = await rivalPage(pB);
+  chk(!st.paired && st.status === "The pairing ended. I look again on Monday." && st.on, "B's page says only that the pairing ended, and B's switch stays on", JSON.stringify(st));
+  row = await competeRow(pB);
+  chk(row === null, "Compete shows B no rival");
+  await setSwitch(pA, false);
+  chk((await pA.textContent("#rival-status")) === "Find me a rival is off. What was kept for it is deleted.", "A turns the switch off, and the page says what that did");
+  st = await rivalPage(pA);
+  chk(!st.on && st.status === "", "and it stays off", JSON.stringify(st));
+
+  console.log("\n## W. An account service from before release 60");
+  const old = (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found", message: "No such endpoint." }) });
+  await pB.route(`${API}/rival`, old);
+  st = await rivalPage(pB);
+  chk(st.status === "Rivals are not ready yet. Try again later." && !st.switchShown && !st.paired, "the Rival page says rivals are not ready, and shows no switch", JSON.stringify(st));
+  row = await competeRow(pB);
+  chk(row === null, "Compete shows no rival row");
+  await pB.unroute(`${API}/rival`);
+} finally {
+  await ctxA.close().catch(() => {});
+  await ctxB.close().catch(() => {});
+  await ctxC.close().catch(() => {});
+}
+
+chk(!errors.length, "no page errors", errors.join(" | "));
+await browser.close();
+stopApi();
+console.log(`\n${pass} passed, ${fail} failed   (accounts ON build)`);
+process.exit(fail ? 1 : 0);

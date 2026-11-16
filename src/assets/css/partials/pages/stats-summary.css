@@ -318,3 +318,19 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 /* Its letters to pick wait, hidden, until there are some (.seg--full
    would draw them). */
 #training-report .seg[hidden]{display:none}
+
+/* People like you (release 61; stats/people-view.js): the group's middle
+   speed as a heavier solid line, yours dashed, so the two differ by
+   weight and dash and not by color alone (plans/boards.md, 61.5). Both
+   in the page's own ink, so they read in a light and a dark theme. */
+.people__chart svg{height:236px}
+.people__chart[hidden],.people__key[hidden],.people__key li[hidden],#people-why[hidden]{display:none}
+.lc .people-group{fill:none;stroke:var(--fg-2);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.lc .people-group__dot{fill:var(--fg-2)}
+.lc .people-mine{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.lc .people-mine__dot{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:2}
+.people__key{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);margin:var(--space-3) 0 var(--space-5);padding:0;list-style:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.people__key li{display:inline-flex;align-items:center;gap:var(--space-2)}
+.people__swatch{display:inline-block;width:22px;height:0;border-top:3px solid var(--fg-2)}
+.people__swatch--mine{border-top:2px dashed var(--fg-0)}
+.people__picks{margin-top:var(--space-4)}

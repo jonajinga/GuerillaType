@@ -20,7 +20,9 @@ import * as groupRaces from "./social/group-races.js";
 import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
 import * as shared from "./social/shared.js";
+import * as rival from "./social/rival.js";
 import * as totals from "./totals/routes.js";
+import * as people from "./totals/people.js";
 import * as messages from "./messages/routes.js";
 import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
@@ -139,6 +141,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Words everyone misses (release 53).
   const missLang = match(pathname, "/totals/words/:lang");
   if (missLang && m === "GET") return totals.everyone(request, env, missLang.lang!);
+  // Totals from synced profiles, and People like you (release 61). See
+  // src/totals/people.ts.
+  if (m === "GET" && pathname === "/totals/profiles") return people.readTotals(request, env);
+  const facts = match(pathname, "/totals/profile/:profileId");
+  if (facts && m === "PUT") return people.putFacts(request, env, ctx, facts.profileId!);
+  if (facts && m === "DELETE") return people.deleteFacts(request, env, ctx, facts.profileId!);
 
   // Social-lite (M9). See src/social/routes.ts.
   if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);
@@ -220,6 +228,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (pair && m === "DELETE") return together.leave(request, env, ctx, pair.id!);
   const pairJoin = match(pathname, "/together/:id/join");
   if (pairJoin && m === "POST") return together.join(request, env, ctx, pairJoin.id!);
+  // A rival (release 60). See src/social/rival.ts.
+  if (m === "GET" && pathname === "/rival") return rival.get(request, env, ctx);
+  if (m === "PUT" && pathname === "/rival") return rival.put(request, env, ctx);
+  if (m === "DELETE" && pathname === "/rival/pair") return rival.end(request, env, ctx);
+  if (m === "PUT" && pathname === "/rival/day") return rival.putDay(request, env, ctx);
 
   // Messages kept on the site (release 46). See src/messages/routes.ts.
   // The fixed paths sit above /messages/:id on purpose.

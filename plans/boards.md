@@ -681,6 +681,59 @@ How it was built, where the board did not decide:
 
 No new page and no sheet, so no calm state is added: the ghosts and the line show only on the daily text, which the calm gate does not open. /today/ gains one row and the guide a sentence on the daily text, in both builds; Settings gains one switch under While you type, the guide a paragraph on it and a sentence on the ghosts, and the privacy page a sentence, accounts on; and 59's entry on What's new, in both builds. Under the owner's rule, /today/, /guide/ and /changelog/ (both builds), and /settings/ (and Settings over the page) and /privacy/ (accounts on) may rise by exactly what these measure, to be measured on the first build and recorded here.
 
+## Release 60, a rival (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The same board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: the opt-in, the rival line on Compete (A) and on Type's Today line (B), and the rival opened.
+
+- **Decided on the board.** Both of you turn it on, in Rival under You (off to begin with, off again in one step). The Worker pairs two typists in the same speed band. Each sees the other's generated handle, a weekly speed and whether they practiced today. Nothing can be sent between rivals: no messages, reactions or duels. Either of you ends the pairing at once, with no word to the other beyond that it ended.
+- **60.1, A.** The rival line sits on Compete, as one row in its own group, "Your rival"; Type stays as quiet as it is.
+- **60.2, A.** A pairing lasts until either of you ends it, with a new rival found if your speed leaves the band.
+- **60.3, A.** No shortcut to friendship on the rival page: the contest stays anonymous.
+- **60.4.** The rival page shows, as drawn, practiced today, their speed this week, the change since last week, and your own speed. Nothing more.
+- **60.5.** With no rival to give, the row says "No rival yet. I look again on Monday." (decided).
+
+### Release 60, as built (16 November 2026, `task/60-rival`)
+
+Where the board left it open, built without asking:
+
+- **One page.** Rival under You is /you/rival/: the rival, when there is one, with End pairing ("It ends now for both of you.", as drawn), then the switch, Find me a rival, with the drawing's sentence. Compete's row opens the same page. With accounts on, You's panel holds 15 links and the panels 58, by exactly this row.
+- **Compete's row.** Drawn by the browser after the list, signed in and only with a rival: the rival's handle and "Practiced today" or "Not yet today". It is not a menu link, so Compete's panel is unchanged and the row never shows to someone without a rival.
+- **The band.** Within a tenth of the faster speed, or 5 wpm, whichever is wider (social/rival.js), so a slow and a fast typist each have a fair band. Two speeds that part beyond it end the pairing at the next weekly pairing.
+- **The speed.** "Ranked runs for speed": the average of the ranked runs the Worker replayed and accepted in the last four weeks, counted from POST /lb/submit only while the switch is on, and at least three of them. The leaderboards keep only each window's best, which would make "speed this week" a best. Their speed this week and the change since last week come from the same counts; a week with no ranked run reads "No ranked runs yet", and a change without both weeks "Not known yet".
+- **Practiced today.** As for a study partner: the other's device sends the day it typed, in its own date, only while it has a rival, and the page compares it with this device's date.
+- **Once a week.** The first hourly sweep of each UTC week, early on Monday, claims the week and pairs; nothing pairs in between, so a new switch waits for Monday, as 60.5 says.
+- **Anonymous.** Nobody is paired with someone either of them follows or blocked, or with the rival they just had. The page shows no picture and no link. Two rivals who come to follow each other are friends, and stay rivals.
+- **Ending.** End pairing and the switch turned off both end it at once for both; the other's page says "The pairing ended. I look again on Monday." until the next weekly pairing. Block deletes it, and neither is told.
+- **Too few runs.** With the switch on and fewer than three ranked runs, the line is "No rival yet. Type a few ranked runs, so I know your speed, and I look again on Monday."
+- **An older account service.** GET /rival answers 404: the page says "Rivals are not ready yet. Try again later." and shows no switch, and Compete shows no row.
+- **Calm.** The page's signed-in part and Compete's row show only signed in, out of the calm gate's reach; /you/rival/ gets its ceilings from its first measure. With accounts on, the privacy page, the guide, You's panel (one row) and 60's entry on What's new may rise by exactly what their new content measures.
+
+## Release 61, people like you (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
+
+The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: the row in Stats (A), the page (A), the chart inline in Stats (B), and a group under 10.
+
+- **Decided on the board.** First finish release 19's totals worked out from synced profiles. The Worker groups account holders by their speed in their first week and keeps each group's middle speed at each later week. A group under 10 is left out, and nothing in the chart points to a person.
+- **61.1, A.** A row in Stats that opens its own page: Stats stays short, and the chart has room (not the chart inline under the speed row).
+- **61.2, A.** A group is 10 wpm wide, for example 30 to 39, so groups reach 10 people sooner (not 5 wpm).
+- **61.3, A.** Your own line is dashed, on by default, and shown to you alone (not off until you turn on Show my line).
+- **61.4, A.** Someone without an account can open the page and pick Started at by hand (not asked to make an account first).
+- **61.5.** A group under 10: the page says so in plain words, as drawn, and offers no other chart (decided). The chart's own text is 12 px or more, and the two lines differ by weight and dash, not by color alone.
+
+### Release 61, as built (16 November 2026, `task/61-people-like-you`)
+
+Where the board left it open, built without asking:
+
+- **Release 19's totals.** Its unfinished part was "totals worked out from synced profiles (achievements held, books finished, hardest pairs)". The account service never reads a synced profile (the copies are merged in the browser, and the merge rule lives in one place), so a signed-in browser works a profile's facts out and sends them after a sync, and the service keeps them only for a profile its account syncs (PUT /totals/profile/:id). The facts are the speed of each of the profile's first five weeks, the achievements it holds, the library books read to their end and its five hardest letter pairs: no name, no date, nothing typed (engine/profile-totals.js, shared with the Worker). Challenge counts, release 19's other unfinished part, are not from synced profiles and stay for later.
+- **Books finished** are books read to their end, the read mark (engine/reading.js), as the friends feed counts a book finished: what a profile records without the library's paragraph counts. The totals page says "Books read to the end most".
+- **Hardest pairs** are a profile's five letter pairs with the highest recent error rate, of 20 presses or more (the adaptive model's record); a pair counts once for each person who has it among their five.
+- **Count my visits.** The facts follow the anonymous end-of-run record: nothing is sent with Count my visits off, Do Not Track or Global Privacy Control, and such a browser deletes what it sent at its next sync. A profile's facts also go when it leaves the account, and with the account.
+- **A day behind.** The service works its answer out once a UTC day, at the first hourly sweep, and gives the same to everyone all day (GET /totals/profiles), as the stats plan asks for anything that could show a pattern. A person is an account: two profiles of one account in a group are one person toward the 10. A week fewer than 10 of a group reached is not drawn either.
+- **The first five weeks.** "Their first month" is five weeks counted from the first run, as drawn; a week is the average speed of its runs, as Stats' average speed counts them, and a week not over yet is not sent. When a profile no longer keeps the runs of its first weeks (it keeps its latest thousand, and fewer on a full device), nothing is sent for them rather than a guess.
+- **The page.** A report in Stats, People like you, last under Speed and progress, as the other reports open one level down; only in the build with accounts, since its groups come from the account service. Its row shows your own starting band. It asks the service only once the report is opened, without a cookie. Started at lists every band from 0 to 9 wpm to 150 wpm and faster, so the list never moves, and opens on your own; a band without a group gets 61.5's words. Show my line is remembered in this browser only. Bands and speeds are in the person's unit.
+- **The site totals page** ends with three lists, each hidden until it has a row: the achievements held most, the books read to the end most and the hardest letter pairs, the first ten of each, from 10 people or more.
+- **An older account service.** GET /totals/profiles answers 404: the report says "People like you is not ready yet. Try again later.", and the site totals page shows none of the three lists.
+- **Calm.** The report's lines and two rows are measured signed out without the service: /stats/#people-like-you (accounts on) gets its ceilings from its first measure. With accounts on, /stats/ gains one row, and the guide, the privacy page and 61's entry on What's new may rise by exactly what their new content measures. The totals page's lists show only with the service answering, which calm never meets.
+
 ## Release 62, shared achievements (https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU)
 
 The tier 9 board, read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation, as above. Four drawings: Together in Achievements, one achievement opened, A on the duel's result, and B in the inbox for the one who was away.
@@ -751,3 +804,11 @@ Under the owner's rule, to what 54's own content measures, accounts on: the Most
 ## Calm raises for release 59 (16 November 2026)
 
 Under the owner's rule, to what 59's own content measures, in both builds: the Daily text row on /today/ (2 words and 1 first-screen control at each width), the guide's lines on the daily text and its ghosts (0.2 to 0.4 screens), and 59's entry on What's new (0.2 to 0.5 screens). Settings and the privacy page stayed under their ceilings.
+
+## Calm raises for release 60 (16 November 2026)
+
+Under the owner's rule, to what 60's own content measures, accounts on: the Rival row in the header's You panel at 1440 (30 to 31 words, 18 to 19 first-screen controls), the guide's lines on a rival (115.2 to 115.5 screens at 390, 90.6 to 90.8 at 1440), and 60's entry on What's new (37.7 to 38.2 and 26.1 to 26.4). /you/rival/ gets its ceilings from its first measure. The privacy page stayed under its ceiling.
+
+## Calm raises for release 61 (16 November 2026)
+
+Under the owner's rule, to what 61's own content measures, accounts on: People like you in the list of Stats' reports, which every report shows at 1440 (3 words more on each: errors, habits, by kind, library, endurance and training; the library report 1.6 to 1.8 screens), the guide's lines on People like you and the site totals (115.5 to 116 screens at 390, 90.8 to 91.2 at 1440), and 61's entry on What's new (38.2 to 38.9 and 26.4 to 26.9). /stats/#people-like-you gets its ceilings from its first measure. The privacy page and /totals/ stayed under their ceilings.
