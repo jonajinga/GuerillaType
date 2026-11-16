@@ -131,6 +131,8 @@ export const deskBoardCreate = (post) => call("POST", "/desk/board", post);
 export const deskBoardEdit = (n, post) => call("PUT", `/desk/board/${encodeURIComponent(n)}`, post);
 export const deskBoardUpdate = (n, text) => call("POST", `/desk/board/${encodeURIComponent(n)}/updates`, { text });
 export const deskBoardDelete = (n) => call("DELETE", `/desk/board/${encodeURIComponent(n)}`, {});
+/* The owner's priorities (release 50): { estimate, size, notes }. */
+export const deskBoardPlan = (n, plan) => call("PUT", `/desk/board/${encodeURIComponent(n)}/plan`, plan);
 /* Votes, following and merging (release 48). An account service older
    than votes answers these with 404 not_found. */
 export const boardMine = (n) => call("GET", `/board/${encodeURIComponent(n)}/me`);

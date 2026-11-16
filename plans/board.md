@@ -159,3 +159,5 @@ Sizes: **S** half a day, **M** a day or two, **L** several days.
 **Needs.** Releases 47 and 48.
 
 **Gate.** Similar posts appear only from published posts; private notes never leave the desk; estimates show only when set.
+
+**Built (16 November 2026, `task/50-similar`, not yet live).** As the board answered (plans/boards.md, "Release 50": every recommendation): one Vote per row, the matching in the browser against the build's copy, five topics, "Expected this month." or "Expected by the end of December.", and a passed estimate that stops showing and is marked on the desk. The owner's steps by hand are in TODO.md, section 00, item 50.

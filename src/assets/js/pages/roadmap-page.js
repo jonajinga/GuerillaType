@@ -10,7 +10,7 @@
    when the build has no copy. */
 
 import { boardPosts } from "../messages/api.js";
-import { cleanPublicPosts } from "../board/fields.js";
+import { cleanPublicPosts, estimateLine } from "../board/fields.js";
 import { labelNames, changelogTitles } from "../board/view.js";
 import { GROUPS, roadmapGroups, roadmapSub, votesText, dayText } from "../board/roadmap.js";
 import { icon } from "../util/icons.js";
@@ -37,6 +37,10 @@ function rowEl(p, names, entries) {
   label.append(el("span", "board-row__title", p.title));
   const sub = roadmapSub(p, (id) => names[id] || id);
   if (sub) label.append(el("span", "glist__sub", sub));
+  /* The owner's rough estimate (release 50), put in words as the page
+     opens, only while it is to come. */
+  const est = estimateLine(p);
+  if (est) label.append(el("span", "glist__sub roadmap-row__estimate", est));
   a.append(label);
   const votes = votesText(p);
   if (votes) a.append(el("span", "glist__value", votes));

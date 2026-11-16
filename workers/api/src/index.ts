@@ -256,6 +256,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (deskPost && m === "DELETE") return boardRoutes.deskDelete(request, env, ctx, deskPost.n!);
   const deskPostUpdate = match(pathname, "/desk/board/:n/updates");
   if (deskPostUpdate && m === "POST") return boardRoutes.deskUpdate(request, env, ctx, deskPostUpdate.n!);
+  // The owner's priorities (release 50): size, private notes, estimate.
+  const deskPostPlan = match(pathname, "/desk/board/:n/plan");
+  if (deskPostPlan && m === "PUT") return boardRoutes.deskPlan(request, env, ctx, deskPostPlan.n!);
 
   // Votes, following and merging (release 48). See src/board/votes.ts.
   const postMe = match(pathname, "/board/:n/me");

@@ -16,6 +16,13 @@
      arrow keys only move between the types, as a radio group should,
      so a keyboard user can look through them without being carried off;
    - a question shows the three parts of the guide most like it;
+   - a problem, an idea, test feedback, something to type or a game shows
+     up to five published posts like it (release 50; plans/boards.md,
+     50.1 to 50.3 A), matched here against the build's copy of the board,
+     so nothing typed leaves the browser before Send (50.2 A). Each opens
+     its post, which keeps the draft in this tab until the person comes
+     back; in the build with accounts, signed in, each post still open to
+     votes has Vote;
    - the form is sent in place and the answer appears on this page.
 
    Release 46 (plans/board.md and plans/boards.md, "Release 46"): the
@@ -30,6 +37,8 @@
 
 import * as msgs from "../messages/api.js";
 import { TOPICS } from "../messages/fields.js";
+import { STATUSES, VOTES_CLOSED, similarPosts } from "../board/fields.js";
+import { signedInAccount } from "../sync/keep-marks.js";
 
 const form = document.getElementById("contact-form");
 if (form) {
@@ -226,6 +235,106 @@ if (form) {
       faqBox.hidden = best.length === 0;
     }, 250);
   });
+
+  /* ---- An idea or a problem: published posts like it (release 50) ---- */
+  const boardIndex = (() => { try { return JSON.parse(document.getElementById("c-board-index").textContent) || []; } catch { return []; } })();
+  /* The fields whose words are matched: each topic's main ones. */
+  const SIMILAR_FIELDS = {
+    problem: ["what_happened"], idea: ["idea"], test: ["feedback"], game: ["game_name", "how_it_plays"],
+    type: ["quote_text", "poem_title", "idiom_text", "parable_title", "story_title", "speech_title", "play_title", "book_title", "drill_title"],
+  };
+  const canVote = form.hasAttribute("data-board-vote") && !!signedInAccount();
+  const DRAFT_KEY = "gt-contact-draft";
+  let similarTimer = null;
+
+  function drawSimilar(c) {
+    const group = form.querySelector(`[data-for="${CSS.escape(c)}"]`);
+    const box = group && group.querySelector("[data-similar]");
+    if (!box) return;
+    const text = SIMILAR_FIELDS[c].map((n) => { const el = group.querySelector(`[name="${n}"]`); return el && !el.disabled ? el.value : ""; }).join(" ");
+    const found = similarPosts(text, boardIndex);
+    const list = box.querySelector("[data-similar-list]");
+    list.textContent = "";
+    box.querySelector("[data-similar-state]").textContent = "";
+    for (const p of found) {
+      const li = document.createElement("li");
+      li.className = "contact__similar-row";
+      const a = document.createElement("a");
+      a.className = "contact__similar-link";
+      a.href = `/board/${p.n}/`;
+      a.dataset.similarPost = String(p.n);
+      const t = document.createElement("span");
+      t.textContent = p.title;
+      const s = document.createElement("span");
+      s.className = "contact__similar-sub";
+      s.textContent = STATUSES[p.status] || "";
+      a.append(t, s);
+      li.append(a);
+      /* One Vote each (50.1 A), since a vote follows the post. */
+      if (canVote && !VOTES_CLOSED.includes(p.status)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn contact__similar-vote";
+        b.dataset.vote = String(p.n);
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", `Vote for ${p.title}`);
+        b.textContent = "Vote";
+        li.append(b);
+      }
+      list.append(li);
+    }
+    box.hidden = found.length === 0;
+  }
+
+  form.addEventListener("input", (e) => {
+    const c = choice();
+    if (!c || !SIMILAR_FIELDS[c] || !SIMILAR_FIELDS[c].includes(e.target.name)) return;
+    clearTimeout(similarTimer);
+    similarTimer = setTimeout(() => drawSimilar(c), 250);
+  });
+
+  form.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-vote]");
+    if (b) {
+      const state = b.closest("[data-similar]").querySelector("[data-similar-state]");
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.disabled = true;
+      try {
+        await msgs.boardVote(b.dataset.vote, on);
+        b.setAttribute("aria-pressed", String(on));
+        b.textContent = on ? "Voted" : "Vote";
+        state.textContent = on ? "Voted, and following." : "Your vote is taken back.";
+      } catch (err) {
+        state.textContent = err instanceof msgs.MessageError && !err.unreachable ? err.message : "The vote did not reach the board. Check your connection and try again.";
+      } finally { b.disabled = false; }
+      return;
+    }
+    /* Opening a post keeps the draft in this tab, for the way back. */
+    if (e.target.closest("[data-similar-post]")) {
+      const c = choice();
+      const draft = { about: c, kind: kindSelect.value, fields: fieldsOf(c) };
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {}
+    }
+  });
+
+  /* Back from a post: the draft as it was, once. */
+  (() => {
+    let draft = null;
+    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); sessionStorage.removeItem(DRAFT_KEY); } catch {}
+    if (!draft || !SIMILAR_FIELDS[draft.about] || !draft.fields || typeof draft.fields !== "object") return;
+    const radio = form.querySelector(`input[name="about"][value="${CSS.escape(draft.about)}"]`);
+    if (!radio) return;
+    radio.checked = true;
+    if (KIND_NAMES[draft.kind]) kindSelect.value = draft.kind;
+    openGroupOf(radio);
+    sync();
+    const group = form.querySelector(`[data-for="${CSS.escape(draft.about)}"]`);
+    for (const [name, value] of Object.entries(draft.fields)) {
+      const el = group.querySelector(`[name="${CSS.escape(name)}"]:not([type="checkbox"]):not([type="radio"])`);
+      if (el && !el.disabled && typeof value === "string" && !el.value) el.value = value;
+    }
+    drawSimilar(draft.about);
+  })();
 
   /* ---- Sending, in place ---- */
   const say = (text, kind) => {

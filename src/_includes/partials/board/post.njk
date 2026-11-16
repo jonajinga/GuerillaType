@@ -19,6 +19,10 @@
     <p class="board-post__tags" id="board-post-tags">
       {%- if post %}<span class="board-tag">{{ boardLists.statuses[post.status] }}</span> <span class="board-tag">{{ boardLists.boards[post.board] }}</span>{% for l in post.labels %} <span class="board-tag">{{ l | labelName }}</span>{% endfor %}{% endif -%}
     </p>
+    {#- The owner's rough estimate (release 50, 50.4 A), put in words when
+        the page opens (board/view.js, drawPost), so it is never a month
+        out of date; none until then. -#}
+    <p class="board-line" id="board-post-estimate" hidden></p>
     {%- if site.accounts.enabled %}
     {#- Vote and Follow (release 48, 48.1 A), Vote the primary. Hidden
         until the account service answers for this account

@@ -28,7 +28,7 @@
 import * as msgs from "../messages/api.js";
 import { TOPICS, DESK_STATUS, shownFields } from "../messages/fields.js";
 import { entryBox, fieldsBox } from "../messages/view.js";
-import { BOARDS, STATUSES, BOARD_OF_TOPIC, MAX_LABELS, senderWords } from "../board/fields.js";
+import { BOARDS, STATUSES, BOARD_OF_TOPIC, MAX_LABELS, SIZES, senderWords, estimateFor, estimateLine } from "../board/fields.js";
 import { confirmModal } from "../util/modal.js";
 import { icon } from "../util/icons.js";
 
@@ -55,6 +55,9 @@ function mount() {
   const postActions = $("desk-post-actions"), postOpen = $("desk-post-open"), postDelete = $("desk-post-delete");
   const people = $("desk-post-people"), tally = $("desk-post-tally"), askList = $("desk-post-asks");
   const askForm = $("desk-ask-form"), askRef = $("desk-ask-ref"), mergeForm = $("desk-merge-form"), mergeInto = $("desk-merge-into");
+  const sortRow = $("desk-board-sort-row"), sortSel = $("desk-board-sort");
+  const planForm = $("desk-plan-form"), planDue = $("desk-plan-due"), planEstimate = $("desk-plan-estimate");
+  const planSize = $("desk-plan-size"), planNotes = $("desk-plan-notes");
   const labelBoxes = () => [...postForm.querySelectorAll('input[name="desk-post-label"]')];
   const say = (m) => { status.textContent = m || ""; };
   let current = null;
@@ -217,16 +220,79 @@ function mount() {
     moreOpen.hidden = true;
     say("");
     try {
-      const r = await msgs.deskBoard();
+      boardPosts = (await msgs.deskBoard()).posts;
       only(boardView);
-      boardList.textContent = "";
-      for (const p of r.posts) {
-        boardList.append(row(`#post=${p.n}`, p.title,
-          [BOARDS[p.board] || "", p.message ? p.message.ref : "Your own", msgs.dateText(p.at)].filter(Boolean).join(", "), STATUSES[p.status] || ""));
-      }
-      if (!r.posts.length) nothing(boardList);
+      drawBoard();
     } catch (e) { failed(e); }
   }
+
+  /* My priorities (release 50): the posts in the order chosen, each with
+     its votes, asks, age and size when the service sends them, and a
+     mark when its estimate has passed (50.5 A). */
+  let boardPosts = [];
+  const SIZE_ORDER = { small: 0, medium: 1, large: 2 };
+  const days = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000));
+  const plural = (n, one) => `${n.toLocaleString("en-US")} ${one}${n === 1 ? "" : "s"}`;
+  function drawBoard() {
+    const ranked = boardPosts.some((p) => Number.isInteger(p.votes));
+    sortRow.hidden = !ranked;
+    const by = ranked ? sortSel.value : "new";
+    const time = (p) => Date.parse(p.at) || 0;
+    const order = {
+      new: (a, b) => time(b) - time(a) || b.n - a.n,
+      votes: (a, b) => b.votes - a.votes || time(b) - time(a),
+      asks: (a, b) => b.asks - a.asks || time(b) - time(a),
+      age: (a, b) => time(a) - time(b) || a.n - b.n,
+      size: (a, b) => (SIZE_ORDER[a.size] ?? 3) - (SIZE_ORDER[b.size] ?? 3) || time(b) - time(a),
+    }[by] || ((a, b) => time(b) - time(a));
+    boardList.textContent = "";
+    for (const p of [...boardPosts].sort(order)) {
+      const parts = [BOARDS[p.board] || "", p.message ? p.message.ref : "Your own", msgs.dateText(p.at)];
+      if (ranked) {
+        parts.push(plural(p.votes, "vote"), plural(p.asks, "ask"), plural(days(p.at), "day"), SIZES[p.size] ? SIZES[p.size].toLowerCase() : "no size yet");
+        if (p.estimatePassed) parts.push("estimate passed");
+      }
+      boardList.append(row(`#post=${p.n}`, p.title, parts.filter(Boolean).join(", "), STATUSES[p.status] || ""));
+    }
+    if (!boardPosts.length) nothing(boardList);
+  }
+  sortSel.addEventListener("change", drawBoard);
+
+  /* The estimate's choices: none, this month, this quarter, and the one
+     set, in words, when it is neither. */
+  function renderPlan(p) {
+    planForm.hidden = !(p.plan && typeof p.plan === "object");
+    if (planForm.hidden) return;
+    const now = new Date();
+    const choices = [["", "None"], [estimateFor("month", now), "This month"], [estimateFor("quarter", now), "By the end of this quarter"]];
+    const seen = new Set();
+    planEstimate.textContent = "";
+    const set = p.plan.estimate;
+    if (set && !choices.some((c) => c[0] === set)) {
+      const words = estimateLine({ estimate: set, status: "planned" }, now);
+      choices.splice(1, 0, [set, words ? words.replace(/^Expected /, "").replace(/\.$/, "") : `${set}, passed`]);
+    }
+    for (const [v, t] of choices) {
+      if (seen.has(v)) continue;
+      seen.add(v);
+      const o = document.createElement("option");
+      o.value = v;
+      o.textContent = t;
+      planEstimate.append(o);
+    }
+    planEstimate.value = set || "";
+    planDue.hidden = !p.plan.estimatePassed;
+    planSize.value = p.plan.size || "";
+    planNotes.value = p.plan.notes || "";
+  }
+  planForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!editing || !editing.n) return;
+    try {
+      renderPost((await msgs.deskBoardPlan(editing.n, { estimate: planEstimate.value || null, size: planSize.value || null, notes: planNotes.value })).post);
+      say("Saved.");
+    } catch (err) { say(err.message); }
+  });
 
   function fillForm(p) {
     pBoard.value = p.board || "ideas";
@@ -259,6 +325,7 @@ function mount() {
       updateForm.hidden = true;
       postActions.hidden = true;
       people.hidden = true;
+      planForm.hidden = true;
     } catch (e) { failed(e); }
   }
 
@@ -279,6 +346,7 @@ function mount() {
     updateForm.hidden = true;
     postActions.hidden = true;
     people.hidden = true;
+    planForm.hidden = true;
   }
 
   function renderPost(p) {
@@ -295,6 +363,7 @@ function mount() {
     updateForm.hidden = false;
     postActions.hidden = false;
     postOpen.href = `/board/${p.n}/`;
+    renderPlan(p);
     renderPeople(p);
   }
 

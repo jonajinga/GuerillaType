@@ -23,7 +23,7 @@ import * as esbuild from "esbuild";
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
-import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine } from "./src/assets/js/board/fields.js";
+import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine, similarIndex as boardSimilarIndex, SIZES as BOARD_SIZES } from "./src/assets/js/board/fields.js";
 import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapSub, votesText as roadmapVotes } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
@@ -960,7 +960,7 @@ export default function (eleventyConfig) {
      its posts use, for the Label filter, in What's new's order; the
      labels' names and What's new's titles for the pages' scripts, which
      draw the service's latest posts the way the build drew its copy. */
-  eleventyConfig.addGlobalData("boardLists", { boards: BOARDS, statuses: BOARD_STATUSES, order: BOARD_STATUS_ORDER });
+  eleventyConfig.addGlobalData("boardLists", { boards: BOARDS, statuses: BOARD_STATUSES, order: BOARD_STATUS_ORDER, sizes: BOARD_SIZES });
   eleventyConfig.addFilter("boardLabelOptions", (posts) => {
     const used = new Set((posts || []).flatMap((p) => p.labels || []));
     return changeLabels.filter((l) => used.has(l.id)).map((l) => [l.id, l.name]);
@@ -968,6 +968,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("boardLabelMap", () => Object.fromEntries(changeLabels.map((l) => [l.id, l.name])));
   /* A post's votes and asks in words, each from 10 (release 48). */
   eleventyConfig.addFilter("boardCountLine", (post) => boardCountLine(post));
+  /* Similar posts on the contact form (release 50, 50.2 A): the copy's
+     published posts, cut to what the browser matches against, as JSON
+     safe inside a script element (a post may be in a sender's words). */
+  eleventyConfig.addFilter("boardSimilarIndex", (posts) => JSON.stringify(boardSimilarIndex(posts)).replace(/</g, "\\u003c"));
   eleventyConfig.addFilter("boardEntryMap", (entries) => Object.fromEntries((entries || []).map((e) => [e.fileSlug, e.data.title])));
   /* The roadmap (release 49): the build's copy in its three groups, as
      the page groups the latest (src/assets/js/board/roadmap.js). */

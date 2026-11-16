@@ -479,6 +479,28 @@ How it was built, where the board did not decide (16 November 2026, `task/49-roa
 
 Under the owner's rule, by exactly what the release's own content measures. New page, with ceilings from its first measure: /roadmap/ (no sheet). Pages whose ceilings the release may raise, to be measured against main in each build and written here: /changelog/ (the lede's sentence and 49's entry), /board/ (the lede's sentence), /guide/ (the Roadmap line) and /privacy/ (the roadmap's name in the board's paragraph).
 
+## Release 50, Similar posts while writing, and your priorities (https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr)
+
+The tier 7 board's questions for 50, read from the board on 16 November 2026 while building; the owner took every recommendation on 15 November 2026. From the plan: up to five published posts show while someone writes; the owner's sort by votes, asks, age and size (small, medium, large); private notes stay on the desk; an estimate shows on the board and the roadmap only when the owner sets one. As drawn: opening a post from the form keeps the draft.
+
+- 50.1 A: each similar post is a row that opens the post, and one Vote button, since a vote follows the post.
+- 50.2 A: the matching happens in the browser, against the published posts, as the guide's answers are matched today, so nothing typed leaves before Send.
+- 50.3 A: also Suggest a game and Give feedback on a test, which become ideas and problems.
+- 50.4 A: the estimate's words are This month, or By the end of December (the quarter's last month), worked out each time the page opens.
+- 50.5 A: when an estimate's time passes, it stops showing, and the desk marks the post for a new one.
+
+How it was built, where the board did not decide (16 November 2026, `task/50-similar`):
+
+- The contact page carries the build's copy of the published posts, cut to number, title, the first 300 characters of the summary and status (`similarIndex`, src/assets/js/board/fields.js), as JSON no post's words can break out of. The match counts the words of three letters or more shared with the title (twice) and the summary, a plural's last s aside, and shows the best five that score at least 2, under "These posts may already ask for it:". It looks at each topic's main field: what happened, the idea, the feedback, the game's name and how it plays, and the title or text of something to type. A post newer than the build is not matched until the next build.
+- Vote shows only in the build with accounts, signed in, on a post whose votes are open; it uses release 48's route, so it follows the post, and pressing it again takes the vote back. Signed out, the row still opens the post, where Sign in to vote is.
+- Opening a post from the box keeps the draft in sessionStorage for that tab, and the form takes it back once on return. It never leaves the browser, so the privacy page does not change.
+- The estimate is stored as the month a post is expected by. The desk offers None, This month and By the end of this quarter; the public answer carries it only while its month is to come and the post is not Live or Not planned, and the post's page and the roadmap put it in words when they open ("Expected this month." or "Expected by the end of December."). The build draws none, so a copy never shows a stale one.
+- The size and the notes live in their own table, which only the desk's routes read. The desk's Board sorts by newest, votes, asks, age (oldest first) and size (smallest first), each row saying its votes, asks, days and size, and "estimate passed" when it has.
+
+### Calm raises for release 50
+
+Under the owner's rule, by exactly what the release's own content measures. No new page or sheet. Pages whose ceilings the release may raise, to be measured against main in each build and written here: /contact/ (only while a box shows, which the calm gate does not open), /desk/ (only for the owner), and 50's entry on What's new.
+
 ## Calm raises for release 42 (16 November 2026)
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
