@@ -7,6 +7,7 @@ import {
   BOARDS, STATUSES, TITLE_MAX, SUMMARY_MAX, RESPONSE_MAX, UPDATE_MAX, CHANGELOG_RE,
   boardAllowed, cleanLabels, cleanText,
 } from "../../../../src/assets/js/board/fields.js";
+import { countsFor, deskExtras, mergedInto, notify, shown } from "./votes.js";
 
 /* The board (release 47; plans/board.md, release 47, and plans/boards.md,
    "Release 47").
@@ -53,9 +54,12 @@ const labelsOf = (row: PostRow): string[] => {
   try { const v = JSON.parse(row.labels); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
 };
 
-/* What anyone may read: these fields and nothing else. */
-function publicPost(row: PostRow, updates: UpdateRow[]) {
+/* What anyone may read: these fields and nothing else. The counts
+   (release 48) are null under 10, and never say who. */
+function publicPost(row: PostRow, updates: UpdateRow[], counts?: { votes: number; asks: number }) {
   return {
+    votes: shown(counts?.votes),
+    asks: shown(counts?.asks),
     n: row.id,
     board: row.board,
     title: row.title,
@@ -100,16 +104,20 @@ export async function list(request: Request, env: Env): Promise<Response> {
   await limitClient(env, request);
   const r = await env.DB.prepare(`SELECT * FROM board_posts ORDER BY created_at DESC, id DESC LIMIT ?`).bind(MAX_POSTS).all<PostRow>();
   const rows = r.results ?? [];
-  const ups = await updatesFor(env, rows.map((p) => p.id));
-  return json({ posts: rows.map((p) => publicPost(p, ups.get(p.id) ?? [])) }, request, env, { headers: cacheHeaders(false) });
+  const ids = rows.map((p) => p.id);
+  const [ups, counts] = await Promise.all([updatesFor(env, ids), countsFor(env, ids)]);
+  return json({ posts: rows.map((p) => publicPost(p, ups.get(p.id) ?? [], counts.get(p.id))) }, request, env, { headers: cacheHeaders(false) });
 }
 
-/* GET /board/:n -> { post } */
+/* GET /board/:n -> { post }, or { merged: <n> } for a post merged into
+   another (release 48), whose page then leads there. */
 export async function get(request: Request, env: Env, n: string): Promise<Response> {
   await limitClient(env, request);
+  const into = await mergedInto(env, n);
+  if (into) return json({ merged: into }, request, env, { headers: cacheHeaders(false) });
   const row = await postRow(env, n);
-  const ups = await updatesFor(env, [row.id]);
-  return json({ post: publicPost(row, ups.get(row.id) ?? []) }, request, env, { headers: cacheHeaders(false) });
+  const [ups, counts] = await Promise.all([updatesFor(env, [row.id]), countsFor(env, [row.id])]);
+  return json({ post: publicPost(row, ups.get(row.id) ?? [], counts.get(row.id)) }, request, env, { headers: cacheHeaders(false) });
 }
 
 /* What the sender's own thread shows of the post made from it: its
@@ -159,7 +167,8 @@ async function deskPost(env: Env, row: PostRow) {
     const m = await env.DB.prepare(`SELECT id, ref FROM messages WHERE id = ?`).bind(row.message_id).first<{ id: string; ref: string }>();
     if (m) message = { id: m.id, ref: m.ref };
   }
-  return { ...publicPost(row, ups), changelog: row.changelog, message, fromSender: !!row.from_sender };
+  /* The owner sees the exact counts and the asks (release 48). */
+  return { ...publicPost(row, ups), changelog: row.changelog, message, fromSender: !!row.from_sender, ...(await deskExtras(env, row.id)) };
 }
 
 /* GET /desk/board -> { posts }: every post, newest first, with the
@@ -203,6 +212,11 @@ export async function deskCreate(request: Request, env: Env, ctx: ExecutionConte
     if (await env.DB.prepare(`SELECT 1 FROM board_posts WHERE message_id = ?`).bind(row.id).first()) {
       throw new HttpError(409, "already", "This message is already on the board.");
     }
+    /* A message the owner added to a post as an ask (release 48) is
+       counted there; it does not also become a post of its own. */
+    if (await env.DB.prepare(`SELECT 1 FROM board_asks WHERE message_id = ?`).bind(row.id).first()) {
+      throw new HttpError(409, "already", "This message already asks for a post on the board.");
+    }
     fromSender = body.fromSender === true;
     if (fromSender && !boardAllowed(parseFields(row))) {
       throw new HttpError(409, "not_allowed", "The sender did not tick the box that allows their words on the board.");
@@ -228,7 +242,7 @@ export async function deskCreate(request: Request, env: Env, ctx: ExecutionConte
    dated line under it; a new response takes today's date. */
 export async function deskEdit(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
   assertTrustedOrigin(request, env);
-  await requireOwner(request, env, ctx);
+  const owner = await requireOwner(request, env, ctx);
   const row = await postRow(env, n);
   const f = cleanPost(await readJsonObject(request, 16 * 1024, "That post is too long."));
   const at = nowIso();
@@ -242,13 +256,15 @@ export async function deskEdit(request: Request, env: Env, ctx: ExecutionContext
     steps.push(env.DB.prepare(`INSERT INTO board_updates (id, post_id, status, body, at) VALUES (?, ?, ?, NULL, ?)`).bind(randomToken(12), row.id, f.status, at));
   }
   await env.DB.batch(steps);
+  /* A new status reaches the post's followers and senders (release 48). */
+  if (f.status !== row.status) await notify(env, { id: row.id, title: f.title }, owner, { status: f.status });
   return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
 }
 
 /* POST /desk/board/:n/updates { text } -> { post }: a dated update. */
 export async function deskUpdate(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
   assertTrustedOrigin(request, env);
-  await requireOwner(request, env, ctx);
+  const owner = await requireOwner(request, env, ctx);
   const row = await postRow(env, n);
   const body = await readJsonObject(request, 16 * 1024, "That update is too long.");
   const text = cleanText(body.text, UPDATE_MAX);
@@ -260,6 +276,7 @@ export async function deskUpdate(request: Request, env: Env, ctx: ExecutionConte
     env.DB.prepare(`INSERT INTO board_updates (id, post_id, status, body, at) VALUES (?, ?, NULL, ?, ?)`).bind(randomToken(12), row.id, text, at),
     env.DB.prepare(`UPDATE board_posts SET updated_at = ? WHERE id = ?`).bind(at, row.id),
   ]);
+  await notify(env, { id: row.id, title: row.title }, owner, { update: true });
   return json({ post: await deskPost(env, await postRow(env, row.id)) }, request, env);
 }
 

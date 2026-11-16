@@ -46,7 +46,7 @@ describe("race notices", () => {
     expect((await tell(friend, sharer)).status).toBe(200);
     const box = await inbox(sharer);
     expect(box.unseen).toBe(2);
-    expect(box.prefs).toEqual({ race: true, reactions: false, runs: false, duels: false, suggestions: false });
+    expect(box.prefs).toEqual({ race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true });
     const [fromFriend, fromStranger] = box.notices;
     expect(fromFriend).toMatchObject({ kind: "race", from: friend.u.handle, data: { wpm: 72.5, acc: 98, theirs: 68 }, canReply: true });
     expect(fromStranger).toMatchObject({ kind: "race", from: null, canReply: false });
@@ -175,7 +175,7 @@ describe("the inbox", () => {
     const a = await signIn();
     expect((await prefs(a, { duels: true })).status).toBe(200);
     expect((await prefs(a, { runs: "yes" } as any)).status).toBe(400);
-    expect((await inbox(a)).prefs).toEqual({ race: true, reactions: false, runs: false, duels: true, suggestions: false });
+    expect((await inbox(a)).prefs).toEqual({ race: true, reactions: false, runs: false, duels: true, suggestions: false, posts: true });
   });
 
   it("blocking deletes every notice and duel between the two", async () => {

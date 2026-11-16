@@ -21,6 +21,7 @@ import * as together from "./social/together.js";
 import * as totals from "./totals/routes.js";
 import * as messages from "./messages/routes.js";
 import * as boardRoutes from "./board/routes.js";
+import * as boardVotes from "./board/votes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -255,6 +256,20 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (deskPost && m === "DELETE") return boardRoutes.deskDelete(request, env, ctx, deskPost.n!);
   const deskPostUpdate = match(pathname, "/desk/board/:n/updates");
   if (deskPostUpdate && m === "POST") return boardRoutes.deskUpdate(request, env, ctx, deskPostUpdate.n!);
+
+  // Votes, following and merging (release 48). See src/board/votes.ts.
+  const postMe = match(pathname, "/board/:n/me");
+  if (postMe && m === "GET") return boardVotes.mine(request, env, ctx, postMe.n!);
+  const postVote = match(pathname, "/board/:n/vote");
+  if (postVote && (m === "POST" || m === "DELETE")) return boardVotes.vote(request, env, ctx, postVote.n!, m === "POST");
+  const postFollow = match(pathname, "/board/:n/follow");
+  if (postFollow && m === "PUT") return boardVotes.follow(request, env, ctx, postFollow.n!);
+  const deskAsks = match(pathname, "/desk/board/:n/asks");
+  if (deskAsks && m === "POST") return boardVotes.deskAsk(request, env, ctx, deskAsks.n!);
+  const deskAsk = match(pathname, "/desk/board/:n/asks/:id");
+  if (deskAsk && m === "DELETE") return boardVotes.deskUnask(request, env, ctx, deskAsk.n!, deskAsk.id!);
+  const deskMerge = match(pathname, "/desk/board/:n/merge");
+  if (deskMerge && m === "POST") return boardVotes.deskMerge(request, env, ctx, deskMerge.n!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }
