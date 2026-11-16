@@ -9,6 +9,7 @@ import { deletePlaceDays, openPeriod } from "./history.js";
 import { recordRivalRun } from "../social/rival.js";
 import { recordTeamRun } from "../social/teams.js";
 import { recordGroupLeagueRun } from "../social/group-league.js";
+import { recordBossDamage } from "../social/shared-boss.js";
 import { deleteRuns, recordRun } from "./improved.js";
 import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
@@ -293,6 +294,11 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   /* Every accepted run of a windowed test is also kept for Most
      improved (release 54), with the Worker's own speed, best or not. */
   await recordRun(env, user.id, board, computed.wpm, t.i, now);
+  /* A shared boss (release 69): a run sent with a ticket does damage, its
+     correct characters by this replay, to the boss of each group the
+     person is in. A quote's own board takes a run without a ticket, so
+     the same run could be sent again; it does none. */
+  if (!quoteRun) await recordBossDamage(env, user.id, v.correctChars, now);
   return json({
     accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
     period: primary.period, layout, windows, ...(rating ? { rating } : {}),

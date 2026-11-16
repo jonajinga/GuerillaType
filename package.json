@@ -109,6 +109,7 @@
     "typing-hour": "node scripts/check-typing-hour.mjs",
     "leagues": "node scripts/check-leagues.mjs",
     "shared-achievements": "node scripts/check-shared-achievements.mjs",
+    "shared-boss": "node scripts/check-shared-boss.mjs",
     "ranked-words": "node scripts/build-ranked-words.mjs",
     "bigram-chord": "node scripts/check-bigram-chord.mjs",
     "adaptive-drills": "node scripts/check-adaptive-drills.mjs",

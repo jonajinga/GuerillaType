@@ -176,10 +176,13 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    brackets holds that the build without accounts has no page or word
    of a bracket or a relay, and drives both pages, Groups' rows and the
    inbox's notices with accounts against a stand-in service
-   (release 68). */
+   (release 68);
+   shared-boss holds that the build without accounts has no boss page
+   and no Groups, and drives a group's boss and Groups' Boss row with
+   accounts against a stand-in service (release 69). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

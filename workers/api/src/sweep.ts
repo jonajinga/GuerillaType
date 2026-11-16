@@ -14,6 +14,7 @@ import { sweepTeams } from "./social/teams.js";
 import { sweepHourRuns } from "./lb/hour.js";
 import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import { sweepGames } from "./social/group-games.js";
+import { sweepBosses } from "./social/shared-boss.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -62,6 +63,8 @@ import type { Env } from "./env.js";
    - a team's weekly typing (release 65), once its week is older than
      last week, and the row of someone who left a team, once the season
      they left in has ended (social/teams.ts);
+   - a shared boss's damage (release 69), each member's part of a week,
+     once the week is over (social/shared-boss.ts);
    - the daily record of leaderboard places, a year after its day
      (lb/history.ts); in the last hours of each UTC day it also writes
      that day's record, which is the one thing here that adds rows;
@@ -229,6 +232,10 @@ export async function runSweep(env: Env): Promise<void> {
   } catch (e) {
     console.error("[guerillatype-api] the weekly leagues' placing failed", e);
   }
+  /* A shared boss (release 69): each member's part of a week once the
+     week is over. The marks of the weeks a boss fell stay with the
+     group. */
+  await sweepBosses(env, runsAt);
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

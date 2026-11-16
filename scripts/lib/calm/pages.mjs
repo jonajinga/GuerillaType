@@ -182,6 +182,8 @@ export const PAGES = [
   /* A bracket and a relay, from each group's rows on Groups (release 68). */
   { slug: "bracket", url: "/bracket/", builds: ON },
   { slug: "relay", url: "/relay/", builds: ON },
+  /* A group's shared boss, from its Boss row on Groups (release 69). */
+  { slug: "groups-boss", url: "/group-boss/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

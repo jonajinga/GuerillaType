@@ -9,6 +9,7 @@ import { closeStatements, leaveStatements } from "./group-games.js";
 import { bracketStatus } from "./bracket.js";
 import { relayStatus } from "./relay.js";
 import { leagueOn } from "./group-league.js";
+import { bossSummary, dropBossParts, dropGroupBoss } from "./shared-boss.js";
 import type { Env } from "../env.js";
 
 /* Small friend groups (release 39; plans/boards.md, F7, F8 and Groups
@@ -57,8 +58,9 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
 
 /* GET /groups -> { groups, invites, week }
 
-   groups: [{ id, name, mine, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle] }]
-   (`invited` only for the maker); invites: [{ id, name, from }]. A
+   groups: [{ id, name, mine, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle],
+   boss, bossWins }] (`invited` only for the maker; `boss` and `bossWins`, release 69, as
+   social/shared-boss.ts bossSummary has them); invites: [{ id, name, from }]. A
    member whom the viewer has blocked, or who has blocked the viewer, is
    left out. `league` is whether the group is in the group league
    (release 67, social/group-league.ts), left out when that cannot be
@@ -100,6 +102,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* Each member's picture as you may see it: a friend's always, anyone
        else's only while their public page is on (social/pictures.ts). */
     const pics = await picturesFor(env, user.id, all.filter((p) => p.joined).map((p) => p.handle));
+    /* The group's boss and its marks (release 69). */
+    const boss = await bossSummary(env, g.id);
     groups.push({
       id: g.id, name: g.name, mine,
       ...(inLeague ? { league: inLeague.has(g.id) } : {}),
@@ -107,6 +111,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       relay: await relayStatus(env, g.id, user.id),
       members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.secs, me: p.id === user.id })),
       ...(mine ? { invited: all.filter((p) => !p.joined).map((p) => p.handle) } : {}),
+      ...(boss ? { boss: boss.boss, bossWins: boss.wins } : {}),
     });
   }
   return json({ groups, invites, week }, request, env);
@@ -142,13 +147,15 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
   if (g.owner_id === user.id) {
     /* Its races and their runs go with it (release 41e), and its
        readings with their progress and its marks (release 66), and its
-       brackets and relays (release 68). */
+       brackets and relays (release 68), and its boss, the damage done to
+       it and its marks (release 69). */
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM group_reading_progress WHERE reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_readings WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_races WHERE group_id = ?`).bind(id),
       ...closeStatements(env, id),
+      ...dropGroupBoss(env, id),
       env.DB.prepare(`DELETE FROM group_members WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM friend_groups WHERE id = ?`).bind(id),
     ]);
@@ -158,6 +165,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
       dropRaceRuns(env, id, user.id),
       dropReadingProgress(env, id, user.id),
       ...leaveStatements(env, user.id, "= ?", id),
+      dropBossParts(env, id, user.id),
     ]);
   }
   await dropIdleTime(env, user.id);
@@ -220,6 +228,7 @@ export async function removeMember(request: Request, env: Env, ctx: ExecutionCon
     dropRaceRuns(env, id, target),
     dropReadingProgress(env, id, target),
     ...leaveStatements(env, target, "= ?", id),
+    dropBossParts(env, id, target),
   ]);
   await dropIdleTime(env, target);
   return json({ ok: true }, request, env);

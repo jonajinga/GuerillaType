@@ -4,7 +4,8 @@
    (release 60), /teams/ under Compete (release 65),
    /groups/ under Compete (release 39) and /groups/race/ beside it
    (release 41e), /groups/reading/ (release 66), /group-league/ (release
-   67), /bracket/ and /relay/ (release 68), and the identity header
+   67), /bracket/ and /relay/ (release 68), a group's boss at /group-boss/
+   (release 69), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
 
@@ -116,6 +117,10 @@ if (document.querySelector('[data-you-page="bracket"]')) {
 }
 if (document.querySelector('[data-you-page="relay"]')) {
   import("./relay-page.js").then((m) => m.mountRelay()).catch((err) => console.warn("[boot] relay", err));
+}
+/* ---- a shared boss (release 69), from a group's Boss row on Groups ---- */
+if (document.querySelector('[data-you-page="groups-boss"]')) {
+  import("./boss-page.js").then((m) => m.mountBoss()).catch((err) => console.warn("[boot] boss", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {

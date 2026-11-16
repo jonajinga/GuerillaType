@@ -7,6 +7,7 @@ import { pictureFor } from "./pictures.js";
 import { duelFinished, tell } from "./shared.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { recordTeamRun } from "./teams.js";
+import { recordBossDamage } from "./shared-boss.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
 import type { Env } from "../env.js";
@@ -248,6 +249,9 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
   /* A team (release 65): the run's characters count toward the week. */
   await recordTeamRun(env, user.id, correctChars);
+  /* A counted run: damage to the boss of each group this person is in
+     (release 69, social/shared-boss.ts). */
+  await recordBossDamage(env, user.id, correctChars);
   const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
   let shared: string[] = [];
   if (after.a_at && after.b_at) {
