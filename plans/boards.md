@@ -734,6 +734,32 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /totals/profiles answers 404: the report says "People like you is not ready yet. Try again later.", and the site totals page shows none of the three lists.
 - **Calm.** The report's lines and two rows are measured signed out without the service: /stats/#people-like-you (accounts on) gets its ceilings from its first measure. With accounts on, /stats/ gains one row, and the guide, the privacy page and 61's entry on What's new may rise by exactly what their new content measures. The totals page's lists show only with the service answering, which calm never meets.
 
+## Release 72, a quiet ticker (https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn)
+
+The tier 11 board (releases 71 to 74), read on 16 November 2026 while building; answered 15 November 2026 with every recommendation (TODO.md, tier 11), and no comment on the board. Three drawings: the line on the site totals page (A), on the home page (B), and the only three sentences.
+
+- **Decided on the board.** One line of anonymous events of three kinds (a book finished, a personal best, a lesson stage passed), shown a few minutes late. No handle, no place, no time closer than a few minutes, nothing about a person's texts. Needs the site totals; no account. Reduced motion: the line changes without moving. Nothing is sent when Count my visits is off. With nothing to say, or on a quiet day, the line is not there.
+- **72.1, A.** On the site totals page, under the title; not the home page, which stays the quietest page on the site.
+- **72.2, A.** "Someone finished *Moby-Dick* a few minutes ago.", since the line is late and "just" would not be true. The other two: "Someone set a personal best a few minutes ago." and "Someone passed a lesson stage a few minutes ago."
+- **72.3, A.** Neither a timer nor a switch: the line is set when the page opens.
+- **72.4, A.** A book is named, for site books only.
+- **72.5, A.** An event shows only on a day when the site has at least 10 finished runs, the totals' own rule, so a lone visitor is never the one named.
+
+### Release 72, as built (16 November 2026, `task/72-ticker`)
+
+Where the board left it open, built without asking:
+
+- **A book finished** is the read mark (engine/reading.js, gt:book-finished), the same "book finished" as the friends feed and release 61's lists: a library book read to its end. main.js sends its slug alone, in the build with accounts, signed in or not. The page names a book only from the site's own list (/data/library-list.json), so a person's own text, which has no slug, is never sent, and a slug the list does not know is passed over.
+- **A personal best** comes from the end-of-run record, which already says so (release 52): the Worker writes the event from it, and nothing more is sent.
+- **A lesson stage passed** is the run that passes the last lesson of a stage still to pass (engine/ticker.js, stageJustPassed, from the course's own stages; every id in a stage's ranges is a lesson). Which stage is not sent. A lesson of one's own text is in no stage.
+- **Sending** follows the site totals' record: POST /totals/event without credentials or referrer, the same origin check and rate limit, and nothing with Count my visits off, Do Not Track or Global Privacy Control.
+- **What the Worker keeps.** One row a minute and kind (migration 0044, `ticker`: the minute, the kind and a book's slug), so a second event of a kind in the same minute takes the first one's place; no person, run, device or address. A row is deleted 16 minutes after its minute, with the next event and by the hourly sweep.
+- **"A few minutes ago".** GET /totals/ticker gives the events more than five and at most 15 minutes old, newest first, five at most, with no time, and none on a UTC day of fewer than 10 finished runs (72.5). Cached for a minute.
+- **The line.** One `<p>` under the title's status line and above the period, in a thin frame as drawn; hidden until it has something to say. The page asks for it beside the totals and shows it with the numbers, so the page changes once; a line that comes more than a second and a half after the numbers is left out rather than move the page. No animation or transition, for anyone.
+- **The words.** The public pages never call it a ticker, since Settings already has a "Ticker of your last keys": the guide and the privacy page call it the line under the title, and What's new calls the entry "A few minutes ago".
+- **An older account service.** GET /totals/ticker answers 404 and the page shows no line.
+- **Calm.** The line is hidden in the markup and shows only with the service answering, which calm never meets, so /totals/ measures as before. With accounts on, the guide (a paragraph in Site totals, and Count my visits), the privacy page (a paragraph in Site totals) and 72's entry on What's new may rise by exactly what their new content measures.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.

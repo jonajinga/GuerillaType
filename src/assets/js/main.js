@@ -65,6 +65,13 @@ document.addEventListener("click", (e) => {
    at the top of account.js. */
 if (document.querySelector('meta[name="gt-api"]')) {
   import("./account.js").then((m) => m.bootAccount()).catch(() => {});
+  /* A quiet ticker (release 72): a library book read to its end goes to
+     the site totals' one line as its slug alone, signed in or not, and
+     not at all with Count my visits off (engine/ticker.js). */
+  window.addEventListener("gt:book-finished", (e) => {
+    const id = e && e.detail && e.detail.id;
+    import("./engine/ticker.js").then((m) => m.sendEvent(m.makeEvent("book", id))).catch(() => {});
+  });
   /* The dot on You for a notice waiting in the inbox (release 35). Only
      signed in, by the session cache; signed out, nothing is loaded. */
   if (document.documentElement.hasAttribute("data-signed-in")) {
