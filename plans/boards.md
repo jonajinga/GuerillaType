@@ -1171,6 +1171,10 @@ Asked by the owner on 16 November 2026: the site should send notifications to pe
 
 Under the owner's rule (16 November 2026, M.1 A: every page a row), to what 76's own content measures, in both builds: each section page now lists every row under its group's name, so Learn's page grows the most (words 22 to 47 at 390 with accounts off, 23 to 48 with them; first-screen controls 13 to 17 and 14 to 18; 1.4 to 1.7 screens), and Practice, Library, Compete and You by their new rows and group titles; the header's Library and You panels at 1440 by their new rows (You 22 to 29 words off, 31 to 41 on); the guide's lines on where things are (84.8 to 85 screens at 1440 off, 94.1 to 94.3 on); and 76's entry on What's new. Every figure is in scripts/lib/calm/ceilings, raised with this note. The gate bottom-bar now waits for the typing engine before reading it after a second page load (a race on this machine, not a loosening). `search` fails one check here on main's own behavior ("/" during a first run), as the handoff of 16 November lists; 76 changed only search's words.
 
+## Calm raises for release 74 (16 November 2026)
+
+Under the owner's rule, to what 74's own content measures, accounts on: the guide's sentence on Count passages (119.8 to 120.1 screens at 390) and 74's entry on What's new (46.7 to 47.3 and 31.9 to 32.3). The privacy page, with its one added sentence at the end of the first item (74.1 A), stayed under its ceilings and has no small control; so did Settings and the book page. Accounts off: no raise.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
