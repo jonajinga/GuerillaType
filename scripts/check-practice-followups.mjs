@@ -411,9 +411,11 @@ const readSession = (pg) => pg.evaluate(() => {
   const fbSel = '#tt-results button[onclick*="openFeedbackModal"]';
   chk(!(await page.isVisible(fbSel)), "B. Send feedback is not on the first screen, with Details closed");
   /* From More, which still has focus after Escape: Enter opens the
-     menu, Down reaches Details, and Enter opens it. */
+     menu, Down reaches Details (past Share this test, release 45, where
+     the test is one a link can set up), and Enter opens it. */
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowDown");
+  if ((await active()).id === "tt-share-test") await page.keyboard.press("ArrowDown");
   chk((await active()).id === "tt-card-details", "B. Down in More reaches Details", JSON.stringify((await active()).key));
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);

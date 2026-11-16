@@ -331,6 +331,18 @@ Answered 15 November 2026: every recommendation of the board for releases 42 to 
 
 To be measured on the first build and recorded here, under the owner's rule: /you/pinned/ and How pins work are new (ceilings from their first measure); Pin, one more control on the start screen of each game page (/practice/game/, /practice/race/, /practice/boss/, /practice/storm/), one more row in the test's More menu, one more row on /menu/you/ and in the header's You panel, one more control in a leaderboard's head (accounts on), and the guide's and the privacy page's new sentences may raise those by exactly what they measure. Settings' Presets group is one line now, so /settings/ should measure lower.
 
+## Release 45, Shared test links (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45 (read from the board and recorded here while building 45). For 45:
+
+- **As drawn.** Share this test sits under Share this run, its value "The setup only", with the line "A test of your own text or word list cannot be shared this way."; opening a test link sets the test up for one run and offers Pin.
+- **Q6, A.** On opening, one line above the text that says what was shared and that your settings stay as they are, with Pin (the drawing: "A shared test: Time 30s, English, punctuation. Your own settings stay as they are."), rather than the test alone.
+- Built without asking: Share this test is a row of the results card's More menu, right under Share (Share keeps its name, since a run is shared in one press there and gates pin it); it opens the site's share sheet, named Share this test, with one note, "The link holds the test's setup and nothing about you or this run." The line reads "A shared test. Your own settings stay as they are.": the setup is not repeated in it, since the test bar right above (the summary button on a phone) names the mode, the length and the word list, and the line must be in the first paint, before the page knows a word list's name. It stays with the results card so Pin is there after the run, and goes at the next test or at the first choice in the bar, when the address loses shared=1. The refusal is said when Share this test is pressed for a test of your own text or word list (the board's sentence, with what to do instead: "To share the run, use Share."), not shown beforehand; a link that names someone's own words anyway opens the visitor's usual test, and the line says why. Only a timed, word or quote test can be shared: zen, adaptive practice, Training and a quote from your favorites follow the person who types them. A link carries the setup the test bar writes and never the rules (the owner's decision of 1 November 2026: a link must not switch on somebody's assists), so each typist plays under their own test rules.
+
+### Calm raises for release 45
+
+To be measured on the first build and recorded here, under the owner's rule: a test link opened (/practice/?...&shared=1, its line and Pin) and Share this test's sheet are new (ceilings from their first measure); Share this test, one more row in the results card's More menu (results-more), and the guide's new paragraph in Sharing a run (/guide/) may raise those by exactly what they measure. Nothing else on the typing page changes for a visitor who has not opened a link.
+
 ## Release 42, What's new (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
 
 Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 42:
@@ -379,3 +391,7 @@ Under the owner's rule, raised to what 43's own content measures and nothing els
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.
+
+## Calm raises for release 45 (16 November 2026)
+
+Under the owner's rule, to what 45's own content measures: Share this test in the results card's More (5 to 8 words, 3 to 4 first-screen controls), the guide's paragraph on shared tests, and 45's entry on What's new. A shared test's page and its share sheet get their ceilings from their first measure.

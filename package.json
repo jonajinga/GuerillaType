@@ -81,6 +81,7 @@
     "leaderboards": "node scripts/check-leaderboards.mjs",
     "social": "node scripts/check-social.mjs",
     "pinned": "node scripts/check-pinned.mjs",
+    "shared-test": "node scripts/check-shared-test.mjs",
     "pictures": "node scripts/check-pictures.mjs",
     "you-picture": "node scripts/check-you-picture.mjs",
     "inbox": "node scripts/check-inbox.mjs",
