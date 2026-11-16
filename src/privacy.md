@@ -86,7 +86,9 @@ When you search Wikipedia here, open today's featured article or open an article
 **A Wikipedia article.** A link to a run of an article names the article and the page of it, never its words. The share page asks this site for that version of the article, as the [Wikipedia page](#wikipedia-articles) does, and shows it with Wikipedia's credit.
 
 **Your texts.** {% if site.accounts.enabled %}One of your texts is kept on your device, and signed in in your own account, where nobody else can open it{% else %}One of your texts lives only on the device that made it{% endif %}, so only you can share it, and only your link carries the words, in the fragment. A run of one of your texts never gets a short link, so sharing it never sends its words to this site. The pre-built preview image can never show one of your texts: the machine that drew it never had the text.
-
+{% if site.accounts.enabled %}
+**The Daily's picture.** The picture of a finished Daily is drawn on your device. It shows your speed, your accuracy, a block for each word and the day, with no name and none of the words. Nothing about it is sent to this site: Share hands it to your device's own share, or copies or saves it, only when you choose.
+{% endif %}
 </details>
 
 ## Optional aggregate analytics, currently active

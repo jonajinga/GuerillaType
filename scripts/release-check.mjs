@@ -131,10 +131,12 @@ const LANE_BOTH = ["you-picture"];
    them (release 42); typical-typist, not-alone and missed-words hold
    that the ghost, the card's line, and the drill and the word of the
    day are there only with accounts, answering for the service
-   themselves (releases 51 to 53). */
+   themselves (releases 51 to 53); daily-result draws the Daily's
+   picture in each, and holds that the build without accounts has no
+   Daily to draw it on (release 56). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog",
-  "typical-typist", "not-alone", "missed-words"];
+  "typical-typist", "not-alone", "missed-words", "daily-result"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

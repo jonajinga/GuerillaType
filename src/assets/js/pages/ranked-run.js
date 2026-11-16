@@ -38,10 +38,10 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText } from "../engine/ranked.js";
-import { boardName, dailyLanguage, preflight, reasonText, errorText, periodPhrase, RANKED_ENGINE } from "../lb/boards.js";
+import { boardSpec, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, dailySeed } from "../engine/ranked.js";
+import { boardName, dailyLanguage, preflight, reasonText, errorText, periodPhrase, RANKED_ENGINE, todayUtc } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
-import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
+import { speedUnit, preciseText, inUnit, speedText } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
@@ -267,6 +267,19 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     }
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);
+
+    /* A daily result to share (release 56; share/daily-share.js): a
+       finished Daily, submitted or not, gets its picture and Share. The
+       day is the one whose text was typed, found from the ticket's seed
+       (a run begun before midnight UTC ends after it), else today. */
+    if (spec.daily && !stopped && r && !r.failed) {
+      const now = Date.now();
+      const day = (ticket && [todayUtc(now), todayUtc(now - 86400000)].find((d) => dailySeed(d) === ticket.seed)) || todayUtc(now);
+      const shown = ticket;
+      import("../share/daily-share.js")
+        .then((m) => { if (ticket === shown && !resultsEl.hidden) m.paintDaily({ resultsEl, after: box, result: r, board, day, lang: spec.lang ? dailyLanguage(board) : null, speed: speedText(r.wpm, speedUnit()) }); })
+        .catch(() => {});
+    }
 
     /* The card's first action restarts the same mode; here that is a
        new ranked run with a new ticket, and it says so. It keeps Enter
