@@ -30,7 +30,11 @@
    2026), which starts the group race the Group race page starts
    (POST /groups/:id/race) and opens it at once, as Duel does. How many
    groups the answer holds is kept for the Group race row
-   (social/in-group.js). */
+   (social/in-group.js).
+
+   Every group has Reading together (release 66), a link to its part of
+   the Reading together page, /groups/reading/, where its maker picks a
+   book and the members see one another's chapter. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
@@ -232,6 +236,19 @@ export function mountGroups() {
         ul.append(li);
       }
     }
+    /* Reading together (release 66): the group's book, one chapter a
+       week, on its own page, for every member. */
+    const reading = document.createElement("li");
+    const ra = document.createElement("a");
+    ra.className = "glist__row";
+    ra.href = `/groups/reading/#reading-${encodeURIComponent(g.id)}`;
+    ra.dataset.groupAction = "reading";
+    const rl = document.createElement("span");
+    rl.className = "glist__label";
+    rl.textContent = "Reading together";
+    ra.append(rl);
+    reading.append(ra);
+    ul.append(reading);
     const li = document.createElement("li");
     if (g.mine) {
       /* Start a race (release 41e), the maker's, as on Group race. */

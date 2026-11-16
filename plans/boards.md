@@ -708,6 +708,31 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /rival answers 404: the page says "Rivals are not ready yet. Try again later." and shows no switch, and Compete shows no row.
 - **Calm.** The page's signed-in part and Compete's row show only signed in, out of the calm gate's reach; /you/rival/ gets its ceilings from its first measure. With accounts on, the privacy page, the guide, You's panel (one row) and 60's entry on What's new may rise by exactly what their new content measures.
 
+## Release 66, group reading schedules (https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz)
+
+The tier 10 board, note q66 and its two drawings (a group's weekly chapter, and the maker sets a schedule), read again on 16 November 2026 while building; answered 15 November 2026 with every recommendation (TODO.md), and the board holds no comment that says otherwise.
+
+- **Decided on the board.** A group picks a book and the site sets one chapter a week. Each member's progress shows beside the others', and the group earns a mark when everyone finishes. It is an option on typing a book together (release 39). Members see only one another's progress; no messages. Groups live under Compete.
+- **66.1, A.** Every group's chapter opens on Monday 00:00 UTC, the same week as the boss and the league (69, 67).
+- **66.2, A.** Earlier chapters stay open, and the bar simply shows where each member is.
+- **66.3, A.** "Everyone finishes" means everyone who is a member at the end; a member who leaves does not hold the group back.
+- **66.4, A.** A bar and "Chapter [N] of [M]" for each member, as drawn.
+
+### Release 66, as built (16 November 2026, `task/66-reading-schedules`)
+
+Where the board left it open, built without asking:
+
+- **One page.** Reading together is /groups/reading/, accounts on only, with one group of rows for each group you are in. The board draws a group's own page under a link back to Groups; the site has no page for one group, so this page is an item of Groups, with the breadcrumb as its one link back, and each group on Groups has a Reading together row to its part of it (/groups/reading/#reading-<id>). No menu row is added, so Compete's panel is unchanged.
+- **A group's rows.** The book's title; Type chapter N for the week's chapter, which opens the book at that chapter on the practice page; each member's handle with "Chapter N of M", "Finished" or "Not started" and a bar, you first and then by handle, so the order says nothing about who is ahead; then the line "Week 2: chapter 2. The next chapter opens Monday, November 23." and "Only members see this. When everyone finishes, the group earns a mark." Before the first Monday the line is "Chapter 1 opens Monday, November 23.", and once every chapter is open, "Every chapter is open."
+- **The maker's sheet, as drawn.** Read a book together, while no book is open: Book (every book of the library, the ones this profile typed in first, as for Type a book together), First chapter opens (Now, or next Monday), Pace (One chapter a week), Last chapter opens (from the book's own chapters) and Start reading, with "A member who leaves does not hold the group back." The board's chevrons on Book and First chapter opens are these two choices.
+- **Stop reading.** The maker may stop the open book, which deletes it and everyone's place in it; the group's marks stay. Not drawn; without it a book chosen by mistake would stand until the group closed.
+- **Two members, one book.** A book needs two members, as a race does ("Reading together needs two people. Invite a friend first."), and a group reads one at a time.
+- **Progress.** "Chapter N" is the furthest chapter the member's own browser has typed in (the same count as Books together), and "Finished" is the last paragraph of the last chapter typed. The browser sends it after a run of the book and when the page opens; the account service keeps the furthest place, so another device or profile never moves it back.
+- **The mark.** When every member the group has at that moment has typed the book to its end, the group keeps the book and the date as its mark, shown under it as the book's title and "Finished November 30, 2026", latest first; everyone's place in it is deleted, and the maker may start another. A member who joins while the group is reading must finish too; one who leaves takes their place with them.
+- **Nothing sent.** Starting, typing and finishing send no notice and no message, and cost none of the day's sends.
+- **An older account service.** GET /groups/readings answers 404: the page says "Reading together is not ready yet. Try again later." and shows nothing else.
+- **Calm.** The page's signed-in part shows only signed in, out of the calm gate's reach; /groups/reading/ gets its ceilings from its first measure (accounts on). With accounts on, the guide's Groups paragraph, the privacy page's Groups paragraph and How long, and 66's entry on What's new may rise by exactly what their new content measures. The Groups help sheet gains one row.
+
 ## Calm raises for release 44 (16 November 2026)
 
 Under the owner's rule, to what 44's own content measures: Add to collection in an item's More (a poem's More: 7 to 10 words, 9 to 10 first-screen controls, 0.2 to 0.4 screens), and 44's entry on What's new. The shared collection page and the Add to collection sheet get their ceilings from their first measure.

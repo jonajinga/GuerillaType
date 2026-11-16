@@ -314,6 +314,8 @@ First step: finish release 19's totals worked out from synced profiles, which th
 
 **Gate.** The schedule moves weekly, and progress shows only to members.
 
+**Built** 16 November 2026, not yet live (plans/boards.md, "Release 66"): the board's answers, on a Reading together page reached from each group on Groups, with the maker's sheet as drawn. Gate: `reading-schedules`.
+
 #### 67. Group against group (M)
 
 **What it gives.** Groups compete on weekly totals in their own league.
