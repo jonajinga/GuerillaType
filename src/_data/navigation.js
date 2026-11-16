@@ -346,6 +346,9 @@ const sections = [
             { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends feed share follow following followers people block blocked handle" },
             /* Books together (release 39, plans/boards.md, F10). */
             { label: "Books together", href: "/you/books/", keywords: "books together type a book with a friend chapters reading together" },
+            /* A rival (release 60, plans/boards.md): the switch, Find
+               me a rival, and the rival once paired. */
+            { label: "Rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous" },
             { label: "Your public page", href: "/you/page/", keywords: "public page public profile show a public profile share pinned achievements favorites" },
             { label: "Account", href: "/you/account/", note: "account", pageBreak: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),

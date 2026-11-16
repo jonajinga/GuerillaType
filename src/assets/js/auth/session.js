@@ -46,6 +46,9 @@ export function clearSession() {
   /* Whether the account is in a group, for the Group race row
      (social/in-group.js, release 41e): it goes with the session too. */
   try { localStorage.removeItem("gt:in-group"); } catch {}
+  /* Whether the account has a rival, and the last day this browser
+     told it (social/rival-row.js, release 60). */
+  try { localStorage.removeItem("gt:rival"); } catch {}
 }
 
 export const isExpired = (s) =>

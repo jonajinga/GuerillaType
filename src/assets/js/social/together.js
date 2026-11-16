@@ -11,10 +11,18 @@
    mark here, or one older than FRESH_MS, asks the account service
    first. A chapter is sent only when it differs from what the account
    service holds. Chapters are counted from 0 in the profile and shown
-   from 1. */
+   from 1.
+
+   Since release 62 the chapter goes with the time this profile last
+   typed a whole chapter of the book and the time it typed all of it,
+   from the same marks, which the shared achievements A chapter side by
+   side and A book side by side are judged from (workers/api/src/social/
+   shared.ts). */
 
 import { readSession } from "../auth/session.js";
 import { getActive } from "../profiles.js";
+import { bookStructureSig } from "../engine/book-structure.js";
+import { wholeTimes } from "./shared-achievements.js";
 
 const KEY = "gt:together";
 /* How long the mark stands after a run before it is asked for again: a
@@ -32,20 +40,54 @@ function setMark(v) {
 }
 const listOf = (box) => (box && Array.isArray(box.books) ? box.books : []);
 
-/* What the account service said: the books, and the chapter it holds
-   for this person in each. A book whose pairs do not all hold the same
-   chapter (a new pair holds none yet) has none here, so it is sent
-   again. With no books, the mark still says when it was asked. */
+/* What is sent for a book, as one string: the chapter, and since
+   release 62 the times of the last whole chapter and of the whole book
+   (social/shared-achievements.js, wholeTimes), so a change to any of
+   them is sent. */
+const sentKey = (ch, whole, done) => `${ch}|${whole || ""}|${done || ""}`;
+const chapterOfKey = (key) => {
+  const n = Number(String(key).split("|")[0]);
+  return Number.isInteger(n) ? n : null;
+};
+
+/* What the account service said: the books, and what it holds for this
+   person in each. A book whose pairs do not all hold the same (a new
+   pair holds nothing yet) has nothing here, so it is sent again. With
+   no books, the mark still says when it was asked. */
 export function rememberBooks(books) {
   const uid = uidNow();
   if (!uid) { setMark(null); return; }
   const ids = [...new Set((books || []).map((b) => b.book))];
   const sent = {};
   for (const id of ids) {
-    const held = (books || []).filter((b) => b.book === id).map((b) => b.me);
-    if (Number.isInteger(held[0]) && held.every((ch) => ch === held[0])) sent[id] = held[0];
+    const held = (books || []).filter((b) => b.book === id);
+    const keys = held.map((b) => sentKey(b.me, b.whole, b.done));
+    if (Number.isInteger(held[0] && held[0].me) && keys.every((k) => k === keys[0])) sent[id] = keys[0];
   }
   setMark({ uid, books: ids, sent, at: Date.now() });
+}
+
+/* When this profile last typed a whole chapter of a library book, and
+   the whole book: { whole, done }, ISO times or null, from its typed
+   marks and the book's outline (/data/books/<slug>/index.json, the
+   chapters and their paragraph counts). Marks made against another
+   cut of the book (its structure fingerprint differs) count for
+   nothing, as the reader treats them. */
+const outlines = new Map();
+async function wholeOf(book, profile = getActive()) {
+  const bp = profile && profile.bookProgress && profile.bookProgress[book];
+  const none = { whole: null, done: null };
+  if (!bp || !bp.typed || !Object.keys(bp.typed).length) return none;
+  if (!outlines.has(book)) {
+    outlines.set(book, fetch(`/data/books/${encodeURIComponent(book)}/index.json`, { cache: "default" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  }
+  const index = await outlines.get(book);
+  const chapters = index && Array.isArray(index.chapters) ? index.chapters : null;
+  if (!chapters) return none;
+  const sig = bookStructureSig(chapters.map((c) => ({ title: c.title, paragraphs: { length: Number(c.n) || 0 } })));
+  if (bp.sig && bp.sig !== sig) return none;
+  return wholeTimes(bp.typed, chapters);
 }
 
 /* The chapter this profile has typed to in a book, or null when it has
@@ -82,10 +124,13 @@ export async function sendProgress() {
   m.sent = m.sent || {};
   for (const book of m.books) {
     const ch = chapterOf(book);
-    if (ch == null || m.sent[book] === ch) continue;
+    if (ch == null) continue;
+    const { whole, done } = await wholeOf(book);
+    const key = sentKey(ch, whole, done);
+    if (m.sent[book] === key) continue;
     try {
-      await (await loadApi()).putTogetherProgress(book, ch);
-      m.sent[book] = ch;
+      await (await loadApi()).putTogetherProgress(book, ch, whole, done);
+      m.sent[book] = key;
       setMark(m);
     } catch { return; }
   }
@@ -96,7 +141,10 @@ export async function sendProgress() {
 export function withSent(books) {
   const m = mark();
   const sent = (m && m.uid === uidNow() && m.sent) || {};
-  return (books || []).map((b) => (Number.isInteger(sent[b.book]) ? { ...b, me: sent[b.book] } : b));
+  return (books || []).map((b) => {
+    const ch = sent[b.book] != null ? chapterOfKey(sent[b.book]) : null;
+    return ch != null ? { ...b, me: ch } : b;
+  });
 }
 
 /* The library's books, { slug, title, author }, in the list's order,
