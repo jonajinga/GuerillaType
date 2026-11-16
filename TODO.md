@@ -209,7 +209,7 @@ Design board (15 November 2026): https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmX
 
 ### Tier 11: last, or after a decision
 Design board (15 November 2026): https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
-71. **Votes with fixed answers** (M). 72. **A quiet ticker** (M). 73. **A private progress link** (M). 74. **Popular passages** (L): not built until the owner decides on the change to the privacy promise. [plans/social.md](plans/social.md), section 6.
+71. **Votes with fixed answers** (M). 72. **A quiet ticker** (M). 73. **A private progress link** (M). **Built 16 November 2026 on `task/73-progress-link`**, not yet merged (the board's answers and how it was built in plans/boards.md, "Release 73"; gates: `progress-link`, new, in both builds, and `share-copy`, `changelog`, `calm`, `anchors` in both builds; calm ceilings for /you/progress-link/ and /p/ to be written with accounts on, and /stats/, the guide, the privacy page and /changelog/ may rise by exactly what 73's content measures). Owner, by hand, once it is merged: in `workers/api`, `npx wrangler d1 migrations apply guerillatype --remote` (migration 0045, progress links), then `npx wrangler deploy`. Until the deploy, Share my progress says "Progress links are not ready yet. Try again later." and offers nothing to press. 74. **Popular passages** (L): not built until the owner decides on the change to the privacy promise. [plans/social.md](plans/social.md), section 6.
 
 The order can change at any time; the owner says which release comes next.
 

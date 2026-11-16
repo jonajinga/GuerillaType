@@ -109,6 +109,12 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     {%- endfor %}
     <div class="glist__rows">
       <button type="button" class="glist__row" id="stats-print" onclick="window.print()"><span class="glist__icon">{% inlineSvg "printer" %}</span><span class="glist__label">Print stats</span></button>
+      {#- A private progress link (release 73): beside Print stats, the
+          other way to show your stats to someone. Only in the build with
+          accounts, since the account service keeps the link. -#}
+      {%- if site.accounts.enabled %}
+      <a class="glist__row" id="stats-progress-link" href="/you/progress-link/"><span class="glist__icon">{% inlineSvg "share-2" %}</span><span class="glist__label">Share my progress</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      {%- endif %}
     </div>
   </div>
 </nav>

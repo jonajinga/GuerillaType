@@ -160,6 +160,11 @@ export const PAGES = [
   { slug: "you-books", url: "/you/books/", builds: ON },
   /* A rival, a row on You (release 60). */
   { slug: "you-rival", url: "/you/rival/", builds: ON },
+  /* A private progress link (release 73): Share my progress, from Stats,
+     measured without the service (nothing to press until it answers),
+     and the link's own page, measured with no code (it has ended). */
+  { slug: "you-progress-link", url: "/you/progress-link/", builds: ON },
+  { slug: "progress-view", url: "/p/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },

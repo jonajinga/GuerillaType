@@ -71,8 +71,11 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    posts, which need release 46 first (TODO.md, tier 7); 53 and 56 were
    built (16 November 2026) before 54 and 55, which need an account and
    release 37's tiers. A number here may be missing until its own commit
-   adds its entry and takes it off this list. */
-const WAITING = [55];
+   adds its entry and takes it off this list. 62 to 72 were built (16
+   November 2026) on their own branches beside 73, the private progress
+   link, which may reach main first; 70, family groups, waits for the
+   school features board. */
+const WAITING = [55, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

@@ -106,3 +106,8 @@
 }
 /* A name inside a row is a shade heavier than the row, not bold. */
 .you-page .glist__label strong{font-weight:var(--fw-medium)}
+/* A private progress link (release 73): the link itself, which may
+   break anywhere, and Copy link's icon beside its words. The link's own
+   page, /p/<code>, is drawn as a You page, in this bundle. */
+.progress-url{overflow-wrap:anywhere}
+#progress-copy svg{width:18px;height:18px}

@@ -324,6 +324,8 @@ const PAGE_CSS_RULES = [
   // Most improved (release 54): the boards' head, Filters and a grouped list.
   [/^\/most-improved\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
+  // A private progress link (release 73), as a teacher sees it.
+  [/^\/p\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/(you\/messages|desk)\/$/, "messages"],
