@@ -46,6 +46,31 @@ export function cacheHeaders(personal: boolean): Record<string, string> {
   };
 }
 
+/* Release 89 (plans/boards.md, "Release 89, reports kept and caches
+   cleared"): the owner asked that Remove my entries clear every cached
+   copy of what it removes. Cloudflare keeps none at its edge: an answer
+   this Worker makes is stored in Cloudflare's cache only if the Worker
+   puts it there (the Cache API), and it never does, so neither a cache
+   delete nor a purge has anything to take. What remained were the copies
+   that "public, max-age=60" let any browser, and any proxy between, keep
+   for a minute. So an answer that lists people's leaderboard entries (a
+   board, the hub, the weekly hour, Most improved, the rating, Time typed
+   and Skill) may now be kept by the browser that asked, for its minute,
+   and by no shared cache; and a proof, which holds a person's
+   keystrokes, is kept by no cache at all (NO_STORE), so once its entry
+   is removed the next request for it, from anyone, is a 404. */
+export function boardHeaders(personal: boolean): Record<string, string> {
+  return {
+    "Cache-Control": personal ? "private, no-store" : "private, max-age=60",
+    "Vary": "Origin, Cookie, Authorization",
+  };
+}
+
+export const NO_STORE: Record<string, string> = {
+  "Cache-Control": "no-store",
+  "Vary": "Origin, Cookie, Authorization",
+};
+
 /* A JSON body, refused past `max` bytes (413) or when it does not parse
    to an object (400). */
 export async function readJsonObject(request: Request, max: number, tooLarge: string): Promise<Record<string, unknown>> {

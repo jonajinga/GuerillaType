@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
-import { HANDLE_RE, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
+import { HANDLE_RE, NO_STORE, boardHeaders, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
 import { deleteRatingRows, recordRated } from "./rating.js";
 import { deletePlaceDays, openPeriod } from "./history.js";
@@ -14,6 +14,7 @@ import { deleteRuns, recordRun } from "./improved.js";
 import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
 import { assertReady, readiness, waitOf } from "./ninety.js";
 import { deleteTimeSkill, recordSkill, recordTime } from "./time-skill.js";
+import { markReportsGone, writeReport } from "./reports.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
@@ -408,8 +409,9 @@ const WINDOW_GLOB: Record<string, string> = {
    -> { board, period, layout, entries: [{ rank, handle, wpm, raw, acc, consistency, ms, at, layout, public, proof }],
         total, now, resetsAt, first, near, version, me? }
 
-   Public. Signed out it is the same for everyone and cached for a
-   minute. Signed in it hides the entries of people you blocked (ranks
+   Public. Signed out it is the same for everyone and kept for a
+   minute by the browser that asked, and by no cache between
+   (boardHeaders). Signed in it hides the entries of people you blocked (ranks
    stay the board's ranks), adds `me` (your entry and rank, even outside
    the top 100), and is private. friends=1 needs a session and lists you
    and your mutual follows, ranked among themselves. near=1, signed in
@@ -486,7 +488,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
     first: firstRow?.results?.[0]?.p ?? null, near, version: 2,
   };
   if (session) out.me = mine;
-  return json(out, request, env, { headers: cacheHeaders(!!session) });
+  return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
 /* GET /lb/:board/spread?period=&layout= -> { board, period, layout, total, bands: [[wpm, count], ...] }
@@ -521,7 +523,9 @@ export async function spread(request: Request, env: Env, boardId: string): Promi
    `log` is the encodeLog bytes, base64url, not deflated: the "ru" form
    of a /r/ fragment. `text` is the full ranked text the run was typed
    against (a time board's is far longer than what was typed). Public,
-   cached for a minute. */
+   and kept by no cache, the browser's or any between (release 89): once
+   Remove my entries or the account's deletion takes the entry, the next
+   request for it, from anyone, is a 404. */
 export async function proof(request: Request, env: Env, boardId: string, handle: string): Promise<Response> {
   await limitClient(env, request);
   if (!boardSpec(boardId) || isHourBoard(boardId) || !HANDLE_RE.test(handle)) throw new HttpError(404, "not_found", "No such proof.");
@@ -541,7 +545,7 @@ export async function proof(request: Request, env: Env, boardId: string, handle:
     board: boardId, period, handle, seed: r.seed, text: rankedText(boardId, r.seed), prefs: 0,
     log: toBase64Url(bytes), wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
     layout: r.layout || null,
-  }, request, env, { headers: cacheHeaders(false) });
+  }, request, env, { headers: NO_STORE });
 }
 
 /* GET /lb/mine -> { now, entries: [{ board, period, wpm, rank, total }], wait? }
@@ -584,8 +588,15 @@ export async function placesFor(env: Env, userId: string, nowMs: number): Promis
 
 /* DELETE /lb/me -> { ok, removed } -- remove every entry and proof of
    mine, on every board; `removed` is how many runs that was.
-   Reports made about my entries are kept (they are not public, and they
-   would otherwise be wiped by deleting and resubmitting). */
+   Reports made about my entries are kept 30 days more (lb/reports.ts):
+   they are not public, and they would otherwise be wiped by deleting
+   and resubmitting.
+
+   Nothing else holds a copy to clear (release 89): Cloudflare keeps no
+   copy of this Worker's answers at its edge, since none is put in its
+   cache; a proof is never kept anywhere (proof, above), and an answer
+   that listed these entries may be kept only by the browser that asked,
+   for its minute (social/common.ts, boardHeaders). */
 export async function deleteMine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -606,6 +617,7 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   await deleteHourRuns(env, user.id);
   /* Time typed and Skill (release 88), kept for people on the boards. */
   await deleteTimeSkill(env, user.id);
+  await markReportsGone(env, user.id);
   await deletePrefix(env, `u/${user.id}/lb/`);
   return json({ ok: true, removed: runs?.n ?? 0 }, request, env);
 }
@@ -633,9 +645,6 @@ export async function report(request: Request, env: Env, ctx: ExecutionContext):
   const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_flags WHERE reporter_id = ? AND at > ?`)
     .bind(user.id, new Date(Date.now() - DAY_MS).toISOString()).first<{ n: number }>();
   if ((recent?.n ?? 0) >= REPORTS_PER_DAY) throw new HttpError(429, "rate_limited", "That is enough reports for today. Thank you.");
-  await env.DB.prepare(
-    `INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at) VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at`,
-  ).bind(b, period, target, user.id, reason, nowIso()).run();
+  await writeReport(env, b, period, target, user.id, reason);
   return json({ ok: true }, request, env);
 }

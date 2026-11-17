@@ -1,6 +1,6 @@
 import { HttpError, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
-import { cacheHeaders, limitClient, limitUser } from "../social/common.js";
+import { boardHeaders, limitClient, limitUser } from "../social/common.js";
 import { openPeriod } from "./history.js";
 import { timeSkillHub } from "./time-skill.js";
 import { TESTS, RANKED_LANGS, boardFor, periodOf } from "../../../../src/assets/js/engine/ranked.js";
@@ -22,7 +22,7 @@ import type { Env } from "../env.js";
    nobody has typed in its period has total 0 and leader null.
 
    As GET /lb/:board answers: signed out it is the same for everyone and
-   cached for a minute; signed in it is private, the people you blocked are passed over for
+   kept for a minute by the browser that asked (boardHeaders); signed in it is private, the people you blocked are passed over for
    the leader (the leader shown keeps the board's rank, as the board's
    rows do, and the count still counts them), and `me` is your rank and
    speed, or null. Limited per person or per address, as the board is.
@@ -103,5 +103,5 @@ export async function hub(request: Request, env: Env, ctx: ExecutionContext): Pr
      leader there is a place, a handle and the board's own figure: time
      typed in ms, or skill XP. */
   const extra: Record<string, unknown>[] = await timeSkillHub(env, me, lang, nowMs, !!session);
-  return json({ lang, now: new Date(nowMs).toISOString(), version: 1, boards: [...out, ...extra] }, request, env, { headers: cacheHeaders(!!session) });
+  return json({ lang, now: new Date(nowMs).toISOString(), version: 1, boards: [...out, ...extra] }, request, env, { headers: boardHeaders(!!session) });
 }

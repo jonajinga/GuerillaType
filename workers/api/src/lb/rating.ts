@@ -1,6 +1,6 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
-import { cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
+import { boardHeaders, cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import {
   RATING_TEXTS, TIERS, isRatedBoard, isSeason, nextTier, ratingOf, runPoints, seasonOf, textKey, tierOf,
 } from "../../../../src/assets/js/engine/rating.js";
@@ -131,7 +131,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   }));
   return json({
     season, current: season === seasonOf(nowMs), entries, tiers: TIERS.map((t) => tierView(t)),
-  }, request, env, { headers: cacheHeaders(!!session) });
+  }, request, env, { headers: boardHeaders(!!session) });
 }
 
 /* A person's rating and tier for their public profile: null unless the

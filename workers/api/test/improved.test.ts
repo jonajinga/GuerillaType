@@ -136,7 +136,7 @@ describe("GET /lb/improved", () => {
     const fast = await typist("time-60", 100, 110);   // +10%
     const r = await getBoard("time-60");
     expect(r.status).toBe(200);
-    expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(r.headers.get("Cache-Control")).toBe("private, max-age=60");
     const out = await r.json<any>();
     expect(out.board).toBe("time-60");
     expect(out.week).toBe(THIS_WEEK());

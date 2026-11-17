@@ -163,7 +163,7 @@ describe("GET /lb/time-typed", () => {
     await recordTime(env, c.u.id, run(30_000), t + 1000);  // as much as a, later: after a
     const { r, out } = await getTime();
     expect(r.status).toBe(200);
-    expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(r.headers.get("Cache-Control")).toBe("private, max-age=60");
     expect(out.board).toBe("time-typed");
     expect(out.period).toBe(week());
     expect(out.window).toBe("week");
