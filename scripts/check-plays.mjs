@@ -22,7 +22,7 @@
      C. The build (after npm run build): the list has every play and
         counts them; each page names and links its edition with its date;
         the practice page's files are where it looks and say where the
-        page is; no link-preview card per play; /collections/ lists Plays
+        page is; no link-preview card per play; /collections/ goes to /plays/
         with its count; the human site map has every page.
 
    Run: node scripts/check-plays.mjs */
@@ -115,9 +115,10 @@ if (!fs.existsSync(path.join(SITE, "plays/index.html"))) {
   chk(noFiles.length === 0, "the practice page's files are at /data/books/<slug>/, a play, its page named", some(noFiles));
   const cards = M.filter((p) => fs.existsSync(path.join(SITE, "og/play", `${p.slug}.png`))).map((p) => p.slug);
   chk(cards.length === 0 && !fs.existsSync(path.join(SITE, "data/plays")), "no link-preview card per play, and no whole files under /data/plays/", some(cards));
-  const col = path.join(SITE, "collections/index.html");
-  const colHtml = fs.existsSync(col) ? fs.readFileSync(col, "utf8") : "";
-  chk(/href="?\/plays\/[" >]/.test(colHtml) && new RegExp(`>${M.length.toLocaleString("en-US")} plays<`).test(colHtml), "/collections/ lists Plays with the number of plays");
+  /* Plays are a row of Library's Short texts (owner, 17 November 2026),
+     and /collections/, which held them alone, goes to /plays/. */
+  const redirects = fs.readFileSync("src/_redirects", "utf8");
+  chk(!fs.existsSync(path.join(SITE, "collections/index.html")) && /^\/collections\/ \/plays\/ 301\r?$/m.test(redirects), "no Collections page: /collections/ goes to /plays/");
   const hum = fs.existsSync(path.join(SITE, "sitemap/index.html")) ? fs.readFileSync(path.join(SITE, "sitemap/index.html"), "utf8") : "";
   const offMap = slugs.filter((s) => !new RegExp(`href="?/plays/${s}/[" >]`).test(hum));
   chk(offMap.length === 0 && /href="?\/collections\/[" >]/.test(hum), "the human site map has the collections and every play", some(offMap));
