@@ -106,6 +106,8 @@ console.log("\nB. Every entry's shape");
   chk(entries.length >= 20000 && bad.length === 0, `${entries.length.toLocaleString("en-US")} entries, each an id, a headword, a part of speech and a definition that ends a sentence`, few(bad.map((x) => x.id)));
   const long = entries.filter((x) => dictionaryLine(x).length > DICTIONARY_MAX);
   chk(long.length === 0, `every line is at most ${DICTIONARY_MAX} characters`, few(long.map((x) => x.id)));
+  const wide = entries.filter((x) => dictionaryLine(x).split(" ").some((w) => [...w].length > W.WORD_MAX));
+  chk(wide.length === 0, `no word over ${W.WORD_MAX} characters, so every line fits a 320 px phone`, few(wide.map((x) => x.id)));
   const untyped = entries.filter((x) => !W.typeable(dictionaryLine(x)));
   chk(untyped.length === 0, "every character is one a key types (a plain letter types its accented form)", few(untyped.map((x) => x.id)));
   chk(dictionaryLine({ w: "lucid", p: "adj.", d: "Shining; bright; resplendent." }) === "lucid (adj.): Shining; bright; resplendent.", "the line a test types is \"lucid (adj.): Shining; bright; resplendent.\"");
@@ -144,7 +146,7 @@ console.log("\nE. Nothing the filter, the terms or the skip list holds back");
   const listed = skip.skip.filter((s) => ids.has(s.id)).map((s) => s.id);
   chk(skip.skip.length >= 50 && skip.skip.every((s) => s.id && s.why) && listed.length === 0, `no skip-listed id (${skip.skip.length} ids, each with its reason)`, few(listed));
   for (const id of ["gypsy", "idiot", "harlot", "savage-2", "papoose", "heathen", "niggard", "cripple"]) chk(!ids.has(id), `${id} is held back`);
-  chk(res.report.heldBackByFilter > 0 && res.report.heldBackByTerms > 0 && res.report.skipListed === skip.skip.length, "the report counts what each held back", `${res.report.heldBackByFilter}, ${res.report.heldBackByTerms}, ${res.report.skipListed}`);
+  chk(res.report.heldBackByFilter > 0 && res.report.heldBackByTerms > 0 && res.report.skipListed > 0 && res.report.skipListed <= skip.skip.length, "the report counts what each held back", `${res.report.heldBackByFilter}, ${res.report.heldBackByTerms}, ${res.report.skipListed}`);
 }
 
 console.log("\nF. The files");

@@ -124,6 +124,7 @@ export const PROPER_RATIO = 8;
 export const LONG_MIN = 10;
 export const DEF_MIN = 12;
 export const LINE_MAX = 260;
+export const WORD_MAX = 14;
 /* The fields with a list of their own: the labels the dictionary sets on
    a headword's first sense most often, among the words that pass the
    checks above (counted at the import of 17 November 2026; the report
@@ -272,6 +273,13 @@ function cleanReason(def, line) {
   if (/\b(?:[A-Z]\.\s?){2,}[A-Z]?\.?$/.test(def)) return "abbrev";
   if (!typeable(line)) return "untypeable";
   if (line.length > LINE_MAX) return "long";
+  /* The typing surface never breaks a word, and a 320 px phone's line
+     holds about 21 characters at the default text layout but fewer with
+     wide letter spacing and justified text (check-combinations' widest
+     settings scrolled sideways on "ultrafashionable", 16, and on
+     "notwithstanding", 15): no word, with what clings to it
+     ("anthropoid)," or a compound joined by hyphens), over WORD_MAX. */
+  if (line.split(" ").some((w) => [...w].length > WORD_MAX)) return "word too long";
   return "";
 }
 

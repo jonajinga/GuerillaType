@@ -13,16 +13,17 @@
  },
  "entriesRead": 113298,
  "headwords": 75875,
- "kept": 31623,
+ "kept": 30780,
  "heldBackByFilter": 214,
- "heldBackByTerms": 176,
- "skipListed": 87,
- "skipList": 87,
+ "heldBackByTerms": 168,
+ "skipListed": 85,
+ "skipList": 85,
  "leftOut": {
   "headword not modern": 71668,
   "headword not one word": 3255,
   "only old senses": 2432,
   "no part of speech": 1785,
+  "definition word too long": 853,
   "cross-reference": 447,
   "definition short": 445,
   "definition long": 356,
@@ -1658,12 +1659,6 @@
     ]
    },
    {
-    "id": "epicene",
-    "words": [
-     "eunuchs"
-    ]
-   },
-   {
     "id": "eunuch",
     "words": [
      "eunuch"
@@ -1721,12 +1716,6 @@
     "id": "gentile-2",
     "words": [
      "heathen"
-    ]
-   },
-   {
-    "id": "gypsy",
-    "words": [
-     "gypsy"
     ]
    },
    {
@@ -1975,15 +1964,6 @@
     ]
    },
    {
-    "id": "lecherous",
-    "words": [
-     "lecherous",
-     "lecher",
-     "lewdness",
-     "lustful"
-    ]
-   },
-   {
     "id": "lechery",
     "words": [
      "lechery",
@@ -2166,12 +2146,6 @@
     ]
    },
    {
-    "id": "paganism",
-    "words": [
-     "heathenism"
-    ]
-   },
-   {
     "id": "pagoda",
     "words": [
      "hindoos"
@@ -2282,13 +2256,6 @@
     ]
    },
    {
-    "id": "quadroon",
-    "words": [
-     "quadroon",
-     "mulatto"
-    ]
-   },
-   {
     "id": "rake-6",
     "words": [
      "lewdness"
@@ -2318,18 +2285,6 @@
      "venery",
      "lustful",
      "lecherous"
-    ]
-   },
-   {
-    "id": "satyr",
-    "words": [
-     "lasciviousness"
-    ]
-   },
-   {
-    "id": "sensuality",
-    "words": [
-     "lewdness"
     ]
    },
    {
@@ -2486,12 +2441,6 @@
     ]
    },
    {
-    "id": "wantonness",
-    "words": [
-     "lasciviousness"
-    ]
-   },
-   {
     "id": "weak-minded",
     "words": [
      "feebleminded"
@@ -2579,10 +2528,8 @@
    "hag",
    "holocaust",
    "hunchback",
-   "idolater",
    "idolatrous",
    "idolatry",
-   "illegitimate-2",
    "intercourse",
    "kin",
    "lunatic-2",
