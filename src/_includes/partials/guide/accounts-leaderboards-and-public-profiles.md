@@ -84,7 +84,7 @@ Your runs go on the boards once you have typed for 90 minutes in all, in any mod
 
 Each board is kept for this week, this month, this season and all time. Weeks start on Monday, the seasons are the calendar quarters (January to March, April to June, July to September and October to December), and every window starts empty at 00:00 UTC. The Daily's board is kept by the day, the Weekly challenge's by the week, and the text of the year's by the year. Your best run in a window is your entry there; a faster one replaces it.
 
-The [leaderboards](/leaderboards/) page opens on every board at once, in five groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, and Code. Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily and this year's for the text of the year. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.
+The [leaderboards](/leaderboards/) page opens on every board at once, in six groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, and Time and skill (see [Time typed and skill](#time-typed-and-skill)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.
 
 A board opens on this week. Filters chooses the test, the window, the language, the keyboard layout and, signed in, Everyone or Friends, and the arrows beside the window's name go back to the ones that have closed. A closed window never changes.
 
@@ -123,6 +123,20 @@ There is a board for each ranked run whose text is new every time: the timed and
 Every run you submit that the server accepts counts, your best or not. Your gain is your best run this week against the average of all your runs in the four weeks before, on the same board, in percent: a best of 66 wpm against an average of 60 wpm is a gain of 10%. You need 5 runs this week and 5 in the four weeks before. Weeks start on Monday at 00:00 UTC, and every board starts empty then.
 
 The board lists the 20 largest gains of the week by handle, and shows the gains, not anyone's speed. A gain under 1% is not listed. Signed in, Your gain shows your place, your gain, your best this week and your average, seen by you alone, or how many runs you still need in each period. Remove my entries, under More on the leaderboards page, takes you off it with your entries.
+
+</details>
+
+### Time typed and skill
+
+<details class="article-more"><summary>How time typed and skill are counted</summary>
+
+Two boards on the [leaderboards](/leaderboards/) page, under Time and skill, rank something other than the speed of one run.
+
+Time typed counts how long you typed in runs the server checked itself: ranked runs, duels and group races, each from its first key to its last, as the server's replay measured it. A run needs 95% accuracy or better. A run that overlaps one already counted counts nothing, since nobody types two runs at once, and so does a run sent to a quote's own board, which can be sent again. There is no daily limit. Filters chooses Today, This week, This month or This year; each starts empty at 00:00 UTC, and the board opens on this week.
+
+Skill ranks skill XP as it stands, in one language. The XP on Stats is worked out in your browser, which the server cannot check, so this board works it out from your ranked runs instead: the timed and word tests of 30 seconds or more, each on the keyboard layout chosen in Settings. Each run's speed counts every mistake as the time it takes to fix, your last 3,000 keystrokes count, and the XP is weighed as on Stats. The server measures a whole run, not each key and word, so your XP here is close to the XP on Stats but not the same. You are listed once you have 3 such runs and 800 keystrokes on one layout. Filters chooses the language and the layout; All layouts shows each typist's best.
+
+You are on these two boards only as you are on the others: once your runs go on the boards (see [How ranking works](#how-ranking-works)), and while you have an entry on one. Remove my entries, under More on the leaderboards page, takes you off both.
 
 </details>
 

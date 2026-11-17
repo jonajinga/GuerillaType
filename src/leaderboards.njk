@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Leaderboards"
-description: "Every leaderboard on one page: the daily, weekly and yearly texts, timed and word tests, quotes, and code, each with its leader and how many are on it. Every number was measured by the server from the run's keystrokes."
+description: "Every leaderboard on one page: the daily, weekly and yearly texts, timed and word tests, quotes, code, time typed, and skill, each with its leader and how many are on it. Every number was measured by the server from the run's keystrokes."
 pageSlug: leaderboards
 ---
 {#
@@ -11,7 +11,7 @@ pageSlug: leaderboards
 
   Two views of one page (release 81; plans/boards.md, "Release 81, the
   leaderboards hub"). /leaderboards/ with no board in the address is the
-  hub: every board there is, in five groups, each row its name, this
+  hub: every board there is, in six groups, each row its name, this
   period's leader, how many are on it and, signed in, your place, and a
   press opens that board. /leaderboards/?board=<id> is one board, as
   before, with "All leaderboards" as its first link. The one line of
@@ -91,7 +91,7 @@ pageSlug: leaderboards
             <select class="lib-select" id="lb-hub-lang">{% for l in rankedLangs %}<option value="{{ l.code }}"{% if l.code == "en" %} selected{% endif %}>{{ l.name }}</option>{% endfor %}</select>
           </label>
         </div>
-        <p class="glist__footnote" id="lb-hub-note">Each board shows this week, the Daily today, and the text of the year this year.<span id="lb-hub-english" hidden> Quotes, the weekly challenge, the text of the year, and code are in English.</span></p>
+        <p class="glist__footnote" id="lb-hub-note">Each board shows this week, the Daily today, the text of the year this year, and Skill as it stands.<span id="lb-hub-english" hidden> Quotes, the weekly challenge, the text of the year, and code are in English, and Time typed counts every language.</span></p>
       </div>
     </div>
     <div class="glist lb-hub__groups" id="lb-hub-groups">
@@ -170,11 +170,28 @@ pageSlug: leaderboards
       </thead>
       <tbody id="lb-rows" role="rowgroup"></tbody>
     </table>
+    {#- Time typed and Skill (release 88; pages/leaderboards-time-skill.js):
+        a table of their own, since a row is a time or an XP, not a run.
+        A row has nothing to press, as on Most improved; the note under
+        it says how the figure is measured. -#}
+    <table class="lb__table lb-ts__table" id="lb-ts-table" role="table" aria-labelledby="lb-heading" hidden>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" class="lb__rank">#</th>
+          <th scope="col" role="columnheader" class="lb__who">Typist</th>
+          <th scope="col" role="columnheader" class="lb__num lb__wpm" id="lb-ts-value">Time</th>
+          <th scope="col" role="columnheader" class="lb__num lb__acc" id="lb-ts-detail">Runs</th>
+          <th scope="col" role="columnheader" class="lb__wide" id="lb-ts-wide">Verified</th>
+        </tr>
+      </thead>
+      <tbody id="lb-ts-rows" role="rowgroup"></tbody>
+    </table>
     {#- An empty board shows the mascot (release 38, A8), still. -#}
     <div class="lb__empty" id="lb-empty" hidden>{% mascot "calm", 96 %}<p class="lb__empty-text" id="lb-empty-text"></p></div>
     {#- Your own row, pinned to the bottom of the window; a press opens
         near me. Not on the board, it is one plain line. -#}
     <div class="lb__me" id="lb-me" hidden></div>
+    <p class="lb-ts__note" id="lb-ts-note" hidden></p>
   </section>
 </div>
 
@@ -223,6 +240,16 @@ pageSlug: leaderboards
           <option value="month">This month</option>
           <option value="season">This season</option>
           <option value="all">All time</option>
+        </select>
+      </label>
+      {#- Time typed's windows (release 88): the four it keeps, as they run now. -#}
+      <label class="lc-field" id="lb-span-field" hidden>
+        <span class="lc-field__label">Window</span>
+        <select class="lib-select" id="lb-span-pick">
+          <option value="day">Today</option>
+          <option value="week">This week</option>
+          <option value="month">This month</option>
+          <option value="year">This year</option>
         </select>
       </label>
       <label class="lc-field" id="lb-lang-field">

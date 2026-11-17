@@ -25,10 +25,12 @@
      name, and nothing says anything is wrong. Any other failure leaves
      the names too, with one line saying what happened.
    - Nothing on the page is anyone's words: a leader is a generated
-     handle and a speed. */
+     handle and a speed, or, on Time typed and Skill (release 88), the
+     time typed or the skill XP. */
 
-import { boardFor, RANKED_LANGS } from "../engine/ranked.js";
-import { ordinal, noRunsText } from "../lb/boards.js";
+import { RANKED_LANGS } from "../engine/ranked.js";
+import { ordinal, noRunsText, hubBoardFor } from "../lb/boards.js";
+import { timeText, xpText } from "../engine/time-skill.js";
 import { getActive } from "../profiles.js";
 import { speedUnit, preciseText } from "../util/speed-unit.js";
 
@@ -93,7 +95,7 @@ function span(cls, text) {
 function paintLanguage() {
   if (pick) pick.value = lang;
   if (english) english.hidden = lang === "en";
-  for (const r of rows) r.a.setAttribute("href", `/leaderboards/?board=${encodeURIComponent(boardFor(r.test, lang))}`);
+  for (const r of rows) r.a.setAttribute("href", `/leaderboards/?board=${encodeURIComponent(hubBoardFor(r.test, lang))}`);
 }
 
 /* While the figures are on their way: the placeholders, in the room
@@ -119,10 +121,14 @@ function namesOnly() {
   }
 }
 
+/* A leader's figure: a speed in the reader's unit, the time typed, or
+   the skill XP (release 88). */
+const figure = (l) => (Number.isFinite(l.ms) ? timeText(l.ms) : Number.isFinite(l.xp) ? xpText(l.xp) : preciseText(l.wpm, UNIT));
+
 function fill(data) {
   const by = new Map(data.boards.map((b) => [b.board, b]));
   for (const r of rows) {
-    const b = by.get(boardFor(r.test, lang));
+    const b = by.get(hubBoardFor(r.test, lang));
     if (!b) {
       r.lead.replaceChildren();
       r.count.replaceChildren();
@@ -136,7 +142,7 @@ function fill(data) {
       const rank = Number(l.rank) || 1;
       const mark = span(rank <= 3 ? `lb__medal lb__medal--${rank}` : "lb-hub__place", String(rank));
       mark.setAttribute("aria-hidden", "true");
-      r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), span("lb-hub__who", l.handle), document.createTextNode(", "), span("lb-hub__speed", preciseText(l.wpm, UNIT)));
+      r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), span("lb-hub__who", l.handle), document.createTextNode(", "), span("lb-hub__speed", figure(l)));
     } else {
       r.lead.replaceChildren(document.createTextNode(noRunsText(r.test)));
     }

@@ -7,8 +7,10 @@
    workers/api/test/lb-hub.test.ts; a board itself in check-leaderboards.
 
    Node, always:
-     A. The groups: every board's test in exactly one of five groups,
-        named plainly, in every language a board of that language.
+     A. The groups: every board's test in exactly one of six groups,
+        named plainly, in every language a board of that language; the
+        sixth, Time and skill, holds the two boards of release 88
+        (check-time-skill-boards holds the rest of them).
      B. The account service: one route above /lb/:board, public and
         cached signed out and private signed in, limited as a board is,
         the people you blocked passed over, and a leader that is a place,
@@ -37,7 +39,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TESTS, BOARDS, RANKED_LANGS, boardFor, testHasLanguages } from "../src/assets/js/engine/ranked.js";
-import { HUB_GROUPS, hubName, noRunsText } from "../src/assets/js/lb/boards.js";
+import { HUB_GROUPS, hubName, noRunsText, hubBoardFor } from "../src/assets/js/lb/boards.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -50,30 +52,36 @@ const chk = (ok, n, x = "") => {
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
-const GROUP_TITLES = ["Today, this week, and this year", "Timed", "Words", "Quotes", "Code"];
+const GROUP_TITLES = ["Today, this week, and this year", "Timed", "Words", "Quotes", "Code", "Time and skill"];
 const TEST_IDS = Object.keys(TESTS);
+/* Release 88: two rows that are not a test's board. */
+const EXTRA = ["time-typed", "skill"];
 const HUB_TESTS = HUB_GROUPS.flatMap(([, , list]) => list);
-const GUIDE = "page opens on every board at once, in five groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, and Code. Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily and this year's for the text of the year. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.";
+const HUB_SPEED = HUB_TESTS.filter((t) => !EXTRA.includes(t));
+const GUIDE = "page opens on every board at once, in six groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, and Time and skill (see [Time typed and skill](#time-typed-and-skill)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.";
 const PRIVACY = "Opening the leaderboards page asks the account service for the boards on screen: on the first page, each board's leader and how many are on it; on a board, its entries.";
-const NOTE = "Each board shows this week, the Daily today, and the text of the year this year.";
-const ENGLISH = "Quotes, the weekly challenge, the text of the year, and code are in English.";
+const NOTE = "Each board shows this week, the Daily today, the text of the year this year, and Skill as it stands.";
+const ENGLISH = "Quotes, the weekly challenge, the text of the year, and code are in English, and Time typed counts every language.";
 
 console.log("\n## A. The groups");
 {
-  chk(JSON.stringify(HUB_GROUPS.map((g) => g[1])) === JSON.stringify(GROUP_TITLES), "five groups: Today, this week, and this year; Timed; Words; Quotes; Code", HUB_GROUPS.map((g) => g[1]).join(" | "));
+  chk(JSON.stringify(HUB_GROUPS.map((g) => g[1])) === JSON.stringify(GROUP_TITLES), "six groups: Today, this week, and this year; Timed; Words; Quotes; Code; Time and skill", HUB_GROUPS.map((g) => g[1]).join(" | "));
+  chk(JSON.stringify(HUB_GROUPS[5][2]) === JSON.stringify(EXTRA) && hubName("time-typed") === "Time typed" && hubName("skill") === "Skill", "the sixth group: Time typed and Skill");
   const twice = HUB_TESTS.filter((t, i) => HUB_TESTS.indexOf(t) !== i);
-  const missing = TEST_IDS.filter((t) => !HUB_TESTS.includes(t));
-  const extra = HUB_TESTS.filter((t) => !TEST_IDS.includes(t));
-  chk(!twice.length && !missing.length && !extra.length && HUB_TESTS.length === TEST_IDS.length, `every board's test is in exactly one group (${TEST_IDS.length})`, JSON.stringify({ twice, missing, extra }));
+  const missing = TEST_IDS.filter((t) => !HUB_SPEED.includes(t));
+  const extra = HUB_SPEED.filter((t) => !TEST_IDS.includes(t));
+  chk(!twice.length && !missing.length && !extra.length && HUB_SPEED.length === TEST_IDS.length, `every board's test is in exactly one group (${TEST_IDS.length})`, JSON.stringify({ twice, missing, extra }));
   chk(HUB_GROUPS[0][2].join() === "daily,weekly,year" && HUB_GROUPS[1][2].at(-1) === "time-60-pn" && HUB_GROUPS[4][2].every((t) => /^code-/.test(t)), "the shared texts first; punctuation and numbers with the timed tests; one board for each code list");
   const names = HUB_TESTS.map(hubName);
   chk(names.every((n) => n && !/…|\.\.\.|^(time|words|quote|code)-/.test(n)) && new Set(names).size === names.length, "each board has a plain name of its own", names.filter((n) => !n || /…/.test(n)).join(" | "));
   chk(hubName("time-15") === "15 seconds" && hubName("daily") === "Daily 50 words" && hubName("code-py") === "Python" && hubName("time-60-pn") === "60 seconds with punctuation and numbers" && hubName("quote-long") === "Long quote", "names as a person reads them: 15 seconds, Daily 50 words, Python");
   chk(noRunsText("time-15") === "No runs yet this week. Be the first." && noRunsText("daily") === "No runs yet today. Be the first." && noRunsText("year") === "No runs yet this year. Be the first." && noRunsText("weekly") === "No runs yet this week. Be the first.",
     "an empty board says so, by the period it opens on, and invites a run");
+  chk(noRunsText("time-typed") === "No time typed yet this week. Be the first." && noRunsText("skill") === "Nobody is on this board yet.", "Time typed and Skill say so in their own words");
   let ok = true;
   for (const lang of ["en", ...RANKED_LANGS]) {
-    for (const t of HUB_TESTS) {
+    if (hubBoardFor("time-typed", lang) !== "time-typed" || hubBoardFor("skill", lang) !== (lang === "en" ? "skill" : `skill-${lang}`)) ok = false;
+    for (const t of HUB_SPEED) {
       const b = boardFor(t, lang);
       if (!BOARDS[b] || (testHasLanguages(t) && lang !== "en" ? b !== `${t}-${lang}` : b !== t)) ok = false;
     }
@@ -91,6 +99,7 @@ console.log("\n## B. The account service");
   chk(/SELECT blocked_id FROM blocks WHERE user_id = \?1/.test(hub) && /FROM placed WHERE hid = 0/.test(hub), "the people you blocked are passed over for the leader, the count still counts them");
   chk(/leader: l \? \{ rank: l\.place, handle: l\.handle, wpm: l\.wpm \} : null/.test(hub) && /me: m \? \{ rank: m\.place, wpm: m\.wpm \} : null/.test(hub), "a leader is a place, a handle and a speed; your own is a place and a speed");
   chk(/ROW_NUMBER\(\) OVER \(PARTITION BY e\.board, e\.period ORDER BY e\.wpm DESC, e\.at ASC\)/.test(hub) && /COUNT\(\*\) OVER \(PARTITION BY e\.board, e\.period\)/.test(hub) && (hub.match(/env\.DB\.prepare\(/g) || []).length === 1, "one statement: each board's rows numbered as a place is counted, and counted");
+  chk(/await timeSkillHub\(env, me, lang, nowMs, !!session\)/.test(hub) && /boards: \[\.\.\.out, \.\.\.extra\]/.test(hub), "Time typed and Skill follow the speed boards, from lb/time-skill.ts");
   chk(/openPeriod\(b, nowMs\)/.test(hub) && /if \(open\.get\(r\.board\) !== r\.period\) continue;/.test(hub), "each board in the period it opens on");
   chk(/"bad_lang"/.test(hub) && existsSync(join(ROOT, "workers/api/test/lb-hub.test.ts")), "a language with no boards is refused, and the Worker's tests are there");
 }
@@ -110,7 +119,7 @@ console.log("\n## C. The site's source");
   const hubCss = css.slice(css.indexOf("── The hub"), css.indexOf("/* A row's sheet. */"));
   chk(hubCss.length > 100 && !/text-overflow|line-clamp/.test(hubCss), "nothing on the hub is cut short with an ellipsis");
   const boot = read("src/assets/js/pages/leaderboards-boot.js");
-  chk(/if \(params\.has\("board"\)\) boot\(\);\s*else import\("\.\/leaderboards-hub\.js"\);/.test(boot), "an address with a board is a board, as before; without one, the hub");
+  chk(/else if \(params\.has\("board"\)\) boot\(\);\s*else import\("\.\/leaderboards-hub\.js"\);/.test(boot) && /if \(TIME_SKILL_RE\.test\(params\.get\("board"\) \|\| ""\)\) import\("\.\/leaderboards-time-skill\.js"\);/.test(boot), "an address with a board is a board, as before (Time typed and Skill by their own script); without one, the hub");
   const js = read("src/assets/js/pages/leaderboards-hub.js");
   chk(/lb\.getHub\(lang, \{ anonymous: !signedIn\(\) \}\)/.test(js) && (js.match(/getHub\(/g) || []).length === 1 && !/getBoard\(/.test(js), "one request for every figure, without credentials signed out");
   chk(/localStorage\.setItem\(LANG_KEY, lang\)/.test(js) && /const LANG_KEY = "tt:lb-lang";/.test(js) && /p\.settings\.language/.test(js), "the language is remembered on this device, shared with Filters, and starts from the word list setting");
@@ -175,6 +184,10 @@ if (B && built && API) {
         ...(signedIn ? { me: t === "time-15" ? { rank: 3, wpm: 88.2 } : null } : {}),
       };
     });
+    boards.push(
+      { board: "time-typed", period: "2026-W47", total: 9, leader: { rank: 1, handle: "SwiftWren", ms: 4 * 3600_000 + 12 * 60_000 }, ...(signedIn ? { me: { rank: 4, ms: 600_000 } } : {}) },
+      { board: lang === "en" ? "skill" : `skill-${lang}`, period: "now", total: 0, leader: null, ...(signedIn ? { me: null } : {}) },
+    );
     return { lang, now: new Date(now).toISOString(), version: 1, boards };
   }
   const BOARD15 = { board: "time-15", period: "2026-W47", layout: null, entries: [{ rank: 1, handle: "BraveFinch", wpm: 120.4, raw: 125, acc: 98, consistency: 80, ms: 15000, at: new Date(now).toISOString(), layout: "qwerty", public: false, pic: null, proof: null }], total: 1, now: new Date(now).toISOString(), resetsAt: new Date(now + 3 * 864e5).toISOString(), first: "2026-W47", near: false, version: 2 };
@@ -258,6 +271,9 @@ if (B && built && API) {
     const want = hubAnswer("en", false).boards.find((b) => b.board === "time-15");
     chk(t15.name === "15 seconds" && t15.lead === `11st: ${want.leader.handle}, ${want.leader.wpm.toFixed(1)} wpm` && t15.count === `${want.total} ${want.total === 1 ? "person" : "people"}` && t15.me === "" && t15.href === "/leaderboards/?board=time-15",
       "a row: its name, this period's leader and speed, how many are on it, and a link to its board", JSON.stringify(t15));
+    const tt = await rowOf(p, "time-typed"), sk = await rowOf(p, "skill");
+    chk(tt.name === "Time typed" && tt.lead === "11st: SwiftWren, 4 h 12 min" && tt.count === "9 people" && tt.href === "/leaderboards/?board=time-typed" && sk.lead === "Nobody is on this board yet." && sk.href === "/leaderboards/?board=skill",
+      "Time typed shows its leader's time; an empty Skill says so", JSON.stringify([tt, sk]));
     chk(daily.lead === "No runs yet today. Be the first." && year.lead === "No runs yet this year. Be the first." && w500.lead === "No runs yet this week. Be the first." && !daily.count, "a board nobody has typed says so, with no count", JSON.stringify([daily, year, w500].map((r) => r.lead)));
     const look = await p.evaluate(() => {
       const hub = document.getElementById("lb-hub");
@@ -273,10 +289,10 @@ if (B && built && API) {
     await p.selectOption("#lb-hub-lang", "pl");
     await p.waitForFunction(() => document.querySelector('[data-hub-test="time-15"]').getAttribute("href") === "/leaderboards/?board=time-15-pl", null, { timeout: 5000 }).catch(() => {});
     await filled(p);
-    const pl = { t15: await rowOf(p, "time-15"), q: await rowOf(p, "quote-short"), d: await rowOf(p, "daily"), code: await rowOf(p, "code-py") };
+    const pl = { t15: await rowOf(p, "time-15"), q: await rowOf(p, "quote-short"), d: await rowOf(p, "daily"), code: await rowOf(p, "code-py"), tt: await rowOf(p, "time-typed"), sk: await rowOf(p, "skill") };
     const plWant = hubAnswer("pl", false).boards.find((b) => b.board === "time-15-pl");
     chk(asked.length === 1 && asked[0].path === "/lb/hub?lang=pl", "choosing Polish asks once for Polish", asked.map((x) => x.path).join(", "));
-    chk(pl.t15.href === "/leaderboards/?board=time-15-pl" && pl.d.href === "/leaderboards/?board=daily-pl" && pl.q.href === "/leaderboards/?board=quote-short" && pl.code.href === "/leaderboards/?board=code-py" && pl.t15.lead.includes(plWant.leader.handle),
+    chk(pl.t15.href === "/leaderboards/?board=time-15-pl" && pl.d.href === "/leaderboards/?board=daily-pl" && pl.q.href === "/leaderboards/?board=quote-short" && pl.code.href === "/leaderboards/?board=code-py" && pl.t15.lead.includes(plWant.leader.handle) && pl.sk.href === "/leaderboards/?board=skill-pl" && pl.tt.href === "/leaderboards/?board=time-typed",
       "the boards that have languages follow it; quotes, code and the rest stay English", JSON.stringify([pl.t15.href, pl.d.href, pl.q.href]));
     chk(await p.evaluate((s) => !document.getElementById("lb-hub-english").hidden && document.getElementById("lb-hub-note").textContent.includes(s) && localStorage.getItem("tt:lb-lang") === "pl", ENGLISH), "the footnote says which boards stay English, and the choice is remembered");
     asked.length = 0;
@@ -312,6 +328,7 @@ if (B && built && API) {
     const { ctx, p, asked } = await open({ signedIn: true });
     await filled(p);
     const t15 = await rowOf(p, "time-15"), t30 = await rowOf(p, "time-30");
+    chk((await rowOf(p, "time-typed")).me === "You: 4th", "signed in, your place on Time typed", (await rowOf(p, "time-typed")).me);
     chk(t15.me === "You: 3rd" && t30.me === "" && asked.filter((x) => x.path.startsWith("/lb/hub")).length === 1, "signed in, your place on the boards you are on", JSON.stringify([t15.me, t30.me]));
     await ctx.close();
   }
