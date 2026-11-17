@@ -1430,6 +1430,10 @@ The two open questions of TODO section 4, "Make accounts safe to switch on", ans
 - **Gates and tests.** `check-share-copy` pins the four new sentences. Worker tests in `workers/api/test/reports.test.ts`: the sweep at both edges of the 30 days and of the 180, in bounded batches, the marking on removal, a repeat report, both accounts' deletion, the Worker before migration 0053, and the cache headers with a proof's 404 after removal; the header expectations in lb, lb-hub, improved and time-skill tests follow. Calm: not run for this release; no ceiling was raised.
 - **Owner, by hand.** In `workers/api`, `npx wrangler d1 migrations apply guerillatype --remote` (migration 0053, additive). Nothing else: no secret, no token, no dashboard setting.
 
+## Calm raises for release 89 (17 November 2026)
+
+Under the owner's rule, to what 89's own content measures, accounts on: 89's entry on What's new (55 to 55.5 and 37.5 to 37.8 screens). The privacy page stayed under its ceiling. Accounts off: no raise. At the merge, check-leaderboards-hub and check-time-skill-boards hold the boards' new headers (boardHeaders: kept a minute only by the browser that asked).
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
