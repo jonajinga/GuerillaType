@@ -2,7 +2,7 @@ import { HttpError, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
 import { secretOf } from "../auth/state.js";
 import { b64urlToBytes, hmacSha256 } from "../crypto.js";
-import { cacheHeaders, limitClient, limitUser } from "../social/common.js";
+import { boardHeaders, limitClient, limitUser } from "../social/common.js";
 import {
   COUNT_MIN, TOP, canStart, closesAt, counts, hourState, hourWeek, isClosed, lastClosedWeek, nextOpensAt,
   oldestKeptWeek, opensAt, showsCount,
@@ -127,8 +127,8 @@ const iso = (ms: number) => new Date(ms).toISOString();
         results: { week, opensAt, closesAt, total, entries: [{ rank, handle, wpm, acc }] },
         me? }
 
-   Public. Signed out it is the same for everyone and cached for a
-   minute. `seed` is this week's while its hour is open, else null.
+   Public. Signed out it is the same for everyone and kept for a
+   minute by the browser that asked (boardHeaders). `seed` is this week's while its hour is open, else null.
    `results` is the latest hour that has closed: `total` and `entries`
    (the top ten, the people you blocked hidden, places kept) only when 10
    or more typed it; under 10, `total` is null and `entries` empty.
@@ -194,7 +194,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
       result,
     };
   }
-  return json(out, request, env, { headers: cacheHeaders(!!session) });
+  return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
 /* DELETE /lb/me: the hour's runs go with the entries. A row of an hour

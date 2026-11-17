@@ -13,6 +13,7 @@ import { sweepRuns } from "./lb/improved.js";
 import { sweepTeams } from "./social/teams.js";
 import { sweepHourRuns } from "./lb/hour.js";
 import { sweepTimeSkill } from "./lb/time-skill.js";
+import { sweepReports } from "./lb/reports.js";
 import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
@@ -52,6 +53,9 @@ import type { Env } from "./env.js";
      two weeks after its week began (social/feed.ts, groups.ts);
    - leaderboard tickets that were never spent, once they have expired
      (a spent ticket is deleted when it is spent, in lb/routes.ts);
+   - a report on a leaderboard entry (release 89), 30 days after the
+     entry was removed, and any report 180 days after it was made
+     (lb/reports.ts);
    - messages (release 46): a closed thread 180 days after it closed and
      a signed-out sender's thread 180 days after its last visit, with
      their replies; each day's message counts after two days, and the
@@ -166,6 +170,11 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM lb_tickets WHERE nonce IN (SELECT nonce FROM lb_tickets WHERE issued_at < ? LIMIT ?)`,
   ).bind(isoIn(-TICKET_TTL_MS), BATCH).run()).meta.changes ?? 0);
+
+  /* Reports on leaderboard entries (release 89): 30 days after the entry
+     was removed, 180 days after the report was made. */
+  const reportsAt = Date.now();
+  await inRounds(() => sweepReports(env, reportsAt, BATCH));
 
   const noticeCutoff = isoIn(-NOTICE_TTL_DAYS * DAY_MS);
   await inRounds(async () => (await env.DB.prepare(

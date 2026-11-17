@@ -369,7 +369,7 @@ describe("GET /lb/:board", () => {
       .bind(b.u.id, new Date().toISOString()).run();
     const r = await call("GET", "/lb/time-60", anonHeaders());
     expect(r.status).toBe(200);
-    expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(r.headers.get("Cache-Control")).toBe("private, max-age=60");
     const out = await r.json<any>();
     expect(out.period).toBe("all");
     expect(out.me).toBeUndefined();
@@ -453,7 +453,7 @@ describe("GET /lb/:board/proof/:handle", () => {
     const accepted = await (await submit(h, s.body)).json<any>();
     const r = await call("GET", `/lb/time-15/proof/${u.handle}?period=all`, anonHeaders());
     expect(r.status).toBe(200);
-    expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(r.headers.get("Cache-Control")).toBe("no-store");
     const p = await r.json<any>();
     expect(p.seed).toBe(s.t.seed);
     expect(p.text).toBe(rankedText("time-15", s.t.seed));

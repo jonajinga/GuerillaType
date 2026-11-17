@@ -550,8 +550,8 @@ Found on the way, for later:
 Everything here must be done before 5.
 
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
-- [ ] Decide the retention rule for reports about a person's entries (they are kept after the entries are removed).
-- [ ] Decide whether Remove my entries should purge the edge cache (a proof stays fetchable for up to a minute).
+- [x] Decide the retention rule for reports about a person's entries (they are kept after the entries are removed). **Decided 17 November 2026 (owner: "do what is best"), release 89, built on `task/89-reports-and-cache`:** a report is deleted 30 days after its entry is removed, or 180 days after it was made, whichever comes first, and at once when either account is deleted; the privacy page says so under How long (plans/boards.md, "Release 89, reports kept and caches cleared"). Owner, by hand: migration 0053 with the others.
+- [x] Decide whether Remove my entries should purge the edge cache (a proof stays fetchable for up to a minute). **Decided 17 November 2026 (owner: "yes clear cache"), release 89:** Cloudflare's edge held no copy to purge (the Worker never puts its answers in Cloudflare's cache), so no purge token is needed; the minute came from browsers and proxies. A proof is now kept by no cache, so a removed one is gone for everyone at once, and the boards and other answers that list entries are kept only by the browser that asked, for its minute.
 
 ## 5. Launch accounts (owner)
 
