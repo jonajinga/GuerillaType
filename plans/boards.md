@@ -1297,6 +1297,10 @@ Under the owner's word of 16 November 2026 (a Dialogue mode), to what 82's own c
 
 Search: after the first letter a phone took seconds before it let a second one in (owner, 17 November 2026). The texts are now read by a worker (src/assets/js/search-data-worker.js), which hands back only the fields search reads; their entries are made a few milliseconds at a time; ASCII text skips the slow fold; and the dialog sorts and makes only the rows it shows. At a phone's speed (CPU 6x) one pause of about a quarter of a second remains while the texts arrive, from handing them to the page; doing the whole search in the worker would remove it, and is a change of its own. Also: an empty list with nothing chosen says only its own line (util/list-controls.js); the You head starts hidden when it was empty last time and this browser has no picture or handle (tt:you-head); check-long-text types each character by its plain key. Calm: What's new rose by the entry (28 to 28.3 and 19.4 to 19.6 off; 51.3 to 51.6 and 35.1 to 35.3 on).
 
+## Plays as a row of Short texts (17 November 2026)
+
+The owner, 17 November 2026: plays were hidden in the Collections page all alone; list them in Short texts. Library's Short texts now holds Plays (/plays/) in place of Collections, the Collections page is gone, and /collections/ answers with /plays/ (src/_redirects; /collections/shared/, a shared list of quotes and the rest, is untouched). The site map and the guide link Plays. A play's page is now an item of a menu row, so it has the breadcrumb back to Plays: one more first-screen control at 390 (16 to 17 off, 17 to 18 on), raised with this note. check-plays now holds the redirect and the site map; its check that each play's JSON is what import-plays.mjs makes fails on this machine on files this change does not touch, as check-facts's does.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.

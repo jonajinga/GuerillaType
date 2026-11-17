@@ -235,8 +235,9 @@ const sections = [
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
           { label: "Self-talk", href: "/self-talk/", keywords: "self-talk affirmations encouragement stoic marcus aurelius epictetus emerson james allen" },
-          /* Release 41: one Collections row, the plays first. */
-          { label: "Collections", href: "/collections/", keywords: "collections plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw" },
+          /* Plays, a row of their own (owner, 17 November 2026): the
+             Collections page held them alone, and goes to /plays/. */
+          { label: "Plays", href: "/plays/", keywords: "plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw collections" },
         ],
       },
       {
