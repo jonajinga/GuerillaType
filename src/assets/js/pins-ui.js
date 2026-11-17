@@ -7,8 +7,9 @@
      in the test bar (a tablet or a computer) and moves to the top of
      the test's sheet while the sheet is open (a phone). Hidden while
      there is nothing to show.
-   - Pin in the test's More menu (plans/boards.md, release 43, Q4), a
-     check item like Tape: it pins or unpins what the page is typing.
+   - Pin in the test's Options and the phone's sheet (in More until
+     release 80; plans/boards.md, release 43, Q4), a switch like Tape:
+     it pins or unpins what the page is typing.
    - A Pin button anywhere else something starts ([data-pin-here]: a
      game's start screen, a leaderboard, a list's Filters), which pins
      the page's own address, as it is when pressed, with the name the
@@ -117,15 +118,18 @@ export function mountPracticePins({ target, sheet, sheetBody }) {
     }
   }
   if (item) {
-    /* Read as More opens, never while somebody types. */
+    /* Read as Options or the phone's sheet opens, never while somebody
+       types. */
     const sync = () => {
       const t = safe();
       item.hidden = !t || !cleanAddress(t.url);
       item.setAttribute("aria-checked", t && pinnedAt(t.url) ? "true" : "false");
     };
     sync();
-    const more = document.getElementById("tt-more");
-    if (more) for (const ev of ["click", "keydown"]) more.addEventListener(ev, () => setTimeout(sync, 0));
+    for (const id of ["tt-options", "tt-mode-summary"]) {
+      const opener = document.getElementById(id);
+      if (opener) opener.addEventListener("click", () => setTimeout(sync, 0));
+    }
     item.addEventListener("click", () => {
       togglePin(safe());
       sync();

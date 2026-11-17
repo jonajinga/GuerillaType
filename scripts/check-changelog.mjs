@@ -76,10 +76,9 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    75 (owner, 16 November 2026), so it stays here until its own commit
    once 71 is on main. 76 landed first; 74, 75 and 70 took themselves
    off with their entries. 81, the leaderboards hub, and 82, Dialogue
-   mode, took themselves off with theirs (16 November 2026); 80, a
-   quieter test header, waits to be merged; 83 and 84 took themselves
-   off with their entries (17 November 2026). */
-const WAITING = [80];
+   mode, took themselves off with theirs (16 November 2026); 80, 83 and
+   84 with theirs (17 November 2026). */
+const WAITING = [];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site

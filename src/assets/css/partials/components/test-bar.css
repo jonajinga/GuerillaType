@@ -1,20 +1,28 @@
-/* The test bar, the phone sheet and the More menu (plans/quiet.md, S3
-   and S5; plans/app.md, 4a and 4b). Markup in
-   partials/practice/shell/ (test-bar.njk, more-menu.njk,
-   mode-sheet.njk), behavior in pages/practice-boot.js (the mode bar
-   section).
+/* The test bar, the phone sheet and the run's own line (plans/quiet.md,
+   S3 and S5; plans/app.md, 4a and 4b; release 80, "a quieter test
+   header", plans/boards.md). Markup in partials/practice/shell/
+   (test-bar.njk, mode-sheet.njk) and typing-shell.njk (the line above
+   the text), behavior in pages/practice-boot.js (the mode bar section).
 
    - One quiet line directly above the text: the modes, the lengths for
      the mode and a custom value, and one Options button (punctuation,
-     numbers, the word list, the rules, the modifiers); then Restart
-     and More. Every target is 44 px. Text in the muted grey until
-     hovered or focused; the current choice in the accent, on a tinted
-     fill, so it is told apart by more than its color.
+     numbers, the word list, the rules, the modifiers, Auto-advance,
+     Tape and Pin); then Restart and sound. There is no More menu
+     (release 80, H.2). Every target is 44 px. Text in the muted grey
+     until hovered or focused; the current choice in the accent, on a
+     tinted fill, so it is told apart by more than its color.
    - Below 1024 px the mode bar folds into one button ("Time · 30 s")
      that opens the same choices in a bottom sheet: the modes and the
-     lengths as large buttons, Options as two grouped lists.
-   - While a run is going the bar is gone (decision 15); a mouse move,
-     or focus inside it, brings it back.
+     lengths as large buttons, Options as grouped lists. Below 768 px
+     that button sits in the header, in full, with sound and the menu;
+     Restart, Pause and End test take its room once typing begins
+     (H.1).
+   - From 768 px, while a run is going, the site's header and the bar
+     fade out over 200 ms, at once with reduced motion, and nothing
+     moves; the line above the text stays, with the timer or the words
+     left, Restart, Pause, End test and sound (H.3, H.5). A mouse move,
+     Esc, Tab into the header or the bar, or the run's end brings them
+     back (H.4).
    - When a run ends the results card takes the text's place. */
 
 /* ---- Hidden by preference (Settings, Visual aids) ---- */
@@ -54,9 +62,27 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
    another width, and then move it (check-combinations, loading shifts).
    The script always sets data-plain, and so does practice-boot.js. */
 .test-bar:not([data-plain]){visibility:hidden}
-.test-bar[data-plain="false"] .test-bar__modes,
-.test-bar[data-plain="false"] .test-bar__summary{display:none}
 .test-bar[data-plain="false"]{justify-content:flex-end}
+/* A test with no modes to choose (a lesson, a drill, a book, a text of
+   your own, a challenge, a ranked run): the mode bar holds Options
+   alone, with the rules, the modifiers and the switches that set up a
+   test, which More held until release 80 (H.2). In the bar and in the
+   phone's sheet alike, so the rule is on the mode bar itself. Below
+   1024 px the phone's button is the sliders alone; its name, Options,
+   stays for a screen reader. */
+#tt-mode-bar[data-mode=""] > :not(.mode-bar__options),
+#tt-mode-bar[data-mode=""] .mode-bar__panel :is([data-group="extras"],[data-group="wordlist"]),
+#tt-mode-bar[data-mode=""] .mode-bar__options-value{display:none}
+#tt-mode-bar[data-mode=""] > .mode-bar__options{margin-left:0;padding-left:0;border:0}
+#tt-mode-bar[data-mode=""] #tt-rules::before{content:none}
+/* Options sits beside Restart, the way back alone at the left. */
+.test-bar[data-plain="false"] .test-bar__actions{margin-left:0}
+.test-bar__summary-icon{display:none}
+.test-bar[data-plain="false"] .test-bar__summary{flex:none;padding:0;width:44px;justify-content:center;background:transparent;color:var(--fg-2)}
+.test-bar[data-plain="false"] .test-bar__summary:hover{background:var(--bg-1);color:var(--fg-0)}
+.test-bar[data-plain="false"] .test-bar__summary-icon{display:inline-flex}
+.test-bar[data-plain="false"] .test-bar__summary > .icon{display:none}
+.test-bar[data-plain="false"] .test-bar__summary-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* The way back sits first (typing-surface.css styles it). Beside the
    phone button of a plain test (a quote opened from the quotes) there
    is room for its arrow only; its name stays for a screen reader. */
@@ -65,74 +91,91 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
   .test-bar[data-plain="true"] .tt-back-link{margin-right:var(--space-1)}
 }
 
-/* While a run is going: gone, and back on a mouse move (nav.js marks
-   the header awake) or when focus moves into it. It stays in the Tab
-   order, so Shift+Tab from the text still reaches it. */
-body[data-running] .test-bar{opacity:0;pointer-events:none}
-body[data-running] .site-header[data-awake] ~ .site-main .test-bar,
-body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
+/* While a run is going (release 80, H.3 and H.4): from 768 px the
+   site's header and the bar fade out together over 200 ms, at once
+   with reduced motion. Only their opacity changes, so nothing on the
+   page moves. They come back together on a mouse move (nav.js marks
+   the header awake), when focus moves into either (Shift+Tab from the
+   text, or Tab), and when the run ends; Esc ends a run, so it brings
+   them back too. They stay in the Tab order. Below 768 px the bar is
+   in the header, which stays (see below). */
+.site-header,.test-bar{transition:opacity 200ms var(--ease)}
+@media (min-width:768px){
+  body[data-running]:has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake], .test-bar:focus-within)) :is(.site-header, .test-bar){opacity:0;pointer-events:none}
+}
 
 /* ---- On a phone, in the header's row ----
    typing-shell.njk moves the bar into the header below 768 px (the
    owner's request of 1 November 2026): the mark, then the way back or
-   the mode, then restart, the keyboard and More, in one 56 px row, and
-   the text starts right under the header. It stays there, with the
-   header, while a run goes: nothing above the text moves. */
+   the mode in full, then sound, and the header's Menu, in one 56 px
+   row, and the text starts right under the header (release 80, H.1).
+   It stays there, with the header, while a run goes: nothing above the
+   text moves. */
 .site-header__slot .test-bar{width:100%;min-width:0;max-width:none;min-height:44px;margin:0;padding:0;gap:var(--space-2)}
-body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
 .site-header__slot .test-bar__actions{margin-left:auto;margin-right:0}
 /* The narrowest phones: room for "Time · 30 s" in full beside the mark
-   and the three buttons, from the header's own padding. */
+   and the buttons, from the header's own padding. */
 @media (max-width:360px){
   html[data-bar-in-header] .site-header__inner{padding-left:max(var(--space-2), env(safe-area-inset-left));padding-right:max(var(--space-2), env(safe-area-inset-right));gap:var(--space-1)}
   .site-header__slot .test-bar{gap:var(--space-1)}
   .site-header__slot .test-bar__actions{gap:0}
 }
 
-/* ---- Pause and End test, in a phone's header while a run goes ----
-   plans/parity.md, section 11, item 3. The mode button (or the way
-   back's name) gives way to them, beside Restart; before and after a
-   run the row is as it was. They sit in the actions group, which is
-   pushed to the right, so they take the room the mode button leaves
-   and Restart and More do not move; every button is 44 px, the height
-   of the mode button, so the row keeps its height. The pair stands
-   just left of Restart without taking room in the group, so the group's
-   own box does not grow, which the browser would count as a shift. */
+/* ---- Restart, Pause and End test, in a phone's header while a run goes ----
+   plans/parity.md, section 11, item 3, and release 80, H.1. Before a
+   run there is nothing to restart, so Restart is not there. At the
+   first key the mode label (or the way back's name) fades and Restart,
+   Pause and End test take its room; when the run ends the label comes
+   back and they go. The label keeps its room, only unseen, and the
+   three stand just left of the actions group without taking room in
+   it, so the group's own box does not grow, which the browser would
+   count as a shift; sound and Menu do not move. Every button is 44 px,
+   the height of the mode label, so the row keeps its height. */
 .test-bar__runs{display:contents}
 html[data-bar-in-header] .site-header__slot .test-bar__actions{position:relative}
-html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{position:absolute;top:50%;right:100%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding-right:2px}
-@media (max-width:360px){html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{gap:0;padding-right:0}}
+html[data-bar-in-header] .site-header__slot .test-bar__restart{display:none}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__restart{display:inline-flex;position:absolute;top:50%;right:calc(100% + 2px);transform:translateY(-50%)}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{position:absolute;top:50%;right:calc(100% + 46px);transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding-right:2px}
+@media (max-width:360px){
+  html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__restart{right:100%}
+  html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{right:calc(100% + 44px);gap:0;padding-right:0}
+}
 /* Under 360 px a book's header has no room for the way back beside
-   Pause, End test, Read, Restart, More and Menu. Read is disabled while
+   Pause, End test, Restart, Read, sound and Menu. Read is disabled while
    a run goes (practice-boot.js, paintReadBusy), so it steps aside until
    the run ends, and the way back keeps its place. */
 @media (max-width:359px){html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__read{display:none}}
 .test-bar .test-bar__run{display:none}
 .test-bar__run-icon{display:inline-flex}
 .test-bar__run-icon--resume,
-#tt-bar-pause[data-paused="true"] .test-bar__run-icon--pause{display:none}
-#tt-bar-pause[data-paused="true"] .test-bar__run-icon--resume{display:inline-flex}
+[data-tt-pause][data-paused="true"] .test-bar__run-icon--pause{display:none}
+[data-tt-pause][data-paused="true"] .test-bar__run-icon--resume{display:inline-flex}
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__run:not([hidden]){display:inline-flex;width:44px;height:44px}
-html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{display:none}
+/* The label fades as they come (200 ms, at once with reduced motion),
+   and comes back the same way. */
+html[data-bar-in-header] .site-header__slot .test-bar__summary{transition:opacity 200ms var(--ease),visibility 0s linear 0s}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
+html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:tt-run-in 200ms var(--ease)}
+@keyframes tt-run-in{from{opacity:0}to{opacity:1}}
 html[data-bar-in-header] body[data-running] .site-header__slot .tt-back-link__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-/* ---- Pause and End test in the bar on a computer, while a run goes ----
-   The owner's request of 8 November 2026: what a phone's header shows
-   during a run, from 768 px too. The mode controls (the mode bar, or
-   the button that folds it below 1024 px) give way to Pause and End
-   test, which stand just left of the actions, Restart among them, and
-   come back when the run ends. The bar is still gone while the keys
-   go and back on a mouse move or a focus (decision 15). The mode
-   controls keep their room, only unseen, and the pair takes none, so
-   the bar is as wide as before and nothing in it moves. */
-html:not([data-bar-in-header]) .test-bar__actions{position:relative}
-html:not([data-bar-in-header]) body[data-running] .test-bar :is(.test-bar__modes,.test-bar__summary){visibility:hidden}
-html:not([data-bar-in-header]) body[data-running] .test-bar .test-bar__runs{position:absolute;top:50%;right:100%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding-right:var(--space-2)}
-html:not([data-bar-in-header]) body[data-running] .test-bar .test-bar__run:not([hidden]){display:inline-flex}
-/* With the header's End test there, the end button in the line above
-   the text would be a second one; it stays for Hide UI, which takes
-   the bar away, and on a tablet, whose bar is above the text. Gone
-   from the first paint, so nothing moves. */
-html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
+
+/* ---- The bar on a computer while a run goes ----
+   From 768 px the bar fades with the header (above), and its run
+   controls are in the line above the text (.tt-live-acts, below). When
+   a mouse move brings it back during the run, the mode controls (the
+   mode bar, or the button that folds it below 1024 px) and its Restart
+   and sound stay out of sight, keeping their room, so the line above
+   the text holds the only Restart, Pause, End test and sound; the
+   text's own actions (Previous and Next quote, Skip sentence) and Read
+   stay. They come back when the run ends, and nothing in the bar
+   moves. */
+html:not([data-bar-in-header]) body[data-running] .test-bar :is(.test-bar__modes,.test-bar__summary,.test-bar__restart,.test-bar__bg,.test-bar__sound){visibility:hidden}
+
+/* ---- Sound (release 80, H.5) ----
+   One button: the background sound's while one is chosen, the Sound
+   switch otherwise; its icons follow aria-pressed (bg-sound.css). */
+.test-bar__sound{display:inline-flex}
+html[data-bg-sound] .test-bar__sound{display:none}
 
 /* ---- The mode bar ---- */
 .mode-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-width:0}
@@ -172,6 +215,12 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
   .test-bar__modes .mode-bar > * + *{margin-left:3px;padding-left:3px}
   .test-bar__modes .mode-bar__divider{margin:0 2px}
 }
+/* Since sound joined Restart (release 80), a quote test, the widest
+   bar, has its choices that little closer at every width, so the bar
+   stays within the text's column from 1,024 px up. */
+.test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__opt{padding:0 .2rem}
+.test-bar__modes .mode-bar[data-mode="quote"] > * + *{margin-left:3px;padding-left:3px}
+.test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__divider{margin:0 2px}
 /* Since Dialogue joined the modes (release 82), a quote test's Options
    is its icon alone at every width, its word still its name for a screen
    reader (a quote names no word list, so the button holds nothing else):
@@ -283,14 +332,14 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 }
 .test-bar__summary:hover{background:var(--bg-2)}
 .test-bar__summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.test-bar__summary-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.test-bar__summary-text{overflow:hidden;text-overflow:clip;white-space:nowrap}
 .test-bar__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
 @media (max-width:1023.98px){
   .test-bar__summary{display:inline-flex}
   .test-bar__modes{display:none}
 }
 
-/* ---- Restart, the keyboard, More ---- */
+/* ---- Restart and sound ---- */
 /* The last icon's box ends on the text's right edge: the button's
    padding hangs outside it (plans/design-system.md, "Alignment"). */
 .test-bar__actions{display:flex;align-items:center;gap:0;flex:none;margin-left:auto;margin-right:calc((18px - 44px) / 2)}
@@ -345,10 +394,11 @@ html[data-read-text] .test-bar__read{display:inline-flex}
 .test-bar__bg{display:none}
 html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .test-bar__bg[data-bg-offer]{color:var(--accent)}
-/* ---- The More menu (S3) ----
-   One column of what belongs to a run. The results card's More
-   (.results__menu, results-card.css) is the same menu. */
-.test-bar__more{position:relative}
+/* ---- A More menu (S3) ----
+   One column of rows from a More button: the results card's
+   (.results__menu, results-card.css), the reader's and others
+   (util/menu-button.js). The test bar's own More went in release 80;
+   these are its rules, kept for those menus. */
 .more-menu{
   position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);
   display:flex;flex-direction:column;min-width:14rem;padding:4px;
@@ -376,19 +426,11 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .more-menu__check{display:inline-flex;visibility:hidden;color:var(--fg-0)}
 .more-menu__check .icon{width:18px;height:18px}
 .more-menu__item[aria-checked="true"] .more-menu__check{visibility:visible}
-.more-menu__icon--resume,
-#tt-pause[data-paused="true"] .more-menu__icon--pause{display:none}
-#tt-pause[data-paused="true"] .more-menu__icon--resume{display:inline-flex}
 /* A hairline before the rows that change how a run goes, and before
    Settings and what follows it. */
 .more-menu__item{position:relative}
 .more-menu__item--rule{margin-top:9px}
 .more-menu__item--rule::before{content:"";position:absolute;top:-5px;left:0;right:0;height:1px;background:var(--rule-soft);pointer-events:none}
-/* The rules and the modifiers are in Options; a lesson, a drill, a book
-   or a text of your own has no Options, so there they are here. */
-.test-bar[data-plain="true"] .more-menu__item--deep{display:none}
-/* Search is in the header on a computer. */
-@media (min-width:768px){.more-menu__item--phone{display:none}}
 /* On a phone the menu rises from the bottom, in large rows, and
    scrolls within itself on a short screen. */
 @media (max-width:639.98px){
@@ -550,13 +592,32 @@ body.is-hide-keytips .tt-keys{display:none}
    make the line 4 px taller the moment the first key lands, and move
    the text: the line is that tall from the start. */
 html[data-touch="true"] .tt-live-row{min-height:44px}
-.tt-live-end{display:none;flex:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);cursor:pointer}
+/* ---- The run's own controls (release 80, H.2, H.3 and H.5) ----
+   At the right of this line, from 768 px: Restart, Pause, End test and
+   sound, in the muted grey, while a run is going (paused included); the
+   header and the bar have faded by then. Their room is kept before and
+   after the run too, unseen: appearing with the first key, they would
+   take width from the readouts beside them, which could then wrap onto
+   one more line and push the text down. Each is a 44 px target that
+   reaches 2 px past the line's own 40 px, so the line keeps its height;
+   the last icon ends on the text's right edge, as the bar's does. */
+.tt-live-acts{display:flex;flex:none;align-items:center;gap:2px;margin:-2px calc((18px - 44px) / 2) -2px auto;visibility:hidden}
+.tt-stage[data-state="running"] .tt-live-acts{visibility:visible}
+.tt-live-acts [hidden]{display:none}
+.tt-live-acts .test-bar__bg{display:none}
+html[data-bg-sound] .tt-live-acts .test-bar__bg{display:inline-flex}
+.tt-live-end{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);cursor:pointer;transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
 .tt-live-end .icon{width:18px;height:18px}
-/* Its room is kept before the run too, unseen: appearing with the first
-   key, it took width from the readouts beside it, which could then
-   wrap onto one more line and push the text down. */
-html[data-touch="true"] .tt-live-end{display:inline-flex;visibility:hidden}
-html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:visible}
+.tt-live-end:hover{color:var(--fg-0);background:var(--bg-1)}
+.tt-live-end:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+/* On a phone the header holds Restart, Pause, End test and sound. End
+   test stays here on a touch screen for Hide UI, which takes the
+   header's away (a phone has no Esc key); with Hide UI on a computer
+   the line keeps End test alone on a touch screen, as before. */
+html[data-bar-in-header] .tt-live-acts .tt-live-btn,
+body.is-hide-ui .tt-live-acts .tt-live-btn{display:none}
+html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-acts,
+html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 
 /* The thin progress line under the text, while a run is going. */
 .tt-progress{box-sizing:border-box;height:2px;margin:var(--space-2) auto 0;max-width:var(--tt-col, var(--typing-max-width, none));padding-inline:var(--tt-inset, 0px);background:transparent;overflow:hidden}
@@ -577,14 +638,15 @@ html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:
 .tt-keys kbd{font-family:var(--font-sans);font-size:.8125rem;line-height:1.4;padding:0 .35rem;border:0;border-radius:4px;background:var(--bg-2);color:var(--fg-1)}
 
 @media (prefers-reduced-motion:reduce){
-  .test-bar,.mode-bar__opt,.test-bar__btn{transition:none}
+  .site-header,.test-bar,.mode-bar__opt,.test-bar__btn{transition:none}
+  html[data-bar-in-header] .site-header__slot .test-bar__summary,
+  html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{transition:none}
+  html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:none}
   .more-menu:not([hidden]){animation:none}
 }
 @media print{
   .test-bar,.mode-sheet,.more-menu{display:none!important}
 }
 
-/* While More is open the page holds still (practice-boot.js, pinPage):
-   no scroll chaining from the menu to the page, and no pull-to-refresh. */
-html[data-menu-open]{overscroll-behavior:none}
+/* No scroll chaining from a More menu to the page. */
 .more-menu{overscroll-behavior:contain}

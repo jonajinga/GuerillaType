@@ -229,10 +229,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    button against a stand-in service on a profile, a leaderboard row's
    sheet, the inbox, Friends and Groups: one press sends one request,
    and Request sent, Friends and nothing for someone blocked (release
-   83). */
+   83);
+   quiet-header holds the quieter test header at 320, 390 and 1440 px:
+   the phone's full label, Restart only once typing begins, no More,
+   the header and the bar fading on a computer with the run's own line
+   left, what brings them back, sound in reach, the short label under
+   360 px, and no layout shift; in each build, since Suggest to a friend
+   is on the card with accounts and nowhere without (release 80). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

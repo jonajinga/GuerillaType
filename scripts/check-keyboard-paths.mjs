@@ -96,7 +96,8 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
        leaves the page, which leaves the input as surely. */
     const nothingAfter = await p.evaluate(() => {
       const input = document.getElementById("tt-input");
-      const all = [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")].filter((e) => e.tabIndex >= 0 && !e.disabled && e.getClientRects().length > 0);
+      /* The run's own line (release 80) keeps its room before a run, unseen: not a stop. */
+      const all = [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")].filter((e) => e.tabIndex >= 0 && !e.disabled && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden");
       return !all.some((e) => e !== input && (input.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
     });
     chk(after && after.id !== "tt-input" && (after.tag !== "BODY" || nothingAfter), `${label}: ${how} takes focus out to the next control, or out of the page when nothing follows`, JSON.stringify(after));
@@ -469,6 +470,11 @@ console.log("\nL. during a run, Escape closes an open panel first");
   await p.keyboard.type("the", { delay: 60 });
   const running = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
   chk(running === "running", "typing starts the run", running);
+  /* The header fades while a run goes (release 80, H.3); a hand reaching
+     for it with the mouse brings it back first. */
+  await p.mouse.move(400, 300);
+  await p.mouse.move(420, 30);
+  await p.waitForTimeout(250);
   await p.click("#section-button-learn");
   await p.waitForTimeout(150);
   chk(await p.evaluate(() => !document.getElementById("section-panel-learn").hidden && document.getElementById("tt-stage").dataset.state === "running"), "a panel opens by click mid-run, and the run goes on");

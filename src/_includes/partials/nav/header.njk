@@ -20,8 +20,11 @@
     the name gives way to them, and Search is in the menu. There is no
     Sign in button: the Account row of the You page is the way in (N7).
 
-    The header never fades or scrolls away, during a run or otherwise:
-    letting it go moved the page when a run began.
+    The header never scrolls away, during a run or otherwise: letting it
+    go moved the page when a run began. From 768 px, on a page with a
+    typing test, it fades while a run goes, by opacity alone, so nothing
+    moves, and comes back on a mouse move, a focus or the run's end
+    (release 80; components/test-bar.css).
 
     Every list comes from src/_data/navigation.js. The section a page
     belongs to is worked out from its path here and corrected in the

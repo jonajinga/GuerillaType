@@ -286,7 +286,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
   }
 
   function started() {
-    for (const el of ["tt-pause", "tt-wordlist-pick", "tt-punct", "tt-nums", "tt-autoadvance"]) {
+    for (const el of ["tt-bar-pause", "tt-live-pause", "tt-wordlist-pick", "tt-punct", "tt-nums", "tt-autoadvance"]) {
       const b = document.getElementById(el);
       if (b) b.hidden = true;
     }

@@ -441,7 +441,7 @@ try {
   const expected = rankedText("words-50", t1.seed);
   const onScreen = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
   chk(onScreen === expected, "the text on the surface is rankedText of the ticket's seed", onScreen.slice(0, 60));
-  const bar = await pa.evaluate(() => ({ pause: document.getElementById("tt-pause").hidden, list: document.getElementById("tt-wordlist-pick").hidden, auto: document.getElementById("tt-autoadvance").hidden }));
+  const bar = await pa.evaluate(() => ({ pause: ["tt-bar-pause", "tt-live-pause"].every((id) => document.getElementById(id).hidden), list: document.getElementById("tt-wordlist-pick").hidden, auto: document.getElementById("tt-autoadvance").hidden }));
   chk(bar.pause && bar.list && bar.auto, "Pause, the word-list picker and Auto are off the bar", JSON.stringify(bar));
   const cap50 = await pa.evaluate(() => { const c = document.getElementById("tt-caption"); return c && !c.hidden ? c.textContent.trim() : ""; });
   chk(cap50 === "Ranked: 50 words", "one line under the text says the run is ranked and names its board", cap50);
