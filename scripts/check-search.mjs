@@ -410,9 +410,12 @@ console.log("\nE. every kind of result, each opening its own page");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.evaluate(() => window.openSearch());
   await p.waitForTimeout(1200);
+  /* The texts' results come from the worker a moment after the pages:
+     wait for the one each case expects (never a fixed time). */
+  const rowFor = (url) => p.waitForFunction((u) => [...document.querySelectorAll("#site-search [role=option]")].some((a) => a.getAttribute("href") === u), url, { timeout: 8000 }).catch(() => {});
   for (const [kind, q, url] of CASES) {
     await p.fill(".site-search__input", q);
-    await p.waitForTimeout(250);
+    await rowFor(url);
     const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), sub: a.querySelector(".site-search__sub")?.textContent || "", title: a.querySelector(".site-search__title")?.textContent || "" })));
     const hit = rows.find((r) => r.href === url);
     const said = hit && (kind === "Page" ? hit.sub === "Library" : hit.sub.startsWith(kind));
@@ -421,7 +424,7 @@ console.log("\nE. every kind of result, each opening its own page");
   /* A loose match finds a title with a letter missing; a long text needs
      the words as typed (no more hundreds of matches for one name). */
   await p.fill(".site-search__input", "chrstmas carol");
-  await p.waitForTimeout(250);
+  await p.waitForFunction(() => [...document.querySelectorAll("#site-search [role=option] .site-search__title")].some((e) => /Christmas Carol/.test(e.textContent)), null, { timeout: 8000 }).catch(() => {});
   const loose = await p.$$eval("#site-search [role=option] .site-search__title", (els) => els.map((e) => e.textContent));
   chk(loose.some((t) => /Christmas Carol/.test(t)), "E. a title still comes up with a letter missing", JSON.stringify(loose.slice(0, 3)));
   /* The games are in Learn since 1 November (plans/parity.md, section
@@ -522,6 +525,8 @@ console.log("\nI. the search page");
     chk(before && before.n === 50 && before.count > 50, "I. a big group draws its first 50, its heading counting them all", JSON.stringify(before));
     if (before) {
       await p.click(".search-group__more");
+      /* The rest of a kind of text comes from the worker: wait for it. */
+      await p.waitForFunction(({ id, count }) => document.querySelector(`[aria-labelledby="${id}"]`).querySelectorAll(".search-result").length === count, before, { timeout: 8000 }).catch(() => {});
       const after = await p.evaluate((id) => { const g = document.querySelector(`[aria-labelledby="${id}"]`); const items = g.querySelectorAll(".search-result"); return { n: items.length, more: !!g.querySelector(".search-group__more"), focus: document.activeElement === items[50] }; }, before.id);
       chk(after.n === before.count && !after.more && after.focus, "I. Show all draws the rest, and focus goes to the first new one", JSON.stringify(after));
     }
