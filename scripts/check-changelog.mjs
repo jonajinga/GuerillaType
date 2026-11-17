@@ -85,8 +85,11 @@ const WAITING = [];
    (CLAUDE.md, owner, 15 November 2026), so What's new says nothing of
    it; CHANGELOG.md, kept off the site, records it. 79 was the day's
    polish (task/79-polish), which went out under no number, as the
-   entry "Small fixes" of November 16. */
-const NO_ENTRY = [77, 79];
+   entry "Small fixes" of November 16. 85 was the small fixes of 17
+   November (task/85-small-fixes), out under no number as that day's
+   entry "Small fixes", and 86 was the plays row of Library's Short
+   texts (task/86-plays-row), released unnumbered. */
+const NO_ENTRY = [77, 79, 85, 86];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

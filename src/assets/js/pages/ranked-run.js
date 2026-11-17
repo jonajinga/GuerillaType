@@ -80,8 +80,15 @@ function ordinaryUrl(spec) {
                                  panel, with Try again.
         started(engine)          the run is on the surface
         decorateResults(el, r, { stopped })
-                                 the Submit block on the results card */
-export function createRankedRun({ board, stage, hintEl } = {}) {
+                                 the Submit block on the results card
+        adopt(ticket, text)      a run typed on a ticket got elsewhere
+
+   `quiet` (release 87, pages/qualifying-run.js): a test on the main
+   page that had a board's exact settings, typed on that board's text
+   from a ticket got beforehand. Only its card is wanted: no panel is
+   made, and the card's next button keeps its own words, since the
+   next test is ranked only if it qualifies too. */
+export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   const spec = boardSpec(board);
   if (!spec) return null;
   /* The weekly hour (release 63; lb/hour.js): its other run is the same
@@ -103,7 +110,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
   panel.className = "ranked-panel";
   panel.hidden = true;
   panel.setAttribute("aria-labelledby", "tt-ranked-title");
-  stage.parentNode.insertBefore(panel, stage);
+  if (!quiet) stage.parentNode.insertBefore(panel, stage);
 
   function show(html) {
     panel.innerHTML = html;
@@ -340,7 +347,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     const actions = resultsEl.querySelector(".results__actions");
     const nextBtn = actions && actions.querySelector(".btn--primary");
     const next = nextBtn && nextBtn.querySelector(".results__btn-label");
-    if (next && /Next test/.test(next.textContent) && !spec.hour) {
+    if (next && /Next test/.test(next.textContent) && !spec.hour && !quiet) {
       next.textContent = "Another ranked run";
       nextBtn.setAttribute("aria-label", "Another ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
@@ -425,7 +432,10 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
      "Daily", "Daily, Polish", "Text of the year". */
   const label = spec.lang ? `${boardName(board, "short")}, ${dailyLanguage(board)}` : boardName(board, "short");
 
-  return { board, spec, label, applyState, engineConfig, nextText, started, decorateResults };
+  /* Release 87: the ticket and text of a qualifying run. */
+  function adopt(t, txt) { ticket = t; text = txt; }
+
+  return { board, spec, label, applyState, engineConfig, nextText, started, decorateResults, adopt };
 }
 
 export default { createRankedRun };

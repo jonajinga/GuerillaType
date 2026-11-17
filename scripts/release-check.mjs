@@ -235,10 +235,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    the header and the bar fading on a computer with the run's own line
    left, what brings them back, sound in reach, the short label under
    360 px, and no layout shift; in each build, since Suggest to a friend
-   is on the card with accounts and nowhere without (release 80). */
+   is on the card with accounts and nowhere without (release 80);
+   qualifying-runs holds the rule that offers a main-page test to the
+   ranked board whose setup it has exactly against every board, and
+   drives with accounts against a stand-in service a qualifying 15-second
+   test (the ticket's text, Submit, the submission), a slow ticket's
+   ordinary run, and nothing signed out; with accounts off it holds that
+   neither the guide nor What's new says a word of it (release 87). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
