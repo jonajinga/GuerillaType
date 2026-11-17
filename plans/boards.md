@@ -1458,6 +1458,10 @@ The owner decided on 17 November 2026, from Claude's proposal: Webster's Revised
 - **Gate.** `npm run dictionary` (scripts/check-dictionary.mjs: the node half on the source and the data, every entry's shape, the lengths, no pronunciation mark, no blocked, held or skip-listed entry, the tiers' rules and the junk's removal, today's word, the schedule; the browser half with BASE_URL: the mode runs and credits, Next word, today's word, a missed word comes back, the new word lists load in a test, the menu row, /license/ and a list's page), in release-check's BOTH_BUILDS. `check-mode-bar`, `check-practice-shift`, `check-combinations` (a long entry and a word test on Long words), `check-menu-coverage` (the menu's total, by one row in both builds), `check-modifiers` and `check-word-lists` (a public-domain source's deed and home) follow it.
 
 
+## Calm raises for release 90 (17 November 2026)
+
+Under the owner's word of 17 November 2026 (Webster's word lists, Dictionary mode, English every word), to what 90's own content measures, in both builds: /wordlists/ by its new lists (Uncommon words, Long words, nine field lists and English, every word: about 129 to 163 words at 390), /challenges/ by the challenges those lists bring, Dictionary among the modes (one more first-screen control at 1440 on the test pages and one more word and control in the phone's setup sheet), its word on Practice's section page, the guide's and the license page's words for the dictionary and the lists, and 90's entry on What's new. Every figure is in scripts/lib/calm/ceilings, raised with this note.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
