@@ -62,6 +62,8 @@ const PAGES = [
   { title: "English 5k", url: "/wordlists/en-5k/", section: "Library" },
   { title: "English 10k", url: "/wordlists/en-10k/", section: "Library" },
   { title: "English advanced vocabulary", url: "/wordlists/en-advanced/", section: "Library" },
+  { title: "Uncommon words", url: "/wordlists/en-uncommon/", section: "Library", keywords: "rare words webster dictionary vocabulary" },
+  { title: "Long words", url: "/wordlists/en-long/", section: "Library", keywords: "long words webster dictionary ten letters" },
   { title: "My missed words", url: "/wordlists/missed/", section: "Library" },
   { title: "Code: JavaScript", url: "/wordlists/code-js/", section: "Library" },
   { title: "Code: Python", url: "/wordlists/code-py/", section: "Library" },

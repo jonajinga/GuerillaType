@@ -41,6 +41,10 @@ import { goneQuoteIds } from "../engine/gone-quotes.js";
 /* Dialogue mode (release 82): a passage of spoken lines from a book or
    a short story on the site. */
 import { DIALOGUE_CHOICES, dialogueById, randomDialogue, dialogueBucket, dialogueHref } from "../engine/dialogue.js";
+/* Dictionary mode (release 90): an entry of Webster's Revised
+   Unabridged Dictionary (1913), with today's word and the missed words
+   that come back on a schedule kept on this device. */
+import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, dictionaryById, randomDictionary, wordOfTheDay, dictionaryBucket, dictionaryLine, dueReviews, recordReview } from "../engine/dictionary.js";
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
@@ -851,7 +855,7 @@ const publicParam = (v, fallback = "other") => {
    words before this module loads (see writeFirstTest below); the two
    read it by the same rules. */
 const FIRST_TEST_KEY = "tt:first-test";
-const PLAIN_MODES = new Set(["time", "words", "quote", "dialogue", "zen", "adaptive", "letters"]);
+const PLAIN_MODES = new Set(["time", "words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters"]);
 let remembered = (() => {
   try {
     const v = JSON.parse(localStorage.getItem(FIRST_TEST_KEY) || "null");
@@ -885,6 +889,9 @@ const state = {
   /* Dialogue's length: short, medium, long or any (engine/dialogue.js);
      kept in tt:first-test as dl. */
   dialogue: (() => { const v = fromUrl ? params.get("dialogue") : remembered && remembered.dl; return DIALOGUE_CHOICES.includes(v) ? v : "medium"; })(),
+  /* Dictionary's choice: today's word, or short, medium, long or any
+     (engine/dictionary.js); kept in tt:first-test as xl. */
+  dictionary: (() => { const v = fromUrl ? params.get("dictionary") : remembered && remembered.xl; return v === "today" || DICTIONARY_CHOICES.includes(v) ? v : "medium"; })(),
   quoteTag: params.get("tag") || "",
   language: publicParam(params.get("lang")) || settings.language || "en-1k",
   layout: settings.layout || "qwerty",
@@ -956,7 +963,7 @@ if (isOwnList(state.language) && !getWordList(state.language)) {
   state.language = "en-1k";
   setTimeout(() => toast("That word list of yours is not in this browser, so this test uses English 1k. Your word lists are under Your texts."), 0);
 }
-const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "letters", "quote", "dialogue", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
+const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "letters", "quote", "dialogue", "dictionary", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
 let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
 if (state.mode === "tape") state.mode = "time";
 if (state.mode === "tape-zen") state.mode = "zen";
@@ -994,7 +1001,7 @@ if (state._continue) { state.bookCh = 0; state.bookPage = 0; }
 // (idiom title + meaning, quote source, book chapter, etc.). They
 // shouldn't get the big top-padding push that plain word modes use
 // when chrome is hidden -- the card already takes up that space.
-const CORPUS_MODES = new Set(["idiom", "quote", "dialogue", "parable", "poem", "book", "custom", "lesson", "drill", "fable"]);
+const CORPUS_MODES = new Set(["idiom", "quote", "dialogue", "dictionary", "parable", "poem", "book", "custom", "lesson", "drill", "fable"]);
 document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
 
 let challengeId = params.get("challenge");
@@ -1863,6 +1870,57 @@ async function buildText() {
     /* Each speech its own paragraph, crossed with one typed space, as a
        book's page is typed. */
     return d.text.length > 1 ? d.text.slice() : d.text[0];
+  }
+  /* Dictionary (release 90): one entry of Webster's Revised Unabridged
+     Dictionary (1913), typed as one line, "lucid (adj.): Shining;
+     bright; resplendent." (engine/dictionary.js). By its id (?wid=)
+     when the address names one; today's word, the same for everyone by
+     the UTC day; a word missed before that is due again, on this
+     device's schedule; or one of the length at random, never the one
+     just typed. The early script (typing-shell.njk) may have drawn one
+     already, from the file early-data.njk asked for: the test types
+     that one. */
+  if (state.mode === "dictionary") {
+    const lastId = (state._lastCorpusId && state._lastCorpusId.dictionary) || null;
+    const early = window.__ttFirst && window.__ttFirst.variant === "dictionary" ? window.__ttFirst : null;
+    const wid = params.get("wid");
+    const sel = state.dictionary;
+    let d = null, review = false;
+    if (early && (wid ? early.wid === wid : early.sel === sel)) { d = await dictionaryById(early.wid); review = !!(d && early.review); }
+    if (!d && wid) {
+      d = await dictionaryById(wid);
+      if (!d) toast("The word that link opened is no longer in the dictionary here, so here is another one.");
+    }
+    if (!d && !wid && sel === "today") d = await wordOfTheDay();
+    if (!d && !wid && sel !== "today") {
+      for (const id of dueReviews(sel)) {
+        if (id === lastId) continue;
+        d = await dictionaryById(id);
+        if (d) { review = true; break; }
+      }
+    }
+    if (!d) d = await randomDictionary(sel === "today" ? "any" : sel, lastId);
+    if (!d) {
+      state._customMeta = null;
+      toast("The dictionary did not load. Check your connection, then press Restart.");
+      return "the quick brown fox jumps over the lazy dog";
+    }
+    state._lastCorpusId = state._lastCorpusId || {};
+    state._lastCorpusId.dictionary = d.id;
+    /* The caption names the dictionary, and says when the word is
+       today's or one missed before; the results card's Source row
+       credits the edition (sourceCreditLines). */
+    state._customMeta = {
+      kind: "dictionary",
+      sourceId: d.id,
+      author: null,
+      source: DICTIONARY_CREDIT,
+      word: d.w,
+      today: !wid && sel === "today",
+      review,
+    };
+    state._dictionaryLen = dictionaryBucket(d);
+    return dictionaryLine(d);
   }
   // Random idiom / poem modes -- pick from the public-domain
   // corpus and surface as a typing session with attribution.
@@ -2867,7 +2925,7 @@ function startEngine(target) {
      the lesson itself decides it now, and the early script in
      partials/practice/typing-shell.njk lays out the same box. */
   const isLongFormPre = state.mode === "custom" || state.mode === "book"
-    || state.mode === "quote" || state.mode === "dialogue" || state.mode === "idiom" || state.mode === "poem"
+    || state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary" || state.mode === "idiom" || state.mode === "poem"
     || state.mode === "parable"
     || (state.mode === "lesson" && lessonSetsText(state._lesson))
     /* A word test shows whole too when Settings says so (How the text
@@ -2893,7 +2951,7 @@ function startEngine(target) {
   // just the last .tt-paragraph block via CSS.
   if (state.mode === "custom" && state._customMeta && state._customMeta.kind) {
     textEl.dataset.kind = state._customMeta.kind;
-  } else if (state.mode === "quote" || state.mode === "dialogue" || state.mode === "idiom"
+  } else if (state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary" || state.mode === "idiom"
           || state.mode === "poem" || state.mode === "parable") {
     // Native corpus modes name themselves. Parable is the one that
     // needs it: without data-kind="parable" the moral renders as an
@@ -3852,6 +3910,14 @@ function handleFinish(result) {
     /* A dialogue test's length, for its best (engine/test-rules.js):
        the length of the passage typed, as a quote's is. */
     result.dialogueLen = state.mode === "dialogue" && state._customMeta && state._customMeta.kind === "dialogue" ? state._dialogueLen || null : null;
+    /* A dictionary test's length, the same way (release 90), and the
+       word's place on this device's schedule of missed words: typed under
+       REVIEW_ACCURACY percent, or left unfinished, it comes back
+       (engine/dictionary.js, recordReview). The card says when
+       (sourceCreditLines). */
+    const xm = state.mode === "dictionary" && state._customMeta && state._customMeta.kind === "dictionary" ? state._customMeta : null;
+    result.dictionaryLen = xm ? state._dictionaryLen || null : null;
+    state._dictReview = xm && !activeChallenge ? recordReview({ id: xm.sourceId, len: state._dictionaryLen }, result.accuracy, !result.stopped && result.endCursor >= String(result.target || "").length) : null;
     /* The text of the year (engine/periodic.js): its best run of the
        year is kept when this quote is it. */
     const yr = String(new Date().getFullYear());
@@ -4118,7 +4184,7 @@ function setAutoAdvance(on) {
   });
 }
 const AUTO_ADVANCE_LABELS = {
-  time: "time tests", words: "word tests", quote: "quotes", dialogue: "dialogue passages", adaptive: "adaptive runs", letters: "letter practice",
+  time: "time tests", words: "word tests", quote: "quotes", dialogue: "dialogue passages", dictionary: "dictionary entries", adaptive: "adaptive runs", letters: "letter practice",
   custom: "this text", book: "this book", lesson: "lessons", drill: "drills",
   challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles", song: "songs", rhyme: "rhymes", twister: "tongue twisters", selftalk: "self-talk lines", fact: "facts",
 };
@@ -4309,6 +4375,7 @@ async function applyAdvance(action) {
       if (state.quote === "daily") state.quote = "random";
     }
     if (state.mode === "dialogue") params.delete("did");
+    if (state.mode === "dictionary") { params.delete("wid"); if (state.dictionary === "today") state.dictionary = "any"; }
   } else {
     return false;
   }
@@ -4491,6 +4558,7 @@ function isLiteraryText() {
   return state.mode === "book"
     || state.mode === "quote"
     || state.mode === "dialogue"
+    || state.mode === "dictionary"
     || state.mode === "idiom"
     || state.mode === "poem"
     || state.mode === "parable"
@@ -4686,6 +4754,15 @@ function captionParts() {
     ];
   }
   const meta = state._customMeta;
+  /* A dictionary entry (release 90): the dictionary, as the early
+     script draws it (typing-shell.njk), and whether the word is today's
+     or one missed before. */
+  if (meta && meta.kind === "dictionary" && state.mode === "dictionary") {
+    return [
+      ["tt-attribution__cite", meta.review ? "A word you missed" : meta.today ? "Today’s word" : ""],
+      ["tt-attribution__source", 'from <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913)'],
+    ];
+  }
   if (meta) {
     return [
       ["tt-attribution__cite", [meta.author ? authorLinksHtml(linksNow(), meta.author) : "", meta.year ? esc(String(meta.year)) : ""].filter(Boolean).join(" · ")],
@@ -4768,6 +4845,7 @@ function testLabelPlain() {
   if (state.mode === "letters") return "Letter practice";
   if (state.mode === "quote") return "A quote";
   if (state.mode === "dialogue") return "A dialogue passage";
+  if (state.mode === "dictionary") return "A dictionary entry";
   if (state.mode === "idiom") return "An idiom";
   if (state.mode === "poem") return "A poem";
   if (state.mode === "parable") return "A parable";
@@ -5117,6 +5195,22 @@ function sourceCreditLines() {
     const href = dialogueHref({ kind: meta.workKind, slug: meta.slug, ch: meta.ch, page: meta.page });
     out.push(line(`From ${work}${by}${ch}. <a href="${htmlEscape(href)}" data-credit-more data-dialogue-link>${where}</a>`));
   }
+  /* A dictionary entry (release 90): the edition, and where the words
+     came from; then, for a word missed, when it comes back. */
+  if (meta && meta.kind === "dictionary" && state.mode === "dictionary") {
+    out.push(line(`From <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="https://www.gutenberg.org/ebooks/29765" rel="noopener" data-credit-more data-dictionary-link>Project Gutenberg</a>.`));
+    const rv = state._dictReview;
+    if (rv && rv.due && (rv.what === "missed" || rv.what === "next")) {
+      const days = Math.max(1, Math.round((rv.due - Date.now()) / 86400000));
+      const when = days === 1 ? "tomorrow" : `in ${days} days`;
+      const review = (html) => `<p class="results__credit" data-dictionary-review>${html}</p>`;
+      out.push(review(rv.what === "missed"
+        ? `Typed under ${REVIEW_ACCURACY}% accuracy, this word comes back ${when} on this device. Typed well each time it comes back, it returns after ${REVIEW_DAYS.slice(1).join(" days, then ")} days, and then it is learned.`
+        : `Typed well: this word comes back ${when}.`));
+    } else if (rv && rv.what === "learned") {
+      out.push(`<p class="results__credit" data-dictionary-review>Typed well each time it came back: this word is learned, and does not come back on its own.</p>`);
+    }
+  }
   /* A song's source and why it may be here (notes/songs.md), out of the
      way of the words, as a poem's edition is. */
   if (isSong() && state._song) {
@@ -5363,6 +5457,15 @@ function renderResults(r) {
     if (state.mode === "dialogue") {
       const tip = state.dialogue === "any" ? "Type another passage of dialogue, of any length." : `Type another ${state.dialogue} passage of dialogue.`;
       return params.get("did") ? link("Next passage", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}`, tip) : fresh("Next passage", tip);
+    }
+    /* Dictionary (release 90): another entry of the length chosen; after
+       today's word or one opened by its id, an entry of any length. */
+    if (state.mode === "dictionary") {
+      if (state.dictionary === "today" || params.get("wid")) {
+        const next = state.dictionary === "today" ? "any" : state.dictionary;
+        return link("Next word", `/practice/?mode=dictionary&dictionary=${encodeURIComponent(next)}`, next === "any" ? "Type another word from the dictionary, of any length." : `Type another ${next} entry from the dictionary.`);
+      }
+      return fresh("Next word", state.dictionary === "any" ? "Type another word from the dictionary, of any length." : `Type another ${state.dictionary} entry from the dictionary.`);
     }
     for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
       if (state.mode !== mode) continue;
@@ -6044,10 +6147,10 @@ function setupLinePlain(r) {
   };
   const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
   const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && !state._hourText && (ranked || plainTest());
-  if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote" || r.mode === "dialogue")) {
+  if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote" || r.mode === "dialogue" || r.mode === "dictionary")) {
     return setupWords({
       mode: r.mode,
-      length: r.mode === "time" ? r.duration : r.mode === "words" ? state.words : r.mode === "dialogue" ? (state._dialogueLen || dialogueBucket(r.target)) : quoteBucket({ text: target }),
+      length: r.mode === "time" ? r.duration : r.mode === "words" ? state.words : r.mode === "dialogue" ? (state._dialogueLen || dialogueBucket(r.target)) : r.mode === "dictionary" ? (state._dictionaryLen || "medium") : quoteBucket({ text: target }),
       list: state.language,
       extras: state._extras || "",
       rule: r.rule,
@@ -6153,7 +6256,7 @@ document.addEventListener("click", (e) => {
    first: for a test, the quote's own best (a quote), then its setup's
    (engine/test-rules.js). None for practice. */
 function paceBestKeys(target) {
-  if (!(state.mode === "time" || state.mode === "words" || state.mode === "quote" || state.mode === "dialogue")) return null;
+  if (!(state.mode === "time" || state.mode === "words" || state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary")) return null;
   if (ranked || activeChallenge || state._wordPractice || !plainTest()) return null;
   const text = Array.isArray(target) ? target.join(" ") : String(target || "");
   const rule = state._runRule || "standard";
@@ -6162,7 +6265,7 @@ function paceBestKeys(target) {
   if (qm && qm.sourceId) keys.push(quoteBestKey({ id: qm.sourceId, rule, layout: state.layout }));
   keys.push(testKey({
     mode: state.mode,
-    length: state.mode === "time" ? state.duration : state.mode === "words" ? state.words : state.mode === "dialogue" ? dialogueBucket(target) : quoteBucket({ text }),
+    length: state.mode === "time" ? state.duration : state.mode === "words" ? state.words : state.mode === "dialogue" ? dialogueBucket(target) : state.mode === "dictionary" ? (state._dictionaryLen || "medium") : quoteBucket({ text }),
     list: state.language, extras: state._extras || "", rule, layout: state.layout,
   }));
   return keys.filter(Boolean);
@@ -6534,6 +6637,7 @@ function summaryLabel() {
   if (m === "words") return `Words · ${state.words}`;
   if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote.replace("-", " ") : "chosen")}`;
   if (m === "dialogue") return `Dialogue · ${params.get("did") ? "chosen" : state.dialogue}`;
+  if (m === "dictionary") return `Dictionary · ${params.get("wid") ? "chosen" : state.dictionary === "today" ? "today's" : state.dictionary}`;
   if (m === "zen") return "Zen";
   if (m === "adaptive") return "Adaptive";
   if (m === "letters") return "Letters";
@@ -6549,6 +6653,7 @@ function summaryShort() {
   if (m === "words") return `${state.words} words`;
   if (m === "quote") return "Quote";
   if (m === "dialogue") return "Dialogue";
+  if (m === "dictionary") return "Dictionary";
   return full;
 }
 
@@ -6566,7 +6671,7 @@ function writeFirstTest() {
   const r = remembered || { m: "time", d: 30 };
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
   /* tk: the typing keyboard is on, so the first paint keeps the
      device's own keyboard closed from the first tap. */
   if (pr.mobileKeyboard === true) out.tk = 1;
@@ -6645,6 +6750,7 @@ function addressFor() {
   if (m === "words") q.set("words", String(state.words));
   if (m === "quote") q.set("quote", state.quote);
   if (m === "dialogue") q.set("dialogue", state.dialogue);
+  if (m === "dictionary") q.set("dictionary", state.dictionary);
   if (WORD_STREAM_MODES.has(m) && state.language) q.set("lang", state.language);
   if (m === "time" || m === "words") {
     const x = extrasNow();
@@ -6737,6 +6843,7 @@ function syncModeBar() {
   const wordsHit = check("data-words", state.words);
   check("data-quote", state.quote);
   check("data-dialogue", state.dialogue);
+  check("data-dictionary", state.dictionary);
   const custom = (kind, hit, val) => {
     const inp = modeBar.querySelector(`.mode-bar__custom[data-custom="${kind}"]`);
     if (!inp || document.activeElement === inp) return;
@@ -6788,6 +6895,7 @@ async function applyChoice(change, { viaKeyboard = false } = {}) {
   if (change.words) { state.words = change.words; Analytics.variantSelected({ kind: "words", value: state.words }); }
   if (change.quote) { state.quote = change.quote; Analytics.variantSelected({ kind: "quote", value: state.quote }); }
   if (change.dialogue) { state.dialogue = change.dialogue; Analytics.variantSelected({ kind: "dialogue", value: state.dialogue }); }
+  if (change.dictionary) { state.dictionary = change.dictionary; Analytics.variantSelected({ kind: "dictionary", value: state.dictionary }); }
   if (change.language) {
     state.language = change.language;
     Analytics.sourceSelected({ lang: state.language, mode: state.mode });
@@ -6799,7 +6907,7 @@ async function applyChoice(change, { viaKeyboard = false } = {}) {
   // The address, and nothing left over from the test before it.
   await closeModeSheet();
   rewriteAddress();
-  remembered = { m: barMode(), d: state.duration, w: state.words, q: state.quote, dl: state.dialogue };
+  remembered = { m: barMode(), d: state.duration, w: state.words, q: state.quote, dl: state.dialogue, xl: state.dictionary };
   writeFirstTest();
   syncModeBar();
   resultsEl.hidden = true;
@@ -6839,7 +6947,8 @@ function chooseOption(btn, viaKeyboard) {
   if (d.duration) { applyChoice({ duration: parseInt(d.duration, 10) }, { viaKeyboard }); return; }
   if (d.words) { applyChoice({ words: parseInt(d.words, 10) }, { viaKeyboard }); return; }
   if (d.quote) { applyChoice({ quote: d.quote }, { viaKeyboard }); return; }
-  if (d.dialogue) applyChoice({ dialogue: d.dialogue }, { viaKeyboard });
+  if (d.dialogue) { applyChoice({ dialogue: d.dialogue }, { viaKeyboard }); return; }
+  if (d.dictionary) applyChoice({ dictionary: d.dictionary }, { viaKeyboard });
 }
 
 function bindModeBar() {
@@ -7609,6 +7718,8 @@ window.ttRandomMode = () => {
     { mode: "quote", quote: "long" },
     { mode: "dialogue", dialogue: "short" },
     { mode: "dialogue", dialogue: "medium" },
+    { mode: "dictionary", dictionary: "short" },
+    { mode: "dictionary", dictionary: "medium" },
     { mode: "idiom" },
     { mode: "poem" },
     { mode: "zen" },
@@ -7621,6 +7732,7 @@ window.ttRandomMode = () => {
   if (pick.words) params.set("words", String(pick.words));
   if (pick.quote) params.set("quote", pick.quote);
   if (pick.dialogue) params.set("dialogue", pick.dialogue);
+  if (pick.dictionary) params.set("dictionary", pick.dictionary);
   window.location.href = "/practice/?" + params.toString();
 };
 

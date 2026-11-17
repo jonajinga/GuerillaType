@@ -10,4 +10,5 @@ export default {
   wordfreq: byType("wordfreq"),
   frequencywords: byType("frequencywords"),
   wikipedia: byType("wikipedia"),
+  webster: byType("webster"),
 };

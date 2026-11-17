@@ -43,7 +43,11 @@
           {#- Dialogue (release 82): a passage of spoken lines from a book
               or a short story on the site (engine/dialogue.js). -#}
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="dialogue">Dialogue</button>
-          {#- The four tests (Dialogue since release 82), then the three kinds of practice the bar
+          {#- Dictionary (release 90): an entry of Webster's Revised
+              Unabridged Dictionary (1913), its word, part of speech and
+              first definition (engine/dictionary.js). -#}
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="dictionary">Dictionary</button>
+          {#- The five tests (Dialogue since release 82, Dictionary since 90), then the three kinds of practice the bar
               also starts (the owner's decision of 1 November 2026): zen,
               adaptive and letters (9 November) set no test best, which
               the guide says (data-practice marks them for the command
@@ -97,6 +101,19 @@
           </div>
         </div>
 
+        <div class="mode-bar__cluster" data-for="dictionary">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-dictionary" data-group="dictionary">
+            <span class="mode-bar__label" id="tt-mb-dictionary">Dictionary entry</span>
+            {#- Today's word, the same for everyone that day, then the
+                lengths, by the characters of the line typed
+                (engine/dictionary.js): short under 60, medium under 110,
+                long up to 260; "any" is any of the three. -#}
+            {% for g in ["today", "short", "medium", "long", "any"] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if g == 'medium' else 'false' }}" tabindex="{{ '0' if g == 'medium' else '-1' }}" data-dictionary="{{ g }}">{{ "Today" if g == "today" else (g | capitalize) }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
         {# Options (S5): one button, which names the word list, and what
            it holds: punctuation and numbers (two switches, for time and
            words tests only; stored in profile.settings, as they always
@@ -113,7 +130,7 @@
            a group of their own. For a test with no modes to choose
            (data-mode is empty) the bar holds Options alone, with the
            rules, the modifiers and those three. #}
-        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue zen adaptive letters">
+        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters">
           <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span></button>
           <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
             {#- Pinned (release 43, plans/boards.md): one row, the pins
@@ -146,7 +163,7 @@
                   </select>
                 </label>
                 <button type="button" class="glist__row mode-bar__rules" id="tt-rules" data-group="rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard"><span class="glist__label">Rules</span><span class="glist__value mode-bar__rules-word" id="tt-rules-word">standard</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
-                <button type="button" class="glist__row mode-bar__mods" id="tt-mods" data-group="mods" data-for="time words quote dialogue zen adaptive" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none"><span class="glist__label">Modifiers</span><span class="mode-bar__mods-count" id="tt-mods-count" hidden></span><span class="glist__value mode-bar__mods-word" id="tt-mods-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+                <button type="button" class="glist__row mode-bar__mods" id="tt-mods" data-group="mods" data-for="time words quote dialogue dictionary zen adaptive" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none"><span class="glist__label">Modifiers</span><span class="mode-bar__mods-count" id="tt-mods-count" hidden></span><span class="glist__value mode-bar__mods-word" id="tt-mods-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
               </div>
             </div>
             {#- This test (release 80, H.2): switches for how this kind of

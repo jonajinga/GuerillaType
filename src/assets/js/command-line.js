@@ -492,6 +492,7 @@ function testUrl(c) {
   if (c.words) q.set("words", String(c.words));
   if (c.quote) q.set("quote", c.quote);
   if (c.dialogue) q.set("dialogue", c.dialogue);
+  if (c.dictionary) q.set("dictionary", c.dictionary);
   return `/practice/?${q}`;
 }
 function startTest(c) {
@@ -503,11 +504,12 @@ const testTitle = (c) => (c.mode === "time" ? `Start a ${c.duration}-second test
   : c.mode === "words" ? `Start a ${c.words}-word test`
   : c.mode === "quote" ? (c.quote === "any" ? "Start a quote test of any length" : c.quote ? `Start a ${c.quote} quote test` : "Start a quote test")
   : c.mode === "dialogue" ? (c.dialogue === "any" ? "Start a dialogue test of any length" : c.dialogue ? `Start a ${c.dialogue} dialogue test` : "Start a dialogue test")
+  : c.mode === "dictionary" ? (c.dictionary === "today" ? "Type today's word" : c.dictionary === "any" ? "Start a dictionary test of any length" : c.dictionary ? `Start a ${c.dictionary} dictionary test` : "Start a dictionary test")
   : `Start ${c.mode} practice`);
 function testEntry(c, phrases, extra = {}) {
   const practice = !!(bar.modes.find((m) => m.id === c.mode) || {}).practice;
   return entry({
-    id: `test:${c.mode}:${c.duration || c.words || c.quote || c.dialogue || ""}`, kind: "test", name: `${c.mode} test`, value: String(c.duration || c.words || c.quote || c.dialogue || ""),
+    id: `test:${c.mode}:${c.duration || c.words || c.quote || c.dialogue || c.dictionary || ""}`, kind: "test", name: `${c.mode} test`, value: String(c.duration || c.words || c.quote || c.dialogue || c.dictionary || ""),
     kw: c.mode === "time" ? "seconds timed" : c.mode === "words" ? "words count" : "",
     phrases, ...extra,
     view: () => ({ title: testTitle(c), sub: practice ? "Practice" : "Test" }),
@@ -518,7 +520,7 @@ function buildBar(b) {
   if (!b || !Array.isArray(b.modes)) return;
   bar = b;
   for (const m of b.modes) {
-    if (m.id === "time" || m.id === "words" || m.id === "quote" || m.id === "dialogue") continue;
+    if (m.id === "time" || m.id === "words" || m.id === "quote" || m.id === "dialogue" || m.id === "dictionary") continue;
     testEntry({ mode: m.id }, [m.name, `${m.name} mode`, `${m.name} practice`]);
   }
   testEntry({ mode: "quote" }, ["quote", "quote test", "quote mode"]);
@@ -526,6 +528,9 @@ function buildBar(b) {
   /* Dialogue (release 82), and each of its lengths. */
   if ((b.modes || []).some((m) => m.id === "dialogue")) testEntry({ mode: "dialogue" }, ["dialogue", "dialogue test", "dialogue mode", "conversation"]);
   for (const g of b.dialogues || []) testEntry({ mode: "dialogue", dialogue: g }, [`dialogue ${g}`, `${g} dialogue`]);
+  /* Dictionary (release 90): today's word, and each length. */
+  if ((b.modes || []).some((m) => m.id === "dictionary")) testEntry({ mode: "dictionary" }, ["dictionary", "dictionary test", "dictionary mode", "definitions", "webster"]);
+  for (const g of b.dictionaries || []) testEntry({ mode: "dictionary", dictionary: g }, g === "today" ? ["today's word", "word of the day", "dictionary today"] : [`dictionary ${g}`, `${g} dictionary`, `${g} definition`]);
   for (const d of b.durations || []) testEntry({ mode: "time", duration: d }, [String(d), `${d}s`, `${d} seconds`, `${d} second`, `time ${d}`, `${d} second test`]);
   for (const n of b.words || []) testEntry({ mode: "words", words: n }, [`${n} words`, `words ${n}`, `word ${n}`, `${n} word test`, [String(n), 260]]);
   /* Punctuation, numbers and tape, as the bar names them. */

@@ -199,8 +199,19 @@ const HEBREW_MARKS = range(0x591, 0x5c7).filter((cp) => cp !== 0x5be).map((cp) =
 
 const POLICY = {
   // English: "i" survives the vote (it is always capitalized); the English
-  // leak list does not apply to English itself.
-  en: { keep: words("i"), stop: words(""), english: true },
+  // leak list does not apply to English itself. The stoplist is what the
+  // check against Webster's dictionary (release 90, notes/data/
+  // webster-report.json) found in English 20k and 50k that is no word:
+  // Roman numerals, abbreviations, fragments and commands. Taken out of
+  // the two files on 17 November 2026; a rebuild leaves them out too.
+  en: {
+    keep: words("i"),
+    stop: words(`xii xviii xxi xxii xxiii xxiv xxvi xxvii xxviii xxix xxxi xxxii xxxiii xxxiv xxxvi xxxvii xxxix lii lvi lxi lxii
+      avg hwy econ ecu assn misc dpi neg uhf assoc emf attn natl biol excl pkwy elem qty enc liq contd geom gov govt dept reg org chem
+      yr yrs comm div seq yd supt dist supp ult atty opp rte asst inst ibid resp acct isl hosp foll educ secy doz geog ea situ
+      grep regex mkay pwned warez xor`),
+    english: true,
+  },
   es: { stop: words("") },
   // idéia is the spelling the 2009 reform replaced (ideia); sra is an abbreviation.
   pt: { keep: words("sul mundial"), stop: words("idéia sra") },
