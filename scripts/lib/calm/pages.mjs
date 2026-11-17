@@ -253,7 +253,7 @@ export const PAGES = [
  *   at      the sizes it is measured at, where the way in differs
  *
  * Borrowed from the gates that already reach these: check-bottom-bar
- * (the phone menu), check-quick-menu (More),
+ * (the phone menu), check-quick-menu (the test's header),
  * check-mode-bar (Options), check-rules-scope and check-modifiers (the two dialogs),
  * check-results-card (the card and Details), check-overlay-panels
  * (Settings over the page, and its Sections sheet), check-header-panels
@@ -261,7 +261,6 @@ export const PAGES = [
  * tab of the bar opens anything: each is a link to its section's page
  * (decision 6), and the phone menu's Sound is a switch, not a sheet. */
 const TEN_WORDS = "/practice/?mode=words&words=10";
-const moreMenu = { press: "#tt-more", opens: "#tt-more-menu:not([hidden])" };
 const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
 const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
@@ -284,10 +283,11 @@ export const STATES = [
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }] } } },
   { slug: "open-test-setup", name: "the test's setup, on a phone", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mode-sheet",
     at: { 390: { depth: 1, steps: [{ press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" }] } } },
-  { slug: "open-more", name: "the test's More menu", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-more-menu",
-    at: { 390: { depth: 1, steps: [moreMenu] }, 1440: { depth: 1, steps: [moreMenu] } } },
+  /* The test's More menu (open-more) went in release 80: what it held
+     is in Options, the run's own line, the main menu and the card. */
   /* Options in the test bar (plans/quiet.md, S5): punctuation, numbers,
-     the word list, the rules and the modifiers. On a phone it is part
+     the word list, the rules, the modifiers, and since release 80
+     Auto-advance, Tape and Pin. On a phone it is part
      of the test's setup, above. Test rules and Modifiers open from it;
      on a phone the sheet closes as the dialog opens, so one dialog is
      open at a time. (Quick settings in More went on 13 November 2026.) */

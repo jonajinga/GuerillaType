@@ -80,7 +80,7 @@
           CALM_WRITE=1 BASE_URL=... npm run calm     write ceilings
           CALM_WRITE=1 npm run release-check -- --only=calm
                                            both builds' ceilings at once
-          npm run calm -- --only=settings,open-more   just these
+          npm run calm -- --only=settings,open-options  just these
           npm run calm -- --table          the numbers, as a table
           npm run calm -- --all            every offender, not the worst few
    The last run's numbers and offenders are kept in

@@ -1,8 +1,10 @@
   {# ── The test bar (plans/quiet.md, S5) ────────────────────────────
      One line above the text: the modes, the lengths for the mode with
      a custom value, and one Options button that holds punctuation,
-     numbers, the word list, the rules and the modifiers; then Restart
-     and More. Every target is 44 px. The modes and the lengths are
+     numbers, the word list, the rules, the modifiers, and what else
+     sets up a test (Auto-advance, Tape, Pin); then Restart and sound.
+     There is no More menu (release 80, plans/boards.md): what it held
+     went where it belongs. Every target is 44 px. The modes and the lengths are
      radio groups whose arrow keys move inside them, so a keyboard
      reaches each group with one Tab, all before the text.
      practice-boot.js (the mode bar section) checks the current choice,
@@ -18,8 +20,17 @@
        after each test; hidden when the test came from nowhere in
        particular. #}
     <a id="tt-back-link" class="tt-back-link" hidden>{% inlineSvg "chevron-left" %}<span class="tt-back-link__label"></span></a>
+    {#- The phone's mode label (release 80, H.1 and H.6): the test in
+        full, "Time · 30 s", never cut off with an ellipsis. Under 360 px,
+        when the whole label does not fit, the mode's name gives way and
+        the length stays ("120 s", "50 words"; a quote, a dialogue and
+        zen keep their names): the scripts that write it keep both in
+        data-full and data-short. For a test with no modes to choose (a
+        lesson, a book, a text of your own) it is the sliders alone, and
+        opens the sheet with Options in it. -#}
     <button type="button" class="test-bar__summary" id="tt-mode-summary" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-mode-sheet">
-      <span class="test-bar__summary-text" id="tt-mode-summary-text">Time · 30 s</span>
+      <span class="test-bar__summary-icon" aria-hidden="true">{% inlineSvg "sliders-horizontal" %}</span>
+      <span class="test-bar__summary-text" id="tt-mode-summary-text" data-full="Time · 30 s" data-short="30 s">Time · 30 s</span>
       {% inlineSvg "chevron-down" %}
     </button>
     <div class="test-bar__modes" id="tt-mode-slot">
@@ -96,8 +107,12 @@
            the modifiers (engine/modifiers.js). The last two open their
            dialogs (test-rules.njk, modifiers.njk). On a computer the
            panel drops down from the button; in the phone sheet the
-           button is gone and the panel is the sheet's two lists. Tape
-           is in More, on a phone too. #}
+           button is gone and the panel is the sheet's lists. Since
+           release 80 (H.2) it also holds what sets up a test that the
+           More menu held: Auto-advance, Tape and Pin, three switches in
+           a group of their own. For a test with no modes to choose
+           (data-mode is empty) the bar holds Options alone, with the
+           rules, the modifiers and those three. #}
         <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue zen adaptive letters">
           <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span></button>
           <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
@@ -134,22 +149,38 @@
                 <button type="button" class="glist__row mode-bar__mods" id="tt-mods" data-group="mods" data-for="time words quote dialogue zen adaptive" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none"><span class="glist__label">Modifiers</span><span class="mode-bar__mods-count" id="tt-mods-count" hidden></span><span class="glist__value mode-bar__mods-word" id="tt-mods-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
               </div>
             </div>
+            {#- This test (release 80, H.2): switches for how this kind of
+                test goes, which the More menu held. Auto-advance
+                (practice-boot.js, syncAutoAdvanceButton) skips the card
+                for this kind of test; Tape (decision 16) shows the words
+                as one sliding line, never in a ranked run; Pin (release
+                43, pins-ui.js) keeps what the page is typing under You,
+                then Pinned, never for a duel. Each hides itself where it
+                has no use. -#}
+            <div class="glist__group mode-bar__setup" data-group="setup">
+              <div class="glist__rows">
+                <button type="button" class="glist__row" id="tt-autoadvance" role="switch" aria-checked="false" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()"><span class="glist__label">Auto-advance</span><span class="switch__track" aria-hidden="true"></span></button>
+                <button type="button" class="glist__row" id="tt-tape" role="switch" aria-checked="false" hidden><span class="glist__label">Tape</span><span class="switch__track" aria-hidden="true"></span></button>
+                <button type="button" class="glist__row" id="tt-pin" role="switch" aria-checked="false" hidden><span class="glist__label">Pin</span><span class="switch__track" aria-hidden="true"></span></button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="test-bar__actions" role="group" aria-label="Test actions">
-      {#- Pause and End test, while a run is going: in a phone's header
+      {#- Pause and End test, while a run is going, in a phone's header
           (plans/parity.md, section 11, item 3), where the mode button
-          gives way to them, beside Restart, and on a computer, where the
-          mode controls give way to them (the owner's request of 8
-          November 2026). They go again when the run ends (test-bar.css
-          shows them; nothing else in the row moves). They call what
-          Pause and End test in More call: window.ttPause, and the stop
-          wiring every [data-tt-stop] gets (practice-boot.js). Their tips
-          say what they do and which keys do the same. -#}
-      <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="Pause"><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test" aria-keyshortcuts="Escape" data-tip="End test">{% inlineSvg "square" %}</button></span>
+          gives way to them and to Restart (release 80, H.1). They go
+          again when the run ends (test-bar.css shows them; nothing else
+          in the row moves). On a computer the run's own line above the
+          text holds them instead (typing-shell.njk, .tt-live-acts;
+          release 80, H.3). They call what that line's buttons call:
+          window.ttPause, and the stop wiring every [data-tt-stop] gets
+          (practice-boot.js). Their tips say what they do and which keys
+          do the same. -#}
+      <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" data-tt-pause onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="Pause"><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test" aria-keyshortcuts="Escape" data-tip="End test">{% inlineSvg "square" %}</button></span>
       {#- Read (the owner's request of 2 November 2026): for a text from
           the library, the text to read in its place, from where the
           cursor is; pressed again, typing goes on from there. A toggle
@@ -178,12 +209,20 @@
       <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="Skip paragraph">{% inlineSvg "fast-forward" %}</button>
       </span>
       <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="Read">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
-      <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="Restart">{% inlineSvg "rotate-ccw" %}</button>
-      {#- The background sound (bg-sound-ui.js; notes/reading-features-plan.md,
-          part C): plays and pauses the sound chosen in Sound. Shown only
-          while one is chosen, by html[data-bg-sound], which the head sets
-          from tt:bg before anything is drawn, so it never arrives late. -#}
+      {#- Restart. On a phone only once typing begins (release 80, H.1):
+          before a run there is nothing to restart, and a new text is
+          one tap on the mode. -#}
+      <button type="button" class="test-bar__btn test-bar__restart" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="Restart">{% inlineSvg "rotate-ccw" %}</button>
+      {#- Sound, always in reach (release 80, H.5): one button, in a
+          phone's header and beside Restart on a computer. While a
+          background sound is chosen (html[data-bg-sound], which the head
+          sets from tt:bg before anything is drawn, so it never arrives
+          late) it is that sound's button (bg-sound-ui.js;
+          notes/reading-features-plan.md, part C), which plays and pauses
+          it; otherwise it is the Sound switch the menu has
+          (util/sound-switch.js; nav.js works every [data-sound-switch]),
+          every sound on or off. -#}
       <button type="button" class="test-bar__btn test-bar__bg" id="tt-bg-btn" data-bg-control aria-label="Background sound" aria-pressed="false" data-tip="Background sound"><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
-{% include "partials/practice/shell/more-menu.njk" %}
+      <button type="button" class="test-bar__btn test-bar__sound" id="tt-sound" data-sound-switch aria-label="Sound" aria-pressed="false" data-tip="Sound"><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
     </div>
   </div>

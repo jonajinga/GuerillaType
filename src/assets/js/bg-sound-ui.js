@@ -388,8 +388,11 @@ function mountFloat() {
    key, and the rest. */
 export function mountPracticeBg() {
   wirePage();
-  const btn = document.getElementById("tt-bg-btn");
-  if (btn && !btn.__bg) {
+  /* The bar's button, and its twin in the run's line above the text
+     (release 80, H.5), shown from 768 px while a run goes. */
+  for (const id of ["tt-bg-btn", "tt-live-bg"]) {
+    const btn = document.getElementById(id);
+    if (!btn || btn.__bg) continue;
     btn.__bg = true;
     btn.addEventListener("click", (e) => { e.preventDefault(); toggleBg(); });
     controls.add((s) => paintButton(btn, s));

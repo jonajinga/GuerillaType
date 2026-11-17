@@ -382,7 +382,7 @@ let mascotRun = null;
    stretch screen. */
 import { countRun } from "../engine/breaks.js";
 import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
-/* Pinned (release 43): Pin in More, the row at the top of Options and
+/* Pinned (release 43): Pin in Options (More until release 80), the row at the top of Options and
    of the phone's sheet, and Recent (pins-ui.js, pins.js). */
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
@@ -390,7 +390,8 @@ import { noteStarted } from "../pins.js";
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
 import { testLinkOffer, shareThisTest, mountTestLink, testLinkRunEnded, syncTestLink } from "./test-link.js";
-/* Suggest to a friend in the test's More (release 57): the test as an
+/* Suggest to a friend on the results card (release 57; in the test's
+   More until release 80): the test as an
    item a friend's inbox can hold (social/suggest-item.js). */
 import { cleanItem as cleanSuggestItem } from "../social/suggest-item.js";
 
@@ -920,7 +921,7 @@ const hintKey = (ch) => (dictation && dictation.hiding ? null : ch);
    lesson, a drill, a challenge, a book page, a poem, idiom or parable,
    a text of your own, as well as a timed test, a word test, zen and
    adaptive practice. Paragraphs run on along the one line. It is chosen
-   in More, or in the phone sheet, and remembered in the profile
+   in Options, or in the phone sheet, and remembered in the profile
    (preferences.tapeDisplay), with a copy in tt:first-test so the first
    paint draws it (writeFirstTest). An old ?mode=tape address is a timed
    test on tape, and ?mode=tape-zen is zen on tape, for as long as the
@@ -3226,7 +3227,7 @@ function startEngine(target) {
   // (bound once below at module load) always finds the current
   // engine. Direct closure references would go stale on restart.
   window.__tt = engine;
-  /* A new run is not paused: Pause, in More and in a phone's header,
+  /* A new run is not paused: Pause, in the run's line and in a phone's header,
      says so again after a run that ended paused. */
   paintPauseButton(engine);
 
@@ -3351,7 +3352,7 @@ function startEngine(target) {
         writePreference("mobileKeyboard", false);
         Object.assign(prefs, { mobileKeyboard: false });
         writeFirstTest();
-        toast("Typing with your own keyboard. Settings, or On-screen keyboard in More, brings this one back.");
+        toast("Typing with your own keyboard. Settings, Keyboard brings this one back.");
       },
     };
     /* In the run's layout, which layout cycling moves on (cycleStep). */
@@ -5196,6 +5197,8 @@ function renderResults(r) {
     /* Edit, on the card: sliders-horizontal. */
     /* Send to a friend (release 35): send. */
     send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
+    /* Suggest to a friend (release 57): hand-heart. */
+    suggest: icon(`<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>`),
     /* Share this test (release 45): link. */
     link: icon(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
     sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
@@ -5373,6 +5376,15 @@ function renderResults(r) {
      until the run's link is built and found to be one (revealSendRun). */
   const sendBtn = !r.failed && !ranked && document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in")
     ? menuItem(ICONS.send, "Send to a friend", "button", `id="tt-send-friend" type="button" aria-haspopup="dialog" hidden`) : "";
+  /* Suggest to a friend (release 57; on the card beside Share since
+     release 80, H.2): the test as it was set up, in a build with
+     accounts, signed in (data-signed-in-only), for a timed or a words
+     test of one of the site's own lists (suggestTest). main.js opens
+     its sheet (social/suggest.js). */
+  let suggestItem = null;
+  try { suggestItem = document.querySelector('meta[name="gt-api"]') ? suggestTest() : null; } catch {}
+  const suggestBtn = suggestItem
+    ? menuItem(ICONS.suggest, "Suggest to a friend", "button", `id="tt-suggest" type="button" aria-haspopup="dialog" data-signed-in-only data-suggest data-suggest-item="${htmlEscape(JSON.stringify(suggestItem))}"`) : "";
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
   if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
@@ -5431,7 +5443,7 @@ function renderResults(r) {
       more.push(moreBtn("All challenges", { attrs: `href="/challenges/"` }, "See every challenge available."));
     } else if (!ranked) {
       /* Previous quote, in Details: back through the quotes of this
-         visit, as in More and the bar. */
+         visit, as in the bar. */
       if (quoteTest() && quoteTrail.pos > 0) more.push(moreBtn("Previous quote", { tag: "button", attrs: `id="tt-prev-quote-card" type="button" onclick="window.ttQuoteStep && window.ttQuoteStep(-1)"` }, "Type the quote you had before this one."));
       /* Practice my mistakes: a short run of the words this run had a
          wrong key in. A clean run has none, and the third place goes to
@@ -5462,6 +5474,7 @@ function renderResults(r) {
         ${shareBtn}
         ${shareTestBtn}
         ${sendBtn}
+        ${suggestBtn}
         ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
         ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
       </div>
@@ -6467,8 +6480,8 @@ function ownListOptions(sel) {
    - Tape is a display, not a mode (decision 16): an old ?mode=tape
      address still types as tape, and the bar shows it as a time test.
    - A lesson, drill, book, text of your own, challenge or ranked run has
-     no mode to choose, and the bar shows only restart, the keyboard and
-     More. */
+     no mode to choose, and the bar shows only Options (the rules, the
+     modifiers and the switches that set up a test), Restart and sound. */
 const modeBar = document.getElementById("tt-mode-bar");
 const testBar = document.getElementById("tt-bar");
 const PRESET_DURATIONS = new Set([15, 30, 60, 120]);
@@ -6500,6 +6513,18 @@ function summaryLabel() {
   if (m === "adaptive") return "Adaptive";
   if (m === "letters") return "Letters";
   return "Test";
+}
+/* The label under 360 px when the whole one does not fit (release 80,
+   H.6): the length without the mode's name, and the name alone where
+   the name is what matters (a quote, a dialogue, zen). */
+function summaryShort() {
+  const full = summaryLabel();
+  const m = barMode();
+  if (m === "time") return full.replace(/^Time · /, "");
+  if (m === "words") return `${state.words} words`;
+  if (m === "quote") return "Quote";
+  if (m === "dialogue") return "Dialogue";
+  return full;
 }
 
 /* What the inline script needs on the next visit: the remembered
@@ -6700,8 +6725,20 @@ function syncModeBar() {
   syncTapeControls();
   syncRulesButton();
   paintModsButton(modsNow());
+  /* The phone's mode label, whole, and its short form for the
+     narrowest phones (release 80, H.6; the inline script under the bar
+     fits it). A test with no modes to choose says Options, behind the
+     sliders. */
   const sum = document.getElementById("tt-mode-summary-text");
-  if (sum) sum.textContent = summaryLabel();
+  if (sum) {
+    const full = plain ? summaryLabel() : "Options";
+    sum.dataset.full = full;
+    sum.dataset.short = plain ? summaryShort() : full;
+    if (window.ttFitSummary) window.ttFitSummary(); else sum.textContent = full;
+  }
+  /* A ranked run uses the default settings whatever these say. */
+  const mods = document.getElementById("tt-mods");
+  if (mods) mods.hidden = !!(ranked || rankedParam);
 }
 
 /* A choice from the bar or the sheet. `change` holds what changed:
@@ -6845,7 +6882,6 @@ function closeOptions(returnFocus) {
 function toggleOptions() {
   if (!optionsPanel || !optionsBtn) return;
   if (!optionsPanel.hidden) { closeOptions(false); return; }
-  closeMoreMenu(false);
   optionsPanel.hidden = false;
   optionsBtn.setAttribute("aria-expanded", "true");
 }
@@ -6866,8 +6902,8 @@ if (optionsBtn && optionsPanel) {
   });
 }
 /* What a dialog opened from the keyboard or the command line returns
-   to: Options in the bar, the phone's mode button, or More. */
-const barOpener = () => (optionsBtn && optionsBtn.offsetParent ? optionsBtn : summaryBtn && summaryBtn.offsetParent ? summaryBtn : moreBtn);
+   to: Options in the bar, or the phone's mode button. */
+const barOpener = () => (optionsBtn && optionsBtn.offsetParent ? optionsBtn : summaryBtn && summaryBtn.offsetParent ? summaryBtn : null);
 
 /* The word list: one native select. */
 function wireWordlistPicker() {
@@ -6895,7 +6931,6 @@ let sheetHistory = false;
 let sheetClosed = null;
 function openModeSheet() {
   if (!sheet || !modeBar || sheet.open) return;
-  closeMoreMenu(false);
   sheetBody.appendChild(modeBar);
   sheet.showModal();
   summaryBtn && summaryBtn.setAttribute("aria-expanded", "true");
@@ -6956,153 +6991,41 @@ summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
 try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
 try { mountTestLink({ target: pinTarget }); } catch (e) { console.warn("[test link]", e); }
 
-/* Suggest to a friend (release 57), in More, in a build with accounts
-   and signed in (the row is data-signed-in-only): a timed or a words
-   test of one of the site's 1,000-word lists, as it is set up. Anything
-   else (a lesson, a book, a ranked run, a duel, a text of your own, a
-   list of your own) hides the row. Read as More opens, never while
-   somebody types; main.js opens the sheet (social/suggest.js). */
+/* Suggest to a friend (release 57), on the results card since release
+   80 (H.2: beside Share, in the card's More), in a build with accounts
+   and signed in: a timed or a words test of one of the site's
+   1,000-word lists, as it was set up. Anything else (a lesson, a book,
+   a ranked run, a duel, a text of your own, a list of your own) has no
+   such row. Read as the card is drawn, never while somebody types;
+   main.js opens the sheet (social/suggest.js). */
 function suggestTest() {
   if (duelParam || groupRaceParam || rankedParam || params.get("dictation") === "1" || params.get("endurance") === "1" || !plainTest()) return null;
   const m = barMode();
   if (m !== "time" && m !== "words") return null;
   return cleanSuggestItem({ kind: "test", mode: m, n: Number(m === "time" ? state.duration : state.words), lang: state.language });
 }
-{
-  const row = document.getElementById("tt-suggest");
-  if (row) {
-    const sync = () => {
-      let t = null;
-      try { t = suggestTest(); } catch {}
-      row.hidden = !t;
-      if (t) row.dataset.suggestItem = JSON.stringify(t);
-      else delete row.dataset.suggestItem;
-    };
-    sync();
-    const more = document.getElementById("tt-more");
-    if (more) for (const ev of ["click", "keydown"]) more.addEventListener(ev, () => setTimeout(sync, 0));
-  }
-}
 
-/* ── More (decision 17) ────────────────────────────────────────────
-   A menu button: Enter, Space or Down opens it on the first item, Up
-   on the last; the arrows, Home and End move; Escape closes it and
-   returns to the button; Tab or a click outside closes it; choosing an
-   item closes it. It holds what belongs to a run (plans/quiet.md, S3);
-   its Settings row is a link, which panels.js opens over the test. */
-const moreBtn = document.getElementById("tt-more");
-const moreMenu = document.getElementById("tt-more-menu");
-/* The items Up and Down move between: those shown. */
-const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && !el.closest("[hidden]") && el.getClientRects().length > 0) : [];
-/* The background sound's button beside More, and "Start with my first
-   key" (bg-sound-ui.js; notes/reading-features-plan.md, part C). */
+/* ── The run's own controls (release 80, H.2, H.3 and H.5) ──────────
+   The More menu (decision 17) went in release 80: what sets up a test
+   is in Options (the sheet on a phone), Pause and End test are the
+   run's own controls, Search, Settings, the guide and feedback are in
+   the main menu, and Suggest to a friend is on the results card. The
+   run's line above the text (typing-shell.njk, .tt-live-acts) holds
+   Restart, Pause, End test and sound from 768 px while a run goes. A
+   press there keeps the text's keyboard, as the bar's Pause does, so
+   the next key goes on typing; Restart takes it back itself. */
+for (const id of ["tt-live-pause", "tt-live-sound", "tt-live-bg", "tt-live-restart"]) {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener("mousedown", (e) => e.preventDefault());
+}
+/* The background sound's button beside Restart, its twin in the run's
+   line, and "Start with my first key" (bg-sound-ui.js;
+   notes/reading-features-plan.md, part C). */
 try { mountPracticeBg(); } catch (e) { console.warn("[background sound]", e); }
 /* The daily goal's line under the text (engine/daily-goal.js), when one
    is set; the first paint wrote it already (typing-shell.njk), and this
    keeps it in step with each run and with Settings. */
 try { mountGoalLine(document.getElementById("tt-goal")); } catch (e) { console.warn("[daily goal]", e); }
-/* While the menu is open the page does not scroll (the owner's request
-   of 1 November 2026: a thumb resting on the screen, or a wheel, moved
-   the page under the menu). A wheel or a touch drag is let through only
-   where the menu itself can scroll that way; nothing changes size, so
-   hiding the page's scroll bar never shifts it. */
-function menuCanScroll(e) {
-  if (!moreMenu.contains(e.target)) return false;
-  if (moreMenu.scrollHeight <= moreMenu.clientHeight) return false;
-  const dy = e.type === "wheel" ? e.deltaY : 0;
-  if (dy < 0) return moreMenu.scrollTop > 0;
-  if (dy > 0) return moreMenu.scrollTop + moreMenu.clientHeight < moreMenu.scrollHeight;
-  return true;
-}
-function holdScroll(e) { if (!menuCanScroll(e)) e.preventDefault(); }
-const SCROLL_KEYS = new Set(["PageUp", "PageDown", " ", "Spacebar"]);
-function holdScrollKeys(e) {
-  if (!SCROLL_KEYS.has(e.key) || moreMenu.contains(e.target)) return;
-  e.preventDefault();
-}
-function pinPage(on) {
-  const opts = { passive: false, capture: true };
-  const fn = on ? "addEventListener" : "removeEventListener";
-  document[fn]("wheel", holdScroll, opts);
-  document[fn]("touchmove", holdScroll, opts);
-  document[fn]("keydown", holdScrollKeys, true);
-  document.documentElement.toggleAttribute("data-menu-open", on);
-}
-function openMoreMenu(focusLast) {
-  if (!moreMenu || !moreMenu.hidden) return;
-  closeOptions(false);
-  syncMoreMenu();
-  moreMenu.style.maxHeight = "";
-  moreMenu.hidden = false;
-  moreBtn.setAttribute("aria-expanded", "true");
-  pinPage(true);
-  fitMoreMenu();
-  const items = moreItems();
-  const target = focusLast ? items[items.length - 1] : items[0];
-  if (target) target.focus({ preventScroll: true });
-}
-/* Where the menu drops down from the bar, it ends above the bottom of
-   the window and scrolls within itself, since the page is held still
-   while it is open. On a phone it rises from the bottom, and its CSS
-   keeps it under the header. */
-function fitMoreMenu() {
-  if (getComputedStyle(moreMenu).position !== "absolute") return;
-  const top = moreMenu.getBoundingClientRect().top;
-  moreMenu.style.maxHeight = Math.max(160, Math.floor(window.innerHeight - top - 12)) + "px";
-}
-function closeMoreMenu(returnFocus) {
-  if (!moreMenu || moreMenu.hidden) return;
-  moreMenu.hidden = true;
-  moreBtn.setAttribute("aria-expanded", "false");
-  pinPage(false);
-  if (returnFocus) moreBtn.focus({ preventScroll: true });
-  if (quickReboot) { quickReboot = false; rebootForQuick(); }
-}
-/* The labels that depend on the moment: Pause or Resume, and tape.
-   (Full screen was here until 1 November 2026; the owner removed it:
-   the browser's own, F11, works on every page.) */
-function syncMoreMenu() {
-  if (engine) paintPauseButton(engine);
-  syncLongTextItems();
-  syncQuoteSteps();
-  syncTapeControls();
-}
-if (moreBtn && moreMenu) {
-  moreBtn.addEventListener("click", () => { if (moreMenu.hidden) openMoreMenu(false); else closeMoreMenu(false); });
-  moreBtn.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openMoreMenu(e.key === "ArrowUp"); }
-  });
-  moreMenu.addEventListener("keydown", (e) => {
-    const items = moreItems();
-    const i = items.indexOf(document.activeElement);
-    let j = null;
-    if (e.key === "ArrowDown") j = (i + 1) % items.length;
-    else if (e.key === "ArrowUp") j = (i - 1 + items.length) % items.length;
-    else if (e.key === "Home") j = 0;
-    else if (e.key === "End") j = items.length - 1;
-    else if (e.key === "Escape") {
-      e.preventDefault(); e.stopPropagation();
-      closeMoreMenu(true);
-      return;
-    }
-    else if (e.key === "Tab") { closeMoreMenu(false); return; }
-    if (j == null) return;
-    e.preventDefault();
-    items[j].focus({ preventScroll: true });
-    // The menu scrolls within itself on a short screen.
-    try { items[j].scrollIntoView({ block: "nearest" }); } catch {}
-  });
-  // A choice closes the menu. Auto-advance and Pause say what they did
-  // in the menu's own labels, so the menu closes after them too.
-  moreMenu.addEventListener("click", (e) => {
-    if (e.target.closest(".more-menu__item")) setTimeout(() => closeMoreMenu(false), 0);
-  });
-  document.addEventListener("click", (e) => {
-    if (moreMenu.hidden) return;
-    if (e.target.closest("#tt-more-menu, #tt-more")) return;
-    closeMoreMenu(false);
-  });
-}
 
 /* ── A setting changed from outside this file ─────────────────────
    The command line in Search (below) has saved the choice, as Settings
@@ -7213,7 +7136,7 @@ window.ttCommandHooks = {
 
 /* ── Tape (decision 16) ─────────────────────────────────────────────
    A way of showing any test but a ranked run: one line of words that
-   slides past a still cursor. In More, on a phone too; remembered
+   slides past a still cursor. In Options, and in the phone sheet; remembered
    in the profile (tapeOn, near the top of this file). Turning it on or off keeps the
    words when the run has not begun, and draws them the other way. */
 function syncTapeControls() {
@@ -7245,7 +7168,7 @@ document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape
    The level a test is judged at (engine/test-rules.js: standard,
    assisted, strict, expert or master), one press from the test: a quiet
    button in the bar that names the level, the same button in the phone
-   sheet, and "Test rules" in More. Each opens one dialog (shell/
+   sheet, which a lesson or a book has too (release 80). Each opens one dialog (shell/
    test-rules.njk) that offers the five levels as one choice (plans/
    quiet.md, S7). Choosing one writes the rules behind it into the very
    profile fields Settings writes; the rules themselves live in
@@ -7253,7 +7176,6 @@ document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape
    takes effect when the dialog closes: the test starts again, with the
    same words if it had not begun. */
 const rulesBtn = document.getElementById("tt-rules");
-const rulesItem = document.getElementById("tt-rules-item");
 const rulesDialog = document.getElementById("tt-rules-dialog");
 const rulesForm = document.getElementById("tt-rules-form");
 let rulesOpener = null;
@@ -7288,7 +7210,7 @@ function syncRulesButton() {
     rulesBtn.dataset.rule = word;
   }
   /* A ranked run uses the default settings whatever these say. */
-  if (rulesItem) rulesItem.hidden = !!(ranked || rankedParam);
+  if (rulesBtn) rulesBtn.hidden = !!(ranked || rankedParam);
 }
 /* The dialog from the profile: the level a test is typed at is the one
    chosen. Where the run on the page is practice that Expert and Master
@@ -7332,7 +7254,6 @@ function saveLevel(el) {
 }
 async function openRules(opener, viaKeyboard = false) {
   if (!rulesDialog || rulesDialog.open || ranked || rankedParam) return;
-  closeMoreMenu(false);
   /* From the phone sheet: the sheet closes first, and focus comes back
      to the button that opens it. */
   if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
@@ -7382,15 +7303,13 @@ if (rulesDialog && rulesForm) {
     else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
   });
 }
-rulesItem && rulesItem.addEventListener("click", (e) => openRules(moreBtn, e.detail === 0));
 
 /* ── Modifiers (pages/practice-mods.js) ─────────────────────────────
    The dialog, opened from the wand after the rules (and the phone
-   sheet) and from More. Its switches save at once (util/mods-pref.js);
+   sheet). Its switches save at once (util/mods-pref.js);
    when it closes after a change, the address follows and the test
    starts again: with the same words when only the view or the layout
    changed and the run had not begun, with new words otherwise. */
-const modsItem = document.getElementById("tt-mods-item");
 const modsUi = mountModsDialog({
   dialog: document.getElementById("tt-mods-dialog"),
   form: document.getElementById("tt-mods-form"),
@@ -7414,11 +7333,9 @@ const modsUi = mountModsDialog({
 });
 async function openMods(opener, viaKeyboard = false) {
   if (ranked || rankedParam) return;
-  closeMoreMenu(false);
   if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
   modsUi.open(opener, viaKeyboard);
 }
-modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail === 0));
 
 async function boot() {
   flushStarted();
@@ -7558,23 +7475,14 @@ function paintPauseButton(eng) {
   if (!eng) return;
   /* For "/" (shortcuts.js): a paused run lets it open search. */
   setPaused(!!eng._userPaused);
-  /* The phone header's copy (shown only while a run is going): its
-     icon and its name say the same. */
-  const bar = document.getElementById("tt-bar-pause");
-  if (bar) {
+  /* The phone header's Pause and the run line's (release 80), each
+     shown only while a run is going: the icon and the name say the
+     same. A ranked run never pauses. */
+  for (const bar of document.querySelectorAll("[data-tt-pause]")) {
     bar.dataset.paused = eng._userPaused ? "true" : "false";
     bar.setAttribute("aria-label", eng._userPaused ? "Resume the test" : "Pause the test");
     bar.hidden = !!ranked;
   }
-  const btn = document.getElementById("tt-pause");
-  if (!btn) return;
-  btn.dataset.paused = eng._userPaused ? "true" : "false";
-  const label = btn.querySelector(".more-menu__label");
-  if (label) label.textContent = eng._userPaused ? "Resume" : "Pause";
-  /* Pause means something only once a run is going; a ranked run never
-     pauses. */
-  const can = !ranked && stage.dataset.state === "running";
-  if (can) btn.removeAttribute("aria-disabled"); else btn.setAttribute("aria-disabled", "true");
 }
 
 window.ttFinish = () => {
@@ -7628,7 +7536,7 @@ bindModeBar();
    given platform: click (desktop + most mobile), touchend (iOS
    sometimes prefers it), pointerup (Android Chrome edge cases). */
 (function wireStopButtons() {
-  document.querySelectorAll("#tt-stop, [data-tt-stop]").forEach(wireStopButton);
+  document.querySelectorAll("[data-tt-stop]").forEach(wireStopButton);
   /* The bar's Pause, on a computer: a press keeps the typing input's
      focus, as End test does, so the next key typed resumes the run. */
   const pause = document.getElementById("tt-bar-pause");
@@ -7696,12 +7604,10 @@ window.ttRandomMode = () => {
    Pause pauses it: every key typed so far is kept, the clock stops, and
    the first key typed after the dialog closes carries on, as after
    Pause. It is never ended. A ranked run cannot pause (the server
-   refuses a paused run), so it is left as it is. More's menu closes
-   first: it holds the page still, which would hold the dialog still. */
+   refuses a paused run), so it is left as it is. */
 let panelProfile = "";
 const profileNow = () => { try { const p = getActive() || profile; return JSON.stringify([p.settings, p.preferences]); } catch { return ""; } };
 window.addEventListener("gt:panel-open", () => {
-  if (moreMenu && !moreMenu.hidden) closeMoreMenu(false);
   panelProfile = profileNow();
   /* Spoken words stops while a panel is open, run or no run. */
   if (speaker) speaker.stop();
@@ -8018,7 +7924,7 @@ document.addEventListener("keydown", (e) => {
   if (!engine) return;
   /* Reading (above): no run to end. */
   if (stage.dataset.reading === "true") return;
-  /* An Escape inside a dialog or a menu (the phone sheet, More) closes
+  /* An Escape inside a dialog or a menu (the phone sheet) closes
      that, and nothing else. */
   if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;
   const st = stage.dataset.state;

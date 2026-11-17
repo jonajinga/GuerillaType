@@ -20,10 +20,11 @@
    - The bottom bar and every rule for stepping aside (section 7). Its
      tabs are plain links to the section pages (decisions 5 and 6), so
      no tab opens a sheet.
-   - The header while a test runs: it stays (the owner's request of 1
-     November 2026; it used to fade or scroll away, and the page moved);
-     a mouse move marks it awake, which brings a computer's test bar
-     back. body[data-running] is the one mark of a run in progress
+   - The header while a test runs: from 768 px it fades with the test
+     bar, by opacity alone, so nothing moves (release 80, H.3;
+     components/test-bar.css); a mouse move marks it awake, which brings
+     both back. On a phone it stays, holding the test's controls.
+     body[data-running] is the one mark of a run in progress
      (util/run-state.js). */
 
 import { sectionOf, pageKey } from "./nav-current.js";
@@ -514,11 +515,11 @@ if (bar) {
  * The header while a test runs                                       *
  * ---------------------------------------------------------------- */
 /* The header stays where it is, at every width (the owner's request of
-   1 November 2026): it used to fade on a computer and scroll away on a
-   phone as a run began, and the page moved with it. On a computer the
-   test bar, which is in the page, still steps aside while a run goes;
-   a mouse move marks the header awake, which brings the bar back until
-   the next key (test-bar.css). */
+   1 November 2026): it used to scroll away on a phone as a run began,
+   and the page moved with it. From 768 px it fades with the test bar
+   while a run goes (release 80, H.3 and H.4), by opacity alone, so
+   nothing moves; a mouse move marks it awake, which brings both back
+   until the next key, as does focus inside either (test-bar.css). */
 if (header) {
   doc.addEventListener("mousemove", () => {
     if (body.hasAttribute("data-running") && !header.hasAttribute("data-awake")) header.setAttribute("data-awake", "");

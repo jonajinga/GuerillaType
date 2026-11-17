@@ -189,7 +189,28 @@
         var dlen = (fromUrl ? q.get("dialogue") : saved.dl) || "medium";
         if (!/^(short|medium|long|any)$/.test(dlen)) dlen = "medium";
         window.__ttSetup = { mode: mode, duration: dur, words: wds, quote: qlen, dialogue: dlen, lang: q.get("lang") || saved.l || "en-1k", fromUrl: fromUrl };
-        if (!shown) { bar.setAttribute("data-plain", "false"); return; }
+        /* The mode label, whole, and under 360 px its short form when
+           the whole does not fit (release 80, H.6): the length without
+           the mode's name, never an ellipsis. practice-boot.js calls
+           this too each time it writes the label. */
+        var sumText = d.getElementById("tt-mode-summary-text");
+        var fit = window.ttFitSummary = function () {
+          var t = sumText;
+          if (!t) return;
+          var full = t.getAttribute("data-full") || t.textContent, short = t.getAttribute("data-short") || full;
+          if (t.textContent !== full) t.textContent = full;
+          if (short !== full && window.innerWidth < 360 && t.scrollWidth > t.clientWidth + 1) t.textContent = short;
+        };
+        var setLabel = function (full, short) {
+          sumText.setAttribute("data-full", full);
+          sumText.setAttribute("data-short", short);
+          fit();
+        };
+        window.addEventListener("resize", fit);
+        try { document.fonts.ready.then(fit); } catch (e4) {}
+        /* A test with no modes to choose: Options alone, in the bar and
+           behind the sliders on a phone (release 80, H.2). */
+        if (!shown) { bar.setAttribute("data-plain", "false"); mb.setAttribute("data-mode", ""); setLabel("Options", "Options"); return; }
         /* A plain test, as practice-boot.js (syncModeBar) will say: on a
            phone the way back is then its arrow alone, from the first
            paint, so the mode button beside it does not move when the
@@ -214,7 +235,8 @@
         pick("data-quote", qlen);
         pick("data-dialogue", dlen);
         var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), dialogue: "Dialogue · " + (q.get("did") ? "chosen" : dlen), zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
-        d.getElementById("tt-mode-summary-text").textContent = label;
+        var short = { time: dur + " s", words: wds + " words", quote: "Quote", dialogue: "Dialogue", zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
+        setLabel(label, short);
         /* The word list Options names (practice-boot.js keeps it in
            tt:first-test, l), so the button is its true width from the
            first paint. A list of your own is not in the markup yet, and
@@ -342,9 +364,25 @@
       {# Out-of-focus warning (Settings, off by default): filled while a
          run is going and the text has lost the keyboard. #}
       <p id="tt-focus-lost" class="tt-focus-lost" role="status"></p>
-      {# A phone has no Esc key, and while a run is going the bar has
-         scrolled away with the header. #}
-      <button type="button" class="tt-live-end" data-tt-stop aria-label="End the test and see your results">{% inlineSvg "square" %}</button>
+      {# The run's own controls (release 80, H.2, H.3 and H.5): from
+         768 px, while a run is going, the header and the test bar fade
+         and this line stays, the one quiet line above the text: the
+         timer or the words left, then Restart, Pause, End test and
+         sound, in the muted grey. Their room is kept before and after a
+         run, unseen, so nothing moves when they show. On a phone the
+         header holds them, and only End test is here, for Hide UI,
+         which takes the header's away (a phone has no Esc key).
+         practice-boot.js keeps Pause's name and icon; sound is the
+         bar's pair, the Sound switch or the background sound's button,
+         whichever html[data-bg-sound] says. A press keeps the text's
+         keyboard (practice-boot.js), so the next key goes on typing. #}
+      <span class="tt-live-acts" role="group" aria-label="This run">
+        <button type="button" class="test-bar__btn tt-live-btn" id="tt-live-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="Restart">{% inlineSvg "rotate-ccw" %}</button>
+        <button type="button" class="test-bar__btn tt-live-btn" id="tt-live-pause" data-tt-pause onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="Pause"><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button>
+        <button type="button" class="tt-live-end" id="tt-live-end" data-tt-stop aria-label="End the test and see your results" aria-keyshortcuts="Escape" data-tip="End test">{% inlineSvg "square" %}</button>
+        <button type="button" class="test-bar__btn test-bar__bg tt-live-btn" id="tt-live-bg" data-bg-control aria-label="Background sound" aria-pressed="false" data-tip="Background sound"><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
+        <button type="button" class="test-bar__btn test-bar__sound tt-live-btn" id="tt-live-sound" data-sound-switch aria-label="Sound" aria-pressed="false" data-tip="Sound"><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
+      </span>
     </div>
     {# Said and shown after Tab arms a restart; filled and emptied by the
        engine (typing-engine.js), so it is text a screen reader reads,

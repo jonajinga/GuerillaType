@@ -235,7 +235,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
      refuses. The banner says what kind of run this is, so nobody
      mistakes it for their usual settings. */
   function started() {
-    for (const id of ["tt-pause", "tt-wordlist-pick", "tt-punct", "tt-nums", "tt-autoadvance"]) {
+    for (const id of ["tt-bar-pause", "tt-live-pause", "tt-wordlist-pick", "tt-punct", "tt-nums", "tt-autoadvance"]) {
       const el = document.getElementById(id);
       if (el) el.hidden = true;
     }

@@ -41,10 +41,11 @@
         button opens the phone menu, says it is expanded while it is
         open, and gets focus back on close.
      F. The header while typing (the owner's request of 1 November
-        2026: always shown, so nothing moves as a run begins). At
-        1440x900 it stays at full strength through the first keys, and
-        the test bar, which is in the page, still steps aside and comes
-        back on a mouse move. On a 390x844 phone the test bar is in the
+        2026: it never moves as a run begins; and of 17 November 2026,
+        release 80, H.3: from 768 px it fades with the test bar). At
+        1440x900 it and the test bar, which is in the page, fade by
+        opacity alone at the first key and come back together on a
+        mouse move and when the run ends, and the text never moves. On a 390x844 phone the test bar is in the
         header's row; tapping the text and typing moves neither the
         header nor the text, and the bar stays in view.
      G. The run mark is shared: a game sets body[data-running] while it
@@ -414,20 +415,18 @@ console.log("\nF. the header while typing");
   chk(await op() === 1, "before a run the header is fully there");
   const top0 = await p.evaluate(() => Math.round(document.getElementById("tt-stage").getBoundingClientRect().top));
   await p.keyboard.type("the", { delay: 60 });
-  await p.waitForTimeout(300);
-  chk(await op() === 1, "on the first key it stays at full strength", await op());
   chk(await p.evaluate(() => !document.querySelector(".site-header #tt-bar")), "on a computer the test bar is in the page, not the header");
   // The fade takes a moment, longer on a busy machine: wait for it to end.
-  await p.waitForFunction(() => Number(getComputedStyle(document.getElementById("tt-bar")).opacity) <= 0.1, null, { timeout: 1500 }).catch(() => {});
-  chk(await barOp() <= 0.1, "and the bar steps aside while the run goes", await barOp());
+  await p.waitForFunction(() => Number(getComputedStyle(document.getElementById("tt-bar")).opacity) <= 0.1 && Number(getComputedStyle(document.getElementById("site-header")).opacity) <= 0.1, null, { timeout: 1500 }).catch(() => {});
+  chk(await op() <= 0.1 && await barOp() <= 0.1, "from the first key the header and the bar fade while the run goes", `${await op()} ${await barOp()}`);
   await p.mouse.move(300, 300);
   await p.mouse.move(340, 320);
   await p.waitForTimeout(300);
-  chk(await barOp() === 1, "a mouse move brings the bar back", await barOp());
+  chk(await op() === 1 && await barOp() === 1, "a mouse move brings both back", `${await op()} ${await barOp()}`);
   await p.keyboard.type(" a", { delay: 60 });
   await p.waitForTimeout(300);
   const top1 = await p.evaluate(() => Math.round(document.getElementById("tt-stage").getBoundingClientRect().top));
-  chk(await op() === 1 && top1 === top0, "the header stays and the text has not moved", `${await op()} ${top0} -> ${top1}`);
+  chk(top1 === top0, "the text has not moved", `${top0} -> ${top1}`);
   await p.focus("#tt-input");
   await p.keyboard.press("Escape");
   await p.waitForTimeout(500);

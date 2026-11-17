@@ -13,8 +13,8 @@
         phone the same icon button, before the Menu button (plans/
         quiet.md, decision 5), except on the typing test's page, where
         the test's controls take the header's row: there Search is in
-        the Menu, whose row sits on a fill with no border, and in the
-        test's More menu (the owner's request of 1 November 2026).
+        the Menu, whose row sits on a fill with no border (the test's
+        More menu held it too until release 80).
      B. Fast to open and type into. Ctrl+K opens the dialog with focus
         already in the field, so the keys typed straight after it land
         there. "/" opens it on every page whenever no run is going:
@@ -140,18 +140,18 @@ console.log("\nA. the header's Search");
       await q.waitForTimeout(200);
       const row = await q.evaluate(() => { const b = document.querySelector("[data-menu-search]"); const cs = getComputedStyle(b); return { border: cs.borderTopWidth, fill: getComputedStyle(b.closest(".glist__rows")).backgroundColor, h: Math.round(b.getBoundingClientRect().height) }; });
       chk(row.border === "0px" && row.fill !== "rgba(0, 0, 0, 0)" && row.h >= 48, "the phone menu's Search row sits on a fill, with no border", JSON.stringify(row));
-      // The test's More menu holds Search too, on a phone and a computer.
+      // On the test's page Search is in the Menu (release 80: no More).
       await q.goto(B + "/practice/", { waitUntil: "load" });
       // The menu opens once the page's script is running.
       await q.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
       const onTest = await q.evaluate(() => ({ search: document.getElementById("header-search").getClientRects().length, menu: document.getElementById("header-menu").getClientRects().length, bar: !!document.querySelector(".site-header #tt-bar") }));
       chk(onTest.search === 0 && onTest.menu > 0 && onTest.bar, "on the typing test's page the header's row holds the test's controls and Menu, and no Search", JSON.stringify(onTest));
-      await q.tap("#tt-more");
-      await q.waitForSelector("#tt-more-menu:not([hidden])", { timeout: 5000 });
-      await q.tap("#tt-search");
+      await q.tap("#header-menu");
+      await q.waitForTimeout(250);
+      await q.tap("[data-menu-search]");
       await q.waitForTimeout(300);
       const fromMore = await q.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement.className }));
-      chk(fromMore.open && /site-search__input/.test(fromMore.focus), "Search in the test's More menu opens it, with focus in the field", JSON.stringify(fromMore));
+      chk(fromMore.open && /site-search__input/.test(fromMore.focus), "on the test's page, Search in the Menu opens it, with focus in the field", JSON.stringify(fromMore));
     }
     await c.close();
   }
@@ -226,7 +226,7 @@ console.log("\nB. fast to open and type into");
   await p.waitForTimeout(150);
   chk(await isOpen(p), "Ctrl+K opens it there");
   await p.keyboard.press("Escape");
-  await p.evaluate(() => window.ttFinish ? window.ttFinish() : document.getElementById("tt-stop")?.click());
+  await p.evaluate(() => window.ttFinish ? window.ttFinish() : document.querySelector("[data-tt-stop]")?.click());
   await p.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "done", null, { timeout: 8000 }).catch(() => {});
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);

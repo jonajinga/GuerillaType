@@ -1,16 +1,16 @@
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote or dialogue, and after a thin line zen, adaptive and letters, which are practice and set no test best), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), and the modifiers.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote or dialogue, and after a thin line zen, adaptive and letters, which are practice and set no test best), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
 
-Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sit Restart and More.
+Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sit Restart (on a phone, once you start typing) and the sound button, which turns every sound on or off, or plays and pauses the background sound while one is chosen.
 
-**More** holds what belongs to a run: pause, end test, auto-advance, and tape. Under them, **Settings** opens Settings over the test, at While you type, and leaves the test as it was; then come search on a phone, this guide, and feedback. In a lesson, a drill, a book or a text of your own, which have no Options, More also holds test rules and modifiers.
+**Settings** is in You's menu, or the Menu on a phone, and opens over the test, leaving it as it was. Search is beside You (in the Menu on a phone), and this guide and Contact are at the foot of every page and in the phone's Menu.{% if site.accounts.enabled %} **Suggest to a friend** is on the results card, in its More, beside Share.{% endif %}
 
 The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in Options to keep that choice. Your last mode and length are kept for your next visit.
 
-While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back, with **Pause** and **End test** in place of the mode choices, beside Restart.
+While you type on a computer, the site's header and the bar fade, and nothing on the page moves. One quiet line stays above the text: the time or the words left, then **Restart**, **Pause**, **End test** and the sound button. Move the mouse, press Tab to reach them, or end the run, and the header and the bar come back.
 
-Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
+Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Options, Restart and the sound button.
 
 ### Tests and practice
 
@@ -102,7 +102,7 @@ Once every letter is unlocked, training goes on through four stages: **Capitals*
 
 ### Tape
 
-A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is in More (and in the phone's sheet, under Display), and it is remembered.
+A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is a switch in Options (and in the phone's sheet), and it is remembered.
 
 It works for every test but a ranked run: a timed or word test, zen, adaptive or letter practice, a quote, a passage of dialogue, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
 

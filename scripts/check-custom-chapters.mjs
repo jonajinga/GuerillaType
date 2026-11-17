@@ -63,6 +63,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { openOptions } from "./lib/test-bar.mjs";
 
 const TASK = "custom-chapters";
 const PORT = Number(process.env.PORT)
@@ -256,12 +257,17 @@ page.on("pageerror", (e) => pageErrors.push(String(e).slice(0, 200)));
    Playwright stack trace tells a verifier nothing about how far it
    got. Every wait that the rest of the run depends on goes through
    here: it records a FAIL, prints the counts so far, and stops. */
-/* Auto-advance is an item in the More menu above the text (plans/app.md,
-   4b): open the menu, then press it. */
+/* Auto-advance is a switch in the test's Options (release 80, H.2;
+   the More menu above the text held it before): open Options, press
+   it, and close Options again. */
 async function pressAuto() {
-  if (await page.$eval("#tt-more-menu", (m) => m.hidden).catch(() => true)) await page.click("#tt-more");
+  await openOptions(page);
   await page.click("#tt-autoadvance");
   await page.waitForTimeout(50);
+  await page.evaluate(() => {
+    const o = document.getElementById("tt-options-panel");
+    if (o && !o.hidden) { o.hidden = true; const b = document.getElementById("tt-options"); if (b) b.setAttribute("aria-expanded", "false"); }
+  });
 }
 const autoOffered = () => page.$eval("#tt-autoadvance", (el) => !el.hidden).catch(() => false);
 async function need(selector, why, timeout = 30000) {

@@ -11,7 +11,9 @@
         checked.
      C. A screen reader hears radio groups (Mode, Seconds, Words, Quote
         length), then Options, a button that shows its panel: two
-        switches (Punctuation, Numbers) and a named word list; each
+        switches (Punctuation, Numbers), a named word list, the rules,
+        the modifiers and three more switches (Auto-advance, Tape, Pin;
+        release 80); each
         radio group is one Tab stop, all before the text; the arrow
         keys move inside a group and choose, and focus stays.
      D. The bar fits a 320 px screen with no sideways scroll, folded into
@@ -23,33 +25,29 @@
         choice, "/" opens on that test, in the first paint.
      G. While a run is going only the timer or the words left show: the
         bar is gone (and comes back when the run ends), speed and
-        accuracy stay hidden unless turned on in Settings.
+        accuracy stay hidden unless turned on in Settings. (The header's
+        fade with it is check-quiet-header's, release 80.)
      H. The on-screen keyboard is a setting, not a button in the bar (the
         owner's request of 1 November 2026): no button, off by default, and
         shown under the text when Settings turns it on.
      I. Ready at once: with every module blocked, the page still shows
         the text and the cursor, no "Loading" and no blur; on a phone no
         "Tap here" bubble.
-     J. More is a menu of what belongs to a run (plans/quiet.md, S3):
-        pause, end the test, auto-advance, tape, one Settings row that
-        opens Settings over the test at While you type, the guide and
-        feedback; no Quick settings, no Test rules or Modifiers (they
-        are in Options) and, on a computer, no Search (it is in the
-        header); every row at least 44 px tall; Escape closes it and
-        returns to its button.
+     J. No More menu (release 80, H.2): what sets up a test is in
+        Options, Auto-advance, Tape and Pin as switches after the rules
+        and the modifiers; no Quick settings; every row at least 44 px
+        tall.
      K. When a run ends the results card takes the text's place, and
         Enter starts the next test.
-     L. Tape is a way of showing a test, not a test (decision 16): More
+     L. Tape is a way of showing a test, not a test (decision 16): Options
         offers it for every test but a ranked run (since 1 November
         2026: a quote, a lesson, a drill, a challenge, a book page and a
         poem too, their paragraphs on the one line); one click draws the same words on one line; it is
         remembered and in the first paint before any module loads; a run
-        on tape is recorded as the test it is; on a phone it is in More
-        too; and an old ?mode=tape or ?mode=tape-zen link still opens a
+        on tape is recorded as the test it is; on a phone it is in the
+        sheet; and an old ?mode=tape or ?mode=tape-zen link still opens a
         timed test or zen on tape.
-     M. While More is open the page holds still (the owner's request of
-        1 November 2026): a wheel and a touch drag do not scroll it, and
-        once More closes the page scrolls again.
+     M. (More, which held the page still while open, went in release 80.)
      N. The address carries the test whole (the owner's decisions of 1
         November 2026): the word list and the extras, on or off, never
         the rules. An address opens that test and stores nothing; a
@@ -61,21 +59,24 @@
         write the profile as Settings does, a change starts the test
         again (the same words if it had not begun) and the row follows;
         the arrow keys move inside a group and Escape closes, back on
-        Options. A lesson has no Options, so there More holds Test
-        rules. Zen, adaptive and letters sit after a thin line. On a
+        Options. A lesson has no modes, so there the bar holds Options
+        alone, with Test rules in it (release 80). Zen, adaptive and
+        letters sit after a thin line. On a
         phone the sheet holds the row, and it opens the same dialog.
      P. The bar is one line at 1024 px, every control in it at least
         44 px tall and wide, and the sheet fits 320 px.
-     Q. Pause, End test and Restart in the bar on a computer while a run
-        goes (the owner's request of 8 November 2026), at 768, 800, 900,
-        1023, 1024, 1280 and 1440 px, on a timed test, a book page and a
-        lesson, with the mode bar shown and hidden: before a run there is
-        no Pause or End test; while it goes they take the mode controls'
-        place, named, with tips that are their names, beside Restart,
-        inside the bar and over nothing; nothing in the bar, nor the
-        text, moves as the run starts; Pause pauses and says Resume, a
-        key goes on, End test shows the card, and the mode controls are
-        back.
+     Q. Restart, Pause, End test and sound in the run's own line above
+        the text on a computer while a run goes (release 80, H.2, H.3 and
+        H.5; before it, the owner's request of 8 November 2026 put Pause
+        and End test in the bar), at 768, 800, 900, 1023, 1024, 1280 and
+        1440 px, on a timed test, a book page and a lesson, with the mode
+        bar shown and hidden: before a run the line holds none of them
+        and the bar has Restart; while it goes they show at the line's
+        right, in order, named, with tips that are their names, over
+        nothing, and the bar holds none of them even when a mouse move
+        brings it back; nothing in the bar, the line or the text moves as
+        the run starts; Pause pauses and says Resume, a key goes on, End
+        test shows the card, and the mode controls are back.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
@@ -233,7 +234,7 @@ for (const path of ["/", "/practice/"]) {
   {
     await p.click("#tt-options");
     const open = await p.evaluate(() => { const panel = document.getElementById("tt-options-panel"); const rows = [...panel.querySelectorAll(".glist__row")].filter((r) => r.offsetParent); return { shown: !panel.hidden, expanded: document.getElementById("tt-options").getAttribute("aria-expanded"), rows: rows.map((r) => r.querySelector(".glist__label").textContent.trim()), minH: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), right: panel.getBoundingClientRect().right, vw: innerWidth }; });
-    chk(open.shown && open.expanded === "true" && open.rows.join(", ") === "Punctuation, Numbers, Word list, Rules, Modifiers" && open.minH >= 44 && open.right <= open.vw, "C. a press opens it: punctuation, numbers, the word list, the rules and the modifiers, each row 44 px or more", JSON.stringify(open));
+    chk(open.shown && open.expanded === "true" && open.rows.join(", ") === "Punctuation, Numbers, Word list, Rules, Modifiers, Auto-advance, Tape, Pin" && open.minH >= 44 && open.right <= open.vw, "C. a press opens it: punctuation, numbers, the word list, the rules, the modifiers, then Auto-advance, Tape and Pin (release 80), each row 44 px or more", JSON.stringify(open));
     await p.keyboard.press("Escape");
     const shut = await p.evaluate(() => ({ hidden: document.getElementById("tt-options-panel").hidden, focus: document.activeElement && document.activeElement.id }));
     chk(shut.hidden && shut.focus === "tt-options", "C. Escape closes it, back on the button", JSON.stringify(shut));
@@ -405,35 +406,23 @@ for (const path of ["/", "/practice/"]) {
     await p.keyboard.press("Escape");
   }
 
-  // J. More.
-  await p.click("#tt-more");
+  // J. No More menu (release 80, H.2): what sets up a test is in
+  //    Options, as switches.
+  await openOptions(p);
   const menu = await p.evaluate(() => {
-    const m = document.getElementById("tt-more-menu");
+    const panel = document.getElementById("tt-options-panel");
+    const rows = [...panel.querySelectorAll('[data-group="setup"] .glist__row')].filter((i) => i.getClientRects().length);
     return {
-      open: !m.hidden, role: m.getAttribute("role"), expanded: document.getElementById("tt-more").getAttribute("aria-expanded"),
-      items: [...m.querySelectorAll(".more-menu__item")].filter((i) => !i.hidden).map((i) => `${i.getAttribute("role")}:${i.querySelector(".more-menu__label").textContent.trim()}`),
-      shown: [...m.querySelectorAll(".more-menu__item")].filter((i) => i.getClientRects().length).map((i) => `${i.getAttribute("role")}:${i.querySelector(".more-menu__label").textContent.trim()}`),
-      minH: Math.min(...[...m.querySelectorAll(".more-menu__item")].filter((i) => i.getClientRects().length).map((i) => i.getBoundingClientRect().height)),
-      settings: (m.querySelector("#tt-settings") || { getAttribute: () => null }).getAttribute("href"),
-      quick: !!m.querySelector("#tt-qs, .qs-item"),
-      focus: document.activeElement.closest("#tt-more-menu") ? document.activeElement.textContent.trim() : null,
+      more: !!document.getElementById("tt-more") || !!document.getElementById("tt-more-menu"),
+      shown: rows.map((i) => `${i.getAttribute("role")}:${i.querySelector(".glist__label").textContent.trim()}`),
+      minH: Math.min(...rows.map((i) => i.getBoundingClientRect().height)),
+      quick: !!document.querySelector("#tt-qs, .qs-item"),
     };
   });
-  /* What belongs to a run (plans/quiet.md, S3), with the guide in the
-     place of the "How it works" window (plans/parity.md, section 11,
-     item 4). Quick settings went on 13 November 2026. Pin, a check
-     item, since release 43 (plans/boards.md, Q4). */
-  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitemcheckbox:Tape", "menuitemcheckbox:Pin", "menuitem:Settings", "menuitem:Guide", "menuitem:Send feedback"];
-  chk(menu.open && menu.role === "menu" && menu.expanded === "true", "J. More opens a menu", JSON.stringify(menu));
-  chk(JSON.stringify(menu.shown) === JSON.stringify(want), "J. holding pause, end test, auto-advance, tape, Pin, Settings, the guide and feedback, and nothing else", menu.shown.join(", "));
-  chk(menu.settings === "/settings/#while-you-type", "J. Settings is one row, a link to Settings at While you type", menu.settings);
+  chk(!menu.more, "J. the test bar has no More menu", JSON.stringify(menu));
+  chk(JSON.stringify(menu.shown) === JSON.stringify(["switch:Auto-advance", "switch:Tape", "switch:Pin"]), "J. Options holds Auto-advance, Tape and Pin, each a switch", menu.shown.join(", "));
   chk(!menu.quick && menu.minH >= 44, "J. no Quick settings, and every row is 44 px or more", JSON.stringify({ quick: menu.quick, minH: menu.minH }));
-  chk(!menu.items.some((i) => /how it works/i.test(i)), "J. and no How it works: the help window is gone", menu.items.join(", "));
-  chk(!menu.items.some((i) => /full screen/i.test(i)), "J. and no Full screen: the browser's own (F11) works on every page (the owner, 1 November 2026)", menu.items.join(", "));
-  chk(!!menu.focus, "J. focus moves into it", menu.focus);
-  await p.keyboard.press("ArrowDown");
   await p.keyboard.press("Escape");
-  chk(await p.evaluate(() => document.getElementById("tt-more-menu").hidden && document.activeElement.id === "tt-more"), "J. Escape closes it and returns to the button");
 
   // K. The results take the text's place; Enter starts the next test.
   await p.goto(B + path + "?mode=words&words=10", { waitUntil: "load" });
@@ -552,18 +541,18 @@ for (const path of ["/", "/practice/"]) {
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
   const words0 = await surfaceText(p);
-  await p.click("#tt-more");
+  await openOptions(p);
   const item = await p.evaluate(() => {
     const i = document.getElementById("tt-tape");
-    return { shown: !i.hidden, role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), label: i.querySelector(".more-menu__label").textContent.trim() };
+    return { shown: !i.hidden && !!i.closest("#tt-options-panel"), role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), label: i.querySelector(".glist__label").textContent.trim() };
   });
-  chk(item.shown && item.role === "menuitemcheckbox" && item.checked === "false" && item.label === "Tape", "L. More offers Tape, a checkbox, off, for a timed test", JSON.stringify(item));
+  chk(item.shown && item.role === "switch" && item.checked === "false" && item.label === "Tape", "L. Options offers Tape, a switch, off, for a timed test", JSON.stringify(item));
   await p.click("#tt-tape");
   await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
   const on = await tapeState();
   chk(on.tape && on.oneLine && on.mode === "time", "L. one click draws the test on one line, still a timed test", JSON.stringify(on));
   chk((await surfaceText(p)) === words0, "L. with the same words, since the run had not begun");
-  chk(on.pref === true && on.checked === "true", "L. it is remembered, and More says it is on", JSON.stringify(on));
+  chk(on.pref === true && on.checked === "true", "L. it is remembered, and Options says it is on", JSON.stringify(on));
   await p.route("**/assets/js/**", (r) => r.abort());
   await p.goto(B + "/practice/?mode=words&words=25", { waitUntil: "load" });
   const early = await p.evaluate(() => ({ tape: document.getElementById("tt-text").classList.contains("tt-text--tape"), words: document.querySelectorAll("#tt-text .tt-word").length }));
@@ -586,7 +575,7 @@ for (const path of ["/", "/practice/"]) {
     await ready(p);
     await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
     const s = await tapeState();
-    chk(s.tape === want && s.offered === want && s.oneLine, `L. ${label}: on tape, on one line, and More offers it`, JSON.stringify(s));
+    chk(s.tape === want && s.offered === want && s.oneLine, `L. ${label}: on tape, on one line, and Options offers it`, JSON.stringify(s));
   }
   // A run on tape is the timed test it is.
   await p.goto(B + "/practice/?mode=time&duration=15", { waitUntil: "load" });
@@ -604,7 +593,7 @@ for (const path of ["/", "/practice/"]) {
   // Off again: three lines.
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
-  await p.click("#tt-more");
+  await openOptions(p);
   await p.click("#tt-tape");
   await settled(p, () => !document.getElementById("tt-text").classList.contains("tt-text--tape"));
   const off = await tapeState();
@@ -624,55 +613,19 @@ for (const path of ["/", "/practice/"]) {
   await ctx.close();
 }
 {
-  console.log("\nL. Tape on a phone: in More, not in the sheet");
+  console.log("\nL. Tape on a phone: in the sheet, with the other switches (release 80, H.2)");
   const ctx = await browser.newContext(PHONE);
   const p = await ctx.newPage();
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
   await p.tap("#tt-mode-summary");
   await p.waitForTimeout(300);
-  chk(await p.evaluate(() => !document.querySelector("#tt-mode-sheet #tt-tape-opt") && !/tape/i.test(document.getElementById("tt-mode-sheet").textContent)), "L. the sheet has no copy of tape");
-  await p.keyboard.press("Escape");
-  await p.waitForTimeout(400);
-  await p.tap("#tt-more");
-  await p.waitForTimeout(200);
-  const opt = await p.evaluate(() => { const o = document.getElementById("tt-tape"); return { shown: !!o.offsetParent, checked: o.getAttribute("aria-checked"), h: Math.round(o.getBoundingClientRect().height) }; });
-  chk(opt.shown && opt.checked === "false" && opt.h >= 44, "L. More offers it on a phone, as a large row", JSON.stringify(opt));
+  const opt = await p.evaluate(() => { const o = document.getElementById("tt-tape"); return { inSheet: !!o.closest("#tt-mode-sheet"), shown: !!o.offsetParent, checked: o.getAttribute("aria-checked"), h: Math.round(o.getBoundingClientRect().height) }; });
+  chk(opt.inSheet && opt.shown && opt.checked === "false" && opt.h >= 44, "L. the sheet offers it on a phone, as a large row", JSON.stringify(opt));
   await p.tap("#tt-tape");
   await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
   const after = await p.evaluate(() => ({ checked: document.getElementById("tt-tape").getAttribute("aria-checked"), tape: document.getElementById("tt-text").classList.contains("tt-text--tape") }));
   chk(after.checked === "true" && after.tape, "L. one tap turns it on", JSON.stringify(after));
-  await ctx.close();
-}
-
-{
-  console.log("\nM. More holds the page still while it is open");
-  const ctx = await browser.newContext(PHONE);
-  const p = await ctx.newPage();
-  await p.goto(B + "/practice/?book=pride-and-prejudice", { waitUntil: "load" });
-  await ready(p);
-  await p.evaluate(() => window.scrollTo(0, 200));
-  await p.waitForTimeout(200);
-  const y0 = await p.evaluate(() => Math.round(scrollY));
-  await p.tap("#tt-more");
-  await p.waitForTimeout(200);
-  await p.mouse.wheel(0, 600);
-  await p.waitForTimeout(300);
-  const y1 = await p.evaluate(() => Math.round(scrollY));
-  const cdp = await ctx.newCDPSession(p);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 600 }] });
-  for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 600 - i * 40 }] });
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await p.waitForTimeout(400);
-  const y2 = await p.evaluate(() => Math.round(scrollY));
-  const open = await p.evaluate(() => !document.getElementById("tt-more-menu").hidden);
-  chk(open && y1 === y0 && y2 === y0, "M. with More open, neither a wheel nor a touch drag moves the page", JSON.stringify({ y0, y1, y2, open }));
-  await p.keyboard.press("Escape");
-  await p.waitForTimeout(200);
-  await p.mouse.wheel(0, 300);
-  await p.waitForTimeout(300);
-  const y3 = await p.evaluate(() => Math.round(scrollY));
-  chk(y3 > y0, "M. once More closes, the page scrolls again", `${y0} -> ${y3}`);
   await ctx.close();
 }
 
@@ -804,16 +757,18 @@ for (const path of ["/", "/practice/"]) {
   await p.unroute("**/assets/js/**");
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
-  // More has no Test rules or Modifiers where the bar has Options.
-  await p.click("#tt-more");
-  chk(await p.evaluate(() => ["tt-rules-item", "tt-mods-item"].every((id) => !document.getElementById(id).getClientRects().length)), "O. with Options in the bar, More has no Test rules and no Modifiers");
-  await p.keyboard.press("Escape");
-  // A lesson has no Options: there More holds them.
+  // A lesson has no modes: the bar holds Options alone, with the rules
+  // and the modifiers (release 80, H.2).
   await p.goto(B + "/practice/?lesson=1", { waitUntil: "load" });
   await ready(p);
-  await p.click("#tt-more");
-  await p.click("#tt-rules-item");
-  chk(await p.evaluate(() => document.getElementById("tt-rules-dialog").open && document.getElementById("tt-more-menu").hidden), "O. in a lesson, which has no Options, More's Test rules opens the same dialog, and the menu closes");
+  const alone = await p.evaluate(() => ({
+    mode: document.getElementById("tt-mode-bar").dataset.mode,
+    seen: [...document.querySelectorAll("#tt-mode-bar .mode-bar__opt, #tt-mode-bar .mode-bar__custom")].filter((e) => e.getClientRects().length).map((e) => e.id || e.textContent.trim()),
+  }));
+  chk(alone.mode === "" && JSON.stringify(alone.seen) === JSON.stringify(["tt-options"]), "O. in a lesson the bar holds Options alone", JSON.stringify(alone));
+  await openOptions(p);
+  await p.click("#tt-rules");
+  chk(await p.evaluate(() => document.getElementById("tt-rules-dialog").open && document.getElementById("tt-options-panel").hidden), "O. its Test rules opens the same dialog, and the panel closes");
   await p.click("#tt-rules-close");
   // As Settings: the same fields, the same values.
   await p.goto(B + "/settings/", { waitUntil: "load" });
@@ -871,9 +826,9 @@ for (const path of ["/", "/practice/"]) {
   await c2.close();
 }
 
-/* ── Q: Pause, End test and Restart on a computer, during a run ── */
+/* ── Q: the run's own line on a computer, during a run ── */
 {
-  console.log("\nQ. Pause, End test and Restart in the bar on a computer");
+  console.log("\nQ. Restart, Pause, End test and sound in the run's line on a computer");
   const cases = [];
   for (const w of [768, 800, 900, 1023, 1024, 1280, 1440]) cases.push([w, "/practice/?mode=time&duration=60", "a timed test", false]);
   for (const w of [768, 1024, 1440]) cases.push([w, "/practice/?book=pride-and-prejudice&ch=0&page=0", "a book page", false]);
@@ -891,22 +846,22 @@ for (const path of ["/", "/practice/"]) {
       const shown = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0; };
       const modes = document.getElementById("tt-mode-slot"), sum = document.getElementById("tt-mode-summary");
       const modeSeen = [modes, sum].some((e) => e && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0);
-      const bar = document.getElementById("tt-bar");
-      const others = [...bar.querySelectorAll("a, button, select, input")].filter((e) => !e.closest(".test-bar__runs") && !e.closest("#tt-more-menu") && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0 && !e.closest("[hidden]"));
+      const row = document.querySelector(".tt-live-row");
+      const time = document.querySelector("#tt-live .live-stats__metric--time");
+      const sound = document.documentElement.hasAttribute("data-bg-sound") ? "tt-live-bg" : "tt-live-sound";
+      const ids = ["tt-live-restart", "tt-live-pause", "tt-live-end", sound];
       return {
-        pause: shown("tt-bar-pause"), stop: shown("tt-bar-stop"), restart: shown("tt-restart"), modeSeen,
-        bar: box(bar), text: box(document.getElementById("tt-text")), restartBox: box(document.getElementById("tt-restart")), more: box(document.getElementById("tt-more")),
-        pauseBox: box(document.getElementById("tt-bar-pause")), stopBox: box(document.getElementById("tt-bar-stop")),
-        others: others.map(box).filter(Boolean),
-        names: { pause: document.getElementById("tt-bar-pause").getAttribute("aria-label"), stop: document.getElementById("tt-bar-stop").getAttribute("aria-label"), restart: document.getElementById("tt-restart").getAttribute("aria-label") },
-        tips: { pause: document.getElementById("tt-bar-pause").dataset.tip || "", stop: document.getElementById("tt-bar-stop").dataset.tip || "", restart: document.getElementById("tt-restart").dataset.tip || "" },
-        keys: document.getElementById("tt-bar-stop").getAttribute("aria-keyshortcuts"),
+        acts: ids.map(shown), bar: { pause: shown("tt-bar-pause"), stop: shown("tt-bar-stop"), restart: shown("tt-restart"), sound: shown("tt-sound") || shown("tt-bg-btn") }, modeSeen,
+        boxes: ids.map((id) => box(document.getElementById(id))), row: box(row), time: box(time), text: box(document.getElementById("tt-text")), barBox: box(document.getElementById("tt-bar")),
+        names: ids.map((id) => document.getElementById(id).getAttribute("aria-label")),
+        tips: ids.map((id) => document.getElementById(id).dataset.tip || ""),
+        keys: document.getElementById("tt-live-end").getAttribute("aria-keyshortcuts"),
         sw: document.documentElement.scrollWidth, vw: innerWidth,
       };
     });
     const before = await look();
     const tag = `Q. ${label} at ${w} px`;
-    chk(!before.pause && !before.stop && before.restart && (before.modeSeen || hideBar || /book|lesson/.test(label)), `${tag}: before a run, no Pause or End test`, JSON.stringify({ pause: before.pause, stop: before.stop, modes: before.modeSeen }));
+    chk(before.acts.every((x) => !x) && !before.bar.pause && !before.bar.stop && before.bar.restart && (before.modeSeen || hideBar), `${tag}: before a run, the run's line holds nothing and the bar has Restart`, JSON.stringify({ acts: before.acts, bar: before.bar, modes: before.modeSeen }));
     await p.focus("#tt-input").catch(() => {});
     const t = await surfaceText(p);
     await p.keyboard.type(t.slice(0, 6), { delay: 50 });
@@ -916,34 +871,31 @@ for (const path of ["/", "/practice/"]) {
     const during = await look();
     const same = (a, b) => !!a && !!b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
     const overlap = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-    const runs = [during.pauseBox, during.stopBox].filter(Boolean);
-    const clash = runs.some((r) => during.others.some((o) => overlap(r, o)));
-    const inside = runs.every((r) => r.l >= during.bar.l - 1 && r.r <= during.bar.r + 1 && r.l >= 0 && r.r <= w);
-    const beside = runs.length === 2 && during.stopBox.r <= during.restartBox.l + 1 && during.pauseBox.r <= during.stopBox.l + 1 && Math.abs(during.stopBox.t - during.restartBox.t) <= 6;
-    chk(during.pause && during.stop && during.restart && !during.modeSeen, `${tag}: while it goes, Pause and End test show and the mode controls give way`, JSON.stringify({ pause: during.pause, stop: during.stop, modes: during.modeSeen }));
-    chk(inside && !clash && beside && during.sw <= during.vw, `${tag}: they sit inside the bar, before Restart, over nothing`, JSON.stringify({ runs, restart: during.restartBox, bar: during.bar, clash, sw: during.sw }));
-    chk(same(before.bar, during.bar) && same(before.text, during.text) && same(before.restartBox, during.restartBox) && same(before.more, during.more), `${tag}: nothing moves as the run starts`, JSON.stringify({ b: [before.bar, before.text, before.restartBox], d: [during.bar, during.text, during.restartBox] }));
+    const bx = during.boxes.filter(Boolean);
+    const inRow = bx.length === 4 && bx.every((r) => Math.abs((r.t + r.b) / 2 - (during.row.t + during.row.b) / 2) <= 2 && r.r <= during.text.r + 14 && r.l >= 0 && r.r <= w);
+    const inOrder = bx.length === 4 && bx.every((r, i) => i === 0 || bx[i - 1].r <= r.l + 1);
+    const clash = !!during.time && bx.some((r) => overlap(r, during.time));
+    chk(during.acts.every(Boolean) && !during.bar.pause && !during.bar.stop && !during.bar.restart && !during.bar.sound && !during.modeSeen, `${tag}: while it goes, the run's line holds Restart, Pause, End test and sound, and the bar holds none of them, even with the mouse moved`, JSON.stringify({ acts: during.acts, bar: during.bar, modes: during.modeSeen }));
+    chk(inRow && inOrder && !clash && during.sw <= during.vw, `${tag}: on the line above the text, at its right, over nothing`, JSON.stringify({ boxes: bx, row: during.row, time: during.time, clash, sw: during.sw }));
+    chk(same(before.barBox, during.barBox) && same(before.text, during.text) && same(before.row, during.row), `${tag}: nothing moves as the run starts`, JSON.stringify({ b: [before.barBox, before.text, before.row], d: [during.barBox, during.text, during.row] }));
     if (w === 1280 && label === "a timed test") {
-      chk(during.names.pause === "Pause the test" && during.names.stop === "End the test" && during.names.restart === "Restart the test", "Q. their names say what they do", JSON.stringify(during.names));
-      chk(during.tips.pause === "Pause" && during.tips.stop === "End test" && during.tips.restart === "Restart" && during.keys === "Escape", "Q. their tips are their names, and End test names its key for a screen reader", JSON.stringify(during.tips));
-      await p.click("#tt-bar-pause");
+      chk(JSON.stringify(during.names) === JSON.stringify(["Restart the test", "Pause the test", "End the test and see your results", "Sound"]), "Q. their names say what they do", JSON.stringify(during.names));
+      chk(JSON.stringify(during.tips) === JSON.stringify(["Restart", "Pause", "End test", "Sound"]) && during.keys === "Escape", "Q. their tips are their names, and End test names its key for a screen reader", JSON.stringify(during.tips));
+      await p.click("#tt-live-pause");
       await p.waitForTimeout(250);
-      const paused = await p.evaluate(() => ({ user: !!(window.__tt && window.__tt._userPaused), name: document.getElementById("tt-bar-pause").getAttribute("aria-label"), focus: document.activeElement && document.activeElement.id }));
+      const paused = await p.evaluate(() => ({ user: !!(window.__tt && window.__tt._userPaused), name: document.getElementById("tt-live-pause").getAttribute("aria-label"), focus: document.activeElement && document.activeElement.id }));
       chk(paused.user && paused.name === "Resume the test" && paused.focus === "tt-input", "Q. Pause pauses, says Resume, and the typing keeps its focus", JSON.stringify(paused));
       await p.waitForTimeout(500);
       const pos = await p.evaluate(() => window.__tt.cursor);
       await p.keyboard.type(t.slice(6, 7));
       await p.waitForTimeout(250);
-      const resumed = await p.evaluate(() => ({ user: !!window.__tt._userPaused, cursor: window.__tt.cursor, name: document.getElementById("tt-bar-pause").getAttribute("aria-label") }));
+      const resumed = await p.evaluate(() => ({ user: !!window.__tt._userPaused, cursor: window.__tt.cursor, name: document.getElementById("tt-live-pause").getAttribute("aria-label") }));
       chk(!resumed.user && resumed.cursor === pos + 1 && resumed.name === "Pause the test", "Q. a key typed goes on", JSON.stringify(resumed));
-      await p.mouse.move(w / 2, 200);
-      await p.mouse.move(w / 2 + 10, 215);
-      await p.waitForTimeout(300);
-      await p.click("#tt-bar-stop");
+      await p.click("#tt-live-end");
       await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
       await p.waitForTimeout(300);
       const after = await look();
-      chk(await p.evaluate(() => !document.getElementById("tt-results").hidden) && !after.pause && !after.stop && after.modeSeen, "Q. End test shows the card, and the mode controls are back", JSON.stringify({ pause: after.pause, modes: after.modeSeen }));
+      chk(await p.evaluate(() => !document.getElementById("tt-results").hidden) && after.acts.every((x) => !x) && after.modeSeen, "Q. End test shows the card, the run's line is empty again, and the mode controls are back", JSON.stringify({ acts: after.acts, modes: after.modeSeen }));
     }
     await ctx.close();
   }

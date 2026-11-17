@@ -6,7 +6,9 @@
    in the reader, with a one-press resume; "Start with my first key",
    off at first; no analytics. (Quick settings, which held it in the
    test's More, went on 13 November 2026, plans/quiet.md, S3: it is
-   chosen in Settings, which More opens over the test.)
+   chosen in Settings, which opens over the test. The test's More
+   itself went in release 80, and its button is sound's, beside
+   Restart.)
 
    Without a browser (always):
      A. The list: unique ids; Off first; the six sounds made in the
@@ -36,16 +38,16 @@
         background sound and say sound starts off (the help that was
         Settings' Sound subtitle, moved to the guide by the quiet
         redesign, decision 3); Background sound is a group of its own in
-        Sound, chosen there and nowhere else, and the test's More opens
-        Settings; the privacy page's two lines.
+        Sound, chosen there and nowhere else; the privacy page's two
+        lines.
 
    With a built site (_site; this gate serves it itself, with ranges):
      H. A new visitor: no button, no request under /assets/audio/, no
         AudioContext, on the practice page and in the reader.
-     I. Settings, opened over the test from More: Sound holds the key
+     I. Settings, opened over the test from You's menu: Sound holds the key
         sound and the background sound, each with its own volume;
         choosing Brown noise and Play plays it; the background's gain follows its volume while
-        the key sounds' does not move; the button beside More shows it
+        the key sounds' does not move; the button beside Restart shows it
         playing, with a name; Pause pauses it.
      J. A page reached with no press on the way (an address typed): a
         sound made in the browser waits, with no AudioContext made, and
@@ -286,8 +288,7 @@ console.log("\nG. the copy");
   const bgPart = (/row\.group\("background-sound"\)([\s\S]*?)row\.endgroup\("background-sound"\)/.exec(sound) || [, ""])[1];
   chk(copy.groups["background-sound"] && copy.groups["background-sound"].title === "Background sound" && /pref-bgSound/.test(bgPart) && /pref-bgVolume/.test(bgPart) && /pref-bgFirstKey/.test(bgPart), "Background sound is a group in Sound, with its picker, its volume and its switch");
   const elsewhere = ["src/_includes/partials/practice/typing-shell.njk", "src/read.njk"].filter((f) => /pref-bgSound|bgs:/.test(copyInPlace(pageSource(f))));
-  const more = read("src/_includes/partials/practice/shell/more-menu.njk");
-  chk(!elsewhere.length && /id="tt-settings" href="\/settings\//.test(more), "it is chosen in Settings alone, which the test's More opens", elsewhere.join(", "));
+  chk(!elsewhere.length, "it is chosen in Settings alone", elsewhere.join(", "));
   const privacy = read("src/privacy.md");
   chk(privacy.includes("Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot."), "the privacy page says what the tab keeps");
   chk(privacy.includes("The background sound: which one you choose, or whether you play one at all."), "and that analytics never records the background sound");
@@ -391,13 +392,13 @@ const DECIDED = () => {
 };
 const until = async (p, fn, ms = 8000) => { const t = Date.now(); let s; while (Date.now() - t < ms) { s = await STATE(p); if (fn(s)) return s; await p.waitForTimeout(150); } return s; };
 
-/* Settings over the test, at Sound: More, its Settings row, then the
-   Sound group in Settings' list (panels.js opens Settings over the
-   page). */
+/* Settings over the test, at Sound: You's menu, its Settings link, then
+   the Sound group in Settings' list (panels.js opens Settings over the
+   page). The test's More, which held a Settings row, went in release 80. */
 async function openSound(p) {
-  await p.click("#tt-more");
+  await p.click("#section-button-you");
   await p.waitForTimeout(150);
-  await p.click("#tt-settings");
+  await p.click("#header-settings");
   await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 });
   await p.click("#gt-panel [data-settings-group='sound']");
   await p.waitForSelector("#gt-panel #pref-bgSound", { state: "visible", timeout: 10000 });
@@ -451,7 +452,7 @@ console.log("\nI. Settings, over the test");
   chk(/Pause/.test(toggle), "Settings offers Pause while it plays", toggle);
   await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
   s = await STATE(p);
-  chk(s.btn.shown && s.btn.pressed === "true" && s.btn.name === "Background sound", "the button beside More shows it playing, named Background sound", JSON.stringify(s.btn));
+  chk(s.btn.shown && s.btn.pressed === "true" && s.btn.name === "Background sound", "the button beside Restart shows it playing, named Background sound", JSON.stringify(s.btn));
   await p.click("#tt-bg-btn");
   s = await until(p, (x) => x.status === "paused");
   chk(s.status === "paused" && s.btn.pressed === "false", "the button pauses it", JSON.stringify({ status: s.status, btn: s.btn }));
@@ -651,16 +652,15 @@ console.log("\nP. phones");
 for (const w of [390, 320]) {
   const { ctx, p } = await fresh(phone(w));
   await practice(p);
-  const before = await p.evaluate(() => ["tt-restart", "tt-more"].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.bgSound = "brown"; return q; }); });
   await practice(p);
   const m = await p.evaluate(() => {
     const b = document.getElementById("tt-bg-btn").getBoundingClientRect();
     const hdr = (document.getElementById("header-slot") || document.body).getBoundingClientRect();
-    return { w: Math.round(b.width), h: Math.round(b.height), right: b.right, vw: window.innerWidth, inHeader: !!document.getElementById("tt-bg-btn").closest("#header-slot"), scroll: document.documentElement.scrollWidth - window.innerWidth, more: (() => { const r = document.getElementById("tt-more").getBoundingClientRect(); return r.right; })() };
+    return { w: Math.round(b.width), h: Math.round(b.height), right: b.right, vw: window.innerWidth, inHeader: !!document.getElementById("tt-bg-btn").closest("#header-slot"), scroll: document.documentElement.scrollWidth - window.innerWidth, menu: (() => { const r = document.getElementById("header-menu").getBoundingClientRect(); return r.right; })(), sound: getComputedStyle(document.getElementById("tt-sound")).display };
   });
   chk(m.w >= 44 && m.h >= 44, `${w} px: the button is at least 44 px`, `${m.w}x${m.h}`);
-  chk(m.right <= m.vw && m.more <= m.vw && m.scroll <= 0, `${w} px: it and More fit the width, nothing runs off the side`, JSON.stringify(m));
+  chk(m.right <= m.vw && m.menu <= m.vw && m.scroll <= 0 && m.sound === "none", `${w} px: it takes the Sound switch's place, and it and the Menu fit the width, nothing runs off the side`, JSON.stringify(m));
   /* Layout shift on the load with the button: none. */
   const cls = await p.evaluate(() => new Promise((r) => { let v = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) v += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {} setTimeout(() => r(v), 500); }));
   chk(cls < 0.02, `${w} px: the header does not shift as the page loads with the button`, cls.toFixed(4));
