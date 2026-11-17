@@ -1408,6 +1408,10 @@ The owner decided on 17 November 2026, from TODO's "XP leaderboards" item and Cl
 - **Words.** The guide has a section, Time typed and skill, and the hub's paragraph names six groups; the privacy page has a paragraph, Time typed and skill, and a sentence in How long; What's new has release 88 (order 102, accounts only); CHANGELOG.md.
 - **Gate.** `npm run time-skill-boards` (scripts/check-time-skill-boards.mjs; node always, the browser against a stand-in service with BASE_URL), in release-check's BOTH_BUILDS; `check-leaderboards-hub` follows the sixth group. Worker tests in workers/api/test/time-skill.test.ts. Calm: no ceiling was raised; the gate `calm` was not run for this release.
 
+## Calm raises for release 88 (17 November 2026)
+
+Under the owner's word of 17 November 2026 (a Time typed board and one standing skill board), to what 88's own content measures, accounts on: the hub's sixth group, Time and skill, with its two rows (120 to 130 words at 390, 123 to 133 at 1440) and 88's entry on What's new (54.4 to 55 and 37.1 to 37.5). The guide and the privacy page stayed under their ceilings. Accounts off: no raise.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
