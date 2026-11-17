@@ -19,7 +19,11 @@
    sends an event only while sharing is on.
 
    An account service from before release 39 answers 404: the page says
-   the feed is not ready and shows no switches. */
+   the feed is not ready and shows no switches.
+
+   Above the feed, Friend requests (release 83): the people who asked to
+   be your friend and whom you have not answered, each with Accept and
+   Decline (social/add-friend.js has the rest of Add friend). */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { readSession } from "../auth/session.js";
@@ -176,8 +180,73 @@ export function mountFeed() {
     paintPrefs(box && box.prefs);
   }
 
-  bootAccount().then(() => load(getAccount()));
-  onAccountChange((s) => load(s));
+  /* Friend requests (release 83): the people who follow you and whom you
+     have not followed back are the requests waiting on you (GET
+     /friends, `followers`). Each row: their disc, their handle, Accept
+     and Decline. The group shows only while there are some. */
+  const reqBox = $("#friend-requests");
+  const reqList = $("#friend-requests-list");
+  const reqStatus = $("#friend-requests-status");
+  const reqSay = (msg) => { if (reqStatus) { reqStatus.textContent = msg || ""; reqStatus.hidden = !msg; } };
+  let reqSeq = 0;
+  async function loadRequests(session) {
+    const mine = ++reqSeq;
+    if (!reqBox || !reqList) return;
+    reqList.textContent = "";
+    reqBox.hidden = true;
+    if (!session) return;
+    let asks = [];
+    try {
+      const f = await (await import("../net/social-api.js")).getFriends();
+      asks = Array.isArray(f && f.followers) ? f.followers : [];
+    } catch { return; }
+    if (mine !== reqSeq) return;
+    for (const p of asks) {
+      if (!p || typeof p.handle !== "string") continue;
+      const li = document.createElement("li");
+      li.className = "glist__row person";
+      li.dataset.handle = p.handle;
+      li.append(discNode(p.handle, "", p.pic));
+      const label = document.createElement(p.public ? "a" : "span");
+      label.className = "glist__label";
+      if (p.public) label.href = `/u/${encodeURIComponent(p.handle)}`;
+      label.textContent = p.handle;
+      li.append(label);
+      const answer = (accept) => async (ev) => {
+        const b = ev.currentTarget;
+        for (const x of li.querySelectorAll("button")) x.disabled = true;
+        try {
+          const social = await import("../net/social-api.js");
+          if (accept) await social.askFriend(p.handle);
+          else await social.declineFriend(p.handle);
+          li.remove();
+          reqSay(accept ? `You and ${p.handle} are friends.` : `Declined. ${p.handle} is not told.`);
+          if (!reqList.children.length) reqList.hidden = true;
+          if (accept) load(getAccount());
+        } catch (e) {
+          for (const x of li.querySelectorAll("button")) x.disabled = false;
+          b.focus();
+          reqSay((await import("../social/add-friend.js")).explain(e));
+        }
+      };
+      for (const [text, name, accept] of [["Accept", "accept", true], ["Decline", "decline", false]]) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = accept ? "btn btn--small btn--primary" : "btn btn--small";
+        b.dataset.action = name;
+        b.textContent = text;
+        b.setAttribute("aria-label", `${text} ${p.handle}'s friend request`);
+        b.addEventListener("click", answer(accept));
+        li.append(b);
+      }
+      reqList.append(li);
+    }
+    reqList.hidden = false;
+    reqBox.hidden = !reqList.children.length;
+  }
+
+  bootAccount().then(() => { load(getAccount()); loadRequests(getAccount()); });
+  onAccountChange((s) => { load(s); loadRequests(s); });
 }
 
 export default { mountFeed, eventParts };

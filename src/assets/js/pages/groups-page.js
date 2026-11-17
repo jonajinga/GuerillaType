@@ -14,6 +14,11 @@
    Time typed this week is the sum of the profile's daily record
    (engine/session-recorder.js) from Monday to today.
 
+   Each member but you has Add friend beside their time (release 83,
+   social/add-friend.js), which says Friends, Request sent or Accept
+   request where that is so; where you all stand is asked in one read
+   (GET /friends/state) after GET /groups.
+
    With a member who is a friend (someone you follow who follows you
    back; the owner's look-round of 15 November 2026), a group also offers
    Duel and Type a book together, by the calls People and Books together
@@ -55,6 +60,7 @@ import { getActive } from "../profiles.js";
 import { weekSecs } from "../stats/week-time.js";
 import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
+import { friendButton, friendStates } from "../social/add-friend.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
 import { setInGroup } from "../social/in-group.js";
 import { icon } from "../util/icons.js";
@@ -236,7 +242,7 @@ export function mountGroups() {
     pick.showModal();
   }
 
-  function drawGroup(g, friends = new Set()) {
+  function drawGroup(g, friends = new Set(), states = null) {
     const sec = document.createElement("section");
     sec.className = "glist__group";
     const h = document.createElement("h2");
@@ -246,7 +252,14 @@ export function mountGroups() {
     sec.setAttribute("aria-labelledby", h.id);
     const ul = document.createElement("ul");
     ul.className = "glist__rows";
-    for (const p of g.members || []) ul.append(row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs), p));
+    for (const p of g.members || []) {
+      const li = row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs), p);
+      /* Add friend (release 83), beside each member but you: Friends,
+         Request sent, Accept request or Add friend. */
+      const add = p.me ? null : friendButton(p.handle, states, say);
+      if (add) li.append(add);
+      ul.append(li);
+    }
     for (const handle of g.invited || []) ul.append(row(handle, "Invited", { handle }));
     /* What you can do here with a member who is your friend. */
     const here = (g.members || []).filter((p) => !p.me && friends.has(p.handle)).map((p) => p.handle);
@@ -433,7 +446,8 @@ export function mountGroups() {
       /* In a group or not, for the Group race row (release 41e). */
       const s = getAccount();
       if (s && s.user) setInGroup(s.user.id, (data.groups || []).length);
-      list.replaceChildren(...(data.groups || []).map((g) => drawGroup(g, mine)));
+      const states = await friendStates((data.groups || []).flatMap((g) => (g.members || []).filter((p) => !p.me).map((p) => p.handle)));
+      list.replaceChildren(...(data.groups || []).map((g) => drawGroup(g, mine, states)));
       list.setAttribute("aria-busy", "false");
     } catch (e) {
       list.setAttribute("aria-busy", "false");

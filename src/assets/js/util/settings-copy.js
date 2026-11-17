@@ -135,7 +135,7 @@ const ACCOUNT = {
       controls: {
         "push-duels": { label: "Duels and races", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-replies": { label: "Replies to my messages", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
-        "push-asks": { label: "Asks from friends", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-asks": { label: "Asks and friend requests", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-social": { label: "Reactions and runs", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-board": { label: "Board news", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         /* The site owner's own (P.6 A), shown only to the owner's account. */

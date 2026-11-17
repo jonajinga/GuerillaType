@@ -223,10 +223,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    the 90 minutes before the boards, and drives with accounts against a
    stand-in service the Ranked runs page's line, a board's own line, a
    ranked run's card with no Submit and the weekly hour's refusal
-   (release 84). */
+   (release 84);
+   add-friend holds that a build without accounts has no page with Add
+   friend and no word of a friend request, and with accounts drives the
+   button against a stand-in service on a profile, a leaderboard row's
+   sheet, the inbox, Friends and Groups: one press sends one request,
+   and Request sent, Friends and nothing for someone blocked (release
+   83). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

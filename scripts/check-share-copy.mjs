@@ -330,7 +330,7 @@ const MUST = [
   ["/privacy/", "At most 5 of them can be suggestions, counted the same way.", "on"],
   /* Handicap duels (release 58): the average kept, and who sees it. */
   ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
-  ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day", "on"],
+  ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
   ["/privacy/", "The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them", "on"],
@@ -372,8 +372,11 @@ const MUST = [
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
   ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles.", "on"],
-  ["/privacy/", "or from their public profile or a run of theirs that you watch: there is no search and no list of anyone's handles to browse.", "on"],
-  ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
+  /* Add friend (release 83): a request, which tells the person asked. */
+  ["/privacy/", "and you can type their handle exactly under People: there is no search and no list of anyone's handles to browse.", "on"],
+  ["/privacy/", "Add friend sends someone a friend request: it follows them, and a notice in their inbox says so", "on"],
+  ["/privacy/", "Decline ends it, and they are not told.", "on"],
+  ["/privacy/", "Only you see those lists. Nobody is told when you block them, or when you decline their request.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],
@@ -403,7 +406,7 @@ const MUST = [
      share/share-handle.js). */
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, a version number for the link format, and a public content id", "off"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, your handle when you share signed in, a version number for the link format, and a public content id", "on"],
-  ["/privacy/", "Signed in, a run you share names you by default: its link carries your handle and your picture, and the page it opens shows them, with Follow.", "on"],
+  ["/privacy/", "Signed in, a run you share names you by default: its link carries your handle and your picture, and the page it opens shows them, with Add friend.", "on"],
   ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
   ["/privacy/", "Signed out, a run carries your picture, if you chose one, and no name.", "on"],
   ["/privacy/", "A run you share carries your picture, if you chose one, and no name, and the page it opens shows it.", "off"],

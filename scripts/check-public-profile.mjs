@@ -27,7 +27,7 @@
    four figures and short grouped lists: the verified runs on the page,
    and the whole table of bests (where the browser's own are, each
    labelled), the calendar, every achievement and the books one level
-   down, in dialogs. A visitor who is not signed in sees Follow, a link
+   down, in dialogs. A visitor who is not signed in sees "Sign in to add friends", a link
    to Sign in, and still sends the API nothing.
 
    Both builds:
@@ -541,10 +541,10 @@ try {
       into: q('[data-u="into"]').textContent,
       selfLabel: q('[data-u="self-label"]').textContent,
       badges: [...document.querySelectorAll("#u-badges [data-badge]")].map((li) => li.textContent),
-      /* On the page itself: the verified runs only, and Follow. */
+      /* On the page itself: the verified runs only, and Sign in to add friends (release 83). */
       short: [...document.querySelectorAll("#u-verified > li[data-key]")].map((li) => ({ key: li.dataset.key, speed: li.querySelector(".u-run__speed strong").textContent, watch: !!li.querySelector(".u-bests__watch") })),
       best: q('[data-u="best"]').textContent, bestVerified: !q('[data-u="best-verified"]').hidden,
-      follow: (() => { const a = q("#u-follow-signin"); return { shown: !!a && a.offsetParent !== null, href: a && a.getAttribute("href"), button: !q("#u-follow").hidden }; })(),
+      follow: (() => { const a = q("#u-follow-signin"); return { shown: !!a && a.offsetParent !== null, text: a && a.textContent.trim(), href: a && a.getAttribute("href"), button: !q("#u-follow").hidden }; })(),
       bars: document.querySelectorAll("#u-weeks .u-weeks__bar").length, barsOn: document.querySelectorAll("#u-weeks .u-weeks__bar:not([data-empty])").length,
       disc: q("#u-disc").textContent,
       rows,
@@ -558,7 +558,7 @@ try {
   chk(v.handle === handle, "the handle", v.handle);
   chk(v.level === "13" && v.xp === "7,400" && v.streak === "3" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
   chk(v.disc === handle[0], "the disc holds the first letter of the handle (P4)", v.disc);
-  chk(v.follow.shown && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Follow, a link to Sign in (P3)", JSON.stringify(v.follow));
+  chk(v.follow.shown && v.follow.text === "Sign in to add friends" && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Sign in to add friends, a link to Sign in (P3; release 83)", JSON.stringify(v.follow));
   chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "89", "the page lists the verified run, and only it", JSON.stringify(v.short));
   chk(v.best === "89" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
   chk(v.bars === 52 && v.barsOn >= 1 && v.barsOn <= 2, "the year is 52 weekly bars, and only the weeks with runs stand up (P2)", `${v.bars} ${v.barsOn}`);

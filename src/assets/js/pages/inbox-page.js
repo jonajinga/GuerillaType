@@ -179,6 +179,9 @@ export function noticeText(n, titles, names) {
       return [`${who} invites you to the group ${d.name || ""}.`, day];
     case "partner_ask":
       return [`${who} asks you to be study partners.`, day];
+    case "friend_ask":
+      /* A friend request (release 83): Accept and Decline beside it. */
+      return [`${who} asks to be your friend.`, day];
     case "book_ask": {
       const title = (titles && titles.get(d.book)) || "a book";
       return [`${who} asks you to type ${title} together.`, day];
@@ -342,6 +345,29 @@ export function mountInbox() {
         }
       };
       li.append(action("Accept handicap", "accept", { onClick: answer(true) }), action("Decline", "decline", { onClick: answer(false) }));
+    } else if (n.kind === "friend_ask" && n.from) {
+      /* A friend request (release 83): Accept makes you friends; Decline
+         ends the request, and the one who asked is not told. Either way
+         the notice has done its work and goes. */
+      const answer = (accept) => async (ev) => {
+        const b = ev.currentTarget;
+        for (const x of li.querySelectorAll("[data-action]")) x.disabled = true;
+        try {
+          const social = await import("../net/social-api.js");
+          if (accept) await social.askFriend(n.from);
+          else await social.declineFriend(n.from);
+          li.remove();
+          if (!list.children.length) empty();
+          say(accept ? `You and ${n.from} are friends.` : `Declined. ${n.from} is not told.`);
+        } catch (e) {
+          for (const x of li.querySelectorAll("[data-action]")) x.disabled = false;
+          b.focus();
+          const { explain } = await import("../social/add-friend.js");
+          say(explain(e));
+        }
+      };
+      li.append(action("Accept", "accept", { onClick: answer(true), aria: `Accept ${n.from}'s friend request` }),
+        action("Decline", "decline", { onClick: answer(false), aria: `Decline ${n.from}'s friend request` }));
     } else if (n.kind === "duel" && n.open) {
       li.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
     } else if (n.kind === "group_race" && n.open) {

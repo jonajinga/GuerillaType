@@ -38,3 +38,19 @@ export const blockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { meth
 /* DELETE /blocks/:handle -> { ok }. Does not restore the follows the
    block ended: following again is a separate, deliberate act. */
 export const unblockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { method: "DELETE" });
+
+/* Add friend, in plain sight (release 83; workers/api/src/social/
+   friend-asks.ts). */
+
+/* GET /friends/state?h=A,B -> { states: { A: "none" | "asked" | "asks_you" | "friends" } }.
+   Your own handle, an unknown one and anyone blocked either way are
+   left out. At most 100 at a time. `quiet`, as getFriends. */
+export const getFriendStates = (handles) => apiFetch(`/friends/state?h=${handles.map(enc).join(",")}`, { quiet: true });
+
+/* POST /friends/:handle/ask -> { handle, state }: Add friend, or Accept
+   when they asked you. 404 for an unknown handle or a block either way,
+   400 for your own, 409 too_many past 100, 429 daily_limit. */
+export const askFriend = (handle) => apiFetch(`/friends/${enc(handle)}/ask`, { method: "POST" });
+
+/* POST /friends/:handle/decline -> { ok }. Idempotent; they are not told. */
+export const declineFriend = (handle) => apiFetch(`/friends/${enc(handle)}/decline`, { method: "POST" });
