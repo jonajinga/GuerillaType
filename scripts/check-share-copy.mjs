@@ -311,6 +311,13 @@ const MUST = [
   ["/privacy/", "your speed is not sent, and the comparison is made in your browser.", "on"],
   ["/privacy/", "All of that is public: anyone can see the entry and watch the replay of the keystroke log", "on"],
   ["/privacy/", "Remove my entries, under More on the leaderboards page, deletes every entry and every keystroke log of yours at once, and deleting your account does the same.", "on"],
+  /* Release 89: what is left in a cache after Remove my entries (a
+     proof is kept by none; a board only by the browser that asked, for
+     its minute), and how long a report on an entry is kept. */
+  ["/privacy/", "No cache keeps a replay, so from then on nobody can watch yours.", "on"],
+  ["/privacy/", "Cloudflare keeps no copy of a board; a browser that opened one keeps it for a minute, so it can show your entry there until that minute is out.", "on"],
+  ["/privacy/", "A report on your entry stays for 30 days after you remove the entry, so removing and resubmitting does not clear it; deleting either account deletes it at once.", "on"],
+  ["/privacy/", "A report on an entry is deleted within an hour of 30 days after the entry is removed, or of 180 days after the report was made, whichever comes first; deleting either account deletes it at once.", "on"],
   /* The boards load on open, for everyone (plans/quiet.md, section 7,
      answer 2): what that request is, and that nothing of it is kept. */
   ["/privacy/", "Opening the leaderboards page asks the account service for the boards on screen: on the first page, each board's leader and how many are on it; on a board, its entries.", "on"],

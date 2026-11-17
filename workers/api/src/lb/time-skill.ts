@@ -1,6 +1,6 @@
 import { HttpError, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
-import { cacheHeaders, cleanPicture, limitClient, limitUser } from "../social/common.js";
+import { boardHeaders, cleanPicture, limitClient, limitUser } from "../social/common.js";
 import { DAY_MS } from "../crypto.js";
 import { boardLang, isRankedLayout, periodEnd, periodOf, windowOf } from "../../../../src/assets/js/engine/ranked.js";
 import {
@@ -255,7 +255,7 @@ export async function timeBoard(request: Request, env: Env, ctx: ExecutionContex
     out.me = mine ? { rank: mine.place, ms: mine.ms, runs: mine.runs } : null;
     out.why = mine ? null : await whyNot(env, me!);
   }
-  return json(out, request, env, { headers: cacheHeaders(!!session) });
+  return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
 function skillParams(url: URL): { lang: string; layout: string } {
@@ -302,7 +302,7 @@ export async function skillBoard(request: Request, env: Env, ctx: ExecutionConte
       out.mine = { runs: best?.runs ?? 0, keys: best?.keys ?? 0 };
     }
   }
-  return json(out, request, env, { headers: cacheHeaders(!!session) });
+  return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
 /* The hub's two rows (lb/hub.ts): Time typed this week and Skill in the

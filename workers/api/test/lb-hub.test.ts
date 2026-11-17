@@ -20,7 +20,7 @@ describe("GET /lb/hub", () => {
   it("lists every board of the language, empty ones with no leader, cached for a minute signed out", async () => {
     const { r, out } = await hubOf();
     expect(r.status).toBe(200);
-    expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(r.headers.get("Cache-Control")).toBe("private, max-age=60");
     expect(out.lang).toBe("en");
     expect(out.version).toBe(1);
     expect(out.boards.map((b: any) => b.board)).toEqual([...Object.keys(TESTS), "time-typed", "skill"]);

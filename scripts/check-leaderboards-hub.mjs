@@ -95,7 +95,7 @@ console.log("\n## B. The account service");
   const hubAt = idx.indexOf('pathname === "/lb/hub"'), boardAt = idx.indexOf('match(pathname, "/lb/:board")');
   chk(hubAt > 0 && boardAt > hubAt && /m === "GET" && pathname === "\/lb\/hub"\) return lbHub\.hub\(request, env, ctx\)/.test(idx), "GET /lb/hub is a fixed path, above /lb/:board");
   const hub = read("workers/api/src/lb/hub.ts");
-  chk(/cacheHeaders\(!!session\)/.test(hub) && /if \(session\) await limitUser\(env, session\.user\.id\); else await limitClient\(env, request\);/.test(hub), "cached for a minute signed out, private signed in, limited as a board is");
+  chk(/boardHeaders\(!!session\)/.test(hub) && /if \(session\) await limitUser\(env, session\.user\.id\); else await limitClient\(env, request\);/.test(hub), "kept a minute by the browser that asked signed out (release 89), private signed in, limited as a board is");
   chk(/SELECT blocked_id FROM blocks WHERE user_id = \?1/.test(hub) && /FROM placed WHERE hid = 0/.test(hub), "the people you blocked are passed over for the leader, the count still counts them");
   chk(/leader: l \? \{ rank: l\.place, handle: l\.handle, wpm: l\.wpm \} : null/.test(hub) && /me: m \? \{ rank: m\.place, wpm: m\.wpm \} : null/.test(hub), "a leader is a place, a handle and a speed; your own is a place and a speed");
   chk(/ROW_NUMBER\(\) OVER \(PARTITION BY e\.board, e\.period ORDER BY e\.wpm DESC, e\.at ASC\)/.test(hub) && /COUNT\(\*\) OVER \(PARTITION BY e\.board, e\.period\)/.test(hub) && (hub.match(/env\.DB\.prepare\(/g) || []).length === 1, "one statement: each board's rows numbered as a place is counted, and counted");

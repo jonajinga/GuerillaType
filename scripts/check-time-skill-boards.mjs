@@ -93,8 +93,8 @@ console.log("\n## B. The account service");
   chk(at('pathname === "/lb/time-typed") return timeSkill.timeBoard') > 0 && at('pathname === "/lb/skill") return timeSkill.skillBoard') > 0
     && at('pathname === "/lb/skill")') < at('match(pathname, "/lb/:board")'), "GET /lb/time-typed and GET /lb/skill are fixed paths, above /lb/:board");
   const ts = read("workers/api/src/lb/time-skill.ts");
-  chk((ts.match(/cacheHeaders\(!!session\)/g) || []).length === 2 && (ts.match(/if \(session\) await limitUser\(env, session\.user\.id\); else await limitClient\(env, request\);/g) || []).length === 2,
-    "each board public and cached signed out, private signed in, limited as a board is");
+  chk((ts.match(/boardHeaders\(!!session\)/g) || []).length === 2 && (ts.match(/if \(session\) await limitUser\(env, session\.user\.id\); else await limitClient\(env, request\);/g) || []).length === 2,
+    "each board kept a minute by the browser that asked signed out (release 89), private signed in, limited as a board is");
   chk(/EXISTS \(SELECT 1 FROM lb_ready WHERE user_id = \?1\)\s*AND EXISTS \(SELECT 1 FROM lb_entries WHERE user_id = \?1\)/.test(ts), "time is kept only past the 90 minutes and with an entry on a board");
   chk(/DO UPDATE SET until = excluded\.until WHERE lb_time_clock\.until <= \?3/.test(ts) && /if \(!moved\.meta\.changes\) return 0;/.test(ts), "a run that overlaps the last one counted counts nothing, decided in one statement");
   chk(/SELECT blocked_id FROM blocks WHERE user_id = \?/.test(ts) && /filter\(\(r\) => !hide\.has\(r\.user_id\)\)/.test(ts), "the people you blocked are hidden, places kept");

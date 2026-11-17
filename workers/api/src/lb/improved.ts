@@ -1,6 +1,6 @@
 import { HttpError, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
-import { cacheHeaders, limitClient, limitUser } from "../social/common.js";
+import { boardHeaders, limitClient, limitUser } from "../social/common.js";
 import { periodEnd, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
 import {
   MIN_RUNS, TOP, WEEKS_BEFORE, gainOf, gainPercent, hasEnoughRuns, isImprovedBoard, rankImproved, weekOf, weeksBefore,
@@ -101,8 +101,8 @@ const round1 = (n: number | null) => (n == null ? null : Math.round(n * 10) / 10
 /* GET /lb/improved?board=<board>
    -> { board, week, now, resetsAt, need, weeksBefore, top, entries: [{ rank, handle, gain }], me?, version }
 
-   Public. Signed out it is the same for everyone and cached for a
-   minute. Signed in it hides the people you blocked (places stay the
+   Public. Signed out it is the same for everyone and kept for a
+   minute by the browser that asked (boardHeaders). Signed in it hides the people you blocked (places stay the
    board's) and adds `me`: your runs this week and before, your best,
    your average, your gain and your place, seen by you alone. `gain` is
    a whole percent. */
@@ -151,7 +151,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
       listed: !!placed, rank: placed ? placed.rank : null,
     };
   }
-  return json(out, request, env, { headers: cacheHeaders(!!session) });
+  return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
 /* Delete the rows whose week is older than the four before this one, a
