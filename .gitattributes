@@ -7,3 +7,7 @@ scripts/fixtures/** text eol=lf
 scripts/fixtures/your-texts/word-paste.txt -text
 # The recorded Wikipedia answers are gzipped: bytes, not lines.
 scripts/fixtures/wikipedia/*.gz binary
+# Webster's dictionary of 1913 (release 90) is kept byte for byte as
+# Project Gutenberg serves it, CRLF line ends and all, so its hash
+# (scripts/import-webster.mjs, SOURCE_SHA256) holds on every machine.
+src/content/dictionary/webster-1913.txt -text
