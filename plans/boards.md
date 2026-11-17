@@ -1335,6 +1335,10 @@ TODO's "Add friend, in plain sight" (the owner, 15 November 2026): a public prof
 - **Gate.** `check-add-friend` (node always; browser with accounts against a stand-in service: a profile signed out, signed in, a friend's, someone blocked, your own; a row's sheet signed in and out at 390 and 1440 px; the inbox's Decline; Friend requests' Accept; a group's members), in release-check's BOTH_BUILDS. Worker tests in workers/api/test/friend-asks.test.ts. `check-changelog` waits for 80 and 84, built beside this one. No calm ceilings were written on the branch.
 - **Owner, by hand.** Migration 0050 with the others (`npx wrangler d1 migrations apply` in workers/api, remote), and the Worker deployed with the site (the table is also made on first use). The routes are new: until the Worker is deployed, the buttons show Add friend for everyone and a press answers that the handle cannot be added.
 
+## Calm raises for release 83 (17 November 2026)
+
+Under the owner's rule, to what 83's own content measures, accounts on: the guide's words on friend requests (122.8 to 123 screens at 390) and 83's entry on What's new (52.2 to 52.9 and 35.6 to 36.1). The privacy page, profiles and the leaderboard stayed under their ceilings. Accounts off: no raise.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
