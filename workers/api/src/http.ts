@@ -1,7 +1,9 @@
 import { isDev, isLoopbackRequest, type Env } from "./env.js";
 
 export class HttpError extends Error {
-  constructor(readonly status: number, readonly code: string, message?: string) {
+  /* `extra` rides in the answer beside error and message, for the few
+     refusals a page acts on (release 84: how long is left). */
+  constructor(readonly status: number, readonly code: string, message?: string, readonly extra?: Record<string, unknown>) {
     super(message ?? code);
   }
 }
@@ -126,7 +128,7 @@ export async function readBodyCapped(request: Request, max: number, message: str
 
 export function errorResponse(error: unknown, request: Request, env: Env): Response {
   if (error instanceof HttpError) {
-    return json({ error: error.code, message: error.message }, request, env, { status: error.status });
+    return json({ ...(error.extra ?? {}), error: error.code, message: error.message }, request, env, { status: error.status });
   }
   // Never leak an internal message or stack to the client.
   console.error("[guerillatype-api] unhandled", error);

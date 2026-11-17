@@ -77,8 +77,11 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    once 71 is on main. 76 landed first; 74, 75 and 70 took themselves
    off with their entries. 81, the leaderboards hub, and 82, Dialogue
    mode, took themselves off with theirs (16 November 2026); 80, a
-   quieter test header, waits for the owner's answers on its board. */
-const WAITING = [80];
+   quieter test header, waits for the owner's answers on its board.
+   84, ninety minutes before any leaderboard, was built (17 November
+   2026) in parallel with 80 and 83, so both wait here until their own
+   commits add their entries and take them off. */
+const WAITING = [80, 83];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
