@@ -55,6 +55,8 @@ raghead ragheads towelhead towelheads redskin redskins injun squaw honky
 gyp gypped gyppo chinaman
 fag fags faggot faggots dyke dykes tranny trannies shemale homo homos
 retard retards retarded tard spaz spastic mongoloid midget midgets
+clit lube dong dongs foreplay hottie hotties perv pervs pedophilia
+mick wog poof poofs hajji limey coolie coolies gringo gringos wussy gimpy
 `;
 
 const set = (s) => new Set(s.trim().split(/\s+/).map((w) => w.normalize("NFC").toLowerCase()));

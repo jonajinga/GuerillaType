@@ -71,11 +71,14 @@ const TESTS = [
      one of the dictionary's word lists, Long words. */
   ["dictionary", "/practice/?mode=dictionary&dictionary=long", "dictionary"],
   ["long words", "/practice/?mode=words&words=10&lang=en-long", "words"],
+  /* English, every word (release 90): the largest list, 0.76 MB, drawn
+     at random, its words up to 14 letters. */
+  ["every word", "/practice/?mode=words&words=10&lang=en-every", "words"],
   ["book", "/practice/?book=pride-and-prejudice&ch=0&page=0", "book"],
   /* The first lesson shows the hand guide (release 17) under the text,
      with or without the on-screen keyboard. */
   ["lesson", "/practice/?lesson=1", "lesson"],
-].slice(0, QUICK ? 1 : 8);
+].slice(0, QUICK ? 1 : 9);
 /* COMBO_ONLY="390,everything, text" narrows the run to the cases whose
    label holds every comma-separated part, for looking into one. */
 const ONLY = (process.env.COMBO_ONLY || "").split(",").map((x) => x.trim()).filter(Boolean);

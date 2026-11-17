@@ -181,6 +181,9 @@ The seven languages added on 2026-11-09 read their Tatoeba exports (the weekly e
 | Lists | Source | Licence | Retrieved |
 |---|---|---|---|
 | `en-uncommon`, `en-long`, `en-field-*` | Webster's Revised Unabridged Dictionary (1913), Project Gutenberg ebook 29765: https://www.gutenberg.org/ebooks/29765 | Public domain | 2026-11-17 |
+| `en-every` | The same headwords, with the words of `en-1k` to `en-10k` (Tatoeba, above), `en-20k` and `en-50k` (wordfreq 3.1.1, https://github.com/rspeer/wordfreq) and `en-advanced` | CC BY-SA 4.0 (from wordfreq; Tatoeba's CC BY 2.0 FR and the public domain within it) | 2026-11-17 |
+
+`en-every` ("English, every word", asked for by the owner on 2026-11-17) is the union of the headwords above and every word of `en-1k`, `en-5k`, `en-10k`, `en-20k`, `en-50k` and `en-advanced`, each of at most 14 letters, and the plurals and -s, -ed, -ing, -er and -est forms of all of them that the Standard Ebooks editions print in lower case in at least three books, through the word filter, in alphabetical order, written by `scripts/import-webster.mjs`. It holds wordfreq's words, so it is shared under CC BY-SA 4.0, and its JSON file carries that licence, its sources and their authors, as `en-20k` and `en-50k` do.
 
 ### British spelling (2026-11-07)
 

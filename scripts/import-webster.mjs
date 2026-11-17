@@ -30,7 +30,8 @@
                                         (src/assets/js/engine/dictionary.js),
                                         each entry in the file its id
                                         hashes to
-         src/data/words/en-uncommon.json, en-long.json, en-field-*.json
+         src/data/words/en-uncommon.json, en-long.json, en-field-*.json,
+                                        en-every.json
                                         the word lists (lib/wordlist-registry.js)
          notes/data/webster-report.json the counts, the lists of what was
                                         held back and why, and the check of
@@ -80,17 +81,29 @@
    lower case in at least MODERN_MIN_BOOKS of them, and VarCon (src/data/
    spelling/en-gb.json, the British spelling map the site already has)
    does not list it as a British spelling. English 50k is not used for
-   it: that list is wordfreq's (CC BY-SA 4.0), and no list is made from
-   a ShareAlike list (lib/word-sources.js); English 50k only marks which
-   words are common, for Uncommon words, which leaves them out.
+   it: that list is wordfreq's (CC BY-SA 4.0), and the dictionary's own
+   lists are not made from a ShareAlike list (lib/word-sources.js);
+   English 50k only marks which words are common, for Uncommon words,
+   which leaves them out. English, every word holds English 50k as the
+   owner asked, and so is CC BY-SA itself.
 
    THE WORD LISTS. Words of letters a to z, the modern check, the word
    filter, and:
      en-uncommon  Webster headwords not in English 50k;
-     en-long      Webster headwords of LONG_MIN letters or more;
+     en-long      Webster headwords of LONG_MIN to WORD_MAX letters (a
+                  longer word ran a 320 px phone's line off the screen);
      en-field-*   one list for each field label the dictionary gives
                   most often (FIELDS, chosen by count): a headword whose
-                  first sense carries that label.
+                  first sense carries that label;
+     en-every     English, every word (owner, 17 November 2026): every
+                  headword and every word of EVERY_FROM of at most
+                  WORD_MAX letters (English 1k to 50k and advanced, already
+                  filtered), and the plurals and -s, -ed, -ing, -er and
+                  -est forms of all of them (inflections) that pass the
+                  same checks themselves, so each is printed in lower
+                  case in at least MODERN_MIN_BOOKS editions. Not ranked
+                  by frequency. Under CC BY-SA 4.0, for English 20k and
+                  50k (lib/word-sources.js, EVERY_WORD).
    Each in the dictionary's order (alphabetical). */
 
 import fs from "node:fs";
@@ -99,6 +112,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { entries, posName, isOldSense, isCrossRef, tidyDefinition, body } from "./lib/webster.mjs";
 import { isBlocked, blockedIn } from "../src/assets/js/engine/wordfilter.js";
+import { listFile, EVERY_WORD } from "../lib/word-sources.js";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { DICTIONARY_SHARDS, dictionaryShardOf, dictionaryLine } from "../src/assets/js/engine/dictionary.js";
 
@@ -181,6 +195,51 @@ export const LIST_STEMS = `
 `.trim().split(/\s+/);
 const LIST_STEM_RE = new RegExp(`^(?:${LIST_STEMS.join("|")})`);
 const HOLD_RE = new RegExp(`(?<![\\p{L}-])(?:${HOLD_TERMS.join("|")})(?![\\p{L}-])`, "gu");
+
+/* English, every word (release 90): the lists whose words it holds,
+   besides the headwords and their forms. English 20k and 50k are
+   wordfreq's, under CC BY-SA 4.0, so the list is shared under it too. */
+export const EVERY_ID = "en-every";
+export const EVERY_FROM = ["en-1k", "en-5k", "en-10k", "en-20k", "en-50k", "en-advanced"];
+const SHARE_ALIKE_LISTS = new Set(["en-20k", "en-50k"]);
+
+/* The plain inflections of a word that a word list may hold: plurals and
+   -s, -ed, -ing, -er and -est, each spelled every way English spells
+   them (a final e dropped, y to i, the last consonant doubled). Most
+   candidates are no word at all; only one the editions print (the
+   modern check) is kept, so the spelling rules need not be exact. `pos`
+   is the set of parts of speech the dictionary gives the word (empty
+   when it has no entry): a word it knows gets -ed and -ing only as a
+   verb, and -est only as an adjective or adverb, so 1913's "thou
+   scornest" is not taken for a superlative. */
+export function inflections(w, pos = new Set()) {
+  const known = pos.size > 0;
+  const verb = !known || pos.has("v.");
+  const comparable = !known || pos.has("adj.") || pos.has("adv.");
+  const out = new Set();
+  const last = w.slice(-1);
+  const cons = /[bcdfghjklmnpqrstvwxz]/;
+  const yCons = last === "y" && w.length > 2 && cons.test(w.at(-2));
+  const stem = yCons ? w.slice(0, -1) + "i" : w;
+  const dbl = w.length > 2 && cons.test(last) && !/[wxy]/.test(last) && /[aeiou]/.test(w.at(-2)) && !/[aeiou]/.test(w.at(-3) || "") ? w + last : null;
+  out.add(yCons ? stem + "es" : w + "s");
+  if (/(?:s|x|z|ch|sh|o)$/.test(w)) out.add(w + "es");
+  const sufs = ["er", ...(verb ? ["ed"] : []), ...(comparable ? ["est"] : [])];
+  for (const suf of sufs) {
+    if (last === "e") out.add(w + suf.slice(1));
+    else out.add(stem + suf);
+    if (dbl) out.add(dbl + suf);
+  }
+  if (verb) {
+    /* "dying", "making", "seeing"; never "makeing". */
+    if (w.endsWith("ie")) out.add(w.slice(0, -2) + "ying");
+    else if (last === "e" && !/[eoy]e$/.test(w)) out.add(w.slice(0, -1) + "ing");
+    else out.add(w + "ing");
+    if (dbl) out.add(dbl + "ing");
+  }
+  out.delete(w);
+  return out;
+}
 
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : d);
@@ -359,7 +418,7 @@ export function buildAll() {
   const sorted = (arr) => [...new Set(arr)].sort((a, b) => a.localeCompare(b, "en"));
   const lists = {
     "en-uncommon": sorted(heads.filter((w) => listWord(w) && !en50k.has(w))),
-    "en-long": sorted(heads.filter((w) => w.length >= LONG_MIN && listWord(w))),
+    "en-long": sorted(heads.filter((w) => w.length >= LONG_MIN && w.length <= WORD_MAX && listWord(w))),
   };
   const fieldCounts = {};
   for (const [w, f] of firstField) if (listWord(w)) fieldCounts[f] = (fieldCounts[f] || 0) + 1;
@@ -367,6 +426,59 @@ export function buildAll() {
     lists[`en-field-${slug}`] = sorted([...firstField].filter(([w, f]) => f === label && listWord(w)).map(([w]) => w));
     if (lists[`en-field-${slug}`].length < FIELD_MIN) throw new Error(`the ${label} list has ${lists[`en-field-${slug}`].length} words, under FIELD_MIN (${FIELD_MIN})`);
   }
+
+  /* English, every word: the headwords that pass listWord and are at
+     most WORD_MAX letters, every word of the site's English lists
+     (EVERY_FROM, already filtered) of at most WORD_MAX letters too, and
+     the plain inflections of all of them that pass the same checks
+     themselves. A list word over WORD_MAX ("internationally", from
+     English 50k) is left out for the reason an entry's is: the surface
+     never breaks a word, and on a 320 px phone at the widest text
+     settings such a word ran the line off the screen. */
+  const everyHeads = heads.filter((w) => w.length <= WORD_MAX && listWord(w));
+  const everyHeadSet = new Set(everyHeads);
+  const fromLists = {};
+  const siteWords = [];
+  const tooLong = new Set();
+  for (const id of EVERY_FROM) {
+    const words = wordsOf(readJson(path.join(WORDS_DIR, `${id}.json`), []));
+    fromLists[id] = words.length;
+    for (const w of words) {
+      if (isBlocked(w)) continue;
+      if ([...w].length > WORD_MAX) tooLong.add(w);
+      else siteWords.push(w);
+    }
+  }
+  const base = new Set([...everyHeads, ...siteWords]);
+  const formOk = (f) => f.length <= WORD_MAX && !base.has(f) && listWord(f);
+  const posOf = new Map();
+  for (const e of all) {
+    const p = posName(e.pos);
+    if (!p) continue;
+    if (!posOf.has(e.word)) posOf.set(e.word, new Set());
+    posOf.get(e.word).add(p);
+  }
+  const formSet = new Set();
+  for (const w of base) {
+    if (!LIST_OK.test(w)) continue;
+    for (const f of inflections(w, posOf.get(w))) if (formOk(f)) formSet.add(f);
+  }
+  const everyWord = sorted([...base, ...formSet]);
+  lists[EVERY_ID] = everyWord;
+  const onlyShareAlike = new Set(EVERY_FROM.filter((id) => SHARE_ALIKE_LISTS.has(id)).flatMap((id) => wordsOf(readJson(path.join(WORDS_DIR, `${id}.json`), []))));
+  for (const id of EVERY_FROM) if (!SHARE_ALIKE_LISTS.has(id)) for (const w of wordsOf(readJson(path.join(WORDS_DIR, `${id}.json`), []))) onlyShareAlike.delete(w);
+  for (const w of everyHeads) onlyShareAlike.delete(w);
+  for (const w of formSet) onlyShareAlike.delete(w);
+  for (const w of tooLong) onlyShareAlike.delete(w);
+  const every = {
+    words: everyWord.length,
+    headwords: everyHeads.length,
+    fromLists,
+    listWordsNotHeadwords: [...new Set(siteWords)].filter((w) => !everyHeadSet.has(w)).length,
+    listWordsOverWordMax: tooLong.size,
+    inflections: formSet.size,
+    onlyFromShareAlikeLists: onlyShareAlike.size,
+  };
 
   /* The check of the English lists against the dictionary: a word that
      is neither a headword nor a form the dictionary gives ("[imp. & p.
@@ -410,6 +522,7 @@ export function buildAll() {
     skipList: skip.size,
     leftOut: Object.fromEntries(Object.entries(why).sort((a, b) => b[1] - a[1])),
     lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length])),
+    every,
     fieldCounts: Object.fromEntries(Object.entries(fieldCounts).sort((a, b) => b[1] - a[1]).slice(0, 40)),
     heldBack: held,
     listCheck,
@@ -420,12 +533,14 @@ export function buildAll() {
 /* -- writing ------------------------------------------------------------ */
 
 const shardJson = (items) => JSON.stringify(items) + "\n";
-const listJson = (words) => JSON.stringify(words) + "\n";
+/* English, every word is under CC BY-SA 4.0: its file carries the
+   licence beside the words (lib/word-sources.js, listFile). */
+const listJson = (words, id) => JSON.stringify(id === EVERY_ID ? listFile(words, EVERY_WORD) : words) + "\n";
 
-function files(res) {
+export function files(res) {
   const out = new Map();
   res.shards.forEach((items, n) => out.set(path.join(OUT_DIR, `${n}.json`), shardJson(items)));
-  for (const [id, words] of Object.entries(res.lists)) out.set(path.join(WORDS_DIR, `${id}.json`), listJson(words));
+  for (const [id, words] of Object.entries(res.lists)) out.set(path.join(WORDS_DIR, `${id}.json`), listJson(words, id));
   out.set(REPORT, JSON.stringify(res.report, null, 1) + "\n");
   return out;
 }

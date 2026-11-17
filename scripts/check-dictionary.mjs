@@ -26,7 +26,10 @@
         ("connexion", "to-day", "shew"); each is registered with
         Webster's as its source; the junk the check of the English lists
         found is out of English 20k and 50k and in the builder's
-        stoplist.
+        stoplist; English, every word holds every word of the English
+        lists and of the headwords up to WORD_MAX letters, with their
+        forms that pass the modern check, alphabetical, filtered, under
+        CC BY-SA 4.0.
      H. Today's word is the same all day and changes with the day.
      I. The schedule of missed words: back in 1 day, then 3, then 7,
         then learned; missed again, it starts over.
@@ -42,7 +45,8 @@
      L. Today's word is the entry the day picks.
      M. A word typed badly comes back: the schedule holds it, and once
         it is due a test of its length types it, captioned as missed.
-     N. The new word lists load in a word test.
+     N. The new word lists load in a word test, English, every word
+        among them.
      O. The menu's Practice holds Dictionary; the phone sheet lists it.
 
    Run: node scripts/check-dictionary.mjs
@@ -80,14 +84,13 @@ const b = body(text);
 chk(!/PROJECT GUTENBERG|Project Gutenberg/.test(b) && /^\s*A\n/.test(b) && /ZYTHUM/.test(b.slice(-2000)), "the header and footer are stripped: the words run from A to ZYTHUM and name no Project Gutenberg");
 chk(W.SOURCE_PAGE === "https://www.gutenberg.org/ebooks/29765" && /Not GCIDE/.test(fs.readFileSync("THIRD-PARTY-NOTICES.md", "utf8")), "the notices credit the ebook, and say it is not GCIDE");
 const res = W.buildAll();
+/* The files as the import writes them (W.files), English, every word
+   with its licence beside the words. The report is left out: it is
+   notes, not data the site serves. */
 const stale = [];
-for (const [n, items] of res.shards.entries()) {
-  const p = path.join(W.OUT_DIR, `${n}.json`);
-  if (!fs.existsSync(p) || fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n") !== JSON.stringify(items) + "\n") stale.push(p);
-}
-for (const [id, words] of Object.entries(res.lists)) {
-  const p = path.join(W.WORDS_DIR, `${id}.json`);
-  if (!fs.existsSync(p) || fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n") !== JSON.stringify(words) + "\n") stale.push(p);
+for (const [p, s] of W.files(res)) {
+  if (p === W.REPORT) continue;
+  if (!fs.existsSync(p) || fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n") !== s) stale.push(p);
 }
 chk(stale.length === 0, "every file the import writes is what the source gives (node scripts/import-webster.mjs)", few(stale));
 console.log(`  (read ${res.report.entriesRead.toLocaleString("en-US")} entries; kept ${res.report.kept.toLocaleString("en-US")}; held back by the word filter ${res.report.heldBackByFilter}, by HOLD_TERMS ${res.report.heldBackByTerms}; skip-listed ${res.report.skipListed})`);
@@ -180,7 +183,7 @@ console.log("\nG. The tiers");
     if (["connexion", "to-day", "shew", "colour", "gaol"].some((w) => words.includes(w))) problems.push("a 1913 or British spelling");
     if (!reg || !reg.source || reg.source.type !== "webster" || reg.hidden || reg.group !== "English") problems.push("not registered with Webster's as its source");
     if (id === "en-uncommon" && words.some((w) => en50.has(w))) problems.push(`in English 50k: ${few(words.filter((w) => en50.has(w)), 3)}`);
-    if (id === "en-long" && words.some((w) => w.length < W.LONG_MIN)) problems.push("a short word");
+    if (id === "en-long" && words.some((w) => w.length < W.LONG_MIN || w.length > W.WORD_MAX)) problems.push("a word under LONG_MIN or over WORD_MAX letters");
     if (id.startsWith("en-field-") && words.length < W.FIELD_MIN) problems.push(`${words.length} words`);
     chk(problems.length === 0, `${id}: ${words.length.toLocaleString("en-US")} words, "${reg ? reg.name : "?"}"`, problems.join("; "));
   }
@@ -195,6 +198,41 @@ console.log("\nG. The tiers");
   const left = ["en-20k", "en-50k"].flatMap((id) => wordsOf(readJson(`src/data/words/${id}.json`)).filter((w) => JUNK.includes(w)).map((w) => `${id}:${w}`));
   chk(left.length === 0 && JUNK.every((w) => new RegExp(`\\b${w}\\b`).test(builder.slice(builder.indexOf("en: {"), builder.indexOf("english: true")))),
     "the junk the dictionary check found is out of English 20k and 50k, and in the builder's English stoplist", few(left));
+  /* English, every word (owner, 17 November 2026): the union of the
+     headwords, the English lists and the forms that pass the modern
+     check, through the word filter, alphabetical, CC BY-SA 4.0 in its
+     own file; its summary's count is read from it. */
+  {
+    const json = readJson(`src/data/words/${W.EVERY_ID}.json`);
+    const words = wordsOf(json);
+    const set = new Set(words);
+    const reg = byId.get(W.EVERY_ID);
+    const problems = [];
+    if (words.length < 60000) problems.push(`only ${words.length} words`);
+    if (words.some((w) => isBlocked(w))) problems.push(`blocked: ${few(words.filter((w) => isBlocked(w)), 3)}`);
+    if (set.size !== words.length) problems.push("a word twice");
+    if (words.some((w, i) => i && words[i - 1].localeCompare(w, "en") > 0)) problems.push("not in alphabetical order");
+    const missing = W.EVERY_FROM.flatMap((id) => wordsOf(readJson(`src/data/words/${id}.json`)).filter((w) => [...w].length <= W.WORD_MAX && !set.has(w)).map((w) => `${id}:${w}`));
+    if (missing.length) problems.push(`lacks list words: ${few(missing, 3)}`);
+    const heads = new Set(wordsOf(readJson("src/data/words/en-uncommon.json")));
+    if ([...heads].some((w) => w.length <= W.WORD_MAX && !set.has(w))) problems.push("lacks an Uncommon word");
+    /* No word over WORD_MAX, a list word included, so a 320 px phone's
+       line never scrolls (check-combinations, "every word"). */
+    if (words.some((w) => [...w].length > W.WORD_MAX)) problems.push(`a word over ${W.WORD_MAX} letters: ${few(words.filter((w) => [...w].length > W.WORD_MAX), 3)}`);
+    /* "shew" stays out of the dictionary's own lists, but English 50k
+       holds it, and this list holds every word of English 50k of at
+       most WORD_MAX letters. */
+    if (["connexion", "to-day", "gaol", "makeing", "scornest", "mick", "gringos"].some((w) => set.has(w))) problems.push(`a 1913 spelling, a made-up form or a blocked word: ${["connexion", "to-day", "gaol", "makeing", "scornest", "mick", "gringos"].filter((w) => set.has(w))}`);
+    if (!["caitiff", "plangent", "online", "pizza", "abandons", "abandoning", "boatfuls"].every((w) => set.has(w))) problems.push("lacks a headword, a list word or a form it should hold");
+    if (Array.isArray(json) || json.licence !== "CC BY-SA 4.0" || !/wordfreq/.test(json.attribution) || !/Tatoeba/.test(json.attribution)) problems.push("its file does not carry CC BY-SA 4.0 and its credits");
+    if (!reg || reg.name !== "English, every word" || reg.group !== "English" || reg.hidden || !reg.source || reg.source.type !== "every" || reg.source.licence !== "CC BY-SA 4.0") problems.push("not registered as English, every word, CC BY-SA");
+    const about = (Math.round(words.length / 1000) * 1000).toLocaleString("en-US");
+    if (!reg || !reg.summary.startsWith(`About ${about} words, mostly rare,`) || !/not by how common/.test(reg.summary)) problems.push(`summary: ${reg ? reg.summary : "?"}`);
+    if (res.report.every.words !== words.length || !(res.report.every.inflections > 0)) problems.push("the report does not count it");
+    chk(problems.length === 0, `${W.EVERY_ID}: ${words.length.toLocaleString("en-US")} words, ${(fs.statSync(`src/data/words/${W.EVERY_ID}.json`).size / 1e6).toFixed(2)} MB, "${reg ? reg.name : "?"}"`, problems.join("; "));
+    chk(W.inflections("make", new Set(["v."])).has("making") && !W.inflections("make", new Set(["v."])).has("makeing") && W.inflections("carry").has("carried") && W.inflections("big", new Set(["adj."])).has("biggest") && !W.inflections("scorn", new Set(["v.", "n."])).has("scornest"),
+      "the forms: making, never makeing; carried; biggest; and -est only for a word the dictionary calls an adjective or adverb");
+  }
   const report = readJson(W.REPORT);
   chk(["en-1k", "en-5k", "en-10k", "en-20k", "en-50k", "en-advanced"].every((id) => report.listCheck[id] && Array.isArray(report.listCheck[id].list)), "the report lists, for each English list, the words not in the dictionary");
 }
@@ -353,10 +391,10 @@ async function browserHalf(B) {
     chk(/^A word you missed \/ from Webster/.test(await caption(p)), `M. ${vpName}: captioned as a word you missed`, await caption(p));
 
     // N. The new word lists load in a test.
-    for (const id of ["en-uncommon", "en-long", "en-field-botany"]) {
+    for (const id of ["en-uncommon", "en-long", "en-field-botany", W.EVERY_ID]) {
       await p.goto(B + `/practice/?mode=words&words=10&lang=${id}`, { waitUntil: "load" });
       await ready(p);
-      const list = new Set(readJson(`src/data/words/${id}.json`));
+      const list = new Set(wordsOf(readJson(`src/data/words/${id}.json`)));
       const got = await p.evaluate(() => ({ lang: window.__tt.language || "", words: String(window.__tt.target).split(" ").filter(Boolean) }));
       chk(got.words.length >= 10 && got.words.every((w) => list.has(w)), `N. ${vpName}: a word test on ${id} types its words`, got.words.slice(0, 5).join(" "));
     }
@@ -378,6 +416,12 @@ async function browserHalf(B) {
       chk(/Webster[’']s Revised Unabridged Dictionary \(1913\)/.test(lic) && /Uncommon words/.test(lic) && /ebook #29765/.test(lic), "O. /license/ credits the dictionary and names its lists", lic.slice(0, 120));
       await p.goto(B + "/wordlists/en-uncommon/", { waitUntil: "load" });
       chk(await p.evaluate(() => /Webster’s Revised Unabridged Dictionary/.test(document.body.textContent) && !!document.querySelector('a[href="https://www.gutenberg.org/ebooks/29765"]')), "O. Uncommon words' page names its source");
+      await p.goto(B + "/wordlists/en-every/", { waitUntil: "load" });
+      chk(await p.evaluate(() => /Webster’s Revised Unabridged Dictionary/.test(document.body.textContent) && !!document.querySelector('a[href="https://www.gutenberg.org/ebooks/29765"]') && !!document.querySelector('a[href="https://github.com/rspeer/wordfreq"]') && !!document.querySelector('a[href="https://tatoeba.org"]') && !!document.querySelector('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]')),
+        "O. English, every word's page credits Webster's, wordfreq and Tatoeba, and names CC BY-SA 4.0");
+      await p.goto(B + "/practice/", { waitUntil: "load" });
+      chk(await p.evaluate(() => { const o = document.querySelector('option[value="en-every"]'); return !!o && o.textContent.trim() === "English, every word" && o.dataset.creditKind === "every" && /English/.test((o.closest("optgroup") || {}).label || ""); }),
+        "O. the test's word lists offer English, every word under English, with its credit");
     }
     chk(errs.length === 0, `${vpName}: no page errors`, errs.join(" | "));
     await ctx.close();

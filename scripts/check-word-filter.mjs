@@ -62,6 +62,11 @@ console.log("\nA. whole words only, by language");
   const caught = ["ass", "Ass", "ass.", "(ass)", "bull-shit", "FUCK", "fuck's"];
   chk(pass_.every((w) => !f.isBlocked(w)), "innocent words that contain a blocked one pass", pass_.filter((w) => f.isBlocked(w)).join(","));
   chk(caught.every((w) => f.isBlocked(w)), "the blocked word is caught in any case, with punctuation, and in a compound", caught.filter((w) => !f.isBlocked(w)).join(","));
+  /* The slurs and sexual words release 90's check found in English 20k
+     and 50k (plans/boards.md, "Release 90"), added by the owner's yes
+     of 17 November 2026, with the two plurals 50k also held. */
+  const added = "mick clit lube dong pedophilia wog poof poofs hajji limey coolie coolies gringo gringos dongs foreplay perv pervs hottie hotties wussy gimpy".split(" ");
+  chk(added.every((w) => f.isBlocked(w)), `the ${added.length} words added on 17 November 2026 are blocked`, added.filter((w) => !f.isBlocked(w)).join(","));
   chk(!f.isBlocked("slut", BLOCKED_BY_LANG.sv) && !f.isBlocked("tit", BLOCKED_BY_LANG.da) && !f.isBlocked("dick", BLOCKED_BY_LANG.de) && !f.isBlocked("negro", BLOCKED_BY_LANG.es) && !f.isBlocked("cum", BLOCKED_BY_LANG.ro),
     "a word that is ordinary in its own language passes there (sv slut, da tit, de dick, es negro, ro cum)");
   chk(f.isBlocked("fuck", BLOCKED_BY_LANG.sv) && f.isBlocked("putain", BLOCKED_BY_LANG.fr), "and English swearing is still caught in other languages' lists");

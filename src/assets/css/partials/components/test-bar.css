@@ -276,7 +276,12 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar__options-btn{color:var(--fg-0);background-color:var(--bg-1)}
 .mode-bar__options-btn:hover,.mode-bar__options-btn[aria-expanded="true"]{color:var(--fg-0);background-color:var(--bg-2)}
 .mode-bar__options-btn .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
-.mode-bar__options-value{color:var(--fg-2);font-weight:var(--fw-regular);max-width:11rem;overflow:hidden;text-overflow:ellipsis}
+/* The word list's name, cut short with an ellipsis past 6rem: since
+   Dictionary joined the modes (release 90), a words test with a long
+   name ("English advanced vocabulary", "English, every word") ran the
+   bar into Restart at 1,024 and 1,440 px. The picker in the panel names
+   it in full. */
+.mode-bar__options-value{color:var(--fg-2);font-weight:var(--fw-regular);max-width:6rem;overflow:hidden;text-overflow:ellipsis}
 .mode-bar__panel{
   position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);
   box-sizing:border-box;width:19rem;max-width:calc(100vw - 2 * var(--space-4));gap:var(--space-2);padding:var(--space-2);
