@@ -2,6 +2,7 @@ import { HttpError, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
 import { cacheHeaders, limitClient, limitUser } from "../social/common.js";
 import { openPeriod } from "./history.js";
+import { timeSkillHub } from "./time-skill.js";
 import { TESTS, RANKED_LANGS, boardFor, periodOf } from "../../../../src/assets/js/engine/ranked.js";
 import type { Env } from "../env.js";
 
@@ -97,5 +98,10 @@ export async function hub(request: Request, env: Env, ctx: ExecutionContext): Pr
       ...(session ? { me: m ? { rank: m.place, wpm: m.wpm } : null } : {}),
     };
   });
-  return json({ lang, now: new Date(nowMs).toISOString(), version: 1, boards: out }, request, env, { headers: cacheHeaders(!!session) });
+  /* Release 88: Time typed this week and Skill in the language, after
+     the speed boards (lb/time-skill.ts, its own two statements). A
+     leader there is a place, a handle and the board's own figure: time
+     typed in ms, or skill XP. */
+  const extra: Record<string, unknown>[] = await timeSkillHub(env, me, lang, nowMs, !!session);
+  return json({ lang, now: new Date(nowMs).toISOString(), version: 1, boards: [...out, ...extra] }, request, env, { headers: cacheHeaders(!!session) });
 }

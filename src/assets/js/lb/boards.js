@@ -16,7 +16,7 @@
    server would refuse is never sent, so a ticket is never spent on it,
    and the person is told why on their own results card. */
 
-import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
+import { BOARDS, boardSpec, boardFor, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
 import { waitText } from "../engine/ninety.js";
@@ -49,16 +49,30 @@ export const HUB_GROUPS = [
   ["words", "Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
   ["quotes", "Quotes", ["quote-short", "quote-medium", "quote-long"]],
   ["code", "Code", CODE_LISTS.map((c) => `code-${c}`)],
+  /* Release 88: two boards that are not of one test. Time typed counts
+     effort in every language; Skill is skill XP in the language chosen
+     (engine/time-skill.js). */
+  ["time-skill", "Time and skill", ["time-typed", "skill"]],
 ];
+/* The board a hub row opens in a language: a test's board, "time-typed"
+   in every language, and "skill" or "skill-pl". */
+export function hubBoardFor(test, lang) {
+  if (test === "skill") return lang && lang !== "en" && RANKED_LANGS.includes(lang) ? `skill-${lang}` : "skill";
+  return boardFor(test, lang);
+}
 /* A board's name on the hub, where its group already says what kind it
    is: "15 seconds", "Short quote", "Daily 50 words", "Python". */
 export function hubName(test) {
+  if (test === "time-typed") return "Time typed";
+  if (test === "skill") return "Skill";
   if (/^code-/.test(test)) return CODE_LIST_NAMES[test.slice(5)] || test;
   if (test === "daily" || test === "time-60-pn") return NAMES[test].long;
   return NAMES[test] ? NAMES[test].short : String(test || "");
 }
 /* What a board with no entry yet says, by the period it opens on. */
 export function noRunsText(test) {
+  if (test === "time-typed") return "No time typed yet this week. Be the first.";
+  if (test === "skill") return "Nobody is on this board yet.";
   const spec = boardSpec(test);
   const when = spec && spec.daily ? "today" : spec && spec.yearly ? "this year" : "this week";
   return `No runs yet ${when}. Be the first.`;

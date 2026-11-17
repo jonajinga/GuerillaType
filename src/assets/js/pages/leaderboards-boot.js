@@ -866,6 +866,10 @@ async function boot() {
 
 /* Release 81: with no board in the address the page is the hub, which
    leaderboards-hub.js paints; the page's own line of script has already
-   chosen the view. A board is the address with ?board=, as before. */
-if (params.has("board")) boot();
+   chosen the view. A board is the address with ?board=, as before.
+   Release 88: Time typed and Skill are boards of another kind, painted
+   by leaderboards-time-skill.js in the same view. */
+const TIME_SKILL_RE = /^(time-typed|skill(-[a-z]{2,3})?)$/;
+if (TIME_SKILL_RE.test(params.get("board") || "")) import("./leaderboards-time-skill.js");
+else if (params.has("board")) boot();
 else import("./leaderboards-hub.js");

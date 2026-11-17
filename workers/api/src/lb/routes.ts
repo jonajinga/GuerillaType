@@ -13,6 +13,7 @@ import { recordBossDamage } from "../social/shared-boss.js";
 import { deleteRuns, recordRun } from "./improved.js";
 import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
 import { assertReady, readiness, waitOf } from "./ninety.js";
+import { deleteTimeSkill, recordSkill, recordTime } from "./time-skill.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
@@ -230,6 +231,9 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
      given: the board is published when the hour closes. */
   if (spec.hour) {
     await recordHourRun(env, user.id, period, computed, now);
+    /* Time typed (release 88; lb/time-skill.ts): the hour's run is a
+       replayed run too. */
+    await recordTime(env, user.id, { board, ms: computed.ms, acc: computed.acc }, now);
     return json({
       accepted: true, board, period, computed, hour: { closesAt: new Date(closesAt(period)!).toISOString() },
     }, request, env);
@@ -315,6 +319,12 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
      person is in. A quote's own board takes a run without a ticket, so
      the same run could be sent again; it does none. */
   if (!quoteRun) await recordBossDamage(env, user.id, v.correctChars, now);
+  /* Time typed and Skill (release 88; lb/time-skill.ts), from this
+     replay's own numbers. A quote's own board takes a run without a
+     ticket, which could be sent again, so it adds no time. Skill keeps
+     the run on its layout's track. */
+  if (!quoteRun) await recordTime(env, user.id, { board, ms: computed.ms, acc: computed.acc }, now);
+  await recordSkill(env, user.id, board, layout, { raw: computed.raw, acc: computed.acc, consistency: computed.consistency, ms: computed.ms, keys: v.chars }, now);
   return json({
     accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
     period: primary.period, layout, windows, ...(rating ? { rating } : {}),
@@ -594,6 +604,8 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   await deleteRuns(env, user.id);
   /* The weekly hour's runs (release 63), kept from these submissions too. */
   await deleteHourRuns(env, user.id);
+  /* Time typed and Skill (release 88), kept for people on the boards. */
+  await deleteTimeSkill(env, user.id);
   await deletePrefix(env, `u/${user.id}/lb/`);
   return json({ ok: true, removed: runs?.n ?? 0 }, request, env);
 }

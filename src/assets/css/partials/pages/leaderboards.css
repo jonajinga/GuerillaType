@@ -81,6 +81,11 @@
 .lb__me-name{font-weight:var(--fw-medium)}
 .lb__me-sub{font-size:var(--fs-150);color:var(--fg-2)}
 .lb__me-row .lb__wpm{font-size:1.125rem;font-weight:var(--fw-semibold)}
+/* Time typed and Skill (release 88): a row has nothing to press, and
+   the note under the board says how its figure is measured. */
+.lb-ts__name{color:var(--fg-0);font-weight:var(--fw-medium)}
+.lb__me-row--still{cursor:default}
+.lb-ts__note{margin:var(--space-3) 0 0;max-width:none;font-size:var(--fs-200);color:var(--fg-2)}
 .lb__me-none{margin:0;padding:var(--space-3) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
 @media (max-width:767.98px){.lb__me:has(> .lb__me-row){bottom:calc(64px + env(safe-area-inset-bottom, 0px))}}
 

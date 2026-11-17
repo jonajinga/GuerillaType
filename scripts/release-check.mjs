@@ -241,10 +241,15 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    drives with accounts against a stand-in service a qualifying 15-second
    test (the ticket's text, Submit, the submission), a slow ticket's
    ordinary run, and nothing signed out; with accounts off it holds that
-   neither the guide nor What's new says a word of it (release 87). */
+   neither the guide nor What's new says a word of it (release 87);
+   time-skill-boards holds the rules of Time typed and Skill against the
+   site's own numbers, and with accounts drives the hub's two rows and
+   both boards (Filters, your own line, an older service) against a
+   stand-in service; with accounts off it holds that no page, guide or
+   What's new says a word of them (release 88). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

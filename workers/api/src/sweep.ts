@@ -12,6 +12,7 @@ import { sweepGroupLeague } from "./social/group-league.js";
 import { sweepRuns } from "./lb/improved.js";
 import { sweepTeams } from "./social/teams.js";
 import { sweepHourRuns } from "./lb/hour.js";
+import { sweepTimeSkill } from "./lb/time-skill.js";
 import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
@@ -245,6 +246,14 @@ export async function runSweep(env: Env): Promise<void> {
   }
   /* The weekly hour (release 63): the same horizon. */
   await inRounds(() => sweepHourRuns(env, runsAt, BATCH));
+  /* Time typed (release 88): the rows of a day, week, month or year
+     that has ended, and the record of a last run a day old. Skill is a
+     standing board and is not swept. */
+  try {
+    await sweepTimeSkill(env, runsAt);
+  } catch (e) {
+    console.error("[guerillatype-api] the sweep of time typed failed; retrying next hour", e);
+  }
   /* Weekly leagues (release 55): in the first sweep of each UTC week,
      last week's moves and this week's boards, while last week's runs
      are still kept above; every hour, old places. The week is claimed

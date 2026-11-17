@@ -23,7 +23,7 @@ describe("GET /lb/hub", () => {
     expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
     expect(out.lang).toBe("en");
     expect(out.version).toBe(1);
-    expect(out.boards.map((b: any) => b.board)).toEqual(Object.keys(TESTS));
+    expect(out.boards.map((b: any) => b.board)).toEqual([...Object.keys(TESTS), "time-typed", "skill"]);
     for (const b of out.boards) {
       expect(b.total).toBe(0);
       expect(b.leader).toBeNull();
@@ -68,7 +68,7 @@ describe("GET /lb/hub", () => {
     await putEntry(a.u.id, "daily-pl", utcDay(now), 55, at(60_000));
     const { out } = await hubOf("?lang=pl");
     expect(out.lang).toBe("pl");
-    expect(out.boards.map((b: any) => b.board)).toEqual(hubBoards("pl"));
+    expect(out.boards.map((b: any) => b.board)).toEqual([...hubBoards("pl"), "time-typed", "skill-pl"]);
     const p = byBoard(out);
     expect(p["time-15-pl"].leader.wpm).toBe(77);
     expect(p["daily-pl"].leader.wpm).toBe(55);
