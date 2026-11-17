@@ -239,9 +239,12 @@ export const isOldSense = (s) => s.tags.some((t) => OLD_TAGS.test(t));
 const CROSS_REF = /^(See\b|Same as\b|Alt\. of\b|Variant of\b|Pl\. of\b|Plural of\b|Imp\. (?:&|of)\b|P\. ?p\. of\b|p\. ?p\. of\b|An? (?:obsolete|old|archaic|variant) (?:form|spelling)|Obs\. form|Old form|Form of\b|Contraction of\b|Abbreviation\b|An abbreviation\b|Abbrev\b|Short for\b)/i;
 export const isCrossRef = (text) => CROSS_REF.test(text) || /\bSee (?:under|also)\b/.test(text);
 
-/* "-- " in the transcription is the printed dash. */
+/* "-- " in the transcription is the printed dash. A sense's examples of
+   use ("; as, the lucid orbs of heaven") are left off: the definition
+   ends where they begin. */
 export function tidyDefinition(text) {
   return String(text)
+    .replace(/;\s*as[,:]\s[\s\S]*$/, ".")
     .replace(/\s*;?\s*--\s*/g, " — ")
     .replace(/—\s*-+\s*/g, "— ")
     .replace(/\s+([,;:.])/g, "$1")

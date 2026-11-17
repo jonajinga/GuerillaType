@@ -67,11 +67,15 @@ const TESTS = [
   ["quote", "/practice/?mode=quote&quote=daily", "quote"],
   /* Dialogue (release 82): a long passage, one line to each speech. */
   ["dialogue", "/practice/?mode=dialogue&dialogue=long", "dialogue"],
+  /* Dictionary (release 90): a long entry, one line; and a word test on
+     one of the dictionary's word lists, Long words. */
+  ["dictionary", "/practice/?mode=dictionary&dictionary=long", "dictionary"],
+  ["long words", "/practice/?mode=words&words=10&lang=en-long", "words"],
   ["book", "/practice/?book=pride-and-prejudice&ch=0&page=0", "book"],
   /* The first lesson shows the hand guide (release 17) under the text,
      with or without the on-screen keyboard. */
   ["lesson", "/practice/?lesson=1", "lesson"],
-].slice(0, QUICK ? 1 : 6);
+].slice(0, QUICK ? 1 : 8);
 /* COMBO_ONLY="390,everything, text" narrows the run to the cases whose
    label holds every comma-separated part, for looking into one. */
 const ONLY = (process.env.COMBO_ONLY || "").split(",").map((x) => x.trim()).filter(Boolean);

@@ -13,9 +13,9 @@
  },
  "entriesRead": 113298,
  "headwords": 75875,
- "kept": 31328,
- "heldBackByFilter": 217,
- "heldBackByTerms": 179,
+ "kept": 31623,
+ "heldBackByFilter": 214,
+ "heldBackByTerms": 176,
  "skipListed": 87,
  "skipList": 87,
  "leftOut": {
@@ -23,19 +23,19 @@
   "headword not one word": 3255,
   "only old senses": 2432,
   "no part of speech": 1785,
-  "definition long": 625,
   "cross-reference": 447,
-  "definition short": 414,
-  "definition start": 262,
+  "definition short": 445,
+  "definition long": 356,
+  "definition start": 261,
   "no sense": 181,
-  "definition untypeable": 143,
-  "definition end": 135,
-  "definition marks": 73,
-  "definition broken": 57,
+  "definition untypeable": 139,
+  "definition end": 112,
+  "definition marks": 59,
+  "definition broken": 48,
   "definition parens": 10
  },
  "lists": {
-  "en-uncommon": 9641,
+  "en-uncommon": 9640,
   "en-long": 7875,
   "en-field-zoology": 676,
   "en-field-botany": 524,
@@ -248,12 +248,6 @@
     ]
    },
    {
-    "id": "boot-2",
-    "words": [
-     "Hooker"
-    ]
-   },
-   {
     "id": "bray-2",
     "words": [
      "ass"
@@ -322,8 +316,7 @@
    {
     "id": "chink",
     "words": [
-     "chink",
-     "chinks"
+     "chink"
     ]
    },
    {
@@ -366,12 +359,6 @@
     "id": "civet",
     "words": [
      "anal"
-    ]
-   },
-   {
-    "id": "closure",
-    "words": [
-     "chink"
     ]
    },
    {
@@ -550,12 +537,6 @@
     ]
    },
    {
-    "id": "egregious",
-    "words": [
-     "ass"
-    ]
-   },
-   {
     "id": "encumber",
     "words": [
      "retard"
@@ -664,6 +645,12 @@
     ]
    },
    {
+    "id": "hinder-2",
+    "words": [
+     "retard"
+    ]
+   },
+   {
     "id": "hoof",
     "words": [
      "horny"
@@ -754,12 +741,6 @@
     "id": "lecher",
     "words": [
      "sexual"
-    ]
-   },
-   {
-    "id": "legitimate-2",
-    "words": [
-     "bastard"
     ]
    },
    {
@@ -991,8 +972,7 @@
    {
     "id": "prick-3",
     "words": [
-     "prick",
-     "pricks"
+     "prick"
     ]
    },
    {
@@ -1104,6 +1084,12 @@
     ]
    },
    {
+    "id": "retard",
+    "words": [
+     "retard"
+    ]
+   },
+   {
     "id": "retard-3",
     "words": [
      "retard"
@@ -1166,6 +1152,13 @@
    {
     "id": "sexless",
     "words": [
+     "sex"
+    ]
+   },
+   {
+    "id": "sexual",
+    "words": [
+     "sexual",
      "sex"
     ]
    },
@@ -1323,12 +1316,6 @@
     ]
    },
    {
-    "id": "tote",
-    "words": [
-     "negroes"
-    ]
-   },
-   {
     "id": "trollop",
     "words": [
      "slut",
@@ -1339,12 +1326,6 @@
     "id": "turban",
     "words": [
      "sex"
-    ]
-   },
-   {
-    "id": "two-way",
-    "words": [
-     "cock"
     ]
    },
    {
@@ -1577,12 +1558,6 @@
     "id": "demimonde",
     "words": [
      "prostitutes"
-    ]
-   },
-   {
-    "id": "disreputable",
-    "words": [
-     "lewd"
     ]
    },
    {
@@ -1956,12 +1931,6 @@
     "id": "incapable-2",
     "words": [
      "imbecile"
-    ]
-   },
-   {
-    "id": "incompetence",
-    "words": [
-     "idiot"
     ]
    },
    {
@@ -2412,12 +2381,6 @@
     "id": "soft-2",
     "words": [
      "idiot"
-    ]
-   },
-   {
-    "id": "squat-2",
-    "words": [
-     "savages"
     ]
    },
    {

@@ -124,7 +124,7 @@ console.log("\nD. No pronunciation, etymology or cross-reference");
 {
   const marks = entries.filter((x) => /[*`"#[\]{}<>|_\\]/.test(x.w + x.d));
   chk(marks.length === 0, "no pronunciation mark (* \" `), bracket or markup", few(marks.map((x) => x.id)));
-  const words = entries.filter((x) => /\b(Etym|Defn|Syn|Ant):?/.test(x.d) || /\bGr\.\s*[,;.)]/.test(x.d));
+  const words = entries.filter((x) => /\b(Etym|Defn|Syn|Ant)(?![a-z])/.test(x.d) || /\bGr\.\s*[,;.)]/.test(x.d));
   chk(words.length === 0, "no Etym, Defn, Syn or a Greek word the transcription dropped", few(words.map((x) => x.id)));
   const refs = entries.filter((x) => /^(See|Same as|Alt\. of|Pl\. of)\b/.test(x.d));
   chk(refs.length === 0, "no entry that only sends the reader elsewhere", few(refs.map((x) => x.id)));
@@ -373,7 +373,7 @@ async function browserHalf(B) {
       chk(row === "/practice/?mode=dictionary", "O. the menu's Practice page holds Dictionary, which opens the mode", row);
       await p.goto(B + "/license/", { waitUntil: "load" });
       const lic = await p.evaluate(() => { const x = document.getElementById("webster"); return x ? x.parentElement.textContent.replace(/\s+/g, " ") : ""; });
-      chk(/Webster's Revised Unabridged Dictionary \(1913\)/.test(lic) && /Uncommon words/.test(lic) && /ebook #29765/.test(lic), "O. /license/ credits the dictionary and names its lists", lic.slice(0, 120));
+      chk(/Webster[’']s Revised Unabridged Dictionary \(1913\)/.test(lic) && /Uncommon words/.test(lic) && /ebook #29765/.test(lic), "O. /license/ credits the dictionary and names its lists", lic.slice(0, 120));
       await p.goto(B + "/wordlists/en-uncommon/", { waitUntil: "load" });
       chk(await p.evaluate(() => /Webster’s Revised Unabridged Dictionary/.test(document.body.textContent) && !!document.querySelector('a[href="https://www.gutenberg.org/ebooks/29765"]')), "O. Uncommon words' page names its source");
     }
