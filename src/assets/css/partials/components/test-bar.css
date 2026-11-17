@@ -231,6 +231,14 @@ html[data-bg-sound] .test-bar__sound{display:none}
   .test-bar__modes .mode-bar__divider{margin:0 2px}
 }
 .test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__opt{padding:0 .2rem}
+/* Below 1,200 px a quote test, the widest bar (five lengths, its three
+   actions and Read beside five tests), sets its choices closest and a
+   little smaller, so it stays on one line from 1,024 px. */
+@media (max-width:1199.98px){
+  .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__opt{padding:0 .05rem;font-size:.92em}
+  .test-bar__modes .mode-bar[data-mode="quote"] > * + *{margin-left:1px;padding-left:1px}
+  .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__divider{margin:0 1px}
+}
 .test-bar__modes .mode-bar[data-mode="dictionary"] > * + *{margin-left:3px;padding-left:3px}
 .test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__divider{margin:0 2px}
 /* Since Dialogue joined the modes (release 82), a quote test's Options
