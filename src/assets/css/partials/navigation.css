@@ -225,14 +225,16 @@ html[data-you] .you-disc{
   .site-header__inner{gap:var(--space-5)}
 }
 /* ---- While a test runs ----
-   The header stays, at every width (the owner's request of 1 November
-   2026). It used to fade on a computer and scroll away on a phone when
-   the text took focus, and the page moved with it as a run began. */
+   The header stays in place, at every width (the owner's request of 1
+   November 2026): it used to scroll away on a phone when the text took
+   focus, and the page moved with it as a run began. From 768 px it
+   fades while a run goes, by opacity alone, and comes back on a mouse
+   move (release 80; components/test-bar.css). */
 
 /* ---- A phone's header: the mark and the name, Search and Menu ----
    On a page with a typing test the slot holds the test's bar below
    768 px (typing-shell.njk moves it in): the name gives it the room,
-   and Search is in the Menu and in the test's More menu. */
+   and Search is in the Menu. */
 .site-header__slot{display:none}
 @media (max-width:767.98px){
   .site-header__inner{gap:var(--space-2)}

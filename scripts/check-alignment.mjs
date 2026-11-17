@@ -147,7 +147,7 @@ const CAPTION = ["the caption", "#tt-caption", "text", true];
 const CREDIT = ["the word list's credit", "#tt-list-credit", "text", true];
 const BACK = ["the way back's chevron", "#tt-back-link", "ink"];
 const TITLE = ["the title", ".tt-head__title", "text"];
-const MORE = ["the bar's last icon", "#tt-more", "icon"];
+const MORE = ["the bar's last icon (sound, since release 80)", "#tt-sound", "icon"];
 const TEXT_RIGHT = ["the text's right edge", "#tt-text", "content"];
 const MODE_FIRST = ["the mode bar's first choice", ".test-bar .mode-bar__opt", "box"];
 const SUMMARY = ["the mode button", ".practice-page .test-bar__summary", "box"];
@@ -350,8 +350,13 @@ for (const page of PAGES) {
          padding to the test's controls (test-bar.css), so its mark is
          not measured there. */
       const frame = [];
-      if (!(page.practice && w <= 360) && !page.prefs?.hideUI) frame.push({ side: "left", items: [COL, MARK] });
-      if (desk(w)) frame.push({ side: "right", items: [COL, THEME] });
+      /* While a run goes from 768 px the header has faded (release 80,
+         H.3), and the run's own line ends on the column's right edge
+         with its last icon, sound. */
+      const faded = page.state === "run" && desk(w);
+      if (!(page.practice && w <= 360) && !page.prefs?.hideUI && !faded) frame.push({ side: "left", items: [COL, MARK] });
+      if (desk(w) && !faded) frame.push({ side: "right", items: [COL, THEME] });
+      if (faded) frame.push({ side: "right", items: [COL, ["the run line's last icon", "#tt-live-sound", "icon"]] });
 
       for (const c of [...frame, ...page.checks(w)]) {
         const got = [];

@@ -8,6 +8,7 @@ import * as keep from "./sync/keep.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
+import * as ninety from "./lb/ninety.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
 import * as hour from "./lb/hour.js";
@@ -15,6 +16,7 @@ import * as leagues from "./lb/leagues.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as inbox from "./social/inbox.js";
+import * as friendAsks from "./social/friend-asks.js";
 import * as duels from "./social/duels.js";
 import * as suggest from "./social/suggest.js";
 import * as feed from "./social/feed.js";
@@ -133,6 +135,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/lb/report") return lb.report(request, env, ctx);
   if (m === "DELETE" && pathname === "/lb/me") return lb.deleteMine(request, env, ctx);
   if (m === "GET" && pathname === "/lb/mine") return lb.mine(request, env, ctx);
+  // Ninety minutes before any leaderboard (release 84). See src/lb/ninety.ts.
+  if (m === "GET" && pathname === "/lb/ready") return ninety.ready(request, env, ctx);
   // The leaderboards hub (release 81): every board's leader in one request. See src/lb/hub.ts.
   if (m === "GET" && pathname === "/lb/hub") return lbHub.hub(request, env, ctx);
   // Most improved (release 54). See src/lb/improved.ts.
@@ -181,6 +185,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   // Social-lite (M9). See src/social/routes.ts.
   if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);
+  // Add friend, in plain sight (release 83). See src/social/friend-asks.ts.
+  if (m === "GET" && pathname === "/friends/state") return friendAsks.states(request, env, ctx);
+  const friendAsk = match(pathname, "/friends/:handle/ask");
+  if (friendAsk && m === "POST") return friendAsks.ask(request, env, ctx, friendAsk.handle!);
+  const friendDecline = match(pathname, "/friends/:handle/decline");
+  if (friendDecline && m === "POST") return friendAsks.decline(request, env, ctx, friendDecline.handle!);
   const friend = match(pathname, "/friends/:handle");
   if (friend && m === "POST") return social.follow(request, env, ctx, friend.handle!);
   if (friend && m === "DELETE") return social.unfollow(request, env, ctx, friend.handle!);

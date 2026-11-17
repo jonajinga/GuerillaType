@@ -3,8 +3,9 @@
 
    What must hold, in the order a user meets it:
 
-     A. The More menu above the text has Auto-advance (a menu item
-        that is checked or not), off by default, hidden in zen.
+     A. The test's Options (the sheet on a phone) has Auto-advance (a
+        switch, since release 80; the More menu held it before), off by
+        default, hidden in zen.
      B. Clicking it writes preferences.autoAdvance.<mode> = true on the
         active profile, and the Settings page shows the same switch on.
      C. With it on, finishing segment 0 of a custom text does NOT show the
@@ -47,6 +48,7 @@ import { extname, join, normalize, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
+import { openOptions } from "./lib/test-bar.mjs";
 
 /* Port from the task id, not from habit. 8080 is never ours, and 8765
    is the shared default every other gate in this repo uses. */
@@ -160,25 +162,34 @@ const autoMap = () => page.evaluate(() => {
   return (p && p.preferences && p.preferences.autoAdvance) || {};
 });
 
-/* Auto-advance is an item in the More menu above the text (plans/app.md,
-   decision 17 of 17 October 2026): open the menu, then press it. The
-   menu closes again on a choice. */
+/* Auto-advance is a switch in the test's Options, and in the sheet on a
+   phone (release 80, H.2; the More menu above the text held it before):
+   open Options, then press it, then close what opened. Options steps
+   aside while a run goes, as the mode controls do, so a run on the page
+   starts again first. */
 async function pressAuto(pg, { tap = false } = {}) {
-  /* While a run is going the bar steps aside; a mouse move brings it
-     back, as it does for anyone reaching for it. */
-  if (!tap) { await pg.mouse.move(300, 300); await pg.mouse.move(320, 310); await pg.waitForTimeout(200); }
-  const open = await pg.$eval("#tt-more-menu", (m) => !m.hidden).catch(() => false);
-  if (!open) { if (tap) await pg.tap("#tt-more"); else await pg.click("#tt-more"); }
+  if (await pg.evaluate(() => document.body.hasAttribute("data-running"))) {
+    await pg.evaluate(() => window.ttRestart && window.ttRestart());
+    await pg.waitForTimeout(300);
+  }
+  await openOptions(pg);
   if (tap) await pg.tap("#tt-autoadvance", { force: true });
   else await pg.click("#tt-autoadvance", { force: true, timeout: 5000 });
   await pg.waitForTimeout(50);
+  await pg.evaluate(() => {
+    const s = document.getElementById("tt-mode-sheet");
+    if (s && s.open) s.close();
+    const o = document.getElementById("tt-options-panel");
+    if (o && !o.hidden) { o.hidden = true; const b = document.getElementById("tt-options"); if (b) b.setAttribute("aria-expanded", "false"); }
+  });
+  await pg.waitForTimeout(100);
 }
-const autoShown = (pg) => pg.$eval("#tt-autoadvance", (el) => !el.hidden && !el.closest("[hidden]:not(#tt-more-menu)")).catch(() => false);
+const autoShown = (pg) => pg.$eval("#tt-autoadvance", (el) => !el.hidden && !el.closest("[hidden]:not(#tt-options-panel)")).catch(() => false);
 
 // A. Item present, off, and hidden in zen.
 await openSeg(0);
 const btnVisible = await autoShown(page);
-chk(btnVisible, "A. More has Auto-advance on a custom text");
+chk(btnVisible, "A. Options has Auto-advance on a custom text");
 if (!btnVisible) {
   /* Nothing below can run without the button; report the counts
      instead of dying on the first click with a Playwright stack. */
@@ -292,7 +303,7 @@ await page.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle"
 await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 await page.keyboard.type("a", { delay: 70 });
-await page.evaluate(() => document.getElementById("tt-stop").click());
+await page.evaluate(() => document.querySelector("[data-tt-stop]").click());
 await page.waitForTimeout(700);
 chk(!(await page.$eval("#tt-results", (el) => el.hidden)), "I. a bare click on Stop shows the card, no auto-advance");
 chk(await page.$eval("#tt-last-run", (el) => el.hidden), "I. and no last-run strip");

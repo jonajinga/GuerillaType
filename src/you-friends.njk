@@ -13,8 +13,9 @@
   },
 }
 ---
-{#- Friends (release 39; plans/boards.md, F1 to F3): the friends feed
-    first, then one row down to People, the three lists (Following,
+{#- Friends (release 39; plans/boards.md, F1 to F3): friend requests
+    waiting for an answer, when there are any (release 83), the friends
+    feed, then one row down to People, the three lists (Following,
     Followers and Blocked) and Add by handle, which this page held until
     release 39 (src/you-friends-people.njk). Then what you share: one
     switch, off until turned on, since nothing is public by default
@@ -32,6 +33,15 @@
   {{ you.signedOut("Friends need an account, so the site knows who follows whom.") }}
 
   <div id="account-signed-in" class="glist" hidden>
+    {#- Friend requests (release 83): the people who asked you and whom
+        you have not answered, with Accept and Decline, above the feed.
+        Shown only while there are some; filled by pages/feed-page.js. -#}
+    <section class="glist__group" id="friend-requests" aria-labelledby="friend-requests-h" hidden>
+      <h2 class="glist__title" id="friend-requests-h">Friend requests</h2>
+      <ul class="glist__rows" id="friend-requests-list"></ul>
+      <p class="glist__footnote" id="friend-requests-status" role="status" hidden></p>
+    </section>
+
     <div class="glist__group">
       <ul class="glist__rows feed__list" id="friends-feed" aria-labelledby="you-title" aria-busy="true"></ul>
       <p class="glist__footnote" id="feed-status" role="status" hidden></p>
@@ -61,6 +71,7 @@
 
   {{ you.help("friends-help", "How friends work", [
     ["Friends", "People you follow who follow you back. People lists them, with the people who follow you and the people you have blocked."],
+    ["Friend requests", "Add friend, on a profile, a leaderboard, a run or a group, sends a request. A request to you waits here and in your inbox until you accept or decline it. Whoever asked is not told if you decline."],
     ["The list", "What your friends did in the last 14 days: a personal best, a book finished, or an achievement earned."],
     ["Share with friends", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared."],
     ["Kept", "Each item is deleted after 14 days."]

@@ -11,7 +11,7 @@ A test is typed at one of five levels, and each level keeps its own personal bes
 {% for l in ruleLevels %}| {{ l.name }} | {% if l.id == "standard" %}No assists, Normal difficulty, Opposite-hand Shift off.{% elif l.id == "assisted" %}Any assist on, whatever else is set.{% elif l.id == "strict" %}Opposite-hand Shift on, and no assists.{% elif l.id == "expert" %}Difficulty at Expert, and no assists.{% else %}Difficulty at Master, and no assists.{% endif %} |
 {% endfor %}
 
-**Test rules**, beside a test, shows the five levels as one choice: open it from the test bar, or choose Test rules in More. Choosing a level sets the rules behind it: it turns the assists off, sets the difficulty, and turns Opposite-hand Shift on for Strict alone. Assisted can be chosen only while an assist is on, because which assist you want is yours to say. **Customize** opens Settings at Typing test, where each rule lives. **Level**, at the top of the rules there, is the same choice, and a rule changed under it moves the level to match. A change starts the test again. Stop on error, Delete on error, and the rest of Mistakes do not change the level.
+**Test rules**, beside a test, shows the five levels as one choice: open it from Options in the test bar, which a lesson, a drill or a book has too. Choosing a level sets the rules behind it: it turns the assists off, sets the difficulty, and turns Opposite-hand Shift on for Strict alone. Assisted can be chosen only while an assist is on, because which assist you want is yours to say. **Customize** opens Settings at Typing test, where each rule lives. **Level**, at the top of the rules there, is the same choice, and a rule changed under it moves the level to match. A change starts the test again. Stop on error, Delete on error, and the rest of Mistakes do not change the level.
 
 <h3 id="test-assists">Assists</h3>
 
@@ -62,7 +62,7 @@ One control now does what two older ones also did: "Stop cursor on error" and "A
 
 The keys that start a test again, and what a restart does in a long text and in a quote.
 
-- **Quick restart.** Tab, then Enter always restarts a test. Choose Tab, Esc, or Enter to restart with one key. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, in More, for that.
+- **Quick restart.** Tab, then Enter always restarts a test. Choose Tab, Esc, or Enter to restart with one key. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, which shows while you type, for that.
 - **Restart paragraph.** In a book, a poem, or one of your texts, Tab takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it; Tab, then Enter still restarts the whole text. Shift+Enter skips a sentence, and Ctrl+Enter (Cmd+Enter on a Mac) skips a paragraph, whichever you pick. Choose Off to have Tab work there as Quick restart says. See [Restart and skip in a long text](#restart-and-skip-in-a-long-text).
 - **Repeat quotes.** Off at first. On, a restart in the middle of a quote brings the same quote back. Off, a restart picks another quote. A finished quote always moves on.
 

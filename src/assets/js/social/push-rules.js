@@ -30,7 +30,7 @@ import { TOPICS } from "../messages/fields.js";
 export const GROUPS = Object.freeze([
   { id: "duels", label: "Duels and races", on: true },
   { id: "replies", label: "Replies to my messages", on: true },
-  { id: "asks", label: "Asks from friends", on: true },
+  { id: "asks", label: "Asks and friend requests", on: true },
   { id: "social", label: "Reactions and runs", on: false },
   { id: "board", label: "Board news", on: false },
 ]);
@@ -55,6 +55,8 @@ export const KIND_GROUP = Object.freeze({
   group_invite: "asks",
   partner_ask: "asks",
   book_ask: "asks",
+  /* A friend request (release 83). */
+  friend_ask: "asks",
   reaction: "social",
   phrase: "social",
   run: "social",
@@ -209,6 +211,7 @@ export function lineFor(n, who) {
     case "group_invite": return name ? `${by} invites you to the group ${name}.` : `${by} invites you to a group.`;
     case "partner_ask": return `${by} asks you to be study partners.`;
     case "book_ask": return `${by} asks you to type a book together.`;
+    case "friend_ask": return `${by} asks to be your friend.`;
     case "group_race": return `${by} started a race${inGroup}.`;
     case "bracket": return n.turn ? `A duel of yours is open in the bracket${inGroup}.` : `${by} started a bracket${inGroup}.`;
     case "relay": return n.turn ? `Your part of the relay${inGroup} is open.` : `${by} started a relay${inGroup}.`;

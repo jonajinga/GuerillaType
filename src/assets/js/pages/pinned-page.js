@@ -26,7 +26,7 @@ function render(focus) {
   const pins = pinsNow();
   list.removeAttribute("aria-busy");
   if (!pins.length) {
-    list.innerHTML = `<li class="glist__row"><span class="glist__label">Nothing pinned yet. Pin, in a test's More menu, keeps the test here as you set it up.</span></li>`;
+    list.innerHTML = `<li class="glist__row"><span class="glist__label">Nothing pinned yet. Pin, in a test's Options, keeps the test here as you set it up.</span></li>`;
   } else {
     list.innerHTML = pins.map((p, i) => {
       const name = htmlEscape(p.label);

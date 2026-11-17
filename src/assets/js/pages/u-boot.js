@@ -14,12 +14,13 @@
 
    For a visitor who is not signed in, nothing on this page acts for
    whoever is looking at it: it does not load the sync engine, the
-   publisher or the account's pages, and Follow is a plain link to Sign
-   in (plans/quiet.md, P3). main.js loads account.js on every page of a
-   build with accounts, and for an anonymous visitor that module returns
-   before making a request (see the top of it). Somebody signed in, on
-   a page that is not their own, gets a Follow button (social/follow.js),
-   which reads their follows once, and Block behind the three dots.
+   publisher or the account's pages, and "Sign in to add friends" is a
+   plain link (plans/quiet.md, P3). main.js loads account.js on every
+   page of a build with accounts, and for an anonymous visitor that
+   module returns before making a request (see the top of it). Somebody
+   signed in, on a page that is not their own, gets Add friend (release
+   83, social/add-friend.js), which asks once where the two stand, and
+   Block behind the three dots.
 
    The page is about two phone screens (the quiet redesign, P1 and P2):
    the header and four figures, the verified runs, the year as 52 weekly
@@ -47,7 +48,7 @@ import { localDayIso } from "../util/format.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 import { setProfileShare } from "../share/profile-share.js";
 import { fillDisc } from "../social/person.js";
-import { mountFollow, signedInHandle } from "../social/follow.js";
+import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
 
@@ -548,16 +549,17 @@ async function boot() {
   show("u-card");
 }
 
-/* Share, Follow, and Block.
+/* Share, Add friend, and Block.
 
    Share is for anybody: the page is public, and what is shared is its
    address. The owner's words are their own ("My typing profile");
    anybody else's name the handle.
 
-   Follow: signed out it is the link in the page (P3), and nothing here
-   runs. On your own page there is none. Signed in on somebody else's
-   it is a button (social/follow.js), with Block and Report behind the
-   three dots. */
+   Add friend (release 83): signed out it is the link in the page, "Sign
+   in to add friends" (P3), and nothing here runs. On your own page there
+   is none. Signed in on somebody else's it is a button (social/
+   add-friend.js) that says where the two of you stand, with Block and
+   Report behind the three dots. */
 function paintPeople(handle, pic) {
   const url = location.origin + "/u/" + encodeURIComponent(handle);
   const share = $("u-share-btn");
@@ -572,7 +574,7 @@ function paintPeople(handle, pic) {
   }
   if (!me || me === handle) return;
   const note = $("u-follow-note");
-  mountFollow($("u-follow"), handle, note);
+  mountAddFriend($("u-follow"), handle, note);
   const more = $("u-more");
   more.querySelector("[data-person-handle]").textContent = handle;
   fillDisc(more.querySelector("[data-person-disc]"), handle, pic);

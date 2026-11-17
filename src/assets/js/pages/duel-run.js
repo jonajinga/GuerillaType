@@ -64,7 +64,7 @@ function duelResult(d) {
   return `You typed ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`;
 }
 const DUEL = {
-  prefix: "tt-duel", label: "Duel",
+  prefix: "tt-duel", label: "Duel", friend: true,
   api: () => import("../net/inbox-api.js"),
   load: (m, id) => m.getDuel(id),
   send: (m, id, log) => m.sendDuelRun(id, log),
@@ -98,6 +98,31 @@ function handicapDetails(d) {
   if (!h || !h.shares || !h.mine || !h.theirs || !d.mine || !d.theirs) return "";
   const row = (who, wpm, avg) => `<li>${htmlEscape(who)}: ${htmlEscape(speed(wpm))}, average ${htmlEscape(speed(avg))}</li>`;
   return `<details class="duel-details"><summary>Details</summary><ul class="duel-details__list">${row("You", d.mine.wpm, h.mine.avg)}${row(d.with || "Your friend", d.theirs.wpm, h.theirs.avg)}</ul></details>`;
+}
+
+/* Add friend on a duel's result (release 83): the one you dueled, with
+   Friends, Request sent, Accept request or Add friend beside their
+   handle (social/add-friend.js). A plain duel is between friends, so it
+   says Friends; a bracket's duel may be with anyone in the group. Not
+   for a handle the service hid, nor anyone either of you has blocked. */
+const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
+async function addFriendTo(box, d) {
+  const them = d && d.with;
+  if (!HANDLE_RE.test(String(them || ""))) return;
+  const m = await import("../social/add-friend.js");
+  const states = await m.friendStates([them]);
+  const note = document.createElement("p");
+  note.className = "ranked-result__friend-note";
+  note.setAttribute("role", "status");
+  note.hidden = true;
+  const b = m.friendButton(them, states || new Map([[them, "none"]]), (msg) => { note.textContent = msg; note.hidden = !msg; });
+  if (!b) return;
+  const row = document.createElement("p");
+  row.className = "ranked-result__friend";
+  const who = document.createElement("span");
+  who.textContent = them;
+  row.append(who, b);
+  box.append(row, note);
 }
 
 /* ---- a group race ---- */
@@ -136,7 +161,7 @@ function bracketResult(d) {
 }
 const backTo = (path, label) => (d) => `<a class="btn btn--primary" href="${path}${d && d.group && d.group.id ? `?g=${encodeURIComponent(d.group.id)}` : ""}">${label}</a>`;
 const BRACKET = {
-  prefix: "tt-bracket", label: "Bracket",
+  prefix: "tt-bracket", label: "Bracket", friend: true,
   api: () => import("../net/groups-api.js"),
   load: (m, id) => m.getBracketMatch(id),
   /* A handicap bracket (68.4) sends this browser's own average too,
@@ -261,7 +286,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
   }
 
   function started() {
-    for (const el of ["tt-pause", "tt-wordlist-pick", "tt-punct", "tt-nums", "tt-autoadvance"]) {
+    for (const el of ["tt-bar-pause", "tt-live-pause", "tt-wordlist-pick", "tt-punct", "tt-nums", "tt-autoadvance"]) {
       const b = document.getElementById(el);
       if (b) b.hidden = true;
     }
@@ -317,6 +342,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         if (more) box.insertAdjacentHTML("beforeend", more);
         const won = kind.earned ? kind.earned(d) : "";
         if (won) box.insertAdjacentHTML("beforeend", `<p class="ranked-result__earned" id="${P}-earned" role="status">${icon("trophy")}<span>${htmlEscape(won)}</span></p>`);
+        if (kind.friend) addFriendTo(box, d);
       } catch (e) {
         const m = await loadApi();
         verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);

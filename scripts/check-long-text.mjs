@@ -25,7 +25,8 @@
      E. Settings: the Restart paragraph row (default Tab, saved in the
         profile). Off: Tab is Quick restart's again. Confidence mode
         refuses a paragraph restart and says why.
-     F. Quotes: Next quote and Previous quote in the bar, not in More. Next
+     F. Quotes: Next quote and Previous quote in the bar (the test's More
+        menu, which once held them, went in release 80). Next
         brings another quote of the length chosen; Previous goes back
         through the quotes of this tab and Next forward again; Previous
         is unavailable at the first one. The card's Next quote goes on,
@@ -35,7 +36,7 @@
         and follows the setting; anywhere else it is as it was.
      H. A phone: a row over the text holds Restart paragraph, Skip
         sentence and Skip paragraph for a book, Previous and Next quote
-        for a quote test, each 44 px, and More holds none of them; the
+        for a quote test, each 44 px; the
         header holds no quote buttons and does not overflow; a tap on Skip
         paragraph moves the cursor, and one on Next quote brings another.
      I. Nothing moves: a quote test and a book page load with layout
@@ -106,7 +107,7 @@ const OBSERVE = () => {
       for (const e of list.getEntries()) {
         /* Whether anything that moved is in the header or the test bar,
            where the new buttons are. */
-        const bar = (e.sources || []).some((s) => s.node && s.node.nodeType === 1 && s.node.closest && s.node.closest(".site-header, #tt-bar, #tt-more-menu"));
+        const bar = (e.sources || []).some((s) => s.node && s.node.nodeType === 1 && s.node.closest && s.node.closest(".site-header, #tt-bar"));
         window.__ls.push({ v: e.value, input: e.hadRecentInput, bar });
       }
     }).observe({ type: "layout-shift", buffered: true });
@@ -141,9 +142,6 @@ async function page(vp = DESK) {
 const shownIds = (p, ids) => p.evaluate((ids) => ids.map((id) => { const b = document.getElementById(id); return !!(b && b.getClientRects().length && getComputedStyle(b).visibility !== "hidden"); }), ids);
 const LONG_IDS = ["tt-para-restart", "tt-skip-sentence", "tt-skip-para"];
 const QUOTE_IDS = ["tt-bar-prev-quote", "tt-bar-next-quote"];
-/* Whether More draws any of the text's actions (the owner's request of
-   8 November 2026: they belong to the mode, not to More). */
-const moreHas = (p) => p.evaluate(() => [...document.querySelectorAll("#tt-more-menu .more-menu__item")].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()).filter((t) => /^(Restart paragraph|Skip sentence|Skip paragraph|Previous quote|Next quote)$/.test(t)));
 const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0
   && document.getElementById("tt-stage").dataset.state === "ready" && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
 const eng = (p, expr) => p.evaluate(`(() => { const e = window.__tt; return ${expr}; })()`);
@@ -177,10 +175,6 @@ console.log("\nB. A book page: restart the paragraph, skip a paragraph and a sen
   chk(items.every(Boolean) && names.every(([n, k, tip, inBar]) => n && k && tip && inBar), "B. the bar holds Restart paragraph, Skip sentence and Skip paragraph for a book, named, with their keys and tips", JSON.stringify(names));
   const quoteItems = await shownIds(p, QUOTE_IDS);
   chk(!quoteItems.some(Boolean), "B. and not the quote buttons");
-  await p.click("#tt-more");
-  await p.waitForSelector("#tt-more-menu:not([hidden])");
-  chk((await moreHas(p)).length === 0, "B. More holds none of them", JSON.stringify(await moreHas(p)));
-  await p.keyboard.press("Escape");
 
   await p.focus("#tt-input");
   await typeText(p, paras[0] + " ");
@@ -375,10 +369,6 @@ console.log("\nF. Previous quote and Next quote");
   const bar = await p.evaluate(() => ["tt-bar-prev-quote", "tt-bar-next-quote"].map((id) => { const b = document.getElementById(id); return !!(b && b.offsetParent); }));
   chk(bar.every(Boolean), "F. the bar shows Previous and Next quote in a quote test", JSON.stringify(bar));
   chk(!(await shownIds(p, LONG_IDS)).some(Boolean), "F. and not the actions of a long text");
-  await p.click("#tt-more");
-  await p.waitForSelector("#tt-more-menu:not([hidden])");
-  chk((await moreHas(p)).length === 0, "F. More holds none of them", JSON.stringify(await moreHas(p)));
-  await p.keyboard.press("Escape");
   const prevOff = await p.getAttribute("#tt-bar-prev-quote", "aria-disabled");
   chk(prevOff === "true", "F. Previous quote is unavailable at the first quote of the tab");
   const seen = [await eng(p, "e.target")];
@@ -482,12 +472,6 @@ console.log("\nH. A phone");
   const vis = await shownIds(p, LONG_IDS);
   const row = await p.evaluate((ids) => ids.map((id) => { const b = document.getElementById(id); const r = b.getBoundingClientRect(); return { row: !!b.closest("#tt-mode-row"), w: Math.round(r.width), h: Math.round(r.height), inView: r.left >= 0 && r.right <= innerWidth }; }), LONG_IDS);
   chk(vis.every(Boolean) && row.every((x) => x.row && x.w >= 44 && x.h >= 44 && x.inView), "H. the three actions of a long text are in a row over the text, each at least 44 px", JSON.stringify(row));
-  await p.tap("#tt-more");
-  await p.waitForSelector("#tt-more-menu:not([hidden])");
-  chk((await moreHas(p)).length === 0, "H. and not in More", JSON.stringify(await moreHas(p)));
-  /* Closed again by its own button (Escape here would end the test). */
-  await p.tap("#tt-more").catch(() => {});
-  await p.waitForSelector("#tt-more-menu[hidden]", { state: "attached", timeout: 3000 }).catch(() => {});
   await p.waitForTimeout(200);
   const top0 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY));
   await p.tap("#tt-skip-para");
@@ -514,11 +498,6 @@ console.log("\nH. A phone");
   chk(!inHeader, "H. the phone's header holds no quote buttons");
   const qv = await q.p.evaluate((ids) => ids.map((id) => { const b = document.getElementById(id); const r = b.getBoundingClientRect(); return !!(b.closest("#tt-mode-row") && r.width >= 44 && r.height >= 44); }), QUOTE_IDS);
   chk(qv.every(Boolean), "H. Previous and Next quote are in a row over the quote", JSON.stringify(qv));
-  await q.p.tap("#tt-more");
-  await q.p.waitForSelector("#tt-more-menu:not([hidden])");
-  chk((await moreHas(q.p)).length === 0, "H. and not in More", JSON.stringify(await moreHas(q.p)));
-  await q.p.tap("#tt-more").catch(() => {});
-  await q.p.waitForSelector("#tt-more-menu[hidden]", { state: "attached", timeout: 3000 }).catch(() => {});
   await q.p.waitForTimeout(200);
   const t0 = await eng(q.p, "e.target");
   await q.p.evaluate(() => { window.__oldEngine = window.__tt; });

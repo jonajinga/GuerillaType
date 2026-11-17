@@ -1,0 +1,311 @@
+#!/usr/bin/env node
+/* A quieter test header (release 80; the owner's answers of 17 November
+   2026 to the board in plans/boards.md, "Release 80, a quieter test
+   header": H.1 A to H.6 A). At 320 and 390 px on a phone and at
+   1440 px on a computer, in the build it is given (release-check runs
+   it in both).
+
+     H.1 The phone, before a run: the header holds the mark, the mode
+         label in full ("Time · 15 s", "Dialogue · medium"), sound and
+         the Menu, never an ellipsis, and no Restart. At the first key
+         the label fades (200 ms) and Restart, Pause and End test take
+         the room it leaves, between the mark and sound; when the run
+         ends the label is back and they are gone.
+     H.2 No More menu anywhere on the test. Options (on a computer) and
+         the sheet the label opens (on a phone) hold Modifiers, Rules,
+         Auto-advance, Tape and Pin; a lesson has Options too. Pause
+         and End test are the run's own controls. Search, Settings and
+         the guide are in the main menu. With accounts, Suggest to a
+         friend is in the results card's More, after Share; without
+         them it is nowhere.
+     H.3 A computer, during a run: at the first key the site's header
+         and the mode bar fade out over 200 ms, at once with reduced
+         motion; one line stays above the text, with the time left,
+         Restart, Pause, End test and sound, in the muted grey; nothing
+         on the page moves (no layout shift, the text and the line in
+         place).
+     H.4 A mouse move brings the header and the bar back, a key fades
+         them again, focus moving into the header brings them back, and
+         the run's end (Esc) brings them back, with no layout shift.
+         (Tab, then Tab, from the text reaches the run's line first.)
+     H.5 Sound is in reach: in the phone's header before and during a
+         run, and in the run's line on a computer; while a background
+         sound is chosen, its button takes the Sound switch's place.
+     H.6 Under 360 px, when the whole label does not fit, the mode's
+         name goes and the length stays ("120 s", "50 words"; "Quote"
+         and "Dialogue" keep their names); at 360 px and wider the
+         label is never shortened; never an ellipsis.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-quiet-header.mjs
+          (npm run quiet-header; needs _site served, an OG_SKIP=1 build is fine) */
+import { chromium } from "./lib/gate-browser.mjs";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`);
+  return ok;
+}
+
+const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+const phone = (w, extra = {}) => ({ viewport: { width: w, height: w < 360 ? 640 : 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: UA, ...extra });
+const DESK = (extra = {}) => ({ viewport: { width: 1440, height: 900 }, ...extra });
+
+const browser = await chromium.launch();
+const errors = [];
+/* Every layout shift, input or not, summed on the page, but for the
+   cursor's own steps as it moves through the text, which are typing,
+   not the page moving. */
+const SHIFTS = () => {
+  window.__shift = 0;
+  window.__shiftBy = [];
+  try {
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) {
+        const nodes = (e.sources || []).map((s) => s.node).filter((n) => n && n.nodeType === 1);
+        if (nodes.length && nodes.every((n) => n.closest(".tt-caret"))) continue;
+        window.__shift += e.value;
+        window.__shiftBy.push(nodes.map((n) => n.id || n.className).join(","));
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  } catch {}
+};
+async function open(opts, url, prefs = null) {
+  const ctx = await browser.newContext(opts);
+  await ctx.addInitScript(SHIFTS);
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  if (prefs) {
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
+    await p.evaluate(async (o) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences = { ...(q.preferences || {}), ...o }; return q; }); }, prefs);
+  }
+  await p.goto(B + url, { waitUntil: "load" });
+  await p.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
+  await p.waitForTimeout(500);
+  return { ctx, p };
+}
+const target = (p) => p.evaluate(() => { const t = window.__tt.target; return Array.isArray(t) ? t.join(" ") : String(t); });
+const shift = (p) => p.evaluate(() => window.__shift || 0);
+const shiftBy = (p) => p.evaluate(() => (window.__shiftBy || []).join(" | "));
+async function startRun(p, tap) {
+  if (tap) await p.tap("#tt-text", { position: { x: 10, y: 10 } });
+  else await p.focus("#tt-input");
+  const t = await target(p);
+  await p.keyboard.type(t.slice(0, 3), { delay: 60 });
+}
+/* What a control looks like now: shown (laid out, visible, not faded),
+   and its box. */
+const look = (p, ids) => p.evaluate((ids) => Object.fromEntries(ids.map((id) => {
+  const e = document.getElementById(id);
+  if (!e) return [id, null];
+  const cs = getComputedStyle(e);
+  const r = e.getBoundingClientRect();
+  const shown = cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.5 && r.width > 0;
+  return [id, { shown, l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), op: Number(cs.opacity) }];
+})), ids);
+
+/* ── H.1, H.2, H.5 and H.6: the phone ─────────────────────────────── */
+for (const w of [320, 390]) {
+  console.log(`\nThe phone at ${w} px`);
+  for (const [url, label] of [["/practice/?mode=time&duration=15", "Time · 15 s"], ["/practice/?mode=dialogue&dialogue=medium", "Dialogue · medium"]]) {
+    const { ctx, p } = await open(phone(w), url);
+    const row = await p.evaluate(() => {
+      const t = document.getElementById("tt-mode-summary-text");
+      const slot = document.getElementById("header-slot");
+      const shown = [...document.querySelectorAll("#site-header a, #site-header button")].filter((e) => { const cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && e.getBoundingClientRect().width > 0 && !e.closest("[hidden], .section-panel, dialog"); }).map((e) => e.id || e.className.split(" ")[0]);
+      return { text: t.textContent, whole: t.scrollWidth <= t.clientWidth + 1, overflow: getComputedStyle(t).textOverflow, shown, inHeader: !!slot.querySelector("#tt-bar"), sw: document.documentElement.scrollWidth, vw: innerWidth };
+    });
+    chk(row.inHeader && row.text === label && row.whole && row.overflow !== "ellipsis", `H.1 ${w} px: the label says "${label}" in full, never with an ellipsis`, JSON.stringify(row));
+    chk(JSON.stringify(row.shown) === JSON.stringify(["site-brand", "tt-mode-summary", "tt-sound", "header-menu"]) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label, sound and the Menu, and no Restart`, row.shown.join(", "));
+    if (url.includes("time")) {
+      const s0 = await shift(p);
+      const before = await look(p, ["tt-mode-summary", "tt-sound", "header-menu", "tt-text", "site-header"]);
+      const fade = await p.evaluate(() => getComputedStyle(document.getElementById("tt-mode-summary")).transitionDuration);
+      await startRun(p, true);
+      await p.waitForTimeout(450);
+      const during = await look(p, ["tt-mode-summary", "tt-restart", "tt-bar-pause", "tt-bar-stop", "tt-sound", "header-menu", "tt-text", "site-header", "tt-live-restart"]);
+      chk(/0\.2s/.test(fade) && !during["tt-mode-summary"].shown && during["tt-restart"].shown && during["tt-bar-pause"].shown && during["tt-bar-stop"].shown, `H.1 ${w} px: at the first key the label fades over 200 ms, and Restart, Pause and End test show`, JSON.stringify({ fade, during }));
+      const mark = await p.evaluate(() => Math.round(document.querySelector(".site-brand").getBoundingClientRect().right));
+      const trio = [during["tt-bar-pause"], during["tt-bar-stop"], during["tt-restart"]];
+      chk(trio.every((b) => b.l >= mark - 1 && b.r <= during["tt-sound"].l + 1) && trio[0].r <= trio[1].l + 1 && trio[1].r <= trio[2].l + 1, `H.1 ${w} px: they stand in the room the label left, between the mark and sound`, JSON.stringify({ mark, trio, sound: during["tt-sound"] }));
+      const same = (a, b) => a && b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
+      chk(same(before["tt-sound"], during["tt-sound"]) && same(before["header-menu"], during["header-menu"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: sound, the Menu, the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
+      chk(during["tt-sound"].shown && !during["tt-live-restart"].shown, `H.5 ${w} px: sound stays in the header during the run (and the computer's run line is not drawn)`, JSON.stringify(during["tt-sound"]));
+      // H.2: the sheet holds what sets up a test.
+      await p.evaluate(() => window.ttFinish && window.ttFinish());
+      await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(400);
+      const after = await look(p, ["tt-mode-summary", "tt-restart", "tt-bar-pause", "tt-bar-stop"]);
+      chk(after["tt-mode-summary"].shown && !after["tt-restart"].shown && !after["tt-bar-pause"].shown && !after["tt-bar-stop"].shown && (await shift(p)) - s0 === 0, `H.1 ${w} px: when the run ends the label is back, Restart, Pause and End test are gone, and nothing shifted`, JSON.stringify(after));
+      await p.goto(B + url, { waitUntil: "load" });
+      await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 30000 });
+      await p.tap("#tt-mode-summary");
+      await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+      await p.waitForTimeout(300);
+      const sheet = await p.evaluate(() => {
+        const labels = [...document.querySelectorAll("#tt-mode-sheet .glist__row")].filter((r) => r.getClientRects().length).map((r) => (r.querySelector(".glist__label") || r).textContent.trim());
+        return { labels, more: !!document.getElementById("tt-more") || !!document.querySelector(".test-bar__more") };
+      });
+      chk(!sheet.more && ["Rules", "Modifiers", "Auto-advance", "Tape", "Pin"].every((x) => sheet.labels.includes(x)), `H.2 ${w} px: no More; the sheet holds Rules, Modifiers, Auto-advance, Tape and Pin`, sheet.labels.join(", "));
+      await p.keyboard.press("Escape");
+    }
+    await ctx.close();
+  }
+  /* H.2 on a phone: Search and Settings are in the Menu. */
+  {
+    const { ctx, p } = await open(phone(w), "/practice/?mode=time&duration=15");
+    await p.tap("#header-menu");
+    await p.waitForSelector("#phone-menu[open]", { timeout: 5000 });
+    const m = await p.evaluate(() => ({ search: !!document.querySelector("#phone-menu [data-menu-search]"), settings: !!document.querySelector('#phone-menu a[href="/settings/"]'), guide: !!document.querySelector('#phone-menu a[href="/guide/"]') }));
+    chk(m.search && m.settings && m.guide, `H.2 ${w} px: Search, Settings and the guide are in the Menu`, JSON.stringify(m));
+    await ctx.close();
+  }
+  /* H.5: with a background sound chosen, its button is the sound button. */
+  {
+    const { ctx, p } = await open(phone(w), "/practice/?mode=time&duration=15", { bgSound: "brown" });
+    const s = await look(p, ["tt-bg-btn", "tt-sound"]);
+    const name = await p.evaluate(() => document.getElementById("tt-bg-btn").getAttribute("aria-label"));
+    chk(s["tt-bg-btn"].shown && !s["tt-sound"].shown && name === "Background sound", `H.5 ${w} px: with a background sound chosen, its button takes the Sound switch's place`, JSON.stringify(s));
+    await ctx.close();
+  }
+}
+
+/* H.6: the narrowest phones. */
+console.log("\nH.6 Under 360 px");
+for (const [url, full, short] of [["/practice/?mode=time&duration=120", "Time · 120 s", "120 s"], ["/practice/?mode=words&words=50", "Words · 50", "50 words"], ["/practice/?mode=quote&quote=medium", "Quote · medium", "Quote"], ["/practice/?mode=dialogue&dialogue=medium", "Dialogue · medium", "Dialogue"]]) {
+  for (const w of [320, 390]) {
+    const { ctx, p } = await open(phone(w), url);
+    /* Whether the whole label has room in this header (a quote from the
+       library has Read beside sound, so its room is less). */
+    const room = await p.evaluate(() => {
+      const t = document.getElementById("tt-mode-summary-text");
+      const shown = t.textContent;
+      t.textContent = t.dataset.full;
+      const fits = t.scrollWidth <= t.clientWidth + 1;
+      t.textContent = shown;
+      return fits;
+    });
+    const fits = await p.evaluate(() => document.getElementById("tt-mode-summary-text").textContent);
+    /* A label that cannot fit: the same header with a much larger
+       label, as a large text size would make it. */
+    const squeezed = await p.evaluate(() => {
+      const st = document.createElement("style");
+      st.textContent = "#tt-mode-summary{font-size:40px !important}";
+      document.head.appendChild(st);
+      window.ttFitSummary();
+      const t = document.getElementById("tt-mode-summary-text");
+      const r = { text: t.textContent, overflow: getComputedStyle(t).textOverflow, sw: document.documentElement.scrollWidth, vw: innerWidth };
+      st.remove();
+      window.ttFitSummary();
+      r.back = t.textContent;
+      return r;
+    });
+    if (w < 360) {
+      chk(fits === (room ? full : short), `H.6 ${w} px, ${full}: shown whole when it fits, and "${short}" when it does not`, JSON.stringify({ fits, room }));
+      chk(squeezed.text === short && squeezed.overflow !== "ellipsis" && squeezed.back === fits, `H.6 ${w} px, ${full}: when it does not fit, "${short}", never an ellipsis, and whole again when there is room`, JSON.stringify(squeezed));
+    } else {
+      chk(fits === full && squeezed.text === full && squeezed.overflow !== "ellipsis", `H.6 ${w} px, ${full}: never shortened at 360 px and wider, never an ellipsis`, JSON.stringify(squeezed));
+    }
+    await ctx.close();
+  }
+}
+
+/* ── H.2, H.3, H.4 and H.5: the computer ─────────────────────────── */
+console.log("\nThe computer at 1440 px");
+{
+  const { ctx, p } = await open(DESK(), "/practice/?mode=time&duration=60");
+  const bar = await p.evaluate(() => ({ more: !!document.getElementById("tt-more") || !!document.querySelector(".test-bar__more"), header: [...document.querySelectorAll("#site-header button, #site-header a")].filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e) => e.id).filter(Boolean) }));
+  chk(!bar.more && bar.header.includes("header-search") && bar.header.includes("section-button-you"), "H.2 no More menu; Search and You (with Settings) are in the header", JSON.stringify(bar));
+  await p.click("#tt-options");
+  await p.waitForSelector("#tt-options-panel:not([hidden])");
+  const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));
+  chk(["Rules", "Modifiers", "Auto-advance", "Tape", "Pin"].every((x) => opts.includes(x)), "H.2 Options holds Rules, Modifiers, Auto-advance, Tape and Pin", opts.join(", "));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+
+  const ids = ["site-header", "tt-bar", "tt-text", "tt-live-restart", "tt-live-pause", "tt-live-end", "tt-live-sound"];
+  const s0 = await shift(p);
+  const before = await look(p, ids);
+  const row0 = await p.evaluate(() => { const r = document.querySelector(".tt-live-row").getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
+  const fades = await p.evaluate(() => [getComputedStyle(document.getElementById("site-header")).transitionDuration, getComputedStyle(document.getElementById("tt-bar")).transitionDuration]);
+  chk(before["site-header"].op === 1 && before["tt-bar"].op === 1 && ["tt-live-restart", "tt-live-pause", "tt-live-end", "tt-live-sound"].every((id) => !before[id].shown), "H.3 before a run the header and the bar are there, and the run's line holds nothing", JSON.stringify(before));
+  await startRun(p, false);
+  await p.waitForFunction(() => Number(getComputedStyle(document.getElementById("site-header")).opacity) === 0 && Number(getComputedStyle(document.getElementById("tt-bar")).opacity) === 0, null, { timeout: 2000 }).catch(() => {});
+  const during = await look(p, ids);
+  chk(fades.every((f) => /0\.2s/.test(f)) && during["site-header"].op === 0 && during["tt-bar"].op === 0, "H.3 at the first key the header and the mode bar fade out over 200 ms", JSON.stringify({ fades, header: during["site-header"].op, bar: during["tt-bar"].op }));
+  const line = await p.evaluate(() => {
+    const probe = document.createElement("span"); probe.style.color = "var(--fg-2)"; document.body.appendChild(probe);
+    const muted = getComputedStyle(probe).color; probe.remove();
+    const time = document.querySelector("#tt-live .live-stats__metric--time");
+    const tr = time.getBoundingClientRect(), row = document.querySelector(".tt-live-row").getBoundingClientRect();
+    return { muted, colors: ["tt-live-restart", "tt-live-pause", "tt-live-end", "tt-live-sound"].map((id) => getComputedStyle(document.getElementById(id)).color),
+      time: time.textContent.replace(/\s+/g, " ").trim(), timeIn: tr.top >= row.top - 2 && tr.bottom <= row.bottom + 2 };
+  });
+  const acts = ["tt-live-restart", "tt-live-pause", "tt-live-end", "tt-live-sound"].map((id) => during[id]);
+  chk(acts.every((b) => b.shown && b.t >= row0[0] - 3 && b.b <= row0[1] + 3) && line.timeIn && /left/.test(line.time), "H.3 one line stays above the text: the time left, Restart, Pause, End test and sound", JSON.stringify({ acts, row0, time: line.time }));
+  chk(line.colors.every((c) => c === line.muted), "H.3 its controls are in the muted grey", JSON.stringify(line));
+  const same = (a, b) => a && b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
+  chk(same(before["tt-text"], during["tt-text"]) && same(before["tt-bar"], during["tt-bar"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, "H.3 nothing on the page moves as they fade: no layout shift", `${(await shift(p)) - s0} ${await shiftBy(p)}`);
+  chk(during["tt-live-sound"].shown, "H.5 sound is in the run's line", JSON.stringify(during["tt-live-sound"]));
+
+  // H.4: a mouse move, a key, Shift+Tab, and the run's end.
+  await p.mouse.move(500, 400);
+  await p.mouse.move(520, 420);
+  await p.waitForTimeout(350);
+  const awake = await look(p, ["site-header", "tt-bar", "tt-text"]);
+  chk(awake["site-header"].op === 1 && awake["tt-bar"].op === 1, "H.4 a mouse move brings the header and the bar back", JSON.stringify(awake));
+  const t = await target(p);
+  await p.keyboard.type(t.slice(3, 4));
+  await p.waitForTimeout(350);
+  const again = await look(p, ["site-header", "tt-bar"]);
+  chk(again["site-header"].op === 0 && again["tt-bar"].op === 0, "H.4 and the next key fades them again", JSON.stringify(again));
+  /* Tab, then Tab again, leaves the text for the run's line. */
+  await p.keyboard.press("Tab");
+  await p.keyboard.press("Tab");
+  await p.waitForTimeout(200);
+  const line2 = await p.evaluate(() => ({ focus: document.activeElement.id, inLine: !!document.activeElement.closest(".tt-live-acts"), header: Number(getComputedStyle(document.getElementById("site-header")).opacity) }));
+  chk(line2.inLine && line2.header === 0, "H.3 the keyboard reaches the run's line (Tab, then Tab), and the header stays faded", JSON.stringify(line2));
+  /* Focus in the header, as Tab brings it there, brings both back. */
+  await p.focus("#header-search");
+  await p.waitForTimeout(350);
+  const tabbed = await p.evaluate(() => ({ inHeader: !!document.activeElement.closest("#site-header"), focus: document.activeElement.id, header: Number(getComputedStyle(document.getElementById("site-header")).opacity), bar: Number(getComputedStyle(document.getElementById("tt-bar")).opacity) }));
+  chk(tabbed.inHeader && tabbed.header === 1 && tabbed.bar === 1, "H.4 focus moving into the header brings the header and the bar back", JSON.stringify(tabbed));
+  await p.focus("#tt-input");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(350);
+  const ended = await p.evaluate(() => ({ running: document.body.hasAttribute("data-running"), header: Number(getComputedStyle(document.getElementById("site-header")).opacity), bar: Number(getComputedStyle(document.getElementById("tt-bar")).opacity) }));
+  chk(!ended.running && ended.header === 1 && ended.bar === 1, "H.4 Esc ends the run, and the run's end brings everything back", JSON.stringify(ended));
+  chk((await shift(p)) - s0 === 0, "H.4 and nothing shifted as they came and went", `${(await shift(p)) - s0} ${await shiftBy(p)}`);
+  // H.2: the run's own Pause and End test; Suggest on the card.
+  /* A run this short shares nothing (it does not count), so Share may be
+     missing; where it is there, Suggest comes after it. */
+  const card = await p.evaluate(() => { const s = document.querySelector("#tt-card-menu #tt-suggest"), sh = document.querySelector("#tt-card-menu #tt-share"); return { api: !!document.querySelector('meta[name="gt-api"]'), suggest: !!s, share: !!sh, after: !sh || (!!s && !!(sh.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
+  if (card.api) chk(card.suggest && card.after, "H.2 with accounts, Suggest to a friend is in the card's More, beside Share", JSON.stringify(card));
+  else chk(!card.suggest && !(await p.evaluate(() => !!document.getElementById("tt-suggest"))), "H.2 without accounts, Suggest to a friend is nowhere", JSON.stringify(card));
+  await ctx.close();
+}
+{
+  /* With reduced motion the fade is at once. */
+  const { ctx, p } = await open(DESK({ reducedMotion: "reduce" }), "/practice/?mode=time&duration=60");
+  await startRun(p, false);
+  await p.waitForTimeout(30);
+  const r = await p.evaluate(() => ({ dur: getComputedStyle(document.getElementById("site-header")).transitionDuration, header: Number(getComputedStyle(document.getElementById("site-header")).opacity), bar: Number(getComputedStyle(document.getElementById("tt-bar")).opacity) }));
+  chk(parseFloat(r.dur) < 0.01 && r.header === 0 && r.bar === 0, "H.3 with reduced motion they go at once", JSON.stringify(r));
+  await ctx.close();
+}
+{
+  /* A lesson has Options too; its run line is the same. */
+  const { ctx, p } = await open(DESK(), "/practice/?lesson=1");
+  await p.click("#tt-options");
+  await p.waitForSelector("#tt-options-panel:not([hidden])");
+  const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));
+  chk(["Rules", "Modifiers", "Auto-advance", "Tape", "Pin"].every((x) => opts.includes(x)) && !opts.includes("Word list"), "H.2 a lesson has Options: Rules, Modifiers, Auto-advance, Tape and Pin", opts.join(", "));
+  await ctx.close();
+}
+
+chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

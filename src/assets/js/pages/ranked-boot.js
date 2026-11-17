@@ -14,7 +14,9 @@
    - Signed in, each row's value is your best and your place, "92 wpm,
      3rd", in the period its board opens on (this week for a test,
      today for the daily run), or "Not entered". One request asks for
-     them all (GET /lb/mine). An account service from before release 31
+     them all (GET /lb/mine), which also says, while the account is
+     under its 90 minutes (release 84), how much is left: one line under
+     the list. An account service from before release 31
      has no such request; the five boards it has are asked for one by
      one, all time.
    - Signed out, nothing is asked of the account service (account.js
@@ -25,9 +27,11 @@
 import { BOARD_ORDER, boardName, boardLanguage, ordinal, resetText } from "../lb/boards.js";
 import { boardFor, periodEnd, periodOf } from "../engine/ranked.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
+import { waitText } from "../engine/ninety.js";
 
 const rows = new Map([...document.querySelectorAll("[data-ranked-row]")].map((r) => [r.dataset.rankedRow, r]));
 const signedOutLine = document.getElementById("ranked-signed-out");
+const waitLine = document.getElementById("ranked-wait");
 const UNIT = speedUnit();
 const OLD = ["time-15", "time-60", "words-50", "daily", "year"];
 let account = null;
@@ -76,7 +80,8 @@ async function places() {
     const d = await lb.getMine();
     const t = Date.parse(d.now);
     if (Number.isFinite(t)) skew = t - Date.now();
-    return { all: false, got: Object.fromEntries((d.entries || []).map((e) => [e.board, e])) };
+    const wait = d.wait && Number.isFinite(d.wait.leftMs) ? d.wait : null;
+    return { all: false, wait, got: Object.fromEntries((d.entries || []).map((e) => [e.board, e])) };
   } catch (err) {
     if (!err || (err.code !== "no_board" && err.status !== 404)) throw err;
   }
@@ -94,11 +99,14 @@ async function places() {
 async function paintPlaces() {
   const who = handle();
   if (signedOutLine) signedOutLine.hidden = !!who;
+  set(waitLine, "");
   for (const r of rows.values()) set(r.querySelector("[data-ranked-value]"), "");
   if (!who) return;
   let res;
   try { res = await places(); } catch { return; }
   if (handle() !== who) return;
+  /* Release 84: under the 90 minutes, how much is left. */
+  if (res.wait) set(waitLine, waitText(res.wait.leftMs));
   for (const id of BOARD_ORDER) {
     const row = rows.get(id);
     if (!row || (res.all && !OLD.includes(id))) continue;

@@ -22,7 +22,7 @@
         practice page, a lesson, a book and the home page, the header's
         Settings button and its You menu's Stats (the owner's request of
         7 November 2026 put both at the top right, Settings as a button
-        of its own), the Settings row of a test's More menu, the site search, Alt+S; on a phone the menu's Settings row (the You tab is a
+        of its own), the site search, Alt+S (the Settings row of a test's More menu went with that menu in release 80); on a phone the menu's Settings row (the You tab is a
         link to the You page since the quiet redesign, decision 6); the
         results card's View stats. The page underneath is the same
         document (a mark left on it survives), at the same address
@@ -161,12 +161,6 @@ const WAYS = {
   /* Settings is a link of You's panel (plans/quiet.md, N6). */
   async headerSettings(p) { await p.click("#section-button-you"); await p.click("#section-panel-you #header-settings"); return "settings"; },
   async headerStats(p) { await p.click("#section-button-you"); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
-  /* The Settings row of the test's More menu (plans/quiet.md, S3). */
-  async moreSettings(p) {
-    await p.click("#tt-more");
-    await p.click("#tt-settings");
-    return "settings";
-  },
   async search(p) {
     await p.keyboard.press("Control+k");
     await p.waitForSelector("#site-search[open]");
@@ -183,7 +177,7 @@ const WAYS = {
 console.log("\nA. every way in opens the dialog without leaving the page");
 const PAGES = [["the practice page", "/practice/"], ["a lesson", "/practice/?lesson=1"], ["a book", "/practice/?book=pinocchio&ch=0&page=0"], ["the home page", "/"]];
 for (const [name, url] of PAGES) {
-  const desk = ["headerSettings", "headerStats", "moreSettings", "search", "altS"];
+  const desk = ["headerSettings", "headerStats", "search", "altS"];
   const { ctx, p } = await open(url);
   const before = (await state(p)).address;
   for (const way of desk) {
@@ -276,20 +270,23 @@ for (const [name, url] of [["a timed test", "/practice/?mode=time&duration=15"],
 console.log("\nC. links to a part open there, with focus there");
 {
   const { ctx, p } = await open("/practice/");
-  await WAYS.moreSettings(p);
+  /* You's menu has Sound settings, a link to that part (the test's
+     More, whose Settings row went to While you type, went in release 80). */
+  await p.click("#section-button-you");
+  await p.click('#section-panel-you a[href="/settings/#sound"]');
   await ready(p, "settings");
   await p.waitForTimeout(400);
   const s = await p.evaluate(() => {
     const a = document.activeElement;
-    const row = document.querySelector("#gt-panel #while-you-type");
+    const row = document.querySelector("#gt-panel #sound");
     const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect();
     const r = row.getBoundingClientRect();
     return { hash: location.hash, inRow: !!(a && a.closest("#gt-panel")), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
   });
-  chk(s.hash === "#while-you-type" && s.inRow && s.top >= -4 && s.top < s.h / 2, "More's Settings row opens Settings at While you type, with focus in the dialog", JSON.stringify(s));
+  chk(s.hash === "#sound" && s.inRow && s.top >= -4 && s.top < s.h / 2, "You's Sound settings opens Settings at Sound, with focus in the dialog", JSON.stringify(s));
   await closeWith(p, "esc");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
-  chk(f === "tt-more", "closed, focus is back on More (the menu its link was in has closed)", f);
+  chk(f === "section-button-you", "closed, focus is back on You (the panel its link was in has closed)", f);
   await ctx.close();
 }
 {
@@ -344,13 +341,13 @@ console.log("\nD. Close, Escape and Back each close it");
 for (const how of ["x", "esc", "back"]) {
   const { ctx, p } = await open("/practice/");
   const len0 = await p.evaluate(() => history.length);
-  await p.focus("#tt-more");
+  await p.focus("#tt-restart");
   await p.keyboard.press("Alt+s");
   await ready(p, "stats");
   const inside = await p.evaluate(() => document.getElementById("gt-panel").contains(document.activeElement));
   await closeWith(p, how);
   const s = await state(p);
-  chk(inside && !s.open && s.address === "/practice/" && !s.gtState && s.focus === "tt-more", `${how === "x" ? "Close" : how === "esc" ? "Escape" : "Back"}: closed, focus back on the control that opened it, no entry left behind`, JSON.stringify(s));
+  chk(inside && !s.open && s.address === "/practice/" && !s.gtState && s.focus === "tt-restart", `${how === "x" ? "Close" : how === "esc" ? "Escape" : "Back"}: closed, focus back on the control that opened it, no entry left behind`, JSON.stringify(s));
   if (how !== "back") {
     /* The entry the dialog added is behind us now: Back leaves the page, not into the dialog. */
     const len1 = await p.evaluate(() => history.length);

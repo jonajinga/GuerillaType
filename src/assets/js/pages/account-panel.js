@@ -975,12 +975,13 @@ mounted.add(card);
     fr.addBtn.disabled = true;
     try {
       const api = await loadSocial();
-      const res = await api.followHandle(handle);
+      /* Add friend (release 83): a request, which reaches their inbox. */
+      const res = await api.askFriend(handle);
       fr.input.value = "";
-      frSay(res && res.mutual ? `You and ${res.handle} follow each other: you are friends.` : `You follow ${handle}. You become friends when they follow you back.`);
+      frSay(res && res.state === "friends" ? `You and ${res.handle} are friends.` : `Request sent. You follow ${handle}, and become friends when ${handle} accepts it in their inbox.`);
       showList("following");
     } catch (e) {
-      frSay(frExplain(e, "That handle could not be followed. Please try again."));
+      frSay(frExplain(e, "That request could not be sent. Please try again."));
     } finally {
       fr.addBtn.disabled = false;
     }

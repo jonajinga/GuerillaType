@@ -579,8 +579,8 @@ await category("While you type", async () => {
   } });
   await setting("Test bar, Without the modes", "pref-testBar", { pick: "modes" }, { path: "p.hideToolbar", value: true, effect: async () => {
     await openPractice();
-    const r = { bar: await seen(".mode-bar"), restart: await seen("#tt-restart"), more: await seen("#tt-more") };
-    return [!r.bar && r.restart && r.more, "the mode bar goes, Restart and More stay", JSON.stringify(r)];
+    const r = { bar: await seen(".mode-bar"), restart: await seen("#tt-restart"), sound: await seen("#tt-sound") };
+    return [!r.bar && r.restart && r.sound, "the mode bar goes, Restart and sound stay", JSON.stringify(r)];
   } });
   await setting("Auto-scroll, off", "pref-autoScroll", { click: true }, { path: "p.autoScroll", value: false, def: [true, undefined], effect: async () => {
     await openPractice("/practice/?book=a-christmas-carol&ch=0&page=0");
@@ -977,7 +977,7 @@ await category("After a run", async () => {
       const on = await item();
       await openPractice(k === "words" ? MODES.time : WORDS);
       const other = await item();
-      return [on === "true" && other === "false", "Auto-advance in More is on for that mode, and for no other", `${on} ${other}`];
+      return [on === "true" && other === "false", "Auto-advance in Options is on for that mode, and for no other", `${on} ${other}`];
     } });
   }
   await setting("Auto-advance, word tests, at the end of a run", "pref-autoAdvance-words", { click: true }, { path: "p.autoAdvance.words", value: true, def: [false, undefined], effect: async () => {

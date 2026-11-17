@@ -543,7 +543,7 @@ console.log("\nI. nothing moves");
    run at all, and then the mode bar itself changes from the HTML's
    timed test to the one in the address; such a load says nothing about
    Read, and is tried again, up to three times. */
-const OBS2 = () => { window.__ls = []; window.__lsSrc = []; window.__lsEarly = false; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__ls.push(e.value); for (const s of e.sources || []) { const n = s.node; if (!n || n.nodeType !== 1 || !n.closest) continue; if (n.id === "tt-mode-slot" || n.id === "tt-mode-bar" || n.id === "tt-bar") window.__lsEarly = true; if (n.closest("#tt-read-btn, #tt-restart, #tt-more, .tt-head") || (n.querySelector && n.querySelector("#tt-read-btn"))) window.__lsSrc.push(n.id || n.className); } } }).observe({ type: "layout-shift", buffered: true }); } catch {} };
+const OBS2 = () => { window.__ls = []; window.__lsSrc = []; window.__lsEarly = false; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__ls.push(e.value); for (const s of e.sources || []) { const n = s.node; if (!n || n.nodeType !== 1 || !n.closest) continue; if (n.id === "tt-mode-slot" || n.id === "tt-mode-bar" || n.id === "tt-bar") window.__lsEarly = true; if (n.closest("#tt-read-btn, #tt-restart, #tt-sound, .tt-head") || (n.querySelector && n.querySelector("#tt-read-btn"))) window.__lsSrc.push(n.id || n.className); } } }).observe({ type: "layout-shift", buffered: true }); } catch {} };
 for (const [name, opts] of [["computer", { reducedMotion: "no-preference" }], ["phone", { reducedMotion: "no-preference", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" }]]) {
   for (const url of [pUrl, `/practice/?book=${slug}&ch=0&page=0`, "/practice/?mode=quote&quote=id&qid=q-emerson-friend&from=quote"]) {
     let res = null, early = 0;
@@ -627,7 +627,7 @@ console.log("\nK. at 320 px");
   await q.goto(B + pUrl, { waitUntil: "load" });
   await ready(q);
   const fits = () => q.evaluate(() => {
-    const ids = ["tt-read-btn", "tt-restart", "tt-more", "tt-bar-pause", "tt-bar-stop"].map((id) => document.getElementById(id)).filter((b) => b && getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width > 0);
+    const ids = ["tt-read-btn", "tt-restart", "tt-sound", "tt-bg-btn", "tt-mode-summary", "tt-bar-pause", "tt-bar-stop"].map((id) => document.getElementById(id)).filter((b) => b && getComputedStyle(b).display !== "none" && getComputedStyle(b).visibility !== "hidden" && b.getBoundingClientRect().width > 0);
     const rs = ids.map((b) => b.getBoundingClientRect());
     const inside = rs.every((r) => r.left >= 0 && r.right <= 320);
     let overlap = false;
@@ -635,7 +635,7 @@ console.log("\nK. at 320 px");
     return { n: ids.length, inside, overlap, sw: document.documentElement.scrollWidth };
   });
   const f1 = await fits();
-  chk(f1.inside && !f1.overlap && f1.sw <= 320, "the practice page's bar holds Read beside Restart and More", JSON.stringify(f1));
+  chk(f1.inside && !f1.overlap && f1.sw <= 320, "the practice page's bar holds Read beside Options and sound (release 80: no More; Restart once typing begins)", JSON.stringify(f1));
   await q.click("#tt-read-btn");
   await q.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
   chk(await q.evaluate(() => document.documentElement.scrollWidth <= 320), "Read on the practice page fits the width");

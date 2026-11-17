@@ -537,7 +537,7 @@ try {
   res = await followByTyping(pa, userB.handle);
   chk(res && res.status() === 200, "typing B's handle exactly follows B");
   la = await lists(pa);
-  chk(/You follow/.test(la.status) && /follow you back/.test(la.status), "the card says a friend is a follow returned", la.status);
+  chk(/Request sent/.test(la.status) && /You follow/.test(la.status) && /accepts it in their inbox/.test(la.status), "Add friend by handle sends a request, and the card says a friend is a request accepted (release 83)", la.status);
   chk(la.following.length === 1 && la.following[0].handle === userB.handle && !la.following[0].mutual, "B is in A's Following, not yet a friend", JSON.stringify(la.following));
   chk(await pa.$eval("#friends-add-handle", (i) => i.value) === "", "the box is cleared");
 

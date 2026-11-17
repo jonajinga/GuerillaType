@@ -67,6 +67,15 @@ import type { Env } from "../env.js";
      on the desk. It holds the topic and the reference, never the words,
      and needs no switch.
 
+   - a friend request (release 83, social/friend-asks.ts): someone
+     pressed Add friend on your handle. It names them, since asking is
+     their own choice to be known to you, with their picture by the rule
+     of release 41b, and shows Accept and Decline. It shows while their
+     follow stands and you have not returned it, so it goes on its own
+     once you answer, they withdraw, or either blocks the other. It needs
+     no switch: one person can send you one at most once in 30 days, and
+     a block stops them.
+
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
    publishes nothing (the owner's exception of 14 November 2026); the
@@ -85,7 +94,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -107,7 +116,7 @@ export type Kind = typeof KINDS[number];
    you are in its group. Each is one notice, which comes back unread when
    a duel of the bracket, or a part of the relay, is yours to type. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask')
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
   OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
@@ -122,6 +131,8 @@ const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'gr
         WHERE rl.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1))
   OR (n.kind = 'message' AND EXISTS (SELECT 1 FROM messages m WHERE m.id = n.ref AND m.user_id = n.user_id))
   OR (n.kind = 'desk' AND EXISTS (SELECT 1 FROM messages m WHERE m.id = n.ref))
+  OR (n.kind = 'friend_ask' AND EXISTS (SELECT 1 FROM follows fa WHERE fa.user_id = n.from_id AND fa.follows_id = n.user_id)
+        AND NOT EXISTS (SELECT 1 FROM follows fb WHERE fb.user_id = n.user_id AND fb.follows_id = n.from_id))
   OR (n.kind = 'board' AND EXISTS (SELECT 1 FROM board_posts bp WHERE bp.id = CAST(n.ref AS INTEGER))))`;
 
 /* Tell `to` of an ask from `from`. An earlier notice of the same ask goes
@@ -232,7 +243,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const notices = [];
   /* A group race's notice names who started it whether or not you are
      friends: the people in a group see each other's handles (groups.ts). */
-  const named = (r: any) => r.ties === 2 || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay";
+  const named = (r: any) => r.ties === 2 || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask";
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;

@@ -11,7 +11,7 @@ import { cleanFacts, answerOf } from "../../../../src/assets/js/engine/profile-t
    what is made of everyone's, is src/assets/js/engine/profile-totals.js,
    shared with the site.
 
-   This service never reads a synced profile (sync/routes.ts): the
+   This service reads nothing of a synced profile for these (sync/routes.ts): the
    browser of a signed-in person works the facts out from the open
    profile and sends them, and only for a profile this account syncs.
 

@@ -9,8 +9,9 @@
      the Settings page      src/_includes/partials/settings/*.njk, through
                             src/_data/settingsCopy.js
      Test rules             partials/practice/shell/test-rules.njk, the same way
-     Quick settings         pages/quick-settings.js, and its items in
-                            partials/practice/shell/more-menu.njk
+     Quick settings         pages/quick-settings.js (its items were in
+                            the test's More menu, which went in
+                            release 80)
      the header's panels    header-panels.js
      the command line       reads the built Settings page (scripts/lib/
                             command-index.mjs), so it follows
@@ -135,7 +136,7 @@ const ACCOUNT = {
       controls: {
         "push-duels": { label: "Duels and races", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-replies": { label: "Replies to my messages", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
-        "push-asks": { label: "Asks from friends", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-asks": { label: "Asks and friend requests", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-social": { label: "Reactions and runs", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-board": { label: "Board news", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         /* The site owner's own (P.6 A), shown only to the owner's account. */
@@ -1757,7 +1758,7 @@ const AFTER_A_RUN = {
     {
       id: "auto-advance",
       title: "Auto-advance",
-      sub: "Skip the results card and go straight into the next run, mode by mode. All off at first. Your stats are saved either way, and <kbd>Esc</kbd> or End test always shows the card. <strong>Auto-advance</strong> in the More menu above the text switches it for the mode you are in. On a phone or tablet the next run takes your next key if the phone&rsquo;s keyboard is still up; otherwise one tap on the text starts it. Zen and tape zen only end when you stop them, so they always show the card.",
+      sub: "Skip the results card and go straight into the next run, mode by mode. All off at first. Your stats are saved either way, and <kbd>Esc</kbd> or End test always shows the card. <strong>Auto-advance</strong> in the test&rsquo;s Options switches it for the mode you are in. On a phone or tablet the next run takes your next key if the phone&rsquo;s keyboard is still up; otherwise one tap on the text starts it. Zen and tape zen only end when you stop them, so they always show the card.",
       footnote: null,
       controls: {
         "pref-autoAdvance-time": {

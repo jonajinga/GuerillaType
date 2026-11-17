@@ -37,7 +37,7 @@
         A's handle as text (no public page), Your friend, and in More,
         Send a phrase and Duel on this text; the phrase arrives in A's
         inbox beside B's disc, and the duel opens on the quote's own
-        text. C, a stranger, sees Follow and neither row.
+        text. C, a stranger, sees Add friend and neither row.
 
    Usage: BASE_URL=http://localhost:PORT node scripts/check-you-picture.mjs
           (npm run you-picture; with accounts on, use localhost so cookies
@@ -391,7 +391,7 @@ if (ON) {
         });
         chk(seen.heading === `${a.handle} typed this`, "the heading names who typed it", seen.heading);
         chk(seen.handle === a.handle && !seen.link && seen.pic === "mark", "B sees A's handle, as text with no public page, and A's picture", JSON.stringify(seen));
-        chk(seen.friend && !seen.follow, "Your friend, in Follow's place", JSON.stringify(seen));
+        chk(seen.friend && !seen.follow, "Your friend, in Add friend's place", JSON.stringify(seen));
         chk(seen.phrase && seen.duel, "More offers Send a phrase and Duel on this text", JSON.stringify(seen));
 
         await Bb.p.click("#tt-shared-more");
@@ -416,8 +416,8 @@ if (ON) {
         await C.p.waitForSelector("#tt-shared-by:not([hidden])", { timeout: 15000 });
         await C.p.waitForSelector("#tt-shared-by [data-follow]:not([hidden])", { timeout: 10000 }).catch(() => {});
         await C.p.waitForTimeout(800);
-        const stranger = await C.p.evaluate(() => ({ follow: !!document.querySelector("#tt-shared-by [data-follow]:not([hidden])"), friend: !document.querySelector("[data-person-friend]").hidden, duel: !document.getElementById("tt-duel-this").hidden, phrase: !document.getElementById("tt-send-phrase").hidden, pic: document.querySelector("#tt-shared-by [data-person-disc]").getAttribute("data-pic") }));
-        chk(stranger.follow && !stranger.friend && !stranger.duel && !stranger.phrase, "C, a stranger: Follow, and neither a phrase nor a duel", JSON.stringify(stranger));
+        const stranger = await C.p.evaluate(() => ({ follow: !!document.querySelector("#tt-shared-by [data-follow]:not([hidden])"), label: (document.querySelector("#tt-shared-by [data-follow]") || {}).textContent, friend: !document.querySelector("[data-person-friend]").hidden, duel: !document.getElementById("tt-duel-this").hidden, phrase: !document.getElementById("tt-send-phrase").hidden, pic: document.querySelector("#tt-shared-by [data-person-disc]").getAttribute("data-pic") }));
+        chk(stranger.follow && stranger.label === "Add friend" && !stranger.friend && !stranger.duel && !stranger.phrase, "C, a stranger: Add friend (release 83), and neither a phrase nor a duel", JSON.stringify(stranger));
         chk(stranger.pic === "mark", "C sees the picture the run carries", JSON.stringify(stranger));
       } finally {
         for (const x of [A, Bb, C]) await x.c.close().catch(() => {});

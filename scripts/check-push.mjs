@@ -82,7 +82,7 @@ const COPY = await import(pathToFileURL(join(ROOT, "src/assets/js/util/settings-
 console.log("## G. The groups (P.1, P.6)");
 {
   chk(JSON.stringify(R.GROUPS.map((g) => [g.id, g.label, g.on])) === JSON.stringify([
-    ["duels", "Duels and races", true], ["replies", "Replies to my messages", true], ["asks", "Asks from friends", true],
+    ["duels", "Duels and races", true], ["replies", "Replies to my messages", true], ["asks", "Asks and friend requests", true],
     ["social", "Reactions and runs", false], ["board", "Board news", false],
   ]), "five groups, as drawn: three on once notifications are on, two off (P.1 A)", JSON.stringify(R.GROUPS));
   chk(R.OWNER_GROUP.id === "owner" && R.OWNER_GROUP.on === true && R.OWNER_GROUP.label === "New messages on the desk", "the owner's own group, on by default (P.6 A)");
@@ -439,7 +439,7 @@ console.log("\n   Settings");
   });
   chk(s.row === "Notifications" && s.title === "Notifications" && s.value === "Off", "Account has a Notifications row, Off, that opens its page", JSON.stringify(s));
   chk(s.on === "On this device" && !s.checked && !s.disabled && s.kinds && s.quiet, "On this device, off, and the rest waits until it is on, as drawn", JSON.stringify(s));
-  chk(JSON.stringify(s.labels) === JSON.stringify(["Duels and races", "Replies to my messages", "Asks from friends", "Reactions and runs", "Board news", "New messages on the desk"]) && s.tell === "Tell me about" && s.owner, "Tell me about, the five kinds, and the desk's for the owner alone (P.1, P.6)", JSON.stringify(s));
+  chk(JSON.stringify(s.labels) === JSON.stringify(["Duels and races", "Replies to my messages", "Asks and friend requests", "Reactions and runs", "Board news", "New messages on the desk"]) && s.tell === "Tell me about" && s.owner, "Tell me about, the five kinds, and the desk's for the owner alone (P.1, P.6)", JSON.stringify(s));
   chk(s.asked === 0 && asked.filter((a) => a.path === "/push/subscription").every((a) => a.method === "GET"), "opening it asks the browser nothing, and the service only about this device");
   await p.evaluate(() => document.getElementById("push-on").click());
   await p.waitForTimeout(400);
