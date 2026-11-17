@@ -28,7 +28,9 @@
             --command "UPDATE users SET created_at = '2020-01-01T00:00:00.000Z' WHERE id = '<id>'"
         which is the only way to get a day-old account in a test that
         runs for minutes. The Worker reads created_at at every ticket and
-        submission, so the change applies at once.
+        submission, so the change applies at once. It has synced no
+        typing, so the real service says its 90 minutes are all to go
+        (release 84), and it is then marked as there (lb_ready).
      D. An honest ranked 50-word run: Pause is hidden, the text is the
         ticket's (rankedText of its seed), nothing is sent when the run
         ends, Submit sends it, and the server's verdict is shown.
@@ -263,6 +265,16 @@ function ageAccount(id) {
   return r.status === 0 ? null : (r.stdout || "") + (r.stderr || "");
 }
 
+/* Mark an account as having typed its 90 minutes (release 84,
+   lb/ninety.ts): an account here syncs no profile, and the way there is
+   held by workers/api/test/ninety.test.ts and check-ninety-minutes. */
+function markReady(id) {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("unexpected id " + id);
+  const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir,
+    "--command", `INSERT OR IGNORE INTO lb_ready (user_id) VALUES ('${id}')`]);
+  return r.status === 0 ? null : (r.stdout || "") + (r.stderr || "");
+}
+
 /* Start a ranked run: open its address, and the run asks for its ticket
    at once (no Start panel since the quiet sweep); wait for the ticket
    and the surface. Returns the ticket the page received. */
@@ -409,6 +421,12 @@ try {
   chk(await pa.evaluate(() => !!document.getElementById("tt-ranked-start") && document.getElementById("tt-stage").hidden), "with Try again, and no surface");
   const aged = ageAccount(userA.id);
   chk(aged === null, "the account was made a day old in the local D1", aged || "");
+  /* Release 84: a day old, but no typing synced, so its 90 minutes are
+     all to go, from the real service; then it is marked as there. */
+  const ready0 = await pa.evaluate(async (apiBase) => (await fetch(apiBase + "/lb/ready", { credentials: "include" })).json(), API);
+  chk(ready0 && ready0.ready === false && ready0.minutes === 90, "a day-old account with no typing synced has its 90 minutes to go", JSON.stringify(ready0));
+  const marked = markReady(userA.id);
+  chk(marked === null, "and is marked as having typed them, in the local D1", marked || "");
 
   /* ---- D ---- */
   console.log("\n## D. An honest ranked 50-word run");

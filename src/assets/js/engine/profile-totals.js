@@ -3,7 +3,7 @@
    plans/social.md, release 61), and People like you (release 61;
    plans/boards.md, "Release 61, people like you").
 
-   The account service never reads a synced profile: the copies are
+   The account service reads nothing of a synced profile for these (only its daily time typed, for release 84): the copies are
    merged in the browser, and the merge rule lives in one place
    (sync/merge.js). So the browser of a signed-in person works out a
    few facts from the open profile, once that profile is in the

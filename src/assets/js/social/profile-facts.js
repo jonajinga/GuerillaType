@@ -2,7 +2,7 @@
    61; engine/profile-totals.js says what they are, and
    workers/api/src/totals/people.ts what the service does with them).
 
-   The service never reads a synced profile, so this browser works the
+   The service reads nothing of a synced profile for these, so this browser works the
    facts out and sends them: the profile's speed in each of its first
    five weeks, the achievements it holds, the books read to their end,
    and its five hardest letter pairs. No name, no date, nothing typed.
