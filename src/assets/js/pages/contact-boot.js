@@ -30,8 +30,9 @@
    it for its sender and the owner. The page then says Sent, gives the
    reference, and offers Open the message and, signed out, Copy private
    link (46.1); this browser keeps the message's key. When the service
-   cannot be reached, is not there yet or fails, the message goes to the
-   old form service instead, as before, until the owner retires it. The
+   cannot be reached, the page says it did not send and to try again: the
+   old form service it fell back to was retired on 17 November 2026,
+   once the owner had a signed-out message on the desk and its alert. The
    spam challenge is Cloudflare Turnstile, loaded once a topic is
    chosen, and only when the build has its site key (46.7). */
 
@@ -42,15 +43,8 @@ import { signedInAccount } from "../sync/keep-marks.js";
 
 const form = document.getElementById("contact-form");
 if (form) {
-  const ENDPOINT = form.getAttribute("action");
   const status = document.getElementById("contact-status");
-  const subjectEl = form.querySelector("[data-subject]");
-  const kindField = form.querySelector("[data-kind-field]");
   const kindSelect = form.querySelector("#c-kind");
-  const SUBJECTS = {
-    problem: "Problem report", idea: "Idea", test: "Test feedback", game: "Game idea",
-    review: "Review", thanks: "Thank-you note", question: "Question", other: "Message",
-  };
   const KIND_NAMES = { quote: "quote", poem: "poem", idiom: "idiom", parable: "parable", story: "short story", speech: "speech", play: "play", book: "book", drill: "drill" };
   const params = new URLSearchParams(location.search);
 
@@ -117,9 +111,6 @@ if (form) {
       el.disabled = !on;
       if (el.hasAttribute("data-required")) el.required = on;
     }
-    const kind = c === "type" ? KIND_NAMES[kindSelect.value] : "";
-    subjectEl.value = "[GuerillaType] " + (c === "type" ? `Suggestion: ${kind}` : SUBJECTS[c] || "Message");
-    kindField.value = c === "type" ? kind : c;
     const q = new URLSearchParams(location.search);
     if (c) q.set("about", c); else q.delete("about");
     if (c === "type") q.set("kind", kindSelect.value); else q.delete("kind");
@@ -353,19 +344,7 @@ if (form) {
     const c = choice();
     const published = c === "review" || c === "thanks" ? " If you allowed it, it will appear on the site once I have read it." : "";
     try {
-      let out;
-      try {
-        out = await msgs.send(c, fieldsOf(c), await challengeToken());
-      } catch (err) {
-        if (!(err instanceof msgs.MessageError) || !err.unreachable) throw err;
-        /* The account service cannot take it yet: the old form service. */
-        await sendByFormService();
-        form.reset();
-        for (const r of form.querySelectorAll('input[name="about"]')) r.checked = r.value === c;
-        sync();
-        say("Sent. Thank you." + published, "good");
-        return;
-      }
+      const out = await msgs.send(c, fieldsOf(c), await challengeToken());
       if (out.key) msgs.keep(out);
       showSent(out, published);
     } catch (err) {
@@ -386,12 +365,6 @@ if (form) {
       if (typeof v === "string" && v.trim()) out[name] = v;
     }
     return out;
-  }
-
-  async function sendByFormService() {
-    const res = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok || out.success === false) throw new Error(out.message || `HTTP ${res.status}`);
   }
 
   /* Sent (46.1 A): the reference, where the reply will be, Open the

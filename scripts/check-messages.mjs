@@ -169,18 +169,19 @@ const threadText = (p) => p.evaluate(() => ({
 
 /* ================================================================ off */
 if (!API) {
-  console.log("\n## F. Accounts off: the service cannot be reached, so the old form service takes it");
+  console.log("\n## F. Accounts off: the service cannot be reached, so it does not send (the old form service is retired, 17 November 2026)");
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     watch(p, "F");
-    const sent = [];
+    const elsewhere = [];
     await p.route(`${MSG_API}/**`, (r) => r.abort());
-    await p.route("https://api.web3forms.com/**", async (r) => { sent.push(r.request().postData() || ""); await r.fulfill({ status: 200, contentType: "application/json", body: '{"success":true}' }); });
+    /* Any request to another host that carries what was typed. */
+    p.on("request", (q) => { const h = new URL(q.url()).origin; if (h !== new URL(BASE).origin && h !== new URL(MSG_API).origin && /Welsh/.test((q.postData() || "") + q.url())) elsewhere.push(q.url()); });
     await writeIdea(p, "A word list for Welsh.");
-    await p.waitForFunction(() => /Sent/.test(document.getElementById("contact-status").textContent), null, { timeout: 8000 }).catch(() => {});
-    chk(sent.length === 1 && /A word list for Welsh/.test(sent[0]), "the message went to the old form service", String(sent.length));
-    chk(/^Sent\. Thank you\.$/.test((await p.textContent("#contact-status")).trim()), "and the page says Sent. Thank you.", await p.textContent("#contact-status"));
+    await p.waitForFunction(() => /did not send/.test(document.getElementById("contact-status").textContent), null, { timeout: 8000 }).catch(() => {});
+    chk(/did not send/.test(await p.textContent("#contact-status")), "the page says it did not send and what to do", await p.textContent("#contact-status"));
+    chk(elsewhere.length === 0, "and nothing goes anywhere else", elsewhere.join(" "));
     await ctx.close();
   }
 

@@ -76,8 +76,8 @@
 .info-modal--prompt  .info-modal__body{padding-top:var(--space-4)}
 
 /* Practice-page feedback modal. Inherits .info-modal chrome; the
-   form inside posts to Web3Forms via fetch() so the user never
-   leaves their session. */
+   form inside sends in place, so the user never leaves their
+   session. */
 .info-modal--feedback{width:min(540px, 92vw)}
 .info-modal--feedback select.info-modal__input{appearance:auto}
 .info-modal--feedback textarea.info-modal__input{
