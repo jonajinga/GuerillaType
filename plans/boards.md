@@ -1314,6 +1314,10 @@ The owner decided on 15 November 2026 (TODO.md, "Ninety minutes before any leade
 - **Words elsewhere.** The guide's Ranked runs names the rule, and How ranking works has a paragraph on it; the public page's "because the server never reads your synced data" became "because the server does not check them", since the server now reads one thing from the copies. The privacy page has a paragraph, The 90 minutes before the boards, under the leaderboards. What's new has release 84's entry.
 - **Calm.** No ceiling was raised; the gate `calm` was not run for this release.
 
+## Calm raises for release 84 (17 November 2026)
+
+Under the owner's rule, to what 84's own content measures, accounts on: 84's entry on What's new (51.6 to 52.2 and 35.3 to 35.6 screens). The guide, the privacy page and /ranked/ stayed under their ceilings. Accounts off: no raise.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
