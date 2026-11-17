@@ -132,3 +132,17 @@ export const getHour = () => apiFetch("/lb/hour", { quiet: true });
 export const getLeagues = () => apiFetch("/leagues", { quiet: true });
 export const setLeagues = (on) =>
   apiFetch("/leagues", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+
+/* Time typed and Skill (release 88; workers/api/src/lb/time-skill.ts).
+   GET /lb/time-typed?period= -> { board, period, window, entries: [{ rank,
+   handle, ms, runs, public, pic }], total, now, resetsAt, version, me?,
+   why? }: time typed in replayed runs, in the window running now.
+   GET /lb/skill?lang=&layout= -> { board, lang, layout, entries: [{ rank,
+   handle, xp, wpm, level, layout, public, pic }], total, now, version,
+   me?, mine? }: skill XP from replayed ranked runs. Each is public and
+   asked for without credentials signed out, as a board is. An account
+   service from before release 88 answers 404 (no_board). */
+export const getTimeTyped = (period, { anonymous } = {}) =>
+  apiFetch(`/lb/time-typed${period ? `?period=${enc(period)}` : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+export const getSkill = (lang, layout, { anonymous } = {}) =>
+  apiFetch(`/lb/skill?lang=${enc(lang || "en")}${layout ? `&layout=${enc(layout)}` : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });

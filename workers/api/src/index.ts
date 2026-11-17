@@ -13,6 +13,7 @@ import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
 import * as hour from "./lb/hour.js";
 import * as leagues from "./lb/leagues.js";
+import * as timeSkill from "./lb/time-skill.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as inbox from "./social/inbox.js";
@@ -141,6 +142,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/lb/hub") return lbHub.hub(request, env, ctx);
   // Most improved (release 54). See src/lb/improved.ts.
   if (m === "GET" && pathname === "/lb/improved") return improved.board(request, env, ctx);
+  // Time typed and Skill (release 88). See src/lb/time-skill.ts.
+  if (m === "GET" && pathname === "/lb/time-typed") return timeSkill.timeBoard(request, env, ctx);
+  if (m === "GET" && pathname === "/lb/skill") return timeSkill.skillBoard(request, env, ctx);
   // The weekly typing hour (release 63). See src/lb/hour.ts.
   if (m === "GET" && pathname === "/lb/hour") return hour.board(request, env, ctx);
   // Weekly leagues (release 55). See src/lb/leagues.ts.
