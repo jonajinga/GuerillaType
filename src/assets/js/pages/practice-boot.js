@@ -1041,6 +1041,28 @@ async function loadRanked() {
   return ranked;
 }
 
+/* A qualifying run (release 87; pages/qualifying-run.js): signed in, a
+   test with a ranked board's exact settings types that board's text
+   from a ticket already in hand, and its card offers Submit. Loaded
+   only in a build with accounts and never on a ranked run's own page.
+   Four hooks, each one line: buildText() takes the board's text,
+   prepare() asks for a ticket for the page's first test, the card is
+   decorated, and a run on a ticket does not auto-advance. */
+let qualify = null;
+function qualifySetup() {
+  const x = extrasNow();
+  return {
+    plain: plainTest() && !cycle && !state._dailyText && !state._hourText && !state._wordPractice && !state._isRepeat
+      && !params.has("daily") && params.get("hour") !== "1" && params.get("dictation") !== "1" && params.get("endurance") !== "1",
+    mode: state.mode, duration: state.duration, words: state.words, language: state.language,
+    punctuation: x.punctuation, numbers: x.numbers, british: britishNow(),
+    mods: activeIds(modsNow(), state.mode), layout: state.layout, engine: runConfig(),
+  };
+}
+if (!rankedParam && document.querySelector('meta[name="gt-api"]')) {
+  import("./qualifying-run.js").then((m) => { qualify = m.createQualifying(); qualify.prepare(qualifySetup()); }).catch(() => {});
+}
+
 /* The drills (/data/drills.json), once a visit. */
 let _drillsCache = null;
 async function loadDrills() {
@@ -2434,6 +2456,8 @@ async function buildText() {
       return first.text;
     }
   }
+  /* A qualifying run (release 87): the board's text, from a ticket in hand. */
+  { const q = qualify && qualify.take(qualifySetup()); if (q) { state._extras = q.extras; testWords(state.language).catch(() => {}); return q.text; } }
   /* Modifiers that change the words: the same draw, through them
      (modText, below). */
   if (changesWords(state._mods)) {
@@ -3770,7 +3794,7 @@ function handleFinish(result) {
   // otherwise one tap on the text starts the next run. The old 10 s
   // countdown is gone: when it fires, the next run loads in place and
   // waits for a keystroke.
-  result._autoAdvance = !ranked && !stopped && !result.suspect && autoAdvanceOn();
+  result._autoAdvance = !ranked && !stopped && !result.suspect && autoAdvanceOn() && !(qualify && qualify.holds(result, qualifySetup()));
   // Corpus item completion (quotes / idioms / parables / poetry).
   // Recorded only when the user typed all the way through AND
   // accuracy was at least 80% — same threshold as book auto-advance.
@@ -5584,6 +5608,7 @@ function renderResults(r) {
   };
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
+  else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
   paintPercentile(r);
   paintNotAlone(r);
   cardOfRun.set(r, resultsEl._card);

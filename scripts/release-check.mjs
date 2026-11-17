@@ -218,10 +218,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    fiction and stories only, the edition's own words, their source, the
    lengths, no headings or footnote marks, no duplicates), and runs the
    mode in each build: it runs, credits and links its work, Next brings
-   another, nothing shifts, and the menu's row is there (release 82). */
+   another, nothing shifts, and the menu's row is there (release 82);
+   qualifying-runs holds the rule that offers a main-page test to the
+   ranked board whose setup it has exactly against every board, and
+   drives with accounts against a stand-in service a qualifying 15-second
+   test (the ticket's text, Submit, the submission), a slow ticket's
+   ordinary run, and nothing signed out; with accounts off it holds that
+   neither the guide nor What's new says a word of it (release 87). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "qualifying-runs"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

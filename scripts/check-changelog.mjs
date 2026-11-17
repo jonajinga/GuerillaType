@@ -77,16 +77,23 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    once 71 is on main. 76 landed first; 74, 75 and 70 took themselves
    off with their entries. 81, the leaderboards hub, and 82, Dialogue
    mode, took themselves off with theirs (16 November 2026); 80, a
-   quieter test header, waits for the owner's answers on its board. */
-const WAITING = [80];
+   quieter test header, waits for the owner's answers on its board.
+   87, a qualifying run offered to its board, was built (17 November
+   2026) while 80, 83 (Add friend) and 84 (ninety minutes before any
+   leaderboard) were still on their branches, so all three wait here
+   until their own commits add their entries and take them off. */
+const WAITING = [80, 83, 84];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
    (CLAUDE.md, owner, 15 November 2026), so What's new says nothing of
    it; CHANGELOG.md, kept off the site, records it. 79 was the day's
    polish (task/79-polish), which went out under no number, as the
-   entry "Small fixes" of November 16. */
-const NO_ENTRY = [77, 79];
+   entry "Small fixes" of November 16. 85 was the small fixes of 17
+   November (task/85-small-fixes), out under no number as that day's
+   entry "Small fixes", and 86 was the plays row of Library's Short
+   texts (task/86-plays-row), released unnumbered. */
+const NO_ENTRY = [77, 79, 85, 86];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
