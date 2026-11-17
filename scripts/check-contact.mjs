@@ -7,11 +7,11 @@
         and the public-domain box only for texts (not idioms or drills).
      C. The review and thanks boxes that allow publishing start unticked:
         nothing is public by default.
-     D. What reaches Web3Forms (a stand-in here, never the real service),
-        the fallback while the account service cannot be reached (release
-        46): the subject names the choice, the kind field says what it
-        is, only the chosen group's fields are in it, no name or email is
-        asked for, and the page says it was sent, in place.
+     D. What reaches the account service (a stand-in here): the topic,
+        only the chosen group's fields, no name or email, and the page
+        says Sent in place; with the service unreachable, the page says
+        it did not send and what to do, and nothing goes anywhere else
+        (the old form service was retired on 17 November 2026).
      E. The address opens the form at a choice (?about=, ?kind=), and the
         practice page's test arrives filled in (?test=).
      F. A question offers the parts of the guide most like it (the FAQ
@@ -43,22 +43,31 @@ const openTopics = async (p, tap = false) => {
   for (const s of await p.$$(".contact__topics:not([open]) > .contact__topics-head")) await (tap ? s.tap() : s.click());
 };
 const CHOICES = ["problem", "idea", "test", "type", "game", "review", "thanks", "question", "other"];
-/* Since release 46 the form sends to the account service first, and to
-   Web3Forms only when the service cannot be reached. This gate is about
-   the form and that fallback: the service never answers here (its own
-   rules are check-messages and workers/api/test/messages.test.ts). */
+/* Since release 46 the form sends to the account service, and since 17
+   November 2026 only there (the old form service is retired). Here the
+   service is a stand-in that keeps what it is sent, or, with `down`,
+   cannot be reached; its own rules are check-messages and
+   workers/api/test/messages.test.ts. */
 const API = ((/data-messages-api="?([^"\s>]+)/.exec(readFileSync(join(ROOT, "_site", "contact", "index.html"), "utf8")) || [])[1] || "https://api.guerillatype.com").replace(/\/$/, "");
 const browser = await chromium.launch();
-async function fresh(js = true) {
+async function fresh(js = true, { down = true } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", javaScriptEnabled: js });
   const page = await ctx.newPage();
-  await page.route(`${API}/**`, (r) => r.abort());
-  const sent = [];
-  await page.route("https://api.web3forms.com/**", async (r) => {
-    sent.push(r.request().postDataBuffer() ? r.request().postData() : "");
-    await r.fulfill({ status: 200, contentType: "application/json", body: '{"success":true}' });
+  const sent = [], elsewhere = [];
+  const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
+  await page.route(`${API}/**`, async (r) => {
+    if (down) return r.abort();
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    const u = new URL(r.request().url());
+    if (r.request().method() === "POST" && u.pathname === "/messages") {
+      sent.push(r.request().postData() || "");
+      return r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ id: "msgstandin01", ref: "M-4821", key: "k".repeat(32) }) });
+    }
+    return r.fulfill({ status: 404, contentType: "application/json", headers: cors, body: '{"error":"not_found"}' });
   });
-  return { ctx, page, sent };
+  /* Anything a message could reach besides the site and the service. */
+  page.on("request", (q) => { const h = new URL(q.url()).origin; if (q.method() !== "GET" && h !== new URL(B).origin && h !== new URL(API).origin) elsewhere.push(q.url()); });
+  return { ctx, page, sent, elsewhere };
 }
 const errors = [];
 
@@ -116,37 +125,40 @@ console.log("\nC. nothing is public by default");
   await ctx.close();
 }
 
-console.log("\nD. what reaches Web3Forms, and the answer in place");
+console.log("\nD. what reaches the account service, and the answer in place");
 {
-  const { ctx, page, sent } = await fresh();
+  const { ctx, page, sent, elsewhere } = await fresh(true, { down: false });
   await page.goto(B + "/contact/?about=type&kind=quote", { waitUntil: "load" });
   await page.fill("#c-quote-text", "Well begun is half done.");
   await page.fill("#c-quote-author", "Aristotle");
   await page.check('input[name="public_domain"]');
   await page.click(".contact__send");
-  await page.waitForFunction(() => /Sent/.test(document.getElementById("contact-status").textContent), null, { timeout: 5000 }).catch(() => {});
-  const body = sent[0] || "";
-  const field = (name) => { const m = body.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`)); return m ? m[1] : null; };
-  chk(sent.length === 1, "one request to Web3Forms", String(sent.length));
-  chk(field("subject") === "[GuerillaType] Suggestion: quote", "the subject names the choice", String(field("subject")));
-  chk(field("contribution_kind") === "quote", "the kind field says what it is", String(field("contribution_kind")));
-  chk(field("quote_text") === "Well begun is half done." && field("quote_author") === "Aristotle", "the quote's fields are in it");
-  chk(field("what_happened") === null && field("poem_title") === null && field("idea") === null, "no other choice's or kind's fields are in it");
-  chk(field("access_key") && field("botcheck") === null, "the access key is sent, the empty honeypot is not");
-  chk(field("email") === null && field("name") === null && !(await page.$('#contact-form input[type="email"], #contact-form [name="email"], #contact-form [name="name"]')),
+  await page.waitForFunction(() => document.getElementById("contact-title").textContent.trim() === "Sent", null, { timeout: 5000 }).catch(() => {});
+  let body = {};
+  try { body = JSON.parse(sent[0] || "{}"); } catch {}
+  const fields = body.fields || {};
+  chk(sent.length === 1, "one message to the account service", String(sent.length));
+  chk(body.topic === "type", "its topic is the choice", String(body.topic));
+  chk(fields.quote_text === "Well begun is half done." && fields.quote_author === "Aristotle", "the quote's fields are in it", JSON.stringify(fields));
+  chk(!("what_happened" in fields) && !("poem_title" in fields) && !("idea" in fields), "no other choice's or kind's fields are in it", JSON.stringify(Object.keys(fields)));
+  chk(!("email" in fields) && !("name" in fields) && !(await page.$('#contact-form input[type="email"], #contact-form [name="email"], #contact-form [name="name"]')),
     "no email and no name is asked for or sent (release 46)");
-  const status = await page.textContent("#contact-status");
-  chk(/^Sent\./.test(status), "the page says it was sent, in place", status);
-  chk(new URL(page.url()).pathname === "/contact/", "and stays on the contact page", page.url());
-  // A refusal is said as such.
-  await page.unroute("https://api.web3forms.com/**");
-  await page.route("https://api.web3forms.com/**", (r) => r.fulfill({ status: 500, body: "{}" }));
+  chk(!(await page.$('#contact-form [name="access_key"]')) && !(await page.getAttribute("#contact-form", "action")), "the form names no other service (the old form service is retired)");
+  chk((await page.textContent("#contact-sent-ref")).includes("M-4821"), "the page says Sent, with the message's reference, in place", await page.textContent("#contact-sent-ref"));
+  chk(new URL(page.url()).pathname === "/contact/" && elsewhere.length === 0, "and stays on the contact page, sending nothing anywhere else", elsewhere.join(" "));
+  await ctx.close();
+}
+{
+  /* The service cannot be reached: said as such, and nothing sent elsewhere. */
+  const { ctx, page, elsewhere } = await fresh();
+  await page.goto(B + "/contact/?about=type&kind=quote", { waitUntil: "load" });
   await page.fill("#c-quote-text", "Again.");
   await page.fill("#c-quote-author", "Someone");
   await page.check('input[name="public_domain"]');
   await page.click(".contact__send");
-  await page.waitForTimeout(500);
-  chk(/did not send/.test(await page.textContent("#contact-status")), "a failure says it did not send and what to do", await page.textContent("#contact-status"));
+  await page.waitForFunction(() => /did not send/.test(document.getElementById("contact-status").textContent), null, { timeout: 8000 }).catch(() => {});
+  chk(/did not send/.test(await page.textContent("#contact-status")), "unreachable: it says it did not send and what to do", await page.textContent("#contact-status"));
+  chk(elsewhere.length === 0, "and nothing goes anywhere else", elsewhere.join(" "));
   await ctx.close();
 }
 

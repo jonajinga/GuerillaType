@@ -23,10 +23,11 @@ pageSlug: contact
   message for its sender and the owner (src/assets/js/messages/). The
   page then says Sent, gives the reference, and offers Open the message
   and, signed out, Copy private link (46.1). The email and name fields
-  are gone (46.6); a review or a note keeps The name to show. Until the
-  owner confirms that messages reach the desk, the old form service
-  stays the fallback for a service that cannot be reached, and the
-  form's action and hidden fields are its. The spam challenge is
+  are gone (46.6); a review or a note keeps The name to show. The old
+  form service, the fallback for a service that cannot be reached, was
+  retired on 17 November 2026, once the owner had a signed-out message
+  on the desk and its alert; the form now has no action of its own and
+  says it did not send when the service cannot be reached. The spam challenge is
   Cloudflare Turnstile, shown only to someone it is unsure of (46.7),
   when the build has its site key.
 
@@ -58,12 +59,7 @@ pageSlug: contact
   <h1 class="page-title__heading" id="contact-title" tabindex="-1">Get in touch</h1>
 </header>
 
-<form id="contact-form" class="contact" action="{{ web3forms.endpoint }}" method="POST" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
-  <input type="hidden" name="access_key" value="{{ web3forms.accessKey }}">
-  <input type="hidden" name="subject" value="[GuerillaType] Message" data-subject>
-  <input type="hidden" name="from_name" value="guerillatype.com">
-  <input type="hidden" name="contribution_kind" value="" data-kind-field>
-  <input type="hidden" name="redirect" value="https://guerillatype.com/contact-thanks/">
+<form id="contact-form" class="contact" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
   <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
   {#- The topics (the owner's answers of 14 November 2026, plans/quiet.md

@@ -11,7 +11,7 @@ eleventyExcludeFromCollections: true
      online; falls back to the cache when offline.
    - Cache-first for static assets (CSS/JS/fonts/images) since they
      are versioned via ?v=<buildHash> on every link tag.
-   - Never cache form POSTs (Web3Forms submissions). */
+   - Never cache form POSTs. */
 
 const CACHE_VERSION = "{{ cssVersion }}";
 const SHELL_CACHE = "gt-shell-" + CACHE_VERSION;
@@ -81,11 +81,11 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  // Only handle GET. Anything else (POST to Web3Forms, etc.) goes
+  // Only handle GET. Anything else (a message's POST, etc.) goes
   // straight to the network.
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Skip cross-origin (Bunny Fonts, Web3Forms, Umami).
+  // Skip cross-origin (Bunny Fonts, Umami, the account service).
   if (url.origin !== self.location.origin) return;
 
   // Wikipedia, through this site's relay (functions/wikipedia-api/): the

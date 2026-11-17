@@ -28,7 +28,8 @@ export class MessageError extends Error {
     this.code = code;
   }
   /* The service could not be reached, is not there yet, or failed: the
-     contact form falls back to the old form service for these. */
+     contact form says it did not send and to try again (the old form
+     service it fell back to was retired on 17 November 2026). */
   get unreachable() { return this.status === 0 || this.status === 404 || this.status >= 500; }
 }
 
