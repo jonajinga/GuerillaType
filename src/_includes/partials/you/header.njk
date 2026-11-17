@@ -30,6 +30,14 @@
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
 </div>
+{#- Decided before the first paint (TODO.md, "The You head should not
+    jump"): with no picture and no handle on this browser (you-early.njk
+    marks html[data-you]) and an empty head the last time
+    (tt:you-head, kept by pages/you-head.js), it starts hidden, so the
+    rows under it do not move up when the script arrives. -#}
+<script>{% minscript %}
+(function () { try { var h = document.querySelector("[data-you-head]"); if (h && !document.documentElement.hasAttribute("data-you") && localStorage.getItem("tt:you-head") !== "1") h.hidden = true; } catch (e) {} })();
+{% endminscript %}</script>
 {#- With scripts off nothing writes the head, and an empty disc would be a
     second, nameless way to the picture page above Your picture: it
     stays hidden (check-menu-coverage, J). -#}

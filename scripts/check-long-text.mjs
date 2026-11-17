@@ -154,7 +154,12 @@ const setPrefs = (p, prefs) => p.evaluate(async (o) => {
 }, prefs);
 /* Leave the page first, so the spot it saves as it goes is forgotten too. */
 const freshWith = async (p, prefs) => { await p.goto(B + "/privacy/"); await setPrefs(p, prefs); };
-async function typeText(p, s, delay = 8) { for (const ch of s) await p.keyboard.type(ch, { delay }); }
+/* Each character by the key a person presses for it (engine/plain-keys.js):
+   the plain ' for a curly apostrophe, - for a dash. Typed as itself, a
+   character no key makes went in as text with no key press, and a quote
+   with "let’s" never ended (TODO.md, 15 November 2026). */
+const { keyFor } = await mod("src/assets/js/engine/plain-keys.js");
+async function typeText(p, s, delay = 8) { for (const ch of s) await p.keyboard.type(keyFor(ch), { delay }); }
 const paragraphs = (p) => p.evaluate(() => window.__tt._paragraphs || [window.__tt.target]);
 
 /* ---------------------------------------------------------------- B */
