@@ -134,7 +134,7 @@ for (const path of ["/", "/practice/"]) {
   chk(geo.barBottom <= geo.textTop && geo.textTop - geo.barBottom < 90 && geo.barTop > 0 && geo.barTop < geo.vh / 2, "A. the bar sits directly above the text, near the top", JSON.stringify(geo));
 
   // A. Every mode, one click; the address and the memory follow.
-  for (const mode of ["words", "quote", "dialogue", "zen", "adaptive", "letters", "time"]) {
+  for (const mode of ["words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters", "time"]) {
     await p.click(`#tt-mode-bar [data-mode="${mode}"]`);
     await settled(p, (m) => window.__tt && window.__tt.mode === m, mode);
     const q = await query(p);
@@ -183,6 +183,20 @@ for (const path of ["/", "/practice/"]) {
     const q = await query(p);
     chk(q.mode === "dialogue" && q.dialogue === v && await checked(p, "data-dialogue") === v, `A. dialogue ${v} is one click, and in the address`, JSON.stringify(q));
   }
+  /* Dictionary (release 90): today's word and its lengths, one click
+     each, as a quote's. */
+  await p.click('#tt-mode-bar [data-mode="dictionary"]');
+  await settled(p, () => window.__tt && window.__tt.mode === "dictionary");
+  for (const v of ["short", "today", "medium", "long", "any"]) {
+    const before = await surfaceText(p);
+    await p.click(`#tt-mode-bar [data-dictionary="${v}"]`);
+    await p.waitForFunction((b) => {
+      const t = [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("");
+      return t && t !== b;
+    }, before, { timeout: 8000 }).catch(() => {});
+    const q = await query(p);
+    chk(q.mode === "dictionary" && q.dictionary === v && await checked(p, "data-dictionary") === v, `A. dictionary ${v} is one click, and in the address`, JSON.stringify(q));
+  }
 
   // B. The custom value.
   await p.click('#tt-mode-bar [data-mode="time"]');
@@ -227,7 +241,7 @@ for (const path of ["/", "/practice/"]) {
     return { groups, extrasName: extras && [...extras.querySelectorAll(".glist__label")].map((l) => l.textContent.trim()).join(", "), toggles, selName, before, custom,
       options: { expanded: options.getAttribute("aria-expanded"), controls: options.getAttribute("aria-controls"), hidden: panel.hidden, name: panel.getAttribute("aria-label"), says: options.textContent.replace(/\s+/g, " ").trim() } };
   });
-  chk(JSON.stringify(roles.groups.map((g) => g.name)) === JSON.stringify(["Mode", "Seconds", "Words", "Quote length", "Dialogue length"]), "C. five radio groups: Mode, Seconds, Words, Quote length, Dialogue length (release 82)", JSON.stringify(roles.groups));
+  chk(JSON.stringify(roles.groups.map((g) => g.name)) === JSON.stringify(["Mode", "Seconds", "Words", "Quote length", "Dialogue length", "Dictionary entry"]), "C. six radio groups: Mode, Seconds, Words, Quote length, Dialogue length (release 82), Dictionary entry (release 90)", JSON.stringify(roles.groups));
   chk(roles.groups.every((g) => g.radios >= 4 && g.stops === 1 && g.checkedOk), "C. each is one Tab stop, and every option says whether it is checked");
   chk(roles.extrasName === "Punctuation, Numbers" && roles.toggles.length === 2 && roles.toggles.every((t) => t === "true" || t === "false"), "C. punctuation and numbers are two named switches", JSON.stringify(roles));
   chk(roles.options.expanded === "false" && roles.options.controls === "tt-options-panel" && roles.options.hidden && roles.options.name === "Options" && /^Options ?English 1k$/.test(roles.options.says), "C. Options is a button that says its panel is closed, and names the word list", JSON.stringify(roles.options));
@@ -706,7 +720,7 @@ for (const path of ["/", "/practice/"]) {
     const tips = [...g.querySelectorAll("[data-tip]")].length;
     return { kids: kids.join(" "), tips, names: [...g.querySelectorAll("[data-mode]")].map((b) => b.textContent.trim()).join(" ") };
   });
-  chk(order.kids === "time words quote dialogue | zen adaptive letters" && order.names === "Time Words Quote Dialogue Zen Adaptive Letters" && order.tips === 0,
+  chk(order.kids === "time words quote dialogue dictionary | zen adaptive letters" && order.names === "Time Words Quote Dialogue Dictionary Zen Adaptive Letters" && order.tips === 0,
     "O. zen, adaptive and letters sit after a thin line; each mode shows its name and has no tooltip", JSON.stringify(order));
   const before = await p.evaluate(() => window.__tt.target);
   await openOptions(p);
@@ -802,7 +816,7 @@ for (const path of ["/", "/practice/"]) {
   console.log("\nP. the bar still fits");
   const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 } });
   const p = await ctx.newPage();
-  for (const url of ["/practice/?mode=time&duration=30", "/practice/?mode=words&words=100", "/practice/?mode=quote&quote=medium", "/practice/?mode=dialogue&dialogue=medium"]) {
+  for (const url of ["/practice/?mode=time&duration=30", "/practice/?mode=words&words=100", "/practice/?mode=quote&quote=medium", "/practice/?mode=dialogue&dialogue=medium", "/practice/?mode=dictionary&dictionary=medium"]) {
     await p.goto(B + url, { waitUntil: "load" });
     await ready(p);
     const fit = await p.evaluate(() => {

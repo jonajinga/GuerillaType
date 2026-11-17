@@ -1,6 +1,6 @@
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote or dialogue, and after a thin line zen, adaptive and letters, which are practice and set no test best), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, dialogue or dictionary, and after a thin line zen, adaptive and letters, which are practice and set no test best), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
 
 Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sit Restart (on a phone, once you start typing) and the sound button, which turns every sound on or off, or plays and pauses the background sound while one is chosen.
 
@@ -14,11 +14,11 @@ Pause stops the clock until you press a key; End test shows your results, as `Es
 
 ### Tests and practice
 
-A timed, word, quote or dialogue test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, letters, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page.
+A timed, word, quote, dialogue or dictionary test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, letters, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page.
 
 Practice is saved and counts toward your stats, XP, and streak, but it never sets a personal best. Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them (see Test behavior, below).
 
-A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote or a passage of dialogue may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
+A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote, a passage of dialogue or a dictionary entry may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
 
 Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, British spelling, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of five words.
 
@@ -59,6 +59,16 @@ Type a passage of spoken lines from a novel or a short story in the [library](/l
 The passages are the books' own words, with their curly quotes and dashes; type them with the plain keys, as in any book. Plays, poems, songs, speeches and nonfiction are left out. After the run, **Details** on the results card names the book or story, its author and its chapter, with a link that opens the reader at the passage, where it reads in its scene. **Next passage** brings another of the same length, and so does a restart.
 
 A dialogue test keeps a personal best for each length, as a quote does, by the length of the passage you typed.
+
+<h3 id="dictionary-mode">Dictionary</h3>
+
+Type one entry of *Webster's Revised Unabridged Dictionary* (1913), a public-domain dictionary: the word, its part of speech and its first definition still in use, on one line, such as "lucid (adj.): Shining; bright; resplendent." The pronunciation marks and the word's history in brackets are left out, and so are entries that only send you to another word, abbreviations, and entries whose words wound by today's standards. Lengths, by the characters of the line: short (under 60), medium (under 110), long (up to 260), or any. Dictionary is in the mode bar after Dialogue, and in the Practice menu.
+
+**Today** gives today's word, the same for everyone that day. After the run, **Details** on the results card names the dictionary. **Next word** brings another of the same length, and so does a restart.
+
+A word you type under 95% accuracy, or leave unfinished, comes back: the next day, in a dictionary test of its length or of any length, and the card says when. Type it well then and it comes back after 3 more days, then after 7, and then it is learned; miss it again and it starts over. The schedule is kept in this browser, not in your profile.
+
+A dictionary test keeps a personal best for each length, as a quote does, by the length of the entry you typed.
 
 ### Zen
 
@@ -104,7 +114,7 @@ Once every letter is unlocked, training goes on through four stages: **Capitals*
 
 A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is a switch in Options (and in the phone's sheet), and it is remembered.
 
-It works for every test but a ranked run: a timed or word test, zen, adaptive or letter practice, a quote, a passage of dialogue, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
+It works for every test but a ranked run: a timed or word test, zen, adaptive or letter practice, a quote, a passage of dialogue, a dictionary entry, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
 
 ### Idioms and poems
 

@@ -95,6 +95,7 @@
       "data/songs/**",
       "data/quotes/**",
       "data/dialogue/**",
+      "data/dictionary/**",
       "data/songs.json",
       "data/self-talk/**",
       "data/self-talk.json",

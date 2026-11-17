@@ -96,6 +96,9 @@ const sections = [
           /* Dialogue (release 82): spoken lines from the library's books
              and short stories, a passage to a test. */
           { label: "Dialogue", href: "/practice/?mode=dialogue", keywords: "dialogue conversation spoken lines speech said characters books stories" },
+          /* Dictionary (release 90): an entry of Webster's dictionary of
+             1913 a test, its word, part of speech and first definition. */
+          { label: "Dictionary", href: "/practice/?mode=dictionary", keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
           { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
         ],
       },

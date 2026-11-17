@@ -181,14 +181,17 @@
         var mode = fromUrl ? q.get("mode") : (saved.m || "time");
         var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked", "duel", "grouprace"];
         for (var i = 0; i < deep.length; i++) if (q.has(deep[i])) mode = "other";
-        var shown = { time: "time", words: "words", quote: "quote", dialogue: "dialogue", zen: "zen", adaptive: "adaptive", letters: "letters", tape: "time", "tape-zen": "zen" }[mode];
+        var shown = { time: "time", words: "words", quote: "quote", dialogue: "dialogue", dictionary: "dictionary", zen: "zen", adaptive: "adaptive", letters: "letters", tape: "time", "tape-zen": "zen" }[mode];
         var dur = parseInt(fromUrl ? q.get("duration") : saved.d, 10) || 30;
         var wds = parseInt(fromUrl ? q.get("words") : saved.w, 10) || 25;
         var qlen = (fromUrl ? q.get("quote") : saved.q) || "medium";
         /* Dialogue's length (practice-boot.js keeps it in tt:first-test, dl). */
         var dlen = (fromUrl ? q.get("dialogue") : saved.dl) || "medium";
         if (!/^(short|medium|long|any)$/.test(dlen)) dlen = "medium";
-        window.__ttSetup = { mode: mode, duration: dur, words: wds, quote: qlen, dialogue: dlen, lang: q.get("lang") || saved.l || "en-1k", fromUrl: fromUrl };
+        /* Dictionary's length, or today's word (release 90; tt:first-test, xl). */
+        var xlen = (fromUrl ? q.get("dictionary") : saved.xl) || "medium";
+        if (!/^(today|short|medium|long|any)$/.test(xlen)) xlen = "medium";
+        window.__ttSetup = { mode: mode, duration: dur, words: wds, quote: qlen, dialogue: dlen, dictionary: xlen, lang: q.get("lang") || saved.l || "en-1k", fromUrl: fromUrl };
         /* The mode label, whole, and under 360 px its short form when
            the whole does not fit (release 80, H.6): the length without
            the mode's name, never an ellipsis. practice-boot.js calls
@@ -234,8 +237,9 @@
         if (!pick("data-words", wds)) mb.querySelector('[data-custom="words"]').value = wds;
         pick("data-quote", qlen);
         pick("data-dialogue", dlen);
-        var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), dialogue: "Dialogue · " + (q.get("did") ? "chosen" : dlen), zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
-        var short = { time: dur + " s", words: wds + " words", quote: "Quote", dialogue: "Dialogue", zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
+        pick("data-dictionary", xlen);
+        var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), dialogue: "Dialogue · " + (q.get("did") ? "chosen" : dlen), dictionary: "Dictionary · " + (q.get("wid") ? "chosen" : xlen === "today" ? "today's" : xlen), zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
+        var short = { time: dur + " s", words: wds + " words", quote: "Quote", dialogue: "Dialogue", dictionary: "Dictionary", zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
         setLabel(label, short);
         /* The word list Options names (practice-boot.js keeps it in
            tt:first-test, l), so the button is its true width from the
@@ -934,6 +938,38 @@
           }).catch(function () {});
           return;
         }
+        /* ── Dictionary: an entry by its id, today's word, a missed word
+           that is due, or one of a length (release 90) ── */
+        if (mode === "dictionary") {
+          if (q.has("challenge")) return;
+          /* The file early-data.njk asked for (window.__ttDictPick), and in
+             it the entry: by its id, today's by its place, or one of the
+             length at random (engine/dictionary.js, dictionaryBucket and
+             dictionaryLine, of which these are hand copies). */
+          var xp = window.__ttDictPick;
+          if (!xp || !(xp.shard >= 0)) return;
+          var xsel = set.dictionary;
+          window.__ttWait = get("/data/dictionary/" + xp.shard + ".json").then(function (all) {
+            var it = null;
+            var xline = function (x) { return x.w + " (" + x.p + "): " + x.d; };
+            var xband = function (x) { var n = xline(x).length; return n < 60 ? "short" : n < 110 ? "medium" : "long"; };
+            if (xp.id && xp.id.charAt(0) === "#") it = all.length ? all[Number(xp.id.slice(1)) % all.length] : null;
+            else if (xp.id) it = byId(all, xp.id);
+            else {
+              var pool = [];
+              for (var i = 0; i < all.length; i++) if (all[i] && all[i].d && (xsel === "any" || xband(all[i]) === xsel)) pool.push(all[i]);
+              it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+            }
+            if (!it || !it.d) return;
+            var text = xline(it);
+            draw(text, LONG, "dictionary", "dictionary");
+            /* The caption as practice-boot.js draws it (captionParts). */
+            caption([["tt-attribution__cite", xp.review ? "A word you missed" : xp.sel === "today" ? "Today’s word" : ""], ["tt-attribution__source", 'from <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913)']]);
+            window.__ttFirst = { variant: "dictionary", sel: xp.sel, wid: it.id, review: !!xp.review, target: text };
+            listen();
+          }).catch(function () {});
+          return;
+        }
         if (mode !== "other") return;
         if ((q.has("ranked") || q.has("duel") || q.has("grouprace"))) return;
 
@@ -1085,6 +1121,8 @@
     <span data-credit-kind="tatoeba">Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them.</span>
     <span data-credit-kind="wordfreq">Words ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
     <span data-credit-kind="frequencywords">Words counted from OpenSubtitles.org subtitles by Hermit Dave's <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
+    <span data-credit-kind="webster">Words from <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="https://www.gutenberg.org/ebooks/29765" rel="noopener">Project Gutenberg</a>; GuerillaType chose the words that books still print.</span>
+    <span data-credit-kind="every">Words from <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="https://www.gutenberg.org/ebooks/29765" rel="noopener">Project Gutenberg</a>; ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; and counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. GuerillaType joined and filtered them, and the list is shared under CC BY-SA 4.0.</span>
     <span data-credit-kind="wikipedia">Most of these words are from Wikipedia's <a href="https://en.wikipedia.org/wiki/Commonly_misspelled_English_words" rel="noopener">Commonly misspelled English words</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; the list is shared under the same license.</span>
   </template>
   {# Lists held back (src/_data/wordlistsHidden.js), by name, for the note

@@ -77,7 +77,9 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
    once 71 is on main. 76 landed first; 74, 75 and 70 took themselves
    off with their entries. 81, the leaderboards hub, and 82, Dialogue
    mode, took themselves off with theirs (16 November 2026); 80, 83 and
-   84 with theirs (17 November 2026). */
+   84 with theirs (17 November 2026). 89, built beside 90 (Webster's
+   words and Dictionary mode), landed first with its entry, and none is
+   waiting now. */
 const WAITING = [];
 
 /* Releases that never get a public entry: 77, the owner's desk designed

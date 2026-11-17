@@ -246,10 +246,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    site's own numbers, and with accounts drives the hub's two rows and
    both boards (Filters, your own line, an older service) against a
    stand-in service; with accounts off it holds that no page, guide or
-   What's new says a word of them (release 88). */
+   What's new says a word of them (release 88); dictionary holds the
+   import of Webster's dictionary of 1913 to its source and its rules
+   (every entry's shape, the lengths, no pronunciation mark, no word the
+   filter or the skip list holds back, the word lists' tiers), and runs
+   Dictionary mode in each build: it runs, credits the dictionary, Next
+   word, today's word, a missed word comes back, and the new word lists
+   load in a test (release 90). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -65,8 +65,9 @@ export function buildRows(sessions) {
        a quote run from before it says nothing about its length. */
     const tag = typeof s.len === "string" ? s.len : "";
     const words = link.words != null ? Number(link.words) : /^w:\d+$/.test(tag) ? Number(tag.slice(2)) : null;
-    /* "g:medium", a dialogue passage's length (release 82). */
-    const len = s.mode === "time" && s.duration ? `d:${s.duration}` : words ? `w:${words}` : /^[qg]:[a-z]+$/.test(tag) ? tag : "";
+    /* "g:medium", a dialogue passage's length (release 82); "e:short", a
+       dictionary entry's (release 90). */
+    const len = s.mode === "time" && s.duration ? `d:${s.duration}` : words ? `w:${words}` : /^[qge]:[a-z]+$/.test(tag) ? tag : "";
     const cs = Array.isArray(s.cs) && s.cs.length === 4 ? s.cs.map((n) => Number(n) || 0) : null;
     return {
       id: s.id || "",
@@ -77,7 +78,7 @@ export function buildRows(sessions) {
       lang: s.lang || "",
       layout: s.layout || "",
       len,
-      lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2).replace("-", " ")} quote` : len.startsWith("g:") ? `${len.slice(2)} dialogue` : "",
+      lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2).replace("-", " ")} quote` : len.startsWith("g:") ? `${len.slice(2)} dialogue` : len.startsWith("e:") ? `${len.slice(2)} definition` : "",
       wpm: Number(s.wpm) || 0,
       raw: Number(s.raw) || 0,
       acc: Number(s.acc) || 0,

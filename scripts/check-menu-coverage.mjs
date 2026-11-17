@@ -647,7 +647,10 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 /* Releases 75 and 70 add Classes and Families beside Groups (S.7 A, 70.6 A): 66 with accounts on. */
 /* Release 82 adds Dialogue to Practice's Type a test, by exactly its
    row, in both builds (plans/boards.md, "Release 82, Dialogue mode"). */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 : 46 + 1 + 1;
+/* Release 90 adds Dictionary to Practice's Type a test, by exactly its
+   row, in both builds (plans/boards.md, "Release 90, Webster's words and
+   Dictionary mode"). */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 : 46 + 1 + 1 + 1;
 /* M.2: at most five groups in a section, each with a title and at most
    five rows. */
 chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= 5 && s.groups.every((g) => typeof g.label === "string" && g.label && g.items.length >= 1 && g.items.length <= 5)),
@@ -666,7 +669,7 @@ const groupsNow = Object.fromEntries(nav.sections.map((s) => [s.id, s.groups.map
 chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's groups are the board's, in its order", JSON.stringify(groupsNow));
 const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
 const ROWS = [
-  ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Your texts"]],
+  ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Dictionary", "Your texts"]],
   ["practice", "Other ways to type", ["Endurance", "Dictation"]],
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
   ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book", "Site totals"] : ["Today", "Shelves"]],

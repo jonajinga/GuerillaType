@@ -6,7 +6,7 @@
 
      A. Loading. Every variant (the plain test, a lesson with drawn keys,
         a lesson that sets its text, a challenge, a drill, today's quote,
-        a passage of dialogue (release 82), a book page, a text of your own, words, zen, adaptive, tape), on
+        a passage of dialogue (release 82), a dictionary entry (release 90), a book page, a text of your own, words, zen, adaptive, tape), on
         a phone (390x844, the CPU four times slower and a slow
         connection) and a computer (1440x900): the layout shifts the
         browser reports while the page loads add up to less than 0.01.
@@ -53,6 +53,8 @@ const VARIANTS = [
   /* Dialogue (release 82): a passage drawn by the early script, as a
      quote is. */
   ["dialogue", "/practice/?mode=dialogue&dialogue=medium"],
+  /* Dictionary (release 90): an entry drawn by the early script. */
+  ["dictionary", "/practice/?mode=dictionary&dictionary=medium"],
   ["book page", "/practice/?book=pride-and-prejudice&ch=0&page=0"],
   ["your text", "CUSTOM"],
   ["words", "/practice/?mode=words&words=25"],
@@ -207,6 +209,9 @@ for (let [name, path, wantText] of [
   /* A passage of dialogue by its id (release 82), the first in its first
      file, so both visits type the same one. */
   ["a passage of dialogue", "DIALOGUE", true],
+  /* Today's word from the dictionary (release 90): the same on both
+     visits, as today's quote is. */
+  ["today's word", "/practice/?mode=dictionary&dictionary=today", true],
   ["a book page", "/practice/?book=pride-and-prejudice&ch=0&page=0", true],
 ]) {
   if (path === "DIALOGUE") {
@@ -229,7 +234,7 @@ for (let [name, path, wantText] of [
     await p2.waitForTimeout(600);
     const late = await read(p2);
     await ctx2.close();
-    const hasTitle = name !== "today's quote" && name !== "a passage of dialogue";
+    const hasTitle = name !== "today's quote" && name !== "a passage of dialogue" && name !== "today's word";
     chk((hasTitle ? early.heads.length === 1 && early.heads[0].length > 1 : early.heads.length === 0) && early.caption.length > 0,
       `D. ${name} on a ${vpName}: with no modules, the title and caption are there`, JSON.stringify({ heads: early.heads, caption: early.caption }));
     if (wantText) chk(early.text.length > 10, `D. ${name} on a ${vpName}: and the text`, early.text.slice(0, 60));
@@ -238,7 +243,7 @@ for (let [name, path, wantText] of [
     if (wantText && name !== "a lesson") chk(early.text === late.text, `D. ${name} on a ${vpName}: and type the very text drawn first`, `${early.text.length} vs ${late.text.length}`);
     chk(late.heads.length <= 1 && late.lines.every((n) => n === 1), `E. ${name} on a ${vpName}: one line above the text, at most`, JSON.stringify(late.lines));
     // Today's quote, opened from the menu, came from nowhere in particular.
-    if (name === "today's quote" || name === "a passage of dialogue") chk(late.back === "", `E. ${name} on a ${vpName}: no way back for a test that came from the menu`, late.back);
+    if (name === "today's quote" || name === "a passage of dialogue" || name === "today's word") chk(late.back === "", `E. ${name} on a ${vpName}: no way back for a test that came from the menu`, late.back);
     else chk(late.backInBar && /^Back to /.test(late.back), `E. ${name} on a ${vpName}: the way back is in the test bar`, late.back);
     chk(late.captionUnder === true, `E. ${name} on a ${vpName}: the rest is one caption under the text`, late.caption);
   }

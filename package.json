@@ -111,6 +111,7 @@
     "leaderboards-hub": "node scripts/check-leaderboards-hub.mjs",
     "add-friend": "node scripts/check-add-friend.mjs",
     "dialogue": "node scripts/check-dialogue.mjs",
+    "dictionary": "node scripts/check-dictionary.mjs",
     "ninety-minutes": "node scripts/check-ninety-minutes.mjs",
     "quiet-header": "node scripts/check-quiet-header.mjs",
     "qualifying-runs": "node scripts/check-qualifying-runs.mjs",

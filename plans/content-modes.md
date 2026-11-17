@@ -40,7 +40,7 @@ Each one follows the songs and rhymes model: an import script with a pinned sour
 - **Typing along with a recording.** LibriVox recordings of our public-domain books are public domain too. The person types while the narrator reads, at the narrator's pace, with the text shown or hidden. Each recording's chapters are matched to the book's chapters by hand or by timing data. Audio is streamed from the Internet Archive, which hosts LibriVox, so it adds no files here; the guide says the audio comes from there.
 - **From memory.** A sentence shows for a few seconds, then hides; the person types it from memory. The time it shows shortens as they improve.
 - **Proofreading.** A passage arrives with planted mistakes (spelling, doubled words, wrong punctuation), and the person types it corrected. Scored on fixes made and on new mistakes.
-- **Definitions.** Webster's 1913 dictionary is public domain. Type a word and its definition; words missed come back on a spaced schedule, kept on the device.
+- **Definitions.** *(Built in release 90, 17 November 2026, as Dictionary mode, with three kinds of English word list from the same dictionary; plans/boards.md, "Release 90, Webster's words and Dictionary mode".)* Webster's 1913 dictionary is public domain. Type a word and its definition; words missed come back on a spaced schedule, kept on the device.
 - **Flashcards.** Import an Anki deck or a list of question and answer pairs, then type the answers. Kept on the device like your texts, never filtered, never uploaded unless the person syncs.
 - **Translation pairs.** Public-domain books printed with the original and an old translation side by side. Read one language, type the other.
 

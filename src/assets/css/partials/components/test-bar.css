@@ -187,6 +187,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar[data-mode="words"] [data-for]:not([data-for~="words"]),
 .mode-bar[data-mode="quote"] [data-for]:not([data-for~="quote"]),
 .mode-bar[data-mode="dialogue"] [data-for]:not([data-for~="dialogue"]),
+.mode-bar[data-mode="dictionary"] [data-for]:not([data-for~="dictionary"]),
 .mode-bar[data-mode="zen"] [data-for]:not([data-for~="zen"]),
 .mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
 .mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
@@ -221,12 +222,32 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__opt{padding:0 .2rem}
 .test-bar__modes .mode-bar[data-mode="quote"] > * + *{margin-left:3px;padding-left:3px}
 .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__divider{margin:0 2px}
+/* Since Dictionary joined the modes (release 90), every test's choices
+   sit that little closer below 1,440 px, and a dictionary test, with
+   today's word and four lengths, as a quote test's do at every width. */
+@media (max-width:1439.98px){
+  .test-bar__modes .mode-bar__opt{padding:0 .2rem}
+  .test-bar__modes .mode-bar > * + *{margin-left:3px;padding-left:3px}
+  .test-bar__modes .mode-bar__divider{margin:0 2px}
+}
+.test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__opt{padding:0 .2rem}
+/* Below 1,200 px a quote test, the widest bar (five lengths, its three
+   actions and Read beside five tests), sets its choices closest and a
+   little smaller, so it stays on one line from 1,024 px. */
+@media (max-width:1199.98px){
+  .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__opt{padding:0 .05rem;font-size:.92em}
+  .test-bar__modes .mode-bar[data-mode="quote"] > * + *{margin-left:1px;padding-left:1px}
+  .test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__divider{margin:0 1px}
+}
+.test-bar__modes .mode-bar[data-mode="dictionary"] > * + *{margin-left:3px;padding-left:3px}
+.test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__divider{margin:0 2px}
 /* Since Dialogue joined the modes (release 82), a quote test's Options
    is its icon alone at every width, its word still its name for a screen
    reader (a quote names no word list, so the button holds nothing else):
    with five lengths, its three actions and Read, the bar stays on one
    line. */
-.test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__options-btn > span:not(.mode-bar__options-value){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.test-bar__modes .mode-bar[data-mode="quote"] .mode-bar__options-btn > span:not(.mode-bar__options-value),
+.test-bar__modes .mode-bar[data-mode="dictionary"] .mode-bar__options-btn > span:not(.mode-bar__options-value){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Zen, adaptive and letters, after a thin line: practice the bar also
    starts (the owner's decision of 1 November 2026). */
@@ -255,7 +276,12 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar__options-btn{color:var(--fg-0);background-color:var(--bg-1)}
 .mode-bar__options-btn:hover,.mode-bar__options-btn[aria-expanded="true"]{color:var(--fg-0);background-color:var(--bg-2)}
 .mode-bar__options-btn .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
-.mode-bar__options-value{color:var(--fg-2);font-weight:var(--fw-regular);max-width:11rem;overflow:hidden;text-overflow:ellipsis}
+/* The word list's name, cut short with an ellipsis past 6rem: since
+   Dictionary joined the modes (release 90), a words test with a long
+   name ("English advanced vocabulary", "English, every word") ran the
+   bar into Restart at 1,024 and 1,440 px. The picker in the panel names
+   it in full. */
+.mode-bar__options-value{color:var(--fg-2);font-weight:var(--fw-regular);max-width:6rem;overflow:hidden;text-overflow:ellipsis}
 .mode-bar__panel{
   position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);
   box-sizing:border-box;width:19rem;max-width:calc(100vw - 2 * var(--space-4));gap:var(--space-2);padding:var(--space-2);
@@ -455,12 +481,15 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .mode-sheet .mode-bar > * + *{margin:0;padding:0;border:0;border-image:none}
 .mode-sheet .mode-bar__cluster{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);gap:var(--space-1)}
 .mode-sheet .mode-bar__cluster > .mode-bar__group{display:contents}
-/* Four to a row: the four tests, then the three kinds of practice
-   (release 82 brought Dialogue, the fourth test). */
+/* Four to a row: the first four tests, then Dictionary (release 90, the
+   fifth) and the three kinds of practice (release 82 brought Dialogue,
+   the fourth test). */
 .mode-sheet .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:var(--space-1)}
 .mode-sheet .mode-bar__cluster[data-for="quote"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
 /* Dialogue's four lengths on one row, as the modes are. */
 .mode-sheet .mode-bar__cluster[data-for="dialogue"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
+/* Dictionary's today and four lengths, as a quote's five. */
+.mode-sheet .mode-bar__cluster[data-for="dictionary"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
 .mode-sheet .mode-bar__label{position:static;width:auto;height:auto;margin:0;padding:0 0 2px;clip:auto;overflow:visible;grid-column:1 / -1;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-semibold)}
 .mode-sheet .mode-bar__opt{min-height:var(--tap-row);padding:0 .25rem;border:0;border-radius:var(--radius);font-size:var(--fs-300);background-color:var(--bg-1);color:var(--fg-0)}
 .mode-sheet .mode-bar__opt[aria-checked="true"]{background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}

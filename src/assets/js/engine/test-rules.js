@@ -33,11 +33,12 @@
 import { noteForCode } from "./modifiers.js";
 
 /* The three kinds of run that are tests. */
-/* Dialogue (release 82) is a test as a quote is: a passage of a chosen
+/* Dialogue (release 82) and Dictionary (release 90) are tests as a
+   quote is: a passage or an entry of a chosen
    length, its best kept by the length of the passage typed. */
-export const TEST_MODES = new Set(["time", "words", "quote", "dialogue"]);
+export const TEST_MODES = new Set(["time", "words", "quote", "dialogue", "dictionary"]);
 /* The tests whose text is their own, with no word list and no extras. */
-const OWN_TEXT = new Set(["quote", "dialogue"]);
+const OWN_TEXT = new Set(["quote", "dialogue", "dictionary"]);
 
 export const MIN_BEST_SECONDS = 15;
 export const MIN_BEST_WORDS = 10;
@@ -260,6 +261,7 @@ export function lengthWords(mode, length) {
   if (mode === "words") return n === 1 ? "1 word" : `${count(n)} words`;
   if (mode === "quote") return `${String(length || "any").replace("-", " ")} quote`;
   if (mode === "dialogue") return `${String(length || "any")} dialogue`;
+  if (mode === "dictionary") return `${String(length || "any")} definition`;
   return "";
 }
 
@@ -354,8 +356,9 @@ export function setupOfRun(run) {
     const m = /^w:(\d+)$/.exec(r.len || "");
     length = m ? Number(m[1]) : (r.link && Number(r.link.words) > 0 ? Number(r.link.words) : null);
   } else {
-    /* "q:long", or "g:long" for a dialogue passage. */
-    const m = (r.mode === "dialogue" ? /^g:([a-z]+)$/ : /^q:([a-z]+)$/).exec(r.len || "");
+    /* "q:long", "g:long" for a dialogue passage, "e:long" for a
+       dictionary entry (release 90). */
+    const m = (r.mode === "dialogue" ? /^g:([a-z]+)$/ : r.mode === "dictionary" ? /^e:([a-z]+)$/ : /^q:([a-z]+)$/).exec(r.len || "");
     length = m ? m[1] : null;
   }
   if (length == null) return null;

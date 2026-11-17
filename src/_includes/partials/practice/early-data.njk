@@ -112,6 +112,26 @@
       else dn = window.__ttDialogueShard = Math.floor(Math.random() * DS);
       f.push("/data/dialogue/" + dn + ".json");
     }
+    else if (m === "dictionary" || (!m && !deep && saved.m === "dictionary")) {
+      /* One dictionary file (release 90; engine/dictionary.js,
+         dictionaryShardOf, wordOfDayHash and dueReviews, hand copies):
+         the entry's own (?wid=), today's word, a missed word that is due
+         (tt:dictionary-review), or one at random, which typing-shell.njk
+         then picks from (window.__ttDictPick). */
+      var XS = 64, wid = q.get("wid"), xsel = (q.has("mode") ? q.get("dictionary") : saved.xl) || "medium", xn, xid = "", xrev = false;
+      var xshard = function (s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) % XS; };
+      if (!/^(short|medium|long|any|today)$/.test(xsel)) xsel = "medium";
+      if (wid) { xid = wid; xn = xshard(wid); }
+      else if (xsel === "today") { var xh = Math.imul(Math.floor(Date.now() / 86400000) ^ 0x5bd1e995, 0x85ebca6b); xh = Math.imul(xh ^ (xh >>> 13), 0xc2b2ae35); xh ^= xh >>> 16; xh = xh >>> 0; xn = xh % XS; xid = "#" + Math.floor(xh / XS); }
+      else {
+        var rv = {}; try { rv = JSON.parse(localStorage.getItem("tt:dictionary-review") || "{}") || {}; } catch (e) {}
+        var due = Object.keys(rv).filter(function (k) { var v = rv[k]; return v && +v.due <= Date.now() && (xsel === "any" || v.len === xsel); }).sort(function (a, b) { return rv[a].due - rv[b].due; });
+        if (due.length) { xid = due[0]; xn = xshard(due[0]); xrev = true; }
+        else xn = Math.floor(Math.random() * XS);
+      }
+      window.__ttDictPick = { shard: xn, id: xid, sel: wid ? "id" : xsel, review: xrev };
+      f.push("/data/dictionary/" + xn + ".json");
+    }
     else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
     else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");
     else if (m === "idiom" && q.has("iid")) f.push("/data/idioms.json");
