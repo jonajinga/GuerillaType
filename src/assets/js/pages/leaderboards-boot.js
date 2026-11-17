@@ -24,7 +24,7 @@
    sizes, the first three as plain rows with their number on a medal's
    color, a disc with the handle's first letter, the person's own row
    pinned at the bottom, and one sheet for a row, which holds the run's
-   details and Watch, Follow, Report and Block. The sheet never opens
+   details and Watch, Add friend, Report and Block. The sheet never opens
    another: Report and Block close it first.
 
    Play (the owner, 14 November 2026): one filled button beside the
@@ -46,6 +46,7 @@ import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
 import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
+import { waitText } from "../engine/ninety.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -109,7 +110,7 @@ const sheet = {
   close: $("lb-entry-close"),
 };
 
-/* Where Follow sends a visitor who is not signed in (P3). */
+/* Where Add friend sends a visitor who is not signed in (P3). */
 const SIGN_IN = "/settings/#account-card";
 /* The language of the boards, remembered in this browser, as the
    Ranked runs page and Compete read it. */
@@ -158,8 +159,8 @@ let quote = null;
 const QUOTE_OPTION = "quote";
 let account = null;         // the account module
 let api = null;             // net/lb-api.js
-let social = null;          // net/social-api.js
-let following = null;       // the handles this person follows, once asked for
+let addFriend = null;       // social/add-friend.js
+let standing = new Map();   // where this person stands with each handle asked about (release 83)
 let seq = 0;                // the newest board request; older answers are dropped
 let current = null;         // the board on screen, as the server sent it
 let shown = null;           // the entry in the open sheet
@@ -396,7 +397,10 @@ function paintMe(data, entries, total, closed) {
   if (!m) {
     const p = document.createElement("p");
     p.className = "lb__me-none";
-    p.textContent = closed ? "You have no entry on this board." : "You are not on this board yet.";
+    /* Release 84: under the 90 minutes, how much is left. */
+    p.textContent = closed ? "You have no entry on this board."
+      : waiting ? `You are not on this board yet. ${waitText(waiting.leftMs)}` : "You are not on this board yet.";
+    if (waiting && !closed) p.id = "lb-me-wait";
     el.me.appendChild(p);
     return;
   }
@@ -514,22 +518,39 @@ function note(text) {
   sheet.note.hidden = !text;
 }
 
+/* Add friend (release 83), in Follow's place. Signed out it reads "Sign
+   in to add friends", on a line of its own, and leads to Sign in (P3).
+   Signed in it says where you stand with the row's person once the
+   service has said (social/add-friend.js), and is not there for anyone
+   either of you has blocked. */
 function paintFollow() {
-  const on = !!(following && shown && following.has(shown.handle));
-  sheet.follow.textContent = on ? "Following" : "Follow";
-  sheet.follow.setAttribute("aria-pressed", String(on));
+  const b = sheet.follow;
+  if (!signedIn()) {
+    b.textContent = "Sign in to add friends";
+    b.removeAttribute("aria-label");
+    b.removeAttribute("aria-disabled");
+    b.dataset.friendState = "out";
+    return;
+  }
+  const e = shown;
+  const state = e ? standing.get(e.handle) : undefined;
+  /* Not known yet: hidden until the answer comes. Known as nothing:
+     blocked either way, so no button. */
+  b.hidden = !e || e.handle === myHandle() || !state;
+  if (state && addFriend) addFriend.paintFriendButton(b, e.handle, state);
 }
 
-/* The people this person follows, asked for once, when a sheet first
-   needs to say Follow or Following. */
-async function loadFollowing() {
-  if (following || !signedIn()) return;
+/* Where this person stands with the row's person, asked when its sheet
+   opens, once for each handle. */
+async function loadStanding(handle) {
+  if (!signedIn() || standing.has(handle)) { paintFollow(); return; }
   try {
-    if (!social) social = await import("../net/social-api.js");
-    const f = await social.getFriends();
-    following = new Set((f && Array.isArray(f.following) ? f.following : []).map((x) => x.handle));
+    if (!addFriend) addFriend = await import("../social/add-friend.js");
+    const s = await addFriend.friendStates([handle]);
+    /* No answer: offer the request; a press says what is wrong. */
+    standing.set(handle, s ? (s.get(handle) || "") : "none");
   } catch {
-    following = null;
+    standing.set(handle, "none");
   }
   paintFollow();
 }
@@ -565,6 +586,7 @@ function openEntry(e, total) {
   sheet.follow.hidden = mine;
   sheet.follow.disabled = false;
   paintFollow();
+  if (!mine) loadStanding(e.handle);
   /* A handle leads to its owner's public profile only when they chose
      to have one; otherwise nothing says whether a profile exists. */
   sheet.profile.hidden = !e.public;
@@ -573,31 +595,34 @@ function openEntry(e, total) {
   sheet.more.hidden = sheet.profile.hidden && sheet.report.hidden;
   note("");
   el.entry.showModal();
-  if (!mine) loadFollowing();
 }
 
 function closeEntry() {
   if (el.entry.open) el.entry.close();
 }
 
-/* Follow, or stop following. Signed out, Follow leads to Sign in (P3).
-   Nobody is told when they are followed. */
+/* Add friend: one press sends the request, or accepts theirs. Request
+   sent and Friends do nothing when pressed. Signed out it leads to Sign
+   in (P3). */
 async function follow() {
   const e = shown;
   if (!e) return;
   if (!signedIn()) { location.assign(SIGN_IN); return; }
-  sheet.follow.disabled = true;
+  const state = standing.get(e.handle);
+  if (state === "asked" || state === "friends" || sheet.follow.dataset.busy) return;
+  sheet.follow.dataset.busy = "1";
   try {
-    if (!social) social = await import("../net/social-api.js");
-    if (!following) following = new Set();
-    if (following.has(e.handle)) { await social.unfollowHandle(e.handle); following.delete(e.handle); }
-    else { await social.followHandle(e.handle); following.add(e.handle); }
-    note("");
+    if (!addFriend) addFriend = await import("../social/add-friend.js");
+    const social = await import("../net/social-api.js");
+    const r = await social.askFriend(e.handle);
+    const now = r && r.state === "friends" ? "friends" : "asked";
+    standing.set(e.handle, now);
+    note(now === "friends" ? `You and ${e.handle} are friends.` : `Request sent. ${e.handle} finds it in their inbox.`);
   } catch (err) {
-    note(errorText(err));
+    note(addFriend ? addFriend.explain(err) : errorText(err));
   }
-  sheet.follow.disabled = false;
-  paintFollow();
+  delete sheet.follow.dataset.busy;
+  if (shown === e) paintFollow();
 }
 
 /* Watch: fetch the proof and open it on /r/, built the way a shared run
@@ -667,7 +692,7 @@ async function block() {
   try {
     const lb = await loadApi();
     await lb.blockHandle(e.handle);
-    if (following) following.delete(e.handle);
+    standing.delete(e.handle);
     await load();
     say(`${e.handle} is blocked.`);
   } catch (err) {
@@ -775,6 +800,26 @@ function wire() {
   sheet.block.addEventListener("click", block);
 }
 
+/* Ninety minutes before any leaderboard (release 84; engine/ninety.js):
+   signed in, asked once (GET /lb/ready), and again when the person
+   changes. While some is left, your own line says how much. An older
+   service, or no answer, says nothing. */
+let waiting = null;
+async function askReady() {
+  waiting = null;
+  if (!signedIn()) return;
+  const who = myHandle();
+  try {
+    const lb = await loadApi();
+    const r = await lb.getReady();
+    if (myHandle() !== who) return;
+    waiting = r && r.ready === false && Number.isFinite(r.leftMs) ? r : null;
+  } catch {
+    waiting = null;
+  }
+  if (waiting && current) render(current);
+}
+
 async function boot() {
   wire();
   paintControls();
@@ -794,12 +839,13 @@ async function boot() {
       // The same person confirmed again (a background check) is not a change.
       if (myHandle() === who) return;
       who = myHandle();
-      following = null;
+      standing = new Map();
       if (!signedIn()) friends = false;
       closeEntry();
       paintControls();
       paintPlay();
       load();
+      askReady();
     });
   } catch {
     account = null;
@@ -815,6 +861,7 @@ async function boot() {
   }
   paintControls();
   load();
+  askReady();
 }
 
 /* Release 81: with no board in the address the page is the hub, which

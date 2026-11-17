@@ -20,6 +20,7 @@ import { sweepProgressLinks } from "./progress/routes.js";
 import { sweepClasses } from "./social/classes.js";
 import { sweepFamilies } from "./social/families.js";
 import { sweepPush } from "./push/send.js";
+import { sweepFriendAsks } from "./social/friend-asks.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -44,6 +45,8 @@ import type { Env } from "./env.js";
      two days (social/inbox.ts, group-races.ts); brackets and relays with
      their rows (release 68), 30 days after they began
      (social/group-games.ts);
+   - friend requests (release 83), 30 days after they were made
+     (social/friend-asks.ts);
    - feed events, 14 days after they were made, and a week's time typed,
      two weeks after its week began (social/feed.ts, groups.ts);
    - leaderboard tickets that were never spent, once they have expired
@@ -275,6 +278,8 @@ export async function runSweep(env: Env): Promise<void> {
   } catch (e) {
     console.error("[guerillatype-api] the notifications sweep failed; retrying next hour", e);
   }
+  /* Friend requests (release 83), 30 days after they were made. */
+  await inRounds(() => sweepFriendAsks(env, BATCH));
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

@@ -54,10 +54,12 @@
   two kinds of number are explained once, behind the information
   button, and the labels stay on every row of All best runs.
 
-  Follow (P3): a visitor who is not signed in sees it, and it leads to
-  Sign in. It is a plain link, so that visitor's browser still asks the
-  account service nothing. Signed in, pages/u-boot.js asks whether you
-  follow this person, and Block and Report sit behind the three dots.
+  Add friend (release 83, in Follow's place since P3): a visitor who is
+  not signed in sees "Sign in to add friends", a link to Sign in. It is
+  a plain link, so that visitor's browser still asks the account service
+  nothing. Signed in, pages/u-boot.js asks where you stand with this
+  person (social/add-friend.js), and Block and Report sit behind the
+  three dots.
 #}
 
 <div class="u-profile">
@@ -84,11 +86,11 @@
       <p class="u-head__sub" data-u="level-line"><span data-u="level-word">Level </span><span data-u="level">1</span> <span data-u="into"></span></p>
       <p class="u-head__meta"><span class="u-head__badges" id="u-badges" role="list" aria-label="Badges" hidden></span> <span id="u-since"></span></p>
       <div class="u-head__acts">
-        {#- Follow (P3). Signed out it is a link to Sign in; signed in it
-            is a button, shown by u-boot.js once it knows this is not
-            your own page. -#}
-        <a class="btn btn--primary u-head__follow" id="u-follow-signin" href="/you/account/" data-signed-out-only>Follow</a>
-        <button type="button" class="btn btn--primary u-head__follow" id="u-follow" data-follow hidden>Follow</button>
+        {#- Add friend (release 83). Signed out it is a link to Sign in;
+            signed in it is a button, shown by u-boot.js once it knows
+            this is not your own page and where you two stand. -#}
+        <a class="btn btn--primary u-head__follow" id="u-follow-signin" href="/you/account/" data-signed-out-only>Sign in to add friends</a>
+        <button type="button" class="btn btn--primary u-head__follow" id="u-follow" data-follow hidden>Add friend</button>
         <button type="button" class="btn btn--icon" id="u-share-btn" aria-label="Share this profile" data-share data-share-kind="profile" data-share-surface="public-profile">{% inlineSvg "share-2" %}</button>
         <button type="button" class="btn btn--icon" id="u-more-btn" aria-label="More" aria-haspopup="dialog" data-opens="u-more" hidden>{% inlineSvg "ellipsis" %}</button>
       </div>

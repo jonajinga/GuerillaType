@@ -33,6 +33,12 @@
      to leaderboard" only for a run the server would accept, then shows
      the server's verdict in words. It never submits on its own.
 
+   - Ninety minutes before any leaderboard (release 84; engine/
+     ninety.js). Under them, the ticket says how much is left; the run
+     can be typed and counts toward them, but its card offers no Submit
+     and says so: a run typed before the 90 minutes is not placed, now
+     or later. The next run syncs first, so its ticket counts this one.
+
    - Signed out, nothing is requested at all. The account module answers
      "signed out" from this browser's own storage without a request
      (account.js, promise 1), and the page says ranked runs need an
@@ -44,6 +50,7 @@ import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit, speedText } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
+import { cardText } from "../engine/ninety.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
@@ -176,10 +183,19 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     return api;
   }
 
+  /* A sync now, given at most four seconds; it never fails the run. */
+  function syncFirst() {
+    const go = import("../sync/engine.js").then((e) => e.syncNow()).catch(() => null);
+    return Promise.race([go, new Promise((resolve) => setTimeout(resolve, 4000))]);
+  }
+
   /* Ask for a ticket at once and return the text. A refused ticket
      (account under a day old, rate limit, network) is said on the panel
      and the person can press Try again. */
   async function nextText() {
+    /* Under the 90 minutes, the run just typed is sent to the account
+       now rather than in 20 seconds, so this ticket counts it. */
+    const synced = ticket && ticket.wait ? syncFirst() : null;
     ticket = null;
     text = "";
     /* No surface until the server's text is in: the words the page
@@ -188,6 +204,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     const who = await signedIn();
     if (who === null) { paintUnavailable(); return null; }
     if (!who) { paintSignedOut(); return null; }
+    if (synced) await synced;
     for (let tries = 0; ; tries++) {
       if (tries) {
         const again = panel.querySelector("#tt-ranked-start");
@@ -223,7 +240,9 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         return text;
       } catch (err) {
         if (err && err.code === "unauthenticated") { paintSignedOut(); return null; }
-        if (err && (err.code === "hour_closed" || err.code === "hour_typed")) { paintHourShut(errorText(err)); return null; }
+        /* The weekly hour under the 90 minutes (release 84): its one
+           start is kept, and Try again cannot help today. */
+        if (err && (err.code === "hour_closed" || err.code === "hour_typed" || err.code === "not_ninety")) { paintHourShut(errorText(err)); return null; }
         paintRefused(errorText(err));
       }
     }
@@ -276,6 +295,9 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     box.id = "tt-ranked-result";
     box.setAttribute("aria-label", "Leaderboard");
     const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
+    /* The ticket says how much of the 90 minutes is left, while some is
+       (release 84; an older service never says, and is taken as there). */
+    const waiting = ticket && ticket.wait && Number.isFinite(ticket.wait.leftMs) ? ticket.wait : null;
     const verdictId = "tt-ranked-verdict";
     const eyebrow = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>`;
     if (!check) {
@@ -285,6 +307,11 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
       const why = check.reason === "ticket_expired" ? check.text : `This run cannot be submitted: ${inUnit(check.text, speedUnit())}`;
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>`;
+    } else if (waiting) {
+      /* Ninety minutes before any leaderboard (release 84): the run
+         counts toward them, and is not placed, now or later. */
+      box.innerHTML = `${eyebrow}
+        <p class="ranked-result__verdict" id="${verdictId}" data-reason="not_ninety">${htmlEscape(cardText(waiting.leftMs, r && r.ms))}</p>`;
     } else {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" role="status">${spec.hour
@@ -328,7 +355,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
       return a;
     };
     let first;
-    if (check && check.ok) {
+    if (check && check.ok && !waiting) {
       if (nextBtn) nextBtn.classList.remove("btn--primary");
       first = document.createElement("button");
       first.type = "button";

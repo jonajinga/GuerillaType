@@ -2,11 +2,11 @@
   "page": "/plays/hamlet-act-3-scene-1/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 30, "first": 16, "screens": 2.8, "tabs": 4 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 30, "first": 17, "screens": 2.8, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 33, "first": 19, "screens": 2.2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 17, "screens": 2.8, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 18, "screens": 2.8, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 20, "screens": 2.2 }
   }
 }
