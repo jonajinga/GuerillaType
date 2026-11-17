@@ -41,10 +41,10 @@
      G. A stopped run is not offered for submission.
      H. A ranked 15-second run: submitted, and its proof on /r/ carries
         only the part of the 400-word text that was reached.
-     I. A second account sees Follow, Report and Block in the sheet of
-        the first one's row; a report is accepted (the sheet closes
+     I. A second account sees Add friend, Report and Block in the sheet
+        of the first one's row; a report is accepted (the sheet closes
         first: no dialog opens over another); the Friends filter shows
-        nobody else; Follow follows; Block hides the first account's
+        nobody else; Add friend sends a request (release 83); Block hides the first account's
         entries for the second.
      Q. Play, beside the board's name, starts the board shown, on your
         own layout (the owner, 14 November 2026): signed out it reads
@@ -53,7 +53,8 @@
         board filtered to another layout it reads "Play on QWERTY (US)", and
         the run's ticket is for that board.
      J. Signed out again: the entries are there on open, with Watch and
-        Follow but without Report or Block, and Follow leads to Sign in.
+        Sign in to add friends but without Report or Block, and it leads
+        to Sign in.
         Signed in, the Ranked runs page shows each run's best and place,
         and a tap on a row starts the run.
      P. A plain run with a ranked run's setup asks for its board's spread,
@@ -282,6 +283,9 @@ async function startRanked(page, board) {
 async function openRow(page, handle) {
   await page.click(`#lb-rows tr[data-handle="${handle}"] .lb__open`);
   await page.waitForSelector("#lb-entry[open]", { timeout: 5000 });
+  /* Add friend shows once the service has said where the two stand
+     (release 83); on your own row it never does. */
+  await page.waitForFunction(() => !document.getElementById("lb-entry-follow").hidden, null, { timeout: 3000 }).catch(() => {});
   return page.evaluate(() => {
     const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden; };
     const text = (id) => document.getElementById(id).textContent.trim();
@@ -663,7 +667,7 @@ try {
     return { mine: tr.classList.contains("is-me"), me: document.getElementById("lb-me").textContent };
   }, handleA);
   const sheetB = await openRow(pb, handleA);
-  chk(sheetB.watch && sheetB.follow && sheetB.report && sheetB.block && !seenByB.mine && sheetB.title === handleA, "someone else's row opens a sheet with Watch, Follow, Report and Block", JSON.stringify(sheetB));
+  chk(sheetB.watch && sheetB.follow && sheetB.report && sheetB.block && !seenByB.mine && sheetB.title === handleA, "someone else's row opens a sheet with Watch, Add friend, Report and Block", JSON.stringify(sheetB));
   chk(/not on this board yet/.test(seenByB.me), "and the page says I am not on the board", seenByB.me);
   await pb.click("#lb-entry-report");
   await pb.waitForSelector("#lb-report[open]", { timeout: 5000 });
@@ -686,11 +690,12 @@ try {
   await pb.click("#lb-filters .lc-sheet__foot [data-lb-close]");
   await pb.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
 
-  /* Follow, from the row's sheet. */
+  /* Add friend, from the row's sheet (release 83). */
   await openRow(pb, handleA);
-  const [folRes] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/friends/${handleA}` && r.request().method() === "POST"), pb.click("#lb-entry-follow")]);
-  await pb.waitForFunction(() => document.getElementById("lb-entry-follow").getAttribute("aria-pressed") === "true", null, { timeout: 5000 }).catch(() => {});
-  chk(folRes.status() === 200 && (await pb.textContent("#lb-entry-follow")) === "Following", "Follow, in the sheet, follows the row's person, and the button says so", `${folRes.status()} ${await pb.textContent("#lb-entry-follow")}`);
+  chk((await pb.textContent("#lb-entry-follow")) === "Add friend", "the sheet says Add friend", await pb.textContent("#lb-entry-follow"));
+  const [folRes] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/friends/${handleA}/ask` && r.request().method() === "POST"), pb.click("#lb-entry-follow")]);
+  await pb.waitForFunction(() => document.getElementById("lb-entry-follow").textContent === "Request sent", null, { timeout: 5000 }).catch(() => {});
+  chk(folRes.status() === 200 && (await pb.textContent("#lb-entry-follow")) === "Request sent", "Add friend, in the sheet, sends the row's person a request, and the button says so", `${folRes.status()} ${await pb.textContent("#lb-entry-follow")}`);
 
   await pb.click("#lb-entry-block");
   await pb.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
@@ -707,9 +712,9 @@ try {
   await ap.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   const pub = await openRow(ap, handleA);
   pub.me = await ap.evaluate(() => document.getElementById("lb-me").hidden);
-  chk(pub.watch && pub.follow && !pub.report && !pub.block && pub.me, "a signed-out visitor's sheet has Watch and Follow, and no Report or Block", JSON.stringify(pub));
+  chk(pub.watch && pub.follow && !pub.report && !pub.block && pub.me, "a signed-out visitor's sheet has Watch and Sign in to add friends, and no Report or Block", JSON.stringify(pub));
   await Promise.all([ap.waitForURL((u) => u.pathname === "/settings/", { timeout: 15000 }), ap.click("#lb-entry-follow")]);
-  chk(new URL(ap.url()).hash === "#account-card", "signed out, Follow leads to Sign in", ap.url());
+  chk(new URL(ap.url()).hash === "#account-card", "signed out, Sign in to add friends leads to Sign in", ap.url());
 
   /* ---- P ---- */
   console.log("\n## P. Faster than N%, for any run with a ranked run's setup");

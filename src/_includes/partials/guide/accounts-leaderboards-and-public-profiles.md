@@ -16,9 +16,9 @@ Never your email, your profile's name or anything you typed. Numbers from your b
 
 A new handle changes the address, and turning the switch off deletes the page at once.
 
-**Friends.** Follow someone from their public profile or from their row on a leaderboard, or type their handle exactly under You → Friends → People. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them. Your friends see your picture always, beside your handle.
+**Friends.** Press **Add friend** on someone's public profile, their row on a leaderboard, a run of theirs, a group you are both in or a duel's result, or type their handle exactly under You → Friends → People. That sends a friend request, which reaches their inbox, and the button then says Request sent. When they accept you are friends, the button says Friends, and the leaderboards' friends filter shows you both. A request to you waits in your inbox and at the top of Friends, with Accept and Decline; nobody is told when you decline it or block them. There is no search for handles. Your friends see your picture always, beside your handle.
 
-**A friend's run.** Anyone who opens a run you shared can type it, watch it, and follow you. A friend also finds two more in the run page's More: **Send a phrase**, and, for a run of a quote, **Duel on this text**.
+**A friend's run.** Anyone who opens a run you shared can type it and watch it, and anyone signed in can add you as a friend. A friend also finds two more in the run page's More: **Send a phrase**, and, for a run of a quote, **Duel on this text**.
 
 **What friends did.** You → Friends lists your friends' personal bests, books finished and achievements from the last 14 days. Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go. Turning one off deletes what it shared.
 
@@ -48,7 +48,7 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 Signed in, the site can tell this device when something arrives in your inbox, even with the site closed. It is off until you turn it on, on each device: press Turn on at the top of the inbox, or turn on On this device in Settings, under Account, then Notifications. Your browser asks for its permission then, and not before.
 
-Under Tell me about, five switches choose what notifies you. Duels and races, Replies to my messages and Asks from friends start on; Reactions and runs and Board news start off. A notification says who and what, such as "BraveFinch sent you a duel.", never what anybody typed, and pressing it opens that notice in your inbox.
+Under Tell me about, five switches choose what notifies you. Duels and races, Replies to my messages and Asks and friend requests start on; Reactions and runs and Board news start off. A notification says who and what, such as "BraveFinch sent you a duel.", never what anybody typed, and pressing it opens that notice in your inbox.
 
 At most one comes every 15 minutes: more arriving sooner come together in the next, as "3 new in your inbox." Quiet hours, from 10 PM to 8 AM in your own time unless you change them, hold every notification; what arrives then waits in your inbox, with no notification later. Not now, on the inbox's offer, hides it on this device for 30 days.
 
@@ -88,7 +88,7 @@ Each entry shows the keyboard layout its typist had chosen in Settings when the 
 
 Each quote typed with the plain keys, with no curly quotes or dashes, also has a board of its own, kept for all time. After you type the quote anywhere on the site, its results card offers Submit: third among the card's buttons when the run would make the top ten, and in More otherwise. Nothing is sent until you press it. See the board, in the quote's More in the reader and in the card's More, opens its board.
 
-A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Race, Follow, Report and Block. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
+A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Race, Add friend, Report and Block. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
 
 After any run typed with a ranked run's setup, ranked or not, the results card can say how many people on that run's board you were faster than. It asks the service only for how the board's speeds are spread, with no names in it, and compares your run in your browser: your speed is not sent. A board with fewer than ten entries says nothing. On the [Compete](/menu/compete/) page, signed in, Leaderboards shows your best place.
 

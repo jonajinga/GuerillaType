@@ -218,10 +218,16 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    fiction and stories only, the edition's own words, their source, the
    lengths, no headings or footnote marks, no duplicates), and runs the
    mode in each build: it runs, credits and links its work, Next brings
-   another, nothing shifts, and the menu's row is there (release 82). */
+   another, nothing shifts, and the menu's row is there (release 82);
+   add-friend holds that a build without accounts has no page with Add
+   friend and no word of a friend request, and with accounts drives the
+   button against a stand-in service on a profile, a leaderboard row's
+   sheet, the inbox, Friends and Groups: one press sends one request,
+   and Request sent, Friends and nothing for someone blocked (release
+   83). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "add-friend"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
