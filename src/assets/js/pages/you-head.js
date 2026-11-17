@@ -51,6 +51,8 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     sub.hidden = !sub.textContent;
     head.dataset.who = handle ? "signed-in" : "you";
     head.hidden = !handle && !pic && !level && !days;
+    /* Remembered for the next first paint (partials/you/header.njk). */
+    try { localStorage.setItem("tt:you-head", head.hidden ? "0" : "1"); } catch {}
   };
   paint();
   for (const ev of [PICTURE_EVENT, "gt:profiles-saved", "gt:synced", "gt:account"]) window.addEventListener(ev, paint);
