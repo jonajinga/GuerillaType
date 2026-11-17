@@ -29,7 +29,12 @@
 }
 .search-page__empty{margin:0;color:var(--fg-2);font-family:var(--font-sans)}
 .search-page__results{display:flex;flex-direction:column;gap:var(--space-6)}
-.search-group{display:flex;flex-direction:column;gap:var(--space-1)}
+/* A group out of sight is not laid out until it is scrolled near: a short
+   query draws 50 results in each of a dozen groups, and laying them all
+   out held a phone for a quarter of a second at each key (owner, 17
+   November 2026). Its height is a guess from its rows (search.js)
+   until it has been drawn. */
+.search-group{display:flex;flex-direction:column;gap:var(--space-1);content-visibility:auto;contain-intrinsic-size:auto 3000px}
 .search-group__title{
   display:flex;align-items:baseline;gap:.5rem;margin:0 0 var(--space-1);padding:0 .75rem;
   font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-semibold);color:var(--fg-0);text-transform:none;letter-spacing:normal}

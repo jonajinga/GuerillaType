@@ -29,7 +29,7 @@
    a test, restarting and repeating are the person's own call and act at
    once. */
 
-import { getActive, liveSpeedOn, testConfig, NO_ROOM_MESSAGE } from "./profiles.js";
+import { getActive, liveSpeedOn, testConfig, NO_ROOM_MESSAGE, readingOnce } from "./profiles.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "./util/pref-write.js";
 import { chooseTheme } from "./util/theme-choose.js";
 import { isCustomThemeChoice, restoreCustomTheme, THEME_TOKENS } from "./util/custom-theme.js";
@@ -42,8 +42,14 @@ import { cardWriter } from "./util/results-layout.js";
 /* ---------------------------------------------------------------- *
  * Words                                                              *
  * ---------------------------------------------------------------- */
-const norm = (s) => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-  .replace(/[^a-z0-9]+/g, " ").trim();
+/* Plain ASCII, nearly every name here, skips NFD, the slow part, which
+   leaves it as it is anyway. */
+const ASCII = /^[\x00-\x7f]*$/;
+const norm = (s) => {
+  let t = String(s == null ? "" : s).toLowerCase();
+  if (!ASCII.test(t)) t = t.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return t.replace(/[^a-z0-9]+/g, " ").trim();
+};
 const words = (s) => norm(s).split(" ").filter(Boolean);
 /* Words in a query that say nothing about which command: "set theme to
    nord", "change the font". "on" and "off" are kept: they say which
@@ -319,7 +325,7 @@ function openInSettings(id) {
   window.location.href = url;
 }
 
-function buildSettings(data) {
+function* buildSettings(data) {
   const section = new Map((data.sections || []).map((s) => [s.id, s]));
   const group = new Map((data.groups || []).map((g) => [g.id, g]));
   const where = (row) => (section.get(row.section) || {}).title || "Settings";
@@ -332,6 +338,8 @@ function buildSettings(data) {
     menuOf.set(s.id, m);
   }
   for (const row of data.rows || []) {
+    /* A pause is possible between settings (loadCommands). */
+    yield;
     /* The modifiers' own choices are found under Modifiers. */
     if (row.modOption) continue;
     const w = writerFor(row);
@@ -584,16 +592,29 @@ function buildActions() {
 export function loadCommands() {
   if (loading) return loading;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  loading = Promise.all([get("/data/commands.json"), get("/data/themes.json")]).then(([data, themes]) => {
+  loading = Promise.all([get("/data/commands.json"), get("/data/themes.json")]).then(async ([data, themes]) => {
     entries = [];
     scopes = [];
     menus = [];
-    if (data) {
-      buildBar(data.modeBar);
-      buildSettings(data);
+    /* Made a few milliseconds at a time, with the page free between: in
+       one go it held a phone a fifth of a second, just as the first
+       letters were typed into Search (owner, 17 November 2026). Until it
+       is made, a search finds no commands. */
+    const steps = (function* () {
+      if (data) {
+        buildBar(data.modeBar);
+        yield* buildSettings(data);
+      }
+      yield;
+      buildThemes(themes, data ? data.themeKeywords : "");
+      buildActions();
+    })();
+    let t = performance.now();
+    for (const _ of steps) {
+      if (performance.now() - t > 8) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); }
     }
-    buildThemes(themes, data ? data.themeKeywords : "");
-    buildActions();
+    /* And Search's first draw with them is a task of its own. */
+    await new Promise((r) => setTimeout(r, 0));
     ready = true;
     /* Offline with nothing cached: try again at the next search. */
     if (!data) loading = null;
@@ -677,6 +698,9 @@ const asRow = (e, score = 0) => {
 /* The first list of the submenus: Settings' sections, each opening its
    settings; then the tests and actions, as they are. */
 export function menuCommands() {
+  return readingOnce(menuCommandsNow);
+}
+function menuCommandsNow() {
   if (!ready) return [];
   const out = menus.filter((m) => m.ids.length).map((m, i) => ({
     id: "menu:" + m.id, title: `${m.title}: show its settings`, sub: "Settings", score: 1000 - i, act: null, stay: m.title,
@@ -685,7 +709,13 @@ export function menuCommands() {
   return out;
 }
 
-export function findCommands(query) {
+/* `limits`, when given, is how many the caller shows, { top, listing }:
+   the list then holds at least those, best first, and may stop there. */
+export function findCommands(query, limits = null) {
+  /* Every value it shows read from one read of the profile. */
+  return readingOnce(() => findCommandsNow(query, limits));
+}
+function findCommandsNow(query, limits) {
   if (!ready) return { list: [], listing: false };
   const q = norm(query);
   if (!q) return { list: [], listing: false };
@@ -722,12 +752,16 @@ export function findCommands(query) {
 
   const out = [];
   const asksSettings = ASKS_SETTINGS.test(q);
+  /* Read once, not once a choice: each read parses the profile, and
+     with ~2,000 choices that held each key a sixth of a second on a
+     phone (owner, 17 November 2026). */
+  const menuMode = menusOn();
   for (const e of entries) {
     if (e.available && !e.available()) continue;
     if (e.openOnly && !asksSettings) continue;
     let score = 0;
     /* Submenus: a setting's choices show only under the setting. */
-    if (e.kind === "option" && !listed.has(e.of) && menusOn()) continue;
+    if (e.kind === "option" && !listed.has(e.of) && menuMode) continue;
     if (e.kind === "option" && listed.has(e.of)) {
       const rest = listed.get(e.of);
       const rt = words(rest).filter((t) => !FILLER.has(t));
@@ -751,14 +785,30 @@ export function findCommands(query) {
       if (e.weight) score *= e.weight;
     }
     if (score <= 0) continue;
+    out.push({ e, score, i: out.length });
+  }
+  /* What each says (view) is read only for those that can be shown:
+     each read parses the profile, and a short query ("th") matches a
+     hundred choices (owner, 17 November 2026). A choice in use now
+     drops 30, so the next is read until none left can reach the last
+     place shown. */
+  const listing = listed.size > 0;
+  const k = limits ? (listing ? limits.listing : limits.top) || 0 : 0;
+  out.sort((a, b) => b.score - a.score || a.i - b.i);
+  const rows = [];
+  let kth = -Infinity;
+  for (const { e, score, i } of out) {
+    if (k > 0 && rows.length >= k && score < kth) break;
     const v = e.view(e.kind === "switch" ? want : undefined);
-    out.push({
-      id: e.id, title: v.title, sub: v.sub, score: v.same ? score - 30 : score,
+    rows.push({
+      id: e.id, title: v.title, sub: v.sub, score: v.same ? score - 30 : score, i,
       act: e.run ? () => e.run(e.kind === "switch" ? want : undefined) : null,
       stay: e.stay ? e.stay() : null,
     });
+    if (k > 0 && rows.length >= k) kth = rows.map((r) => r.score).sort((a, b) => b - a)[k - 1];
   }
-  out.push(...numberTests(q));
-  out.sort((a, b) => b.score - a.score);
-  return { list: out, listing: listed.size > 0 };
+  for (const r of numberTests(q)) rows.push({ ...r, i: Infinity });
+  rows.sort((a, b) => b.score - a.score || a.i - b.i);
+  for (const r of rows) delete r.i;
+  return { list: rows, listing };
 }

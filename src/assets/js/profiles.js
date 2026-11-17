@@ -406,7 +406,24 @@ const NO_STORAGE = {};
 function storageKey() {
   try { return (typeof localStorage !== "undefined" && localStorage) || NO_STORAGE; } catch { return NO_STORAGE; }
 }
+/* One read for a pass that only reads (readingOnce, below). */
+let held = null;
 export function getProfiles() {
+  if (held) return held.ps || (held.ps = readProfiles());
+  return readProfiles();
+}
+/* Runs fn, a pass that only reads the profiles and writes nothing, with
+   them read and parsed once rather than at each look: the command line
+   in Search reads a setting's value for each command it shows, and with
+   a long history each read took a phone 15 ms (owner, 17 November
+   2026). Every reader inside fn shares one copy, so fn must not change
+   it; nothing outside fn sees it. */
+export function readingOnce(fn) {
+  if (held) return fn();
+  held = { ps: null };
+  try { return fn(); } finally { held = null; }
+}
+function readProfiles() {
   let p = read(KEY_PROFILES, null);
   if (Array.isArray(p) && p.length) {
     const clean = p.filter(isProfile);
