@@ -1386,6 +1386,10 @@ The owner asked on 17 November 2026: "if a user on the main page selects a mode 
 - **Words.** The guide's Ranked runs has a paragraph: a test with a board's exact settings is offered for that board when signed in, what the settings are, that it counts here as an ordinary test, and that the page's first test and one that starts before the text arrives are ordinary. What's new has release 87's entry (accounts only).
 - **Gate.** `npm run qualifying-runs` (scripts/check-qualifying-runs.mjs), in release-check's BOTH_BUILDS. Calm: no ceiling was raised; the gate `calm` was not run for this release, and the guide's paragraph and What's new's entry add words to both pages with accounts on.
 
+## Calm raises for release 87 (17 November 2026)
+
+Under the owner's rule, to what 87's own content measures, accounts on: 87's entry on What's new (53.9 to 54.4 and 36.8 to 37.1 screens). The guide stayed under its ceiling. Accounts off: no raise.
+
 ## The owner's answers of 16 November 2026
 
 - **Release 74, popular passages:** change the privacy promise, by one added sentence (74.1 A), with every other recommendation of the tier 11 board (74.2 A to 74.6 A). It is built after 73.
