@@ -128,10 +128,17 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
    keys, so "dont" finds "don’t", "cafe" finds "café" and "ago--never"
    finds "ago—never" (plans/copy.md, Typography). Index and query go
    through the same fold. */
-const low = (s) => String(s || "").toLowerCase()
-  .replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, "\"")
-  .replace(/[\u2010-\u2015\u2212\u2E3A\u2E3B]/g, "-").replace(/-{2,}/g, "-")
-  .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/* Plain ASCII, most of the library, needs only its case and its double
+   hyphens: the rest of the fold (and NFD, the slow part, over ~13,000
+   texts when they arrive) is for text with other characters. */
+const ASCII = /^[\x00-\x7f]*$/;
+const low = (s) => {
+  const t = String(s || "").toLowerCase();
+  if (ASCII.test(t)) return t.indexOf("--") < 0 ? t : t.replace(/-{2,}/g, "-");
+  return t.replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, "\"")
+    .replace(/[\u2010-\u2015\u2212\u2E3A\u2E3B]/g, "-").replace(/-{2,}/g, "-")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+};
 const short = (t, n) => {
   const s = String(t || "").replace(/\s+/g, " ").trim();
   return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s;
@@ -161,16 +168,17 @@ const TOPIC_NAMES = { space: "Space", body: "The human body", animals: "Animals"
    which are lighter than every quote's record: a passage, a quote of 400
    characters or more, comes as its opening. */
 function quoteRows(data) {
+  /* Already made by search-data-worker.js. */
+  if (data && Array.isArray(data.made)) return data.made;
   const authors = (data && Array.isArray(data.authors)) ? data.authors : [];
   const rows = (data && Array.isArray(data.rows)) ? data.rows : [];
   return rows.filter((r) => Array.isArray(r) && r[0] && r[1]).map((r) => ({ id: r[0], text: String(r[1]), author: (authors[r[2]] || [""])[0], source: r[3] || "" }));
 }
-function textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [], selftalk = [], facts = [], authors = [] }) {
-  const out = [];
+function* textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [], selftalk = [], facts = [], authors = [] }) {
   /* An author with an entry on /authors/ (/data/authors.json: [slug,
      name, what there is by them]), ahead of their works when the name
      is what was typed. */
-  for (const a of authors) if (Array.isArray(a) && a[0] && a[1]) out.push({
+  for (const a of authors) if (Array.isArray(a) && a[0] && a[1]) yield ({
     kind: "Author", title: a[1], sub: a[2] || "", url: `/authors/?a=${encodeURIComponent(a[0])}`,
     f: [[low(a[1]), 1, true]], mult: 1.1,
   });
@@ -179,74 +187,101 @@ function textEntries({ quotes, library, stories, speeches, idioms, parables, poe
      meaning); the dialog puts the kind in front, the page's groups say it. */
   /* A quote has no page of its own (notes/quotes.md): it opens in the
      reader, by its id. Its work is searched with its author. */
-  for (const q of quotes) out.push({
+  for (const q of quotes) yield ({
     kind: "Quote", title: q.text, sub: by(q.author, q.source), url: `/read/?quote=${encodeURIComponent(q.id)}`,
     f: [[low(q.text), 1, false], [low(q.author), 1, true], [low(q.source), 0.6, true]], mult: 0.7,
   });
   /* A book's author alone: the index's "year" is often the date Project
      Gutenberg released the e-text, not when the book came out (the book
      page takes its year from _data/bookMeta.js). */
-  for (const b of library) out.push({
+  for (const b of library) yield ({
     kind: "Book", title: b.title, sub: b.author || "", url: `/library/${encodeURIComponent(b.slug)}/`,
     f: [[low(b.title), 1, true], [low(b.author), 1, true]],
   });
-  for (const s of stories) out.push({
+  for (const s of stories) yield ({
     kind: "Story", title: s.title, sub: [s.author, s.year].filter(Boolean).join(" · "), url: `/stories/${encodeURIComponent(s.slug)}/`,
     f: [[low(s.title), 1, true], [low(s.author), 1, true]],
   });
   /* A speech by its title, its speaker, its year and its occasion
      ("Washington's Birthday", "the dedication of ..."). */
-  for (const s of speeches) out.push({
+  for (const s of speeches) yield ({
     kind: "Speech", title: s.title, sub: [s.author, s.year].filter(Boolean).join(" · "), body: s.occasion || "", url: `/speeches/${encodeURIComponent(s.slug)}/`,
     f: [[low(s.title), 1, true], [low(s.author), 1, true], [low(s.year), 0.8, false], [low(s.occasion), 0.5, false], [low(s.kind), 0.4, false]],
   });
-  for (const p of poetry) out.push({
+  for (const p of poetry) yield ({
     kind: "Poem", title: p.title, sub: by(p.author, p.year), body: short(p.text, 200), url: `/poetry/${encodeURIComponent(p.id)}/`,
     f: [[low(p.title), 1, true], [low(p.author), 1, true], [low(p.text), 0.3, false]],
   });
   /* A song has no page of its own: it opens in the reader. Its first
      line is matched as its words are (/data/songs.json has no more). */
-  for (const s of songs) out.push({
+  for (const s of songs) yield ({
     kind: "Song", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?song=${encodeURIComponent(s.id)}`,
     f: [[low(s.title), 1, true], [low(s.writer), 0.8, true], [low(s.first), 0.6, false]],
   });
   /* A self-talk line and a fact open in the reader too, found by their
      words (/data/self-talk.json, /data/facts.json). */
-  for (const l of selftalk) out.push({
+  for (const l of selftalk) yield ({
     kind: "Self-talk", title: l.text, sub: by(l.writer, l.work), url: `/read/?selftalk=${encodeURIComponent(l.id)}`,
     f: [[low(l.text), 1, false], [low(l.writer), 0.8, true], [low(l.work), 0.5, true]], mult: 0.7,
   });
-  for (const f of facts) out.push({
+  for (const f of facts) yield ({
     kind: "Fact", title: f.text, sub: TOPIC_NAMES[f.topic] || "", url: `/read/?fact=${encodeURIComponent(f.id)}`,
     f: [[low(f.text), 1, false]], mult: 0.7,
   });
   /* A rhyme and a tongue twister likewise (notes/rhymes.md). */
-  for (const s of rhymes) out.push({
+  for (const s of rhymes) yield ({
     kind: "Rhyme", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?rhyme=${encodeURIComponent(s.id)}`,
     f: [[low(s.title), 1, true], [low(s.writer), 0.8, true], [low(s.first), 0.6, false]],
   });
-  for (const s of twisters) out.push({
+  for (const s of twisters) yield ({
     kind: "Tongue twister", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?twister=${encodeURIComponent(s.id)}`,
     f: [[low(s.title), 1, true], [low(s.first), 0.6, false]],
   });
-  for (const p of parables) out.push({
+  for (const p of parables) yield ({
     kind: "Fable", title: p.title, sub: p.source || "Aesop", body: short(p.text, 200), url: `/parables/${encodeURIComponent(p.id)}/`,
     f: [[low(p.title), 1, true], [low(p.text), 1, false]],
   });
-  for (const i of idioms) out.push({
+  for (const i of idioms) yield ({
     kind: "Idiom", title: i.text, sub: i.meaning || "", url: `/idioms/${encodeURIComponent(i.id)}/`,
     f: [[low(i.text), 1, true], [low(i.meaning), 1, false]],
   });
-  return out;
 }
 
 /* The texts and the generated pages, fetched once, on the first sign
    that search is wanted (a hover over or focus on Search, or opening
    it). The pages are searchable before they arrive. */
+/* The texts' entries, made a few milliseconds at a time with the page
+   free between (owner, 17 November 2026: after the first letter, a
+   phone took seconds before it let a second one in). Until they are
+   all made, a search finds the pages, as before they arrive. */
+async function buildTexts(sources) {
+  const out = [];
+  let t = performance.now();
+  for (const e of textEntries(sources)) {
+    out.push(e);
+    if (performance.now() - t > 8) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); }
+  }
+  return out;
+}
+const TEXT_URLS = ["/data/quotes-list.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json", "/data/self-talk.json", "/data/facts.json", "/data/authors.json"];
+/* The files, read by search-data-worker.js off the page's thread where a
+   worker runs, else here. */
+function fetchTexts() {
+  const here = () => Promise.all(TEXT_URLS.map((u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
+  if (typeof Worker !== "function") return here();
+  return new Promise((done) => {
+    let w;
+    /* With this build's ?v=, as every script here has. */
+    try { w = new Worker(new URL("./search-data-worker.js" + new URL(import.meta.url).search, import.meta.url)); } catch { done(here()); return; }
+    const end = (v) => { try { w.terminate(); } catch {} done(v); };
+    w.onmessage = (e) => end(e.data && e.data.ok ? e.data.data : here());
+    w.onerror = () => end(here());
+    w.postMessage({ urls: TEXT_URLS });
+  });
+}
 function loadTexts() {
   if (loading) return loading;
-  const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  loading = Promise.all(["/data/quotes-list.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json", "/data/self-talk.json", "/data/facts.json", "/data/authors.json"].map(get))
+  loading = fetchTexts()
     .then(([quotes, library, stories, speeches, idioms, parables, poetry, generated, songs, rhymes, twisters, selftalk, facts, authors]) => {
       const list = (v) => (Array.isArray(v) ? v : []);
       const byUrl = new Map(PAGES.map((p) => [p.url, p]));
@@ -259,9 +294,8 @@ function loadTexts() {
         p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
       }
       extraPages = list(generated).filter((p) => p && p.title && p.url && !byUrl.has(p.url));
-      texts = textEntries({ quotes: quoteRows(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts) , authors: list(authors) });
-      loaded = true;
-    });
+      return buildTexts({ quotes: quoteRows(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts) , authors: list(authors) });
+    }).then((built) => { texts = built; loaded = true; });
   return loading;
 }
 
@@ -289,22 +323,38 @@ function fieldScore(n, h, loose) {
    holds them, or holds their letters in order) still holds for the
    shorter query, so nothing is lost. */
 let entries = null, entriesOf = -1, last = null;
-function search(q) {
+/* `top`, when given, is how many results the caller shows: only those
+   are sorted and made, and the list's `total` says how many matched (a
+   first letter matches nearly everything, and making and sorting all
+   of them held up the second key on a phone). A result is its entry
+   with a score, sharing the entry's fields rather than copying them. */
+function search(q, top = 0) {
   const n = low(q).trim();
   if (!n) return [];
   const gen = loaded ? 1 : 0;
   if (!entries || entriesOf !== gen) { entries = allPages().map(pageEntry).concat(texts); entriesOf = gen; last = null; }
   const pool = last && n.startsWith(last.n) ? last.hits : entries;
-  const hits = [], out = [];
+  const hits = [], scores = [];
   for (const e of pool) {
     let s = 0;
     for (const [h, w, loose] of e.f) s += w * fieldScore(n, h, loose);
     /* The old description words count only as a whole phrase. */
     if (e.kw && e.kw.includes(n)) s += 40;
-    if (s > 0) { hits.push(e); out.push({ ...e, score: s * (e.mult || 1) }); }
+    if (s > 0) { hits.push(e); scores.push(s * (e.mult || 1)); }
   }
   last = { n, hits };
-  out.sort((a, b) => b.score - a.score);
+  let order = hits.map((_, i) => i);
+  if (top > 0 && order.length > top * 4) {
+    /* The best `top` by a partial pass, in order. */
+    const best = [];
+    for (const i of order) {
+      if (best.length < top) { best.push(i); best.sort((a, b) => scores[b] - scores[a]); }
+      else if (scores[i] > scores[best[top - 1]]) { best[top - 1] = i; best.sort((a, b) => scores[b] - scores[a]); }
+    }
+    order = best;
+  } else order.sort((a, b) => scores[b] - scores[a]);
+  const out = order.map((i) => { const r = Object.create(hits[i]); r.score = scores[i]; return r; });
+  out.total = hits.length;
   return out;
 }
 
@@ -453,7 +503,7 @@ function render() {
     announce("");
     return;
   }
-  const pages = search(pageQuery(q));
+  const pages = search(pageQuery(q), SHOWN);
   /* The commands, a few among the pages by the same scores (a command
      whose name or value is the query comes first), or all the choices
      of a setting the query names. */
@@ -470,7 +520,8 @@ function render() {
   if (active >= 0) input.setAttribute("aria-activedescendant", `site-search-opt-${active}`);
   else input.removeAttribute("aria-activedescendant");
   listbox.scrollTop = 0;
-  if (loaded) announce(all.length ? `${all.length} ${all.length === 1 ? "result" : "results"}` : "No results");
+  const count = cmds.length + (pages.total || pages.length);
+  if (loaded) announce(count ? `${count} ${count === 1 ? "result" : "results"}` : "No results");
 }
 
 /* Said once typing pauses, not at every key. */
