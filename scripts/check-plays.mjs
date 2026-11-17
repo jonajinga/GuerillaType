@@ -121,7 +121,7 @@ if (!fs.existsSync(path.join(SITE, "plays/index.html"))) {
   chk(!fs.existsSync(path.join(SITE, "collections/index.html")) && /^\/collections\/ \/plays\/ 301\r?$/m.test(redirects), "no Collections page: /collections/ goes to /plays/");
   const hum = fs.existsSync(path.join(SITE, "sitemap/index.html")) ? fs.readFileSync(path.join(SITE, "sitemap/index.html"), "utf8") : "";
   const offMap = slugs.filter((s) => !new RegExp(`href="?/plays/${s}/[" >]`).test(hum));
-  chk(offMap.length === 0 && /href="?\/collections\/[" >]/.test(hum), "the human site map has the collections and every play", some(offMap));
+  chk(offMap.length === 0 && /href="?\/plays\/[" >]/.test(hum) && !/href="?\/collections\/[" >]/.test(hum), "the human site map has Plays and every play, and no Collections", some(offMap));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
