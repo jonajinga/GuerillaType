@@ -176,7 +176,8 @@ if (!API) {
     watch(p, "F");
     const elsewhere = [];
     await p.route(`${MSG_API}/**`, (r) => r.abort());
-    p.on("request", (q) => { const h = new URL(q.url()).origin; if (q.method() !== "GET" && h !== new URL(BASE).origin && h !== new URL(MSG_API).origin) elsewhere.push(q.url()); });
+    /* Any request to another host that carries what was typed. */
+    p.on("request", (q) => { const h = new URL(q.url()).origin; if (h !== new URL(BASE).origin && h !== new URL(MSG_API).origin && /Welsh/.test((q.postData() || "") + q.url())) elsewhere.push(q.url()); });
     await writeIdea(p, "A word list for Welsh.");
     await p.waitForFunction(() => /did not send/.test(document.getElementById("contact-status").textContent), null, { timeout: 8000 }).catch(() => {});
     chk(/did not send/.test(await p.textContent("#contact-status")), "the page says it did not send and what to do", await p.textContent("#contact-status"));

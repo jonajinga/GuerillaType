@@ -65,8 +65,9 @@ async function fresh(js = true, { down = true } = {}) {
     }
     return r.fulfill({ status: 404, contentType: "application/json", headers: cors, body: '{"error":"not_found"}' });
   });
-  /* Anything a message could reach besides the site and the service. */
-  page.on("request", (q) => { const h = new URL(q.url()).origin; if (q.method() !== "GET" && h !== new URL(B).origin && h !== new URL(API).origin) elsewhere.push(q.url()); });
+  /* Any request to another host that carries what was typed (the page's
+     analytics count a view, never a message's words). */
+  page.on("request", (q) => { const h = new URL(q.url()).origin; const body = q.postData() || ""; if (h !== new URL(B).origin && h !== new URL(API).origin && /Well begun|Aristotle|Again.|Someone/.test(body + q.url())) elsewhere.push(q.url()); });
   return { ctx, page, sent, elsewhere };
 }
 const errors = [];
