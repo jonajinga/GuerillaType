@@ -287,7 +287,11 @@ export function mountListControls(opts) {
 
     if (showBtn) showBtn.textContent = `Show ${fmt(n)} ${noun(n)}`;
     if (emptyEl) {
-      emptyEl.hidden = n > 0;
+      /* A list with nothing in it and nothing chosen is the page's own
+         empty state ("Nothing is on the board yet."): "No posts match
+         these filters" would say a second thing at once (16 November
+         2026). */
+      emptyEl.hidden = n > 0 || (!f && total === 0);
       if (!n && emptyText) {
         const said = state.q.trim();
         emptyText.textContent = opts.emptyText ? opts.emptyText(state) : said

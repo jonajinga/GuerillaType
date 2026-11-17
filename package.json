@@ -111,6 +111,7 @@
     "leaderboards-hub": "node scripts/check-leaderboards-hub.mjs",
     "add-friend": "node scripts/check-add-friend.mjs",
     "dialogue": "node scripts/check-dialogue.mjs",
+    "ninety-minutes": "node scripts/check-ninety-minutes.mjs",
     "board": "node scripts/check-board.mjs",
     "votes": "node scripts/check-votes.mjs",
     "roadmap": "node scripts/check-roadmap.mjs",

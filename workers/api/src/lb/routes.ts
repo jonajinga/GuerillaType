@@ -12,6 +12,7 @@ import { recordGroupLeagueRun } from "../social/group-league.js";
 import { recordBossDamage } from "../social/shared-boss.js";
 import { deleteRuns, recordRun } from "./improved.js";
 import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
+import { assertReady, readiness, waitOf } from "./ninety.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
@@ -105,11 +106,20 @@ export async function ticket(request: Request, env: Env, ctx: ExecutionContext):
   const now = isHourBoard(board) ? hourClock.now() : Date.now();
   // Refused here as well as at submit, so nobody types a whole run first.
   if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
+  /* Ninety minutes before any leaderboard (release 84; lb/ninety.ts).
+     The weekly hour's one start a week would be spent on a run that
+     cannot be placed, so its ticket is refused under the 90 minutes.
+     Any other board's ticket is given, so the run can be typed (it
+     counts toward the 90 minutes, as any typing does), and its answer
+     says how much is left: the card then offers no Submit. */
+  let wait = {};
+  if (isHourBoard(board)) await assertReady(env, user.id);
+  else wait = waitOf(await readiness(env, user.id));
   /* The weekly hour (release 63; lb/hour.ts): only inside the hour, and
      one start a week, written before the ticket so a second is refused. */
   if (isHourBoard(board)) await startHour(env, user.id, now);
   const { response } = await issueTicket(env, user.id, board, now);
-  return json(response, request, env);
+  return json({ ...response, ...wait }, request, env);
 }
 
 /* The reason a refused run is given: the bot checks share one name, so
@@ -146,6 +156,8 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   let t: { n: string; u: string; b: string; s: number; i: number };
   if (quoteRun) {
     if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
+    /* Ninety minutes before any leaderboard (release 84; lb/ninety.ts). */
+    await assertReady(env, user.id);
     t = { n: randomToken(16), u: user.id, b: body.board as string, s: 0, i: now };
   } else {
     t = await readTicket(env, body.ticket as string);
@@ -153,6 +165,10 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     if (body.board !== undefined && body.board !== t.b) throw new HttpError(400, "wrong_board", "That ticket is for another board.");
     if (now > t.i + ticketTtlMs(t.b)) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
     if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
+    /* Ninety minutes before any leaderboard (release 84; lb/ninety.ts):
+       a run typed before them is not placed, now or later, and its
+       ticket is left unspent. */
+    await assertReady(env, user.id);
     /* The weekly hour (release 63): a run counts only inside the hour,
        so one sent after the close is refused before its ticket is spent.
        (`now` is the hour's clock, which is Date.now outside the tests.) */
@@ -518,7 +534,7 @@ export async function proof(request: Request, env: Env, boardId: string, handle:
   }, request, env, { headers: cacheHeaders(false) });
 }
 
-/* GET /lb/mine -> { now, entries: [{ board, period, wpm, rank, total }] }
+/* GET /lb/mine -> { now, entries: [{ board, period, wpm, rank, total }], wait? }
 
    Your entries on every board in the period a board opens on: this
    week for a test, today for a daily board, this week for the weekly
@@ -529,7 +545,10 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
   await limitUser(env, user.id);
   const nowMs = Date.now();
   const entries = await placesFor(env, user.id, nowMs);
-  return json({ now: new Date(nowMs).toISOString(), entries }, request, env, { headers: cacheHeaders(true) });
+  /* Release 84: while the account is under its 90 minutes, how much is
+     left, { leftMs, minutes }, for the Ranked runs page to say. */
+  const wait = waitOf(await readiness(env, user.id));
+  return json({ now: new Date(nowMs).toISOString(), entries, ...wait }, request, env, { headers: cacheHeaders(true) });
 }
 
 /* A person's place on every board they entered, in the period each

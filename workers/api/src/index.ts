@@ -8,6 +8,7 @@ import * as keep from "./sync/keep.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
+import * as ninety from "./lb/ninety.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
 import * as hour from "./lb/hour.js";
@@ -134,6 +135,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/lb/report") return lb.report(request, env, ctx);
   if (m === "DELETE" && pathname === "/lb/me") return lb.deleteMine(request, env, ctx);
   if (m === "GET" && pathname === "/lb/mine") return lb.mine(request, env, ctx);
+  // Ninety minutes before any leaderboard (release 84). See src/lb/ninety.ts.
+  if (m === "GET" && pathname === "/lb/ready") return ninety.ready(request, env, ctx);
   // The leaderboards hub (release 81): every board's leader in one request. See src/lb/hub.ts.
   if (m === "GET" && pathname === "/lb/hub") return lbHub.hub(request, env, ctx);
   // Most improved (release 54). See src/lb/improved.ts.

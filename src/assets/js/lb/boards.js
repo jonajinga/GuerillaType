@@ -19,6 +19,7 @@
 import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
+import { waitText } from "../engine/ninety.js";
 import {
   buildFragment, decodeLog, fromBase64Url, encodeLog, toBase64Url,
   MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
@@ -220,6 +221,8 @@ export function errorText(err) {
   switch (code) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "account_too_new": return "Ranked runs open 24 hours after an account is created, so nobody can make an account to post one run. Come back tomorrow.";
+    /* Ninety minutes before any leaderboard (release 84; engine/ninety.js). */
+    case "not_ninety": return err.body && Number.isFinite(err.body.leftMs) ? waitText(err.body.leftMs) : (err.message || "Your runs go on the boards once you have typed for 90 minutes in all.");
     case "ticket_expired": return "This run was started more than ten minutes ago, which is as long as a ranked run's ticket lasts. Start a new ranked run.";
     case "ticket_used": return "This run has already been submitted.";
     case "bad_ticket": case "wrong_ticket": case "wrong_board": return "This run's ticket was not accepted. Start a new ranked run.";

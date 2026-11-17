@@ -46,6 +46,7 @@ import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
 import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
+import { waitText } from "../engine/ninety.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -396,7 +397,10 @@ function paintMe(data, entries, total, closed) {
   if (!m) {
     const p = document.createElement("p");
     p.className = "lb__me-none";
-    p.textContent = closed ? "You have no entry on this board." : "You are not on this board yet.";
+    /* Release 84: under the 90 minutes, how much is left. */
+    p.textContent = closed ? "You have no entry on this board."
+      : waiting ? `You are not on this board yet. ${waitText(waiting.leftMs)}` : "You are not on this board yet.";
+    if (waiting && !closed) p.id = "lb-me-wait";
     el.me.appendChild(p);
     return;
   }
@@ -796,6 +800,26 @@ function wire() {
   sheet.block.addEventListener("click", block);
 }
 
+/* Ninety minutes before any leaderboard (release 84; engine/ninety.js):
+   signed in, asked once (GET /lb/ready), and again when the person
+   changes. While some is left, your own line says how much. An older
+   service, or no answer, says nothing. */
+let waiting = null;
+async function askReady() {
+  waiting = null;
+  if (!signedIn()) return;
+  const who = myHandle();
+  try {
+    const lb = await loadApi();
+    const r = await lb.getReady();
+    if (myHandle() !== who) return;
+    waiting = r && r.ready === false && Number.isFinite(r.leftMs) ? r : null;
+  } catch {
+    waiting = null;
+  }
+  if (waiting && current) render(current);
+}
+
 async function boot() {
   wire();
   paintControls();
@@ -821,6 +845,7 @@ async function boot() {
       paintControls();
       paintPlay();
       load();
+      askReady();
     });
   } catch {
     account = null;
@@ -836,6 +861,7 @@ async function boot() {
   }
   paintControls();
   load();
+  askReady();
 }
 
 /* Release 81: with no board in the address the page is the hub, which

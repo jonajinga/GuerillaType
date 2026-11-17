@@ -219,6 +219,11 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    lengths, no headings or footnote marks, no duplicates), and runs the
    mode in each build: it runs, credits and links its work, Next brings
    another, nothing shifts, and the menu's row is there (release 82);
+   ninety-minutes holds that a build without accounts says not a word of
+   the 90 minutes before the boards, and drives with accounts against a
+   stand-in service the Ranked runs page's line, a board's own line, a
+   ranked run's card with no Submit and the weekly hour's refusal
+   (release 84);
    add-friend holds that a build without accounts has no page with Add
    friend and no word of a friend request, and with accounts drives the
    button against a stand-in service on a profile, a leaderboard row's
@@ -227,7 +232,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    83). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "add-friend"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
