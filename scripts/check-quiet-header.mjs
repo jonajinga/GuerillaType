@@ -130,6 +130,23 @@ for (const w of [320, 390]) {
       const trio = [during["tt-bar-pause"], during["tt-bar-stop"], during["tt-restart"]];
       chk(trio.every((b) => b.l >= mark - 1 && b.r <= during["tt-sound"].l + 1) && trio[0].r <= trio[1].l + 1 && trio[1].r <= trio[2].l + 1, `H.1 ${w} px: they stand in the room the label left, between the mark and sound`, JSON.stringify({ mark, trio, sound: during["tt-sound"] }));
       const same = (a, b) => a && b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
+      /* The grey strip a phone's Safari left at the label's left edge
+         (21 November 2026): the faded label has its own layer and no
+         background, and the header beside the mark is all one color. */
+      const faded = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById("tt-mode-summary")); return { will: cs.willChange, bg: cs.backgroundColor, vis: cs.visibility, op: cs.opacity }; });
+      const lab = before["tt-mode-summary"];
+      const png = await p.screenshot({ clip: { x: lab.l, y: lab.t, width: Math.max(1, Math.min(16, lab.r - lab.l, trio[0].l - lab.l)), height: Math.max(1, lab.b - lab.t) } });
+      const flat = await p.evaluate(async (b64) => {
+        const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+        const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        const bg = getComputedStyle(document.querySelector(".site-header")).backgroundColor.match(/\d+/g).map(Number);
+        let off = 0;
+        for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 6) off++;
+        return off;
+      }, png.toString("base64"));
+      chk(/opacity/.test(faded.will) && faded.bg === "rgba(0, 0, 0, 0)" && faded.vis === "hidden" && flat === 0, `H.1 ${w} px: the faded label leaves nothing behind at its left edge: its own layer, no background, and the header's color there`, JSON.stringify({ faded, flat }));
       chk(same(before["tt-sound"], during["tt-sound"]) && same(before["header-menu"], during["header-menu"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: sound, the Menu, the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
       chk(during["tt-sound"].shown && !during["tt-live-restart"].shown, `H.5 ${w} px: sound stays in the header during the run (and the computer's run line is not drawn)`, JSON.stringify(during["tt-sound"]));
       // H.2: the sheet holds what sets up a test.

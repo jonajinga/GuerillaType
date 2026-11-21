@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The faded label's grey strip (2026-11-21)
+
+- The owner's screenshot from an iPhone: while a test runs, a narrow grey strip of the header's label ("Words · 10") stayed at its left edge after it faded. Not seen in Chromium; Safari repainted only the part the run buttons cover as they animate in. The label (`test-bar.css`, in the header) now has `will-change: opacity`, so its fade is composited whole, and no background while a run is on.
+- Gate: `check-quiet-header`, H.1: the faded label's layer and background, and the header's own color in the label's left edge, clear of the run buttons, at each width. To be confirmed on an iPhone, since the gates run Chromium.
+
 ## Release 93: Reset countdowns to the second (2026-11-21)
 
 - Board post 2 (plans/sharing-friends-duels.md, release 93; the owner's answer Q3: the seconds tick under reduced motion too). `lb/countdown.js`: `leftText()` ("4 h 12 min 09 s", "3 days 4 h 05 min 09 s", "9 s"), `resetSecondsText()`, `whenText()` (the hour, the weekday within a week, else the date, "your time"), `hubLines()` and `tick()`, one timer on the second, stopped while the tab is hidden.

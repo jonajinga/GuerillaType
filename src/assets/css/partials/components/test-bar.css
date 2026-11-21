@@ -152,9 +152,13 @@ html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{p
 [data-tt-pause][data-paused="true"] .test-bar__run-icon--resume{display:inline-flex}
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__run:not([hidden]){display:inline-flex;width:44px;height:44px}
 /* The label fades as they come (200 ms, at once with reduced motion),
-   and comes back the same way. */
-html[data-bar-in-header] .site-header__slot .test-bar__summary{transition:opacity 200ms var(--ease),visibility 0s linear 0s}
-html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
+   and comes back the same way.
+   On its own layer, so the fade is drawn whole, and with no background
+   while a run is on: Safari on a phone repainted only the part the run
+   buttons cover as they came in, and left a grey strip of the label's
+   left edge standing (the owner's screenshot, 21 November 2026). */
+html[data-bar-in-header] .site-header__slot .test-bar__summary{will-change:opacity;transition:opacity 200ms var(--ease),visibility 0s linear 0s}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;background-color:transparent;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
 html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:tt-run-in 200ms var(--ease)}
 @keyframes tt-run-in{from{opacity:0}to{opacity:1}}
 html[data-bar-in-header] body[data-running] .site-header__slot .tt-back-link__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
