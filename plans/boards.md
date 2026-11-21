@@ -1460,7 +1460,7 @@ The owner decided on 17 November 2026, from Claude's proposal: Webster's Revised
 
 ## Calm raises for releases 100 to 104 (21 November 2026)
 
-/changelog/ by entries 100 to 104 and the dictation fix: 32.8 to 34.5 screens at 390 without accounts, 60.9 to 62.6 at 390 and 41.4 to 42.6 at 1440 with them. /dictation/ at 1440 with accounts read 79 words against 78 for the browser's voice line; release 105 gives calm a fixed sentence there instead of raising it.
+/changelog/ by entries 100 to 104 and the dictation fix: 32.8 to 34.5 screens at 390 and 22.6 to 23.8 at 1440 without accounts, 60.9 to 62.6 at 390 and 41.4 to 42.6 at 1440 with them. /dictation/ at 1440 with accounts read 79 words against 78 for the browser's voice line; release 105 gives calm a fixed sentence there instead of raising it.
 
 ## Calm raises for releases 92 to 99 (21 November 2026)
 
