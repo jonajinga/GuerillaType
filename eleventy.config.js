@@ -267,7 +267,7 @@ const PAGE_BUNDLES = {
   practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/highlights.css"],
-  /* The four games share one shell and one stylesheet (notes/games-review.md). */
+  /* The games share one shell and one stylesheet (notes/games-review.md). */
   game: ["pages/game.css"],
   games: ["pages/games.css", "pages/stats.css"],
   /* The library's lists share quotes.css (one row style for books,
@@ -310,7 +310,7 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm|star-shooter)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page,

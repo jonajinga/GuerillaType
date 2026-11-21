@@ -25,6 +25,8 @@ alongside, and the LGPL dependency is build-time only.
 | tippy.js 6.3.7 with @popperjs/core 2 | MIT | `src/assets/vendor/tippy-6.3.7/` (LICENSE and LICENSE-popper); tooltips |
 | fflate 0.8.2 | MIT | `src/assets/vendor/fflate-0.8.2/`; EPUB import |
 | pdfjs-dist 4.5.136 | Apache-2.0 | `src/assets/vendor/pdfjs-4.5.136/` (unmodified); PDF import |
+| animejs 4.5.0 | MIT | `src/assets/vendor/animejs-4.5.0/` (LICENSE), bundled by `scripts/vendor-libs.mjs`; motion in Star Shooter |
+| fireworks-js 2.10.8 | MIT | `src/assets/vendor/fireworks-2.10.8/` (LICENSE), bundled by `scripts/vendor-libs.mjs`; a new personal best in Star Shooter |
 | EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), thirteen more typing fonts served from this site (2026-11-09), and the other typing fonts via Bunny Fonts | OFL-1.1, Apache-2.0 (Roboto Slab), UFL-1.0 (Ubuntu Mono, Ubuntu Sans Mono) | `src/assets/fonts/licenses/`; every family under "Typing fonts" below |
 | Umami tracking script | MIT (hosted service) | cloud.umami.is |
 | Recorded key sounds: eleven sets cut from recordings on OpenGameArt and Kenney.nl | CC0 1.0 (ten), CC BY 3.0 (one) | `src/assets/sounds/`; see "Recorded key sounds" below |

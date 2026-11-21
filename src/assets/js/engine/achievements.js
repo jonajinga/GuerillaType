@@ -878,6 +878,9 @@ export const ACHIEVEMENTS = [
     test: (p) => gameModes(p, /^boss-hard$/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
   { id: "game-storm-30", name: "Storm chaser", desc: "Clear 30 fragments in one round of Punctuation Storm.", group: "Games",
     test: (p) => gameModes(p, /^storm/).some(([, m]) => (Number(m.bestCount) || 0) >= 30), requires: fromGame },
+  /* Star Shooter (release 112): the pieces of a split asteroid count. */
+  { id: "game-stars-40", name: "Clear skies", desc: "Destroy 40 asteroids in one round of Star Shooter.", group: "Games",
+    test: (p) => gameModes(p, /^stars-/).some(([, m]) => (Number(m.bestCount) || 0) >= 40), requires: fromGame },
 ];
 
 /* Evaluate a profile snapshot. Returns { unlocked, earned }.

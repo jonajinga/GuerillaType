@@ -132,6 +132,19 @@ One shell (`src/assets/js/games/shell.js`, `src/_includes/partials/game-shell.nj
 - **Teaches**: the keys most typists avoid.
 - **Phone**: two lanes on a phone, three on a tablet, four on a computer, at 18 px or more.
 
+### Star Shooter (release 112, November 21, 2026)
+
+Added after this review, at the owner's request, as a fifth game with its own address, `/practice/star-shooter/`. The retired Asteroids mode was Catch the Word with words moving another way, and `?mode=asteroids` on Catch the Word still leads to its Classic. The review's objection to it, that words coming from every side cannot be read on a phone, shaped this design.
+
+- **Goal**: shoot down the asteroids before they reach the ship in the middle.
+- **Rules**: the first letter picks the asteroid (no two on screen share a first letter), the ship turns to it and fires with each right key, and the last letter destroys it. Enter lets go. A word of 7 letters or more is a big asteroid and splits in two when destroyed: the break falls between syllables near the middle, each piece has 3 letters or more, and a split whose pieces would share a first letter with each other or with another asteroid, or that the word filter refuses, does not happen.
+- **Modes**: Classic (three lives), Sprint (60 seconds, no lives; a hit breaks the combo) and Survival (three lives, a pace 1.5 times as fast, and a power-up every eighth asteroid: shield takes the next hit, slow halves the speed for 6 seconds).
+- **Difficulty**: by time alone, as in Catch the Word. Words of 3 to 6 letters, then up to 8, 10 and 12 every 20 seconds; an asteroid every 2.6 seconds at first and every second at the fastest; a trip from the edge of 11 seconds at first and 4.5 at the fastest.
+- **Scoring**: 10 points a letter times the combo, Catch the Word's tiers; each piece of a split scores again.
+- **Phone**: at most three asteroids at once under 480 px, words at 18 px or more, and each word's plate kept wholly on the stage, so a word coming in from a side is read in full. Paths are spread around the ship, each new one as far as possible from the others.
+- **Drawing**: one canvas in the theme's ink and paper (read from its CSS, again when the theme changes). anime.js moves only decoration (the turn, the shots, the bursts), and fireworks-js marks a new personal best; with reduced motion none of it is drawn and anime.js is never loaded. Screen readers hear each new word, each hit with the lives left, the power-ups and the end, through the shell.
+- **Gate**: `scripts/check-star-shooter.mjs`.
+
 ## XP
 
 Games do not feed skill XP, and this branch does not change `engine/skill.js`. A skill level measures typing on a word list in a test (`notes/xp-model.md`); a game round is not that. Its pace is set by the game (waiting for a word to fall, a ghost, a bar), its text is not one word list, and a wrong key is refused rather than left in the text, so its speed and accuracy are not comparable with a test's. Feeding them in would move a level for reasons that have nothing to do with the skill it measures.
