@@ -216,7 +216,9 @@ chk(clipA === runA.full, "A. one press puts the whole link on the clipboard, fra
   const shortPosts = reqA.filter((r) => r.method === "POST" && /^\/s\/?$/.test(new URL(r.url).pathname));
   chk(probes.length === 1 && !probes[0].body, "A. the press asks this site's /s/ once whether it keeps short links, with nothing in the request", `${probes.length} HEADs`);
   chk(shortPosts.length === 0, "A. with no store here, the run is sent nowhere", `${shortPosts.length} POSTs`);
-  const others = reqA.filter((r) => r.body.includes(runA.target.slice(0, 12)) || r.url.includes("#") || !r.url.startsWith(B));
+  /* blob: is the card drawn in this page (release 94), never a request
+     that leaves it. */
+  const others = reqA.filter((r) => !r.url.startsWith("blob:") && (r.body.includes(runA.target.slice(0, 12)) || r.url.includes("#") || !r.url.startsWith(B)));
   chk(others.length === 0, "A. and no request carries the text, a #, or leaves the site", others.map((r) => r.url.slice(0, 70)).join(" | "));
 }
 let sA = await sheet(pageA);

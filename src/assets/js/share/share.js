@@ -884,6 +884,8 @@ async function onNativeShare() {
   /* A run's link: the short one when it is made (release 94: the sheet
      asked for it as it opened), else the long one. */
   const urlReady = ctx.kind === "result" ? shareUrlFor(ctx, PHONE_SHORT_WAIT_MS) : null;
+  /* Each press says only what happened to it. */
+  if (ctx.kind === "result") setStatus("");
   /* A preview card that travels with the post is the whole point of
      the native sheet on a phone; it is also the only path that can
      attach a file at all. */
