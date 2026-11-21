@@ -109,6 +109,12 @@ html[data-puzzle-hide] #tt-read-btn{display:none}
 .morse-dash{display:inline-block;width:1em;height:.32em;border-radius:.16em;background:currentColor}
 .morse-ear{display:inline-block;min-width:1.6em;color:var(--fg-2)}
 
+/* Fill in the blank (release 119): the missing word as slots, a line
+   under each letter, until it is typed; a wrong key is a mark with no
+   letter, as in the modes that hide their whole text. */
+.tt-text .tt-char--blank:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--told){color:transparent;box-shadow:inset 0 -2px 0 var(--fg-3);transition:none}
+.tt-text .tt-char--blank.tt-char--incorrect{color:transparent;text-decoration:none;background:color-mix(in oklab, var(--bad) 55%, transparent);border-radius:2px}
+.tt-text .tt-char--blank.tt-char--incorrect[data-target]::after{content:none!important}
 .results__puzzle-verse{display:block;white-space:pre-line}
 .results__puzzle-credit{color:var(--fg-2);font-size:var(--fs-200)}
 .dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}

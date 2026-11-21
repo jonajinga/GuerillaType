@@ -42,7 +42,7 @@ const PLAIN = new Map([
 /* The modes whose texts are library texts: a plain letter types its
    accented form there. Not word lists in other languages, where the
    accent is the thing being practised (lazy mode is the switch there). */
-export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb"]);
+export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb", "blank"]);
 
 export const isDash = (ch) => typeof ch === "string" && ch.length === 1 && DASHES.includes(ch);
 

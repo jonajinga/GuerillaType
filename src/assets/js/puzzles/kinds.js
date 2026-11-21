@@ -18,6 +18,9 @@
    `assists` capitals do not count and punctuation is passed over
              (the engine's two assists), so the run is "assisted".
    `literary` the text is a book's, shown as a quote's is.
+   `srPrompt` the text is shown but one part of it is hidden (a blank):
+             the prompt is for a screen reader only, and the text is
+             kept from it.
    `noun`    one of them, in a sentence; `nouns` several. */
 
 export const KINDS = {
@@ -43,6 +46,12 @@ export const KINDS = {
     blurb: "read or hear words in Morse code, and type their letters.",
     hides: true, assists: true, literary: false, keep: ["morse", "speed", "how"],
     promptLabel: "Morse code", startLine: "Type the letters of each word, with one space between words.",
+  },
+  blank: {
+    id: "blank", name: "Fill in the blank", noun: "sentence", nouns: "blanks", label: "Fill in the blank",
+    blurb: "type a sentence from a quote, with the word that is missing.",
+    hides: false, srPrompt: true, assists: false, literary: true, data: "/data/blanks.json",
+    promptLabel: "Fill in the blank",
   },
 };
 

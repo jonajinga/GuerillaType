@@ -24,6 +24,7 @@
 import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
 import { getActive, updateActive } from "../profiles.js";
 import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
+import { blankSaid } from "../puzzles/blank.js";
 import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
 
 const files = new Map();
@@ -62,6 +63,19 @@ const ROUNDS = {
     const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
     const r = numbersRound(choice, seed);
     return { ...r, title: "Numbers and dates", reveal: r.items.map((it) => `${it.shown}: ${it.words}.`) };
+  },
+  /* A sentence from the quotes with one word blank (puzzles/blank.js). */
+  async blank({ pinned, last }) {
+    const list = await load(KINDS.blank.data);
+    const row = (pinned && (list || []).find((x) => x.id === pinned)) || pickOne(list, last);
+    if (!row) return null;
+    const word = Array.from(row.text).slice(row.b[0], row.b[1]).join("");
+    return {
+      id: row.id, text: row.text, blank: row.b,
+      promptText: blankSaid(row),
+      reveal: [`The missing word: ${word}.`],
+      source: { title: row.source || "", by: row.author || "", printed: row.year ? String(row.year) : "", rights: "Like every quote here, in the public domain." },
+    };
   },
   /* Five common words (English 1k, which the word filter has passed) or
      eight letters, in Morse code, seen, heard or both, at a speed. */
@@ -125,14 +139,18 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     if (!engine || !engine.renderer || !engine.renderer.chars) return;
     const chars = engine.renderer.chars;
     for (const [s, e] of told) for (let i = s; i < e; i++) { const c = chars[i]; if (c && c.el) c.el.classList.add("tt-char--told"); }
+    if (round && round.blank) for (let i = round.blank[0]; i < round.blank[1]; i++) { const c = chars[i]; if (c && c.el) c.el.classList.toggle("tt-char--blank", !ended); }
   }
   function drawPrompt() {
     const box = el("tt-puzzle");
     if (!box) return;
     const items = round && round.items;
     const hides = !!(kind && kind.hides);
-    box.hidden = !hides;
-    if (!hides) return;
+    const sr = !!(kind && kind.srPrompt);
+    box.hidden = !hides && !sr;
+    /* A blank's prompt is for a screen reader; its button is for all. */
+    for (const id of ["tt-puzzle-label", "tt-puzzle-prompt"]) { const n = el(id); if (n) n.classList.toggle("sr-only", sr); }
+    if (!hides && !sr) return;
     const pr = el("tt-puzzle-prompt");
     if (pr && round.promptText) pr.textContent = round.promptText;
     else if (pr) {
@@ -196,13 +214,23 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     return scheduleMs(schedule(it.word, round.speed));
   }
 
+  /* A blank not yet typed or shown. */
+  const blankOpen = () => on() && !ended && !!round.blank && !told.some(([s0]) => s0 === round.blank[0]) && (Number(engine && engine.cursor) || 0) < round.blank[1];
   const api = {
     owns: (mode) => isPuzzleMode(mode),
     get active() { return on(); },
     get kind() { return kind; },
     get round() { return round; },
     /* The text is hidden now: the page turns its key hints off. */
-    get hiding() { return on() && !!kind.hides && !ended; },
+    get hiding() {
+      if (!on() || ended) return false;
+      if (kind.hides) return true;
+      /* A blank: while the cursor is in it. */
+      const b = round.blank, c = engine ? Number(engine.cursor) || 0 : -1;
+      return !!b && c >= b[0] && c < b[1];
+    },
+    /* The text is kept from a screen reader, and the prompt read instead. */
+    get shieldsText() { return on() && !ended && !!(kind.hides || kind.srPrompt); },
     /* Capitals do not count and punctuation is passed over. */
     get assists() { return on() && !!kind.assists; },
     get label() { return (kindOf(state.mode) || {}).label || "Practice"; },
@@ -246,13 +274,14 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       }
       root.setAttribute("data-puzzle", kind.id);
       if (kind.hides) root.setAttribute("data-puzzle-hide", ""); else root.removeAttribute("data-puzzle-hide");
-      hideText(kind.hides);
+      hideText(kind.hides || kind.srPrompt);
       drawPrompt();
       status(kind.hides ? (kind.startLine || "") : "");
-      for (const id of ["tt-puzzle-show"]) { const b = el(id); if (b) b.disabled = !kind.hides; }
+      for (const id of ["tt-puzzle-show"]) { const b = el(id); if (b) b.disabled = !kind.hides && !round.blank; }
       const again = el("tt-puzzle-again");
       if (again) { again.hidden = !round.sound; again.disabled = !round.sound; }
       markItem();
+      paintMarks();
     },
     step() {
       if (!on() || ended) return;
@@ -260,9 +289,10 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       markItem();
     },
     show() {
-      if (!api.hiding || !engine) return;
+      if (!engine || !(api.hiding || blankOpen())) return;
       const cur = Number(engine.cursor) || 0;
-      const w = wordSpans(engine.targetArr.join("")).find(([, e]) => cur < e);
+      /* A blank's word, wherever the cursor is; else the word it is in. */
+      const w = round.blank && !kind.hides ? round.blank : wordSpans(engine.targetArr.join("")).find(([, e]) => cur < e);
       if (!w) return;
       shown.add(w[0]);
       told.push(w);
@@ -275,7 +305,11 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       play(current);
     },
     key(e) {
-      if (!api.hiding || e.repeat) return false;
+      if (e.repeat) return false;
+      if (!api.hiding) {
+        if (blankOpen() && e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) { api.show(); return true; }
+        return false;
+      }
       if (round.sound && e.key === "Enter" && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { api.again(); return true; }
       /* The first key of a page that may not play yet starts the sound,
          and is not typed. */
@@ -294,6 +328,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       const b = el("tt-puzzle-show");
       if (b) b.disabled = true;
       markItem();
+      paintMarks();
       if (!result) return null;
       const len = engine.targetArr.length;
       const done = (Number(engine.cursor) || 0) >= len;
@@ -330,7 +365,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       else if (o.counts && o.prevBest) lines.push(esc(`Your best for ${k.nouns}: ${speed(o.prevBest.wpm)}.`));
       else if (!o.done) lines.push(esc(`Type the ${k.noun} to its end to set a best.`));
       const src = r.source;
-      const credit = src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${src.printed ? `, ${esc(src.printed)}` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : "";
+      const credit = src && !src.title && src.by ? `By ${esc(src.by)}${src.printed ? `, ${esc(src.printed)}` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${src.printed ? `, ${esc(src.printed)}` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : "";
       return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="${esc(o.kind)}">
       <h3 class="results__letters-title" id="tt-puzzle-title">${esc(r.title || k.label)}</h3>
       ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}

@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "More modes"
-description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, or Morse code."
+description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, Morse code, or a sentence with a word missing."
 ---
 {# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 115 on),
    as a setup page of the quiet redesign (plans/quiet.md, decisions 2
@@ -70,5 +70,12 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
       </div>
       <button type="submit" class="btn btn--primary btn--block">Start Morse code</button>
     </form>
+    <section class="glist__group" aria-labelledby="modes-blank-title">
+      <h2 class="glist__title" id="modes-blank-title">Fill in the blank</h2>
+      <ul class="glist__rows">
+        <li><a class="glist__row" id="modes-blank" href="/practice/?mode=blank"><span class="glist__label">Fill in a blank</span><span class="glist__value">{{ puzzleModes.counts.blank | num }} sentences</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+      <p class="glist__footnote">Sentences from the <a href="/quotes/">quotes</a>, one word missing.</p>
+    </section>
   </div>
 </div>

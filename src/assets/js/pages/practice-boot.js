@@ -3364,7 +3364,7 @@ function startEngine(target) {
        in place of the text: the input is described by the prompt, and
        the reader says no word of the hidden text. */
     if (puzzle) puzzle.start(engine);
-    const puzzleHides = !!(puzzle && puzzle.hiding);
+    const puzzleHides = !!(puzzle && puzzle.shieldsText);
     srReader = attachTestReader(engine, {
       host: stage, input: inputEl, label: name, lang,
       level: speaking || puzzleHides ? "results" : readAloudLevel(nowPrefs),
