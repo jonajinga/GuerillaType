@@ -5,7 +5,7 @@ import { pushStored } from "../push/send.js";
 import { requireUser } from "../auth/session.js";
 import { limitUser, readJsonObject } from "../social/common.js";
 import { requireOwner } from "../messages/routes.js";
-import { COUNT_FLOOR, VOTES_CLOSED } from "../../../../src/assets/js/board/fields.js";
+import { COUNT_FLOOR, POST_COUNT_FLOOR, VOTES_CLOSED } from "../../../../src/assets/js/board/fields.js";
 
 /* Votes, following and merging (release 48; plans/board.md, release 48,
    and plans/boards.md, "Release 48").
@@ -34,6 +34,8 @@ const N_RE = /^[1-9]\d{0,8}$/;
 const noPost = () => new HttpError(404, "no_post", "That post is not on the board. It may have been taken down.");
 
 export const shown = (n: number | null | undefined) => (typeof n === "number" && n >= COUNT_FLOOR ? n : null);
+/* A post's votes and follows, from 1 (release 92). */
+export const shownPost = (n: number | null | undefined) => (typeof n === "number" && n >= POST_COUNT_FLOOR ? n : null);
 export const votesOpen = (status: string) => !(VOTES_CLOSED as readonly string[]).includes(status);
 
 type Counts = { votes: number; followers: number; asks: number };
@@ -87,10 +89,10 @@ async function mineOf(env: Env, postId: number, status: string, userId: string) 
     oldEnough(env, userId),
   ]);
   const c = (await countsFor(env, [postId])).get(postId)!;
-  return { voted: !!v, following: !!f, open: votesOpen(status), canVote: old, votes: shown(c.votes) };
+  return { voted: !!v, following: !!f, open: votesOpen(status), canVote: old, votes: shownPost(c.votes), followers: shownPost(c.followers) };
 }
 
-/* GET /board/:n/me -> { voted, following, open, canVote, votes }: this
+/* GET /board/:n/me -> { voted, following, open, canVote, votes, followers }: this
    account's own vote and follow on a post, for its page. */
 export async function mine(request: Request, env: Env, ctx: ExecutionContext, n: string): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);

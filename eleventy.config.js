@@ -26,7 +26,7 @@ import * as esbuild from "esbuild";
 import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
 import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine, similarIndex as boardSimilarIndex, SIZES as BOARD_SIZES } from "./src/assets/js/board/fields.js";
-import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapSub, votesText as roadmapVotes } from "./src/assets/js/board/roadmap.js";
+import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapSub, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -1015,7 +1015,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addGlobalData("roadmapLists", ROADMAP_GROUPS);
   eleventyConfig.addFilter("roadmapGroups", (posts) => roadmapGroups(posts, Date.now()));
   eleventyConfig.addFilter("roadmapSub", (post) => roadmapSub(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
-  eleventyConfig.addFilter("roadmapVotes", (post) => roadmapVotes(post));
+  eleventyConfig.addFilter("boardCounts", (post) => boardCounts(post));
 
   /* The title of a work in a byline or caption, set as the Standard
      Ebooks manual sets it (8.2.11): in italics when the work stands

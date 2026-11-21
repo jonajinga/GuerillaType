@@ -12,7 +12,7 @@
 import { boardPosts } from "../messages/api.js";
 import { cleanPublicPosts, estimateLine } from "../board/fields.js";
 import { labelNames, changelogTitles } from "../board/view.js";
-import { GROUPS, roadmapGroups, roadmapSub, votesText, dayText } from "../board/roadmap.js";
+import { GROUPS, roadmapGroups, roadmapSub, countsText, dayText } from "../board/roadmap.js";
 import { icon } from "../util/icons.js";
 
 const root = document.querySelector("[data-roadmap]");
@@ -41,9 +41,11 @@ function rowEl(p, names, entries) {
      opens, only while it is to come. */
   const est = estimateLine(p);
   if (est) label.append(el("span", "glist__sub roadmap-row__estimate", est));
+  /* Its votes and follows, from 1 (release 92), under the title as on
+     the board, so a long count never squeezes the title on a phone. */
+  const counts = countsText(p);
+  if (counts) label.append(el("span", "glist__sub board-row__counts", counts));
   a.append(label);
-  const votes = votesText(p);
-  if (votes) a.append(el("span", "glist__value", votes));
   const ch = el("span", "glist__chevron");
   ch.setAttribute("aria-hidden", "true");
   ch.innerHTML = icon("chevron-right");

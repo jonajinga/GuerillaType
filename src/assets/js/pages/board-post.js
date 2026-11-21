@@ -90,7 +90,7 @@ async function mountActs(n, post) {
     follow.textContent = m.following ? "Following" : "Follow";
     follow.setAttribute("aria-pressed", String(m.following));
     if (counts && "votes" in m) {
-      counts.textContent = countLine({ votes: m.votes, asks: post.asks });
+      counts.textContent = countLine({ votes: m.votes, followers: m.followers, asks: post.asks });
       counts.hidden = !counts.textContent;
     }
   };

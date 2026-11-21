@@ -2,15 +2,17 @@
 /* Votes, following and merging (release 48; plans/board.md, release 48,
    and plans/boards.md, "Release 48"), the site side. The account
    service's own rules (one vote per account, from an account a day old;
-   no count under 10 and never a voter; notices only to followers whose
+   votes and follows from 1 (release 92), asks from 10, and never a
+   voter; notices only to followers whose
    switch is on, and always to the senders; asks counted apart; votes
    closed on Live and Not planned; a merge counts each account once and
    the old number leads on) are tested in
    workers/api/test/board-votes.test.ts.
 
    Node only:
-     A. The shared rules (src/assets/js/board/fields.js): no count under
-        10 survives cleanPublicPost; the count line's words; votes close
+     A. The shared rules (src/assets/js/board/fields.js): votes and
+        follows survive cleanPublicPost from 1 (release 92), the asks
+        only from 10; the count line's words; votes close
         on Live and Not planned. The service: migration 0028 keeps one
         vote and one follow per account and post, the inbox has the
         notice kind "board" and the switch Posts you follow, on to begin
@@ -30,7 +32,8 @@
    build:
      C. Accounts on: signed out, Sign in to vote shows and nothing else;
         signed in, Vote and Follow show and repaint from the answer
-        (Voted, Following), and a vote's count shows only from 10; votes
+        (Voted, Following), and the votes and follows show from the first
+        vote; votes
         closed hide Vote and keep Follow; a service older than votes (404
         on /me) shows neither and nothing breaks; a merged post leads to
         the post it was merged into. Accounts off: no Vote anywhere, and
@@ -63,13 +66,16 @@ console.log("## A. The rules");
 const B = await mod("src/assets/js/board/fields.js");
 {
   const base = { n: 4, board: "ideas", title: "T", summary: "S", status: "review", labels: [], at: "2026-11-16T00:00:00Z" };
-  const nine = B.cleanPublicPost({ ...base, votes: 9, asks: 9 });
-  const ten = B.cleanPublicPost({ ...base, votes: 10, asks: 12 });
+  const nine = B.cleanPublicPost({ ...base, votes: 1, followers: 2, asks: 9 });
+  const ten = B.cleanPublicPost({ ...base, votes: 10, followers: 11, asks: 12 });
+  const none = B.cleanPublicPost({ ...base, votes: 0, followers: 0, asks: 0 });
   const old = B.cleanPublicPost(base);
-  chk(B.COUNT_FLOOR === 10 && nine.votes === null && nine.asks === null && ten.votes === 10 && ten.asks === 12 && old.votes === null,
-    "no count under 10 survives, and a service older than votes gives none", JSON.stringify({ nine, ten }));
-  chk(B.countLine(ten) === "10 votes. Also asked for through the contact form by 12 people." && B.countLine({ votes: null, asks: 11 }) === "Asked for through the contact form by 11 people."
-    && B.countLine(nine) === "", "the count line: votes, then the asks apart, each only from 10", B.countLine(ten));
+  chk(B.COUNT_FLOOR === 10 && B.POST_COUNT_FLOOR === 1 && nine.votes === 1 && nine.followers === 2 && nine.asks === null && ten.votes === 10 && ten.asks === 12
+    && none.votes === null && none.followers === null && old.votes === null && old.followers === null,
+    "votes and follows survive from 1 (release 92), the asks only from 10, and a service older than votes gives none", JSON.stringify({ nine, ten }));
+  chk(B.countLine(ten) === "10 votes, 11 following. Also asked for through the contact form by 12 people." && B.countLine({ votes: null, asks: 11 }) === "Asked for through the contact form by 11 people."
+    && B.countLine(nine) === "1 vote, 2 following." && B.countLine(none) === "" && B.countsText({ followers: 3 }) === "3 following",
+    "the count line: votes and follows from 1, then the asks apart from 10", B.countLine(ten));
   chk(JSON.stringify([...B.VOTES_CLOSED]) === '["live","not_planned"]', "votes close on Live and Not planned (48.7 A)");
 }
 {
@@ -108,10 +114,10 @@ if (accounts) {
     && /id="?board-follow"?[^>]*>Follow</.test(acts) && /<a\b(?=[^>]*\bid="?board-vote-signin\b)(?=[^>]*\bhref="?\/you\/account\/)(?=[^>]*\bhidden\b)[^>]*>Sign in to vote</.test(acts),
     "a post's page has Vote, the primary, Follow and Sign in to vote, hidden until the service answers (48.1 A)", acts);
   chk(sorts.join() === "Newest first,Most votes,By status", "/board/ sorts by Most votes (47.2 A's Top)", sorts.join());
-  chk(/Counts show from 10, and never who voted\./.test(board), "How the board works says counts show from 10, never who voted");
+  chk(/Each post shows how many voted and how many follow it, never who\./.test(board), "How the board works says each post shows how many voted and follow, never who");
   const inbox = read("you/inbox/index.html");
   chk(/<li\b(?=[^>]*\bhidden\b)(?=[^>]*\bdata-inbox-pref-row="?posts\b)[^>]*>[\s\S]*?Posts you follow/.test(inbox), "the inbox has Posts you follow, hidden until the service sends it");
-  chk(/a vote or a follow on a post is kept with your account/.test(priv) && /The board shows only how many voted, from 10, never who\./.test(priv),
+  chk(/a vote or a follow on a post is kept with your account/.test(priv) && /The board shows only how many voted and how many follow, never who\./.test(priv),
     "the privacy page: a vote is kept with the account, and only counts show");
 } else {
   chk(!/board-vote|board-follow|board-post-acts/.test(shell + board), "no Vote and no Follow without accounts");
@@ -171,22 +177,22 @@ if (MSG_API && accounts) {
     await ctx.close();
   }
   {
-    let mine = { voted: false, following: false, open: true, canVote: true, votes: null };
+    let mine = { voted: false, following: false, open: true, canVote: true, votes: null, followers: null };
     const { p, ctx, seen } = await open(8, (u, req) => {
       if (u.pathname === "/board/8") return { body: { post: POST(8, { asks: 12 }) } };
       if (u.pathname === "/board/8/me") return { body: mine };
-      if (u.pathname === "/board/8/vote") { mine = { ...mine, voted: req.method() === "POST", following: true, votes: 10 }; return { body: mine }; }
+      if (u.pathname === "/board/8/vote") { mine = { ...mine, voted: req.method() === "POST", following: true, votes: 1, followers: 1 }; return { body: mine }; }
       if (u.pathname === "/board/8/follow") { mine = { ...mine, following: JSON.parse(req.postData() || "{}").on === true }; return { body: mine }; }
       return null;
     });
     await p.waitForSelector("#board-vote", { state: "visible", timeout: 5000 }).catch(() => {});
     chk(await vis(p, "#board-vote") && await vis(p, "#board-follow") && !(await vis(p, "#board-vote-signin")), "signed in: Vote and Follow show");
-    chk((await p.textContent("#board-post-counts")) === "Asked for through the contact form by 12 people.", "under 10 votes, no vote count; the asks show apart", await p.textContent("#board-post-counts"));
+    chk((await p.textContent("#board-post-counts")) === "Asked for through the contact form by 12 people.", "with no vote yet, no vote count; the asks show apart", await p.textContent("#board-post-counts"));
     await p.click("#board-vote");
     await p.waitForFunction(() => document.getElementById("board-vote").textContent === "Voted", null, { timeout: 5000 }).catch(() => {});
     chk((await p.textContent("#board-vote")) === "Voted" && (await p.getAttribute("#board-vote", "aria-pressed")) === "true" && (await p.textContent("#board-follow")) === "Following"
       && seen.includes("POST /board/8/vote"), "Vote sends one vote and repaints: Voted, and Following", seen.join(", "));
-    chk((await p.textContent("#board-post-counts")) === "10 votes. Also asked for through the contact form by 12 people.", "from 10, the vote count shows", await p.textContent("#board-post-counts"));
+    chk((await p.textContent("#board-post-counts")) === "1 vote, 1 following. Also asked for through the contact form by 12 people.", "from the first vote, the votes and follows show (release 92)", await p.textContent("#board-post-counts"));
     await p.click("#board-follow");
     await p.waitForFunction(() => document.getElementById("board-follow").textContent === "Follow", null, { timeout: 5000 }).catch(() => {});
     chk((await p.textContent("#board-follow")) === "Follow" && (await p.textContent("#board-vote")) === "Voted", "Follow turns following off for this post and keeps the vote");

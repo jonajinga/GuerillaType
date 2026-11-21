@@ -4,7 +4,7 @@
    again from the account service's latest. Everything a post holds is
    set as text. */
 
-import { BOARDS, STATUSES, STATUS_ORDER, subLine, countLine, estimateLine } from "./fields.js";
+import { BOARDS, STATUSES, STATUS_ORDER, subLine, countLine, countsText, estimateLine } from "./fields.js";
 import { icon } from "../util/icons.js";
 
 /* The labels' names and What's new's entries, from the page (the build
@@ -37,13 +37,16 @@ export function rowEl(p, names) {
   li.dataset.fStatus = p.status;
   li.dataset.fLabel = (p.labels || []).join(" ");
   li.dataset.sStatus = String(STATUS_ORDER.indexOf(p.status));
-  /* Most votes (release 48): only a count of 10 or more is sent. */
+  /* Most votes (release 48); the service sends a count from 1 (92). */
   if (p.votes) li.dataset.sVotes = String(p.votes);
   li.dataset.more = [p.summary, p.response || ""].join(" ");
   const a = el("a", "glist__row");
   a.href = `/board/${p.n}/`;
   const label = el("span", "glist__label lib-item__main");
   label.append(el("span", "board-row__title", p.title), el("span", "glist__sub", subLine(p, (id) => names[id] || id)));
+  /* Its votes and follows, from 1 (release 92). */
+  const counts = countsText(p);
+  if (counts) label.append(el("span", "glist__sub board-row__counts", counts));
   const ch = el("span", "glist__chevron");
   ch.setAttribute("aria-hidden", "true");
   ch.innerHTML = icon("chevron-right");
@@ -72,7 +75,7 @@ export function drawPost(p, names, entries) {
     est.textContent = estimateLine(p);
     est.hidden = !est.textContent;
   }
-  /* Votes and asks (release 48), each only from 10. */
+  /* Votes and follows from 1 (release 92), the asks from 10 (48). */
   const counts = $("board-post-counts");
   if (counts) {
     counts.textContent = countLine(p);

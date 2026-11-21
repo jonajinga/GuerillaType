@@ -8,7 +8,7 @@ Written 15 November 2026 from the owner's release order (TODO.md, section 00, ti
 - Every name is a generated handle. No uploads. No free text from one person reaches another unless the owner has read and published it.
 - No feature lets a stranger reach a person. Strangers may appear only as a generated handle or as "Someone," and can send nothing.
 - Nothing is public by default. Each feature that shows a person to others is off until that person turns it on, and off again in one step.
-- A count shown to visitors is computed from the data. Counts about people are never shown under 10.
+- A count shown to visitors is computed from the data. Counts about people are never shown under 10. The one exception is a post's votes and follows, shown from 1 (owner, 21 November 2026, release 92), since a vote on an idea says nothing about a person; the asks through the contact form stay at 10.
 - Nothing about a person's own texts ever leaves the device.
 - Every sentence is true with accounts on and off. A feature that needs an account says so, and the rest of the page still works without one.
 - The quiet standard (plans/quiet.md, section 3): 44 px targets, no text under 12 px, at most two levels, one primary action, no sheet opened from another sheet, no new tab in the phone's bottom bar, and the calm gate passed. A ceiling may rise only by exactly what the release's own approved content measures, each raise recorded in plans/boards.md (owner, 15 November 2026). Mobile first, with the same components reflowed on tablet and computer.

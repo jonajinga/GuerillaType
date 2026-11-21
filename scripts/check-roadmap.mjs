@@ -86,8 +86,10 @@ const post = (n, status, daysAgo, extra = {}) => ({ n, board: "ideas", title: `P
   chk(ids(g.planned) === "5,11,4,3" && ids(g.building) === "6,7", "Planned and Building: counted votes first, then the newest", `${ids(g.planned)} | ${ids(g.building)}`);
   chk(ids(g.live) === "9,8", "Live lately: the last 60 days, newest live first, from the latest Live line", ids(g.live));
   chk(R.LIVE_DAYS === 60, "Live lately is the last 60 days");
-  chk(R.votesText({ votes: 12 }) === "12 votes" && R.votesText({ votes: null }) === "" && F.cleanPublicPost({ ...post(1, "planned", 1), votes: 3 }).votes === null,
-    "votes show from 10, never under");
+  const three = F.cleanPublicPost({ ...post(1, "planned", 1), votes: 3, followers: 4 });
+  chk(R.countsText({ votes: 12, followers: 15 }) === "12 votes, 15 following" && R.countsText({ votes: 1, followers: 1 }) === "1 vote, 1 following"
+    && R.countsText({ followers: 3 }) === "3 following" && R.countsText({ votes: null }) === "" && three.votes === 3 && three.followers === 4,
+    "votes and follows show from 1 (release 92)", JSON.stringify(three));
   chk(R.roadmapSub(g.live[1], (id) => ({ languages: "Languages and layouts" })[id]) === "Languages and layouts, November 6, 2026", "a Live row says its labels and the day it went live", R.roadmapSub(g.live[1]));
   chk(!/M-4821|Quiet-Otter|abc|u1/.test(JSON.stringify(g)), "nothing about a sender reaches a group");
 }
@@ -166,7 +168,7 @@ const sp = (n, status, daysAgo, extra = {}) => ({ n, board: "ideas", title: `Sta
   changelog: null, at: at(daysAgo), updated: at(daysAgo), updates: [{ at: at(daysAgo), status, body: null }], ...extra });
 const POSTS = [
   sp(1, "review", 1), sp(2, "not_planned", 1, { response: "Not for this site." }),
-  sp(3, "planned", 4), sp(4, "planned", 6, { votes: 25 }),
+  sp(3, "planned", 4, { votes: 1, followers: 1 }), sp(4, "planned", 6, { votes: 25, followers: 27 }),
   sp(5, "building", 2, { ref: "M-1111", handle: "Quiet-Otter-123", message: "msgstandin01" }),
   sp(6, "live", 5, { changelog: "release-47" }), sp(7, "live", 80),
 ];
@@ -205,7 +207,8 @@ console.log("\n## L. The latest, from a stand-in");
   const g = await shown(p);
   chk(ids(g.planned) === "4,3" && ids(g.building) === "5" && ids(g.live) === "6", "each group holds the right posts, in order; Under review, Not planned and a post live 80 days ago are on none", JSON.stringify(g));
   chk([...g.planned, ...g.building, ...g.live].every((r) => r.hrefs[0] === `/board/${r.n}/`), "every row opens its post");
-  chk(/25 votes/.test(g.planned[0]?.text || "") && !/votes/.test(g.planned[1]?.text || ""), "votes show from 10");
+  chk(/25 votes, 27 following/.test(g.planned[0]?.text || "") && /1 vote, 1 following/.test(g.planned[1]?.text || "") && !/vote|following/.test(g.building[0]?.text || ""),
+    "votes and follows show from 1, under the title; a post with none shows no count (release 92)", JSON.stringify(g.planned));
   chk((g.live[0]?.hrefs || []).includes("/changelog/#release-47") && /What's new: /.test(g.live[0]?.text || ""), "a Live post links to its What's new entry", JSON.stringify(g.live));
   chk(!/M-1111|Quiet-Otter-123|msgstandin01/.test(await p.textContent("main")), "nothing the stand-in adds about a sender is shown");
   chk(asked.length > 0 && asked.every((a) => a.path === "/board" && !a.cookie), "it asks GET /board, with no cookie", JSON.stringify(asked));

@@ -8,7 +8,7 @@ import {
   SIZES, NOTES_MAX, ESTIMATE_RE, estimatePassed, estimateShown,
   boardAllowed, cleanLabels, cleanText,
 } from "../../../../src/assets/js/board/fields.js";
-import { countsFor, deskExtras, mergedInto, notify, shown } from "./votes.js";
+import { countsFor, deskExtras, mergedInto, notify, shown, shownPost } from "./votes.js";
 
 /* The board (release 47; plans/board.md, release 47, and plans/boards.md,
    "Release 47").
@@ -60,11 +60,13 @@ const labelsOf = (row: PostRow): string[] => {
   try { const v = JSON.parse(row.labels); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
 };
 
-/* What anyone may read: these fields and nothing else. The counts
-   (release 48) are null under 10, and never say who. */
-function publicPost(row: PostRow, updates: UpdateRow[], counts?: { votes: number; asks: number }) {
+/* What anyone may read: these fields and nothing else. The counts never
+   say who: votes and follows from 1 (release 92), the asks from 10
+   (release 48). */
+function publicPost(row: PostRow, updates: UpdateRow[], counts?: { votes: number; followers: number; asks: number }) {
   return {
-    votes: shown(counts?.votes),
+    votes: shownPost(counts?.votes),
+    followers: shownPost(counts?.followers),
     asks: shown(counts?.asks),
     n: row.id,
     board: row.board,

@@ -1,7 +1,7 @@
 /* Votes, following and merging (release 48; plans/board.md, release 48,
    and plans/boards.md, "Release 48"). Each rule of src/board/votes.ts has
    a test here: one vote per account, from an account a day old, taken
-   back at will; no count under 10 and never a voter; a vote follows the
+   back at will; votes and follows from 1 (release 92), asks from 10, and never a voter; a vote follows the
    post, and Follow turns that off; notices go only to followers whose
    switch is on, and always to the senders; asks are counted apart;
    votes close on Live and Not planned; a merge counts each account once
@@ -97,13 +97,21 @@ describe("votes", () => {
     expect((await call("POST", `/board/${n}/vote`)).status).toBe(401);
   });
 
-  it("no count under 10, and never a voter, in anything public", async () => {
+  it("votes and follows from 1, and never a voter, in anything public (release 92)", async () => {
     const n = await make();
+    const none = await call("GET", `/board/${n}`);
+    expect(none.body.post.votes).toBe(null);
+    expect(none.body.post.followers).toBe(null);
     const vs = await voters(n, 9);
     const pub = await call("GET", `/board/${n}`);
-    expect(pub.body.post.votes).toBe(null);
-    expect((await call("GET", "/board")).body.posts[0].votes).toBe(null);
-    expect((await call("GET", `/board/${n}/me`, { h: vs[0]!.h })).body.votes).toBe(null);
+    expect(pub.body.post.votes).toBe(9);
+    expect(pub.body.post.followers).toBe(9);
+    expect((await call("GET", "/board")).body.posts[0].votes).toBe(9);
+    const me = (await call("GET", `/board/${n}/me`, { h: vs[0]!.h })).body;
+    expect([me.votes, me.followers]).toEqual([9, 9]);
+    /* Follow off keeps the vote: following is counted apart. */
+    await call("PUT", `/board/${n}/follow`, { h: vs[0]!.h, body: { on: false } });
+    expect((await call("GET", `/board/${n}`)).body.post.followers).toBe(8);
     const tenth = await signIn();
     await call("POST", `/board/${n}/vote`, { h: tenth.h });
     const after = await call("GET", `/board/${n}`);

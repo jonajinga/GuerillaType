@@ -68,7 +68,7 @@
     <ul class="glist__rows" id="board-list" aria-labelledby="board-title">
       {%- for p in posts %}
       <li class="lc-row board-row" data-id="{{ p.n }}" data-f-board="{{ p.board }}" data-f-status="{{ p.status }}" data-f-label="{{ p.labels | join(' ') }}" data-s-status="{{ boardLists.order.indexOf(p.status) }}"{% if p.votes %} data-s-votes="{{ p.votes }}"{% endif %} data-more="{{ p.summary }} {{ p.response or '' }}">
-        <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span><span class="glist__sub">{{ boardLists.boards[p.board] }}{% for l in p.labels %}, {{ l | labelName }}{% endfor %}</span></span><span class="glist__value">{{ boardLists.statuses[p.status] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span><span class="glist__sub">{{ boardLists.boards[p.board] }}{% for l in p.labels %}, {{ l | labelName }}{% endfor %}</span>{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__value">{{ boardLists.statuses[p.status] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
       </li>
       {%- endfor %}
     </ul>
@@ -81,7 +81,7 @@
 
 {% import "partials/you/macros.njk" as you %}
 {%- if site.accounts.enabled %}
-{% set votesHelp = [["Votes", "With an account at least a day old, Vote counts you once for a post, and pressing it again takes the vote back. A vote follows the post, so your inbox tells you when it changes, unless you turn Follow off on the post or Posts you follow off in the inbox. Counts show from 10, and never who voted. Voting closes when a post is Live or Not planned."]] %}
+{% set votesHelp = [["Votes", "With an account at least a day old, Vote counts you once for a post, and pressing it again takes the vote back. A vote follows the post, so your inbox tells you when it changes, unless you turn Follow off on the post or Posts you follow off in the inbox. Each post shows how many voted and how many follow it, never who. Voting closes when a post is Live or Not planned."]] %}
 {%- else %}{% set votesHelp = [] %}{% endif %}
 {{ you.help("board-help", "How the board works", [
   ["What is here", "Ideas, problems and requests for things to type that people sent from the contact page, and work I plan myself. I write each post in my words, or in the sender's if they ticked the box that allows it."],

@@ -34,19 +34,38 @@ export const STATUS_ORDER = Object.freeze(Object.keys(STATUSES));
 export const VOTES_CLOSED = Object.freeze(["live", "not_planned"]);
 
 /* No count about people is shown under 10 (plans/board.md, Rules every
-   release keeps; 48.2 A and 48.3 A): not votes, not the asks through the
-   contact form. Under it the service sends null. */
+   release keeps; 48.2 A and 48.3 A): the asks through the contact form
+   count people's messages, and stay under it. Under it the service
+   sends null. */
 export const COUNT_FLOOR = 10;
 const count = (v) => (Number.isInteger(v) && v >= COUNT_FLOOR ? v : null);
 
-/* A post's counts in words, or "" when neither reaches 10: "12 votes.
-   Also asked for through the contact form by 10 people." The asks are
-   messages, counted apart from votes (plans/board.md, release 48). */
-export function countLine(p) {
-  const v = count(p && p.votes), a = count(p && p.asks);
+/* A post's votes and follows show from 1 (the owner, 21 November 2026,
+   release 92; plans/sharing-friends-duels.md, Q1): a vote on an idea
+   says nothing about a person, and a young board would otherwise show
+   no count at all. Voting also follows, so following is never fewer. */
+export const POST_COUNT_FLOOR = 1;
+const postCount = (v) => (Number.isInteger(v) && v >= POST_COUNT_FLOOR ? v : null);
+
+/* A post's votes and follows in words, or "": "24 votes, 31 following",
+   "1 vote, 1 following", "3 following" (release 92). */
+export function countsText(p) {
+  const v = postCount(p && p.votes), f = postCount(p && p.followers);
   const out = [];
-  if (v) out.push(`${v.toLocaleString("en-US")} votes.`);
-  if (a) out.push(`${v ? "Also asked" : "Asked"} for through the contact form by ${a.toLocaleString("en-US")} people.`);
+  if (v) out.push(`${v.toLocaleString("en-US")} ${v === 1 ? "vote" : "votes"}`);
+  if (f) out.push(`${f.toLocaleString("en-US")} following`);
+  return out.join(", ");
+}
+
+/* A post's counts in words, or "": "12 votes, 15 following. Also asked
+   for through the contact form by 10 people." The asks are messages,
+   counted apart from votes and only from 10 (plans/board.md, release
+   48). */
+export function countLine(p) {
+  const c = countsText(p), a = count(p && p.asks);
+  const out = [];
+  if (c) out.push(`${c}.`);
+  if (a) out.push(`${c ? "Also asked" : "Asked"} for through the contact form by ${a.toLocaleString("en-US")} people.`);
   return out.join(" ");
 }
 
@@ -199,8 +218,10 @@ export function cleanPublicPost(p) {
     updated: str(p.updated) || p.at,
     /* Release 50: the month a post is expected by, when the owner set one. */
     estimate: typeof p.estimate === "string" && ESTIMATE_RE.test(p.estimate) ? p.estimate : null,
-    /* Release 48: null under 10, and null from a service older than votes. */
-    votes: count(p.votes),
+    /* Release 48, and 92: votes and follows from 1, the asks from 10;
+       null from a service older than either. */
+    votes: postCount(p.votes),
+    followers: postCount(p.followers),
     asks: count(p.asks),
     updates: (Array.isArray(p.updates) ? p.updates : [])
       .filter((u) => u && typeof u.at === "string" && (typeof u.body === "string" || own(STATUSES, u.status)))

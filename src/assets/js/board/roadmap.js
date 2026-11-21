@@ -57,5 +57,5 @@ export function roadmapSub(p, labelName) {
   return [...(p.labels || []).map((id) => (labelName ? labelName(id) : id)), p.liveAt ? dayText(p.liveAt) : ""].filter(Boolean).join(", ");
 }
 
-/* "12 votes", from 10 (plans/board.md, rules every release keeps). */
-export const votesText = (p) => (p.votes ? `${p.votes.toLocaleString("en-US")} votes` : "");
+/* "24 votes, 31 following", from 1 (release 92; board/fields.js). */
+export { countsText } from "./fields.js";

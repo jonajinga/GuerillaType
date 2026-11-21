@@ -14,8 +14,8 @@
     Planned, Building, and Live lately (the last 60 days), from the
     board's posts only: three short lists, one under another on a phone,
     side by side on a tablet or computer, the same rows on every size and
-    no control (49.1 A). Each row shows the title, the labels and the
-    votes (from 10), and opens its post; a Live row also links to its
+    no control (49.1 A). Each row shows the title, the labels, and the
+    votes and follows from 1 (release 92), and opens its post; a Live row also links to its
     What's new entry. Linked from What's new, the board and the guide, not
     the footer (49.2 A).
 
@@ -41,7 +41,7 @@
       <ul class="glist__rows" id="roadmap-{{ g.id }}" aria-labelledby="roadmap-h-{{ g.id }}">
         {%- for p in groups[g.id] %}
         <li class="roadmap-row" data-id="{{ p.n }}">
-          <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span>{% set sub = p | roadmapSub %}{% if sub %}<span class="glist__sub">{{ sub }}</span>{% endif %}</span>{% set votes = p | roadmapVotes %}{% if votes %}<span class="glist__value">{{ votes }}</span>{% endif %}<span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span>{% set sub = p | roadmapSub %}{% if sub %}<span class="glist__sub">{{ sub }}</span>{% endif %}{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
           {%- if p.changelog and entryTitles[p.changelog] %}
           <a class="roadmap-row__entry" href="/changelog/#{{ p.changelog }}">What's new: {{ entryTitles[p.changelog] }}</a>
           {%- endif %}
