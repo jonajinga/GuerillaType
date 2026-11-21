@@ -14,6 +14,7 @@ import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
+import { createPuzzle } from "./puzzle-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { setPaused } from "../util/run-state.js";
@@ -921,7 +922,10 @@ let endurance = null;
 let dictation = null;
 /* The key hints (the keyboard's next key, the hand guide) show nothing
    while a dictation hides the text. */
-const hintKey = (ch) => (dictation && dictation.hiding ? null : ch);
+/* The modes on /modes/ (pages/puzzle-run.js; release 115 on): a
+   proverb, and the modes that hide their text behind a prompt. */
+let puzzle = null;
+const hintKey = (ch) => ((dictation && dictation.hiding) || (puzzle && puzzle.hiding) ? null : ch);
 /* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
    a test of its own: one line of words that slides past a still cursor.
    Since 1 November 2026 (the owner's request) it is for every test but
@@ -1329,6 +1333,8 @@ function runConfig() {
   /* Dictation: a voice says neither punctuation nor capitals, so both
      are passed over unless the person asked to type them. */
   if (!activeChallenge && dictation && dictation.assists) { assists.ignoreCapitalization = true; assists.skipPunctuation = true; }
+  /* A riddle's answer and Morse code (pages/puzzle-run.js): the same two. */
+  if (!activeChallenge && puzzle && puzzle.owns(state.mode) && puzzle.assists) { assists.ignoreCapitalization = true; assists.skipPunctuation = true; }
   const out = Object.assign({}, cfg, assists, { splitAt: 0 }, rules);
   if (ranked) return Object.assign(out, ranked.engineConfig());
   /* testConfig reads an old "Allow forward typing past errors" turned
@@ -2002,6 +2008,11 @@ async function buildText() {
       }
     }
     return pickFresh(all, kind);
+  }
+  /* The modes on /modes/ (release 115 on): one round of the mode. */
+  if (puzzle && puzzle.owns(state.mode)) {
+    state._missingText = "";
+    return await puzzle.text();
   }
   if (state.mode === "idiom") {
     try {
@@ -2930,7 +2941,7 @@ function startEngine(target) {
      partials/practice/typing-shell.njk lays out the same box. */
   const isLongFormPre = state.mode === "custom" || state.mode === "book"
     || state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary" || state.mode === "idiom" || state.mode === "poem"
-    || state.mode === "parable"
+    || state.mode === "parable" || (puzzle && puzzle.owns(state.mode))
     || (state.mode === "lesson" && lessonSetsText(state._lesson))
     /* A word test shows whole too when Settings says so (How the text
        looks > Show all lines in word tests); the first paint lays out
@@ -2964,6 +2975,8 @@ function startEngine(target) {
     textEl.dataset.kind = state.mode;
   } else if (state.mode === "book") {
     textEl.dataset.kind = "book";
+  } else if (puzzle && puzzle.owns(state.mode)) {
+    textEl.dataset.kind = state.mode;
   } else {
     delete textEl.dataset.kind;
   }
@@ -2998,6 +3011,7 @@ function startEngine(target) {
       if (cycle) cycleStep();
       if (spokenAt !== null) speakStep();
       if (dictation && dictation.active) dictation.step();
+      if (puzzle && puzzle.active) puzzle.step();
       /* The key that types it: a hyphen for a dash, ' for a curly
          apostrophe, e for an é in a library text (engine/plain-keys.js). */
       const nextCh = hintKey(keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters));
@@ -3346,10 +3360,15 @@ function startEngine(target) {
     const sp = speechPrefs(nowPrefs);
     const dictating = !!(dictation && dictation.active);
     const speaking = dictating || levelFor(sp.level, state.mode) !== "off";
+    /* A mode that hides its text (pages/puzzle-run.js) shows its prompt
+       in place of the text: the input is described by the prompt, and
+       the reader says no word of the hidden text. */
+    if (puzzle) puzzle.start(engine);
+    const puzzleHides = !!(puzzle && puzzle.hiding);
     srReader = attachTestReader(engine, {
       host: stage, input: inputEl, label: name, lang,
-      level: speaking ? "results" : readAloudLevel(nowPrefs),
-      extraDescribedBy: ["tt-lesson-header", "tt-caption"],
+      level: speaking || puzzleHides ? "results" : readAloudLevel(nowPrefs),
+      extraDescribedBy: puzzleHides ? ["tt-puzzle-label", "tt-puzzle-prompt", "tt-lesson-header", "tt-caption"] : ["tt-lesson-header", "tt-caption"],
     });
     if (speaker) speaker.stop();
     /* In a dictation the one voice is the dictation's own. */
@@ -3506,6 +3525,7 @@ function handleFailed(result) {
   roundRun(result);
   quietAids();
   if (dictation && dictation.active) dictation.finish(null);
+  if (puzzle && puzzle.active) puzzle.finish(null);
   if (srReader) srReader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
@@ -3592,6 +3612,8 @@ function handleFinish(result) {
   result._endurance = endurance && endurance.active ? endurance.finish(result, !!(engine && engine._stopped)) : null;
   /* Dictation (release 26): the text shows, and the words are counted. */
   result._dictation = dictation && dictation.active ? dictation.finish(result) : null;
+  /* The modes on /modes/ (release 115 on): the text shows, the best is kept. */
+  result._puzzle = puzzle && puzzle.active ? puzzle.finish(result) : null;
   if (srReader) srReader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
@@ -4522,6 +4544,7 @@ function renderBackLink() {
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
   else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
+  else if (puzzle && puzzle.owns(state.mode)) { place = "more modes"; href = "/modes/"; }
   const label = el.querySelector(".tt-back-link__label") || el;
   if (!href) {
     el.hidden = true;
@@ -4566,7 +4589,9 @@ function isLiteraryText() {
     || state.mode === "idiom"
     || state.mode === "poem"
     || state.mode === "parable"
-    || (state.mode === "custom" && !!state._customMeta && ["quote", "idiom", "parable", "poem"].indexOf(state._customMeta.kind) !== -1);
+    || (state.mode === "custom" && !!state._customMeta && ["quote", "idiom", "parable", "poem"].indexOf(state._customMeta.kind) !== -1)
+    /* A proverb, and the other modes on /modes/ whose texts are a book's. */
+    || !!(puzzle && puzzle.owns(state.mode) && (puzzle.kind || {}).literary);
 }
 
 /* 1-based position of the open paragraph within its chapter, or null
@@ -4853,6 +4878,7 @@ function testLabelPlain() {
   if (state.mode === "idiom") return "An idiom";
   if (state.mode === "poem") return "A poem";
   if (state.mode === "parable") return "A parable";
+  if (puzzle && puzzle.owns(state.mode)) return puzzle.label;
   return "Practice";
 }
 
@@ -5471,6 +5497,12 @@ function renderResults(r) {
       }
       return fresh("Next word", state.dictionary === "any" ? "Type another word from the dictionary, of any length." : `Type another ${state.dictionary} entry from the dictionary.`);
     }
+    /* The modes on /modes/ (release 115 on): another of the same mode. */
+    if (puzzle && puzzle.owns(state.mode) && puzzle.kind) {
+      const k = puzzle.kind;
+      const tip = `Type another ${k.noun}, chosen at random.`;
+      return puzzle.pinned ? link(`Next ${k.noun}`, puzzle.freshUrl(), tip) : fresh(`Next ${k.noun}`, tip);
+    }
     for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
       if (state.mode !== mode) continue;
       const tip = `Type another ${noun}, chosen at random.`;
@@ -5656,6 +5688,7 @@ function renderResults(r) {
     ${r._letters ? lettersCardHtml(r._letters) : ""}
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
+    ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
@@ -7525,7 +7558,7 @@ async function boot() {
        then the previous run must not keep typing on a hidden surface. */
     if (ranked && engine) engine.destroy();
     let target = ranked ? await ranked.nextText() : await buildText();
-    if (target == null) { hintEl.textContent = ""; return; }
+    if (target == null) { hintEl.textContent = state._missingText || ""; return; }
     /* Words in a random order never begin with "/", which opens search
        until a run begins (engine/first-key.js). A lesson's own text
        never begins with one (scripts/check-first-key.mjs). A text typed
@@ -8301,6 +8334,7 @@ for (const el of quoteStepEls) {
   });
 }
 
+puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; } });
 dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 boot();

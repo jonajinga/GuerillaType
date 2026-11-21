@@ -22,6 +22,7 @@ import { speedUnitOf, speedValue } from "../util/speed-unit.js";
    practice page nothing but the fetch. */
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
 import { sentenceEnd } from "./sentences.js";
+import { isPuzzleMode } from "../puzzles/kinds.js";
 
 /* What "skip punctuation" clears for free: the marks on a keyboard and
    the typographic forms they type (engine/plain-keys.js). metrics.js
@@ -838,7 +839,8 @@ export class TypingEngine {
         this.mode === "challenge" || this.mode === "lesson" || this.mode === "drill" ||
         this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" ||
         this.mode === "idiom" || this.mode === "poem" || this.mode === "parable" ||
-        this.mode === "dialogue" || this.mode === "dictionary" || this.mode === "tape") {
+        this.mode === "dialogue" || this.mode === "dictionary" || this.mode === "tape" ||
+        isPuzzleMode(this.mode)) {
       if (this.cursor >= this.targetArr.length) {
         if (this.quickEnd || this._wordClean()) this.finish();
         else this._waitForFix();
@@ -1437,7 +1439,7 @@ export class TypingEngine {
           const left = Math.max(0, this.wordsTarget - wordsDone + (this.cursor > 0 && this.targetArr[this.cursor - 1] !== " " ? 1 : 0));
           tel.textContent = String(Math.min(this.wordsTarget, left));
           if (tlb) tlb.textContent = left === 1 ? "word left" : "words left";
-        } else if (this.mode === "quote" || this.mode === "dialogue" || this.mode === "dictionary" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
+        } else if (isPuzzleMode(this.mode) || this.mode === "quote" || this.mode === "dialogue" || this.mode === "dictionary" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
           const pct = this.targetArr.length ? Math.round((this.cursor / this.targetArr.length) * 100) : 0;
           tel.textContent = `${pct}%`;
           if (tlb) tlb.textContent = "complete";

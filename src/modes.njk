@@ -1,0 +1,28 @@
+---
+layout: layouts/base.njk
+title: "More modes"
+description: "Short runs with a twist: type an old proverb and see where it is filed."
+---
+{# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 115 on),
+   as a setup page of the quiet redesign (plans/quiet.md, decisions 2
+   and 3): a grouped list whose rows each open a mode on the practice
+   page (pages/puzzle-run.js). How each works is told in the guide,
+   behind the information button. #}
+<div class="section-page modes-page">
+  <header class="page-title">
+    <h1 class="page-title__heading">More modes</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#more-modes" aria-label="About these modes">{% inlineSvg "info" %}</a>
+    </div>
+    <p class="page-title__lede">Short runs with a twist, each with a best of its own.</p>
+  </header>
+  <div class="glist">
+    <section class="glist__group" aria-labelledby="modes-proverb-title">
+      <h2 class="glist__title" id="modes-proverb-title">Proverbs</h2>
+      <ul class="glist__rows">
+        <li><a class="glist__row" id="modes-proverb" href="/practice/?mode=proverb"><span class="glist__label">Type a proverb</span><span class="glist__value">{{ puzzleModes.counts.proverb | num }} proverbs</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+      <p class="glist__footnote">From Thomas Preston’s <cite class="work">A Dictionary of English Proverbs</cite> (1880).</p>
+    </section>
+  </div>
+</div>

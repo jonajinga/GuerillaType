@@ -1,0 +1,68 @@
+/* The modes on /modes/ (release 115 on): each a short run with a text of
+   its own, typed on the practice page at /practice/?mode=<id>. Some show
+   their text as any test does (a proverb); some show a prompt and hide
+   the text, which is the answer (a riddle's answer, a number written
+   out, the letters of Morse code), as a dictation hides its text.
+
+   This module holds what each mode is, with no page in it, so the
+   engine, the gates and the scripts can import it. pages/puzzle-run.js
+   runs a mode on the practice page.
+
+   A mode's runs are practice in the test rules' sense (engine/
+   test-rules.js): saved, counted toward stats, XP and the streak like a
+   poem or an idiom, and kept as their own mode in history. Each mode
+   keeps a personal best of its own (profile.puzzleBests, by bestKey),
+   set by a run typed to its end with no answer shown.
+
+   `hides`   the text is hidden and a prompt is shown instead.
+   `assists` capitals do not count and punctuation is passed over
+             (the engine's two assists), so the run is "assisted".
+   `literary` the text is a book's, shown as a quote's is.
+   `noun`    one of them, in a sentence; `nouns` several. */
+
+export const KINDS = {
+  proverb: {
+    id: "proverb", name: "Proverbs", noun: "proverb", nouns: "proverbs", label: "A proverb",
+    blurb: "type an old proverb, then see where Preston files it.",
+    hides: false, assists: false, literary: true, data: "/data/proverbs.json",
+  },
+};
+
+export const PUZZLE_MODES = new Set(Object.keys(KINDS));
+export const isPuzzleMode = (m) => PUZZLE_MODES.has(m);
+export const kindOf = (m) => KINDS[m] || null;
+
+/* An id in an address: letters, digits and hyphens. */
+export const PUZZLE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/* The key a run's best is kept under: the mode, the choice made on
+   /modes/ where a mode has one, and the run's rules in one word
+   (engine/test-rules.js, ruleWord), as a test's setup keeps them. */
+export function bestKey(kind, choice, rule) {
+  return [kind, choice || "", rule || "standard"].filter(Boolean).join(":");
+}
+
+/* One of a list at random, not the one just typed when there is another. */
+export function pickOne(list, lastId, rand = Math.random) {
+  if (!Array.isArray(list) || !list.length) return null;
+  const pool = list.length > 1 && lastId ? list.filter((x) => x && x.id !== lastId) : list;
+  return pool[Math.floor(rand() * pool.length)] || null;
+}
+
+/* A proverb as it is typed, and what the card says after it. */
+export function proverbRound(item, source) {
+  if (!item || typeof item.text !== "string") return null;
+  const who = source && source.by ? source.by.split(" ").pop() : "The book";
+  const g = item.gloss && item.gloss.word && item.gloss.means ? item.gloss : null;
+  return {
+    id: item.id,
+    text: item.text,
+    /* Preston gives no meanings: the word he files it under, and the
+       old words he explains, are all the book says about it. */
+    reveal: [
+      item.subject ? `${who} files it under ${item.subject.toLowerCase()}.` : "",
+      g ? `${who} explains one old word in it: ${g.word}, meaning ${g.means}.` : "",
+    ].filter(Boolean),
+    source,
+  };
+}

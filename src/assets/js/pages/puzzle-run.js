@@ -1,0 +1,256 @@
+/* The modes on /modes/ (release 115 on; puzzles/kinds.js), on the
+   practice page: /practice/?mode=proverb and the rest. pages/
+   practice-boot.js calls this file for the run's text, as a run starts,
+   after each key, and at the end, as it calls the dictation's.
+
+   TEXT    A mode's text is one round (puzzles/kinds.js): a proverb, a
+           riddle's answer, a few numbers written out. ?pz=<id> opens one
+           by its id; otherwise one is drawn, never the one just typed.
+   PROMPT  A mode that hides its text shows a prompt over it (the riddle,
+           the numbers in digits), in a box the input is described by,
+           so a screen reader reads it. The text stays hidden as a
+           dictation's does (practice.css, html[data-puzzle-hide]): a
+           right letter shows as it is typed, a wrong one as a mark with
+           no letter, and no key hint shows the next key.
+   SHOW    Ctrl+Enter (or the button) shows the word the cursor is in.
+           The card counts the words shown, and a run with one shown
+           sets no best.
+   BEST    profile.puzzleBests, by kinds.js bestKey: the fastest run of
+           a mode typed to its end with nothing shown, under the same
+           rules. The card says when a run sets one.
+   CARD    What the mode reveals (a riddle in full, the word a proverb is
+           filed under), and where the text is from. */
+
+import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound } from "../puzzles/kinds.js";
+import { getActive, updateActive } from "../profiles.js";
+
+const files = new Map();
+function load(url) {
+  if (!files.has(url)) {
+    const p = fetch(url, { cache: "default" }).then((r) => {
+      if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+      return r.json();
+    });
+    p.catch(() => files.delete(url));
+    files.set(url, p);
+  }
+  return files.get(url);
+}
+
+/* Each mode's round: { id, text, reveal: [lines], source, items?,
+   choice? }. `pinned` is the id the address names, or "". */
+const ROUNDS = {
+  async proverb({ pinned, last }) {
+    const all = await load(KINDS.proverb.data);
+    const list = (all && all.proverbs) || [];
+    const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
+    return proverbRound(item, all && all.source);
+  },
+};
+
+/* The words of a text, as [start, end) spans. */
+export function wordSpans(text) {
+  const t = Array.from(String(text || ""));
+  const out = [];
+  let s = -1;
+  for (let i = 0; i <= t.length; i++) {
+    const gap = i === t.length || /\s/.test(t[i]);
+    if (!gap && s < 0) s = i;
+    if (gap && s >= 0) { out.push([s, i]); s = -1; }
+  }
+  return out;
+}
+
+/* The prompt item the cursor is in: its index, or the last past the end. */
+export function itemAt(items, cursor) {
+  if (!Array.isArray(items) || !items.length) return -1;
+  for (let i = 0; i < items.length; i++) if (cursor < items[i].end) return i;
+  return items.length - 1;
+}
+
+export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) {
+  const root = document.documentElement;
+  const el = (id) => document.getElementById(id);
+  let engine = null, round = null, kind = null, ended = false;
+  let shown = new Set(), told = [], current = -1;
+  const lastIds = {};
+
+  const on = () => isPuzzleMode(state.mode) && !!round && !(blocked && blocked());
+  /* While the text is hidden, a screen reader is kept out of it too. */
+  const hideText = (yes) => { const t = el("tt-text"); if (!t) return; if (yes) t.setAttribute("aria-hidden", "true"); else t.removeAttribute("aria-hidden"); };
+  const status = (t) => { const s = el("tt-puzzle-status"); if (s) s.textContent = t; };
+
+  function paintMarks() {
+    if (!engine || !engine.renderer || !engine.renderer.chars) return;
+    const chars = engine.renderer.chars;
+    for (const [s, e] of told) for (let i = s; i < e; i++) { const c = chars[i]; if (c && c.el) c.el.classList.add("tt-char--told"); }
+  }
+  function drawPrompt() {
+    const box = el("tt-puzzle");
+    if (!box) return;
+    const items = round && round.items;
+    const hides = !!(kind && kind.hides);
+    box.hidden = !hides;
+    if (!hides) return;
+    const pr = el("tt-puzzle-prompt");
+    if (pr) {
+      pr.innerHTML = round.promptHtml || (items || []).map((it, i) => `<span class="tt-puzzle__item" data-i="${i}"${it.said ? ` aria-label="${esc(it.said)}"` : ""}>${esc(it.shown)}</span>`).join(" ");
+    }
+    const lab = el("tt-puzzle-label");
+    if (lab) lab.textContent = round.promptLabel || kind.promptLabel || "";
+  }
+  function markItem() {
+    const items = round && round.items;
+    if (!items || !items.length || !engine) return;
+    const i = ended ? -1 : itemAt(items, Number(engine.cursor) || 0);
+    if (i === current) return;
+    current = i;
+    const pr = el("tt-puzzle-prompt");
+    if (!pr) return;
+    pr.querySelectorAll(".tt-puzzle__item").forEach((n) => {
+      const here = Number(n.dataset.i) === i;
+      n.classList.toggle("is-current", here);
+      if (here) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current");
+    });
+    if (i > 0 && items.length > 1) status(`Next: ${items[i].said || items[i].shown}`);
+  }
+
+  const api = {
+    owns: (mode) => isPuzzleMode(mode),
+    get active() { return on(); },
+    get kind() { return kind; },
+    get round() { return round; },
+    /* The text is hidden now: the page turns its key hints off. */
+    get hiding() { return on() && !!kind.hides && !ended; },
+    /* Capitals do not count and punctuation is passed over. */
+    get assists() { return on() && !!kind.assists; },
+    get label() { return (kindOf(state.mode) || {}).label || "Practice"; },
+    /* The run's text: one round of the mode, or null when it could not
+       be had (onMissing says why). */
+    async text() {
+      kind = kindOf(state.mode);
+      round = null;
+      if (!kind) return null;
+      const want = params.get("pz");
+      const pinned = want && PUZZLE_ID.test(want) && want.length <= 90 ? want : "";
+      try { round = await ROUNDS[kind.id]({ pinned, last: lastIds[kind.id], params, state }); } catch { round = null; }
+      if (!round || !round.text) {
+        round = null;
+        if (onMissing) onMissing(`The ${kind.nouns} did not load. Check your connection and reload the page.`);
+        return null;
+      }
+      lastIds[kind.id] = round.id;
+      return round.text;
+    },
+    /* The address of another round of this mode, as the card's Next
+       needs when this one was opened by its id. */
+    freshUrl() {
+      const q = new URLSearchParams();
+      q.set("mode", state.mode);
+      for (const k of (kind && kind.keep) || []) if (params.get(k)) q.set(k, params.get(k));
+      return `/practice/?${q}`;
+    },
+    get pinned() { return !!(round && params.get("pz") === round.id); },
+    start(eng) {
+      engine = eng;
+      ended = false; shown = new Set(); told = []; current = -1;
+      if (!on()) {
+        root.removeAttribute("data-puzzle");
+        root.removeAttribute("data-puzzle-hide");
+        const box = el("tt-puzzle");
+        if (box) box.hidden = true;
+        hideText(false);
+        return;
+      }
+      root.setAttribute("data-puzzle", kind.id);
+      if (kind.hides) root.setAttribute("data-puzzle-hide", ""); else root.removeAttribute("data-puzzle-hide");
+      hideText(kind.hides);
+      drawPrompt();
+      status(kind.hides ? (kind.startLine || "") : "");
+      for (const id of ["tt-puzzle-show"]) { const b = el(id); if (b) b.disabled = !kind.hides; }
+      markItem();
+    },
+    step() {
+      if (!on() || ended) return;
+      paintMarks();
+      markItem();
+    },
+    show() {
+      if (!api.hiding || !engine) return;
+      const cur = Number(engine.cursor) || 0;
+      const w = wordSpans(engine.targetArr.join("")).find(([, e]) => cur < e);
+      if (!w) return;
+      shown.add(w[0]);
+      told.push(w);
+      paintMarks();
+      status("The word is shown. The card will count it.");
+    },
+    key(e) {
+      if (!api.hiding || e.repeat) return false;
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) { api.show(); return true; }
+      return false;
+    },
+    /* The run's end: the text shows, and the best is kept. */
+    finish(result) {
+      if (!on() || !engine) return null;
+      ended = true;
+      root.removeAttribute("data-puzzle-hide");
+      hideText(false);
+      status("");
+      const b = el("tt-puzzle-show");
+      if (b) b.disabled = true;
+      markItem();
+      if (!result) return null;
+      const len = engine.targetArr.length;
+      const done = (Number(engine.cursor) || 0) >= len;
+      const counts = done && !shown.size && !result.suspect;
+      const key = bestKey(kind.id, round.choice, state._runRule);
+      let best = null, prevBest = null;
+      if (counts) {
+        updateActive((p) => {
+          p.puzzleBests = p.puzzleBests && typeof p.puzzleBests === "object" ? p.puzzleBests : {};
+          prevBest = p.puzzleBests[key] || null;
+          if (!prevBest || result.wpm > (Number(prevBest.wpm) || 0)) {
+            best = { wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
+            p.puzzleBests[key] = best;
+          }
+          return p;
+        });
+      } else {
+        const p = getActive() || {};
+        prevBest = (p.puzzleBests || {})[key] || null;
+      }
+      result.puzzle = kind.id;
+      return { kind: kind.id, round, done, shown: shown.size, counts, best, prevBest, wpm: result.wpm };
+    },
+    cardHtml(o) {
+      if (!o) return "";
+      const k = KINDS[o.kind];
+      const r = o.round;
+      const lines = [];
+      if (r.revealHtml) lines.push(r.revealHtml);
+      for (const t of r.reveal || []) lines.push(esc(t));
+      if (o.shown) lines.push(esc(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you, so this run sets no best.`));
+      if (o.best) lines.push(esc(o.prevBest ? `A new best for ${k.nouns}: ${speed(o.best.wpm)}, past ${speed(o.prevBest.wpm)}.` : `Your first best for ${k.nouns}: ${speed(o.best.wpm)}.`));
+      else if (o.counts && o.prevBest) lines.push(esc(`Your best for ${k.nouns}: ${speed(o.prevBest.wpm)}.`));
+      else if (!o.done) lines.push(esc(`Type the ${k.noun} to its end to set a best.`));
+      const src = r.source;
+      const credit = src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${src.printed ? ` (${esc(src.printed)})` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : "";
+      return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="${esc(o.kind)}">
+      <h3 class="results__letters-title" id="tt-puzzle-title">${esc(r.title || k.label)}</h3>
+      ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}
+      ${credit ? `<p class="results__note results__puzzle-credit" id="tt-puzzle-credit">${credit}</p>` : ""}
+    </section>`;
+    },
+  };
+
+  const showBtn = el("tt-puzzle-show");
+  if (showBtn) {
+    showBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+    showBtn.addEventListener("click", () => api.show());
+  }
+  window.addEventListener("keydown", (e) => {
+    if (api.key(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  return api;
+}

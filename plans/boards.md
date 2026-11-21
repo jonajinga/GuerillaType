@@ -1619,3 +1619,9 @@ Where the board left it open, built without asking:
 - **An older account service.** GET /groups/:id/boss answers 404: the page says "Shared bosses are not ready yet. Try again later." and shows nothing else, and Groups shows no Boss row, since the older GET /groups sends no `boss`.
 - **Migration 0041** (0032 to 0040 are releases 61 to 68 and 55, on their own branches).
 - **Calm.** The page's signed-in part and Groups' rows show only signed in, out of the calm gate's reach; /group-boss/ gets its ceilings from its first measure. With accounts on, the privacy page (a paragraph and a sentence in How long), the guide (a paragraph) and 69's entry on What's new may rise by exactly what their new content measures.
+
+## More modes (task/modes1, releases 115 to 119)
+
+New typing modes on a page of their own, /modes/ (pages/puzzle-run.js, puzzles/kinds.js), one release each: Proverbs (115), Riddles (116), Numbers and dates (117), Morse code (118) and Fill in the blank (119).
+
+- **Calm, release 115.** /modes/ gets its ceilings from its first measure. /guide/ is raised by exactly what its More modes section and the Proverbs paragraph measure, accounts off: words of interface 114 to 116 at 1440, screens tall 111.2 to 112.3 at 390 and 87.7 to 88.6 at 1440. /changelog/ was already over its ceiling before this branch (entries 108 and 110 came after release 113 set it), so it is left for the merge.

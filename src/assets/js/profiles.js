@@ -333,6 +333,9 @@ export function newProfile(name = "Default") {
     /* Endurance bests by length: { "t:1800": { wpm, acc, at } }
        (pages/endurance-run.js). */
     enduranceBests: {},
+    /* The bests of the modes on /modes/ (release 115): { "proverb:standard":
+       { wpm, acc, at } } (pages/puzzle-run.js). */
+    puzzleBests: {},
     lessonResults: [],
     sessionsByLesson: {},
     bookProgress: {},
