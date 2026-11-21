@@ -1,6 +1,6 @@
 ## Accounts, leaderboards and public profiles
 
-**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. You → Account signs you in and out. An account is for people 13 or older: the first time you sign in on a browser, it asks whether you are, and keeps only your answer, never your birth date.
+**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. Sign in, at the top of the page while you are signed out, or You → Account signs you in, and brings you back to the page you were on; You → Account signs you out. Once a week at most, after a good run, a short card says what an account adds; Not now puts it away for good. An account is for people 13 or older: the first time you sign in on a browser, it asks whether you are, and keeps only your answer, never your birth date.
 
 Once signed in you can add a passkey there, under Passkeys, and after that sign in with your fingerprint, face or screen lock, in any browser that supports passkeys. An account holds up to 10. If you lose the device, sign in with the emailed link, Google or GitHub, and remove its passkey.
 

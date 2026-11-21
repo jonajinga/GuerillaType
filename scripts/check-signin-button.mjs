@@ -2,9 +2,11 @@
    requests of 12 and 13 November 2026; plans/quiet.md, N7).
 
    Accounts ON:
-     A. No width has a sign-in button in the header: from 768 px the You
-        button is the account button, and on a phone Sign in is the first
-        row of the You page (plans/quiet.md, N7).
+     A. Signed out, every width has a labeled Sign in in the header,
+        carrying the page it was pressed on (release 106; the owner's
+        word of 21 November 2026 replaced N7's rule), except a phone's
+        test page, where the test's controls take the room; the You page
+        still opens with its Sign in row.
      B. Signed in (a stored session, as the head reads it), the same
         button shows the handle's first letter in place of its icon
         (release 41b; plans/boards.md, 41b.1), and the button does not
@@ -56,11 +58,13 @@ if (!ON) {
       return { signin: s.width, x: Math.round(r.x), w: Math.round(r.width), plain: shown(you.querySelector(".header-signin__in svg")), check: shown(you.querySelector(".header-signin__on svg")), letter: shown(disc) ? disc.textContent : "" };
     });
     const a = await look();
-    chk(a.signin === 0 && a.plain && !a.check && !a.letter, `${w} px: no sign-in button; You shows its plain icon while signed out`, JSON.stringify(a));
+    const link = await p.evaluate(() => { const e = document.getElementById("header-signin"); return e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height) } : null; });
+    chk(a.signin > 0 && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && a.plain && !a.check && !a.letter,
+      `${w} px: signed out, a labeled Sign in, 44 px tall, that carries the page it was pressed on (release 106); You shows its plain icon`, JSON.stringify({ ...a, link }));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
     const b = await look();
-    chk(!b.plain && !b.check && b.letter === "B" && b.x === a.x && b.w === a.w, `${w} px: signed in, You shows the handle's first letter and does not move`, JSON.stringify(b));
+    chk(b.signin === 0 && !b.plain && !b.check && b.letter === "B" && b.w === a.w, `${w} px: signed in, Sign in is gone and You shows the handle's first letter`, JSON.stringify(b));
     await ctx.close();
   }
   /* A phone's header has no sign-in button since the quiet redesign
@@ -73,8 +77,11 @@ if (!ON) {
     const errs = [];
     p.on("pageerror", (e) => errs.push(String(e)));
     await p.goto(B + "/", { waitUntil: "load" });
-    const inHeader = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && e.getBoundingClientRect().width > 0; });
-    chk(!inHeader, `${w} px: no sign-in button in the header`);
+    const inHeader = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height) } : null; });
+    chk(!!inHeader && inHeader.w > 0 && inHeader.right <= inHeader.vw && inHeader.h >= 44, `${w} px: signed out, Sign in is in the header and fits (the owner, 21 November 2026, replacing N7's rule)`, JSON.stringify(inHeader));
+    await p.goto(B + "/practice/", { waitUntil: "load" });
+    const onTest = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && e.getBoundingClientRect().width > 0; });
+    chk(!onTest, `${w} px: on the test's page it gives way to the test's controls, as Search does`);
     await p.goto(B + "/menu/you/", { waitUntil: "load" });
     const youRows = () => p.evaluate(() => {
       const vis = (e) => !!e && e.getBoundingClientRect().width > 0;

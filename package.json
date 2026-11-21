@@ -211,6 +211,7 @@
     "search": "node scripts/check-search.mjs",
     "accuracy": "node scripts/check-accuracy.mjs",
     "signin-button": "node scripts/check-signin-button.mjs",
+    "account-invite": "node scripts/check-account-invite.mjs",
     "typed-confirm": "node scripts/check-typed-confirm.mjs",
     "voice": "node scripts/check-voice.mjs",
     "library-extras": "node scripts/check-library-extras.mjs",
