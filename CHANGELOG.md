@@ -38,7 +38,7 @@ The owner's own page, so What's new says nothing of it (`NO_ENTRY` in `scripts/c
 - Gate: `desk` I and N.
 ## Release 108: a line for news (2026-11-21)
 
-- An announcement line above the header, one at a time, from its start day to its end day in the visitor's time, from a schedule kept with the site (src/_data/announcements.js, 47 lines from November 30, 2026 to November 28, 2027). Close keeps it closed on that device (tt:announce-seen); nothing leaves the browser.
+- An announcement line above the header, one at a time, from its start day to its end day in the visitor's time, from a schedule kept with the site (src/_data/newsLines.js, 47 lines from November 30, 2026 to November 28, 2027). Close keeps it closed on that device (tt:announce-seen); nothing leaves the browser.
 - Kept with the site, not on the account service, because a signed-out browser never asks the service anything. A page carries only the lines of the next 120 days, drawn before the first paint, so nothing moves.
 - A gate's browser sees no line unless it asks (window.__ttAnnounce), so every other gate measures the same page every day. Gate: check-announcements (both builds).
 ## Release 107: More fairy tales, and all of Shakespeare's sonnets (2026-11-21)

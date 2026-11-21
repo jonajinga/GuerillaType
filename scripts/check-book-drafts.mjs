@@ -150,7 +150,7 @@ if (!existsSync(join(SITE, "library"))) {
   /* The counts shown are the books on the site. */
   const text = (p) => readFileSync(join(SITE, p), "utf8").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
   // "1,560 books": the count is written with a thousands comma.
-  const libCount = ((text("library/index.html").match(/([\d,]+) (?:public-domain )?books/) || [])[1] || "").replace(/,/g, "");
+  const libCount = ((text("library/index.html").match(/(\d[\d,]*) (?:public-domain )?books/) || [])[1] || "").replace(/,/g, "");
   chk(Number(libCount) === LIVE.length, "/library/ says how many books it lists", `${libCount} vs ${LIVE.length}`);
   /* A hundred books to a page: /library/, then /library/page/2/ and on. */
   const listPages = ["library/index.html", ...(existsSync(join(SITE, "library/page")) ? readdirSync(join(SITE, "library/page")).map((n) => `library/page/${n}/index.html`) : [])];

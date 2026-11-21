@@ -81,7 +81,7 @@ for (const [from, to] of [
   chk(new RegExp(`^${esc(from)}\\s+${esc(to)}\\s+301$`, "m").test(redirects)
     && new RegExp(`^${esc(from.replace(/\/$/, ""))}\\s+${esc(to)}\\s+301$`, "m").test(redirects), `${from} redirects to ${to}, with and without its slash`);
 }
-for (const f of ["src/_data/support.js", "src/_data/supporters.js", "src/_data/announcements.js", "src/support.njk", "src/supporters.njk", "src/inbox.njk", "src/about.md", "src/faq.md"]) {
+for (const f of ["src/_data/support.js", "src/_data/supporters.js", "src/_data/newsLines.js", "src/support.njk", "src/supporters.njk", "src/inbox.njk", "src/about.md", "src/faq.md"]) {
   chk(!existsSync(join(ROOT, f)), `${f} is gone`);
 }
 const guide = page("/guide/") || "";

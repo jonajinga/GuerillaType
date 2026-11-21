@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* check-announcements: the announcement line (release 108).
 
-     N. Node only. src/_data/announcements.js: every id is unique and
+     N. Node only. src/_data/newsLines.js: every id is unique and
         never reused; each line has a start and an end day, start before
         end; no two lines of one build overlap (a line for accounts
         counts in that build only); the words follow the site's voice
@@ -16,7 +16,7 @@
 
    Usage: node scripts/check-announcements.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-announcements.mjs */
-import LIST from "../src/_data/announcements.js";
+import LIST from "../src/_data/newsLines.js";
 import site from "../src/_data/site.js";
 import { chromium } from "./lib/gate-browser.mjs";
 

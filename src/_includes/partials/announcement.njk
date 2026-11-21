@@ -1,4 +1,4 @@
-{#- The announcement (release 108; src/_data/announcements.js): one short
+{#- The announcement (release 108; src/_data/newsLines.js): one short
     line at the top of the page, above the header, while its days last in
     the visitor's own time. Close puts it away on this device
     (tt:announce-seen, the ids closed). Drawn before the first paint, from
@@ -7,7 +7,7 @@
     A browser driven by a gate (navigator.webdriver) sees none unless the
     gate asks for it (window.__ttAnnounce), so every other gate measures
     the same page on every day of the year. -#}
-{%- set lines = announcements | announceWindow(site.accounts.enabled) -%}
+{%- set lines = newsLines | announceWindow(site.accounts.enabled) -%}
 {%- if lines.length %}
 <div class="announce" id="announce" role="region" aria-label="Announcement" hidden>
   <p class="announce__text"><span data-announce-text></span> <a class="announce__link" data-announce-link hidden></a></p>
