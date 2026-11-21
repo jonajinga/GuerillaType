@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 107: More fairy tales, and all of Shakespeare's sonnets (2026-11-21)
+
+- 44 more Grimm tales from Standard Ebooks' Household Tales (Margaret Hunt's translation) and 24 more Andersen tales from the Stickney edition (Project Gutenberg 32571 and 32572), added to `scripts/lib/short-stories.json` and imported by `scripts/import-short-stories.mjs` like the rest: 665 stories in all. Grimm's "The Golden Key" is left out, since George MacDonald's story of that name has the slug.
+- `getPg` falls back to Project Gutenberg's mirror, gutenberg.pglaf.org, when www.gutenberg.org turns the request away; `pgExcerpt` still checks the heading lines.
+- `openingCase` also lowers a run of up to four capitalized opening words before a lower-case one ("IN A VILLAGE there") and one word before a capital ("THE Flea"); six existing stories change their first word or words (a-friend-of-napoleon, a-house-in-the-country, hunted-down, shoes, the-ghost-in-master-bs-room, the-prince-has-the-mumps).
+- Shakespeare's sonnets: the 149 the corpus lacked, from Standard Ebooks' Poetry by William Shakespeare (`text/sonnets.xhtml`), through the new `scripts/import-poems.mjs` and its list `scripts/lib/se-poems.json`; 18, 29, 73, 116 and 130 stay as they were. `npm run poetry` holds each to the edition when it is in `.cache/`.
+- Lear's limericks and songs were not added as poems: all of them are already on the site as rhymes (`scripts/lib/rhymes.json`). Muir's My First Summer in the Sierra is already a library book, and Standard Ebooks has no other Muir.
+- The guide, the license page and THIRD-PARTY-NOTICES.md now say the Library of Short Stories was the reading list for most of the stories, not all.
+- release-102's What's new entry: "labelled" to "labeled", which `npm run voice` flagged.
 ## Release 106: signing in, made plain (2026-11-21)
 
 - Signed out, the header has a labeled Sign in at every width, carrying the page it was pressed on (the owner replaced N7's rule on 21 November 2026). On a phone's test page it gives way to the test's controls, as Search does.

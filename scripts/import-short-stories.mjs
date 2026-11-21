@@ -5,7 +5,10 @@
    whole from a public-domain edition, "Standard Ebooks first where it
    has the story, otherwise the named Project Gutenberg edition". The
    Library of Short Stories (libraryofshortstories.com) was the reading
-   list the stories were chosen from; no text was taken from it.
+   list the stories were chosen from; no text was taken from it. The
+   Grimm and Andersen tales added on 21 November 2026 were chosen from
+   the two editions themselves (Household Tales, Standard Ebooks; the
+   Stickney Fairy Tales, Project Gutenberg 32571 and 32572).
 
    scripts/lib/short-stories.json lists every story: its title and
    author, the year and place it first appeared, and its source:
@@ -118,9 +121,21 @@ async function getPg(n) {
   const file = path.join(PG_CACHE, `pg${n}.txt`);
   if (fs.existsSync(file) && fs.statSync(file).size > 0) return fs.readFileSync(file, "utf8");
   fs.mkdirSync(PG_CACHE, { recursive: true });
-  const res = await fetch(`https://www.gutenberg.org/cache/epub/${n}/pg${n}.txt`, { headers: { "User-Agent": "GuerillaType-import/1.0" } });
-  if (!res.ok) throw new Error(`ebook ${n}: HTTP ${res.status}`);
-  const text = await res.text();
+  /* Project Gutenberg's own mirror holds the same file when the main
+     site turns automated requests away; pgExcerpt checks the heading
+     lines, so a file that differs stops the import. */
+  const urls = [
+    `https://www.gutenberg.org/cache/epub/${n}/pg${n}.txt`,
+    `https://gutenberg.pglaf.org/${String(n).slice(0, -1).split("").join("/")}/${n}/${n}-0.txt`,
+  ];
+  let text = null, why = "";
+  for (const u of urls) {
+    const res = await fetch(u, { headers: { "User-Agent": "GuerillaType-import/1.0" } }).catch((e) => ({ ok: false, status: e.message }));
+    if (res.ok) { text = await res.text(); break; }
+    why += ` ${new URL(u).host}: HTTP ${res.status};`;
+    await sleep(PAUSE_MS);
+  }
+  if (text == null) throw new Error(`ebook ${n}:${why}`);
   fs.writeFileSync(file, text);
   await sleep(PAUSE_MS);
   return text;
@@ -177,8 +192,19 @@ export function cutParagraph(p) {
 }
 
 /* "IT was said" -> "It was said": the opening word a printer set in
-   capitals, when a lower-case word follows it. "I" and "A" stay. */
-const openingCase = (p) => p.replace(/^(["']?)([A-Z]{2,})(?=[ ,;:.!?'-]+[a-z])/, (m, q, w) => q + w.charAt(0) + w.slice(1).toLowerCase());
+   capitals, when a lower-case word follows it. "I" and "A" stay.
+   Two more of the printer's habits (21 November 2026, the Andersen
+   tales): a run of up to four capitalized words before a lower-case
+   one ("IN A VILLAGE there" -> "In a village there", "“MY POOR
+   flowers"), and one word before a name or a capital ("THE Flea" ->
+   "The Flea"). A run that ends in a mark ("LITTLE TUK! An odd name")
+   may be a name, so it stays as printed. */
+const openingCase = (p) => p
+  .replace(/^(["'“‘]?)([A-Z]{2,})(?=[ ,;:.!?'-]+[a-z])/, (m, q, w) => q + w.charAt(0) + w.slice(1).toLowerCase())
+  .replace(/^(["'“‘]?)((?:[A-Z]+ ){1,3}[A-Z]+)(?= [a-z])/, (m, q, run) => /[A-Z]{2}/.test(run)
+    ? q + run.split(" ").map((w, i) => (w === "I" ? w : i ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase())).join(" ")
+    : m)
+  .replace(/^(["'“‘]?)([A-Z]{2,})(?= (?:[A-Z][a-z]|I\b))/, (m, q, w) => q + w.charAt(0) + w.slice(1).toLowerCase());
 
 const ROMAN = /^(?:[IVXL]+)\.?$/;
 const TO_ROMAN = (n) => [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((acc, [v, r]) => { while (n >= v) { acc += r; n -= v; } return acc; }, "");
