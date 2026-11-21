@@ -125,6 +125,31 @@
 .desk-merge-form{display:grid;gap:var(--space-4)}
 .desk-merge-form .btn{justify-self:start;min-height:var(--tap-target)}
 
+/* Stats (release 109): the four figures, new accounts a day as bars
+   in ink on paper (as the stats page's bar charts), the totals as a
+   list of figures, and the newest handles. It takes the place of the
+   list and the open item. */
+.desk-page[data-place=stats] .desk-list-pane,
+.desk-page[data-place=stats] .desk-item-pane{display:none}
+.desk-stats{display:grid;gap:var(--space-4);min-width:0;align-content:start}
+.desk-stats .desk-pane-title{margin-bottom:0}
+.desk-stats .desk-line{margin:0}
+.desk-note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-note:empty{display:none}
+.desk-bars{display:block;width:100%;height:auto}
+.desk-bars__grid{stroke:var(--sep);stroke-width:1}
+.desk-bars__tick{fill:var(--fg-2);font-family:var(--font-sans);font-size:12px;font-variant-numeric:tabular-nums}
+.desk-bars__bar{fill:var(--fg-0)}
+.desk-bars__hit{fill:transparent}
+.desk-bars g:hover .desk-bars__hit{fill:var(--bg-1)}
+.desk-totals{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:0 var(--space-4);margin:0}
+.desk-totals > div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}
+.desk-totals dt{color:var(--fg-1);min-width:0;overflow-wrap:anywhere}
+.desk-totals dd{margin:0;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.desk-person{display:grid;gap:2px;min-height:var(--tap-target);padding:var(--space-2) var(--space-2);align-content:center}
+.desk-person__handle{font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.desk-person__sub{color:var(--fg-2);font-size:var(--fs-200)}
+
 /* Under 64rem: one screen at a time. */
 @media (max-width:63.99rem){
   .desk-page[data-screen=list] .desk-item-pane{display:none}
@@ -155,5 +180,6 @@
   .desk-list-pane{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));max-height:calc(100vh - var(--header-h, 58px) - var(--space-5));overflow-y:auto;overscroll-behavior:contain;padding:0 var(--space-3);border-left:1px solid var(--rule-soft);border-right:1px solid var(--rule-soft);scrollbar-width:thin}
   .desk-item-pane{padding:var(--space-3) 0 0 var(--space-5)}
   .desk-back{display:none}
+  .desk-stats{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft)}
   .desk-post-form{grid-template-columns:minmax(0,1fr)}
 }

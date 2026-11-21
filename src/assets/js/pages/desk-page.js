@@ -20,6 +20,9 @@
      #publish=<id>     a post from that message, in my words or the
                        sender's when they ticked the box;
      #new              Write a post, with the board's card as it is typed;
+     #stats            Stats (release 109): the accounts in counts, new
+                       accounts a day as bars, the totals, and the 50
+                       newest handles, from GET /desk/insights;
      #post=<n>         a post's page in sections, with its four figures,
                        one Save at the foot, and the ⋯ sheet (Archive,
                        Merge, Take it down).
@@ -32,6 +35,7 @@ import { TOPICS, DESK_STATUS, shownFields } from "../messages/fields.js";
 import { entryBox, fieldsBox } from "../messages/view.js";
 import { BOARDS, STATUSES, BOARD_OF_TOPIC, MAX_LABELS, SIZES, COUNT_FLOOR, senderWords, estimateFor, estimateLine } from "../board/fields.js";
 import { confirmModal } from "../util/modal.js";
+import { niceScale } from "../stats/line-chart.js";
 
 const root = document.querySelector("[data-desk]");
 if (root) mount();
@@ -47,7 +51,7 @@ function mount() {
   };
 
   const out = $("desk-out"), other = $("desk-other"), cols = $("desk-cols");
-  const listView = $("desk-list-view"), boardView = $("desk-board-view");
+  const listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view");
   const threadView = $("desk-thread"), postView = $("desk-post-view"), empty = $("desk-empty");
   const itemHead = $("desk-item-head"), itemTitle = $("desk-item-title"), back = $("desk-back"), moreOpen = $("desk-more-open");
   const list = $("desk-list"), showing = $("desk-showing"), boardList = $("desk-board-list");
@@ -64,16 +68,17 @@ function mount() {
     out.hidden = which !== out;
     other.hidden = which !== other;
     cols.hidden = which !== cols;
-    if (which !== cols) listView.hidden = boardView.hidden = true;
+    if (which !== cols) listView.hidden = boardView.hidden = statsView.hidden = true;
   };
-  /* The place (Messages, Board or Write a post), and which screen a
-     phone shows. */
+  /* The place (Messages, Board, Write a post or Stats), and which
+     screen a phone shows. */
   function frame(place, screen) {
     gate(cols);
     root.dataset.place = place;
     root.dataset.screen = screen;
     listView.hidden = place !== "messages";
-    boardView.hidden = place === "messages";
+    boardView.hidden = place !== "board";
+    statsView.hidden = place !== "stats";
     for (const a of root.querySelectorAll(".desk-place")) {
       if (a.dataset.place === place) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
@@ -890,6 +895,125 @@ function mount() {
     } catch (err) { say(err.message); }
   });
 
+  /* ---- stats (release 109) ---- */
+
+  const num = (v) => Number(v).toLocaleString("en-US");
+  const dayText = (d, opts) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+  /* Each total the service sends, in the order shown. One it leaves out
+     is not shown. */
+  const TOTALS = [
+    ["runs", "Ranked runs, this week and the four before"],
+    ["duels", "Duels, last 30 days"],
+    ["openDuels", "Open duels, last 30 days"],
+    ["groups", "Groups"],
+    ["invitesUsed", "Friends who used an invite code, on the codes held now"],
+    ["pushDevices", "Devices with notifications on"],
+    ["boardVotes", "Votes on board posts"],
+  ];
+  const SWITCHES = [
+    ["race", "Race notices"], ["duels", "Duels"], ["runs", "Runs from friends"], ["reactions", "Reactions"],
+    ["suggestions", "Suggestions from friends"], ["posts", "Posts you follow"], ["boards", "Starred boards reset"],
+  ];
+
+  /* New accounts a day: one bar a day, drawn at the chart's width as the
+     stats page's bar charts are, ink on paper, each bar named by its
+     <title> for a pointer and by the line under it for a screen reader. */
+  function joinedChart(svg, days) {
+    const W = Math.round(Math.max(260, Math.min(1000, svg.clientWidth || svg.parentElement.clientWidth || 640)));
+    const H = 160, L = 34, R = 4, T = 8, B = 24;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const { lo, hi, ticks } = niceScale(0, Math.max(1, ...days.map((d) => d.n)), true);
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const f = (n) => n.toFixed(1);
+    const step = (W - L - R) / days.length;
+    const bw = Math.max(2, step - 2);
+    const NS = "http://www.w3.org/2000/svg";
+    const make = (tag, attrs, text) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text != null) e.textContent = text;
+      return e;
+    };
+    svg.textContent = "";
+    for (const t of ticks.filter((t) => Number.isInteger(t))) {
+      svg.append(make("line", { class: "desk-bars__grid", x1: L, x2: W - R, y1: f(y(t)), y2: f(y(t)) }));
+      svg.append(make("text", { class: "desk-bars__tick", x: L - 8, y: f(y(t) + 4), "text-anchor": "end" }, String(t)));
+    }
+    days.forEach((d, i) => {
+      const x = L + i * step + (step - bw) / 2;
+      const g = make("g", {});
+      /* A hit area the height of the plot, so a day of none can be hovered. */
+      g.append(make("rect", { class: "desk-bars__hit", x: f(L + i * step), y: T, width: f(step), height: H - T - B }));
+      if (d.n > 0) g.append(make("rect", { class: "desk-bars__bar", x: f(x), y: f(y(d.n)), width: f(bw), height: f(Math.max(0, y(lo) - y(d.n))), rx: 1.5 }));
+      g.append(make("title", {}, `${dayText(d.day, { month: "long", day: "numeric" })}: ${num(d.n)} new`));
+      svg.append(g);
+      if (i % 7 === (days.length - 1) % 7) {
+        const last = i === days.length - 1;
+        svg.append(make("text", { class: "desk-bars__tick", x: f(last ? W - R : L + i * step + step / 2), y: H - 6, "text-anchor": last ? "end" : "middle" }, dayText(d.day, { month: "short", day: "numeric" })));
+      }
+    });
+  }
+
+  function drawStats(r) {
+    $("desk-stats-at").textContent = `As of ${new Date(r.at).toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}.`;
+    $("desk-ins-accounts").textContent = num(r.accounts);
+    $("desk-ins-day").textContent = num(r.active.day);
+    $("desk-ins-week").textContent = num(r.active.week);
+    $("desk-ins-month").textContent = num(r.active.month);
+
+    const days = r.joined || [];
+    const sum = days.reduce((s, d) => s + d.n, 0);
+    const most = days.reduce((m, d) => (d.n > m.n ? d : m), { n: 0 });
+    $("desk-joined-sum").textContent = `${num(sum)} new in the last 30 days${most.n ? `, the most ${num(most.n)} on ${dayText(most.day, { month: "long", day: "numeric" })}` : ""}.`;
+    joinedChart($("desk-joined-chart"), days);
+
+    const dl = $("desk-totals");
+    dl.textContent = "";
+    const put = (label, v) => {
+      const d = el("div");
+      d.append(el("dt", null, label), el("dd", null, num(v)));
+      dl.append(d);
+    };
+    const t = r.totals || {};
+    for (const [k, label] of TOTALS) if (Number.isFinite(t[k])) put(label, t[k]);
+    if (t.inbox) for (const [k, label] of SWITCHES) if (Number.isFinite(t.inbox[k])) put(`Inbox switch on: ${label}`, t.inbox[k]);
+
+    const ul = $("desk-newest");
+    ul.textContent = "";
+    for (const a of r.newest || []) {
+      const li = el("li", "desk-person");
+      li.append(
+        el("span", "desk-person__handle", a.handle),
+        el("span", "desk-person__sub", `Joined ${dayText(a.joined, { month: "long", day: "numeric", year: "numeric" })}. ${a.synced ? `Last synced ${ago(a.synced) === "now" ? "just now" : `${ago(a.synced)} ago`}.` : "Never synced."}`),
+      );
+      ul.append(li);
+    }
+    if (!ul.children.length) nothing(ul, "No accounts yet.");
+  }
+
+  async function showStats() {
+    current = null;
+    editing = null;
+    say("");
+    try {
+      item(null);
+      const r = await msgs.deskInsights();
+      frame("stats", "list");
+      drawStats(r);
+    } catch (e) {
+      /* An account service older than release 109 answers 404 to the
+         owner too: the desk's count, which it does answer, says which. */
+      if (e.status === 404) {
+        try { await msgs.deskCount(); } catch { failed(e); return; }
+        frame("stats", "list");
+        statsView.hidden = true;
+        say("The account service cannot send these stats yet. It needs its version from release 109.");
+        return;
+      }
+      failed(e);
+    }
+  }
+
   /* ---- the address ---- */
 
   /* Leaving a post with changes not saved asks first. */
@@ -908,6 +1032,7 @@ function mount() {
     const h = location.hash.slice(1);
     let m;
     if (h === "board") showBoard();
+    else if (h === "stats") showStats();
     else if (h === "new") showNew();
     else if ((m = /^publish=([A-Za-z0-9_-]{8,40})$/.exec(h))) showPublish(m[1]);
     else if ((m = /^post=([1-9]\d{0,8})$/.exec(h))) showPost(m[1]);

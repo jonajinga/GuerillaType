@@ -118,6 +118,8 @@ export const whoAmI = () => call("GET", "/auth/me");
 /* Release 77: the archive, and the count of threads new to the owner. */
 export const deskArchive = (id, on) => call(on ? "POST" : "DELETE", `/desk/messages/${encodeURIComponent(id)}/archive`, {});
 export const deskCount = () => call("GET", "/desk/count");
+/* The desk's Insights (release 109): counts, and the newest handles. */
+export const deskInsights = () => call("GET", "/desk/insights");
 
 /* ---- what is published ---- */
 

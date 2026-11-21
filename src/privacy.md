@@ -230,6 +230,8 @@ Tags come from a fixed list of words, settings presets are named by a letter or 
 
 **What sync never stores.** The text you typed in a run, apart from your own texts and word lists. The keystroke replays of runs that are not personal bests. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. A text of yours past 100,000 characters, or past the 1,000,000 your account holds, its title, and your highlights and notes on it. The words you mistype in your own texts. A profile you keep on this device only. The keyboard layout and keyboard settings of a device, and the text size and line width chosen on it, which describe the machine and its screen and stay with it.
 
+**What I see of the accounts.** On a page only I can open, I see each account's handle, the day it joined and when it last synced, and counts across all accounts, such as how many there are, how many joined each day, how many were active, and how many duels, groups and votes there were. I never see an email address there.
+
 <h3 id="public-profile">A public profile, if you turn one on</h3>
 
 A public profile is off unless you turn it on, under You → Your public page. Nothing about you is public before that. When it is on, your browser publishes a short summary of the profile that was open when you turned it on, and sends it again after a sync when it has changed. The server does not work it out from your synced profiles; it shows what your browser sent and nothing more.
