@@ -29,7 +29,7 @@
 
 import { rankedText } from "../engine/ranked.js";
 import { verifyRun } from "../engine/verify.js";
-import { encodeLog, toBase64Url } from "../share/codec.js";
+import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
 import { RANKED_ENGINE } from "../lb/boards.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
@@ -39,6 +39,7 @@ import { earnedLine } from "../social/shared-achievements.js";
 import { icon } from "../util/icons.js";
 import { roundName } from "../social/bracket.js";
 import { partsOf, timeText } from "../social/relay.js";
+import { seriesLine, roundLine } from "../social/best-of.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -78,13 +79,17 @@ const DUEL = {
     : d.mine
     ? ["You have typed this duel", d.theirs ? duelResult(d) : `Its result reaches your inbox once ${d.with || "your friend"} has typed it.`]
     : ["This duel has ended", "A duel stays open for 24 hours."]),
-  name: (d) => `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${d.with}` : ""}`,
-  sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}` : `Sent. Its result reaches your inbox once ${d.with || "your friend"} has typed it.`),
+  name: (d) => (d && d.series ? `Round ${d.series.round} of a best of three${d.with ? ` with ${d.with}` : ""}`
+    : `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${d.with}` : ""}`),
+  sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}${d.series ? ` ${seriesLine(d.series, d.with || "your friend")}` : ""}` : `Sent. Its result reaches your inbox once ${d.with || "your friend"} has typed it.`),
   /* A handicap duel the one asked has not accepted yet (release 58): it
      is accepted in the inbox, and only then typed. */
   blocked: (d) => (d.handicap && d.handicap.asked && !d.handicap.accepted
     ? ["Accept the handicap first", "This is a handicap duel. Accept it in your inbox, then type it."] : null),
-  details: (d) => handicapDetails(d),
+  details: (d) => handicapDetails(d) + seriesDetails(d),
+  /* Open duels, part two: Rematch once the duel is over, and the next
+     round of a best of three while it goes on. */
+  after: (d, box, loadApi) => duelNext(d, box, loadApi),
   /* Shared achievements (release 62): what finishing the duel earned you
      and your friend, said on the result to the one who finished it; the
      other hears in the inbox (62.1 A). */
@@ -98,6 +103,69 @@ function handicapDetails(d) {
   if (!h || !h.shares || !h.mine || !h.theirs || !d.mine || !d.theirs) return "";
   const row = (who, wpm, avg) => `<li>${htmlEscape(who)}: ${htmlEscape(speed(wpm))}, average ${htmlEscape(speed(avg))}</li>`;
   return `<details class="duel-details"><summary>Details</summary><ul class="duel-details__list">${row("You", d.mine.wpm, h.mine.avg)}${row(d.with || "Your friend", d.theirs.wpm, h.theirs.avg)}</ul></details>`;
+}
+
+/* A best of three (open duels, part two; social/best-of.js): the score,
+   then each round, with the other's speed once both have typed it. */
+function seriesDetails(d) {
+  const s = d && d.series;
+  if (!s || !Array.isArray(s.rounds) || !s.rounds.length) return "";
+  const them = d.with || "your friend";
+  const row = (r) => {
+    const what = r.mine && r.theirs ? `you ${speed(r.mine.wpm)}, ${them} ${speed(r.theirs.wpm)}. ${roundLine(r.winner, them)}`
+      : r.mine ? `you ${speed(r.mine.wpm)}. ${them} has not typed it yet.`
+      : r.open ? "open." : "not typed.";
+    return `<li>Round ${htmlEscape(String(r.round))}: ${htmlEscape(what)}</li>`;
+  };
+  return `<div class="duel-series" id="tt-duel-series"><p class="duel-series__score">${htmlEscape(seriesLine(s, them))}</p><ol class="duel-details__list duel-series__rounds">${s.rounds.map(row).join("")}</ol></div>`;
+}
+
+/* What comes after a duel: Type the next round of a best of three, or,
+   once the duel is over (both typed it, or its time ran out, and a best
+   of three is decided), Rematch: one press asks the friend to a new
+   duel of the same kind on a fresh text, which opens here to be typed
+   first, as a new duel does. */
+function duelNext(d, box, loadApi) {
+  if (!d || !box || !d.with) return;
+  const s = d.series;
+  const next = s && !s.done && (s.rounds || []).find((r) => r.open && !r.mine && r.duel !== d.id);
+  const row = document.createElement("p");
+  row.className = "ranked-result__actions";
+  if (next) {
+    const a = document.createElement("a");
+    a.className = "btn btn--primary";
+    a.id = "tt-duel-next";
+    a.href = `/practice/?duel=${encodeURIComponent(next.duel)}`;
+    a.textContent = `Type round ${next.round}`;
+    row.append(a);
+    box.append(row);
+    return;
+  }
+  const over = (d.mine && d.theirs) || (d.endsAt && Date.parse(d.endsAt) <= Date.now());
+  if (!over || (s && !s.done) || (d.handicap && d.handicap.declined)) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn";
+  b.id = "tt-duel-rematch";
+  b.textContent = "Rematch";
+  const note = document.createElement("p");
+  note.className = "ranked-result__friend-note";
+  note.setAttribute("role", "status");
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    note.textContent = "Asking…";
+    try {
+      const m = await loadApi();
+      const avg = d.handicap ? (await import("../social/my-average.js")).browserAverage() : null;
+      const re = await m.rematchDuel(d.id, avg);
+      location.assign(`/practice/?duel=${encodeURIComponent(re.id)}`);
+    } catch (e) {
+      b.disabled = false;
+      note.textContent = (await loadApi()).inboxErrorText(e);
+    }
+  });
+  row.append(b);
+  box.append(row, note);
 }
 
 /* Add friend on a duel's result (release 83): the one you dueled, with
@@ -236,12 +304,42 @@ const OPEN = {
   sent: (d) => (d.mine ? "Sent. Your duel is open for 7 days: share its link from the duel's page." : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
   /* Signed out: the verdict from this browser's own replay. */
   local: (v, d) => `${openVerdict(v.wpm, d)} Sign in to be counted.`,
+  /* Open duels, part two: the maker's run as a second cursor. */
+  ghostOf: (m, d, text) => openGhost(m, d, text),
+  caption: (d, g) => (g && d && d.maker ? `Open duel from ${d.maker.handle}. The second cursor is ${d.maker.handle}'s run.` : OPEN.name(d)),
 };
+
+/* The maker's run, for a challenger (open duels, part two): the maker's
+   keystroke log played through the real engine, headless, once, before
+   the run (share/replay.js reachTimes, as the crowd of ghosts on the
+   daily text does), so the second cursor stands where the maker's stood
+   at each moment, slowing and quickening as theirs did. It is drawn by
+   the pace cursor (engine/pace-caret.js), and like it is never an
+   input. A duel made before logs were kept, or a log that does not play
+   to the end, keeps the maker's speed instead. The maker types first,
+   with no cursor but their own. */
+async function openGhost(m, d, text) {
+  if (!d || d.mine || !m.getOpenDuelGhost) return null;
+  let g = null;
+  try { g = await m.getOpenDuelGhost(d.code); } catch { g = null; }
+  const wpm = Number((g && g.wpm) || (d.maker && d.maker.wpm)) || 0;
+  if (!(wpm > 0)) return null;
+  if (g && typeof g.log === "string") {
+    try {
+      const [{ reachTimes }, { placeAt }] = await Promise.all([import("../share/replay.js"), import("../engine/crowd.js")]);
+      const entries = decodeLog(fromBase64Url(g.log)).entries;
+      const reach = reachTimes({ entries, text, prefs: {}, model: { mode: "words", lang: "en-1k" } });
+      if (Number.isFinite(reach[reach.length - 1])) return { wpm, from: "log", charsAt: (ms) => placeAt(reach, ms) };
+    } catch { /* the maker's speed will do */ }
+  }
+  return { wpm, from: "pace", charsAt: null };
+}
 
 function createReplayRun(kind, { id, stage, hintEl } = {}) {
   let item = null;
   let text = "";
   let signedOut = false;
+  let ghost = null;
   let account = null;
   let api = null;
   let stateRef = null;
@@ -281,6 +379,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
   async function nextText() {
     item = null;
     text = "";
+    ghost = null;
     show("", "Starting…");
     const who = await signedIn();
     if (who === null) { show(...kind.notHere, `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
@@ -300,6 +399,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     if (!d.open) {
       const [title, body] = kind.closed(d);
       show(title, body, backOf(d), kind.details ? kind.details(d) : "");
+      if (kind.after) kind.after(d, panel, loadApi);
       return null;
     }
     const stop = kind.blocked && kind.blocked(d);
@@ -314,6 +414,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     try { text = kind.textOf ? kind.textOf(d) : rankedText(d.board, d.seed); if (!text) throw new Error("no text"); }
     catch { show(kind.gone[0], kind.gone[3], backOf(d)); return null; }
     if (stateRef) stateRef.words = text.split(" ").length;
+    if (kind.ghostOf) ghost = await kind.ghostOf(await loadApi(), d, text).catch(() => null);
     panel.hidden = true;
     panel.innerHTML = "";
     stage.hidden = false;
@@ -383,6 +484,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         const won = kind.earned ? kind.earned(d) : "";
         if (won) box.insertAdjacentHTML("beforeend", `<p class="ranked-result__earned" id="${P}-earned" role="status">${icon("trophy")}<span>${htmlEscape(won)}</span></p>`);
         if (kind.friend) addFriendTo(box, d);
+        if (kind.after) kind.after(d, box, loadApi);
       } catch (e) {
         const m = await loadApi();
         verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);
@@ -392,7 +494,10 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
 
   return {
     board: null, label: kind.label,
-    get caption() { return kind.name(item); },
+    get caption() { return kind.caption ? kind.caption(item, ghost) : kind.name(item); },
+    /* The second cursor for this run, or null: { wpm, from, charsAt }
+       (practice-boot.js draws it with the pace cursor). */
+    ghost: () => ghost,
     applyState, engineConfig: () => RANKED_ENGINE, nextText, started, decorateResults,
   };
 }

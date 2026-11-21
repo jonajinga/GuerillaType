@@ -207,6 +207,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const invite = match(pathname, "/friends/invite/:code");
   if (invite && m === "GET") return invites.readInvite(request, env, ctx, invite.code!);
   if (invite && m === "POST") return invites.acceptInvite(request, env, ctx, invite.code!);
+  // A friend invite's link preview (functions/f/[[code]].js): whose code.
+  const invitePreview = match(pathname, "/friends/invite/:code/preview");
+  if (invitePreview && m === "GET") return invites.previewInvite(request, env, invitePreview.code!);
   if (m === "GET" && pathname === "/friends/known") return invites.known(request, env, ctx);
   if (m === "PUT" && pathname === "/friends/known") return invites.setKnown(request, env, ctx);
   const friendAsk = match(pathname, "/friends/:handle/ask");
@@ -246,6 +249,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (openRun && m === "POST") return openDuels.run(request, env, ctx, openRun.code!);
   const openDuel = match(pathname, "/duels/open/:code");
   if (openDuel && m === "GET") return openDuels.get(request, env, ctx, openDuel.code!);
+  // Open duels, part two: the maker's run as a ghost, and the facts a
+  // link preview shows (functions/d/[[code]].js).
+  const openGhost = match(pathname, "/duels/open/:code/ghost");
+  if (openGhost && m === "GET") return openDuels.ghost(request, env, ctx, openGhost.code!);
+  const openPreview = match(pathname, "/duels/open/:code/preview");
+  if (openPreview && m === "GET") return openDuels.preview(request, env, openPreview.code!);
+  // Rematch (open duels, part two): above /duels/:id. See src/social/duels.ts.
+  const duelRematch = match(pathname, "/duels/:id/rematch");
+  if (duelRematch && m === "POST") return duels.rematch(request, env, ctx, duelRematch.id!);
   const duelAccept = match(pathname, "/duels/:id/accept");
   if (duelAccept && m === "POST") return duels.accept(request, env, ctx, duelAccept.id!);
   const duelDecline = match(pathname, "/duels/:id/decline");

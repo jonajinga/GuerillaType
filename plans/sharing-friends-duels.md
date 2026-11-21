@@ -105,6 +105,7 @@ Migration 0052, `friend_invites(code, user_id, created_at, ends_at, uses, max_us
 - Migration 0053, `open_duels` and `open_duel_runs`; the keystroke log in the existing R2 bucket; `functions/d/[code].js` writes the preview tags, as `functions/r/` does, with a build card ("Beat 87 wpm").
 - **Answer Q13:** live duels, both typing at once, are a later plan.
 - Gate: `open-duels`, new, covering making, opening signed out, the ghost, counting signed in, a forged log refused, expiry, the notice to be shown by handle, the choice not to be counted, and the privacy page.
+- **Part two, as built (November 21, 2026, `task/duels2`):** the maker's run as a second cursor (migration 0058 keeps the maker's keystroke log, `open_duel_logs`; a duel from before keeps a steady pace at the maker's speed); Rematch between friends, one press on a result or in the inbox, a new duel of the same kind on a fresh seed; Best of three between friends (`duel_series`, `duel_rounds`; first to two round wins, a tie to nobody, three rounds at most, the rules in `social/best-of.js`). The preview tags of `/d/` and `/f/` now come from the account service's public facts for the code, for link previews only, cached five minutes (`lib/og/link-meta.js`). Gate: `open-duels` (new), with `short-links` L and `friend-invites` E for the previews.
 
 ## 98. Richer link previews from the build
 

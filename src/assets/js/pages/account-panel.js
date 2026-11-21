@@ -804,24 +804,41 @@ mounted.add(card);
     sw.disabled = false;
     row.hidden = true;
     note.hidden = true;
+    $("#duel-new-best").checked = false;
+    $("#duel-new-best-row").hidden = true;
+    $("#duel-new-best-note").hidden = true;
     duelNew.showModal();
     try {
       const m = await import("../net/inbox-api.js");
+      m.duelsPartTwo().then((ok) => { if (ok && duelFor === h && duelNew.open) $("#duel-new-best-row").hidden = false; });
       await m.getDuelAverage();
       if (duelFor === h && duelNew.open) row.hidden = false;
     } catch { /* an older service: a plain duel only */ }
   });
   if (duelNew) {
-    listen($("#duel-new-handicap"), "change", () => { $("#duel-new-note").hidden = !$("#duel-new-handicap").checked; });
+    /* A best of three is plain duels (open duels, part two): either
+       switch turns the other off. */
+    listen($("#duel-new-handicap"), "change", () => {
+      const on = $("#duel-new-handicap").checked;
+      $("#duel-new-note").hidden = !on;
+      if (on) { $("#duel-new-best").checked = false; $("#duel-new-best-note").hidden = true; }
+    });
+    listen($("#duel-new-best"), "change", () => {
+      const on = $("#duel-new-best").checked;
+      $("#duel-new-best-note").hidden = !on;
+      if (on) { $("#duel-new-handicap").checked = false; $("#duel-new-note").hidden = true; }
+    });
     listen($("#duel-new-send"), "click", async () => {
       const h = duelFor;
       const handicap = !$("#duel-new-handicap-row").hidden && $("#duel-new-handicap").checked;
+      const best = !$("#duel-new-best-row").hidden && $("#duel-new-best").checked;
       duelNew.close();
       if (!h) return;
       const m = await import("../net/inbox-api.js");
       try {
         let d;
-        if (handicap) {
+        if (best) d = await m.startBestOfThree(h);
+        else if (handicap) {
           const { browserAverage } = await import("../social/my-average.js");
           d = await m.startHandicapDuel(h, browserAverage());
         } else d = await m.startDuel(h);

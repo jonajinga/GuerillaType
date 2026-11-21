@@ -110,6 +110,7 @@
     "push": "node scripts/check-push.mjs",
     "leaderboards-hub": "node scripts/check-leaderboards-hub.mjs",
     "friend-invites": "node scripts/check-friend-invites.mjs",
+    "open-duels": "node scripts/check-open-duels.mjs",
     "add-friend": "node scripts/check-add-friend.mjs",
     "dialogue": "node scripts/check-dialogue.mjs",
     "dictionary": "node scripts/check-dictionary.mjs",

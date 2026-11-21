@@ -3223,7 +3223,14 @@ function startEngine(target) {
     /* An interval or tempo run (release 40, P3; pages/endurance-run.js)
        has a pace cursor whatever the setting, at each block's speed. */
     const trainPace = endurance && endurance.active ? endurance.pace() : null;
-    if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
+    /* An open duel (open duels, part two; pages/duel-run.js): a
+       challenger races the maker's run as the pace cursor, whatever the
+       setting, in place of the usual target. */
+    const duelGhost = ranked && typeof ranked.ghost === "function" ? ranked.ghost() : null;
+    if (duelGhost && engine.renderer) {
+      paceCaret = new PaceCaret(engine, duelGhost.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, duelGhost.charsAt);
+      paceCaret.duel = duelGhost.from;
+    } else if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
     else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
     /* The typical typist (release 51; engine/site-totals.js): on one of

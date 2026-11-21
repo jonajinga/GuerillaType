@@ -50,6 +50,8 @@ export async function clearAll(): Promise<void> {
     env.DB.prepare("DELETE FROM friend_groups"),
     env.DB.prepare("DELETE FROM week_time"),
     env.DB.prepare("DELETE FROM notices"),
+    env.DB.prepare("DELETE FROM duel_rounds"),
+    env.DB.prepare("DELETE FROM duel_series"),
     env.DB.prepare("DELETE FROM duels"),
     env.DB.prepare("DELETE FROM inbox_prefs"),
     env.DB.prepare("DELETE FROM send_budget"),
