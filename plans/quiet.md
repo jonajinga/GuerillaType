@@ -34,7 +34,7 @@ Each answer below is the board's question number and the letter chosen.
 - **N4, A.** The phone menu holds only what the tabs do not, about ten rows: Search, Settings, Sound, Theme, Guide and the footer's links. Where the bar does not show (in landscape, and on short screens) it also lists the five sections.
 - **N5, A.** On a phone, Sound and Theme are switches in the menu, one tap each, with a new switch that turns every sound on or off.
 - **N6, B.** The desktop header's tools are Search and You only. Settings, Sound and Theme move into the You panel. This reverses the requests of 7 and 13 November.
-- **N7, A.** The five section pages live at `/menu/practice/`, `/menu/learn/`, `/menu/library/`, `/menu/compete/` (accounts on only) and `/menu/you/`. The Practice tab opens its section page; the mark and Start typing open the test. Sign in leaves the phone header and becomes the Account row on You.
+- **N7, A.** The five section pages live at `/menu/practice/`, `/menu/learn/`, `/menu/library/`, `/menu/compete/` (accounts on only) and `/menu/you/`. The Practice tab opens its section page; the mark and Start typing open the test. Sign in leaves the phone header and becomes the Account row on You. **Replaced on November 21, 2026 (release 106):** the owner chose not to keep this part of N7. Signed out, the header shows a labeled Sign in button at every width, and the Account row on You stays.
 
 ### Settings and typing
 
