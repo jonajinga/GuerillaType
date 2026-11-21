@@ -737,6 +737,19 @@ export default function (eleventyConfig) {
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
+  /* The announcements a page carries (release 110; partials/announcement.njk):
+     those that end on or after the day of the build and start within the
+     next 120 days, only the build's own (an accounts line only with
+     accounts), in order, with just what the banner draws. */
+  eleventyConfig.addFilter("announceWindow", (list, accountsOn) => {
+    const day = (t) => new Date(t).toISOString().slice(0, 10);
+    const now = Date.now();
+    const from = day(now), until = day(now + 120 * 864e5);
+    return (list || [])
+      .filter((a) => (accountsOn || !a.accounts) && a.end >= from && a.start <= until)
+      .sort((a, b) => (a.start < b.start ? -1 : 1))
+      .map((a) => ({ id: a.id, start: a.start, end: a.end, text: a.text, ...(a.href ? { href: a.href, label: a.label } : {}) }));
+  });
   eleventyConfig.on("eleventy.after", async ({ results = [] } = {}) => {
     /* The information sheets (scripts/lib/guide-sheets.mjs; release
        41a): every page written with an information button that leads

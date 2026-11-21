@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 110: a line for news (2026-11-21)
+
+- An announcement line above the header, one at a time, from its start day to its end day in the visitor's time, from a schedule kept with the site (src/_data/announcements.js, 47 lines from November 30, 2026 to November 28, 2027). Close keeps it closed on that device (tt:announce-seen); nothing leaves the browser.
+- Kept with the site, not on the account service, because a signed-out browser never asks the service anything. A page carries only the lines of the next 120 days, drawn before the first paint, so nothing moves.
+- A gate's browser sees no line unless it asks (window.__ttAnnounce), so every other gate measures the same page every day. Gate: check-announcements (both builds).
+
 ## Releases 100 to 104, and the dictation fix (2026-11-21)
 
 From the owner's iPhone screenshots of 21 November 2026 (plans in the session's plan, releases 100 to 104).
