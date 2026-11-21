@@ -23,7 +23,8 @@
 
     Designed again in release 77 (plans/boards.md, "Release 77, the desk
     designed again", D.1 A to D.7 A and the owner's notes). On a computer,
-    three columns: the places (Messages, Board, Write a post), the list,
+    three columns: the places (Messages, Board, Write a post, and since
+    release 109 Stats, which fills the list's and the item's columns), the list,
     and the open item; on a phone, one screen at a time
     (data-screen="list" or "item"), with the places as a row at the top
     of a list, since the site's own tab bar holds the foot. The lists'
@@ -62,6 +63,7 @@
       <a class="desk-place" href="#" data-place="messages"><span>Messages</span><span class="desk-place__n" id="desk-count-messages"></span></a>
       <a class="desk-place" href="#board" data-place="board"><span>Board</span><span class="desk-place__n" id="desk-count-board"></span></a>
       <a class="desk-place" href="#new" data-place="new"><span>Write a post</span></a>
+      <a class="desk-place" href="#stats" data-place="stats"><span>Stats</span></a>
     </nav>
 
     <div class="desk-list-pane" id="desk-list-pane">
@@ -101,6 +103,34 @@
         <ul class="desk-rows" id="desk-board-list" aria-labelledby="desk-board-title"></ul>
       </section>
     </div>
+
+    {#- Stats (release 109): the accounts, in counts, and the newest
+        handles, all from GET /desk/insights, which answers the owner
+        alone. The page holds no number of its own. -#}
+    <section class="desk-section desk-stats" id="desk-stats-view" aria-labelledby="desk-stats-title" hidden>
+      <h2 class="desk-pane-title" id="desk-stats-title">Stats</h2>
+      <p class="desk-line" id="desk-stats-at"></p>
+      <dl class="desk-figures" id="desk-stats-figures">
+        <div><dt>Accounts</dt><dd id="desk-ins-accounts"></dd></div>
+        <div><dt>Active in 24 hours</dt><dd id="desk-ins-day"></dd></div>
+        <div><dt>Active in 7 days</dt><dd id="desk-ins-week"></dd></div>
+        <div><dt>Active in 30 days</dt><dd id="desk-ins-month"></dd></div>
+      </dl>
+      <p class="desk-note">An account is active when someone uses it signed in, it syncs, or it sends a ranked run.</p>
+      <section class="desk-block" aria-labelledby="desk-h-joined">
+        <h3 class="desk-block__title" id="desk-h-joined">New accounts a day, last 30 days</h3>
+        <svg class="desk-bars" id="desk-joined-chart" role="img" aria-labelledby="desk-h-joined desk-joined-sum"></svg>
+        <p class="desk-note" id="desk-joined-sum"></p>
+      </section>
+      <section class="desk-block" aria-labelledby="desk-h-totals">
+        <h3 class="desk-block__title" id="desk-h-totals">Totals</h3>
+        <dl class="desk-totals" id="desk-totals"></dl>
+      </section>
+      <section class="desk-block" aria-labelledby="desk-h-newest">
+        <h3 class="desk-block__title" id="desk-h-newest">Newest accounts</h3>
+        <ul class="desk-rows" id="desk-newest" aria-labelledby="desk-h-newest"></ul>
+      </section>
+    </section>
 
     <div class="desk-item-pane" id="desk-item-pane">
       <p class="desk-empty" id="desk-empty">Choose a message or a post.</p>

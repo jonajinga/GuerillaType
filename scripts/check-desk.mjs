@@ -30,6 +30,11 @@
         carries `desk` for the owner alone.
      E. What's new has no entry for 77 (check-changelog's NO_ENTRY), and
         CHANGELOG.md records it.
+     I. Stats (release 109): a place of its own, with its four figures,
+        the chart, the totals and the newest accounts, every number from
+        the service: the page holds none and names no email; the service
+        answers GET /desk/insights through requireOwner, and reads no
+        email or provider's id; no public What's new entry for 109.
 
    In a browser (BASE_URL), against a stand-in service that answers as
    the owner (never the real one), in either build:
@@ -60,6 +65,9 @@
      R. With accounts on, signed in: /inbox/count with `desk` draws a
         Desk row with its count under You (the section page), and one
         without `desk` draws none.
+     N. Stats: the stand-in's numbers, at 1440 and at 390, with no
+        email and no sideways scroll; for another account the desk's 404
+        draws no Stats and no number at all.
 
    Usage: node scripts/check-desk.mjs
           BASE_URL=http://127.0.0.1:8895 node scripts/check-desk.mjs */
@@ -123,7 +131,7 @@ console.log("## A. The shape (D.1 A)");
   const [pl, li, it] = ["desk-places", "desk-list-pane", "desk-item-pane"].map(byId);
   chk(!!pl && !!li && !!it && pl.index < li.index && li.index < it.index, "the places, the list and the open item, in that order");
   const places = text(inner(pl));
-  chk(places === "Messages Board Write a post", "the places are Messages, Board and Write a post", places);
+  chk(places === "Messages Board Write a post Stats", "the places are Messages, Board, Write a post and Stats (109)", places);
   for (const id of ["desk-status-chips", "desk-board-sort", "desk-board-show"]) {
     const t = byId(id);
     chk(hasClass(t, "seg") && t.attrs.role === "group", `${id} is a row of chips (.seg, one line that scrolls)`);
@@ -223,15 +231,36 @@ console.log("\n## D. The service");
   const pub = board.slice(board.indexOf("function publicPost"), board.indexOf("async function updatesFor"));
   chk(pub.length > 0 && !/archiv/i.test(pub), "the public answer never reads the archive");
   const inbox = src("workers/api/src/social/inbox.ts");
-  chk(/"relay", "desk"\] as const/.test(inbox) && /isOwner\(env, user\.id\) \? \{ desk: await unreadCount\(env\) \} : \{\}/.test(inbox), "the inbox's notice \"desk\", and `desk` in its count for the owner alone");
+  chk(/"desk"[^\]]*\] as const/.test(inbox) && /isOwner\(env, user\.id\) \? \{ desk: await unreadCount\(env\) \} : \{\}/.test(inbox), "the inbox's notice \"desk\", and `desk` in its count for the owner alone");
   chk(/case "desk":/.test(src("src/assets/js/pages/inbox-page.js")) && /\/desk\/#\$\{encodeURIComponent\(n\.desk\)\}/.test(src("src/assets/js/pages/inbox-page.js")), "the inbox page says it and opens the thread on the desk");
 }
 
 /* ================================================================ E */
 console.log("\n## E. What's new and CHANGELOG.md");
 {
-  chk(!existsSync(join(ROOT, "src/changelog/release-77.md")) && /const NO_ENTRY = \[77\]/.test(src("scripts/check-changelog.mjs")), "no public entry for 77, by check-changelog's NO_ENTRY");
+  chk(!existsSync(join(ROOT, "src/changelog/release-77.md")) && /const NO_ENTRY = \[[^\]]*\b77\b/.test(src("scripts/check-changelog.mjs")), "no public entry for 77, by check-changelog's NO_ENTRY");
   chk(/## Release 77\b/.test(src("CHANGELOG.md")), "CHANGELOG.md records release 77");
+}
+
+/* ================================================================ I */
+console.log("\n## I. Stats (release 109)");
+{
+  const view = byId("desk-stats-view");
+  chk(!!view && "hidden" in view.attrs && within(byId("desk-cols")).includes(view), "a section of its own in the desk's columns, hidden until the service answers");
+  const figs = within(byId("desk-stats-figures")).filter((t) => t.name === "dt").map((t) => own(t));
+  chk(figs.join("|") === "Accounts|Active in 24 hours|Active in 7 days|Active in 30 days", "four figures: Accounts and the active accounts by day, week and month", figs.join("|"));
+  const dds = within(byId("desk-stats-figures")).filter((t) => t.name === "dd");
+  chk(dds.length === 4 && dds.every((t) => own(t) === ""), "and no number in the page itself");
+  chk(!!byId("desk-joined-chart") && !!byId("desk-totals") && !!byId("desk-newest"), "the chart of new accounts, the totals and the newest accounts");
+  chk(!/email|@/i.test(text(inner(view))), "the section names no email");
+  const ins = src("workers/api/src/messages/insights.ts");
+  const code = ins.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  chk(/await requireOwner\(request, env, ctx\)/.test(code) && /pathname === "\/desk\/insights"\) return deskInsights\(/.test(src("workers/api/src/index.ts")), "GET /desk/insights answers the owner alone (requireOwner, 404 to anyone else)");
+  chk(!/email|identities|provider/i.test(code), "and reads no email or provider's id");
+  chk(!existsSync(join(ROOT, "src/changelog/release-109.md")) && /const NO_ENTRY = \[[^\]]*\b109\]/.test(src("scripts/check-changelog.mjs")), "no public What's new entry for 109, by check-changelog's NO_ENTRY (the desk stays off the public site)");
+  chk(/## Release 109\b/.test(src("CHANGELOG.md")), "CHANGELOG.md records release 109");
+  const insJs = js.slice(js.indexOf("---- stats"), js.indexOf("---- the address"));
+  chk(insJs.length > 0 && !/innerHTML/.test(insJs), "the handles are drawn with textContent only");
 }
 
 if (!BASE) {
@@ -264,6 +293,19 @@ function standIn() {
       { n: 16, board: "type", title: "More sea shanties", summary: "Shanties.", status: "review", labels: [], response: "", changelog: null, at: iso(40 * DAY), updated: iso(DAY), votes: 3, asks: 0, followers: 0, size: null, estimate: null, estimatePassed: false, message: null, archived: false, askMessages: [], updates: [] },
     ],
   };
+  /* GET /desk/insights, as the service answers it (release 109). */
+  const today = new Date();
+  s.stats = {
+    at: today.toISOString(),
+    accounts: 1234,
+    joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(today.getTime() - (29 - i) * DAY).toISOString().slice(0, 10), n: i === 27 ? 17 : i % 5 })),
+    active: { day: 87, week: 412, month: 905 },
+    totals: { runs: 5678, duels: 41, openDuels: 9, groups: 23, invitesUsed: 31, pushDevices: 12, boardVotes: 345, inbox: { race: 1100, reactions: 210, runs: 98, duels: 77, suggestions: 15, posts: 1150, boards: 8 } },
+    newest: [
+      { handle: "BraveFinch", joined: iso(DAY).slice(0, 10), synced: iso(2 * 3600000) },
+      { handle: "QuietOtter", joined: iso(3 * DAY).slice(0, 10), synced: null },
+    ],
+  };
   const full = (p) => ({ ...p, plan: { size: p.size, notes: p.notes || "", estimate: p.estimate, estimatePassed: p.estimatePassed } });
   s.handle = async (r) => {
     const req = r.request();
@@ -276,7 +318,9 @@ function standIn() {
     const ok = (b) => r.fulfill({ status: 200, contentType: "application/json", headers: h, body: JSON.stringify(b) });
     const no = () => r.fulfill({ status: 404, contentType: "application/json", headers: h, body: '{"error":"not_found","message":"No such endpoint."}' });
     let x;
-    if (p === "/auth/me") return ok({ user: { id: "owner-1", handle: "Owner-001" } });
+    if (p === "/auth/me") return ok({ user: s.notOwner ? { id: "other-2", handle: "Other-002" } : { id: "owner-1", handle: "Owner-001" } });
+    if (s.notOwner && p.startsWith("/desk/")) return no();
+    if (p === "/desk/insights") return ok(s.stats);
     if (p === "/desk/count") return ok({ unread: s.messages.filter((q) => q.unread && !q.archived).length, open: 2 });
     if (p === "/desk/messages") {
       const st = u.searchParams.get("status") || "active";
@@ -482,6 +526,61 @@ try {
   const bar = await box(q, "#desk-savebar");
   chk(bar.y + bar.h <= 844 && bar.y > 400, "the Save bar stays at the foot, clear of the tab bar", JSON.stringify(bar));
   await pc.close();
+
+  /* ---------------------------------------------------------------- N */
+  console.log("\n## N. Stats: the service's numbers, for the owner alone");
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const nc = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    const n = await nc.newPage();
+    n.on("pageerror", (e) => errors.push(`stats ${w}: ${String(e).slice(0, 200)}`));
+    const sn = standIn();
+    await n.route(`${MSG_API}/**`, sn.handle);
+    await onDesk(n, "#stats");
+    await n.waitForFunction(() => !document.getElementById("desk-stats-view").hidden && document.getElementById("desk-ins-accounts").textContent !== "", null, { timeout: 8000 }).catch(() => {});
+    const got = await n.evaluate(() => {
+      const t = (id) => document.getElementById(id).textContent.trim();
+      const v = document.getElementById("desk-stats-view");
+      return {
+        shown: !!v.offsetParent || v.getClientRects().length > 0,
+        figs: ["desk-ins-accounts", "desk-ins-day", "desk-ins-week", "desk-ins-month"].map(t),
+        bars: document.querySelectorAll("#desk-joined-chart .desk-bars__bar").length,
+        days: document.querySelectorAll("#desk-joined-chart title").length,
+        sum: t("desk-joined-sum"),
+        totals: [...document.querySelectorAll("#desk-totals > div")].map((d) => `${d.querySelector("dt").textContent}=${d.querySelector("dd").textContent}`),
+        newest: [...document.querySelectorAll("#desk-newest .desk-person")].map((li) => li.textContent),
+        text: v.textContent,
+        current: document.querySelector('.desk-place[data-place="stats"]').getAttribute("aria-current"),
+        others: ["desk-list-pane", "desk-item-pane"].map((id) => getComputedStyle(document.getElementById(id)).display),
+        wide: document.documentElement.scrollWidth <= window.innerWidth,
+      };
+    });
+    chk(got.shown && got.current === "page" && got.others.every((d) => d === "none"), `${w}: Stats is the place shown, in place of the list and the item`, JSON.stringify([got.current, got.others]));
+    chk(got.figs.join("|") === "1,234|87|412|905", `${w}: the four figures are the service's`, got.figs.join("|"));
+    const sum = sn.stats.joined.reduce((a, d) => a + d.n, 0);
+    chk(got.days === 30 && got.bars === sn.stats.joined.filter((d) => d.n > 0).length && got.sum.startsWith(`${sum} new in the last 30 days, the most 17 on `), `${w}: a bar for each day with new accounts, and the line that says them`, JSON.stringify([got.days, got.bars, got.sum]));
+    chk(got.totals.length === 14 && got.totals.includes("Ranked runs, this week and the four before=5,678") && got.totals.includes("Votes on board posts=345") && got.totals.includes("Inbox switch on: Posts you follow=1,150"), `${w}: the totals, each from the answer`, got.totals.join(" | "));
+    chk(got.newest.length === 2 && /^BraveFinchJoined .+\. Last synced 2 h ago\.$/.test(got.newest[0]) && /^QuietOtterJoined .+\. Never synced\.$/.test(got.newest[1]), `${w}: the newest accounts, each with the day it joined and its last sync`, got.newest.join(" | "));
+    chk(!/@|email/i.test(got.text), `${w}: no email anywhere in Stats`);
+    chk(got.wide, `${w}: the page never scrolls sideways`);
+    if (process.env.SHOTS) await n.screenshot({ path: `${process.env.SHOTS}/desk-stats-${w}.png`, fullPage: true });
+    await nc.close();
+  }
+  {
+    const oc = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    const o = await oc.newPage();
+    const so = standIn();
+    so.notOwner = true;
+    await o.route(`${MSG_API}/**`, so.handle);
+    await o.goto(BASE + "/desk/#stats", { waitUntil: "load" });
+    await o.waitForFunction(() => !document.getElementById("desk-other").hidden, null, { timeout: 8000 }).catch(() => {});
+    const seen = await o.evaluate(() => ({
+      other: !document.getElementById("desk-other").hidden,
+      shown: document.getElementById("desk-stats-view").getClientRects().length > 0,
+      n: document.getElementById("desk-ins-accounts").textContent + document.getElementById("desk-newest").textContent + document.getElementById("desk-totals").textContent,
+    }));
+    chk(seen.other && !seen.shown && seen.n === "", "another account: the desk's 404 draws no Stats and no number", JSON.stringify(seen));
+    await oc.close();
+  }
 
   /* ---------------------------------------------------------------- R */
   if (API) {

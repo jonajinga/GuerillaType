@@ -40,6 +40,7 @@ import * as totals from "./totals/routes.js";
 import * as people from "./totals/people.js";
 import * as passages from "./totals/passages.js";
 import * as messages from "./messages/routes.js";
+import { deskInsights } from "./messages/insights.js";
 import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
 import * as fixedVotes from "./votes/routes.js";
@@ -420,6 +421,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/desk/messages") return messages.deskList(request, env, ctx);
   // Release 77: the count of new threads, and Archive and Unarchive.
   if (m === "GET" && pathname === "/desk/count") return messages.deskCount(request, env, ctx);
+  // The desk's Stats (release 109): counts, and the newest handles.
+  if (m === "GET" && pathname === "/desk/insights") return deskInsights(request, env, ctx);
   const deskArchive = match(pathname, "/desk/messages/:id/archive");
   if (deskArchive && (m === "POST" || m === "DELETE")) return messages.deskArchive(request, env, ctx, deskArchive.id!, m === "POST");
   const desk = match(pathname, "/desk/messages/:id");

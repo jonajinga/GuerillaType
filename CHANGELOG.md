@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 109: the desk's stats (2026-11-21)
+
+The owner's own page, so What's new says nothing of it (`NO_ENTRY` in `scripts/check-changelog.mjs`).
+- The desk has a fourth place, Stats (`#stats`; asked for as Insights, named by the copy guide's word): the number of accounts; the accounts active in the last 24 hours, 7 days and 30 days; new accounts a day for the last 30 days, as bars; totals (ranked runs this week and the four before, duels and open duels of the last 30 days, groups, friends who used an invite code still held, devices with notifications on, votes on board posts, and each inbox switch that is on); and the 50 newest handles, each with the day it joined and its last sync. Never an email or a provider's id.
+- Service: `GET /desk/insights` (`workers/api/src/messages/insights.ts`), through `requireOwner`, so 404 to anyone else, and no-store. Active means a session used (`sessions.last_seen_at`), a sync (`profile_blobs`, `account_blobs`, `account_texts`) or a ranked run (`lb_runs.at`) in the window; deleted sessions can only make it miss an account. A total whose table is missing is left out, never sent as 0. No migration. Tests: `workers/api/test/insights.test.ts`.
+- Privacy: If you sign in says what the owner sees on that page.
+- The Worker must be deployed for Stats to answer; until then the desk's count tells the owner from anyone else, and Stats says the service needs release 109's version.
+- Gate: `desk` I and N.
+
 ## Releases 100 to 104, and the dictation fix (2026-11-21)
 
 From the owner's iPhone screenshots of 21 November 2026 (plans in the session's plan, releases 100 to 104).

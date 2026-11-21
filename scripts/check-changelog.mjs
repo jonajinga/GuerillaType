@@ -90,8 +90,10 @@ const WAITING = [];
    entry "Small fixes" of November 16. 85 was the small fixes of 17
    November (task/85-small-fixes), out under no number as that day's
    entry "Small fixes", and 86 was the plays row of Library's Short
-   texts (task/86-plays-row), released unnumbered. */
-const NO_ENTRY = [77, 79, 85, 86];
+   texts (task/86-plays-row), released unnumbered. 109 is the desk's
+   stats, the owner's own counts of the accounts, which stay off the
+   public site with the rest of the desk. */
+const NO_ENTRY = [77, 79, 85, 86, 109];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
