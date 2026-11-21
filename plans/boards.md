@@ -1469,6 +1469,7 @@ By the rule of plans/sharing-friends-duels.md (ceilings rise only by what a rele
 - /poetry/ grows with all of Shakespeare's sonnets (107): 10.9 to 17.4 screens at 390, 9.9 to 16 at 1440.
 - /games/ gains Star Shooter's card and How to play (110): 92 to 114 words at 390, 95 to 117 at 1440, 1.8 to 2.1 screens at 390; with accounts 93 to 117 and 96 to 120.
 - /guide/, /license/ and /changelog/ grow by their new paragraphs and entries (105 to 111 and the small fixes). At 1440 with accounts the group, class and family pages gain the same Sign in.
+- The results card, with accounts and signed out, shows the card of what an account adds after a good run (106), cut to a title and one sentence: 38 to 59 words at 390 (39 to 60 at 1440), 6 to 8 controls in the first screen.
 The menus redesign (release 112) measures every page again from the new design.
 
 ## Calm raises for releases 100 to 104 (21 November 2026)

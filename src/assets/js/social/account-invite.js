@@ -37,8 +37,8 @@ export function offerAccount(resultsEl, r) {
   card.id = "tt-account-invite";
   card.setAttribute("aria-labelledby", "account-invite-title");
   card.innerHTML = `
-    <h3 class="account-invite__title" id="account-invite-title">Keep this run</h3>
-    <p class="account-invite__text">An account keeps your runs, bests and settings on every device, and opens the leaderboards, friends and duels. It is free, with no password.</p>
+    <h3 class="account-invite__title" id="account-invite-title">Keep your runs</h3>
+    <p class="account-invite__text">An account keeps them on every device. It is free, with no password.</p>
     <div class="account-invite__actions">
       <a class="btn btn--primary btn--small" href="/you/account/?from=${encodeURIComponent(here)}">Create an account</a>
       <button type="button" class="btn btn--small" data-invite-dismiss>Not now</button>

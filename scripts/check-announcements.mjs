@@ -52,16 +52,21 @@ const html = await (await fetch(B + "/privacy/")).text();
 const carried = JSON.parse((html.match(/<script type="?application\/json"? id="?announce-data"?>([\s\S]*?)<\/script>/) || [, "[]"])[1]);
 chk(carried.length > 0, "the page carries the coming lines", String(carried.length));
 chk(carried.every((a) => ON || !LIST.find((x) => x.id === a.id).accounts), "and none for accounts in the build without them");
-const missing = [];
-for (const a of carried) if (a.href) {
-  const path = a.href.split(/[?#]/)[0];
-  const r = await fetch(B + path, { redirect: "manual" });
-  await r.arrayBuffer().catch(() => {});
-  if (r.status >= 400) missing.push(`${a.id} ${path} ${r.status}`);
-}
-chk(!missing.length, "every line it carries links to a page of the build", missing.join("; "));
 
 const browser = await chromium.launch();
+{
+  /* Through the browser's own requests: Node's fetch against the plain
+     test server failed on a closed socket. */
+  const rq = await browser.newContext();
+  const missing = [];
+  for (const a of carried) if (a.href) {
+    const path = a.href.split(/[?#]/)[0];
+    const r = await rq.request.get(B + path, { maxRedirects: 0 }).catch(() => null);
+    if (!r || r.status() >= 400) missing.push(`${a.id} ${path} ${r ? r.status() : "no answer"}`);
+  }
+  chk(!missing.length, "every line it carries links to a page of the build", missing.join("; "));
+  await rq.close();
+}
 if (carried.length) {
   const first = carried[0];
   for (const [w, h] of [[390, 844], [1280, 800]]) {
