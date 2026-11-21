@@ -1,4 +1,4 @@
-/* Announcements (release 110): one short line at the top of every page,
+/* Announcements (release 108): one short line at the top of every page,
    one at a time, from its start day to its end day, in the visitor's own
    time. Dismissed, it stays dismissed on that device.
 

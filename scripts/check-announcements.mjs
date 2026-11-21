@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-announcements: the announcement line (release 110).
+/* check-announcements: the announcement line (release 108).
 
      N. Node only. src/_data/announcements.js: every id is unique and
         never reused; each line has a start and an end day, start before

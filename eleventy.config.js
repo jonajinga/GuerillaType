@@ -737,7 +737,7 @@ export default function (eleventyConfig) {
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
-  /* The announcements a page carries (release 110; partials/announcement.njk):
+  /* The announcements a page carries (release 108; partials/announcement.njk):
      those that end on or after the day of the build and start within the
      next 120 days, only the build's own (an accounts line only with
      accounts), in order, with just what the banner draws. */
