@@ -103,7 +103,7 @@ chk(new Set(days.map((d) => d.book.slug)).size === days.length, "no book twice i
 console.log("\n## O. On this day (release 99)");
 {
   const otd = (await import("../src/_data/onThisDay.js")).default;
-  const { dayOf } = await import("../src/_data/onThisDay.js");
+  const { dayOf } = otd;
   const T = await import("../src/assets/js/today.js");
   const real = otd.every((x) => { const d = dayOf(x.date); return d && d.md === x.md && d.year === x.year; });
   chk(otd.length > 0 && real, `every entry is a real date, read from its speech's own (${otd.length})`);

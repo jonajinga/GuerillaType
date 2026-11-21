@@ -18,7 +18,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const DATE_RE = /^([A-Z][a-z]+) (\d{1,2}), (\d{3,4})$/;
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-export function dayOf(dateText) {
+function dayOf(dateText) {
   const m = DATE_RE.exec(String(dateText || ""));
   if (!m) return null;
   const month = MONTHS.indexOf(m[1]);
@@ -36,7 +36,9 @@ function load() {
     if (!at) continue;
     out.push({ md: d.md, year: d.year, date: s.dateText, slug: s.slug, title: s.title, author: s.author, whole: at.whole, ch: at.ch, ...(at.whole ? {} : { p: at.p }), words: at.words, chars: at.chars });
   }
-  return out.sort((a, b) => (a.md < b.md ? -1 : a.md > b.md ? 1 : a.year - b.year));
+  out.sort((a, b) => (a.md < b.md ? -1 : a.md > b.md ? 1 : a.year - b.year));
+  /* One export for Eleventy; the date reader rides along for the gate. */
+  return Object.defineProperty(out, "dayOf", { value: dayOf });
 }
 
 export default load();
