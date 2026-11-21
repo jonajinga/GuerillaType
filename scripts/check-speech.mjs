@@ -113,8 +113,13 @@ const STUB = () => {
   const synth = {
     speaking: false, pending: false, paused: false,
     getVoices: () => voices,
-    speak: (u) => { window.__spoken.push({ text: u.text, voice: u.voice ? u.voice.name : "", rate: u.rate, volume: u.volume }); },
-    cancel: () => { window.__cancels++; },
+    /* A silent line (volume 0) wakes the engine before the first one
+       (the dictation fix of 21 November 2026): kept apart, so __spoken
+       holds what is heard. A line heard keeps the stub speaking until a
+       cancel, as a real engine is while it talks; a cancel is counted
+       only for what is speaking. */
+    speak: (u) => { if (u.volume === 0) return; synth.speaking = true; window.__spoken.push({ text: u.text, voice: u.voice ? u.voice.name : "", rate: u.rate, volume: u.volume }); },
+    cancel: () => { window.__cancels++; synth.speaking = false; },
     pause() {}, resume() {}, addEventListener() {}, removeEventListener() {},
   };
   Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
@@ -234,6 +239,9 @@ console.log("B. On the practice page");
   chk(c1 > c0, "Pause stops the voice", `${c0} -> ${c1}`);
   await p.evaluate(() => window.ttPause());
   c0 = c1;
+  /* A word still being said as the test ends (Pause's cancel stopped
+     the last one). */
+  await p.evaluate(() => { window.speechSynthesis.speaking = true; });
   await p.keyboard.press("Escape");
   await p.waitForTimeout(400);
   c1 = await p.evaluate(() => window.__cancels);

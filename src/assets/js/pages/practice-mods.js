@@ -96,13 +96,14 @@ export function speakWord(word, locale) {
     u.voice = voice;
     u.lang = voice.lang || lang;
     u.rate = 0.95;
-    window.speechSynthesis.cancel();
+    /* Only what is speaking or queued: an empty cancel clips the next line. */
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
     return true;
   } catch { return false; }
 }
 export function stopSpeaking() {
-  try { if (speechAvailable()) window.speechSynthesis.cancel(); } catch {}
+  try { const s = speechAvailable() && window.speechSynthesis; if (s && (s.speaking || s.pending)) s.cancel(); } catch {}
 }
 
 /* "backward, mirrored" for a button or a line; "none" for none. */
