@@ -1,7 +1,7 @@
 ---
 release: 106
 date: 2026-11-21
-order: 121
+order: 122
 title: "Signing in, made plain"
 labels: [profiles]
 accounts: true
