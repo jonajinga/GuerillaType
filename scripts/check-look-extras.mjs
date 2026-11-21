@@ -286,7 +286,7 @@ console.log("A. Timer and live numbers: color and strength");
   chk(rec.lc === "faint" && rec.lo === 75, "A. Settings keeps the first paint's record told (lc, lo)", JSON.stringify(rec));
   await page.reload();
   await settingsReady(page);
-  const shown = await page.evaluate(() => ({ c: document.getElementById("pref-liveColor").value, f: document.getElementById("pref-liveFade").value, changed: [...document.querySelectorAll("#live-numbers .settings__row[data-changed]")].length }));
+  const shown = await page.evaluate(() => ({ c: document.getElementById("pref-liveColor").value, f: document.getElementById("pref-liveFade").value, changed: [...document.querySelectorAll(".settings__row[data-changed]")].filter((r) => r.querySelector("#pref-liveColor, #pref-liveFade")).length }));
   chk(shown.c === "faint" && shown.f === "75" && shown.changed >= 2, "A. after a reload, both show their saved values, marked as changed", JSON.stringify(shown));
 
   /* The first paint, every module blocked, against the loaded page. */

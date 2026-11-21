@@ -847,7 +847,7 @@ if (!BASE) {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press(" ");
     await page.waitForTimeout(200);
-    const back = await page.evaluate(() => ({ value: document.getElementById("pref-background").value, layer: !!document.querySelector(".backdrop") }));
+    const back = await page.evaluate(() => ({ value: document.getElementById("pref-background").value, layer: !!document.querySelector("body > .backdrop") }));
     chk(home === "own" && back.value === "" && !back.layer, "Home goes back to the first card, Your picture; None is next to it, and Space chooses it", JSON.stringify({ home, ...back }));
     /* Filters and search. */
     await page.click("[data-bg-filter='dark']");

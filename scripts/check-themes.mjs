@@ -141,8 +141,11 @@ const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/heade
    header keeps only the light and dark switch, and no list of its own. */
 ok(header.includes('id="header-theme" role="switch"') && header.includes("data-theme-switch") && !header.includes("{% set themes = [") && !header.includes("theme-picker"), "the header has the Dark theme switch, in You's panel, and no theme list of its own");
 const settings = pageSource("src/settings.njk");
-ok(settings.includes('id="theme-grid"') && settings.includes("{%- for t in themes %}") && settings.includes("--sw-bg:{{ t.tokens['bg-0'] }}") && !settings.includes('data-theme="{{ t.id }}"') && !settings.includes('id="pref-themePreset"'),
-  "the theme grid in Settings is generated from the data file, a swatch per theme with its colors inline, in place of the old select");
+/* Since 16 November 2026 the page carries one row of data a theme and
+   settings-themes.js draws the cards from it (Settings loaded slowly);
+   theme-grid checks the drawn swatches in a browser. */
+ok(settings.includes('id="theme-grid"') && settings.includes('id="theme-grid-data"') && settings.includes("{% for t in themes %}") && settings.includes("t.tokens['bg-0']") && !settings.includes('data-theme="{{ t.id }}"') && !settings.includes('id="pref-themePreset"'),
+  "the theme grid in Settings is generated from the data file, a row of colors per theme, in place of the old select");
 const base = fs.readFileSync(path.join(root, "src/_includes/layouts/base.njk"), "utf8");
 const prePaint = base.indexOf("document.write('<link rel=\"stylesheet\" href=\"/assets/css/themes/'");
 ok(prePaint > 0 && prePaint < base.indexOf('href="/assets/css/global.css'), "the pre-paint script writes the theme's file as a parser-inserted stylesheet, ahead of global.css");

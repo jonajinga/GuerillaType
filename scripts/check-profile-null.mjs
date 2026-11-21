@@ -317,6 +317,13 @@ console.log("\n## G. Census: who reads the raw storage key");
        which moved here from main.js with the old menu's profile card. */
     "src/assets/js/nav.js",
     "src/assets/js/profiles.js",
+    /* Since release 94: the share card's picture, read without loading
+       profiles.js; it skips a null element and null-checks the one it
+       settles on. */
+    "src/assets/js/share/share-handle.js",
+    /* Since release 41b: You's picture redraws on a storage event; it
+       only compares the event's key with the name. */
+    "src/assets/js/social/you-button.js",
     "src/assets/js/storage.js",
     /* Since 31 October: a pre-paint line for somebody with no runs. */
     "src/stats.njk",
