@@ -132,7 +132,7 @@ One shell (`src/assets/js/games/shell.js`, `src/_includes/partials/game-shell.nj
 - **Teaches**: the keys most typists avoid.
 - **Phone**: two lanes on a phone, three on a tablet, four on a computer, at 18 px or more.
 
-### Star Shooter (release 112, November 21, 2026)
+### Star Shooter (release 110, November 21, 2026)
 
 Added after this review, at the owner's request, as a fifth game with its own address, `/practice/star-shooter/`. The retired Asteroids mode was Catch the Word with words moving another way, and `?mode=asteroids` on Catch the Word still leads to its Classic. The review's objection to it, that words coming from every side cannot be read on a phone, shaped this design.
 

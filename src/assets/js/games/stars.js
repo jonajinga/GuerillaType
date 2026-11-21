@@ -1,4 +1,4 @@
-/* Star Shooter (release 112): words drift in from every edge as
+/* Star Shooter (release 110): words drift in from every edge as
    asteroids toward a ship in the middle. The first letter typed picks
    the asteroid that starts with it (no two on screen share a first
    letter), the ship turns to it and fires with each right key, and the

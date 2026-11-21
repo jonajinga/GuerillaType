@@ -5,7 +5,7 @@
    esm.sh; served from here they are faster, keep working when that
    server does not, and no visit reaches a third party for code.
    instant.page was on the same list and was removed instead, since
-   src/assets/js/prefetch.js already did its job. Release 112 added
+   src/assets/js/prefetch.js already did its job. Release 110 added
    anime.js (motion in Star Shooter) and fireworks-js (its new personal
    best), both MIT, which never came from another server.
 

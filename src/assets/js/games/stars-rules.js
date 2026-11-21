@@ -1,4 +1,4 @@
-/* Star Shooter's rules (games/stars.js, release 112), kept apart from
+/* Star Shooter's rules (games/stars.js, release 110), kept apart from
    the drawing so the gate can check them in Node.
 
    No imports that touch the page: plain functions of time, words and

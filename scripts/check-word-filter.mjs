@@ -145,7 +145,7 @@ const strings = (src) => (src.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?
 console.log("\nD. the games' word pools");
 {
   /* The four games of 8 November 2026 (notes/games-review.md) and Star
-     Shooter (release 112) share one shell, and their own words are in
+     Shooter (release 110) share one shell, and their own words are in
      src/assets/js/games/: each game's module, the shell, and the words
      they share (games/words.js). */
   const dir = join(ROOT, "src/assets/js/games");

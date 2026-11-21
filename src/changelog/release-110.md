@@ -1,7 +1,7 @@
 ---
-release: 112
+release: 110
 date: 2026-11-21
-order: 140
+order: 125
 title: "Star Shooter"
 labels: [games]
 ---

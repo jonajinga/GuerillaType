@@ -33,7 +33,7 @@ single-file ES modules, `pdf.min.mjs` and `pdf.worker.min.mjs`, which
 are copied unmodified. Each folder holds the library's licence; Tippy's
 also holds Popper's, since its bundle contains Popper.
 
-anime.js and fireworks-js (both MIT) were added in release 112 for Star
+anime.js and fireworks-js (both MIT) were added in release 110 for Star
 Shooter and never came from another server. The anime.js bundle holds
 only the part the game imports (`animate`); add a name to its entry in the script before a page
 imports anything else.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Star Shooter (release 112; games/stars.js, games/stars-rules.js): gate
+/* Star Shooter (release 110; games/stars.js, games/stars-rules.js): gate
    the game as it is played, in a real browser, not its markup.
 
      1. The rules, in Node: a big asteroid's word breaks between
