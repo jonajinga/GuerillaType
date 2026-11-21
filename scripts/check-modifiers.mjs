@@ -44,7 +44,7 @@
         words line still names the word to type.
      S. Typing cost: keystrokes with every view modifier on read no more
         layout than without.
-     T. The seven of release 113 (notes/modifiers.md): letters in
+     T. The seven of release 111 (notes/modifiers.md): letters in
         reverse, shuffled letters, missing letters, every other word
         hidden and blurred words ahead draw as their lines say while
         typing the real word counts as right, with the cursor on the
@@ -180,9 +180,9 @@ console.log("\nD. combinations");
   chk(!M.activeIds(s, "words").includes("layouts") && M.idleReason("layouts", "words", s) === "Choose two layouts or more.", "layout cycling needs two layouts, and says so");
   chk(M.idleReason("backward", "quote", s) === "A quote keeps its own words." && M.idleReason("backward", "dialogue", s) === "A dialogue passage keeps its own words." && M.idleReason("backward", "dictionary", s) === "A dictionary entry keeps its own words." && M.idleReason("memory", "time", s) === "Memory works on word, quote, dialogue and dictionary tests.", "an idle modifier says why");
   chk(M.activeIds(s, "lesson").length === 0, "nothing applies outside the mode bar's tests");
-  /* Release 113. */
+  /* Release 111. */
   const r113 = ["reversed", "shuffled", "missing", "everyOther", "blurAhead", "breathe", "wave"];
-  chk(r113.every((id) => M.modifierById(id)) && r113.slice(0, 5).every((id) => M.modifierById(id).kind === "view") && ["breathe", "wave"].every((id) => M.modifierById(id).kind === "motion"), "release 113: five view modifiers and two motion modifiers");
+  chk(r113.every((id) => M.modifierById(id)) && r113.slice(0, 5).every((id) => M.modifierById(id).kind === "view") && ["breathe", "wave"].every((id) => M.modifierById(id).kind === "motion"), "release 111: five view modifiers and two motion modifiers");
   chk(M.cleanOn(["reversed", "shuffled"]).join() === "reversed" && M.cleanOn(["oneWord", "everyOther", "blurAhead"]).join() === "oneWord" && M.cleanOn(["hideAhead", "blurAhead"]).join() === "hideAhead" && M.cleanOn(["listenOnly", "reversed", "shuffled", "missing"]).join() === "listenOnly" && M.cleanOn(["spinLetters", "wave"]).join() === "spinLetters" && M.cleanOn(["sway", "breathe"]).join() === "sway" && M.cleanOn(["drift", "breathe"]).join() === "drift",
     "and their clashes: the two that reorder letters, what already hides or blurs, listen only, two that move letters, two that animate the text box");
   chk(M.cleanOn(["reversed", "missing", "everyOther", "blurAhead", "breathe", "wave", "mirror", "fade"]).length === 8, "the rest of them combine freely");
@@ -674,7 +674,7 @@ try {
   }
 
   /* ── T ── */
-  console.log("\nT. the modifiers of release 113");
+  console.log("\nT. the modifiers of release 111");
   {
     /* Each word's letters as drawn: their left and right edges, color,
        and the word's visibility and filter. */

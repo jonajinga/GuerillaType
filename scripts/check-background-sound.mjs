@@ -125,9 +125,9 @@ console.log("\nA. the list");
   chk(ids[0] === "off", "Off comes first");
   chk(JSON.stringify(BG_NOISES.map((s) => s.id).sort()) === JSON.stringify([...NOISE.NOISE_IDS].sort()), "the six sounds made in the browser, each with a builder", BG_NOISES.map((s) => s.id).join(", "));
   /* About ten pieces at first (the owner, 7 November 2026); seven more
-     in release 113 (21 November 2026), as many as the 40 MB below
+     in release 111 (21 November 2026), as many as the 40 MB below
      leaves room for. */
-  chk(BG_LOOPS.length >= 2 && BG_MUSIC.length >= 8 && BG_MUSIC.length <= 20, `recorded ambience (${BG_LOOPS.length}) and the music (${BG_MUSIC.length}): about ten at first, seven more in release 113`);
+  chk(BG_LOOPS.length >= 2 && BG_MUSIC.length >= 8 && BG_MUSIC.length <= 20, `recorded ambience (${BG_LOOPS.length}) and the music (${BG_MUSIC.length}): about ten at first, seven more in release 111`);
   const dir = join(ROOT, "src/assets/audio");
   const onDisk = existsSync(dir) ? readdirSync(dir) : [];
   const bad = [];
@@ -583,7 +583,7 @@ console.log("\nM. music");
   s = await until(p, (x) => x.track && x.track !== first && x.status === "playing");
   chk(s.track !== first && s.status === "playing", "Next track moves on", `${first} -> ${s.track}`);
   /* Every piece of music decodes and plays from the built site, as long
-     as the list says (the seven of release 113 among them). */
+     as the list says (the seven of release 111 among them). */
   const played = await p.evaluate(async (tracks) => {
     const out = [];
     for (const t of tracks) {

@@ -26,7 +26,7 @@
    the device asks for reduced motion. Nothing flashes or strobes, by
    design (notes/modifiers.md).
 
-   Release 113: letters in reverse and shuffled letters set each word's
+   Release 111: letters in reverse and shuffled letters set each word's
    letters in a new order with flexbox's order, which moves only the
    drawing: the letters stay in the page in their own order, so the
    engine, a screen reader and the renderer's measure (which reads where

@@ -37,8 +37,8 @@ not break a house rule"):
 
 Fifty-five modifiers, in six kinds: the words, the view, motion,
 listening, the keys and the run. Eighteen came first (1 and 2 November
-2026); thirty on 9 November 2026; seven more in release 113 (21
-November 2026, "Added for release 113" below). A run with any of them in
+2026); thirty on 9 November 2026; seven more in release 111 (21
+November 2026, "Added for release 111" below). A run with any of them in
 force is labeled ("with backward, mirrored"), sets no test best (the
 reason "modified"), and earns no speed achievement.
 
@@ -108,7 +108,7 @@ letter held back; any two that decide every letter's case; Morse code
 with anything that changes case, marks or numbers; hear each word with
 listen only; no spaces with underscores; mirrored keys with layout
 cycling; swaying, turning and shaking text with one another; and the
-pairs of release 113 (below).
+pairs of release 111 (below).
 
 The words modifiers change timed and word tests, zen and adaptive
 practice; a quote keeps its own words. The view and layout modifiers
@@ -177,7 +177,7 @@ undoes itself or hides every word.
 Added here with no counterpart elsewhere: Growing words, Shrinking words
 and A letter held back (to rest a finger, or to practice around a key).
 
-## Added for release 113
+## Added for release 111
 
 Seven more, asked for on 21 November 2026 and written fresh from a
 one-line idea each, not from any other site's code or wording. None

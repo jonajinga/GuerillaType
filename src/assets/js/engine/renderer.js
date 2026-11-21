@@ -407,7 +407,7 @@ export class Renderer {
     /* Which way the text runs. Read here, where the cache is rebuilt
        (a new text, a resize), never on a key. */
     this._rtl = getComputedStyle(this.container).direction === "rtl";
-    /* Letters in reverse (a test modifier, release 113) draws each word's
+    /* Letters in reverse (a test modifier, release 111) draws each word's
        letters right to left while the text runs left to right: a bar
        cursor then stands on a letter's right side, as in a right-to-left
        text. Read here with the direction, never on a key. */

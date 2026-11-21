@@ -138,7 +138,7 @@ export const ALL_MODIFIERS = [
     hint: "An underscore stands between the words, and you type it in place of a space." },
   { id: "noRestart", kind: "run", name: "No restart", label: "no restart",
     hint: "Restart does nothing until the run ends. Esc and End test still end it, so you can always stop." },
-  /* Added for release 113 (notes/modifiers.md, "Added for release 113"):
+  /* Added for release 111 (notes/modifiers.md, "Added for release 111"):
      five that change only how the words are drawn and two that move
      them. Each is CSS on data-mods, like the view above: the words to
      type, the engine and a screen reader's words line are untouched, so
@@ -229,7 +229,7 @@ export const CLASHES = [
   ["mirrorKeys", "layouts"],
   /* Turning text and swaying text both turn the text box. */
   ["sway", "spin"], ["sway", "shake"], ["spin", "shake"],
-  /* Release 113. Both put a word's letters in a new order. */
+  /* Release 111. Both put a word's letters in a new order. */
   ["reversed", "shuffled"],
   /* Each hides or blurs words that these already hide. */
   ...pairsOf(["everyOther", "blurAhead"], ["oneWord", "listenOnly"]),

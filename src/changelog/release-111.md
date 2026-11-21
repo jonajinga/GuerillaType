@@ -1,7 +1,7 @@
 ---
-release: 113
+release: 111
 date: 2026-11-21
-order: 129
+order: 126
 title: "More music, and new modifiers"
 labels: [look-and-sound, typing-test]
 ---

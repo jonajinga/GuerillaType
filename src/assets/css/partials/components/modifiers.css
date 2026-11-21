@@ -66,7 +66,7 @@
 .tt-text[data-mods~="underscores"] .tt-char--space::after{content:"_";position:absolute;left:0;right:0;text-align:center;color:var(--fg-2)}
 .tt-text[data-mods~="underscores"] .tt-char--space.tt-char--correct::after{color:var(--fg-1)}
 
-/* Release 113 (notes/modifiers.md, "Added for release 113").
+/* Release 111 (notes/modifiers.md, "Added for release 111").
 
    Letters in reverse and shuffled letters: a word becomes a row of
    flex items, and its letters are drawn in a new order with `order`.
@@ -125,7 +125,7 @@
 .tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n+2){animation-duration:5s;animation-direction:reverse}
 .tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n){animation-duration:6.5s}
 .tt-text[data-mods~="drift"]{background-image:linear-gradient(120deg, color-mix(in oklab, var(--accent) 14%, transparent), transparent 35%, color-mix(in oklab, var(--fg-0) 8%, transparent) 60%, transparent 80%, color-mix(in oklab, var(--accent) 12%, transparent));background-size:300% 300%;animation:gt-mod-drift 24s ease-in-out infinite;border-radius:var(--radius-sm)}
-/* Release 113: breathing text scales the text box (scale, which keeps
+/* Release 111: breathing text scales the text box (scale, which keeps
    the other turns), and wavy letters lift each letter not typed yet,
    each a little after the one before it. */
 .tt-text[data-mods~="breathe"]{animation:gt-mod-breathe 8s ease-in-out infinite}
