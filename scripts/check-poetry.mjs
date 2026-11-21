@@ -77,7 +77,27 @@ chk(tooRecent.length === 0, `nothing published after ${PD_CUTOFF}`,
     ? tooRecent.map((p) => `${yearOf(p)} ${p.author} — ${p.title}`).join("; ")
     : `cutoff advances each January`);
 
-chk(a.length >= 122, "corpus has not shrunk unexpectedly", `${a.length}`);
+chk(a.length >= 271, "corpus has not shrunk unexpectedly", `${a.length}`);
+
+/* The poems typed whole from a Standard Ebooks edition
+   (scripts/import-poems.mjs, from 21 November 2026: Shakespeare's
+   sonnets): each listed one is here, and, with its edition in .cache/
+   after an import --fetch, is word for word what that edition gives. */
+{
+  const { readPoemManifest, listedPoems } = await import("./import-poems.mjs");
+  const M = readPoemManifest();
+  const byId = new Map(a.map((p) => [p.id, p]));
+  const listed = M.flatMap((c) => c.poems.map((p) => p.id));
+  const gone = listed.filter((id) => !byId.has(id));
+  chk(gone.length === 0, "every poem scripts/lib/se-poems.json lists is in the corpus", gone.length ? `${gone.length}, e.g. ${gone[0]}` : `${listed.length}`);
+  chk(M.every((c) => /^[0-9a-f]{40}$/.test(c.commit || "")), "every edition the list names has the commit it was read at");
+  let want = null;
+  try { want = listedPoems(M); } catch { console.log("  (skipped: the editions are not in .cache/standard-ebooks; run node scripts/import-poems.mjs --fetch to hold each poem to its edition)"); }
+  if (want) {
+    const off = want.filter((w) => JSON.stringify(byId.get(w.id)) !== JSON.stringify(w)).map((w) => w.id);
+    chk(off.length === 0, "each listed poem is word for word what its edition gives", off.length ? `${off.length}, e.g. ${off[0]}` : "");
+  }
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

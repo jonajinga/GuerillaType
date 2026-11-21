@@ -868,6 +868,22 @@
     }
   },
   {
+    "slug": "allerleirauh",
+    "title": "Allerleirauh",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "allerleirauh.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "allez",
     "title": "“Allez!”",
     "author": "Aleksandr I. Kuprin",
@@ -1125,6 +1141,22 @@
       "line": 5816,
       "end": "THE LAST OF THE FLATFEET",
       "endLine": 6575
+    }
+  },
+  {
+    "slug": "bearskin",
+    "title": "Bearskin",
+    "author": "Brothers Grimm",
+    "year": 1815,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, 1815",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "bearskin.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -1400,6 +1432,22 @@
     }
   },
   {
+    "slug": "the-blue-light",
+    "title": "The Blue Light",
+    "author": "Brothers Grimm",
+    "year": 1815,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, 1815",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-blue-light.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-boar-pig",
     "title": "The Boar-Pig",
     "author": "Saki",
@@ -1549,6 +1597,23 @@
         "Margaret Hunt"
       ],
       "commit": "971c65b2204609d509e08d1760fd12b73933c624"
+    }
+  },
+  {
+    "slug": "briar-rose",
+    "title": "Briar Rose",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "editionTitle": "Briar-Rose",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "briar-rose.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -1821,6 +1886,22 @@
     }
   },
   {
+    "slug": "cat-and-mouse-in-partnership",
+    "title": "Cat and Mouse in Partnership",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "cat-and-mouse-in-partnership.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-cat-that-walked-by-himself",
     "title": "The Cat That Walked by Himself",
     "author": "Rudyard Kipling",
@@ -2039,6 +2120,22 @@
       "title": "Dubliners",
       "translators": [],
       "commit": "a102bcc9afb34c143cce2ccc9267a7503e10d570"
+    }
+  },
+  {
+    "slug": "clever-elsie",
+    "title": "Clever Elsie",
+    "author": "Brothers Grimm",
+    "year": 1819,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, Ed. 2, 1819",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "clever-elsie.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -2368,6 +2465,22 @@
     }
   },
   {
+    "slug": "the-daisy",
+    "title": "The Daisy",
+    "author": "Hans Christian Andersen",
+    "year": 1838,
+    "firstPublished": "1838",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE DAISY",
+      "line": 307,
+      "end": "[Illustration]",
+      "endLine": 461
+    }
+  },
+  {
     "slug": "the-damned-thing",
     "title": "The Damned Thing",
     "author": "Ambrose Bierce",
@@ -2399,6 +2512,22 @@
         "Constance Garnett"
       ],
       "commit": "01bf46bed3c75a4df089b224e78294fb2fc289df"
+    }
+  },
+  {
+    "slug": "the-darning-needle",
+    "title": "The Darning-Needle",
+    "author": "Hans Christian Andersen",
+    "year": 1845,
+    "firstPublished": "1845",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE DARNING-NEEDLE",
+      "line": 2152,
+      "end": "[Illustration]",
+      "endLine": 2313
     }
   },
   {
@@ -2641,6 +2770,22 @@
     }
   },
   {
+    "slug": "the-devil-with-the-three-golden-hairs",
+    "title": "The Devil with the Three Golden Hairs",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-devil-with-the-three-golden-hairs.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "a-diagnosis-of-death",
     "title": "A Diagnosis of Death",
     "author": "Ambrose Bierce",
@@ -2753,6 +2898,22 @@
       "title": "The Book of Wonder",
       "translators": [],
       "commit": "cc288162d62211bbaaeac18e953d12369d1e11f8"
+    }
+  },
+  {
+    "slug": "doctor-knowall",
+    "title": "Doctor Knowall",
+    "author": "Brothers Grimm",
+    "year": 1815,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, 1815",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "doctor-knowall.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -3028,6 +3189,22 @@
     }
   },
   {
+    "slug": "the-elves",
+    "title": "The Elves",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-elves.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "emerald",
     "title": "Emerald",
     "author": "Aleksandr I. Kuprin",
@@ -3228,6 +3405,22 @@
     }
   },
   {
+    "slug": "faithful-john",
+    "title": "Faithful John",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "faithful-john.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-fall-of-babbulkund",
     "title": "The Fall of Babbulkund",
     "author": "Lord Dunsany",
@@ -3412,6 +3605,22 @@
     }
   },
   {
+    "slug": "the-fir-tree",
+    "title": "The Fir Tree",
+    "author": "Hans Christian Andersen",
+    "year": 1844,
+    "firstPublished": "Nye Eventyr (New Fairy Tales), Vol. 1, Col. 2, 1844",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE FIR TREE",
+      "line": 144,
+      "end": "[Illustration]",
+      "endLine": 514
+    }
+  },
+  {
     "slug": "the-fisherman-and-his-wife",
     "title": "The Fisherman and His Wife",
     "author": "Brothers Grimm",
@@ -3430,6 +3639,22 @@
     }
   },
   {
+    "slug": "fitchers-bird",
+    "title": "Fitcher’s Bird",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "fitchers-bird.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-five-orange-pips",
     "title": "The Five Orange Pips",
     "author": "Arthur Conan Doyle",
@@ -3443,6 +3668,39 @@
       "title": "The Adventures of Sherlock Holmes",
       "translators": [],
       "commit": "aa72aa10db4dc88e2f7773e601bb14674662fd06"
+    }
+  },
+  {
+    "slug": "five-peas-from-a-pod",
+    "title": "Five Peas from a Pod",
+    "author": "Hans Christian Andersen",
+    "year": 1853,
+    "firstPublished": "1853",
+    "editionTitle": "The Pea Blossom",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE PEA BLOSSOM",
+      "line": 466,
+      "end": "[Illustration]",
+      "endLine": 609
+    }
+  },
+  {
+    "slug": "the-flax",
+    "title": "The Flax",
+    "author": "Hans Christian Andersen",
+    "year": 1849,
+    "firstPublished": "1849",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE FLAX",
+      "line": 129,
+      "end": "[Illustration]",
+      "endLine": 302
     }
   },
   {
@@ -3491,6 +3749,22 @@
       "title": "The Innocence of Father Brown",
       "translators": [],
       "commit": "4751ddc56d587aacf06ae2a991980ec2ce11638e"
+    }
+  },
+  {
+    "slug": "the-flying-trunk",
+    "title": "The Flying Trunk",
+    "author": "Hans Christian Andersen",
+    "year": 1839,
+    "firstPublished": "1839",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE FLYING TRUNK",
+      "line": 5667,
+      "end": "[Illustration]",
+      "endLine": 5902
     }
   },
   {
@@ -3738,6 +4012,22 @@
     }
   },
   {
+    "slug": "godfather-death",
+    "title": "Godfather Death",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "godfather-death.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "going-blind",
     "title": "Going Blind",
     "author": "Henry Lawson",
@@ -3751,6 +4041,38 @@
       "title": "While the Billy Boils",
       "translators": [],
       "commit": "342ecd061e91ce1c031ac8400aadc386b1a71f5f"
+    }
+  },
+  {
+    "slug": "the-golden-bird",
+    "title": "The Golden Bird",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-golden-bird.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
+    "slug": "the-golden-goose",
+    "title": "The Golden Goose",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-golden-goose.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -3785,6 +4107,23 @@
       "line": 73,
       "end": "A Redeeming Sacrifice",
       "endLine": 298
+    }
+  },
+  {
+    "slug": "the-goose-girl",
+    "title": "The Goose Girl",
+    "author": "Brothers Grimm",
+    "year": 1815,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, 1815",
+    "editionTitle": "The Goose-Girl",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-goose-girl.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -3855,6 +4194,22 @@
       "line": 53,
       "end": "THE WEDDING KNELL",
       "endLine": 372
+    }
+  },
+  {
+    "slug": "great-claus-and-little-claus",
+    "title": "Great Claus and Little Claus",
+    "author": "Hans Christian Andersen",
+    "year": 1835,
+    "firstPublished": "Eventyr, fortalte for Børn (Fairy Tales Told for Children), First Booklet, 1835",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "GREAT CLAUS AND LITTLE CLAUS",
+      "line": 6717,
+      "end": "NOTES",
+      "endLine": 7205
     }
   },
   {
@@ -4012,6 +4367,22 @@
     }
   },
   {
+    "slug": "hans-in-luck",
+    "title": "Hans in Luck",
+    "author": "Brothers Grimm",
+    "year": 1819,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, Ed. 2, 1819",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "hans-in-luck.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "hansel-and-gretel",
     "title": "Hansel and Gretel",
     "author": "Brothers Grimm",
@@ -4062,6 +4433,22 @@
       "title": "Children’s Stories",
       "translators": [],
       "commit": "782adad3c52d0a5dca0a0b229e668bfe6c3793b8"
+    }
+  },
+  {
+    "slug": "the-hare-and-the-hedgehog",
+    "title": "The Hare and the Hedgehog",
+    "author": "Brothers Grimm",
+    "year": 1843,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, Ed. 5, 1843",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-hare-and-the-hedgehog.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -5014,6 +5401,39 @@
     }
   },
   {
+    "slug": "jorinda-and-joringel",
+    "title": "Jorinda and Joringel",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "jorinda-and-joringel.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
+    "slug": "the-juniper-tree",
+    "title": "The Juniper Tree",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "editionTitle": "The Juniper-Tree",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-juniper-tree.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "kashtanka",
     "title": "Kashtanka",
     "author": "Anton Chekhov",
@@ -5063,6 +5483,22 @@
       "title": "Poirot Investigates",
       "translators": [],
       "commit": "8d8f2ed1466220fc4cd3dff283f4d46f407b9afa"
+    }
+  },
+  {
+    "slug": "king-thrushbeard",
+    "title": "King Thrushbeard",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "king-thrushbeard.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -5136,6 +5572,22 @@
     }
   },
   {
+    "slug": "the-last-dream-of-the-old-oak",
+    "title": "The Last Dream of the Old Oak",
+    "author": "Hans Christian Andersen",
+    "year": 1858,
+    "firstPublished": "1858",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE LAST DREAM OF THE OLD OAK",
+      "line": 1411,
+      "end": "[Illustration]",
+      "endLine": 1645
+    }
+  },
+  {
     "slug": "the-last-leaf",
     "title": "The Last Leaf",
     "author": "O. Henry",
@@ -5185,6 +5637,22 @@
         "various translators"
       ],
       "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
+    "slug": "the-leaping-match",
+    "title": "The Leaping Match",
+    "author": "Hans Christian Andersen",
+    "year": 1845,
+    "firstPublished": "1845",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE LEAPING MATCH",
+      "line": 2540,
+      "end": "[Illustration]",
+      "endLine": 2626
     }
   },
   {
@@ -5308,6 +5776,22 @@
     }
   },
   {
+    "slug": "little-brother-and-little-sister",
+    "title": "Little Brother and Little Sister",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "little-brother-and-little-sister.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "a-little-cloud",
     "title": "A Little Cloud",
     "author": "James Joyce",
@@ -5321,6 +5805,22 @@
       "title": "Dubliners",
       "translators": [],
       "commit": "a102bcc9afb34c143cce2ccc9267a7503e10d570"
+    }
+  },
+  {
+    "slug": "little-idas-flowers",
+    "title": "Little Ida's Flowers",
+    "author": "Hans Christian Andersen",
+    "year": 1835,
+    "firstPublished": "Eventyr, fortalte for Børn (Fairy Tales Told for Children), First Booklet, 1835",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "LITTLE IDA'S FLOWERS",
+      "line": 1106,
+      "end": "[Illustration]",
+      "endLine": 1381
     }
   },
   {
@@ -5378,6 +5878,23 @@
     }
   },
   {
+    "slug": "little-red-cap",
+    "title": "Little Red Cap",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "editionTitle": "Little Redcap",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "little-redcap.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-little-red-christmas-tree",
     "title": "The Little Red Christmas Tree",
     "author": "Aleksandr I. Kuprin",
@@ -5411,6 +5928,22 @@
         "Margaret Hunt"
       ],
       "commit": "971c65b2204609d509e08d1760fd12b73933c624"
+    }
+  },
+  {
+    "slug": "little-tuk",
+    "title": "Little Tuk",
+    "author": "Hans Christian Andersen",
+    "year": 1847,
+    "firstPublished": "1847",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "LITTLE TUK",
+      "line": 519,
+      "end": "[Illustration]",
+      "endLine": 701
     }
   },
   {
@@ -5516,6 +6049,22 @@
       "line": 33,
       "end": "A DAY'S LODGING",
       "endLine": 810
+    }
+  },
+  {
+    "slug": "the-loving-pair",
+    "title": "The Loving Pair",
+    "author": "Hans Christian Andersen",
+    "year": 1843,
+    "firstPublished": "1843",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE LOVING PAIR",
+      "line": 2432,
+      "end": "[Illustration]",
+      "endLine": 2535
     }
   },
   {
@@ -5891,6 +6440,22 @@
     }
   },
   {
+    "slug": "the-master-thief",
+    "title": "The Master-Thief",
+    "author": "Brothers Grimm",
+    "year": 1843,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, Ed. 5, 1843",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-master-thief.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "a-matter-of-prejudice",
     "title": "A Matter of Prejudice",
     "author": "Kate Chopin",
@@ -6193,6 +6758,22 @@
     }
   },
   {
+    "slug": "the-money-box",
+    "title": "The Money Box",
+    "author": "Hans Christian Andersen",
+    "year": 1855,
+    "firstPublished": "1855",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE MONEY BOX",
+      "line": 3342,
+      "end": "[Illustration]",
+      "endLine": 3444
+    }
+  },
+  {
     "slug": "the-monkeys-paw",
     "title": "The Monkey's Paw",
     "author": "W. W. Jacobs",
@@ -6302,6 +6883,22 @@
       "title": "Dubliners",
       "translators": [],
       "commit": "a102bcc9afb34c143cce2ccc9267a7503e10d570"
+    }
+  },
+  {
+    "slug": "mother-holle",
+    "title": "Mother Holle",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "mother-holle.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -6899,6 +7496,38 @@
     }
   },
   {
+    "slug": "the-old-house",
+    "title": "The Old House",
+    "author": "Hans Christian Andersen",
+    "year": 1847,
+    "firstPublished": "1847",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE OLD HOUSE",
+      "line": 5369,
+      "end": "[Illustration]",
+      "endLine": 5673
+    }
+  },
+  {
+    "slug": "the-old-man-and-his-grandson",
+    "title": "The Old Man and His Grandson",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-old-man-and-his-grandson.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "old-pipes-and-the-dryad",
     "title": "Old Pipes and the Dryad",
     "author": "Frank Stockton",
@@ -6917,6 +7546,39 @@
     }
   },
   {
+    "slug": "the-old-street-lamp",
+    "title": "The Old Street Lamp",
+    "author": "Hans Christian Andersen",
+    "year": 1847,
+    "firstPublished": "1847",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE OLD STREET LAMP",
+      "line": 4487,
+      "end": "[Illustration]",
+      "endLine": 4750
+    }
+  },
+  {
+    "slug": "ole-luk-oie-the-dream-god",
+    "title": "Ole-Luk-Oie, the Dream God",
+    "author": "Hans Christian Andersen",
+    "year": 1841,
+    "firstPublished": "1841",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "OLE-LUK-OIE THE DREAM GOD",
+      "line": 2860,
+      "end": "[Illustration]",
+      "endLine": 3337,
+      "capsSections": true
+    }
+  },
+  {
     "slug": "on-the-dry-land",
     "title": "On the Dry Land",
     "author": "Lord Dunsany",
@@ -6932,6 +7594,22 @@
       "line": 3242,
       "end": null,
       "endLine": null
+    }
+  },
+  {
+    "slug": "one-eye-two-eyes-and-three-eyes",
+    "title": "One-Eye, Two-Eyes, and Three-Eyes",
+    "author": "Brothers Grimm",
+    "year": 1819,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, Ed. 2, 1819",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "one-eye-two-eyes-and-three-eyes.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -7560,6 +8238,22 @@
     }
   },
   {
+    "slug": "the-queen-bee",
+    "title": "The Queen Bee",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-queen-bee.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-queer-feet",
     "title": "The Queer Feet",
     "author": "G. K. Chesterton",
@@ -7778,6 +8472,22 @@
     }
   },
   {
+    "slug": "the-red-shoes",
+    "title": "The Red Shoes",
+    "author": "Hans Christian Andersen",
+    "year": 1845,
+    "firstPublished": "1845",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE RED SHOES",
+      "line": 2204,
+      "end": "[Illustration]",
+      "endLine": 2430
+    }
+  },
+  {
     "slug": "a-redeeming-sacrifice",
     "title": "A Redeeming Sacrifice",
     "author": "L. M. Montgomery",
@@ -7928,6 +8638,22 @@
         "various translators"
       ],
       "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
+    "slug": "the-robber-bridegroom",
+    "title": "The Robber Bridegroom",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-robber-bridegroom.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -8151,6 +8877,22 @@
     }
   },
   {
+    "slug": "the-seven-ravens",
+    "title": "The Seven Ravens",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-seven-ravens.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-seventh-pullet",
     "title": "The Seventh Pullet",
     "author": "Saki",
@@ -8201,6 +8943,22 @@
     }
   },
   {
+    "slug": "the-shepherdess-and-the-chimney-sweep",
+    "title": "The Shepherdess and the Chimney Sweep",
+    "author": "Hans Christian Andersen",
+    "year": 1845,
+    "firstPublished": "1845",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE SHEPHERDESS AND THE CHIMNEY SWEEP",
+      "line": 4755,
+      "end": "[Illustration]",
+      "endLine": 4962
+    }
+  },
+  {
     "slug": "shoes",
     "title": "Shoes",
     "author": "Richard Connell",
@@ -8216,6 +8974,22 @@
       "line": 4828,
       "end": "THE PRINCE HAS THE MUMPS",
       "endLine": 5227
+    }
+  },
+  {
+    "slug": "the-shoes-that-were-danced-to-pieces",
+    "title": "The Shoes That Were Danced to Pieces",
+    "author": "Brothers Grimm",
+    "year": 1815,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, 1815",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-shoes-that-were-danced-to-pieces.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -8453,6 +9227,22 @@
     }
   },
   {
+    "slug": "the-snow-man",
+    "title": "The Snow Man",
+    "author": "Hans Christian Andersen",
+    "year": 1861,
+    "firstPublished": "1861",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE SNOW MAN",
+      "line": 1893,
+      "end": "[Illustration]",
+      "endLine": 2101
+    }
+  },
+  {
     "slug": "the-snow-queen",
     "title": "The Snow Queen",
     "author": "Hans Christian Andersen",
@@ -8469,6 +9259,22 @@
       "end": "THE ROSES AND THE SPARROWS",
       "endLine": 4967,
       "capsSections": true
+    }
+  },
+  {
+    "slug": "snow-white-and-rose-red",
+    "title": "Snow-White and Rose-Red",
+    "author": "Brothers Grimm",
+    "year": 1837,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, Ed. 3, 1837",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "snow-white-and-rose-red.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -8524,6 +9330,22 @@
     }
   },
   {
+    "slug": "the-spirit-in-the-bottle",
+    "title": "The Spirit in the Bottle",
+    "author": "Brothers Grimm",
+    "year": 1815,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, 1815",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-spirit-in-the-bottle.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "sredni-vashtar",
     "title": "Sredni Vashtar",
     "author": "Saki",
@@ -8553,6 +9375,23 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
+    "slug": "the-star-money",
+    "title": "The Star Money",
+    "author": "Brothers Grimm",
+    "year": 1819,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, Ed. 2, 1819",
+    "editionTitle": "The Star-Money",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-star-money.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -8638,6 +9477,22 @@
     }
   },
   {
+    "slug": "the-storks",
+    "title": "The Storks",
+    "author": "Hans Christian Andersen",
+    "year": 1839,
+    "firstPublished": "1839",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE STORKS",
+      "line": 614,
+      "end": "[Illustration]",
+      "endLine": 827
+    }
+  },
+  {
     "slug": "a-story-of-a-panic",
     "title": "A Story of a Panic",
     "author": "E. M. Forster",
@@ -8684,6 +9539,22 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "18093ce463af91fcf8ac33efc6b823b9992cac7e"
+    }
+  },
+  {
+    "slug": "the-story-of-the-youth-who-went-forth-to-learn-what-fear-was",
+    "title": "The Story of the Youth Who Went Forth to Learn What Fear Was",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-story-of-the-youth-who-went-forth-to-learn-what-fear-was.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -8737,6 +9608,22 @@
     }
   },
   {
+    "slug": "the-straw-the-coal-and-the-bean",
+    "title": "The Straw, the Coal, and the Bean",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-straw-the-coal-and-the-bean.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "the-student",
     "title": "The Student",
     "author": "Anton Chekhov",
@@ -8752,6 +9639,38 @@
         "Constance Garnett"
       ],
       "commit": "01bf46bed3c75a4df089b224e78294fb2fc289df"
+    }
+  },
+  {
+    "slug": "sweet-porridge",
+    "title": "Sweet Porridge",
+    "author": "Brothers Grimm",
+    "year": 1815,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 2, 1815",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "sweet-porridge.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
+    "slug": "the-swineherd",
+    "title": "The Swineherd",
+    "author": "Hans Christian Andersen",
+    "year": 1841,
+    "firstPublished": "1841",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE SWINEHERD",
+      "line": 5048,
+      "end": "[Illustration]",
+      "endLine": 5261
     }
   },
   {
@@ -9045,6 +9964,38 @@
     }
   },
   {
+    "slug": "the-three-feathers",
+    "title": "The Three Feathers",
+    "author": "Brothers Grimm",
+    "year": 1819,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, Ed. 2, 1819",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-three-feathers.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
+    "slug": "the-three-little-men-in-the-wood",
+    "title": "The Three Little Men in the Wood",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-three-little-men-in-the-wood.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
     "slug": "three-questions",
     "title": "Three Questions",
     "author": "Leo Tolstoy",
@@ -9060,6 +10011,22 @@
         "various translators"
       ],
       "commit": "ec3a903bd7eee6d0db0c3555e0228ae1d6a664af"
+    }
+  },
+  {
+    "slug": "the-three-spinners",
+    "title": "The Three Spinners",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-three-spinners.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -9092,6 +10059,39 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
+    "slug": "thumbelina",
+    "title": "Thumbelina",
+    "author": "Hans Christian Andersen",
+    "year": 1835,
+    "firstPublished": "Eventyr, fortalte for Børn (Fairy Tales Told for Children), Second Booklet, 1835",
+    "editionTitle": "Little Thumbelina",
+    "pg": {
+      "ebook": 32571,
+      "book": "Hans Andersen's Fairy Tales. First Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "LITTLE THUMBELINA",
+      "line": 1572,
+      "end": "[Illustration]",
+      "endLine": 2002
+    }
+  },
+  {
+    "slug": "thumbling",
+    "title": "Thumbling",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "thumbling.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -9311,6 +10311,38 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
+    "slug": "the-twelve-brothers",
+    "title": "The Twelve Brothers",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-twelve-brothers.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
+    "slug": "the-twelve-huntsmen",
+    "title": "The Twelve Huntsmen",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-twelve-huntsmen.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
@@ -9765,6 +10797,22 @@
     }
   },
   {
+    "slug": "what-the-goodman-does-is-always-right",
+    "title": "What the Goodman Does Is Always Right",
+    "author": "Hans Christian Andersen",
+    "year": 1861,
+    "firstPublished": "1861",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "WHAT THE GOODMAN DOES IS ALWAYS RIGHT",
+      "line": 4266,
+      "end": "[Illustration]",
+      "endLine": 4482
+    }
+  },
+  {
     "slug": "when-the-world-was-young",
     "title": "When the World Was Young",
     "author": "Jack London",
@@ -9867,6 +10915,38 @@
     }
   },
   {
+    "slug": "the-white-snake",
+    "title": "The White Snake",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-white-snake.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
+    }
+  },
+  {
+    "slug": "the-wild-swans",
+    "title": "The Wild Swans",
+    "author": "Hans Christian Andersen",
+    "year": 1838,
+    "firstPublished": "1838",
+    "pg": {
+      "ebook": 32572,
+      "book": "Hans Andersen's Fairy Tales. Second Series",
+      "translator": "an unnamed translator, edited by J. H. Stickney",
+      "start": "THE WILD SWANS",
+      "line": 832,
+      "end": "[Illustration]",
+      "endLine": 1406
+    }
+  },
+  {
     "slug": "william-wilson",
     "title": "William Wilson",
     "author": "Edgar Allan Poe",
@@ -9933,6 +11013,22 @@
       "line": 8063,
       "end": "XIII",
       "endLine": 8301
+    }
+  },
+  {
+    "slug": "the-wishing-table-the-gold-ass-and-the-cudgel-in-the-sack",
+    "title": "The Wishing-Table, the Gold-Ass, and the Cudgel in the Sack",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-wishing-table-the-gold-ass-and-the-cudgel-in-the-sack.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "68bdc1de8fd22fdd9dcfee354b3c89ebc07ec771"
     }
   },
   {
