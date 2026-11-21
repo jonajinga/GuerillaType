@@ -96,7 +96,7 @@ function passageOf(dir, slug) {
    one space each; otherwise one paragraph of it, as for a book. Its
    words are counted here, as for every other pick, not taken from the
    file's own count. Null when neither will do. */
-export function speechPick(s) {
+function speechPick(s) {
   const words = s.chapters.reduce((n, c) => n + c.w, 0);
   const chars = s.chapters.reduce((n, c) => n + c.c + c.n, 0) - 1;
   if (fits(words, chars) && s.chapters.length === 1 && s.chapters[0].pages.length === 1) return { whole: true, ch: 0, words, chars };
@@ -131,6 +131,11 @@ function load() {
     }
     months.push({ month: String(m + 1).padStart(2, "0"), days });
   }
+  /* Hidden properties, so Eleventy still sees one list of months: the
+     cap, and the speech pick On this day reuses (release 99,
+     onThisDay.js). A named export would make Eleventy read the whole
+     module instead. */
+  Object.defineProperty(months, "speechPick", { value: speechPick });
   return Object.defineProperty(months, "maxWords", { value: MAX_WORDS });
 }
 

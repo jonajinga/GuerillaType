@@ -11,7 +11,8 @@
    picks by the reader's own date. Authors' birth and death dates are to
    come, from a list the owner reviews (TODO.md). */
 import speeches from "./speeches.js";
-import { speechPick } from "./dailyPicks.js";
+import dailyPicks from "./dailyPicks.js";
+const speechPick = (s) => dailyPicks.speechPick(s);
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DATE_RE = /^([A-Z][a-z]+) (\d{1,2}), (\d{3,4})$/;
