@@ -94,6 +94,16 @@ pageSlug: leaderboards
         <p class="glist__footnote" id="lb-hub-note">Each board shows this week, the Daily today, the text of the year this year, and Skill as it stands.<span id="lb-hub-english" hidden> Quotes, the weekly challenge, the text of the year, and code are in English, and Time typed counts every language.</span></p>
       </div>
     </div>
+    {#- When the boards reset, to the second (release 93): the weekly
+        boards and the Daily, in the reader's own time. The script fills
+        both lines; their room is kept so nothing moves when it does.
+        The ticking words are hidden from screen readers, which read the
+        still sentence beside them. -#}
+    <div class="lb-hub__resets" id="lb-hub-resets">
+      {%- for r in ["week", "day"] %}
+      <p class="lb-hub__reset" data-hub-reset="{{ r }}"><span data-live aria-hidden="true"></span><span class="visually-hidden" data-said></span></p>
+      {%- endfor %}
+    </div>
     <div class="glist lb-hub__groups" id="lb-hub-groups">
       {%- for g in leaderboardHub %}
       <div class="glist__group lb-hub__group">
@@ -128,7 +138,7 @@ pageSlug: leaderboards
           reached, never announced. -#}
       <div class="lb__head-main">
         <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
-        <p class="lb__sub"><span id="lb-summary"></span><span class="lb__reset" id="lb-reset" hidden></span></p>
+        <p class="lb__sub"><span id="lb-summary"></span><span class="lb__reset" id="lb-reset" aria-hidden="true" hidden></span><span class="visually-hidden" id="lb-reset-said"></span></p>
       </div>
       {#- Play, Filters and the guide's button stay together: beside the
           name where they fit, on the line under it on a phone. More,

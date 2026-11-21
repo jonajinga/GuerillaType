@@ -32,6 +32,7 @@ import { RANKED_LANGS } from "../engine/ranked.js";
 import { ordinal, noRunsText, hubBoardFor } from "../lb/boards.js";
 import { timeText, xpText } from "../engine/time-skill.js";
 import { getActive } from "../profiles.js";
+import { hubLines, tick } from "../lb/countdown.js";
 import { speedUnit, preciseText } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
@@ -155,6 +156,26 @@ function fill(data) {
   }
 }
 
+/* When the boards reset (release 93), by the service's clock once the
+   hub has answered. A reset that passes loads the figures again. */
+let skew = 0;
+const resetRows = [...document.querySelectorAll("[data-hub-reset]")].map((p) => ({
+  id: p.dataset.hubReset, live: p.querySelector("[data-live]"), said: p.querySelector("[data-said]"), at: 0,
+}));
+function paintResets() {
+  const lines = new Map(hubLines(Date.now() + skew).map((l) => [l.id, l]));
+  let passed = false;
+  for (const r of resetRows) {
+    const l = lines.get(r.id);
+    if (!l) continue;
+    if (r.at && l.at !== r.at) passed = true;
+    if (l.at !== r.at) r.said.textContent = l.said;
+    r.at = l.at;
+    r.live.textContent = l.live;
+  }
+  if (passed) load();
+}
+
 async function load() {
   const mine = ++seq;
   say("");
@@ -165,6 +186,8 @@ async function load() {
     const data = await lb.getHub(lang, { anonymous: !signedIn() });
     if (mine !== seq) return;
     if (!data || !Array.isArray(data.boards)) { namesOnly(); return; }
+    const t = Date.parse(data.now);
+    if (Number.isFinite(t)) skew = t - Date.now();
     fill(data);
   } catch (err) {
     if (mine !== seq) return;
@@ -206,6 +229,7 @@ async function boot() {
       account = null;
     }
   }
+  tick(paintResets);
   load();
 }
 

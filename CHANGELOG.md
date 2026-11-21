@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 93: Reset countdowns to the second (2026-11-21)
+
+- Board post 2 (plans/sharing-friends-duels.md, release 93; the owner's answer Q3: the seconds tick under reduced motion too). `lb/countdown.js`: `leftText()` ("4 h 12 min 09 s", "3 days 4 h 05 min 09 s", "9 s"), `resetSecondsText()`, `whenText()` (the hour, the weekday within a week, else the date, "your time"), `hubLines()` and `tick()`, one timer on the second, stopped while the tab is hidden.
+- The hub (`src/leaderboards.njk`, `pages/leaderboards-hub.js`): two lines under the language, "This week's boards reset in ..." and "The Daily resets in ...", their room kept before the script fills them, by the service's clock from the hub's `now` once it answers (else the device's), and the figures loaded again when a reset passes. No Worker change: the resets come from `periodEnd()`, as the boards' own do.
+- Each board's page (`pages/leaderboards-boot.js`): "Resets in 4 h 12 min 09 s", ticking each second; the ticking line is `aria-hidden`, and `#lb-reset-said` beside it reads "Resets at 7:00 PM your time.", changed only at the reset. Leagues, Most improved, Time typed and Skill and the Ranked runs page keep the minute (`resetText`).
+- plans/leaderboards.md's countdown rule (each minute) now records the change.
+- Gates: `check-leaderboards-hub`, new sections R (node) and F (browser: the two lines, ticking, still for screen readers, under reduced motion, 12 px, nothing cut short at 390 px); `check-leaderboards`, the Polish daily board's and the text of the year's lines to the second.
+
 ## Release 92: Vote and follow counts on every post (2026-11-21)
 
 - Board post 4 (plans/sharing-friends-duels.md, release 92; the owner's answers Q1 and Q2 of 21 November 2026). A post's votes and follows show from 1 (`POST_COUNT_FLOOR` in `board/fields.js`, `shownPost` in the Worker's `board/votes.ts`); the asks through the contact form stay at 10 (`COUNT_FLOOR`), as does every count about people elsewhere. plans/board.md's rule records the exception.

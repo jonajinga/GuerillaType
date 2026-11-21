@@ -30,6 +30,8 @@
         service: the names, and nothing said. A press: the board, with
         All leaderboards as its first link and Filters working. An old
         address opens its board.
+   R and F (release 93): the reset lines, worked out in node and ticking
+   in a browser, still for screen readers and under reduced motion too.
    HUB_SHOTS=<dir> also saves the hub at 390 and 1440 px, light and dark.
 
    Usage: node scripts/check-leaderboards-hub.mjs
@@ -87,6 +89,24 @@ console.log("\n## A. The groups");
     }
   }
   chk(ok, `in each of ${RANKED_LANGS.length + 1} languages every row is a board that exists: the language's own, or the English one where a test has no languages`);
+}
+
+console.log("\n## R. When the boards reset (release 93)");
+{
+  const C = await import("../src/assets/js/lb/countdown.js");
+  chk(C.leftText(4 * 3600e3 + 12 * 60e3 + 9e3) === "4 h 12 min 09 s" && C.leftText(3 * 864e5 + 4 * 3600e3 + 5 * 60e3 + 9e3) === "3 days 4 h 05 min 09 s"
+    && C.leftText(864e5) === "1 day 0 h 00 min 00 s" && C.leftText(12 * 60e3 + 9e3) === "12 min 09 s" && C.leftText(9e3) === "9 s" && C.leftText(8.2e3) === "9 s" && C.leftText(0) === "",
+    "the time left, to the second, in plain units", [C.leftText(4 * 3600e3 + 12 * 60e3 + 9e3), C.leftText(9e3)].join(" | "));
+  chk(C.resetSecondsText(65e3) === "Resets in 1 min 05 s" && C.resetSecondsText(-1) === "", "a board's line: \"Resets in 1 min 05 s\"");
+  const mon = Date.parse("2026-11-23T00:00:00Z");
+  chk(C.nextReset("week", Date.parse("2026-11-21T10:00:00Z")) === mon && C.nextReset("day", Date.parse("2026-11-21T10:00:00Z")) === Date.parse("2026-11-22T00:00:00Z"),
+    "the weekly boards reset on Monday at 00:00 UTC, the Daily each day at 00:00 UTC");
+  chk(/^at \d{1,2}:\d{2} [AP]M your time$/.test(C.whenText(mon, mon - 3600e3)) && /^on [A-Z][a-z]+day at \d{1,2}:\d{2} [AP]M your time$/.test(C.whenText(mon, mon - 2 * 864e5))
+    && /^on [A-Z][a-z]+ \d{1,2} at /.test(C.whenText(mon, mon - 30 * 864e5)), "the reset in the reader's own time: the hour, the weekday within a week, else the date");
+  const lines = C.hubLines(Date.parse("2026-11-21T10:00:00Z"));
+  chk(lines.length === 2 && /^This week's boards reset in 1 day 14 h 00 min 00 s, on [A-Z][a-z]+day at .+ your time\.$/.test(lines[0].live) && /^The Daily resets in 14 h 00 min 00 s, at .+ your time\.$/.test(lines[1].live)
+    && /^This week's boards reset on [A-Z][a-z]+day at .+ your time\.$/.test(lines[0].said) && /^The Daily resets at .+ your time\.$/.test(lines[1].said),
+    "two lines on the hub, the weekly boards and the Daily, each with a still sentence for screen readers", JSON.stringify(lines));
 }
 
 console.log("\n## B. The account service");
@@ -377,6 +397,32 @@ if (B && built && API) {
       }
     }
     console.log(`  (screenshots in ${dir})`);
+  }
+  {
+    console.log("\n## F. The reset lines, ticking (release 93)");
+    const { ctx, p } = await open({ width: 390 });
+    await filled(p);
+    const read = () => p.evaluate(() => [...document.querySelectorAll("[data-hub-reset]")].map((r) => ({
+      id: r.dataset.hubReset, live: r.querySelector("[data-live]").textContent, hidden: r.querySelector("[data-live]").getAttribute("aria-hidden"),
+      said: r.querySelector("[data-said]").textContent, fs: parseFloat(getComputedStyle(r).fontSize), w: r.scrollWidth <= r.clientWidth + 1,
+    })));
+    const a = await read();
+    await p.waitForTimeout(1300);
+    const b = await read();
+    chk(a.length === 2 && a[0].id === "week" && a[1].id === "day" && /^This week's boards reset in .+ \d{2} s, on [A-Z][a-z]+day at .+ your time\.$/.test(a[0].live)
+      && /^The Daily resets in .+ s, at .+ your time\.$/.test(a[1].live), "the leaderboards page says when the weekly boards and the Daily reset, to the second", JSON.stringify(a));
+    chk(a.every((r, i) => r.live !== b[i].live) && a.every((r, i) => r.said === b[i].said), "the seconds tick, and the still sentences do not", JSON.stringify([a[1].live, b[1].live]));
+    chk(a.every((r) => r.hidden === "true" && /your time\.$/.test(r.said)), "screen readers hear the still sentence, not the ticking");
+    chk(a.every((r) => r.fs >= 12 && r.w), "12 px or more, and nothing cut short at 390 px", JSON.stringify(a.map((r) => [r.fs, r.w])));
+    await ctx.close();
+    const rm = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" });
+    const q = await rm.newPage();
+    await q.goto(B + "/leaderboards/", { waitUntil: "load" });
+    await q.waitForFunction(() => document.querySelector('[data-hub-reset="day"] [data-live]').textContent, null, { timeout: 5000 }).catch(() => {});
+    const t1 = await q.textContent('[data-hub-reset="day"] [data-live]');
+    await q.waitForTimeout(1300);
+    chk(t1 && t1 !== (await q.textContent('[data-hub-reset="day"] [data-live]')), "with reduced motion on, the seconds still tick (the owner's answer Q3)");
+    await rm.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

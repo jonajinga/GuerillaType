@@ -118,6 +118,11 @@
 .lb[data-view="board"] .lb-hub,.lb[data-view="board"] .lb__back--hub,.lb[data-view="board"] .lb-hub__actions{display:none}
 .lb-hub{display:flex;flex-direction:column;gap:var(--space-5)}
 .lb-hub__lang .glist__row > select{min-width:9rem}
+/* When the boards reset, to the second (release 93): two quiet lines,
+   their room kept before the script fills them, the digits of even
+   width so the line does not shift as it ticks. */
+.lb-hub__resets{display:flex;flex-direction:column;gap:var(--space-1)}
+.lb-hub__reset{margin:0;min-height:1.4em;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .lb-hub__row{align-items:center;padding-top:var(--space-2);padding-bottom:var(--space-2)}
 .lb-hub__name{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
 /* The leader, or what an empty board says: one line held at the medal's

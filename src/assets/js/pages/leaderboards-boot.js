@@ -40,7 +40,8 @@
 
 import { fillDisc } from "../social/person.js";
 import { myPicture } from "../social/my-picture.js";
-import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, resetText, periodName, periodPhrase } from "../lb/boards.js";
+import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, periodName, periodPhrase } from "../lb/boards.js";
+import { resetSecondsText, whenText, tick } from "../lb/countdown.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
@@ -55,6 +56,7 @@ const el = {
   heading: $("lb-heading"),
   summary: $("lb-summary"),
   reset: $("lb-reset"),
+  resetSaid: $("lb-reset-said"),
   open: $("lb-filters-open"),
   play: $("lb-play"),
   win: $("lb-window"),
@@ -308,22 +310,27 @@ function go() {
   load();
 }
 
-/* "Resets in 4 h 12 min", by the service's clock. The hour it falls on,
-   in the reader's own time, is the line's title. */
-const DAY_MS = 86400000;
+/* "Resets in 4 h 12 min 09 s", by the service's clock, ticking each
+   second (release 93). The ticking words are hidden from screen
+   readers, which read "Resets at 7:00 PM your time." beside them,
+   changed only when the reset does; the same words are the title. */
+let saidAt = 0;
 function paintReset() {
   const at = current && Date.parse(current.resetsAt);
-  if (!Number.isFinite(at)) { el.reset.hidden = true; return; }
+  if (!Number.isFinite(at)) { el.reset.hidden = true; if (el.resetSaid) el.resetSaid.textContent = ""; saidAt = 0; return; }
   const left = at - now();
   if (left <= 0) { el.reset.hidden = true; period = null; load(); return; }
-  const time = new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  el.reset.textContent = resetText(left);
-  el.reset.title = left >= DAY_MS
-    ? `On ${new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric" })} at ${time} your time`
-    : `At ${time} your time`;
+  el.reset.textContent = resetSecondsText(left);
+  if (saidAt !== at) {
+    const when = whenText(at, now());
+    const said = `Resets ${when}.`;
+    el.reset.title = said;
+    if (el.resetSaid) el.resetSaid.textContent = said;
+    saidAt = at;
+  }
   el.reset.hidden = false;
 }
-setInterval(() => { if (!document.hidden && current) paintReset(); }, 60000);
+tick(() => { if (current) paintReset(); });
 
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
