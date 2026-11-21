@@ -54,3 +54,12 @@ export const askFriend = (handle) => apiFetch(`/friends/${enc(handle)}/ask`, { m
 
 /* POST /friends/:handle/decline -> { ok }. Idempotent; they are not told. */
 export const declineFriend = (handle) => apiFetch(`/friends/${enc(handle)}/decline`, { method: "POST" });
+
+/* Finding friends (release 96; workers/api/src/social/invites.ts). */
+export const getInvite = () => apiFetch("/friends/invite", { quiet: true });
+export const makeInvite = () => apiFetch("/friends/invite", { method: "POST" });
+export const cancelInvite = () => apiFetch("/friends/invite", { method: "DELETE" });
+export const readInvite = (code) => apiFetch(`/friends/invite/${enc(code)}`, { quiet: true });
+export const acceptInvite = (code) => apiFetch(`/friends/invite/${enc(code)}`, { method: "POST" });
+export const getKnown = () => apiFetch("/friends/known", { quiet: true });
+export const setKnown = (on) => apiFetch("/friends/known", { method: "PUT", body: JSON.stringify({ on: !!on }) });

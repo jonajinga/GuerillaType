@@ -109,6 +109,8 @@ const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 async function addFriendTo(box, d) {
   const them = d && d.with;
   if (!HANDLE_RE.test(String(them || ""))) return;
+  /* People you have met (release 96, social/met.js): on this device. */
+  import("../social/met.js").then((x) => x.noteMet(them, "duel")).catch(() => {});
   const m = await import("../social/add-friend.js");
   const states = await m.friendStates([them]);
   const note = document.createElement("p");

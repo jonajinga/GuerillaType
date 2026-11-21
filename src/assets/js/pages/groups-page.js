@@ -55,6 +55,7 @@
    group with none, "Start one"; and Bosses beaten, the group's mark,
    once it has beaten one (social/shared-boss.js). */
 
+import { noteMet } from "../social/met.js";
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
 import { weekSecs } from "../stats/week-time.js";
@@ -257,6 +258,7 @@ export function mountGroups() {
       /* Add friend (release 83), beside each member but you: Friends,
          Request sent, Accept request or Add friend. */
       const add = p.me ? null : friendButton(p.handle, states, say);
+      if (!p.me) noteMet(p.handle, "group");
       if (add) li.append(add);
       ul.append(li);
     }

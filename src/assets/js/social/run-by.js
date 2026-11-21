@@ -24,6 +24,7 @@
    than before: Tell at the end of a race (release 35) still reaches a
    sharer only while their public page is on. */
 
+import { noteMet } from "./met.js";
 import { fillDisc } from "./person.js";
 import { friendStates, mountAddFriend, signedInHandle } from "./add-friend.js";
 
@@ -74,4 +75,7 @@ export async function mountRunBy(by, pic, model) {
     return;
   }
   mountAddFriend(follow, by, note, states || undefined);
+  /* People you have met (release 96): someone whose run you opened to
+     race. */
+  noteMet(by, "run");
 }

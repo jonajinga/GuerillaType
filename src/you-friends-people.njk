@@ -57,6 +57,53 @@
       <p class="glist__footnote" id="friends-status" role="status" hidden></p>
     </div>
 
+    {#- Finding friends (release 96; plans/sharing-friends-duels.md,
+        release 96; wired by pages/find-friends.js). An invite is a code
+        you hand out, as a link, a QR code or the code read aloud; whoever
+        opens it and presses Add friend becomes your friend. A friend's
+        code typed here opens the same page. -#}
+    <div class="glist__group" id="invite-box">
+      <h2 class="glist__title" id="invite-h">Invite a friend</h2>
+      <div class="glist__rows" id="invite-none">
+        <div class="glist__row">
+          <span class="glist__label">A link that adds you as a friend<span class="glist__sub">It lasts 7 days or 10 friends.</span></span>
+          <button type="button" class="btn btn--small btn--primary" id="invite-make" disabled>Make a link</button>
+        </div>
+      </div>
+      <div class="invite" id="invite-live" hidden>
+        <div class="invite__qr" id="invite-qr" role="img" aria-label="A QR code of your invite link"></div>
+        <p class="invite__code"><span class="invite__code-label">Your code</span> <strong id="invite-code"></strong></p>
+        <p class="glist__footnote invite__until" id="invite-until"></p>
+        <div class="invite__actions">
+          <button type="button" class="btn btn--primary" id="invite-share">Share the link</button>
+          <button type="button" class="btn" id="invite-copy">Copy the link</button>
+          <button type="button" class="btn" id="invite-cancel">Cancel this link</button>
+        </div>
+      </div>
+      <form class="glist__rows" id="invite-use-form" novalidate>
+        <div class="glist__row you-field">
+          <label class="visually-hidden" for="invite-use">A friend's code</label>
+          <input type="text" id="invite-use" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="A friend's code, such as ABCD-EFGH">
+          <button type="submit" class="btn btn--small" id="invite-use-go">Open</button>
+        </div>
+      </form>
+      <p class="glist__footnote" id="invite-status" role="status" hidden></p>
+    </div>
+
+    <div class="glist__group" id="met-box" hidden>
+      <h2 class="glist__title" id="met-h">People you have met</h2>
+      <ul class="glist__rows" id="met-list" aria-labelledby="met-h"></ul>
+      <p class="glist__footnote">From your duels, races, groups and the runs you raced in the last 30 days. Kept on this device.</p>
+    </div>
+
+    <div class="glist__group" id="known-box">
+      <h2 class="glist__title" id="known-h">People your friends know</h2>
+      <div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">Suggest and be suggested<span class="glist__sub">Only to people who turned this on too.</span></span><span class="switch"><input type="checkbox" id="known-on" disabled><span class="switch__track"></span></span></label>
+      </div>
+      <ul class="glist__rows" id="known-list" aria-labelledby="known-h" hidden></ul>
+    </div>
+
     <div class="glist__group">
       <div class="glist__rows">
         <a class="glist__row" href="/leaderboards/">
@@ -139,7 +186,11 @@
     ["Duels", "Behind a friend's three dots. You each type a fresh text the site picks, once, and both see who was faster in the inbox."],
     ["Phrases", "Also behind a friend's three dots: one of the site's short phrases, sent to their inbox. It arrives if they have reactions turned on."],
     ["Study partner", "Also behind a friend's three dots. When you both ask, each of you sees at the top of You whether the other typed today. You can have one."],
+    ["Invites", "Make a link, and anyone who opens it and presses Add friend becomes your friend. Share it, show its QR code, or read its code aloud. It lasts 7 days or 10 friends, and Cancel this link ends it at once. Making a new one ends the last."],
+    ["People you have met", "The people in your duels, races and groups, and whose runs you raced, in the last 30 days. Kept on this device, and never sent anywhere."],
+    ["People your friends know", "Off until you turn it on. It suggests people who share a friend with you and turned it on too, with how many friends you share, never which. Turning it off takes you out of everyone's suggestions at once."],
     ["Handles", "Matched exactly, capitals included."],
     ["Limit", "You can follow 100 people."]
   ]) }}
+<script type="module" src="/assets/js/pages/find-friends.js?v={{ cssVersion }}"></script>
 </div>

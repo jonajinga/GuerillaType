@@ -345,6 +345,8 @@ const PAGE_CSS_RULES = [
   [/^\/u\/$/, "profile"],
   // A private progress link (release 73), as a teacher sees it.
   [/^\/p\/$/, "profile"],
+  // A friend invite (release 96), with the You pages' rows.
+  [/^\/f\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],

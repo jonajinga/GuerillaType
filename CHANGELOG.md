@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 96: Finding friends (2026-11-21)
+
+- Board posts 13 to 16 (plans/sharing-friends-duels.md, release 96; the owner's answers Q8, Q9 and Q10). Still no search, no directory, no contact import and no email; a stranger still cannot send anything.
+- The account service (`social/invites.ts`, migration 0055 `friend_invites` and `friends_known`, both also made on first use): `POST`/`GET`/`DELETE /friends/invite`, `GET /friends/invite/:code` (public, limited; a blocked person's code answers as unknown), `POST /friends/invite/:code` (both follows at once, any request either way answered, the limit of 100 kept on both sides), `GET`/`PUT /friends/known`. A code is eight characters with no look-alikes, written XXXX-XXXX (`social/invites.js`); one live code an account; 7 days or 10 friends.
+- The site: `/f/<code>` (`src/f.njk`, `functions/f/[[code]].js` copied from /p/, `_routes.json`, the profile bundle), whose page shows the inviter's handle and picture and Add friend, or Sign in, then open the link again (no return after sign-in yet). People (`you-friends-people.njk`, `pages/find-friends.js`): Invite a friend with its QR code drawn by `lib/og/qr.js`, dark on white in every theme; A friend's code; People you have met (`social/met.js`, `tt:met`, 30 days, from duels, groups and raced runs; leaderboards' strangers left out); People your friends know, a switch and up to 10 people with friends in common.
+- The privacy page, "Finding friends"; People's help.
+- Tests: Worker `invites.test.ts` (new, 8).
+- Owner, by hand: migration 0055, then the Worker deploy.
+
 ## Release 95: Starred leaderboards (2026-11-21)
 
 - Board posts 3 and 7 (plans/sharing-friends-duels.md, release 95). A star is a pin of kind "board" (engine/pins.js), so it lives in the profile and needs no account; the leaderboards page draws Your boards from it (`pages/leaderboards-hub.js`, `#lb-hub-mine`): each board's reset to the second (`lb/countdown.js`), and signed in, "You: 4th" or "Not run yet today/this week" from the hub's `me`.
