@@ -43,6 +43,7 @@ import satori from "../../vendor/satori/satori.browser.js";
 import { createRenderer } from "../og/render.js";
 import { validate } from "../og/validate.js";
 import { CARD } from "../og/theme.js";
+import { runCard, SIZES } from "../og/run-card.js";
 
 /* The same Latin-subset faces the build-time cards use, already
    passthrough-copied for satori's sake. Named from theme.js rather than
@@ -160,6 +161,27 @@ export function resultModel(src) {
    compares against a Node render of the same model. */
 export async function renderCardSvg(src) {
   return ensure().renderSvg(resultModel(src));
+}
+
+/* The run card (release 94): every run, at the size and in the theme
+   chosen, with the handle and picture only when they are passed.
+     src: { stats, text?, series?, unit?, handle?, pic?, url?,
+            size: "wide" | "square" | "story", theme: "light" | "dark" } */
+function runTree(src) {
+  const model = validate(String((src && src.stats) || ""));
+  if (!model) throw new Error("local-card: these numbers do not validate");
+  const size = SIZES[src.size] ? src.size : "wide";
+  return { tree: runCard(model, { ...src, size }), ...SIZES[size] };
+}
+export async function renderRunSvg(src) {
+  const { tree, width, height } = runTree(src);
+  return ensure().renderTreeSvg(tree, width, height);
+}
+export async function renderRunPng(src) {
+  const { tree, width, height } = runTree(src);
+  const bytes = await ensure().renderTreePng(tree, width, height);
+  if (!bytes || bytes.length < 8) throw new Error("local-card: empty render");
+  return new Blob([bytes], { type: "image/png" });
 }
 
 export async function renderCardPng(src) {
