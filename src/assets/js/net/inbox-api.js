@@ -47,6 +47,13 @@ export const startHandicapDuel = (to, avg) =>
    before it answers 404 (it reads "average" as a duel's id), and the
    new-duel sheet then offers no handicap. */
 export const getDuelAverage = () => apiFetch("/duels/average", { quiet: true });
+/* POST /duels { to, best: 3 } (open duels, part two): a best of three,
+   up to three plain duels on fresh texts (social/best-of.js). */
+export const startBestOfThree = (to) => apiFetch("/duels", { method: "POST", body: JSON.stringify({ to, best: 3 }) });
+/* POST /duels/:id/rematch { avg? } -> the new duel, of the same kind, on
+   a fresh text, once this one is over. `avg` is this browser's average,
+   for a handicap duel, as for a new one. */
+export const rematchDuel = (id, avg) => apiFetch(`/duels/${enc(id)}/rematch`, { method: "POST", body: JSON.stringify(avg ? { avg } : {}) });
 /* POST /duels/:id/accept { avg? } -> the duel; POST /duels/:id/decline -> { ok } */
 export const acceptDuel = (id, avg) => apiFetch(`/duels/${enc(id)}/accept`, { method: "POST", body: JSON.stringify(avg ? { avg } : {}) });
 export const declineDuel = (id) => apiFetch(`/duels/${enc(id)}/decline`, { method: "POST" });
@@ -80,6 +87,9 @@ export function inboxErrorText(err) {
     case "no_average": return "A handicap duel needs your average. Type a few tests first.";
     case "accept_first": return "Accept the handicap first, in your inbox.";
     case "answered": return "You have already answered this one.";
+    case "not_over": return "Finish this duel first.";
+    case "open": return "You already have a duel open with them.";
+    case "off": return "They have duels turned off.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
     case "not_friend": return "You can send this only to a friend.";
@@ -91,4 +101,16 @@ export function inboxErrorText(err) {
 /* Open duels (release 97; workers/api/src/social/open-duels.ts). */
 export const makeOpenDuel = () => apiFetch("/duels/open", { method: "POST" });
 export const getOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}`, { quiet: true });
+/* GET /duels/open/:code/ghost -> { log, wpm, board, seed } (part two):
+   the maker's run, raced as a second cursor; `log` is null for a duel
+   made before logs were kept. */
+export const getOpenDuelGhost = (code) => apiFetch(`/duels/open/${enc(code)}/ghost`, { quiet: true });
+/* Whether the account service knows best of three and rematches (open
+   duels, part two): one that does answers a code that is no duel with
+   its own 404; an older one does not know the route. Asked once. */
+let partTwo = null;
+export function duelsPartTwo() {
+  return (partTwo ||= apiFetch("/duels/open/AAAA-AAAA/ghost", { quiet: true })
+    .then(() => true, (e) => !!e && e.status === 404 && !notReady(e)));
+}
 export const sendOpenRun = (code, log, count) => apiFetch(`/duels/open/${enc(code)}/run`, { method: "POST", body: JSON.stringify({ log, count: count !== false }) });

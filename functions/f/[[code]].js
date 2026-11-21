@@ -1,56 +1,35 @@
 /* GET /f/<code> -- a friend invite (release 96; plans/sharing-friends-duels.md,
- * release 96).
+ * release 96), with a link preview that names who invites you.
  *
  * Cloudflare Pages runs this file for /f and /f/* (src/_routes.json). It
  * serves the static shell Eleventy built from src/f.njk, through the
  * ASSETS binding, for every /f/<code>, and the page itself
  * (pages/invite-page.js) reads the code from its address and asks the
- * account service whose code it is.
+ * account service whose code it is. The shell exists only in a build
+ * with accounts on; in a build without them the fetch fails and this
+ * answers with the site's own 404 page, as functions/u/[[handle]].js
+ * does for /u/.
  *
- * It asks the service nothing itself and keeps nothing: the code is in
- * the path only. The shell exists only in a build with accounts on; in a
- * build without them the fetch fails and this answers with the site's
- * own 404 page, as functions/u/[[handle]].js does for /u/.
+ * A person's browser opening the link gets the shell, never cached (a
+ * cancelled code must stop at once), and this asks the service nothing.
+ * A link preview (anything that is not a browser's navigation, as the
+ * short links decide it) gets the shell with its preview tags filled
+ * from the code's public fact, "BrassKestrel482 invites you to
+ * GuerillaType", cached for five minutes; an unknown, used-up or
+ * cancelled code gets the site's default preview. lib/og/link-meta.js
+ * does all of it, and says why.
  *
- * The answer is never cached (a cancelled code must stop at once, and
- * the page is the same for every code anyway), is noindex, cannot be
- * framed, and sends no referrer beyond the site, so the code does not
- * leave in a Referer header.
- *
- * Imports: none. scripts/check-share-page.mjs walks everything under
- * functions/ and refuses any import outside its allowlist. */
-
-function headersFor() {
-  const h = new Headers();
-  h.set("Content-Type", "text/html; charset=utf-8");
-  h.set("Cache-Control", "no-store");
-  h.set("X-Robots-Tag", "noindex");
-  h.set("X-Content-Type-Options", "nosniff");
-  h.set("Referrer-Policy", "no-referrer");
-  h.set("X-Frame-Options", "DENY");
-  return h;
-}
-
-async function siteNotFound(env, url) {
-  let body = "Not found";
-  try {
-    const r = await env.ASSETS.fetch(new Request(new URL("/404.html", url.origin).toString()));
-    if (r && r.ok) body = await r.text();
-  } catch { /* the plain text will do */ }
-  return new Response(body, { status: 404, headers: headersFor() });
-}
+ * Imports: lib/og/link-meta.js only. scripts/check-share-page.mjs walks
+ * everything under functions/ and refuses any import outside its
+ * allowlist. */
+import { servePage } from "../../lib/og/link-meta.js";
 
 export async function onRequestGet(context) {
-  const { request, env } = context;
-  const url = new URL(request.url);
-  let res = null;
-  try {
-    res = await env.ASSETS.fetch(new Request(new URL("/f/", url.origin).toString(), { headers: request.headers }));
-  } catch {
-    res = null;
-  }
-  if (!res || !res.ok) return siteNotFound(env, url);
-  return new Response(await res.text(), { status: 200, headers: headersFor() });
+  return servePage({
+    request: context.request, env: context.env, prefix: "f",
+    fetcher: (u, init) => fetch(u, init),
+    Rewriter: typeof HTMLRewriter === "undefined" ? null : HTMLRewriter,
+  });
 }
 
 export async function onRequestHead(context) {

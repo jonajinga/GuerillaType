@@ -5,6 +5,7 @@ import { limitUser, userIdByHandle } from "./common.js";
 import { picturesFor } from "./pictures.js";
 import { leaveStatements } from "./group-games.js";
 import { blockStatement as friendAskBlock, ensureFriendAsks } from "./friend-asks.js";
+import { ensureSeries } from "./duel-series.js";
 import type { Env } from "../env.js";
 
 /* Social-lite (M9): follows and blocks. Server side only; everything
@@ -118,6 +119,7 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
   const exists = await env.DB.prepare(`SELECT 1 FROM blocks WHERE user_id = ? AND blocked_id = ?`).bind(user.id, target).first();
   if (!exists && (n?.n ?? 0) >= MAX_BLOCKS) throw new HttpError(409, "too_many", `You can block up to ${MAX_BLOCKS} people.`);
   await ensureFriendAsks(env);
+  await ensureSeries(env);
   await env.DB.batch([
     /* Friend requests (release 83): every one between the two, both
        ways, with the 30 days they kept. The block refuses new ones. */
@@ -131,6 +133,10 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
     env.DB.prepare(`DELETE FROM notices WHERE (user_id = ? AND from_id = ?) OR (user_id = ? AND from_id = ?)`)
       .bind(user.id, target, target, user.id),
     env.DB.prepare(`DELETE FROM duels WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
+      .bind(user.id, target, target, user.id),
+    /* A best of three (duel-series.ts): every series between the two,
+       with its rounds. */
+    env.DB.prepare(`DELETE FROM duel_series WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
       .bind(user.id, target, target, user.id),
     /* Friend groups (release 39): each leaves the other's groups, and
        every invitation between the two goes. Groups they share with a

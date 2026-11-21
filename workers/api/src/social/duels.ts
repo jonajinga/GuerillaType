@@ -9,6 +9,8 @@ import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { recordTeamRun } from "./teams.js";
 import { recordTime } from "../lb/time-skill.js";
 import { recordBossDamage } from "./shared-boss.js";
+import { addRound, afterRound, seriesOf, seriesView, startSeries } from "./duel-series.js";
+import { BEST_OF } from "../../../../src/assets/js/social/best-of.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
 import type { Env } from "../env.js";
@@ -105,11 +107,13 @@ export async function average(request: Request, env: Env, ctx: ExecutionContext)
   return json({ avg: r.runs >= MIN_REPLAYED ? r.avg : null, runs: r.runs, min: MIN_REPLAYED }, request, env);
 }
 
-/* POST /duels { to, board?, handicap?, avg? } -> { id, board, seed, endsAt, handicap }.
+/* POST /duels { to, board?, handicap?, avg?, best? } -> { id, board, seed, endsAt, handicap, series? }.
    `board`, when given, is a quote's own board; without it, DUEL_BOARD.
    `handicap: true` makes it a handicap duel; `avg` is the browser's own
    average of its last 30 runs, used only when the server has too few
-   replayed runs of yours. */
+   replayed runs of yours. `best: 3` makes it a best of three
+   (duel-series.ts): plain duels on fresh texts, so not with a handicap
+   or a quote's board. */
 export async function start(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -122,9 +126,27 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   }
   if (body.handicap !== undefined && typeof body.handicap !== "boolean") throw new HttpError(400, "bad_handicap", "The handicap is on or off.");
   const handicap = body.handicap === true;
+  const best = bestOf(body.best, handicap, board);
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
   if (target === user.id) throw new HttpError(400, "self", "That is your own handle.");
-  if (!target || !(await areFriends(env, user.id, target)) || (await blockedEitherWay(env, user.id, target))) {
+  const out = await askDuel(env, user.id, target, { board, handicap, avg: body.avg, best });
+  return json(out, request, env);
+}
+
+/* A best of three, or a lone duel: `best` is 3, 1 or left out. */
+function bestOf(raw: unknown, handicap: boolean, board: string): 1 | 3 {
+  if (raw === undefined || raw === 1) return 1;
+  if (raw !== BEST_OF) throw new HttpError(400, "bad_best", "A duel is one round or the best of three.");
+  if (handicap || board !== DUEL_BOARD) throw new HttpError(400, "bad_best", "A best of three is plain duels on fresh texts, with no handicap.");
+  return BEST_OF;
+}
+
+/* Ask a friend to a duel, as POST /duels and a rematch both do: the
+   checks, the averages for a handicap, one of the day's sends, the duel
+   and, for a best of three, its series; and the friend's notice. */
+async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean }) {
+  const { board, handicap, best } = o;
+  if (!target || !(await areFriends(env, me, target)) || (await blockedEitherWay(env, me, target))) {
     throw new HttpError(404, "not_friend", "You can duel only a friend.");
   }
   if (!(await prefsOf(env, target)).duels) throw new HttpError(409, "off", "They have duels turned off.");
@@ -132,17 +154,17 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const open = await env.DB.prepare(
     `SELECT 1 FROM duels WHERE ends_at > ? AND ((a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?))
        AND (a_at IS NULL OR b_at IS NULL)`,
-  ).bind(now, user.id, target, target, user.id).first();
+  ).bind(now, me, target, target, me).first();
   if (open) throw new HttpError(409, "open", "You already have a duel open with them.");
   /* A handicap duel: the asker's average now, the other's when the
      server holds enough of their replayed runs, else when they accept. */
   let mineAvg: Average | null = null, theirsAvg: Average | null = null;
   if (handicap) {
-    mineAvg = await averageFor(env, user.id, body.avg);
+    mineAvg = await averageFor(env, me, o.avg);
     if (!mineAvg) throw noAverage();
     theirsAvg = await averageFor(env, target, undefined);
   }
-  await spendSend(env, user.id);
+  await spendSend(env, me);
   const id = randomToken(12);
   const seed = randomSeed();
   const endsAt = new Date(Date.now() + DUEL_HOURS * 3600_000).toISOString();
@@ -150,15 +172,24 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     await env.DB.prepare(
       `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at, handicap, a_avg, a_avg_replayed, b_avg, b_avg_replayed)
        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
-    ).bind(id, user.id, target, board, seed, now, endsAt, mineAvg!.avg, +mineAvg!.replayed,
+    ).bind(id, me, target, board, seed, now, endsAt, mineAvg!.avg, +mineAvg!.replayed,
       theirsAvg ? theirsAvg.avg : null, theirsAvg ? +theirsAvg.replayed : null).run();
   } else {
     await env.DB.prepare(
       `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(id, user.id, target, board, seed, now, endsAt).run();
+    ).bind(id, me, target, board, seed, now, endsAt).run();
   }
-  await putNotice(env, target, user.id, "duel", handicap ? { handicap: true } : {}, id);
-  return json({ id, board, seed, endsAt, handicap }, request, env);
+  let series: string | null = null;
+  if (best === BEST_OF) {
+    series = randomToken(12);
+    await startSeries(env, series, me, target, id);
+  }
+  const data: Record<string, unknown> = {};
+  if (handicap) data.handicap = true;
+  if (series) Object.assign(data, { best: BEST_OF, round: 1 });
+  if (o.rematch) data.rematch = true;
+  await putNotice(env, target, me, "duel", data, id);
+  return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}) };
 }
 
 async function mine(env: Env, userId: string, id: string): Promise<DuelRow> {
@@ -221,7 +252,30 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   await limitUser(env, user.id);
   const d = await mine(env, user.id, id);
   const other = await otherHandle(env, d, user.id);
-  return json(view(d, user.id, other, await pictureFor(env, user.id, other)), request, env);
+  return json({ ...view(d, user.id, other, await pictureFor(env, user.id, other)), ...(await seriesPart(env, id, user.id)) }, request, env);
+}
+
+/* A round of a best of three carries its series, as `series`. */
+async function seriesPart(env: Env, duelId: string, me: string): Promise<{ series?: unknown }> {
+  const s = await seriesOf(env, duelId);
+  if (!s) return {};
+  const v = await seriesView(env, s.id, me);
+  return v ? { series: { ...v, round: s.round } } : {};
+}
+
+/* The next round of a best of three, on a fresh text, once a round is
+   done and the series is not: a duel like any other, open to both, and
+   a notice to each. It spends neither one's sends: they asked once. */
+async function nextRound(env: Env, seriesId: string, a: string, b: string, round: number): Promise<string> {
+  const id = randomToken(12);
+  const now = nowIso();
+  const endsAt = new Date(Date.now() + DUEL_HOURS * 3600_000).toISOString();
+  await env.DB.prepare(`INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    .bind(id, a, b, DUEL_BOARD, randomSeed(), now, endsAt).run();
+  await addRound(env, seriesId, id, round);
+  await putNotice(env, a, b, "duel", { best: BEST_OF, round }, id);
+  await putNotice(env, b, a, "duel", { best: BEST_OF, round }, id);
+  return id;
 }
 
 /* POST /duels/:id/run { log } -> the duel, with your numbers, and
@@ -267,8 +321,20 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     const extra = (h: ReturnType<typeof handicapView>) => (h && h.shares ? {
       handicap: { mine: { ...h.mine, share: h.shares.mine }, theirs: { ...h.theirs, share: h.shares.theirs } },
     } : {});
-    await putNotice(env, after.a_id, after.b_id, "duel_result", { mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc }, ...extra(ha) }, id);
-    await putNotice(env, after.b_id, after.a_id, "duel_result", { mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc }, ...extra(hb) }, id);
+    /* A round of a best of three (duel-series.ts): the next round opens
+       now if the series is not over, and each result says the score. */
+    const series = await seriesOf(env, id);
+    const told = async (who: string) => {
+      if (!series) return {};
+      const v = await seriesView(env, series.id, who);
+      return v ? { series: { best: BEST_OF, round: series.round, score: v.score, done: v.done, winner: v.winner } } : {};
+    };
+    if (series) {
+      const st = await afterRound(env, series.id);
+      if (st.next) await nextRound(env, series.id, series.a_id, series.b_id, st.round);
+    }
+    await putNotice(env, after.a_id, after.b_id, "duel_result", { mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc }, ...extra(ha), ...(await told(after.a_id)) }, id);
+    await putNotice(env, after.b_id, after.a_id, "duel_result", { mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc }, ...extra(hb), ...(await told(after.b_id)) }, id);
     /* Shared achievements (release 62): the duel counts once for the
        two, and what it earns is told to the one who is not here; the
        one who finished it reads it on the result (62.1 A). */
@@ -279,7 +345,35 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'duel' AND ref = ? AND user_id = ?`).bind(id, user.id).run();
   }
   const other = await otherHandle(env, after, user.id);
-  return json({ ...view(after, user.id, other, await pictureFor(env, user.id, other)), shared }, request, env);
+  return json({ ...view(after, user.id, other, await pictureFor(env, user.id, other)), shared, ...(await seriesPart(env, id, user.id)) }, request, env);
+}
+
+/* POST /duels/:id/rematch { avg? } -> { id, board, seed, endsAt, handicap, series? }.
+
+   After a duel between friends is over, either of the two may ask for a
+   rematch with one press: a new duel on a fresh text (a new seed; a
+   duel on a quote's own board stays on that quote), of the same kind,
+   plain, handicap or best of three, and the other gets the usual
+   notice. Over means both have typed it, or its time is up; a round of
+   a best of three is over when the series is. Every rule of a new duel
+   holds: friends, not blocked, duels on, one open at a time, and one of
+   the day's sends. `avg` is the browser's own average, for a handicap
+   rematch, as for a new one. */
+export async function rematch(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to send.");
+  const d = await mine(env, user.id, id);
+  const over = (d.a_at && d.b_at) || d.ends_at <= nowIso();
+  const series = await seriesOf(env, id);
+  const seriesDone = series ? (await afterRound(env, series.id)).done : true;
+  if (!over || !seriesDone) throw new HttpError(409, "not_over", "Finish this duel first.");
+  const target = d.a_id === user.id ? d.b_id : d.a_id;
+  const out = await askDuel(env, user.id, target, {
+    board: d.board, handicap: !!d.handicap, avg: body.avg, best: series ? BEST_OF : 1, rematch: true,
+  });
+  return json(out, request, env);
 }
 
 /* The one asked to a handicap duel, before they have answered: the duel,

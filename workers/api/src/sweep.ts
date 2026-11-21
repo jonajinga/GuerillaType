@@ -20,6 +20,7 @@ import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
 import { notifyResets } from "./lb/stars.js";
 import { sweepOpenDuels } from "./social/open-duels.js";
+import { sweepSeries } from "./social/duel-series.js";
 import { sweepProgressLinks } from "./progress/routes.js";
 import { sweepClasses } from "./social/classes.js";
 import { sweepFamilies } from "./social/families.js";
@@ -185,6 +186,9 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM duels WHERE id IN (SELECT id FROM duels WHERE created_at < ? LIMIT ?)`,
   ).bind(noticeCutoff, BATCH).run()).meta.changes ?? 0);
+  /* A best of three (duel-series.ts), with its rounds, 30 days after it
+     began, as a duel. */
+  await inRounds(() => sweepSeries(env, noticeCutoff, BATCH));
   /* A group race (release 41e), with its runs, 30 days after it began,
      as a duel. */
   await inRounds(async () => (await env.DB.prepare(

@@ -6,7 +6,8 @@
    /d/<code>, to its maker: before they type it, Type it; after, its
    link with a QR code, Share and Copy, when it closes, and everyone
    counted, by handle and speed. To anyone else: the maker's speed and
-   Type it; signed in, Count my run, on to begin with, which says that
+   Type it, against the maker's run as a second cursor (part two);
+   signed in, Count my run, on to begin with, which says that
    the maker will see their handle (the owner's answer Q11); signed out,
    that the run stays on this device. */
 
@@ -98,7 +99,7 @@ function takerView(d) {
     return;
   }
   if (!d.open) { show("This duel has ended", `An open duel stays open for ${OPEN_DAYS} days.`); return; }
-  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on 25 words. Type the same words, and see who was faster.`);
+  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on 25 words. Type the same words against ${them}'s run, a second cursor, and see who was faster.`);
   const type = $("od-type");
   const go = (count) => { type.href = `/practice/?open=${encodeURIComponent(d.code)}${count ? "" : "&count=0"}`; };
   type.hidden = false;

@@ -14,6 +14,10 @@
         People you have met is kept on this device and fed only by
         duels, groups and raced runs, never a leaderboard; the privacy
         page and People's help say what each keeps.
+     E. The link preview of /f/<code> (open duels, part two): only for
+        a link preview, the handle alone, from the service's own route,
+        cached briefly; anything else, the site's default
+        (scripts/lib/link-previews.mjs).
    The build (when _site is there):
      D. Accounts on: /f/ and People's groups are built. Accounts off:
         neither, and nothing links to /f/.
@@ -57,12 +61,21 @@ console.log("\n## B. The account service");
   chk(/json\(\{ handle: r\.handle, pic, mine: viewer === r\.user_id \}/.test(src), "opening a code answers with the handle, the picture and whether it is yours, nothing else");
   chk(/blocked\(env, viewer, r\.user_id\)/.test(src) && /throw unknown\(\)/.test(src), "a blocked person's code answers as unknown");
   chk(existsSync(join(ROOT, "workers/api/test/invites.test.ts")), "the Worker tests are there (workers/api/test/invites.test.ts)");
+  /* A link preview (open duels, part two): the handle alone, live codes
+     only, cached briefly, matched before /friends/:handle/... */
+  chk(at('"/friends/invite/:code/preview"') > 0 && at('"/friends/invite/:code/preview"') < at('"/friends/:handle/ask"'), "a link preview's route, /friends/invite/:code/preview, before /friends/:handle/ask");
+  chk(/export async function previewInvite[\s\S]{0,400}liveInvite\(env, code\)[\s\S]{0,200}json\(\{ handle: r\.handle \}/.test(src) && /previewInvite[\s\S]{0,600}public, max-age=300/.test(src),
+    "it answers a live code with the handle alone, cached for five minutes");
+  chk(/of a friend invite: the handle alone/.test(read("workers/api/test/duels-part-two.test.ts")), "and the Worker tests cover it (workers/api/test/duels-part-two.test.ts)");
 }
 
 console.log("\n## C. The site's source");
 {
   const fn = read("functions/f/[[code]].js");
-  chk(!/^\s*import\b/m.test(fn) && /noindex/.test(fn) && /new URL\("\/f\/"/.test(fn), "/f/ has its own function: no import, noindex, the one shell for every code");
+  const lm = read("lib/og/link-meta.js");
+  const imports = [...fn.matchAll(/^\s*import\b[^"']*["']([^"']+)["']/gm)].map((m) => m[1]);
+  chk(imports.length === 1 && imports[0] === "../../lib/og/link-meta.js" && /prefix: "f"/.test(fn) && /noindex/.test(lm) && /new URL\(`\/\$\{prefix\}\/`/.test(lm),
+    "/f/ has its own function: one import, the previews' own (lib/og/link-meta.js), noindex, the one shell for every code", imports.join(", "));
   chk(/"\/f", "\/f\/\*"/.test(read("src/_routes.json")), "and Pages routes /f/ to it");
   const page = read("src/f.njk");
   chk(/noThirdPartyScripts:\s*true/.test(page) && /noindex:\s*true/.test(page), "the invite page carries no analytics and is not indexed: its address is the code");
@@ -75,6 +88,14 @@ console.log("\n## C. The site's source");
   const priv = read("src/privacy.md");
   chk(/\*\*Finding friends\.\*\*/.test(priv) && /never who/.test(priv) && /kept on this device only/.test(priv) && /off until you turn it on/.test(priv), "the privacy page says what each keeps");
   chk(/\["Invites", /.test(people) && /\["People your friends know", /.test(people), "and People's help explains them");
+}
+
+console.log("\n## E. The link preview of /f/<code>");
+{
+  const { checkPreviews } = await import("./lib/link-previews.mjs");
+  await checkPreviews(chk, "f");
+  const priv = read("src/privacy.md");
+  chk(/a preview of the link, where you post it, shows your handle alone/.test(priv), "the privacy page says what a preview of the link shows");
 }
 
 const SITE = join(ROOT, "_site");

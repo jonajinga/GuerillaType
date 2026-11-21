@@ -18,7 +18,17 @@
 
      POST /duels/open                    { code, board, seed, endsAt }: a new one
      GET  /duels/open/:code              the duel as the viewer may see it (public)
-     POST /duels/open/:code/run { log, count }   your run, replayed */
+     POST /duels/open/:code/run { log, count }   your run, replayed
+
+   Part two (migration 0058): the maker's keystroke log is kept beside
+   the duel, so anyone taking it races the maker's run as a second
+   cursor, slowing and quickening where the maker did. A duel made
+   before then has no log, and its cursor keeps the maker's speed. And
+   a link preview may ask for the two facts anyone with the link sees
+   already, the maker's handle and speed, and nothing else.
+
+     GET  /duels/open/:code/ghost        { log, wpm }: the maker's run (public)
+     GET  /duels/open/:code/preview      { handle, wpm, words } (public, cached briefly) */
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, isoIn, nowIso } from "../crypto.js";
@@ -46,6 +56,9 @@ const CREATE = [
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     wpm REAL NOT NULL, acc REAL NOT NULL, at TEXT NOT NULL,
     PRIMARY KEY (code, user_id)) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS open_duel_logs (
+    code TEXT PRIMARY KEY REFERENCES open_duels(code) ON DELETE CASCADE,
+    log TEXT NOT NULL) WITHOUT ROWID`,
 ];
 let made = false;
 export async function ensureOpenDuels(env: Env): Promise<void> {
@@ -152,6 +165,8 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
     const done = await env.DB.prepare(`UPDATE open_duels SET maker_wpm = ?, maker_acc = ?, maker_at = ? WHERE code = ? AND maker_at IS NULL`)
       .bind(wpm, acc, at, d.code).run();
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
+    /* The log the replay accepted, for the ghost (part two). */
+    await env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?) ON CONFLICT DO NOTHING`).bind(d.code, body.log).run();
   } else if (body.count !== false) {
     const done = await env.DB.prepare(`INSERT INTO open_duel_runs (code, user_id, wpm, acc, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
       .bind(d.code, user.id, wpm, acc, at).run();
@@ -163,6 +178,36 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
      only. */
   if (user.id !== d.maker_id && body.count === false) out.me = { wpm, acc, counted: false };
   return json(out, request, env, { headers: NO_STORE });
+}
+
+/* The maker's run, for the second cursor: to anyone who may see the
+   duel (the same rules as GET), while it is open. `log` is null for a
+   duel made before logs were kept; the cursor then keeps `wpm`. */
+export async function ghost(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {
+  await limitClient(env, request);
+  await ensureOpenDuels(env);
+  const d = await rowOf(env, code);
+  if (!d || !d.maker_at || d.ends_at <= nowIso()) throw gone();
+  const session = await authenticate(request, env, ctx).catch(() => null);
+  const viewer = session ? session.user.id : "";
+  if (viewer && viewer !== d.maker_id && (await blockedEither(env, viewer, d.maker_id))) throw gone();
+  const r = await env.DB.prepare(`SELECT log FROM open_duel_logs WHERE code = ?`).bind(d.code).first<{ log: string }>();
+  return json({ log: r ? r.log : null, wpm: d.maker_wpm, board: d.board, seed: d.seed }, request, env, { headers: NO_STORE });
+}
+
+/* What a link preview of /d/<code> shows (functions/d/[[code]].js): the
+   maker's handle and speed, which anyone with the link sees already,
+   and the length of the text. Nothing else: no picture, no seed, no
+   runs, no session read. Only a duel its maker has typed and that is
+   still open; any other code answers 404, and the preview falls back
+   to the site's own. Cached for five minutes. */
+export const PREVIEW_CACHE = "public, max-age=300";
+export async function preview(request: Request, env: Env, code: string): Promise<Response> {
+  await limitClient(env, request);
+  await ensureOpenDuels(env);
+  const d = await rowOf(env, code);
+  if (!d || !d.maker_at || d.ends_at <= nowIso()) throw gone();
+  return json({ handle: d.handle, wpm: d.maker_wpm, words: 25 }, request, env, { headers: { "Cache-Control": PREVIEW_CACHE } });
 }
 
 /* The hourly sweep: a closed duel's one notice to its maker, then, 30

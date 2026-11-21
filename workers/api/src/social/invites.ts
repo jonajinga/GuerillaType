@@ -20,6 +20,7 @@
      GET    /friends/invite            { invite }: yours, or null
      DELETE /friends/invite            { ok }: cancel it
      GET    /friends/invite/:code      { handle, pic }: whose code (public)
+     GET    /friends/invite/:code/preview  { handle }: for a link preview (public, cached briefly)
      POST   /friends/invite/:code      { handle, friends: true }: add them
      GET    /friends/known             { on, people: [{ handle, pic, shared }] }
      PUT    /friends/known { on }      { on } */
@@ -118,6 +119,19 @@ export async function readInvite(request: Request, env: Env, ctx: ExecutionConte
   if (viewer && viewer !== r.user_id && (await blocked(env, viewer, r.user_id))) throw unknown();
   const pic = (await picturesFor(env, viewer || r.user_id, [r.handle])).get(r.handle) ?? null;
   return json({ handle: r.handle, pic, mine: viewer === r.user_id }, request, env, { headers: NO_STORE });
+}
+
+/* GET /friends/invite/:code/preview -> { handle }: what a link preview
+   of /f/<code> shows (functions/f/[[code]].js), the handle anyone with
+   the link sees already, and nothing else: no picture, no session read.
+   Only a live code; any other answers 404, and the preview falls back
+   to the site's own. Cached for five minutes. */
+export async function previewInvite(request: Request, env: Env, code: string): Promise<Response> {
+  await limitClient(env, request);
+  await ensureInvites(env);
+  const r = await liveInvite(env, code);
+  if (!r) throw unknown();
+  return json({ handle: r.handle }, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
 }
 
 export async function acceptInvite(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {

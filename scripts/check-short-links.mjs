@@ -59,6 +59,12 @@
         no store bound, or no Functions, the run is sent nowhere at all.
      J. On a phone, one tap hands the system share menu the short link.
      K. Analytics hear no url, no code and no text.
+     L. The other links (open duels, part two): /d/<code> and /f/<code>
+        give a person's browser the page as built and ask nothing; a
+        link preview gets the maker's handle (and, for a duel, speed)
+        from the account service, cached for five minutes, and an
+        unknown or closed code the site's default preview
+        (scripts/lib/link-previews.mjs).
 
    Screenshots go to audit/short-links/ (git-ignored).
 
@@ -385,6 +391,19 @@ const del = (code, token, origin = ORIGIN_T) => openFn.onRequestDelete(fnContext
   const none = await del(m.code, m.token);
   chk(none.status === 503, "D. no store bound: 503", String(none.status));
   kvMode = "on";
+}
+
+/* The other links the site shares (open duels, part two): an open
+   duel's /d/<code> and a friend invite's /f/<code> preview from the
+   account service's public facts, only for a link preview, by the same
+   rule as /s/ (scripts/lib/link-previews.mjs says what must hold). */
+console.log("\nL. the previews of /d/ and /f/ links");
+{
+  const { checkPreviews, builtShell } = await import("./lib/link-previews.mjs");
+  await checkPreviews(chk, "d", { label: "L. /d/: " });
+  await checkPreviews(chk, "f", { label: "L. /f/: " });
+  const real = builtShell("d");
+  if (real) await checkPreviews(chk, "d", { label: "L. /d/, the built page: ", shell: real.replace(/(<meta\b[^>]*\bname=["']?gt-api["']?[^>]*\bcontent=)(?:"[^"]*"|'[^']*'|[^\s>]+)|(<meta\b[^>]*\bcontent=)(?:"[^"]*"|'[^']*'|[^\s>]+)([^>]*\bname=["']?gt-api)/i, (m, a, b, c) => (a ? `${a}"https://api.example.test"` : `${b}"https://api.example.test"${c}`)) });
 }
 
 /* ---------------------------------------------------------------- server */

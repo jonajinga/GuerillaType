@@ -30,6 +30,13 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 0000. For the owner, by hand: open duels, part two, and link previews (21 November 2026)
+
+Two releases on `task/duels2`: open duels, part two (the maker's run as a second cursor, Rematch, Best of three) and the link previews of /d/ and /f/ links. The pages fall back quietly until the account service has them.
+
+1. In `workers/api`: `npx wrangler d1 migrations apply guerillatype --remote` (0058: the open duel maker's keystroke log, and a best of three's series and rounds; all new tables, and the Worker also makes them on first use. 0057 is reserved for another branch).
+2. In `workers/api`: `npx wrangler deploy`. Until then: no second cursor beyond the maker's speed, no Best of three switch, Rematch says it is not ready, and link previews show the site's default.
+
 ## 0000. For the owner, by hand: releases 91 to 99 (21 November 2026; read this first)
 
 Releases 91 to 99 went to main on 21 November 2026 (plans/sharing-friends-duels.md). The site is live from Pages; the account service is deployed by hand, so these steps make the rest work.

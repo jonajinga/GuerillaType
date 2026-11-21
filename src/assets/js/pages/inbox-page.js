@@ -38,6 +38,7 @@ import { itemHref, testName } from "../social/suggest-item.js";
 import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
 import { browserAverage } from "../social/my-average.js";
 import { earnedLine } from "../social/shared-achievements.js";
+import { seriesLine } from "../social/best-of.js";
 
 /* Your average for a handicap duel you were asked to (release 58): the
    one the account service recorded from replayed runs, or this
@@ -156,6 +157,13 @@ export function noticeText(n, titles, names) {
           : `Your average is ${speed(avg.avg)}, ${avg.replayed ? "from runs I replayed" : "from your last 30 runs in this browser"}. ${who} sees it only if you accept.`;
         return [`${who} invites you to a handicap duel.`, sub(n.open ? yours : "This duel has ended.", day)];
       }
+      /* A best of three (open duels, part two): its first round is the
+         ask; each later round is told to both when it opens. */
+      if (d.best === 3) {
+        return [Number(d.round) > 1 ? `Round ${Number(d.round)} of your best of three with ${who} is open.`
+          : d.rematch ? `${who} asked you to a rematch, best of three.` : `${who} asked you to a best of three.`, sub(state, day)];
+      }
+      if (d.rematch) return [n.handicap ? `${who} asked you to a handicap rematch.` : `${who} asked you to a rematch.`, sub(state, day)];
       return [n.handicap ? `${who} asked you to a handicap duel.` : `${who} asked you to a duel.`, sub(state, day)];
     }
     case "duel_declined":
@@ -174,6 +182,8 @@ export function noticeText(n, titles, names) {
       }
       const gap = Math.abs(mine - theirs);
       const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${n.from || "They"} won by ${speed(gap)}.`;
+      /* A round of a best of three: the score so far, or who won it. */
+      if (d.series) return [`Round ${Number(d.series.round) || 1}: you ${speed(mine)}, ${them} ${speed(theirs)}. ${seriesLine(d.series, n.from || "your friend")}`, sub(said, day)];
       return [`Duel: you ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`, sub(said, day)];
     }
     case "group_invite":
@@ -386,6 +396,25 @@ export function mountInbox() {
         action("Decline", "decline", { onClick: answer(false), aria: `Decline ${n.from}'s friend request` }));
     } else if (n.kind === "duel" && n.open) {
       li.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
+    } else if (n.kind === "duel_result" && n.from && n.duel && !(n.data && n.data.series && !n.data.series.done)) {
+      /* Rematch (open duels, part two): one press asks for a new duel of
+         the same kind on a fresh text, which opens to be typed first. */
+      li.append(action("Rematch", "rematch", {
+        aria: `Rematch ${n.from}`,
+        onClick: async (ev) => {
+          const b = ev.currentTarget;
+          b.disabled = true;
+          try {
+            const m = await loadApi();
+            const re = await m.rematchDuel(n.duel, n.data && n.data.handicap ? browserAverage() : undefined);
+            location.assign(`/practice/?duel=${encodeURIComponent(re.id)}`);
+          } catch (e) {
+            b.disabled = false;
+            b.focus();
+            say((await loadApi()).inboxErrorText(e));
+          }
+        },
+      }));
     } else if (n.kind === "group_race" && n.open) {
       li.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
     } else if (n.kind === "group_race") {
