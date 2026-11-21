@@ -1,4 +1,4 @@
-/* Which of the four sections holds a page (plans/navigation.md, section
+/* Which of the five sections holds a page (plans/navigation.md, section
    7, "Marked current on"). One answer for the header's section buttons,
    the bottom bar's tabs and the phone menu, at build time and in the
    browser alike: the build marks what the path alone can tell, and the
@@ -9,10 +9,13 @@
    file, as engine/course.js is read. Pages about the site (About, the
    guide, the legal pages) and a person's public page mark no section.
 
-   The games are Learn's since 1 November (plans/parity.md, section 11,
-   item 2): /games/ and every page under /practice/ but the practice
-   page itself, which are the games (/practice/race/, /practice/storm/
-   and the rest).
+   The games are Play's since release 112 (plans/menus.md, answer 2;
+   Learn's from 1 November until then): /games/ and every page under
+   /practice/ but the practice page itself, which are the games
+   (/practice/race/, /practice/storm/ and the rest). Play took Compete's
+   place in the bar, so everything Compete held is Play's: the boards,
+   the ranked runs, the rating, the weekly hour and leagues, your
+   rival, the open duels, and groups, teams, classes and families.
 
    A section's own page, /menu/<section>/ (plans/quiet.md, N7), is in
    its section, and so is every page its list names (decision 6: a
@@ -20,32 +23,33 @@
    and Dictation are Practice's, Today, the shelves, the site's book, First and last lines,
    the authors and, since release 76 (N.1), the site totals are Library's,
    Highlights and notes is You's, and the ranked runs, the weekly hour and
-   the teams are Compete's. Letter practice and adaptive practice are
+   the teams are Play's. A group's own page, /menu/<section>/<group>/
+   (release 112), is in its section too. Letter practice and adaptive practice are
    Learn's since release 76 (N.2), in its Training group. */
 
 const PRACTICE = /^\/(custom|endurance|dictation)\//;
-const LEARN = /^\/(lessons|drills|challenges|games)\//;
+const LEARN = /^\/(lessons|drills|challenges)\//;
 const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights)\//;
-const COMPETE = /^\/(leaderboards|ranked|weekly-hour|teams)\//;
+const PLAY = /^\/(games|leaderboards|ranked|rating|most-improved|leagues|weekly-hour|teams|groups|group-boss|classes|families|d)\/|^\/you\/rival\/$/;
 const TRAINING = new Set(["letters", "adaptive"]);
-const SECTION_PAGE = /^\/menu\/(practice|learn|library|compete|you)\/$/;
+const SECTION_PAGE = /^\/menu\/(practice|learn|library|play|you)\/(?:[a-z-]+\/)?$/;
 
 export function sectionOf(pathname, search) {
   const p = String(pathname || "/");
   const q = new URLSearchParams(search || "");
   if (p === "/" || p === "/practice/" || p === "/index.html") {
-    if (q.has("ranked")) return "compete";
+    if (q.has("ranked")) return "play";
     if (q.has("lesson") || q.has("drill") || q.has("challenge") || TRAINING.has(q.get("mode"))) return "learn";
     return "practice";
   }
   const own = SECTION_PAGE.exec(p);
   if (own) return own[1];
-  if (p.startsWith("/practice/")) return "learn";
+  if (p.startsWith("/practice/")) return "play";
   if (PRACTICE.test(p)) return "practice";
   if (LEARN.test(p)) return "learn";
   if (LIBRARY.test(p)) return "library";
-  if (COMPETE.test(p)) return "compete";
+  if (PLAY.test(p)) return "play";
   if (YOU.test(p)) return "you";
   return null;
 }

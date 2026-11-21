@@ -71,14 +71,14 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
-  "Compete → Teams.",
+  "Play → Together → Teams.",
   "Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members.",
   "Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and group races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed.",
   "Nobody sees who is on a team, or how many are.",
   "You can change team once a season, and leaving and joining again counts as that change.",
 ];
 const PRIVACY = [
-  "Compete → Teams is where you can join one of four teams, Red, Gold, Green or Blue, by picking one or letting the site pick; nothing is kept until you do.",
+  "Play → Together → Teams is where you can join one of four teams, Red, Gold, Green or Blue, by picking one or letting the site pick; nothing is kept until you do.",
   "The account service then keeps your team, whether the site chose it, when you joined, and the season you last changed team.",
   "While you are on a team, it keeps for each week the characters you typed correctly in runs it replayed (ranked runs, duels and group races) and how many runs, nothing else about them.",
   "Everyone signed in sees each team's score, its characters that week divided by the number of its members who typed, once 3 have typed; nobody sees who is on a team, how many are, or anyone's own typing.",
@@ -104,7 +104,7 @@ console.log("\n## A. The rules");
   chk(lastWeekText(["gold"]) === "Last week, Gold won." && lastWeekText(["red", "blue"]) === "Last week, Red and Blue tied for first." && lastWeekText([]) === "", "last week's line");
   chk(seasonDateText("2027-01-01T00:00:00.000Z") === "January 1, 2027", "a season's first day, the same everywhere", seasonDateText("2027-01-01T00:00:00.000Z"));
   chk(changeText({ changeOpen: true }, "2027-01-01T00:00:00.000Z") === "Open this season" && changeText({ changeOpen: false }, "2027-01-01T00:00:00.000Z") === "From January 1, 2027", "Change team: open this season, or from the next season's first day");
-  chk(standingText(t, "blue") === "1st this week" && standingText(t, "gold") === "2nd this week" && standingText(t, "green") === "Too few typed yet", "Compete's row: the place this week");
+  chk(standingText(t, "blue") === "1st this week" && standingText(t, "gold") === "2nd this week" && standingText(t, "green") === "Too few typed yet", "Play's Teams row: the place this week");
 }
 
 console.log("\n## B. The account service");
@@ -142,7 +142,7 @@ console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
   const together = nav.slice(nav.indexOf('label: "Together"'), nav.indexOf('id: "you"'));
-  chk(/\{ label: "Teams", href: "\/teams\/"/.test(together), "a menu row, Teams, in Compete's Together group (release 76, M.3)");
+  chk(/\{ label: "Teams", href: "\/teams\/"/.test(together), "a menu row, Teams, in Play's Together group (release 76, M.3; Play since release 112)");
   chk(/permalink: on \? "\/teams\/" : false/.test(read("src/teams.11tydata.js")), "the page is built only with accounts");
   const page = read("src/teams.njk");
   chk(/data-you-page="teams"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");
@@ -154,7 +154,7 @@ console.log("\n## C. The site's source");
   const values = read("src/assets/js/lb/compete-values.js");
   chk(/if \(u\.pathname === "\/teams\/"\) return \{ kind: "team" \};/.test(values) && /if \(!who\) \{ for \(const slot of slots\)/.test(values) && /teamRowText\(box\)/.test(values),
     "the row's value is written signed in only (lb/compete-values.js)");
-  chk(!existsSync(join(ROOT, "src/assets/js/social/team-row.js")) && !/team-row\.js/.test(read("src/menu.njk")), "and Compete's page draws no group of its own for it");
+  chk(!existsSync(join(ROOT, "src/assets/js/social/team-row.js")) && !/team-row\.js/.test(read("src/menu.njk")), "and Play's pages draw no group of their own for it");
   chk(teamRowText(null) === "" && teamRowText({ mine: { team: null } }) === "Choose a team" && teamRowText({ mine: { team: "gold" }, teams: [{ id: "gold", place: 1 }] }) === "Gold, 1st this week" && teamRowText({ mine: { team: "red" }, teams: [{ id: "red", place: null }] }) === "Red, too few typed yet",
     "the row's value: Gold, 1st this week; Red, too few typed yet; Choose a team");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md").replace(/\[Teams\]\(\/teams\/\)/g, "Teams"));
@@ -277,9 +277,9 @@ if (B && built && API) {
   {
     const { ctx, p, asked } = await open(() => ({ body: VIEW({}) }));
     chk(await vis(p, "#account-signed-out") && !(await vis(p, "#account-signed-in")), "signed out: the Sign in row, and nothing of teams");
-    await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/play/together/`, { waitUntil: "load" });
     await p.waitForTimeout(500);
-    chk(!asked.length && (await teamValue(p)) === "", "and nothing asked of the service, here or on Compete, whose Teams row shows no value", asked.join(" | "));
+    chk(!asked.length && (await teamValue(p)) === "", "and nothing asked of the service, here or on Play's Together page, whose Teams row shows no value", asked.join(" | "));
     await ctx.close();
   }
   {
@@ -317,15 +317,15 @@ if (B && built && API) {
     chk((await txt(p, "#teams-change-value")) === "From January 1, 2027", "a change used this season: from the next season's first day");
     await p.click("#teams-change");
     chk(!(await vis(p, "#teams-choose")) && (await txt(p, "#teams-status")) === "You have changed team this season. You can change again from January 1, 2027.", "and Change team says so plainly");
-    await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/play/together/`, { waitUntil: "load" });
     const row = await waitTeamValue(p);
-    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [a.closest("section").querySelector(".glist__title").textContent, a.querySelector(".glist__label").textContent].join(" / "))) === "Together / Teams",
-      "Compete: the Teams row in Together, with your team and its place this week", row);
+    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [document.querySelector("main h1").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
+      "Play: the Teams row in Together, with your team and its place this week", row);
     await ctx.close();
   }
   {
-    const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/compete/" });
-    chk((await waitTeamValue(p)) === "Choose a team", "on no team, Compete's Teams row says Choose a team");
+    const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/play/together/" });
+    chk((await waitTeamValue(p)) === "Choose a team", "on no team, Play's Teams row says Choose a team");
     await ctx.close();
   }
   {
@@ -333,9 +333,9 @@ if (B && built && API) {
     const { ctx, p } = await open(old, { signedIn: true });
     chk((await txt(p, "#teams-status")) === "Teams are not ready yet. Try again later.", "a service from before release 65: not ready, said plainly");
     chk(!(await vis(p, "#teams-choose")) && !(await vis(p, "#teams-week")) && !(await vis(p, "#teams-actions")), "and nothing else shows");
-    await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/play/together/`, { waitUntil: "load" });
     await p.waitForTimeout(800);
-    chk((await teamValue(p)) === "", "and Compete's Teams row shows no value");
+    chk((await teamValue(p)) === "", "and Play's Teams row shows no value");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

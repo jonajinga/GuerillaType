@@ -592,7 +592,7 @@ try {
       const s3 = standIn();
       s3.desk = desk;
       await r.route(`${API}/**`, s3.handle);
-      await r.goto(BASE + "/menu/you/", { waitUntil: "load" });
+      await r.goto(BASE + "/menu/you/messages/", { waitUntil: "load" });
       await r.waitForFunction(() => !!document.querySelector('[data-desk-row] a[href="/desk/"]'), null, { timeout: want ? 8000 : 2500 }).catch(() => {});
       const row = await r.evaluate(() => {
         const a = document.querySelector('.section-page [data-desk-row] a[href="/desk/"]');

@@ -427,8 +427,9 @@ console.log("\nE. every kind of result, each opening its own page");
   await p.waitForFunction(() => [...document.querySelectorAll("#site-search [role=option] .site-search__title")].some((e) => /Christmas Carol/.test(e.textContent)), null, { timeout: 8000 }).catch(() => {});
   const loose = await p.$$eval("#site-search [role=option] .site-search__title", (els) => els.map((e) => e.textContent));
   chk(loose.some((t) => /Christmas Carol/.test(t)), "E. a title still comes up with a letter missing", JSON.stringify(loose.slice(0, 3)));
-  /* The games are in Learn since 1 November (plans/parity.md, section
-     11, item 2), and search names the section the menus put them in. */
+  /* The games are in Play since release 112 (plans/menus.md, answer 2;
+     in Learn from 1 November until then), and search names the section
+     the menus put them in. */
   const games = [];
   for (const [q, url] of [["all games", "/games/"], ["catch the word", "/practice/game/"], ["typing race", "/practice/race/"]]) {
     await p.fill(".site-search__input", q);
@@ -436,7 +437,7 @@ console.log("\nE. every kind of result, each opening its own page");
     const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), sub: a.querySelector(".site-search__sub")?.textContent || "" })));
     games.push((rows.find((r) => r.href === url) || { href: url, sub: "missing" }));
   }
-  chk(games.every((g) => g.sub === "Learn"), "E. the games page and the games the menus name say Learn, the section they are in", JSON.stringify(games));
+  chk(games.every((g) => g.sub === "Play"), "E. the games page and the games the menus name say Play, the section they are in", JSON.stringify(games));
   await ctx.close();
 }
 

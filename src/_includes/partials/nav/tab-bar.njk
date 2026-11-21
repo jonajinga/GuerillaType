@@ -1,10 +1,11 @@
 {#- The bottom bar (plans/quiet.md, decisions 5 and 6, and N7; plans/
     navigation.md, section 7): on phones in portrait, narrower than
     768 px and at least 500 px tall, five tabs: Practice, Learn,
-    Library, Compete and You, or four with accounts off, where Compete
-    is not a section. Every tab is a plain link to its section's page
-    (/menu/practice/ and its siblings, src/menu.njk), a short grouped
-    list of the section's places. No tab opens a sheet, and the Menu
+    Library, Play and You, in both builds (release 112: Play took the
+    place of Compete, a section of the build with accounts only). Every
+    tab is a plain link to its section's page (/menu/practice/ and its
+    siblings, src/menu.njk), a short list of the section's groups, each
+    of which opens a short list of its own (src/menu-group.njk). No tab opens a sheet, and the Menu
     button is in the header.
 
     Plain links with aria-current, not ARIA tabs: these load pages. A

@@ -144,9 +144,9 @@ console.log("\n## C. The account service");
 console.log("\n## D. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const compete = nav.slice(nav.indexOf('id: "compete"'), nav.indexOf('id: "you"'));
-  chk(/label: "Most improved"[\s\S]{0,400}?label: "Weekly leagues", href: "\/leagues\/"/.test(compete), "Weekly leagues is a row under Compete, beside Most improved");
-  chk(/\.\.\.\(ACCOUNTS \? \[\{\s*id: "compete"/.test(nav), "Compete, with its rows, only with accounts");
+  const compete = nav.slice(nav.indexOf('id: "play"'), nav.indexOf('id: "you"'));
+  chk(/label: "Most improved"[\s\S]{0,400}?label: "Weekly leagues", href: "\/leagues\/"/.test(compete), "Weekly leagues is a row under Play's Leaderboards, beside Most improved");
+  chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Play's Leaderboards, with its rows, only with accounts");
   chk(/permalink: on \? "\/leagues\/" : false/.test(read("src/leagues.11tydata.js")), "the page is built only with accounts");
   const page = read("src/leagues.njk");
   chk(/href="\/guide\/#weekly-leagues" aria-label="How the leagues work"/.test(page), "the information button opens the guide's Weekly leagues");
@@ -194,8 +194,8 @@ if (!built) {
     chk(!/Weekly leagues/i.test(guide) && !/Weekly leagues/i.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(existsSync(page), "the page is built");
-    const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? site("menu/compete/index.html") : "";
-    chk(/href="?\/most-improved\/"?[\s\S]*?href="?\/leagues\/"?/.test(compete), "Compete's page has Weekly leagues after Most improved");
+    const compete = existsSync(join(SITE, "menu", "play", "leaderboards", "index.html")) ? site("menu/play/leaderboards/index.html") : "";
+    chk(/href="?\/most-improved\/"?[\s\S]*?href="?\/leagues\/"?/.test(compete), "Play's Leaderboards page has Weekly leagues after Most improved");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
   }

@@ -3,6 +3,11 @@
 /collections /plays/ 301
 /collections/ /plays/ 301
 
+# Play took Compete's place in the bar in release 112 (plans/menus.md,
+# answer 2): its page is /menu/play/.
+/menu/compete /menu/play/ 301
+/menu/compete/ /menu/play/ 301
+
 /practice /practice/ 301
 /lessons /lessons/ 301
 /challenges /challenges/ 301

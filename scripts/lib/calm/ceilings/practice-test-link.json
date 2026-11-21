@@ -2,11 +2,11 @@
   "page": "/practice/?mode=time&duration=30&lang=en-1k&punctuation=0&numbers=0&shared=1",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 18, "first": 10, "screens": 1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 23, "screens": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 19, "first": 10, "screens": 1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 24, "screens": 1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 19, "first": 11, "screens": 1, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 19, "first": 10, "screens": 1, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 24, "screens": 1 }
   }
 }

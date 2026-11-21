@@ -26,7 +26,7 @@
         and a button that loads it again.
 
    Usage: BASE_URL=http://127.0.0.1:8765 npm run stats-load */
-import { chromium } from "./lib/gate-browser.mjs";
+import { chromium, showInPanel } from "./lib/gate-browser.mjs";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 let pass = 0, fail = 0;
@@ -115,6 +115,7 @@ async function openFromMenu(p) {
   const link = '.section-panel a.section-panel__link[href="/stats/"]';
   for (let k = 0; k < 4; k++) {
     await p.click("#section-button-you");
+    await showInPanel(p, link);
     if (await p.waitForSelector(link, { state: "visible", timeout: 6000 }).then(() => true, () => false)) break;
   }
   await p.click(link);
@@ -182,11 +183,15 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await Promise.all([q.waitForURL(/\/menu\/you\/$/, { timeout: 15000 }), q.click("[data-you-tab]")]);
   await q.waitForLoadState("domcontentloaded");
   await q.waitForTimeout(400);
+  /* Since release 112 You lists its groups: Your progress holds Stats. */
+  await Promise.all([q.waitForURL(/\/menu\/you\/progress\/$/, { timeout: 15000 }), q.click('main a.glist__row[href="/menu/you/progress/"]')]);
+  await q.waitForLoadState("domcontentloaded");
+  await q.waitForTimeout(400);
   await q.click('main a.glist__row[href="/stats/"]');
   await waitDialog(q);
   await waitLevel(q);
   const v = await look(q);
-  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar and its Stats row", JSON.stringify(v));
+  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar, Your progress and its Stats row", JSON.stringify(v));
   await phone.close();
 }
 

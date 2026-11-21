@@ -153,13 +153,13 @@ export const PAGES = [
   { slug: "roadmap", url: "/roadmap/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
-  /* The rating (release 37, Q7): Compete's Rating row. */
+  /* The rating (release 37, Q7): Play's Rating row. */
   { slug: "rating", url: "/rating/", builds: ON },
-  /* Most improved (release 54, 54.3 A): Compete's Most improved row. */
+  /* Most improved (release 54, 54.3 A): Play's Most improved row. */
   { slug: "most-improved", url: "/most-improved/", builds: ON },
-  /* The weekly hour (release 63): Compete's Weekly hour row. */
+  /* The weekly hour (release 63): Play's Weekly hour row. */
   { slug: "weekly-hour", url: "/weekly-hour/", builds: ON },
-  /* Weekly leagues (release 55): Compete's Weekly leagues row. */
+  /* Weekly leagues (release 55): Play's Weekly leagues row. */
   { slug: "leagues", url: "/leagues/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   /* This season's book (release 64): Library's row after Shelves. */
@@ -176,7 +176,7 @@ export const PAGES = [
   { slug: "you-books", url: "/you/books/", builds: ON },
   /* A rival, a row on You (release 60). */
   { slug: "you-rival", url: "/you/rival/", builds: ON },
-  /* Teams, under Compete (release 65): signed out, the Sign in row. */
+  /* Teams, under Play (release 65): signed out, the Sign in row. */
   { slug: "teams", url: "/teams/", builds: ON },
   /* A private progress link (release 73): Share my progress, from Stats,
      measured without the service (nothing to press until it answers),
@@ -186,7 +186,7 @@ export const PAGES = [
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },
-  /* Friend groups, under Compete (release 39, plans/boards.md, F7). */
+  /* Friend groups, under Play (release 39, plans/boards.md, F7). */
   { slug: "groups", url: "/groups/", builds: ON },
   /* A group race, beside Groups (release 41e). */
   { slug: "groups-race", url: "/groups/race/", builds: ON },
@@ -211,12 +211,40 @@ export const PAGES = [
   { slug: "families", url: "/families/", builds: ON },
   { slug: "families-family", url: "/families/family/", builds: ON },
   { slug: "families-join", url: "/families/join/", builds: ON },
-  /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
+  /* The section pages (plans/quiet.md, N7): one for each tab of the bar,
+     five in both builds since release 112 (Play in Compete's place). */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
   { slug: "menu-library", url: "/menu/library/", builds: BOTH },
-  { slug: "menu-compete", url: "/menu/compete/", builds: ON },
+  { slug: "menu-play", url: "/menu/play/", builds: BOTH },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
+  /* The group pages (release 112, plans/menus.md, answer 1): one for each
+     group of two links or more, at /menu/<section>/<group>/. Play's are
+     built only with accounts, where Play has groups (without them it is
+     the games, one list, on its own page); so are You's People, and
+     Account, which holds Settings alone without accounts and is then
+     that row of You's page. */
+  { slug: "menu-practice-type", url: "/menu/practice/type/", builds: BOTH },
+  { slug: "menu-practice-other", url: "/menu/practice/other/", builds: BOTH },
+  { slug: "menu-learn-lessons", url: "/menu/learn/lessons/", builds: BOTH },
+  { slug: "menu-learn-training", url: "/menu/learn/training/", builds: BOTH },
+  { slug: "menu-learn-drills", url: "/menu/learn/drills/", builds: BOTH },
+  { slug: "menu-learn-challenges", url: "/menu/learn/challenges/", builds: BOTH },
+  { slug: "menu-library-site", url: "/menu/library/site/", builds: BOTH },
+  { slug: "menu-library-long", url: "/menu/library/long/", builds: BOTH },
+  { slug: "menu-library-short", url: "/menu/library/short/", builds: BOTH },
+  { slug: "menu-library-verse", url: "/menu/library/verse/", builds: BOTH },
+  { slug: "menu-library-words", url: "/menu/library/words/", builds: BOTH },
+  { slug: "menu-play-games", url: "/menu/play/games/", builds: ON },
+  { slug: "menu-play-duels", url: "/menu/play/duels/", builds: ON },
+  { slug: "menu-play-leaderboards", url: "/menu/play/leaderboards/", builds: ON },
+  { slug: "menu-play-week", url: "/menu/play/week/", builds: ON },
+  { slug: "menu-play-together", url: "/menu/play/together/", builds: ON },
+  { slug: "menu-you-messages", url: "/menu/you/messages/", builds: BOTH },
+  { slug: "menu-you-progress", url: "/menu/you/progress/", builds: BOTH },
+  { slug: "menu-you-people", url: "/menu/you/people/", builds: ON },
+  { slug: "menu-you-yours", url: "/menu/you/yours/", builds: BOTH },
+  { slug: "menu-you-account", url: "/menu/you/account/", builds: ON },
   /* About the site */
   { slug: "guide", url: "/guide/", builds: BOTH },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
@@ -446,10 +474,19 @@ export const CONTENT = [
 ];
 
 /* The phone's bar of tabs, and how many it may hold: the standard's
-   five (Practice, Learn, Library, Compete, You; four with accounts
-   off). Phase 3 moved Menu to the header and lowered this from 6. */
+   five (Practice, Learn, Library, Play, You, in both builds since
+   release 112). Phase 3 moved Menu to the header and lowered this
+   from 6. */
 export const BAR = "[data-tab-bar]";
 export const MAX_BAR_TABS = 5;
 
 /* At most this many levels from a page to anything that opens. */
 export const MAX_DEPTH = 2;
+
+/* The menus (release 112, plans/menus.md, answer 4): a menu page, every
+   page under /menu/, fits one phone screen (390 by 844) without
+   scrolling, and nothing in the navigation is more than this many
+   presses from the bar: a tab, a group, a link. */
+export const MENU_PAGE = /^\/menu\//;
+export const MAX_MENU_SCREENS = 1;
+export const MAX_PRESSES = 3;

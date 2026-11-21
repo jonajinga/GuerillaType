@@ -114,7 +114,7 @@ if (!B) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium, settingsAsBuilt } = await import("./lib/gate-browser.mjs");
+const { chromium, settingsAsBuilt, showInPanel } = await import("./lib/gate-browser.mjs");
 /* Settings as a visitor has it: one group at a time. */
 settingsAsBuilt();
 const browser = await chromium.launch();
@@ -160,7 +160,7 @@ async function closeWith(p, how) {
 const WAYS = {
   /* Settings is a link of You's panel (plans/quiet.md, N6). */
   async headerSettings(p) { await p.click("#section-button-you"); await p.click("#section-panel-you #header-settings"); return "settings"; },
-  async headerStats(p) { await p.click("#section-button-you"); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
+  async headerStats(p) { await p.click("#section-button-you"); await showInPanel(p, '.section-panel a.section-panel__link[href="/stats/"]'); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
   async search(p) {
     await p.keyboard.press("Control+k");
     await p.waitForSelector("#site-search[open]");
@@ -292,6 +292,7 @@ console.log("\nC. links to a part open there, with focus there");
 {
   const { ctx, p } = await open("/practice/");
   await p.click("#section-button-you");
+  await showInPanel(p, '.section-panel a.section-panel__link[href="/stats/#achievements-grid"]');
   await p.click('.section-panel a.section-panel__link[href="/stats/#achievements-grid"]');
   await ready(p, "stats");
   await p.waitForTimeout(500);
@@ -328,7 +329,7 @@ console.log("\nC. links to a part open there, with focus there");
   const { ctx, p } = await open("/practice/");
   if (await p.$('meta[name="gt-api"]')) {
     await p.click("#section-button-you");
-    await Promise.all([p.waitForURL((u) => u.pathname === "/you/account/", { timeout: 15000 }), p.click('.section-panel a.section-panel__link[href="/you/account/"]')]);
+    await Promise.all([p.waitForURL((u) => u.pathname === "/you/account/", { timeout: 15000 }), p.click('#section-panel-you a[href="/you/account/"]')]);
     await p.waitForFunction(() => { const a = document.getElementById("account-signed-out"), b = document.getElementById("account-signed-in"); return a && b && (a.hidden !== b.hidden); }, null, { timeout: 8000 }).catch(() => {});
     const s = await p.evaluate(() => ({ path: location.pathname, dialog: !!document.querySelector("dialog[open]"), painted: !document.getElementById("account-signed-out").hidden || !document.getElementById("account-signed-in").hidden }));
     chk(s.path === "/you/account/" && !s.dialog && s.painted, "accounts on: Account opens the account's page, wired", JSON.stringify(s));

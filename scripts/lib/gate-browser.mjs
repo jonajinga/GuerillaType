@@ -169,3 +169,17 @@ export const chromium = new Proxy(playwrightChromium, {
     return typeof v === "function" ? v.bind(target) : v;
   },
 });
+
+/* The header's panels show one group's links at a time since release
+   112 (plans/menus.md, answer 5): a gate that presses a link in an open
+   panel first shows its group, as a person pointing at the group does.
+   A link in view, or in no group, is left as it is. */
+export async function showInPanel(page, selector) {
+  await page.evaluate((sel) => {
+    const a = document.querySelector(sel);
+    const list = a && a.closest("[data-panel-links]");
+    if (!list || !list.hidden) return;
+    const head = document.querySelector(`[aria-controls="${list.id}"]`);
+    if (head) head.click();
+  }, selector);
+}

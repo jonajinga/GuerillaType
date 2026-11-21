@@ -1,4 +1,5 @@
-/* The section pages, /menu/practice/ and its four siblings (plans/quiet.md,
+/* The section pages, /menu/practice/ and its four siblings, and since
+   release 112 the groups' pages under them (plans/quiet.md,
    decisions 5 and 6, and N1 to N7; src/menu.njk). Only the page's own
    layout is here: the title is the page title block
    (components/page-title.css), the rows are the grouped list
@@ -9,6 +10,12 @@
    on a computer a column narrow enough that a row's label and its
    chevron stay in one glance. */
 .section-page{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto}
+/* A menu page fits one phone screen without scrolling (release 112,
+   plans/quiet.md, standard 11): its rows are all in the page's HTML and
+   keep their room while a value arrives, so it needs no main area a
+   screen tall to keep the footer below the fold (layout.css), and the
+   footer follows the list. */
+.site-main:has(> [data-section-page]){min-height:0}
 /* The filled button above the list (N1): 48 px tall, as a row is on a
    touch screen, and the same space under it as between two groups. The
    height is set here, on the link, because base.css gives every a.btn

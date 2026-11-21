@@ -2,8 +2,8 @@
   "page": "/license/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 11, "screens": 42.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 15, "screens": 30.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 12, "screens": 42.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 16, "screens": 30.9 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 12, "screens": 42.3, "tabs": 5 },
