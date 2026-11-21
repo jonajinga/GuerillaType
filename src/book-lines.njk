@@ -4,6 +4,7 @@ pagination:
   data: bookLines
   size: 1
   alias: bl
+  addAllPagesToCollections: true
 permalink: "/{{ bl.which }}-lines/"
 eleventyComputed:
   title: "{{ 'First lines' if bl.which == 'first' else 'Last lines' }}"

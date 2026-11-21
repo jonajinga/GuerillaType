@@ -16,12 +16,12 @@ Once a page has loaded, yes: the test, your stats and your saved texts work with
 
 {% if not site.accounts.enabled %}### Why no leaderboards?
 
-Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local personal best tracking does the same job without the noise.
+Leaderboards need accounts, and this site runs without them, so nothing about you leaves your browser. Your personal bests, kept on your device, track your own progress run by run.
 
 {% endif %}### Can I message other people?
 
-No. There is no messaging and no free text from people anywhere on the site.
+No. People cannot send messages to one another here. The contact form reaches me, and reviews and the ideas board show only what I choose to publish.
 
 ### Why an editorial style instead of pure mono?
 
-Reading speed for long-form content, such as the lessons and this guide, is highest with serif display headers and a generous line-height. The practice page stays in monospace because typing tests need characters of equal width. The hybrid is intentional.
+Headings and labels are in a plain sans-serif face, which reads well at every size. Long texts read best with generous line spacing, and a book face is there in Settings for them. The typing test uses a monospace face by default, because letters of equal width keep the text steady as you type; you can choose another.
