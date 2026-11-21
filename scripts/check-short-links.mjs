@@ -832,7 +832,11 @@ console.log("\nJ. a phone: the system share menu gets the short link");
   posts.length = 0;
   await openCardMore(pageJ);
   await pageJ.tap("#tt-share");
-  await pageJ.waitForFunction(() => window.__shares.length > 0, null, { timeout: 5000 }).catch(() => {});
+  /* Release 94: the sheet opens on the card first; its Share sends it. */
+  await pageJ.waitForSelector("#share-sheet[open] [data-share-native]", { timeout: 5000 }).catch(() => {});
+  await pageJ.waitForTimeout(600);
+  await pageJ.tap("#share-sheet [data-share-native]");
+  await pageJ.waitForFunction(() => window.__shares.length > 0, null, { timeout: 15000 }).catch(() => {});
   await pageJ.waitForTimeout(300);
   const shares = await pageJ.evaluate(() => window.__shares.slice());
   chk(shares.length === 1 && /\/s\/[0-9A-Za-z]{10}$/.test(shares[0].url || ""), "J. one tap opens the menu with the short link", shares[0] && shares[0].url);

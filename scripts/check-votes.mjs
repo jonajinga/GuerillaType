@@ -86,7 +86,7 @@ const B = await mod("src/assets/js/board/fields.js");
   chk(/ALTER TABLE inbox_prefs ADD COLUMN posts INTEGER NOT NULL DEFAULT 1/.test(mig), "the inbox's switch, Posts you follow, starts on (48.6 A)");
   const inbox = src("workers/api/src/social/inbox.ts");
   /* Later kinds follow board in the list (release 62's shared, release 68's bracket and relay). */
-  chk(/"duel_declined", "board"(?:, "[a-z_]+")*\] as const/.test(inbox) && /posts: true \}/.test(inbox), "the inbox has the notice kind board, and posts on by default");
+  chk(/"duel_declined", "board"(?:, "[a-z_]+")*\] as const/.test(inbox) && /posts: true[,}]/.test(inbox), "the inbox has the notice kind board, and posts on by default");
   const votes = src("workers/api/src/board/votes.ts");
   chk(!/handle|email/.test(votes.replace(/\/\*[\s\S]*?\*\//g, "")), "the votes module reads no handle and no email: only counts leave it");
   chk(existsSync(join(ROOT, "workers/api/test/board-votes.test.ts")), "the Worker tests are there (workers/api/test/board-votes.test.ts)");

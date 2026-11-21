@@ -816,7 +816,7 @@ async function shareFile(c = ctx) {
     try {
       const mod = await import("./local-card.js");
       const blob = await mod.renderRunPng(run);
-      return new File([blob], fileName(c), { type: "image/png" });
+      return tagged(new File([blob], fileName(c), { type: "image/png" }), "run");
     } catch {
       /* Fall through to the card it would have had before. */
     }
@@ -825,7 +825,7 @@ async function shareFile(c = ctx) {
     try {
       const mod = await import("./local-card.js");
       const blob = await mod.renderCardPng(c.localCard);
-      return new File([blob], fileName(c), { type: "image/png" });
+      return tagged(new File([blob], fileName(c), { type: "image/png" }), "local");
     } catch {
       /* Fall through to the grid card, and say so in the same words
          the download path says it in. */
@@ -836,7 +836,14 @@ async function shareFile(c = ctx) {
   const res = await fetch(c.imageUrl);
   if (!res.ok) return null;
   const blob = await res.blob();
-  return new File([blob], fileName(c), { type: blob.type || "image/png" });
+  return tagged(new File([blob], fileName(c), { type: blob.type || "image/png" }), "server");
+}
+/* Where a picture came from, for analytics: "run" (the run card, drawn
+   here), "local" (the card of your own text, drawn here) or "server"
+   (the build's card). */
+function tagged(file, method) {
+  try { Object.defineProperty(file, "gtMethod", { value: method }); } catch {}
+  return file;
 }
 
 /* The picture, fetched or drawn once per share and kept for the next
@@ -874,6 +881,9 @@ const later = (ms) => new Promise((res) => setTimeout(() => res(null), ms));
 async function onNativeShare() {
   if (!navigator.share || !ctx) return;
   const payload = { title: ctx.title, text: ctx.text, url: ctx.fullUrl };
+  /* A run's link: the short one when it is made (release 94: the sheet
+     asked for it as it opened), else the long one. */
+  const urlReady = ctx.kind === "result" ? shareUrlFor(ctx, PHONE_SHORT_WAIT_MS) : null;
   /* A preview card that travels with the post is the whole point of
      the native sheet on a phone; it is also the only path that can
      attach a file at all. */
@@ -883,8 +893,10 @@ async function onNativeShare() {
       if (file && navigator.canShare({ files: [file] })) payload.files = [file];
     }
   } catch {}
+  if (urlReady) payload.url = await urlReady;
   try {
     await navigator.share(payload);
+    if (ctx.kind === "result") setStatus("Shared.");
     emit("shareTarget", props({ target: "native", variant: "full" }));
   } catch (err) {
     /* AbortError is the user closing the OS sheet — not a failure. */
@@ -1009,7 +1021,7 @@ async function onDownload() {
     const file = await prepareFile(ctx);
     if (file) {
       saveBlob(file);
-      emit("shareImageSaved", { kind: ctx.kind || "page", mode: ctx.mode || "", method: "run" });
+      emit("shareImageSaved", { kind: ctx.kind || "page", mode: ctx.mode || "", method: file.gtMethod || "run" });
       return;
     }
   }
@@ -1304,6 +1316,9 @@ export function openShareSheet(opts) {
          own menu waits for that press, since drawing the card takes
          longer than a press stays a press. */
       setMore(true);
+      /* The short link, asked for now as a computer's press asks for it,
+         so Share has it ready. */
+      if (ctx.shorten && !ctx.short) shareUrlFor(ctx, PHONE_SHORT_WAIT_MS).then(() => { if (sheetEl) paintLinkInfo(); }).catch(() => {});
       setTimeout(() => { try { native.focus(); } catch {} }, 20);
     } else if (phone) {
       shareRunNatively();

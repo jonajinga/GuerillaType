@@ -81,7 +81,7 @@ console.log("\n## A. The account service");
   chk(/putNotice\(env, target, user\.id, "friend_ask", \{\}\)/.test(fa) && /\{\}\);/.test(fa), "the notice holds nothing but who asks whom");
   chk(/DELETE FROM follows WHERE user_id = \? AND follows_id = \?`\)\.bind\(asker, user\.id\)/.test(fa) && /declined = 1/.test(fa), "Decline ends their follow and remembers the decline");
   const inbox = read("workers/api/src/social/inbox.ts");
-  chk(/"desk", "friend_ask"\] as const;/.test(inbox) && /n\.kind = 'friend_ask' AND EXISTS \(SELECT 1 FROM follows fa WHERE fa\.user_id = n\.from_id AND fa\.follows_id = n\.user_id\)/.test(inbox)
+  chk(/"desk", "friend_ask"(?:, "[a-z_]+")*\] as const;/.test(inbox) && /n\.kind = 'friend_ask' AND EXISTS \(SELECT 1 FROM follows fa WHERE fa\.user_id = n\.from_id AND fa\.follows_id = n\.user_id\)/.test(inbox)
     && /r\.kind === "relay" \|\| r\.kind === "friend_ask";/.test(inbox), "a notice of its own kind, which names who asks, shown while the request stands");
   chk(/friendAskBlock\(env, user\.id, target\)/.test(read("workers/api/src/social/routes.ts")), "a block deletes every request between the two");
   chk(/await inRounds\(\(\) => sweepFriendAsks\(env, BATCH\)\);/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes a request after 30 days");

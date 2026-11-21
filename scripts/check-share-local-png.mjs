@@ -20,7 +20,9 @@
      C. Nothing left the device while it was drawn. Every request made
         during the render is same-origin, none carries the typed words or
         the text's id, and the grid card is not fetched at all.
-     D. A public run is untouched: a words-mode result still downloads
+     D. (Release 94) A public run of your own downloads the run card
+        drawn here, 1200 by 630, with method=run; its link preview is
+        still the grid card. Before 94: a words-mode result downloaded
         the pre-rendered card, byte for byte, with method=server and no
         mention of a local picture.
      E. When the renderer cannot run -- the wasm, the satori bundle, a
@@ -353,6 +355,9 @@ chk(share.shareImage === B + gridPathFor(nums.wpm, nums.acc),
   "B. and its og:image is STILL the grid card, by design", share.shareImage);
 
 await openCardMore(page);
+/* Release 94: the sheet draws the run card as it opens, so the renderer
+   may load from the Share press on; never before it. */
+const beforeShare = wB.before.slice();
 await page.click("#tt-share");
 await sheetOpen(page);
 const note = await page.evaluate(() => {
@@ -468,8 +473,8 @@ chk(diffRender.withText.hash === diffRender.again.hash,
   `${diffRender.withText.hash} / ${diffRender.again.hash}`);
 
 const saved = await page.evaluate(() => (window.__ttEvents || []).find((e) => e.name === "share_image_saved") || null);
-chk(!!saved && saved.props.method === "local",
-  "B. share_image_saved says the picture was made here", JSON.stringify(saved && saved.props));
+chk(!!saved && (saved.props.method === "run" || saved.props.method === "local"),
+  "B. share_image_saved says the picture was made here (the run card, release 94)", JSON.stringify(saved && saved.props));
 chk(!!saved && Object.keys(saved.props).join(",") === "kind,mode,method",
   "B. and carries nothing else", JSON.stringify(saved && Object.keys(saved.props)));
 
@@ -478,10 +483,10 @@ chk(!!saved && Object.keys(saved.props).join(",") === "kind,mode,method",
    two navigations, a whole typing session and the share sheet -- is in
    w.before, and none of it may be the renderer. check-typing-perf.mjs
    would notice the cost; this names the file. */
-const early = beforeClick.filter((r) => RENDERER_URL.test(r.url));
+const early = beforeShare.filter((r) => RENDERER_URL.test(r.url));
 chk(early.length === 0,
-  "B. none of it was loaded before the click",
-  early.map((r) => r.url.replace(B, "")).join(" ") || `${beforeClick.length} requests up to the click, none of them the renderer`);
+  "B. none of it was loaded before Share was pressed (the sheet draws the card as it opens, release 94)",
+  early.map((r) => r.url.replace(B, "")).join(" ") || `${beforeShare.length} requests up to Share, none of them the renderer`);
 console.log(`     [first click: ${wB.bytes} bytes from this origin, ${(wB.bytes / 1024 / 1024).toFixed(2)} MB, ${renderMs} ms to the download]`);
 chk(wB.bytes > 0 && wB.bytes < 3 * 1024 * 1024,
   "B. the first click stays inside the 3 MB budget",
@@ -547,19 +552,16 @@ if (!dlD) await bail("D. Download PNG produced a download for the words run");
 const gotD = await readFile(await dlD.path());
 const wantD = await readFile(join(ROOT, gridPathFor(numsD.wpm, numsD.acc))).catch(() => null);
 if (!wantD) await bail(`D. the grid card ${gridPathFor(numsD.wpm, numsD.acc)} is in the build`);
-chk(gotD.equals(wantD), "D. it downloads the pre-rendered card BYTE FOR BYTE",
-  `${gotD.length} vs ${wantD.length} bytes of ${gridPathFor(numsD.wpm, numsD.acc)}`);
+/* Release 94: a public run of your own is saved as the run card this
+   browser draws, 1200 by 630, with every number, not the build's grid
+   card; the grid card stays its og:image (data-share-image). */
+chk(!gotD.equals(wantD) && gotD[0] === 0x89 && gotD.readUInt32BE(16) === 1200 && gotD.readUInt32BE(20) === 630,
+  "D. it downloads the run card drawn here, 1200 by 630, not the grid card (release 94)",
+  `${gotD.length} bytes, ${gotD.readUInt32BE(16)} by ${gotD.readUInt32BE(20)}`);
 const savedD = await pageD.evaluate(() => (window.__ttEvents || []).find((e) => e.name === "share_image_saved") || null);
-chk(!!savedD && savedD.props.method === "server",
-  "D. share_image_saved still says method=server", JSON.stringify(savedD && savedD.props));
-/* Byte-for-byte equality is not enough on its own: a build that TRIED
-   the local renderer for every run and fell back would download the
-   same bytes, having pulled 915 KB and flashed a toast on the way. The
-   renderer must not be reached at all. */
-const reachedRenderer = wD.requests.filter((r) => RENDERER_URL.test(r.url));
-chk(reachedRenderer.length === 0,
-  "D. and the browser renderer is never even loaded for a public run",
-  reachedRenderer.map((r) => r.url.replace(B, "")).join(" ") || `${wD.requests.length} requests, none of them the renderer`);
+chk(!!savedD && savedD.props.method === "run",
+  "D. share_image_saved says method=run", JSON.stringify(savedD && savedD.props));
+chk(shareD.shareImage === B + gridPathFor(numsD.wpm, numsD.acc), "D. and the link preview is still the grid card", shareD.shareImage);
 const toastD = await pageD.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
 chk(toastD === "", "D. and nothing is apologised for", JSON.stringify(toastD));
 await ctxD.close();
@@ -810,7 +812,7 @@ chk(!!localG && localG.w === 1200 && localG.h === 630,
 chk(!!localG && !!gridG && localG.bytes !== gridG.length,
   "G. not the grid card", localG && gridG ? `${localG.bytes} vs ${gridG.length}` : "?");
 const savedG = await pageG.evaluate(() => (window.__ttEvents || []).find((e) => e.name === "share_image_saved") || null);
-chk(!!savedG && savedG.props.method === "local", "G. method=local", JSON.stringify(savedG && savedG.props));
+chk(!!savedG && (savedG.props.method === "run" || savedG.props.method === "local"), "G. made here: method=run (release 94) or local", JSON.stringify(savedG && savedG.props));
 const hayG = wG.requests.map((r) => `${r.url} ${r.post}`).join(" ");
 let hayGDecoded = hayG;
 try { hayGDecoded = decodeURIComponent(hayG); } catch {}
@@ -1097,13 +1099,9 @@ async function sharedFilesFrom(pageX) {
   const fileI2 = sharedI2.files[0] || { buf: Buffer.alloc(0) };
   const gridI2 = await readFile(join(ROOT, gridPathFor(numsI2.wpm, numsI2.acc))).catch(() => null);
   if (!gridI2) await bail(`I2. the grid card ${gridPathFor(numsI2.wpm, numsI2.acc)} is in the build`);
-  chk(fileI2.buf.equals(gridI2),
-    "I2. a public run still attaches the pre-rendered grid card, byte for byte",
+  chk(!fileI2.buf.equals(gridI2) && fileI2.buf[0] === 0x89 && fileI2.buf.length > 1000,
+    "I2. a public run of your own attaches the run card drawn here, not the grid card (release 94)",
     `${fileI2.buf.length} vs ${gridI2.length} bytes of ${gridPathFor(numsI2.wpm, numsI2.acc)}`);
-  const rendererI2 = wI2.requests.filter((r) => RENDERER_URL.test(r.url));
-  chk(rendererI2.length === 0,
-    "I2. and the browser renderer is never loaded for it",
-    rendererI2.map((r) => r.url.replace(B, "")).join(" ") || `${wI2.requests.length} requests, none of them the renderer`);
   const toastI2 = await pageI2.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
   chk(toastI2 === "", "I2. and nothing is apologised for", JSON.stringify(toastI2));
   await ctxI2.close();

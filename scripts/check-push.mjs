@@ -99,7 +99,7 @@ console.log("## G. The groups (P.1, P.6)");
   const others = all.filter((k) => !ownerKinds.includes(k));
   chk(ownerKinds.length <= 1 && others.every((k) => R.GROUPS.some((g) => g.id === R.groupOf(k))), `every other kind is in one of the six; the owner's group holds at most the desk's own kind (${ownerKinds.join(", ") || "none yet: release 77 adds it"})`);
   chk(R.groupOf("nonsense") === null && R.groupOf("__proto__") === null && R.groupOf("toString") === null, "a kind in no group never notifies");
-  chk(JSON.stringify(R.cleanGroups({ social: true, duels: "yes", other: true })) === JSON.stringify({ duels: true, replies: true, asks: true, social: true, board: false, owner: true }), "a device's switches are kept whole: a wrong value takes the default, anything else is dropped");
+  chk(JSON.stringify(R.cleanGroups({ social: true, duels: "yes", other: true })) === JSON.stringify({ duels: true, replies: true, asks: true, social: true, board: false, boards: true, owner: true }), "a device's switches are kept whole: a wrong value takes the default, anything else is dropped");
   const words = Object.fromEntries(Object.entries(COPY.controls).filter(([id]) => id.startsWith("push-")).map(([id, c]) => [id, c.label]));
   const same = R.GROUPS.every((g) => words[`push-${g.id}`] === g.label) && words["push-owner"] === R.OWNER_GROUP.label;
   chk(same && words["push-on"] === "On this device" && words["push-quiet"] === "Quiet hours", "Settings names the groups in the same words, with On this device and Quiet hours (settings-copy.js)", JSON.stringify(words));
@@ -460,7 +460,7 @@ console.log("\n   Settings");
     q: [document.getElementById("push-quiet").checked, document.getElementById("push-quiet-from").value, document.getElementById("push-quiet-to").value],
     from: [...document.querySelectorAll("#push-quiet-from option")].map((o) => o.textContent),
   }));
-  chk(s.value === "On" && s.on && s.kinds && s.quiet && JSON.stringify(s.boxes) === "[true,true,false,false,false,true]", "on, the switches show this device's choices", JSON.stringify(s));
+  chk(s.value === "On" && s.on && s.kinds && s.quiet && JSON.stringify(s.boxes) === "[true,true,false,false,false,true,true]", "on, the switches show this device's choices", JSON.stringify(s));
   chk(s.owner, "the owner's account has New messages on the desk");
   chk(JSON.stringify(s.q) === JSON.stringify([true, "1320", "480"]) && s.from.length === 24 && s.from[22] === "10 PM" && s.from[8] === "8 AM" && s.from[0] === "Midnight", "quiet hours, 10 PM to 8 AM, with every hour to choose (P.4 A)", JSON.stringify(s));
   await p.evaluate(() => document.getElementById("push-social").click());

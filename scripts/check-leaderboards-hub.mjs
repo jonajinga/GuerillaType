@@ -271,7 +271,7 @@ if (B && built && API) {
       return {
         view: document.getElementById("lb").dataset.view, hub: shown(document.getElementById("lb-hub")), board: shown(document.getElementById("lb-board")),
         back: [...document.querySelectorAll(".lb__back")].filter(shown).map((a) => `${a.textContent.trim()} ${a.getAttribute("href")}`),
-        rows: document.querySelectorAll("[data-hub-test]").length, titles: [...document.querySelectorAll("#lb-hub .glist__title")].map((h) => h.textContent.trim()),
+        rows: document.querySelectorAll("[data-hub-test]").length, titles: [...document.querySelectorAll("#lb-hub .glist__title")].filter((h) => !h.closest("#lb-hub-mine")).map((h) => h.textContent.trim()),
         heights: [...document.querySelectorAll("[data-hub-test]")].map((a) => Math.round(a.getBoundingClientRect().height)),
         top: Math.round(document.querySelector('[data-hub-test="code-json"]').getBoundingClientRect().top + scrollY),
       };
