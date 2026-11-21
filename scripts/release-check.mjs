@@ -252,10 +252,12 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    filter or the skip list holds back, the word lists' tiers), and runs
    Dictionary mode in each build: it runs, credits the dictionary, Next
    word, today's word, a missed word comes back, and the new word lists
-   load in a test (release 90). */
+   load in a test (release 90); friend-invites holds the codes' rules,
+   the account service's routes and tables, the /f/ page and People's
+   four groups, and that /f/ is built only with accounts (release 96). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary"];
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "friend-invites"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
