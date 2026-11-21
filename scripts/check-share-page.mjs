@@ -246,6 +246,12 @@ console.log("\nE. lib/og/r-meta.js: what a scraper is told");
     && meta.image.endsWith(`/og/result/62-${bandFor(96)}.png`),
     "E. og:image is the pre-rendered card for these numbers", meta.image);
   chk(meta.title.includes("62") && /wpm/i.test(meta.title), "E. the title carries the wpm", meta.title);
+  /* Release 98: a run that names its sharer says who, in the words a
+     preview shows; one that does not names nobody. */
+  const named = rMeta(good + "&by=BrassKestrel482", { origin: "https://guerillatype.com" });
+  chk(named.title === "62 wpm at 96% accuracy, a 30-second test, by BrassKestrel482 on GuerillaType" && /typed by BrassKestrel482/.test(named.description) && /typed by BrassKestrel482/.test(named.alt),
+    "E. a run that names its sharer says who in the title, the description and the alt text (release 98)", named.title);
+  chk(!/\bby\b/.test(meta.title) && !/typed by/.test(meta.description), "E. and one that does not names nobody", meta.title);
   chk(meta.description.includes("96%"), "E. the description carries the accuracy", meta.description.slice(0, 70));
   chk(meta.url === `https://guerillatype.com/r/?${canonicalQuery(good)}`, "E. og:url is the canonical /r/ link", meta.url);
 

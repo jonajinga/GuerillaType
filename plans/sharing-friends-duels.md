@@ -108,7 +108,7 @@ Migration 0052, `friend_invites(code, user_id, created_at, ends_at, uses, max_us
 
 ## 98. Richer link previews from the build
 
-**Answer Q6:** not the paid plan now. The build cards gain the mode and length (Words 25, Time 60 and the other main modes), a few thousand more cards, of which the cache in `.cache/og-cards` draws only the new. The full card still travels as the attached image from 94. A card drawn on the server for each share waits until sharing grows; uploading a browser-drawn picture is rejected, since it would break the rule against uploads.
+**Answer Q6:** not the paid plan now. As built (November 21, 2026): the build cards could not gain the mode and length, since cards for eight modes would add about 9,600 files to a build of 18,936, past the 20,000 files Cloudflare Pages takes in one deploy. The preview's words already named the test, its length, the language and the layout; they now name the sharer too, when the run names them. The full card still travels as the attached image from 94. A card drawn on the server for each share waits until sharing grows; uploading a browser-drawn picture is rejected, since it would break the rule against uploads.
 
 ## 99. On this day (post 6)
 
