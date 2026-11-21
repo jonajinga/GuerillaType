@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 130: More fairy tales, and all of Shakespeare's sonnets (2026-11-21)
+## Release 107: More fairy tales, and all of Shakespeare's sonnets (2026-11-21)
 
 - 44 more Grimm tales from Standard Ebooks' Household Tales (Margaret Hunt's translation) and 24 more Andersen tales from the Stickney edition (Project Gutenberg 32571 and 32572), added to `scripts/lib/short-stories.json` and imported by `scripts/import-short-stories.mjs` like the rest: 665 stories in all. Grimm's "The Golden Key" is left out, since George MacDonald's story of that name has the slug.
 - `getPg` falls back to Project Gutenberg's mirror, gutenberg.pglaf.org, when www.gutenberg.org turns the request away; `pgExcerpt` still checks the heading lines.

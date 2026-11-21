@@ -47,7 +47,7 @@ const FILE_LIMIT = 20000;
    part and a card a book, so it fails while there is still room to act
    (notes/standard-ebooks.md, "Every cover"). It was 19,500, then
    19,000; back to 19,500 on 21 November 2026 for the tales and the
-   sonnets (release 130), while the books' data files are packed more
+   sonnets (release 107), while the books' data files are packed more
    tightly to win the room back. */
 const FILE_BUDGET = 19500;
 const BUILD_LIMIT_MS = 20 * 60 * 1000;

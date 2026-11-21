@@ -1,7 +1,7 @@
 ---
-release: 130
+release: 107
 date: 2026-11-21
-order: 145
+order: 123
 title: "More fairy tales, and all of Shakespeare's sonnets"
 labels: [library]
 ---
