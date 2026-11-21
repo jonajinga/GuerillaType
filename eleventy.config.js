@@ -301,6 +301,10 @@ const PAGE_BUNDLES = {
   notfound: ["pages/404.css"],
   /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
   section: ["pages/section-page.css"],
+  /* Endurance, the long run's page and Dictation (the audit of 21
+     November 2026): grouped lists of the section pages' kind, with
+     their own rules in practice.css. They had the "all" bundle. */
+  tools: ["pages/practice.css", "pages/section-page.css"],
 };
 /* Every page partial is one: none stays in global.css. */
 const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
@@ -370,6 +374,7 @@ const PAGE_CSS_RULES = [
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/|sw-reset\/)$/, "notfound"],
   [/^\/menu\//, "section"],
+  [/^\/(endurance|long-run|dictation)\/$/, "tools"],
   // Today's picks (src/today.njk): a short grouped list, as a section page is.
   [/^\/today\/$/, "section"],
   // The collections (src/collections.njk): a short grouped list too.

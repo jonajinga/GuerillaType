@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Small fixes from the audit (2026-11-21)
+
+- The guide's questions: three answers were no longer true (people's words appear in reviews and on the board; the accounts build has leaderboards; headings are in Inter). Each now says what is true in both builds.
+- /endurance/, /long-run/ and /dictation/ had no stylesheet rule and loaded page-all.css (268 KB, every page partial); they now load page-tools.css (practice.css and section-page.css).
+- The sitemap lists every page of the paginated lists (addAllPagesToCollections on shelves, language drills, first and last lines, the library's and quotes' further pages); /404.html and /contact-thanks/ say noindex.
+- main.js imports the debug overlay only when ?debug=1 or tt:debug asks for it; the theme builder's name field has an aria-label; a stray tracked folder of screenshots, undefined/, is gone.
+- Gate: check-site-hygiene (node, after a build).
+
 ## Release 111: more music and seven modifiers (2026-11-21)
 
 - Music: seven more CC0 pieces by HoliznaCC0 from Free Music Archive's "Public Domain Lofi" (Into the Mist, Down Time, Still Life, Yet Again, Reminders, Infinite Echoes, Ease into Night), encoded by `scripts/make-bg-audio.mjs` as the others were (-20 LUFS, AAC-LC 96 kbps). The audio folder is now 39.2 MB of its 40 MB budget, so three more lo-fi pieces and Satie's first Gymnopédie (public domain, Musopen on Wikimedia Commons) wait in `scripts/bg-audio-sources.json` as candidates. FreePD, the first source asked for, has closed. The script takes `--only=ID,ID` to encode just the rows named, so the files already on the site stay byte for byte.

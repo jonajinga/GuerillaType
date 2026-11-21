@@ -14,7 +14,12 @@ import "./prefetch.js";
 import "./search.js";
 import "./panel-links.js";
 import "./pwa.js";
-import "./debug-overlay.js";
+/* The debug overlay loads only when asked for (?debug=1, or tt:debug in
+   this browser): 13 KB that no visitor otherwise needs (the audit of
+   21 November 2026). */
+try {
+  if (new URLSearchParams(location.search).get("debug") === "1" || localStorage.getItem("tt:debug") === "true") import("./debug-overlay.js");
+} catch {}
 import { applyLook } from "./look.js";
 import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
 import { readPair, writePair, modeNow } from "./util/theme-pair.js";

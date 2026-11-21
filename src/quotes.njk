@@ -4,6 +4,7 @@ pagination:
   data: quotes
   size: 200
   alias: shelf
+  addAllPagesToCollections: true
 permalink: "{% if pagination.pageNumber == 0 %}/quotes/{% else %}/quotes/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
 eleventyComputed:
   title: "{% if pagination.pageNumber == 0 %}Quotes{% else %}Quotes, page {{ pagination.pageNumber + 1 }}{% endif %}"
