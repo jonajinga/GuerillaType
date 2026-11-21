@@ -30,6 +30,16 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 0000. For the owner, by hand: everything from the night of 21 to 22 November 2026 (read this first)
+
+One deploy of the account service carries all of it. In `workers/api`:
+1. `npx wrangler d1 migrations apply guerillatype --remote` applies 0054 to 0056 (releases 92, 96 and 97) and 0058 (release 112). All four only add tables. 0057 was never used: the news line (release 108) needed no service.
+2. `npx wrangler deploy`. Until then: no Stats on the desk (release 109); duel and invite links say they are not in use; open duels have no second cursor beyond the maker's speed, no Best of three, no Rematch; link previews show the site's default card; board follows and the Starred boards reset switch wait.
+3. Push notifications: `node scripts/push-keys.mjs`, then the three `npx wrangler secret put` commands it prints (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and VAPID_SUBJECT set to `https://guerillatype.com/`), then deploy again. The steps under "releases 91 to 99" below say what to test.
+4. On your iPhone: check that the gray strip under a fading mode is gone, and that a shared card's QR code scans.
+
+The two sections below give each release's details.
+
 ## 0000. For the owner, by hand: open duels, part two, and link previews (21 November 2026)
 
 Two releases on `task/duels2`: open duels, part two (the maker's run as a second cursor, Rematch, Best of three) and the link previews of /d/ and /f/ links. The pages fall back quietly until the account service has them.
