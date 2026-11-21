@@ -249,6 +249,10 @@ Plan: [plans/sharing-friends-duels.md](plans/sharing-friends-duels.md); every qu
 98. **Richer link previews from the build** (S to M): mode and length on the build cards; no paid plan now.
 99. **On this day** (M; post 6): dated speeches and authors' dates.
 
+Asked by the owner on 21 November 2026, for later:
+- **Past releases on the board** (S): put the releases already live on the board and the roadmap as Live posts, one feature to a post, each linked to its What's new entry, so that Ideas and problems and Live lately show what has been done, not only what is planned.
+- **Site totals by period** (M): every chart on the site totals page can be seen by day, week, month, year and all time, and for a chosen span of dates. Counts about people stay hidden under 10 in every period.
+
 The order can change at any time; the owner says which release comes next.
 
 ## 0c. Owner's ideas for later (13 November 2026)
