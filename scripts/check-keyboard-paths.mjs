@@ -371,14 +371,15 @@ console.log("\nK. the header's sections are disclosures");
   const stops = [];
   /* Practice, Learn, Library, (Compete,) Search, You (plans/quiet.md, N6). */
   const SECTIONS = ["practice", "learn", "library", ...(ACCOUNTS ? ["compete"] : [])].map((x) => `section-button-${x}`);
-  const ORDER = [...SECTIONS, "header-search", "section-button-you"];
+  /* Signed out with accounts, Sign in comes first among the tools (release 106). */
+  const ORDER = [...SECTIONS, ...(ACCOUNTS ? ["header-signin"] : []), "header-search", "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ACCOUNTS ? "eight" : "seven"} Tab stops before the page: skip link, logo, Practice, Learn, Library, ${ACCOUNTS ? "Compete, " : ""}Search, You`, stops.join(" > "));
+    `${ACCOUNTS ? "nine" : "seven"} Tab stops before the page: skip link, logo, Practice, Learn, Library, ${ACCOUNTS ? "Compete, Sign in, " : ""}Search, You`, stops.join(" > "));
   await p.hover("#section-button-library");
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");

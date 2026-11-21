@@ -249,7 +249,9 @@ for (const w of WIDTHS) {
   if (w.how === "panels") {
     /* The header's buttons that are links: none since plans/quiet.md,
        N6 (Settings is in You's panel). */
-    got.header = await page.$$eval(".site-header__tools > a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+    /* Sign in, by name (release 106), is the way to the account, which
+       You's panel also links; it is not a place of the menu. */
+    got.header = await page.$$eval(".site-header__tools > a[href]:not(#header-signin)", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
     /* What follows You's links: Sound and Dark theme, a switch each,
        and a link under each to its group in Settings. */
     got.tools = await page.$$eval("#section-panel-you .section-panel__list--tools .section-panel__link", (els) => els.map((e) => `${e.getAttribute("role") || "link"}:${e.textContent.trim()}:${e.getAttribute("href") || ""}`));

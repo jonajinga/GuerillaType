@@ -144,9 +144,7 @@ const CSS_ORDER = [
   "components/site-search.css",
   "components/keyboard.css",
   "components/chart.css",
-  "components/contribution-grid.css",
   "components/progress-ring.css",
-  "components/changelog.css",
   "components/shortcuts-overlay.css",
   "components/info-modal.css",
   "components/toc.css",
@@ -162,6 +160,10 @@ const CSS_ORDER = [
   /* Your texts' uploader and saved lists (release 105 moved it out of
      global.css): only /custom/ and Settings use it. */
   "pages/uploader.css",
+  /* What's new's entries, and the stats page's and a public page's
+     grid of days: out of global.css for its budget (release 112). */
+  "pages/changelog.css",
+  "pages/contribution-grid.css",
   "pages/game.css",
   "pages/games.css",
   "pages/article.css",
@@ -262,7 +264,7 @@ const PAGE_BUNDLES = {
   leaderboards: ["pages/leaderboards.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
+  profile: ["pages/contribution-grid.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -275,11 +277,11 @@ const PAGE_BUNDLES = {
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
-  corpus: ["pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
+  corpus: ["pages/changelog.css", "pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
   item: ["pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
-  stats: ["pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
+  stats: ["pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
   settings: ["pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/uploader.css", "pages/custom.css"],
   contact: ["pages/contact.css"],

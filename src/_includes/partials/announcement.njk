@@ -13,11 +13,12 @@
   <p class="announce__text"><span data-announce-text></span> <a class="announce__link" data-announce-link hidden></a></p>
   <button type="button" class="announce__close" data-announce-close aria-label="Close the announcement">{% inlineSvg "x" %}</button>
 </div>
+<script type="application/json" id="announce-data">{{ lines | dump | safe }}</script>
 <script>{% minscript %}
 (function () {
   try {
     if (navigator.webdriver && !window.__ttAnnounce) return;
-    var L = {{ lines | dump | safe }};
+    var L = JSON.parse(document.getElementById("announce-data").textContent);
     var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
     var today = window.__ttAnnounceDay || (d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()));
     var seen = [];

@@ -49,7 +49,7 @@ if (!B) { console.log(`\n${pass} passed, ${fail} failed   (browser part needs BA
 
 console.log(`\nA. in a browser (accounts ${ON ? "ON" : "OFF"})`);
 const html = await (await fetch(B + "/privacy/")).text();
-const carried = JSON.parse((html.match(/var L = (\[[\s\S]*?\]);/) || [, "[]"])[1]);
+const carried = JSON.parse((html.match(/<script type="?application\/json"? id="?announce-data"?>([\s\S]*?)<\/script>/) || [, "[]"])[1]);
 chk(carried.length > 0, "the page carries the coming lines", String(carried.length));
 chk(carried.every((a) => ON || !LIST.find((x) => x.id === a.id).accounts), "and none for accounts in the build without them");
 const missing = [];

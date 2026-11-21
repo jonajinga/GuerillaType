@@ -42,7 +42,7 @@ if (!B) { console.log(`\n${pass} passed, ${fail} failed   (browser part needs BA
 const browser = await chromium.launch();
 async function typeTheTest(page) {
   const text = await page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  await page.clock.pauseAt(new Date("2026-11-21T12:00:00Z"));
+  await page.clock.pauseAt(new Date(Date.parse("2026-11-21T12:00:00Z") + 60 * 60 * 1000));
   await page.focus("#tt-input");
   for (const ch of text) { await page.keyboard.type(ch); await page.clock.runFor(60); }
   await page.clock.runFor(2000);
