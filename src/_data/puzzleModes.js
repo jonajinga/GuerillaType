@@ -1,4 +1,4 @@
-/* The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 115 on),
+/* The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 114 on),
    for the pages: every mode, and those that hide their text, which the
    practice page's first paint needs (partials/practice/typing-shell.njk). */
 import fs from "node:fs";

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-riddles: Riddles (release 116; src/data/riddles.json,
+/* check-riddles: Riddles (release 115; src/data/riddles.json,
    scripts/import-riddles.mjs, pages/puzzle-run.js).
 
    Node:

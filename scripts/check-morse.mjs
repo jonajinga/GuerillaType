@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-morse: Morse code (release 118; puzzles/morse.js,
+/* check-morse: Morse code (release 117; puzzles/morse.js,
    pages/puzzle-run.js, the Morse form on /modes/).
 
    Node:

@@ -1,4 +1,4 @@
-/* Morse code (release 118): the International Morse Code's letters and
+/* Morse code (release 117): the International Morse Code's letters and
    digits (ITU-R M.1677-1), the timing of its sounds, and a round of
    words to read. Written for this site; pure, so the gates run it in
    Node. pages/puzzle-run.js draws the code and plays it with Web Audio.

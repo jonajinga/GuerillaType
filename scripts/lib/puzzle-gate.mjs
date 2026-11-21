@@ -1,4 +1,4 @@
-/* What the gates of the modes on /modes/ share (release 115 on;
+/* What the gates of the modes on /modes/ share (release 114 on;
    scripts/check-proverbs.mjs and the rest; pages/puzzle-run.js): a
    browser, a run typed to its end through the practice page, the card,
    the best it keeps, and the page at a phone's width.

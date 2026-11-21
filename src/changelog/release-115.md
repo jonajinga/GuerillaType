@@ -1,9 +1,8 @@
 ---
 release: 115
 date: 2026-11-21
-order: 130
-title: "Proverbs, and a page for more modes"
+order: 131
+title: "Riddles"
 labels: [typing-test, library]
 ---
-- New: More modes holds short runs with a twist, each with a best of its own. Search for it, or find it on the site map and in the guide.
-- New: Proverbs: type one of the old English proverbs Thomas Preston gathered in 1880, then see the word he files it under.
+- New: Riddles, on More modes: read an old riddle and type its answer, which stays hidden until you type it. Then see the riddle in full, with its answer as the book prints it.

@@ -1,8 +1,8 @@
 ---
 release: 117
 date: 2026-11-21
-order: 132
-title: "Numbers and dates in words"
-labels: [typing-test]
+order: 133
+title: "Morse code"
+labels: [typing-test, accessibility]
 ---
-- New: Numbers and dates, on More modes: see five numbers, years or dates in figures, and type each in words, as American English says them. The guide sets out the rule, from "nineteen oh five" to "March third, nineteen twelve".
+- New: Morse code, on More modes: read five common words or eight letters in Morse code, hear them as tones, or both, and type their letters. Choose the speed of the tones, from 5 to 20 words a minute.

@@ -1,4 +1,4 @@
-/* Fill in the blank (release 119): a sentence from the site's quotes
+/* Fill in the blank (release 118): a sentence from the site's quotes
    with one word left blank. The whole sentence is typed, the missing
    word with it; the blank is judged like any other letter.
 

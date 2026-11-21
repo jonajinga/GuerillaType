@@ -1,4 +1,4 @@
-/* Numbers and dates written out (release 117): the house rule, written
+/* Numbers and dates written out (release 116): the house rule, written
    for this site. It is told in the guide (partials/guide/more-modes.md,
    Numbers and dates), and scripts/check-numbers.mjs holds it to examples.
 

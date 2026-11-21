@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Proverbs (release 115): the proverbs of Thomas Preston's A Dictionary
+/* Proverbs (release 114): the proverbs of Thomas Preston's A Dictionary
    of English Proverbs and Proverbial Phrases (London: Whittaker and Co.,
    1880), from Project Gutenberg's text (ebook 39281), kept whole in
    src/content/proverbs/. The book is in the public domain in the United

@@ -1,4 +1,4 @@
-/* The modes on /modes/ (release 115 on; puzzles/kinds.js), on the
+/* The modes on /modes/ (release 114 on; puzzles/kinds.js), on the
    practice page: /practice/?mode=proverb and the rest. pages/
    practice-boot.js calls this file for the run's text, as a run starts,
    after each key, and at the end, as it calls the dictation's.
@@ -176,7 +176,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     if (i >= 0 && round.sound) play(i);
   }
 
-  /* Morse heard (release 118): Web Audio tones, a 600 Hz sine, each
+  /* Morse heard (release 117): Web Audio tones, a 600 Hz sine, each
      tone eased in and out over 5 ms so it does not click. Only once the
      page has had a key or a tap, as a browser asks. */
   let audio = null, waitingKey = false, playing = null;

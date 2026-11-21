@@ -1,8 +1,8 @@
 ---
 release: 116
 date: 2026-11-21
-order: 131
-title: "Riddles"
-labels: [typing-test, library]
+order: 132
+title: "Numbers and dates in words"
+labels: [typing-test]
 ---
-- New: Riddles, on More modes: read an old riddle and type its answer, which stays hidden until you type it. Then see the riddle in full, with its answer as the book prints it.
+- New: Numbers and dates, on More modes: see five numbers, years or dates in figures, and type each in words, as American English says them. The guide sets out the rule, from "nineteen oh five" to "March third, nineteen twelve".

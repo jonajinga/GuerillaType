@@ -17,28 +17,28 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 119: Fill in the blank (2026-11-21)
+## Release 118: Fill in the blank (2026-11-21)
 
 - Fill in the blank (`?mode=blank`, `&pz=<quote id>`): a quote of one sentence (40 to 120 characters, typeable, no filtered word) with one word of five letters or more, lower case and not the first, blanked; the word is picked by a hash of the quote's id, so a quote always blanks the same word. `puzzles/blank.js` chooses them at build time from `src/data/quotes.json` (`src/_data/blanks.js`, served as `/data/blanks.json` by `src/blanks-data.njk`), each row with the quote's author, work and year: 837 of 4,887 quotes today. The blank's letters are slots (`tt-char--blank`) until typed, judged as any letter; key hints are off and Ctrl+Enter shows the word only while the cursor is in it (`puzzle.hiding`). For a screen reader the prompt reads the sentence with "blank" in the word's place and the text is aria-hidden (`puzzle.shieldsText`, the new `srPrompt` kind). The run is under the person's own rules.
 - Gate: `check-blank` (`npm run blank`).
 
-## Release 118: Morse code (2026-11-21)
+## Release 117: Morse code (2026-11-21)
 
 - Morse code (`?mode=morse&morse=words|letters&how=see|hear|both&speed=5|10|15|20`, `&pz=<seed>`), started from a form on /modes/ (a plain GET form, no script). `puzzles/morse.js` holds the International Morse Code's letters and digits and the PARIS timing (a dot 1200/w ms); five words of English 1k (2 to 6 letters, already passed by the word filter) or eight letters from a seed. Shown, each letter's dots and dashes are drawn as CSS shapes, so no typed dash is needed and the code reads the same in every font, each word labeled for a screen reader ("dot dash, dash dot dot"). Played, Web Audio plays a 600 Hz sine with 5 ms ramps; each word plays as the cursor reaches it, Play it again or Shift+Enter repeats it, and where the browser waits for a gesture the first key starts the sound and is not typed (as dictation does). Played only, the prompt shows the words' numbers and no code. Capitals do not count, so the run is assisted; bests by choice (`morse:words-10-see:assisted`).
 - Gate: `check-morse` (`npm run morse`), with Web Audio replaced by a stand-in that records each tone's frequency and schedule.
 
-## Release 117: Numbers and dates (2026-11-21)
+## Release 116: Numbers and dates (2026-11-21)
 
 - Numbers and dates (`?mode=numbers&numbers=counts|years|dates|mixed`, `&pz=<seed>`): five items in figures over their hidden words, the one the cursor is in marked (`aria-current`) and each labeled for a screen reader; the card lists each with its words. Generated in `puzzles/numbers.js`, written fresh: counts to the billions with no "and" and hyphens from twenty-one to ninety-nine, ordinals, years in pairs ("nineteen oh five", "nineteen hundred", "two thousand five", "twenty ten"), dates as "March third, nineteen twelve". Capitals and punctuation count, so the run is under the person's own rules; bests by kind (`numbers:dates:standard`).
 - The house rule is in the guide under More modes. Gate: `check-numbers` (`npm run numbers`), which holds the rule to examples in Node and every round of every kind to its places.
 
-## Release 116: Riddles (2026-11-21)
+## Release 115: Riddles (2026-11-21)
 
 - Riddles (`?mode=riddle`, `&pz=<id>`): the first mode that hides its text. The riddle is the prompt, in a box above the text that the input is described by (`#tt-puzzle`, `aria-describedby`); the answer is the text, drawn as a line under each letter not yet typed (`html[data-puzzle-hide]`), aria-hidden while hidden, with no key hint and Read put away. A wrong key is a mark with no letter, as in a dictation. Ctrl+Enter or Show the word shows the word the cursor is in; the card counts it and the run sets no best. Capitals and punctuation do not count (the engine's two assists), so the run is assisted and its best is kept under `riddle:assisted`.
 - Data: `scripts/import-riddles.mjs` writes `src/data/riddles.json` from the 47 riddles among the rhymes (their printings and rights carried over; two whose answers run past four words are left out) and 54 true riddles chosen by hand from Dean Rivers, *Conundrums, Riddles and Puzzles* (Penn, 1903; Project Gutenberg 52598, kept whole in `src/content/riddles/`), each found in the text word for word, with its line. The typed answer is the book's without a first article or full stop, in lower case.
 - Guide: Riddles under More modes. Gate: `check-riddles` (`npm run riddles`).
 
-## Release 115: Proverbs, and More modes (2026-11-21)
+## Release 114: Proverbs, and More modes (2026-11-21)
 
 - A new page, More modes (`/modes/`, `src/modes.njk`): not in the menus, which hold 49 links at most (`check-menu-coverage` G), so it is in the site search (`search.js` PAGES), on the site map (Practice, with each mode) and in the guide. Short runs on the practice page at `/practice/?mode=<id>`, run by `pages/puzzle-run.js` the way `dictation-run.js` runs a dictation (text, start, each key, finish, card). The modes are listed in `puzzles/kinds.js`; their runs are practice (saved, counted toward stats, XP and streak, their own mode in history) and each keeps a best of its own in `profile.puzzleBests` by mode, choice and rule word, merged like `enduranceBests`. A run with a word shown (Ctrl+Enter) sets no best.
 - Proverbs (`?mode=proverb`, `&pz=<id>` for one): 1,660 proverbs from Thomas Preston's *A Dictionary of English Proverbs and Proverbial Phrases* (Whittaker, 1880; Project Gutenberg 39281, kept whole in `src/content/proverbs/`), written to `src/data/proverbs.json` by `scripts/import-proverbs.mjs`. Preston gives no meanings, so none is written: the card says the subject word he files a proverb under, and his one bracketed gloss. Left out: verses, the 14 the idioms already hold, those with a filtered word, and those about women, wives, a people or a nation, beating or hanging.

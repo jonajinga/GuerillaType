@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-blank: Fill in the blank (release 119; puzzles/blank.js,
+/* check-blank: Fill in the blank (release 118; puzzles/blank.js,
    src/_data/blanks.js, /data/blanks.json, pages/puzzle-run.js).
 
    Node:

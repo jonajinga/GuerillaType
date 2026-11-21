@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-proverbs: Proverbs (release 115; src/data/proverbs.json,
+/* check-proverbs: Proverbs (release 114; src/data/proverbs.json,
    scripts/import-proverbs.mjs, pages/puzzle-run.js, src/modes.njk).
 
    Node:

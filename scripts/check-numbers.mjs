@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-numbers: Numbers and dates (release 117; puzzles/numbers.js,
+/* check-numbers: Numbers and dates (release 116; puzzles/numbers.js,
    pages/puzzle-run.js, the guide's house rule under More modes).
 
    Node:

@@ -1,4 +1,4 @@
-/* The modes on /modes/ (release 115 on): each a short run with a text of
+/* The modes on /modes/ (release 114 on): each a short run with a text of
    its own, typed on the practice page at /practice/?mode=<id>. Some show
    their text as any test does (a proverb); some show a prompt and hide
    the text, which is the answer (a riddle's answer, a number written

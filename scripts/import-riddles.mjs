@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Riddles (release 116): the riddles the Riddles mode asks, each with
+/* Riddles (release 115): the riddles the Riddles mode asks, each with
    its answer as its book prints it, written to src/data/riddles.json.
 
    Two sources, both in the public domain in the United States:

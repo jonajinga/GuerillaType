@@ -729,7 +729,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let yearText = obj(L.yearText);
   /* Endurance bests by length, { "t:1800": { wpm, acc, at } }: the faster. */
   let enduranceBests = obj(L.enduranceBests);
-  /* The bests of the modes on /modes/ (release 115), likewise. */
+  /* The bests of the modes on /modes/ (release 114), likewise. */
   let puzzleBests = obj(L.puzzleBests);
   let achievements = arr(L.achievements);
   let achievementDates = obj(L.achievementDates);

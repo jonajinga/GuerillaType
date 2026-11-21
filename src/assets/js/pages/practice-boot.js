@@ -922,7 +922,7 @@ let endurance = null;
 let dictation = null;
 /* The key hints (the keyboard's next key, the hand guide) show nothing
    while a dictation hides the text. */
-/* The modes on /modes/ (pages/puzzle-run.js; release 115 on): a
+/* The modes on /modes/ (pages/puzzle-run.js; release 114 on): a
    proverb, and the modes that hide their text behind a prompt. */
 let puzzle = null;
 const hintKey = (ch) => ((dictation && dictation.hiding) || (puzzle && puzzle.hiding) ? null : ch);
@@ -2009,7 +2009,7 @@ async function buildText() {
     }
     return pickFresh(all, kind);
   }
-  /* The modes on /modes/ (release 115 on): one round of the mode. */
+  /* The modes on /modes/ (release 114 on): one round of the mode. */
   if (puzzle && puzzle.owns(state.mode)) {
     state._missingText = "";
     return await puzzle.text();
@@ -3612,7 +3612,7 @@ function handleFinish(result) {
   result._endurance = endurance && endurance.active ? endurance.finish(result, !!(engine && engine._stopped)) : null;
   /* Dictation (release 26): the text shows, and the words are counted. */
   result._dictation = dictation && dictation.active ? dictation.finish(result) : null;
-  /* The modes on /modes/ (release 115 on): the text shows, the best is kept. */
+  /* The modes on /modes/ (release 114 on): the text shows, the best is kept. */
   result._puzzle = puzzle && puzzle.active ? puzzle.finish(result) : null;
   if (srReader) srReader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
@@ -5497,7 +5497,7 @@ function renderResults(r) {
       }
       return fresh("Next word", state.dictionary === "any" ? "Type another word from the dictionary, of any length." : `Type another ${state.dictionary} entry from the dictionary.`);
     }
-    /* The modes on /modes/ (release 115 on): another of the same mode. */
+    /* The modes on /modes/ (release 114 on): another of the same mode. */
     if (puzzle && puzzle.owns(state.mode) && puzzle.kind) {
       const k = puzzle.kind;
       const tip = `Type another ${k.noun}, chosen at random.`;

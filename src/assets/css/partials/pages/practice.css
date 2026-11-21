@@ -84,7 +84,7 @@ html[data-dictation=""] .tt-text .tt-char--incorrect[data-target]::after{content
 html[data-dictation=""] .tt-text .tt-char--told:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--fg-1);font-style:italic}
 html[data-dictation=""] #tt-read-btn{display:none}
 /* The modes on /modes/ that hide their text (pages/puzzle-run.js;
-   release 115 on): the prompt above the text, and the text as slots, a
+   release 114 on): the prompt above the text, and the text as slots, a
    line under each letter not yet typed, so the answer's length shows
    and none of its letters. A wrong key is a mark with no letter, as in
    a dictation. The text is aria-hidden meanwhile; the prompt describes
@@ -102,14 +102,14 @@ html[data-puzzle-hide] .tt-text .tt-char--incorrect:not(.tt-char--space){color:t
 html[data-puzzle-hide] .tt-text .tt-char--incorrect[data-target]::after{content:none!important}
 html[data-puzzle-hide] .tt-text .tt-char--told:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--fg-1);font-style:italic}
 html[data-puzzle-hide] #tt-read-btn{display:none}
-/* Morse code (release 118): a dot and a dash drawn, not typed, so the
+/* Morse code (release 117): a dot and a dash drawn, not typed, so the
    code reads the same in every typing font. */
 .morse-letter{display:inline-flex;align-items:center;gap:.18em;margin-right:.6em}
 .morse-dot{display:inline-block;width:.32em;height:.32em;border-radius:50%;background:currentColor}
 .morse-dash{display:inline-block;width:1em;height:.32em;border-radius:.16em;background:currentColor}
 .morse-ear{display:inline-block;min-width:1.6em;color:var(--fg-2)}
 
-/* Fill in the blank (release 119): the missing word as slots, a line
+/* Fill in the blank (release 118): the missing word as slots, a line
    under each letter, until it is typed; a wrong key is a mark with no
    letter, as in the modes that hide their whole text. */
 .tt-text .tt-char--blank:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--told){color:transparent;box-shadow:inset 0 -2px 0 var(--fg-3);transition:none}
