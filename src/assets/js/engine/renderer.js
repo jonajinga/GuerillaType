@@ -310,6 +310,14 @@ export class Renderer {
     if (vh <= 0) return;
 
     const line = lineH || 28;
+    /* Once a line, not once a key: where the text sits in the page, read
+       again, since something above it may have grown since it was
+       measured (the owner's report of 21 November 2026). One rect read
+       per line wrap keeps the typing-perf budget. */
+    if (contY !== this._followLineY) {
+      this._followLineY = contY;
+      try { this._contDocTop = this.container.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0); } catch {}
+    }
     /* Resync the target from the live position only when nothing is
        in flight, so a wheel scroll between keystrokes is respected but
        a half-finished ease is not mistaken for where the page will
@@ -342,6 +350,68 @@ export class Renderer {
     if (Math.abs(delta) < 1) return;
 
     this._wantScrollY = Math.max(0, want + delta);
+    /* Room to scroll into (the owner, 21 November 2026: near the end of
+       a long text the page moved a little and stopped, because there
+       was not enough page left below it to scroll the cursor up). Only
+       when moving down, so a line of typing reads no layout. */
+    if (delta > 0) this._ensureFollowRoom(this._wantScrollY);
+    this._settleTries = 0;
+    /* A cursor already out of sight (a jump across a stanza's gap, a page
+       that grew) is put back at once: easing would leave it hidden for
+       the frames the glide takes. */
+    if (top > vh - line || top < 0) {
+      if (this._followHandle) { cancelAnimationFrame(this._followHandle); this._followHandle = null; }
+      window.scrollTo(0, this._wantScrollY);
+      this._wantScrollY = window.scrollY || window.pageYOffset || 0;
+      return;
+    }
+    this._startFollowAnim();
+  }
+
+  /* A blank block after the text, as tall as the scroll needs and no
+     taller, for the length of a run; resetFollow takes it away. */
+  _ensureFollowRoom(target) {
+    try {
+      const doc = document.scrollingElement || document.documentElement;
+      const maxY = doc.scrollHeight - (window.innerHeight || 0);
+      if (target <= maxY) return;
+      if (!this._followRoom || !this._followRoom.isConnected) {
+        this._followRoom = document.createElement("div");
+        this._followRoom.className = "tt-follow-room";
+        this._followRoom.setAttribute("aria-hidden", "true");
+        this._followRoom.style.height = "0px";
+        this.container.after(this._followRoom);
+      }
+      const now = parseFloat(this._followRoom.style.height) || 0;
+      this._followRoom.style.height = Math.ceil(now + (target - maxY) + 8) + "px";
+    } catch {}
+  }
+
+  /* After a scroll settles, one look at where the cursor really is. The
+     text's place in the page is measured once and kept; something above
+     it that grows later (a line that appears, a font that arrives) would
+     leave every later sum short, and the cursor below the fold. */
+  _settleFollow() {
+    if (!this.caret || !this.caret.isConnected || (this._settleTries || 0) >= 2) return;
+    this._settleTries = (this._settleTries || 0) + 1;
+    const vv = window.visualViewport;
+    const vTop = vv ? Math.max(0, vv.offsetTop || 0) : 0;
+    const vh = (vv && vv.height > 0 ? Math.min(vv.height, window.innerHeight || vv.height) : (window.innerHeight || 0)) - (window.__ttBottomInset || 0);
+    if (vh <= 0) return;
+    const r = this.caret.getBoundingClientRect();
+    if (!r.height && !r.width) return;
+    const cr = this.container.getBoundingClientRect();
+    this._contDocTop = cr.top + (window.scrollY || window.pageYOffset || 0);
+    const line = r.height || 28;
+    const top = r.top - vTop;
+    const max = vh - Math.max(line * 4, vh * 0.28);
+    const min = Math.max(line * 2, vh * 0.15);
+    let delta = 0;
+    if (top > max) delta = top - max;
+    else if (top < 0) delta = top - min;
+    if (Math.abs(delta) < 2) return;
+    this._wantScrollY = Math.max(0, (window.scrollY || window.pageYOffset || 0) + delta);
+    if (delta > 0) this._ensureFollowRoom(this._wantScrollY);
     this._startFollowAnim();
   }
 
@@ -357,6 +427,7 @@ export class Renderer {
     if (this._reducedMotion) {
       window.scrollTo(0, this._wantScrollY);
       this._wantScrollY = window.scrollY || window.pageYOffset || 0;
+      this._settleFollow();
       return;
     }
     if (this._followHandle) return;
@@ -375,6 +446,7 @@ export class Renderer {
       if (next === target || stuck || this._followFrames > 60) {
         this._wantScrollY = after;
         this._followHandle = null;
+        this._settleFollow();
         return;
       }
       this._followHandle = requestAnimationFrame(step);
@@ -390,6 +462,7 @@ export class Renderer {
     if (this._followHandle) cancelAnimationFrame(this._followHandle);
     this._followHandle = null;
     this._wantScrollY = null;
+    if (this._followRoom) { this._followRoom.remove(); this._followRoom = null; }
   }
 
   _measure(from = 0) {

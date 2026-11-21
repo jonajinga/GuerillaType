@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Fix: the cursor stays on the page on a long text (2026-11-21)
+
+- The owner's report: on a long text the page moved a little to keep the cursor in view, but not enough, and the cursor still went off the page. Three causes, each fixed in engine/renderer.js and held by check-caret-follow (two new cases, and the poem case, which failed on the live build at 905 px in a 700 px window):
+  - near the end of the page there was no page left to scroll into: a blank block after the text grows as the scroll needs, for the length of a run, and goes with the results or a restart;
+  - the text's place in the page was measured once and kept, so anything above it that grew left every later sum short: it is read again once a line (one rect read per line wrap; typing-perf still reads none per key);
+  - a cursor already out of sight (a stanza's gap) eased back over several frames: it is put back at once. After each scroll settles, one look at the real cursor corrects what is left.
+
 ## Release 118: Fill in the blank (2026-11-21)
 
 - Fill in the blank (`?mode=blank`, `&pz=<quote id>`): a quote of one sentence (40 to 120 characters, typeable, no filtered word) with one word of five letters or more, lower case and not the first, blanked; the word is picked by a hash of the quote's id, so a quote always blanks the same word. `puzzles/blank.js` chooses them at build time from `src/data/quotes.json` (`src/_data/blanks.js`, served as `/data/blanks.json` by `src/blanks-data.njk`), each row with the quote's author, work and year: 837 of 4,887 quotes today. The blank's letters are slots (`tt-char--blank`) until typed, judged as any letter; key hints are off and Ctrl+Enter shows the word only while the cursor is in it (`puzzle.hiding`). For a screen reader the prompt reads the sentence with "blank" in the word's place and the text is aria-hidden (`puzzle.shieldsText`, the new `srPrompt` kind). The run is under the person's own rules.

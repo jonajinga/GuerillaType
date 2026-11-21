@@ -5314,6 +5314,8 @@ function countBreak(r) {
 }
 
 function renderResults(r) {
+  /* The blank room the cursor's follow made below a long text goes with the text. */
+  if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
   dropResultsReplay();
   // "Keys that slowed you down" comes from this run's own keys
   // (slowKeysOfRun), each shown with its time and misses. Practice weak

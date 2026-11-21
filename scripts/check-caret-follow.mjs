@@ -107,6 +107,41 @@ for (const [name, url] of MODES) {
   await ctx.close();
 }
 
+/* The owner's report of 21 November 2026: on a long text the page moved
+   a little but not enough, and the cursor went off the page. Two causes,
+   each held here:
+     1. something above the text grows after it was measured (a line
+        appears, a font arrives), so the kept position is short;
+     2. near the end of the page there is no page left below to scroll
+        into, so the follow stops where the document ends. */
+for (const [label, setup] of [
+  ["a block grows above the text after typing starts", "grow"],
+  ["no page left below the text", "short"],
+]) {
+  const p = await b.newPage({ viewport: { width: 1100, height: VH }, serviceWorkers: "block" });
+  await p.goto(B + "/practice/?book=alice-in-wonderland&ch=0", { waitUntil: "domcontentloaded" });
+  const ok = await p.waitForSelector(".tt-char", { timeout: 25000 }).then(() => true).catch(() => false);
+  if (!ok) { chk(false, `${label}: the book renders`); await p.close(); continue; }
+  if (setup === "short") await p.addStyleTag({ content: "footer, .site-footer, #tt-below, .practice-below{display:none !important}" });
+  await p.click(".tt-stage").catch(() => {});
+  const keys = await p.$$eval(".tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)));
+  let out = 0, n = 0, worst = 0;
+  for (let i = 0; i < keys.length; i++) {
+    await p.keyboard.type(keys[i], { delay: 1 });
+    if (setup === "grow" && i === 40) {
+      await p.evaluate(() => { const s = document.querySelector(".tt-stage") || document.getElementById("tt-text"); const d = document.createElement("div"); d.style.height = "300px"; d.id = "gate-grow"; s.parentNode.insertBefore(d, s); });
+    }
+    if (i % 25 !== 0 || i < 50) continue;
+    await p.waitForTimeout(450);
+    const y = await p.evaluate(() => { const c = document.querySelector(".tt-caret"); return c ? Math.round(c.getBoundingClientRect().top) : null; });
+    if (y === null) continue;
+    n++;
+    if (y < 0 || y > VH - 40) { out++; worst = Math.max(worst, y); }
+  }
+  chk(n > 0 && out === 0, `${label}: the cursor stays on the page to the end of the text`, `${out} of ${n} outside${out ? `, lowest ${worst} in ${VH}` : ""}`);
+  await p.close();
+}
+
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
