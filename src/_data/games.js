@@ -104,4 +104,28 @@ export default [
       "Curly quotes and dashes from a phone's keyboard type their plain keys, and two hyphens stand for a dash.",
     ],
   },
+  {
+    id: "stars",
+    title: "Star Shooter",
+    url: "/practice/star-shooter/",
+    icon: "rocket",
+    words: true,
+    goal: "Shoot down the asteroids before they reach your ship.",
+    hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
+    why: "It trains you to find a word anywhere on the screen and type it without looking away.",
+    modes: [
+      { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },
+      { id: "sprint", key: "stars-sprint", label: "Sprint", line: "60 seconds and no lives. Shoot down as many as you can; one that reaches your ship breaks your combo." },
+      { id: "survival", key: "stars-survival", label: "Survival", line: "Three lives, asteroids that speed up faster, and two power-ups to help you last." },
+    ],
+    aliases: {},
+    howto: [
+      "The first letter you type picks the asteroid whose word starts with it, and your ship turns to it. No two asteroids on screen start with the same letter.",
+      "Each right key fires a shot, and the last letter destroys the asteroid. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of an asteroid and pick another.",
+      "A word of seven letters or more is a big asteroid. Destroyed, it usually splits into two smaller ones that each carry part of the word.",
+      "Each asteroid scores 10 points a letter, times your combo: 1.5 from 5 in a row, 2 from 10, 3 from 20.",
+      "In Survival, every eighth asteroid destroyed brings a power-up with a dashed outline: <code>shield</code> takes the next hit for you, <code>slow</code> moves the asteroids at half speed for 6 seconds. Letting one pass costs nothing.",
+      "Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last. Your missed words from tests come up too.",
+    ],
+  },
 ];

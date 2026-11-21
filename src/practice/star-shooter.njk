@@ -1,0 +1,12 @@
+---
+layout: layouts/base.njk
+permalink: /practice/star-shooter/
+title: "Star Shooter: type to shoot down the asteroids"
+description: "Words drift in from every side as asteroids. Type one to turn your ship and shoot it down before it hits you; a long word splits in two."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-star-shooter
+gameId: stars
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+<script type="module" src="/assets/js/pages/star-shooter-boot.js?v={{ cssVersion }}"></script>

@@ -5,7 +5,9 @@
    esm.sh; served from here they are faster, keep working when that
    server does not, and no visit reaches a third party for code.
    instant.page was on the same list and was removed instead, since
-   src/assets/js/prefetch.js already did its job.
+   src/assets/js/prefetch.js already did its job. Release 110 added
+   anime.js (motion in Star Shooter) and fireworks-js (its new personal
+   best), both MIT, which never came from another server.
 
    esm.sh's builds import their own dependencies from esm.sh, so each
    library is installed from npm at a pinned version into a scratch
@@ -31,6 +33,8 @@ const LIBS = {
   "tippy.js": "6.3.7",
   fflate: "0.8.2",
   "pdfjs-dist": "4.5.136",
+  animejs: "4.5.0",
+  "fireworks-js": "2.10.8",
 };
 
 const work = mkdtempSync(join(tmpdir(), "gt-vendor-"));
@@ -61,6 +65,10 @@ await bundle("tippy", LIBS["tippy.js"], 'export { default } from "tippy.js";\nex
 // .md extension: Eleventy would build a Markdown file here into a page.
 copyFileSync(join(mod("@popperjs/core"), "LICENSE.md"), join(VENDOR, `tippy-${LIBS["tippy.js"]}`, "LICENSE-popper"));
 await bundle("fflate", LIBS.fflate, 'export * from "fflate";\n', "fflate.js", ["fflate"]);
+// anime.js: only what Star Shooter uses (animate), so the file is a
+// fraction of the whole library. Add a name here before a page imports it.
+await bundle("animejs", LIBS.animejs, 'export { animate } from "animejs";\n', "anime.js", ["animejs"]);
+await bundle("fireworks", LIBS["fireworks-js"], 'export { Fireworks } from "fireworks-js";\n', "fireworks.js", ["fireworks-js"]);
 
 {
   const out = join(VENDOR, `pdfjs-${LIBS["pdfjs-dist"]}`);

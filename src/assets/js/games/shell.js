@@ -565,6 +565,9 @@ export function runGame(game) {
       el.endAch.hidden = false;
     } else { el.endAch.hidden = true; el.endAch.innerHTML = ""; }
     say(`${title}. ${el.endScore.textContent.trim()}. Accuracy ${rows[0][1]}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
+    /* A game may mark a new personal best its own way (Star Shooter's
+       fireworks); it is told whether motion is reduced. */
+    if (isBest && game.celebrate) { try { Promise.resolve(game.celebrate({ reduced, root: el.end })).catch(() => {}); } catch {} }
     try { el.input.blur(); } catch {}
     el.end.scrollIntoView({ block: "start", behavior: "auto" });
     el.againBtn.focus({ preventScroll: true });

@@ -140,6 +140,7 @@
     "css-split": "node scripts/check-css-split.mjs",
     "alignment": "node scripts/check-alignment.mjs",
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
+    "star-shooter": "node scripts/check-star-shooter.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",

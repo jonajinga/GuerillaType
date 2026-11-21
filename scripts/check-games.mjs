@@ -30,7 +30,7 @@
         Catch the Word and Punctuation Storm, typed while they fall,
         stays at 60 frames a second, and the game's own work in a frame
      stays under 4 ms at the 95th percentile.
-     J. The games page: four cards, every mode's personal best computed
+     J. The games page: five cards, every mode's personal best computed
         from the profile, and the retired games gone from it.
      L. The words' language (games/words.js): with Spanish chosen, Catch
         the Word, Typing Race and Boss Battle draw from Spanish 1k, say
@@ -65,6 +65,8 @@ const GAMES = [
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["normal", "boss-normal"], ["hard", "boss-hard"]] },
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"]] },
+  /* Release 110; its own gate is check-star-shooter.mjs. */
+  { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
 ].filter((g) => !ONLY.length || ONLY.includes(g.id));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -90,6 +92,11 @@ function nextText(s) {
     if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
     const w = s.words.filter((x) => !x.power).sort((a, b) => b.p - a.p)[0] || s.words[0];
     return w ? w.text : "";
+  }
+  if (s.game === "stars") {
+    if (s.target) { const r = s.rocks.find((x) => x.text === s.target); return r ? r.text.slice(s.buffer.length) : ""; }
+    const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
+    return r ? r.text : "";
   }
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
@@ -388,7 +395,7 @@ if (!ONLY.length) {
     retired: /Hangman|Snake|Tetris|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "catch,race,boss,storm" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. four games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "catch,race,boss,storm,stars" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. five games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }
@@ -400,7 +407,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + "/guide/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
   await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
@@ -465,6 +472,9 @@ const lumOf = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.0392
 const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
+  /* Star Shooter draws its words on a canvas, which has no elements to
+     measure; check-star-shooter.mjs reads their ink from the pixels. */
+  if (!TARGETS[g.id]) continue;
   const [sel, need] = TARGETS[g.id];
   const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
   const p = await ctx.newPage();

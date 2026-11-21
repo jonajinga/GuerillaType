@@ -58,6 +58,7 @@ export const PAGES = [
   { slug: "race", url: "/practice/race/", builds: BOTH },
   { slug: "boss", url: "/practice/boss/", builds: BOTH },
   { slug: "storm", url: "/practice/storm/", builds: BOTH },
+  { slug: "star-shooter", url: "/practice/star-shooter/", builds: BOTH },
   /* Library */
   /* Today's picks, a page of their own since 14 November 2026. */
   { slug: "today", url: "/today/", builds: BOTH },

@@ -444,6 +444,7 @@ const map = {
   "practice-race": () => import("./pages/race-boot.js" + _v),
   "practice-boss": () => import("./pages/boss-boot.js" + _v),
   "practice-storm": () => import("./pages/storm-boot.js" + _v),
+  "practice-star-shooter": () => import("./pages/star-shooter-boot.js" + _v),
   /* The home page is the typing test (plans/app.md, decision 13): the
      same partial as /practice/, booted by the same script. */
   index: () => import("./pages/practice-boot.js" + _v),
