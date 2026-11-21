@@ -30,6 +30,17 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 0000. For the owner, by hand: releases 91 to 99 (21 November 2026; read this first)
+
+Releases 91 to 99 went to main on 21 November 2026 (plans/sharing-friends-duels.md). The site is live from Pages; the account service is deployed by hand, so these steps make the rest work.
+
+1. In `workers/api`: `npx wrangler d1 migrations apply guerillatype --remote` (0054 starred boards, 0055 invites and People your friends know, 0056 open duels; all additive, and the Worker also makes them on first use).
+2. In `workers/api`: `npx wrangler deploy`. Until then: no follow counts on the board, no Starred boards reset switch, and invite and duel links say they are not in use.
+3. Notifications, which have never been switched on (the service has no VAPID secrets): from the repository root `node scripts/push-keys.mjs` (prints a pair, writes nothing; make one pair, once), then in `workers/api` `npx wrangler secret put VAPID_PUBLIC_KEY`, `npx wrangler secret put VAPID_PRIVATE_KEY` and `npx wrangler secret put VAPID_SUBJECT` (value `https://guerillatype.com/`). Secrets take effect at once; no deploy is needed for them.
+4. Test: on your phone, sign in, Settings, Account, Notifications, On this device (on an iPhone: Share, Add to Home Screen, and open the site from there first). From another device, signed out, send a message from /contact/: a notification should arrive. Then pin a board, turn on Starred boards reset in the inbox, and look for one notice after 00:17 UTC.
+5. On your iPhone: the gray strip in the header while typing should be gone, and the QR code on a Story card should scan.
+6. Not passed in the cloud session, for want of the live site or by an older fault: `upgrade` (it opens guerillatype.com, which the session cannot reach), `suggest-handicap` (failing before these releases), calm at /dictation/ (its words include the browser's voice name), and gates that failed in parts these releases do not touch, in the session's runs: themes, profile-null, theme-grid (global.css 42.4 KB, over its 42 KB), sounds-backgrounds, small-settings, bigram-chord, brackets, desk, input-extras, teams, look-extras, popular-passages (accounts), book-drafts and alignment. Run `npm run release-check` on your own machine when you can.
+
 ## 000. For the owner, by hand (the night of 15 to 16 November 2026; read this first)
 
 Released overnight, in this order, each with its gates passed in both builds and `upgrade`: race-compare, 41a, 41b, 41c, 41d, 41e, 41a part 2, 42, 43, 44, 45, 46, 51 and 52, 53 and 56, 57 and 58, 47, 48, 49 and 50, the sticky bars over a background picture, 54, 59, 60, 61, 62, 55, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 76, 74, 75, 70, 77 and 78. Everything that needs the account service falls back quietly until the Worker is deployed. The steps below are yours; nothing else waits on you.
