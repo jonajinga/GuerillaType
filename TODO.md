@@ -251,6 +251,7 @@ Plan: [plans/sharing-friends-duels.md](plans/sharing-friends-duels.md); every qu
 
 Asked by the owner on 21 November 2026, for later:
 - **Past releases on the board** (S): put the releases already live on the board and the roadmap as Live posts, one feature to a post, each linked to its What's new entry, so that Ideas and problems and Live lately show what has been done, not only what is planned.
+- **A grey strip left by the mode button** (XS; the owner's screenshot from an iPhone, 21 November 2026): on a phone, while a test is typed, the mode button beside the logo in the header ("Words · 10") fades out, but a narrow grey strip of its background stays visible at its left edge. Whatever fades the button must take its background, border and any width it keeps with it, or hide the button whole. Check in the test bar's typing state at 390 px in Safari's size, and add the case to the gate that covers the typing state's header.
 - **Site totals by period** (M): every chart on the site totals page can be seen by day, week, month, year and all time, and for a chosen span of dates. Counts about people stay hidden under 10 in every period.
 
 The order can change at any time; the owner says which release comes next.
