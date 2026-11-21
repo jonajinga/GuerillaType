@@ -9,6 +9,7 @@ import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
 import * as lbStars from "./lb/stars.js";
+import * as invites from "./social/invites.js";
 import * as ninety from "./lb/ninety.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
@@ -195,6 +196,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);
   // Add friend, in plain sight (release 83). See src/social/friend-asks.ts.
   if (m === "GET" && pathname === "/friends/state") return friendAsks.states(request, env, ctx);
+  // Finding friends (release 96): invites and people your friends know. See src/social/invites.ts.
+  if (pathname === "/friends/invite") {
+    if (m === "GET") return invites.myInvite(request, env, ctx);
+    if (m === "POST") return invites.makeInvite(request, env, ctx);
+    if (m === "DELETE") return invites.cancelInvite(request, env, ctx);
+  }
+  const invite = match(pathname, "/friends/invite/:code");
+  if (invite && m === "GET") return invites.readInvite(request, env, ctx, invite.code!);
+  if (invite && m === "POST") return invites.acceptInvite(request, env, ctx, invite.code!);
+  if (m === "GET" && pathname === "/friends/known") return invites.known(request, env, ctx);
+  if (m === "PUT" && pathname === "/friends/known") return invites.setKnown(request, env, ctx);
   const friendAsk = match(pathname, "/friends/:handle/ask");
   if (friendAsk && m === "POST") return friendAsks.ask(request, env, ctx, friendAsk.handle!);
   const friendDecline = match(pathname, "/friends/:handle/decline");
