@@ -37,7 +37,7 @@ console.log("\nA. the sitemap");
   const missing = want.filter((p) => !urls.has(p));
   chk(want.length > 10 && !missing.length, `every page of a paginated list is in the sitemap (${want.length} checked)`, missing.slice(0, 8).join(" "));
   chk(!urls.has("/404.html") && !urls.has("/contact-thanks/"), "the 404 page and the thanks page are not");
-  const noindex = /name="?robots"? content="?noindex/;
+  const noindex = /<meta(?=[^>]*name="?robots)(?=[^>]*content="?noindex)[^>]*>/;
   chk(noindex.test(read("404.html")) && noindex.test(read("contact-thanks/index.html")), "and both say noindex");
 }
 

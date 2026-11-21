@@ -56,6 +56,7 @@ const missing = [];
 for (const a of carried) if (a.href) {
   const path = a.href.split(/[?#]/)[0];
   const r = await fetch(B + path, { redirect: "manual" });
+  await r.arrayBuffer().catch(() => {});
   if (r.status >= 400) missing.push(`${a.id} ${path} ${r.status}`);
 }
 chk(!missing.length, "every line it carries links to a page of the build", missing.join("; "));

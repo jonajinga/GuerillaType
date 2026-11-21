@@ -1468,7 +1468,7 @@ By the rule of plans/sharing-friends-duels.md (ceilings rise only by what a rele
 - With accounts, nearly every page gains one control in the first screen, and some one or two words: the labeled Sign in in the header (106), which the owner chose that night in place of N7's rule ("Don't keep N7", 21 November 2026). /you/account/ gains the three lines of what an account adds (59 to 80 words at 390, 62 to 83 at 1440).
 - /poetry/ grows with all of Shakespeare's sonnets (107): 10.9 to 17.4 screens at 390, 9.9 to 16 at 1440.
 - /games/ gains Star Shooter's card and How to play (110): 92 to 114 words at 390, 95 to 117 at 1440, 1.8 to 2.1 screens at 390; with accounts 93 to 117 and 96 to 120.
-- /guide/, /license/ and /changelog/ grow by their new paragraphs and entries (107 to 111 and the small fixes).
+- /guide/, /license/ and /changelog/ grow by their new paragraphs and entries (105 to 111 and the small fixes). At 1440 with accounts the group, class and family pages gain the same Sign in.
 The menus redesign (release 112) measures every page again from the new design.
 
 ## Calm raises for releases 100 to 104 (21 November 2026)
