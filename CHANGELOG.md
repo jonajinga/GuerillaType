@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 113: more music and seven modifiers (2026-11-21)
+
+- Music: seven more CC0 pieces by HoliznaCC0 from Free Music Archive's "Public Domain Lofi" (Into the Mist, Down Time, Still Life, Yet Again, Reminders, Infinite Echoes, Ease into Night), encoded by `scripts/make-bg-audio.mjs` as the others were (-20 LUFS, AAC-LC 96 kbps). The audio folder is now 39.2 MB of its 40 MB budget, so three more lo-fi pieces and Satie's first Gymnopédie (public domain, Musopen on Wikimedia Commons) wait in `scripts/bg-audio-sources.json` as candidates. FreePD, the first source asked for, has closed. The script takes `--only=ID,ID` to encode just the rows named, so the files already on the site stay byte for byte.
+- Modifiers: Letters in reverse, Shuffled letters, Missing letters, Every other word hidden and Blurred words ahead (view), Breathing text and Wavy letters (motion). All CSS on `data-mods`; none changes the words, so the real word counts as right. Reverse and shuffle use flexbox `order`, so the renderer measures each letter where it is drawn; with Letters in reverse a bar cursor stands on a letter's right side (`_revWords`, read in `_measure`). Clashes and the reasons are in `engine/modifiers.js` and `notes/modifiers.md`. Gates: `modifiers` D, M, P2 and T; `settings-parity` N; `background-sound` A and C.
+
 ## Releases 100 to 104, and the dictation fix (2026-11-21)
 
 From the owner's iPhone screenshots of 21 November 2026 (plans in the session's plan, releases 100 to 104).

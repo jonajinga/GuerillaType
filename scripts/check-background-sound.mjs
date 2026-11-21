@@ -124,7 +124,10 @@ console.log("\nA. the list");
   chk(new Set(ids).size === ids.length, "every id is unique", ids.length);
   chk(ids[0] === "off", "Off comes first");
   chk(JSON.stringify(BG_NOISES.map((s) => s.id).sort()) === JSON.stringify([...NOISE.NOISE_IDS].sort()), "the six sounds made in the browser, each with a builder", BG_NOISES.map((s) => s.id).join(", "));
-  chk(BG_LOOPS.length >= 2 && BG_MUSIC.length >= 8 && BG_MUSIC.length <= 12, `recorded ambience (${BG_LOOPS.length}) and about ten pieces of music (${BG_MUSIC.length})`);
+  /* About ten pieces at first (the owner, 7 November 2026); seven more
+     in release 113 (21 November 2026), as many as the 40 MB below
+     leaves room for. */
+  chk(BG_LOOPS.length >= 2 && BG_MUSIC.length >= 8 && BG_MUSIC.length <= 20, `recorded ambience (${BG_LOOPS.length}) and the music (${BG_MUSIC.length}): about ten at first, seven more in release 113`);
   const dir = join(ROOT, "src/assets/audio");
   const onDisk = existsSync(dir) ? readdirSync(dir) : [];
   const bad = [];
@@ -178,7 +181,7 @@ console.log("\nC. the credits");
   const missing = BG_TRACKS.filter((t) => !(sec.includes("`" + t.file.split("/").pop() + "`") && sec.includes(t.credit.url) && sec.includes(t.credit.by)));
   chk(missing.length === 0, "it names every file with its source page and author", missing.map((t) => t.id).join(", "));
   const row = (/^\| Background sound: .*$/m.exec(notices) || [""])[0];
-  const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
   chk(row.includes(`${words[BG_LOOPS.length]} ambience loops and ${words[BG_MUSIC.length]} pieces of music`), "the top table's row counts what the data holds", row.slice(0, 120));
   const lic = read("src/license.md");
   chk(/bgSounds\.recorded/.test(lic) && /bgSounds\.music\.length/.test(lic) && /only when you play it/.test(lic), "/license/ draws its Background sound item from the same list");
@@ -579,6 +582,26 @@ console.log("\nM. music");
   await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/bg-sound\.js/.test(n))); m.bgNext(); });
   s = await until(p, (x) => x.track && x.track !== first && x.status === "playing");
   chk(s.track !== first && s.status === "playing", "Next track moves on", `${first} -> ${s.track}`);
+  /* Every piece of music decodes and plays from the built site, as long
+     as the list says (the seven of release 113 among them). */
+  const played = await p.evaluate(async (tracks) => {
+    const out = [];
+    for (const t of tracks) {
+      const a = new Audio(t.file);
+      a.muted = true;
+      const r = await new Promise((res) => {
+        const done = (ok, why) => { a.pause(); res({ id: t.id, ok, why, at: Math.round(a.currentTime * 10) / 10, dur: Math.round(a.duration) }); };
+        const timer = setTimeout(() => done(false, "timeout"), 8000);
+        a.addEventListener("timeupdate", () => { if (a.currentTime > 0.4) { clearTimeout(timer); done(true, ""); } });
+        a.addEventListener("error", () => { clearTimeout(timer); done(false, "error"); });
+        a.play().catch((e) => { clearTimeout(timer); done(false, String(e)); });
+      });
+      out.push(r);
+    }
+    return out;
+  }, BG_MUSIC.map((t) => ({ id: t.id, file: t.file })));
+  const bad = played.filter((r) => { const t = BG_MUSIC.find((x) => x.id === r.id); return !r.ok || Math.abs(r.dur - t.seconds) > 1.5; });
+  chk(played.length === BG_MUSIC.length && !bad.length, `each of the ${BG_MUSIC.length} pieces plays, as long as the list says`, JSON.stringify(bad));
   await ctx.close();
 }
 

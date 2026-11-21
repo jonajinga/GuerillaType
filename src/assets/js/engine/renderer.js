@@ -407,6 +407,11 @@ export class Renderer {
     /* Which way the text runs. Read here, where the cache is rebuilt
        (a new text, a resize), never on a key. */
     this._rtl = getComputedStyle(this.container).direction === "rtl";
+    /* Letters in reverse (a test modifier, release 113) draws each word's
+       letters right to left while the text runs left to right: a bar
+       cursor then stands on a letter's right side, as in a right-to-left
+       text. Read here with the direction, never on a key. */
+    this._revWords = /(^|\s)reversed(\s|$)/.test(this.container.dataset.mods || "");
     if (flipped) this.container.classList.add("tt-text--measuring");
     const cr = this.container.getBoundingClientRect();
     const ir = this.inner.getBoundingClientRect();
@@ -860,7 +865,10 @@ export class Renderer {
     let x;
     /* A number (or a Latin word) inside a right-to-left text still runs
        left to right, so its letters keep the left-to-right edges. */
-    if (this._rtl && !LTR_IN_RTL.test((this.chars[past ? n - 1 : i] || {}).ch || "")) {
+    if (this._revWords && !past && this.chars[i] && !this.chars[i].isSpace) {
+      const bar = /tt-caret--(line|thin|thick|ibeam|double)\b/.test(this.caret.className);
+      x = this._pos[k] + (bar ? this._pos[k + 2] : 0);
+    } else if (this._rtl && !LTR_IN_RTL.test((this.chars[past ? n - 1 : i] || {}).ch || "")) {
       const bar = /tt-caret--(line|thin|thick|ibeam|double)\b/.test(this.caret.className);
       x = past ? this._pos[k] - (bar ? 0 : this._pos[k + 2]) : this._pos[k] + (bar ? this._pos[k + 2] : 0);
     } else {

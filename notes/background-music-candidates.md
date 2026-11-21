@@ -4,9 +4,9 @@ Written by `scripts/make-bg-audio.mjs` from `scripts/bg-audio-sources.json`; cha
 
 **To listen:** every candidate is encoded exactly as the site would serve it, in the encoder's output folder (`.cache/bg-audio-out/` by default; on 8 November 2026 they were also copied to the session's scratchpad, `bgs/candidates/`). **To choose:** set `"site": true` or `false` in `scripts/bg-audio-sources.json` and run `node scripts/make-bg-audio.mjs`; then `npm run background-sound` checks the sizes, the credits and the notices.
 
-The files on the site now: 27.2 MB of the 40 MB budget.
+The files on the site now: 39.2 MB of the 40 MB budget.
 
-## Music (17 candidates, 10 on the site)
+## Music (28 candidates, 17 on the site)
 
 What fits typing: calm, a steady pulse or none, no words, nothing that suddenly gets loud. Lo-fi gives a beat to type to; ambient and solo piano give none.
 
@@ -24,11 +24,22 @@ What fits typing: calm, a steady pulse or none, no words, nothing that suddenly 
 | **yes** | Goldberg Variations: Aria (J. S. Bach) | Kimiko Ishizaka | 4:58 | 3.6 MB | https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_01_-_Aria.ogg | CC0 | The slow, even Aria; solo piano, quiet throughout. | `goldberg-aria-1.m4a` |
 | **yes** | Goldberg Variations: Variation 13 (J. S. Bach) | Kimiko Ishizaka | 4:13 | 3.1 MB | https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg | CC0 | A gentle, flowing variation at an unhurried pace. | `goldberg-13-1.m4a` |
 | no | Goldberg Variations: Variation 21 (J. S. Bach) | Kimiko Ishizaka | 3:53 | 2.8 MB | https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_22_-_Variatio_21_Canone_alla_Settima.ogg | CC0 | Slow and in a minor key; more serious than the two above. | `goldberg-21-1.m4a` |
-| no | Goldberg Variations: Variation 25 (J. S. Bach) | Kimiko Ishizaka | 9:15 | 6.8 MB | https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg | CC0 | The slowest variation, over nine minutes; beautiful but heavy, and the largest file. | `goldberg-25-1.m4a` |
+| no | Goldberg Variations: Variation 25 (J. S. Bach) | Kimiko Ishizaka | ? | ? | https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg | CC0 | The slowest variation, over nine minutes; beautiful but heavy, and the largest file. | `goldberg-25-1.m4a` |
 | **yes** | Nocturne in E-flat major, Op. 9 No. 2 (Frédéric Chopin) | Peter Johnston | 4:19 | 3.2 MB | https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major,_Op._9.ogg | CC0 | The best known nocturne: a slow, singing line. Recorded in mono. | `nocturne-9-2-1.m4a` |
 | **yes** | Nocturne in F-sharp major, Op. 15 No. 2 (Frédéric Chopin) | Musopen | 3:51 | 2.8 MB | https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg | CC0 | Soft and ornamented, about four minutes. | `nocturne-15-2-1.m4a` |
-| no | Nocturne in E minor, Op. 72 No. 1 (Frédéric Chopin) | Musopen | 4:29 | 3.3 MB | https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._posth._72_no._1.ogg | CC0 | Even rolling chords under a slow melody; a good spare. | `nocturne-72-1-1.m4a` |
-| no | Nocturne in F minor, Op. 55 No. 1 (Frédéric Chopin) | Musopen | 5:10 | 3.8 MB | https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne-op-55-no-1.ogg | CC0 | Calm at first, livelier in its middle; a spare. | `nocturne-55-1-1.m4a` |
+| no | Nocturne in E minor, Op. 72 No. 1 (Frédéric Chopin) | Musopen | ? | ? | https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._posth._72_no._1.ogg | CC0 | Even rolling chords under a slow melody; a good spare. | `nocturne-72-1-1.m4a` |
+| no | Nocturne in F minor, Op. 55 No. 1 (Frédéric Chopin) | Musopen | ? | ? | https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne-op-55-no-1.ogg | CC0 | Calm at first, livelier in its middle; a spare. | `nocturne-55-1-1.m4a` |
+| **yes** | Into the Mist | HoliznaCC0 | 2:10 | 1.6 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/into-the-mist-lofi-calm-relaxed/ | CC0 | Tagged calm and relaxed by its maker; a soft, hazy beat. | `into-the-mist-1.m4a` |
+| **yes** | Down Time | HoliznaCC0 | 2:10 | 1.6 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/down-time-lofi-peaceful-mp3/ | CC0 | Tagged peaceful; slow and even. | `down-time-1.m4a` |
+| **yes** | Yet Again | HoliznaCC0 | 2:16 | 1.7 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/yet-again-lofi-peaceful/ | CC0 | Tagged peaceful; a gentle loop of keys over a light beat. | `yet-again-1.m4a` |
+| **yes** | Still Life | HoliznaCC0 | 2:15 | 1.7 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/still-life-lofi-chill-nostalgic/ | CC0 | Tagged chill and nostalgic; warm and unhurried. | `still-life-1.m4a` |
+| **yes** | Infinite Echoes | HoliznaCC0 | 2:20 | 1.8 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/infinite-echoes-lofi-dreamy-soft/ | CC0 | Tagged dreamy and soft; quiet throughout. | `infinite-echoes-1.m4a` |
+| **yes** | Reminders | HoliznaCC0 | 2:25 | 1.8 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/reminders-lofi-calm-nostalgic/ | CC0 | Tagged calm and nostalgic; a steady pulse to type to. | `reminders-1.m4a` |
+| no | Waiting Around | HoliznaCC0 | 2:31 | 1.9 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/waiting-around-lofi-calm/ | CC0 | Tagged calm; relaxed and plain. | `waiting-around-1.m4a` |
+| **yes** | Ease into Night | HoliznaCC0 | 2:32 | 1.9 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/ | CC0 | Tagged relax and chill; low and soft. | `ease-into-night-1.m4a` |
+| no | Saturation | HoliznaCC0 | 2:36 | 1.9 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/saturation-lofi-calm-relaxed/ | CC0 | Tagged calm and relaxed; a slow groove. | `saturation-1.m4a` |
+| no | Wetlands | HoliznaCC0 | 2:42 | 2 MB | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/wetlands-lofi-calm-relaxed/ | CC0 | Tagged calm and relaxed; mellow chords. | `wetlands-1.m4a` |
+| no | Gymnopédie No. 1 (Erik Satie) | Robin Alciatore | ? | ? | https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg | Public domain | Slow and spare solo piano, marked lent; nothing in it rises. | `gymnopedie-1-1.m4a` |
 
 ## Ambience (4)
 

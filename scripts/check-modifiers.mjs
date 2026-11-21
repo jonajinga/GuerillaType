@@ -44,6 +44,12 @@
         words line still names the word to type.
      S. Typing cost: keystrokes with every view modifier on read no more
         layout than without.
+     T. The seven of release 113 (notes/modifiers.md): letters in
+        reverse, shuffled letters, missing letters, every other word
+        hidden and blurred words ahead draw as their lines say while
+        typing the real word counts as right, with the cursor on the
+        letter to type and the words line unchanged; breathing text and
+        wavy letters move, and stand still with reduced motion.
 
    Usage: node scripts/check-modifiers.mjs                  (node half)
           BASE_URL=http://127.0.0.1:8780 npm run modifiers  (both) */
@@ -174,6 +180,16 @@ console.log("\nD. combinations");
   chk(!M.activeIds(s, "words").includes("layouts") && M.idleReason("layouts", "words", s) === "Choose two layouts or more.", "layout cycling needs two layouts, and says so");
   chk(M.idleReason("backward", "quote", s) === "A quote keeps its own words." && M.idleReason("backward", "dialogue", s) === "A dialogue passage keeps its own words." && M.idleReason("backward", "dictionary", s) === "A dictionary entry keeps its own words." && M.idleReason("memory", "time", s) === "Memory works on word, quote, dialogue and dictionary tests.", "an idle modifier says why");
   chk(M.activeIds(s, "lesson").length === 0, "nothing applies outside the mode bar's tests");
+  /* Release 113. */
+  const r113 = ["reversed", "shuffled", "missing", "everyOther", "blurAhead", "breathe", "wave"];
+  chk(r113.every((id) => M.modifierById(id)) && r113.slice(0, 5).every((id) => M.modifierById(id).kind === "view") && ["breathe", "wave"].every((id) => M.modifierById(id).kind === "motion"), "release 113: five view modifiers and two motion modifiers");
+  chk(M.cleanOn(["reversed", "shuffled"]).join() === "reversed" && M.cleanOn(["oneWord", "everyOther", "blurAhead"]).join() === "oneWord" && M.cleanOn(["hideAhead", "blurAhead"]).join() === "hideAhead" && M.cleanOn(["listenOnly", "reversed", "shuffled", "missing"]).join() === "listenOnly" && M.cleanOn(["spinLetters", "wave"]).join() === "spinLetters" && M.cleanOn(["sway", "breathe"]).join() === "sway" && M.cleanOn(["drift", "breathe"]).join() === "drift",
+    "and their clashes: the two that reorder letters, what already hides or blurs, listen only, two that move letters, two that animate the text box");
+  chk(M.cleanOn(["reversed", "missing", "everyOther", "blurAhead", "breathe", "wave", "mirror", "fade"]).length === 8, "the rest of them combine freely");
+  const vm = M.makeSet(r113);
+  chk(["time", "words", "quote", "zen", "dialogue", "dictionary"].every((mode) => M.activeIds(M.makeSet(["reversed", "missing", "everyOther", "blurAhead", "breathe", "wave"]), mode).length === 6) && M.activeIds(vm, "lesson").length === 0, "each applies to every test in the test bar, and nothing else");
+  const sameWords = M.modWords(30, r113.slice(1), { pools: [{ id: "en-1k", words: en }], base: (n) => en.slice(0, n), rng: mulberry32(4) }).words;
+  chk(sameWords.join(" ") === en.slice(0, 30).join(" ") && !M.changesWords(r113), "none changes the words to type", sameWords.slice(0, 5).join(" "));
 }
 
 /* ── E ── */
@@ -247,7 +263,7 @@ console.log("\nH. links");
 }
 
 if (!B) {
-  console.log("\nBASE_URL is not set: the browser half (I to S) is skipped.");
+  console.log("\nBASE_URL is not set: the browser half (I to T) is skipped.");
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 }
@@ -442,11 +458,11 @@ try {
        flashes; and reduced motion stops each of them. */
     const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
     const frames = [...bare.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)];
-    chk(frames.length === 5 && frames.every((f) => /^gt-mod-/.test(f[1]) && !/opacity|color|visibility/.test(f[2])), "the only animations are the five motion modifiers', and none flashes", frames.map((f) => f[1]).join(", "));
+    chk(frames.length === 7 && frames.every((f) => /^gt-mod-/.test(f[1]) && !/opacity|color|visibility/.test(f[2])), "the only animations are the seven motion modifiers', and none flashes", frames.map((f) => f[1]).join(", "));
     const users = [...bare.matchAll(/([^{}]+)\{[^{}]*\banimation:[^;}]*gt-mod-/g)].map((m) => m[1]);
-    chk(users.length >= 5 && users.every((sel) => /data-mods~="(sway|spin|shake|spinLetters|drift)"/.test(sel)), "each is used only by its motion modifier", users.length);
+    chk(users.length >= 7 && users.every((sel) => /data-mods~="(sway|spin|shake|spinLetters|drift|breathe|wave)"/.test(sel)), "each is used only by its motion modifier", users.length);
     const rm = (bare.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\}\s*\}/g) || []).join(" ");
-    chk(["sway", "spin", "shake", "drift", "spinLetters"].every((id) => rm.includes(`data-mods~="${id}"`)) && /animation:none !important/.test(rm), "and reduced motion stops all five");
+    chk(["sway", "spin", "shake", "drift", "spinLetters", "breathe", "wave"].every((id) => rm.includes(`data-mods~="${id}"`)) && /animation:none !important/.test(rm), "and reduced motion stops all seven");
   }
 
   /* ── N ── */
@@ -570,7 +586,7 @@ try {
       };
     });
     chk(rest.groups === 6 && rest.open === 0 && rest.lines === 0 && rest.rows === 0, `${name}: six groups at rest, all closed, and no description shown`, JSON.stringify(rest));
-    chk(rest.chips.join() === "Backward,Mirrored" && rest.counts[0] === "1 of 28" && rest.counts[1] === "1 of 8" && rest.counts[2] === "5", `${name}: the modifiers that are on are chips, and each group says how many of its own are on`, JSON.stringify([rest.chips, rest.counts]));
+    chk(rest.chips.join() === "Backward,Mirrored" && rest.counts[0] === `1 of ${M.MODIFIERS.filter((m) => m.kind === "words").length}` && rest.counts[1] === `1 of ${M.MODIFIERS.filter((m) => m.kind === "view").length}` && rest.counts[2] === String(M.MODIFIERS.filter((m) => m.kind === "motion").length), `${name}: the modifiers that are on are chips, and each group says how many of its own are on`, JSON.stringify([rest.chips, rest.counts]));
     chk(rest.small === 0, `${name}: every target in it is 44 px`, rest.small);
     await p.click('#tt-mods-form [data-mods-group="view"] .mods__toggle');
     await p.click('#tt-mods-form [data-mod-row="readAhead"] .mods__name');
@@ -655,6 +671,104 @@ try {
     const plain = await cost("");
     const modded = await cost("fade.hideAhead_2.mirror.upsideDown");
     chk(modded <= plain + 0.15, `layout reads per keystroke: ${modded.toFixed(2)} with the view modifiers, ${plain.toFixed(2)} without`);
+  }
+
+  /* ── T ── */
+  console.log("\nT. the modifiers of release 113");
+  {
+    /* Each word's letters as drawn: their left and right edges, color,
+       and the word's visibility and filter. */
+    const drawn = (p) => p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-word")].slice(0, 12).map((w) => ({
+      vis: getComputedStyle(w).visibility, filter: getComputedStyle(w).filter, current: w.classList.contains("tt-word--current"),
+      ch: [...w.querySelectorAll(".tt-char:not(.tt-char--space)")].map((c) => { const r = c.getBoundingClientRect(); return { t: c.textContent, l: r.left, r: r.right, color: getComputedStyle(c).color }; }),
+    })));
+    const state = (p) => p.evaluate(() => ({ errors: window.__tt.errors || 0, cursor: window.__tt.cursor }));
+    const srWords = (p) => p.evaluate(() => (document.querySelector("#tt-stage .tt-sr-words") || {}).textContent || "");
+    /* Types on from the cursor to the end of the nth word and its space. */
+    const typeWords = async (p, n) => { const { t, at } = await p.evaluate(() => ({ t: window.__tt.target, at: window.__tt.cursor })); const end = t.split(" ").slice(0, n).join(" ").length + 1; const part = t.slice(at, end); await p.keyboard.type(part, { delay: 60 }); await p.waitForTimeout(300); return part; };
+
+    /* Letters in reverse. */
+    {
+      const { ctx, p } = await open("/practice/?mode=words&words=10&mods=reversed");
+      await ready(p);
+      const ws = await drawn(p);
+      const long = ws.filter((w) => w.ch.length >= 2);
+      chk(long.length >= 3 && long.every((w) => w.ch.every((c, i) => i === 0 || c.r <= w.ch[i - 1].l + 1)), "letters in reverse: each word's letters are drawn right to left", long.slice(0, 3).map((w) => w.ch.map((c) => c.t).join("")).join(" "));
+      const first = (await p.evaluate(() => window.__tt.target)).split(" ")[0];
+      chk((await srWords(p)).includes(first), "the words line names the word as it is spelled", first);
+      /* The cursor on the first letter, before a key, and on the second
+         after one (a word of one letter: the first only). */
+      const caretAt = () => p.evaluate(() => { const i = window.__tt.cursor; const c = document.querySelectorAll("#tt-text .tt-char:not(.tt-char--before)")[i]; const k = document.querySelector("#tt-text .tt-caret").getBoundingClientRect(); const r = c.getBoundingClientRect(); return { i, caret: Math.round(k.left + k.width / 2), left: Math.round(r.left), right: Math.round(r.right) }; });
+      const c0 = await caretAt();
+      await p.keyboard.type(first.slice(0, 1), { delay: 60 });
+      await p.waitForTimeout(250);
+      const c1 = first.length > 1 ? await caretAt() : c0;
+      chk(Math.abs(c0.caret - c0.right) <= 3 && Math.abs(c1.caret - c1.right) <= 3, "the cursor stands on the right side of the letter to type", JSON.stringify([c0, c1]));
+      await typeWords(p, 3).catch(() => {});
+      const st = await state(p);
+      chk(st.errors === 0, "typing the real words counts them right", JSON.stringify(st));
+      await ctx.close();
+    }
+
+    /* Shuffled letters. */
+    {
+      const { ctx, p } = await open("/practice/?mode=words&words=25&mods=shuffled");
+      await ready(p);
+      const ws = await drawn(p);
+      const long = ws.filter((w) => w.ch.length >= 4);
+      const order = (w) => w.ch.map((c, i) => [c.l, i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      const moved = long.filter((w) => order(w).some((x, i) => x !== i));
+      const spaceLast = await p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-word")].filter((w) => w.querySelector(".tt-char--space")).every((w) => { const sp = w.querySelector(".tt-char--space").getBoundingClientRect().left; return [...w.querySelectorAll(".tt-char:not(.tt-char--space)")].every((c) => c.getBoundingClientRect().left < sp); }));
+      chk(spaceLast, "and the space after each word stays at its end, whatever its length");
+      chk(long.length >= 2 && long.every((w) => order(w)[0] === 0) && moved.length >= 1, "shuffled letters: the first letter stays first and the rest are drawn out of order", moved.slice(0, 3).map((w) => order(w).map((i) => w.ch[i].t).join("")).join(" "));
+      await typeWords(p, 4);
+      const st = await state(p);
+      chk(st.errors === 0, "typing the real words counts them right", JSON.stringify(st));
+      await ctx.close();
+    }
+
+    /* Missing letters, every other word hidden, blurred words ahead. */
+    {
+      const { ctx, p } = await open("/practice/?mode=words&words=25&mods=missing.everyOther.blurAhead");
+      await ready(p);
+      const a = await drawn(p);
+      const clear = (c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c.color);
+      const withBlank = a.filter((w) => w.ch.some(clear)).length;
+      chk(withBlank >= 3 && a.every((w) => w.ch.filter(clear).length <= 1), "missing letters: words have one letter left blank", `${withBlank} of ${a.length}`);
+      chk(a[0].vis === "visible" && a[1].vis === "hidden" && a[2].vis === "visible" && a[3].vis === "hidden", "every other word hidden: the second and fourth words are hidden", a.slice(0, 4).map((w) => w.vis).join());
+      chk(a[0].filter === "none" && /blur/.test(a[2].filter), "blurred words ahead: the word you are on is sharp and the next ones blurred", `${a[0].filter} / ${a[2].filter}`);
+      await typeWords(p, 1);
+      const b = await drawn(p);
+      chk(b[1].current && b[1].vis === "visible" && b[1].filter === "none" && b[3].vis === "hidden", "reaching the second word shows it, sharp, and the fourth stays hidden", b.slice(0, 4).map((w) => `${w.vis}/${w.filter}`).join());
+      chk(!b[0].ch.some(clear), "a blank letter shows once it is typed");
+      await typeWords(p, 4);
+      const st = await state(p);
+      chk(st.errors === 0, "typing the real words counts them right", JSON.stringify(st));
+      await ctx.close();
+    }
+
+    /* A whole run under five of them: labeled, kept with its code, no errors. */
+    {
+      const { ctx, p } = await open("/practice/?mode=words&words=10&mods=reversed.missing.everyOther.breathe.wave");
+      await ready(p);
+      await typeAll(p);
+      const pr = await profileOf(p);
+      const s0 = pr.sessions[0] || {};
+      const card = await p.evaluate(() => (document.getElementById("tt-no-best") || {}).dataset?.reason);
+      chk(s0.mods === "reversed.missing.everyOther.breathe.wave" && s0.noBest === "modified" && card === "modified" && Number(s0.acc) === 100, "a whole run under them is all right, labeled, and sets no best", JSON.stringify({ mods: s0.mods, noBest: s0.noBest, acc: s0.acc, card }));
+      await ctx.close();
+    }
+
+    /* Breathing text and wavy letters: moving, and still with reduced motion. */
+    for (const rm of ["no-preference", "reduce"]) {
+      const { ctx, p } = await open("/practice/?mode=words&words=10&mods=breathe.wave", { reducedMotion: rm });
+      await ready(p);
+      await p.waitForTimeout(400);
+      const m = await p.evaluate(() => { const tx = document.getElementById("tt-text"); const c = tx.querySelector(".tt-word .tt-char:not(.tt-char--space)"); return { text: getComputedStyle(tx).animationName, letter: getComputedStyle(c).animationName, flipped: tx.classList.contains("tt-text--flipped") }; });
+      if (rm === "reduce") chk(m.text === "none" && m.letter === "none", "with reduced motion, breathing text and wavy letters stand still", JSON.stringify(m));
+      else chk(m.text === "gt-mod-breathe" && m.letter === "gt-mod-wave" && m.flipped, "breathing text and wavy letters move, and the renderer measures them standing still", JSON.stringify(m));
+      await ctx.close();
+    }
   }
 
   chk(!errors.length, "no page errors", errors.join(" | "));

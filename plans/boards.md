@@ -1458,6 +1458,10 @@ The owner decided on 17 November 2026, from Claude's proposal: Webster's Revised
 - **Gate.** `npm run dictionary` (scripts/check-dictionary.mjs: the node half on the source and the data, every entry's shape, the lengths, no pronunciation mark, no blocked, held or skip-listed entry, the tiers' rules and the junk's removal, today's word, the schedule; the browser half with BASE_URL: the mode runs and credits, Next word, today's word, a missed word comes back, the new word lists load in a test, the menu row, /license/ and a list's page), in release-check's BOTH_BUILDS. `check-mode-bar`, `check-practice-shift`, `check-combinations` (a long entry and a word test on Long words), `check-menu-coverage` (the menu's total, by one row in both builds), `check-modifiers` and `check-word-lists` (a public-domain source's deed and home) follow it.
 
 
+## Calm raises for release 113 (21 November 2026)
+
+Under the request of 21 November 2026 for release 113 (more music, seven modifiers), to what 113's own content measures, accounts off: /guide/ by the seven modifiers' lines and the longer sentence of pairs that cannot be on together, 110.4 to 111.2 screens at 390 and 86.9 to 87.7 at 1440; /license/ by the seven new pieces of music in its Background sound list, 42.3 to 42.9 and 30.5 to 30.9; /changelog/ by 113's entry, 34.5 to 35.1 and 23.8 to 24.2. The accounts-on ceilings of the same three pages were not measured here; the merge raises them by the same content.
+
 ## Calm raises for releases 100 to 104 (21 November 2026)
 
 /changelog/ by entries 100 to 104 and the dictation fix: 32.8 to 34.5 screens at 390 and 22.6 to 23.8 at 1440 without accounts, 60.9 to 62.6 at 390 and 41.4 to 42.6 at 1440 with them. /dictation/ at 1440 with accounts read 79 words against 78 for the browser's voice line; release 105 gives calm a fixed sentence there instead of raising it.
