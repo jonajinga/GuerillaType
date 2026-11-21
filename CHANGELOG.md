@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 91: Time typed today on the results card (2026-11-21)
+
+- Board post 5, planned with the owner on 21 November 2026 (plans/sharing-friends-duels.md, release 91). Under the time measure, smaller (12 px), "Under a minute today", "18 min today" or "1 h 5 min today": `typedTodayText()` in `engine/daily-goal.js`, from today's local bucket of `profile.daily`, `timeMs` only (the tests' time, as Stats' summary counts it; games' `gameMs` left out, which the daily goal counts). Drawn only for a saved run, which the bucket already holds, and only where the card shows Time.
+- `metricHtml` (`util/results-layout.js`) takes an optional `sub`; `.results__sub` in `results-card.css`, and the side's numbers align at the top when one is drawn, so accuracy and time still read along one line.
+- Gate: `check-results-card`, new section M (the three wordings, 12 px, the line of numbers, the card still within 360x640, no line without Time).
+- The roadmap rewritten the same day, one feature to a post (plans/sharing-friends-duels.md, step 0), straight in the board's tables: posts 2 to 6 retitled and summarized, post 5 to Building and 6 to Planned with their status lines, post 3 split (7, the notice), and 8 to 17 added, Planned. Written directly, so the two status changes sent no notice or push to post 5's sender or post 6's follower.
+
 ## Release 90: Webster's words and Dictionary mode (2026-11-17)
 
 - The owner's decision of 17 November 2026 (every choice in plans/boards.md, "Release 90, Webster's words and Dictionary mode"). Source: Webster's Revised Unabridged Dictionary (1913), Project Gutenberg ebook 29765 (not GCIDE, which is GPL), read from the PGLAF mirror (sha256 4d9c7a6f...b91873a) and kept byte for byte as `src/content/dictionary/webster-1913.txt`; `scripts/import-webster.mjs` (with `scripts/lib/webster.mjs`) writes the mode's 64 files, the word lists and `notes/data/webster-report.json`, repeatably.

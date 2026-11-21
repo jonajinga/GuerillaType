@@ -215,9 +215,10 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 /* One number: `m` is { value, label }, already in the person's unit and
    with their decimals. It shows its name, so it has no tooltip
    (plans/quiet.md, decision 3); a caller that still passes `tip` gets
-   one. */
+   one. `sub` is a smaller line under the name, such as the time typed
+   today under a run's time (release 91). */
 export function metricHtml(id, m) {
-  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span></div>`;
+  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${m.sub ? `<span class="results__sub">${esc(m.sub)}</span>` : ""}</div>`;
 }
 /* The top row: the first measure large, the personal best beside it
    when it comes first among the parts, the other measures at the far

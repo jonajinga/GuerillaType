@@ -370,7 +370,7 @@ import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf } from "../engine/word-effects.js";
-import { goalToday, mountGoalLine } from "../engine/daily-goal.js";
+import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
@@ -5715,7 +5715,9 @@ function renderResults(r) {
       raw: { value: cardSpeed(r.raw), label: "raw" },
       consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "error" : "errors" },
-      time: { value: timeText, label: "time" },
+      /* Under the time, smaller: time typed today on this device
+         (release 91), once the run is saved and so counted in it. */
+      time: { value: timeText, label: "time", sub: r.failed || r._notSaved ? "" : typedTodayText() },
       xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
     },
     pbHtml: prBadge,

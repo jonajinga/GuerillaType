@@ -51,6 +51,11 @@
      K. A Repeat of a quote, the fullest card a test makes (its setup,
         why it set no best for its length, and the quote's own best),
         still fits the first screen at every size.
+     M. Under the run's time, smaller, the time typed today on this
+        device (release 91): "Under a minute today", "18 min today",
+        "1 h 5 min today", the tests' time only, as Stats counts it;
+        the card still fits at 360x640, and a card without Time has no
+        such line.
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
@@ -574,6 +579,69 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
     chk(back.focus === "tt-card-more" && back.card, "L. closing the editor returns focus to More, on the card, which held Edit this card", JSON.stringify(back));
   }
   chk(errs.length === 0, `L. ${size.name}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* M. Time typed today (release 91, board post 5): under the run's time,
+   smaller, the time typed today on this device, from today's bucket of
+   profile.daily, tests only, as Stats counts it; the run just finished
+   is in it. At 360x640, the tightest window, the card still fits and
+   accuracy and time still read along one line. A card without Time has
+   no such line. */
+{
+  console.log("\nM. time typed today, 360x640");
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+  const today = () => p.evaluate(async () => {
+    const { getActive } = await import("/assets/js/profiles.js");
+    const { todayIso } = await import("/assets/js/util/format.js");
+    const d = (getActive().daily || {})[todayIso()] || {};
+    const m = [...document.querySelectorAll("#tt-results .results__metric")].find((x) => x.querySelector(".results__label")?.textContent.trim() === "time");
+    const acc = [...document.querySelectorAll("#tt-results .results__metric")].find((x) => x.querySelector(".results__label")?.textContent.trim() === "accuracy");
+    const sub = m && m.querySelector(".results__sub");
+    const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : null;
+    return {
+      ms: Number(d.timeMs) || 0, sub: sub ? sub.textContent : null, subs: document.querySelectorAll("#tt-results .results__sub").length,
+      fs: sub ? parseFloat(getComputedStyle(sub).fontSize) : null,
+      tops: [top(acc && acc.querySelector(".results__value")), top(m && m.querySelector(".results__value"))],
+      cardH: document.getElementById("tt-results").getBoundingClientRect().height, vh: innerHeight,
+    };
+  });
+  const addToday = (mins) => p.evaluate(async (mins) => {
+    const { updateActive } = await import("/assets/js/profiles.js");
+    const { todayIso } = await import("/assets/js/util/format.js");
+    updateActive((pr) => { pr.daily = pr.daily || {}; const d = pr.daily[todayIso()] = pr.daily[todayIso()] || { sessions: 0, timeMs: 0, chars: 0 }; d.timeMs = mins * 60000; d.gameMs = 50 * 60000; return pr; });
+  }, mins);
+
+  await typeRun(p);
+  let t = await today();
+  chk(t.ms > 0 && t.ms < 60000 && t.sub === "Under a minute today", "M. after one short run: \"Under a minute today\", under the time, and today holds the run", JSON.stringify(t));
+  chk(t.fs >= 12, "M. the line is drawn at 12 px or more", String(t.fs));
+  chk(t.tops[0] !== null && t.tops[0] === t.tops[1], "M. accuracy and time still read along one line", JSON.stringify(t.tops));
+  chk(t.cardH <= t.vh, "M. with the line, the card is still no taller than the window", `${Math.round(t.cardH)} of ${t.vh}`);
+
+  await addToday(18);
+  await typeRun(p);
+  t = await today();
+  chk(t.sub === "18 min today" && Math.floor(t.ms / 60000) === 18, "M. 18 minutes typed before, then a run: \"18 min today\"; the games' time is left out, as on Stats", JSON.stringify(t));
+
+  await addToday(65);
+  await typeRun(p);
+  t = await today();
+  chk(t.sub === "1 h 5 min today", "M. 65 minutes: \"1 h 5 min today\"", JSON.stringify(t));
+
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.resultsCard = "custom"; pr.preferences.cardHead = ["speed", "accuracy"]; pr.preferences.cardParts = ["chart", "pb", "speed", "accuracy", "time:off", "raw:off", "consistency:off", "xp:off", "missed:off", "actions", "details"]; return pr; });
+  });
+  await typeRun(p);
+  t = await today();
+  chk(t.subs === 0, "M. a card that does not show Time has no line for today", JSON.stringify(t));
+  chk(errs.length === 0, "M. no page errors", errs.join(" | "));
   await ctx.close();
 }
 

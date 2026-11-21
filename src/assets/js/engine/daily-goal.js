@@ -63,6 +63,25 @@ export function dayTotals(profile, day) {
   };
 }
 
+/* Time typed today on this device, for the line under a run's time on
+   the results card (release 91, board post 5): the tests' time only,
+   as Stats counts time, so the two agree; games are left out.
+     "18 min today"   "1 h 5 min today"   "Under a minute today"
+   Empty when today holds nothing. */
+export function typedTodayText(profile, day) {
+  const p = profile || getActive() || {};
+  const d = (p.daily && p.daily[day || todayIso()]) || {};
+  const ms = Number(d.timeMs);
+  if (!Number.isFinite(ms) || ms <= 0) return "";
+  const mins = Math.floor(ms / 60000);
+  if (mins < 1) return "Under a minute today";
+  const h = Math.floor(mins / 60);
+  const parts = [];
+  if (h) parts.push(`${fmt(h)} h`);
+  if (mins % 60) parts.push(`${mins % 60} min`);
+  return `${parts.join(" ")} today`;
+}
+
 /* Today against the goal: { kind, amount, done, met, share, text }, or
    null with no goal. `text` is the line every place shows:
      "Daily goal: 6 of 10 minutes today."
