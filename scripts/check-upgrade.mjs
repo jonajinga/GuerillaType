@@ -59,6 +59,18 @@ const TASK = "upgrade";
 const PORT = Number(process.env.PORT) || 8100 + ([...TASK].reduce((a, c) => a + c.charCodeAt(0), 0) % 600);
 const ROOT = resolve("_site");
 const FROM = (process.env.UPGRADE_FROM || "https://guerillatype.com").replace(/\/$/, "");
+/* The live site out of reach (a sandbox with no route to it) is no
+   finding about this build: say so and stop, as look does without its
+   fonts (release 105). */
+{
+  let reached = false;
+  try { const r = await fetch(FROM + "/", { method: "HEAD", signal: AbortSignal.timeout(15000) }); reached = r.status > 0; } catch { reached = false; }
+  if (!reached) {
+    console.log(`  SKIP  the live site (${FROM}) cannot be reached from here, so upgrade does not run`);
+    console.log("\n0 passed, 0 failed (skipped)");
+    process.exit(0);
+  }
+}
 
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => {

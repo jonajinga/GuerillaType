@@ -146,7 +146,6 @@ const CSS_ORDER = [
   "components/chart.css",
   "components/contribution-grid.css",
   "components/progress-ring.css",
-  "components/uploader.css",
   "components/changelog.css",
   "components/shortcuts-overlay.css",
   "components/info-modal.css",
@@ -160,6 +159,9 @@ const CSS_ORDER = [
   "components/library-extras.css",
   "components/backdrop.css",
   "components/panel.css",
+  /* Your texts' uploader and saved lists (release 105 moved it out of
+     global.css): only /custom/ and Settings use it. */
+  "pages/uploader.css",
   "pages/game.css",
   "pages/games.css",
   "pages/article.css",
@@ -278,8 +280,8 @@ const PAGE_BUNDLES = {
   wordlists: ["pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
   stats: ["pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
-  settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
-  custom: ["pages/custom.css"],
+  settings: ["pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
+  custom: ["pages/uploader.css", "pages/custom.css"],
   contact: ["pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
      and a thread's boxes. */
