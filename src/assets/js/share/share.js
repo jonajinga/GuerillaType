@@ -889,7 +889,10 @@ async function onNativeShare() {
   } catch (err) {
     /* AbortError is the user closing the OS sheet — not a failure. */
     if (err && err.name === "AbortError") return;
-    toast("Your browser would not open its share menu. Copy the link instead.", "bad");
+    /* A run's sheet says it where the person is looking, beside the
+       other ways (release 94); anything else says it in a toast. */
+    if (ctx && ctx.kind === "result") { setStatus("Your browser would not open its share menu. Choose another way below."); setMore(true); }
+    else toast("Your browser would not open its share menu. Copy the link instead.", "bad");
   }
 }
 

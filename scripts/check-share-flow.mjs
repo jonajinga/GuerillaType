@@ -8,13 +8,16 @@
         opens small: one "More ways to share" button, folded, with focus
         on it. Unfolded, it holds Copy link, Save the image, the video
         and the eleven destinations.
-     B. On a phone (a touch screen and navigator.share), the same press
-        opens the system share menu at once, with the whole link and,
-        where the browser takes files and the picture exists, the card
-        as a PNG file. Nothing is written to the clipboard. The sheet is
-        open behind it with More ways to share. Closing the system menu
-        is not an error; a menu that will not open says so in plain
-        words and unfolds the other ways.
+        Release 94: above it, the run card as it will be sent, drawn in
+        the browser, with Wide, Square and Story, each drawn at its own
+        size and remembered; Save the image and Copy the image carry it.
+     B. On a phone (a touch screen and navigator.share), the press opens
+        the sheet on the card, its sizes and Share, with focus on Share
+        (release 94: the person sees the card before it goes). Share
+        opens the system menu with the whole link and the card at the
+        size chosen. Nothing is written to the clipboard. Closing the
+        system menu is not an error; a menu that will not open says so
+        in plain words, in the sheet.
      C. The video: made in the page from the replay, the typing at its
         real speed up to 20 seconds and only as fast as a longer run needs,
         720 by 720, it plays, and Save the video downloads it. While it
@@ -121,8 +124,9 @@ const SHARE_STUB = () => {
   const share = async (data) => {
     const files = [];
     for (const f of (data && data.files) || []) {
-      const head = new Uint8Array(await f.slice(0, 8).arrayBuffer());
-      files.push({ name: f.name, type: f.type, size: f.size, head: Array.from(head) });
+      const head = new Uint8Array(await f.slice(0, 24).arrayBuffer());
+      const dv = new DataView(head.buffer);
+      files.push({ name: f.name, type: f.type, size: f.size, head: Array.from(head.slice(0, 8)), w: head.length >= 24 ? dv.getUint32(16) : 0, h: head.length >= 24 ? dv.getUint32(20) : 0 });
     }
     window.__shares.push({ url: data.url, title: data.title, text: data.text, files });
     if (window.__shareMode === "abort") throw new DOMException("closed", "AbortError");
@@ -167,7 +171,12 @@ const sheet = (page) => page.evaluate(() => {
     video: (d.querySelector("[data-share-video]") || {}).dataset ? d.querySelector("[data-share-video]").dataset.video : null,
     videoVisible: vis(d.querySelector("[data-share-video]")),
     videoNote: (d.querySelector("[data-share-video-note]") || {}).textContent || "",
-    focus: document.activeElement ? (document.activeElement.getAttribute("data-share-more") !== null ? "more" : document.activeElement.tagName) : "",
+    focus: document.activeElement ? (document.activeElement.getAttribute("data-share-more") !== null ? "more" : document.activeElement.hasAttribute("data-share-native") ? "native" : document.activeElement.tagName) : "",
+    /* The run card (release 94). */
+    card: vis(d.querySelector("[data-share-card]")),
+    cardImg: (() => { const i = d.querySelector("[data-share-card-img]"); return i ? { src: (i.getAttribute("src") || "").slice(0, 5), w: i.naturalWidth, h: i.naturalHeight, alt: i.alt } : null; })(),
+    sizes: [...d.querySelectorAll("[data-share-size]")].map((b) => `${b.textContent}:${b.getAttribute("aria-checked")}`),
+    copyImage: vis(d.querySelector("[data-share-copy-image]")),
   } : { open: false };
 });
 
@@ -213,13 +222,42 @@ chk(clipA === runA.full, "A. one press puts the whole link on the clipboard, fra
 let sA = await sheet(pageA);
 chk(sA.open && /^Link copied\./.test(sA.status), "A. and the sheet says so", sA.status);
 chk(sA.moreVisible && sA.expanded === "false" && sA.panelHidden === true && !sA.gridVisible && !sA.copyVisible,
-  "A. the sheet opens small: More ways to share, folded, and nothing else to choose yet", JSON.stringify(sA));
+  "A. the sheet opens with More ways to share folded", JSON.stringify(sA));
 chk(sA.focus === "more", "A. with focus on More ways to share", sA.focus);
+/* The run card (release 94): the picture as it will be sent, with its
+   sizes; drawn in this browser, so it waits for nothing on the site. */
+await pageA.waitForFunction(() => { const i = document.querySelector("#share-sheet [data-share-card-img]"); return i && i.naturalWidth > 0 && /^blob:/.test(i.src); }, null, { timeout: 20000 }).catch(() => {});
+sA = await sheet(pageA);
+chk(sA.card && sA.cardImg && sA.cardImg.src === "blob:" && sA.cardImg.w === 1200 && sA.cardImg.h === 630 && /^The card: \d+ wpm, [\d.]+% accuracy\.$/.test(sA.cardImg.alt),
+  "A. above it, the card as it will be sent, wide by default, with words for a screen reader", JSON.stringify(sA.cardImg));
+chk(sA.sizes.join() === "Wide:true,Square:false,Story:false", "A. and its sizes: Wide, Square and Story", sA.sizes.join());
+for (const [name, w, h] of [["Square", 1080, 1080], ["Story", 1080, 1920], ["Wide", 1200, 630]]) {
+  await pageA.click(`#share-sheet [data-share-size="${name.toLowerCase()}"]`);
+  await pageA.waitForFunction(([w, h]) => { const i = document.querySelector("#share-sheet [data-share-card-img]"); return i && i.naturalWidth === w && i.naturalHeight === h; }, [w, h], { timeout: 20000 }).catch(() => {});
+  const c = await sheet(pageA);
+  chk(c.cardImg.w === w && c.cardImg.h === h && c.sizes.includes(`${name}:true`), `A. ${name}: the card is drawn at ${w} by ${h}`, JSON.stringify(c.cardImg));
+}
+chk(await pageA.evaluate(() => { try { return localStorage.getItem("tt:share-size"); } catch { return null; } }) === "wide", "A. the size chosen is remembered on this device");
+await pageA.focus("#share-sheet [data-share-more]");
 await pageA.keyboard.press("Enter");
 await pageA.waitForTimeout(200);
 sA = await sheet(pageA);
-chk(sA.expanded === "true" && sA.copyVisible && sA.imageVisible && sA.gridVisible && sA.targets === 11,
-  "A. unfolded: Copy link, Save the image and the eleven destinations", JSON.stringify({ e: sA.expanded, c: sA.copyVisible, i: sA.imageVisible, t: sA.targets }));
+chk(sA.expanded === "true" && sA.copyVisible && sA.imageVisible && sA.copyImage && sA.gridVisible && sA.targets === 11,
+  "A. unfolded: Copy link, Copy the image, Save the image and the eleven destinations", JSON.stringify({ e: sA.expanded, c: sA.copyVisible, i: sA.imageVisible, ci: sA.copyImage, t: sA.targets }));
+{
+  /* Save the image saves the card at the size chosen; Copy the image
+     puts the same picture on the clipboard. */
+  const [dl] = await Promise.all([pageA.waitForEvent("download", { timeout: 20000 }).catch(() => null), pageA.click("#share-sheet [data-share-download]")]);
+  let dim = null;
+  if (dl) { const { readFile } = await import("node:fs/promises"); const b = await readFile(await dl.path()); dim = { png: b[0] === 0x89 && b[1] === 0x50, w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }
+  chk(!!dim && dim.png && dim.w === 1200 && dim.h === 630, "A. Save the image saves the card as a PNG, at its size", JSON.stringify(dim));
+  await pageA.click("#share-sheet [data-share-copy-image]");
+  await pageA.waitForTimeout(800);
+  const pasted = await pageA.evaluate(async () => {
+    try { const items = await navigator.clipboard.read(); const it = items.find((i) => i.types.includes("image/png")); if (!it) return null; const b = await (await it.getType("image/png")).arrayBuffer(); const v = new DataView(b); return { w: v.getUint32(16), h: v.getUint32(20) }; } catch (e) { return String(e); }
+  });
+  chk(pasted && pasted.w === 1200 && pasted.h === 630, "A. Copy the image puts the same card on the clipboard", JSON.stringify(pasted));
+}
 chk(sA.videoVisible && sA.video === "ready", "A. and Make a video", `${sA.video}`);
 const copiedEv = (await pageA.evaluate(() => window.__ttEvents.slice())).find((e) => e.name === "share_copied");
 chk(!!copiedEv && copiedEv.props.kind === "result", "A. share_copied is recorded for the run", JSON.stringify(copiedEv && copiedEv.props));
@@ -350,7 +388,7 @@ chk(aErrors.length === 0, "A-F. the desktop pages threw nothing", aErrors.join("
 await ctxA.close();
 
 // =============================================================== B
-console.log("\nB. a phone: the system share menu, at once, with the link and the picture");
+console.log("\nB. a phone: the card first, then the system share menu with it");
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block", deviceScaleFactor: 2 };
 const ctxB = await browser.newContext(phone);
 await ctxB.grantPermissions(["clipboard-read", "clipboard-write"], { origin: B });
@@ -360,57 +398,53 @@ const pageB = await ctxB.newPage();
 const bErrors = [];
 pageB.on("pageerror", (e) => bErrors.push(String(e).slice(0, 200)));
 const runB = await typeRun(pageB);
-const imageExists = await fetch(runB.image.replace(/^https?:\/\/[^/]+/, B)).then((r) => r.ok && /png/.test(r.headers.get("content-type") || "")).catch(() => false);
 await pageB.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 await openCardMore(pageB);
 await pageB.tap("#tt-share");
-await pageB.waitForTimeout(700);
-const sharesB = await pageB.evaluate(() => window.__shares.slice());
-chk(sharesB.length === 1, "B. one tap opens the system share menu, once", `${sharesB.length} calls`);
-const s0 = sharesB[0] || {};
-chk(s0.url === runB.full, "B. with the whole link, fragment and all", (s0.url || "").slice(0, 80));
-chk(/^\d+ wpm/.test(s0.title || "") && !(s0.text || "").includes(runB.target.slice(0, 12)),
-  "B. its title and text are numbers, not the words typed", `${s0.title} | ${s0.text}`);
-if (imageExists) {
-  const f = (s0.files || [])[0];
-  chk(!!f && f.type === "image/png" && f.head[0] === 0x89 && f.head[1] === 0x50 && f.size > 1000,
-    "B. and the card as a PNG file", JSON.stringify(f));
-} else {
-  chk((s0.files || []).length === 0, "B. this build has no pre-rendered cards (OG_SKIP), so the menu gets the link without a file, and does not wait for one",
-    JSON.stringify(s0.files));
+await pageB.waitForTimeout(500);
+let sB = await sheet(pageB);
+/* Release 94: the person sees the card before it goes, so the first tap
+   opens the sheet on it, not the system menu. */
+chk((await pageB.evaluate(() => window.__shares.length)) === 0 && sB.open && sB.card && sB.expanded === "true" && sB.focus === "native",
+  "B. one tap opens the sheet on the card, its sizes and Share, with focus on Share; the system menu waits for it", JSON.stringify({ card: sB.card, e: sB.expanded, focus: sB.focus }));
+await pageB.waitForFunction(() => { const i = document.querySelector("#share-sheet [data-share-card-img]"); return i && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
+const sheetBox = await pageB.evaluate(() => {
+  const r = document.getElementById("share-sheet").getBoundingClientRect();
+  return { bottom: Math.round(r.bottom), width: Math.round(r.width), vh: innerHeight, vw: innerWidth, sw: document.getElementById("share-sheet").scrollWidth <= document.getElementById("share-sheet").clientWidth + 1 };
+});
+chk(Math.abs(sheetBox.bottom - sheetBox.vh) <= 2 && sheetBox.width >= sheetBox.vw - 2 && sheetBox.sw,
+  "B. on a phone it rises from the bottom edge, full width, with nothing wider than it", JSON.stringify(sheetBox));
+for (const [size, w, h] of [["square", 1080, 1080], ["story", 1080, 1920], ["wide", 1200, 630]]) {
+  await pageB.evaluate(() => { window.__shareMode = "ok"; window.__shares.length = 0; });
+  await pageB.tap(`#share-sheet [data-share-size="${size}"]`);
+  await pageB.waitForFunction(([w, h]) => { const i = document.querySelector("#share-sheet [data-share-card-img]"); return i && i.naturalWidth === w && i.naturalHeight === h; }, [w, h], { timeout: 20000 }).catch(() => {});
+  await pageB.tap("#share-sheet [data-share-native]");
+  await pageB.waitForTimeout(600);
+  const sh = await pageB.evaluate(() => window.__shares.slice());
+  const f = ((sh[0] || {}).files || [])[0];
+  chk(sh.length === 1 && sh[0].url === runB.full && !!f && f.type === "image/png" && f.head[0] === 0x89 && f.w === w && f.h === h,
+    `B. Share opens the system menu once, with the whole link and the card at ${w} by ${h}`, JSON.stringify({ n: sh.length, f }));
+  if (size === "square") {
+    chk(/^\d+ wpm/.test(sh[0] && sh[0].title || "") && !((sh[0] && sh[0].text) || "").includes(runB.target.slice(0, 12)), "B. its title and text are numbers, not the words typed", `${sh[0] && sh[0].title}`);
+  }
 }
 const clipB = await pageB.evaluate(() => navigator.clipboard.readText());
 chk(clipB === "__nothing__", "B. nothing was written to the clipboard on the phone", clipB.slice(0, 40));
-let sB = await sheet(pageB);
-chk(sB.open && sB.moreVisible && sB.expanded === "false", "B. the sheet is open behind the menu, with More ways to share", JSON.stringify({ open: sB.open, more: sB.moreVisible }));
-chk(sB.status === "Shared.", "B. and says the run was shared", sB.status);
-const sheetBox = await pageB.evaluate(() => {
-  const r = document.getElementById("share-sheet").getBoundingClientRect();
-  return { bottom: Math.round(r.bottom), width: Math.round(r.width), vh: innerHeight, vw: innerWidth };
-});
-chk(Math.abs(sheetBox.bottom - sheetBox.vh) <= 2 && sheetBox.width >= sheetBox.vw - 2,
-  "B. on a phone it rises from the bottom edge, full width", JSON.stringify(sheetBox));
-await pageB.keyboard.press("Escape");
-await pageB.waitForTimeout(200);
 
 /* Closing the menu is a choice, not a failure. */
 await pageB.evaluate(() => { window.__shareMode = "abort"; window.__shares.length = 0; });
-await openCardMore(pageB);
-await pageB.tap("#tt-share");
+await pageB.tap("#share-sheet [data-share-native]");
 await pageB.waitForTimeout(500);
 sB = await sheet(pageB);
-chk(sB.open && sB.status === "" && sB.expanded === "false", "B. a closed menu leaves the sheet as it was, with no complaint", JSON.stringify({ status: sB.status, e: sB.expanded }));
-await pageB.keyboard.press("Escape");
-await pageB.waitForTimeout(200);
+chk(sB.open && sB.status === "", "B. a closed menu leaves the sheet as it was, with no complaint", JSON.stringify({ status: sB.status }));
 
-/* A menu that will not open says so, and unfolds the other ways. */
+/* A menu that will not open says so, in the sheet. */
 await pageB.evaluate(() => { window.__shareMode = "refuse"; window.__shares.length = 0; });
-await openCardMore(pageB);
-await pageB.tap("#tt-share");
+await pageB.tap("#share-sheet [data-share-native]");
 await pageB.waitForTimeout(500);
 sB = await sheet(pageB);
-chk(/would not open its share menu/.test(sB.status) && sB.expanded === "true" && sB.copyVisible,
-  "B. a menu that will not open says so in plain words, and the other ways unfold", sB.status);
+chk(/would not open its share menu/.test(sB.status) && sB.copyVisible,
+  "B. a menu that will not open says so in plain words, beside the other ways", sB.status);
 chk(!/[–—]/.test(sB.status), "B. with no dash in it", sB.status);
 
 /* The video through the system menu, as a file. */
