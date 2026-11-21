@@ -31,6 +31,10 @@ import { pageEntry, makeIndex, readFiles, textEntries, answer, KINDS } from "./s
 const PAGES = [
   { title: "Practice page", url: "/practice/", section: "Practice" },
   { title: "Today's quote", url: "/practice/?mode=quote&quote=daily", section: "Practice" },
+  /* More modes (release 114 on): not in the menus, which hold 49 links
+     at most (check-menu-coverage G), so found here, on the site map,
+     from the guide and from the dictation page. */
+  { title: "More modes", url: "/modes/", section: "Practice", keywords: "modes proverbs proverb sayings" },
   { title: "30-second test", url: "/practice/?mode=time&duration=30", section: "Practice" },
   { title: "60-second test", url: "/practice/?mode=time&duration=60", section: "Practice" },
   { title: "Words mode", url: "/practice/?mode=words&words=25", section: "Practice" },

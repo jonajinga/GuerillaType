@@ -398,6 +398,20 @@
        first advance; cleared on the first keystroke of the new run.
        It floats in the line above the text too. #}
     <p id="tt-last-run" class="tt-last-run" aria-live="polite" hidden></p>
+    {#- The modes on /modes/ that hide their text (pages/puzzle-run.js;
+        release 114 on): the prompt in the text's place, above it. The
+        input is described by it, so a screen reader reads it. The
+        attribute is set from the first paint, so the room is kept. -#}
+    <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^({{ puzzleModes.hiding | join("|") }})$/.test(m||""))document.documentElement.setAttribute("data-puzzle-hide","")})()</script>
+    <div class="tt-puzzle" id="tt-puzzle" hidden>
+      <p class="tt-puzzle__label" id="tt-puzzle-label"></p>
+      <div class="tt-puzzle__prompt" id="tt-puzzle-prompt"></div>
+      <div class="tt-puzzle__acts">
+        <button type="button" class="btn btn--small" id="tt-puzzle-again" aria-keyshortcuts="Shift+Enter" hidden>Play it again</button>
+        <button type="button" class="btn btn--small" id="tt-puzzle-show" aria-keyshortcuts="Control+Enter Meta+Enter">Show the word</button>
+      </div>
+      <p class="tt-puzzle__status" id="tt-puzzle-status" role="status"></p>
+    </div>
     <div id="tt-text" class="tt-text" aria-live="off"></div>
     {# The caption: what passing takes (a lesson, a challenge), where the
        text is from (a book, a quote, a poem), or how far through it you

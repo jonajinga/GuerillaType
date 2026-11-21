@@ -45,6 +45,7 @@ export const PAGES = [
      its words change with the machine. calm reads it as one fixed
      sentence of a usual length (release 105). */
   { slug: "dictation", url: "/dictation/", builds: BOTH, steady: { "#dictation-voice": "The English voice on this device is Samantha." } },
+  { slug: "modes", url: "/modes/", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },

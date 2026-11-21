@@ -14,9 +14,9 @@ Pause stops the clock until you press a key; End test shows your results, as `Es
 
 ### Tests and practice
 
-A timed, word, quote, dialogue or dictionary test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, letters, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page.
+A timed, word, quote, dialogue or dictionary test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, letters, lessons, drills, challenges, books, your texts, poems, idioms, parables, the [More modes](#more-modes), Practice my mistakes, and Type this test on a shared run's page.
 
-Practice is saved and counts toward your stats, XP, and streak, but it never sets a personal best. Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them (see Test behavior, below).
+Practice is saved and counts toward your stats, XP, and streak, but it never sets a test's personal best. The More modes keep bests of their own. Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them (see Test behavior, below).
 
 A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote, a passage of dialogue or a dictionary entry may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
 

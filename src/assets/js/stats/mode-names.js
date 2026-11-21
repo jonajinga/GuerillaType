@@ -9,6 +9,8 @@ export const MODE_NAMES = {
   wikipedia: "Wikipedia", speech: "Speech", song: "Song",
   selftalk: "Self-talk", fact: "Fact",
   rhyme: "Rhyme", twister: "Tongue twister",
+  /* The modes on /modes/ (release 114 on). */
+  proverb: "Proverb", riddle: "Riddle", numbers: "Numbers and dates", morse: "Morse code", blank: "Fill in the blank",
 };
 
 /* A mode this map does not know yet is shown with a capital letter

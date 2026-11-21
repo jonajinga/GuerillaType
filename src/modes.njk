@@ -1,0 +1,81 @@
+---
+layout: layouts/base.njk
+title: "More modes"
+description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, Morse code, or a sentence with a word missing."
+---
+{# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 114 on),
+   as a setup page of the quiet redesign (plans/quiet.md, decisions 2
+   and 3): a grouped list whose rows each open a mode on the practice
+   page (pages/puzzle-run.js). How each works is told in the guide,
+   behind the information button. #}
+<div class="section-page modes-page">
+  <header class="page-title">
+    <h1 class="page-title__heading">More modes</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#more-modes" aria-label="About these modes">{% inlineSvg "info" %}</a>
+    </div>
+    <p class="page-title__lede">Short runs with a twist, each with a best of its own.</p>
+  </header>
+  <div class="glist">
+    <section class="glist__group" aria-labelledby="modes-proverb-title">
+      <h2 class="glist__title" id="modes-proverb-title">Proverbs</h2>
+      <ul class="glist__rows">
+        <li><a class="glist__row" id="modes-proverb" href="/practice/?mode=proverb"><span class="glist__label">Type a proverb</span><span class="glist__value">{{ puzzleModes.counts.proverb | num }} proverbs</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+      <p class="glist__footnote">From Thomas Preston’s <cite class="work">A Dictionary of English Proverbs</cite> (1880).</p>
+    </section>
+    <section class="glist__group" aria-labelledby="modes-riddle-title">
+      <h2 class="glist__title" id="modes-riddle-title">Riddles</h2>
+      <ul class="glist__rows">
+        <li><a class="glist__row" id="modes-riddle" href="/practice/?mode=riddle"><span class="glist__label">Answer a riddle</span><span class="glist__value">{{ puzzleModes.counts.riddle | num }} riddles</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+      <p class="glist__footnote">From nursery rhymes and riddle books printed before 1930.</p>
+    </section>
+    <section class="glist__group" aria-labelledby="modes-numbers-title">
+      <h2 class="glist__title" id="modes-numbers-title">Numbers and dates</h2>
+      <ul class="glist__rows">
+        {%- for c in [["counts", "Numbers", "1,947"], ["years", "Years", "1912"], ["dates", "Dates", "March 3, 1912"], ["mixed", "All three", "Mixed"]] %}
+        <li><a class="glist__row" id="modes-numbers-{{ c[0] }}" href="/practice/?mode=numbers&amp;numbers={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ c[2] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endfor %}
+      </ul>
+      <p class="glist__footnote">Five at a time, in figures. Type each in words.</p>
+    </section>
+    <form class="glist__group modes-morse" id="modes-morse" action="/practice/" method="get" aria-labelledby="modes-morse-title">
+      <h2 class="glist__title" id="modes-morse-title">Morse code</h2>
+      <input type="hidden" name="mode" value="morse">
+      <div class="glist__rows">
+        <label class="glist__row">
+          <span class="glist__label">Code for</span>
+          <select name="morse" id="modes-morse-what">
+            <option value="words" selected>Five common words</option>
+            <option value="letters">Eight letters</option>
+          </select>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Show or play</span>
+          <select name="how" id="modes-morse-how">
+            <option value="see" selected>Show the code</option>
+            <option value="both">Show and play it</option>
+            <option value="hear">Play it only</option>
+          </select>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Speed of the sound</span>
+          <select name="speed" id="modes-morse-speed">
+            {%- for w in [5, 10, 15, 20] %}
+            <option value="{{ w }}"{% if w == 10 %} selected{% endif %}>{{ w }} words a minute</option>
+            {%- endfor %}
+          </select>
+        </label>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block">Start Morse code</button>
+    </form>
+    <section class="glist__group" aria-labelledby="modes-blank-title">
+      <h2 class="glist__title" id="modes-blank-title">Fill in the blank</h2>
+      <ul class="glist__rows">
+        <li><a class="glist__row" id="modes-blank" href="/practice/?mode=blank"><span class="glist__label">Fill in a blank</span><span class="glist__value">{{ puzzleModes.counts.blank | num }} sentences</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+      <p class="glist__footnote">Sentences from the <a href="/quotes/">quotes</a>, one word missing.</p>
+    </section>
+  </div>
+</div>
