@@ -76,7 +76,8 @@ if (!ON) {
     const p = await ctx.newPage();
     const errs = [];
     p.on("pageerror", (e) => errs.push(String(e)));
-    await p.goto(B + "/", { waitUntil: "load" });
+    /* A page without a typing test: on one with a test, Sign in gives way to its controls. */
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
     const inHeader = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height) } : null; });
     chk(!!inHeader && inHeader.w > 0 && inHeader.right <= inHeader.vw && inHeader.h >= 44, `${w} px: signed out, Sign in is in the header and fits (the owner, 21 November 2026, replacing N7's rule)`, JSON.stringify(inHeader));
     await p.goto(B + "/practice/", { waitUntil: "load" });

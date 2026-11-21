@@ -2,7 +2,7 @@
   "page": "/you/account/",
   "final": true,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 15, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 62, "first": 14, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 15, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 14, "screens": 1.3 }
   }
 }

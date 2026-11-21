@@ -1462,6 +1462,15 @@ The owner decided on 17 November 2026, from Claude's proposal: Webster's Revised
 
 Under the request of 21 November 2026 for release 111 (more music, seven modifiers), to what 113's own content measures, accounts off: /guide/ by the seven modifiers' lines and the longer sentence of pairs that cannot be on together, 110.4 to 111.2 screens at 390 and 86.9 to 87.7 at 1440; /license/ by the seven new pieces of music in its Background sound list, 42.3 to 42.9 and 30.5 to 30.9; /changelog/ by 113's entry, 34.5 to 35.1 and 23.8 to 24.2. The accounts-on ceilings of the same three pages were not measured here; the merge raises them by the same content.
 
+## Calm raises for releases 106 to 111 and the audit's small fixes (21 November 2026)
+
+By the rule of plans/sharing-friends-duels.md (ceilings rise only by what a release measures), each ceiling below rose to what the release's own content measured, and no more (124 files in scripts/lib/calm/ceilings):
+- With accounts, nearly every page gains one control in the first screen, and some one or two words: the labeled Sign in in the header (106), which the owner chose that night in place of N7's rule ("Don't keep N7", 21 November 2026). /you/account/ gains the three lines of what an account adds (59 to 80 words at 390, 62 to 83 at 1440).
+- /poetry/ grows with all of Shakespeare's sonnets (107): 10.9 to 17.4 screens at 390, 9.9 to 16 at 1440.
+- /games/ gains Star Shooter's card and How to play (110): 92 to 114 words at 390, 95 to 117 at 1440, 1.8 to 2.1 screens at 390; with accounts 93 to 117 and 96 to 120.
+- /guide/, /license/ and /changelog/ grow by their new paragraphs and entries (107 to 111 and the small fixes).
+The menus redesign (release 112) measures every page again from the new design.
+
 ## Calm raises for releases 100 to 104 (21 November 2026)
 
 /changelog/ by entries 100 to 104 and the dictation fix: 32.8 to 34.5 screens at 390 and 22.6 to 23.8 at 1440 without accounts, 60.9 to 62.6 at 390 and 41.4 to 42.6 at 1440 with them. /dictation/ at 1440 with accounts read 79 words against 78 for the browser's voice line; release 105 gives calm a fixed sentence there instead of raising it.

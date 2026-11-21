@@ -129,7 +129,9 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     return { shown: getComputedStyle(b).display !== "none", w: Math.round(r.width), h: Math.round(r.height), last: tools[tools.length - 1] === b, name: b.getAttribute("aria-label"), signin: !!document.querySelector("#header-signin") && document.querySelector("#header-signin").getClientRects().length > 0 };
   });
   chk(hm.shown && hm.w >= 44 && hm.h >= 44 && hm.last && hm.name === "Menu", `${w}x${h}: the header carries the Menu button, 44 px, at its top right`, JSON.stringify(hm));
-  chk(!hm.signin, `${w}x${h}: the header has no Sign in button`, JSON.stringify(hm));
+  /* Signed out with accounts, Sign in is in the header (release 106; the
+     owner replaced N7's rule on 21 November 2026). */
+  chk(hm.signin === ACCOUNTS, `${w}x${h}: the header has ${ACCOUNTS ? "a Sign in button, signed out" : "no Sign in button"}`, JSON.stringify(hm));
   const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
   chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   await ctx.close();
@@ -159,8 +161,8 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
     const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "You" && tools[1].last && shown === 2,
-      `${w}x${h}: Search and You are 44 px icon buttons at the top right, and the header's only tools`, JSON.stringify({ tools, shown }));
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "You" && tools[1].last && shown === (ACCOUNTS ? 3 : 2),
+      `${w}x${h}: Search and You are 44 px icon buttons at the top right, and the header's only tools${ACCOUNTS ? " besides Sign in" : ""}`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }

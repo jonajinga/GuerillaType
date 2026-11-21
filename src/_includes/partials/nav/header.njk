@@ -121,7 +121,7 @@
     </nav>
 
     <div class="site-header__tools">
-      {%- if site.accounts.enabled %}
+      {%- if site.accounts.enabled and page.url != "/you/account/" %}
       {#- Sign in, by name, at every width while signed out (the owner,
           21 November 2026, replacing N7's rule; release 106). It carries
           the page it was pressed on, so signing in ends back here
