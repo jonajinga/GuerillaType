@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 99: On this day (2026-11-21)
+
+- Board post 6 (plans/sharing-friends-duels.md, release 99). `src/_data/onThisDay.js` reads each speech's full date (309; 298 have a pick to type, `speechPick` now exported from `dailyPicks.js`) into `/data/on-this-day.json`; `today.js` `onThisDayPick` uses the reader's own date, one each year in turn when several share it, else the nearest within three days. Coverage in `notes/on-this-day.md`: 145 days exactly, 333 within three days.
+- Not done: authors' birth and death dates (Q14). The site holds none, and a list needs a source and the owner's review; it is in TODO.md.
+- Gate: `check-today`, new section O (real dates, real speeches, what to type, coverage never under 145, the pick's rules).
+
 ## Release 98: Link previews that name you (2026-11-21)
 
 - Board post 12 (plans/sharing-friends-duels.md, release 98, Q6: no paid plan). `lib/og/r-meta.js`: a run whose link names its sharer (`by`) says so in the title (", by <handle>"), the description ("typed by <handle>") and the image's alt text; the image is still the build's card. Cards per mode and length were dropped: about 9,600 more files would pass the 20,000 Cloudflare Pages takes in one deploy (the build holds 18,936). The plan records it.

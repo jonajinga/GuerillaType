@@ -22,7 +22,44 @@ export function pickOf(days, date) {
 }
 export const monthFile = (date) => `/data/daily/${String(date.getUTCMonth() + 1).padStart(2, "0")}.json`;
 
+/* On this day (release 99): a speech given on the reader's own date, in
+   any year; with none, the nearest within three days ("This week in
+   1863"). With several, one each year in turn. */
+export function onThisDayPick(list, date) {
+  if (!Array.isArray(list) || !list.length) return null;
+  const md = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const exact = list.filter((x) => x.md === md);
+  if (exact.length) return { exact: true, ...exact[date.getFullYear() % exact.length] };
+  const dayNum = (s) => { const [m, d] = s.split("-").map(Number); return Date.UTC(2024, m - 1, d) / 864e5; };
+  const today = dayNum(md);
+  let best = null;
+  for (const x of list) {
+    let gap = Math.abs(dayNum(x.md) - today);
+    gap = Math.min(gap, 366 - gap);
+    if (gap <= 3 && (!best || gap < best.gap)) best = { gap, x };
+  }
+  return best ? { exact: false, ...best.x } : null;
+}
+
 const el = typeof document !== "undefined" ? document.getElementById("today") : null;
+
+async function onThisDay(set) {
+  const a = document.getElementById("today-onthisday");
+  if (!a) return;
+  try {
+    const res = await fetch("/data/on-this-day.json", { headers: { accept: "application/json" } });
+    if (!res.ok) return;
+    const x = onThisDayPick(await res.json(), new Date());
+    if (!x) {
+      const line = a.querySelector("[data-today-pick]");
+      if (line) line.textContent = "No speech in the library was given this week.";
+      return;
+    }
+    const slug = encodeURIComponent(x.slug);
+    set("today-onthisday", `/practice/?book=${slug}&ch=${encodeURIComponent(x.ch)}&${x.whole ? "page=0" : `p=${encodeURIComponent(x.p)}`}`,
+      [x.exact ? x.date : `This week in ${x.year}`, x.title, x.author], x);
+  } catch { /* the row keeps the list of speeches */ }
+}
 
 if (el) {
   const set = (id, href, parts, size) => {
@@ -64,6 +101,7 @@ if (el) {
       set("today-speech", `/practice/?book=${sslug}&ch=${encodeURIComponent(sp.ch)}&${sp.whole ? "page=0" : `p=${encodeURIComponent(sp.p)}`}`, [sp.title, sp.author], sp);
       const wholeSpeech = document.getElementById("today-speech-whole");
       if (wholeSpeech) wholeSpeech.href = `/speeches/${sslug}/`;
+      await onThisDay(set);
       el.dataset.ready = "";
       /* The person's own speed, where they have one. */
       import("./util/time-fill.js").then((m) => m.fillTimes(el)).catch(() => {});

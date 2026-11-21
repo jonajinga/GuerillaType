@@ -100,6 +100,23 @@ const sSlugs = days.map((d) => d.speech.slug);
 chk(new Set(sSlugs).size === sSlugs.length && days.some((d) => d.speech.whole) && days.some((d) => !d.speech.whole), "no speech twice in the year, some whole and some as a paragraph", `${new Set(sSlugs).size} speeches`);
 chk(new Set(days.map((d) => d.book.slug)).size === days.length, "no book twice in the year");
 
+console.log("\n## O. On this day (release 99)");
+{
+  const otd = (await import("../src/_data/onThisDay.js")).default;
+  const { dayOf } = await import("../src/_data/onThisDay.js");
+  const T = await import("../src/assets/js/today.js");
+  const real = otd.every((x) => { const d = dayOf(x.date); return d && d.md === x.md && d.year === x.year; });
+  chk(otd.length > 0 && real, `every entry is a real date, read from its speech's own (${otd.length})`);
+  chk(otd.every((x) => bySpeech.has(x.slug) && bySpeech.get(x.slug).dateText === x.date), "and every one is a speech of the library, on the date it was given");
+  chk(otd.every((x) => x.words > 0 && x.chars > 0 && (x.whole || x.p != null)), "each says what to type: the whole speech, or one paragraph");
+  const days = new Set(otd.map((x) => x.md));
+  /* Never fewer days than on November 21, 2026 (notes/on-this-day.md). */
+  chk(days.size >= 145, `days with a speech given on that date: ${days.size} of 366, never fewer than 145`);
+  const L = [{ md: "11-19", year: 1863 }, { md: "06-04", year: 2009 }];
+  const a = T.onThisDayPick(L, new Date(2026, 10, 19)), b = T.onThisDayPick(L, new Date(2026, 10, 22)), c = T.onThisDayPick(L, new Date(2026, 0, 15));
+  chk(a && a.exact && a.year === 1863 && b && !b.exact && b.year === 1863 && c === null, "the reader's own date, else the nearest within three days, else none");
+}
+
 console.log("\n## C. The built files");
 if (fs.existsSync(path.join(SITE, "data/daily/01.json"))) {
   const built = picks.map((m) => JSON.parse(fs.readFileSync(path.join(SITE, `data/daily/${m.month}.json`), "utf8")));
