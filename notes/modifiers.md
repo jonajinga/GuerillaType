@@ -35,9 +35,10 @@ not break a house rule"):
 
 ## What this site has
 
-Forty-eight modifiers, in six kinds: the words, the view, motion,
+Fifty-five modifiers, in six kinds: the words, the view, motion,
 listening, the keys and the run. Eighteen came first (1 and 2 November
-2026); the other thirty on 9 November 2026. A run with any of them in
+2026); thirty on 9 November 2026; seven more in release 111 (21
+November 2026, "Added for release 111" below). A run with any of them in
 force is labeled ("with backward, mirrored"), sets no test best (the
 reason "modified"), and earns no speed achievement.
 
@@ -91,6 +92,13 @@ reason "modified"), and earns no speed achievement.
 | No spaces | No spaces | The spaces stay in the text for the engine and a screen reader, and are passed for you as a sign no key types is, so the run stays measurable. |
 | Underscores for spaces | Underscores for spaces | The space stays in the text; the underscore key types it. |
 | No restart | run | Restart does nothing during a run; Esc and End test still end it. | none |
+| Letters in reverse | view | Each word drawn with its letters in reverse order; typed as spelled. | none |
+| Shuffled letters | view | The letters after the first drawn out of order; typed as spelled. | none |
+| Missing letters | view | One letter of most words a blank until typed. | none |
+| Every other word hidden | view | Every second word hidden until the cursor reaches it. | none |
+| Blurred words ahead | view | Every word after the one you are on blurred until you reach it. | none |
+| Breathing text | motion | The text grows and shrinks a little, over 8 seconds. | yes; none with reduced motion |
+| Wavy letters | motion | Untyped letters rise and fall in a slow wave. | yes; none with reduced motion |
 
 Pairs that cannot be on together also include: any two that make all
 of a test's words (random letters, symbols, characters, binary, hex,
@@ -99,7 +107,8 @@ more often), each of those with made-up words, mixed languages or a
 letter held back; any two that decide every letter's case; Morse code
 with anything that changes case, marks or numbers; hear each word with
 listen only; no spaces with underscores; mirrored keys with layout
-cycling; and swaying, turning and shaking text with one another.
+cycling; swaying, turning and shaking text with one another; and the
+pairs of release 111 (below).
 
 The words modifiers change timed and word tests, zen and adaptive
 practice; a quote keeps its own words. The view and layout modifiers
@@ -167,6 +176,51 @@ undoes itself or hides every word.
 
 Added here with no counterpart elsewhere: Growing words, Shrinking words
 and A letter held back (to rest a finger, or to practice around a key).
+
+## Added for release 111
+
+Seven more, asked for on 21 November 2026 and written fresh from a
+one-line idea each, not from any other site's code or wording. None
+changes the words to type: each changes only how they are drawn, so the
+engine judges the real word, a screen reader's line of words names it,
+and a run with any of them is labeled and sets no best like every other
+modifier. Each is CSS on data-mods (css/partials/components/modifiers.css).
+
+- **Letters in reverse** (view). A word is a row of flex items drawn in
+  reverse (`flex-direction: row-reverse`), its space kept at its end.
+  Unlike Backward, which spells the word backward, the word is typed the
+  right way round, so the cursor walks right to left through it.
+- **Shuffled letters** (view). The first letter stays; the next fifteen
+  take places from one of two fixed tables (`order`), the second for
+  every other word, so a word looks the same each time. No random draw
+  per keystroke and no script: the page and the engine keep the real
+  order. Clashes with Letters in reverse.
+- **Missing letters** (view). The second, fourth or third letter of a
+  word, in turn by word, has no color and an underline until it is
+  typed. A word too short for its turn shows whole.
+- **Every other word hidden** (view). The even words of a text, by
+  `:nth-child(even of .tt-word)`, until the cursor reaches each. Needs
+  the renderer's word marks. Clashes with One word at a time and Listen
+  only.
+- **Blurred words ahead** (view). A blur on every word after the one you
+  are on. Needs the word marks. Clashes with One word at a time, Next
+  words hidden and Listen only.
+- **Breathing text** (motion). The text box scales between 1 and 1.035
+  over 8 seconds. Clashes with swaying, turning and shaking text and a
+  moving background, which each animate the text box too.
+- **Wavy letters** (motion). Each untyped letter lifts .14 em and back
+  over 2.4 seconds, four phases along a word. Clashes with Turning
+  letters.
+
+Letters in reverse, shuffled letters and missing letters also clash
+with Listen only, which shows a letter only once it is typed.
+
+Reduced motion: the three that hide or blur do it at once, with no
+transition; breathing text and wavy letters stand still. Nothing
+flashes. The ideas left out: "memory" (Memory is here already),
+"backwards" typed as spelled (Letters in reverse), "random case" (Random
+capitals), "spotlight" (One word at a time) and "sway" (Swaying text)
+were here under those names.
 
 ## Where it lives
 

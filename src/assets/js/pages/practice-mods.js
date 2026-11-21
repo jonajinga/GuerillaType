@@ -24,7 +24,16 @@
    turning and shaking text, turning letters, a moving background) move
    only when chosen, each under a warning in its group, and never while
    the device asks for reduced motion. Nothing flashes or strobes, by
-   design (notes/modifiers.md). */
+   design (notes/modifiers.md).
+
+   Release 111: letters in reverse and shuffled letters set each word's
+   letters in a new order with flexbox's order, which moves only the
+   drawing: the letters stay in the page in their own order, so the
+   engine, a screen reader and the renderer's measure (which reads where
+   each letter is drawn, so the cursor goes to the letter to type) are
+   all right. Missing letters, every other word hidden and blurred words
+   ahead use color, visibility and a blur, which keep each letter's room.
+   Breathing text and wavy letters are two more motion modifiers. */
 
 import { MODIFIERS, modifierById, idleReason, clashText, modsWords, memorySeconds } from "../engine/modifiers.js";
 import { profileMods, writeModifier, writeModOption, slotValues, fillSlotSelect } from "../util/mods-pref.js";
@@ -35,9 +44,9 @@ import { mountModsPicker } from "./mods-picker.js";
 const VIEW = new Set(MODIFIERS.filter((m) => m.kind !== "words").map((m) => m.id));
 /* The ones that turn or move the text box, which the renderer measures
    without (tt-text--flipped). */
-const TURNS = new Set(["mirror", "upsideDown", "sway", "spin", "shake", "spinLetters"]);
+const TURNS = new Set(["mirror", "upsideDown", "sway", "spin", "shake", "spinLetters", "breathe", "wave"]);
 /* The view modifiers that need the renderer to mark words. */
-const MARKS = new Set(["fade", "hideAhead", "oneWord", "readAhead", "memory", "listenOnly"]);
+const MARKS = new Set(["fade", "hideAhead", "oneWord", "readAhead", "memory", "listenOnly", "everyOther", "blurAhead"]);
 export const needsWordMarks = (ids) => (ids || []).some((id) => MARKS.has(id));
 
 let memoryTimer = 0;

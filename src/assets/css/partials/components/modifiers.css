@@ -66,6 +66,45 @@
 .tt-text[data-mods~="underscores"] .tt-char--space::after{content:"_";position:absolute;left:0;right:0;text-align:center;color:var(--fg-2)}
 .tt-text[data-mods~="underscores"] .tt-char--space.tt-char--correct::after{color:var(--fg-1)}
 
+/* Release 111 (notes/modifiers.md, "Added for release 111").
+
+   Letters in reverse and shuffled letters: a word becomes a row of
+   flex items, and its letters are drawn in a new order with `order`.
+   Only the drawing moves: the letters stay in the page in their own
+   order, for the engine and a screen reader, and the renderer measures
+   each letter where it is drawn, so the cursor goes to the letter to
+   type. The space after a word, and any letter typed past its end,
+   stay at its end. A word keeps its width, so no line moves. */
+.tt-text[data-mods][data-mods~="reversed"] .tt-word,
+.tt-text[data-mods][data-mods~="shuffled"] .tt-word{display:inline-flex}
+.tt-text[data-mods~="reversed"] .tt-word{flex-direction:row-reverse;justify-content:flex-end}
+.tt-text[data-mods~="reversed"] .tt-word > .tt-char.tt-char--space{order:-1}
+/* Shuffled: the first letter stays first; the next fifteen take the
+   places one of two fixed tables gives them, the second for every
+   other word, so a word looks the same each time it comes. A longer
+   word's later letters keep their order after them. */
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char{order:99}
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:first-child{order:1}
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(2){order:4}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(3){order:2}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(4){order:6}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(5){order:3}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(6){order:8}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(7){order:5}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(8){order:10}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(9){order:7}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(10){order:12}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(11){order:9}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(12){order:14}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(13){order:11}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(14){order:16}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(15){order:13}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(16){order:15}
+.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(2){order:3}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(3){order:5}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(4){order:2}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(5){order:7}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(6){order:4}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(7){order:9}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(8){order:6}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(9){order:11}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(10){order:8}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(11){order:13}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(12){order:10}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(13){order:15}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(14){order:12}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(15){order:16}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(16){order:14}
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char.tt-char--space,
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char.tt-char--extra{order:999 !important}
+
+/* Missing letters: one letter of most words, the second, the fourth or
+   the third in turn, is a blank line until it is typed. Its color
+   goes, so it keeps its room. */
+.tt-text[data-mods~="missing"] .tt-word:nth-child(3n+1 of .tt-word) > .tt-char:nth-child(2):not(.tt-char--space, .tt-char--correct, .tt-char--incorrect),
+.tt-text[data-mods~="missing"] .tt-word:nth-child(3n+2 of .tt-word) > .tt-char:nth-child(4):not(.tt-char--space, .tt-char--correct, .tt-char--incorrect),
+.tt-text[data-mods~="missing"] .tt-word:nth-child(3n of .tt-word) > .tt-char:nth-child(3):not(.tt-char--space, .tt-char--correct, .tt-char--incorrect){color:transparent;text-decoration:underline;text-decoration-color:var(--fg-2);text-decoration-thickness:2px;text-underline-offset:.2em}
+
+/* Every other word hidden: the second word, the fourth and so on, until
+   the cursor reaches it; then it stays. */
+.tt-text[data-mods~="everyOther"] .tt-word:nth-child(even of .tt-word):not(.tt-word--current, .tt-word--past){visibility:hidden}
+
+/* Blurred words ahead: every word after the one you are on, until you
+   reach it. A blur keeps each letter's room. */
+.tt-text[data-mods~="blurAhead"] .tt-word--current ~ .tt-word{filter:blur(.16em)}
+
 /* The motion modifiers (notes/modifiers.md): each moves only when it is
    chosen, under the warning in its group, and none moves when the
    device asks for reduced motion (below). The text box turns or moves
@@ -76,6 +115,8 @@
 @keyframes gt-mod-shake{0%,100%{translate:0 0}25%{translate:-1.5px 1px}50%{translate:1.5px -1px}75%{translate:-1px -1px}}
 @keyframes gt-mod-letter{to{rotate:360deg}}
 @keyframes gt-mod-drift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes gt-mod-breathe{0%,100%{scale:1}50%{scale:1.035}}
+@keyframes gt-mod-wave{0%,100%{translate:0 0}50%{translate:0 -.14em}}
 .tt-text[data-mods~="sway"]{animation:gt-mod-sway 6s ease-in-out infinite}
 .tt-text[data-mods~="spin"]{animation:gt-mod-spin 30s linear infinite}
 .tt-text[data-mods~="shake"]{animation:gt-mod-shake .45s linear infinite}
@@ -84,11 +125,20 @@
 .tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n+2){animation-duration:5s;animation-direction:reverse}
 .tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n){animation-duration:6.5s}
 .tt-text[data-mods~="drift"]{background-image:linear-gradient(120deg, color-mix(in oklab, var(--accent) 14%, transparent), transparent 35%, color-mix(in oklab, var(--fg-0) 8%, transparent) 60%, transparent 80%, color-mix(in oklab, var(--accent) 12%, transparent));background-size:300% 300%;animation:gt-mod-drift 24s ease-in-out infinite;border-radius:var(--radius-sm)}
+/* Release 111: breathing text scales the text box (scale, which keeps
+   the other turns), and wavy letters lift each letter not typed yet,
+   each a little after the one before it. */
+.tt-text[data-mods~="breathe"]{animation:gt-mod-breathe 8s ease-in-out infinite}
+.tt-text[data-mods~="wave"] .tt-char:not(.tt-char--space){display:inline-block}
+.tt-text[data-mods~="wave"] .tt-char:not(.tt-char--space):not(.tt-char--correct):not(.tt-char--incorrect){animation:gt-mod-wave 2.4s ease-in-out infinite}
+.tt-text[data-mods~="wave"] .tt-char:nth-child(4n+2){animation-delay:-.6s}
+.tt-text[data-mods~="wave"] .tt-char:nth-child(4n+3){animation-delay:-1.2s}
+.tt-text[data-mods~="wave"] .tt-char:nth-child(4n){animation-delay:-1.8s}
 .tt-text.tt-text--measuring,
-.tt-text.tt-text--measuring .tt-char{rotate:none !important;translate:none !important;animation:none !important}
+.tt-text.tt-text--measuring .tt-char{rotate:none !important;translate:none !important;scale:none !important;animation:none !important}
 @media (prefers-reduced-motion:reduce){
-  .tt-text[data-mods~="sway"], .tt-text[data-mods~="spin"], .tt-text[data-mods~="shake"], .tt-text[data-mods~="drift"],
-  .tt-text[data-mods~="spinLetters"] .tt-char{animation:none !important;rotate:none;translate:none}
+  .tt-text[data-mods~="sway"], .tt-text[data-mods~="spin"], .tt-text[data-mods~="shake"], .tt-text[data-mods~="drift"], .tt-text[data-mods~="breathe"],
+  .tt-text[data-mods~="spinLetters"] .tt-char, .tt-text[data-mods~="wave"] .tt-char{animation:none !important;rotate:none;translate:none;scale:none}
 }
 
 /* The note under the text that names the modifiers. */

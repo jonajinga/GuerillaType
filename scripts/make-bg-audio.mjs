@@ -36,9 +36,13 @@
      - notes/background-music-candidates.md, every candidate with its
        length, source, license and why it fits, for the owner to choose.
 
-   Usage: node scripts/make-bg-audio.mjs [--src=DIR] [--out=DIR] [--only-docs]
+   Usage: node scripts/make-bg-audio.mjs [--src=DIR] [--out=DIR] [--only-docs] [--only=ID,ID]
           --only-docs writes the three files above from the files already
-          in --out, without downloading or encoding. */
+          in --out, without downloading or encoding.
+          --only encodes just the rows named, and then writes the three
+          files from what is in --out: a new track can be added without
+          encoding the others again, whose files then stay byte for byte
+          as they are (every row on the site must already be in --out). */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, copyFileSync, statSync, rmSync } from "node:fs";
 import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,6 +53,7 @@ const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=
 const SRC = resolve(arg("src", join(ROOT, ".cache", "bg-audio-src")));
 const OUT = resolve(arg("out", join(ROOT, ".cache", "bg-audio-out")));
 const ONLY_DOCS = process.argv.includes("--only-docs");
+const ONLY = new Set(String(arg("only", "")).split(",").filter(Boolean));
 const SITE_DIR = join(ROOT, "src", "assets", "audio");
 const UA = "GuerillaType/1.0 (+https://guerillatype.com/contact/)";
 const TARGET_LUFS = -20;
@@ -318,6 +323,7 @@ export function writeDocs() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (!ONLY_DOCS) {
     for (const row of rows) {
+      if (ONLY.size && !ONLY.has(row.id)) continue;
       try { await encode(row); } catch (e) { console.error(`  ${row.id}: ${e.message}`); if (row.site) process.exitCode = 1; }
     }
   }

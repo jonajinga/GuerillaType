@@ -138,6 +138,25 @@ export const ALL_MODIFIERS = [
     hint: "An underscore stands between the words, and you type it in place of a space." },
   { id: "noRestart", kind: "run", name: "No restart", label: "no restart",
     hint: "Restart does nothing until the run ends. Esc and End test still end it, so you can always stop." },
+  /* Added for release 111 (notes/modifiers.md, "Added for release 111"):
+     five that change only how the words are drawn and two that move
+     them. Each is CSS on data-mods, like the view above: the words to
+     type, the engine and a screen reader's words line are untouched, so
+     the real word is what counts as right. */
+  { id: "reversed", kind: "view", name: "Letters in reverse", label: "letters in reverse",
+    hint: "Each word is drawn with its letters in reverse order, and you type it the right way round." },
+  { id: "shuffled", kind: "view", name: "Shuffled letters", label: "shuffled letters",
+    hint: "The letters after the first in each word are drawn out of order, and you type the word as it is spelled." },
+  { id: "missing", kind: "view", name: "Missing letters", label: "missing letters",
+    hint: "One letter in most words is a blank until you type it, so you work out the word." },
+  { id: "everyOther", kind: "view", name: "Every other word hidden", label: "every other word hidden",
+    hint: "Every second word stays hidden until you reach it." },
+  { id: "blurAhead", kind: "view", name: "Blurred words ahead", label: "blurred words ahead",
+    hint: "The words after the one you are on are blurred until you reach them." },
+  { id: "breathe", kind: "motion", name: "Breathing text", label: "breathing text",
+    hint: "The text grows and shrinks a little, slowly, like a breath." },
+  { id: "wave", kind: "motion", name: "Wavy letters", label: "wavy letters",
+    hint: "The letters you have not typed yet rise and fall in a slow wave." },
 ];
 /* The thirty added on 9 November 2026 wait for their own release (TODO.md,
    section 00, release 16; src/_data/held.js says the same for the pages).
@@ -210,6 +229,18 @@ export const CLASHES = [
   ["mirrorKeys", "layouts"],
   /* Turning text and swaying text both turn the text box. */
   ["sway", "spin"], ["sway", "shake"], ["spin", "shake"],
+  /* Release 111. Both put a word's letters in a new order. */
+  ["reversed", "shuffled"],
+  /* Each hides or blurs words that these already hide. */
+  ...pairsOf(["everyOther", "blurAhead"], ["oneWord", "listenOnly"]),
+  ["blurAhead", "hideAhead"],
+  /* Listen only shows a letter only once typed: nothing to reorder or leave blank. */
+  ...pairsOf(["reversed", "shuffled", "missing"], ["listenOnly"]),
+  /* Both move each letter that is not typed yet. */
+  ["wave", "spinLetters"],
+  /* Breathing text moves the text box with an animation of its own, as
+     these do: one at a time. */
+  ...pairsOf(["breathe"], ["sway", "spin", "shake", "drift"]),
 ];
 export function clashesWith(id) {
   const out = [];

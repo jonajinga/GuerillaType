@@ -110,6 +110,61 @@
       "id": "m-nocturne-55-1", "kind": "music", "site": false, "name": "Nocturne in F minor, Op. 55 No. 1", "artist": "Musopen", "composer": "Frédéric Chopin", "style": "piano", "file": "nocturne-55-1", "version": 1,
       "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Chopin_-_Nocturne-op-55-no-1.ogg", "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne-op-55-no-1.ogg", "title": "Nocturne in F minor, Op. 55 no. 1", "by": "Musopen (the performer is not named)", "host": "Wikimedia Commons (from Musopen)", "license": "CC0", "stated": "CC0 on the file's page; \"This work comes from the non profit U.S. organization Musopen\"", "checked": "2026-11-08" },
       "why": "Calm at first, livelier in its middle; a spare."
+    },
+    {
+      "id": "m-into-the-mist", "kind": "music", "site": true, "name": "Into the Mist", "artist": "HoliznaCC0", "style": "lo-fi", "file": "into-the-mist", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/cI5iv9Xga0OOvGsS7mGZn9BlTshZdzAqLW7bmArA.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/into-the-mist-lofi-calm-relaxed/", "title": "Into The Mist ( Lofi , Calm , Relaxed )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and relaxed by its maker; a soft, hazy beat."
+    },
+    {
+      "id": "m-down-time", "kind": "music", "site": true, "name": "Down Time", "artist": "HoliznaCC0", "style": "lo-fi", "file": "down-time", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/HXpGyFBObrT0P6D50O8gDWbuEmcOeFRZfcqKsc6C.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/down-time-lofi-peaceful-mp3/", "title": "Down Time ( LoFi , Peaceful ).mp3", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged peaceful; slow and even."
+    },
+    {
+      "id": "m-yet-again", "kind": "music", "site": true, "name": "Yet Again", "artist": "HoliznaCC0", "style": "lo-fi", "file": "yet-again", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/rila38RsMi1HTH23WeP4RunH9OdUqllcSjmbLuBZ.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/yet-again-lofi-peaceful/", "title": "Yet Again ( LoFi , Peaceful )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged peaceful; a gentle loop of keys over a light beat."
+    },
+    {
+      "id": "m-still-life", "kind": "music", "site": true, "name": "Still Life", "artist": "HoliznaCC0", "style": "lo-fi", "file": "still-life", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/X2xAunfMENT4KSm1XpnQC2qUUC4hcMVbDXBMw9GI.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/still-life-lofi-chill-nostalgic/", "title": "Still Life ( Lofi , Chill , Nostalgic )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged chill and nostalgic; warm and unhurried."
+    },
+    {
+      "id": "m-infinite-echoes", "kind": "music", "site": true, "name": "Infinite Echoes", "artist": "HoliznaCC0", "style": "lo-fi", "file": "infinite-echoes", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/fNTwTe4hAptJKPxgouogjFHY3KUWqInieyDckOSk.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/infinite-echoes-lofi-dreamy-soft/", "title": "Infinite Echoes ( Lofi , Dreamy , Soft )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged dreamy and soft; quiet throughout."
+    },
+    {
+      "id": "m-reminders", "kind": "music", "site": true, "name": "Reminders", "artist": "HoliznaCC0", "style": "lo-fi", "file": "reminders", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/r7Y9jjWggY2LIKonpPhkYrAQNJgm2daRHr5Kcc0I.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/reminders-lofi-calm-nostalgic/", "title": "Reminders ( Lofi , Calm , Nostalgic )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and nostalgic; a steady pulse to type to."
+    },
+    {
+      "id": "m-waiting-around", "kind": "music", "site": false, "name": "Waiting Around", "artist": "HoliznaCC0", "style": "lo-fi", "file": "waiting-around", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/aVNvUkfJVw1NI9zHSC3I8d760YbwCt31a3Wi6Ydl.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/waiting-around-lofi-calm/", "title": "Waiting Around ( LoFi , Calm )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm; relaxed and plain."
+    },
+    {
+      "id": "m-ease-into-night", "kind": "music", "site": true, "name": "Ease into Night", "artist": "HoliznaCC0", "style": "lo-fi", "file": "ease-into-night", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/XobMN43VCXdGmXCTuVc964P0O4gzMe0p2RoPTLKC.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/", "title": "Ease into Night ( Lofi , Relax , Chill )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged relax and chill; low and soft."
+    },
+    {
+      "id": "m-saturation", "kind": "music", "site": false, "name": "Saturation", "artist": "HoliznaCC0", "style": "lo-fi", "file": "saturation", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/AzjU0CJxOfUq7297vkoAR1oh6oz2JHI3aOlzjVOV.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/saturation-lofi-calm-relaxed/", "title": "Saturation ( Lofi , Calm , Relaxed )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and relaxed; a slow groove."
+    },
+    {
+      "id": "m-wetlands", "kind": "music", "site": false, "name": "Wetlands", "artist": "HoliznaCC0", "style": "lo-fi", "file": "wetlands", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4ZpahEeu0NHfAIjJXrlAvVUg8C4y71ycbjonRGke.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/wetlands-lofi-calm-relaxed/", "title": "Wetlands ( Lofi , Calm , Relaxed )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and relaxed; mellow chords."
+    },
+    {
+      "id": "m-gymnopedie-1", "kind": "music", "site": false, "name": "Gymnopédie No. 1", "artist": "Robin Alciatore", "composer": "Erik Satie", "style": "piano", "file": "gymnopedie-1", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg", "page": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg", "title": "Gymnopédies - la 1ére. lent et douloureux", "by": "Robin Alciatore (Musopen)", "host": "Wikimedia Commons (from Musopen)", "license": "Public domain", "stated": "{{PD-author|Robin Alciatore}}; \"Public domain music from musopen.com\"", "checked": "2026-11-21" },
+      "why": "Slow and spare solo piano, marked lent; nothing in it rises."
     }
   ]
 }
