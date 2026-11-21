@@ -96,7 +96,7 @@ const CONTENT_MODEL = {
   layout: "content",
   content: { kind: "quote", text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
 };
-const GRID_MODEL = { layout: "result", variant: "grid", wpm: 62, wpmLabel: "62", band: "95" };
+const GRID_MODEL = { layout: "result", variant: "grid", wpm: 62, wpmLabel: "62" };
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 

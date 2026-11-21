@@ -5759,7 +5759,7 @@ function renderResults(r) {
     const more = document.getElementById("tt-card-more");
     shareThisTest(pinTarget(), more).then((ok) => { if (!ok && more && more.isConnected) more.focus({ preventScroll: true }); });
   });
-  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs }).then(() => {
+  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs, setup: testLine }).then(() => {
     /* A run that may be kept for a short link is a run of a public text,
        the one kind a friend can be sent (lib/og/short-run.js). */
     const send = document.getElementById("tt-send-friend");
@@ -5862,6 +5862,7 @@ function renderResults(r) {
       setRunCard({
         stats, unit: unitNow, speed: spv(r.wpm), raw: spv(r.raw),
         series: detail && detail.series && Array.isArray(detail.series.wpm) ? detail.series.wpm.map((v) => toUnit(v, unitNow)) : [],
+        rawSeries: detail && detail.series && Array.isArray(detail.series.raw) ? detail.series.raw.map((v) => toUnit(v, unitNow)) : [],
         text: words ? targetStr : "",
       });
     }

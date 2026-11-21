@@ -220,7 +220,7 @@ export function createSpeaker(o = {}) {
   const lang = primary(o.lang) || "en";
   const layout = o.layout || "qwerty";
   const rate = Number(o.rate) || 1, volume = o.volume == null ? 1 : Number(o.volume);
-  let voice = null, english = null, ready = false, dead = false, pending = null, last = null, stopped = false;
+  let voice = null, english = null, ready = false, dead = false, pending = null, last = null, stopped = false, woke = false;
   const cache = { text: null, spans: [] };
 
   loadVoices().then((all) => {
@@ -267,13 +267,30 @@ export function createSpeaker(o = {}) {
   const speak = (parts) => {
     if (dead) return;
     stopped = false;
+    /* The first word was lost (the owner's report of 21 November
+       2026): speaking in the same moment as a cancel drops the start of
+       the next line in Chrome and Safari, and Safari clips the first
+       word while its engine wakes. So a cancel happens only when
+       something is speaking, the line waits a moment after it, and the
+       very first line is preceded by a silent one that wakes the engine. */
     const run = () => {
       if (dead || stopped) return;
-      try { s.cancel(); } catch {}
-      for (const [text, kind] of parts) {
-        if (!text) continue;
-        s.speak(utter(text, kind === "en" && english ? english : voice));
-      }
+      let busy = false;
+      try { busy = !!(s.speaking || s.pending); if (busy) s.cancel(); } catch {}
+      const go = () => {
+        if (dead || stopped) return;
+        if (!woke) {
+          woke = true;
+          const w = utter(" ", voice);
+          w.volume = 0;
+          try { s.speak(w); } catch {}
+        }
+        for (const [text, kind] of parts) {
+          if (!text) continue;
+          s.speak(utter(text, kind === "en" && english ? english : voice));
+        }
+      };
+      if (busy) setTimeout(go, 80); else go();
     };
     if (!ready) { pending = () => whenActive(run); return; }
     whenActive(run);

@@ -540,7 +540,7 @@ try {
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, day: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, lang: document.getElementById("lb-lang").value, test: document.getElementById("lb-test").value }));
   chk(pl.h === "Daily 50 words, Polish" && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(pl.day) && pl.lang === "pl" && pl.test === "daily", "the Polish daily board, its day in words between the arrows, with Daily and Polish chosen in Filters", JSON.stringify(pl));
-  chk(/^Resets in (\d+ h \d{2} min \d{2}|\d{1,2} min \d{2}|\d{1,2}) s$/.test(pl.reset), "it says how long is left until it resets, to the second (release 93)", pl.reset);
+  chk(/^Resets in (\d{1,2}:)?\d{1,2}:\d{2}$/.test(pl.reset), "it says how long is left until it resets, to the second, as a clock (release 104)", pl.reset);
   /* The day before, and back: the daily board keeps its days. */
   await pa.click("#lb-prev");
   await pa.waitForFunction(() => /period=\d{4}-\d{2}-\d{2}/.test(location.search) && !document.getElementById("lb-next").disabled && !document.getElementById("lb-empty").hidden, null, { timeout: 10000 }).catch(() => {});
@@ -550,7 +550,7 @@ try {
   await pa.goto(`${B}/leaderboards/?board=year`, { waitUntil: "load" });
   await pa.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
   const yr = await pa.evaluate(() => { const a = document.getElementById("lb-play"); return { h: document.getElementById("lb-heading").textContent, period: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, play: a && !a.hidden ? `${a.textContent.trim()} ${a.getAttribute("href")}` : "" }; });
-  chk(yr.h === "Text of the year" && yr.period === String(new Date().getUTCFullYear()) && /^Resets in \d+ days? \d+ h \d{2} min \d{2} s$/.test(yr.reset), "the text of the year's board, with the time left to its reset, to the second", JSON.stringify(yr));
+  chk(yr.h === "Text of the year" && yr.period === String(new Date().getUTCFullYear()) && /^Resets in \d+d \d{2}:\d{2}:\d{2}$/.test(yr.reset), "the text of the year's board, with the time left to its reset, to the second", JSON.stringify(yr));
   chk(yr.play === "Play /practice/?ranked=year", "signed in, its Play starts the text of the year's run", yr.play);
   /* Q, signed in: Play starts the board shown, its test and language,
      always on my own layout setting (QWERTY here). */

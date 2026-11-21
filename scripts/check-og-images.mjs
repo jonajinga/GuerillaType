@@ -94,21 +94,21 @@ for (const [dir, mod] of [["lesson", "lessons"], ["challenge", "challenges"], ["
 // ── B. the Free-plan result grid ────────────────────────────────────
 console.log("\nB. result grid");
 
-const { BAND_IDS } = await import("../lib/og/labels.js");
+/* Release 101: one card a speed, no accuracy band. */
 const result = pngs(join(OG, "result"));
-const expected = BAND_IDS.length * 202;   // wpm 0..200 plus "200p"
-chk(result.length === expected, "a card for every wpm x accuracy band", `${result.length} vs ${expected}`);
-for (const name of ["62-95.png", "0-u80.png", "200-100.png", "200p-100.png", "120-90.png"]) {
+const expected = 202;   // wpm 0..200 plus "200p"
+chk(result.length === expected, "a card for every speed, and no band (release 101)", `${result.length} vs ${expected}`);
+for (const name of ["62.png", "0.png", "200.png", "200p.png", "120.png"]) {
   chk(result.includes(name), `result/${name} exists`);
 }
-chk(!result.includes("201-95.png"), "the grid stops at 200 (201+ folds into 200p)");
+chk(!result.includes("201.png") && !result.some((f) => /-/.test(f)), "the grid stops at 200 (201+ folds into 200p), and no file names a band");
 
 // ── C. the files are real cards ─────────────────────────────────────
 console.log("\nC. the files themselves");
 
 const SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const SAMPLE = [
-  join(OG, "result", "62-95.png"),
+  join(OG, "result", "62.png"),
   join(OG, "quotes.png"),
   join(OG, "poem", json(join(ROOT, "src/data/poetry.json"))[0].id + ".png"),
   join(OG, "book", books[0].replace(/\.json$/, ".png")),

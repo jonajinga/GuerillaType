@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Releases 100 to 104, and the dictation fix (2026-11-21)
+
+From the owner's iPhone screenshots of 21 November 2026 (plans in the session's plan, releases 100 to 104).
+- 100: with a picture, the shared link rides in the share's text (`withLink` in `share/share.js`), since an app that takes a file drops a separate url; the text names the run's setup from the results card (`setup` into `shareText`), never the bare word "test". Gates: `share-flow` B, `short-links` J.
+- 101: the build's preview cards are one a speed, 202 in all, `/og/result/<wpm>.png`, drawn by the run card's layout (`card.js` grid variant through `runCard`, an invitation in place of the numbers), no accuracy band; paths in `r-meta.js`, `share.js`, `dynamic-card.js`; alt text names only the speed. Gates: `og-images`, `og-render`, `share-page`, `share-sheet`, `stats-share`, `share-local-png`.
+- 102: `chartBlock` in `lib/og/run-card.js`: a speed axis with three ticks in the unit, a seconds axis, raw speed dashed (`rawSeries`, from the run detail), a key; every label the card's own text, since resvg draws no text inside an embedded SVG.
+- 103: the renderer's follow measures `visualViewport` (height and offsetTop), and follows again when it resizes, so the phone's own keyboard and its bar never hide the line. Gate: `caret-follow`, a 400 px visual viewport in a 700 px window.
+- 104: `clockText` ("4:12:09", "1d 08:07:09"); the hub's two resets are tiles (`.lb-reset`), the Daily first; Your boards and each board's page say "Resets in 4:12:09". Gates: `leaderboards-hub` R and F, `leaderboards`.
+- Dictation's first word: `createSpeaker` (`a11y/speech.js`) cancels only when something is speaking, waits 80 ms after a cancel, and wakes the engine with one silent line before the first. Gate: `check-dictation`.
+
 ## Release 99: On this day (2026-11-21)
 
 - Board post 6 (plans/sharing-friends-duels.md, release 99). `src/_data/onThisDay.js` reads each speech's full date (309; 298 have a pick to type, `speechPick` now exported from `dailyPicks.js`) into `/data/on-this-day.json`; `today.js` `onThisDayPick` uses the reader's own date, one each year in turn when several share it, else the nearest within three days. Coverage in `notes/on-this-day.md`: 145 days exactly, 333 within three days.

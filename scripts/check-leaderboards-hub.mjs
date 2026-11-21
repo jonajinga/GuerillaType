@@ -97,16 +97,20 @@ console.log("\n## R. When the boards reset (release 93)");
   chk(C.leftText(4 * 3600e3 + 12 * 60e3 + 9e3) === "4 h 12 min 09 s" && C.leftText(3 * 864e5 + 4 * 3600e3 + 5 * 60e3 + 9e3) === "3 days 4 h 05 min 09 s"
     && C.leftText(864e5) === "1 day 0 h 00 min 00 s" && C.leftText(12 * 60e3 + 9e3) === "12 min 09 s" && C.leftText(9e3) === "9 s" && C.leftText(8.2e3) === "9 s" && C.leftText(0) === "",
     "the time left, to the second, in plain units", [C.leftText(4 * 3600e3 + 12 * 60e3 + 9e3), C.leftText(9e3)].join(" | "));
-  chk(C.resetSecondsText(65e3) === "Resets in 1 min 05 s" && C.resetSecondsText(-1) === "", "a board's line: \"Resets in 1 min 05 s\"");
+  chk(C.clockText(4 * 3600e3 + 12 * 60e3 + 9e3) === "4:12:09" && C.clockText(864e5 + 8 * 3600e3 + 7 * 60e3 + 9e3) === "1d 08:07:09" && C.clockText(65e3) === "1:05" && C.clockText(0) === "",
+    "the compact clock (release 104): 4:12:09, 1d 08:07:09, 1:05");
+  chk(C.resetSecondsText(65e3) === "Resets in 1:05" && C.resetSecondsText(-1) === "", "a board's line: \"Resets in 1:05\"");
   const mon = Date.parse("2026-11-23T00:00:00Z");
   chk(C.nextReset("week", Date.parse("2026-11-21T10:00:00Z")) === mon && C.nextReset("day", Date.parse("2026-11-21T10:00:00Z")) === Date.parse("2026-11-22T00:00:00Z"),
     "the weekly boards reset on Monday at 00:00 UTC, the Daily each day at 00:00 UTC");
   chk(/^at \d{1,2}:\d{2} [AP]M your time$/.test(C.whenText(mon, mon - 3600e3)) && /^on [A-Z][a-z]+day at \d{1,2}:\d{2} [AP]M your time$/.test(C.whenText(mon, mon - 2 * 864e5))
     && /^on [A-Z][a-z]+ \d{1,2} at /.test(C.whenText(mon, mon - 30 * 864e5)), "the reset in the reader's own time: the hour, the weekday within a week, else the date");
   const lines = C.hubLines(Date.parse("2026-11-21T10:00:00Z"));
-  chk(lines.length === 2 && /^This week's boards reset in 1 day 14 h 00 min 00 s, on [A-Z][a-z]+day at .+ your time\.$/.test(lines[0].live) && /^The Daily resets in 14 h 00 min 00 s, at .+ your time\.$/.test(lines[1].live)
-    && /^This week's boards reset on [A-Z][a-z]+day at .+ your time\.$/.test(lines[0].said) && /^The Daily resets at .+ your time\.$/.test(lines[1].said),
-    "two lines on the hub, the weekly boards and the Daily, each with a still sentence for screen readers", JSON.stringify(lines));
+  const [dl, wk] = lines;
+  chk(lines.length === 2 && dl.id === "day" && wk.id === "week" && dl.clock === "14:00:00" && wk.clock === "1d 14:00:00"
+    && /^At .+ your time$/.test(dl.when) && /^On [A-Z][a-z]+day at .+ your time$/.test(wk.when)
+    && /^The Daily resets at .+ your time\.$/.test(dl.said) && /^This week's boards reset on [A-Z][a-z]+day at .+ your time\.$/.test(wk.said),
+    "two tiles on the hub, the Daily then the weekly boards: a clock, when, and a still sentence for screen readers (release 104)", JSON.stringify(lines));
 }
 
 console.log("\n## B. The account service");
@@ -409,8 +413,8 @@ if (B && built && API) {
     const a = await read();
     await p.waitForTimeout(1300);
     const b = await read();
-    chk(a.length === 2 && a[0].id === "week" && a[1].id === "day" && /^This week's boards reset in .+ \d{2} s, on [A-Z][a-z]+day at .+ your time\.$/.test(a[0].live)
-      && /^The Daily resets in .+ s, at .+ your time\.$/.test(a[1].live), "the leaderboards page says when the weekly boards and the Daily reset, to the second", JSON.stringify(a));
+    chk(a.length === 2 && a[0].id === "day" && a[1].id === "week" && /^\d{1,2}:\d{2}:\d{2}$|^\d{1,2}:\d{2}$/.test(a[0].live)
+      && /^(\d+d )?\d{1,2}:\d{2}:\d{2}$/.test(a[1].live), "the leaderboards page shows when the Daily and the weekly boards reset, as clocks to the second (release 104)", JSON.stringify(a));
     chk(a.every((r, i) => r.live !== b[i].live) && a.every((r, i) => r.said === b[i].said), "the seconds tick, and the still sentences do not", JSON.stringify([a[1].live, b[1].live]));
     chk(a.every((r) => r.hidden === "true" && /your time\.$/.test(r.said)), "screen readers hear the still sentence, not the ticking");
     chk(a.every((r) => r.fs >= 12 && r.w), "12 px or more, and nothing cut short at 390 px", JSON.stringify(a.map((r) => [r.fs, r.w])));

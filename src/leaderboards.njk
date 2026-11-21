@@ -99,6 +99,18 @@ pageSlug: leaderboards
         both lines; their room is kept so nothing moves when it does.
         The ticking words are hidden from screen readers, which read the
         still sentence beside them. -#}
+    {#- Release 104: two tiles, a compact clock each, the reset's time in
+        the reader's own time under it. -#}
+    <div class="lb-hub__resets" id="lb-hub-resets">
+      {%- for r in [["day", "Daily resets in"], ["week", "Weekly boards reset in"]] %}
+      <div class="lb-reset" data-hub-reset="{{ r[0] }}">
+        <span class="lb-reset__label" aria-hidden="true">{{ r[1] }}</span>
+        <span class="lb-reset__clock" data-live aria-hidden="true"></span>
+        <span class="lb-reset__when" data-when aria-hidden="true"></span>
+        <span class="visually-hidden" data-said></span>
+      </div>
+      {%- endfor %}
+    </div>
     {#- Your boards (release 95): the leaderboards you starred with each
         board's Pin, first, with each one's reset and your place. Drawn
         by the script from the pins kept on this device. -#}
@@ -108,11 +120,7 @@ pageSlug: leaderboards
         <ul class="glist__rows" id="lb-hub-mine-rows" aria-labelledby="lb-hub-mine-h"></ul>
       </div>
     </div>
-    <div class="lb-hub__resets" id="lb-hub-resets">
-      {%- for r in ["week", "day"] %}
-      <p class="lb-hub__reset" data-hub-reset="{{ r }}"><span data-live aria-hidden="true"></span><span class="visually-hidden" data-said></span></p>
-      {%- endfor %}
-    </div>
+
     <div class="glist lb-hub__groups" id="lb-hub-groups">
       {%- for g in leaderboardHub %}
       <div class="glist__group lb-hub__group">

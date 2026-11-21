@@ -107,7 +107,7 @@ export { resolve_ as resolveSrcNode };
    scripts/gen-og-images.mjs hashes it to find a card already drawn
    (OG_CACHE), so both must build it the same way: here, once. */
 export async function modelFor(job) {
-  if (job.t === "grid") return { layout: "result", variant: "grid", wpm: job.wpm, wpmLabel: job.label, band: job.band };
+  if (job.t === "grid") return { layout: "result", variant: "grid", wpm: job.wpm, wpmLabel: job.label };
   const content = await resolve_(job.src);
   if (!content) throw new Error(`unresolved src ${job.src}`);
   return { layout: "content", content };

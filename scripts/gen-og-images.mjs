@@ -197,17 +197,15 @@ for (const [name, prefix, dir] of [["lessons", "ls", "lesson"], ["challenges", "
 }
 
 /* the Free-plan result grid */
+/* Release 101: one card a speed, no accuracy band, 202 in all. */
 let gridCount = 0;
-for (const band of BAND_IDS) {
-  for (let wpm = 0; wpm <= 200; wpm++) {
-    gridCount++;
-    const out = `og/result/${wpm}-${band}.png`;
-    if (want(out, 0)) jobs.push({ t: "grid", wpm, label: String(wpm), band, out });
-  }
+for (let wpm = 0; wpm <= 200; wpm++) {
   gridCount++;
-  const out = `og/result/200p-${band}.png`;
-  if (want(out, 0)) jobs.push({ t: "grid", wpm: 200, label: "200+", band, out });
+  const out = `og/result/${wpm}.png`;
+  if (want(out, 0)) jobs.push({ t: "grid", wpm, label: String(wpm), out });
 }
+gridCount++;
+if (want("og/result/200p.png", 0)) jobs.push({ t: "grid", wpm: 200, label: "200+", out: "og/result/200p.png" });
 counts.result = gridCount;
 
 /* the committed default card */

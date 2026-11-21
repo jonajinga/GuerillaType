@@ -424,10 +424,12 @@ for (const [size, w, h] of [["square", 1080, 1080], ["story", 1080, 1920], ["wid
   await pageB.waitForTimeout(600);
   const sh = await pageB.evaluate(() => window.__shares.slice());
   const f = ((sh[0] || {}).files || [])[0];
-  chk(sh.length === 1 && sh[0].url === runB.full && !!f && f.type === "image/png" && f.head[0] === 0x89 && f.w === w && f.h === h,
-    `B. Share opens the system menu once, with the whole link and the card at ${w} by ${h}`, JSON.stringify({ n: sh.length, f }));
+  /* Release 100: with a picture, the link rides in the words, since an
+     app that takes a file drops a separate link. */
+  chk(sh.length === 1 && !sh[0].url && (sh[0].text || "").endsWith(` ${runB.full}`) && !!f && f.type === "image/png" && f.head[0] === 0x89 && f.w === w && f.h === h,
+    `B. Share opens the system menu once, with the card at ${w} by ${h} and the whole link in its words`, JSON.stringify({ n: sh.length, text: (sh[0] && sh[0].text || "").slice(0, 60), f }));
   if (size === "square") {
-    chk(/^\d+ wpm/.test(sh[0] && sh[0].title || "") && !((sh[0] && sh[0].text) || "").includes(runB.target.slice(0, 12)), "B. its title and text are numbers, not the words typed", `${sh[0] && sh[0].title}`);
+    chk(/^\d+ wpm/.test(sh[0] && sh[0].title || "") && !((sh[0] && sh[0].text) || "").split(" http")[0].includes(runB.target.slice(0, 12)) && !/ · test · /.test((sh[0] && sh[0].text) || ""), "B. its title and words are numbers and the test's setup, not the words typed", `${sh[0] && sh[0].title}`);
   }
 }
 const clipB = await pageB.evaluate(() => navigator.clipboard.readText());

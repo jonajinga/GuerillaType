@@ -1096,7 +1096,7 @@ console.log("\nJ. Download PNG on a row typed from a text of your own");
       const info = pngInfo(got);
       chk(!!info && info.w === 1200 && info.h === 630,
         "J. it is a 1200x630 PNG", info ? `${info.w}x${info.h}, ${info.bytes} bytes` : "not a PNG");
-      const gridPath = `/og/result/${nums.wpm > 200 ? "200p" : nums.wpm}-${bandFor(nums.acc)}.png`;
+      const gridPath = `/og/result/${nums.wpm > 200 ? "200p" : nums.wpm}.png`;
       const grid = await readFile(join(ROOT, gridPath)).catch(() => null);
       chk(!!grid, `J. the grid card ${gridPath} is in the build (copy _site/og in, or build without OG_SKIP=1)`);
       chk(!!grid && !got.equals(grid), "J. and it is NOT the pre-rendered grid card",
@@ -1127,7 +1127,7 @@ console.log("\nJ. Download PNG on a row typed from a text of your own");
         page.waitForEvent("download", { timeout: 30000 }).catch(() => null),
         openMore(page).then(() => page.click("#share-sheet [data-share-download]")),
       ]);
-      const gridPath2 = `/og/result/${pnums.wpm > 200 ? "200p" : pnums.wpm}-${bandFor(pnums.acc)}.png`;
+      const gridPath2 = `/og/result/${pnums.wpm > 200 ? "200p" : pnums.wpm}.png`;
       const want = await readFile(join(ROOT, gridPath2)).catch(() => null);
       const got2 = dl2 ? await readFile(await dl2.path()) : null;
       chk(!!got2 && !!want && got2.equals(want),

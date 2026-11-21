@@ -268,7 +268,11 @@ export function shareText(ctx) {
   const acc = clampInt(result.accuracy, 0, 100);
   const own = isOwnText(state);
   const mode = modeFor(ctx);
-  const label = own ? "custom text"
+  /* The run's setup in the results card's own words, "10 words · English
+     1k", when the card handed them over (release 100); else the kind. */
+  const setup = typeof ctx.setup === "string" && ctx.setup.trim() ? ctx.setup.trim().replace(/\s*·\s*flagged$/, "") : "";
+  const label = setup ? setup
+    : own ? "custom text"
     : state.mode === "time" ? `${state.duration || 30}s test`
     : state.mode === "words" ? `${state.words || 25}-word test`
     : state.lessonId != null ? `lesson ${state.lessonId}`
@@ -280,7 +284,7 @@ export function shareText(ctx) {
     : rhymeKindOf(state.bookSlug) === "twister" ? "tongue twister"
     : state.bookSlug ? "book page"
     : mode ? MODES[mode].toLowerCase()
-    : "test";
+    : "typing test";
   return {
     title: `${wpm} wpm on GuerillaType`,
     text: `${wpm} wpm · ${acc}% accuracy · ${label} · GuerillaType`,

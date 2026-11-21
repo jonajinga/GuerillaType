@@ -32,7 +32,7 @@ import { RANKED_LANGS } from "../engine/ranked.js";
 import { ordinal, noRunsText, hubBoardFor } from "../lb/boards.js";
 import { timeText, xpText } from "../engine/time-skill.js";
 import { getActive } from "../profiles.js";
-import { hubLines, tick, leftText, nextReset } from "../lb/countdown.js";
+import { hubLines, tick, clockText, nextReset } from "../lb/countdown.js";
 import { starredBoards } from "../lb/stars.js";
 import { icon } from "../util/icons.js";
 import { boardName, isBoard } from "../lb/boards.js";
@@ -164,7 +164,7 @@ function fill(data) {
    hub has answered. A reset that passes loads the figures again. */
 let skew = 0;
 const resetRows = [...document.querySelectorAll("[data-hub-reset]")].map((p) => ({
-  id: p.dataset.hubReset, live: p.querySelector("[data-live]"), said: p.querySelector("[data-said]"), at: 0,
+  id: p.dataset.hubReset, live: p.querySelector("[data-live]"), when: p.querySelector("[data-when]"), said: p.querySelector("[data-said]"), at: 0,
 }));
 /* Your boards (release 95): each starred board, its reset to the second
    and, signed in, your place in its period, or that you have not run it
@@ -210,7 +210,7 @@ function paintMine() {
   const now = Date.now() + skew;
   for (const r of mine) {
     if (!r.win) { r.left.textContent = ""; continue; }
-    r.left.textContent = `Resets in ${leftText(nextReset(r.win, now) - now)}`;
+    r.left.textContent = `Resets in ${clockText(nextReset(r.win, now) - now)}`;
   }
 }
 
@@ -222,9 +222,9 @@ function paintResets() {
     const l = lines.get(r.id);
     if (!l) continue;
     if (r.at && l.at !== r.at) passed = true;
-    if (l.at !== r.at) r.said.textContent = l.said;
+    if (l.at !== r.at) { r.said.textContent = l.said; if (r.when) r.when.textContent = l.when; }
     r.at = l.at;
-    r.live.textContent = l.live;
+    r.live.textContent = l.clock;
   }
   if (passed) load();
 }

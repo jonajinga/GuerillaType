@@ -335,7 +335,7 @@ const resultNumbers = (page) => page.evaluate(() => {
   };
 });
 
-const gridPathFor = (wpm, acc) => `/og/result/${wpm > 200 ? "200p" : wpm}-${nodeBandFor(acc)}.png`;
+const gridPathFor = (wpm) => `/og/result/${wpm > 200 ? "200p" : wpm}.png`;
 
 // ================================================================ B
 console.log("\nB. a result on your own text draws its own card");

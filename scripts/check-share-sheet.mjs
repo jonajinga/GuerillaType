@@ -359,7 +359,7 @@ const shareData = await page.evaluate(() => {
   return { d: Object.assign({}, b.dataset), wpm, acc };
 });
 const band = nodeBandFor;   // lib/og/labels.js, the file the cards were named from
-const wantImg = `${B}/og/result/${shareData.wpm > 200 ? "200p" : shareData.wpm}-${band(shareData.acc)}.png`;
+const wantImg = `${B}/og/result/${shareData.wpm > 200 ? "200p" : shareData.wpm}.png`;
 chk(shareData.d.shareImage === wantImg,
   `G. image is the pre-rendered card for ${shareData.wpm} wpm / ${shareData.acc}% (band ${band(shareData.acc)})`,
   shareData.d.shareImage);

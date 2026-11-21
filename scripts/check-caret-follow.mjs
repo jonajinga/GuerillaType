@@ -72,6 +72,41 @@ for (const [name, url] of MODES) {
   await p.close();
 }
 
+/* Release 103: a phone's own keyboard. On an iPhone the window keeps its
+   height when the keyboard opens and only the visual viewport shrinks,
+   so the caret hid behind the keyboard and its bar. Here the visual
+   viewport says 400 px of a 700 px window are visible, and the caret
+   must stay inside those 400. */
+{
+  const VIS = 400;
+  const ctx = await b.newContext({ viewport: { width: 390, height: VH }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  await ctx.addInitScript((vis) => {
+    const listeners = [];
+    const vv = { height: vis, width: 390, offsetTop: 0, offsetLeft: 0, scale: 1, pageTop: 0,
+      addEventListener: (t, f) => { if (t === "resize") listeners.push(f); }, removeEventListener: () => {} };
+    Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });
+  }, VIS);
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?book=alice-in-wonderland&ch=0", { waitUntil: "domcontentloaded" });
+  const ok = await p.waitForSelector(".tt-char", { timeout: 25000 }).then(() => true).catch(() => false);
+  chk(ok, "phone keyboard: the book renders at 390 px");
+  if (ok) {
+    await p.click(".tt-stage").catch(() => {});
+    const keys = (await p.$$eval(".tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)))).slice(0, 900);
+    let out = 0, n = 0, hi = -1e9;
+    for (let i = 0; i < keys.length; i++) {
+      await p.keyboard.type(keys[i], { delay: 1 });
+      if (i % 30 !== 0 || i === 0) continue;
+      const y = await p.evaluate(() => { const c = document.querySelector(".tt-caret"); return c ? Math.round(c.getBoundingClientRect().bottom) : null; });
+      if (y === null) continue;
+      n++; hi = Math.max(hi, y);
+      if (y < 0 || y > VIS - 20) out++;
+    }
+    chk(n > 0 && out === 0, `phone keyboard: the caret stays in the ${VIS} px left visible, never behind the keyboard (release 103)`, `lowest ${hi}, ${out} of ${n} outside`);
+  }
+  await ctx.close();
+}
+
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

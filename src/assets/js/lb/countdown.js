@@ -32,8 +32,19 @@ export function leftText(ms) {
   return out.join(" ");
 }
 
-/* "Resets in 4 h 12 min 09 s": a board's line. */
-export const resetSecondsText = (ms) => (ms > 0 ? `Resets in ${leftText(ms)}` : "");
+/* The compact clock (release 104): "4:12:09", "12:09", "0:09", and with
+   days "1d 08:07:09". Digits of even width (tabular) keep it still. */
+export function clockText(ms) {
+  if (!(ms > 0)) return "";
+  const all = Math.ceil(ms / 1000);
+  const d = Math.floor(all / 86400), h = Math.floor((all % 86400) / 3600), m = Math.floor((all % 3600) / 60), s = all % 60;
+  if (d) return `${d}d ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+  if (h) return `${h}:${pad2(m)}:${pad2(s)}`;
+  return `${m}:${pad2(s)}`;
+}
+
+/* "Resets in 4:12:09": a board's line. */
+export const resetSecondsText = (ms) => (ms > 0 ? `Resets in ${clockText(ms)}` : "");
 
 /* When a reset falls, in the reader's own time: "at 7:00 PM your time"
    within a day, "on Monday at 7:00 PM your time" within a week, else
@@ -55,8 +66,8 @@ export const nextReset = (win, now = Date.now()) => periodEnd(periodOf(win, now)
 /* The leaderboards page's lines: the weekly boards, then the Daily.
    Each { id, live, said }: `live` ticks, `said` is the still sentence. */
 export const HUB_RESETS = Object.freeze([
-  Object.freeze({ id: "week", name: "This week's boards", one: false }),
-  Object.freeze({ id: "day", name: "The Daily", one: true }),
+  Object.freeze({ id: "day", name: "The Daily", one: true, tile: "Daily resets in" }),
+  Object.freeze({ id: "week", name: "This week's boards", one: false, tile: "Weekly boards reset in" }),
 ]);
 export function hubLines(now = Date.now()) {
   return HUB_RESETS.map((r) => {
@@ -66,6 +77,10 @@ export function hubLines(now = Date.now()) {
       id: r.id,
       at,
       live: `${r.name} ${verb} in ${leftText(at - now)}, ${whenText(at, now)}.`,
+      /* The tile (release 104): its label, the clock, and when. */
+      tile: r.tile,
+      clock: clockText(at - now),
+      when: whenText(at, now).replace(/^at /, "At ").replace(/^on /, "On "),
       said: `${r.name} ${verb} ${whenText(at, now)}.`,
     };
   });

@@ -65,8 +65,10 @@ if (B) {
       const voice = { name: "Gate Voice", lang: "en-US", localService: true, default: true, voiceURI: "gate" };
       Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
         getVoices: () => (m === "none" ? [] : [voice]),
-        speak: (u) => window.__said.push(u.text),
-        cancel() {}, addEventListener() {}, removeEventListener() {},
+        /* A silent line (volume 0) wakes the engine before the first
+           (release 105): kept apart, so __said holds what is heard. */
+        speak: (u) => { if (u.volume === 0) { (window.__woke = window.__woke || []).push(window.__said.length); return; } window.__said.push(u.text); },
+        cancel() { window.__cancels = (window.__cancels || 0) + 1; }, addEventListener() {}, removeEventListener() {},
       } });
     }, mode);
     const p = await ctx.newPage();
@@ -129,6 +131,11 @@ if (B) {
   await p.waitForFunction(() => window.__said.length === 1, null, { timeout: 5000 });
   const atStart = await p.evaluate(() => ({ said: window.__said.slice(), cursor: window.__tt.cursor, status: document.getElementById("tt-dictation-status").textContent }));
   chk(atStart.said[0] === partText(0) && atStart.cursor === 0, "the first sentence is said before a key is typed", JSON.stringify(atStart));
+  /* The owner's report of 21 November 2026: the first word was not
+     heard. The engine is woken by a silent line before the first, and
+     nothing is cancelled when nothing is speaking. */
+  const wake = await p.evaluate(() => ({ woke: window.__woke || [], cancels: window.__cancels || 0 }));
+  chk(wake.woke.length >= 1 && wake.cancels === 0, "the first line is not clipped: a silent line wakes the voice first, and nothing is cancelled when nothing is speaking", JSON.stringify(wake));
   chk(atStart.status === "Type the sentence you hear.", "the line says what to do", atStart.status);
 
   /* A place is a letter (not punctuation, which is passed over). */

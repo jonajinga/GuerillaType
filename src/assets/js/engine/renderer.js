@@ -298,9 +298,15 @@ export class Renderer {
   _followCaretInPage(contY, lineH) {
     if (!this.autoScroll) return;
     if (this._contDocTop == null) return;
-    /* The typing keyboard covers the bottom of the screen
-       (engine/virtual-keyboard.js says how much). */
-    const vh = (window.innerHeight || 0) - (window.__ttBottomInset || 0);
+    /* What the person can see (release 103): on a phone the system
+       keyboard and its bar cover the bottom of the window without making
+       the window smaller, and only the visual viewport shrinks, so it is
+       measured, not the window; on an iPhone it may also start below the
+       window's top. The site's own typing keyboard covers more (engine/
+       virtual-keyboard.js says how much). */
+    const vv = window.visualViewport;
+    const vTop = vv ? Math.max(0, vv.offsetTop || 0) : 0;
+    const vh = (vv && vv.height > 0 ? Math.min(vv.height, window.innerHeight || vv.height) : (window.innerHeight || 0)) - (window.__ttBottomInset || 0);
     if (vh <= 0) return;
 
     const line = lineH || 28;
@@ -312,7 +318,7 @@ export class Renderer {
       this._wantScrollY = window.scrollY || window.pageYOffset || 0;
     }
     const want = this._wantScrollY;
-    const top = this._contDocTop + contY - want;
+    const top = this._contDocTop + contY - want - vTop;
 
     /* Headroom above so you can see the line you just finished, and a
        deeper margin below so the NEXT line is already on screen rather
@@ -914,7 +920,17 @@ export class Renderer {
       }
       /* Before the style writes below, so reading scrollY cannot be
          forced to flush them. */
+      this._lastFollow = [contY, h];
       this._followCaretInPage(contY, h);
+      /* When the phone's keyboard opens or closes, the visible part of
+         the page changes with no key pressed: follow again then
+         (release 103). Bound once. */
+      if (!this._vvBound && window.visualViewport) {
+        this._vvBound = true;
+        window.visualViewport.addEventListener("resize", () => {
+          if (this._lastFollow && this._contDocTop != null) this._followCaretInPage(this._lastFollow[0], this._lastFollow[1]);
+        });
+      }
       this.caret.style.left = contX + "px";
       this.caret.style.top = contY + "px";
       return;

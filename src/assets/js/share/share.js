@@ -87,7 +87,8 @@ export function bandFor(acc) {
 export function resultImagePath(wpm, acc) {
   const w = Math.max(0, Math.round(Number(wpm) || 0));
   const seg = w > 200 ? "200p" : String(w);
-  return `/og/result/${seg}-${bandFor(acc)}.png`;
+  /* One card a speed since release 101: no accuracy band. */
+  return `/og/result/${seg}.png`;
 }
 
 /* ── icons ─────────────────────────────────────────────────────────
@@ -248,6 +249,8 @@ export function setRunCard(src) {
     ? {
       stats: String(src.stats),
       series: (Array.isArray(src.series) ? src.series : []).slice(0, 1200).map(Number).filter(Number.isFinite),
+      /* Raw speed, second by second (release 102): the chart's dashed line. */
+      rawSeries: (Array.isArray(src.rawSeries) ? src.rawSeries : []).slice(0, 1200).map(Number).filter(Number.isFinite),
       unit: /^[a-z]{2,6}$/i.test(String(src.unit || "")) ? String(src.unit) : "wpm",
       /* The speed and raw speed in that unit, as the results card shows
          them; the card falls back to the link's wpm without them. */
@@ -275,7 +278,7 @@ function runCardFor(c, size) {
   if (!r) return null;
   return {
     stats: renameQuery(r.stats, c.handle, c.named),
-    series: r.series, unit: r.unit, text: r.text, speed: r.speed, raw: r.raw,
+    series: r.series, rawSeries: r.rawSeries, unit: r.unit, text: r.text, speed: r.speed, raw: r.raw,
     handle: c.named ? c.handle : "",
     pic: c.named ? linkPicture(c) : "",
     url: (c.short && c.short.url) || c.shortUrl || "",
@@ -283,7 +286,7 @@ function runCardFor(c, size) {
     theme: themeNow(),
   };
 }
-const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic, r.url, r.text, r.unit, r.speed, r.raw, r.series.join(",")].join("\n") : "");
+const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic, r.url, r.text, r.unit, r.speed, r.raw, r.series.join(","), r.rawSeries.join(",")].join("\n") : "");
 
 /* The card's picture in the sheet, at the size chosen, with words for a
    screen reader. Drawn when the sheet opens and again when the size or
@@ -878,6 +881,17 @@ function prepareFile(c) {
 const PHONE_FILE_WAIT_MS = 400;
 const later = (ms) => new Promise((res) => setTimeout(() => res(null), ms));
 
+/* A picture and a link together (release 100): an app that takes a
+   file, as Messages and Instagram do, drops the separate link, so with a
+   picture the link goes in the words and nowhere else. */
+function withLink(payload) {
+  if (payload.files && payload.files.length && payload.url) {
+    payload.text = `${payload.text ? `${payload.text} ` : ""}${payload.url}`;
+    delete payload.url;
+  }
+  return payload;
+}
+
 async function onNativeShare() {
   if (!navigator.share || !ctx) return;
   const payload = { title: ctx.title, text: ctx.text, url: ctx.fullUrl };
@@ -897,7 +911,7 @@ async function onNativeShare() {
   } catch {}
   if (urlReady) payload.url = await urlReady;
   try {
-    await navigator.share(payload);
+    await navigator.share(withLink(payload));
     if (ctx.kind === "result") setStatus("Shared.");
     emit("shareTarget", props({ target: "native", variant: "full" }));
   } catch (err) {
@@ -930,7 +944,7 @@ async function shareRunNatively() {
   } catch {}
   payload.url = await urlReady;
   try {
-    await navigator.share(payload);
+    await navigator.share(withLink(payload));
     if (ctx === c) setStatus("Shared.");
     emit("shareTarget", props({ target: "native", variant: "full" }));
   } catch (err) {

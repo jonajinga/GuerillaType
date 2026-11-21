@@ -243,7 +243,7 @@ console.log("\nE. lib/og/r-meta.js: what a scraper is told");
   const meta = rMeta(good, { origin: "https://guerillatype.com" });
   chk(meta.ok === true, "E. a good query validates");
   chk(meta.image === `https://guerillatype.com${resultCardPath(62, 96)}`
-    && meta.image.endsWith(`/og/result/62-${bandFor(96)}.png`),
+    && meta.image.endsWith("/og/result/62.png"),
     "E. og:image is the pre-rendered card for these numbers", meta.image);
   chk(meta.title.includes("62") && /wpm/i.test(meta.title), "E. the title carries the wpm", meta.title);
   /* Release 98: a run that names its sharer says who, in the words a
@@ -256,7 +256,7 @@ console.log("\nE. lib/og/r-meta.js: what a scraper is told");
   chk(meta.url === `https://guerillatype.com/r/?${canonicalQuery(good)}`, "E. og:url is the canonical /r/ link", meta.url);
 
   const over = rMeta("v=1&wpm=260&acc=100&mode=words", { origin: "https://x.test" });
-  chk(over.image.endsWith("/og/result/200p-100.png"), "E. over 200 wpm shares the 200+ card", over.image);
+  chk(over.image.endsWith("/og/result/200p.png"), "E. over 200 wpm shares the 200+ card", over.image);
 
   for (const bad of ["v=1&wpm=9999", "v=1", "wpm=62", "v=1&wpm=62&src=q:../../x", "v=1&wpm=62&lang=BUY-NOW", ""]) {
     const m = rMeta(bad, { origin: "https://x.test" });
@@ -876,7 +876,7 @@ const cardQ = new URLSearchParams(new URL(shortU).search);
 chk(Number(cardQ.get("wpm")) === card.wpm && Number(cardQ.get("acc")) === card.acc,
   "F. the query carries the numbers the card shows", `${cardQ.get("wpm")}/${cardQ.get("acc")} vs ${card.wpm}/${card.acc}`);
 chk(card.acc < 100, "F. the run really did land below 100 % (the band is not a constant)", `${card.acc}%`);
-chk(card.d.shareImage.endsWith(`/og/result/${card.wpm > 200 ? "200p" : card.wpm}-${bandFor(card.acc)}.png`),
+chk(card.d.shareImage.endsWith(`/og/result/${card.wpm > 200 ? "200p" : card.wpm}.png`),
   "F. the image is the pre-rendered card for these numbers", card.d.shareImage);
 const cardFrag = new URLSearchParams(fullU.split("#")[1] || "");
 chk(cardFrag.get("t") === surfaceText, "F. what was on screen is in the fragment, whole",
