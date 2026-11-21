@@ -230,6 +230,132 @@ export function setLocalCard(src) {
     : null;
 }
 
+/* ── the run card (release 94) ──────────────────────────────────────
+   Every run of your own is shared with the card this browser draws
+   (lib/og/run-card.js): every number, a line of its speed, the mode,
+   your handle and picture unless you share without your name, in the
+   size chosen here, in your theme. The numbers and the speed line come
+   through this slot, as the local card's words do, never through an
+   attribute; the words are passed only for a text of your own or a
+   public text, never for a list of random words.
+
+     setRunCard({ stats, series, unit, text })   stats is the canonical
+                                                 share query
+     setRunCard(null)                            forget it. */
+let runCardSrc = null;
+export function setRunCard(src) {
+  runCardSrc = src && src.stats
+    ? {
+      stats: String(src.stats),
+      series: (Array.isArray(src.series) ? src.series : []).slice(0, 1200).map(Number).filter(Number.isFinite),
+      unit: /^[a-z]{2,6}$/i.test(String(src.unit || "")) ? String(src.unit) : "wpm",
+      /* The speed and raw speed in that unit, as the results card shows
+         them; the card falls back to the link's wpm without them. */
+      speed: src.speed != null ? String(src.speed).slice(0, 12) : "",
+      raw: src.raw != null ? String(src.raw).slice(0, 12) : "",
+      text: src.text ? String(src.text).slice(0, 600) : "",
+    }
+    : null;
+}
+export const CARD_SIZES = Object.freeze([["wide", "Wide"], ["square", "Square"], ["story", "Story"]]);
+const SIZE_KEY = "tt:share-size";
+function sizeNow() {
+  try { const v = localStorage.getItem(SIZE_KEY); if (CARD_SIZES.some(([id]) => id === v)) return v; } catch {}
+  return "wide";
+}
+function themeNow() {
+  try { return getComputedStyle(document.documentElement).colorScheme === "dark" ? "dark" : "light"; } catch { return "light"; }
+}
+/* What the card is drawn from, for this share at this size: the handle
+   and picture only when the run names you; the QR code (story only)
+   points at the short link when there is one, else the link without its
+   "#" part, which a code can hold. */
+function runCardFor(c, size) {
+  const r = c && c.runCard;
+  if (!r) return null;
+  return {
+    stats: renameQuery(r.stats, c.handle, c.named),
+    series: r.series, unit: r.unit, text: r.text, speed: r.speed, raw: r.raw,
+    handle: c.named ? c.handle : "",
+    pic: c.named ? linkPicture(c) : "",
+    url: (c.short && c.short.url) || c.shortUrl || "",
+    size: size || c.size || "wide",
+    theme: themeNow(),
+  };
+}
+const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic, r.url, r.text, r.unit, r.speed, r.raw, r.series.join(",")].join("\n") : "");
+
+/* The card's picture in the sheet, at the size chosen, with words for a
+   screen reader. Drawn when the sheet opens and again when the size or
+   the naming changes. */
+let cardUrl = "";
+function cardAlt(c) {
+  const q = new URLSearchParams(renameQuery(c.runCard.stats, c.handle, c.named));
+  const bits = [`${c.runCard.speed || Math.round(Number(q.get("wpm")) || 0)} ${c.runCard.unit}`];
+  if (q.get("acc")) bits.push(`${q.get("acc")}% accuracy`);
+  if (c.named && c.handle) bits.push(`typed by ${c.handle}`);
+  return `The card: ${bits.join(", ")}.`;
+}
+function paintCard() {
+  if (!sheetEl) return;
+  const c = ctx;
+  const box = sheetEl.querySelector("[data-share-card]");
+  const img = sheetEl.querySelector("[data-share-card-img]");
+  box.hidden = !(c && c.runCard);
+  sheetEl.querySelector("[data-share-copy-image]").hidden = !(c && c.runCard) || !canCopyImage();
+  if (box.hidden) return;
+  box.dataset.size = c.size;
+  for (const b of sheetEl.querySelectorAll("[data-share-size]")) {
+    const on = b.dataset.shareSize === c.size;
+    b.setAttribute("aria-checked", String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  box.setAttribute("aria-busy", "true");
+  prepareFile(c).then((file) => {
+    if (ctx !== c || !file) return;
+    if (cardUrl) URL.revokeObjectURL(cardUrl);
+    cardUrl = URL.createObjectURL(file);
+    img.src = cardUrl;
+    img.alt = cardAlt(c);
+    box.removeAttribute("aria-busy");
+  });
+}
+function onSize(e) {
+  const b = e.target.closest && e.target.closest("[data-share-size]");
+  if (!b || !ctx) return;
+  ctx.size = b.dataset.shareSize;
+  try { localStorage.setItem(SIZE_KEY, ctx.size); } catch {}
+  paintCard();
+}
+/* Arrow keys move along the sizes, as in any group of radios. */
+function onSizeKey(e) {
+  if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key) || !ctx) return;
+  e.preventDefault();
+  const ids = CARD_SIZES.map(([id]) => id);
+  const at = ids.indexOf(ctx.size);
+  const next = ids[(at + (/Right|Down/.test(e.key) ? 1 : ids.length - 1)) % ids.length];
+  const b = sheetEl.querySelector(`[data-share-size="${next}"]`);
+  if (b) { b.click(); b.focus(); }
+}
+function canCopyImage() {
+  return typeof ClipboardItem === "function" && !!(navigator.clipboard && navigator.clipboard.write);
+}
+/* Copy the image: the card at the size chosen, for pasting into a
+   message or a post. The clipboard is handed a promise of the picture
+   inside the press, as Safari asks. */
+async function onCopyImage() {
+  const c = ctx;
+  if (!c || !c.runCard) return;
+  try {
+    const blob = prepareFile(c).then((f) => { if (!f) throw new Error("no card"); return f.slice(0, f.size, "image/png"); });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    toast("Image copied.");
+    emit("shareImageSaved", { kind: c.kind || "page", mode: c.mode || "", method: "copy" });
+  } catch {
+    toast("The image could not be copied. Save it instead.", "bad");
+  }
+}
+
 /* ── what the sheet says a run's link holds ────────────────────────
    Three cases, and the sheet says only the one that is true for the
    link on screen:
@@ -397,6 +523,12 @@ function ensureSheet() {
           <button type="button" class="glist__row" role="switch" aria-checked="false" data-share-unnamed><span class="glist__label">Share without my name</span><span class="switch__track" aria-hidden="true"></span></button>
         </div>
       </div>
+      <div class="share-sheet__card" data-share-card hidden>
+        <img class="share-sheet__card-img" data-share-card-img alt="" width="1200" height="630">
+        <div class="seg seg--full share-sheet__sizes" role="radiogroup" aria-label="Size of the picture" data-share-sizes>
+          ${CARD_SIZES.map(([id, name], i) => `<button type="button" role="radio" class="seg__opt" data-share-size="${id}" aria-checked="${i ? "false" : "true"}" tabindex="${i ? "-1" : "0"}">${name}</button>`).join("")}
+        </div>
+      </div>
       <p class="share-sheet__link" data-share-link hidden></p>
       <p class="share-sheet__preview" data-share-preview></p>
       <button type="button" class="btn share-sheet__more" data-share-more aria-expanded="false" aria-controls="share-sheet-more" hidden>
@@ -408,6 +540,7 @@ function ensureSheet() {
         </button>
         <div class="share-sheet__row">
           <button type="button" class="btn share-sheet__action" data-share-copy>${ICONS.copy}<span>Copy link</span></button>
+          <button type="button" class="btn share-sheet__action" data-share-copy-image hidden>${ICONS.copy}<span>Copy the image</span></button>
           <button type="button" class="btn share-sheet__action" data-share-download hidden>${ICONS.image}<span>Save the image</span></button>
         </div>
         <div class="share-sheet__video" data-share-video hidden>
@@ -462,6 +595,9 @@ function ensureSheet() {
       : "The link could not be copied. Try again, or choose another way to share it."));
   });
   el.querySelector("[data-share-download]").addEventListener("click", onDownload);
+  el.querySelector("[data-share-copy-image]").addEventListener("click", onCopyImage);
+  el.querySelector("[data-share-sizes]").addEventListener("click", onSize);
+  el.querySelector("[data-share-sizes]").addEventListener("keydown", onSizeKey);
   el.querySelector("[data-share-grid]").addEventListener("click", onGridClick);
   el.querySelector("[data-share-more]").addEventListener("click", () => {
     const open = el.querySelector("[data-share-more]").getAttribute("aria-expanded") !== "true";
@@ -556,6 +692,7 @@ function onUnnamed() {
   applyNaming(c);
   if (old && old.mine && old.fresh && old.code) loadShort().then((m) => m.deleteShortLink(old.code)).catch(() => {});
   paintWho();
+  paintCard();
   paintLinkInfo();
   if (sheetEl.dataset.flow === "run" && sheetEl.dataset.device === "desktop") {
     const pending = c.shorten ? shareUrlFor(c, DESKTOP_SHORT_WAIT_MS) : null;
@@ -674,6 +811,16 @@ const PLAIN_CARD_TOAST = "Saved the plain card. The picture will not include you
    blocked wasm, a failed fetch, an opaque response: any of them must
    still leave a working text share behind. */
 async function shareFile(c = ctx) {
+  const run = runCardFor(c);
+  if (run) {
+    try {
+      const mod = await import("./local-card.js");
+      const blob = await mod.renderRunPng(run);
+      return new File([blob], fileName(c), { type: "image/png" });
+    } catch {
+      /* Fall through to the card it would have had before. */
+    }
+  }
   if (c.private && c.localCard) {
     try {
       const mod = await import("./local-card.js");
@@ -701,6 +848,8 @@ async function shareFile(c = ctx) {
    words, which stay in memory and nowhere else. */
 const fileCache = new Map();
 function fileKey(c) {
+  const run = runCardFor(c);
+  if (run) return runCardKey(run);
   if (c.private && c.localCard) return `local\n${c.localCard.stats}\n${c.localCard.text}`;
   return c.imageUrl ? `url\n${c.imageUrl}` : "";
 }
@@ -852,7 +1001,15 @@ function saveBlob(blob) {
 }
 
 async function onDownload() {
-  if (!ctx || !ctx.imageUrl) return;
+  if (!ctx || (!ctx.imageUrl && !ctx.runCard)) return;
+  if (ctx.runCard) {
+    const file = await prepareFile(ctx);
+    if (file) {
+      saveBlob(file);
+      emit("shareImageSaved", { kind: ctx.kind || "page", mode: ctx.mode || "", method: "run" });
+      return;
+    }
+  }
   /* A result typed from your own text: draw the real card here, with
      the words in it. The module (and the 915 KB behind it) is imported
      on this click and never before. If any of it fails -- wasm blocked,
@@ -947,6 +1104,9 @@ function makeCtx(o) {
     localCard: o.private ? localCard : null,
     /* A run of your own (data-share-own), which may name you. */
     own: !!o.own,
+    /* The run card (release 94), for a run of your own, and its size. */
+    runCard: o.own && (o.kind || "page") === "result" ? runCardSrc : null,
+    size: sizeNow(),
     handle: null,
     named: false,
   };
@@ -1113,9 +1273,10 @@ export function openShareSheet(opts) {
   const native = el.querySelector("[data-share-native]");
   native.hidden = typeof navigator.share !== "function";
   const dl = el.querySelector("[data-share-download]");
-  dl.hidden = !ctx.imageUrl;
+  dl.hidden = !ctx.imageUrl && !ctx.runCard;
   el.querySelector("[data-share-local-note]").hidden = !ctx.private;
   paintWho();
+  paintCard();
   const more = el.querySelector("[data-share-more]");
   more.hidden = !runFlow;
   setStatus("");
@@ -1133,7 +1294,15 @@ export function openShareSheet(opts) {
     /* Both calls start inside the press, before anything is awaited:
        the clipboard and the share menu each refuse a request that
        arrives after the press has stopped counting. */
-    if (phone) {
+    if (phone && ctx.runCard) {
+      /* With the run card (release 94) the person sees the picture
+         before it goes: the sheet opens on the card, its sizes and
+         Share, which carries the card at the size chosen. The phone's
+         own menu waits for that press, since drawing the card takes
+         longer than a press stays a press. */
+      setMore(true);
+      setTimeout(() => { try { native.focus(); } catch {} }, 20);
+    } else if (phone) {
       shareRunNatively();
     } else {
       const c = ctx;
@@ -1150,7 +1319,7 @@ export function openShareSheet(opts) {
         }
       });
     }
-    setTimeout(() => { try { more.focus(); } catch {} }, 20);
+    if (!(phone && ctx.runCard)) setTimeout(() => { try { more.focus(); } catch {} }, 20);
   } else {
     setMore(true);
     delete el.dataset.device;

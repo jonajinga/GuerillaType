@@ -96,7 +96,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
 let recordSession, recheckAchievements, mountRunDetail, xpResultHtml, mountRunTags, mountQuoteMarks,
-  achievementById, wireResultShare, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
+  achievementById, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
 function loadLate() {
@@ -123,7 +123,7 @@ function loadLate() {
       ({ xpResultHtml } = xp);
       ({ mountRunTags, mountQuoteMarks } = marks);
       achievementById = ach.byId;
-      ({ wireResultShare } = link);
+      ({ wireResultShare, setRunCard } = link);
       isOwnTextOf = link.isOwnText;
       ({ textHash } = replay);
       ({ saveRunReplay } = sess);
@@ -5846,6 +5846,23 @@ function renderResults(r) {
     missedBox.hidden = false;
     resultsEl._card.missed = list;
   }
+  /* The run card (release 94; share/share.js setRunCard): the numbers
+     the Share button's link holds, the speed second by second and the
+     speed in the person's unit. The words go only for a text of your
+     own or a public text, never a list of random words. */
+  try {
+    const sb = document.getElementById("tt-share");
+    const link = sb && sb.getAttribute("data-share-short-url");
+    if (setRunCard && link) {
+      const stats = new URL(link, location.origin).search.slice(1);
+      const words = /(?:^|&)src=/.test(stats) || sb.getAttribute("data-share-private") === "1";
+      setRunCard({
+        stats, unit: unitNow, speed: spv(r.wpm), raw: spv(r.raw),
+        series: detail && detail.series && Array.isArray(detail.series.wpm) ? detail.series.wpm.map((v) => toUnit(v, unitNow)) : [],
+        text: words ? targetStr : "",
+      });
+    }
+  } catch (e) { console.warn("[results] run card", e); }
   const speedSlot = document.getElementById("results-speed");
   const perWordChart = document.querySelector("#tt-results .results__words-chart");
   /* A run of a second or so has no shape to draw: the chart goes. */

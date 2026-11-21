@@ -105,6 +105,16 @@
 .share-sheet__target-icon{display:flex;align-items:center;justify-content:center;height:24px}
 .share-sheet__target-label{text-align:center;line-height:1.2}
 
+/* The run card (release 94): the picture as it will be sent, at the
+   size chosen under it. A tall story card is shown smaller, so the
+   sheet still fits a phone. */
+.share-sheet__card{display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.share-sheet__card[hidden]{display:none}
+.share-sheet__card-img{display:block;width:100%;height:auto;aspect-ratio:1200 / 630;border:1px solid var(--rule-soft);background:var(--bg-2);object-fit:contain}
+.share-sheet__card[data-size="square"] .share-sheet__card-img{aspect-ratio:1;max-width:min(100%, 22rem)}
+.share-sheet__card[data-size="story"] .share-sheet__card-img{aspect-ratio:1080 / 1920;max-width:min(100%, 13rem)}
+.share-sheet__card[aria-busy="true"] .share-sheet__card-img{opacity:.5}
+.share-sheet__sizes{width:100%}
 .share-sheet__row{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .share-sheet__row[hidden]{display:none}
 .share-sheet__action{
