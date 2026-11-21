@@ -41,7 +41,10 @@ export const PAGES = [
   /* A long run in full (release 33, plans/boards.md E1): as a new
      visitor meets it, with no run kept in the browser. */
   { slug: "long-run", url: "/long-run/", builds: BOTH },
-  { slug: "dictation", url: "/dictation/", builds: BOTH },
+  /* The voice line names the device's voice, or says there is none, so
+     its words change with the machine. calm reads it as one fixed
+     sentence of a usual length (release 105). */
+  { slug: "dictation", url: "/dictation/", builds: BOTH, steady: { "#dictation-voice": "The English voice on this device is Samantha." } },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },

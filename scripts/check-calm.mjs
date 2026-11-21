@@ -310,6 +310,7 @@ async function measure(task) {
     }
     await page.evaluate(scrollThrough, task.scope || null);
     await rest(page, quiet, task.typed);
+    if (task.steady) await page.evaluate((m) => { for (const [sel, text] of Object.entries(m)) for (const el of document.querySelectorAll(sel)) el.textContent = text; }, task.steady);
     const m = await measureAtRest(page, { content: CONTENT, bar: BAR, scope: task.scope || null, keep: WORST });
     if (m.error) throw new Error(m.error);
     if (task.state) m.depth = depth;
@@ -354,7 +355,7 @@ const tasks = [];
 const brief = (url) => (url.length > 44 ? `${url.slice(0, 43)}…` : url);
 for (const p of PAGES) {
   if (!p.builds.includes(BUILD) || (ONLY && !ONLY.includes(p.slug))) continue;
-  for (const size of Object.keys(SIZES)) tasks.push({ slug: p.slug, url: p.url, size, test: !!p.test, label: `${brief(p.url)} at ${size}`, shown: p.url });
+  for (const size of Object.keys(SIZES)) tasks.push({ slug: p.slug, url: p.url, size, test: !!p.test, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
 }
 for (const s of STATES) {
   if (!s.builds.includes(BUILD) || (ONLY && !ONLY.includes(s.slug))) continue;
