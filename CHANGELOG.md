@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 95: Starred leaderboards (2026-11-21)
+
+- Board posts 3 and 7 (plans/sharing-friends-duels.md, release 95). A star is a pin of kind "board" (engine/pins.js), so it lives in the profile and needs no account; the leaderboards page draws Your boards from it (`pages/leaderboards-hub.js`, `#lb-hub-mine`): each board's reset to the second (`lb/countdown.js`), and signed in, "You: 4th" or "Not run yet today/this week" from the hub's `me`.
+- The account service: migration 0054 (`lb_stars`, and `inbox_prefs.boards`, off), both also made on first use (`lb/stars-table.ts`), so a Worker deployed before the migration still answers. `GET`/`PUT /lb/stars` (`lb/stars.ts`): at most 12 real boards, kept only while the switch is on, deleted when it goes off. The hourly sweep's `notifyResets`: at 00:17 UTC, one `lb_reset` notice per person naming the starred boards that reset (the Daily every day, a test's and the weekly boards on Monday, the text of the year on January 1), ref `lb_reset:<day>`, replaced if the sweep runs twice.
+- The browser sends the list when the switch is turned on (`pages/inbox-page.js`) and after a board's pin changes (`pins.js`, `lb/stars.js syncStars`, signed in only).
+- Inbox: the switch Starred boards reset (off), its help, the notice's words and Open (to /leaderboards/). Push: a sixth group, Starred leaderboards (on, since the notice comes only to someone who asked), in Settings and the guide. Privacy page: the starred boards kept while the switch is on.
+- Gates and tests: Worker `lb-stars.test.ts` (new, 6), `inbox.test.ts` and `push.test.ts` (the new switch and group); `check-push` (six groups).
+- Owner, by hand: in `workers/api`, `npx wrangler d1 migrations apply guerillatype --remote` (migration 0054), then `npx wrangler deploy`.
+
 ## Release 94: A share card that shows your whole run (2026-11-21)
 
 - The owner's complaint that the share image and options were poor, and the answers Q4, Q5, Q7 and Q9 of 21 November 2026 (plans/sharing-friends-duels.md, release 94). Board posts 8 to 11.

@@ -32,7 +32,11 @@ import { RANKED_LANGS } from "../engine/ranked.js";
 import { ordinal, noRunsText, hubBoardFor } from "../lb/boards.js";
 import { timeText, xpText } from "../engine/time-skill.js";
 import { getActive } from "../profiles.js";
-import { hubLines, tick } from "../lb/countdown.js";
+import { hubLines, tick, leftText, nextReset } from "../lb/countdown.js";
+import { starredBoards } from "../lb/stars.js";
+import { icon } from "../util/icons.js";
+import { boardName, isBoard } from "../lb/boards.js";
+import { boardSpec } from "../engine/ranked.js";
 import { speedUnit, preciseText } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
@@ -162,7 +166,56 @@ let skew = 0;
 const resetRows = [...document.querySelectorAll("[data-hub-reset]")].map((p) => ({
   id: p.dataset.hubReset, live: p.querySelector("[data-live]"), said: p.querySelector("[data-said]"), at: 0,
 }));
+/* Your boards (release 95): each starred board, its reset to the second
+   and, signed in, your place in its period, or that you have not run it
+   yet. A row opens its board. */
+const mineBox = $("lb-hub-mine");
+const mineRows = $("lb-hub-mine-rows");
+let mine = [];
+const windowOf = (b) => { const s = boardSpec(b) || {}; return s.daily ? "day" : s.yearly ? "year" : s.weekly || s.windowed ? "week" : null; };
+const PERIOD_WORD = { day: "today", week: "this week", year: "this year" };
+function drawMine(data) {
+  if (!mineBox) return;
+  const ids = starredBoards().filter(isBoard);
+  mineBox.hidden = !ids.length;
+  const by = new Map(((data && data.boards) || []).map((b) => [b.board, b]));
+  const signedIn = !!(data && data.boards && data.boards.some((b) => "me" in b));
+  mineRows.replaceChildren();
+  mine = ids.map((id) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.className = "glist__row lb-hub__row";
+    a.href = `/leaderboards/?board=${encodeURIComponent(id)}`;
+    a.dataset.hubMine = id;
+    const label = span("glist__label", "");
+    label.append(span("lb-hub__name", boardName(id)));
+    const left = span("glist__sub lb-hub__left", "");
+    left.setAttribute("aria-hidden", "true");
+    label.append(left);
+    const b = by.get(id);
+    const win = windowOf(id);
+    const me = b && b.me && b.me.rank ? `You: ${ordinal(b.me.rank)}` : signedIn && win ? `Not run yet ${PERIOD_WORD[win]}` : "";
+    a.append(label, span("glist__value", me));
+    const ch = span("glist__chevron", "");
+    ch.setAttribute("aria-hidden", "true");
+    ch.innerHTML = icon("chevron-right");
+    a.append(ch);
+    li.append(a);
+    mineRows.append(li);
+    return { id, win, left };
+  });
+  paintMine();
+}
+function paintMine() {
+  const now = Date.now() + skew;
+  for (const r of mine) {
+    if (!r.win) { r.left.textContent = ""; continue; }
+    r.left.textContent = `Resets in ${leftText(nextReset(r.win, now) - now)}`;
+  }
+}
+
 function paintResets() {
+  paintMine();
   const lines = new Map(hubLines(Date.now() + skew).map((l) => [l.id, l]));
   let passed = false;
   for (const r of resetRows) {
@@ -189,6 +242,7 @@ async function load() {
     const t = Date.parse(data.now);
     if (Number.isFinite(t)) skew = t - Date.now();
     fill(data);
+    drawMine(data);
   } catch (err) {
     if (mine !== seq) return;
     namesOnly();
@@ -229,6 +283,7 @@ async function boot() {
       account = null;
     }
   }
+  drawMine(null);
   tick(paintResets);
   load();
 }

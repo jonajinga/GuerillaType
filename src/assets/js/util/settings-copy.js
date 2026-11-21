@@ -139,6 +139,8 @@ const ACCOUNT = {
         "push-asks": { label: "Asks and friend requests", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-social": { label: "Reactions and runs", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         "push-board": { label: "Board news", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        /* Starred leaderboards reset (release 95). */
+        "push-boards": { label: "Starred leaderboards", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
         /* The site owner's own (P.6 A), shown only to the owner's account. */
         "push-owner": { label: "New messages on the desk", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
       },

@@ -33,6 +33,9 @@ export const GROUPS = Object.freeze([
   { id: "asks", label: "Asks and friend requests", on: true },
   { id: "social", label: "Reactions and runs", on: false },
   { id: "board", label: "Board news", on: false },
+  /* Starred leaderboards reset (release 95): on, since the notice itself
+     comes only to someone who turned it on in the inbox. */
+  { id: "boards", label: "Starred leaderboards", on: true },
 ]);
 /* The owner's own group (P.6 A): on by default, for the owner alone,
    since only the owner's account is ever sent such a notice. */
@@ -63,6 +66,8 @@ export const KIND_GROUP = Object.freeze({
   suggest: "social",
   shared: "social",
   board: "board",
+  /* Your starred boards reset (release 95), in one notice. */
+  lb_reset: "boards",
 });
 
 export const groupOf = (kind) => (Object.prototype.hasOwnProperty.call(KIND_GROUP, kind) ? KIND_GROUP[kind] : null);
@@ -219,6 +224,10 @@ export function lineFor(n, who) {
     case "board": return d.status && Object.prototype.hasOwnProperty.call(STATUSES, d.status) ? `A post you follow is now ${STATUSES[d.status]}.` : "A post you follow has an update.";
     case "suggest": return `${by} suggests something for you to type.`;
     case "shared": return `You and ${by === "Someone" ? "a friend" : by} earned an achievement together.`;
+    case "lb_reset": {
+      const n2 = Array.isArray(d.boards) ? d.boards.length : 0;
+      return n2 > 1 ? `${n2} of your starred leaderboards reset.` : "A starred leaderboard reset.";
+    }
     default: break;
   }
   if (n && groupOf(n.kind) === OWNER_GROUP.id) return ownerLine(d);

@@ -18,6 +18,7 @@ import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
+import { notifyResets } from "./lb/stars.js";
 import { sweepProgressLinks } from "./progress/routes.js";
 import { sweepClasses } from "./social/classes.js";
 import { sweepFamilies } from "./social/families.js";
@@ -323,6 +324,13 @@ export async function runSweep(env: Env): Promise<void> {
     console.error("[guerillatype-api] the group league's sweep failed", e);
   }
   await inRounds(() => sweepPlaceDays(env, nowMs, BATCH));
+  /* Starred boards reset (release 95): one notice to each person who
+     asked, in the hour after a reset. */
+  try {
+    await notifyResets(env, nowMs);
+  } catch (e) {
+    console.error("[guerillatype-api] the starred boards' notices failed", e);
+  }
   if (new Date(nowMs).getUTCHours() >= RECORD_FROM_HOUR) {
     try {
       await recordPlaces(env, nowMs);

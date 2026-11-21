@@ -8,6 +8,7 @@ import * as keep from "./sync/keep.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
+import * as lbStars from "./lb/stars.js";
 import * as ninety from "./lb/ninety.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
@@ -140,6 +141,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/lb/ready") return ninety.ready(request, env, ctx);
   // The leaderboards hub (release 81): every board's leader in one request. See src/lb/hub.ts.
   if (m === "GET" && pathname === "/lb/hub") return lbHub.hub(request, env, ctx);
+  // Starred leaderboards (release 95). See src/lb/stars.ts.
+  if (m === "GET" && pathname === "/lb/stars") return lbStars.getStars(request, env, ctx);
+  if (m === "PUT" && pathname === "/lb/stars") return lbStars.putStars(request, env, ctx);
   // Most improved (release 54). See src/lb/improved.ts.
   if (m === "GET" && pathname === "/lb/improved") return improved.board(request, env, ctx);
   // Time typed and Skill (release 88). See src/lb/time-skill.ts.

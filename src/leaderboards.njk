@@ -99,6 +99,15 @@ pageSlug: leaderboards
         both lines; their room is kept so nothing moves when it does.
         The ticking words are hidden from screen readers, which read the
         still sentence beside them. -#}
+    {#- Your boards (release 95): the leaderboards you starred with each
+        board's Pin, first, with each one's reset and your place. Drawn
+        by the script from the pins kept on this device. -#}
+    <div class="glist lb-hub__mine" id="lb-hub-mine" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="lb-hub-mine-h">Your boards</h2>
+        <ul class="glist__rows" id="lb-hub-mine-rows" aria-labelledby="lb-hub-mine-h"></ul>
+      </div>
+    </div>
     <div class="lb-hub__resets" id="lb-hub-resets">
       {%- for r in ["week", "day"] %}
       <p class="lb-hub__reset" data-hub-reset="{{ r }}"><span data-live aria-hidden="true"></span><span class="visually-hidden" data-said></span></p>

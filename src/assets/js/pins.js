@@ -37,11 +37,20 @@ export function addPin(url, label) {
   if (had) return had;
   if (pinsOf(p0).length >= PINS_CAP) return "full";
   const id = pinIdFor(a);
-  return updateActive((p) => {
+  const saved = updateActive((p) => {
     const rec = recordOf({ kind: kindOfUrl(a), url: a, label: cleanLabel(label), order: nextOrder(p) }, nowIso());
     p.pins = { ...pinMap(p), [id]: rec };
     return p;
   });
+  if (saved && kindOfUrl(a) === "board") starsChanged();
+  return saved;
+}
+
+/* A starred leaderboard added or taken away (release 95): the account
+   service's copy follows, when it keeps one (lb/stars.js). Loaded only
+   then. */
+function starsChanged() {
+  import("./lb/stars.js").then((m) => m.syncStars()).catch(() => {});
 }
 
 /* Unpin. A preset's pin also deletes the preset, so a device on an
@@ -55,6 +64,7 @@ export function removePin(id) {
     return p;
   });
   if (saved && pin.preset) deletePreset(pin.preset);
+  if (saved && pin.kind === "board") starsChanged();
   return saved;
 }
 

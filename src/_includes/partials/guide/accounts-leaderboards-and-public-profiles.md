@@ -48,7 +48,7 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 Signed in, the site can tell this device when something arrives in your inbox, even with the site closed. It is off until you turn it on, on each device: press Turn on at the top of the inbox, or turn on On this device in Settings, under Account, then Notifications. Your browser asks for its permission then, and not before.
 
-Under Tell me about, five switches choose what notifies you. Duels and races, Replies to my messages and Asks and friend requests start on; Reactions and runs and Board news start off. A notification says who and what, such as "BraveFinch sent you a duel.", never what anybody typed, and pressing it opens that notice in your inbox.
+Under Tell me about, six switches choose what notifies you. Duels and races, Replies to my messages, Asks and friend requests and Starred leaderboards start on; Reactions and runs and Board news start off. Starred leaderboards notifies only once you turn on Starred boards reset in your inbox. A notification says who and what, such as "BraveFinch sent you a duel.", never what anybody typed, and pressing it opens that notice in your inbox.
 
 At most one comes every 15 minutes: more arriving sooner come together in the next, as "3 new in your inbox." Quiet hours, from 10 PM to 8 AM in your own time unless you change them, hold every notification; what arrives then waits in your inbox, with no notification later. Not now, on the inbox's offer, hides it on this device for 30 days.
 

@@ -146,3 +146,9 @@ export const getTimeTyped = (period, { anonymous } = {}) =>
   apiFetch(`/lb/time-typed${period ? `?period=${enc(period)}` : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 export const getSkill = (lang, layout, { anonymous } = {}) =>
   apiFetch(`/lb/skill?lang=${enc(lang || "en")}${layout ? `&layout=${enc(layout)}` : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+
+/* Starred leaderboards (release 95; workers/api/src/lb/stars.ts).
+   PUT /lb/stars { boards } -> { boards }: the boards this person starred,
+   kept by the service only while Starred boards reset is on. */
+export const putStars = (boards) =>
+  apiFetch("/lb/stars", { method: "PUT", body: JSON.stringify({ boards }) });

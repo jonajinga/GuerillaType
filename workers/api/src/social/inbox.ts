@@ -1,4 +1,5 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { ensureStars } from "../lb/stars-table.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
@@ -94,7 +95,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -144,17 +145,20 @@ export async function putAsk(env: Env, to: string, from: string, kind: typeof AS
   return putNotice(env, to, from, kind, data, ref);
 }
 
-export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean; posts: boolean };
+export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean; posts: boolean; boards: boolean };
 /* Posts you follow starts on (48.6 A), since following a post is already
    a choice, and it brings nothing from another person. */
-export const DEFAULT_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true };
+/* Starred boards reset (release 95) starts off: nothing reaches a person
+   unasked. */
+export const DEFAULT_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false };
 const PREF_KEYS = Object.keys(DEFAULT_PREFS) as (keyof Prefs)[];
 
 export async function prefsOf(env: Env, userId: string): Promise<Prefs> {
-  const r = await env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts FROM inbox_prefs WHERE user_id = ?`)
+  await ensureStars(env);
+  const r = await env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts, boards FROM inbox_prefs WHERE user_id = ?`)
     .bind(userId).first<Record<keyof Prefs, number>>();
   if (!r) return { ...DEFAULT_PREFS };
-  return { race: !!r.race, reactions: !!r.reactions, runs: !!r.runs, duels: !!r.duels, suggestions: !!r.suggestions, posts: !!r.posts };
+  return { race: !!r.race, reactions: !!r.reactions, runs: !!r.runs, duels: !!r.duels, suggestions: !!r.suggestions, posts: !!r.posts, boards: !!r.boards };
 }
 
 export async function blockedEitherWay(env: Env, a: string, b: string): Promise<boolean> {
@@ -343,7 +347,7 @@ export async function remove(request: Request, env: Env, ctx: ExecutionContext, 
   return json({ ok: true }, request, env);
 }
 
-/* PUT /inbox/prefs { race?, reactions?, runs?, duels?, suggestions?, posts? } -> { prefs } */
+/* PUT /inbox/prefs { race?, reactions?, runs?, duels?, suggestions?, posts?, boards? } -> { prefs } */
 export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -356,10 +360,13 @@ export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext
     next[k] = body[k] as boolean;
   }
   await env.DB.prepare(
-    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, boards, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id) DO UPDATE SET race = excluded.race, reactions = excluded.reactions,
-       runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, posts = excluded.posts, at = excluded.at`,
-  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, +next.posts, nowIso()).run();
+       runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, posts = excluded.posts, boards = excluded.boards, at = excluded.at`,
+  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, +next.posts, +next.boards, nowIso()).run();
+  /* The switch off: the service forgets the starred boards it kept for
+     it (release 95). */
+  if (!next.boards) await env.DB.prepare(`DELETE FROM lb_stars WHERE user_id = ?`).bind(user.id).run();
   return json({ prefs: next }, request, env);
 }
 

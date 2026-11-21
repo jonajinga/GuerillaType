@@ -32,6 +32,7 @@
    notification pressed on a device opens /you/inbox/#notice-<id>, which
    marks that notice (opened). */
 
+import { boardName, isBoard } from "../lb/boards.js";
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { itemHref, testName } from "../social/suggest-item.js";
 import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
@@ -229,6 +230,14 @@ export function noticeText(n, titles, names) {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
+    case "lb_reset": {
+      /* Starred boards reset (release 95): one notice for every starred
+         board that reset in that hour, named. */
+      const ids = Array.isArray(d.boards) ? d.boards.filter((b) => typeof b === "string" && isBoard(b)) : [];
+      const list = ids.map((b) => boardName(b));
+      if (!list.length) return ["Leaderboards you starred reset.", day];
+      return [list.length === 1 ? `${list[0]} reset.` : `${list.length} of your starred leaderboards reset.`, sub(list.length === 1 ? "A new period is open." : list.join(", "), day)];
+    }
     case "shared":
       /* A shared achievement (release 62): earned with this friend, from
          a duel they finished while you were away, or a book together. */
@@ -386,6 +395,8 @@ export function mountInbox() {
       li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       li.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+    } else if (n.kind === "lb_reset") {
+      li.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {
       li.append(action("Open", "open", { href: "/stats/#achievements-together", aria: "Open your achievements together" }));
     } else if (ASK_PAGES[n.kind]) {
@@ -467,6 +478,9 @@ export function mountInbox() {
         const m = await loadApi();
         const r = await m.putInboxPrefs({ [k]: want });
         if (r && r.prefs) paintPrefs(r.prefs);
+        /* Starred boards reset on (release 95): the service needs the
+           list of boards to watch. */
+        if (k === "boards" && want) (await import("../lb/stars.js")).syncStars();
         say("");
       } catch (e) {
         input.checked = !want;
