@@ -218,7 +218,7 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
    one. `sub` is a smaller line under the name, such as the time typed
    today under a run's time (release 91). */
 export function metricHtml(id, m) {
-  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${m.sub ? `<span class="results__sub">${esc(m.sub)}</span>` : ""}</div>`;
+  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${m.sub ? `<span class="results__today">${esc(m.sub)}</span>` : ""}</div>`;
 }
 /* The top row: the first measure large, the personal best beside it
    when it comes first among the parts, the other measures at the far

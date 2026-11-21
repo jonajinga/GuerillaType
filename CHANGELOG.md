@@ -41,7 +41,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 91: Time typed today on the results card (2026-11-21)
 
 - Board post 5, planned with the owner on 21 November 2026 (plans/sharing-friends-duels.md, release 91). Under the time measure, smaller (12 px), "Under a minute today", "18 min today" or "1 h 5 min today": `typedTodayText()` in `engine/daily-goal.js`, from today's local bucket of `profile.daily`, `timeMs` only (the tests' time, as Stats' summary counts it; games' `gameMs` left out, which the daily goal counts). Drawn only for a saved run, which the bucket already holds, and only where the card shows Time.
-- `metricHtml` (`util/results-layout.js`) takes an optional `sub`; `.results__sub` in `results-card.css`, and the side's numbers align at the top when one is drawn, so accuracy and time still read along one line.
+- `metricHtml` (`util/results-layout.js`) takes an optional `sub`; `.results__today` in `results-card.css` (not `.results__sub`, which is the lines above the numbers), and the side's numbers align at the top when one is drawn, so accuracy and time still read along one line.
 - Gate: `check-results-card`, new section M (the three wordings, 12 px, the line of numbers, the card still within 360x640, no line without Time).
 - The roadmap rewritten the same day, one feature to a post (plans/sharing-friends-duels.md, step 0), straight in the board's tables: posts 2 to 6 retitled and summarized, post 5 to Building and 6 to Planned with their status lines, post 3 split (7, the notice), and 8 to 17 added, Planned. Written directly, so the two status changes sent no notice or push to post 5's sender or post 6's follower.
 
