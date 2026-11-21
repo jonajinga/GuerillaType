@@ -32,6 +32,12 @@ export const KINDS = {
     hides: true, assists: true, literary: false, data: "/data/riddles.json",
     promptLabel: "Riddle", startLine: "Type the answer. Capitals and punctuation do not count.",
   },
+  numbers: {
+    id: "numbers", name: "Numbers and dates", noun: "set of numbers", nouns: "numbers and dates", label: "Numbers and dates",
+    blurb: "see numbers, years and dates in figures, and type them in words.",
+    hides: true, assists: false, literary: false, keep: ["numbers"],
+    promptLabel: "Write each in words", startLine: "Type each in words, with one space between them.",
+  },
 };
 
 export const PUZZLE_MODES = new Set(Object.keys(KINDS));

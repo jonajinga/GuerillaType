@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 117: Numbers and dates (2026-11-21)
+
+- Numbers and dates (`?mode=numbers&numbers=counts|years|dates|mixed`, `&pz=<seed>`): five items in figures over their hidden words, the one the cursor is in marked (`aria-current`) and each labeled for a screen reader; the card lists each with its words. Generated in `puzzles/numbers.js`, written fresh: counts to the billions with no "and" and hyphens from twenty-one to ninety-nine, ordinals, years in pairs ("nineteen oh five", "nineteen hundred", "two thousand five", "twenty ten"), dates as "March third, nineteen twelve". Capitals and punctuation count, so the run is under the person's own rules; bests by kind (`numbers:dates:standard`).
+- The house rule is in the guide under More modes. Gate: `check-numbers` (`npm run numbers`), which holds the rule to examples in Node and every round of every kind to its places.
+
 ## Release 116: Riddles (2026-11-21)
 
 - Riddles (`?mode=riddle`, `&pz=<id>`): the first mode that hides its text. The riddle is the prompt, in a box above the text that the input is described by (`#tt-puzzle`, `aria-describedby`); the answer is the text, drawn as a line under each letter not yet typed (`html[data-puzzle-hide]`), aria-hidden while hidden, with no key hint and Read put away. A wrong key is a mark with no letter, as in a dictation. Ctrl+Enter or Show the word shows the word the cursor is in; the card counts it and the run sets no best. Capitals and punctuation do not count (the engine's two assists), so the run is assisted and its best is kept under `riddle:assisted`.

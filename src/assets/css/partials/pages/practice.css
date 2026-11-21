@@ -93,7 +93,7 @@ html[data-puzzle-hide] .tt-puzzle[hidden]{display:block;visibility:hidden;min-he
 .tt-puzzle{margin:0 auto var(--space-3);max-width:44rem;text-align:center}
 .tt-puzzle__label{margin:0 auto;max-width:none;color:var(--fg-2);font-size:var(--fs-200)}
 .tt-puzzle__prompt{margin:var(--space-2) auto 0;max-width:none;font-size:var(--fs-500);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
-.tt-puzzle__item{border-radius:2px;padding:0 .15em}
+.tt-puzzle__item{display:inline-block;margin:.1em .5em;border-radius:2px;padding:0 .2em}
 .tt-puzzle__item.is-current{background:color-mix(in oklab, var(--fg-1) 12%, transparent);text-decoration:underline;text-underline-offset:4px}
 .tt-puzzle__acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:var(--space-2)}
 .tt-puzzle__status{min-height:1.6em;margin:var(--space-2) auto 0;max-width:none;color:var(--fg-2);font-size:var(--fs-300)}

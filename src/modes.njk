@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "More modes"
-description: "Short runs with a twist: type an old proverb, or the answer to a riddle."
+description: "Short runs with a twist: type an old proverb, the answer to a riddle, or numbers and dates in words."
 ---
 {# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 115 on),
    as a setup page of the quiet redesign (plans/quiet.md, decisions 2
@@ -30,6 +30,15 @@ description: "Short runs with a twist: type an old proverb, or the answer to a r
         <li><a class="glist__row" id="modes-riddle" href="/practice/?mode=riddle"><span class="glist__label">Answer a riddle</span><span class="glist__value">{{ puzzleModes.counts.riddle | num }} riddles</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
       </ul>
       <p class="glist__footnote">From nursery rhymes and riddle books printed before 1930.</p>
+    </section>
+    <section class="glist__group" aria-labelledby="modes-numbers-title">
+      <h2 class="glist__title" id="modes-numbers-title">Numbers and dates</h2>
+      <ul class="glist__rows">
+        {%- for c in [["counts", "Numbers", "1,947"], ["years", "Years", "1912"], ["dates", "Dates", "March 3, 1912"], ["mixed", "All three", "Mixed"]] %}
+        <li><a class="glist__row" id="modes-numbers-{{ c[0] }}" href="/practice/?mode=numbers&amp;numbers={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ c[2] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endfor %}
+      </ul>
+      <p class="glist__footnote">Five at a time, in figures. Type each in words.</p>
     </section>
   </div>
 </div>

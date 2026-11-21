@@ -23,6 +23,7 @@
 
 import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
 import { getActive, updateActive } from "../profiles.js";
+import { numbersRound, NUMBER_CHOICES } from "../puzzles/numbers.js";
 
 const files = new Map();
 function load(url) {
@@ -52,6 +53,14 @@ const ROUNDS = {
     const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
     const src = item && ((all && all.sources) || []).find((x) => x.id === item.source);
     return riddleRound(item, src || null);
+  },
+  /* Five numbers, years or dates, drawn from a seed: ?pz=<seed> draws
+     the same five again. */
+  async numbers({ pinned, params }) {
+    const choice = NUMBER_CHOICES.includes(params.get("numbers")) ? params.get("numbers") : "mixed";
+    const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
+    const r = numbersRound(choice, seed);
+    return { ...r, title: "Numbers and dates", reveal: r.items.map((it) => `${it.shown}: ${it.words}.`) };
   },
 };
 
