@@ -76,6 +76,7 @@
     "proverbs": "node scripts/check-proverbs.mjs",
     "riddles": "node scripts/check-riddles.mjs",
     "numbers": "node scripts/check-numbers.mjs",
+    "morse": "node scripts/check-morse.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",
     "today": "node scripts/check-today.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",

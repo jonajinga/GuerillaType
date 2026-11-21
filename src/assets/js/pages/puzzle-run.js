@@ -23,7 +23,8 @@
 
 import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
 import { getActive, updateActive } from "../profiles.js";
-import { numbersRound, NUMBER_CHOICES } from "../puzzles/numbers.js";
+import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
+import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
 
 const files = new Map();
 function load(url) {
@@ -61,6 +62,30 @@ const ROUNDS = {
     const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
     const r = numbersRound(choice, seed);
     return { ...r, title: "Numbers and dates", reveal: r.items.map((it) => `${it.shown}: ${it.words}.`) };
+  },
+  /* Five common words (English 1k, which the word filter has passed) or
+     eight letters, in Morse code, seen, heard or both, at a speed. */
+  async morse({ pinned, params }) {
+    const choice = MORSE_CHOICES.includes(params.get("morse")) ? params.get("morse") : "words";
+    const speed = SPEEDS.includes(Number(params.get("speed"))) ? Number(params.get("speed")) : 10;
+    const how = HOW.includes(params.get("how")) ? params.get("how") : "see";
+    const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
+    const words = choice === "words" ? await load("/data/words/en-1k.json") : [];
+    const r = morseRound(choice, Array.isArray(words) ? words : [], seeded(seed), seed);
+    const sym = (code) => Array.from(code).map((s) => `<span class="morse-${s === "." ? "dot" : "dash"}"></span>`).join("");
+    const seen = how !== "hear";
+    const items = r.items.map((it, i) => ({
+      ...it,
+      shown: it.code.join(" "),
+      said: seen ? it.code.map(saidCode).join(", ") : `word ${i + 1} of ${r.items.length}`,
+      html: seen ? it.code.map((c) => `<span class="morse-letter">${sym(c)}</span>`).join("") : `<span class="morse-ear">${i + 1}</span>`,
+    }));
+    return {
+      ...r, items, speed, how, sound: how !== "see",
+      choice: `${choice}-${speed}-${how}`,
+      title: "Morse code",
+      reveal: items.map((it) => `${it.word}: ${it.code.join(" ")}`),
+    };
   },
 };
 
@@ -111,7 +136,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     const pr = el("tt-puzzle-prompt");
     if (pr && round.promptText) pr.textContent = round.promptText;
     else if (pr) {
-      pr.innerHTML = round.promptHtml || (items || []).map((it, i) => `<span class="tt-puzzle__item" data-i="${i}"${it.said ? ` aria-label="${esc(it.said)}"` : ""}>${esc(it.shown)}</span>`).join(" ");
+      pr.innerHTML = round.promptHtml || (items || []).map((it, i) => `<span class="tt-puzzle__item" data-i="${i}"${it.said ? ` aria-label="${esc(it.said)}" role="img"` : ""}>${it.html || esc(it.shown)}</span>`).join(" ");
     }
     const lab = el("tt-puzzle-label");
     if (lab) lab.textContent = round.promptLabel || kind.promptLabel || "";
@@ -129,7 +154,46 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       n.classList.toggle("is-current", here);
       if (here) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current");
     });
-    if (i > 0 && items.length > 1) status(`Next: ${items[i].said || items[i].shown}`);
+    if (i > 0 && items.length > 1 && !round.sound) status(`Next: ${items[i].said || items[i].shown}`);
+    if (i >= 0 && round.sound) play(i);
+  }
+
+  /* Morse heard (release 118): Web Audio tones, a 600 Hz sine, each
+     tone eased in and out over 5 ms so it does not click. Only once the
+     page has had a key or a tap, as a browser asks. */
+  let audio = null, waitingKey = false, playing = null;
+  const activated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  function stopSound() { if (playing) { try { playing.stop(); } catch {} playing = null; } }
+  function play(i) {
+    const it = round && round.items && round.items[i];
+    if (!it || !round.sound) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { status("This browser cannot play sound, so read the code instead."); return; }
+    if (!activated()) { waitingKey = true; status("Press any key, or tap the text, to hear the first word."); return; }
+    waitingKey = false;
+    if (!ended) status(round.items.length > 1 ? "Type the letters of the word you hear." : "Type the letters you hear.");
+    stopSound();
+    audio = audio || new AC();
+    if (audio.state === "suspended" && audio.resume) audio.resume();
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 600;
+    gain.gain.value = 0;
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    let t = audio.currentTime + 0.05;
+    for (const [on, off] of schedule(it.word, round.speed)) {
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.25, t + 0.005);
+      gain.gain.setValueAtTime(0.25, t + on / 1000 - 0.005);
+      gain.gain.linearRampToValueAtTime(0, t + on / 1000);
+      t += (on + off) / 1000;
+    }
+    osc.start();
+    osc.stop(t);
+    playing = osc;
+    window.__ttMorsePlayed = (window.__ttMorsePlayed || 0) + 1;
+    return scheduleMs(schedule(it.word, round.speed));
   }
 
   const api = {
@@ -170,7 +234,8 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     get pinned() { return !!(round && params.get("pz") === round.id); },
     start(eng) {
       engine = eng;
-      ended = false; shown = new Set(); told = []; current = -1;
+      ended = false; shown = new Set(); told = []; current = -1; waitingKey = false;
+      stopSound();
       if (!on()) {
         root.removeAttribute("data-puzzle");
         root.removeAttribute("data-puzzle-hide");
@@ -185,6 +250,8 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       drawPrompt();
       status(kind.hides ? (kind.startLine || "") : "");
       for (const id of ["tt-puzzle-show"]) { const b = el(id); if (b) b.disabled = !kind.hides; }
+      const again = el("tt-puzzle-again");
+      if (again) { again.hidden = !round.sound; again.disabled = !round.sound; }
       markItem();
     },
     step() {
@@ -202,8 +269,17 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       paintMarks();
       status("The word is shown. The card will count it.");
     },
+    /* The word the cursor is on, played again. */
+    again() {
+      if (!api.hiding || !round.sound || current < 0) return;
+      play(current);
+    },
     key(e) {
       if (!api.hiding || e.repeat) return false;
+      if (round.sound && e.key === "Enter" && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { api.again(); return true; }
+      /* The first key of a page that may not play yet starts the sound,
+         and is not typed. */
+      if (waitingKey && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { setTimeout(() => play(current), 0); return true; }
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) { api.show(); return true; }
       return false;
     },
@@ -211,6 +287,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     finish(result) {
       if (!on() || !engine) return null;
       ended = true;
+      stopSound();
       root.removeAttribute("data-puzzle-hide");
       hideText(false);
       status("");
@@ -262,6 +339,13 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     },
   };
 
+  const againBtn = el("tt-puzzle-again");
+  if (againBtn) {
+    againBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+    againBtn.addEventListener("click", () => api.again());
+  }
+  /* A tap lets the browser play, as a key does. */
+  window.addEventListener("pointerdown", () => { if (waitingKey && api.hiding) setTimeout(() => { if (waitingKey) play(current); }, 0); }, true);
   const showBtn = el("tt-puzzle-show");
   if (showBtn) {
     showBtn.addEventListener("pointerdown", (e) => e.preventDefault());

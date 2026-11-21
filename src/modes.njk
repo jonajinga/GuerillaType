@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "More modes"
-description: "Short runs with a twist: type an old proverb, the answer to a riddle, or numbers and dates in words."
+description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, or Morse code."
 ---
 {# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 115 on),
    as a setup page of the quiet redesign (plans/quiet.md, decisions 2
@@ -40,5 +40,35 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
       </ul>
       <p class="glist__footnote">Five at a time, in figures. Type each in words.</p>
     </section>
+    <form class="glist__group modes-morse" id="modes-morse" action="/practice/" method="get" aria-labelledby="modes-morse-title">
+      <h2 class="glist__title" id="modes-morse-title">Morse code</h2>
+      <input type="hidden" name="mode" value="morse">
+      <div class="glist__rows">
+        <label class="glist__row">
+          <span class="glist__label">Code for</span>
+          <select name="morse" id="modes-morse-what">
+            <option value="words" selected>Five common words</option>
+            <option value="letters">Eight letters</option>
+          </select>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Show or play</span>
+          <select name="how" id="modes-morse-how">
+            <option value="see" selected>Show the code</option>
+            <option value="both">Show and play it</option>
+            <option value="hear">Play it only</option>
+          </select>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Speed of the sound</span>
+          <select name="speed" id="modes-morse-speed">
+            {%- for w in [5, 10, 15, 20] %}
+            <option value="{{ w }}"{% if w == 10 %} selected{% endif %}>{{ w }} words a minute</option>
+            {%- endfor %}
+          </select>
+        </label>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block">Start Morse code</button>
+    </form>
   </div>
 </div>

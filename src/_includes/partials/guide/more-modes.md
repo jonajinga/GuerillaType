@@ -23,3 +23,7 @@ Five numbers, years or dates are shown in figures, or all three mixed, and you t
 - A date keeps its month's name and capital, says the day as an ordinal and the year as a year, and keeps the comma: March 3, 1912 is `March third, nineteen twelve`.
 
 At the end the card shows each with its words.
+
+<h3 id="morse-mode">Morse code</h3>
+
+Five common words, or eight letters, are shown in Morse code, and you type their letters, with a space between words. Choose on the More modes page whether the code is shown, played as tones, or both, and the speed of the tones, from 5 to 20 words a minute; with it played, each word plays as the cursor reaches it, and **Play it again**, or <kbd>Shift</kbd> <kbd>Enter</kbd>, plays it once more. Where the browser waits for a key before it plays, the first key starts the sound and is not typed. The code is the International Morse Code, its timing by the standard word "PARIS". Capitals do not count, so a run is assisted, and each choice of what, how and speed keeps its own best. A screen reader reads the shown code as dots and dashes. The words come from English 1k.

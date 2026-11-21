@@ -38,6 +38,12 @@ export const KINDS = {
     hides: true, assists: false, literary: false, keep: ["numbers"],
     promptLabel: "Write each in words", startLine: "Type each in words, with one space between them.",
   },
+  morse: {
+    id: "morse", name: "Morse code", noun: "set of Morse", nouns: "Morse code", label: "Morse code",
+    blurb: "read or hear words in Morse code, and type their letters.",
+    hides: true, assists: true, literary: false, keep: ["morse", "speed", "how"],
+    promptLabel: "Morse code", startLine: "Type the letters of each word, with one space between words.",
+  },
 };
 
 export const PUZZLE_MODES = new Set(Object.keys(KINDS));
