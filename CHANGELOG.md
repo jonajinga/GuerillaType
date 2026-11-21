@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 106: signing in, made plain (2026-11-21)
+
+- Signed out, the header has a labeled Sign in at every width, carrying the page it was pressed on (the owner replaced N7's rule on 21 November 2026). On a phone's test page it gives way to the test's controls, as Search does.
+- The sign-in page opens with what an account adds, in three lines with Lucide icons (refresh-cw and key-round are new).
+- Every way of signing in (Google, GitHub, the emailed link, a passkey) ends on the page it began from, through ?from=, which takes only a path of this site; the account service checks it again (safeRedirectPath).
+- One card after a good run (10 wpm at 90% or better), signed out, at most once a week, with Create an account and Not now, which puts it away for good. Its two keys stay in the browser (tt:account-invite).
+- Gates: check-account-invite (new, both builds); check-signin-button A now asks for the button.
+
 ## Releases 100 to 104, and the dictation fix (2026-11-21)
 
 From the owner's iPhone screenshots of 21 November 2026 (plans in the session's plan, releases 100 to 104).

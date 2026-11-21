@@ -152,3 +152,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .invite-page__actions .btn{min-height:44px}
 .invite-page__actions [hidden]{display:none}
 .invite-page #iv-status{text-align:center}
+/* What an account adds (release 106): a title and three short lines. */
+.signin-lead__title{margin:0 0 var(--space-3);font-size:var(--fs-500, 1.25rem);color:var(--fg-0)}
+.signin-lead__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.signin-lead__list li{display:flex;align-items:flex-start;gap:var(--space-2);color:var(--fg-1)}
+.signin-lead__list svg{flex:none;width:20px;height:20px;margin-top:.1em}

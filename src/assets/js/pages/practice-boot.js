@@ -7,6 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
@@ -5937,6 +5938,8 @@ function renderResults(r) {
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
+  /* What an account adds, once a week after a good run, signed out (release 106). */
+  offerAccount(resultsEl, r);
 }
 
 /* The card's More menu (S8): Share, Send to a friend (release 35),

@@ -27,6 +27,17 @@
   {{ you.title("Account", "You", "/menu/you/", "account-help", "About accounts") }}
 
   <div id="account-signed-out" class="glist">
+    {#- What an account adds, first and in three lines (release 106).
+        Each is true of the build with accounts, the only one with this
+        page. -#}
+    <section class="glist__group signin-lead" aria-labelledby="signin-lead-title">
+      <h2 class="signin-lead__title" id="signin-lead-title">Create an account, or sign in</h2>
+      <ul class="signin-lead__list">
+        <li>{% inlineSvg "refresh-cw" %}<span>Your runs, bests and settings on every device.</span></li>
+        <li>{% inlineSvg "trophy" %}<span>The leaderboards, friends and duels.</span></li>
+        <li>{% inlineSvg "key-round" %}<span>Free, with no password and a handle made for you.</span></li>
+      </ul>
+    </section>
     {#- The age question (release 75; plans/boards.md, "School features",
         S.1 A, and the board's first screen): an account is for people 13
         or older. Asked once in this browser, before the ways to sign in;

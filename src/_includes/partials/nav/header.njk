@@ -17,8 +17,8 @@
     Below 768 px: the mark and the name, Search, and the Menu button at
     the top right, which opens the phone menu (decision 5). On the pages
     with a typing test, the test's controls take the middle of the row,
-    the name gives way to them, and Search is in the menu. There is no
-    Sign in button: the Account row of the You page is the way in (N7).
+    the name gives way to them, and Search is in the menu. With accounts on and
+    signed out, a labeled Sign in comes first among the tools (release 106).
 
     The header never scrolls away, during a run or otherwise: letting it
     go moved the page when a run began. From 768 px, on a page with a
@@ -121,6 +121,15 @@
     </nav>
 
     <div class="site-header__tools">
+      {%- if site.accounts.enabled %}
+      {#- Sign in, by name, at every width while signed out (the owner,
+          21 November 2026, replacing N7's rule; release 106). It carries
+          the page it was pressed on, so signing in ends back here
+          (account-panel.js, returnPath). Signed in, it is gone before
+          the first paint (html[data-signed-in]). On a phone page with a
+          typing test it gives way to the test's controls, as Search does. -#}
+      <a class="header-signin-link" id="header-signin" href="/you/account/?from={{ page.url | urlencode }}" data-signed-out-only>Sign in</a>
+      {%- endif %}
       {#- The shortcut is written for a PC; nav.js says ⌘K on a Mac. -#}
       <button type="button" class="header-button header-search" id="header-search" aria-label="Search" data-tip="Search (Ctrl K)" data-shortcut-tip
               onclick="window.openSearch && window.openSearch()">

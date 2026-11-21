@@ -59,6 +59,23 @@ function sendOn() {
   if (to) location.replace(to[1] + "#" + id);
 }
 
+/* Back where you were (release 106). The header's Sign in, and every
+   other way into this page, may carry ?from=<a path of this site>; each
+   way of signing in then ends there instead of here. Only a path of this
+   site is taken: one slash, no scheme, no host, no control character,
+   and never this page or a page of the account service. */
+export function returnPath(search = location.search) {
+  let raw = "";
+  try { raw = new URLSearchParams(search).get("from") || ""; } catch { return ""; }
+  if (!raw || raw.length > 512 || !raw.startsWith("/") || raw.startsWith("//")) return "";
+  if (/[\u0000-\u001f\u007f\\]/.test(raw)) return "";
+  let u;
+  try { u = new URL(raw, "https://x.invalid"); } catch { return ""; }
+  if (u.origin !== "https://x.invalid") return "";
+  if (/^\/(you\/account\/|api\/|auth\/)/.test(u.pathname)) return "";
+  return u.pathname + u.search + u.hash;
+}
+
 /* Called by pages/you-boot.js on a You page, and by settings-boot.js
    each time the settings markup is wired: once on /settings/, and each
    time the Settings dialog opens; `signal` ends what this listens to
@@ -188,6 +205,8 @@ mounted.add(card);
       const me = await getMe({ quiet: true });
       offline = false;
       adopt(me.user, me.expiresAt, { fresh: true });
+      const back = returnPath();
+      if (back) { location.assign(back); return; }
       paint(getAccount());
       showStatus("You are signed in.");
     } catch (e) {
@@ -1023,8 +1042,8 @@ mounted.add(card);
   };
   listen("#signin-age-yes", "click", () => answerAge(true));
   listen("#signin-age-no", "click", () => answerAge(false));
-  listen("#signin-google", "click", () => beginLogin("google", "/you/account/"));
-  listen("#signin-github", "click", () => beginLogin("github", "/you/account/"));
+  listen("#signin-google", "click", () => beginLogin("google", returnPath() || "/you/account/"));
+  listen("#signin-github", "click", () => beginLogin("github", returnPath() || "/you/account/"));
 
   /* A Worker running locally (its APP_ORIGIN on http://) sends no mail
      and hands the link back in its reply instead: that is how sign-in
@@ -1065,7 +1084,7 @@ mounted.add(card);
     }
     send.disabled = true;
     try {
-      const reply = await requestEmailLink(email, "/you/account/");
+      const reply = await requestEmailLink(email, returnPath() || "/you/account/");
       // Said the same way whether or not the address has an account:
       // the API does not tell us, and neither should this.
       showStatus(`If ${email} can receive mail, a sign-in link is on its way. It works once and expires in 15 minutes.`);
