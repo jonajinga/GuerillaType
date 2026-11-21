@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "More modes"
-description: "Short runs with a twist: type an old proverb and see where it is filed."
+description: "Short runs with a twist: type an old proverb, or the answer to a riddle."
 ---
 {# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 115 on),
    as a setup page of the quiet redesign (plans/quiet.md, decisions 2
@@ -23,6 +23,13 @@ description: "Short runs with a twist: type an old proverb and see where it is f
         <li><a class="glist__row" id="modes-proverb" href="/practice/?mode=proverb"><span class="glist__label">Type a proverb</span><span class="glist__value">{{ puzzleModes.counts.proverb | num }} proverbs</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
       </ul>
       <p class="glist__footnote">From Thomas Preston’s <cite class="work">A Dictionary of English Proverbs</cite> (1880).</p>
+    </section>
+    <section class="glist__group" aria-labelledby="modes-riddle-title">
+      <h2 class="glist__title" id="modes-riddle-title">Riddles</h2>
+      <ul class="glist__rows">
+        <li><a class="glist__row" id="modes-riddle" href="/practice/?mode=riddle"><span class="glist__label">Answer a riddle</span><span class="glist__value">{{ puzzleModes.counts.riddle | num }} riddles</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+      <p class="glist__footnote">From nursery rhymes and riddle books printed before 1930.</p>
     </section>
   </div>
 </div>

@@ -11,6 +11,7 @@ export default {
   /* What each mode holds, counted from its data. */
   counts: {
     proverb: ((read("src/data/proverbs.json") || {}).proverbs || []).length,
+    riddle: ((read("src/data/riddles.json") || {}).riddles || []).length,
   },
   hiding: list.filter((k) => k.hides).map((k) => k.id).concat(["-"]),
 };

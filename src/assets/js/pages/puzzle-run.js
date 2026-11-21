@@ -21,7 +21,7 @@
    CARD    What the mode reveals (a riddle in full, the word a proverb is
            filed under), and where the text is from. */
 
-import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound } from "../puzzles/kinds.js";
+import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
 import { getActive, updateActive } from "../profiles.js";
 
 const files = new Map();
@@ -45,6 +45,13 @@ const ROUNDS = {
     const list = (all && all.proverbs) || [];
     const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
     return proverbRound(item, all && all.source);
+  },
+  async riddle({ pinned, last }) {
+    const all = await load(KINDS.riddle.data);
+    const list = (all && all.riddles) || [];
+    const item = (pinned && list.find((x) => x.id === pinned)) || pickOne(list, last);
+    const src = item && ((all && all.sources) || []).find((x) => x.id === item.source);
+    return riddleRound(item, src || null);
   },
 };
 
@@ -93,7 +100,8 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     box.hidden = !hides;
     if (!hides) return;
     const pr = el("tt-puzzle-prompt");
-    if (pr) {
+    if (pr && round.promptText) pr.textContent = round.promptText;
+    else if (pr) {
       pr.innerHTML = round.promptHtml || (items || []).map((it, i) => `<span class="tt-puzzle__item" data-i="${i}"${it.said ? ` aria-label="${esc(it.said)}"` : ""}>${esc(it.shown)}</span>`).join(" ");
     }
     const lab = el("tt-puzzle-label");
@@ -228,6 +236,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       const k = KINDS[o.kind];
       const r = o.round;
       const lines = [];
+      if (r.verse) lines.push(`<span class="results__puzzle-verse">${esc(r.verse)}</span>`);
       if (r.revealHtml) lines.push(r.revealHtml);
       for (const t of r.reveal || []) lines.push(esc(t));
       if (o.shown) lines.push(esc(`${o.shown} ${o.shown === 1 ? "word was" : "words were"} shown to you, so this run sets no best.`));
@@ -235,7 +244,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       else if (o.counts && o.prevBest) lines.push(esc(`Your best for ${k.nouns}: ${speed(o.prevBest.wpm)}.`));
       else if (!o.done) lines.push(esc(`Type the ${k.noun} to its end to set a best.`));
       const src = r.source;
-      const credit = src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${src.printed ? ` (${esc(src.printed)})` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : "";
+      const credit = src ? `From <cite class="work">${esc(src.title)}</cite>${src.by ? `, by ${esc(src.by)}` : ""}${src.printed ? `, ${esc(src.printed)}` : ""}${src.url ? `, <a href="${esc(src.url)}" rel="noopener">${esc(src.host || "its source")}</a>` : ""}.${src.rights ? ` ${esc(src.rights)}` : ""}` : "";
       return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="${esc(o.kind)}">
       <h3 class="results__letters-title" id="tt-puzzle-title">${esc(r.title || k.label)}</h3>
       ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}

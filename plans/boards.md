@@ -1625,3 +1625,4 @@ Where the board left it open, built without asking:
 New typing modes on a page of their own, /modes/ (pages/puzzle-run.js, puzzles/kinds.js), one release each: Proverbs (115), Riddles (116), Numbers and dates (117), Morse code (118) and Fill in the blank (119).
 
 - **Calm, release 115.** /modes/ gets its ceilings from its first measure. /guide/ is raised by exactly what its More modes section and the Proverbs paragraph measure, accounts off: words of interface 114 to 116 at 1440, screens tall 111.2 to 112.3 at 390 and 87.7 to 88.6 at 1440. /changelog/ was already over its ceiling before this branch (entries 108 and 110 came after release 113 set it), so it is left for the merge.
+- **Calm, release 116.** /modes/ is raised by the Riddles group (words of interface 41 to 56 at 390 and 44 to 59 at 1440, one more first-screen control at each width); /guide/ by the Riddles paragraph (screens tall 112.3 to 112.9 at 390 and 88.6 to 89.1 at 1440). Accounts off.

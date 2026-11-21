@@ -26,6 +26,12 @@ export const KINDS = {
     blurb: "type an old proverb, then see where Preston files it.",
     hides: false, assists: false, literary: true, data: "/data/proverbs.json",
   },
+  riddle: {
+    id: "riddle", name: "Riddles", noun: "riddle", nouns: "riddles", label: "A riddle",
+    blurb: "read a riddle, type its answer, then see it as the book prints it.",
+    hides: true, assists: true, literary: false, data: "/data/riddles.json",
+    promptLabel: "Riddle", startLine: "Type the answer. Capitals and punctuation do not count.",
+  },
 };
 
 export const PUZZLE_MODES = new Set(Object.keys(KINDS));
@@ -63,6 +69,21 @@ export function proverbRound(item, source) {
       item.subject ? `${who} files it under ${item.subject.toLowerCase()}.` : "",
       g ? `${who} explains one old word in it: ${g.word}, meaning ${g.means}.` : "",
     ].filter(Boolean),
+    source,
+  };
+}
+
+/* A riddle: the riddle is shown, its answer typed (the book's answer in
+   lower case, without its article; scripts/import-riddles.mjs), and the
+   card shows the riddle in full with the answer as the book prints it. */
+export function riddleRound(item, source) {
+  if (!item || typeof item.typed !== "string" || typeof item.text !== "string") return null;
+  return {
+    id: item.id,
+    text: item.typed,
+    promptText: item.text,
+    verse: item.text,
+    reveal: [`The answer: ${item.answer}`],
     source,
   };
 }

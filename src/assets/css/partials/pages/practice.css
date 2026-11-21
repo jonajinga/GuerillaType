@@ -102,6 +102,7 @@ html[data-puzzle-hide] .tt-text .tt-char--incorrect:not(.tt-char--space){color:t
 html[data-puzzle-hide] .tt-text .tt-char--incorrect[data-target]::after{content:none!important}
 html[data-puzzle-hide] .tt-text .tt-char--told:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--fg-1);font-style:italic}
 html[data-puzzle-hide] #tt-read-btn{display:none}
+.results__puzzle-verse{display:block;white-space:pre-line}
 .results__puzzle-credit{color:var(--fg-2);font-size:var(--fs-200)}
 .dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}
 .dictation-miss{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
