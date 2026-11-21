@@ -602,10 +602,10 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
     const d = (getActive().daily || {})[todayIso()] || {};
     const m = [...document.querySelectorAll("#tt-results .results__metric")].find((x) => x.querySelector(".results__label")?.textContent.trim() === "time");
     const acc = [...document.querySelectorAll("#tt-results .results__metric")].find((x) => x.querySelector(".results__label")?.textContent.trim() === "accuracy");
-    const sub = m && m.querySelector(".results__sub");
+    const sub = m && m.querySelector(".results__today");
     const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : null;
     return {
-      ms: Number(d.timeMs) || 0, sub: sub ? sub.textContent : null, subs: document.querySelectorAll("#tt-results .results__sub").length,
+      ms: Number(d.timeMs) || 0, sub: sub ? sub.textContent : null, subs: document.querySelectorAll("#tt-results .results__today").length,
       fs: sub ? parseFloat(getComputedStyle(sub).fontSize) : null,
       tops: [top(acc && acc.querySelector(".results__value")), top(m && m.querySelector(".results__value"))],
       cardH: document.getElementById("tt-results").getBoundingClientRect().height, vh: innerHeight,

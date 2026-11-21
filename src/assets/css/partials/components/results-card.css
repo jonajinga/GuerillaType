@@ -82,8 +82,8 @@
 /* A smaller line under a measure's name: the time typed today under the
    run's time (release 91). The side's numbers then align at the top, so
    accuracy and time still read along one line. */
-.results__sub{font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.3;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.results__side:has(.results__sub){align-items:flex-start}
+.results__today{font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.3;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.results__side:has(.results__today){align-items:flex-start}
 .results__meta{grid-column:1 / -1;margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 .results__progress{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal;font-variant-numeric:tabular-nums}
 .results__head > .results__progress{grid-column:1 / -1}
