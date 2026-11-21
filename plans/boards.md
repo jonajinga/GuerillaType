@@ -1458,6 +1458,10 @@ The owner decided on 17 November 2026, from Claude's proposal: Webster's Revised
 - **Gate.** `npm run dictionary` (scripts/check-dictionary.mjs: the node half on the source and the data, every entry's shape, the lengths, no pronunciation mark, no blocked, held or skip-listed entry, the tiers' rules and the junk's removal, today's word, the schedule; the browser half with BASE_URL: the mode runs and credits, Next word, today's word, a missed word comes back, the new word lists load in a test, the menu row, /license/ and a list's page), in release-check's BOTH_BUILDS. `check-mode-bar`, `check-practice-shift`, `check-combinations` (a long entry and a word test on Long words), `check-menu-coverage` (the menu's total, by one row in both builds), `check-modifiers` and `check-word-lists` (a public-domain source's deed and home) follow it.
 
 
+## Calm raises for releases 100 to 104 (21 November 2026)
+
+/changelog/ by entries 100 to 104 and the dictation fix: 32.8 to 34.5 screens at 390 without accounts, 60.9 to 62.6 at 390 and 41.4 to 42.6 at 1440 with them. /dictation/ at 1440 with accounts read 79 words against 78 for the browser's voice line; release 105 gives calm a fixed sentence there instead of raising it.
+
 ## Calm raises for releases 92 to 99 (21 November 2026)
 
 Under the owner's word of 21 November 2026 (plans/sharing-friends-duels.md), to what the releases' own content measures: /today/ by the On this day row (99: one word and one control, both builds); /leaderboards/ with accounts by the two reset lines (93: 130 to 165 words at 390, 133 to 168 at 1440, 3.4 to 3.7 screens at 390); /guide/ by the Share paragraph (94) and the Notifications paragraph (95); /changelog/ by entries 92 to 99 and the strip fix; How the board works by its counts sentence (92: 189 to 194 words). /dictation/ is left as before: its words include the browser's voice. Every figure is in scripts/lib/calm/ceilings.
