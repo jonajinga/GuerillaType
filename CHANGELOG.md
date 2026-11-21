@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 97: Open duels (2026-11-21)
+
+- Board post 17 (plans/sharing-friends-duels.md, release 97; the owner's answers Q11, Q12 and Q13). The account service (`social/open-duels.ts`, migration 0056, also made on first use): `POST /duels/open` (at most 3 open, 7 days, a fresh seed on `words-25`), `GET /duels/open/:code` (public; the maker's alone until they type it; the maker sees every counted run by handle, anyone else the maker and their own), `POST /duels/open/:code/run { log, count }` (replayed by `checkedRun`; counted unless `count` is false, once an account). The hourly sweep tells the maker once when it closes (`open_duel`, push group Duels and races) and deletes it 30 days on. Routes before `/duels/:id`.
+- The site: `/d/` and `/d/<code>` (`src/d.njk`, `functions/d/[[code]].js`, `_routes.json`, the profile bundle; `pages/open-duel-page.js`): make one; to its maker, Type it first, then the link, its QR code (`lib/og/qr.js`), Share, Copy and Who took it; to anyone else, the maker's speed and Type it, with Count my run (on) saying the maker will see your handle. `/practice/?open=<code>[&count=0]` runs it (`pages/duel-run.js`, the OPEN kind, the one kind that runs signed out: compared in the browser, sent nowhere). People links Make an open duel. The inbox's line and Open. The privacy page, "Open duels".
+- Not done from the plan: racing the maker's ghost cursor on the duel's text; the duel compares speeds at the end. Rematch and best of three are left for later.
+- Tests: Worker `open-duels.test.ts` (new, 4). Owner, by hand: migration 0056, then the Worker deploy.
+
 ## Release 96: Finding friends (2026-11-21)
 
 - Board posts 13 to 16 (plans/sharing-friends-duels.md, release 96; the owner's answers Q8, Q9 and Q10). Still no search, no directory, no contact import and no email; a stranger still cannot send anything.

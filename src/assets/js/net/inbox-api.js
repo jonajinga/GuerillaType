@@ -87,3 +87,8 @@ export function inboxErrorText(err) {
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }
+
+/* Open duels (release 97; workers/api/src/social/open-duels.ts). */
+export const makeOpenDuel = () => apiFetch("/duels/open", { method: "POST" });
+export const getOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}`, { quiet: true });
+export const sendOpenRun = (code, log, count) => apiFetch(`/duels/open/${enc(code)}/run`, { method: "POST", body: JSON.stringify({ log, count: count !== false }) });

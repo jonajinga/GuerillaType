@@ -10,6 +10,7 @@ import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
 import * as lbStars from "./lb/stars.js";
 import * as invites from "./social/invites.js";
+import * as openDuels from "./social/open-duels.js";
 import * as ninety from "./lb/ninety.js";
 import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
@@ -238,6 +239,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/duels") return duels.start(request, env, ctx);
   // Handicap duels (release 58): above /duels/:id on purpose.
   if (m === "GET" && pathname === "/duels/average") return duels.average(request, env, ctx);
+  // Open duels (release 97), before /duels/:id. See src/social/open-duels.ts.
+  if (m === "POST" && pathname === "/duels/open") return openDuels.make(request, env, ctx);
+  const openRun = match(pathname, "/duels/open/:code/run");
+  if (openRun && m === "POST") return openDuels.run(request, env, ctx, openRun.code!);
+  const openDuel = match(pathname, "/duels/open/:code");
+  if (openDuel && m === "GET") return openDuels.get(request, env, ctx, openDuel.code!);
   const duelAccept = match(pathname, "/duels/:id/accept");
   if (duelAccept && m === "POST") return duels.accept(request, env, ctx, duelAccept.id!);
   const duelDecline = match(pathname, "/duels/:id/decline");

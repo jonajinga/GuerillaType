@@ -95,7 +95,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -267,6 +267,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (r.kind === "desk") out.desk = r.ref;
     /* A post you follow, or one your message asked for (release 48). */
     if (r.kind === "board") out.post = Number(r.ref);
+    /* An open duel that closed (release 97): which one. */
+    if (r.kind === "open_duel") out.openDuel = r.ref;
     if (r.kind === "duel") {
       const mineAt = r.a_id === user.id ? r.a_at : r.b_at;
       out.open = !!r.ends_at && r.ends_at > now && !mineAt;

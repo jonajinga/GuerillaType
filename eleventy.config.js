@@ -347,6 +347,8 @@ const PAGE_CSS_RULES = [
   [/^\/p\/$/, "profile"],
   // A friend invite (release 96), with the You pages' rows.
   [/^\/f\/$/, "profile"],
+  // An open duel (release 97), with the You pages' rows.
+  [/^\/d\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],

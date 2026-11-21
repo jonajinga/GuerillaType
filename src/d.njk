@@ -1,0 +1,58 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "An open duel",
+  description: "Someone challenges you to type the same text, faster, on GuerillaType, a free typing tutor.",
+  pageSlug: "open-duel",
+  noindex: true,
+  noThirdPartyScripts: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on, as /f/: functions/d/[[code]].js
+     answers every /d/ address with the site's 404 without them. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/d/" : false),
+  },
+}
+---
+{#- An open duel (release 97; plans/sharing-friends-duels.md, release
+    97). /d/ alone makes one; /d/<code> shows it: to its maker, its link,
+    QR code and everyone counted; to anyone else, the maker's speed and
+    Type it, with the choice to be counted when signed in.
+    pages/open-duel-page.js. No analytics: the address is the code. -#}
+<div class="you-page invite-page">
+  <p class="glist__footnote" id="od-loading">Loading&hellip;</p>
+  <div id="od-card" hidden>
+    <header class="page-title">
+      <span class="disc disc--large" id="od-disc" aria-hidden="true" hidden></span>
+      <h1 class="page-title__heading" id="od-title" tabindex="-1"></h1>
+      <p class="page-title__lede" id="od-lede"></p>
+    </header>
+    <div class="glist" id="od-count-box" hidden>
+      <div class="glist__group"><div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">Count my run<span class="glist__sub" id="od-count-sub"></span></span><span class="switch"><input type="checkbox" id="od-count" checked><span class="switch__track"></span></span></label>
+      </div></div>
+    </div>
+    <div class="invite" id="od-share" hidden>
+      <div class="invite__qr" id="od-qr" role="img" aria-label="A QR code of the duel's link"></div>
+      <div class="invite__actions">
+        <button type="button" class="btn btn--primary" id="od-share-btn">Share the link</button>
+        <button type="button" class="btn" id="od-copy">Copy the link</button>
+      </div>
+    </div>
+    <div class="invite-page__actions">
+      <a class="btn btn--primary" id="od-type" href="/practice/" hidden>Type it</a>
+      <button type="button" class="btn btn--primary" id="od-make" hidden>Make an open duel</button>
+      <a class="btn" id="od-signin" href="/you/account/" hidden>Sign in</a>
+    </div>
+    <div class="glist" id="od-runs-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-runs-h">Who took it</h2>
+        <ul class="glist__rows" id="od-runs" aria-labelledby="od-runs-h"></ul>
+      </div>
+    </div>
+    <p class="glist__footnote" id="od-status" role="status"></p>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/open-duel-page.js?v={{ cssVersion }}"></script>

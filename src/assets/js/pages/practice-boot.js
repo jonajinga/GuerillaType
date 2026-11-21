@@ -1029,7 +1029,9 @@ const duelParam = params.get("duel");
 const groupRaceParam = duelParam ? null : params.get("grouprace");
 const bracketParam = duelParam || groupRaceParam ? null : params.get("bracket");
 const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.get("relay");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : null);
+/* An open duel (release 97): /practice/?open=<code>. */
+const openParam = duelParam || groupRaceParam || bracketParam || relayParam ? null : params.get("open");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1040,6 +1042,7 @@ async function loadRanked() {
     else if (groupRaceParam) ranked = (await import("./duel-run.js")).createGroupRaceRun({ id: groupRaceParam, stage, hintEl });
     else if (bracketParam) ranked = (await import("./duel-run.js")).createBracketRun({ id: bracketParam, stage, hintEl });
     else if (relayParam) ranked = (await import("./duel-run.js")).createRelayRun({ id: relayParam, stage, hintEl });
+    else if (openParam) ranked = (await import("./duel-run.js")).createOpenDuelRun({ id: openParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -6791,7 +6794,7 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept, nor is a
    bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam || bracketParam || relayParam) return null;
+  if (duelParam || bracketParam || relayParam || openParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };

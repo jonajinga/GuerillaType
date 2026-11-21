@@ -68,6 +68,8 @@ export const KIND_GROUP = Object.freeze({
   board: "board",
   /* Your starred boards reset (release 95), in one notice. */
   lb_reset: "boards",
+  /* Your open duel closed (release 97). */
+  open_duel: "duels",
 });
 
 export const groupOf = (kind) => (Object.prototype.hasOwnProperty.call(KIND_GROUP, kind) ? KIND_GROUP[kind] : null);
@@ -224,6 +226,10 @@ export function lineFor(n, who) {
     case "board": return d.status && Object.prototype.hasOwnProperty.call(STATUSES, d.status) ? `A post you follow is now ${STATUSES[d.status]}.` : "A post you follow has an update.";
     case "suggest": return `${by} suggests something for you to type.`;
     case "shared": return `You and ${by === "Someone" ? "a friend" : by} earned an achievement together.`;
+    case "open_duel": {
+      const t = Number(d.takers) || 0;
+      return t ? `Your open duel has closed: ${t} ${t === 1 ? "person" : "people"} took it.` : "Your open duel has closed.";
+    }
     case "lb_reset": {
       const n2 = Array.isArray(d.boards) ? d.boards.length : 0;
       return n2 > 1 ? `${n2} of your starred leaderboards reset.` : "A starred leaderboard reset.";

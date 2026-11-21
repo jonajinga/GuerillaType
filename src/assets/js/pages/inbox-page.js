@@ -230,6 +230,13 @@ export function noticeText(n, titles, names) {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
+    case "open_duel": {
+      /* Your open duel closed (release 97): how many took it, and the
+         best run, by handle as the duel's page shows them. */
+      const t = Number(d.takers) || 0;
+      const best = d.best && typeof d.best.handle === "string" ? `${d.best.handle} was fastest.` : "";
+      return [t ? `Your open duel has closed: ${t} ${t === 1 ? "person" : "people"} took it.` : "Your open duel has closed. Nobody took it.", sub(best, day)];
+    }
     case "lb_reset": {
       /* Starred boards reset (release 95): one notice for every starred
          board that reset in that hour, named. */
@@ -395,6 +402,8 @@ export function mountInbox() {
       li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       li.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+    } else if (n.kind === "open_duel" && typeof n.openDuel === "string") {
+      li.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.openDuel)}`, aria: "Open the duel" }));
     } else if (n.kind === "lb_reset") {
       li.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {

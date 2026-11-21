@@ -19,6 +19,7 @@ import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
 import { notifyResets } from "./lb/stars.js";
+import { sweepOpenDuels } from "./social/open-duels.js";
 import { sweepProgressLinks } from "./progress/routes.js";
 import { sweepClasses } from "./social/classes.js";
 import { sweepFamilies } from "./social/families.js";
@@ -326,6 +327,12 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(() => sweepPlaceDays(env, nowMs, BATCH));
   /* Starred boards reset (release 95): one notice to each person who
      asked, in the hour after a reset. */
+  /* Open duels (release 97): a closed one's notice to its maker. */
+  try {
+    await sweepOpenDuels(env);
+  } catch (e) {
+    console.error("[guerillatype-api] the open duels' sweep failed", e);
+  }
   try {
     await notifyResets(env, nowMs);
   } catch (e) {

@@ -207,9 +207,41 @@ const RELAY = {
   },
 };
 
+/* ---- an open duel (release 97) ----
+   Anyone may type it once its maker has: signed in, the run is replayed
+   and, unless the address says count=0, counted under your handle;
+   signed out, it is compared here and sent nowhere. */
+const countParam = () => new URLSearchParams(location.search).get("count") !== "0";
+function openVerdict(mine, d) {
+  const them = (d && d.maker && d.maker.handle) || "The maker";
+  const a = Number(mine) || 0, b = Number(d && d.maker && d.maker.wpm) || 0;
+  const line = `You typed ${speed(a)}; ${them} typed ${speed(b)}.`;
+  if (Math.abs(a - b) < 0.5) return `${line} Dead even.`;
+  return `${line} ${a > b ? "You were faster." : `${them} was faster.`}`;
+}
+const OPEN = {
+  prefix: "tt-open", label: "Open duel", anyone: true,
+  api: () => import("../net/inbox-api.js"),
+  load: (m, id) => m.getOpenDuel(id),
+  send: (m, id, log) => m.sendOpenRun(id, log, countParam()),
+  errorText: (m, e) => m.inboxErrorText(e),
+  back: (d) => `<a class="btn btn--primary" href="/d/${d && d.code ? encodeURIComponent(d.code) : ""}">Open the duel</a>`,
+  notHere: ["Open duels are not available here", "Open duels are not part of this version of the site."],
+  needAccount: ["", ""],
+  gone: ["This duel is not open", "Its link is not one the site made.", "It may have ended, or its maker has not typed it yet.", "Its text is not one this version of the site has."],
+  closed: (d) => (d.mine ? ["You have typed your duel", "Share its link, and see who took it, on the duel's page."]
+    : d.me ? ["You have typed this duel", openVerdict(d.me.wpm, d)]
+    : ["This duel has ended", "An open duel stays open for 7 days."]),
+  name: (d) => (d && d.mine ? "Your open duel" : `Open duel${d && d.maker ? ` from ${d.maker.handle}` : ""}`),
+  sent: (d) => (d.mine ? "Sent. Your duel is open for 7 days: share its link from the duel's page." : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
+  /* Signed out: the verdict from this browser's own replay. */
+  local: (v, d) => `${openVerdict(v.wpm, d)} Sign in to be counted.`,
+};
+
 function createReplayRun(kind, { id, stage, hintEl } = {}) {
   let item = null;
   let text = "";
+  let signedOut = false;
   let account = null;
   let api = null;
   let stateRef = null;
@@ -252,7 +284,8 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     show("", "Starting…");
     const who = await signedIn();
     if (who === null) { show(...kind.notHere, `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
-    if (!who) { show(...kind.needAccount, `<a class="btn btn--primary" href="/you/account/">Sign in</a>`); return null; }
+    if (!who && !kind.anyone) { show(...kind.needAccount, `<a class="btn btn--primary" href="/you/account/">Sign in</a>`); return null; }
+    signedOut = !who;
     if (!ID_RE.test(String(id || ""))) { show(kind.gone[0], kind.gone[1], backOf(null)); return null; }
     let d;
     try {
@@ -331,6 +364,11 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       verdict.textContent = "Not sent: only a run typed to the end counts. Type it again.";
       return;
     }
+    /* An open duel signed out (release 97): compared here, sent nowhere. */
+    if (kind.anyone && signedOut) {
+      verdict.textContent = kind.local(v, item);
+      return;
+    }
     verdict.textContent = "Sending…";
     (async () => {
       try {
@@ -360,6 +398,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
 }
 
 export const createDuelRun = (opts) => createReplayRun(DUEL, opts);
+export const createOpenDuelRun = (opts) => createReplayRun(OPEN, opts);
 export const createGroupRaceRun = (opts) => createReplayRun(GROUP_RACE, opts);
 export const createBracketRun = (opts) => createReplayRun(BRACKET, opts);
 export const createRelayRun = (opts) => createReplayRun(RELAY, opts);
