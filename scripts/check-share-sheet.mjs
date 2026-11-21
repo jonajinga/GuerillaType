@@ -422,9 +422,9 @@ chk(JSON.stringify(browserBands.bands) === JSON.stringify(nodeBands),
    gate carrying its own idea of the boundaries is what this round of
    review removed. Accuracies sit ON the boundaries on purpose. */
 const wantPaths = [[0, 100], [61, 95], [200, 100], [201, 98], [999, 79]]
-  .map(([w, a]) => `/og/result/${w > 200 ? "200p" : w}-${nodeBandFor(a)}.png`);
+  .map(([w]) => `/og/result/${w > 200 ? "200p" : w}.png`);
 chk(JSON.stringify(browserBands.paths) === JSON.stringify(wantPaths),
-  "G. resultImagePath clamps at 200 and names the band", browserBands.paths.join(" "));
+  "G. resultImagePath clamps at 200, one card a speed (release 101)", browserBands.paths.join(" "));
 
 // ================================================================ I
 console.log("\nI. the result links back to the text that produced it");

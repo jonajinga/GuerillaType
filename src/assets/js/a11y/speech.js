@@ -340,7 +340,9 @@ export function createSpeaker(o = {}) {
     stop() {
       stopped = true;
       pending = null;
-      try { s.cancel(); } catch {}
+      /* Only what is speaking or queued: a cancel with nothing to stop
+         still clips the next line on some engines. */
+      try { if (s.speaking || s.pending) s.cancel(); } catch {}
     },
   };
 }

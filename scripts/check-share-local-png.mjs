@@ -421,7 +421,7 @@ const rows = await inPage(() => page.evaluate(async ({ a, b }) => {
   };
   const ca = await toImage(a), cb = await toImage(b);
   const out = { w: ca.width, h: ca.height, sameSize: ca.width === cb.width && ca.height === cb.height, rows: [] };
-  for (const y of [200, 320, 410]) {
+  for (const y of [200, 320, ...Array.from({ length: 38 }, (_, i) => 150 + i * 10)]) {
     const da = ca.getContext("2d").getImageData(0, y, ca.width, 1).data;
     const db = cb.getContext("2d").getImageData(0, y, cb.width, 1).data;
     let diff = 0;
@@ -436,12 +436,15 @@ const rows = await inPage(() => page.evaluate(async ({ a, b }) => {
   "B. both PNGs decode in the page",
   { w: 0, h: 0, sameSize: false, rows: [{ y: 200, diff: 0, total: 1 }, { y: 320, diff: 0, total: 1 }, { y: 410, diff: 0, total: 1 }] });
 chk(rows.sameSize, "B. both decode to the same canvas size, so a pixel diff means content");
-const excerptRow = rows.rows.find((r) => r.y === 410);
-chk(excerptRow.diff / excerptRow.total > 0.05,
-  "B. the excerpt row differs from the grid card's",
-  `${excerptRow.diff}/${excerptRow.total} pixels at y=410`);
-chk(rows.rows.every((r) => r.diff > 0), "B. every sampled row differs",
-  rows.rows.map((r) => `y${r.y}:${r.diff}`).join(" "));
+/* Release 101 drew the grid card in the run card's look, so the two
+   now share a frame; the run's own rows (its stats, chart and chips)
+   still differ by more than a twentieth somewhere between y=150 and 520. */
+const most = rows.rows.slice(2).reduce((a, r) => (r.diff > a.diff ? r : a), { diff: -1, total: 1, y: 0 });
+chk(most.diff / most.total > 0.05,
+  "B. the run's own rows differ from the grid card's",
+  `${most.diff}/${most.total} pixels at y=${most.y}`);
+chk(rows.rows.slice(0, 2).every((r) => r.diff > 0), "B. the speed row and the stat row both differ",
+  rows.rows.slice(0, 2).map((r) => `y${r.y}:${r.diff}`).join(" "));
 
 /* Proof the excerpt reached the canvas rather than merely being passed
    in: the same model with the text removed has to come out different.
@@ -1044,9 +1047,12 @@ async function sharedFilesFrom(pageX) {
   chk(!downloadedI.equals(gridI), "I1. and that one is not the grid card either",
     `${downloadedI.length} vs ${gridI.length}`);
 
-  chk(sharedI.url === (await pageI.getAttribute("#tt-share", "data-share-url")),
-    "I1. the link that went with it is the result's full link",
-    String(sharedI.url || "").slice(0, 60) + "…");
+  /* Release 100: with a file, the link rides at the end of the text,
+     since many apps drop the url field. */
+  const fullI = await pageI.getAttribute("#tt-share", "data-share-url");
+  chk(!sharedI.url && String(sharedI.text || "").trim().endsWith(fullI),
+    "I1. the link that went with it is the result's full link, at the end of the text",
+    String(sharedI.text || "").slice(-60) + "…");
   const toastI = await pageI.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
   chk(toastI === "", "I1. and nothing was apologised for", JSON.stringify(toastI));
   chk(errsI.length === 0, "I1. the page threw nothing", errsI.join(" | "));
