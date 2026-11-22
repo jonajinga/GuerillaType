@@ -789,6 +789,18 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     await p.waitForLoadState("load");
   };
   const shots = process.env.SHOTS || "/tmp";
+  /* Away from a typing page, by a link, to a page with no sound button.
+     The guide's link is in the footer, which a typing page hides until a
+     run is over (the owner, 15 November 2026), and Settings opens over
+     the page rather than leaving it (panels.js), so the link is
+     Lessons, in the header's Learn panel on a computer, or Learn in a
+     phone's bar. */
+  const away = async (p) => {
+    if (await p.locator("#section-button-learn:visible").count()) {
+      await p.click("#section-button-learn");
+      await follow(p, "/lessons/");
+    } else await follow(p, "/menu/learn/");
+  };
 
   /* Music, one piece: from the practice page to the guide, by a link. */
   const tune = BG_MUSIC[0];
@@ -799,9 +811,9 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     let s = await waitFor(p, (x) => x.status === "playing" && x.el && x.el.time > 2.5);
     chk(s.status === "playing" && s.id === tune.id, `${tune.name} plays from a press`, JSON.stringify({ status: s.status, error: s.error }));
     const before = s.el ? s.el.time : 0;
-    await follow(p, "/guide/");
+    await away(p);
     s = await waitFor(p, (x) => x.status === "playing" && x.el && Math.abs(x.el.volume - 0.3) < 0.01, 6000);
-    chk(s.status === "playing" && s.id === tune.id && s.el && !s.el.paused, "following a link, the music goes on by itself on the next page (the guide, a page with no sound button)", JSON.stringify({ status: s.status, id: s.id, el: s.el }));
+    chk(s.status === "playing" && s.id === tune.id && s.el && !s.el.paused, "following a link, the music goes on by itself on the next page (Lessons, a page with no sound button)", JSON.stringify({ status: s.status, id: s.id, el: s.el }));
     const at = s.playing ? s.playing.time : -1;
     chk(at >= before - 0.05 && at <= before + 0.75, "from the second it reached", `left near ${before.toFixed(2)} s, went on at ${at.toFixed ? at.toFixed(2) : at} s`);
     chk(s.playing && s.playing.gap !== null && s.playing.gap < 1500, "the change of page is short", s.playing ? `${s.playing.gap} ms from leaving the page to the music playing again` : "no playing event");
@@ -813,8 +825,9 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     chk(f.shown && f.name === "Background sound" && f.pressed === "true", "the page shows the sound button in its corner, named, pressed", JSON.stringify(f));
     chk(f.w >= 44 && f.h >= 44 && f.left >= 0 && f.left < 40 && f.bottom <= f.vh && f.bottom > f.vh - 60, "44 px, in the bottom left corner", JSON.stringify(f));
     await p.screenshot({ path: join(shots, "bg-continue-1280.png") }).catch(() => {});
-    /* On to a typing page: its own button, no corner button. */
-    await follow(p, "/practice/");
+    /* On to a typing page, the home page by the header's logo: its own
+       button, no corner button. */
+    await follow(p, "/");
     await p.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
     s = await waitFor(p, (x) => x.status === "playing" && x.btn && x.btn.pressed === "true", 6000);
     chk(s.status === "playing" && s.btn && s.btn.pressed === "true" && !s.float, "on to a typing page by a link: it goes on, its own button pressed, no corner button", JSON.stringify({ status: s.status, btn: s.btn, float: s.float }));
@@ -868,7 +881,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     await p.click("#tt-bg-btn");
     let s = await waitFor(p, (x) => x.status === "playing" && x.place && x.place.order);
     const order = s.place && s.place.order;
-    await follow(p, "/guide/");
+    await away(p);
     s = await waitFor(p, (x) => x.status === "playing", 6000);
     chk(s.status === "playing" && order && s.track === order[0], "shuffled music goes on with the same track", `${order && order[0]} -> ${s.track}`);
     await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/bg-sound\.js/.test(n))); m.bgNext(); });
@@ -883,7 +896,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     await practice(p);
     await p.click("#tt-bg-btn");
     await waitFor(p, (x) => x.status === "playing");
-    await follow(p, "/guide/");
+    await away(p);
     const s = await waitFor(p, (x) => x.status === "playing", 8000);
     chk(s.status === "playing" && s.id === "brown" && s.ctxs === 1 && s.ctxState === "running", "Brown noise goes on by a link too, in one running AudioContext", JSON.stringify({ status: s.status, ctxs: s.ctxs, ctx: s.ctxState }));
     await ctx.close();
@@ -896,7 +909,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     await practice(p);
     await p.click("#tt-bg-btn");
     await waitFor(p, (x) => x.status === "playing");
-    await follow(p, "/guide/");
+    await away(p);
     await p.waitForTimeout(1500);
     let s = await look(p);
     chk(!s.plays && s.status !== "playing" && s.float && s.float.offer, "where the browser says no sound before a press, nothing is tried; the corner button offers it", JSON.stringify({ plays: s.plays, status: s.status, float: s.float }));
@@ -925,7 +938,7 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     await practice(p);
     await p.click("#tt-bg-btn");
     await waitFor(p, (x) => x.status === "playing");
-    await follow(p, "/guide/");
+    await away(p);
     const s = await waitFor(p, (x) => x.status === "playing" && x.float && x.float.shown, 6000);
     const f = s.float || {};
     chk(s.status === "playing" && f.shown && f.w >= 44 && (s.tabTop === undefined || f.bottom <= s.tabTop) && f.left >= 0, "390 px: it goes on, the corner button 44 px and above the tab bar", JSON.stringify({ status: s.status, f, tabTop: s.tabTop }));
