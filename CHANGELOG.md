@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Game end cards, the tour in Settings, numbers that count up (2026-11-22)
+
+- The owner, 22 November 2026. A game's end card lays its numbers out in full rows (the count picks the columns; a last card that cannot fill its row spans it), centers the score under its title with the unit hung off the number, and counts the numbers up with anime.js (`fx/count-up.js`; never with reduced motion or under automation unless `window.__ttCountUp`; the text holds the final value for a screen reader). The typing test's results card counts up the same way. Take the tour leaves Learn for a row of its own at the foot of /settings/. `check-tour` and `check-menu-coverage` follow.
+
 ## Release 134: The Field Post, The Wire, and new names (2026-11-22)
 
 The owner, 22 November 2026: "Every new account should come with a nice 'Welcome to the Revolution' message and call each user Comrade." "Change messages to dispatches too." "Inbox is Field Post, whats new is now The Wire." "Definitely include my handle in the dispatch and invite them to add me as a friend and send me a duel as well (ps message)." Then: Roadmap is Battle Plans, the Guide is the Field Manual, Contact is the Dead Drop, Site map is Terrain, and Site totals is Strength in Numbers. Words only: every address, file name and internal name stays, and each old name stays among its search keywords.
