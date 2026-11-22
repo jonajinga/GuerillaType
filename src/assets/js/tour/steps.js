@@ -1,0 +1,156 @@
+/* The tour's steps (release 119): one short card each, pointing at a
+   real control on a real page, in the order a newcomer meets them.
+
+   Each step names
+     path:    the page it shows on, as a link (the tour goes there);
+     targets: where it points, the first of these selectors that is on
+              the page and drawn (the mode bar is a single button on a
+              phone, the whole bar on a computer);
+     phoneTargets: in place of targets on a phone, where a list too
+              tall to share the screen with the card is pointed at in
+              part;
+     then:    for the results, where it points once a run has ended,
+              with the words it says then (thenText);
+     title, text: the card's heading and its one or two sentences;
+     guide:   the guide's section that tells the rest;
+     accounts: shown only in a build with accounts.
+
+   Every sentence is true in both builds: a step about accounts is left
+   out of a build without them, and no step counts what the data does
+   not. scripts/check-tour.mjs walks every step at a phone's width and
+   a computer's, in both builds, and fails if a target is missing. */
+
+export const BOOK = "/library/alice-in-wonderland/";
+
+export const STEPS = Object.freeze([
+  {
+    id: "test",
+    path: "/",
+    targets: ["#tt-text"],
+    title: "The typing test",
+    text: "This is the test, ready to type. It starts with your first key. Tab and then Enter starts it again, and Esc ends it.",
+    guide: "practice-modes",
+  },
+  {
+    id: "mode-bar",
+    path: "/",
+    targets: ["#tt-mode-bar", "#tt-mode-summary"],
+    title: "The mode bar",
+    text: "Choose the kind of test and its length here. Options holds punctuation, numbers, the word list, the rules and the modifiers. Your last choice is kept.",
+    guide: "practice-modes",
+  },
+  {
+    id: "results",
+    path: "/practice/?mode=words&words=10",
+    targets: ["#tt-text"],
+    title: "Your results",
+    text: "Type these ten words, and your results show when you finish. Or press Next to go on.",
+    then: ["#tt-results .results__head", "#tt-results"],
+    thenText: "Your speed, your accuracy and your time. Under them, Next test, Repeat and Practice my mistakes, and More holds Share and the details.",
+    guide: "test-behavior",
+  },
+  {
+    id: "lessons",
+    path: "/lessons/",
+    targets: [".lesson-card"],
+    title: "Lessons",
+    text: "The course starts with a few keys of the home row and adds a few at a time. Nothing is locked: open any lesson whenever you like.",
+    guide: "lessons",
+  },
+  {
+    id: "library",
+    path: "/library/",
+    targets: ["#library-rec", "#library-list"],
+    title: "The library",
+    text: "Public-domain books to type, a page at a time. Short books to start with come first.",
+    guide: "library",
+  },
+  {
+    id: "book",
+    path: BOOK,
+    targets: [".book-header"],
+    title: "A book",
+    text: "A book opens on its text, at your place. Press Continue and type; your place is kept paragraph by paragraph.",
+    guide: "library",
+  },
+  {
+    id: "texts",
+    path: "/custom/",
+    targets: [".uploader"],
+    title: "Your texts",
+    text: "Paste a text or choose a file, such as an EPUB, a PDF or a Word file, and type it here. Your texts stay in this browser.",
+    guide: "your-texts",
+  },
+  {
+    id: "games",
+    path: "/games/",
+    targets: [".game-card"],
+    title: "Games",
+    text: "Each game is a list of its modes. Press a mode to play it; your personal best shows beside it.",
+    guide: "typing-games",
+  },
+  {
+    id: "stats",
+    path: "/stats/",
+    targets: [".stats-sum__main", ".stats-first"],
+    title: "Stats",
+    text: "Stats fills in as you type: your speed over time, your accuracy, your streak and the keys to work on next. The reports go further.",
+    guide: "stats",
+  },
+  {
+    id: "settings",
+    path: "/settings/",
+    targets: [".settings-groups"],
+    phoneTargets: [".settings-groups .glist__group:nth-child(2)", ".settings-groups"],
+    title: "Settings",
+    text: "Each row is a group of settings and shows its values. Every setting has one home here.",
+    guide: "settings",
+  },
+  {
+    id: "search",
+    path: "/settings/",
+    targets: ["#header-search"],
+    title: "Search",
+    text: "Search finds any page, text or setting by name. Ctrl K opens it on any page.",
+    guide: "search",
+  },
+  {
+    id: "account",
+    path: "/you/account/",
+    targets: [".signin-lead", "#account-signed-out", "#you-title"],
+    title: "An account, if you want one",
+    text: "Signing in is optional and locks nothing. It keeps your runs on every device you sign in on, and puts your runs on the leaderboards.",
+    guide: "accounts-leaderboards-and-public-profiles",
+    accounts: true,
+  },
+  {
+    id: "leaderboards",
+    path: "/leaderboards/",
+    targets: ["#lb-hub-resets", "#lb-hub"],
+    title: "Leaderboards",
+    text: "Boards for each test and language, by day, week, month and year, each with when it resets. A run is checked by its replay before it counts.",
+    guide: "accounts-leaderboards-and-public-profiles",
+    accounts: true,
+  },
+  {
+    id: "guide",
+    path: "/guide/",
+    targets: ["#guide-search-input"],
+    title: "The guide",
+    text: "Everything on the site is told in full here. Search it, or press an information button on any page to open its part. That is the tour.",
+    guide: "",
+  },
+]);
+
+/* The steps of this build. */
+export const stepsFor = (accounts) => STEPS.filter((s) => accounts || !s.accounts);
+
+/* Whether a link's page is the page at this address: the path alone,
+   and for a step on the test, its mode as well. */
+export function onPage(step, loc) {
+  const want = new URL(step.path, "https://x.invalid");
+  const here = new URL(String(loc.pathname || "/") + String(loc.search || ""), "https://x.invalid");
+  if (want.pathname !== here.pathname) return false;
+  const mode = want.searchParams.get("mode");
+  return !mode || here.searchParams.get("mode") === mode;
+}

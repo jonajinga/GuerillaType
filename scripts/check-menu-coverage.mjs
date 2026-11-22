@@ -559,7 +559,7 @@ for (const u of rowPages) await readLinks(u);
       "J. Stats shows its line (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
     chk(statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1, "J. and the row keeps its size with the line in it", JSON.stringify(statsRow));
     const account = you.rows.find((r) => r.label === "Account");
-    chk(site.accounts.enabled ? !!account && account.href === "/you/account/" : !account, `J. You's page ${site.accounts.enabled ? "ends with the Account row, to the account's own page" : "has no Account row with accounts off"}`);
+    chk(site.accounts.enabled ? !!account && account.href === "/you/account/" : !account, `J. You's page ${site.accounts.enabled ? "has the Account row, to the account's own page" : "has no Account row with accounts off"}`);
     await c.close();
   }
 }
@@ -652,7 +652,9 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 /* Release 90 adds Dictionary to Practice's Type a test, by exactly its
    row, in both builds (plans/boards.md, "Release 90, Webster's words and
    Dictionary mode"). */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 : 46 + 1 + 1 + 1;
+/* Release 119 adds Take the tour to You's Account group, after
+   Settings, by exactly its row, in both builds. */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 1 : 46 + 1 + 1 + 1 + 1;
 /* M.2: at most five groups in a section, each with a title and at most
    five rows. */
 chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= 5 && s.groups.every((g) => typeof g.label === "string" && g.label && g.items.length >= 1 && g.items.length <= 5)),
@@ -684,7 +686,7 @@ const ROWS = [
   ["you", "Messages", site.accounts.enabled ? ["Inbox", "Messages", "Ideas and problems"] : ["Messages", "Ideas and problems"]],
   ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Highlights and notes"]],
   ["you", "Yours", ["Pinned", "Your collections", "Your picture"]],
-  ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
+  ["you", "Account", site.accounts.enabled ? ["Account", "Settings", "Take the tour"] : ["Settings", "Take the tour"]],
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
 chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Compete and You are the board's (M.1, N.1, N.2)", wrongRows.join(" | "));

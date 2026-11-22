@@ -403,6 +403,9 @@ const sections = [
             { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),
           { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
+          /* The tour (release 119): ?tour starts it, or picks it up
+             where it stopped (tour/tour.js). */
+          { label: "Take the tour", href: "/?tour", keywords: "tour take the tour walk through show me around new here getting started help" },
         ],
       },
     ],

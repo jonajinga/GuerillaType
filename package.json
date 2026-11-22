@@ -78,6 +78,7 @@
     "numbers": "node scripts/check-numbers.mjs",
     "morse": "node scripts/check-morse.mjs",
     "blank": "node scripts/check-blank.mjs",
+    "tour": "node scripts/check-tour.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",
     "today": "node scripts/check-today.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
