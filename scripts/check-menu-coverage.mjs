@@ -448,12 +448,12 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      places for Practice, Library and Play, in its order (Books is its
      "All books", Skyline Guard its new defense game); Learn's and
      Compete's chosen by the same reasoning; one small link under each
-     lead; You has none. */
+     lead, but Learn's since the tour moved to Settings; You has none. */
   {
     const leadOf = (id) => { const l = byId[id] && byId[id].page.lead; return l ? [l.label, l.items.map((i) => i.label), l.under ? l.under.label : null] : null; };
     const WANT = {
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue", "Dictionary"], "More modes"],
-      learn: ["Learn to type", ["Start lessons", "All lessons", "Letter practice", "Adaptive practice", "All drills", "All challenges"], "Take the tour"],
+      learn: ["Learn to type", ["Start lessons", "All lessons", "Letter practice", "Adaptive practice", "All drills", "All challenges"], null],
       library: ["Explore the Library", ["Books", "Short stories", "Poetry", "Quotes", "Speeches", "Today"], "Shelves"],
       play: ["Games", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
       ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel"], null] } : {}),
@@ -822,14 +822,15 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    builds; release 123: Typing Golf takes Punctuation Storm's. Release
    127: Word Stack and Word Snake are retired and Skyline Guard comes,
    so Punctuation Storm is back; the count is the same in both builds. */
-/* + 1: Take the tour, in Learn's Lessons (release 120). */
+/* + 1: Take the tour, in Learn's Lessons (release 120); - 1 when it
+   moved to the foot of Settings (the owner, 22 November 2026). */
 /* - 1 with accounts: Site totals moved to the footer (22 November 2026). */
 /* Release 125: Play lists every game again, Typing Race too (the
    owner, 22 November 2026), so the total grows by the games the cap of
    release 121 left out: games.length - 5 without accounts, and with
    them games.length - 6, Typing Race having had its row in Duels. */
 const GAME_COUNT = (await imp("src/_data/games.js")).length;
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 + (GAME_COUNT - 5);
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + (GAME_COUNT - 5);
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists

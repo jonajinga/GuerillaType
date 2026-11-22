@@ -7,6 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { countUp } from "../fx/count-up.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
@@ -5872,6 +5873,11 @@ function renderResults(r) {
   cardArmed = false;
   resultsEl.hidden = false;
   resultsShownAt = performance.now();
+  /* The card's numbers count up as it opens (the owner, 22 November
+     2026: "apply the anime.js count up across all games, results cards"):
+     the large speed, the numbers beside it and the row of measures. Not
+     with reduced motion; a screen reader hears the final values. */
+  countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
   setTimeout(armCardWhenQuiet, GUARD_MIN_MS);
   /* Hand the keyboard to the card. Until this line focus stayed on the
      hidden typing input, which is why none of these buttons could be

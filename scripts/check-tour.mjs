@@ -120,9 +120,18 @@ if (B) {
     chk(!!link && link.text === "Take the tour" && link.href === "/?tour" && link.early, `the guide offers Take the tour in its first section (${at})`, JSON.stringify(link));
     {
       const q = await ctx.newPage();
+      /* At the foot of Settings since 22 November 2026 (the owner),
+         no longer in Learn. */
+      await q.goto(B + "/settings/", { waitUntil: "load" });
+      const row = await q.evaluate(() => {
+        const rows = [...document.querySelectorAll("#start-here .glist__row")];
+        const last = rows[rows.length - 1];
+        return last ? [last.querySelector(".glist__label")?.textContent.trim(), last.getAttribute("href"), last.hasAttribute("data-tour-start")] : null;
+      });
+      chk(!!row && row[0] === "Take the tour" && row[1] === "/?tour" && row[2], `Settings ends with Take the tour (${at})`, JSON.stringify(row));
       await q.goto(B + "/menu/learn/", { waitUntil: "load" });
-      const row = await q.evaluate(() => [...document.querySelectorAll("main #lessons .places__link")].map((a) => [a.querySelector(".places__label")?.textContent.trim(), a.getAttribute("href")]).find(([l]) => l === "Take the tour"));
-      chk(!!row && row[1] === "/?tour", `Learn's page has Take the tour under its large places, at Lessons' anchor (${at})`, JSON.stringify(row));
+      const inLearn = await q.evaluate(() => [...document.querySelectorAll("main a")].some((a) => a.getAttribute("href") === "/?tour"));
+      chk(!inLearn, `Learn no longer offers the tour (${at})`, String(inLearn));
       await q.close();
     }
 
