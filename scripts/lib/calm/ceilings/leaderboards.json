@@ -2,7 +2,7 @@
   "page": "/leaderboards/",
   "final": true,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 18, "screens": 3.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 159, "first": 30, "screens": 1.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 156, "first": 18, "screens": 3.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 160, "first": 30, "screens": 1.9 }
   }
 }

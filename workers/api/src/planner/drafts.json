@@ -17,15 +17,15 @@
   "day": "2026-12-03",
   "theme": "know",
   "title": "Did you know how much of English sits on the home row?",
-  "body": "I counted the letters in the 1,000 words of the site's English 1k list. On QWERTY, 33.7% of them are typed on the home row. On Dvorak, 66.1% are.\n\nDvorak was designed to keep your fingers where they rest, and this is what that looks like in numbers.\n\nhttps://guerillatype.com/settings/#keyboard\n\nDid that surprise you?",
-  "link": "/settings/#keyboard"
+  "body": "I counted the letters in the 1,000 words of the site's English 1k list. On QWERTY, 33.7% of them are typed on the home row. On Dvorak, 66.1% are.\n\nDvorak was designed to keep your fingers where they rest, and this is what that looks like in numbers.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDid that surprise you?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2026-12-04",
   "theme": "new",
   "title": "Type in a font that suits your eyes, or your own",
-  "body": "Release 7 brought many more typing fonts, grouped under headings, among them fonts made to be easy to read, such as OpenDyslexic and Atkinson Hyperlegible Next.\n\nYou can also choose a font file of your own and type in it. It stays in this browser. Text layout sets the line height, spacing and justification.\n\nhttps://guerillatype.com/settings/#text-and-cursor\n\nWhich font do you type in?",
-  "link": "/settings/#text-and-cursor"
+  "body": "Release 7 brought many more typing fonts, grouped under headings, among them fonts made to be easy to read, such as OpenDyslexic and Atkinson Hyperlegible Next.\n\nYou can also choose a font file of your own and type in it. It stays in this browser. Text layout sets the line height, spacing and justification.\n\nhttps://guerillatype.com/settings/while-you-type/#text-and-cursor\n\nWhich font do you type in?",
+  "link": "/settings/while-you-type/#text-and-cursor"
  },
  {
   "day": "2026-12-05",
@@ -53,8 +53,8 @@
   "day": "2026-12-08",
   "theme": "tip",
   "title": "Practice Dvorak or Colemak without changing your computer's settings",
-  "body": "Choose a keyboard layout in Settings, under Keyboard, and turn on Emulate this layout. Each key you press then types that layout's character, whatever your computer is set to.\n\nIt covers the plain keys and Shift. The on-screen keyboard and the hand guide follow the layout you chose, so you can learn where the keys are.\n\nhttps://guerillatype.com/settings/#keyboard\n\nHas anyone switched layouts this way? How long did the first week take?",
-  "link": "/settings/#keyboard"
+  "body": "Choose a keyboard layout in Settings, under Keyboard, and turn on Emulate this layout. Each key you press then types that layout's character, whatever your computer is set to.\n\nIt covers the plain keys and Shift. The on-screen keyboard and the hand guide follow the layout you chose, so you can learn where the keys are.\n\nhttps://guerillatype.com/settings/keyboard/\n\nHas anyone switched layouts this way? How long did the first week take?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2026-12-09",
@@ -102,8 +102,8 @@
   "day": "2026-12-15",
   "theme": "tip",
   "title": "Race yourself with the pace cursor",
-  "body": "The pace cursor is a second cursor that moves at a speed you set, so you can see whether you are ahead or behind as you type.\n\nIn Settings, under While you type, it can follow your average, your personal best, your last run, your average today, your best with a tag, or a speed you choose.\n\nhttps://guerillatype.com/settings/#while-you-type\n\nWhich pace do you race: your average, or your best?",
-  "link": "/settings/#while-you-type"
+  "body": "The pace cursor is a second cursor that moves at a speed you set, so you can see whether you are ahead or behind as you type.\n\nIn Settings, under While you type, it can follow your average, your personal best, your last run, your average today, your best with a tag, or a speed you choose.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhich pace do you race: your average, or your best?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2026-12-16",
@@ -116,15 +116,15 @@
   "day": "2026-12-17",
   "theme": "know",
   "title": "Did you know Colemak keeps more of English on the home row than QWERTY?",
-  "body": "Counting the letters of the English 1k list, 69.7% land on the home row on Colemak, against 33.7% on QWERTY.\n\nColemak moves fewer keys than Dvorak does, and leaves z, x, c and v where they were, so the shortcuts for cut, copy and paste stay put.\n\nhttps://guerillatype.com/settings/#keyboard\n\nDo you know a better one?",
-  "link": "/settings/#keyboard"
+  "body": "Counting the letters of the English 1k list, 69.7% land on the home row on Colemak, against 33.7% on QWERTY.\n\nColemak moves fewer keys than Dvorak does, and leaves z, x, c and v where they were, so the shortcuts for cut, copy and paste stay put.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDo you know a better one?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2026-12-18",
   "theme": "new",
   "title": "Hear the words as you type them",
-  "body": "Release 12 brought Spoken words, now Read aloud while you type, in Settings under Accessibility. Your browser reads the text aloud in a voice on your device as you type.\n\nIt can say each word, each key and the finger that types it, or each sentence before you type it, in the voice, speed and volume you choose.\n\nhttps://guerillatype.com/settings/#accessibility\n\nWould you use it, or does a voice put you off?",
-  "link": "/settings/#accessibility"
+  "body": "Release 12 brought Spoken words, now Read aloud while you type, in Settings under Accessibility. Your browser reads the text aloud in a voice on your device as you type.\n\nIt can say each word, each key and the finger that types it, or each sentence before you type it, in the voice, speed and volume you choose.\n\nhttps://guerillatype.com/settings/accessibility/\n\nWould you use it, or does a voice put you off?",
+  "link": "/settings/accessibility/"
  },
  {
   "day": "2026-12-19",
@@ -137,8 +137,8 @@
   "day": "2026-12-20",
   "theme": "poll",
   "title": "Poll: Which keyboard layout do you type on?",
-  "body": "The site trains every layout it has, from QWERTY to Canary.\n\n- QWERTY\n- Dvorak\n- Colemak or Colemak-DH\n- Something else\n\nhttps://guerillatype.com/settings/#keyboard\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#keyboard"
+  "body": "The site trains every layout it has, from QWERTY to Canary.\n\n- QWERTY\n- Dvorak\n- Colemak or Colemak-DH\n- Something else\n\nhttps://guerillatype.com/settings/keyboard/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2026-12-21",
@@ -151,8 +151,8 @@
   "day": "2026-12-22",
   "theme": "tip",
   "title": "Set a daily goal you can keep",
-  "body": "A daily goal, in Settings under After a run, is minutes of typing, words typed or runs finished. A quiet line under the test, on the results card and on Stats shows how far you are today.\n\nEverything you type counts toward it: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. It is off until you choose one.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nWhat goal do you set yourself, and do you keep it?",
-  "link": "/settings/#after-a-run"
+  "body": "A daily goal, in Settings under After a run, is minutes of typing, words typed or runs finished. A quiet line under the test, on the results card and on Stats shows how far you are today.\n\nEverything you type counts toward it: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. It is off until you choose one.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat goal do you set yourself, and do you keep it?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2026-12-23",
@@ -313,15 +313,15 @@
   "day": "2027-01-14",
   "theme": "know",
   "title": "Did you know QWERTY gives your left hand most of the work?",
-  "body": "Of the letters in the English 1k list, 58.9% are typed with the left hand on QWERTY. On Dvorak, 43.6% are, since Dvorak puts every vowel under the left hand.\n\nNeither is wrong, but it shows why a layout feels the way it does.\n\nhttps://guerillatype.com/settings/#keyboard\n\nDo you know a better one?",
-  "link": "/settings/#keyboard"
+  "body": "Of the letters in the English 1k list, 58.9% are typed with the left hand on QWERTY. On Dvorak, 43.6% are, since Dvorak puts every vowel under the left hand.\n\nNeither is wrong, but it shows why a layout feels the way it does.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDo you know a better one?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2027-01-15",
   "theme": "new",
   "title": "Sound and theme, one press away",
-  "body": "Release 21 put a Sound panel and a Theme panel in the header. Sound sets the key sound, the error sound and the background sound, each with its volume.\n\nTheme switches light and dark, or follows your system, with favorites and recent themes first and a search of every theme.\n\nhttps://guerillatype.com/settings/#sound\n\nDo you type with sound on or off?",
-  "link": "/settings/#sound"
+  "body": "Release 21 put a Sound panel and a Theme panel in the header. Sound sets the key sound, the error sound and the background sound, each with its volume.\n\nTheme switches light and dark, or follows your system, with favorites and recent themes first and a search of every theme.\n\nhttps://guerillatype.com/settings/sound/\n\nDo you type with sound on or off?",
+  "link": "/settings/sound/"
  },
  {
   "day": "2027-01-16",
@@ -432,8 +432,8 @@
   "day": "2027-01-31",
   "theme": "poll",
   "title": "Poll: Light theme or dark?",
-  "body": "Alt and T switches between them, and Settings has many of each.\n\n- Light\n- Dark\n- Whatever my system says\n- I switch with the time of day\n\nhttps://guerillatype.com/settings/#look\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#look"
+  "body": "Alt and T switches between them, and Settings has many of each.\n\n- Light\n- Dark\n- Whatever my system says\n- I switch with the time of day\n\nhttps://guerillatype.com/settings/look/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/look/"
  },
  {
   "day": "2027-02-01",
@@ -496,8 +496,8 @@
   "day": "2027-02-09",
   "theme": "tip",
   "title": "Made-up words make you read every letter",
-  "body": "The Made-up words modifier types words that are not real, built from the letter pairs of your word list. You cannot type them from habit, so you read each letter.\n\nModifiers are in a test's Options, and in Settings under Modifiers. A run with a modifier sets no personal best, so try it freely.\n\nhttps://guerillatype.com/settings/#modifiers\n\nDid your speed drop much without real words to lean on?",
-  "link": "/settings/#modifiers"
+  "body": "The Made-up words modifier types words that are not real, built from the letter pairs of your word list. You cannot type them from habit, so you read each letter.\n\nModifiers are in a test's Options, and in Settings under Modifiers. A run with a modifier sets no personal best, so try it freely.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nDid your speed drop much without real words to lean on?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-02-10",
@@ -545,8 +545,8 @@
   "day": "2027-02-16",
   "theme": "tip",
   "title": "Rest a finger, or work around one key",
-  "body": "A letter held back is a modifier that leaves out every word with the letter you choose. Use it to rest a sore finger, or to practice around a key you keep reaching for.\n\nIt is in a test's Options, under Modifiers, with the other modifiers for the words.\n\nhttps://guerillatype.com/settings/#modifiers\n\nWhich letter would you hold back first?",
-  "link": "/settings/#modifiers"
+  "body": "A letter held back is a modifier that leaves out every word with the letter you choose. Use it to rest a sore finger, or to practice around a key you keep reaching for.\n\nIt is in a test's Options, under Modifiers, with the other modifiers for the words.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich letter would you hold back first?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-02-17",
@@ -580,8 +580,8 @@
   "day": "2027-02-21",
   "theme": "poll",
   "title": "Poll: Do you type with sound on?",
-  "body": "The site has key sounds, error sounds and background sound, each with its own volume.\n\n- Key sounds on\n- Background sound only\n- Both\n- Silence\n\nhttps://guerillatype.com/settings/#sound\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#sound"
+  "body": "The site has key sounds, error sounds and background sound, each with its own volume.\n\n- Key sounds on\n- Background sound only\n- Both\n- Silence\n\nhttps://guerillatype.com/settings/sound/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/sound/"
  },
  {
   "day": "2027-02-22",
@@ -594,8 +594,8 @@
   "day": "2027-02-23",
   "theme": "tip",
   "title": "Type from memory with Read ahead",
-  "body": "Read ahead hides the word you are on once you start, so you type it from memory while your eyes move on. Memory shows the words for a few seconds, then hides them.\n\nBoth train the habit that fast typists share: reading ahead of their fingers.\n\nhttps://guerillatype.com/settings/#modifiers\n\nHow far ahead do you read when you type?",
-  "link": "/settings/#modifiers"
+  "body": "Read ahead hides the word you are on once you start, so you type it from memory while your eyes move on. Memory shows the words for a few seconds, then hides them.\n\nBoth train the habit that fast typists share: reading ahead of their fingers.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nHow far ahead do you read when you type?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-02-24",
@@ -608,8 +608,8 @@
   "day": "2027-02-25",
   "theme": "know",
   "title": "Did you know a word in wpm is always five characters?",
-  "body": "Speed in words per minute counts every five characters, spaces included, as a word. So a test of short words and a test of long ones are measured the same way.\n\nSettings can show your speed as characters per minute instead, where nothing is averaged at all.\n\nhttps://guerillatype.com/settings/#while-you-type\n\nDid that surprise you?",
-  "link": "/settings/#while-you-type"
+  "body": "Speed in words per minute counts every five characters, spaces included, as a word. So a test of short words and a test of long ones are measured the same way.\n\nSettings can show your speed as characters per minute instead, where nothing is averaged at all.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nDid that surprise you?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2027-02-26",
@@ -643,8 +643,8 @@
   "day": "2027-03-02",
   "theme": "tip",
   "title": "Type what you hear, not what you see",
-  "body": "Hear each word says each word aloud in a voice on your device as you reach it. Listen only does the same and shows nothing until you type it.\n\nBoth are modifiers, under Listening. Nothing you type leaves your device.\n\nhttps://guerillatype.com/settings/#modifiers\n\nIs typing by ear harder or easier for you than reading?",
-  "link": "/settings/#modifiers"
+  "body": "Hear each word says each word aloud in a voice on your device as you reach it. Listen only does the same and shows nothing until you type it.\n\nBoth are modifiers, under Listening. Nothing you type leaves your device.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nIs typing by ear harder or easier for you than reading?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-03-03",
@@ -693,8 +693,8 @@
   "day": "2027-03-09",
   "theme": "tip",
   "title": "Mix two languages in one test",
-  "body": "Mixed languages takes each word from one of the word lists you choose, so a test can switch between English and Spanish, or between any of the site's languages, word by word.\n\nIt is a modifier for the words, in a test's Options.\n\nhttps://guerillatype.com/settings/#modifiers\n\nWhich languages do you type, and which pair would you mix?",
-  "link": "/settings/#modifiers"
+  "body": "Mixed languages takes each word from one of the word lists you choose, so a test can switch between English and Spanish, or between any of the site's languages, word by word.\n\nIt is a modifier for the words, in a test's Options.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich languages do you type, and which pair would you mix?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-03-10",
@@ -721,15 +721,15 @@
   "day": "2027-03-13",
   "theme": "thread",
   "title": "Show your setup: theme, font and keyboard",
-  "body": "Post a picture of where you type, or just describe it: the theme, the typing font, the keyboard.\n\nSettings has many themes and fonts, and a theme of your own.\n\nhttps://guerillatype.com/settings/#look\n\nWhat does yours look like?",
-  "link": "/settings/#look"
+  "body": "Post a picture of where you type, or just describe it: the theme, the typing font, the keyboard.\n\nSettings has many themes and fonts, and a theme of your own.\n\nhttps://guerillatype.com/settings/look/\n\nWhat does yours look like?",
+  "link": "/settings/look/"
  },
  {
   "day": "2027-03-14",
   "theme": "poll",
   "title": "Poll: How long do you practice on a normal day?",
-  "body": "Even a few minutes a day adds up.\n\n- Under 5 minutes\n- 5 to 15 minutes\n- 15 to 30 minutes\n- More than 30 minutes\n\nhttps://guerillatype.com/settings/#after-a-run\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#after-a-run"
+  "body": "Even a few minutes a day adds up.\n\n- Under 5 minutes\n- 5 to 15 minutes\n- 15 to 30 minutes\n- More than 30 minutes\n\nhttps://guerillatype.com/settings/after-a-run/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-03-15",
@@ -742,8 +742,8 @@
   "day": "2027-03-16",
   "theme": "tip",
   "title": "Add numbers and punctuation to plain word lists",
-  "body": "Numbers mixed in puts years, times, prices and percentages among the words. More punctuation adds brackets, quotes, colons and other marks to far more words.\n\nReal writing is full of both, and a plain word list has neither.\n\nhttps://guerillatype.com/settings/#modifiers\n\nWhat slows you down more: digits or punctuation?",
-  "link": "/settings/#modifiers"
+  "body": "Numbers mixed in puts years, times, prices and percentages among the words. More punctuation adds brackets, quotes, colons and other marks to far more words.\n\nReal writing is full of both, and a plain word list has neither.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhat slows you down more: digits or punctuation?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-03-17",
@@ -770,8 +770,8 @@
   "day": "2027-03-20",
   "theme": "thread",
   "title": "Do you type with music?",
-  "body": "Some people type to music, some to silence, some to the site's own background sound.\n\nTell me what you play, if anything.\n\nhttps://guerillatype.com/settings/#sound\n\nDoes music make you faster or slower?",
-  "link": "/settings/#sound"
+  "body": "Some people type to music, some to silence, some to the site's own background sound.\n\nTell me what you play, if anything.\n\nhttps://guerillatype.com/settings/sound/\n\nDoes music make you faster or slower?",
+  "link": "/settings/sound/"
  },
  {
   "day": "2027-03-21",
@@ -791,8 +791,8 @@
   "day": "2027-03-23",
   "theme": "tip",
   "title": "Choose what happens to a word once you type it",
-  "body": "Finished words, in Settings under Text and cursor, decides what a word does once you have typed it: it can stay, fade, hide, turn to dots, burn, explode, float away or shrink.\n\nHide and Dots keep your eyes on what comes next.\n\nhttps://guerillatype.com/settings/#text-and-cursor\n\nWhich one do you use, and which is the most distracting?",
-  "link": "/settings/#text-and-cursor"
+  "body": "Finished words, in Settings under Text and cursor, decides what a word does once you have typed it: it can stay, fade, hide, turn to dots, burn, explode, float away or shrink.\n\nHide and Dots keep your eyes on what comes next.\n\nhttps://guerillatype.com/settings/while-you-type/#text-and-cursor\n\nWhich one do you use, and which is the most distracting?",
+  "link": "/settings/while-you-type/#text-and-cursor"
  },
  {
   "day": "2027-03-24",
@@ -812,8 +812,8 @@
   "day": "2027-03-26",
   "theme": "new",
   "title": "A reminder to stop and stretch",
-  "body": "Release 40 added Break reminder, in Settings under While you type: off, every 10 minutes of typing, or every 25. It waits for the end of your run.\n\nTake a break shows five stretches, each in words beside a drawing.\n\nhttps://guerillatype.com/settings/#while-you-type\n\nDo you take breaks when you practice?",
-  "link": "/settings/#while-you-type"
+  "body": "Release 40 added Break reminder, in Settings under While you type: off, every 10 minutes of typing, or every 25. It waits for the end of your run.\n\nTake a break shows five stretches, each in words beside a drawing.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nDo you take breaks when you practice?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2027-03-27",
@@ -840,8 +840,8 @@
   "day": "2027-03-30",
   "theme": "tip",
   "title": "Build a theme of your own",
-  "body": "Settings, under Look, has the site's themes with a search, and a theme of your own: choose the background, the text, the cursor and the rest, and save it.\n\nAlt and T switches between day and night at any time.\n\nhttps://guerillatype.com/settings/#look\n\nIf you made one, what colors did you choose?",
-  "link": "/settings/#look"
+  "body": "Settings, under Look, has the site's themes with a search, and a theme of your own: choose the background, the text, the cursor and the rest, and save it.\n\nAlt and T switches between day and night at any time.\n\nhttps://guerillatype.com/settings/look/\n\nIf you made one, what colors did you choose?",
+  "link": "/settings/look/"
  },
  {
   "day": "2027-03-31",
@@ -890,8 +890,8 @@
   "day": "2027-04-06",
   "theme": "tip",
   "title": "Measure your speed in characters, not words",
-  "body": "Speed unit, in Settings under While you type, shows your speed as words per minute, characters per minute, words per second or characters per second.\n\nA word is five characters, so 60 wpm is 300 cpm. Every speed on the site follows the unit you choose.\n\nhttps://guerillatype.com/settings/#while-you-type\n\nWhich unit makes more sense to you?",
-  "link": "/settings/#while-you-type"
+  "body": "Speed unit, in Settings under While you type, shows your speed as words per minute, characters per minute, words per second or characters per second.\n\nA word is five characters, so 60 wpm is 300 cpm. Every speed on the site follows the unit you choose.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhich unit makes more sense to you?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2027-04-07",
@@ -904,8 +904,8 @@
   "day": "2027-04-08",
   "theme": "know",
   "title": "Did you know the site can read the text to you as you type?",
-  "body": "Read aloud while you type, in Settings under Accessibility, has your browser say each word, each key and its finger, or each sentence before you type it, in a voice on your device.\n\nNothing you type leaves your device, and a screen reader is told only when a test starts and ends.\n\nhttps://guerillatype.com/settings/#accessibility\n\nDo you know a better one?",
-  "link": "/settings/#accessibility"
+  "body": "Read aloud while you type, in Settings under Accessibility, has your browser say each word, each key and its finger, or each sentence before you type it, in a voice on your device.\n\nNothing you type leaves your device, and a screen reader is told only when a test starts and ends.\n\nhttps://guerillatype.com/settings/accessibility/\n\nDo you know a better one?",
+  "link": "/settings/accessibility/"
  },
  {
   "day": "2027-04-09",
@@ -939,8 +939,8 @@
   "day": "2027-04-13",
   "theme": "tip",
   "title": "Put the numbers you care about on the results card",
-  "body": "Settings, under After a run, lays out the results card: choose up to four numbers for its top row, and whether it shows raw speed, consistency, the chart, missed words and the rest.\n\nMinimal shows speed, accuracy and the actions, and nothing else.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nWhat do you look at first after a run?",
-  "link": "/settings/#after-a-run"
+  "body": "Settings, under After a run, lays out the results card: choose up to four numbers for its top row, and whether it shows raw speed, consistency, the chart, missed words and the rest.\n\nMinimal shows speed, accuracy and the actions, and nothing else.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat do you look at first after a run?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-04-14",
@@ -988,8 +988,8 @@
   "day": "2027-04-20",
   "theme": "tip",
   "title": "Hide your results for a while",
-  "body": "Results in the console, in Settings under After a run, hides your speed, accuracy and chart on the results card and writes them to your browser's console instead.\n\nThe run is saved as usual and your stats show it. It helps when watching the number every run makes you tense.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nDo you type better when you stop watching the number?",
-  "link": "/settings/#after-a-run"
+  "body": "Results in the console, in Settings under After a run, hides your speed, accuracy and chart on the results card and writes them to your browser's console instead.\n\nThe run is saved as usual and your stats show it. It helps when watching the number every run makes you tense.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nDo you type better when you stop watching the number?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-04-21",
@@ -1037,8 +1037,8 @@
   "day": "2027-04-27",
   "theme": "tip",
   "title": "Let the results card tease you",
-  "body": "Teasing remarks, in Settings under After a run, adds a short joke about the run under the numbers: fast, slow, careful, careless, a new best or a fail.\n\nIt teases the run, never you, and it is off until you turn it on.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nHas one made you laugh?",
-  "link": "/settings/#after-a-run"
+  "body": "Teasing remarks, in Settings under After a run, adds a short joke about the run under the numbers: fast, slow, careful, careless, a new best or a fail.\n\nIt teases the run, never you, and it is off until you turn it on.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nHas one made you laugh?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-04-28",
@@ -1087,8 +1087,8 @@
   "day": "2027-05-04",
   "theme": "tip",
   "title": "A few plain sentences about your month",
-  "body": "Summary in words, in Settings under After a run, puts a few sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often.\n\nIt is off by default.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nWould you rather read your progress in words or in charts?",
-  "link": "/settings/#after-a-run"
+  "body": "Summary in words, in Settings under After a run, puts a few sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often.\n\nIt is off by default.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWould you rather read your progress in words or in charts?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-05-05",
@@ -1122,8 +1122,8 @@
   "day": "2027-05-09",
   "theme": "poll",
   "title": "Poll: Which modifier sounds most fun?",
-  "body": "None of these sets a personal best, so there is nothing to lose.\n\n- Backward\n- Mirrored\n- Upside down\n- Made-up words\n\nhttps://guerillatype.com/settings/#modifiers\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#modifiers"
+  "body": "None of these sets a personal best, so there is nothing to lose.\n\n- Backward\n- Mirrored\n- Upside down\n- Made-up words\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-05-10",
@@ -1136,8 +1136,8 @@
   "day": "2027-05-11",
   "theme": "tip",
   "title": "See which finger types the next key",
-  "body": "The hand guide shows two hands under the text, with the finger for the next key lit. Settings, under Keyboard, chooses where it shows: the first lessons, every test, or nowhere.\n\nIf your device asks for less motion, the finger is lit where it rests.\n\nhttps://guerillatype.com/settings/#keyboard\n\nDid you learn with a guide like this, or by feel?",
-  "link": "/settings/#keyboard"
+  "body": "The hand guide shows two hands under the text, with the finger for the next key lit. Settings, under Keyboard, chooses where it shows: the first lessons, every test, or nowhere.\n\nIf your device asks for less motion, the finger is lit where it rests.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDid you learn with a guide like this, or by feel?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2027-05-12",
@@ -1185,8 +1185,8 @@
   "day": "2027-05-18",
   "theme": "tip",
   "title": "Show the keyboard under the text",
-  "body": "The on-screen keyboard, in Settings under Keyboard, draws a keyboard under the text and marks the next key to press. It starts off.\n\nIt follows the keyboard layout you chose, so it is a way to learn a new one.\n\nhttps://guerillatype.com/settings/#keyboard\n\nDoes it help you, or pull your eyes down?",
-  "link": "/settings/#keyboard"
+  "body": "The on-screen keyboard, in Settings under Keyboard, draws a keyboard under the text and marks the next key to press. It starts off.\n\nIt follows the keyboard layout you chose, so it is a way to learn a new one.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDoes it help you, or pull your eyes down?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2027-05-19",
@@ -1269,8 +1269,8 @@
   "day": "2027-05-30",
   "theme": "poll",
   "title": "Poll: Do you use the on-screen keyboard?",
-  "body": "It marks the next key under the text, and it starts off.\n\n- Always\n- When learning a layout\n- Never\n- I did not know it was there\n\nhttps://guerillatype.com/settings/#keyboard\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#keyboard"
+  "body": "It marks the next key under the text, and it starts off.\n\n- Always\n- When learning a layout\n- Never\n- I did not know it was there\n\nhttps://guerillatype.com/settings/keyboard/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2027-05-31",
@@ -1283,8 +1283,8 @@
   "day": "2027-06-01",
   "theme": "tip",
   "title": "Keep a profile for each person, or each purpose",
-  "body": "A device can hold several profiles, each with its own settings, runs, personal bests, achievements and saved texts. Switch between them in Settings, under Profile and data.\n\nA family can share one computer, or you can keep a profile for each keyboard.\n\nhttps://guerillatype.com/settings/#profile-and-data\n\nDo you keep more than one profile?",
-  "link": "/settings/#profile-and-data"
+  "body": "A device can hold several profiles, each with its own settings, runs, personal bests, achievements and saved texts. Switch between them in Settings, under Profile and data.\n\nA family can share one computer, or you can keep a profile for each keyboard.\n\nhttps://guerillatype.com/settings/profile-and-data/\n\nDo you keep more than one profile?",
+  "link": "/settings/profile-and-data/"
  },
  {
   "day": "2027-06-02",
@@ -1333,8 +1333,8 @@
   "day": "2027-06-08",
   "theme": "tip",
   "title": "Back up your progress in one file",
-  "body": "Your profiles live in this browser, so clearing its data deletes them. Export JSON, in Settings under Profile and data, saves every profile in one file.\n\nImporting never throws runs away: a profile you already have is merged with the file, keeping the runs and bests of both.\n\nhttps://guerillatype.com/settings/#profile-and-data\n\nWhen did you last make a backup?",
-  "link": "/settings/#profile-and-data"
+  "body": "Your profiles live in this browser, so clearing its data deletes them. Export JSON, in Settings under Profile and data, saves every profile in one file.\n\nImporting never throws runs away: a profile you already have is merged with the file, keeping the runs and bests of both.\n\nhttps://guerillatype.com/settings/profile-and-data/\n\nWhen did you last make a backup?",
+  "link": "/settings/profile-and-data/"
  },
  {
   "day": "2027-06-09",
@@ -1396,8 +1396,8 @@
   "day": "2027-06-17",
   "theme": "know",
   "title": "Did you know there is a way to type without seeing your results?",
-  "body": "Results in the console, in Settings under After a run, writes your speed and accuracy to the browser's console instead of the results card.\n\nYour runs are saved and your stats show them. It is for days when the number gets in the way.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nDid that surprise you?",
-  "link": "/settings/#after-a-run"
+  "body": "Results in the console, in Settings under After a run, writes your speed and accuracy to the browser's console instead of the results card.\n\nYour runs are saved and your stats show them. It is for days when the number gets in the way.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nDid that surprise you?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-06-18",
@@ -1410,8 +1410,8 @@
   "day": "2027-06-19",
   "theme": "thread",
   "title": "Switching layouts: tell us how it went",
-  "body": "Moving from QWERTY to Dvorak or Colemak means weeks of slow typing. Some stick with it, some go back.\n\nIf you switched, or tried to, tell the story.\n\nhttps://guerillatype.com/settings/#keyboard\n\nWas it worth it?",
-  "link": "/settings/#keyboard"
+  "body": "Moving from QWERTY to Dvorak or Colemak means weeks of slow typing. Some stick with it, some go back.\n\nIf you switched, or tried to, tell the story.\n\nhttps://guerillatype.com/settings/keyboard/\n\nWas it worth it?",
+  "link": "/settings/keyboard/"
  },
  {
   "day": "2027-06-20",
@@ -1445,8 +1445,8 @@
   "day": "2027-06-24",
   "theme": "know",
   "title": "Did you know a mirrored keyboard is a modifier?",
-  "body": "Mirrored keys makes each letter key type the letter of the key across from it, so q types p. Mirrored draws the text as a mirror shows it.\n\nNeither sets a personal best, which is just as well.\n\nhttps://guerillatype.com/settings/#modifiers\n\nWhat would you have guessed?",
-  "link": "/settings/#modifiers"
+  "body": "Mirrored keys makes each letter key type the letter of the key across from it, so q types p. Mirrored draws the text as a mirror shows it.\n\nNeither sets a personal best, which is just as well.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhat would you have guessed?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-06-25",
@@ -1466,8 +1466,8 @@
   "day": "2027-06-27",
   "theme": "poll",
   "title": "Poll: What should a finished word do?",
-  "body": "Finished words, in Settings, decides.\n\n- Stay\n- Fade\n- Hide\n- Something showier\n\nhttps://guerillatype.com/settings/#text-and-cursor\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#text-and-cursor"
+  "body": "Finished words, in Settings, decides.\n\n- Stay\n- Fade\n- Hide\n- Something showier\n\nhttps://guerillatype.com/settings/while-you-type/#text-and-cursor\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/while-you-type/#text-and-cursor"
  },
  {
   "day": "2027-06-28",
@@ -1544,8 +1544,8 @@
   "day": "2027-07-08",
   "theme": "know",
   "title": "Did you know you can type in Morse code, binary or hexadecimal?",
-  "body": "Among the modifiers for the words are Morse code, binary, hexadecimal, and IPv4 and IPv6 addresses.\n\nThey are a strange way to practice digits and symbols, and a good one.\n\nhttps://guerillatype.com/settings/#modifiers\n\nDoes that match how it feels under your fingers?",
-  "link": "/settings/#modifiers"
+  "body": "Among the modifiers for the words are Morse code, binary, hexadecimal, and IPv4 and IPv6 addresses.\n\nThey are a strange way to practice digits and symbols, and a good one.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nDoes that match how it feels under your fingers?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-07-09",
@@ -1558,8 +1558,8 @@
   "day": "2027-07-10",
   "theme": "thread",
   "title": "Which modifier do you love, and which do you hate?",
-  "body": "The site has dozens of modifiers, from Backward and Mirrored to Made-up words and Morse code.\n\nSome are practice, some are just for fun.\n\nhttps://guerillatype.com/settings/#modifiers\n\nWhich one would you recommend, and which one is cruel?",
-  "link": "/settings/#modifiers"
+  "body": "The site has dozens of modifiers, from Backward and Mirrored to Made-up words and Morse code.\n\nSome are practice, some are just for fun.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich one would you recommend, and which one is cruel?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-07-11",
@@ -1705,8 +1705,8 @@
   "day": "2027-07-31",
   "theme": "thread",
   "title": "How long do you practice each day?",
-  "body": "Five minutes, half an hour, or only on weekends. There is no right answer.\n\nTell me what fits your day.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nHow long, and when?",
-  "link": "/settings/#after-a-run"
+  "body": "Five minutes, half an hour, or only on weekends. There is no right answer.\n\nTell me what fits your day.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nHow long, and when?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-08-01",
@@ -1874,8 +1874,8 @@
   "day": "2027-08-24",
   "theme": "tip",
   "title": "Tag a run to say how it went",
-  "body": "On a results card, open Details and press a tag to put it on that run. Settings, under After a run, chooses which tags are offered.\n\nThe pace cursor can race your best with a tag, and the run history filters by them.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nWhat tags would you use: tired, new keyboard, coffee?",
-  "link": "/settings/#after-a-run"
+  "body": "On a results card, open Details and press a tag to put it on that run. Settings, under After a run, chooses which tags are offered.\n\nThe pace cursor can race your best with a tag, and the run history filters by them.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat tags would you use: tired, new keyboard, coffee?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-08-25",
@@ -1909,8 +1909,8 @@
   "day": "2027-08-29",
   "theme": "poll",
   "title": "Poll: Break reminders: on or off?",
-  "body": "Settings can remind you every 10 or 25 minutes of typing.\n\n- Every 10 minutes\n- Every 25 minutes\n- Off\n- I take breaks without one\n\nhttps://guerillatype.com/settings/#while-you-type\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#while-you-type"
+  "body": "Settings can remind you every 10 or 25 minutes of typing.\n\n- Every 10 minutes\n- Every 25 minutes\n- Off\n- I take breaks without one\n\nhttps://guerillatype.com/settings/while-you-type/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2027-08-30",
@@ -1994,8 +1994,8 @@
   "day": "2027-09-10",
   "theme": "new",
   "title": "Words that change how they look",
-  "body": "Release 111 added modifiers that change how a word looks: Letters in reverse, Shuffled letters and Missing letters. You still type the word as it is spelled.\n\nEvery other word hidden and Blurred words ahead keep the words to come out of sight until you reach them.\n\nhttps://guerillatype.com/settings/#modifiers\n\nWhich one is hardest for you?",
-  "link": "/settings/#modifiers"
+  "body": "Release 111 added modifiers that change how a word looks: Letters in reverse, Shuffled letters and Missing letters. You still type the word as it is spelled.\n\nEvery other word hidden and Blurred words ahead keep the words to come out of sight until you reach them.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich one is hardest for you?",
+  "link": "/settings/typing-test/#modifiers"
  },
  {
   "day": "2027-09-11",
@@ -2099,8 +2099,8 @@
   "day": "2027-09-25",
   "theme": "thread",
   "title": "Do you use a daily goal?",
-  "body": "A daily goal can be minutes of typing, words typed or runs finished. Some find it helps, some find it nags.\n\nTell me whether you use one.\n\nhttps://guerillatype.com/settings/#after-a-run\n\nWhat goal, and does it help?",
-  "link": "/settings/#after-a-run"
+  "body": "A daily goal can be minutes of typing, words typed or runs finished. Some find it helps, some find it nags.\n\nTell me whether you use one.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat goal, and does it help?",
+  "link": "/settings/after-a-run/"
  },
  {
   "day": "2027-09-26",
@@ -2303,8 +2303,8 @@
   "day": "2027-10-24",
   "theme": "poll",
   "title": "Poll: Which speed unit do you use?",
-  "body": "Settings can show your speed in words or characters, per minute or per second.\n\n- wpm\n- cpm\n- wps or cps\n- I did not know I could change it\n\nhttps://guerillatype.com/settings/#while-you-type\n\nVote, then tell me why in the replies. What made you choose it?",
-  "link": "/settings/#while-you-type"
+  "body": "Settings can show your speed in words or characters, per minute or per second.\n\n- wpm\n- cpm\n- wps or cps\n- I did not know I could change it\n\nhttps://guerillatype.com/settings/while-you-type/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2027-10-25",
@@ -2345,8 +2345,8 @@
   "day": "2027-10-30",
   "theme": "thread",
   "title": "Do you race the pace cursor?",
-  "body": "The pace cursor moves at a speed you set, or at your average, or your best.\n\nTell me whether racing it makes you faster, or just anxious.\n\nhttps://guerillatype.com/settings/#while-you-type\n\nWhich pace do you race?",
-  "link": "/settings/#while-you-type"
+  "body": "The pace cursor moves at a speed you set, or at your average, or your best.\n\nTell me whether racing it makes you faster, or just anxious.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhich pace do you race?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2027-10-31",
@@ -2444,8 +2444,8 @@
   "day": "2027-11-13",
   "theme": "thread",
   "title": "Which stretch helps your hands?",
-  "body": "Take a break, from the break reminder, shows five stretches. Some of you will know others.\n\nShare the one that helps you most.\n\nhttps://guerillatype.com/settings/#while-you-type\n\nWhat do you do between runs?",
-  "link": "/settings/#while-you-type"
+  "body": "Take a break, from the break reminder, shows five stretches. Some of you will know others.\n\nShare the one that helps you most.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhat do you do between runs?",
+  "link": "/settings/while-you-type/"
  },
  {
   "day": "2027-11-14",
@@ -2563,7 +2563,7 @@
   "day": "2027-11-30",
   "theme": "tip",
   "title": "Warnings for Caps Lock and the clock",
-  "body": "Caps Lock warning, in Settings under While you type, tells you when Caps Lock is on before it spoils a run.\n\nTime warning, under Sound, plays a soft double tick 5, 10 or 15 seconds before a timed test ends.\n\nhttps://guerillatype.com/settings/#while-you-type\n\nHas Caps Lock ever ruined a good run for you?",
-  "link": "/settings/#while-you-type"
+  "body": "Caps Lock warning, in Settings under While you type, tells you when Caps Lock is on before it spoils a run.\n\nTime warning, under Sound, plays a soft double tick 5, 10 or 15 seconds before a timed test ends.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nHas Caps Lock ever ruined a good run for you?",
+  "link": "/settings/while-you-type/"
  }
 ]

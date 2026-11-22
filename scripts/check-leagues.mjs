@@ -199,7 +199,10 @@ if (!built) {
   } else {
     chk(existsSync(page), "the page is built");
     const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? (site("menu/compete/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
-    chk(/href="?\/most-improved\/"?[\s\S]*?href="?\/leagues\/"?/.test(compete), "Compete's page has Weekly leagues after Most improved, under Leaderboards");
+    /* One of Compete's large places since the Apple way (release 131,
+       the owner's "most commonly used, likely used" order): Ranked runs,
+       Leaderboards, Weekly leagues, Open duel. */
+    chk(/href="?\/ranked\/"?[\s\S]*?href="?\/leaderboards\/"?[\s\S]*?href="?\/leagues\/"?/.test(compete), "Compete's page has Weekly leagues among its large places, after Ranked runs and Leaderboards");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
   }

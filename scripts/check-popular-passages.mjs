@@ -245,7 +245,8 @@ if (B) {
     console.log("\n## G. Accounts on");
     {
       const { ctx, p } = await open({ passages: [] });
-      await p.goto(`${B}/settings/`, { waitUntil: "load" });
+      /* The switch lives on its group's page since Settings became short pages (release 128). */
+      await p.goto(`${B}/settings/profile-and-data/`, { waitUntil: "load" });
       const sw = await p.evaluate(() => { const el = document.getElementById("pref-countPassages"); return el ? { on: el.checked, inPrivacy: !!el.closest("#privacy"), name: (document.getElementById("pref-countPassages-name") || {}).textContent } : null; });
       chk(sw && sw.on === false && sw.inPrivacy && /Count passages/.test(sw.name || ""), "Settings, under Privacy: Count passages, off at first (74.2 A)", J(sw));
       await p.evaluate(() => { const el = document.getElementById("pref-countPassages"); el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); });

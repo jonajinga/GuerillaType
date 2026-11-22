@@ -2,7 +2,7 @@
   "page": "/site-book/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 169, "first": 13, "screens": 1.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 173, "first": 13, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 170, "first": 13, "screens": 1.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 174, "first": 13, "screens": 1.6 }
   }
 }
