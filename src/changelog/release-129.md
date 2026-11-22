@@ -1,6 +1,7 @@
 ---
+release: 129
 date: 2026-11-22
-order: 999
+order: 150
 title: "Site totals by period"
 labels: [stats]
 accounts: true
