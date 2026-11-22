@@ -1,7 +1,7 @@
 ---
 release: 121
 date: 2026-11-22
-order: 141
+order: 140
 title: "Word Stack"
 labels: [games]
 ---

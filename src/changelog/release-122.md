@@ -1,7 +1,7 @@
 ---
 release: 122
 date: 2026-11-22
-order: 142
+order: 141
 title: "Word Snake"
 labels: [games]
 ---

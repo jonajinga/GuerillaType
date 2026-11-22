@@ -1,7 +1,7 @@
 ---
 release: 123
 date: 2026-11-22
-order: 143
+order: 142
 title: "Typing Golf"
 labels: [games]
 ---
