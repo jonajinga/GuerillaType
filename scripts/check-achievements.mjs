@@ -332,7 +332,7 @@ console.log("\nL. the guide's count is the catalog's, in the build made");
   const guide = resolve(ROOT, "_site/guide/index.html");
   if (!existsSync(guide)) console.log("  (skipped: no _site. Build first to run this section.)");
   else {
-    const on = /<meta name="gt-api"/.test(readFileSync(resolve(ROOT, "_site/index.html"), "utf8"));
+    const on = /<meta[^>]*name="?gt-api"?[ >]/.test(readFileSync(resolve(ROOT, "_site/index.html"), "utf8"));
     const list = catalogFor(on);
     const html = readFileSync(guide, "utf8");
     const m = /A profile can earn ([\d,]+) achievements, in (\d+) groups\./.exec(html);
