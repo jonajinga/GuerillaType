@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Fix: room for the results card's numbers on a phone (2026-11-22)
+
+- The owner's screenshot: under 640 px the speed, accuracy and time shared one line, and "Under a minute today" pressed against the edge. The speed now has the first line, accuracy and time share the second in equal columns, and the today line may wrap (components/results-card.css).
+
 ## Release 119: short menus, and Play (2026-11-21)
 
 The owner's answers to plans/menus.md, "A A A A A" (21 November 2026), all but the third (Settings in short pages), which is a later release.

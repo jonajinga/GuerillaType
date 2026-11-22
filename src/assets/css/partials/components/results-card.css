@@ -87,10 +87,15 @@
 .results__meta{grid-column:1 / -1;margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 .results__progress{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal;font-variant-numeric:tabular-nums}
 .results__head > .results__progress{grid-column:1 / -1}
+/* On a phone the speed has the first line to itself, and accuracy and
+   time take the line under it, spread out, so the three never crowd one
+   another (the owner's screenshot of 22 November 2026). */
 @media (max-width:639.98px){
-  .results__head{grid-template-columns:auto minmax(0,1fr);gap:var(--space-1) var(--space-3);margin-bottom:var(--space-3)}
-  .results__side{grid-column:2;justify-self:end;gap:var(--space-4)}
-  .results__head > .results__pr{grid-column:1 / -1;grid-row:2;margin-top:var(--space-1)}
+  .results__head{grid-template-columns:minmax(0,1fr);gap:var(--space-2) var(--space-3);margin-bottom:var(--space-3)}
+  .results__title{grid-column:1;grid-row:1}
+  .results__side{grid-column:1;grid-row:2;justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--space-4);align-items:start}
+  .results__today{white-space:normal}
+  .results__head > .results__pr{grid-column:1 / -1;grid-row:3;margin-top:0}
   .results__value{font-size:var(--fs-600)}
   .results__meta{margin-top:0}
 }
