@@ -68,9 +68,13 @@
                2026: the design board, "navigation the Apple way");
      under     the one small link under the large places, such as More
                modes under Practice's (the board's "Every mode");
-     note      plain text the browser writes beside the link, never in
-               it: "you" (streak, level and best speed), "account" (who
-               is signed in), "inbox" (how many notices are new);
+     note      plain text beside the link, never in it: "you" (streak,
+               level and best speed), "account" (who is signed in),
+               "inbox" (how many notices are new), which the browser
+               writes; "assembly", the short form of the Assembly's line
+               (site.assemblyShort), written by the build;
+     phoneMenu false: the phone menu leaves the row out of You's rows,
+               as its More rows hold the same link (the Assembly);
      signedIn  a row of the account's (Inbox, Friends, Account): on its
                section's page it shows only to someone signed in, where
                one Sign in row stands for them (partials/you/header.njk;
@@ -108,6 +112,9 @@ import games from "./games.js";
 import { sectionOf } from "../assets/js/nav-current.js";
 
 const ACCOUNTS = site.accounts.enabled;
+/* The words the site search knows the Assembly by, its old name among
+   them (the owner, 22 November 2026). */
+const ASSEMBLY_WORDS = "the assembly ideas and problems ideas problems board feature requests bugs suggestions suggest an idea report a problem vote votes planned building live things to type status";
 const ORDER = courseOrder(lessons.map((l) => l.id));
 
 /* The games, from src/_data/games.js, in its order, so a new game is a
@@ -249,28 +256,6 @@ const sections = [
           { label: "All challenges", href: "/challenges/", big: 4, keywords: "goals speed accuracy stamina challenges" },
         ],
       },
-      /* Together (accounts only): friend groups, teams, classes and
-         families, Compete's until release 125, moved to Learn at the
-         owner's word of 22 November 2026 ("Teams, classes and families
-         doesn't seem to fit the Compete theme"). */
-      ...(ACCOUNTS ? [
-        /* Together: friend groups (release 39, F7), whose own rows hold
-           what a group does, its race among them (M.4), and teams by
-           bandana color (release 65). */
-        {
-          id: "together",
-          label: "Together",
-          line: "Groups, teams, classes, and families",
-          items: [
-            { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join group race reading league bracket relay boss" },
-            { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
-            /* Classes (release 75) and Families (release 70), beside Groups
-               (S.7 A, 70.6 A). */
-            { label: "Classes", href: "/classes/", keywords: "classes class teacher pupils school code set work lessons" },
-            { label: "Families", href: "/families/", keywords: "families family household parent child children code goal set work" },
-          ],
-          },
-      ] : []),
     ],
   },
   {
@@ -449,6 +434,10 @@ const sections = [
       {
         id: "leaderboards",
         label: "Leaderboards",
+        /* Once Leaderboards, Ranked runs and Weekly leagues are large,
+           the rest are More boards, as Play's are More games (the
+           owner's answer to the menu review, 22 November 2026). */
+        rest: "More boards",
         line: "The boards, ranked runs, the rating, and the weekly leagues",
         items: [
           { label: "Leaderboards", href: "/leaderboards/", big: 2, keywords: "ranked runs leaderboard boards rank top speeds" },
@@ -487,7 +476,9 @@ const sections = [
     tool: true,
     page: {
       href: "/menu/you/",
-      description: "Your Field Post and dispatches, stats, personal bests, achievements, highlights and notes, pins, collections, your picture, and settings.",
+      description: ACCOUNTS
+        ? "Your Field Post and dispatches, stats, personal bests, achievements, friends, groups, teams, classes, families, pins, collections, highlights and notes, your picture, your account, and settings."
+        : "Your dispatches, stats, personal bests, achievements, pins, collections, highlights and notes, your picture, and settings.",
     },
     groups: [
       {
@@ -496,7 +487,7 @@ const sections = [
            "Change messages to dispatches too." "Inbox is Field Post");
            the group's id and every address stay. */
         label: "Dispatches",
-        line: "Your dispatches, and the board of ideas and problems",
+        line: ACCOUNTS ? "The Field Post, your dispatches, and the Assembly" : "Your dispatches, and the Assembly",
         items: [
           /* The inbox (release 35, plans/boards.md, R1), with its count,
              in builds with accounts. */
@@ -507,9 +498,11 @@ const sections = [
              page, with replies, in both builds: a message needs no
              account. */
           { label: "Dispatches", href: "/you/messages/", keywords: "dispatches messages contact replies reply sent feedback thread" },
-          /* The board (release 47): Ideas and problems, in both builds:
-             anyone may read it. */
-          { label: "Ideas and problems", href: "/board/", keywords: "ideas problems board feature requests bugs suggestions planned building live things to type status" },
+          /* The Assembly, a row of You's as well as the footer's (the
+             owner, 22 November 2026), with the short form of its line
+             beside it. The phone menu lists it once, first under More
+             (phoneMenu: false). */
+          { label: "The Assembly", href: "/board/", note: "assembly", phoneMenu: false, keywords: ASSEMBLY_WORDS },
         ],
       },
       {
@@ -528,7 +521,9 @@ const sections = [
           ] : []),
         ],
       },
-      /* The account's people (plans/quiet.md, the profiles board). */
+      /* The account's people (plans/quiet.md, the profiles board), and
+         beside them Together (the owner's answer to the menu review, 22
+         November 2026: both are about other people). */
       ...(ACCOUNTS ? [{
         id: "people",
         label: "People",
@@ -539,11 +534,31 @@ const sections = [
           { label: "Books together", href: "/you/books/", signedIn: true, keywords: "books together type a book with a friend chapters reading together" },
           { label: "Your public page", href: "/you/page/", signedIn: true, keywords: "public page public profile show a public profile share pinned achievements favorites" },
         ],
+      },
+      /* Together: friend groups (release 39, F7), whose own rows hold
+         what a group does, its race among them (M.4), and teams by
+         bandana color (release 65). Compete's until release 125, then
+         Learn's ("Teams, classes and families doesn't seem to fit the
+         Compete theme"), and You's since the owner's answer to the menu
+         review of 22 November 2026, beside People. Its rows show signed
+         out too: each page says what it needs. */
+      {
+        id: "together",
+        label: "Together",
+        line: "Groups, teams, classes, and families",
+        items: [
+          { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join group race reading league bracket relay boss" },
+          { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
+          /* Classes (release 75) and Families (release 70), beside Groups
+             (S.7 A, 70.6 A). */
+          { label: "Classes", href: "/classes/", keywords: "classes class teacher pupils school code set work lessons" },
+          { label: "Families", href: "/families/", keywords: "families family household parent child children code goal set work" },
+        ],
       }] : []),
       {
         id: "yours",
         label: "Yours",
-        line: "Pins, collections, highlights and notes, and your picture",
+        line: ACCOUNTS ? "Pins, collections, highlights and notes, and your picture" : "Pins, collections, highlights and notes, picture, and settings",
         items: [
           /* Pinned (release 43): every pin, in its order, and Recent. */
           { label: "Pinned", href: "/you/pinned/", keywords: "pinned pins pin shortcuts recent presets quick start my tests" },
@@ -556,21 +571,23 @@ const sections = [
           /* Your picture (release 38, A5), in both builds. On the You
              page its row shows the picture (pages/you-picture-row.js). */
           { label: "Your picture", href: "/you/picture/", keywords: "picture avatar gorilla face bandana background picture book cover" },
+          /* Without accounts Settings ends Yours, not a group of one (the
+             owner's answer to the menu review, 22 November 2026). */
+          ...(ACCOUNTS ? [] : [
+            { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
+          ]),
         ],
       },
-      {
+      /* The account, with accounts only. */
+      ...(ACCOUNTS ? [{
         id: "account",
-        /* Settings without accounts, where the build has no account to
-           name (the menu review, 22 November 2026); the id stays. */
-        label: ACCOUNTS ? "Account" : "Settings",
-        line: ACCOUNTS ? "Your account, and settings" : "Theme, sound, keyboard, and the rest",
+        label: "Account",
+        line: "Your account, and settings",
         items: [
-          ...(ACCOUNTS ? [
-            { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
-          ] : []),
+          { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
         ],
-      },
+      }] : []),
     ],
   },
 ];
@@ -591,6 +608,12 @@ const sections = [
    in Numbers, and Site map is Terrain. Each keeps its old name among
    its keywords, so search still finds it. */
 const footer = [
+  /* The Assembly (the board of release 47, Ideas and problems until the
+     owner's word of 22 November 2026: "Ideas and problems needs a fun
+     revolutionary name and to be positioned so people actually use
+     it"): first in the footer and in the phone menu's More rows, and a
+     row of You's too. Its old name stays among its keywords. */
+  { label: "The Assembly", href: "/board/", keywords: ASSEMBLY_WORDS },
   { label: "Field Manual", href: "/guide/", menuOnly: true, keywords: "field manual guide help how to use everything you need to know about faq questions answered" },
   { label: "The Wire", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
   { label: "Dead Drop", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },
@@ -700,7 +723,9 @@ export default {
      with the section it sits in ("More" for the footer). */
   searchIndex: [
     ...allItems().map((i) => ({ title: i.label, url: i.href, section: i.section.label, keywords: i.keywords || "" })),
-    ...footer.map((i) => ({ title: i.label, url: i.href, section: "More", keywords: i.keywords || "" })),
+    /* A footer link a section lists too (the Assembly, You's) is found
+       once, under its section. */
+    ...footer.filter((i) => !allItems().some((x) => x.href === i.href)).map((i) => ({ title: i.label, url: i.href, section: "More", keywords: i.keywords || "" })),
   ],
   /* The sections that have a page of their own, for src/menu.njk, the
      site map and the gates: Practice, Learn, Library, Play, Compete

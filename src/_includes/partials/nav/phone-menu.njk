@@ -75,9 +75,9 @@
     <section class="glist__group phone-menu__you" aria-labelledby="phone-you-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
       <h3 class="glist__title" id="phone-you-{{ g.id }}">{{ g.label }}</h3>
       <ul class="glist__rows" aria-labelledby="phone-you-{{ g.id }}">
-        {%- for i in g.items %}
+        {%- for i in g.items %}{% if i.phoneMenu !== false %}
 {{ rows.row(i, "you", true) }}
-        {%- endfor %}
+        {%- endif %}{% endfor %}
       </ul>
     </section>
     {%- endfor %}

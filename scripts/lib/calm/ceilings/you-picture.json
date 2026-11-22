@@ -2,11 +2,11 @@
   "page": "/you/picture/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 33, "first": 30, "screens": 1.5, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 37, "first": 31, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 30, "screens": 1.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 31, "screens": 1.3 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 32, "screens": 1.5, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 33, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 32, "screens": 1.5, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 33, "screens": 1.3 }
   }
 }

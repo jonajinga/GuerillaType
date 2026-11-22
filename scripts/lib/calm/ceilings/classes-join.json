@@ -2,7 +2,7 @@
   "page": "/classes/join/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 14, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 14, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 61, "first": 14, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 65, "first": 14, "screens": 1.3 }
   }
 }

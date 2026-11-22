@@ -7,11 +7,12 @@
     writes at its right where it has one, and the chevron (N3). The
     values: the line beside Stats (data-you-summary, nav.js), the
     inbox's count (data-notice-count, social/notice-dot.js), who is
-    signed in (data-account-line, account.js), your picture and its name
+    signed in (data-account-line, account.js), the Assembly's short line
+    (site.assemblyShort, written by the build), your picture and its name
     (pages/you-picture-row.js), and on Compete the values
     lb/compete-values.js writes (a best place, the weekly hour's
-    countdown, the rival's day), and on Learn, with accounts, the
-    team's place beside Teams (Together moved there in release 125). A row the data marks
+    countdown, the rival's day), and on You, with accounts, the
+    team's place beside Teams (Together moved there on 22 November 2026). A row the data marks
     signedIn shows only to someone signed in (components/social.css).
     Since the Apple way (22 November 2026) only You's page and the phone
     menu draw rows; the bar's section pages draw plain links
@@ -33,9 +34,11 @@
             <span class="glist__value" data-notice-count hidden></span>
             {%- elif i.note == "account" %}
             <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
+            {%- elif i.note == "assembly" %}
+            <span class="glist__value">{{ site.assemblyShort }}</span>
             {%- elif i.href == "/you/picture/" and not inMenu %}
             <span class="glist__value" data-you-picture-value>None</span>
-            {%- elif sectionId == "compete" or (i.href == "/teams/" and sectionId == "learn") %}
+            {%- elif sectionId == "compete" or (i.href == "/teams/" and sectionId == "you") %}
             <span class="glist__value" data-compete-value hidden></span>
             {%- endif %}
             <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>

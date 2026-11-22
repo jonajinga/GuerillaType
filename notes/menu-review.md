@@ -116,3 +116,52 @@ You has no large places; its page and the phone menu list every group.
 6. Compete's Leaderboards group holds Rating and Most improved once
    Leaderboards, Ranked runs and Weekly leagues are large. Should it be
    called "More boards", as Play's leftover games are "More games"?
+
+## The owner's answers (November 22, 2026)
+
+The owner approved the recommendations on all six questions, and then
+asked for more on the fourth: "Ideas and problems needs a fun
+revolutionary name and to be positioned so people actually use it."
+
+1. Today stays in Browse. No change.
+2. Letter practice and Adaptive practice stay in Training. No change.
+3. Together (accounts only) moves from Learn to You, beside People:
+   both are about other people. You's groups with accounts are now
+   Dispatches, Your progress, People, Together, Yours and Account. The
+   group pages, the header and the bottom bar mark You on Groups,
+   Teams, Classes and Families, and the Field Manual and the privacy
+   page say You → Together.
+4. Ideas and problems is now **The Assembly**, at the same address,
+   with its old name among its search words. It is placed where people
+   will use it:
+   - first in the footer, and first under More in the phone menu;
+   - a row of You's Dispatches group, with the short form of its line
+     beside it ("Suggest, report, and vote" with accounts, "Suggest and
+     report" without), left out of the phone menu's You rows because
+     More already leads with it;
+   - one line under its heading: "Suggest an idea, report a problem,
+     and vote on what I build next." Voting needs an account, so without
+     accounts it says "see what I build next";
+   - a line at the top of The Wire and the Battle Plans: "Have an idea?
+     Bring it to the Assembly.";
+   - on the results card, one quiet line under the actions, "Idea or
+     problem? The Assembly", on the first card of the day on this device
+     only (never during a run, since the card shows after one);
+   - in the Field Manual's Contact and suggestions.
+5. Without accounts, Settings ends Yours, and there is no Account group.
+6. Compete's leftover boards are titled More boards, as Play's leftover
+   games are More games.
+
+### After the answers
+
+| Section | Group | Accounts off | Accounts on |
+| --- | --- | --- | --- |
+| Learn | Training, Drills, Challenges | as above | as above, and no Together |
+| Compete | More boards (was Leaderboards) | (no Compete) | Rating, Most improved |
+| You | Dispatches | Dispatches, The Assembly | Field Post, Dispatches, The Assembly |
+| You | Your progress | Stats, Personal bests, Achievements | and Share my progress |
+| You | People | (none) | Friends, Books together, Your public page |
+| You | Together | (none) | Groups, Teams, Classes, Families |
+| You | Yours | Pinned, Your collections, Highlights and notes, Your picture, Settings | Pinned, Your collections, Highlights and notes, Your picture |
+| You | Account | (none) | Account, Settings |
+| Footer | | The Assembly, The Wire, Dead Drop, Privacy, Terrain | The Assembly, The Wire, Dead Drop, Privacy, Strength in Numbers, Terrain |

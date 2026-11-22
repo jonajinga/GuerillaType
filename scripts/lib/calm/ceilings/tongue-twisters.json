@@ -2,11 +2,11 @@
   "page": "/tongue-twisters/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 22, "first": 18, "screens": 5.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 26, "first": 19, "screens": 5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 23, "first": 18, "screens": 5.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 27, "first": 19, "screens": 5 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 27, "first": 20, "screens": 5.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 21, "screens": 5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 20, "screens": 5.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 33, "first": 21, "screens": 5 }
   }
 }

@@ -2,7 +2,7 @@
   "page": "/groups/reading/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 37, "first": 13, "screens": 1.5, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 13, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 13, "screens": 1.5, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 13, "screens": 1.3 }
   }
 }

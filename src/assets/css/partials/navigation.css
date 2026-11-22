@@ -102,6 +102,11 @@
 @media (max-width:1023.98px){
   .section-panel--4 .section-panel__groups,.section-panel--5 .section-panel__groups{grid-auto-flow:row;grid-template-columns:repeat(3, minmax(11rem, 16rem))}
 }
+/* Six groups (You with accounts, since Together joined it on 22
+   November 2026) sit three to a row below 1280 px. */
+@media (max-width:1279.98px){
+  .section-panel--6 .section-panel__groups{grid-auto-flow:row;grid-template-columns:repeat(3, minmax(11rem, 16rem))}
+}
 .section-panel__label{
   margin:0;padding:.5rem .75rem .25rem;
   font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);

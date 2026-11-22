@@ -2,11 +2,11 @@
   "page": "/plays/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 18, "first": 17, "screens": 3.3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 22, "first": 20, "screens": 2.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 19, "first": 17, "screens": 3.3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 23, "first": 20, "screens": 2.4 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 23, "first": 19, "screens": 3.3, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 27, "first": 22, "screens": 2.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 25, "first": 19, "screens": 3.3, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 22, "screens": 2.4 }
   }
 }

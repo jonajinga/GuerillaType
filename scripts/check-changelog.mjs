@@ -263,7 +263,8 @@ console.log("\nF. the rest of the release");
      alone (the owner, 22 November 2026). */
   /* The page is The Wire since 22 November 2026 (the owner: "whats new
      is now The Wire"); "what's new" stays among its keywords. */
-  chk(at === 0 && shown[at].label === "The Wire" && /what's new/.test(shown[at].keywords || ""), "the footer links The Wire, first, and search still finds it as what's new", shown.map((i) => i.label).join(", "));
+  /* Second since the Assembly went first (the owner, 22 November 2026). */
+  chk(at === 1 && shown[0].href === "/board/" && shown[at].label === "The Wire" && /what's new/.test(shown[at].keywords || ""), "the footer links The Wire, after the Assembly, and search still finds it as what's new", shown.map((i) => i.label).join(", "));
   const guideParts = readdirSync(join(ROOT, "src/_includes/partials/guide")).filter((f) => /\.md$/.test(f)).map((f) => read(`src/_includes/partials/guide/${f}`)).join("\n");
   chk(/\]\(\/changelog\/\)/.test(guideParts), "the guide links What's new");
   chk(/href="\/changelog\/"/.test(read("src/sitemap-human.njk")) && /href="\/changelog\/feed\.xml"/.test(read("src/sitemap-human.njk")), "the site map links What's new and its feed");

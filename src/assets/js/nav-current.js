@@ -17,7 +17,8 @@
    Compete, a section of the build with accounts, is back: the boards,
    the ranked runs, the rating, the weekly hour and leagues, your
    rival and the open duels. Groups, teams, classes and families went
-   to Learn the same day.
+   to Learn the same day, and to You, beside People, at the owner's
+   answer to the menu review (22 November 2026).
 
    A section's own page, /menu/<section>/ (plans/quiet.md, N7), is in
    its section, and so is every page its list names (decision 6: a
@@ -32,9 +33,9 @@
    include Dictionary"). */
 
 const PRACTICE = /^\/(custom|endurance|dictation)\//;
-const LEARN = /^\/(lessons|drills|challenges|groups|group-boss|teams|classes|families)\//;
+const LEARN = /^\/(lessons|drills|challenges)\//;
 const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
-const YOU = /^\/(stats|settings|highlights)\//;
+const YOU = /^\/(stats|settings|highlights|groups|group-boss|teams|classes|families)\//;
 const PLAY = /^\/games\//;
 const COMPETE = /^\/(leaderboards|ranked|rating|most-improved|leagues|weekly-hour|d)\/|^\/you\/rival\/$/;
 const TRAINING = new Set(["letters", "adaptive"]);

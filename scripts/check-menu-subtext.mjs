@@ -169,7 +169,7 @@ const youSec = nav.sectionPages.find((s) => s.id === "you");
 const phoneExpected = [
   ...nav.barSections.map((s) => [s.label, s.page.href]),
   ...(site.accounts.enabled ? [["Sign in", "/you/account/"]] : []),
-  ...youSec.page.groups.flatMap((g) => g.items).map((i) => [curly(i.label), i.href]),
+  ...youSec.page.groups.flatMap((g) => g.items).filter((i) => i.phoneMenu !== false).map((i) => [curly(i.label), i.href]),
   ...nav.footer.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
 ];
 const phoneRendered = await page.$$eval("#phone-menu a.glist__row", (els) => els.map((a) => [a.querySelector(".glist__label").textContent.trim(), a.getAttribute("href")]));
@@ -223,7 +223,7 @@ const rows = await phone.$$eval("#phone-menu .glist__row", (els) => els.filter((
 /* Search, Sign in (accounts), You's rows as a new visitor sees them
    (release 125), Sound and Dark theme, then the footer's links (What's
    new since release 42). */
-const youShown = nav.youSection.page.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn)));
+const youShown = nav.youSection.page.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn) && i.phoneMenu !== false));
 chk(rows.length === 3 + (site.accounts.enabled ? 1 : 0) + youShown.length + nav.footer.length && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 

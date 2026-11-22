@@ -203,10 +203,12 @@ console.log("\nB. the current tab");
     ["/speeches/", "library", "true"], ["/speeches/gettysburg-address/", "library", "true"],
     ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
     ["/first-lines/", "library", "true"],
+    /* The Dictionary mode is the Library's since 22 November 2026. */
+    ["/practice/?mode=dictionary", "library", "true"],
     ["/stats/", null, null], ["/settings/", null, null], ["/highlights/", null, null],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "learn", "true"], ["/groups/", "learn", "true"], ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", null, null], ["/groups/", null, null] /* You's, with no tab, since 22 November 2026 */, ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];
@@ -573,7 +575,7 @@ console.log("\nI. the phone menu");
      rows are hidden and one Sign in row stands for them. */
   const youPage = nav.sectionPages.find((s) => s.id === "you").page;
   const youGroups = youPage.groups.filter((g) => !g.signedIn);
-  const youRows = [...(ACCOUNTS ? [["Sign in", "/you/account/"]] : []), ...youGroups.flatMap((g) => g.items.filter((i) => !i.signedIn).map((i) => [i.label, i.href]))];
+  const youRows = [...(ACCOUNTS ? [["Sign in", "/you/account/"]] : []), ...youGroups.flatMap((g) => g.items.filter((i) => !i.signedIn && i.phoneMenu !== false).map((i) => [i.label, i.href]))];  // the Assembly is first under More instead
   const read = (p) => p.evaluate(() => {
     const d = document.getElementById("phone-menu");
     const shown = (e) => e.getClientRects().length > 0;
