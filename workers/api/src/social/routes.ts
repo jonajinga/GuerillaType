@@ -50,7 +50,8 @@ export async function follow(request: Request, env: Env, ctx: ExecutionContext, 
 
   const already = await env.DB.prepare(`SELECT 1 FROM follows WHERE user_id = ? AND follows_id = ?`).bind(user.id, target).first();
   if (!already) {
-    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM follows WHERE user_id = ?`).bind(user.id).first<{ n: number }>();
+    /* No limit for the owner's account (the owner, 22 November 2026). */
+    const n = user.id === env.OWNER_ACCOUNT ? { n: 0 } : await env.DB.prepare(`SELECT COUNT(*) AS n FROM follows WHERE user_id = ?`).bind(user.id).first<{ n: number }>();
     if ((n?.n ?? 0) >= MAX_FOLLOWS) throw new HttpError(409, "too_many", `You can follow up to ${MAX_FOLLOWS} people.`);
     await env.DB.prepare(`INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`)
       .bind(user.id, target, nowIso()).run();

@@ -501,7 +501,8 @@ export function mountInbox() {
      (social/add-friend.js), and Send a duel, which asks the account
      service for a duel with the owner and opens it, as Duel on Friends
      does. A duel needs the two to be friends, and the service says so
-     when they are not yet. Every word is text, never markup. */
+     when they are not yet; a request to the owner is accepted at once
+     (the owner, 22 November 2026), so a duel can follow straight away. Every word is text, never markup. */
   function welcomeBody(n) {
     const w = n.welcome || welcomeDispatch("");
     const box = document.createElement("div");
@@ -556,7 +557,7 @@ export function mountInbox() {
               location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
             } catch (e) {
               b.disabled = false;
-              say(e && e.code === "not_friend" ? `Add ${l.handle} as a friend first. Once ${l.handle} accepts, you can send a duel.`
+              say(e && e.code === "not_friend" ? `Add ${l.handle} as a friend first, then send a duel.`
                 : e && e.code === "open" ? `You already have a duel open with ${l.handle}.`
                 : e && e.code === "off" ? `${l.handle} has duels turned off.`
                 : m.inboxErrorText(e));

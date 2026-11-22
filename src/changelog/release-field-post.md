@@ -5,7 +5,7 @@ title: "The Field Post, The Wire, and new names"
 labels: [friends, help]
 ---
 {% if site.accounts.enabled -%}
-- New: A new account gets one welcome dispatch in its Field Post, once, with a way to add me as a friend and send me a duel.
+- New: A new account gets one welcome dispatch in its Field Post, once. Its P.S. makes you my friend in one press, and then you can send me a duel.
 - Better: The inbox is now the Field Post, and what arrives in it are dispatches.
 - Better: Site totals is now Strength in Numbers.
 - Better: The Field Post and Strength in Numbers each have a short line under the title that says what the page is.

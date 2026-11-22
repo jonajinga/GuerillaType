@@ -20,9 +20,10 @@
    - open duels and the leaderboards are under Compete (navigation.js),
      and the dispatch exists only in the build with accounts.
    The approved list also said "You choose which ones you get in
-   Settings." It was left out: the switches for what reaches the Field
-   Post are on the Field Post itself (What can reach you), and Settings
-   holds only the switches for notifications on a device.
+   Settings." That was not true: the switches for what reaches the Field
+   Post are on the Field Post itself, under What can reach you, and
+   Settings holds only the switches for notifications on a device. The
+   owner's plain words of 22 November 2026 say where they are.
 
    Only the welcome dispatch calls anyone Comrade; every other line on
    the site still says "you". */
@@ -47,7 +48,7 @@ export function welcomeDispatch(handle, owner = "") {
       "Your public page stays private until you choose to show it. Settings, Account.",
       "Friends can be added with a link you send them. No one can find you by searching.",
       "Duels and boards are under Compete, when you want a fight.",
-      "Dispatches like this one arrive here, at the Field Post.",
+      "Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you.",
     ],
     close: "Type well, Comrade. The keyboard is the people's instrument.",
     sign: "GuerillaType",
@@ -55,7 +56,9 @@ export function welcomeDispatch(handle, owner = "") {
     /* The P.S.'s two ways on, each the feature the site already has: a
        friend request to the owner's handle (social/friend-asks.ts), and
        a duel sent to the owner (social/duels.ts), which needs the two to
-       be friends and the owner's Duels switch on. */
+       be friends and the owner's Duels switch on. A request to the owner
+       is accepted at once (social/friend-asks.ts, the owner's decision of
+       22 November 2026), so Send a duel works right after Add friend. */
     links: boss ? [
       { action: "friend", handle: boss, label: `Add ${boss} as a friend` },
       { action: "duel", handle: boss, label: "Send a duel" },

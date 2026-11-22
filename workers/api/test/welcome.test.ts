@@ -34,6 +34,10 @@ describe("the welcome dispatch", () => {
     expect(w[0].welcome.title).toBe(`Welcome to the Revolution, Comrade ${a.u.handle}`);
     expect(w[0].welcome.body[0]).toBe("You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free.");
     expect(w[0].welcome.close).toBe("Type well, Comrade. The keyboard is the people's instrument.");
+    /* The switches are on the Field Post, under What can reach you, not
+       in Settings (the owner's plain words of 22 November 2026). */
+    expect(w[0].welcome.list[3]).toBe("Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you.");
+    expect(JSON.stringify(w[0].welcome)).not.toContain("in Settings");
     expect(w[0].welcome.sign).toBe("GuerillaType");
   });
 

@@ -186,6 +186,11 @@ const seed = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "guerillaty
   `INSERT INTO users (id, email, handle, created_at, updated_at) VALUES ('${OWNER_ID}', 'owner@example.com', '${OWNER_HANDLE}', '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z')`],
   { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
 if (seed.status !== 0) die("Could not make the owner's account:\n" + (seed.stdout || "") + (seed.stderr || ""));
+/* The owner turns Duels on under What can reach you, as TODO.md asks. */
+const seedPrefs = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+  `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, at) VALUES ('${OWNER_ID}', 1, 0, 0, 1, '2026-11-01T00:00:00.000Z')`],
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+if (seedPrefs.status !== 0) die("Could not turn on the owner's Duels:\n" + (seedPrefs.stdout || "") + (seedPrefs.stderr || ""));
 let apiLog = "";
 const api = spawn(process.execPath, [
   WRANGLER, "dev", "--port", apiUrl.port || "80", "--persist-to", stateDir,
@@ -288,21 +293,31 @@ try {
     chk(w.paras[0] === "You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free."
       && w.paras.includes("GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels and boards.")
       && w.paras.includes("Type well, Comrade. The keyboard is the people's instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
-    chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post." && !w.items.some((t) => /Settings\.$/.test(t) && /choose which/.test(t)), "its list holds the four true lines", JSON.stringify(w.items));
+    chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
     chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. Add me as a friend, then send me a duel. I will answer it.`, "the P.S. names the owner by handle", w.ps);
     chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-friend", `Add ${OWNER_HANDLE} as a friend`], ["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
       "and its two buttons, Add the owner as a friend and Send a duel, 44 px tall", JSON.stringify(w.buttons));
     await pA.click('#inbox-list [data-action="welcome-duel"]');
     await pA.waitForFunction(() => /as a friend first/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
-    chk((await pA.textContent("#inbox-status")) === `Add ${OWNER_HANDLE} as a friend first. Once ${OWNER_HANDLE} accepts, you can send a duel.`, "Send a duel before the two are friends says what to do first", await pA.textContent("#inbox-status"));
+    chk((await pA.textContent("#inbox-status")) === `Add ${OWNER_HANDLE} as a friend first, then send a duel.`, "Send a duel before the two are friends says what to do first", await pA.textContent("#inbox-status"));
+    /* A request to the owner is accepted at once (the owner, 22 November
+       2026), so Send a duel works right after it. */
     const ask = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
     await pA.click('#inbox-list [data-action="welcome-friend"]');
-    await pA.waitForFunction(() => /Request sent/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
+    await pA.waitForFunction(() => /are friends/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
     const asked = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
-    chk(ask.body.states[OWNER_HANDLE] === "none" && asked.body.states[OWNER_HANDLE] === "asked" && (await pA.textContent('#inbox-list [data-action="welcome-friend"]')) === "Request sent",
-      "Add the owner as a friend sends the owner a friend request", JSON.stringify([ask.body, asked.body]));
-    /* Back to where the steps below begin: nothing between A and the owner. */
-    await apiCall(pA, "DELETE", `/friends/${OWNER_HANDLE}`);
+    chk(ask.body.states[OWNER_HANDLE] === "none" && asked.body.states[OWNER_HANDLE] === "friends" && (await pA.textContent('#inbox-list [data-action="welcome-friend"]')) === "Friends"
+      && (await pA.textContent("#inbox-status")) === `You and ${OWNER_HANDLE} are friends.`,
+      "Add the owner as a friend makes the two friends at once, and says so", JSON.stringify([ask.body, asked.body]));
+    await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }).catch(() => {}), pA.click('#inbox-list [data-action="welcome-duel"]')]);
+    chk(/\/practice\/\?duel=/.test(pA.url()), "and Send a duel then opens a duel with the owner, to be typed first", pA.url());
+    /* Back to where the steps below begin: nothing between A and the
+       owner. A block takes away both follows and the duel; lifting it
+       leaves nothing behind. */
+    const blk = await apiCall(pA, "POST", `/blocks/${OWNER_HANDLE}`);
+    const unblk = await apiCall(pA, "DELETE", `/blocks/${OWNER_HANDLE}`);
+    const after = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
+    chk(blk.status === 200 && unblk.status === 200 && after.body.states[OWNER_HANDLE] === "none", "(reset: nothing left between A and the owner)", JSON.stringify([blk.status, unblk.status, after.body]));
     await apiCall(pB, "POST", "/inbox/seen");
     const again = await apiCall(pA, "GET", "/inbox");
     chk(again.body.notices.filter((n) => n.kind === "welcome").length === 1, "and it is still the only welcome after the page is opened again");

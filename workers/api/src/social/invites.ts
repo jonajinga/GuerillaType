@@ -146,8 +146,10 @@ export async function acceptInvite(request: Request, env: Env, ctx: ExecutionCon
   const count = async (a: string) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM follows WHERE user_id = ?`).bind(a).first<{ n: number }>())?.n ?? 0;
   const mine = await has(user.id, r.user_id), theirs = await has(r.user_id, user.id);
   if (mine && theirs) return json({ handle: r.handle, friends: true }, request, env);
-  if (!mine && (await count(user.id)) >= MAX_FOLLOWS) throw new HttpError(409, "too_many", `You can have up to ${MAX_FOLLOWS} friends and requests.`);
-  if (!theirs && (await count(r.user_id)) >= MAX_FOLLOWS) throw new HttpError(409, "their_too_many", "They have as many friends as there can be.");
+  /* No limit for the owner's account, on either side (the owner, 22
+     November 2026: "lift the limit"). */
+  if (!mine && user.id !== env.OWNER_ACCOUNT && (await count(user.id)) >= MAX_FOLLOWS) throw new HttpError(409, "too_many", `You can have up to ${MAX_FOLLOWS} friends and requests.`);
+  if (!theirs && r.user_id !== env.OWNER_ACCOUNT && (await count(r.user_id)) >= MAX_FOLLOWS) throw new HttpError(409, "their_too_many", "They have as many friends as there can be.");
   const at = nowIso();
   await ensureFriendAsks(env);
   await env.DB.batch([
