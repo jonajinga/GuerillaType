@@ -169,7 +169,7 @@ const youSec = nav.sectionPages.find((s) => s.id === "you");
 const phoneExpected = [
   ...nav.barSections.map((s) => [s.label, s.page.href]),
   ...(site.accounts.enabled ? [["Sign in", "/you/account/"]] : []),
-  ...youSec.page.groups.flatMap((g) => g.items).map((i) => [curly(i.label), i.href]),
+  ...youSec.page.groups.flatMap((g) => g.items).filter((i) => i.phoneMenu !== false).map((i) => [curly(i.label), i.href]),
   ...nav.footer.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
 ];
 const phoneRendered = await page.$$eval("#phone-menu a.glist__row", (els) => els.map((a) => [a.querySelector(".glist__label").textContent.trim(), a.getAttribute("href")]));
@@ -206,8 +206,8 @@ const geom = await page.evaluate(() => [...document.querySelectorAll("#section-p
   return { h: r.height, lines, lh, icons: a.querySelectorAll("svg, img, .icon").length, kids: a.children.length, big: !!a.closest(".section-panel__row--big"), px: parseFloat(getComputedStyle(a).fontSize) };
 }));
 chk(geom.length > 0, "C. the Practice panel opens on a click", `${geom.length} links`);
-chk(geom.every((g) => (g.big ? g.h >= 44 && g.h <= 52 && g.px >= 22 : g.h >= 44 && g.h <= 52 && g.px < 22)) && geom.filter((g) => g.big).length === 5 && geom.slice(0, 5).every((g) => g.big),
-  "C. the panel's five large places come first, each a 44 px target at 22 px or more; every other link is one too, in small type", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
+chk(geom.every((g) => (g.big ? g.h >= 44 && g.h <= 52 && g.px >= 22 : g.h >= 44 && g.h <= 52 && g.px < 22)) && geom.filter((g) => g.big).length === 4 && geom.slice(0, 4).every((g) => g.big),
+  "C. the panel's four large places come first (Dictionary went to the Library, 22 November 2026), each a 44 px target at 22 px or more; every other link is one too, in small type", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
 chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
 chk(geom.every((g) => g.icons === 0 && g.kids === 0), "C. no panel link carries an icon or a second element");
 await page.close();
@@ -223,7 +223,7 @@ const rows = await phone.$$eval("#phone-menu .glist__row", (els) => els.filter((
 /* Search, Sign in (accounts), You's rows as a new visitor sees them
    (release 125), Sound and Dark theme, then the footer's links (What's
    new since release 42). */
-const youShown = nav.youSection.page.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn)));
+const youShown = nav.youSection.page.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn) && i.phoneMenu !== false));
 chk(rows.length === 3 + (site.accounts.enabled ? 1 : 0) + youShown.length + nav.footer.length && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 

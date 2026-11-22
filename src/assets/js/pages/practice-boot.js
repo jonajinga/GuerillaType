@@ -179,6 +179,18 @@ function loadWiki() {
   }
   return wikiLoading;
 }
+/* The Assembly's line on the card (see the card below): true once a
+   day, on the first card of the local day on this device. */
+const ASSEMBLY_DAY = "tt:assembly-day";
+function assemblyDue() {
+  try {
+    const today = dayKey();
+    if (localStorage.getItem(ASSEMBLY_DAY) === today) return false;
+    localStorage.setItem(ASSEMBLY_DAY, today);
+    return true;
+  } catch { return false; }
+}
+
 const isWiki = () => isWikiBookSlug(state.bookSlug);
 /* The article in the reader, at the chapter being typed. */
 const wikiReadUrl = (slug) => `/read/?wiki=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}&ch=${state.bookCh || 0}`;
@@ -5706,6 +5718,13 @@ function renderResults(r) {
      it yet, so nothing turns it on. */
   const teasingOn = TEASING_RELEASED && cardPrefs.teasing === true && !(r.failed && r.failed.reason === "short");
   const glarsesOn = cardPrefs.glarses === true;
+  /* The Assembly (the owner, 22 November 2026: "positioned so people
+     actually use it"): one quiet line under the actions, on the first
+     card of the day on this device. The card shows only once a run is
+     over, so never during one. The choice is kept on the run, so the
+     card drawn again for the same run keeps it; with no storage the
+     line is left out, so it can never show more than once a day. */
+  if (r._assembly === undefined) r._assembly = assemblyDue();
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
   resultsEl.innerHTML = `
     <header class="results__intro">
@@ -5740,6 +5759,7 @@ function renderResults(r) {
     <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
     <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
     <div class="results__actions" data-part="actions">${row.join("")}</div>
+    ${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
     ${earned.length ? `
     <details class="results__achievements" id="tt-achievements">
       <summary class="results__achievements-eyebrow">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>

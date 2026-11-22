@@ -147,7 +147,7 @@ chk(!!footer && !linksRoadmap(footer), "the footer does not (49.2 A)");
 /* Battle Plans since 22 November 2026 (the owner's rename): the page's
    title and heading say so, and the links to it in the site's words. */
 chk(/<h1 class="?page-title__heading"?>Battle Plans<\/h1>/.test(read("roadmap/index.html") || "") && /<title>Battle Plans/.test(read("roadmap/index.html") || ""), "the page is Battle Plans, in its title and its heading");
-chk(/>Battle Plans<\/a>/.test(read("changelog/index.html") || "") && />Battle Plans<\/a>/.test(board || ""), "The Wire and the board link it as Battle Plans");
+chk(/>Battle Plans<\/a>/.test(read("changelog/index.html") || "") && /<a href="?\/roadmap\/"?[^>]*>what I build next<\/a>/.test(board || ""), "The Wire links it as Battle Plans, and the Assembly's line links it as what I build next (the owner, 22 November 2026)");
 chk(/id="?release-49"?/.test(read("changelog/index.html") || ""), "49's entry is on What's new");
 
 if (!BASE) {
@@ -236,7 +236,9 @@ console.log("\n## S. The same rows on every size");
       boxes: [...document.querySelectorAll(".roadmap__group")].map((s) => { const r = s.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top) }; }),
       rows: document.querySelectorAll(".roadmap-row").length,
       sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
-      small: [...document.querySelectorAll(".roadmap a")].filter((a) => a.offsetParent && a.getBoundingClientRect().height < 44).map((a) => a.textContent.trim()).slice(0, 4),
+      /* A link in a line of the page's title (the Assembly's, 22 November
+         2026) is a link in text, not a row. */
+      small: [...document.querySelectorAll(".roadmap a:not(.page-title__lede a)")].filter((a) => a.offsetParent && a.getBoundingClientRect().height < 44).map((a) => a.textContent.trim()).slice(0, 4),
     }));
     await ctx.close();
   }

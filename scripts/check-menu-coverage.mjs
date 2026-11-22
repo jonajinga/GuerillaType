@@ -240,10 +240,12 @@ const site = await imp("src/_data/site.js");
 const lessons = await imp("src/_data/lessons.js");
 const drills = await imp("src/_data/drills.js");
 const challenges = await imp("src/_data/challenges.js");
-/* Library's links: Today and Shelves, then fifteen collections; with
+/* Library's links: Today and Shelves, then sixteen collections; with
    accounts on, This season's book after Shelves (release 64), by exactly
    its row, and Site totals after it (release 76, N.1). */
-const LIBRARY_MAX = site.accounts.enabled ? 18 : 17;  // Site totals left for the footer (22 November 2026)
+/* + 1: the Dictionary, in Words and facts since the owner's word of 22
+   November 2026 ("Words and facts should include Dictionary"). */
+const LIBRARY_MAX = site.accounts.enabled ? 19 : 18;  // Site totals left for the footer (22 November 2026)
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -404,13 +406,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
        2026), so their old addresses go there. */
     const OLD = { practice: ["type", "other"], learn: ["lessons", "training", "drills", "challenges"], library: ["site", "long", "short", "verse", "words"],
       play: ["games", "duels", "leaderboards", "week", "together"], you: ["messages", "progress", "people", "yours", "account"] };
-    const MOVED = { "play/duels": "compete", "play/leaderboards": "compete", "play/week": "compete", "play/together": "learn" };
+    const MOVED = { "play/duels": "compete", "play/leaderboards": "compete", "play/week": "compete", "play/together": "you" };
     const unsent = Object.entries(OLD).flatMap(([sec, ids]) => ids.flatMap((g) => [`/menu/${sec}/${g}`, `/menu/${sec}/${g}/`]
       .filter((from) => JSON.stringify(rules.get(from)) !== JSON.stringify([`/menu/${MOVED[sec + "/" + g] || sec}/#${g}`, "301"]))));
-    chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Duels, Leaderboards and This week on Compete's, Together on Learn's)", unsent.join(" "));
+    chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && !rules.has("/menu/play") && !rules.has("/menu/play/"), "J. /menu/play/ and /menu/compete/ are pages, and no rule sends one to the other", "");
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
-    const NOW = { practice: OLD.practice, learn: [...OLD.learn, "together"], library: OLD.library, play: ["games"], compete: ["duels", "leaderboards", "week"], you: OLD.you };
+    const NOW = { practice: OLD.practice, learn: OLD.learn, library: OLD.library, play: ["games"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together"] };
     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
   }
@@ -450,13 +452,18 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      Compete's chosen by the same reasoning; one small link under each
      lead, but Learn's since the tour moved to Settings and the Library's
      since Shelves moved into Browse (the owner, 22 November 2026); You
-     has none. */
+     has none. The menu review of 22 November 2026 (notes/menu-review.md):
+     Dictionary left Practice for the Library's Words and facts, and
+     Poetry the Library's large places for Poems and songs (the owner's
+     word); Today went back into Browse, so Shelves is never alone
+     there, and Letter practice and Adaptive practice into Training, so
+     Training does not hold its own name alone. */
   {
     const leadOf = (id) => { const l = byId[id] && byId[id].page.lead; return l ? [l.label, l.items.map((i) => i.label), l.under ? l.under.label : null] : null; };
     const WANT = {
-      practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue", "Dictionary"], "More modes"],
-      learn: ["Learn to type", ["Start lessons", "All lessons", "Letter practice", "Adaptive practice", "All drills", "All challenges"], null],
-      library: ["Explore the Library", ["Books", "Short stories", "Poetry", "Quotes", "Speeches", "Today"], null],
+      practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "More modes"],
+      learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
+      library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
       play: ["Games", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
       ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel"], null] } : {}),
     };
@@ -470,14 +477,16 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]], ...(ON ? [["Together", ["Groups", "Teams", "Classes", "Families"]]] : [])]) && byId.learn.page.lead.id === "lessons",
-    "J. Learn: the large places, then what is left of Training, Drills and Challenges; the games are Play's (release 119); with accounts, Together last (release 125); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
-  /* Browse (The whole site until release 125) comes first (N.1):
-     Today and Shelves are in the lead since the Apple way, so Browse
-     holds This season's book alone, with accounts; without them the
-     lead takes its anchor. */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[6].href === "/shelves/" && byId.library.page.lead.id === "places" && (!ON || byId.library.page.links[7].href === "/site-book/"),
-    `J. Library leads with its six large places, then Browse (Shelves${ON ? " and This season's book" : ""}) and its collections under four group names (N.1, N.4; Shelves in Browse since the owner's word of 22 November 2026)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
+    "J. Learn: the large places, then Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
+  /* Browse (The whole site until release 125) comes first (N.1): since
+     the menu review of 22 November 2026 it holds Today and Shelves, and
+     with accounts This season's book, in both builds, so no group is
+     emptied and the lead has its own anchor. */
+  chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia"]], ["Short texts", ["First and last lines", "Idioms", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes"]], ["Words and facts", ["Word lists", "Dictionary", "Facts"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
+    "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under four group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
+  if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
+    "J. Compete's other boards are More boards, at Leaderboards' anchor, as Play's other games are More games (the owner, 22 November 2026)", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
   chk(byId.play.page.groups.length === 1 && byId.play.page.groups[0].label === "More games" && byId.play.page.groups[0].id === "games", "J. Play's other games are More games, at Games' anchor", JSON.stringify(byId.play.page.groups.map((g) => [g.id, g.label])));
   /* Two presses from the bar (release 125): Library, then Books. */
   {
@@ -572,7 +581,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       /* No explanation: the title, the button, the groups' titles and
          the rows' labels are every word on the page of a new visitor.
          Your picture's row says None (release 38, A7). */
-      const said = (r) => [r.label, ...(r.picture ? ["None"] : [])].join(" ");
+      /* The Assembly's row says the short form of its line beside it
+         (site.assemblyShort; the owner, 22 November 2026). */
+      const said = (r) => [r.label, ...(r.picture ? ["None"] : []), ...(r.href === "/board/" ? [site.assemblyShort] : [])].join(" ");
       const allowed = [m.title, ...(m.signIn ? ["Sign in Optional"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
       /* The weekly hour's row counts down from the clock alone, for
          everyone (release 76, M.3; lb/compete-values.js): its value is
@@ -716,9 +727,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     chk(statsRow.menu && statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1 && statsRow.text.startsWith("Stats ") && !statsRow.cut,
       "J. and the value is inside the row, read with its name, whole, and the row is as wide as its list", JSON.stringify(statsRow));
     const y = await readPage(pg);
-    const accountGroup = y.rows.filter((r) => r.group === "account").map((r) => [r.label, r.href]);
-    chk(JSON.stringify(accountGroup) === JSON.stringify(ON ? [["Account", "/you/account/"], ["Settings", "/settings/"]] : [["Settings", "/settings/"]]),
-      ON ? "J. You's Account group holds the Account row, to the account's own page, and Settings" : "J. with accounts off You's Account group holds Settings alone, and no Account row", JSON.stringify(accountGroup));
+    const accountGroup = y.rows.filter((r) => r.group === (ON ? "account" : "yours")).map((r) => [r.label, r.href]);
+    chk(ON ? JSON.stringify(accountGroup) === JSON.stringify([["Account", "/you/account/"], ["Settings", "/settings/"]])
+      : JSON.stringify(accountGroup.slice(-1)) === JSON.stringify([["Settings", "/settings/"]]) && !y.rows.some((r) => r.group === "account" || r.href === "/you/account/"),
+      ON ? "J. You's Account group holds the Account row, to the account's own page, and Settings" : "J. with accounts off Settings ends Yours, and there is no Account group or row (the owner, 22 November 2026)", JSON.stringify(accountGroup));
     await c.close();
   }
 }
@@ -813,7 +825,8 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    row, in both builds (plans/boards.md, "Release 82, Dialogue mode"). */
 /* Release 90 adds Dictionary to Practice's Type a test, by exactly its
    row, in both builds (plans/boards.md, "Release 90, Webster's words and
-   Dictionary mode"). */
+   Dictionary mode"); since 22 November 2026 it is the Library's, in
+   Words and facts, which leaves the total as it was. */
 /* Release 119 adds Punctuation Storm and Star Shooter in both builds,
    with the games in Play, and Open duel with accounts on. */
 /* + 1: More modes, in Practice's Other ways to type (releases 114 to 118). */
@@ -832,7 +845,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    release 121 left out: games.length - 5 without accounts, and with
    them games.length - 6, Typing Race having had its row in Duels. */
 const GAME_COUNT = (await imp("src/_data/games.js")).length;
-/* + 4: Distance, Accuracy, Endurance and No fixing in Learn's
+/* + 4: Distance, Accuracy, Stamina and No fixing in Learn's
    Challenges (the owner, 22 November 2026). */
 const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + (GAME_COUNT - 5);
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
@@ -853,20 +866,23 @@ chk(badLines.length === 0, "G. no group's line holds a number, ends in a stop, o
    112). */
 /* Release 125 (the owner, 22 November 2026): Play is the games; Compete,
    with accounts only, holds Duels, Leaderboards and This week; Together
-   is Learn's. */
+   was Learn's until the owner's answers to the menu review of 22
+   November 2026, which put it in You beside People, folded You's
+   Settings into Yours without accounts, and named Compete's leftover
+   boards More boards (a `rest` title: the data's label stays). */
 const GROUPS = {
   practice: ["Type a test", "Other ways to type"],
-  learn: site.accounts.enabled ? ["Lessons", "Training", "Drills", "Challenges", "Together"] : ["Lessons", "Training", "Drills", "Challenges"],
+  learn: ["Lessons", "Training", "Drills", "Challenges"],
   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
   play: ["Games"],
   ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week"] } : {}),
-  you: site.accounts.enabled ? ["Dispatches", "Your progress", "People", "Yours", "Account"] : ["Dispatches", "Your progress", "Yours", "Account"],
+  you: site.accounts.enabled ? ["Dispatches", "Your progress", "People", "Together", "Yours", "Account"] : ["Dispatches", "Your progress", "Yours"],
 };
 const groupsNow = Object.fromEntries(nav.sections.map((s) => [s.id, s.groups.map((g) => g.label)]));
 chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's groups are the board's, in its order", JSON.stringify(groupsNow));
 const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
 const ROWS = [
-  ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Dictionary", "Your texts"]],
+  ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Your texts"]],
   ["practice", "Other ways to type", ["Endurance", "Dictation", "More modes"]],  // More modes: releases 114 to 118
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
@@ -874,13 +890,17 @@ const ROWS = [
     ["compete", "Duels", ["Open duel"]],
     ["compete", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
-    ["learn", "Together", ["Groups", "Teams", "Classes", "Families"]],
+    ["you", "Together", ["Groups", "Teams", "Classes", "Families"]],
     ["you", "People", ["Friends", "Books together", "Your public page"]],
   ] : []),
-  ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "Ideas and problems"] : ["Dispatches", "Ideas and problems"]],
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Highlights and notes"]],
-  ["you", "Yours", ["Pinned", "Your collections", "Your picture"]],
-  ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
+  /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
+     a row of You's as well as the footer's first link. */
+  ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Share my progress"] : ["Stats", "Personal bests", "Achievements"]],
+  /* Highlights and notes, beside the other things you keep (the menu
+     review, 22 November 2026). */
+  ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],
+  ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
 chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together, Compete and You are the board's (M.1, N.1, N.2; releases 119, 125)", wrongRows.join(" | "));
@@ -910,11 +930,13 @@ chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.lengt
 /* The Guide is off the footer since 22 November 2026 and stays in the
    phone menu's More rows (the owner: "Get rid of guide on the
    footer", "I'm good with it just there"). */
-const FOOTER = [["The Wire", "/changelog/"], ["Dead Drop", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Strength in Numbers", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
+/* The Assembly first (the owner, 22 November 2026: "positioned so
+   people actually use it"); it is a row of You's too. */
+const FOOTER = [["The Assembly", "/board/"], ["The Wire", "/changelog/"], ["Dead Drop", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Strength in Numbers", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === footShown.length
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is The Wire, Dead Drop, Privacy${site.accounts.enabled ? ", Strength in Numbers" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the Field Manual in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is The Assembly, The Wire, Dead Drop, Privacy${site.accounts.enabled ? ", Strength in Numbers" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the Field Manual in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {
@@ -934,7 +956,7 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      them (signed out, one Sign in row for the account's), Settings among
      them; then the footer's links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
-  const menuWant = [...(site.accounts.enabled ? ["/you/account/"] : []), ...youP.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn)).map((i) => i.href)), ...nav.footer.map((i) => i.href)];
+  const menuWant = [...(site.accounts.enabled ? ["/you/account/"] : []), ...youP.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn) && i.phoneMenu !== false).map((i) => i.href)), ...nav.footer.map((i) => i.href)];
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
   chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
     "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);

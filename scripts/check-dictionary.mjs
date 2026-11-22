@@ -47,7 +47,8 @@
         it is due a test of its length types it, captioned as missed.
      N. The new word lists load in a word test, English, every word
         among them.
-     O. The menu's Practice holds Dictionary; the phone sheet lists it.
+     O. The menu's Library holds Dictionary, in Words and facts (the
+        owner, 22 November 2026); the phone sheet lists it.
 
    Run: node scripts/check-dictionary.mjs
         BASE_URL=http://127.0.0.1:PORT node scripts/check-dictionary.mjs */
@@ -408,9 +409,9 @@ async function browserHalf(B) {
       chk(await p.evaluate(() => !!document.querySelector('#tt-mode-sheet[open] [data-mode="dictionary"]')), "O. phone: the sheet lists Dictionary");
       await p.keyboard.press("Escape").catch(() => {});
     } else {
-      await p.goto(B + "/menu/practice/", { waitUntil: "load" });
-      const row = await p.evaluate(() => { const a = [...document.querySelectorAll("a")].find((x) => x.textContent.trim().startsWith("Dictionary")); return a ? a.getAttribute("href") : ""; });
-      chk(row === "/practice/?mode=dictionary", "O. the menu's Practice page holds Dictionary, which opens the mode", row);
+      await p.goto(B + "/menu/library/", { waitUntil: "load" });
+      const row = await p.evaluate(() => { const a = [...document.querySelectorAll("main #words a")].find((x) => x.textContent.trim().startsWith("Dictionary")); return a ? a.getAttribute("href") : ""; });
+      chk(row === "/practice/?mode=dictionary", "O. the menu's Library page holds Dictionary, in Words and facts, which opens the mode", row);
       await p.goto(B + "/license/", { waitUntil: "load" });
       const lic = await p.evaluate(() => { const x = document.getElementById("webster"); return x ? x.parentElement.textContent.replace(/\s+/g, " ") : ""; });
       chk(/Webster[’']s Revised Unabridged Dictionary \(1913\)/.test(lic) && /Uncommon words/.test(lic) && /ebook #29765/.test(lic), "O. /license/ credits the dictionary and names its lists", lic.slice(0, 120));

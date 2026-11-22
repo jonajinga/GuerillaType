@@ -55,6 +55,14 @@ export default {
      environment once the Worker answers at `api`.
 
      GT_API_ORIGIN overrides the origin, for a local `wrangler dev`. */
+  /* The Assembly, the board of ideas and problems (the owner, 22
+     November 2026): the one line under its heading, and its short form
+     beside its row in You. Voting needs an account, so without accounts
+     the line says "see" for "vote on". */
+  assemblyLine: process.env.GT_ACCOUNTS === "1"
+    ? "Suggest an idea, report a problem, and vote on what I build next."
+    : "Suggest an idea, report a problem, and see what I build next.",
+  assemblyShort: process.env.GT_ACCOUNTS === "1" ? "Suggest and vote" : "Suggest and report",
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",
     api: (process.env.GT_API_ORIGIN || "https://api.guerillatype.com").replace(/\/$/, ""),

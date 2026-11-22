@@ -17,8 +17,11 @@
         the sorts, and Most votes with accounts, release 48), its information sheet, and the true line for an
         empty copy; /board/404.html is built and noindex; no row of the
         build's copy holds a sender.
-     C. Ideas and problems is a row under You, after Messages, in both
-        builds, and the contact page and the guide link to /board/.
+     C. The Assembly (Ideas and problems until the owner's word of 22
+        November 2026) is the footer's first link, a row under You with
+        its short line, a line at the top of The Wire and the Battle
+        Plans, and named in the Field Manual; its page has its one line;
+        the contact page links it. In both builds.
      D. The contact form: a problem has "This is about security or
         privacy", and the five topics that can become a post have "You
         may publish this on the board"; every such box is a field the
@@ -133,12 +136,48 @@ chk(!!shell && /noindex/.test(robotsOf(shell)) && !/\/board\/404\.html/.test(rea
 console.log("\n## C. Where it is linked");
 const nav = (await mod("src/_data/navigation.js")).default;
 const youItems = (nav.sections.find((s) => s.id === "you") || { groups: [] }).groups.flatMap((g) => g.items);
-const at = youItems.findIndex((i) => i.href === "/board/");
-chk(at > 0 && youItems[at].label === "Ideas and problems" && youItems[at - 1].href === "/you/messages/", "Ideas and problems is a row under You, after Messages (owner, 15 November 2026)", youItems.map((i) => i.label).join(", "));
-chk(/href="?\/board\/"?/.test(read("menu/you/index.html") || ""), "the You page lists it");
+/* The Assembly since the owner's word of 22 November 2026 ("Ideas and
+   problems needs a fun revolutionary name and to be positioned so
+   people actually use it"): first in the footer and the phone menu's
+   More rows, a row of You's with the short form of its line, a line at
+   the top of The Wire and the Battle Plans, a line on the results card
+   (check-results-card, N), and the Field Manual's Contact and
+   suggestions. Its address stays, and its old name is a search word. */
+const site = (await mod("src/_data/site.js")).default;
+const ON = site.accounts.enabled;
+/* The built pages leave out a closing </p>, so a paragraph ends at the
+   next tag that cannot be inside it. */
+const para = (h, id) => (new RegExp(`<p\\b[^>]*id="?${id}"?[^>]*>([\\s\\S]*?)(?=</p>|<p\\b|<div\\b|<style|</header|<form|<script|<ul\\b|<section)`).exec(h || "") || [])[1] || "";
+const inTitle = (h, id) => { const at = (h || "").search(/<header\b[^>]*page-title\b/); return at >= 0 && h.indexOf(id, at) > at && h.indexOf(id, at) < h.indexOf("</header>", at); };
+const plain = (h) => (h || "").replace(/<[^>]+>/g, "").replace(/&#39;|&rsquo;|’/g, "'").replace(/\s+/g, " ").trim();
+const shownFoot = nav.footer.filter((i) => !i.menuOnly);
+const youRow = youItems.find((i) => i.href === "/board/");
+chk(nav.footer[0].href === "/board/" && nav.footer[0].label === "The Assembly" && shownFoot[0] === nav.footer[0] && /ideas and problems/.test(nav.footer[0].keywords),
+  "C. the Assembly is the footer's first link and the phone menu's first More row, and search still knows it as ideas and problems", nav.footer.map((i) => i.label).join(", "));
+chk(!!youRow && youRow.label === "The Assembly" && youRow.note === "assembly" && youRow.phoneMenu === false && site.assemblyShort === (ON ? "Suggest and vote" : "Suggest and report"),
+  "C. and a row of You's, with the short form of its line beside it, left out of the phone menu's You rows as it leads More", JSON.stringify(youRow));
+const youPage = read("menu/you/index.html") || "";
+chk(new RegExp(`href="?/board/"?[^>]*>[\\s\\S]{0,200}?The Assembly[\\s\\S]{0,200}?${site.assemblyShort}`).test(youPage), "C. You's page shows the row and its short line", "");
+const foot = (/<footer\b[\s\S]*?<\/footer>/.exec(read("privacy/index.html") || "") || [""])[0];
+chk(/href="?\/board\/"?[^>]*>The Assembly</.test(foot) && foot.indexOf("/board/") < foot.indexOf("/changelog/"), "C. a page's footer links it first", "");
+const boardHtml = read("board/index.html") || "";
+const lineHtml = para(boardHtml, "assembly-line");
+chk(/<h1[^>]*>The Assembly<\/h1>/.test(boardHtml) && /<title>The Assembly/.test(boardHtml) && plain(lineHtml) === site.assemblyLine
+  && /href="?\/contact\/\?about=idea"?/.test(lineHtml) && /href="?\/contact\/\?about=problem"?/.test(lineHtml),
+  `C. the page is the Assembly, in its title and heading, with one line under it: ${site.assemblyLine} (its suggest and report open the Dead Drop; ${ON ? "voting needs an account, which this build has" : "without accounts there is no voting, so it says see"})`, plain(lineHtml));
+for (const [page, name] of [["changelog/index.html", "The Wire"], ["roadmap/index.html", "the Battle Plans"]]) {
+  const h = read(page) || "";
+  const ask = para(h, "assembly-ask");
+  chk(plain(ask) === "Have an idea? Bring it to the Assembly." && /href="?\/board\/"?/.test(ask) && inTitle(h, "assembly-ask"), `C. ${name} has a line at its top: Have an idea? Bring it to the Assembly.`, plain(ask));
+}
 const contact = read("contact/index.html") || "";
-chk(/<a\b[^>]*href="?\/board\/"?[^>]*>Ideas and problems<\/a>/.test(contact), "the contact page links to the board");
-chk(/href="?\/board\/"?/.test(read("guide/index.html") || ""), "the guide links to the board");
+chk(/<a\b[^>]*href="?\/board\/"?[^>]*>The Assembly<\/a>/.test(contact), "C. the contact page links to the Assembly");
+const guide = read("guide/index.html") || "";
+const help = (/id="?contact-and-suggestions"?[\s\S]*?(?=<h2\b)/.exec(guide) || [""])[0];
+chk(/Bring it to <a[^>]*href="?\/board\/"?[^>]*>the Assembly<\/a>/.test(help) && /<strong>The Assembly:<\/strong>/.test(help), "C. the Field Manual's Contact and suggestions brings ideas and problems to the Assembly, and names it", "");
+/* The Wire's past entries keep the names they shipped with. */
+const old = ["board/index.html", "contact/index.html", "guide/index.html", "privacy/index.html", "menu/you/index.html", "roadmap/index.html"].filter((f) => />\s*Ideas and problems\s*</.test(read(f) || ""));
+chk(old.length === 0, "C. no page names it Ideas and problems any more", old.join(" "));
 
 /* ================================================================ D */
 console.log("\n## D. The form's boxes, and the privacy page");

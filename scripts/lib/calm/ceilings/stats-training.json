@@ -2,11 +2,11 @@
   "page": "/stats/#training-report",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 14, "screens": 1.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 71, "first": 27, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 14, "screens": 1.4, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 27, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 16, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 26, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 16, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 26, "screens": 1.6 }
   }
 }

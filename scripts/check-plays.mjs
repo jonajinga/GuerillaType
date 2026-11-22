@@ -115,8 +115,8 @@ if (!fs.existsSync(path.join(SITE, "plays/index.html"))) {
   chk(noFiles.length === 0, "the practice page's files are at /data/books/<slug>/, a play, its page named", some(noFiles));
   const cards = M.filter((p) => fs.existsSync(path.join(SITE, "og/play", `${p.slug}.png`))).map((p) => p.slug);
   chk(cards.length === 0 && !fs.existsSync(path.join(SITE, "data/plays")), "no link-preview card per play, and no whole files under /data/plays/", some(cards));
-  /* Plays are a row of Library's Short texts (owner, 17 November 2026),
-     and /collections/, which held them alone, goes to /plays/. */
+  /* Plays are a row of the Library's (owner, 17 November 2026; in Long
+     texts since the menu review of 22 November 2026), and /collections/, which held them alone, goes to /plays/. */
   const redirects = fs.readFileSync("src/_redirects", "utf8");
   chk(!fs.existsSync(path.join(SITE, "collections/index.html")) && /^\/collections\/ \/plays\/ 301\r?$/m.test(redirects), "no Collections page: /collections/ goes to /plays/");
   const hum = fs.existsSync(path.join(SITE, "sitemap/index.html")) ? fs.readFileSync(path.join(SITE, "sitemap/index.html"), "utf8") : "";

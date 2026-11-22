@@ -1,7 +1,7 @@
 ---
 date: 2026-11-22
 order: 152
-title: "Small fixes"
+title: "Steadier pages"
 labels: [typing-test, look-and-sound, accessibility]
 ---
 - Fixed: On a phone, the header and the bottom bar hold still while the typing test loads.

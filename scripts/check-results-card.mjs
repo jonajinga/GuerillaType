@@ -645,6 +645,41 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   await ctx.close();
 }
 
+/* N. The Assembly (the owner, 22 November 2026: "positioned so people
+   actually use it"): a quiet line under the actions, "Idea or problem?
+   The Assembly", on the first card of the day on this device only, and
+   never while a run is on. */
+{
+  console.log("\nN. The Assembly");
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+  const line = () => p.evaluate(() => {
+    const e = document.getElementById("tt-assembly");
+    if (!e || !e.checkVisibility()) return null;
+    const a = e.querySelector("a");
+    const prev = e.previousElementSibling;
+    return { text: e.textContent.replace(/\s+/g, " ").trim(), href: a && a.getAttribute("href"), links: e.querySelectorAll("a, button").length, afterActions: !!prev && prev.matches(".results__actions"), px: parseFloat(getComputedStyle(e).fontSize), box: e.closest(".results__parts") ? true : false };
+  });
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.click(".tt-stage").catch(() => {});
+  await p.keyboard.type("x", { delay: 75 });
+  const during = await line();
+  chk(during === null, "N. while a run is on, no line", JSON.stringify(during));
+  await typeRun(p);
+  const first = await line();
+  chk(first && first.text === "Idea or problem? The Assembly" && first.href === "/board/" && first.links === 1 && first.afterActions && first.px < 16,
+    "N. the day's first card has one quiet line just under the actions, Idea or problem? The Assembly, linking the Assembly", JSON.stringify(first));
+  await typeRun(p);
+  chk((await line()) === null, "N. the next card that day has none");
+  await p.evaluate(() => localStorage.setItem("tt:assembly-day", "2000-01-01"));
+  await typeRun(p);
+  chk(!!(await line()), "N. on another day the first card has it again");
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

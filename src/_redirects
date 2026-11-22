@@ -39,8 +39,8 @@
 /menu/play/leaderboards/ /menu/compete/#leaderboards 301
 /menu/play/week /menu/compete/#week 301
 /menu/play/week/ /menu/compete/#week 301
-/menu/play/together /menu/learn/#together 301
-/menu/play/together/ /menu/learn/#together 301
+/menu/play/together /menu/you/#together 301
+/menu/play/together/ /menu/you/#together 301
 /menu/you/messages /menu/you/#messages 301
 /menu/you/messages/ /menu/you/#messages 301
 /menu/you/progress /menu/you/#progress 301

@@ -40,7 +40,7 @@ eleventyComputed:
     every lesson is passed (data-next-lesson, data-nav-item). On You,
     pages/you-head.js writes who you are at the top and
     pages/you-picture-row.js draws your picture in the Your picture
-    row. On Compete and, with accounts, Learn, lb/compete-values.js
+    row. On Compete and, with accounts, You, lb/compete-values.js
     writes the values beside the links (data-compete-value: a best
     place, the weekly hour's countdown, the rival's day, your team).
     pages/section-page.css holds this page's own layout. A group whose
@@ -52,7 +52,7 @@ eleventyComputed:
 {%- macro place(i, kind) -%}
         <li class="places__item places__item--{{ kind }}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
           <a class="places__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}><span class="places__label">{{ i.label }}</span>
-            {%- if section.id == "compete" or (i.href == "/teams/" and section.id == "learn") %}<span class="places__value" data-compete-value hidden></span>{% endif -%}
+            {%- if section.id == "compete" %}<span class="places__value" data-compete-value hidden></span>{% endif -%}
           </a>
         </li>
 {%- endmacro -%}
@@ -102,6 +102,6 @@ eleventyComputed:
   </div>
   {%- endif %}
 </div>
-{%- if section.id == "compete" or (section.id == "learn" and site.accounts.enabled) %}
+{%- if section.id == "compete" or (section.id == "you" and site.accounts.enabled) %}
 <script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
 {%- endif %}

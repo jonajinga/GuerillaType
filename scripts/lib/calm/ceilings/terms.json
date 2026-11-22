@@ -2,11 +2,11 @@
   "page": "/terms/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 14, "first": 9, "screens": 2.1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 14, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 16, "first": 9, "screens": 2.1, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 14, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 20, "first": 11, "screens": 3.2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 18, "screens": 2.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 22, "first": 11, "screens": 3.2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 18, "screens": 2.4 }
   }
 }

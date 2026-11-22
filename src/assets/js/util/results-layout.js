@@ -287,6 +287,8 @@ export function arrangeCard(card, layout, data) {
     /* New achievements are one line just above Details. */
     if (p.id === "details") { const ach = box.querySelector(":scope > .results__achievements"); if (ach) want.push(ach); }
     want.push(el);
+    /* The Assembly's quiet line sits just below the actions. */
+    if (p.id === "actions") { const a = box.querySelector(":scope > .results__assembly"); if (a) want.push(a); }
   }
   /* Whatever is left (achievements with Details gone from the list)
      goes last, in the order it had. */

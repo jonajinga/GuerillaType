@@ -2,11 +2,11 @@
   "page": "/license/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 12, "screens": 42.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 17, "screens": 30.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 12, "screens": 42.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 17, "screens": 30.9 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 14, "screens": 42.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 56, "first": 19, "screens": 30.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 14, "screens": 42.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 58, "first": 19, "screens": 30.9 }
   }
 }

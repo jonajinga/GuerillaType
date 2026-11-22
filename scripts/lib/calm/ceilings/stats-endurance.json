@@ -2,11 +2,11 @@
   "page": "/stats/#endurance-report",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 61, "first": 14, "screens": 1.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 98, "first": 27, "screens": 2 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 14, "screens": 1.4, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 100, "first": 27, "screens": 2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 67, "first": 16, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 110, "first": 26, "screens": 2 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 69, "first": 16, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 112, "first": 26, "screens": 2 }
   }
 }

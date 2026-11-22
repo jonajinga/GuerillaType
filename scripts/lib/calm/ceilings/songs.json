@@ -2,11 +2,11 @@
   "page": "/songs/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 23, "first": 17, "screens": 24.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 27, "first": 19, "screens": 21 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 25, "first": 17, "screens": 24.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 19, "screens": 21 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 19, "screens": 24.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 33, "first": 21, "screens": 21 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 19, "screens": 24.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 21, "screens": 21 }
   }
 }

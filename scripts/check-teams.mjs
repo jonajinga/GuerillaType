@@ -71,14 +71,14 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
-  "Learn → Together → Teams.",
+  "You → Together → Teams.",
   "Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members.",
   "Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and group races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed.",
   "Nobody sees who is on a team, or how many are.",
   "You can change team once a season, and leaving and joining again counts as that change.",
 ];
 const PRIVACY = [
-  "Learn → Together → Teams is where you can join one of four teams, Red, Gold, Green or Blue, by picking one or letting the site pick; nothing is kept until you do.",
+  "You → Together → Teams is where you can join one of four teams, Red, Gold, Green or Blue, by picking one or letting the site pick; nothing is kept until you do.",
   "The account service then keeps your team, whether the site chose it, when you joined, and the season you last changed team.",
   "While you are on a team, it keeps for each week the characters you typed correctly in runs it replayed (ranked runs, duels and group races) and how many runs, nothing else about them.",
   "Everyone signed in sees each team's score, its characters that week divided by the number of its members who typed, once 3 have typed; nobody sees who is on a team, how many are, or anyone's own typing.",
@@ -141,8 +141,8 @@ console.log("\n## B. The account service");
 console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const together = nav.slice(nav.indexOf('label: "Together"'), nav.indexOf('id: "you"'));
-  chk(/\{ label: "Teams", href: "\/teams\/"/.test(together), "a menu row, Teams, in Learn's Together group (release 76, M.3; Play's from release 119, Learn's since release 125)");
+  const together = nav.slice(nav.indexOf('label: "Together"'), nav.indexOf('id: "yours"'));
+  chk(/\{ label: "Teams", href: "\/teams\/"/.test(together), "a menu row, Teams, in You's Together group (release 76, M.3; Play's from release 119, Learn's from release 125, You's since 22 November 2026)");
   chk(/permalink: on \? "\/teams\/" : false/.test(read("src/teams.11tydata.js")), "the page is built only with accounts");
   const page = read("src/teams.njk");
   chk(/data-you-page="teams"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");
@@ -260,10 +260,10 @@ if (B && built && API) {
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
-  /* The value in Learn's Teams row (release 76, M.3; on Learn's page since release 125), as shown. */
-  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.places__link[href="/teams/"] .places__value'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
+  /* The value in the Teams row (release 76, M.3; on You's page since 22 November 2026), as shown. */
+  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] [data-compete-value]'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
   const waitTeamValue = async (p) => {
-    await p.waitForFunction(() => { const v = document.querySelector('main a.places__link[href="/teams/"] .places__value'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] [data-compete-value]'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
     return teamValue(p);
   };
   /* A row's label without its hidden "Your team" line, which shows only
@@ -277,9 +277,9 @@ if (B && built && API) {
   {
     const { ctx, p, asked } = await open(() => ({ body: VIEW({}) }));
     chk(await vis(p, "#account-signed-out") && !(await vis(p, "#account-signed-in")), "signed out: the Sign in row, and nothing of teams");
-    await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
     await p.waitForTimeout(500);
-    chk(!asked.length && (await teamValue(p)) === "", "and nothing asked of the service, here or on Learn's page, whose Teams row shows no value", asked.join(" | "));
+    chk(!asked.length && (await teamValue(p)) === "", "and nothing asked of the service, here or on You's page, whose Teams row shows no value", asked.join(" | "));
     await ctx.close();
   }
   {
@@ -317,15 +317,15 @@ if (B && built && API) {
     chk((await txt(p, "#teams-change-value")) === "From January 1, 2027", "a change used this season: from the next season's first day");
     await p.click("#teams-change");
     chk(!(await vis(p, "#teams-choose")) && (await txt(p, "#teams-status")) === "You have changed team this season. You can change again from January 1, 2027.", "and Change team says so plainly");
-    await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
     const row = await waitTeamValue(p);
-    chk(row === "Gold, 1st this week" && (await p.$eval('main a.places__link[href="/teams/"]', (a) => [a.closest(".places__group").querySelector(".places__title").textContent.trim(), a.querySelector(".places__label").textContent.trim()].join(" / "))) === "Together / Teams",
-      "Learn: the Teams row under Together, with your team and its place this week", row);
+    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
+      "You: the Teams row under Together, with your team and its place this week", row);
     await ctx.close();
   }
   {
-    const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/learn/" });
-    chk((await waitTeamValue(p)) === "Choose a team", "on no team, Learn's Teams row says Choose a team");
+    const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/you/" });
+    chk((await waitTeamValue(p)) === "Choose a team", "on no team, You's Teams row says Choose a team");
     await ctx.close();
   }
   {
@@ -333,7 +333,7 @@ if (B && built && API) {
     const { ctx, p } = await open(old, { signedIn: true });
     chk((await txt(p, "#teams-status")) === "Teams are not ready yet. Try again later.", "a service from before release 65: not ready, said plainly");
     chk(!(await vis(p, "#teams-choose")) && !(await vis(p, "#teams-week")) && !(await vis(p, "#teams-actions")), "and nothing else shows");
-    await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
     await p.waitForTimeout(800);
     chk((await teamValue(p)) === "", "and Learn's Teams row shows no value");
     await ctx.close();

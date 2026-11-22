@@ -2,11 +2,11 @@
   "page": "/settings/sound/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 65, "first": 21, "screens": 1.6, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 69, "first": 22, "screens": 1.4 }
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 67, "first": 21, "screens": 1.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 71, "first": 22, "screens": 1.4 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 71, "first": 23, "screens": 1.6, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 75, "first": 24, "screens": 1.4 }
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 73, "first": 23, "screens": 1.6, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 77, "first": 24, "screens": 1.4 }
   }
 }

@@ -76,7 +76,7 @@ const PRIVACY = [
   "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device",
 ];
 const GUIDE = [
-  "Families, from Learn → Together, works the same way for a household.",
+  "Families, from You → Together, works the same way for a household.",
   "Its code works once and ends in seven days, and New code makes another.",
   "Someone 13 or older types the code on Join a family signed in, with their account; a younger child types it with no account.",
   "Everyone is told before they join that the person who made the family sees their minutes typed this week, speed and accuracy, and whether they met the family's goal, a number of minutes a week each.",

@@ -11,8 +11,8 @@
     it into the same parts (board/view.js, drawPost). -#}
 <div class="board-post" data-board-post data-messages-api="{{ site.accounts.api }}"{% if post %} data-n="{{ post.n }}"{% endif %}>
   <header class="page-title">
-    <a class="page-title__back" href="/board/">{% inlineSvg "chevron-left" %}<span>Ideas and problems</span></a>
-    <h1 class="page-title__heading" id="board-post-title" tabindex="-1">{{ post.title if post else "Ideas and problems" }}</h1>
+    <a class="page-title__back" href="/board/">{% inlineSvg "chevron-left" %}<span>The Assembly</span></a>
+    <h1 class="page-title__heading" id="board-post-title" tabindex="-1">{{ post.title if post else "The Assembly" }}</h1>
   </header>
   <p class="board-line" id="board-post-state" role="status">{% if not post %}This post is not in this copy of the site.{% endif %}</p>
   <div class="board-post" id="board-post-body"{% if not post %} hidden{% endif %}>

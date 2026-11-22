@@ -124,7 +124,7 @@ if (!ON) {
   const c = await p.evaluate(() => {
     const links = (id) => [...document.querySelectorAll(`#section-panel-${id} :is(.section-panel__lead, .section-panel__groups) .section-panel__link`)].map((a) => a.textContent.trim());
     const groups = (id) => [...document.querySelectorAll(`#section-panel-${id} .section-panel__label`)].map((l) => l.textContent.trim());
-    return { play: links("play"), compete: links("compete"), learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), you: links("you"),
+    return { play: links("play"), compete: links("compete"), learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), yougroups: groups("you"), you: links("you"),
       button: !!document.querySelector('[data-section="play"] [data-section-button]'), cbutton: !!document.querySelector('[data-section="compete"] [data-section-button]'),
       order: [...document.querySelectorAll(".section-nav__item[data-section]")].map((i) => i.dataset.section),
       race: !!document.querySelector('[data-section-panel] a[href="/groups/race/"]') };
@@ -138,9 +138,11 @@ if (!ON) {
   const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
   chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Games", "More games"]) && JSON.stringify(c.play) === JSON.stringify([...BIG, "All games", ...games.filter((g) => !BIG.includes(g))]),
     "Play is in the header: the five large games, All games and the other games, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "Leaderboards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Weekly hour", "Your rival"]),
-    "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then Leaderboards (Rating, Most improved) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
-  chk(c.lgroups[c.lgroups.length - 1] === "Together" && c.learn.slice(-4).join() === "Groups,Teams,Classes,Families", "Learn ends with Together: Groups, Teams, Classes and Families", JSON.stringify(c.lgroups));
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Weekly hour", "Your rival"]),
+    "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then More boards (Rating, Most improved; the owner, 22 November 2026) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
+  /* Together is You's, beside People, since the owner's answer to the
+     menu review (22 November 2026). */
+  chk(!c.lgroups.includes("Together") && c.you.join().includes("Groups,Teams,Classes,Families") && c.yougroups.join() === "Dispatches,Your progress,People,Together,Yours,Account", "Together, Groups, Teams, Classes and Families, is You's, after People, and Learn has none", JSON.stringify({ learn: c.lgroups, you: c.yougroups }));
   chk(!c.race && !c.play.includes("Site totals") && !c.compete.includes("Site totals"), "no Group race or Site totals row in Play's or Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   await ctx.close();
@@ -156,10 +158,10 @@ if (!ON) {
   console.log("\nD. the section a page belongs to");
   chk(sectionOf("/leaderboards/") === "compete" && sectionOf("/ranked/") === "compete" && sectionOf("/practice/", "?ranked=time-15") === "compete" && sectionOf("/practice/", "?ranked=daily") === "compete", "the boards and ranked runs are Compete's (Play's from release 119 to release 124)");
   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
-  chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "compete" && sectionOf("/teams/") === "learn" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
-    "release 125: the site totals are Library's, the weekly hour Compete's, the teams Learn's, letter and adaptive practice Learn's");
-  chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/practice/race/") === "play" && sectionOf("/groups/") === "learn" && sectionOf("/classes/") === "learn" && sectionOf("/families/") === "learn" && sectionOf("/you/rival/") === "compete" && sectionOf("/d/") === "compete" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/compete/") === "compete" && sectionOf("/menu/play/together/") === null,
-    "release 125: the games are Play's, groups, classes and families Learn's, your rival and the open duel Compete's, each with its page; an old group page's address is no section's");
+  chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "compete" && sectionOf("/teams/") === "you" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
+    "release 125: the site totals are Library's, the weekly hour Compete's, the teams You's (22 November 2026), letter and adaptive practice Learn's");
+  chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/practice/race/") === "play" && sectionOf("/groups/") === "you" && sectionOf("/classes/") === "you" && sectionOf("/families/") === "you" && sectionOf("/you/rival/") === "compete" && sectionOf("/d/") === "compete" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/compete/") === "compete" && sectionOf("/menu/play/together/") === null,
+    "release 125: the games are Play's, groups, classes and families You's (22 November 2026), your rival and the open duel Compete's, each with its page; an old group page's address is no section's");
 }
 
 await browser.close();

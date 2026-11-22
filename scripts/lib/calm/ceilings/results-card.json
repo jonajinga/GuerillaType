@@ -3,11 +3,11 @@
   "page": "/practice/?mode=words&words=10",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 6, "screens": 0.7, "depth": 0, "layers": 0 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 6, "screens": 0.5, "depth": 0, "layers": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 7, "screens": 0.7, "depth": 0, "layers": 0 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 44, "first": 7, "screens": 0.5, "depth": 0, "layers": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 8, "screens": 0.9, "depth": 0, "layers": 0 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 8, "screens": 0.7, "depth": 0, "layers": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 64, "first": 9, "screens": 0.9, "depth": 0, "layers": 0 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 65, "first": 9, "screens": 0.7, "depth": 0, "layers": 0 }
   }
 }

@@ -3,9 +3,9 @@
   "page": "/privacy/",
   "final": true,
   "off": {
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 27, "first": 13, "screens": 0.5, "depth": 1, "layers": 0 }
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 13, "screens": 0.5, "depth": 1, "layers": 0 }
   },
   "on": {
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 19, "screens": 0.5, "depth": 1, "layers": 0 }
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 23, "screens": 0.5, "depth": 1, "layers": 0 }
   }
 }

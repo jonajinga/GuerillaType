@@ -1,8 +1,8 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Ideas and problems",
-  description: "The ideas, problems and requests for things to type that I have published, each with its status and my response.",
+  title: "The Assembly",
+  description: "The Assembly: the ideas, problems and requests for things to type that I have published, each with its status and my response.",
   pageSlug: "board",
   permalink: "/board/",
   hideBreadcrumbs: true,
@@ -10,7 +10,11 @@
 ---
 {#- The board (release 47; plans/board.md, release 47, and plans/boards.md,
     "Release 47"): Ideas and problems, under You (owner, 15 November
-    2026), at /board/ (47.5 A). Ideas, Problems and Things to type that
+    2026), at /board/ (47.5 A); the Assembly since the owner's word of
+    22 November 2026 ("needs a fun revolutionary name and to be
+    positioned so people actually use it"), with one line under its
+    heading (site.assemblyLine; voting needs an account, so without
+    accounts it says "see"). Ideas, Problems and Things to type that
     the owner published from the desk, newest first, each opening its
     post at /board/<n>/. One line of controls, the search and Filters,
     with the board, the label, the status and the sort inside (47.1 A);
@@ -28,9 +32,9 @@
 <div class="board-page" data-board data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ boardPosts.at }}">
 <header class="page-title lc-head">
   <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
-  <h1 class="page-title__heading" id="board-title">Ideas and problems</h1>
+  <h1 class="page-title__heading" id="board-title">The Assembly</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/#contact-and-suggestions" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
-  <p class="page-title__lede">What people have asked for, and what I plan to do about it. The <a href="/roadmap/">Battle Plans</a> show what comes next.</p>
+  <p class="page-title__lede" id="assembly-line"><a href="/contact/?about=idea">Suggest an idea</a>, <a href="/contact/?about=problem">report a problem</a>, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} <a href="/roadmap/">what I build next</a>.</p>
 </header>
 {% set cfg = { key: "board", one: "post", many: "posts", search: "Search the board", placeholder: "Search posts", searchId: "board-search", countId: "board-count", total: posts.length,
   filters: [
