@@ -19,9 +19,14 @@
     text area or select has focus, the visual viewport is under 80% of
     the window (a phone keyboard), a run is in progress, the tap-to-type
     keyboard is on, a dialog is open, or the page is printing. nav.js
-    keeps the reasons in data-hide; CSS hides the bar while any is set. -#}
+    keeps the reasons in data-hide; CSS hides the bar while any is set.
+
+    data-tabs is how many there are, so the columns are set from the
+    first paint: a bar painted while the page was still arriving had
+    three columns, then four, and every tab moved (check-combinations,
+    under load). -#}
 {%- set here = navigation.sectionOf(page.url) -%}
-<nav class="tab-bar" id="tab-bar" aria-label="Primary" data-tab-bar>
+<nav class="tab-bar" id="tab-bar" aria-label="Primary" data-tab-bar data-tabs="{{ navigation.barSections | length }}">
   {%- for s in navigation.barSections %}
   <a class="tab-bar__tab" href="{{ s.page.href }}" data-tab="{{ s.id }}"
      {% if here == s.id %}aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>

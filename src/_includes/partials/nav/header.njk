@@ -91,7 +91,9 @@
           </div>
 {%- endmacro -%}
 <header class="site-header" id="site-header">
-  <div class="site-header__inner">
+  {#- data-test-page: as on the slot below, and here too, since the mark
+      and the name are drawn before the parser reaches the slot. -#}
+  <div class="site-header__inner"{% if page.url == "/" or page.url == "/practice/" %} data-test-page{% endif %}>
     <a class="site-brand" href="/" aria-label="{{ site.title }} home">
       <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="" width="32" height="32" loading="eager" decoding="async" data-brand-mark>
       {# The light mark on a dark theme from the first frame. The head
