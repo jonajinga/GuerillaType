@@ -1,0 +1,71 @@
+  {#- The home page's three doors (plans/apple-sitewide.md, phase 2; the
+     board "The Apple Way, Site-Wide", home on a computer and on a
+     phone): under the test, one press each to the book last typed,
+     today's quote and the next lesson not passed. Only on "/".
+
+     What the build writes is true for a visitor with nothing stored:
+     the book door is Browse the Library, the quote door names no quote
+     yet and opens Today, and the lesson door is the course's first
+     lesson. pages/home-doors.js then fills each from this browser's own
+     data (the profile, the month's picks, the course's order), storing
+     nothing, into room each door has held from the first paint: a door
+     is a fixed height, its title is two lines at most, and nothing
+     below it moves when it is filled. A door with nothing true to show
+     goes: the book door with no book stays Browse the Library, and the
+     lesson door with every lesson passed is hidden, leaving its cell
+     empty so the others keep their place.
+
+     Out of sight while a test runs (keeping its room) and gone while
+     the results card shows (practice.css).
+
+     Under the doors, the daily goal (captured in typing-shell.njk) and
+     the offer of the tour, both in small quiet type on one line, so
+     neither competes with the doors.
+
+     The titles a door names (a book, an author, a lesson) are the
+     catalog's rows, so they are marked data-calm-content, as /today/
+     marks its picks; Browse the Library is the page's own words. -#}
+  {%- if page.url == "/" %}
+  {%- set firstLesson = lessons | where("id", navigation.courseOrder[0]) | first %}
+  <nav class="home-doors" id="home-doors" aria-label="Pick up where you left off">
+    <div class="home-doors__grid">
+      <a class="home-door home-door--book" id="door-book" href="/library/">
+        <span class="home-door__label" data-door-label>Start a book</span>
+        <span class="home-door__title" data-door-title>Browse the Library</span>
+        <span class="home-door__line" data-door-line>{{ books.length | num }} books</span>
+        <span class="home-door__bar" data-door-bar aria-hidden="true" hidden><span class="home-door__fill"></span></span>
+      </a>
+      <a class="home-door" id="door-quote" href="/today/">
+        <span class="home-door__label">Today's quote</span>
+        <span class="home-door__title" data-door-title data-calm-content></span>
+        <span class="home-door__line" data-door-line></span>
+      </a>
+      <a class="home-door" id="door-lesson" href="/practice/?lesson={{ firstLesson.id }}">
+        <span class="home-door__label">Next lesson</span>
+        <span class="home-door__title" data-door-title data-calm-content>{{ firstLesson.title }}</span>
+        <span class="home-door__line" data-door-line>Lesson 1 of {{ navigation.courseOrder.length | num }}</span>
+      </a>
+    </div>
+    <div class="home-doors__foot">
+      {{ goalLine | safe }}
+      {#- Take the tour (the owner, 22 November 2026, in place of
+         decision 14's rule against a newcomer line here): a quiet link,
+         and an x that puts it away for good on this device
+         (tt:tour-offer). It goes too once a tour is going or done
+         (tt:tour). #}
+      <p class="tt-tour-offer" id="tt-tour-offer" hidden>
+        <a class="tt-tour-offer__go" href="/?tour" data-tour-start>{% inlineSvg "compass" %}Take the tour</a>
+        <button type="button" class="tt-tour-offer__x" data-tour-offer-x aria-label="Dismiss Take the tour">{% inlineSvg "x" %}</button>
+      </p>
+      <script>{% minscript %}
+      (function(){try{
+        var e=document.getElementById("tt-tour-offer"),t=localStorage.getItem("tt:tour")||"";
+        if(localStorage.getItem("tt:tour-offer")==="no"||/"on":true|"done":true/.test(t))return;
+        e.hidden=false;
+        e.querySelector("[data-tour-offer-x]").addEventListener("click",function(){try{localStorage.setItem("tt:tour-offer","no")}catch(x){}e.hidden=true;var i=document.getElementById("tt-input");if(i)try{i.focus({preventScroll:true})}catch(x){}});
+      }catch(x){}})();
+      {% endminscript %}</script>
+    </div>
+  </nav>
+  <script type="module" src="/assets/js/pages/home-doors.js?v={{ cssVersion }}"></script>
+  {%- endif %}
