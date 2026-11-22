@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { MARK_HEAD, MARK_BANDANA, MARK_FACE, faceParts, BANDANAS } from "/home/user/GuerillaType/lib/og/picture.js";
 import { HEADGEAR, FRAMES, STYLE as DEPOT_STYLE } from "../depot/draw.mjs";
 import { RANKS, patchSvg } from "../ranks/draw.mjs";
-import { eyeSvg, EYE_STATES } from "./eyes.mjs";
+import { eyesSvg as eyeSvg, EYE_STATES } from "./eyes.mjs";
 
 const OUT = dirname(fileURLToPath(import.meta.url));
 const f = (n) => +(+n).toFixed(2);
@@ -115,7 +115,11 @@ const ORANG_FACE = [
 
 /* Small and soft: a paper almond in the dark hollow under the brow,
    the lid resting a little low, the back corner drooping. */
-const ORANG_EYES = { cx: 384, cy: 151.8, w: 24, ht: 6.8, hb: 5.4, r: 3.7, ground: "ink", lid: 0.2, tilt: -5, stroke: 4, lidLine: 2.6 };
+const ORANG_EYES = [
+  { cx: 376, cy: 152, w: 19.5, ht: 6.2, hb: 5, r: 3.4, ground: "ink", lid: 0.2, tilt: -5, stroke: 3.8, lidLine: 2.4 },
+  /* the far eye, past the bridge of the nose */
+  { cx: 393, cy: 151.4, w: 8.4, ht: 5.4, hb: 4.4, r: 2.4, ground: "ink", lid: 0.2, tilt: -2, stroke: 3, lidLine: 2 },
+];
 
 export const ORANGUTANS = {
   orangutan: {
@@ -160,7 +164,10 @@ CHARACTERS.chimpanzee = {
   eyeAt: [-1, 0, 1.2], mouthAt: [2, 7, 0.95],
   /* In the pale mask: an ink rim whose heavy top is the upper lid, a fold
      above it, a small dark iris with a glint. */
-  eyes: { cx: 381.5, cy: 154.8, w: 18.5, ht: 5, hb: 4.1, r: 3.1, ground: "paper", tilt: -4, stroke: 3.8, crease: true },
+  eyes: [
+    { cx: 374, cy: 155, w: 15.5, ht: 4.8, hb: 4, r: 3, ground: "paper", tilt: -4, stroke: 3.6, crease: true },
+    { cx: 389.6, cy: 154.4, w: 7, ht: 4.4, hb: 3.6, r: 2.2, ground: "paper", tilt: -2, stroke: 2.8, rim: 0.6 },
+  ],
 };
 
 /* A mandrill: a long snout in a straight line from the brow, its
@@ -183,7 +190,10 @@ CHARACTERS.mandrill = {
   ],
   eyeAt: [-9, -3, 1.05], mouthAt: [11, 5.5, 0.44],
   /* Small, deep and bright under the heavy brow, just above the snout. */
-  eyes: { cx: 381, cy: 152.5, w: 20.5, ht: 5.6, hb: 4.6, r: 3, ground: "ink", tilt: -3, stroke: 3.8, lidLine: 2.4 },
+  eyes: [
+    { cx: 378.5, cy: 152.5, w: 18.5, ht: 5.4, hb: 4.4, r: 2.9, ground: "ink", tilt: -3, stroke: 3.6, lidLine: 2.3 },
+    { cx: 399.5, cy: 151.6, w: 8.6, ht: 4.8, hb: 4, r: 2.2, ground: "ink", tilt: 4, stroke: 2.8, lidLine: 1.9 },
+  ],
 };
 
 /* ---------------------------------------------------------------- *

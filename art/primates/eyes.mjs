@@ -28,6 +28,7 @@ const almond = (cx, cy, w, ht, hb) => {
   return `M${f(xl)},${f(cy)} C${f(xl + w * 0.22)},${f(cy - kt)} ${f(xr - w * 0.22)},${f(cy - kt)} ${f(xr)},${f(cy)} `
     + `C${f(xr - w * 0.22)},${f(cy + kb)} ${f(xl + w * 0.22)},${f(cy + kb)} ${f(xl)},${f(cy)} Z`;
 };
+const ellipse = (cx, cy, rx, ry) => `M${f(cx - rx)},${f(cy)} a${f(rx)},${f(ry)} 0 1 0 ${f(2 * rx)},0 a${f(rx)},${f(ry)} 0 1 0 ${f(-2 * rx)},0 Z`;
 const circle = (cx, cy, r) => `M${f(cx - r)},${f(cy)} a${f(r)},${f(r)} 0 1 0 ${f(2 * r)},0 a${f(r)},${f(r)} 0 1 0 ${f(-2 * r)},0 Z`;
 
 /* spec: cx, cy, w, ht, hb (the almond), r (iris), ground "ink" or
@@ -55,7 +56,8 @@ export function eyeSvg(spec, face, seed, F) {
   } else {
     const round = st.kind === "round";
     const R = (ht + hb) * 0.78;
-    const shape = round ? circle(cx, cy - 0.4, R) : almond(cx, cy, w, ht, hb);
+    const RX = Math.min(R, w * 0.56); // a far eye stays narrow, turned away
+    const shape = round ? ellipse(cx, cy - 0.4, RX, R) : almond(cx, cy, w, ht, hb);
     const top = round ? cy - 0.4 - R : cy - ht, span = round ? 2 * R : ht + hb;
     const lidL = round ? 0 : (spec.lid || 0) + st.l, lidR = round ? 0 : (spec.lid || 0) + st.r;
     const yl = top + lidL * span, yr = top + lidR * span;
@@ -63,11 +65,12 @@ export function eyeSvg(spec, face, seed, F) {
     const clip = `<clipPath id="${id}"><path d="M${f(xl - 8)},${f(yl - (yr - yl) * 0.3)} L${f(xr + 8)},${f(yr + (yr - yl) * 0.3)} L${f(xr + 8)},${f(cy + 20)} L${f(xl - 8)},${f(cy + 20)} Z"/></clipPath>`;
     if (ground === "paper") {
       // the ink rim, heavy at the top: the upper lid
-      const rim = round ? circle(cx, cy - 0.9, R + 2.2) : almond(cx - 0.2, cy - 0.2, w + 4.4, ht + 3.4, hb + 1.5);
+      const k = spec.rim ?? 1;
+      const rim = round ? ellipse(cx, cy - 0.9, RX + 2.2 * k, R + 2.2 * k) : almond(cx - 0.2, cy - 0.2, w + 4.4 * k, ht + 3.4 * k, hb + 1.5 * k);
       s += `<path d="${rim}" fill="${F.ink}"/>`;
       if (spec.crease) s += line(`M${f(xl + 1)},${f(top - 4.8)} C${f(cx - 2)},${f(top - 7.4)} ${f(xr - 2)},${f(top - 7)} ${f(xr + 2.4)},${f(top - 3.8)}`, 1.8);
     }
-    const ir = round ? r * 0.82 : r;
+    const ir = round ? Math.min(r * 0.82, RX * 0.6) : r;
     const ix = round ? cx + 0.4 : cx + w * 0.2, iy = round ? cy - 0.4 : cy + (hb - ht) * 0.25 + 0.2;
     s += `<g clip-path="url(#${id})"><path d="${shape}" fill="${F.paper}"/><path d="${circle(ix, iy, ir)}" fill="${F.ink}"/></g>`;
     if (!st.noGlint && Math.max(lidL, lidR) < 0.5) s += `<path d="${circle(ix + ir * 0.34, iy - ir * 0.36, ir * 0.36)}" fill="${F.paper}"/>`;
@@ -81,4 +84,12 @@ export function eyeSvg(spec, face, seed, F) {
     s = clip + s;
   }
   return spec.tilt ? `<g transform="rotate(${spec.tilt} ${cx} ${cy})">${s}</g>` : s;
+}
+
+/* Both eyes of a three-quarter face: the near eye, and the far eye past
+   the bridge of the nose, narrower because it turns away. A wink closes
+   only the near eye; every other face moves both. */
+export function eyesSvg(specs, face, seed, F) {
+  const list = Array.isArray(specs) ? specs : [specs];
+  return list.map((sp, k) => eyeSvg(sp, k > 0 && face === "wink" ? "original" : face, `${seed}-${k}`, F)).join("");
 }
