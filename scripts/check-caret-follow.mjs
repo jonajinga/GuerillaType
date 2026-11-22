@@ -142,6 +142,39 @@ for (const [label, setup] of [
   await p.close();
 }
 
+/* A long text on a phone shows four lines and slides (the owner, 22
+   November 2026): the box is four lines tall, the page never scrolls,
+   the cursor stays in the box, and no line is cut at its top. */
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?book=alice-in-wonderland&ch=0", { waitUntil: "domcontentloaded" });
+  const ok = await p.waitForSelector(".tt-char", { timeout: 25000 }).then(() => true).catch(() => false);
+  if (ok) {
+    await p.click(".tt-stage").catch(() => {});
+    const keys = Array.from(await p.evaluate(() => window.__tt.target)).slice(0, 700);
+    let worst = { out: 0, scrolled: 0, cut: 0, n: 0 };
+    const lh = await p.evaluate(() => parseFloat(getComputedStyle(document.getElementById("tt-text")).lineHeight));
+    const box = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().height));
+    for (let i = 0; i < keys.length; i++) {
+      await p.keyboard.type(keys[i], { delay: 1 });
+      if (i % 35 !== 0 || i === 0) continue;
+      const st = await p.evaluate(() => {
+        const t = document.getElementById("tt-text").getBoundingClientRect(), c = document.querySelector(".tt-caret").getBoundingClientRect();
+        const first = [...document.querySelectorAll("#tt-text .tt-char")].map((e) => e.getBoundingClientRect()).find((r) => r.bottom > t.top + 1);
+        return { inBox: c.top >= t.top - 1 && c.bottom <= t.bottom + 1, scrollY: scrollY, cut: first ? first.top < t.top - 1 : false };
+      });
+      worst.n++;
+      if (!st.inBox) worst.out++;
+      if (st.scrollY > 0) worst.scrolled++;
+      if (st.cut) worst.cut++;
+    }
+    chk(Math.abs(box - lh * 4) <= 2, "phone: a long text's box is four lines tall", `${box} px, line ${lh}`);
+    chk(worst.n > 0 && worst.out === 0 && worst.scrolled === 0 && worst.cut === 0, "phone: the cursor stays in the box, the page never scrolls, and no line is cut at the top", JSON.stringify(worst));
+  } else chk(false, "phone: the book renders");
+  await ctx.close();
+}
+
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
