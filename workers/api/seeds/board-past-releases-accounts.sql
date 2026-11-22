@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 78 new posts, one feature each, oldest first.
+-- 80 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -505,3 +505,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-113' AND title = 'Previews that say who sent the link' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A tour of the site', 'A tour of the site, from Take the tour in the guide or under Learn. Each step is a short card beside what it describes: the test, its results, the lessons, the library, a book, the games, stats, settings and more. The tour shows your account and the leaderboards too. Next and Back move from page to page. Leave it at any step, or press Esc, and Take the tour picks up where you stopped.', 'live', '["help"]', NULL, NULL, 'release-120', 0, NULL, NULL, '2026-11-22T12:00:00.000Z', '2026-11-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-120' AND title = 'A tour of the site');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-120' AND title = 'A tour of the site' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Many more achievements', 'More achievements, {{ achievementCatalog.latest | num }} of them, for {{ achievementCatalog.count | num }} in all: each game and its modes, More modes, dictation, languages and layouts, each stage of the course, and endurance runs. Achievements for the days, weeks, and hours you practice, and for coming back after time away. Achievements for speed at full accuracy, consistency, personal bests, the library, collections, and pins. Achievements for ranked runs, duels, and races, and for the drill of the words everyone misses. Every group of achievements holds two or more, and each game has a group of its own. Stats shows {{ achievementCatalog.groups }} groups. What your profile already holds counts. A poem typed last month, a game round won, or a hundred days of practice is earned at your next run or round. No two achievements share a name.', 'live', '["stats","games"]', NULL, NULL, 'release-124', 0, NULL, NULL, '2026-11-22T12:00:00.000Z', '2026-11-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-124' AND title = 'Many more achievements');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-124' AND title = 'Many more achievements' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

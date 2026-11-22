@@ -1,6 +1,6 @@
 ---
 release: 120
-date: 2026-11-21
+date: 2026-11-22
 order: 139
 title: "A tour of the site"
 labels: [help]

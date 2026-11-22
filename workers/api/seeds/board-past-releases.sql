@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 132 new posts, one feature each, oldest first.
+-- 138 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -829,3 +829,39 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-118' AND title = 'Fill in the blank' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'The cursor stays on the page', 'On a long text the page now keeps up with the cursor to the last line, even when there is little page left below the text or something above it changes size.', 'live', '["typing-test"]', NULL, NULL, 'fix-cursor-long-text', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-cursor-long-text' AND title = 'The cursor stays on the page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-cursor-long-text' AND title = 'The cursor stays on the page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Room for the numbers', 'On a phone, the results card puts your speed on a line of its own, with accuracy and time on the line under it, so the three no longer crowd one another, and on a short phone the card still fits the screen.', 'live', '["typing-test"]', NULL, NULL, 'fix-results-phone', 0, NULL, NULL, '2026-11-22T12:00:00.000Z', '2026-11-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-results-phone' AND title = 'Room for the numbers');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-results-phone' AND title = 'Room for the numbers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Fireworks on every new best', 'Every new personal best sets off a few seconds of fireworks: a test, an endurance length, a mode or a game. Settings, After a run, has Fireworks on a new best, on until you turn it off. They never come when your device asks for less motion.', 'live', '["typing-test","games"]', NULL, NULL, 'fix-best-fireworks', 0, NULL, NULL, '2026-11-22T12:00:00.000Z', '2026-11-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-best-fireworks' AND title = 'Fireworks on every new best');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-best-fireworks' AND title = 'Fireworks on every new best' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Word Stack', 'Word Stack, a game on the games page. Words fall into a well as blocks and slide from side to side. Type one to hold it where it is and drop it, and each letter falls to the bottom of its own column. A row with a letter in every column clears. A word that lands before you finish it lands as blank cells, and a row with a blank never clears. Two modes. Classic lasts until the well is full, and Sprint lasts two minutes. Full rows, an achievement for 10 rows cleared in one round. Play''s Games list in the menu holds Catch the Word, the four newest games, and All games, which lists every game.', 'live', '["games"]', NULL, NULL, 'release-121', 0, NULL, NULL, '2026-11-22T12:00:00.000Z', '2026-11-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-121' AND title = 'Word Stack');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-121' AND title = 'Word Stack' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Word Snake', 'Word Snake, a game on the games page. The letters of a word lie on a grid. Type the next one and the snake goes to eat it, and a whole word grows the snake. The snake waits for your first letter, and again after a hit. Until you type a letter it goes straight on, and hitting its own body costs one of three lives. Two modes. In Classic the walls cost a life too and the snake speeds up with every word. The other has no walls, so the snake comes back on the far side, and it keeps one speed. Long snake, an achievement for 25 words in one round.', 'live', '["games"]', NULL, NULL, 'release-122', 0, NULL, NULL, '2026-11-22T12:00:00.000Z', '2026-11-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-122' AND title = 'Word Snake');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-122' AND title = 'Word Snake' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Typing Golf', 'Typing Golf, a game on the games page. A round is nine holes, each a proverb or a quote from the library. A hole''s par is its number of characters, and every Backspace is a stroke over par. A wrong key stays in the text, struck through, until you take it out, so every mistake costs a stroke. There is no clock. Two courses. The short one plays proverbs, and the long one quotes of a line or two. A scorecard ends the round, with each hole''s par, your strokes and the result. Clean card, an achievement for all nine holes at par.', 'live', '["games"]', NULL, NULL, 'release-123', 0, NULL, NULL, '2026-11-22T12:00:00.000Z', '2026-11-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-123' AND title = 'Typing Golf');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-123' AND title = 'Typing Golf' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

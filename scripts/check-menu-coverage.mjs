@@ -438,8 +438,8 @@ for (const u of rowPages) await readLinks(u);
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["All lessons"]], ["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row", "All drills"]], ["Challenges", ["Sprint", "All challenges"]]]),
-    "J. Learn: Start lessons, then Lessons, Training, Drills and Challenges; the games are Play's (release 119)", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["All lessons", "Take the tour"]], ["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row", "All drills"]], ["Challenges", ["Sprint", "All challenges"]]]),
+    "J. Learn: Start lessons, then Lessons, Training, Drills and Challenges; the games are Play's (release 119); Take the tour joins Lessons (release 120)", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* The whole site comes first (N.1): Today, Shelves and, with
      accounts, This season's book and Site totals. */
   chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["The whole site", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!ON || (byId.library.page.links[2].href === "/site-book/" && byId.library.page.links[3].href === "/totals/")),
@@ -795,7 +795,7 @@ const ROWS = [
   ["you", "Messages", site.accounts.enabled ? ["Inbox", "Messages", "Ideas and problems"] : ["Messages", "Ideas and problems"]],
   ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Highlights and notes"]],
   ["you", "Yours", ["Pinned", "Your collections", "Your picture"]],
-  ["you", "Account", site.accounts.enabled ? ["Account", "Settings", "Take the tour"] : ["Settings", "Take the tour"]],
+  ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
 chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Play and You are the board's (M.1, N.1, N.2; release 119)", wrongRows.join(" | "));

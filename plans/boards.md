@@ -1462,6 +1462,10 @@ The owner decided on 17 November 2026, from Claude's proposal: Webster's Revised
 
 Under the request of 21 November 2026 for release 111 (more music, seven modifiers), to what 113's own content measures, accounts off: /guide/ by the seven modifiers' lines and the longer sentence of pairs that cannot be on together, 110.4 to 111.2 screens at 390 and 86.9 to 87.7 at 1440; /license/ by the seven new pieces of music in its Background sound list, 42.3 to 42.9 and 30.5 to 30.9; /changelog/ by 113's entry, 34.5 to 35.1 and 23.8 to 24.2. The accounts-on ceilings of the same three pages were not measured here; the merge raises them by the same content.
 
+## Calm raises for releases 120 to 124 and the fireworks (22 November 2026)
+
+By the same rule: /menu/learn/lessons/ by Take the tour's row (release 120 moved it there from You's Account group at the merge: 3 words and 1 control); /guide/ by the tour's button, the three games and the achievements' sentence; /changelog/ by entries 120 to 124 and the fireworks.
+
 ## Calm raises for releases 112 to 119 and two fixes (22 November 2026)
 
 By the same rule (ceilings rise only by what a release measures): the guide and What's new by the new modes' section and the new entries (114 to 119, the cursor fix, the results card's room); /menu/practice/ and its Other ways to type by the More modes row (3 words, 1 control); /modes/ by Play's tab in the build without accounts (release 119 gives that build five tabs); /games/ and /poetry/ by a word each, the More modes line in the panel. Release 119 measured every menu page again from the new design.
