@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Skyline Guard: the shot meets the word (2026-11-22)
+
+- The owner, 22 November 2026: "I finish typing a word and the word immediately disappears and then the shot hits nothing in the air. I'd prefer the timing to be much better and for the word to explode like in fireworks.js." A finished word now waits in `doomed`, still falling and drawn as typed, until the shot reaches it; the shot homes on the word's place each frame (170 ms). The burst is drawn like a firework: 48 sparks in two hues with trails, slowed by drag and pulled by gravity, and the word's letters flung apart and turning, over 1.1 s. Reduced motion is as before: the word goes at once, with nothing drawn. `check-skyline-guard` holds the word in the air until the hit.
+
 ## The guide leaves the footer (2026-11-22)
 
 - The owner, 22 November 2026: "Get rid of guide on the footer", and then "I don't want guide in lessons either, it is in the hamburger menu as well. I'm good with it just there." The footer is What's new, Contact, Privacy, Site totals (with accounts) and Site map; the Guide stays in the phone menu's More rows (`menuOnly` in `src/_data/navigation.js`, skipped by `site-footer.njk`). `check-menu-coverage` G and `check-changelog` F follow.
