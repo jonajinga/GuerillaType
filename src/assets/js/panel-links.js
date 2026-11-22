@@ -15,7 +15,7 @@
 
 const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
 const KINDS = { "/settings/": "settings", "/stats/": "stats" };
-/* Settings is a page for each of its groups since release 125. */
+/* Settings is a page for each of its groups since release 128. */
 const kindOfPath = (path) => (/^\/settings\/([a-z-]+\/)?$/.test(path) ? "settings" : KINDS[path] || null);
 /* The page's own address, which the dialog's history entry hides while
    it is open. */

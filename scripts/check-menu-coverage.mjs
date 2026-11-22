@@ -893,7 +893,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     /* A page a menu links to itself (Group race at /groups/race/, 41e) is a
        section page beside its neighbor, not an item of it. */
     const named = panelItems.some((i) => i.href === u);
-    /* A group's page of Settings (release 125) has its own way back,
+    /* A group's page of Settings (release 128) has its own way back,
        Settings at its top, and no breadcrumb (navigation.js, parentOf). */
     const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;

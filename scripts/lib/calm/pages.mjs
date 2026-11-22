@@ -126,7 +126,7 @@ export const PAGES = [
      groups come from the account service, which calm never meets, so it
      measures the page's lines, its two rows and no chart. */
   { slug: "stats-people", url: "/stats/#people-like-you", builds: ON },
-  /* Settings in short pages (release 125, plans/menus.md, answer 3): the
+  /* Settings in short pages (release 128, plans/menus.md, answer 3): the
      list of groups, a menu page that fits one phone screen (MENU_PAGE),
      and each group's page. */
   { slug: "settings", url: "/settings/", builds: BOTH },
@@ -378,7 +378,7 @@ export const STATES = [
       390: { depth: 1, steps: [{ press: "#book-details-open", opens: "#book-details[open]" }] },
       1440: { depth: 1, steps: [{ press: "#book-details-open", opens: "#book-details[open]" }] },
     } },
-  /* Settings is a list of groups, and a page for each (release 125): a
+  /* Settings is a list of groups, and a page for each (release 128): a
      group's page is one press from the list, and a picker one press on
      its page. Nothing in Settings is deeper than that. */
   { slug: "settings-picker", name: "the theme picker of Settings", url: "/settings/look/", builds: BOTH, scope: "#settings-main",
@@ -492,7 +492,7 @@ export const MAX_BAR_TABS = 5;
 export const MAX_DEPTH = 2;
 
 /* The menus (release 119, plans/menus.md, answer 4): a menu page, every
-   page under /menu/, and the list of Settings' groups since release 125
+   page under /menu/, and the list of Settings' groups since release 128
    (plans/menus.md, answer 3), fits one phone screen (390 by 844) without
    scrolling, and nothing in the navigation is more than this many
    presses from the bar: a tab, a group, a link. */

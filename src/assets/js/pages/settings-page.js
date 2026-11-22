@@ -1,4 +1,4 @@
-/* The behavior of Settings' pages (release 125, plans/menus.md, answer
+/* The behavior of Settings' pages (release 128, plans/menus.md, answer
    3: Settings in short pages; before it the one page of the quiet
    redesign, plans/quiet.md, S1 and S2).
 

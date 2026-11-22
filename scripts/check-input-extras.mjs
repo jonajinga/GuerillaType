@@ -561,7 +561,7 @@ console.log("\nE. Settings");
   chk(await sp.evaluate(() => document.getElementById("pref-highlightWord").value) === "current", "E. an old profile's switch shows as The current word");
 
   for (const [q, id] of [["opposite shift", "pref-oppositeShift"], ["capitals", "pref-oppositeShift"], ["erase", "pref-deleteOnError"], ["retype", "pref-deleteOnError"], ["british", "pref-britishSpelling"], ["colour", "pref-britishSpelling"], ["next words", "pref-highlightWord"], ["highlight", "pref-highlightWord"]]) {
-    /* Find a setting, on /settings/ since release 125. */
+    /* Find a setting, on /settings/ since release 128. */
     chk(await findsSetting(sp, q, id), `E. searching "${q}" finds ${id.replace("pref-", "")}`);
   }
 

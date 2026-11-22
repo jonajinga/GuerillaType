@@ -54,7 +54,7 @@
            measured; no page throws an error.
      F.    The menus (release 119, plans/menus.md, answer 4): every menu
            page (a section's page or a group's, under /menu/, and the
-           list of Settings' groups, /settings/, since release 125) fits one
+           list of Settings' groups, /settings/, since release 128) fits one
            phone screen, 390 by 844, without scrolling (screens at most
            1.0 at 390, with no tolerance); and, from
            src/_data/navigation.js, nothing in the navigation is more

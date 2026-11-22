@@ -123,7 +123,7 @@ console.log("\nB. the guide");
 
 /* ── C. the built Settings pages ────────────────────────────────────── */
 console.log("\nC. the built Settings pages");
-/* Since release 125 each group of Settings is a page of its own,
+/* Since release 128 each group of Settings is a page of its own,
    /settings/<group>/, beside the list at /settings/: they are read as
    one. */
 const built = join(SITE, "settings", "index.html");

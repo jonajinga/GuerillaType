@@ -117,7 +117,7 @@ export function quietThirdParty(context) {
 }
 
 /* Settings shows one group at a time since the quiet redesign
-   (plans/quiet.md, S1), and since release 125 each group is a page of
+   (plans/quiet.md, S1), and since release 128 each group is a page of
    its own, /settings/<group>/ (plans/menus.md, answer 3). Some fifty
    gates open /settings/ only to set one control and watch what it does
    elsewhere; for them, every group's page is laid out on the one page,

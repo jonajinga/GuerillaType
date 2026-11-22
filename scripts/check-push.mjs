@@ -336,7 +336,7 @@ async function open(path, { notices = [NOTICE], push = "ready", owner = false, d
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
   await p.goto(B + path, { waitUntil: "load" });
-  /* /settings/#<id> is sent on to its group's page (release 125). */
+  /* /settings/#<id> is sent on to its group's page (release 128). */
   if (path.startsWith("/settings/")) {
     await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {});
     await p.waitForSelector("#settings-shell[data-mounted]", { state: "attached", timeout: 15000 }).catch(() => {});

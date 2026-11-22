@@ -530,7 +530,7 @@ console.log("\nG. Settings and Search");
   await page.waitForTimeout(200);
   const pr = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
   chk(pr.deleteOnError === "letterHard" && pr.indicateTypos === "both" && pr.commandList === "menus" && pr.lockCorrectWords === true && (TEASE ? pr.teasing === true : pr.teasing !== true), "G. the controls write the profile", JSON.stringify({ d: pr.deleteOnError, t: pr.indicateTypos, c: pr.commandList, l: pr.lockCorrectWords, te: pr.teasing }));
-  /* Find a setting, on /settings/ since release 125, looks through
+  /* Find a setting, on /settings/ since release 128, looks through
      /data/settings.json: every word of "freedom mode" is among those of
      Lock words typed right, as the page's search matches them. */
   const found = await page.evaluate(async () => {

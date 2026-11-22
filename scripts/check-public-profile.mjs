@@ -254,7 +254,7 @@ if (!API) {
   const site404 = readFileSync(join(ROOT, "_site", "404.html"), "utf8");
   chk(out.html === site404, "with the site's own 404 page, not a page about profiles");
   chk(!/gt-u-data|Public profile/.test(out.html), "and nothing about profiles in it");
-  /* Settings is a page for each group since release 125: all of them. */
+  /* Settings is a page for each group since release 128: all of them. */
   const settings = settingsPagesHtml();
   chk(!/account-public|Show a public profile/.test(settings), "the settings pages have no public-profile switch");
   console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);

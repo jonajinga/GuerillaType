@@ -53,7 +53,7 @@
      K. Nothing on the page underneath moves: the same boxes before,
         during and after, and the page keeps its scroll.
      L. Inside: Settings is its list of groups, and a group's page in
-        its place (release 125); Find a setting works, Stats draws its charts to the width of
+        its place (release 128); Find a setting works, Stats draws its charts to the width of
         their boxes.
      M. A book page underneath keeps its page: the arrow keys in the
         dialog turn no page under it and put no hash on its address,
@@ -286,7 +286,7 @@ console.log("\nC. links to a part open there, with focus there");
     const r = row.getBoundingClientRect();
     return { path: location.pathname, hash: location.hash, inRow: !!(a && a.closest("#gt-panel")), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
   });
-  /* Since release 125 the group's page itself: /settings/sound/. */
+  /* Since release 128 the group's page itself: /settings/sound/. */
   chk(s.path === "/settings/sound/" && s.focus === "sound-title" && s.inRow && s.top >= -4 && s.top < s.h / 2, "You's Sound settings opens Settings at Sound's page, with focus on its title in the dialog", JSON.stringify(s));
   await closeWith(p, "esc");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
@@ -534,7 +534,7 @@ for (const vw of [{ width: 320, height: 640 }, { width: 390, height: 844 }]) {
       };
     });
     chk(m.fills && m.overflow <= 0 && m.barHidden && m.covered, `${vw.width} px, ${kind}: fills the screen, nothing off the side, the bottom bar out of sight`, JSON.stringify(m));
-    /* Settings in the dialog is its list of groups (since release 125,
+    /* Settings in the dialog is its list of groups (since release 128,
        plans/menus.md, answer 3): a row opens its group's page in the
        list's place, and the group's Settings link returns. No sheet
        opens over the dialog, so nothing is deeper than two levels. */

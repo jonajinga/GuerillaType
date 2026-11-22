@@ -1,7 +1,7 @@
 ---
-release: 125
+release: 128
 date: 2026-11-22
-order: 144
+order: 149
 title: "Settings in short pages"
 labels: [settings]
 ---

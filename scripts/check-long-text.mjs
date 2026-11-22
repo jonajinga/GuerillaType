@@ -313,7 +313,7 @@ console.log("\nE. The setting, Off, and confidence mode");
     return s ? { value: s.value, options: [...s.options].map((o) => o.value), label: document.querySelector("label[for=pref-paragraphRestart]").textContent } : null;
   });
   chk(row && row.value === "tab" && row.options.join() === "tab,off" && row.label === "Restart paragraph", "E. Settings has Restart paragraph, Tab by default", JSON.stringify(row));
-  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
   chk(await findsSetting(p, "skip sentence", "pref-paragraphRestart"), "E. a search for skip sentence finds it");
   await p.selectOption("#pref-paragraphRestart", "off");
   await p.waitForTimeout(400);

@@ -1,4 +1,4 @@
-/* The groups of Settings, each a page of its own since release 125
+/* The groups of Settings, each a page of its own since release 128
    (plans/menus.md, answer 3: "Settings is a short list of its groups.
    Each group opens its own page. Search at the top finds any setting
    and opens its page at it.").

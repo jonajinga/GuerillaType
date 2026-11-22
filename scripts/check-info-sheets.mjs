@@ -277,7 +277,7 @@ if (B && pages.length) {
       await p.goto(B + url, { waitUntil: "load" });
       await p.waitForTimeout(250);
       if (url === "/settings/") {
-        /* Each group is a page of its own since release 125. */
+        /* Each group is a page of its own since release 128. */
         const groups = await p.evaluate(async () => (await (await fetch("/data/settings.json")).json()).where.groups);
         for (const g of groups) {
           await p.goto(`${B}/settings/${g}/`, { waitUntil: "load" });

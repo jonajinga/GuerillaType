@@ -64,7 +64,7 @@ function loadKind(kind) {
   return P.load().catch(() => { tries[kind] = (tries[kind] || 0) + 1; return P.load(); })
     .catch((e) => { tries[kind] = (tries[kind] || 0) + 1; throw e; });
 }
-/* Settings is a page for each of its groups (release 125): the list at
+/* Settings is a page for each of its groups (release 128): the list at
    /settings/ and /settings/<group>/, all of them in the one dialog. */
 const SETTINGS_PAGE = /^\/settings\/([a-z-]+\/)?$/;
 const kindOf = (pathname) => (SETTINGS_PAGE.test(pathname) ? "settings" : Object.keys(PANELS).find((k) => PANELS[k].path === pathname) || null);

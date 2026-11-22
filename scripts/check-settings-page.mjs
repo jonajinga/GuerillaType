@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The Settings pages (the quiet redesign of 13 November 2026, plans/
-   quiet.md, S1, S2 and decision 3; since release 125 a page for each
+   quiet.md, S1, S2 and decision 3; since release 128 a page for each
    group, plans/menus.md, answer 3; scripts/check-settings-pages.mjs
    holds the pages and their old addresses): rows of a name and a value,
    pickers one level down, Find a setting, changed marks with Reset,

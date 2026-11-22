@@ -1,6 +1,6 @@
 {
  "page": "/settings/",
- "what": "Every element id inside <main> on the built /settings/ page, as it stood on 13 November 2026 (scripts/check-anchors.mjs). An id that leaves the page is listed under aliases, with the id its address now leads to. Since release 125 the ids are on /settings/ and the group pages under it, /settings/<group>/, and /settings/#<id> is sent on to the page that holds the id.",
+ "what": "Every element id inside <main> on the built /settings/ page, as it stood on 13 November 2026 (scripts/check-anchors.mjs). An id that leaves the page is listed under aliases, with the id its address now leads to. Since release 128 the ids are on /settings/ and the group pages under it, /settings/<group>/, and /settings/#<id> is sent on to the page that holds the id.",
  "ids": [
   "settings-bar",
   "settings-search",

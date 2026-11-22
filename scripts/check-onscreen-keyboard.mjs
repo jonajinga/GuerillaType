@@ -377,7 +377,7 @@ console.log("D. Settings, the profile, sync and the first paint");
   const want = { keyboardShape: ["staggered", G.KB_SHAPES], keyboardLabels: ["lower", G.KB_LABELS], keyboardKeys: ["numbers", G.KB_KEYS] };
   chk(rows.every((r) => r.value === want[r.k][0] && JSON.stringify([...r.opts].sort()) === JSON.stringify([...want[r.k][1]].sort()) && r.label && !r.changed),
     "D. Settings has Keyboard shape, Key labels and Keys to draw, each with its name, every choice, and its default (not marked changed; since plans/quiet.md, decision 3, the guide explains them, not a hint)", JSON.stringify(rows.map((r) => [r.k, r.value, r.label, r.changed])));
-  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
   const found = await findsSetting(p, "ortholinear", "pref-keyboardShape");
   chk(found === true, "D. searching Settings for \"ortholinear\" finds Keyboard shape", String(found));
   /* Choose, as a person would. */

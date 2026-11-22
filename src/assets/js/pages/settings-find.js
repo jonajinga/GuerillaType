@@ -1,4 +1,4 @@
-/* Find a setting, on /settings/ (release 125, plans/menus.md, answer 3:
+/* Find a setting, on /settings/ (release 128, plans/menus.md, answer 3:
    "Search at the top finds any setting and opens its page at it").
 
    The settings it looks through are /data/settings.json, written at the

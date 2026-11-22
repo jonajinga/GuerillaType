@@ -93,7 +93,7 @@ console.log("\nC. the setting");
   /* The row macro prints a select's choices from settings-copy.js, so
      the source holds no <option>: the built page is read where there is
      one. */
-  /* Settings is a page for each group since release 125: all of them. */
+  /* Settings is a page for each group since release 128: all of them. */
   const s = settingsPagesHtml() || copyInPlace(pageSource("src/settings.njk"));
   const sel = (s.match(/<select id="?pref-readAloud[\s">][\s\S]*?<\/select>/) || [""])[0];
   const values = [...sel.matchAll(/value="?([^"\s>]+)/g)].map((m) => m[1]);

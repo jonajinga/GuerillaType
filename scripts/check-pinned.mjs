@@ -243,7 +243,7 @@ if (pinnedHtml) {
   chk(accounts === /Your devices/.test(pinnedHtml), "its help names your devices only with accounts on");
   const you = built("menu/you/index.html") || "";
   chk(/href="?\/you\/pinned\/"?/.test(you), "the You page lists Pinned");
-  /* Settings is a page for each group since release 125: all of them. */
+  /* Settings is a page for each group since release 128: all of them. */
   const st = settingsPagesHtml(SITE);
   chk(/id="?presets-pinned"?/.test(st) && !/id="?preset-slot"?/.test(st), "Settings has the one line and none of the old controls");
   const pr = built("practice/index.html") || "";

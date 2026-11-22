@@ -67,7 +67,7 @@ const slugify = (s) => String(s || "").toLowerCase().replace(/[^\w\s-]/g, "").tr
 
 const PAGES = [
   {
-    /* Since release 125 Settings is /settings/, the list of its groups,
+    /* Since release 128 Settings is /settings/, the list of its groups,
        and a page for each group, /settings/<group>/: an id is kept when
        it is on any of them, since /settings/#<id> is sent on to the page
        that holds it (src/settings.njk). */

@@ -302,7 +302,7 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
   await p.goto(B + "/settings/", { waitUntil: "load" });
   await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
   /* A text field of Settings (the search is on /settings/ alone since
-     release 125, which the gates' layout of every group replaces). */
+     release 128, which the gates' layout of every group replaces). */
   await p.waitForSelector("#theme-builder-name", { state: "attached" });
   await p.focus("#theme-builder-name");
   await p.keyboard.type("a?");

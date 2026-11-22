@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 125: Settings in short pages (2026-11-22)
+## Release 128: Settings in short pages (2026-11-22)
 
 The owner's answer 3 of 21 November 2026 (plans/menus.md, "A"): "Settings is a short list of its groups. Each group opens its own page. Search at the top finds any setting and opens its page at it."
 - `/settings/` is the list of the groups (nine, ten with accounts), a 44 px row each with its name and a line from `src/_data/settingsGroups.js`, under Find a setting. It is a menu page now, held by `check-calm` F to one phone screen at 390 by 844 in both builds (the list's own room under it, and the footer's top margin, are smaller on it to fit ten rows).

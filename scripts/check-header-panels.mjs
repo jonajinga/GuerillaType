@@ -119,7 +119,7 @@ pr = await prefs(p);
 chk(pr.soundMuted !== true && pr.soundTheme === "click", "and one more turns them on again, as they were", JSON.stringify({ soundMuted: pr.soundMuted, soundTheme: pr.soundTheme }));
 
 console.log("\n## E. The links to Settings");
-/* Each opens its group's page in the dialog since release 125: Sound's
+/* Each opens its group's page in the dialog since release 128: Sound's
    page itself, and Look's at its theme. */
 for (const [name, hash, inside, at] of [["Sound settings", "#sound", "#pref-soundTheme", "/settings/sound/"], ["Look settings", "#theme", "#theme-grid", "/settings/look/#theme"]]) {
   if (await p.evaluate(() => document.getElementById("section-panel-you").hidden)) await p.click("#section-button-you");

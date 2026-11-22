@@ -318,7 +318,7 @@ function switchTitles(row, group) {
   return { on: `Turn on ${inSentence(row.name)}`, off: `Turn off ${inSentence(row.name)}` };
 }
 
-/* Each group of Settings is a page of its own (release 125): a setting's
+/* Each group of Settings is a page of its own (release 128): a setting's
    address is its page's, from the index; /settings/#<id> sends any
    other on. */
 const pageOf = new Map();

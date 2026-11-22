@@ -308,7 +308,7 @@ console.log("C. Settings");
   const sample = await spoken(p);
   chk(sample.length && sample[sample.length - 1].voice === "Test French", "Hear a sample speaks in the chosen voice", JSON.stringify(sample));
   await p.selectOption("#set-language", "en-1k");
-  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
   chk(await findsSetting(p, "text to speech", "pref-speech"), "searching for text to speech finds it");
   await ctx.close();
 

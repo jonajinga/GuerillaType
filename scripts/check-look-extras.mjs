@@ -591,7 +591,7 @@ console.log("G. Rows, defaults, search, Reset and sync");
   await page.waitForTimeout(150);
   chk(dflt.liveColor === "accent" && dflt.liveFade === 100 && dflt.showDecimals === false && dflt.graphsFromZero === true && dflt.backgroundBrightness === 100 && dflt.backgroundSaturation === 100 && dflt.backgroundOpacity === 100, "G. a new profile holds the defaults");
   for (const [q, id] of [["timer color", "pref-liveColor"], ["timer opacity", "pref-liveFade"], ["decimal", "pref-showDecimals"], ["graph", "pref-graphsFromZero"], ["wallpaper brightness", "pref-backgroundBrightness"], ["grayscale", "pref-backgroundSaturation"], ["transparency", "pref-backgroundOpacity"], ["upload", "pref-background"]]) {
-    /* Find a setting, on /settings/ since release 125, matches every
+    /* Find a setting, on /settings/ since release 128, matches every
        word of the search among a setting's name, group and words
        (/data/settings.json). */
     const found = await page.evaluate(async ([query, i]) => {

@@ -390,7 +390,7 @@ console.log("\nE. actions");
   await p.waitForTimeout(200);
   await openSearch(p);
   r = await query(p, "open text size");
-  /* The setting's own page since release 125: While you type's. */
+  /* The setting's own page since release 128: While you type's. */
   await Promise.all([p.waitForURL(/\/settings\/while-you-type\/#pref-fontSize/, { timeout: 10000 }).catch(() => {}), p.keyboard.press("Enter")]);
   chk(r[0] && r[0].title === "Open Settings at text size" && /\/settings\/while-you-type\/#pref-fontSize$/.test(p.url()), "\"open text size\" opens Settings at that setting, on its group's page", p.url());
   await ctx.close();

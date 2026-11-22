@@ -54,7 +54,7 @@ export async function mountSettings({ signal } = {}) {
   const gone = () => !!(signal && signal.aborted);
   Analytics.settingsViewed({});
   /* /settings/ is the list of the groups and Find a setting
-     (release 125): no control is on it, so nothing here is wired. */
+     (release 128): no control is on it, so nothing here is wired. */
   if (!document.getElementById("settings-main")) return { page: mountSettingsPage({ signal }), refresh() {} };
   mountThemeBuilder();
   mountModControls();
@@ -242,7 +242,7 @@ export async function mountSettings({ signal } = {}) {
   function syncSettings() {
     const p = getActive();
     ownListGroup();
-    /* Each group is a page of its own (release 125): a control on
+    /* Each group is a page of its own (release 128): a control on
        another group's page is not here. */
     if (setLang) {
       setLang.value = p.settings.language;

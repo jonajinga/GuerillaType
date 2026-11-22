@@ -24,7 +24,7 @@ const SHELL_URLS = [
   "/practice/",
   "/stats/",
   "/settings/",
-  /* Each group of Settings is a page of its own since release 125, and
+  /* Each group of Settings is a page of its own since release 128, and
      Find a setting reads /data/settings.json. */
   {%- for g in settingsGroups.groups %}
   "{{ g.href }}",

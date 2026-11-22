@@ -264,7 +264,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(r.errors >= 3, `error sound choices (${r.errors})`);
   chk(r.threw === null, "sound functions do not throw before a gesture", r.threw || "");
   await setPrefs({ soundTheme: "thock", errorSound: "tick", timeWarning: 5 });
-  /* Sound's own page since release 125. */
+  /* Sound's own page since release 128. */
   await page.goto(BASE + "/settings/sound/");
   /* settings-boot.js arrives by a dynamic import from main.js, which
      can settle after the load event that goto() waits for; read the

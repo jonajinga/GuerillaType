@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-settings-pages: Settings in short pages (release 125, plans/
+/* check-settings-pages: Settings in short pages (release 128, plans/
    menus.md, answer 3: "Settings is a short list of its groups. Each
    group opens its own page. Search at the top finds any setting and
    opens its page at it.").

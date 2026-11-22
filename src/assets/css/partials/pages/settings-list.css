@@ -109,7 +109,7 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 
 /* ════════ The pages: the list of groups, and a group's page ════════ */
 
-/* /settings/: the title, Find a setting, and the groups (release 125).
+/* /settings/: the title, Find a setting, and the groups (release 128).
    It is a menu page, and fits one phone screen, 390 by 844, in both
    builds (plans/quiet.md, standard 11): a row is 44 px, its name and
    its line, and the room under the list is the list's own. */

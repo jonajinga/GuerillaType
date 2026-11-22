@@ -1,5 +1,5 @@
 {
- "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 125). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace.",
+ "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 128). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace.",
  "off": {
   "profile-and-data": [
    "profile-and-data",

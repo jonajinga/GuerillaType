@@ -178,7 +178,7 @@ console.log("\nC. Settings");
      explanation is the guide's, not a hint under the row. */
   const guideUnit = (readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../src/_includes/partials/guide/settings.md"), "utf8").match(/\*\*Speed unit:\*\*[^\n]*/) || [""])[0];
   chk(row && row.hint === "" && /a new unit changes nothing recorded/.test(guideUnit), "C. the guide says a new unit changes nothing recorded, and the row has no hint", guideUnit.slice(0, 80));
-  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
   chk(await findsSetting(p, "characters per second", "pref-speedUnit"), "C. a search for 'characters per second' finds it");
   chk(await findsSetting(p, "cpm", "pref-speedUnit"), "C. and one for 'cpm'");
   await p.selectOption("#pref-paceCaret", "custom");
@@ -264,7 +264,7 @@ let sharedQuery = "";
      November 2026). What a unit measures is said where it is chosen,
      Settings' Speed unit, and in the guide. */
   const told = await p.evaluate(async () => {
-    /* While you type's page holds it since release 125. */
+    /* While you type's page holds it since release 128. */
     const doc = new DOMParser().parseFromString(await (await fetch("/settings/while-you-type/")).text(), "text/html");
     const opt = doc.querySelector('#pref-speedUnit option[value="cps"]');
     const guide = await (await fetch("/guide/")).text();

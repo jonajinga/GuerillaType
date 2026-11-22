@@ -306,7 +306,7 @@ console.log("G. The setting");
   const prof = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive());
   chk(prof.preferences.wordEffect === "burn" && prof.preferencesAt.wordEffect, "G. the choice is saved and stamped for sync");
   chk(await page.evaluate(() => document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed")), "G. and marked changed");
-  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
   chk(await findsSetting(page, "explode", "pref-wordEffect"), "G. searching \"explode\" finds it");
   const kept = await page.evaluate(async () => { const s = await import("/assets/js/engine/social.js"); const m = await import("/assets/js/profiles.js"); return { preset: s.capturePreset(m.getActive(), "time-30", false, new Date().toISOString()).preferences.wordEffect, file: m.settingsFile().preferences.wordEffect }; });
   chk(kept.preset === "burn" && kept.file === "burn", "G. a preset and a settings file keep it", JSON.stringify(kept));

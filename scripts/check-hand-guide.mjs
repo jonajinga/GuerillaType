@@ -364,7 +364,7 @@ console.log("D. Settings");
   const saved = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.handGuide; });
   const ft = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}").hg || "");
   chk(saved === "on" && ft === "on", "a choice is saved, and told to the next first paint", `${saved} ${ft}`);
-  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
   chk(await findsSetting(p, "hands", "pref-handGuide"), "searching for hands finds it");
   await ctx.close();
 }

@@ -577,7 +577,7 @@ console.log("J. Settings");
   const mv = merged.values || merged;
   chk(mv.cursorColor === "text" && mv.cursorColorCustom === "#112233" && mv.cursorBlink === "off" && mv.cursorTrail === true, "J. the sync merge takes the newer of each cursor field", JSON.stringify(mv));
 
-  /* Find a setting (on /settings/ since release 125) finds them by other names. */
+  /* Find a setting (on /settings/ since release 128) finds them by other names. */
   for (const [q, id] of [["caret color", "pref-cursorColor"], ["blink", "pref-cursorBlink"], ["afterimage", "pref-cursorTrail"], ["tape margin", "pref-tapeMargin"], ["pace caret style", "pref-paceCaretStyle"]]) {
     chk(await findsSetting(page, q, id), `J. searching "${q}" finds it`);
   }

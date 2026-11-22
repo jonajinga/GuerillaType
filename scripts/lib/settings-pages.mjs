@@ -1,4 +1,4 @@
-/* Settings in short pages (release 125, plans/menus.md, answer 3): what
+/* Settings in short pages (release 128, plans/menus.md, answer 3): what
    the build knows about them, read from the built group pages, so it
    cannot drift from them.
 
@@ -130,7 +130,7 @@ export const settingsAt = (id) => settingsPath(id) + "#" + id;
 
 /* For a gate that reads Settings as text: /settings/ and every group's
    page under it, one after another, as the one page was read before
-   release 125. "" when the site is not built. */
+   release 128. "" when the site is not built. */
 export function settingsPagesHtml(site = process.env.SITE || join(ROOT, "_site")) {
   const dir = join(site, "settings");
   if (!existsSync(join(dir, "index.html"))) return "";
