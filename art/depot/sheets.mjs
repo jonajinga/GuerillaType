@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import * as D from "./draw.mjs";
+import { charPicture } from "./chars.mjs";
 
 const OUT = dirname(fileURLToPath(import.meta.url));
 const SHEETS = join(OUT, "sheets");
@@ -212,6 +213,42 @@ const together = () => `<h1>Everything together <span>at most four pieces of gea
     { frame: "marigold", band: "#8350C8", gear: ["papel", "rose"], face: "calm", rank: "commander", label: "Marigold frame, papel picado, a rose, Commander patch" }].map((o, k) => `<div class="combo">${D.picture({ ...o, size: 160, seed: "ch" + k })}${D.picture({ ...o, size: 48, list: true, seed: "chs" + k })}<p>${o.label}</p></div>`).join("")}</div>`;
 const marks = () => `<div class="marks">${Object.keys(D.GRADES).map((g) => `<span class="gm">${D.gradeSvg(g, 16)}${D.GRADES[g].name}<small>${D.GRADES[g].price ? `${D.coinSvg(14)} ${D.GRADES[g].price}` : "Earned, not sold"}</small></span>`).join("")}<span class="big">${D.coinSvg(40)}${D.coinSvg(20)}${D.coinSvg(14)}</span></div>`;
 
+/* ---- release round: glasses, headphones, face and body ---------- */
+const big = (o, s) => D.picture({ ...o, size: s, seed: "r" + ++seedN });
+const compareRow = (rows) => `<div class="cmp">${rows.map(([o, l]) => `<div class="cmpc">${big(o, 160)}${big(o, 48)}<p>${l}</p></div>`).join("")}</div>`;
+const zoomed = (o, label, vb) => `<div class="close"><svg viewBox="${vb}" width="520" height="${Math.round(520 * +vb.split(" ")[3] / +vb.split(" ")[2])}">${D.picture({ ...o, size: 10, seed: "z" + ++seedN }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg><p>${label}</p></div>`;
+const glassesPhones = () => `<h1>Glasses and headphones <span>redrawn</span></h1>
+  <p class="lead">Glasses: one lens shape, used twice, as a real pair. The far lens is the same lens turned a little with the face (0.86 across). Headphones: ink shapes parted by paper lines, as the mark is drawn, with one accent color. The band arches over the crown, the near cup sits on the ear with its cushion ring showing, and the far cup peeks past the crown.</p>
+  <h3>Glasses <span>at 160 and 48 px, beside the plain mark</span></h3>
+  ${compareRow([[{}, "The plain mark"], [{ gear: ["aviators"] }, "Aviators"], [{ gear: ["round"] }, "Round field glasses"], [{ gear: ["aviators"], band: "rust" }, "Aviators, rust bandana"]])}
+  <div class="closes">${zoomed({ gear: ["aviators"] }, "Aviators, close up", "326 120 100 60")}${zoomed({ gear: ["round"] }, "Round field glasses, close up", "326 120 100 60")}</div>
+  <h3>Headphones <span>at 160 and 48 px, beside the plain mark</span></h3>
+  ${compareRow([[{}, "The plain mark"], [{ hat: "headphones" }, "Studio headphones"], [{ hat: "headset" }, "Field headset with a boom mic"], [{ hat: "headphones", band: "jade", gear: ["aviators"] }, "Studio headphones with aviators"]])}
+  <div class="closes">${zoomed({ hat: "headphones" }, "Studio headphones, close up", "254 24 176 120")}${zoomed({ hat: "headset" }, "Field headset, close up", "254 24 176 120")}</div>
+  ${sec("In the shop", "", card(pics({ gear: ["aviators"] }), "Aviators", "rare") + card(pics({ gear: ["round"] }), "Round field glasses", "rare") + card(pics({ hat: "headphones" }), "Studio headphones", "rare") + card(pics({ hat: "headset" }), "Field headset", "rare"))}`;
+const DETAIL_GRADES = { "tattoo-key": "rare", "tattoo-star": "standard", "tattoo-leaf": "standard", "scar-brow": "standard", "scar-cheek": "standard", "beard-short": "standard", "beard-full": "rare", goatee: "standard", "mustache-handlebar": "rare", "mustache-field": "standard", "mustache-thin": "standard", sideburns: "standard" };
+const faceBody = () => {
+  const byKind = D.DETAIL_KINDS.map((kind) => sec(kind === "Beard" ? "Beards and goatees" : kind === "Sideburns" ? "Sideburns" : kind + "s", "",
+    Object.entries(D.DETAILS).filter(([, d]) => d.kind === kind).map(([k, d]) => card(pics({ details: [k] }), d.name, DETAIL_GRADES[k])).join(""))).join("");
+  const strip = ["Tattoo", "Scar", "Beard", "Mustache", "Sideburns"].map((s, i) => { const key = ["tattoo-key", "scar-brow", "beard-full", null, "sideburns"][i]; return `<div class="slot${key ? "" : " empty"}"><div class="sbox">${key ? vbSet(D.picture({ details: [key], seed: "fb" + ++seedN }), key.startsWith("tattoo") ? "270 180 72 72" : key === "scar-brow" ? "350 116 70 70" : key === "sideburns" ? "310 140 70 70" : "330 170 90 90") : ""}</div><div class="sl">${s}</div></div>`; }).join("");
+  return `<h1>Face and body <span>a new slot group</span></h1>
+  <p class="lead">Tattoos, scars, beards, mustaches and sideburns are part of the look, not gear: they never count toward the four pieces, and like face paint they show in list pictures too. Wear one of each kind at once.</p>
+  <div class="fbrow"><div class="fbstrip">${strip}</div><div class="fbmeter">${big({ frame: "rope", band: "olive", hat: "boonie", gear: ["round", "tags", "strap-olive"], details: ["beard-full", "scar-brow", "tattoo-key"], rank: "scout" }, 150)}<div><b>Gear 4 of 4</b><span>Boonie hat, round field glasses, dog tags, pack strap.</span><b>Face and body, not counted</b><span>Full beard, brow scar, key cap tattoo.</span></div></div></div>
+  ${byKind}`;
+};
+const CHARS = [["gorilla", "Gorilla"], ["gorilla-female", "Gorilla, female"], ["gorilla-female-tuft", "Female, with a tuft"], ["chimpanzee", "Chimpanzee"], ["orangutan", "Orangutan"], ["orangutan-flanged", "Orangutan, flanged"], ["mandrill", "Mandrill"]];
+const COLS = [[[], "Plain"], [["tattoo-star"], "Star tattoo"], [["scar-brow"], "Brow scar"], [["scar-cheek"], "Cheek scar"], [["beard-short"], "Short beard"], [["beard-full"], "Full beard"], [["goatee"], "Goatee"], [["mustache-handlebar"], "Handlebar"], [["mustache-field"], "Field"], [["mustache-thin"], "Thin"], [["sideburns"], "Sideburns"]];
+const characters = () => `<h1>Face and body on every character <span>each detail moves with that head's eye, cheek or mouth</span></h1>
+  <div class="cgrid"><div></div>${COLS.map(([, l]) => `<div class="ch">${l}</div>`).join("")}<div class="ch">Aviators</div>
+  ${CHARS.map(([w, l]) => `<div class="rh">${l}</div>${COLS.map(([d]) => charPicture({ who: w, details: d, size: 88, seed: "cg" + ++seedN })).join("")}${charPicture({ who: w, gear: ["aviators"], size: 88, seed: "cg" + ++seedN })}`).join("")}</div>
+  <h3>Together, at 160 and 48 px</h3>
+  <div class="cmp">${[
+    [{ who: "gorilla-female", band: "#C94C78", frame: "bamboo", details: ["tattoo-leaf", "scar-cheek"], gear: ["round"], rank: "lookout" }, "Female: leaf tattoo, cheek scar, round glasses"],
+    [{ who: "chimpanzee", band: "#2F6FD0", frame: "rope", details: ["goatee", "mustache-handlebar"], gear: ["aviators"], rank: "fighter" }, "Chimpanzee: goatee and handlebar, aviators"],
+    [{ who: "orangutan-flanged", frame: "brass", details: ["beard-short", "scar-brow"], rank: "commander" }, "Flanged orangutan: short beard, brow scar"],
+    [{ who: "mandrill", band: "#1F8585", frame: "woodland", details: ["beard-full", "tattoo-key"], rank: "legend" }, "Mandrill: full beard, key cap tattoo"],
+  ].map(([o, l]) => `<div class="cmpc">${charPicture({ ...o, size: 160, seed: "ct" + ++seedN })}${charPicture({ ...o, size: 48, list: true, seed: "ct" + ++seedN })}<p>${l}</p></div>`).join("")}</div>`;
+
 const LIST = [
   ["sheet-01-glasses", glassesSheet],
   ["sheet-02-inventory-phone", phoneSheet],
@@ -224,6 +261,9 @@ const LIST = [
   ["sheet-09-shop-backgrounds-cursors-nameplates", shop4],
   ["sheet-10-shop-effects-trading-post", shop5],
   ["sheet-11-everything-together", together],
+  ["sheet-12-glasses-headphones", glassesPhones],
+  ["sheet-13-face-and-body", faceBody],
+  ["sheet-14-face-and-body-characters", characters],
 ];
 
 const css = `
@@ -322,6 +362,12 @@ h3{margin:22px 0 10px;font:600 15px Inter} h3 span{font-weight:400;color:var(--m
 .dstage .pstrip{flex-direction:row;align-items:center;margin:14px 0 0;gap:16px} .dstage .pbg{flex:1} .dstage .pbg>svg{height:96px} .dstage .pplate svg{height:34px}
 .dcache{border-left:1px solid var(--line);padding:22px 20px;background:var(--wash);overflow:hidden} .dcache .chips{margin-bottom:14px} .dcache .tbox{background:var(--paper)}
 .cap{margin-top:26px}
+.hair{fill:var(--hair,var(--ink-c))}
+.cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;--disc:var(--panel)} .cmpc{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;background:var(--wash);border-radius:14px;padding:10px} .cmpc p{margin:0;width:100%;font-size:12.5px;color:var(--muted)}
+.closes .close svg{display:block}
+.fbrow{display:flex;gap:28px;align-items:center;margin:6px 0 4px} .fbstrip{display:flex;gap:10px} .fbstrip .slot{width:64px} .fbstrip .sbox{width:62px;height:62px}
+.fbmeter{display:flex;gap:14px;align-items:center;--disc:var(--panel)} .fbmeter div{display:flex;flex-direction:column;gap:3px;font-size:13px} .fbmeter span{color:var(--muted);margin-bottom:6px}
+.cgrid{display:grid;grid-template-columns:96px repeat(12,88px);gap:2px 0;align-items:center;margin-top:10px;--disc:var(--panel)} .ch{font-size:11px;color:var(--muted);text-align:center} .rh{font-size:12px;color:var(--ink);padding-right:6px}
 `;
 
 mkdirSync(SHEETS, { recursive: true });

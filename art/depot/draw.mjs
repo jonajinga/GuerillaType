@@ -184,6 +184,40 @@ const withHalo = (paths, w = 7) => paths.map(([d]) => `<path class="halo" stroke
   + paths.map(([d, fill, extra = ""]) => `<path fill="${fill}" ${extra} d="${d}"/>`).join("");
 const HAT_LIFT = -12;
 
+
+/* Headphones, shared by both styles. Ink with paper lines, as the mark is. */
+const PH = { cx: 306, cy: 143 };
+const inkPaper = (d, w, pw = 3) => `<path d="${d}" fill="none" stroke="var(--paper-c)" stroke-width="${w + 2 * pw}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--ink-c)" stroke-width="${w}" stroke-linecap="round"/>`;
+function phonesFar(field) {
+  // the far cup, behind the head: only the rim past the crown shows
+  const [cx, cy] = [397, 106];
+  return `<g transform="rotate(28 ${cx} ${cy})"><ellipse cx="${cx}" cy="${cy}" rx="${field ? 13 : 14}" ry="${field ? 17 : 19}" style="fill:var(--ink-c);stroke:var(--paper-c)" stroke-width="3"/>`
+    + `<ellipse cx="${cx + 3}" cy="${cy}" rx="${field ? 7 : 8}" ry="${field ? 11 : 12}" fill="none" style="stroke:var(--paper-c)" stroke-width="2.4"/></g>`;
+}
+function phonesNear({ accent, field }) {
+  const { cx, cy } = PH;
+  const band = field ? "M300,116 C292,74 314,44 348,42 C372,41 388,58 392,86" : "M298,114 C288,70 312,38 348,36 C376,35 392,54 395,84";
+  const bw = field ? 8 : 12;
+  let s = inkPaper(band, bw);
+  // a paper seam along the band, so it reads as a padded strap
+  if (!field) s += `<path d="M304,90 C304,64 322,46 348,44 C366,43 380,52 386,66" fill="none" style="stroke:var(--paper-c)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 0"/>`;
+  // the slider from the band down to the cup
+  s += inkPaper(`M${cx - 4},${field ? 116 : 113} L${cx - 4},${cy - 24}`, field ? 6 : 7, 2.5);
+  if (field) {
+    // the boom: from the cup's lower front, along the cheek, to the mouth
+    const boom = "M318,160 C334,190 352,204 374,206";
+    s += inkPaper(boom, 4.4, 2.6) + `<ellipse cx="378" cy="205.6" rx="7.5" ry="6" style="fill:var(--ink-c);stroke:var(--paper-c)" stroke-width="2.6"/><ellipse cx="379" cy="205.6" rx="3.6" ry="3" fill="${accent}"/>`;
+  }
+  const R = field ? [20, 25] : [24, 29];
+  // cushion ring (toward the face), then the cup shell over it
+  s += `<ellipse cx="${cx + 5}" cy="${cy}" rx="${R[0]}" ry="${R[1]}" style="fill:var(--ink-c);stroke:var(--paper-c)" stroke-width="3.2"/>`;
+  s += `<ellipse cx="${cx - 1}" cy="${cy}" rx="${R[0] - 5}" ry="${R[1] - 4}" style="fill:var(--ink-c);stroke:var(--paper-c)" stroke-width="2.6"/>`;
+  s += field
+    ? `<rect x="${cx - 11}" y="${cy - 9}" width="20" height="18" rx="4" fill="${accent}"/><path d="M${cx - 6},${cy - 3} H${cx + 4} M${cx - 6},${cy + 3} H${cx + 4}" style="stroke:var(--ink-c)" stroke-width="2" stroke-linecap="round"/>`
+    : `<ellipse cx="${cx - 2}" cy="${cy}" rx="${R[0] - 13}" ry="${R[1] - 13}" fill="${accent}"/><ellipse cx="${cx - 4}" cy="${cy - 4}" rx="3" ry="4" fill="#FFFFFF" fill-opacity=".45"/>`;
+  return s;
+}
+
 export const HEADGEAR = {
   boonie: {
     name: "Boonie hat",
@@ -210,29 +244,20 @@ export const HEADGEAR = {
         + `<rect x="352" y="66" width="20" height="13" rx="2" fill="#5A4B2E"/><rect x="355" y="69" width="14" height="7" rx="1" fill="#9A8660"/></g>`;
     },
   },
-  /* A real over-ear set: a padded band over the crown, a metal slider
-     and fork on the near side, a deep cup with its cushion, a short cord. */
+  /* Headphones in the mark's manner: ink shapes parted by paper lines,
+     one accent color. The band arches over the crown from the near cup
+     to the far one; the near cup is large and round, centered on the
+     ear, with its cushion ring showing toward the face; the far cup is
+     drawn under the head, so only its rim peeks past the crown. */
   headphones: {
-    name: "Headphones",
-    draw: () => {
-      const band = "M300,112 C290,72 314,38 350,38 C378,38 394,54 398,76";
-      const cord = "M297,170 C296,184 291,194 284,204";
-      return `<path d="${band}" fill="none" stroke="var(--paper-c)" stroke-width="22" stroke-linecap="round"/>`
-        + `<path d="${cord}" fill="none" stroke="var(--paper-c)" stroke-width="9" stroke-linecap="round"/>`
-        + `<path d="${band}" fill="none" stroke="#2E3229" stroke-width="10" stroke-linecap="round"/>`
-        + `<path d="M314,60 C326,46 342,40 362,42" fill="none" stroke="#2E3229" stroke-width="18" stroke-linecap="round"/>`
-        + `<path d="M316,58 C327,47 342,42 360,43.5" fill="none" stroke="#59604C" stroke-width="12" stroke-linecap="round"/>`
-        + `<path d="M322,52 C330,47 340,45 350,45" fill="none" stroke="#8A927A" stroke-width="2.4" stroke-linecap="round"/>`
-        + `<path d="${cord}" fill="none" stroke="#2E3229" stroke-width="3.6" stroke-linecap="round"/>`
-                + `<path d="M301,112 V100" stroke="#A3A89A" stroke-width="5" stroke-linecap="round"/>`
-        + `<ellipse class="halo" stroke-width="7" cx="306" cy="142" rx="22" ry="29"/>`
-        + `<ellipse cx="310" cy="142" rx="20" ry="28" fill="#1F221B"/>`
-        + `<ellipse cx="302" cy="142" rx="18" ry="26" fill="#5D6650" stroke="#2E3229" stroke-width="2.6"/>`
-        + `<ellipse cx="300" cy="142" rx="10" ry="16" fill="#79836A"/>`
-        + `<path d="M294,130 C296,125 300,123 304,124" fill="none" stroke="#B2B9A3" stroke-width="2.2" stroke-linecap="round"/>`
-        + `<path d="M283,124 C283,110 291,104 301,104 C311,104 319,110 319,124" fill="none" stroke="#A3A89A" stroke-width="4.4" stroke-linecap="round"/>`
-        + `<circle cx="300" cy="152" r="2.6" fill="#D8742A"/>`;
-    },
+    name: "Studio headphones",
+    under: () => phonesFar(),
+    draw: () => phonesNear({ accent: "#E0662A" }),
+  },
+  headset: {
+    name: "Field headset",
+    under: () => phonesFar(true),
+    draw: () => phonesNear({ accent: "#7C8F3A", field: true }),
   },
 };
 
@@ -365,6 +390,81 @@ let uid = 0;
    gear (a list of GEAR ids; o.acc is one), rank, size, and list: true
    for a picture in a list, which keeps the frame, the hat and the
    patch and leaves the gear off. */
+/* ---------------------------------------------------------------- *
+ * Face and body: tattoos, scars, beards, mustaches and sideburns.   *
+ * Part of the look, not gear: they never count toward the four, and *
+ * they show in list pictures too. Drawn on the mark's head; on      *
+ * another character each moves with that head's eye or mouth       *
+ * (anchors), as the mark's faces do.                                *
+ * ---------------------------------------------------------------- */
+export const ANCHORS0 = { eye: [0, 0, 1], mouth: [0, 0, 1], cheek: [0, 0, 1], body: [0, 0, 1] };
+const AT0 = { eye: [389, 155], mouth: [376, 196], cheek: [350, 175], body: [306, 214] };
+const moveTo = ([x0, y0], [dx, dy, s]) => `translate(${f(x0 + dx)} ${f(y0 + dy)}) scale(${s}) translate(${-x0} ${-y0})`;
+/* Ink with a thin paper edge: reads on the paper face and on the ink fur. */
+const inkShape = (d, w = 2.4) => `<path d="${d}" style="fill:var(--paper-c);stroke:var(--paper-c)" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" style="fill:var(--ink-c)"/>`;
+/* A scar: a paper line with an ink core, so it shows on paper and on ink. */
+const scar = (d, stitches) => `<path d="${d}" fill="none" style="stroke:var(--paper-c)" stroke-width="4.6" stroke-linecap="round"/><path d="${d}" fill="none" style="stroke:var(--ink-c)" stroke-width="1.8" stroke-linecap="round"/>`
+  + stitches.map((s) => `<path d="${s}" fill="none" style="stroke:var(--paper-c)" stroke-width="3.6" stroke-linecap="round"/><path d="${s}" fill="none" style="stroke:var(--ink-c)" stroke-width="1.3" stroke-linecap="round"/>`).join("");
+/* A tufted edge through points: each step bows outward a little. */
+const tufts = (pts, amp) => pts.slice(1).map(([x1, y1], k) => {
+  const [x0, y0] = pts[k], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, len = Math.hypot(x1 - x0, y1 - y0) || 1;
+  return ` Q${f(mx + (y1 - y0) / len * amp)},${f(my - (x1 - x0) / len * amp)} ${x1},${y1}`;
+}).join("");
+const fur = (d, lines) => `<path d="${d}" style="fill:var(--ink-c)"/>` + strands(lines);
+const strands = (list) => list.map((d) => `<path d="${d}" fill="none" style="stroke:var(--paper-c)" stroke-width="2" stroke-linecap="round"/>`).join("");
+/* A tattoo: line art in paper with one color, on the shoulder. */
+const tat = (inner) => `<g transform="rotate(-12 306 214)">${inner}</g>`;
+
+export const DETAILS = {
+  "tattoo-key": { kind: "Tattoo", name: "Key cap tattoo", at: "body",
+    draw: () => tat(`<rect x="293" y="201" width="26" height="26" rx="5" fill="#1F8585" style="stroke:var(--paper-c)" stroke-width="2.2"/><rect x="297.5" y="203.5" width="17" height="15" rx="3" fill="none" style="stroke:var(--paper-c)" stroke-width="1.6"/><path d="M303,211 H309" style="stroke:var(--paper-c)" stroke-width="2" stroke-linecap="round"/>`) },
+  "tattoo-star": { kind: "Tattoo", name: "Star tattoo", at: "body",
+    draw: () => tat(`<path d="${starD(306, 214, 14, 0.45)}" fill="#E2B13C" style="stroke:var(--paper-c)" stroke-width="2.2" stroke-linejoin="round"/>`) },
+  "tattoo-leaf": { kind: "Tattoo", name: "Jungle leaf tattoo", at: "body",
+    draw: () => tat(`<path d="M306,232 C292,222 290,204 306,194 C322,204 320,222 306,232 Z" fill="#3E8E4F" style="stroke:var(--paper-c)" stroke-width="2.2"/><path d="M306,236 V198 M306,222 L298,214 M306,214 L314,206 M306,208 L300,203" fill="none" style="stroke:var(--paper-c)" stroke-width="1.6" stroke-linecap="round"/>`) },
+  "scar-brow": { kind: "Scar", name: "Brow scar", at: "eye",
+    draw: () => scar("M382.4,127 L391.8,151.6", ["M381.2,133.6 L387.4,131.4", "M383.4,139.4 L389.6,137.2", "M385.6,145.2 L391.8,143"]) },
+  "scar-cheek": { kind: "Scar", name: "Cheek scar", at: "cheek",
+    draw: () => scar("M338,171 L357,153", ["M342.5,162.5 L347.6,166.8", "M347.6,157.6 L352.6,161.8"]) },
+  /* Beards and sideburns are fur: plain ink that grows over the paper
+     face with a soft, tufted edge and a few paper strands. */
+  "beard-short": { kind: "Beard", name: "Short beard", at: "mouth",
+    // stubble: ink grain over the lower face, thinning toward the mouth
+    draw: () => {
+      let g = "", r = 5;
+      const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+      for (let k = 0; k < 150; k++) {
+        const x = 338 + rnd() * 68, y = 196 + rnd() * 34;
+        const inMuzzle = ((x - 372) / 35) ** 2 + ((y - 198) / 31) ** 2 < 1 && y > 207 + (Math.abs(x - 376) < 26 ? 0 : -10);
+        if (inMuzzle) g += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1 + rnd() * 0.7)}" style="fill:var(--ink-c)" opacity="${f(0.55 + (y - 207) / 50)}"/>`;
+      }
+      return g;
+    } },
+  "beard-full": { kind: "Beard", name: "Full beard", at: "mouth",
+    draw: () => fur("M332,168 C330,194 336,222 352,238 C360,246 370,252 382,253" + tufts([[382, 253], [392, 248], [402, 240], [410, 230], [414, 218], [414, 206], [411, 196], [408, 189]], 3.2)
+      + tufts([[408, 189], [401, 202], [392, 209], [382, 212], [372, 212], [362, 209], [354, 203], [348, 195], [345, 186], [343, 177], [339, 169], [332, 168]], 3) + " Z",
+      ["M347,206 C350,218 356,228 364,236", "M360,216 C364,228 370,238 378,244", "M376,220 C379,230 383,238 389,244", "M392,218 C396,226 398,232 398,240", "M404,212 C407,218 408,224 407,230"]) },
+  goatee: { kind: "Beard", name: "Goatee", at: "mouth",
+    draw: () => inkShape("M368,210 C376,213 386,212.5 395,209 C396,220 393,232 386,246 C383,238 377,228 372,220 C370,217 368.5,214 368,210 Z") + strands(["M380,218 C382,226 384,234 385,240"]) },
+  "mustache-handlebar": { kind: "Mustache", name: "Handlebar mustache", at: "mouth",
+    draw: () => inkShape("M378,182.4 C370,180.4 361,184.4 354,187.4 C347,189.9 340.6,186.4 341,179.6 C341.4,175 346.4,172.6 349.6,175.4 C346.6,177.4 348,182 352.6,181 C361,178 369.6,174.8 378,175.4 C386.4,174.8 395.6,176.6 402.6,179 C406.6,180 409.4,177.4 408.2,173.4 C411.4,174.8 412.6,180.6 408.6,183.8 C400.4,188.2 388.6,186 378,182.4 Z") },
+  "mustache-field": { kind: "Mustache", name: "Field mustache", at: "mouth",
+    draw: () => inkShape("M349,183 C355,176 368,173.5 378,174.5 C389,173.5 400,176 407,181 C407.5,187 403,191.5 398,191.5 C390,187.5 384,187 378,188 C371,187 361,189.5 355,191.5 C350,190.5 347.5,187 349,183 Z") },
+  "mustache-thin": { kind: "Mustache", name: "Thin mustache", at: "mouth",
+    draw: () => inkShape("M353,184.6 C363,180.8 371.6,179.6 378,180 C386,179.4 395,180.4 403.4,183 L402.6,186.4 C394,184 386,183.2 378,183.4 C370,183.4 363,184.6 354.4,187.6 Z", 2) },
+  sideburns: { kind: "Sideburns", name: "Sideburns", at: "cheek",
+    draw: () => fur("M326,150 C335,149 343,151 349,156" + tufts([[349, 156], [354, 164], [351, 172], [354, 181], [349, 189], [349, 198], [342, 205]], 2.6) + " L326,207 Z",
+      ["M336,160 C340,168 342,176 342,184", "M331,168 C334,176 335,186 334,194", "M343,160 C346,166 347,172 346,178"]) },
+};
+export const DETAIL_KINDS = ["Tattoo", "Scar", "Beard", "Mustache", "Sideburns"];
+export function details(list, anchors = ANCHORS0) {
+  if (!list || !list.length) return "";
+  return list.map((k) => {
+    const d = DETAILS[k];
+    return `<g data-detail="${k}" transform="${moveTo(AT0[d.at], anchors[d.at] || [0, 0, 1])}">${d.draw()}</g>`;
+  }).join("");
+}
+
 export const MAX_GEAR = 4;
 export function picture(o = {}) {
   const seed = (o.seed || "p") + ++uid;
@@ -388,7 +488,7 @@ export function picture(o = {}) {
   const layer = (name) => gear.filter((g) => g.layer === name).map((g) => g.draw(seed)).join("");
   let s = `<defs>${defs.join("")}</defs>` + layer("behind")
     + `<circle class="disc" cx="${C.cx}" cy="${C.cy}" r="${C.r}"/>`
-    + `<g clip-path="url(#clip-${seed})">${body}${layer("body")}</g>`;
+    + `<g clip-path="url(#clip-${seed})">${o.hat && HEADGEAR[o.hat].under ? HEADGEAR[o.hat].under() : ""}${body}${layer("body")}${details(o.details, ANCHORS0)}</g>`;
   if (fr) s += fr.draw(seed);
   s += layer("face"); // over the frame, so a stem or a rose can reach past it
   if (o.hat) s += HEADGEAR[o.hat].draw();
@@ -890,6 +990,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const k of Object.keys(FABRICS)) w(`bandana-${k}.svg`, big({ band: k }, `${FABRICS[k].name} bandana`));
   for (const s of SOLIDS) w(`bandana-solid-${s.id}.svg`, big({ band: s.id }, `${s.name} bandana`));
   for (const k of Object.keys(HEADGEAR)) w(`headgear-${k}.svg`, big({ hat: k }, HEADGEAR[k].name));
+  for (const [k, d] of Object.entries(DETAILS)) w(`face-body-${k}.svg`, big({ details: [k] }, d.name));
   for (const k of Object.keys(GEAR)) w(`gear-${k}.svg`, big({ gear: [k] }, GEAR[k].name));
   for (const k of Object.keys(BACKGROUNDS)) w(`background-${k}.svg`, backgroundSvg(k, { file: true }));
   for (const k of Object.keys(CURSORS)) w(`cursor-${k}.svg`, cursorSvg(k, { file: true }));
