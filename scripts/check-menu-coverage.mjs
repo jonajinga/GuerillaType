@@ -448,13 +448,15 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      places for Practice, Library and Play, in its order (Books is its
      "All books", Skyline Guard its new defense game); Learn's and
      Compete's chosen by the same reasoning; one small link under each
-     lead, but Learn's since the tour moved to Settings; You has none. */
+     lead, but Learn's since the tour moved to Settings and the Library's
+     since Shelves moved into Browse (the owner, 22 November 2026); You
+     has none. */
   {
     const leadOf = (id) => { const l = byId[id] && byId[id].page.lead; return l ? [l.label, l.items.map((i) => i.label), l.under ? l.under.label : null] : null; };
     const WANT = {
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue", "Dictionary"], "More modes"],
       learn: ["Learn to type", ["Start lessons", "All lessons", "Letter practice", "Adaptive practice", "All drills", "All challenges"], null],
-      library: ["Explore the Library", ["Books", "Short stories", "Poetry", "Quotes", "Speeches", "Today"], "Shelves"],
+      library: ["Explore the Library", ["Books", "Short stories", "Poetry", "Quotes", "Speeches", "Today"], null],
       play: ["Games", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
       ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel"], null] } : {}),
     };
@@ -830,7 +832,9 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    release 121 left out: games.length - 5 without accounts, and with
    them games.length - 6, Typing Race having had its row in Duels. */
 const GAME_COUNT = (await imp("src/_data/games.js")).length;
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + (GAME_COUNT - 5);
+/* + 4: Distance, Accuracy, Endurance and No fixing in Learn's
+   Challenges (the owner, 22 November 2026). */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + (GAME_COUNT - 5);
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists

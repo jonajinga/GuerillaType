@@ -237,9 +237,16 @@ const sections = [
       {
         id: "challenges",
         label: "Challenges",
-        line: "A sprint, and every challenge",
+        line: "One of each kind to start, and every challenge",
+        /* One challenge of each main kind, at a level most can try (the
+           owner, 22 November 2026: "challenges list can be longer"),
+           up to the six links a group holds with All challenges. */
         items: [
-          { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sp-60-60", keywords: "sprint challenge 60 seconds" },
+          { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sp-60-60", keywords: "sprint challenge 60 seconds speed" },
+          { label: "Distance", href: "/practice/?mode=words&words=50&challenge=ds-50-40", keywords: "distance challenge 50 words 40 wpm" },
+          { label: "Accuracy", href: "/practice/?mode=words&words=100&challenge=ac-100-97-20", keywords: "accuracy challenge 100 words 97 percent" },
+          { label: "Endurance", href: "/practice/?mode=time&duration=300&challenge=nd-5-30", keywords: "endurance challenge five minutes stamina" },
+          { label: "No fixing", href: "/practice/?mode=words&words=100&challenge=nf-100-95-30", keywords: "no fixing challenge no backspace 95 percent" },
           { label: "All challenges", href: "/challenges/", big: 6, keywords: "goals speed accuracy stamina challenges" },
         ],
       },
@@ -301,7 +308,9 @@ const sections = [
         line: ACCOUNTS ? "Today's picks, shelves, and this season's book" : "Today's picks and the themed shelves",
         items: [
           { label: "Today", href: "/today/", big: 6, keywords: "today's picks daily book passage fact speech of the day same for everyone" },
-          { label: "Shelves", href: "/shelves/", under: true, keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
+          /* In Browse itself, not under the large places (the owner, 22
+             November 2026: "move shelves to browse"). */
+          { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
           ...(ACCOUNTS ? [
             { label: "This season's book", href: "/site-book/", keywords: "site book season book everyone together shared book chapter progress community reading" },
           ] : []),
