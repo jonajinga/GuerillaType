@@ -37,6 +37,7 @@ One deploy of the account service carries all of it. In `workers/api`:
 2. `npx wrangler deploy`. Until then: no Stats on the desk (release 109); duel and invite links say they are not in use; open duels have no second cursor beyond the maker's speed, no Best of three, no Rematch; link previews show the site's default card; board follows and the Starred boards reset switch wait.
 3. Push notifications: `node scripts/push-keys.mjs`, then the three `npx wrangler secret put` commands it prints (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and VAPID_SUBJECT set to `https://guerillatype.com/`), then deploy again. The steps under "releases 91 to 99" below say what to test.
 4. On your iPhone: check that the gray strip under a fading mode is gone, and that a shared card's QR code scans.
+5. Past releases on the board (the owner's ask of 21 November 2026, built on `task/tour`): the posts are rows in the account service, so they come as a seed file. After the deploy, in `workers/api`: `npx wrangler d1 execute guerillatype --remote --file=seeds/board-past-releases.sql`. It adds a Live post for each feature a visitor can use today, one feature to a post, each linked to its What's new entry and dated by it, and moves posts 2, 4, 5, 6 and 8 to 11 (releases 91 to 94 and 99) to Live. It can be run twice, and sends no notice or push. Check post 12's title before the accounts seed below moves it to Live: release 98 named the sharer in the preview's words, and the mode and length on the card were not built. Written by `npm run board-past-releases`; `npm run board` fails while it is stale.
 
 The two sections below give each release's details.
 
@@ -278,7 +279,7 @@ Plan: [plans/sharing-friends-duels.md](plans/sharing-friends-duels.md); every qu
 99. **On this day** (M; post 6): dated speeches and authors' dates.
 
 Asked by the owner on 21 November 2026, for later:
-- **Past releases on the board** (S): put the releases already live on the board and the roadmap as Live posts, one feature to a post, each linked to its What's new entry, so that Ideas and problems and Live lately show what has been done, not only what is planned.
+- **Past releases on the board** (S): put the releases already live on the board and the roadmap as Live posts, one feature to a post, each linked to its What's new entry, so that Ideas and problems and Live lately show what has been done, not only what is planned. **Built 21 November 2026 on `task/tour`** as two seed files for the owner to apply (section 0000, step 5, and section 5).
 - **A grey strip left by the mode button** (XS; the owner's screenshot from an iPhone, 21 November 2026): on a phone, while a test is typed, the mode button beside the logo in the header ("Words · 10") fades out, but a narrow grey strip of its background stays visible at its left edge. Whatever fades the button must take its background, border and any width it keeps with it, or hide the button whole. Check in the test bar's typing state at 390 px in Safari's size, and add the case to the gate that covers the typing state's header.
 - **Authors' dates for On this day** (S, the owner's answer Q14): a list of the library's authors' birth and death dates, from a source the owner reviews, each with a text of theirs, to fill the 33 days of the year that have no speech within three days (notes/on-this-day.md).
 - **Site totals by period** (M): every chart on the site totals page can be seen by day, week, month, year and all time, and for a chosen span of dates. Counts about people stay hidden under 10 in every period.
@@ -610,6 +611,7 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] Choose the Early adopter badge cutoff (`EARLY_ADOPTER_BEFORE` in `wrangler.jsonc`, now 2027-01-01).
 - [ ] `wrangler deploy` the account service. It carries migrations 0005 to 0009, the `SYNC_LIMIT` and `SOCIAL_LIMIT` rate-limit bindings and the hourly cron (`17 * * * *`). Never set `DEV_LINKS` in production.
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
+- [ ] The same day, in `workers/api`: `npx wrangler d1 execute guerillatype --remote --file=seeds/board-past-releases-accounts.sql`, the Live posts of the features of accounts alone, and posts 3, 7 and 12 to 17 (releases 95 to 98) moved to Live. Until accounts are on, the site visitors see has neither those features nor their entries on What's new.
 - [ ] Workers Paid ($5 a month) only if the free plan's daily limits are reached, for example once leaderboards grow beyond English.
 
 ## 5a. After the accounts launch (added 2026-11-09)

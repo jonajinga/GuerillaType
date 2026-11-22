@@ -1,0 +1,831 @@
+-- The releases already live, as Live posts (scripts/board-past-releases.mjs; do not edit by hand).
+-- Apply once, by hand, in workers/api:
+--   npx wrangler d1 execute guerillatype --remote --file=seeds/board-past-releases.sql
+
+-- Posts already on the board, moved to Live.
+UPDATE board_posts SET status = 'live', changelog = 'release-91', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 5 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 5 AND changelog = 'release-91' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 5 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-92', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 4 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 4 AND changelog = 'release-92' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 4 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-93', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 2 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 2 AND changelog = 'release-93' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 2 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-94', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 8 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 8 AND changelog = 'release-94' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 8 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-94', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 9 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 9 AND changelog = 'release-94' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 9 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-94', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 10 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 10 AND changelog = 'release-94' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 10 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-94', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 11 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 11 AND changelog = 'release-94' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 11 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-99', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 6 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
+
+-- 132 new posts, one feature each, oldest first.
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Accuracy you can trust', 'Stats stopped showing a best accuracy, which read 100% for good after one perfect run, and showed your average over your last 30 counted runs instead. An Accuracy section in Stats: clean runs, errors per 1,000 keys, and how accurate you are when you type faster than usual.', 'live', '["stats"]', NULL, NULL, 'release-2', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-2' AND title = 'Accuracy you can trust');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-2' AND title = 'Accuracy you can trust' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Totals in Stats', 'A Totals section in Stats: characters typed, time typed, runs started, runs finished and restarts.', 'live', '["stats"]', NULL, NULL, 'release-2', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-2' AND title = 'Totals in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-2' AND title = 'Totals in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Letter practice', 'Letter practice, a new kind of practice in the mode bar. It started you on six letters and unlocked the next as each one reached your target speed and accuracy, with words made from the letters you had.', 'live', '["lessons","look-and-sound","library","help"]', NULL, NULL, 'release-3', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-3' AND title = 'Letter practice');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-3' AND title = 'Letter practice' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Music that plays on from page to page', 'Background sound plays on from page to page, from the same second, with a short fade.', 'live', '["lessons","look-and-sound","library","help"]', NULL, NULL, 'release-3', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-3' AND title = 'Music that plays on from page to page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-3' AND title = 'Music that plays on from page to page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A typed word before anything is deleted', 'Anything deleted for good asks you to type a word first, such as delete or clear, matching the button. The button waits until the word matches. Deleting a filter preset in the run history asks first. It used to go at once. Reset letter progress says what starts again.', 'live', '["settings","sharing"]', NULL, NULL, 'release-5', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-5' AND title = 'A typed word before anything is deleted');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-5' AND title = 'A typed word before anything is deleted' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Text message on the share sheet', 'The share sheet gained Text message.', 'live', '["settings","sharing"]', NULL, NULL, 'release-5', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-5' AND title = 'Text message on the share sheet');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-5' AND title = 'Text message on the share sheet' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'People online', 'The home page can show how many people are on the site, in one quiet line above the links at the foot of the page. It stays hidden while fewer than five are.', 'live', '["typing-test"]', NULL, NULL, 'release-6', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-6' AND title = 'People online');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-6' AND title = 'People online' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More typing fonts', 'Many more typing fonts, grouped under headings, with a box that narrows the list as you type. Among them are fonts made to be easy to read, such as OpenDyslexic and Atkinson Hyperlegible Next.', 'live', '["look-and-sound","settings","accessibility"]', NULL, NULL, 'release-7', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-7' AND title = 'More typing fonts');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-7' AND title = 'More typing fonts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your own font file', 'Your font file: choose a WOFF2, WOFF, TTF or OTF file and type in it. It stays in this browser.', 'live', '["look-and-sound","settings","accessibility"]', NULL, NULL, 'release-7', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-7' AND title = 'Your own font file');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-7' AND title = 'Your own font file' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Text layout', 'Text layout, for the text you type and the reader: justify, paragraph indent, line height, paragraph spacing and letter spacing.', 'live', '["look-and-sound","settings","accessibility"]', NULL, NULL, 'release-7', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-7' AND title = 'Text layout');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-7' AND title = 'Text layout' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Reading and typing times', 'Texts showed how long they take to read and to type, at your recent speed once you have a few runs.', 'live', '["library","settings"]', NULL, NULL, 'release-8', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-8' AND title = 'Reading and typing times');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-8' AND title = 'Reading and typing times' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A daily goal', 'A daily goal, in Settings under After a run: minutes of typing, words typed or runs finished. It is off until you choose one.', 'live', '["library","settings"]', NULL, NULL, 'release-8', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-8' AND title = 'A daily goal');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-8' AND title = 'A daily goal' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Larger covers', 'A book''s or a story''s cover, and a fable''s picture, open larger with a click, with the artist and the license.', 'live', '["library","settings"]', NULL, NULL, 'release-8', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-8' AND title = 'Larger covers');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-8' AND title = 'Larger covers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search quotes', 'Search quotes, the magnifying glass in a quote test, finds a quote by its words, its author, its work or its year, and starts it at once.', 'live', '["typing-test","your-texts","library"]', NULL, NULL, 'release-9', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-9' AND title = 'Search quotes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-9' AND title = 'Search quotes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Repeat quotes', 'Repeat quotes, in Settings: a restart in the middle of a quote brings the same quote back. It is off until you turn it on.', 'live', '["typing-test","your-texts","library"]', NULL, NULL, 'release-9', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-9' AND title = 'Repeat quotes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-9' AND title = 'Repeat quotes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your own word lists', 'Your word lists, under Your texts: your own words or phrases, typed in a time or word test like any word list.', 'live', '["typing-test","your-texts","library"]', NULL, NULL, 'release-9', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-9' AND title = 'Your own word lists');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-9' AND title = 'Your own word lists' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Authors', 'A new page, Authors, lists everyone with two texts or more here, each with their books, stories, poems and speeches.', 'live', '["library"]', NULL, NULL, 'release-10', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-10' AND title = 'Authors');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-10' AND title = 'Authors' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Links to where a text comes from', 'An author''s name is a link to their entry wherever it shows, and a quote''s or a poem''s source is a link to the work when the work is here. Following one of those links in the middle of a run pauses the run first.', 'live', '["library"]', NULL, NULL, 'release-10', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-10' AND title = 'Links to where a text comes from');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-10' AND title = 'Links to where a text comes from' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A Privacy group in Settings', 'Settings gained a Privacy group, with Count my visits. Turn it off and this browser stops counting your visits.', 'live', '["settings","typing-test","look-and-sound"]', NULL, NULL, 'release-11', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-11' AND title = 'A Privacy group in Settings');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-11' AND title = 'A Privacy group in Settings' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More settings', 'Delete on error gained Letter and the one before. New settings included Ignore a space before a word, Lock words typed right, Hide extra letters and Flash the timer. A background picture can be fitted Cover, Contain or Stretch, and the error sounds gained Drop. Every new setting started as the site was before it, so nothing changed until you chose.', 'live', '["settings","typing-test","look-and-sound"]', NULL, NULL, 'release-11', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-11' AND title = 'More settings');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-11' AND title = 'More settings' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Spoken words', 'Spoken words, in Settings under Accessibility: your browser reads the text aloud as you type, in a voice on your device. It is off until you turn it on. It can say each word, each key and the finger that types it, or each sentence before you type it, in the voice, speed and volume you choose. With Spoken words on, a screen reader is told only when a test starts and ends, so two voices never talk at once.', 'live', '["accessibility","settings"]', NULL, NULL, 'release-12', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-12' AND title = 'Spoken words');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-12' AND title = 'Spoken words' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Slovenian, Albanian and Bosnian', 'Three more languages: Slovenian, Albanian and Bosnian.', 'live', '["languages"]', NULL, NULL, 'release-13', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-13' AND title = 'Slovenian, Albanian and Bosnian');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-13' AND title = 'Slovenian, Albanian and Bosnian' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More keyboard layouts', 'More keyboard layouts, among them US International, Canadian French, Swiss German, Turkish F, Colemak-DH for ISO boards, BÉPO and Neo.', 'live', '["languages"]', NULL, NULL, 'release-13', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-13' AND title = 'More keyboard layouts');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-13' AND title = 'More keyboard layouts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A layout for the on-screen keyboard', 'Layout the keyboard draws, in Settings, shows another layout on the on-screen keyboard than the one you type on.', 'live', '["languages"]', NULL, NULL, 'release-13', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-13' AND title = 'A layout for the on-screen keyboard');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-13' AND title = 'A layout for the on-screen keyboard' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Three more keyboard shapes', 'Three more keyboard shapes: Alice, and steno in staggered rows or in straight columns.', 'live', '["languages"]', NULL, NULL, 'release-13', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-13' AND title = 'Three more keyboard shapes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-13' AND title = 'Three more keyboard shapes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Similar books', 'Under each book, up to six similar books, each with the reason that counted most. Stories and speeches list similar ones too.', 'live', '["library"]', NULL, NULL, 'release-14', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-14' AND title = 'Similar books');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-14' AND title = 'Similar books' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Recommended for you', 'Recommended for you, at the top of the library: books like the ones you typed in or read, worked out in your browser.', 'live', '["library"]', NULL, NULL, 'release-14', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-14' AND title = 'Recommended for you');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-14' AND title = 'Recommended for you' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Book passages as very long quotes', 'A fifth quote length, very long: passages of 400 to 2,000 characters from the books, stories and speeches here, each chosen to read well on its own. Each names the work it comes from.', 'live', '["library","typing-test"]', NULL, NULL, 'release-15', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-15' AND title = 'Book passages as very long quotes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-15' AND title = 'Book passages as very long quotes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More modifiers', 'More test modifiers: text that moves (each behind a warning, and still when your device asks for less motion), words said aloud, mirrored keys, no spaces, and new word sources such as Morse code, binary and poems.', 'live', '["typing-test","settings"]', NULL, NULL, 'release-16', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-16' AND title = 'More modifiers');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-16' AND title = 'More modifiers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'No restart', 'No restart turns off the restart keys during a run.', 'live', '["typing-test","settings"]', NULL, NULL, 'release-16', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-16' AND title = 'No restart');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-16' AND title = 'No restart' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Teasing remarks', 'Teasing remarks, in Settings under After a run: a short joke about the run under the numbers. It teases the run, never you, and is off until you turn it on.', 'live', '["typing-test","settings"]', NULL, NULL, 'release-16', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-16' AND title = 'Teasing remarks');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-16' AND title = 'Teasing remarks' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The hand guide', 'In the lessons that teach where the keys are, two hands under the text light the finger that types the next key. If your device asks for less motion, the finger is lit where it rests. Settings, under Keyboard, chooses where the hand guide shows: the first lessons, every test, or nowhere.', 'live', '["lessons","accessibility"]', NULL, NULL, 'release-17', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-17' AND title = 'The hand guide');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-17' AND title = 'The hand guide' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A goal for the month', 'The challenges page has a goal for the month, the same for everyone, in words, hours or days of practice. New achievements for meeting the month''s goal and for each tier of the year.', 'live', '["lessons","stats"]', NULL, NULL, 'release-18', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-18' AND title = 'A goal for the month');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-18' AND title = 'A goal for the month' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ladders for the year', 'Three ladders for the year: words typed, hours typed and days practiced. Stats shows the same under This year.', 'live', '["lessons","stats"]', NULL, NULL, 'release-18', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-18' AND title = 'Ladders for the year');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-18' AND title = 'Ladders for the year' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The text of the year', 'The text of the year: one passage, the same for everyone all year, with your best run of it kept.', 'live', '["lessons","stats"]', NULL, NULL, 'release-18', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-18' AND title = 'The text of the year');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-18' AND title = 'The text of the year' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'This month, in Stats', 'Stats opened with This month: average speed and accuracy, time typed, words typed and days practiced, each beside last month''s.', 'live', '["stats","settings"]', NULL, NULL, 'release-20', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-20' AND title = 'This month, in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-20' AND title = 'This month, in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Progress over time', 'Progress over time drew the average speed of each day, week or month, with a ring where a test set a personal best.', 'live', '["stats","settings"]', NULL, NULL, 'release-20', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-20' AND title = 'Progress over time');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-20' AND title = 'Progress over time' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Timeline of records', 'Timeline of records listed each new personal best and each achievement, newest first.', 'live', '["stats","settings"]', NULL, NULL, 'release-20', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-20' AND title = 'Timeline of records');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-20' AND title = 'Timeline of records' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Summary in words', 'Summary in words, in Settings under After a run, adds a few plain sentences about your month. It is off until you turn it on.', 'live', '["stats","settings"]', NULL, NULL, 'release-20', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-20' AND title = 'Summary in words');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-20' AND title = 'Summary in words' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A Sound panel in the header', 'The header gained a Sound panel: the key sound, the error sound and the background sound, each with its volume.', 'live', '["look-and-sound"]', NULL, NULL, 'release-21', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-21' AND title = 'A Sound panel in the header');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-21' AND title = 'A Sound panel in the header' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A Theme panel in the header', 'The theme button opened a Theme panel: light or dark, Follow my system, favorites and recent themes first, and a search of every theme.', 'live', '["look-and-sound"]', NULL, NULL, 'release-21', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-21' AND title = 'A Theme panel in the header');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-21' AND title = 'A Theme panel in the header' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Training on the lessons page', 'The lessons page offers two ways to learn: Course, the lessons in order, and Training, which builds each lesson from your own letters. Training draws your keyboard, with the focus letter outlined, how sure you are of each unlocked letter, and the locked letters hatched. A training lesson lasts about 45 seconds at your own speed. Lesson length, in Settings, makes it 30 seconds to two minutes. After each lesson the card says which letters gained confidence, and Next lesson starts the next one at once.', 'live', '["lessons"]', NULL, NULL, 'release-24', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-24' AND title = 'Training on the lessons page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-24' AND title = 'Training on the lessons page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Endurance', 'A new page, Endurance, under Practice: runs of 5 minutes to 24 hours, or until you stop. Breaks are welcome, as long as you need. Paused time never counts, and a saved run waits seven days. Each minute of typing gives a split, and the card shows each minute as a bar and says whether your second half was faster. The run saves itself every few seconds, so after a reload Resume goes on from the same character.', 'live', '["typing-test"]', NULL, NULL, 'release-25', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-25' AND title = 'Endurance');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-25' AND title = 'Endurance' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Dictation', 'A new page, Dictation, under Practice: a voice on your device reads a quote or a list of words aloud, a part at a time, and you type what you hear. Say it again repeats the part, and Show the word shows the word you are on. Punctuation and capitals are passed over unless you choose to type them, since a voice says neither. The card shows the whole text, with each word that had a mistake underlined.', 'live', '["typing-test"]', NULL, NULL, 'release-26', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-26' AND title = 'Dictation');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-26' AND title = 'Dictation' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'First lines and last lines', 'First lines and Last lines came to the Library: the first sentence of each book and the last, with search and filters. A line opens the paragraph it belongs to, ready to type.', 'live', '["library"]', NULL, NULL, 'release-27', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-27' AND title = 'First lines and last lines');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-27' AND title = 'First lines and last lines' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Daily picks', 'Today''s picks appeared under the test on the home page: a book, a passage, a fact and a speech, the same for everyone, changing at midnight UTC.', 'live', '["library"]', NULL, NULL, 'release-27', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-27' AND title = 'Daily picks');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-27' AND title = 'Daily picks' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Two sentences put right', 'A line in Stats, under Personal bests, had two links run together, and a line in Settings said "unlocks" for "unlock". Both read as they should.', 'live', '["stats","settings"]', NULL, NULL, 'two-sentences', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'two-sentences' AND title = 'Two sentences put right');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'two-sentences' AND title = 'Two sentences put right' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Larger things to press', 'Every button answers a press over at least 44 px, on a computer as on a phone. On Lessons, Drills and Challenges, a press anywhere on a row starts it. Switches are one size everywhere. Off is an outline and on is filled, so the two differ by more than a color.', 'live', '["accessibility"]', NULL, NULL, 'larger-targets', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'larger-targets' AND title = 'Larger things to press');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'larger-targets' AND title = 'Larger things to press' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'No text under 12 px', 'No text is set under 12 px.', 'live', '["accessibility"]', NULL, NULL, 'larger-targets', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'larger-targets' AND title = 'No text under 12 px');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'larger-targets' AND title = 'No text under 12 px' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A quieter site', 'On a phone, the bottom bar gained a tab for each section, and the menu moved to the top right of the header. A Sound switch turns every sound off and back on, and keeps the sounds you chose. Settings became a short list of groups. A changed setting has a dot before its name, and Show only changed lists them, each with Reset. Seven settings got plainer names, such as Backspace for Confidence mode, and Search still finds them by the old ones. The bar above the test became one line: the modes, the lengths and one Options button. The results card leads with your speed, accuracy and time, then the chart, three buttons and More. Stats opens on a short summary, with the rest one level down in reports.', 'live', '["typing-test","settings","stats","look-and-sound"]', NULL, NULL, 'quieter-site', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'quieter-site' AND title = 'A quieter site');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'quieter-site' AND title = 'A quieter site' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Every page brought to the same quiet', 'A book, a story or a speech opens on its text, with the cover beside the title. Press the cover for its details. The reader became quieter: Type this and More at the top, with the chapters, Highlights and notes, and Zen in More. Every list began with one line: search, Filters and Random. A row opens its text ready to type. Today''s picks got a page of their own, at the top of the Library, and the home page became just the typing test. The games open on their modes and Start, each mode with your personal best in it. A replay shows only the words you reached.', 'live', '["library","typing-test","games","sharing"]', NULL, NULL, 'quiet-sweep', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'quiet-sweep' AND title = 'Every page brought to the same quiet');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'quiet-sweep' AND title = 'Every page brought to the same quiet' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Favorites and ratings for poems, idioms and parables', 'You can favorite and rate a poem, an idiom or a parable.', 'live', '["library","typing-test","games","sharing"]', NULL, NULL, 'quiet-sweep', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'quiet-sweep' AND title = 'Favorites and ratings for poems, idioms and parables');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'quiet-sweep' AND title = 'Favorites and ratings for poems, idioms and parables' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Right to left', 'Arabic, Hebrew, Persian and Urdu, with their word lists and keyboard layouts. Their tests run right to left: the words start at the right and the cursor moves left. With Punctuation and Numbers on, these languages get their own marks, and Persian its own digits. A replay plays right-to-left text in its own direction. On a phone, the letters on the on-screen keyboard are larger.', 'live', '["languages"]', NULL, NULL, 'release-29', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-29' AND title = 'Right to left');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-29' AND title = 'Right to left' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Training''s keyboard map stays still', 'On Training, the keyboard map no longer jumps down while your letters load.', 'live', '["lessons","library","sharing"]', NULL, NULL, 'small-fixes-november-14', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-14' AND title = 'Training''s keyboard map stays still');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-14' AND title = 'Training''s keyboard map stays still' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'A book''s way back clear of Pause', 'On a narrow phone, a book''s way back no longer sits under Pause during a run.', 'live', '["lessons","library","sharing"]', NULL, NULL, 'small-fixes-november-14', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-14' AND title = 'A book''s way back clear of Pause');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-14' AND title = 'A book''s way back clear of Pause' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Focus comes back to More after Share', 'After Share in the results card''s More, closing the sheet brings the keyboard back to More.', 'live', '["lessons","library","sharing"]', NULL, NULL, 'small-fixes-november-14', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-14' AND title = 'Focus comes back to More after Share');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-14' AND title = 'Focus comes back to More after Share' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Typing times on the lists of poems and parables', 'The lists of poems and parables show how long each one takes to type, as the lists of books, stories and speeches do.', 'live', '["lessons","library","sharing"]', NULL, NULL, 'small-fixes-november-14', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-14' AND title = 'Typing times on the lists of poems and parables');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-14' AND title = 'Typing times on the lists of poems and parables' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Errors, in Stats', 'Errors ranks the kinds of mistake you make, such as a key beside the right one or two letters swapped, and compares the first half of a run with the second.', 'live', '["stats"]', NULL, NULL, 'release-30', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-30' AND title = 'Errors, in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-30' AND title = 'Errors, in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Habits, in Stats', 'Habits shows your speed by hour and by day, and how it changes through a sitting.', 'live', '["stats"]', NULL, NULL, 'release-30', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-30' AND title = 'Habits, in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-30' AND title = 'Habits, in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'By kind of typing, in Stats', 'By kind of typing shows your runs, speed and accuracy by mode, by text, and by language and layout.', 'live', '["stats"]', NULL, NULL, 'release-30', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-30' AND title = 'By kind of typing, in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-30' AND title = 'By kind of typing, in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Library, in Stats', 'Library counts the books, stories and poems you typed to the end, and the time you spent on them.', 'live', '["stats"]', NULL, NULL, 'release-30', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-30' AND title = 'Library, in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-30' AND title = 'Library, in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Training on every keyboard layout', 'Training works on every keyboard layout. If your word list is in a language your layout cannot type, Training uses the layout''s own language, and says so. Letters unlock from the home row outward, and a letter your layout has no key for is left out. Once every letter is unlocked, Training goes on through capitals, punctuation, numbers and symbols, one key at a time. Any stage can be switched off in Settings. The strip of letters under the text wraps, so long alphabets fit on a phone.', 'live', '["lessons","languages"]', NULL, NULL, 'release-32', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-32' AND title = 'Training on every keyboard layout');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-32' AND title = 'Training on every keyboard layout' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Shelves', 'Shelves, in the Library: books, stories, speeches, songs and poems gathered by theme, by length and by period. Each shelf is a list with search, filters and Random.', 'live', '["library"]', NULL, NULL, 'release-34', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-34' AND title = 'Shelves');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-34' AND title = 'Shelves' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Endurance analysis', 'After a long run, the results card shows how much your speed fell from the start to the end, or rose, with a bar for each minute and the five keys that slowed most. Stats has an Endurance report: your best speed held for 1, 5, 10, 20, 30 and 60 minutes, and your long runs.', 'live', '["stats","typing-test"]', NULL, NULL, 'release-33', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-33' AND title = 'Endurance analysis');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-33' AND title = 'Endurance analysis' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Drills on right-to-left layouts', 'A drill of places, such as Home row, on the Arabic, Hebrew, Persian or Urdu layout makes its words in that layout''s language. Before, it took English words those keyboards cannot type.', 'live', '["lessons","languages"]', NULL, NULL, 'fix-rtl-drills', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-rtl-drills' AND title = 'Drills on right-to-left layouts');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-rtl-drills' AND title = 'Drills on right-to-left layouts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Break reminders', 'Break reminder, in Settings under While you type: off, every 10 minutes of typing, or every 25. It starts off. A reminder waits for the end of your run and shows as one row on the results card. Take a break shows five stretches, each in words beside a drawing.', 'live', '["settings","typing-test","lessons","stats"]', NULL, NULL, 'release-40', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-40' AND title = 'Break reminders');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-40' AND title = 'Break reminders' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Endurance training', 'The Endurance page has a Training group: a stamina plan of seven steps, from 5 minutes to 60, and 20-minute interval and tempo runs.', 'live', '["settings","typing-test","lessons","stats"]', NULL, NULL, 'release-40', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-40' AND title = 'Endurance training');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-40' AND title = 'Endurance training' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A Training report in Stats', 'Stats has a Training report: how many letters are unlocked, your focus letter, and each day''s confidence. Training says about how many lessons it is to the next letter.', 'live', '["settings","typing-test","lessons","stats"]', NULL, NULL, 'release-40', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-40' AND title = 'A Training report in Stats');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-40' AND title = 'A Training report in Stats' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Pictures', 'You can choose a picture: the site''s gorilla with one of ten faces and nine bandanas, or one of the background pictures or book covers. The gorilla''s ink and paper follow your theme; only the bandana keeps its color.', 'live', '["profiles","look-and-sound"]', NULL, NULL, 'release-38', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-38' AND title = 'Pictures');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-38' AND title = 'Pictures' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The mascot', 'The gorilla turns up where a page would otherwise be empty, such as a page not found, and on your first new personal best. It never shows while you type.', 'live', '["profiles","look-and-sound"]', NULL, NULL, 'release-38', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-38' AND title = 'The mascot');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-38' AND title = 'The mascot' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Plays', 'Plays to type, from *Hamlet* and *Macbeth* to Wilde, Chekhov and Synge, each a scene or a whole short play. A Collections page lists them, and each play has its own page. A speech is typed with the speaker''s name first, and stage directions in square brackets. The contact form takes a play or a scene as something to type.', 'live', '["library"]', NULL, NULL, 'release-41', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41' AND title = 'Plays');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41' AND title = 'Plays' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Your collections on a phone', 'A collection on Your collections fits a phone''s screen. A long quote ends in an ellipsis instead of running off the side.', 'live', '["library"]', NULL, NULL, 'fix-collections-phone', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-collections-phone' AND title = 'Your collections on a phone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-collections-phone' AND title = 'Your collections on a phone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'A race compares every word', 'After Type this test on a shared run, the list of where each of you was faster counts every word you both finished. It used to stop at your first mistake left uncorrected.', 'live', '["sharing"]', NULL, NULL, 'fix-race-compares', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-race-compares' AND title = 'A race compares every word');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-race-compares' AND title = 'A race compares every word' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Help in place', 'Every information button opens a sheet on the page you are on: the opening paragraph of that part of the guide, More in the guide, and Close. More in the guide opens the guide at that part, and Back brings you to the page again. With scripts off, the button still goes to the guide. Each part of the guide that an information button opens starts with a short paragraph that sums it up.', 'live', '["help"]', NULL, NULL, 'release-41a', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41a' AND title = 'Help in place');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41a' AND title = 'Help in place' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your picture on the You button', 'The You button shows your picture, in the tab bar on a phone and in the header on a computer. It is drawn with the page, so it never flashes.', 'live', '["profiles","sharing"]', NULL, NULL, 'release-41b', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41b' AND title = 'Your picture on the You button');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41b' AND title = 'Your picture on the You button' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your picture, level and streak on You', 'The top of the You page shows your picture, your level and your streak, once you have them. The picture there opens the picture page.', 'live', '["profiles","sharing"]', NULL, NULL, 'release-41b', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41b' AND title = 'Your picture, level and streak on You');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41b' AND title = 'Your picture, level and streak on You' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your picture on a run you share', 'A run you share carries your picture, if you chose one. A shared run that stopped part way shows and compares only what was typed.', 'live', '["profiles","sharing"]', NULL, NULL, 'release-41b', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41b' AND title = 'Your picture on a run you share');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41b' AND title = 'Your picture on a run you share' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Covers on the shelves', 'A shelf shows each book''s and story''s cover beside its title, as the Library does.', 'live', '["library","lessons","look-and-sound","typing-test"]', NULL, NULL, 'release-41d', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41d' AND title = 'Covers on the shelves');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41d' AND title = 'Covers on the shelves' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Start lessons, then Next lesson', 'Learn''s lesson button reads Start lessons until you pass a lesson, then Next lesson, and Training has a row of its own.', 'live', '["library","lessons","look-and-sound","typing-test"]', NULL, NULL, 'release-41d', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41d' AND title = 'Start lessons, then Next lesson');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41d' AND title = 'Start lessons, then Next lesson' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Dropdowns in the theme''s colors', 'Every dropdown shows its whole value, is at least 44 px tall, and opens in the theme''s colors instead of white on a dark theme.', 'live', '["library","lessons","look-and-sound","typing-test"]', NULL, NULL, 'release-41d', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41d' AND title = 'Dropdowns in the theme''s colors');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41d' AND title = 'Dropdowns in the theme''s colors' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The tagline under the site''s name', 'On a tablet or a computer, "Power to the typists" sits in small text under the site''s name.', 'live', '["library","lessons","look-and-sound","typing-test"]', NULL, NULL, 'release-41d', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41d' AND title = 'The tagline under the site''s name');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41d' AND title = 'The tagline under the site''s name' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The words stay in view while you type', 'A typing page keeps the words in view. Its footer waits for the end of the run.', 'live', '["library","lessons","look-and-sound","typing-test"]', NULL, NULL, 'release-41d', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41d' AND title = 'The words stay in view while you type');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41d' AND title = 'The words stay in view while you type' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Fewer words about privacy', 'Screens say less about privacy. Where you must act or could lose something, one short sentence says so; everything else is on the privacy page. The privacy page starts with the short list, and each part opens under its heading. A shared run''s page no longer explains what its link carries.', 'live', '["help"]', NULL, NULL, 'release-41a-part-2', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41a-part-2' AND title = 'Fewer words about privacy');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41a-part-2' AND title = 'Fewer words about privacy' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'What''s new', 'This page, What''s new: every change you would notice, newest first, with filters by label and by New, Better and Fixed. A link to What''s new at the foot of every page and in the guide.', 'live', '["help"]', NULL, NULL, 'release-42', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-42' AND title = 'What''s new');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-42' AND title = 'What''s new' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A feed of What''s new', 'An RSS feed of these entries, so you can follow along without an account.', 'live', '["help"]', NULL, NULL, 'release-42', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-42' AND title = 'A feed of What''s new');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-42' AND title = 'A feed of What''s new' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Pinned', 'Pin, in a test''s More menu, keeps what you are typing: a test as you set it up, a lesson, a drill, a challenge, a ranked run, dictation, endurance, or a book at its page. Your pins sit in one row at the top of a test''s Options, and of its sheet on a phone, with the last five things you started after them. You, then Pinned, lists your pins, up to 12, with Move up, Move down and Unpin, and Show recent and Clear recent. A game''s start screen pins the game with its mode, and a list''s Filters pin the list as you filtered it. The presets you saved in Settings are pins now. One opens its test and puts back the settings it saved. A text of yours kept for the lessons says Saved as lesson.', 'live', '["typing-test","profiles","settings","games"]', NULL, NULL, 'release-43', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-43' AND title = 'Pinned');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-43' AND title = 'Pinned' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Collections of every kind', 'A collection holds poems, idioms and parables as well as quotes. Your quote collections stay just as they were. Add to collection sits wherever Add to favorites is: on a quote''s results card, and in the More of a poem, an idiom, a parable and the reader. Type in order types a collection one text after another, and each results card offers the next.', 'live', '["library","sharing"]', NULL, NULL, 'release-44', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-44' AND title = 'Collections of every kind');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-44' AND title = 'Collections of every kind' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Sharing a collection', 'Share gives a link to a collection under a name the site chose, never yours. Whoever opens it can type it in order, or Save a copy that is theirs to change.', 'live', '["library","sharing"]', NULL, NULL, 'release-44', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-44' AND title = 'Sharing a collection');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-44' AND title = 'Sharing a collection' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Shared test links', 'Share this test, under Share on a results card, sends a link to a timed, word or quote test as you set it up, with nothing about you or the run. A test link opens that test with one line above the text and Pin beside it. Your own settings stay as they are. A test of your own text or word list cannot be shared this way, and the page says so.', 'live', '["typing-test","sharing"]', NULL, NULL, 'release-45', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-45' AND title = 'Shared test links');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-45' AND title = 'Shared test links' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Messages kept on the site', 'A message you send from the contact page is kept on the site, under You, then Messages, with my reply beside it. You can answer in the same thread. After Send, the page gives your message''s reference, such as M-4821, and Open the message. A message this browser keeps has a private link, which opens it on any device. The contact form no longer asks for a name or an email address.', 'live', '["help","profiles"]', NULL, NULL, 'release-46', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-46' AND title = 'Messages kept on the site');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-46' AND title = 'Messages kept on the site' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Reviews and thanks, as soon as they are published', 'A review or a note of thanks shows on its page as soon as I publish it.', 'live', '["help","profiles"]', NULL, NULL, 'release-46', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-46' AND title = 'Reviews and thanks, as soon as they are published');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-46' AND title = 'Reviews and thanks, as soon as they are published' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ideas and problems', 'Ideas and problems, under You, lists the ideas, problems and requests for things to type that I have published, each with its status, its labels and my response. Search the list, or filter it by board, label and status. Each post has its own page with my updates, and a Live post links to its entry here. On the contact page, an idea, a problem or a suggestion can allow me to publish it as you wrote it. A post never shows who sent it. A problem about security or privacy has a box of its own, and it is never published. A message I publish says so in its thread, under You, then Messages, with its status.', 'live', '["help","profiles"]', NULL, NULL, 'release-47', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-47' AND title = 'Ideas and problems');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-47' AND title = 'Ideas and problems' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'How many asked for the same thing', 'A post shows how many people asked for the same thing through the contact page, once 10 have. When I merge two posts about the same thing, the old post''s address leads to the one that remains.', 'live', '["help","profiles"]', NULL, NULL, 'release-48', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-48' AND title = 'How many asked for the same thing');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-48' AND title = 'How many asked for the same thing' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A public roadmap', 'The roadmap shows the posts on Ideas and problems that I plan to build, those I am building, and those that went live in the last 60 days. Each opens its post, and one that went live links to its entry here. What''s new, the board and the guide link to the roadmap. When the latest cannot be loaded, the roadmap shows its last copy and says when it was made.', 'live', '["help"]', NULL, NULL, 'release-49', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-49' AND title = 'A public roadmap');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-49' AND title = 'A public roadmap' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Similar posts while you write', 'While you write on the contact page about a problem, an idea, a test, something to type or a game, up to five posts on Ideas and problems that may already ask for it show under your words. Your browser finds those posts, so nothing you write leaves it before you press Send. Opening one of those posts keeps what you wrote, for when you come back.', 'live', '["help"]', NULL, NULL, 'release-50', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-50' AND title = 'Similar posts while you write');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-50' AND title = 'Similar posts while you write' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'When a planned post is expected', 'A post I plan can say when I expect it, such as "Expected this month." It shows on the post and on the roadmap, and goes once that month has passed.', 'live', '["help"]', NULL, NULL, 'release-50', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-50' AND title = 'When a planned post is expected');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-50' AND title = 'When a planned post is expected' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The daily text for everyone', 'The daily text, the same 50 words for everyone today, is on the Today page, for anyone to type. It sets no personal best, since the same words come back all day.', 'live', '["typing-test","compete"]', NULL, NULL, 'release-59', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-59' AND title = 'The daily text for everyone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-59' AND title = 'The daily text for everyone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The whole menu, laid out again', 'Every section''s menu is in named groups of at most five rows, and every page has a row. On a computer, a section''s groups sit side by side, all in view. On a phone, each tab opens its section with every row in its groups. Letter practice and Adaptive practice moved to Learn, in a Training group beside Training. Practice keeps Type a test and Other ways to type. Your picture is a row under You, in Yours, with Pinned and Your collections. The footer is one line of five links: Guide, What''s new, Contact, Privacy and Site map. Terms and License are on the site map and at the foot of the privacy page.', 'live', '["help"]', NULL, NULL, 'release-76', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-76' AND title = 'The whole menu, laid out again');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-76' AND title = 'The whole menu, laid out again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search keeps up with your typing', 'Search keeps up with your typing, and the search page lists the first 50 results of each kind, with Show all for the rest.', 'live', '["help","compete"]', NULL, NULL, 'small-fixes-november-16', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-16' AND title = 'Search keeps up with your typing');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-16' AND title = 'Search keeps up with your typing' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Settings opens faster', 'Settings is about half the size it was, so it opens sooner, most of all on a phone. Search shows what you typed at every key, as quickly as before.', 'live', '["settings","help"]', NULL, NULL, 'settings-faster', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'settings-faster' AND title = 'Settings opens faster');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'settings-faster' AND title = 'Settings opens faster' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Dialogue mode', 'Dialogue, beside Quote in the mode bar and in the Practice menu, gives you a passage of spoken lines from a novel or a short story in the library: an exchange between two people, or a speech with its "said" that tells you who is talking. Choose short, medium, long or any. Each speaker''s turn is a line of its own, typed with the book''s own punctuation, curly quotes and dashes, and the plain keys type them. After the run, Details on the results card names the book or story, its author and its chapter, with a link that opens the reader at the passage. Next passage brings another. A dialogue test keeps a personal best for each length, as a quote does.', 'live', '["typing-test","library"]', NULL, NULL, 'release-82', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-82' AND title = 'Dialogue mode');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-82' AND title = 'Dialogue mode' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A quieter test header', 'On a phone the header names your test in full, such as "Time · 15 s" or "Dialogue · medium", beside the sound button and the menu. On the narrowest phones, if the whole name does not fit, it shows the length alone, such as "120 s", and never cuts a word short. Restart waits until you start typing. Then the test''s name fades, and Restart, Pause and End test take its place until the run ends. On a computer the header and the mode bar fade as you start typing, and nothing on the page moves. One quiet line stays above the text: the time or the words left, Restart, Pause, End test and sound. Move the mouse, tab to the header, or end the run, and everything comes back. The ⋯ menu beside the test is gone. Auto-advance, Tape and Pin are in Options with the rules and the modifiers, and on a phone in the sheet the test''s name opens. A lesson, a drill or a book has Options too. A sound button sits beside Restart. It turns every sound on or off, or plays and pauses your background sound while one is chosen.', 'live', '["typing-test"]', NULL, NULL, 'release-80', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-80' AND title = 'A quieter test header');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-80' AND title = 'A quieter test header' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Search never holds up a key', 'Search no longer holds up the second letter you type while it gets ready. Search and its commands keep up with every key, however much you have typed on this device.', 'live', '["help","library"]', NULL, NULL, 'small-fixes-november-17', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-17' AND title = 'Search never holds up a key');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-17' AND title = 'Search never holds up a key' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'An empty list says one thing', 'An empty list says one thing, not also that nothing matches its filters.', 'live', '["help","library"]', NULL, NULL, 'small-fixes-november-17', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-17' AND title = 'An empty list says one thing');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-17' AND title = 'An empty list says one thing' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Plays in the Library menu', 'Plays have their own row in Library, under Short texts.', 'live', '["help","library"]', NULL, NULL, 'small-fixes-november-17', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-17' AND title = 'Plays in the Library menu');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-17' AND title = 'Plays in the Library menu' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Dictionary mode', 'Dictionary, after Dialogue in the mode bar and in the Practice menu, gives you one entry of Webster''s dictionary of 1913: the word, its part of speech and its first definition, such as "lucid (adj.): Shining; bright; resplendent." Choose short, medium, long or any, or Today for today''s word, the same for everyone that day. Next word brings another. A word you type under 95% accuracy comes back the next day, then after 3 days and 7 days while you type it well. The schedule is kept in this browser. A dictionary test keeps a personal best for each length, as a quote does.', 'live', '["typing-test","library"]', NULL, NULL, 'release-90', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-90' AND title = 'Dictionary mode');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-90' AND title = 'Dictionary mode' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Word lists from Webster''s dictionary', 'Three kinds of English word list from the same dictionary: Uncommon words, Long words of 10 letters or more, and a list for each of nine fields, from Zoology words to Architecture words. English, every word: the words of the site''s English lists and of the same dictionary together, with their plurals and other forms that books print, mostly rare and in alphabetical order rather than by how common they are.', 'live', '["typing-test","library"]', NULL, NULL, 'release-90', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-90' AND title = 'Word lists from Webster''s dictionary');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-90' AND title = 'Word lists from Webster''s dictionary' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Cleaner English 20k and 50k', 'English 20k and 50k no longer hold Roman numerals and abbreviations such as "xii", "govt" and "misc". English 20k and 50k leave out some more slurs and crude words.', 'live', '["typing-test","library"]', NULL, NULL, 'release-90', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-90' AND title = 'Cleaner English 20k and 50k');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-90' AND title = 'Cleaner English 20k and 50k' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'The header during a test on a phone', 'On some phones, a narrow gray strip of the test''s label stayed in the header after the label faded at the first key. The label now fades whole.', 'live', '["typing-test"]', NULL, NULL, 'fix-mode-strip', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-mode-strip' AND title = 'The header during a test on a phone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-mode-strip' AND title = 'The header during a test on a phone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Share sends the link with the picture', 'Share on a phone sends the picture and the link together. Before, many apps kept the picture and dropped the link. The words that go with a shared run name its test, such as "10 words · English 1k", not just "test".', 'live', '["sharing"]', NULL, NULL, 'release-100', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-100' AND title = 'Share sends the link with the picture');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-100' AND title = 'Share sends the link with the picture' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Link previews in the share card''s look', 'A shared run''s link preview looks like the new share card: your speed, large, and an invitation to open the run. It no longer shows a band of accuracy.', 'live', '["sharing"]', NULL, NULL, 'release-101', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-101' AND title = 'Link previews in the share card''s look');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-101' AND title = 'Link previews in the share card''s look' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Axes on the share card''s chart', 'The share card''s chart has a speed axis in your unit and a seconds axis, both labeled, with raw speed as a dashed line and a key.', 'live', '["sharing"]', NULL, NULL, 'release-102', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-102' AND title = 'Axes on the share card''s chart');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-102' AND title = 'Axes on the share card''s chart' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'The cursor stays above the phone''s keyboard', 'On a phone, typing a long text keeps the line you are typing above the keyboard. Before, it could slip behind the keyboard and its bar.', 'live', '["typing-test"]', NULL, NULL, 'release-103', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-103' AND title = 'The cursor stays above the phone''s keyboard');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-103' AND title = 'The cursor stays above the phone''s keyboard' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Clearer reset countdowns', 'The leaderboards page shows the Daily''s and the weekly boards'' resets as two clocks, such as "8:07:09", with the time of each reset in your own time under it. Your boards and each board''s page count down as a clock too.', 'live', '["compete"]', NULL, NULL, 'release-104', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-104' AND title = 'Clearer reset countdowns');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-104' AND title = 'Clearer reset countdowns' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Dictation reads the first word', 'Dictation says the first word of each part. Before, some browsers cut it off.', 'live', '["typing-test","accessibility"]', NULL, NULL, 'fix-dictation-first-word', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-dictation-first-word' AND title = 'Dictation reads the first word');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-dictation-first-word' AND title = 'Dictation reads the first word' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Spoken words start cleanly', 'A word or sentence read aloud no longer loses its first sound when nothing else was being said.', 'live', '["accessibility"]', NULL, NULL, 'release-105', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-105' AND title = 'Spoken words start cleanly');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-105' AND title = 'Spoken words start cleanly' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More fairy tales', 'Forty-four more tales by the Brothers Grimm, in Margaret Hunt''s translation, among them "Little Red Cap," "Briar Rose," "The Elves," "The Golden Goose," and "Mother Holle." Twenty-four more tales by Hans Christian Andersen, among them "The Fir Tree," "Thumbelina," "The Wild Swans," "The Red Shoes," and "The Snow Man." Six stories whose edition set the opening words in capitals now begin in ordinary type, like the rest.', 'live', '["library"]', NULL, NULL, 'release-107', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-107' AND title = 'More fairy tales');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-107' AND title = 'More fairy tales' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'All of Shakespeare''s sonnets', 'Shakespeare''s sonnets, all 154 of them, each on its own page in Poetry.', 'live', '["library"]', NULL, NULL, 'release-107', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-107' AND title = 'All of Shakespeare''s sonnets');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-107' AND title = 'All of Shakespeare''s sonnets' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A line for news', 'A short line at the top of the page now and then says what is new or worth a look. Close it, and it stays closed on that device.', 'live', '["help"]', NULL, NULL, 'release-108', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-108' AND title = 'A line for news');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-108' AND title = 'A line for news' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Star Shooter', 'Star Shooter, a game on the games page. Words drift in from every side as asteroids. Type one and your ship turns to it and fires, and its last letter shoots it down. A long word comes as a big asteroid, which splits in two when you hit it, each piece carrying part of the word. Three modes. Classic gives you three lives, Sprint 60 seconds, and Survival brings two power-ups: a shield that takes a hit for you, and slow, which halves the asteroids'' speed. Fireworks mark a new personal best, unless your device asks for reduced motion. Clear skies, an achievement for 40 asteroids in one round.', 'live', '["games"]', NULL, NULL, 'release-110', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-110' AND title = 'Star Shooter');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-110' AND title = 'Star Shooter' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More background music', 'More quiet music for the background sound: Into the Mist, Down Time, Still Life, Yet Again, Reminders, Infinite Echoes and Ease into Night. The license page credits each one.', 'live', '["look-and-sound","typing-test"]', NULL, NULL, 'release-111', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-111' AND title = 'More background music');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-111' AND title = 'More background music' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'New modifiers', 'Letters in reverse, Shuffled letters and Missing letters change how each word looks, and you type it as it is spelled. Every other word hidden and Blurred words ahead keep the words to come out of sight until you reach them. Breathing text and Wavy letters move the text, under the warning in Motion, and stand still when your device asks for less motion.', 'live', '["look-and-sound","typing-test"]', NULL, NULL, 'release-111', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-111' AND title = 'New modifiers');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-111' AND title = 'New modifiers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Truer answers in the guide', 'Three answers in the guide''s questions now say what is true of the site today.', 'live', '["help","typing-test"]', NULL, NULL, 'small-fixes-november-21', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-21' AND title = 'Truer answers in the guide');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-21' AND title = 'Truer answers in the guide' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Endurance and Dictation open sooner', 'Endurance, the long run and Dictation load a smaller stylesheet, so they open sooner.', 'live', '["help","typing-test"]', NULL, NULL, 'small-fixes-november-21', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-21' AND title = 'Endurance and Dictation open sooner');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-21' AND title = 'Endurance and Dictation open sooner' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search engines find every list', 'Every page of the shelves, the drills in each language and the long lists can be found by search engines.', 'live', '["help","typing-test"]', NULL, NULL, 'small-fixes-november-21', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-21' AND title = 'Search engines find every list');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-21' AND title = 'Search engines find every list' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More modes', 'More modes holds short runs with a twist, each with a best of its own. Search for it, or find it on the site map and in the guide.', 'live', '["typing-test","library"]', NULL, NULL, 'release-114', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-114' AND title = 'More modes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-114' AND title = 'More modes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Proverbs', 'Proverbs: type one of the old English proverbs Thomas Preston gathered in 1880, then see the word he files it under.', 'live', '["typing-test","library"]', NULL, NULL, 'release-114', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-114' AND title = 'Proverbs');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-114' AND title = 'Proverbs' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Riddles', 'Riddles, on More modes: read an old riddle and type its answer, which stays hidden until you type it. Then see the riddle in full, with its answer as the book prints it.', 'live', '["typing-test","library"]', NULL, NULL, 'release-115', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-115' AND title = 'Riddles');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-115' AND title = 'Riddles' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Numbers and dates in words', 'Numbers and dates, on More modes: see five numbers, years or dates in figures, and type each in words, as American English says them. The guide sets out the rule, from "nineteen oh five" to "March third, nineteen twelve".', 'live', '["typing-test"]', NULL, NULL, 'release-116', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-116' AND title = 'Numbers and dates in words');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-116' AND title = 'Numbers and dates in words' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Morse code', 'Morse code, on More modes: read five common words or eight letters in Morse code, hear them as tones, or both, and type their letters. Choose the speed of the tones, from 5 to 20 words a minute.', 'live', '["typing-test","accessibility"]', NULL, NULL, 'release-117', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-117' AND title = 'Morse code');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-117' AND title = 'Morse code' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Fill in the blank', 'Fill in the blank, on More modes: a sentence from the quotes with one word missing. Type the whole sentence, the missing word with it.', 'live', '["typing-test","library"]', NULL, NULL, 'release-118', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-118' AND title = 'Fill in the blank');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-118' AND title = 'Fill in the blank' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

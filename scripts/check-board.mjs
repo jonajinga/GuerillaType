@@ -25,6 +25,8 @@
         account service keeps. The privacy page says what a post holds:
         never the sender.
      E. 47's entry on What's new.
+     F. The seed of past releases (scripts/board-past-releases.mjs) is
+        current: every entry has its Live posts, one feature each.
 
    In a browser (BASE_URL), in whichever mode the site was BUILT (read
    from the gt-api tag, as check-messages does):
@@ -164,6 +166,19 @@ console.log("\n## E. What's new");
 {
   const entry = read("changelog/index.html") || "";
   chk(existsSync(join(ROOT, "src", "changelog", "release-47.md")) && /id="?release-47"?/.test(entry), "47's entry is on What's new");
+}
+
+/* ================================================================ F */
+/* The releases already live, as Live posts (TODO.md, "Past releases on
+   the board"): the posts live in the account service, so the owner
+   applies workers/api/seeds/board-past-releases.sql (and the accounts
+   one at the launch) by hand; the seed must be written from today's
+   entries, one feature to a post, each linked to its entry. */
+console.log("\n## F. The seed of past releases");
+{
+  const r = spawnSync(process.execPath, [join(ROOT, "scripts", "board-past-releases.mjs"), "--check"], { encoding: "utf8" });
+  const line = (r.stdout || r.stderr || "").trim();
+  chk(r.status === 0, "the seed of past releases is written from today's entries, one feature to a post", line.replace(/^\s*(PASS|FAIL)\s+/, ""));
 }
 
 if (!BASE) {

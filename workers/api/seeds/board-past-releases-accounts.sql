@@ -1,0 +1,507 @@
+-- The features of accounts alone, as Live posts (scripts/board-past-releases.mjs; do not edit by hand).
+-- Apply on the day accounts launch (TODO.md, section 5), after board-past-releases.sql:
+--   npx wrangler d1 execute guerillatype --remote --file=seeds/board-past-releases-accounts.sql
+
+-- Posts already on the board, moved to Live.
+UPDATE board_posts SET status = 'live', changelog = 'release-95', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 3 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 3 AND changelog = 'release-95' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 3 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-95', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 7 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 7 AND changelog = 'release-95' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 7 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-96', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 13 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 13 AND changelog = 'release-96' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 13 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-96', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 14 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 14 AND changelog = 'release-96' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 14 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-96', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 15 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 15 AND changelog = 'release-96' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 15 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-96', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 16 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 16 AND changelog = 'release-96' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 16 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-97', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 17 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 17 AND changelog = 'release-97' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 17 AND u.status = 'live');
+UPDATE board_posts SET status = 'live', changelog = 'release-98', updated_at = '2026-11-21T12:00:00.000Z' WHERE id = 12 AND status <> 'live';
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
+
+-- 78 new posts, one feature each, oldest first.
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-4' AND title = 'Compete in the menu' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Sign in from the header', 'A sign-in button sat at the top right of the header, on a phone too, and showed when you were signed in.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Sign in from the header');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-4' AND title = 'Sign in from the header' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Share your profile', 'With a public profile, Share your profile, on the Account card, shares its address.', 'live', '["settings","sharing"]', NULL, NULL, 'release-5', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-5' AND title = 'Share your profile');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-5' AND title = 'Share your profile' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Site totals', 'A public page, Site totals, under Compete: runs, characters and time typed by everyone, for today, the last seven days, this year and all time. Each run sends a short anonymous record when it ends, with no name, no account and nothing typed. With Count my visits off, Do Not Track or Global Privacy Control, nothing is sent, and no figure from fewer than ten runs is shown.', 'live', '["compete","stats"]', NULL, NULL, 'release-19', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-19' AND title = 'Site totals');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-19' AND title = 'Site totals' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A daily board for each language', 'A daily board for each language with a list of its 1,000 most common words, each with its own daily text, beside English. Every daily board resets at midnight UTC, and the board says when in your own time. The board page opens with where you stand, then your best and the distance to the next place.', 'live', '["compete","languages"]', NULL, NULL, 'release-22', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-22' AND title = 'A daily board for each language');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-22' AND title = 'A daily board for each language' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A board for the text of the year', 'A board for the text of the year, starting empty on January 1.', 'live', '["compete","languages"]', NULL, NULL, 'release-22', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-22' AND title = 'A board for the text of the year');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-22' AND title = 'A board for the text of the year' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Public profiles you shape', 'A public profile gained Show on my page: switch each part on or off. The library, achievements and favorites start off. The library part shows each book you typed in, with its cover and how far you typed it. Achievements show as badges in your theme''s colors, with up to three pinned first, and favorites hold a book, a layout, a language and up to three modifiers. A part you leave off is not sent at all.', 'live', '["profiles"]', NULL, NULL, 'release-23', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-23' AND title = 'Public profiles you shape');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-23' AND title = 'Public profiles you shape' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Passkeys', 'Signed in, Add a passkey makes one on your device. Sign in with a passkey then signs you in with your fingerprint, face or screen lock. Every account keeps its email address, so the emailed link is the way back if a device is lost. An account holds up to 10 passkeys.', 'live', '["profiles"]', NULL, NULL, 'release-28', 0, NULL, NULL, '2026-11-13T12:00:00.000Z', '2026-11-13T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-28' AND title = 'Passkeys');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-13T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-28' AND title = 'Passkeys' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Pages of their own for your account', 'Your account has pages of its own under You: Account, Friends and Your public page.', 'live', '["typing-test","settings","stats","look-and-sound"]', NULL, NULL, 'quieter-site', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'quieter-site' AND title = 'Pages of their own for your account');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'quieter-site' AND title = 'Pages of their own for your account' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Leaderboards for the week, the month and the season', 'Each board is kept for this week, this month, this season and all time, and arrows go back to the ones that have closed. The test, the window, the language, the layout and who is shown are chosen in one Filters sheet.', 'live', '["compete","languages"]', NULL, NULL, 'release-31', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-31' AND title = 'Leaderboards for the week, the month and the season');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-31' AND title = 'Leaderboards for the week, the month and the season' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A board for each language and layout', 'Every ranked test has a board in each language, and each keyboard layout has its own.', 'live', '["compete","languages"]', NULL, NULL, 'release-31', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-31' AND title = 'A board for each language and layout');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-31' AND title = 'A board for each language and layout' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'More ranked runs', 'Many more ranked runs: from 15 seconds to 10 minutes, from 10 words to 500, quotes, and a new Weekly challenge from a book in the library. A ranked run needs 95% accuracy or better, and its speed counts only correct characters.', 'live', '["compete","languages"]', NULL, NULL, 'release-31', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-31' AND title = 'More ranked runs');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-31' AND title = 'More ranked runs' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'How many on the board you were faster than', 'After a run with a ranked run''s setup, the card says how many people on that board you were faster than.', 'live', '["compete","languages"]', NULL, NULL, 'release-31', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-31' AND title = 'How many on the board you were faster than');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-31' AND title = 'How many on the board you were faster than' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Play beside every leaderboard', 'Every leaderboard has a Play button beside its name. It starts a ranked run of that board''s test on your own keyboard layout.', 'live', '["library"]', NULL, NULL, 'release-34', 0, NULL, NULL, '2026-11-14T12:00:00.000Z', '2026-11-14T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-34' AND title = 'Play beside every leaderboard');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-14T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-34' AND title = 'Play beside every leaderboard' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The inbox', 'You has an Inbox, first in its list, for race notices, reactions, runs a friend sent you, and duels. Switches on the Inbox page choose what reaches you, and a notice is deleted after 30 days.', 'live', '["friends"]', NULL, NULL, 'release-35', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-35' AND title = 'The inbox');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-35' AND title = 'The inbox' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Duels', 'Duel a friend: you both type the same 25 words within a day.', 'live', '["friends"]', NULL, NULL, 'release-35', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-35' AND title = 'Duels');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-35' AND title = 'Duels' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Send to a friend', 'Send to a friend, in the results card''s More, sends your run to a friend to type.', 'live', '["friends"]', NULL, NULL, 'release-35', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-35' AND title = 'Send to a friend');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-35' AND title = 'Send to a friend' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Reactions', 'React to a notice with one of a few set phrases, such as Good game.', 'live', '["friends"]', NULL, NULL, 'release-35', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-35' AND title = 'Reactions');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-35' AND title = 'Reactions' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your endurance on your public page', 'Your public page can show your best speed held for 1 to 60 minutes. Show my endurance is off until you choose it.', 'live', '["profiles","compete"]', NULL, NULL, 'release-36', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-36' AND title = 'Your endurance on your public page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-36' AND title = 'Your endurance on your public page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your places on your public page', 'It can also show your best five leaderboard places, and how your best place moved over time. The record of places starts when you turn on Show my leaderboard places, and is deleted at once when you turn it off.', 'live', '["profiles","compete"]', NULL, NULL, 'release-36', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-36' AND title = 'Your places on your public page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-36' AND title = 'Your places on your public page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A board for every quote', 'Every quote has a leaderboard for runs typed with the plain key. See the board is in the quote''s More. Race sits beside Watch on a board entry, so you can type against that run as it was typed.', 'live', '["compete"]', NULL, NULL, 'release-37', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-37' AND title = 'A board for every quote');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-37' AND title = 'A board for every quote' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The rating', 'Rating, under Compete, shows your rating and tier for the season, from your quotes and passages. A season is a calendar quarter. Nobody else sees your rating until you turn on Show my rating.', 'live', '["compete"]', NULL, NULL, 'release-37', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-37' AND title = 'The rating');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-37' AND title = 'The rating' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The friends feed', 'Friends opens on what your friends did in the last 14 days: new personal bests, books finished and achievements earned. Share with friends is off until you turn it on, and you choose what goes.', 'live', '["friends"]', NULL, NULL, 'release-39', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-39' AND title = 'The friends feed');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-39' AND title = 'The friends feed' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Groups', 'Groups, under Compete: a small group of friends, up to eight, who see each other''s time typed this week.', 'live', '["friends"]', NULL, NULL, 'release-39', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-39' AND title = 'Groups');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-39' AND title = 'Groups' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Study partners', 'Study partner: when you both ask, the top of You shows whether your partner typed today.', 'live', '["friends"]', NULL, NULL, 'release-39', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-39' AND title = 'Study partners');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-39' AND title = 'Study partners' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Books together', 'Books together: type a book from the library with a friend and see each other''s chapter.', 'live', '["friends"]', NULL, NULL, 'release-39', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-39' AND title = 'Books together');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-39' AND title = 'Books together' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Send a phrase', 'Send a phrase sends one of the site''s short phrases to a friend''s inbox.', 'live', '["friends"]', NULL, NULL, 'release-39', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-39' AND title = 'Send a phrase');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-39' AND title = 'Send a phrase' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Invitations reach the inbox', 'An invitation to a group, an ask to be study partners, and an ask to type a book together each leave a notice in your inbox, with Open. Before, nothing told you they were there.', 'live', '["friends"]', NULL, NULL, 'fix-inbox-asks', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'fix-inbox-asks' AND title = 'Invitations reach the inbox');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'fix-inbox-asks' AND title = 'Invitations reach the inbox' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your handle on a run you share', 'Signed in, a run you share names you, with your handle. Share without my name, on the share sheet, leaves the name out.', 'live', '["profiles","sharing"]', NULL, NULL, 'release-41b', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41b' AND title = 'Your handle on a run you share');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41b' AND title = 'Your handle on a run you share' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your account keeps more', 'Each profile joins your account when you sign in, with a switch to keep one on this device only. Your word lists and your texts come with your account to every device you sign in on, up to 100,000 characters a text and 1,000,000 in all. A longer text stays on its device, marked so. Highlights and notes on your own texts, and the replay of each personal best, come along too. You can delete a short link from any device you sign in on.', 'live', '["profiles","your-texts"]', NULL, NULL, 'release-41c', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41c' AND title = 'Your account keeps more');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41c' AND title = 'Your account keeps more' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A group race', 'The person who made a group can start a race. The site picks 25 common words, and each member types them once within a day. Each member gets a notice in the inbox, with Type it. The others'' speeds show once you have typed it, and to everyone once the day ends. Compete has a Group race row, shown once you are in a group.', 'live', '["compete","friends"]', NULL, NULL, 'release-41e', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-41e' AND title = 'A group race');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-41e' AND title = 'A group race' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Pins on every device', 'Signed in, your pins go to your other devices. A pin of one of your own texts stays on its device, and so does the list of what you started.', 'live', '["typing-test","profiles","settings","games"]', NULL, NULL, 'release-43', 0, NULL, NULL, '2026-11-15T12:00:00.000Z', '2026-11-15T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-43' AND title = 'Pins on every device');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-15T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-43' AND title = 'Pins on every device' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Replies in the inbox', 'Signed in, your account keeps your messages, and my reply puts a notice in your inbox.', 'live', '["help","profiles"]', NULL, NULL, 'release-46', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-46' AND title = 'Replies in the inbox');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-46' AND title = 'Replies in the inbox' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The typical typist', 'The pace cursor can race the typical typist: the middle speed of everyone who typed the same quote, poem, parable or idiom here. Choose it in Settings, under Pace cursor. It shows once 10 runs or more have typed the text, and never on your own texts. It keeps one speed for the whole test.', 'live', '["typing-test","compete"]', NULL, NULL, 'release-51', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-51' AND title = 'The typical typist');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-51' AND title = 'The typical typist' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'You are not alone', 'After a new personal best, the results card can say how many others set one today, such as "41 others set a personal best today." It shows only when they are 10 or more. A run counts toward it by a single mark that it was a personal best, with nothing about the run. Turning off Count my visits, in Settings, keeps your runs out.', 'live', '["typing-test","compete"]', NULL, NULL, 'release-52', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-52' AND title = 'You are not alone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-52' AND title = 'You are not alone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Words everyone misses', 'Drills can show Words everyone misses: the 20 words people mistyped most here last week, in the language of your word list. A new set comes every Monday. The Today page can show the hardest word of the day. A word counts once 10 runs or more have missed it, and a language needs 20 such words before either shows. Only words of the site''s own word lists count, never a book, a quote or your own texts. Turning off Count my visits, in Settings, keeps your runs out.', 'live', '["lessons","typing-test"]', NULL, NULL, 'release-53', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-53' AND title = 'Words everyone misses');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-53' AND title = 'Words everyone misses' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A daily result to share', 'When you finish the Daily, its card shows a picture of the run: your speed, your accuracy and a block for each word, filled when clean and hollow when missed. The picture has the day on it, and no name and none of the words. Share sends it with a link to the Daily, or copies or saves it.', 'live', '["compete","sharing"]', NULL, NULL, 'release-56', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-56' AND title = 'A daily result to share');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-56' AND title = 'A daily result to share' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Suggest to a friend', 'Suggest to a friend sends a friend one of the site''s books, quotes, poems, shelves, themes or tests. It sits on a book''s details, in the More of a poem, a quote and a test, in a shelf''s Filters, and in Settings, under Look. Suggest something, in a friend''s sheet on People, opens the Library; press a book to send it to them. A suggestion arrives in the inbox with Open, and a theme with Use it. It holds only the site''s own thing, never words of anybody''s. Suggestions from friends is a switch on the Inbox page, off until you turn it on. Each person can send five a day.', 'live', '["friends","library"]', NULL, NULL, 'release-57', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-57' AND title = 'Suggest to a friend');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-57' AND title = 'Suggest to a friend' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Handicap duels', 'Duel opens a new duel with a Handicap switch. With it on, each of you is scored against your own recent average, so a beginner and an expert can duel fairly. The one who beats their average by the larger share wins, and the result says so in one line, with Details for the speeds. A handicap duel waits in your friend''s inbox until they accept it or decline it. Neither of you sees the other''s average until both have typed it.', 'live', '["friends","compete"]', NULL, NULL, 'release-58', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-58' AND title = 'Handicap duels');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-58' AND title = 'Handicap duels' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Votes on posts', 'Vote for the posts on Ideas and problems you want most, with an account at least a day old. Press Vote again to take it back. Only the count shows, from 10 votes, never who voted. Sort the board by Most votes.', 'live', '["help","profiles"]', NULL, NULL, 'release-48', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-48' AND title = 'Votes on posts');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-48' AND title = 'Votes on posts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Following a post', 'Follow a post, and your inbox tells you when its status changes or I add an update. A vote follows the post too, and Posts you follow, in the inbox, turns these notices off.', 'live', '["help","profiles"]', NULL, NULL, 'release-48', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-48' AND title = 'Following a post');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-48' AND title = 'Following a post' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Vote from the contact page', 'Signed in, you can vote for one of those posts right there. A vote follows the post.', 'live', '["help"]', NULL, NULL, 'release-50', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-50' AND title = 'Vote from the contact page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-50' AND title = 'Vote from the contact page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Most improved', 'Most improved, under Compete, ranks the week''s largest gains over each typist''s own speed in the four weeks before, so a beginner can win it. It counts ranked runs the server replayed, and lists the top 20 by handle and gain. You need 5 ranked runs this week and 5 in the four weeks before. Until then the page says how many you still need, and only you see your own gain, best and average.', 'live', '["compete"]', NULL, NULL, 'release-54', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-54' AND title = 'Most improved');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-54' AND title = 'Most improved' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A crowd of ghosts on the daily text', 'A crowd of ghosts: on the daily text, up to four faint cursors race with you. Each is a run already sent to today''s daily board, near your speed, with no name. You need no account to race them. The ranked Daily has them too. Ghosts on the daily text, in Settings under While you type, turns them off.', 'live', '["typing-test","compete"]', NULL, NULL, 'release-59', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-59' AND title = 'A crowd of ghosts on the daily text');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-59' AND title = 'A crowd of ghosts on the daily text' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A rival', 'Rival, under You, pairs you with a typist near your speed once you turn on Find me a rival. It is off until you do, and a new pairing comes once a week, on Monday. You see your rival''s handle, their speed this week, the change since last week and whether they practiced today, and they see the same about you. Your rival has a row on Compete too. Neither of you can send the other anything, and either of you can end the pairing at once.', 'live', '["compete"]', NULL, NULL, 'release-60', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-60' AND title = 'A rival');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-60' AND title = 'A rival' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'People like you', 'People like you, in Stats, shows how typists who started at your speed went on over their first five weeks: the middle speed of their group in each week, with your own line beside it. Started at chooses another starting speed, and anyone can open the page. A group of fewer than 10 people is not shown, so no line can point to one person, and nobody else sees your line. Turning off Count my visits, in Settings, keeps your profile out of these.', 'live', '["stats","compete"]', NULL, NULL, 'release-61', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-61' AND title = 'People like you');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-61' AND title = 'People like you' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'What most people share, on Site totals', 'The site totals page ends with the achievements held by the most people, the books most often read to their end, and the hardest letter pairs, each from 10 people or more.', 'live', '["stats","compete"]', NULL, NULL, 'release-61', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-61' AND title = 'What most people share, on Site totals');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-61' AND title = 'What most people share, on Site totals' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Shared achievements', 'Four achievements you earn with a friend, both at the same moment: First duel and Ten duels finished, from duels you both type, and A chapter side by side and A book side by side, from a book you type together. Achievements, in Stats, has a group for each friend, Together with their handle, with how far along each one is. Nothing is taken away once earned. Whoever finishes a duel sees what you both earned on the result, and the other hears in the inbox.', 'live', '["friends","stats"]', NULL, NULL, 'release-62', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-62' AND title = 'Shared achievements');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-62' AND title = 'Shared achievements' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Weekly leagues', 'Weekly leagues, under Compete. Join, and each Monday I place you on a board of about 30 typists near your speed, in a league named for the rating''s tiers, from Bronze to Diamond. Your best ranked run of the week is your score. When the week ends, the top 5 move up a league and the bottom 5 move down, and a week without a ranked run keeps your league. Others on your board see only your handle and your best speed of the week. Leave weekly leagues takes you out at once.', 'live', '["compete"]', NULL, NULL, 'release-55', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-55' AND title = 'Weekly leagues');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-55' AND title = 'Weekly leagues' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A weekly typing hour', 'Weekly hour. Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time, and signed in, Compete counts down to it. Anyone can type the hour''s text. With an account, you have one ranked run each hour, and the board shows the top ten and your own place once 10 or more have typed it.', 'live', '["compete"]', NULL, NULL, 'release-63', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-63' AND title = 'A weekly typing hour');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-63' AND title = 'A weekly typing hour' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A site-wide book', 'This season''s book, under Library, is one book everyone types together, a chapter at a time. Its page shows how far the whole site has come and the chapter now open. The first is *Alice''s Adventures in Wonderland*. A run of the open chapter adds the characters you typed correctly, and the next chapter opens once the site has typed the open one through. The results card says what your run added. Only totals are counted, never names.', 'live', '["library"]', NULL, NULL, 'release-64', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-64' AND title = 'A site-wide book');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-64' AND title = 'A site-wide book' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Teams by bandana color', 'Teams: join Red, Gold, Green or Blue, or press Choose for me and the site picks one for you. Signed in, Your team on Compete opens it. Each week a team''s score is the characters its members typed correctly in ranked runs, duels and group races, divided by the number who typed, so a bigger team has no edge. Only the scores show. Nobody sees who is on a team, and you can change team once a season.', 'live', '["compete"]', NULL, NULL, 'release-65', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-65' AND title = 'Teams by bandana color');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-65' AND title = 'Teams by bandana color' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Reading together in a group', 'Reading together, from each group on Groups. The person who made the group chooses a book of the library, and a new chapter opens each Monday. Each member sees the others'' chapter, with a bar for how far each has come. The chapters before this week''s stay open for anyone behind. When everyone in the group has typed the book to its end, the group earns a mark. Only the people in the group see any of it.', 'live', '["compete","friends","library"]', NULL, NULL, 'release-66', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-66' AND title = 'Reading together in a group');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-66' AND title = 'Reading together in a group' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Group against group', 'The group league places groups each week by their members'' ranked runs. Each group on Groups has a Group league row that opens it. The person who made a group of 5 or more turns it on. It is off until they do, and a group that is off is seen only by its members. A group''s score is the characters its members typed correctly that week, divided by the number of members, so a bigger group has no edge. Nobody sees who is in a group, or how many. Until a group first enters, the person who made it can get a new name for it.', 'live', '["compete"]', NULL, NULL, 'release-67', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-67' AND title = 'Group against group');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-67' AND title = 'Group against group' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Brackets of duels', 'The person who made a group can start a bracket of duels. Everyone in the group is drawn into it at random, and the winner of each duel goes through to the next round. A round lasts three days. If only one of two has typed their duel by then, that one goes through, and if neither has, the site picks one, so a bracket always ends. The handicap, which scores each player against their own average, is off in a bracket unless the person who made the group turns it on. Anyone can leave a bracket or a relay at any time. In a bracket, their opponent goes through; in a relay, the next member takes their part. Each group on Groups has a Bracket row and a Relay row, and your inbox says when it is your turn.', 'live', '["compete"]', NULL, NULL, 'release-68', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-68' AND title = 'Brackets of duels');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-68' AND title = 'Brackets of duels' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Relays', 'A relay splits 100 common words into one part for each member, in a random order. Each types their part in turn, and the relay''s time is the sum of the parts.', 'live', '["compete"]', NULL, NULL, 'release-68', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-68' AND title = 'Relays');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-68' AND title = 'Relays' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A shared boss', 'A group can fight a boss from Boss Battle together. The person who made the group picks it, and it comes every week, Monday to Sunday, until they stop it. Ranked runs, duels and group races do damage: one point for each character typed correctly, up to 500 a run. The boss has 2,000 health for each member, so a small group can win. Each of you sees the group''s total and your own part, never anyone else''s. A boss that falls by Sunday leaves a mark on the group, and a boss that stands costs nothing.', 'live', '["compete","friends","games"]', NULL, NULL, 'release-69', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-69' AND title = 'A shared boss');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-69' AND title = 'A shared boss' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Family groups', 'Families, from Groups. An adult in the household makes a family, and the site gives it a name, a goal in minutes a week each, and a code that works once and ends in seven days. Someone 13 or older joins with their account. A younger child joins with the code and no account. Everyone is told before they join that the person who made the family sees their minutes this week, their speed and accuracy, and whether they met the goal. Nothing they type. The person who made the family can set one piece of work, as a teacher can for a class. Anyone can leave at any time.', 'live', '["compete","friends"]', NULL, NULL, 'release-70', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-70' AND title = 'Family groups');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-70' AND title = 'Family groups' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Votes with fixed answers', 'A vote at the top of Ideas and problems asks one question of mine at a time, such as which keyboard layout you use, with fixed answers to choose from. With an account at least a day old, you can vote once on each question. You see the results after you vote, and everyone sees them once the vote closes, as a share of the votes for each answer. There is no result from fewer than 10 votes, and nobody''s vote is shown to anyone. Nothing kept joins your account to your answer, so a vote cannot be changed, and the check beside your answer is kept on your device only.', 'live', '["help"]', NULL, NULL, 'release-71', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-71' AND title = 'Votes with fixed answers');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-71' AND title = 'Votes with fixed answers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A few minutes ago', 'The site totals page has one line under its title that says what someone did a few minutes ago, such as "Someone finished *Moby-Dick* a few minutes ago." It can also say that someone set a personal best or passed a lesson stage. The line names no one, no place and none of your texts, and it shows something only once it is five minutes old, on a day of 10 finished runs or more. It is set when the page opens and does not move. Reading a book of the library to its end, or passing the last lesson of a stage, counts toward it. Turning off Count my visits, in Settings, keeps yours out.', 'live', '["compete","library","lessons"]', NULL, NULL, 'release-72', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-72' AND title = 'A few minutes ago');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-72' AND title = 'A few minutes ago' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A private progress link', 'Share my progress, in Stats, makes a link to a page of a few of your stats for a teacher, a parent, or a friend: your weakest keys, your speed and accuracy, and the days you practiced. You need no account. The page shows nothing you typed, none of your own texts, and not your name. Nobody can change it, and it is never listed or searched. A link lasts 30 days. Update with my latest stats starts the days again, and Withdraw ends it at once.', 'live', '["stats","sharing"]', NULL, NULL, 'release-73', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-73' AND title = 'A private progress link');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-73' AND title = 'A private progress link' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Compete in three groups', 'Compete has three groups: Boards, This week and Together. Weekly hour, Your rival and Teams are rows of their own. Signed in, Your rival says whether your rival practiced today, and Teams says where your team stands this week. Site totals moved to Library, in The whole site, beside Today, Shelves and This season''s book. Your rival moved from You to Compete, and Share my progress is under You too. Each group on Groups has a Group race row, beside Reading together and the rest of what a group does.', 'live', '["help"]', NULL, NULL, 'release-76', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-76' AND title = 'Compete in three groups');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-76' AND title = 'Compete in three groups' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Popular passages', 'A book''s details show its three most popular passages: the ones highlighted or typed to the end on the most devices. Each opens a test of that passage alone. Count passages, in Settings under Privacy, is off until you turn it on. On, a passage you highlight or type to the end counts once on this device, by the book and the passage''s number, never the words or your name. Nothing is counted while Count my visits is off, and a passage shows only once it has been counted 10 times.', 'live', '["library","settings"]', NULL, NULL, 'release-74', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-74' AND title = 'Popular passages');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-74' AND title = 'Popular passages' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Classes', 'Classes, from Groups. A teacher makes a class after ticking that they are a teacher, or another adult in charge of the pupils, and the site gives it a name and a code. Pupils join with the code and need no account. The site picks each pupil''s name, which only the teacher and that pupil see. The teacher sees each pupil''s lessons passed, speed and accuracy, minutes this week and five weakest keys, and nothing they type. The teacher can set one piece of work: a lesson stage, a test, Training or adaptive practice. It shows at the top of each pupil''s Practice until they have done it. An account is for people 13 or older. The first time you sign in on a browser, the site asks, and keeps only your answer.', 'live', '["lessons","compete"]', NULL, NULL, 'release-75', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-75' AND title = 'Classes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-75' AND title = 'Classes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Notifications on your devices', 'Signed in, the site can tell your phone or computer when something arrives in your inbox, even with the site closed. It is off until you turn it on, on each device. The inbox offers it once something has arrived, and Settings, under Account, has it always. Your browser asks for permission only after you press Turn on. Five switches choose what notifies you: duels and races, replies to your messages and asks from friends start on; reactions and runs, and board news, start off. A notification says who and what, never what anybody typed. Pressing it opens that notice in your inbox. At most one comes every 15 minutes, with more gathered into one, and none in your quiet hours, 10 PM to 8 AM unless you change them. On an iPhone or iPad, the inbox shows the two steps to add the site to your Home Screen, where notifications work.', 'live', '["friends","settings"]', NULL, NULL, 'release-78', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-78' AND title = 'Notifications on your devices');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-78' AND title = 'Notifications on your devices' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Weekly leagues laid out like the other lists', 'Weekly leagues is laid out like the other lists: the information button beside the title, and a clear note with Start a ranked run when you have no board this week.', 'live', '["help","compete"]', NULL, NULL, 'small-fixes-november-16', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'small-fixes-november-16' AND title = 'Weekly leagues laid out like the other lists');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'small-fixes-november-16' AND title = 'Weekly leagues laid out like the other lists' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Every leaderboard on one page', 'Leaderboards opens on every board at once, in five groups: Today, this week, and this year, Timed, Words, Quotes, and Code. Each board shows its leader, how many people are on it, and, signed in, your place. A board nobody has typed yet says so. One Language choice at the top sets the language of every board that has one, and the page remembers it. Press a board to open it, and All leaderboards to come back. Links to a board still open that board.', 'live', '["compete"]', NULL, NULL, 'release-81', 0, NULL, NULL, '2026-11-16T12:00:00.000Z', '2026-11-16T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-81' AND title = 'Every leaderboard on one page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-16T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-81' AND title = 'Every leaderboard on one page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Suggest to a friend on the results card', 'Suggest to a friend is on the results card now, in its More, beside Share.', 'live', '["typing-test"]', NULL, NULL, 'release-80', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-80' AND title = 'Suggest to a friend on the results card');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-80' AND title = 'Suggest to a friend on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Add friend, wherever you see someone', 'Add friend sits on a public profile, in a leaderboard row''s sheet, beside a run''s typist, beside each member of your groups, and on a duel''s result. One press sends a friend request, and the button then says Request sent. A request reaches the other person''s inbox with Accept and Decline, and waits at the top of Friends too. Accept makes you friends. Decline ends it, and the one who asked is not told. The button says Friends once you are, and Accept request when they asked you first. It never shows on your own handle or for anyone either of you has blocked. One person can send you a request at most once in 30 days, and each one counts toward the 20 things an account can send a day.', 'live', '["friends","profiles"]', NULL, NULL, 'release-83', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-83' AND title = 'Add friend, wherever you see someone');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-83' AND title = 'Add friend, wherever you see someone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ninety minutes before the leaderboards', 'Your runs go on the leaderboards once you have typed for 90 minutes in all, in any mode, in the profiles in your account. That holds for every board, a quote''s own board and the weekly hour included. Until then, your line on a board, the Ranked runs page and a ranked run''s card say how many minutes are left. Nothing more is sent to count them. A ranked run typed before the 90 minutes still counts toward them. It does not go on a board, then or later.', 'live', '["compete"]', NULL, NULL, 'release-84', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-84' AND title = 'Ninety minutes before the leaderboards');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-84' AND title = 'Ninety minutes before the leaderboards' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A test with a board''s settings is offered for it', 'Signed in, a time or word test on the main page with a ranked board''s exact settings is offered for that board. When it ends, its card offers Submit, as a ranked run''s does, so you need not open the ranked run first. Such a test types a text picked for the board beforehand and looks like any other. The first test after the page opens, and one that starts before that text arrives, are ordinary tests.', 'live', '["compete","typing-test"]', NULL, NULL, 'release-87', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-87' AND title = 'A test with a board''s settings is offered for it');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-87' AND title = 'A test with a board''s settings is offered for it' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Time typed and skill boards', 'Time typed, a leaderboard of how long people typed, today, this week, this month and this year. It counts ranked runs, duels and group races the server replayed, at 95% accuracy or better, with no daily limit. Skill, a leaderboard of skill XP as it stands, by language and keyboard layout. The server works it out from your ranked runs of 30 seconds or more, so it can differ a little from the XP on your Stats. Both are on the leaderboards page, under Time and skill, with their leaders, how many are on them, and your place.', 'live', '["compete"]', NULL, NULL, 'release-88', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-88' AND title = 'Time typed and skill boards');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-88' AND title = 'Time typed and skill boards' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Removed entries leave nothing behind', 'Remove my entries now takes your replays out of reach at once. No cache keeps a replay, so nobody can watch one after you remove it. A report on your leaderboard entry is now deleted 30 days after you remove the entry, or 180 days after it was made, whichever comes first. The privacy page says so under How long.', 'live', '["compete"]', NULL, NULL, 'release-89', 0, NULL, NULL, '2026-11-17T12:00:00.000Z', '2026-11-17T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-89' AND title = 'Removed entries leave nothing behind');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-17T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-89' AND title = 'Removed entries leave nothing behind' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Signing in, made plain', 'Sign in is a labeled button at the top of the page while you are signed out. The sign-in page opens with what an account adds, in three short lines. After you sign in, you are back on the page you started from. After a good run, a short card says what an account adds, at most once a week. Not now puts it away for good.', 'live', '["profiles"]', NULL, NULL, 'release-106', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-106' AND title = 'Signing in, made plain');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-106' AND title = 'Signing in, made plain' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The maker''s cursor in an open duel', 'When you take an open duel, a second cursor shows its maker''s run as they typed it, so you can see who is ahead as you go.', 'live', '["compete","friends"]', NULL, NULL, 'release-112', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-112' AND title = 'The maker''s cursor in an open duel');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-112' AND title = 'The maker''s cursor in an open duel' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Rematch', 'Rematch, on a duel''s result and in the inbox: one press asks your friend to a new duel on a fresh text.', 'live', '["compete","friends"]', NULL, NULL, 'release-112', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-112' AND title = 'Rematch');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-112' AND title = 'Rematch' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Best of three', 'Best of three, on the new-duel sheet: up to three duels on fresh texts, and the first to win two takes it. The result shows every round.', 'live', '["compete","friends"]', NULL, NULL, 'release-112', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-112' AND title = 'Best of three');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-112' AND title = 'Best of three' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Previews that say who sent the link', 'The preview of an open duel''s link, where you post it, names its maker and their speed, such as "BrassKestrel482 challenges you: 87 wpm", with that speed on its card. The preview of a friend invite''s link names who invites you, such as "BrassKestrel482 invites you to GuerillaType".', 'live', '["friends","sharing"]', NULL, NULL, 'release-113', 0, NULL, NULL, '2026-11-21T12:00:00.000Z', '2026-11-21T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-113' AND title = 'Previews that say who sent the link');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-113' AND title = 'Previews that say who sent the link' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
