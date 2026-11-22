@@ -983,7 +983,7 @@ await category("After a run", async () => {
   await setting("Auto-advance, word tests, at the end of a run", "pref-autoAdvance-words", { click: true }, { path: "p.autoAdvance.words", value: true, def: [false, undefined], effect: async () => {
     await openPractice("/practice/?mode=words&words=10");
     const t = await page.evaluate(() => window.__tt.target);
-    /* At a human speed: a run over 250 wpm is flagged and shows its card. */
+    /* At a human speed: a run over 285 wpm is flagged and shows its card. */
     await page.keyboard.type(t, { delay: 60 });
     await page.waitForTimeout(700);
     const r = await page.evaluate(() => ({ card: !document.getElementById("tt-results").hidden, state: document.getElementById("tt-stage").dataset.state, fresh: window.__tt.cursor === 0 }));

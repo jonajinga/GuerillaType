@@ -269,7 +269,7 @@ chk(oldMenu.opens && oldMenu.navigates && oldRun.finished && oldSessions > 0, "A
   `build ${oldVersion}; menu ${JSON.stringify(oldMenu)}; run ${JSON.stringify(oldRun)}; ${oldSessions} sessions saved`);
 if (oldVersion && oldVersion === NEW_VERSION) console.log("  ....  note: the live site is this same build, so nothing changes at the switch");
 /* Old personal bests, as a build before schema 7 keeps them. The run
-   above was typed too fast to set one (a run over 250 wpm is flagged),
+   above was typed too fast to set one (a run over 285 wpm is flagged),
    so one is written the way that build writes it: a mode best and the
    lifetime best speed and accuracy. Only when the live site is from
    before schema 7: once it is at 7 itself, this build migrates nothing,

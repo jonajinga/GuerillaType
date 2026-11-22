@@ -240,7 +240,7 @@ async function signIn(d, email) {
 }
 
 /* Type one real run on the practice page. Ten words, every key right,
-   at about 170 wpm: a run over 250 wpm is flagged suspect and counts
+   at about 170 wpm: a run over 285 wpm is flagged suspect and counts
    toward no day (session-recorder.js, owner's decision of 15 October),
    which an 8 ms delay (1,500 wpm) was, so the day checks failed. */
 async function typeRun(d) {
@@ -337,7 +337,7 @@ try {
   chk(L[0].lifetime.sessions === 2 && L[0].sessions.length === 2, "and shows two runs", `${L[0].lifetime.sessions}`);
   chk(L[0].lifetime.chars === first.length + second.length, "with the characters of both", `${L[0].lifetime.chars} = ${first.length} + ${second.length}`);
   chk((L[0].daily[isoDay] || {}).sessions === 2, "on one day", JSON.stringify(L[0].daily));
-  chk(L[0].sessions.every((s) => !s.suspect), "neither run was flagged suspect (typed under 250 wpm)");
+  chk(L[0].sessions.every((s) => !s.suspect), "neither run was flagged suspect (typed under 285 wpm)");
 
   // Round trips. Nothing may grow.
   for (let i = 0; i < 2; i++) { await syncNow(laptop); await openSettings(phone); await syncNow(phone); await openSettings(laptop); }

@@ -119,7 +119,7 @@ From the keyboard, Tab reaches the calendar once. The arrow keys move a day (lef
 
 Speed, in Progress, has four views. **Run** draws your last {{ site.trendRuns }} runs as a line. It helps you see a plateau.
 
-A flagged run (over 250 wpm) is left out. The note under the chart says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
+A flagged run (over {{ site.flagWpm }} wpm) is left out. The note under the chart says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
 
 ### Progress over time
 

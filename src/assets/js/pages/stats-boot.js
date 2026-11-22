@@ -44,6 +44,7 @@ import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { mountGoalLine } from "../engine/daily-goal.js";
 import { mountViews } from "../stats/views.js";
 import { statsIcon } from "../stats/icons.js";
+import { FLAG_WPM } from "../engine/limits.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -436,7 +437,7 @@ function dayRunHtml(s, r) {
     fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
     fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
     fact("tags", r && r.tags.length ? r.tags.join(", ") : ""),
-    fact("note", s.suspect ? `Over ${sp(250)}, so it counts toward nothing.` : ""),
+    fact("note", s.suspect ? `Over ${sp(FLAG_WPM)}, so it counts toward nothing.` : ""),
   ].join("");
   return `
     <li class="day-run" data-session-id="${htmlEscape(s.id || "")}">

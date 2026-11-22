@@ -10,7 +10,7 @@ Pasting would let you "type" thousands of words instantly and skew your stats, a
 
 ### My run was flagged as "suspect"
 
-Runs over 250 wpm are flagged and excluded from "best" totals. If you're genuinely that fast, [tell me](/contact/).
+Runs over {{ site.flagWpm }} wpm are flagged. They stay in your history, marked, and count toward no best, total, streak, or achievement. If you are genuinely that fast, [tell me](/contact/).
 
 ### The heatmap shows the wrong keys
 

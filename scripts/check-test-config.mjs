@@ -562,7 +562,7 @@ await open(WORDS);
 console.log("\nP. what sets a best");
 {
   /* A fresh profile, so the first run's best is this section's. Keys
-     at 75 ms, about 160 wpm: a run typed faster than 250 wpm is flagged
+     at 75 ms, about 160 wpm: a run typed faster than 285 wpm is flagged
      and sets no best for that reason alone. */
   await page.goto(BASE + "/privacy/");
   await page.evaluate(() => localStorage.clear());
@@ -751,7 +751,7 @@ console.log("\nQ. a best for each quote");
   chk(await note() === `true|A new best on this quote: ${Math.round(r.wpm)} wpm.`, "Q. the card says it is a new best on this quote", await note());
   const first = b;
 
-  // A Repeat, faster (60 ms a key, about 200 wpm, under the 250 wpm
+  // A Repeat, faster (60 ms a key, about 200 wpm, under the 285 wpm
   // that flags a run): the quote's own best moves, its length's does not.
   await seen("#tt-repeat");
   await page.click("#tt-repeat");

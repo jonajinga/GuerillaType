@@ -228,7 +228,15 @@ console.log("\n## What verifyRun refuses");
   const even = verifyRun({ target, log: honest(() => 40), board: "words-50" });
   chk(even.flags.includes("bot_even"), "a metronome at 40 ms is not a person", JSON.stringify(even.flags));
   const fast = verifyRun({ target, log: honest(() => 8 + Math.floor(rnd() * 30)), board: "words-50" });
-  chk(fast.flags.includes("bot_median") && fast.flags.includes("speed"), "a median gap under 30 ms is not a person, and 250+ wpm is refused", JSON.stringify(fast.flags));
+  chk(fast.flags.includes("bot_median") && fast.flags.includes("speed"), "a median gap under 30 ms is not a person, and over 285 wpm is refused", JSON.stringify(fast.flags));
+  /* The flag limit, 285 wpm (engine/limits.js, FLAG_WPM; the owner raised
+     it from 250 on November 22, 2026): a clean run just under it passes,
+     one just over it is refused for speed alone. */
+  const { FLAG_WPM } = await import("../src/assets/js/engine/limits.js");
+  const at = (a, b) => verifyRun({ target, log: Array.from(target).map((ch, i) => [ch, i ? (i % 2 ? a : b) : 0]), board: "words-50" });
+  const under = at(38, 48), above = at(36, 45);
+  chk(FLAG_WPM === 285 && VERIFY_LIMITS.maxWpm === FLAG_WPM, "the boards refuse what the run flag flags: 285 wpm, one constant", `${FLAG_WPM} ${VERIFY_LIMITS.maxWpm}`);
+  chk(under.wpm > 260 && under.wpm <= 285 && under.flags.length === 0 && above.wpm > 285 && above.flags.join() === "speed", "a clean run at 270 to 285 wpm passes; one just over 285 is refused for speed alone", `${under.wpm.toFixed(1)} ${JSON.stringify(under.flags)} ${above.wpm.toFixed(1)} ${JSON.stringify(above.flags)}`);
   const burstLog = honest();
   for (let i = 100; i < 112; i++) burstLog[i] = [burstLog[i][0], 5];
   chk(verifyRun({ target, log: burstLog, board: "words-50" }).flags.includes("bot_burst"), "eleven gaps under 15 ms in a row is not a person");

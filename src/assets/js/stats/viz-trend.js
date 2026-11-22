@@ -1,6 +1,7 @@
 import { modeName } from "./mode-names.js";
 import { speedUnit, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
 import { axisFloor } from "../util/number-look.js";
+import { FLAG_WPM } from "../engine/limits.js";
 
 /* Trend line — last N sessions, plot WPM over index. The legacy
    renderer, drawn when d3 cannot load; it draws the same runs as the d3
@@ -13,7 +14,7 @@ import { axisFloor } from "../util/number-look.js";
 export const TREND_RUNS = 100;
 
 /* The runs the trend draws, oldest first: the newest `n` that count. A
-   flagged run (over 250 wpm, engine/typing-engine.js) counts toward
+   flagged run (over FLAG_WPM, engine/limits.js) counts toward
    nothing, as in the history histogram, and one would squash every real
    run into a strip at the foot of the chart; a run with no speed has
    nothing to plot. Both are left out BEFORE the runs are numbered, so
@@ -38,7 +39,7 @@ export function trendNote({ runs, flagged, empty }, n = TREND_RUNS) {
   const bits = [];
   const drawn = Array.isArray(runs) ? runs.length : 0;
   if (drawn && drawn < n) bits.push(`${drawn} ${drawn === 1 ? "run" : "runs"} so far`);
-  if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over ${speedText(250, speedUnit())}) left out`);
+  if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over ${speedText(FLAG_WPM, speedUnit())}) left out`);
   if (empty) bits.push(`${empty} ${empty === 1 ? "run" : "runs"} with no speed left out`);
   return bits.join(" · ");
 }

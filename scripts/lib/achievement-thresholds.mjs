@@ -15,6 +15,7 @@
    with the Date constructor, so a run "at 6:59 AM" is at 6:59 AM in the
    time zone the gate runs in, as achievements read it. */
 
+import { readFileSync } from "node:fs";
 import { STAGES } from "../../src/assets/js/engine/course.js";
 import { monthlyGoal } from "../../src/assets/js/engine/periodic.js";
 import { CHALLENGE_ALIASES } from "../../src/assets/js/engine/catalog.js";
@@ -198,8 +199,9 @@ row("library-reader", "a paragraph of the library typed (not a text of your own)
 row("speed-and-acc", "a fair run at 80 wpm or more and 98% accuracy or more", ...pp(() => withRuns(runs(1, { wpm: 80, acc: 98 })), () => withRuns([run(0, { wpm: 79.9, acc: 99 }), run(1, { wpm: 90, acc: 97.9 })])));
 row("epic-quote", "a quote run of 500 characters or more", ...pp(() => withRuns(runs(1, { mode: "quote", chars: 500 })), () => withRuns([run(0, { mode: "quote", chars: 499 }), run(1, { mode: "time", chars: 900 })])));
 const ALPHA = "abcdefghijklmnopqrstuvwxyz";
-for (const id of ["fox-pangram", "easter-alphabet"]) row(id, "the run being saved: the text typed holds all 26 letters", () => [P(), typed("pack my box with five dozen liquor jugs")], () => [P(), typed("pack my box with five dozen liquor mugs")]);
-row("alphabet-word", "the run being saved: the text typed holds the letters a to z in order", () => [P(), typed(ALPHA)], () => [P(), typed(ALPHA.slice(0, 25))]);
+row("fox-pangram", "the run being saved: a pangram of the site's list (src/data/pangrams.json) typed whole, and no error in the run", () => [P(), typed("Pack my box with five dozen liquor jugs.", { errors: 0 })], () => [P(), typed("Pack my box with five dozen liquor jugs.", { errors: 1 })]);
+row("easter-alphabet", "the run being saved: the text typed holds all 26 letters (retired: the same as Quick brown fox until November 22, 2026)", () => [P(), typed("pack my box with five dozen liquor jugs")], () => [P(), typed("pack my box with five dozen liquor mugs")]);
+row("alphabet-word", "the run being saved: the text typed holds the letters a to z in a row, spaces allowed", () => [P(), typed("a b c d e f g h i j k l m n o p q r s t u v w x y z")], () => [P(), typed(ALPHA.slice(0, 13) + "x" + ALPHA.slice(13))]);
 row("easter-fox", "the run being saved: the text typed holds \"quick brown fox jumps over the lazy dog\"", () => [P(), typed("The quick brown fox jumps over the lazy dog.")], () => [P(), typed("The quick brown fox jumps over the lazy cat.")]);
 row("easter-pangram-2", "the run being saved: the text typed holds \"sphinx of black quartz\"", () => [P(), typed("Sphinx of black quartz, judge my vow.")], () => [P(), typed("Sphinx of white quartz, judge my vow.")]);
 row("easter-100-on-fox", "the run being saved: a fair run at 100 wpm or more whose text typed holds the classic pangram", () => [P(), typed("the quick brown fox jumps over the lazy dog", { wpm: 100 })], () => [P(), typed("the quick brown fox jumps over the lazy dog", { wpm: 99.9 })]);
@@ -299,7 +301,12 @@ row("variety-fingers", "samples on the eight fingers and the right thumb (the sp
 const EIGHT = ["time", "words", "quote", "zen", "custom", "adaptive", "idiom", "poem"];
 row("modes-all", "runs of time, words, quote, zen, custom, adaptive, idiom and poem", ...pp(() => withRuns(EIGHT.map((m, i) => run(i, { mode: m }))), () => withRuns([...EIGHT.slice(0, 7), "parable"].map((m, i) => run(i, { mode: m })))));
 const quotesDone = (ids) => P({ corpusProgress: { quote: Object.fromEntries(ids.map((id) => [id, { wpm: 40 }])) } });
-row("authors-5", "quotes typed to the end from 5 authors (the surname in a quote's id)", ...pp(() => quotesDone(["a", "b", "c", "d", "e"].map((x) => `q-${x}-text`)), () => quotesDone(["a", "b", "c", "d", "d"].map((x, i) => `q-${x}-text${i}`))));
+/* Real quotes: John Adams, John Quincy Adams and Henry Adams are three
+   authors, whose ids all begin "q-adams-". */
+const QUOTES = JSON.parse(readFileSync(new URL("../../src/data/quotes.json", import.meta.url), "utf8"));
+const firstBy = (name) => QUOTES.find((q) => q.author === name).id;
+const ADAMS = ["John Adams", "John Quincy Adams", "Henry Adams"].map(firstBy);
+row("authors-5", "quotes typed to the end from 5 authors, by full name (engine/quote-authors.js)", ...pp(() => quotesDone([...ADAMS, firstBy("Aristotle"), firstBy("Marcus Aurelius")]), () => quotesDone([...ADAMS, ...QUOTES.filter((q) => q.author === "John Adams").slice(1, 4).map((q) => q.id), "q-nobody-removed-quote"])));
 
 /* ── Time ────────────────────────────────────────────────────────── */
 const oneDay = (b) => P({ daily: { "2026-01-05": { sessions: 1, timeMs: 1, chars: 1, ...b }, "2026-01-06": { sessions: 1, timeMs: 1, chars: 1, ...b } } });

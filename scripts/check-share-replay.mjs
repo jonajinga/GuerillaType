@@ -196,7 +196,7 @@ const TARGET = await page.$$eval("#tt-text .tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 chk(TARGET.length > 20, "A. there is a real target to type", `${TARGET.length} chars`);
 
-/* 70 ms/key. Anything faster reads as over 250 wpm and the engine
+/* 70 ms/key. Anything faster reads as over 285 wpm and the engine
    flags the result suspect, which is a different code path. The two
    mistakes are placed by hand so the run is not all-green: one is
    corrected with a backspace (so the replay has to rewind), one is

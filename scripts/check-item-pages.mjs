@@ -678,7 +678,7 @@ chk(await seen(".tt-char"), "the idiom deep link renders a typing surface");
 await page.click(".tt-stage").catch(() => {});
 const target = await surfaceText();
 chk(target === shortestIdiom.text, "idiom: about to type exactly the idiom", JSON.stringify(target));
-/* 70 ms a key. The engine marks anything over 250 wpm as suspect and
+/* 70 ms a key. The engine marks anything over 285 wpm as suspect and
    a suspect run is treated differently downstream, so a 4 ms robot
    would be testing a path no human takes. */
 for (const ch of target) await page.keyboard.type(ch, { delay: 70 });

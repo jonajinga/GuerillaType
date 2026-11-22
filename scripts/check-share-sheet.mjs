@@ -335,7 +335,7 @@ await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 const surfaceText = () => page.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-/* 70 ms/key. The engine flags anything over 250 wpm as suspect and a
+/* 70 ms/key. The engine flags anything over 285 wpm as suspect and a
    robot-speed run would be testing a different code path. Two wrong
    keys on purpose so accuracy lands in a band below 100 — a gate that
    only ever sees 100 % never proves the band is computed at all. */

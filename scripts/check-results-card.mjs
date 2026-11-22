@@ -77,7 +77,7 @@ function chk(ok, label, detail = "") {
 
 const browser = await chromium.launch();
 
-/* A run of ten words at 75 ms a key (well under the 250 wpm at which
+/* A run of ten words at 75 ms a key (well under the 285 wpm at which
    the engine flags a run), with one wrong key, fixed, in the second
    word, so the run has a mistake to practice. */
 async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true } = {}) {

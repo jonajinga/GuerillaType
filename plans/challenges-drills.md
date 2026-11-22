@@ -37,7 +37,7 @@ From a survey of the code on main (85a4527) on 8 November 2026: `src/_data/chall
 - **Personal bests:** a challenge run sets no test best (it is practice by its mode or by its challenge), only its challenge best. A drill sets none.
 - **Achievements:** 21 achievements read `challengeBests` (one per tier, ten named challenges, "Challenge sweep" for eleven of them). None reads drills, though the drill id is now on every run.
 - **XP and level** (`engine/skill.js`): a run feeds the skill table of its layout and kind of input, whatever it was, unless it was failed, flagged, assisted, typed with modifiers or through an input method, or shorter than 10 seconds and 20 keys. So challenges and drills move XP only through the keys typed. That is right: XP measures skill, not attendance.
-- **Assisted and modified runs clear challenges.** `evaluateGoal()` checks only that a run did not fail. A run with Ignore capitalization on clears the Uppercase sprint; Skip punctuation clears the Punctuation gauntlet; a run with modifiers, or one flagged as suspect (over 250 wpm), writes a challenge best. The achievements that read those bests then follow.
+- **Assisted and modified runs clear challenges.** `evaluateGoal()` checks only that a run did not fail. A run with Ignore capitalization on clears the Uppercase sprint; Skip punctuation clears the Punctuation gauntlet; a run with modifiers, or one flagged as suspect (over 285 wpm), writes a challenge best. The achievements that read those bests then follow.
 
 ### The challenges, one by one
 

@@ -147,7 +147,7 @@ const openSeg = async (seg) => {
   await page.waitForSelector(".tt-char", { timeout: 8000 });
   await page.click(".tt-stage").catch(() => {});
 };
-/* Human pace on purpose. The engine flags anything over 250 wpm as
+/* Human pace on purpose. The engine flags anything over 285 wpm as
    suspect, and auto-advance refuses a suspect result by design; a
    4 ms-per-key robot is ~3000 wpm and would get the card every time. */
 const typeAll = async (delay = 70) => {
@@ -705,7 +705,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     await kb.click(".tt-stage").catch(() => {});
 
     // A run flows into the next one, typable at once. 70 ms a key: the
-    // engine calls anything over 250 wpm suspect and auto-advance
+    // engine calls anything over 285 wpm suspect and auto-advance
     // refuses a suspect result.
     const before = await kbText();
     for (const ch of before) await kb.keyboard.type(ch, { delay: 70 });

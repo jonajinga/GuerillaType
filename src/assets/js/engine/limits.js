@@ -27,6 +27,14 @@
    the promise. */
 export const SESSIONS_CAP = 1000;
 
+/* The speed over which a run is flagged as faster than a person types
+   (engine/typing-engine.js): it is kept in history, marked, and counts
+   toward nothing, and a ranked run over it is refused (engine/verify.js,
+   in the browser and in the Worker's replay). One number, for every
+   place that names it; the owner raised it from 250 on November 22,
+   2026. */
+export const FLAG_WPM = 285;
+
 /* Characters of profile data (every profile, as stored) above which
    the recorder stops keeping a thousand runs per profile and trims
    each profile back to the old 500 before it saves. Two million

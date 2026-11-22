@@ -47,7 +47,7 @@
         way scripts/check-import-extraction.mjs builds one.
 
    TYPING PACE. 70 ms per key, never faster. TypingEngine.finish()
-   flags anything over 250 wpm as suspect and auto-advance refuses a
+   flags anything over 285 wpm as suspect and auto-advance refuses a
    suspect result by design, so a 4 ms robot would "prove" auto-advance
    broken when it is working. See STATE.md.
 

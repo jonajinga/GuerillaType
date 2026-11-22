@@ -21,7 +21,7 @@
      board reached the last character and nothing was typed after it; a
      time board has no key long after the bell;
    - accuracy at least 95 % (the owner's floor of 14 November 2026,
-     release 31), net speed at most 250 wpm: speed counts only the
+     release 31), net speed at most FLAG_WPM (engine/limits.js): speed counts only the
      characters typed right, as everywhere on the site;
    - the timing looks like a person: the median gap between keys is not
      under 30 ms, there is no stretch of more than ten gaps under 15 ms,
@@ -35,10 +35,11 @@
 import { analyseRun, consistency as consistencyOf } from "./metrics.js";
 import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_SKIP } from "../share/codec.js";
 import { boardSpec, RANKED_PREFS } from "./ranked.js";
+import { FLAG_WPM } from "./limits.js";
 
 export const VERIFY_LIMITS = Object.freeze({
   minAcc: 95,
-  maxWpm: 250,
+  maxWpm: FLAG_WPM,
   /* Median gap between keys under this is not a person. */
   medianMs: 30,
   /* More than `burstRun` consecutive gaps under `burstMs`. */
@@ -151,10 +152,10 @@ function engineWordWpm(entries, text) {
 }
 
 /* The most entries a run of this board can hold: 6,000, or for a long
-   board a bound worked out the same way, room for every key of 250 wpm
+   board a bound worked out the same way, room for every key of FLAG_WPM
    (five keys a word) and as many corrections again. */
 export function maxEntriesFor(spec, target) {
-  const keys = spec.mode === "time" ? Math.ceil((spec.duration / 60) * 250 * 5) : Array.from(String(target || "")).length;
+  const keys = spec.mode === "time" ? Math.ceil((spec.duration / 60) * FLAG_WPM * 5) : Array.from(String(target || "")).length;
   return Math.max(VERIFY_LIMITS.maxEntries, keys * 2 + 500);
 }
 

@@ -12,7 +12,7 @@
      B. Streak badges follow the LONGEST streak, worked out from the days
         with runs in them, so a missed day costs the streak and no badge.
      C. Every unlock is dated, once, and sync keeps the earlier date.
-     D. A suspect run (over 250 wpm) counts toward nothing: no
+     D. A suspect run (over 285 wpm) counts toward nothing: no
         achievement, no XP, no day of activity and so no streak.
      E. A lesson's best is written after recordSession; recheckAchievements
         judges again, so "Clear lesson 1" arrives on the run that cleared it.
@@ -155,6 +155,22 @@ console.log("\nD. a suspect run counts toward nothing");
   chk(!p.daily || Object.keys(p.daily).length === 0, "no day of activity", JSON.stringify(p.daily));
   chk(!r.meta.xp || r.meta.xp.skipped === "flagged", "no XP: it feeds no level (engine/skill.js)", JSON.stringify(r.meta.xp));
   chk(p.sessions.length === 1 && p.sessions[0].suspect === true, "but it is listed, flagged");
+  /* The owner, November 22, 2026: and it is left out of the lifetime
+     totals (runs, characters, time), which Stats and the achievements
+     read. */
+  const lt = p.lifetime || {};
+  chk(!lt.sessions && !lt.chars && !lt.totalMs && !lt.runsFinished, "and out of the lifetime totals: no run, no characters, no time", JSON.stringify(lt));
+  recordSession(run(), null);
+  const lt2 = profiles.getActive().lifetime;
+  chk(lt2.sessions === 1 && lt2.chars === 150 && lt2.totalMs === 30000, "the next run, not flagged, is the first counted", JSON.stringify(lt2));
+  const { FLAG_WPM } = await mod("src/assets/js/engine/limits.js");
+  const eng = readFileSync(resolve(ROOT, "src/assets/js/engine/typing-engine.js"), "utf8");
+  chk(FLAG_WPM === 285 && /if \(w > FLAG_WPM\) this\.suspect = true;/.test(eng), "a run is flagged over 285 wpm (engine/limits.js, FLAG_WPM; the owner raised it from 250 on November 22, 2026)", String(FLAG_WPM));
+  /* Every sentence that names the limit takes it from FLAG_WPM; none of
+     the site's own words still says 250. */
+  const stale = ["src/_includes/partials/guide/troubleshooting.md", "src/_includes/partials/guide/stats.md", "src/assets/js/lb/boards.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/history.js", "src/assets/js/pages/stats-boot.js", "src/assets/js/engine/verify.js"]
+    .filter((f) => /250 ?wpm|[(>]\s*250\b|maxWpm: 250/.test(readFileSync(resolve(ROOT, f), "utf8")));
+  chk(stale.length === 0, "no sentence or check about the flag still says 250", stale.join(","));
 }
 
 console.log("\nE. a lesson's achievement arrives on the run that cleared it");
@@ -251,10 +267,23 @@ const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
   /* Word Stack and Word Snake were retired in release 127. A profile
      that earned one of their achievements keeps it; no profile earns
      one anew, and only a profile holding one is shown it, with its group. */
-  const retired = ALL_ACHIEVEMENTS.filter((a) => a.retired);
+  const retired = ALL_ACHIEVEMENTS.filter((a) => a.retired && !a.sameAs);
   const retiredGroups = [...new Set(retired.map((a) => a.group))];
   chk(retired.length === 10 && retiredGroups.join() === "Word Stack,Word Snake" && retired.every((a) => shipped.includes(a.id)), `the ${retired.length} achievements of Word Stack and Word Snake are kept in the catalog, marked retired`, retired.map((a) => a.id).join(","));
   chk(retiredGroups.every((g) => ALL_ACHIEVEMENTS.filter((a) => a.group === g).every((a) => a.retired)) && !offered(catalogFor(true)).some((a) => retiredGroups.includes(a.group)), "their groups are not offered, in either build");
+  /* The owner, November 22, 2026: of each pair of achievements that asked
+     the same thing, one is retired (`sameAs` names the one kept). */
+  const PAIRS = [["first-1k-chars", "vol-1k"], ["ten-k-chars", "vol-10k"], ["hundred-k-chars", "vol-100k"], ["million-chars", "vol-1m"], ["five-million-chars", "chars-5m"], ["ten-million-chars", "chars-10m"],
+    ["time-10h", "hours-10"], ["time-50h", "hours-50"], ["hours-100", "time-100h"], ["acc-100-long", "acc-100-marathon"], ["five-modes", "modes-5"], ["langs-3", "variety-langs-3"],
+    ["endurance-5min", "endurance-5"], ["endurance-15min", "endurance-15"], ["endurance-30min", "endurance-30"], ["endurance-60min", "endurance-60"], ["lesson-50-passed", "lesson-50"], ["easter-alphabet", "fox-pangram"]];
+  const twins = ALL_ACHIEVEMENTS.filter((a) => a.sameAs);
+  const byId = (id) => ALL_ACHIEVEMENTS.find((a) => a.id === id);
+  chk(twins.length === 18 && PAIRS.every(([old, kept]) => { const a = byId(old), k = byId(kept); return a && k && a.retired && a.sameAs === kept && !k.retired; }), "the 18 of the owner's pairs are retired, each naming the one kept, which is offered", twins.map((a) => `${a.id}>${a.sameAs}`).join(","));
+  chk(twins.every((a) => shipped.includes(a.id)), "and every one of them stays in the catalog, for whoever holds it");
+  const holds = evaluate({ achievements: ["first-1k-chars", "endurance-5min"], lifetime: { chars: 5000 }, sessions: [], daily: {} }, null);
+  chk(holds.unlocked.includes("first-1k-chars") && holds.unlocked.includes("endurance-5min") && !evaluate({ achievements: [], lifetime: { chars: 5000 }, sessions: [], daily: {} }, null).unlocked.includes("first-1k-chars"), "a profile that holds one keeps it; none earns one anew", holds.unlocked.join(","));
+  const { shownTo: sTo2 } = await mod("src/assets/js/engine/achievements.js");
+  chk(!sTo2(catalogFor(false), { achievements: [] }).some((a) => a.sameAs) && sTo2(catalogFor(false), { achievements: ["first-1k-chars"] }).some((a) => a.id === "first-1k-chars"), "Stats shows a retired one only to a profile that holds it");
   chk(Object.keys(RETIRED_GAME_KEYS).every((g) => !(g in GAME_KEYS)), "the retired games' modes are no longer among the games' modes", Object.keys(GAME_KEYS).join());
   const full = { achievements: [], gameStats: { byMode: { "stack-classic": { rounds: 9, bestCount: 99, totalCaught: 999, bestStreak: 9 }, "stack-sprint": { rounds: 1 }, "snake-classic": { rounds: 9, bestCount: 99, totalCaught: 999 }, "snake-calm": { rounds: 1 } } }, lifetime: {}, sessions: [], daily: {} };
   const anew = evaluate(full, { game: "stack", mode: "stack-classic" });
@@ -507,7 +536,16 @@ console.log("\nQ. achievements judged on the run being saved");
   const fox = "the quick brown fox jumps over the lazy dog and keeps running past the old barn door until the sun goes down";
   const keys = [...fox].map((ch) => [ch, 90]);
   const a = recordSession(run({ target: fox, endCursor: fox.length, chars: fox.length, correctChars: fox.length, errors: 0, accuracy: 100, keylog: keys }), null);
-  chk(["easter-fox", "fox-pangram", "easter-alphabet", "no-backspace-100"].every((id) => a.meta.achievementsEarned.includes(id)), "typing the classic pangram, 100 characters with no Backspace, earns The lazy dog, Quick brown fox, Full alphabet and First take", a.meta.achievementsEarned.join(","));
+  chk(["easter-fox", "fox-pangram", "no-backspace-100"].every((id) => a.meta.achievementsEarned.includes(id)), "typing the classic pangram cleanly, 100 characters with no Backspace, earns The lazy dog, Quick brown fox and First take", a.meta.achievementsEarned.join(","));
+  const { PANGRAMS } = await mod("src/assets/js/engine/achievements.js");
+  chk(JSON.stringify(PANGRAMS) === JSON.stringify(JSON.parse(readFileSync(resolve(ROOT, "src/data/pangrams.json"), "utf8"))), "Quick brown fox knows the site's pangram list (src/data/pangrams.json)", PANGRAMS.length + " pangrams");
+  const A = (id) => ALL_ACHIEVEMENTS.find((x) => x.id === id);
+  const longText = "every letter: zebra quiz jog vex fix pack my bowl with dozen liquor kites under the hymn";
+  chk(new Set(longText.replace(/[^a-z]/g, "")).size === 26 && !A("fox-pangram").run({ typedText: longText, errors: 0 }), "a text with every letter that holds no pangram of the list does not earn Quick brown fox");
+  chk(A("fox-pangram").run({ typedText: "Sphinx of black quartz, judge my vow.", errors: 0 }) && !A("fox-pangram").run({ typedText: "Sphinx of black quartz, judge my vow.", errors: 1 }), "a pangram of the list typed cleanly earns it; with one error it does not");
+  chk(A("alphabet-word").run({ typedText: "a b c d e f g h i j k l m n o p q r s t u v w x y z" }) && !A("alphabet-word").run({ typedText: longText + " " + "abc defg hij klm nop qrs tuv wx yz".replace(/ /g, " the ") }), "Whole alphabet asks for a to z in a row, not every letter somewhere");
+  const { quoteAuthorsSource } = await mod("scripts/build-quote-authors.mjs");
+  chk(quoteAuthorsSource() === readFileSync(resolve(ROOT, "src/assets/js/engine/quote-authors.js"), "utf8"), "Curator's authors (engine/quote-authors.js) are those of src/data/quotes.json: run node scripts/build-quote-authors.mjs after a quote changes");
   const stored = profiles.getActive().sessions[0];
   chk(!("typedText" in stored) && !("backspaces" in stored) && !("target" in stored), "and the saved run keeps neither the text nor the count", Object.keys(stored).join(","));
   fresh();

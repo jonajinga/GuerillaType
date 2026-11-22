@@ -329,11 +329,18 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
 
     p.lifetime = p.lifetime || { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null };
-    p.lifetime.sessions += 1;
-    p.lifetime.chars += entry.chars;
-    p.lifetime.correctChars += entry.correctChars;
-    p.lifetime.totalMs += result.ms || 0;
-    if (!result.stopped) noteRun("runsFinished");
+    /* A flagged run (over FLAG_WPM, engine/limits.js) stays in the
+       history, marked, and is left out of the lifetime totals: runs,
+       characters, time and runs finished, and so out of Stats' totals
+       and the achievements that read them (the owner, November 22,
+       2026). */
+    if (!entry.suspect) {
+      p.lifetime.sessions += 1;
+      p.lifetime.chars += entry.chars;
+      p.lifetime.correctChars += entry.correctChars;
+      p.lifetime.totalMs += result.ms || 0;
+      if (!result.stopped) noteRun("runsFinished");
+    }
     takePendingRuns(p.lifetime);
 
     /* Personal bests, one per setup (engine/test-rules.js, testKey).
@@ -411,7 +418,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        method, feeds nothing (the owner's decisions of 7 November). */
     meta.xp = skillStep(p, entry, result, now);
 
-    /* A suspect run (over 250 wpm) is listed, flagged, and counts toward
+    /* A suspect run (over FLAG_WPM, engine/limits.js) is listed, flagged, and counts toward
        nothing (owner's decision, 15 October): no XP, as above, and no
        day of activity, so no streak, since the streak is worked out from
        the days with runs in them (here, and in sync/merge.js). */

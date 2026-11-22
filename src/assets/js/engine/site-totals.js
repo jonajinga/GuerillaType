@@ -115,7 +115,8 @@ export function recordRows(rec) {
   for (const f of ["m", "l", "k"]) if (typeof r[f] !== "string" || !WORD.test(r[f])) return null;
   for (const f of ["c", "x", "s"]) if (!Number.isInteger(r[f]) || r[f] < 0) return null;
   if (r.s > 7200 || r.c > 60000 || r.x > 80000) return null;
-  /* 250 wpm is 1,250 characters a minute; a little room over it. */
+  /* 25 characters a second is 300 wpm: a little room over FLAG_WPM
+     (engine/limits.js, 285 wpm, 1,425 characters a minute). */
   if (r.s > 0 && r.c / r.s > 25) return null;
   if (r.s === 0 && r.c > 50) return null;
   if (typeof r.w !== "string" || r.w !== wpmBand(Number(r.w)) || typeof r.a !== "string" || !ACC_FLOORS.map(String).includes(r.a)) return null;

@@ -9,6 +9,7 @@ import { quoteIdsOf, entriesOf } from "./collection-items.js";
 import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, resolveDrillId, drillRecipe } from "./catalog.js";
 import { STAGES } from "./course.js";
 import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
+import { quoteAuthor } from "./quote-authors.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 const sessions = (p) => p.lifetime?.sessions || 0;
@@ -308,6 +309,22 @@ function lessonsPassed(p) {
 const typedOf = (s) => (s && typeof s.typedText === "string" ? s.typedText : "");
 const noBackspace = (s) => !!s && Number.isFinite(s.backspaces) && s.backspaces === 0;
 const PI_50 = "3.14159265358979323846264338327950288419716939937510";
+/* The site's pangrams, as src/data/pangrams.json lists them
+   (check-achievements holds the two in step), and a text squashed to
+   its letters, so case, spaces and punctuation do not matter. */
+export const PANGRAMS = [
+  "the quick brown fox jumps over the lazy dog",
+  "pack my box with five dozen liquor jugs",
+  "how vexingly quick daft zebras jump",
+  "sphinx of black quartz, judge my vow",
+  "the five boxing wizards jump quickly",
+  "amazingly few discotheques provide jukeboxes",
+  "jackdaws love my big sphinx of quartz",
+  "the job requires extra pluck and zeal from every young wage earner",
+  "we promptly judged antique ivory buckles for the next prize",
+  "a quick movement of the enemy will jeopardize six gunboats",
+];
+const squash = (t) => String(t || "").toLowerCase().replace(/[^a-z]/g, "");
 
 /* Lessons: the stage cleared when every lesson of it is (engine/course.js). */
 const stageLessons = (stage) => stage.ranges.reduce((t, [lo, hi]) => t + hi - lo + 1, 0);
@@ -323,17 +340,17 @@ export const ALL_ACHIEVEMENTS = [
   // ── First steps ─────────────────────────────────────────────
   { id: "first-session", name: "First keystroke", desc: "Complete your first run.", group: "First steps",
     test: (p) => sessions(p) >= 1 },
-  { id: "first-1k-chars", name: "First thousand", desc: "Type 1,000 characters total.", group: "First steps",
+  { id: "first-1k-chars", name: "First thousand", desc: "Type 1,000 characters total.", group: "First steps", retired: true, sameAs: "vol-1k",
     test: (p) => chars(p) >= 1000 },
-  { id: "ten-k-chars", name: "Ten thousand", desc: "Type 10,000 characters total.", group: "First steps",
+  { id: "ten-k-chars", name: "Ten thousand", desc: "Type 10,000 characters total.", group: "First steps", retired: true, sameAs: "vol-10k",
     test: (p) => chars(p) >= 10000 },
   { id: "fifty-k-chars", name: "Fifty thousand", desc: "Type 50,000 characters total.", group: "First steps",
     test: (p) => chars(p) >= 50000 },
-  { id: "hundred-k-chars", name: "Six-figure typist", desc: "Type 100,000 characters total.", group: "First steps",
+  { id: "hundred-k-chars", name: "Six-figure typist", desc: "Type 100,000 characters total.", group: "First steps", retired: true, sameAs: "vol-100k",
     test: (p) => chars(p) >= 100000 },
   { id: "half-million-chars", name: "Half a million", desc: "Type 500,000 characters total.", group: "First steps",
     test: (p) => chars(p) >= 500000 },
-  { id: "million-chars", name: "Millionaire", desc: "Type 1,000,000 characters total.", group: "First steps",
+  { id: "million-chars", name: "Millionaire", desc: "Type 1,000,000 characters total.", group: "First steps", retired: true, sameAs: "vol-1m",
     test: (p) => chars(p) >= 1000000 },
 
   // ── Speed ──────────────────────────────────────────────────
@@ -371,7 +388,7 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => accReached(p, 98) },
   { id: "acc-100", name: "Perfect run", desc: "Finish a run at 100% accuracy.", group: "Accuracy",
     test: (p) => accReached(p, 100) },
-  { id: "acc-100-long", name: "Spotless marathon", desc: "Finish a run of 100 words or more at 100% accuracy.", group: "Accuracy",
+  { id: "acc-100-long", name: "Spotless marathon", desc: "Finish a run of 100 words or more at 100% accuracy.", group: "Accuracy", retired: true, sameAs: "acc-100-marathon",
     test: (p) => runList(p).some((s) => s.acc >= 100 && s.chars >= 500),
     requires: (s) => s.acc >= 100 && s.chars >= 500 },
 
@@ -396,9 +413,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => minutes(p) >= 30 },
   { id: "time-2h", name: "Two hours in", desc: "Type for 2 hours total.", group: "Time invested",
     test: (p) => minutes(p) >= 120 },
-  { id: "time-10h", name: "Ten hours", desc: "Type for 10 hours total.", group: "Time invested",
+  { id: "time-10h", name: "Ten hours", desc: "Type for 10 hours total.", group: "Time invested", retired: true, sameAs: "hours-10",
     test: (p) => minutes(p) >= 600 },
-  { id: "time-50h", name: "Fifty hours", desc: "Type for 50 hours total. Real practice.", group: "Time invested",
+  { id: "time-50h", name: "Fifty hours", desc: "Type for 50 hours total. Real practice.", group: "Time invested", retired: true, sameAs: "hours-50",
     test: (p) => minutes(p) >= 3000 },
 
   // ── Levels ─────────────────────────────────────────────────
@@ -461,7 +478,7 @@ export const ALL_ACHIEVEMENTS = [
      English 5k were two languages. */
   { id: "polyglot", name: "Polyglot", desc: "Practice in three or more languages.", group: "Modes",
     test: (p) => realLangs(p).size >= 3 },
-  { id: "five-modes", name: "Mode explorer", desc: "Use five different modes.", group: "Modes",
+  { id: "five-modes", name: "Mode explorer", desc: "Use five different modes.", group: "Modes", retired: true, sameAs: "modes-5",
     test: (p) => new Set(runList(p).map((s) => s.mode)).size >= 5 },
   /* The code lists ("code-js") and the Numbers and Punctuation lists;
      there is no code mode or gauntlet any more. */
@@ -525,23 +542,23 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => allMonthsMet(p) >= 6 },
   { id: "monthly-12", name: "Twelve months' goals", desc: "Meet the month's goal in twelve different months.", group: "Challenges", games: true,
     test: (p) => allMonthsMet(p) >= 12 },
-  { id: "year-words-100k", name: "A hundred thousand words", desc: "Type 100,000 words in one calendar year.", group: "Challenges", games: true,
+  { id: "year-words-100k", name: "A hundred thousand words", desc: "Type 100,000 words in runs or games in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "words") >= 100000 },
-  { id: "year-words-500k", name: "Half a million words", desc: "Type 500,000 words in one calendar year.", group: "Challenges", games: true,
+  { id: "year-words-500k", name: "Half a million words", desc: "Type 500,000 words in runs or games in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "words") >= 500000 },
-  { id: "year-words-1m", name: "A million words", desc: "Type 1,000,000 words in one calendar year.", group: "Challenges", games: true,
+  { id: "year-words-1m", name: "A million words", desc: "Type 1,000,000 words in runs or games in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "words") >= 1000000 },
-  { id: "year-hours-25", name: "Twenty-five hours", desc: "Type for 25 hours in one calendar year.", group: "Challenges", games: true,
+  { id: "year-hours-25", name: "Twenty-five hours", desc: "Type or play for 25 hours in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "hours") >= 25 },
-  { id: "year-hours-100", name: "A hundred hours", desc: "Type for 100 hours in one calendar year.", group: "Challenges", games: true,
+  { id: "year-hours-100", name: "A hundred hours", desc: "Type or play for 100 hours in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "hours") >= 100 },
-  { id: "year-hours-250", name: "Two hundred fifty hours", desc: "Type for 250 hours in one calendar year.", group: "Challenges", games: true,
+  { id: "year-hours-250", name: "Two hundred fifty hours", desc: "Type or play for 250 hours in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "hours") >= 250 },
-  { id: "year-days-100", name: "A hundred days", desc: "Practice on 100 days in one calendar year.", group: "Challenges", games: true,
+  { id: "year-days-100", name: "A hundred days", desc: "Type or play on 100 days in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "days") >= 100 },
-  { id: "year-days-200", name: "Two hundred days", desc: "Practice on 200 days in one calendar year.", group: "Challenges", games: true,
+  { id: "year-days-200", name: "Two hundred days", desc: "Type or play on 200 days in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "days") >= 200 },
-  { id: "year-days-300", name: "Three hundred days", desc: "Practice on 300 days in one calendar year.", group: "Challenges", games: true,
+  { id: "year-days-300", name: "Three hundred days", desc: "Type or play on 300 days in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "days") >= 300 },
   { id: "weekly-4", name: "Four weeklies", desc: "Clear the weekly challenge in four different weeks.", group: "Challenges",
     test: (p) => weeksWon(p) >= 4 },
@@ -654,16 +671,20 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => lessonsPassed(p) >= 10 },
   { id: "lesson-25-passed", name: "Quarter way", desc: "Pass 25 lessons.", group: "Lessons",
     test: (p) => lessonsPassed(p) >= 25 },
-  { id: "lesson-50-passed", name: "Halfway there", desc: "Pass 50 lessons.", group: "Lessons",
+  { id: "lesson-50-passed", name: "Halfway there", desc: "Pass 50 lessons.", group: "Lessons", retired: true, sameAs: "lesson-50",
     test: (p) => lessonsPassed(p) >= 50 },
 
   // Easter eggs -- celebrate only when the CURRENT session is the
   // qualifier. Without `requires`, these fire on whatever session
   // the catalog first sees a matching prior session, even if THIS
   // session was unrelated.
-  { id: "fox-pangram", name: "Quick brown fox", desc: "Type a complete pangram (every letter A to Z).", group: "Special", secret: true,
+  /* A pangram of the site's list (src/data/pangrams.json, PANGRAMS
+     below), typed whole with no error in the run (the owner, November
+     22, 2026). It asked for every letter anywhere in the text, which the
+     words of any long test nearly always hold. */
+  { id: "fox-pangram", name: "Quick brown fox", desc: "Type a pangram from the site's list, such as \"the quick brown fox jumps over the lazy dog\", with no errors.", group: "Special", secret: true,
     test: () => false,
-    run: (s) => new Set(typedOf(s).toLowerCase().replace(/[^a-z]/g, "")).size === 26 },
+    run: (s) => (Number(s && s.errors) || 0) === 0 && PANGRAMS.some((g) => squash(typedOf(s)).includes(squash(g))) },
   { id: "no-mistakes", name: "Untouchable", desc: "Finish a 100+ char run with zero errors.", group: "Special", secret: true,
     test: (p) => runList(p).some((s) => s.errors === 0 && s.chars >= 100),
     requires: (s) => s.errors === 0 && s.chars >= 100 },
@@ -756,9 +777,12 @@ export const ALL_ACHIEVEMENTS = [
     requires: (s) => !!s.lang },
 
   // Easter eggs / specials -- celebrate only on the qualifying session.
-  { id: "alphabet-word", name: "Whole alphabet", desc: "Type the whole alphabet a-z in a single run's text.", group: "Special", secret: true,
+  /* The alphabet itself, a to z in a row (spaces between allowed), as the
+     Alphabet sprint has it. It asked for the 26 letters in order anywhere
+     in the text, with any letters between, which any long text holds. */
+  { id: "alphabet-word", name: "Whole alphabet", desc: "Type the alphabet from a to z, in order, in one run.", group: "Special", secret: true,
     test: () => false,
-    run: (s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(typedOf(s)) },
+    run: (s) => typedOf(s).toLowerCase().replace(/\s+/g, "").includes("abcdefghijklmnopqrstuvwxyz") },
   { id: "speed-300-chars", name: "Sprint demon", desc: "Reach 100 wpm in a run of 300 characters or more.", group: "Speed",
     test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300),
     requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 100 && (s.chars || 0) >= 300 },
@@ -935,15 +959,15 @@ export const ALL_ACHIEVEMENTS = [
   // daily, perKey, etc.) -- no new fields required.
 
   // ── Volume tiers (extended) ─────────────────────────────────────
-  { id: "five-million-chars", name: "Five million", desc: "Type five million characters lifetime.", group: "Volume",
+  { id: "five-million-chars", name: "Five million", desc: "Type five million characters lifetime.", group: "Volume", retired: true, sameAs: "chars-5m",
     test: (p) => chars(p) >= 5_000_000 },
-  { id: "ten-million-chars", name: "Ten million", desc: "Type ten million characters lifetime.", group: "Volume",
+  { id: "ten-million-chars", name: "Ten million", desc: "Type ten million characters lifetime.", group: "Volume", retired: true, sameAs: "chars-10m",
     test: (p) => chars(p) >= 10_000_000 },
   { id: "hours-10", name: "Ten hours typed", desc: "Spend ten hours actively typing.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 10 * 3600 * 1000 },
   { id: "hours-50", name: "Fifty hours typed", desc: "Spend fifty hours actively typing.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 50 * 3600 * 1000 },
-  { id: "hours-100", name: "Hundred hours", desc: "A hundred hours of focused typing.", group: "Volume",
+  { id: "hours-100", name: "Hundred hours", desc: "A hundred hours of focused typing.", group: "Volume", retired: true, sameAs: "time-100h",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 100 * 3600 * 1000 },
 
   // ── Accuracy tiers (extended) ───────────────────────────────────
@@ -960,13 +984,13 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => runList(p).some((s) => { try { const d = new Date(s.at); return d.getDay() === 1 && d.getHours() < 9; } catch { return false; } }) },
 
   // ── Endurance ───────────────────────────────────────────────────
-  { id: "endurance-5min", name: "Five-minute push", desc: "Type for 5 minutes or more in one run.", group: "Endurance",
+  { id: "endurance-5min", name: "Five-minute push", desc: "Type for 5 minutes or more in one run.", group: "Endurance", retired: true, sameAs: "endurance-5",
     test: (p) => runList(p).some((s) => (s.ms || 0) >= 5 * 60 * 1000) },
-  { id: "endurance-15min", name: "Fifteen-minute push", desc: "Type for 15 minutes or more in one run.", group: "Endurance",
+  { id: "endurance-15min", name: "Fifteen-minute push", desc: "Type for 15 minutes or more in one run.", group: "Endurance", retired: true, sameAs: "endurance-15",
     test: (p) => runList(p).some((s) => (s.ms || 0) >= 15 * 60 * 1000) },
-  { id: "endurance-30min", name: "Half-hour push", desc: "Type for 30 minutes or more in one run.", group: "Endurance",
+  { id: "endurance-30min", name: "Half-hour push", desc: "Type for 30 minutes or more in one run.", group: "Endurance", retired: true, sameAs: "endurance-30",
     test: (p) => runList(p).some((s) => (s.ms || 0) >= 30 * 60 * 1000) },
-  { id: "endurance-60min", name: "Hour-long push", desc: "Type for 60 minutes or more in one run.", group: "Endurance",
+  { id: "endurance-60min", name: "Hour-long push", desc: "Type for 60 minutes or more in one run.", group: "Endurance", retired: true, sameAs: "endurance-60",
     test: (p) => runList(p).some((s) => (s.ms || 0) >= 60 * 60 * 1000) },
 
   // ── Variety ─────────────────────────────────────────────────────
@@ -980,14 +1004,14 @@ export const ALL_ACHIEVEMENTS = [
       const required = ["time","words","quote","zen","custom","adaptive","idiom","poem"];
       return required.every((m) => modes.has(m));
     } },
-  { id: "langs-3", name: "Polyglot starter", desc: "Practice in three different word sources.", group: "Variety",
+  { id: "langs-3", name: "Polyglot starter", desc: "Practice in three different word sources.", group: "Variety", retired: true, sameAs: "variety-langs-3",
     test: (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean)).size >= 3 },
+  /* Authors by full name (engine/quote-authors.js; the owner, November
+     22, 2026): it went by the word a quote's id begins with, so John
+     Adams and John Quincy Adams were one author, and William Blake and
+     William Shakespeare were too. */
   { id: "authors-5", name: "Curator", desc: "Type quotes from five different authors.", group: "Variety",
-    test: (p) => {
-      const authors = new Set();
-      (p.corpusProgress && p.corpusProgress.quote ? Object.keys(p.corpusProgress.quote) : []).forEach((id) => authors.add(id.split("-")[1] || id));
-      return authors.size >= 5;
-    } },
+    test: (p) => new Set(Object.keys((p.corpusProgress && p.corpusProgress.quote) || {}).map(quoteAuthor).filter(Boolean)).size >= 5 },
 
   // ── Mode mastery ────────────────────────────────────────────────
   { id: "quote-25", name: "Twenty-five quotes", desc: "Complete twenty-five different quotes.", group: "Mastery",
@@ -1012,7 +1036,7 @@ export const ALL_ACHIEVEMENTS = [
     } },
 
   // ── Easter eggs (revealed only when unlocked) ───────────────────
-  { id: "easter-alphabet", name: "Full alphabet", desc: "Type a run containing every letter of the alphabet.", group: "Special", secret: true,
+  { id: "easter-alphabet", name: "Full alphabet", desc: "Type a run containing every letter of the alphabet.", group: "Special", retired: true, sameAs: "fox-pangram", secret: true,
     test: () => false,
     run: (s) => new Set(typedOf(s).toLowerCase().replace(/[^a-z]/g, "")).size === 26 },
   { id: "easter-leap", name: "Leap day", desc: "Practice on February 29.", group: "Special", secret: true,
@@ -1430,7 +1454,9 @@ export const catalogFor = (accounts) => ALL_ACHIEVEMENTS.filter((a) => !a.accoun
 export const ACHIEVEMENTS = catalogFor(accountsBuild());
 
 /* A retired achievement belongs to a game the site no longer has (Word
-   Stack and Word Snake, release 127). Every id ever shipped stays in the
+   Stack and Word Snake, release 127), or was one of a pair that asked
+   the same thing (`sameAs`, the one kept; the owner, November 22, 2026:
+   eighteen pairs, one of each retired). Every id ever shipped stays in the
    catalog, since a profile that earned one keeps it: it is shown, with
    its group, only to a profile that holds it, and it is never earned
    anew (evaluate, below). `offered` is the catalog a profile can still

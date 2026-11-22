@@ -23,6 +23,7 @@ import { speedUnitOf, speedValue } from "../util/speed-unit.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
 import { sentenceEnd } from "./sentences.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
+import { FLAG_WPM } from "./limits.js";
 
 /* What "skip punctuation" clears for free: the marks on a keyboard and
    the typographic forms they type (engine/plain-keys.js). metrics.js
@@ -1528,7 +1529,7 @@ export class TypingEngine {
     this.running = false;
     this.markRun(false);
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);
-    if (w > 250) this.suspect = true;
+    if (w > FLAG_WPM) this.suspect = true;
     this.host.dataset.state = "done";
     if (this.capturing) setRunning(false);
     this.onFinish({
