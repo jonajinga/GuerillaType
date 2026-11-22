@@ -159,7 +159,7 @@ async function settle(p) {
 }
 const profile = (p) => p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { settings: a.settings, preferences: a.preferences }; });
 const { default: SG } = await import(join(ROOT, "src/_data/settingsGroups.js"));
-const ACCOUNTS = /<meta name="?gt-api"?/.test(await (await fetch(B + "/settings/")).text());
+const ACCOUNTS = /<meta\b[^>]*\bname="?gt-api\b/.test(await (await fetch(B + "/settings/")).text());
 const GROUPS = SG.all.filter((g) => ACCOUNTS || g !== "account");
 
 try {

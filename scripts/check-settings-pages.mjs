@@ -55,6 +55,8 @@ const hubRoot = parse(readFileSync(hubFile, "utf8"));
 const ACCOUNTS = [...inside(hubRoot)].some((n) => n.tag === "meta" && n.attrs.name === "gt-api");
 const BUILD = ACCOUNTS ? "on" : "off";
 console.log(`  (accounts ${BUILD})`);
+/* The groups of the build in _site: the data reads GT_ACCOUNTS as the build did. */
+process.env.GT_ACCOUNTS = ACCOUNTS ? "1" : "";
 const { default: SG } = await import(join(ROOT, "src/_data/settingsGroups.js"));
 const before = JSON.parse(readFileSync(join(ROOT, "scripts/lib/settings-pages/before.json"), "utf8"));
 const groups = SG.groups.map((g) => g.id);
