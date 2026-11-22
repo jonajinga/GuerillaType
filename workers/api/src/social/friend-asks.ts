@@ -111,11 +111,35 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext, han
   if (target === user.id) throw new HttpError(400, "self", "That is your own handle.");
   if (await blockedEitherWay(env, user.id, target)) throw notFound();
 
+  const owner = env.OWNER_ACCOUNT || "";
   const now = await stateOf(env, user.id, target);
-  if (now === "friends" || now === "asked") return json({ handle, state: now }, request, env);
+  /* A request to the owner still waiting from before it was accepted at
+     once goes through below, as a new one would. */
+  if (now === "friends" || (now === "asked" && target !== owner)) return json({ handle, state: now }, request, env);
 
-  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM follows WHERE user_id = ?`).bind(user.id).first<{ n: number }>();
-  if ((n?.n ?? 0) >= MAX_FOLLOWS) throw new HttpError(409, "too_many", `You can have up to ${MAX_FOLLOWS} friends and requests.`);
+  /* The owner's account has no limit (the owner, 22 November 2026: "Have
+     friend requests auto approved for me and lift the limit."); anyone
+     else keeps theirs, also when asking the owner. A request already
+     standing is counted in the follows, so it is not counted twice. */
+  if (user.id !== owner && now !== "asked") {
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM follows WHERE user_id = ?`).bind(user.id).first<{ n: number }>();
+    if ((n?.n ?? 0) >= MAX_FOLLOWS) throw new HttpError(409, "too_many", `You can have up to ${MAX_FOLLOWS} friends and requests.`);
+  }
+
+  /* A request to the owner is accepted at once (the same decision): both
+     follows are written, so the two are friends, nothing waits in the
+     owner's Field Post, and the answer says "friends", as Accept does.
+     It costs the sender nothing of the day's 20 sends, since nothing is
+     sent to anyone. */
+  if (owner && target === owner) {
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`).bind(user.id, target, nowIso()),
+      env.DB.prepare(`INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`).bind(target, user.id, nowIso()),
+      env.DB.prepare(`DELETE FROM friend_asks WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)`).bind(user.id, target, target, user.id),
+      env.DB.prepare(`DELETE FROM notices WHERE user_id = ? AND from_id = ? AND kind = 'friend_ask'`).bind(target, user.id),
+    ]);
+    return json({ handle, state: "friends" }, request, env);
+  }
 
   if (now === "asks_you") {
     /* Accept: the follow returned. They asked, so nobody is told more. */

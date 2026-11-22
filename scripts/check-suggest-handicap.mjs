@@ -214,7 +214,8 @@ async function inboxRows(p) {
   await p.goto(B + "/you/inbox/", { waitUntil: "load" });
   await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
   await p.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
-  return p.$$eval("#inbox-list .inbox__row", (els) => els.map((li) => ({
+  /* The welcome dispatch (22 November 2026) is check-inbox's, W. */
+  return p.$$eval('#inbox-list .inbox__row:not([data-kind="welcome"])', (els) => els.map((li) => ({
     kind: li.dataset.kind, text: li.querySelector(".inbox__line").textContent,
     actions: [...li.querySelectorAll("[data-action]")].map((b) => b.dataset.action),
     href: (li.querySelector('a[data-action="open"]') || {}).getAttribute?.("href") || null,

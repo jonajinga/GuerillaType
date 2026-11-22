@@ -89,7 +89,7 @@ function build() {
     <p class="tour-card__count" id="tour-count"></p>
     <h2 class="tour-card__title" id="tour-title" tabindex="-1"></h2>
     <p class="tour-card__text" id="tour-text"></p>
-    <p class="tour-card__more" id="tour-more-line"><a id="tour-more" href="/guide/">More in the guide</a></p>
+    <p class="tour-card__more" id="tour-more-line"><a id="tour-more" href="/guide/">More in the Field Manual</a></p>
     <div class="tour-card__actions">
       <button type="button" class="btn tour-card__back" id="tour-back">Back</button>
       <button type="button" class="btn btn--primary tour-card__next" id="tour-next">Next</button>

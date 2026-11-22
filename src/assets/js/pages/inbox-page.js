@@ -58,6 +58,7 @@ import { $ } from "../util/dom.js";
 import { STATUSES } from "../board/fields.js";
 import { placeText, untilText } from "../social/group-race.js";
 import { timeText as relayTime } from "../social/relay.js";
+import { welcomeDispatch } from "../social/welcome.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/inbox-api.js"));
@@ -255,6 +256,10 @@ export function noticeText(n, titles, names) {
       if (!list.length) return ["Leaderboards you starred reset.", day];
       return [list.length === 1 ? `${list[0]} reset.` : `${list.length} of your starred leaderboards reset.`, sub(list.length === 1 ? "A new period is open." : list.join(", "), day)];
     }
+    case "welcome":
+      /* The welcome dispatch (22 November 2026, social/welcome.js): its
+         title here, its words below it (welcomeBody). */
+      return [(n.welcome && n.welcome.title) || welcomeDispatch("").title, day];
     case "shared":
       /* A shared achievement (release 62): earned with this friend, from
          a duel they finished while you were away, or a book together. */
@@ -338,6 +343,7 @@ export function mountInbox() {
       sub.textContent = subText;
       what.append(sub);
     }
+    if (n.kind === "welcome") what.append(welcomeBody(n));
     /* Who sent it: a friend's picture or letter, always (release 41b);
        Someone, an empty disc. */
     li.append(discNode(n.from || "", "", n.from ? n.pic : ""), what);
@@ -469,7 +475,7 @@ export function mountInbox() {
     }
     li.append(action("Delete", "delete", {
       iconName: "trash-2",
-      aria: "Delete this notice",
+      aria: "Delete this dispatch",
       onClick: async (ev) => {
         const b = ev.currentTarget;
         b.disabled = true;
@@ -486,6 +492,83 @@ export function mountInbox() {
       },
     }));
     return li;
+  }
+
+  /* The welcome dispatch's words (22 November 2026): its paragraphs,
+     the list, the close and the name, and, when the account service
+     named the owner, the P.S. with its two ways on: Add friend, which
+     sends the owner a friend request as Add friend does everywhere
+     (social/add-friend.js), and Send a duel, which asks the account
+     service for a duel with the owner and opens it, as Duel on Friends
+     does. A duel needs the two to be friends, and the service says so
+     when they are not yet; a request to the owner is accepted at once
+     (the owner, 22 November 2026), so a duel can follow straight away. Every word is text, never markup. */
+  function welcomeBody(n) {
+    const w = n.welcome || welcomeDispatch("");
+    const box = document.createElement("div");
+    box.className = "inbox__welcome";
+    const para = (text, cls) => {
+      const p = document.createElement("p");
+      if (cls) p.className = cls;
+      p.textContent = text;
+      box.append(p);
+      return p;
+    };
+    for (const t of w.body || []) para(t);
+    if (w.lead) para(w.lead);
+    if (Array.isArray(w.list) && w.list.length) {
+      const ul = document.createElement("ul");
+      for (const t of w.list) {
+        const item = document.createElement("li");
+        item.textContent = t;
+        ul.append(item);
+      }
+      box.append(ul);
+    }
+    if (w.close) para(w.close);
+    if (w.sign) para(w.sign, "inbox__welcome-sign");
+    if (w.ps) para(w.ps, "inbox__welcome-ps");
+    const links = Array.isArray(w.links) ? w.links : [];
+    if (links.length) {
+      const acts = document.createElement("div");
+      acts.className = "inbox__welcome-acts";
+      for (const l of links) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn--small";
+        b.dataset.action = l.action === "duel" ? "welcome-duel" : "welcome-friend";
+        b.textContent = l.label;
+        if (l.action === "friend") {
+          b.setAttribute("aria-label", l.label);
+          import("../social/add-friend.js").then(async (m) => {
+            const states = await m.friendStates([l.handle]);
+            const state = states ? states.get(l.handle) || "none" : "none";
+            m.wireFriendButton(b, l.handle, state, say);
+            /* The dispatch's own words stay on the button until it has
+               something else to say. */
+            if (state === "none") { b.textContent = l.label; b.setAttribute("aria-label", l.label); }
+          }).catch(() => {});
+        } else {
+          b.addEventListener("click", async () => {
+            b.disabled = true;
+            const m = await loadApi();
+            try {
+              const d = await m.startDuel(l.handle);
+              location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
+            } catch (e) {
+              b.disabled = false;
+              say(e && e.code === "not_friend" ? `Add ${l.handle} as a friend first, then send a duel.`
+                : e && e.code === "open" ? `You already have a duel open with ${l.handle}.`
+                : e && e.code === "off" ? `${l.handle} has duels turned off.`
+                : m.inboxErrorText(e));
+            }
+          });
+        }
+        acts.append(b);
+      }
+      box.append(acts);
+    }
+    return box;
   }
 
   function empty() {
@@ -614,7 +697,7 @@ export function mountInbox() {
       list.removeAttribute("aria-busy");
       switches.hidden = true;
       const m = await loadApi();
-      say(m.notReady(e) ? "The inbox is not ready yet. Try again later." : m.inboxErrorText(e));
+      say(m.notReady(e) ? "The Field Post is not ready yet. Try again later." : m.inboxErrorText(e));
       return;
     }
     if (mine !== seq) return;

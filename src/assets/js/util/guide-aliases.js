@@ -48,4 +48,7 @@ export const GUIDE_ALIASES = {
      Notifications page and Stats' People like you (check-overlay-panels). */
   "notifications": "your-notifications",
   "people-like-you": "people-like-you-in-stats",
+  /* 22 November 2026: Site totals became Strength in Numbers (the
+     owner's rename), and its heading says so. */
+  "site-totals": "strength-in-numbers",
 };

@@ -144,6 +144,10 @@ const linksRoadmap = (html) => /<a\b[^>]*href="?\/roadmap\/"?[\s>]/.test(html ||
 chk(linksRoadmap(read("changelog/index.html")) && linksRoadmap(board) && linksRoadmap(read("guide/index.html")), "What's new, the board and the guide link /roadmap/");
 const footer = (/<footer\b[\s\S]*?<\/footer>/.exec(read("guide/index.html") || "") || [""])[0];
 chk(!!footer && !linksRoadmap(footer), "the footer does not (49.2 A)");
+/* Battle Plans since 22 November 2026 (the owner's rename): the page's
+   title and heading say so, and the links to it in the site's words. */
+chk(/<h1 class="?page-title__heading"?>Battle Plans<\/h1>/.test(read("roadmap/index.html") || "") && /<title>Battle Plans/.test(read("roadmap/index.html") || ""), "the page is Battle Plans, in its title and its heading");
+chk(/>Battle Plans<\/a>/.test(read("changelog/index.html") || "") && />Battle Plans<\/a>/.test(board || ""), "The Wire and the board link it as Battle Plans");
 chk(/id="?release-49"?/.test(read("changelog/index.html") || ""), "49's entry is on What's new");
 
 if (!BASE) {
@@ -183,8 +187,8 @@ console.log("\n## U. The service cannot be reached");
   await p.goto(BASE + "/roadmap/", { waitUntil: "load" });
   await loaded(p);
   const s = await p.evaluate(() => ({ state: document.getElementById("roadmap-state").textContent, rows: document.querySelectorAll(".roadmap-row").length }));
-  chk(s.rows === all.length && (copy ? /^This is the list as of [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest could not be loaded\.$/.test(s.state) : s.state === "The roadmap could not be loaded. Try again later."),
-    "the build's rows stay, with the day the copy was made, or the roadmap says it could not be loaded (49.3 A)", JSON.stringify(s));
+  chk(s.rows === all.length && (copy ? /^This is the list as of [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest could not be loaded\.$/.test(s.state) : s.state === "The Battle Plans could not be loaded. Try again later."),
+    "the build's rows stay, with the day the copy was made, or the Battle Plans say they could not be loaded (49.3 A)", JSON.stringify(s));
   await ctx.close();
 }
 
@@ -209,7 +213,7 @@ console.log("\n## L. The latest, from a stand-in");
   chk([...g.planned, ...g.building, ...g.live].every((r) => r.hrefs[0] === `/board/${r.n}/`), "every row opens its post");
   chk(/25 votes, 27 following/.test(g.planned[0]?.text || "") && /1 vote, 1 following/.test(g.planned[1]?.text || "") && !/vote|following/.test(g.building[0]?.text || ""),
     "votes and follows show from 1, under the title; a post with none shows no count (release 92)", JSON.stringify(g.planned));
-  chk((g.live[0]?.hrefs || []).includes("/changelog/#release-47") && /What's new: /.test(g.live[0]?.text || ""), "a Live post links to its What's new entry", JSON.stringify(g.live));
+  chk((g.live[0]?.hrefs || []).includes("/changelog/#release-47") && /The Wire: /.test(g.live[0]?.text || ""), "a Live post links to its What's new entry", JSON.stringify(g.live));
   chk(!/M-1111|Quiet-Otter-123|msgstandin01/.test(await p.textContent("main")), "nothing the stand-in adds about a sender is shown");
   chk(asked.length > 0 && asked.every((a) => a.path === "/board" && !a.cookie), "it asks GET /board, with no cookie", JSON.stringify(asked));
   const empty = await p.evaluate(() => ({ state: document.getElementById("roadmap-state").textContent, hidden: ["planned", "building", "live"].map((id) => document.getElementById(`roadmap-empty-${id}`).hidden) }));

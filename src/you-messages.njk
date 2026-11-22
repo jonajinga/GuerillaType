@@ -1,8 +1,8 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Messages",
-  description: "The messages you sent from the contact page, with my replies beside them.",
+  title: "Dispatches",
+  description: "The messages you sent from the Dead Drop, with my replies beside them.",
   pageSlug: "you-messages",
   permalink: "/you/messages/",
   noindex: true,
@@ -23,7 +23,9 @@
     Delete. Wired by pages/messages-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page messages-page" data-you-page="messages" data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-accounts{% endif %}>
-  {{ you.title("Messages", "You", "/menu/you/", "messages-help", "How messages are kept", "contact-and-suggestions") }}
+  {#- Dispatches since 22 November 2026 (the owner: "Change messages to
+      dispatches too."); a message is still what a visitor writes. -#}
+  {{ you.title("Dispatches", "You", "/menu/you/", "messages-help", "How messages are kept", "contact-and-suggestions", "Your messages to me, with my replies.") }}
 
   <div id="messages-list-view">
     <p class="msg-note" id="messages-device-note" hidden>Clearing this browser loses them, unless you keep each private link.</p>

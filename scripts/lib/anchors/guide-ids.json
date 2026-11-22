@@ -124,7 +124,8 @@
   "people-like-you",
   "notifications",
   "your-notifications",
-  "people-like-you-in-stats"
+  "people-like-you-in-stats",
+  "site-totals"
  ],
  "accountsOff": [
   "why-no-leaderboards"
@@ -164,6 +165,7 @@
   "assists": "test-assists",
   "tags-presets-and-favorites": "tags-pins-and-favorites",
   "notifications": "your-notifications",
-  "people-like-you": "people-like-you-in-stats"
+  "people-like-you": "people-like-you-in-stats",
+  "site-totals": "strength-in-numbers"
  }
 }

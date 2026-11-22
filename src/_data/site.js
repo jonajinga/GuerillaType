@@ -34,6 +34,12 @@ export default {
   trendRuns: 100,
   /* The speed over which a run is flagged (engine/limits.js). */
   flagWpm: FLAG_WPM,
+  /* The owner's handle on the site (22 November 2026): a generated
+     handle, never a name, which the owner asked to show. The Dead Drop
+     says "Send a note to <handle>." with it, and "Send a note to me."
+     when it is empty. GT_OWNER_HANDLE overrides it, so a gate can build
+     either. */
+  ownerHandle: process.env.GT_OWNER_HANDLE ?? "CrimsonCypress834",
   /* Optional accounts (sign-in and cross-device sync).
 
      OFF unless the build is given GT_ACCOUNTS=1. That keeps this site

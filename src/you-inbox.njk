@@ -1,8 +1,8 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Inbox",
-  description: "Race notices, duels, runs from friends, and reactions. Only you see your inbox.",
+  title: "Field Post",
+  description: "Dispatches: race dispatches, duels, runs from friends, and reactions. Only you see your Field Post.",
   pageSlug: "you-inbox",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -22,9 +22,9 @@
     in, and wired by pages/inbox-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="inbox">
-  {{ you.title("Inbox", "You", "/menu/you/", "inbox-help", "How the inbox works") }}
+  {{ you.title("Field Post", "You", "/menu/you/", "inbox-help", "How the Field Post works", "accounts-leaderboards-and-public-profiles", "Dispatches for you, newest first.") }}
 
-  {{ you.signedOut("An inbox belongs to an account, so the site knows whose notices are whose.") }}
+  {{ you.signedOut("A Field Post belongs to an account, so the site knows whose dispatches are whose.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     {#- The offer (release 78, P.2 A, as drawn): one row at the top, shown
@@ -59,7 +59,7 @@
     <section class="glist__group" id="inbox-switches" aria-labelledby="inbox-switches-h">
       <h2 class="glist__title" id="inbox-switches-h">What can reach you</h2>
       <ul class="glist__rows">
-        <li><label class="glist__row"><span class="glist__label">Race notices</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Race dispatches</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
         <li><label class="glist__row"><span class="glist__label">Duels</span><span class="switch"><input type="checkbox" id="inbox-duels" data-inbox-pref="duels" disabled><span class="switch__track"></span></span></label></li>
         <li><label class="glist__row"><span class="glist__label">Runs from friends</span><span class="switch"><input type="checkbox" id="inbox-runs" data-inbox-pref="runs" disabled><span class="switch__track"></span></span></label></li>
         <li><label class="glist__row"><span class="glist__label">Reactions</span><span class="switch"><input type="checkbox" id="inbox-reactions" data-inbox-pref="reactions" disabled><span class="switch__track"></span></span></label></li>
@@ -97,21 +97,22 @@
     </div>
   </dialog>
 
-  {{ you.help("inbox-help", "How the inbox works", [
-    ["Race notices", "When someone races a run you shared from your public page and presses Tell, you see both speeds. A friend is named; anyone else is Someone."],
+  {{ you.help("inbox-help", "How the Field Post works", [
+    ["Race dispatches", "When someone races a run you shared from your public page and presses Tell, you see both speeds. A friend is named; anyone else is Someone."],
     ["Duels", "A friend asks you to type a fresh text the site picks. Each of you types it once, and you both see who was faster."],
     ["Handicap duels", "Each of you is scored against your own average, so the one who beats theirs by more wins. Accept it first; your friend sees your average only if you do. Decline ends the duel."],
     ["Runs from friends", "A friend sends you one of their runs to race."],
     ["Reactions", "A friend can send you a phrase from a short list, on its own or in answer to a race or a duel."],
     ["Invitations and asks", "A friend invites you to a group, or asks you to be study partners or to type a book together. Open takes you to where you answer."],
     ["Friend requests", "Someone pressed Add friend on your handle. Accept makes you friends; Decline ends the request, and they are not told. One person can ask you once in 30 days."],
-    ["Group races", "A race in a group you are in. Its one notice shows how the race stands."],
-    ["Replies", "My reply to a message you sent from the contact page. Open shows it beside your message."],
+    ["Group races", "A race in a group you are in. Its one dispatch shows how the race stands."],
+    ["Replies", "My reply to a message you sent from the Dead Drop. Open shows it beside your message."],
     ["Posts you follow", "A post on the board you vote for or follow changed its status or has an update. A post your own message asked for always tells you. Open takes you to the post."],
-    ["Starred boards reset", "Off until you turn it on. When leaderboards you starred reset, one notice says so, however many reset at once. While it is on, the boards you starred are kept with your account; turning it off forgets them there. Open takes you to the leaderboards."],
+    ["Starred boards reset", "Off until you turn it on. When leaderboards you starred reset, one dispatch says so, however many reset at once. While it is on, the boards you starred are kept with your account; turning it off forgets them there. Open takes you to the leaderboards."],
     ["Suggestions", "A friend suggests a book, a quote, a poem, a shelf, a theme or a test from the site, never words of their own. Open takes you to it. A friend can send five a day."],
     ["Achievements together", "You and a friend earned an achievement together, from a duel they finished while you were away or a book you type together. Open takes you to it."],
-    ["Kept", "A notice is deleted after 30 days. Nobody can send more than 20 a day."],
-    ["Blocking", "Blocking someone deletes everything between you in the inbox."]
+    ["Welcome", "One dispatch, when your account is made, in the site's own words. It comes once."],
+    ["Kept", "A dispatch is deleted after 30 days. Nobody can send more than 20 a day."],
+    ["Blocking", "Blocking someone deletes everything between you in the Field Post."]
   ]) }}
 </div>

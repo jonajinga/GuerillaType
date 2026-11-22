@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "Site totals"
+title: "Strength in Numbers"
 description: "What everyone has typed here together: runs, characters, keystrokes and time, the modes, languages and layouts in use, and how speed and accuracy are spread. No names, and no figure from fewer than ten runs."
 pageSlug: totals
 ---
@@ -37,10 +37,13 @@ pageSlug: totals
 <div class="totals" data-totals data-api="{{ site.accounts.api }}" data-period="all">
   <header class="page-title">
     <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
-    <h1 class="page-title__heading">Site totals</h1>
+    <h1 class="page-title__heading">Strength in Numbers</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#site-totals" aria-label="About the site totals">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#strength-in-numbers" aria-label="About Strength in Numbers">{% inlineSvg "info" %}</a>
     </div>
+    {#- Strength in Numbers since 22 November 2026 (the owner's rename),
+        with one line to say what the page is. -#}
+    <p class="page-title__lede">What everyone has typed together.</p>
   </header>
   <p class="totals__status" data-totals-status role="status">Loading the totals.</p>
   {#- A quiet ticker (release 72; engine/ticker.js): one line, set once

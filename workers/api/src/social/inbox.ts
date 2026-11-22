@@ -14,6 +14,7 @@ import { bracketNotice } from "./bracket.js";
 import { relayNotice } from "./relay.js";
 import { isOwner, unreadCount } from "../messages/routes.js";
 import { clearHeld, pushNotice } from "../push/send.js";
+import { welcomeFor } from "./welcome.js";
 import type { Env } from "../env.js";
 
 /* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -68,6 +69,10 @@ import type { Env } from "../env.js";
      on the desk. It holds the topic and the reference, never the words,
      and needs no switch.
 
+   - the welcome (22 November 2026, social/welcome.ts): one dispatch,
+     once, when the account is made, from the account itself, in the
+     site's own words, with the owner's handle in its P.S.
+
    - a friend request (release 83, social/friend-asks.ts): someone
      pressed Add friend on your handle. It names them, since asking is
      their own choice to be known to you, with their picture by the rule
@@ -95,7 +100,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -267,6 +272,9 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (r.kind === "desk") out.desk = r.ref;
     /* A post you follow, or one your message asked for (release 48). */
     if (r.kind === "board") out.post = Number(r.ref);
+    /* The welcome dispatch (22 November 2026, social/welcome.ts): its
+       words, with the handle as it is now and the owner's for the P.S. */
+    if (r.kind === "welcome") out.welcome = await welcomeFor(env, user.id, user.handle);
     /* An open duel that closed (release 97): which one. */
     if (r.kind === "open_duel") out.openDuel = r.ref;
     if (r.kind === "duel") {

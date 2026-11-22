@@ -326,22 +326,22 @@ const MUST = [
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* The inbox (release 35): what a notice is, what it keeps, who can
      send which, the daily limit, and how long a notice lasts. */
-  ["/privacy/", "Nothing in a notice is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a group's generated name, a book of the library, or which of the site's own things a friend suggests.", "on"],
+  ["/privacy/", "Nothing in a dispatch is words anybody wrote: it is numbers, a phrase from the site's own short list, a run's link, a group's generated name, a book of the library, or which of the site's own things a friend suggests.", "on"],
   ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
-  ["/privacy/", "Your inbox names the sender only if you are friends; anyone else shows as Someone.", "on"],
-  ["/privacy/", "Race notices are on until you turn them off on the Inbox page.", "on"],
-  ["/privacy/", "Duels, runs from friends, reactions and phrases, and suggestions from friends are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them.", "on"],
+  ["/privacy/", "Your Field Post names the sender only if you are friends; anyone else shows as Someone.", "on"],
+  ["/privacy/", "Race dispatches are on until you turn them off on the Field Post.", "on"],
+  ["/privacy/", "Duels, runs from friends, reactions and phrases, and suggestions from friends are off until you turn them on on the Field Post (phrases come with Reactions), and only friends can send them.", "on"],
   /* Suggest to a friend (release 57): what a suggestion keeps, and its
      own daily cap. */
-  ["/privacy/", "Your inbox names it by the site's own title for it, and shows nothing it cannot find.", "on"],
+  ["/privacy/", "Your Field Post names it by the site's own title for it, and shows nothing it cannot find.", "on"],
   ["/privacy/", "At most 5 of them can be suggestions, counted the same way.", "on"],
   /* Handicap duels (release 58): the average kept, and who sees it. */
   ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
-  ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
-  ["/privacy/", "A notice in the inbox, a duel, or a best of three is deleted 30 days after it was made", "on"],
+  ["/privacy/", "One account can send at most 20 dispatches, group invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
+  ["/privacy/", "A dispatch in the Field Post, a duel, or a best of three is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
-  ["/privacy/", "The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them", "on"],
-  ["/you/inbox/", "A notice is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
+  ["/privacy/", "The Field Post's Tell, Send to a friend, a duel, and a group race send a run only when you use them", "on"],
+  ["/you/inbox/", "A dispatch is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
   /* The friends feed and groups (release 39; plans/boards.md, F2, F3,
      F7 and F8): sharing is off until turned on, what an event carries,
      who sees it, that turning a switch off deletes, and how long each
@@ -381,7 +381,7 @@ const MUST = [
   ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles.", "on"],
   /* Add friend (release 83): a request, which tells the person asked. */
   ["/privacy/", "and you can type their handle exactly under People: there is no search and no list of anyone's handles to browse.", "on"],
-  ["/privacy/", "Add friend sends someone a friend request: it follows them, and a notice in their inbox says so", "on"],
+  ["/privacy/", "Add friend sends someone a friend request: it follows them, and a dispatch in their Field Post says so", "on"],
   ["/privacy/", "Decline ends it, and they are not told.", "on"],
   ["/privacy/", "Only you see those lists. Nobody is told when you block them, or when you decline their request.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
@@ -491,7 +491,7 @@ const MUST = [
      off the screens, down to one plain fact where a person must act or
      could lose something. Each fact a screen gave up stays here. */
   ["/privacy/", "If you add a passkey, the site stores its id and public key, a name taken from your browser, such as Chrome on Windows, and the dates it was added and last used.", "on"],
-  ["/privacy/", "Under You → Inbox, the account service keeps notices for you, and only you see them.", "on"],
+  ["/privacy/", "Under You → Field Post, the account service keeps dispatches for you, and only you see them.", "on"],
   ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own. It records who reported which entry, the reason and the time, and only the site's owner sees it.", "on"],
   ["/privacy/", "Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web."],
   ["/privacy/", "The passages you highlight and the notes you write are kept in this browser's IndexedDB storage"],
@@ -499,7 +499,7 @@ const MUST = [
   ["/privacy/", "The Mastodon server you share to, if you gave one."],
   ["/privacy/", "Wikipedia sees this site's request, not your address"],
   /* Release 46: the form sends to this site, which keeps the message. */
-  ["/guide/", "Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Messages."],
+  ["/guide/", "Your message is kept on this site, where only you and I can read it, and my reply appears beside it, under You, then Dispatches."],
   ["/privacy/", "No IP address and nothing about your browser is kept with it."],
   ["/privacy/", "When a message arrives, the service tells me its topic and its reference, never its words."],
 ];

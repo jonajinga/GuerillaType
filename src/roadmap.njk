@@ -1,7 +1,7 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Roadmap",
+  title: "Battle Plans",
   description: "What I plan to build, what I am building, and what went live in the last 60 days.",
   pageSlug: "roadmap",
   permalink: "/roadmap/",
@@ -24,12 +24,14 @@
     service for the latest when the page opens and draws the groups again
     from it. When the latest cannot be loaded, one quiet line says when
     the copy was made (49.3 A), and the copy stays. -#}
+{#- Battle Plans since 22 November 2026 (the owner's rename); the
+    address and the files keep "roadmap". -#}
 {% set copy = boardPosts.at %}
 {% set groups = boardPosts.posts | roadmapGroups %}
 {% set entryTitles = collections.whatsNew | boardEntryMap %}
 <div class="roadmap" data-roadmap data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ copy }}">
 <header class="page-title">
-  <h1 class="page-title__heading">Roadmap</h1>
+  <h1 class="page-title__heading">Battle Plans</h1>
   <p class="page-title__lede">What I plan to build, what I am building, and what went live in the last 60 days.</p>
 </header>
 <p class="board-line" id="roadmap-state" role="status">{% if not copy %}No posts to show.{% endif %}</p>
@@ -43,7 +45,7 @@
         <li class="roadmap-row" data-id="{{ p.n }}">
           <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span>{% set sub = p | roadmapSub %}{% if sub %}<span class="glist__sub">{{ sub }}</span>{% endif %}{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
           {%- if p.changelog and entryTitles[p.changelog] %}
-          <a class="roadmap-row__entry" href="/changelog/#{{ p.changelog }}">What's new: {{ entryTitles[p.changelog] }}</a>
+          <a class="roadmap-row__entry" href="/changelog/#{{ p.changelog }}">The Wire: {{ entryTitles[p.changelog] }}</a>
           {%- endif %}
         </li>
         {%- endfor %}

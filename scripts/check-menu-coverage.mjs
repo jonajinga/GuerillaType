@@ -855,7 +855,7 @@ const GROUPS = {
   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
   play: ["Games"],
   ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week"] } : {}),
-  you: site.accounts.enabled ? ["Messages", "Your progress", "People", "Yours", "Account"] : ["Messages", "Your progress", "Yours", "Account"],
+  you: site.accounts.enabled ? ["Dispatches", "Your progress", "People", "Yours", "Account"] : ["Dispatches", "Your progress", "Yours", "Account"],
 };
 const groupsNow = Object.fromEntries(nav.sections.map((s) => [s.id, s.groups.map((g) => g.label)]));
 chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's groups are the board's, in its order", JSON.stringify(groupsNow));
@@ -872,7 +872,7 @@ const ROWS = [
     ["learn", "Together", ["Groups", "Teams", "Classes", "Families"]],
     ["you", "People", ["Friends", "Books together", "Your public page"]],
   ] : []),
-  ["you", "Messages", site.accounts.enabled ? ["Inbox", "Messages", "Ideas and problems"] : ["Messages", "Ideas and problems"]],
+  ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "Ideas and problems"] : ["Dispatches", "Ideas and problems"]],
   ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Highlights and notes"]],
   ["you", "Yours", ["Pinned", "Your collections", "Your picture"]],
   ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
@@ -905,11 +905,11 @@ chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.lengt
 /* The Guide is off the footer since 22 November 2026 and stays in the
    phone menu's More rows (the owner: "Get rid of guide on the
    footer", "I'm good with it just there"). */
-const FOOTER = [["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site totals", "/totals/"]] : []), ["Site map", "/sitemap/"]];
+const FOOTER = [["The Wire", "/changelog/"], ["Dead Drop", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Strength in Numbers", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === footShown.length
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is What's new, Contact, Privacy${site.accounts.enabled ? ", Site totals" : ""} and Site map (N.3), and the Guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is The Wire, Dead Drop, Privacy${site.accounts.enabled ? ", Strength in Numbers" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the Field Manual in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {

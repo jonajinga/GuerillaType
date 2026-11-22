@@ -6,8 +6,10 @@
 {#- The title block: the way back, the title, and the information button.
     The button is a link to the guide's part on accounts (`guide`), so it
     goes there with scripts off; with them on it opens the page's sheet,
-    `infoId` (util/opens.js). -#}
-{% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles") %}
+    `infoId` (util/opens.js). `lede`, when given, is one short line
+    under the heading that says what the page is (the renamed pages of
+    22 November 2026: the Field Post and Dispatches). -#}
+{% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles", lede = "") %}
 <header class="page-title">
   <a class="page-title__back" href="{{ backHref }}">{% inlineSvg "chevron-left" %}<span>{{ back }}</span></a>
   <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
@@ -15,6 +17,9 @@
   <div class="page-title__actions">
     <a class="info-btn" href="/guide/#{{ guide }}" aria-label="{{ infoLabel }}" aria-haspopup="dialog" data-opens="{{ infoId }}">{% inlineSvg "info" %}</a>
   </div>
+  {%- endif %}
+  {%- if lede %}
+  <p class="page-title__lede">{{ lede }}</p>
   {%- endif %}
 </header>
 <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>

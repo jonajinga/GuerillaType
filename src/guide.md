@@ -1,9 +1,9 @@
 ---
 layout: layouts/article.njk
-title: "User guide"
+title: "Field Manual"
 description: "How to use GuerillaType, and what it is: every kind of practice, the lessons, drills, challenges and games, the library, your own texts, stats, settings, sharing, privacy, and answers to common questions."
 cta:
-  title: "Skip the guide"
+  title: "Skip the Field Manual"
   body: "Prefer to learn by doing? Jump straight in."
   actions:
     - { label: "Take a 30-second test", url: "/practice/?mode=time&duration=30", primary: true }
@@ -18,17 +18,21 @@ cta:
     line between two sections. A variable set inside a part stays in
     that part. src/_data/faqIndex.js and the gates read the guide with
     the parts in place, through scripts/lib/page-source.mjs. -#}
+{#- The Field Manual since 22 November 2026 (the owner's rename): one
+    line under the title says what it is. -#}
+<p class="guide-lede">How to use everything on the site.</p>
+
 <div class="guide-search">
   <span class="guide-search__icon" aria-hidden="true">{% inlineSvg "search" %}</span>
   <input
     type="search"
     class="guide-search__input"
     id="guide-search-input"
-    placeholder="Search this guide"
+    placeholder="Search the Field Manual"
     autocomplete="off"
     autocapitalize="off"
     spellcheck="false"
-    aria-label="Search the user guide"
+    aria-label="Search the Field Manual"
   >
   <span class="guide-search__count" id="guide-search-count" aria-live="polite"></span>
 </div>

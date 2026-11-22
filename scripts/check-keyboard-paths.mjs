@@ -438,7 +438,7 @@ console.log("\nK. the header's sections are disclosures");
   const youFirst = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#section-panel-you") }));
   /* With accounts on, the inbox is You's first row (release 35, R1). */
   /* Messages (release 46) leads You without accounts; Inbox leads it with them. */
-  const youTop = ACCOUNTS ? "Inbox" : "Messages";
+  const youTop = ACCOUNTS ? "Field Post" : "Dispatches";
   chk(youFirst.inPanel && youFirst.text === youTop, `Down on You opens it at ${youTop}`, JSON.stringify(youFirst));
   const youLinks = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a")].map((a) => a.getAttribute("href")));
   chk(!youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel keeps Highlights and notes, has no Inbox, and leaves Settings to its button (release 125)", youLinks.join(" "));

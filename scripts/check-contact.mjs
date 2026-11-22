@@ -24,6 +24,10 @@
         under the header; the arrow keys only move between the types,
         and Enter on a type never sends the form (the owner's request
         of 1 November 2026).
+     J. The Dead Drop's line under its heading (22 November 2026): "Send
+        a note to <the owner's handle>." with site.ownerHandle set, and
+        "Send a note to me." with it empty; both from the template, and
+        the built page says the one its build was given.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-contact.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -260,6 +264,22 @@ console.log("\nH. the old addresses");
 }
 
 chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
+console.log("\nJ. the Dead Drop's line");
+{
+  const nunjucks = (await import("nunjucks")).default;
+  const src = readFileSync(join(ROOT, "src", "contact.njk"), "utf8");
+  const tpl = (/<p class="page-title__lede" id="contact-lede">[\s\S]*?<\/p>/.exec(src) || [""])[0];
+  const env = new nunjucks.Environment(null, { autoescape: true });
+  const line = (h) => env.renderString(tpl, { site: { ownerHandle: h } }).replace(/<[^>]+>/g, "").trim();
+  chk(!!tpl, "the line is in src/contact.njk, under the heading");
+  chk(line("CrimsonCypress834") === "Send a note to CrimsonCypress834.", "with the owner's handle it names it", JSON.stringify(line("CrimsonCypress834")));
+  chk(line("") === "Send a note to me.", "with no handle it says me", JSON.stringify(line("")));
+  const site = (await import("../src/_data/site.js")).default;
+  const built = readFileSync(join(ROOT, "_site", "contact", "index.html"), "utf8");
+  const got = ((/id="?contact-lede"?[^>]*>([^<]*)</.exec(built)) || [])[1] || "";
+  chk(got.trim() === (site.ownerHandle ? `Send a note to ${site.ownerHandle}.` : "Send a note to me."), "the built page says the line its build was given", JSON.stringify(got));
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

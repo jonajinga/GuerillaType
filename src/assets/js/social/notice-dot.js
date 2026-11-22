@@ -39,8 +39,8 @@ export function paintNoticeCount(n) {
     const owner = dot.closest("[data-you-button], [data-menu-button]");
     if (!owner) continue;
     /* The dot is drawn, so its meaning is said in the name too. */
-    if (owner.hasAttribute("data-you-button")) owner.setAttribute("aria-label", count ? "You, new in your inbox" : "You");
-    else owner.setAttribute("aria-label", count ? "Menu, new in your inbox" : "Menu");
+    if (owner.hasAttribute("data-you-button")) owner.setAttribute("aria-label", count ? "You, new in your Field Post" : "You");
+    else owner.setAttribute("aria-label", count ? "Menu, new in your Field Post" : "Menu");
   }
   for (const el of document.querySelectorAll("[data-notice-count]")) {
     el.textContent = count ? count.toLocaleString() + " new" : "";

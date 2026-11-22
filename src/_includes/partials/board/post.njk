@@ -42,7 +42,7 @@
       <p class="msg-box__label" id="board-post-response-label">My response{% if post and post.responseAt %}, {{ post.responseAt | readableDate }}{% endif %}</p>
       <p class="msg-box__text" id="board-post-response-text">{{ post.response if post else "" }}</p>
     </div>
-    <p class="board-post__live" id="board-post-live"{% if not (post and post.status == "live" and post.changelog) %} hidden{% endif %}><a href="/changelog/{% if post and post.changelog %}#{{ post.changelog }}{% endif %}">What's new{% if post and post.changelog and entryTitles[post.changelog] %}: {{ entryTitles[post.changelog] }}{% endif %}</a></p>
+    <p class="board-post__live" id="board-post-live"{% if not (post and post.status == "live" and post.changelog) %} hidden{% endif %}><a href="/changelog/{% if post and post.changelog %}#{{ post.changelog }}{% endif %}">The Wire{% if post and post.changelog and entryTitles[post.changelog] %}: {{ entryTitles[post.changelog] }}{% endif %}</a></p>
     <section>
       <h2 class="board-post__h">Summary</h2>
       <p class="board-post__text" id="board-post-summary">{{ post.summary if post else "" }}</p>

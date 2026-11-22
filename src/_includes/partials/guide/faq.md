@@ -20,7 +20,7 @@ Leaderboards need accounts, and this site runs without them. Your personal bests
 
 {% endif %}### Can I message other people?
 
-No. People cannot send messages to one another here. The contact form reaches me, and reviews and the ideas board show only what I choose to publish.
+No. People cannot send messages to one another here. The Dead Drop reaches me, and reviews and the ideas board show only what I choose to publish.
 
 ### Why an editorial style instead of pure mono?
 

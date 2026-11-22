@@ -37,7 +37,7 @@
 | `Alt + Q` | Quotes |
 | `Alt + B` | Library |
 | `Alt + S` | Stats |
-| `Alt + U` | User guide |
+| `Alt + U` | Field Manual |
 | `Alt + X` | Your texts |
 
 `Alt + R` (the legacy restart shortcut) was retired because it collides with overlay tools like NVIDIA GeForce. Use `Tab` then `Enter` instead.

@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "Sitemap"
+title: "Terrain"
 permalink: /sitemap/
 description: "Every page and section on GuerillaType, in one list."
 ---
@@ -17,6 +17,9 @@ description: "Every page and section on GuerillaType, in one list."
    its own table of contents, so "On this page" would list them twice. #}
 <header class="page-title sitemap-head">
   <h1 class="page-title__heading">{{ title }}</h1>
+  {#- Terrain since 22 November 2026 (the owner's rename), with one
+      line to say what the page is. -#}
+  <p class="page-title__lede">Every page on the site.</p>
 </header>
 <article class="article-body sitemap-page">
   <div class="sitemap-page__controls">
@@ -269,10 +272,10 @@ description: "Every page and section on GuerillaType, in one list."
   {#- The guide's sections, read from src/guide.md (src/_data/faqIndex.js),
       so a section cannot be added there without showing up here. -#}
   <details class="sitemap-section">
-    <summary><h2>User guide</h2>{% inlineSvg "chevron-down" %}</summary>
+    <summary><h2>Field Manual</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/guide/">User guide</a>: how to use every part of the site, what it is, and answers to common questions.</li>
-      <li><a href="/changelog/">What's new</a>: every change you would notice, newest first.</li>
+      <li><a href="/guide/">Field Manual</a>: how to use every part of the site, what it is, and answers to common questions.</li>
+      <li><a href="/changelog/">The Wire</a>: every change you would notice, newest first.</li>
       {% for h in faqIndex %}{% if h.level == 2 %}
       <li><a href="/guide/#{{ h.anchor }}">{{ h.q }}</a></li>
       {% endif %}{% endfor %}
@@ -280,10 +283,10 @@ description: "Every page and section on GuerillaType, in one list."
   </details>
 
   <details class="sitemap-section">
-    <summary><h2>Contact</h2>{% inlineSvg "chevron-down" %}</summary>
+    <summary><h2>Dead Drop</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Get in touch</h3>
     <ul>
-      <li><a href="/contact/">Contact</a>: one form for everything below.</li>
+      <li><a href="/contact/">Dead Drop</a>: one form for everything below.</li>
       <li><a href="/contact/?about=type">Suggest something to type</a>: a quote, poem, idiom, parable, book or drill.</li>
       <li><a href="/contact/?about=problem">Report a problem</a></li>
       <li><a href="/contact/?about=idea">Suggest an idea</a></li>
@@ -296,7 +299,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/reviews/">All reviews</a>: published testimonials.</li>
       <li><a href="/thanks-wall/">Thanks wall</a>: published thanks notes.</li>
       <li><a href="/why-contribute/">Why contribute</a>: why the site is worth building together.</li>
-      <li><a href="/contact-thanks/">Message sent</a>: the page the contact form ends on.</li>
+      <li><a href="/contact-thanks/">Message sent</a>: the page the Dead Drop ends on.</li>
     </ul>
   </details>
 
@@ -314,7 +317,7 @@ description: "Every page and section on GuerillaType, in one list."
     <ul>
       <li><a href="/search/">Search</a>: search every page on the site.</li>
       <li><a href="/offline/">Offline page</a>: shown when the network is down.</li>
-      <li><a href="/sitemap/">Sitemap (this page)</a></li>
+      <li><a href="/sitemap/">Terrain (this page)</a></li>
     </ul>
   </details>
 
@@ -325,7 +328,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/robots.txt">/robots.txt</a>: crawler instructions.</li>
       <li><a href="/site.webmanifest">/site.webmanifest</a>: lets you install the site as an app.</li>
       <li><a href="/sw.js">/sw.js</a>: lets the site work offline.</li>
-      <li><a href="/changelog/feed.xml">/changelog/feed.xml</a>: What's new as an RSS feed.</li>
+      <li><a href="/changelog/feed.xml">/changelog/feed.xml</a>: The Wire as an RSS feed.</li>
     </ul>
     <h3>Data files (JSON, public)</h3>
     <ul>

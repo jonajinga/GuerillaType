@@ -465,23 +465,26 @@ const sections = [
     tool: true,
     page: {
       href: "/menu/you/",
-      description: "Your messages, stats, personal bests, achievements, highlights and notes, pins, collections, your picture, and settings.",
+      description: "Your Field Post and dispatches, stats, personal bests, achievements, highlights and notes, pins, collections, your picture, and settings.",
     },
     groups: [
       {
         id: "messages",
-        label: "Messages",
-        line: "Your messages, and the board of ideas and problems",
+        /* The Field Post and Dispatches (the owner, 22 November 2026:
+           "Change messages to dispatches too." "Inbox is Field Post");
+           the group's id and every address stay. */
+        label: "Dispatches",
+        line: "Your dispatches, and the board of ideas and problems",
         items: [
           /* The inbox (release 35, plans/boards.md, R1), with its count,
              in builds with accounts. */
           ...(ACCOUNTS ? [
-            { label: "Inbox", href: "/you/inbox/", note: "inbox", signedIn: true, keywords: "inbox notices race notices reactions duels runs from friends beat my run" },
+            { label: "Field Post", href: "/you/inbox/", note: "inbox", signedIn: true, keywords: "field post inbox dispatches notices race notices reactions duels runs from friends beat my run welcome" },
           ] : []),
           /* Messages (release 46): the messages sent from the contact
              page, with replies, in both builds: a message needs no
              account. */
-          { label: "Messages", href: "/you/messages/", keywords: "messages contact replies reply sent feedback thread" },
+          { label: "Dispatches", href: "/you/messages/", keywords: "dispatches messages contact replies reply sent feedback thread" },
           /* The board (release 47): Ideas and problems, in both builds:
              anyone may read it. */
           { label: "Ideas and problems", href: "/board/", keywords: "ideas problems board feature requests bugs suggestions planned building live things to type status" },
@@ -556,15 +559,20 @@ const sections = [
    2026 (the owner: "Get rid of guide on the footer"): the Guide is in
    the phone menu's More rows only (menuOnly), "I'm good with it just
    there". */
+/* The owner's renames of 22 November 2026, words only, every address
+   kept: Guide is the Field Manual, What's new is The Wire ("whats new
+   is now The Wire"), Contact is the Dead Drop, Site totals is Strength
+   in Numbers, and Site map is Terrain. Each keeps its old name among
+   its keywords, so search still finds it. */
 const footer = [
-  { label: "Guide", href: "/guide/", menuOnly: true, keywords: "guide help how to use everything you need to know about faq questions answered" },
-  { label: "What's new", href: "/changelog/", keywords: "what's new changelog changes updates recent release notes news feed rss" },
-  { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
+  { label: "Field Manual", href: "/guide/", menuOnly: true, keywords: "field manual guide help how to use everything you need to know about faq questions answered" },
+  { label: "The Wire", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
+  { label: "Dead Drop", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   /* Site totals (release 19), in the footer since 22 November 2026 (the
      owner): what everyone typed together, with accounts only. */
-  ...(ACCOUNTS ? [{ label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" }] : []),
-  { label: "Site map", href: "/sitemap/", keywords: "sitemap full index pages every page one list terms of use license" },
+  ...(ACCOUNTS ? [{ label: "Strength in Numbers", href: "/totals/", keywords: "strength in numbers site totals everyone community runs characters typed languages layouts" }] : []),
+  { label: "Terrain", href: "/sitemap/", keywords: "terrain site map sitemap full index pages every page one list terms of use license" },
 ];
 
 /* What a section's page holds (see `page` above): its main places in

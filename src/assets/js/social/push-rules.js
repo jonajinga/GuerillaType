@@ -70,6 +70,10 @@ export const KIND_GROUP = Object.freeze({
   lb_reset: "boards",
   /* Your open duel closed (release 97). */
   open_duel: "duels",
+  /* The welcome dispatch (22 November 2026), in my words like a reply.
+     It is made with the account, before any device can turn
+     notifications on, so it is in a group for completeness only. */
+  welcome: "replies",
 });
 
 export const groupOf = (kind) => (Object.prototype.hasOwnProperty.call(KIND_GROUP, kind) ? KIND_GROUP[kind] : null);
@@ -152,7 +156,7 @@ export function inQuiet(minute, quiet) {
      inbox; the count of held notices is cleared, so the hours never end
      in a notification about them.
    - Fifteen minutes or more since the last: tell it now. With others
-     held, they are gathered into this one ("3 new in your inbox").
+     held, they are gathered into this one ("3 new in your Field Post").
    - Sooner: hold it, to be gathered into the next.
 
    Returns { send, count, state }: `count` is how many the notification
@@ -222,6 +226,7 @@ export function lineFor(n, who) {
     case "group_race": return `${by} started a race${inGroup}.`;
     case "bracket": return n.turn ? `A duel of yours is open in the bracket${inGroup}.` : `${by} started a bracket${inGroup}.`;
     case "relay": return n.turn ? `Your part of the relay${inGroup} is open.` : `${by} started a relay${inGroup}.`;
+    case "welcome": return "Welcome to the Revolution, Comrade.";
     case "message": return typeof d.ref === "string" && REF.test(d.ref) ? `I replied to your message ${d.ref}.` : "I replied to your message.";
     case "board": return d.status && Object.prototype.hasOwnProperty.call(STATUSES, d.status) ? `A post you follow is now ${STATUSES[d.status]}.` : "A post you follow has an update.";
     case "suggest": return `${by} suggests something for you to type.`;
@@ -237,7 +242,7 @@ export function lineFor(n, who) {
     default: break;
   }
   if (n && groupOf(n.kind) === OWNER_GROUP.id) return ownerLine(d);
-  return "Something new in your inbox.";
+  return "Something new in your Field Post.";
 }
 
 /* The owner's own group (P.6 A): "New message M-4822: Problem.", from
@@ -269,6 +274,6 @@ export function urlFor(n) {
    @param {any} n
    @param {{ who?: string | null, count?: number }} [o] */
 export function payloadFor(n, { who = null, count = 1 } = {}) {
-  if (count > 1) return { title: TITLE, body: `${count} new in your inbox.`, url: "/you/inbox/", tag: "gt-inbox" };
+  if (count > 1) return { title: TITLE, body: `${count} new in your Field Post.`, url: "/you/inbox/", tag: "gt-inbox" };
   return { title: TITLE, body: lineFor(n, who), url: urlFor(n), tag: n && typeof n.id === "string" && ID.test(n.id) ? `gt-${n.id}` : "gt-inbox" };
 }

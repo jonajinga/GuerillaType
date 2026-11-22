@@ -185,7 +185,9 @@ chk(thin.length === 0, "B. every navigation link keeps keywords richer than its 
 await page.evaluate(() => window.openSearch && window.openSearch());
 await page.waitForSelector("#site-search .site-search__input", { timeout: 8000 });
 await page.waitForTimeout(800);
-for (const [word, label] of [["copyright", "License"], ["cookies", "Privacy"], ["answered", "Guide"]]) {
+/* The owner's renames of 22 November 2026: each old name still finds
+   its page under the new one. */
+for (const [word, label] of [["copyright", "License"], ["cookies", "Privacy"], ["answered", "Field Manual"], ["changelog", "The Wire"], ["contact", "Dead Drop"], ["sitemap", "Terrain"]]) {
   await page.fill("#site-search .site-search__input", word);
   await page.waitForTimeout(250);
   const titles = await page.$$eval("#site-search .site-search__title", (els) => els.map((e) => e.textContent.trim()));

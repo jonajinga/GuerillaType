@@ -154,7 +154,7 @@ for (const f of files) {
     const shape = {
       dialog: cls(d, "dialog") && cls(d, "info-sheet"), label: d.attrs["aria-labelledby"] === `${opens}-title`,
       guide: !!guide && guideIds.has(guide), title: !!(title && clean(textOf(title))), text: !!(text && clean(textOf(text))),
-      more: !!(more && more.attrs.href === `/guide/#${guide}` && clean(textOf(more)) === "More in the guide"), close: !!close,
+      more: !!(more && more.attrs.href === `/guide/#${guide}` && clean(textOf(more)) === "More in the Field Manual"), close: !!close,
     };
     if (Object.values(shape).some((v) => !v)) { bad.shape.push(`${url} #${opens} ${JSON.stringify(shape)}`); continue; }
     /* A sheet the build wrote: its section's title and opening paragraph,

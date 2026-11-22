@@ -103,7 +103,7 @@ export function wireFriendButton(btn, handle, state, say = () => {}) {
       const r = await (await api()).askFriend(handle);
       now = r && r.state === "friends" ? "friends" : "asked";
       paintFriendButton(btn, handle, now);
-      say(now === "friends" ? `You and ${handle} are friends.` : `Request sent. ${handle} finds it in their inbox.`);
+      say(now === "friends" ? `You and ${handle} are friends.` : `Request sent. ${handle} finds it in their Field Post.`);
     } catch (e) {
       say(explain(e));
     } finally {
