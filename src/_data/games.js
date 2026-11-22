@@ -152,4 +152,28 @@ export default [
       "Words get longer every 25 seconds, and they fall and slide faster the longer you last. Your missed words from tests come up too.",
     ],
   },
+  {
+    id: "snake",
+    title: "Word Snake",
+    url: "/practice/word-snake/",
+    icon: "worm",
+    words: true,
+    goal: "Steer the snake to each letter of the word by typing it.",
+    hook: "The letters of a word lie on a grid. Type the next one and the snake goes to eat it.",
+    why: "It trains you to keep typing in order while something moves, and to look ahead a letter.",
+    modes: [
+      { id: "classic", key: "snake-classic", label: "Classic", line: "Three lives. A wall or the snake's own tail costs one, and the snake gets faster with every word." },
+      { id: "calm", key: "snake-calm", label: "Calm", line: "Three lives, no walls, and one speed. The snake comes back on the other side." },
+    ],
+    aliases: {},
+    howto: [
+      "The word to type is over the grid, and each of its letters lies in a cell of its own.",
+      "Type the word's next letter and the snake goes to that letter by the shortest free way, and eats it. You can type ahead: it eats the letters in the order you typed them. Until you type a letter, it goes straight on.",
+      "Eat the word's last letter and the snake grows by one cell, and the next word comes. The snake waits for your first letter at the start, and again after a hit.",
+      "A wrong key is counted and not typed, and it breaks your combo. <kbd>Backspace</kbd> takes back a letter the snake has not eaten yet.",
+      "Hitting its own body costs a life, and so does a wall in Classic. After a hit the snake is cut back to three cells.",
+      "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. A hit breaks the combo.",
+      "Words get longer every 5 words. Your missed words from tests come up too.",
+    ],
+  },
 ];

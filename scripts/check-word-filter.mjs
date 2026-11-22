@@ -150,10 +150,10 @@ console.log("\nD. the games' word pools");
      they share (games/words.js). */
   const dir = join(ROOT, "src/assets/js/games");
   const files = readdirSync(dir).filter((g) => g.endsWith(".js"));
-  /* Word Tetris: release 121. */
-  const games = ["catch", "race", "boss", "storm", "stars", "tetris"].filter((g) => files.includes(`${g}.js`));
+  /* Word Tetris and Word Snake: releases 121 and 122. */
+  const games = ["catch", "race", "boss", "storm", "stars", "tetris", "snake"].filter((g) => files.includes(`${g}.js`));
   const bad = files.map((g) => [g, f.blockedIn(unname(strings(readFileSync(join(dir, g), "utf8"))))]).filter(([, h]) => h.length).map(([g, h]) => `${g}: ${h.join(",")}`);
-  chk(games.length === 6 && files.includes("words.js") && bad.length === 0, `no game's own words are blocked (${games.length} games, in ${files.length} modules)`, bad.join(" | "));
+  chk(games.length === 7 && files.includes("words.js") && bad.length === 0, `no game's own words are blocked (${games.length} games, in ${files.length} modules)`, bad.join(" | "));
 
   /* Since 8 November 2026 Catch the Word, Typing Race and Boss Battle
      draw from the language of the person's word list. The filter the
@@ -177,11 +177,11 @@ console.log("\nD. the games' word pools");
     if (hit.length) dirty.push(`${lang}: ${hit.join(",")}`);
     // A language written right to left plays in English (loadWords, "rtl").
     if (RTL_LANGS.has(lang)) continue;
-    for (const game of ["catch", "race", "boss", "stars", "tetris"]) if (!G.fits(pool, game)) small.push(`${lang} ${game}`);
+    for (const game of ["catch", "race", "boss", "stars", "tetris", "snake"]) if (!G.fits(pool, game)) small.push(`${lang} ${game}`);
   }
   chk(langs.length > 30 && dirty.length === 0, `every language a game can draw from is clean (${langs.length} languages)`, dirty.join(" | "));
   chk(small.join() === "vi catch,vi boss", "every language serves every game but Vietnamese, whose short words leave Catch the Word and Boss Battle in English (Star Shooter, whose words start at three letters, plays in Vietnamese)", small.join(", "));
-  chk(G.fits(G.cleanWords(words("en-1k")), "catch") && G.fits(G.cleanWords(words("en-1k")), "boss") && G.fits(G.cleanWords(words("en-1k")), "race") && G.fits(G.cleanWords(words("en-1k")), "stars") && G.fits(G.cleanWords(words("en-1k")), "tetris"), "English 1k, the fallback, serves every game");
+  chk(G.fits(G.cleanWords(words("en-1k")), "catch") && G.fits(G.cleanWords(words("en-1k")), "boss") && G.fits(G.cleanWords(words("en-1k")), "race") && G.fits(G.cleanWords(words("en-1k")), "stars") && G.fits(G.cleanWords(words("en-1k")), "tetris") && G.fits(G.cleanWords(words("en-1k")), "snake"), "English 1k, the fallback, serves every game");
   chk(G.listLang("es-5k") === "es" && G.listLang("no-1k") === "no" && G.listLang("en-advanced") === "en" && G.listLang("code-js") === "en" && G.listLang("numbers") === "en" && G.listLang(undefined) === "en", "a list's language is its prefix; a list that is not a language's is English");
 }
 

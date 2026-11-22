@@ -101,6 +101,7 @@ const GAME_WORDS = {
   storm: "punctuation storm falling fragments commas quotes dashes game",
   stars: "star shooter asteroids ship space shoot words game",
   tetris: "word tetris blocks well rows stack falling letters drop game",
+  snake: "word snake grid letters grow steer eat game",
 };
 const game = (id) => {
   const g = games.find((x) => x.id === id);

@@ -148,6 +148,7 @@
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
     "star-shooter": "node scripts/check-star-shooter.mjs",
     "word-tetris": "node scripts/check-word-tetris.mjs",
+    "word-snake": "node scripts/check-word-snake.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",
