@@ -68,9 +68,12 @@ export const STEPS = Object.freeze([
   {
     id: "book",
     path: BOOK,
-    targets: [".book-header"],
+    /* The book's page since the Apple way (release 136) is one tall
+       header; the step points at its two buttons, which fit beside the
+       card at every size. */
+    targets: [".book-header__go", ".book-header"],
     title: "A book",
-    text: "A book opens on its text, at your place. Press Continue and type; your place is kept paragraph by paragraph.",
+    text: "A book's page shows how far you have typed. Press Continue to type on from your place, or Read to read it; your place is kept wherever you stop.",
     guide: "library",
   },
   {

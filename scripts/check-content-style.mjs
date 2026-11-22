@@ -437,7 +437,12 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       .replace(/<script[\s\S]*?<\/script>/g, "")
       .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|page-title__actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
       .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
-      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
+      /* The design system's one optional line under a title
+         (components/page-title.css: "One short sentence, if the title
+         needs it"), as the renamed pages carry since release 134: one
+         sentence, no more. */
+      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the Field Manual<\/a>\.` + pEnd), "")
+      .replace(new RegExp(String.raw`<p[^>]*\bpage-title__lede\b[^>]*>([^.!?]*[.!?])\s*` + pEnd), "")
       .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");
     if (left) extras.push(`${path}: ${left.slice(0, 90)}`);
   }
