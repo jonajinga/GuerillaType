@@ -4,10 +4,17 @@
      (the disclosure pattern), opened by a click or a tap, never by
      hovering. Practice, Learn, Library, Play and, with accounts,
      Compete sit in a row; You is an icon button among the tools at the
-     right, beside Search, and behaves the same. A panel shows all its
-     section's groups side by side as columns, every link in view (as
-     from release 76 to release 118, M.6; back since release 125, the
-     owner's word of 22 November 2026). Enter or Space toggles; Down
+     right, beside Search, and behaves the same. A section's panel is
+     as wide as the window, under the header: its main places in large
+     type, then its other groups side by side as columns, every link in
+     view (the owner's decision of 22 November 2026, "navigation the
+     Apple way"); You's hangs from its button. With a mouse, resting on
+     a section's name opens its panel, as Apple's do (the owner, the
+     same day: "Apple only requires hover to open header navlinks"):
+     after 120 ms, at once when another section's panel is already
+     open, and it closes 250 ms after the pointer leaves both the name
+     and the panel. A click, a tap and the keys work as before, and You
+     opens on a click only. Enter or Space toggles; Down
      opens and moves to the first link; Up, Down, Home and End move
      inside; Escape closes and returns focus to the button; Tab past the
      last link closes it.
@@ -138,9 +145,12 @@ function syncScrollCues(panel) {
 }
 
 /* Keep an open panel inside the window: aligned to its button's left
-   edge, moved left by as much as it would stick out on the right. */
+   edge, moved left by as much as it would stick out on the right. A
+   panel as wide as the window (a section's, navigation.css) has
+   nothing to move. */
 function place(panel) {
   panel.style.left = "";
+  if (panel.classList.contains("section-panel--wide")) return;
   const r = panel.getBoundingClientRect();
   const over = r.right - (doc.documentElement.clientWidth - 8);
   if (over > 0) panel.style.left = `${-Math.min(over, Math.max(0, r.left - 8))}px`;
@@ -164,6 +174,7 @@ function openPanel(item) {
 function closePanel(item, returnFocus) {
   if (!item || item.dataset.open !== "true") return;
   item.dataset.open = "false";
+  delete item.dataset.hover;
   panelOf(item).hidden = true;
   buttonOf(item).setAttribute("aria-expanded", "false");
   if (returnFocus) buttonOf(item).focus();
@@ -176,9 +187,12 @@ items.forEach((item) => {
   if (!btn || !panel) return;
   panel.addEventListener("scroll", () => syncScrollCues(panel), { passive: true });
   btn.addEventListener("click", () => {
+    /* A click on a name whose panel the pointer opened keeps it open. */
+    if (item.dataset.open === "true" && item.dataset.hover === "true") return;
     if (item.dataset.open === "true") closePanel(item, false);
     else openPanel(item);
   });
+  hoverToOpen(item);
   btn.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -208,6 +222,40 @@ items.forEach((item) => {
      under it if the browser keeps this one for Back. */
   panel.addEventListener("click", (e) => { if (e.target.closest("a[href]")) closePanel(item, false); });
 });
+
+/* Hover to open, for a mouse only ((hover: hover) and (pointer: fine)):
+   a section of the header's row, not You. A panel the pointer opened
+   is marked data-hover, and it is the only kind leaving closes; one
+   opened by a click, a tap or a key stays until it is closed as before.
+   The panel is inside its item, so the pointer on the panel is still
+   on the item. */
+const HOVER_OPEN_MS = 120;
+const HOVER_CLOSE_MS = 250;
+const mouseHere = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : { matches: false };
+let hoverOpenTimer = 0;
+function hoverToOpen(item) {
+  if (item.classList.contains("header-tool")) return;
+  let closeTimer = 0;
+  const byMouse = (e) => e.pointerType === "mouse" && mouseHere.matches && window.innerWidth >= 768;
+  item.addEventListener("pointerenter", (e) => {
+    if (!byMouse(e)) return;
+    clearTimeout(closeTimer);
+    clearTimeout(hoverOpenTimer);
+    if (item.dataset.open === "true") return;
+    const open = () => { openPanel(item); item.dataset.hover = "true"; };
+    const other = openItem();
+    if (other && other !== item && !other.classList.contains("header-tool")) { open(); return; }
+    hoverOpenTimer = setTimeout(() => { if (item.matches(":hover") && item.dataset.open !== "true") open(); }, HOVER_OPEN_MS);
+  });
+  item.addEventListener("pointerleave", (e) => {
+    if (!byMouse(e)) return;
+    clearTimeout(hoverOpenTimer);
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      if (item.dataset.hover === "true" && !item.matches(":hover")) closePanel(item, false);
+    }, HOVER_CLOSE_MS);
+  });
+}
 
 doc.addEventListener("click", (e) => {
   const open = openItem();
@@ -249,11 +297,10 @@ doc.addEventListener("keydown", (e) => {
 /* The build points the link at the first lesson of the course, and names
    it Start lessons. A learner who has passed a lesson sees Next lesson
    instead (the owner's look-round of 15 November 2026): on the Learn
-   page, where it is the filled button, as soon as this file runs, and
-   in the header's Learn panel, which is closed until pressed, once the
-   page is idle. The label sits alone on its line, on a full-width button
-   and in a panel column at least 11rem wide, so the change moves
-   nothing. Once the page is idle, the link also goes to the first lesson
+   page, where it is the first of the large places, as soon as this
+   file runs, and in the header's Learn panel, which is closed until
+   pressed, once the page is idle. The label sits alone on its line, so
+   the change moves nothing below it. Once the page is idle, the link also goes to the first lesson
    not yet passed, in teaching order; the order is fetched only then.
    With every lesson passed the link goes. Nothing is stored. */
 const NEXT_LESSON = "Next lesson";
@@ -263,7 +310,11 @@ function passedLessons() {
   return new Set(Object.keys(bests).filter((k) => /^\d+$/.test(k)).map(Number));
 }
 function nameNextLesson() {
-  doc.querySelectorAll("[data-next-lesson]").forEach((a) => { if (a.textContent !== NEXT_LESSON) a.textContent = NEXT_LESSON; });
+  doc.querySelectorAll("[data-next-lesson]").forEach((a) => {
+    /* On a section's page the label is a span of its own (src/menu.njk). */
+    const t = a.querySelector(".places__label") || a;
+    if (t.textContent !== NEXT_LESSON) t.textContent = NEXT_LESSON;
+  });
 }
 if (doc.querySelector("main [data-next-lesson]")) {
   const passed = passedLessons();

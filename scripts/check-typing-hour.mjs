@@ -337,8 +337,8 @@ if (B && built && API) {
   }
   {
     const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/compete/", signedIn: true });
-    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
-    const value = await p.evaluate(() => { const a = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return a && !a.hidden ? a.textContent.trim() : ""; });
+    await p.waitForFunction(() => { const v = document.querySelector('main a.places__link[href="/weekly-hour/"] .places__value'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
+    const value = await p.evaluate(() => { const a = document.querySelector('main a.places__link[href="/weekly-hour/"] .places__value'); return a && !a.hidden ? a.textContent.trim() : ""; });
     chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Compete's Weekly hour row counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
     await ctx.close();
   }
