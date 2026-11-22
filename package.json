@@ -80,6 +80,7 @@
     "morse": "node scripts/check-morse.mjs",
     "blank": "node scripts/check-blank.mjs",
     "tour": "node scripts/check-tour.mjs",
+    "home-doors": "node scripts/check-home-doors.mjs",
     "board-past-releases": "node scripts/board-past-releases.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",
     "today": "node scripts/check-today.mjs",

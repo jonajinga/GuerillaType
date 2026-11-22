@@ -476,7 +476,11 @@
      sight while a test runs. Off by default, so nothing shows. The
      script under it writes the line in the first paint, from the stored
      profile, so it never arrives late and moves the keyboard under it;
-     practice-boot.js keeps it up to date after each run. #}
+     practice-boot.js keeps it up to date after each run. On the home
+     page it stands under the three doors instead (shell/home-doors.njk;
+     plans/apple-sitewide.md, phase 2), so it is captured here and
+     written there; on every other page it is written here. #}
+  {%- set goalLine %}
   <p class="tt-goal" id="tt-goal" hidden><span class="tt-goal__text" data-goal-text></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
   <script>{% minscript %}
   (function(){try{
@@ -493,25 +497,8 @@
     el.style.setProperty("--goal-share",String(Math.min(1,done/a)));if(met)el.setAttribute("data-met","");el.hidden=false;
   }catch(e){}})();
   {% endminscript %}</script>
-  {%- if page.url == "/" %}
-  {# Take the tour, under the daily goal on the home page (the owner, 22
-     November 2026, in place of decision 14's rule against a newcomer
-     line here): a button, and an x that puts it away for good on this
-     device (tt:tour-offer). It goes too once a tour is going or done
-     (tt:tour), and is out of sight while a test runs. #}
-  <p class="tt-tour-offer" id="tt-tour-offer" hidden>
-    <a class="btn btn--small tt-tour-offer__go" href="/?tour" data-tour-start>{% inlineSvg "compass" %}Take the tour</a>
-    <button type="button" class="tt-tour-offer__x" data-tour-offer-x aria-label="Dismiss Take the tour">{% inlineSvg "x" %}</button>
-  </p>
-  <script>{% minscript %}
-  (function(){try{
-    var e=document.getElementById("tt-tour-offer"),t=localStorage.getItem("tt:tour")||"";
-    if(localStorage.getItem("tt:tour-offer")==="no"||/"on":true|"done":true/.test(t))return;
-    e.hidden=false;
-    e.querySelector("[data-tour-offer-x]").addEventListener("click",function(){try{localStorage.setItem("tt:tour-offer","no")}catch(x){}e.hidden=true;var i=document.getElementById("tt-input");if(i)try{i.focus({preventScroll:true})}catch(x){}});
-  }catch(x){}})();
-  {% endminscript %}</script>
-  {%- endif %}
+  {%- endset %}
+  {%- if page.url != "/" %}{{ goalLine | safe }}{% endif %}
   {% include "partials/practice/live-keyboard.njk" %}
 
   {# The text, before any module loads (plans/app.md, 4a: "ready at
@@ -1159,6 +1146,7 @@
   {% endminscript %}</script>
 
 {% include "partials/practice/shell/results-card.njk" %}
+{% include "partials/practice/shell/home-doors.njk" %}
   {# The credit for a list derived from someone else's work. Until
      7 November 2026 it was a line under the text whenever the run's
      words came from such a list; the owner asked for it out of sight,
