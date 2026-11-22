@@ -230,7 +230,7 @@ console.log("\nH. The You page's head");
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
   await p.waitForTimeout(500);
   const a = await head();
-  chk(!!a && !a.shown, "a first visit: no head, the Your picture row first", JSON.stringify(a));
+  chk(!!a && !a.shown, "a first visit: no head", JSON.stringify(a));
   await choosePicture(p);
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
   await p.waitForTimeout(500);

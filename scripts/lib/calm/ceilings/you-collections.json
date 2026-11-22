@@ -2,8 +2,8 @@
   "page": "/you/collections/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 37, "first": 9, "screens": 1.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 8, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 37, "first": 10, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 9, "screens": 1.3 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 11, "screens": 1.4, "tabs": 5 },

@@ -33,12 +33,12 @@ description: "Every page and section on GuerillaType, in one list."
   </details>
 
   {# The section pages (plans/quiet.md, N7), from src/_data/navigation.js:
-     four with accounts off, five with them on. #}
+     five in both builds since release 119. #}
   <details class="sitemap-section" open>
     <summary><h2>Sections</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       {% for s in navigation.sectionPages %}
-      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: every place in this section, in one list.</li>
+      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: {% if s.page.flat %}every place in this section, in one list{% else %}this section's groups, each a short list of its places{% endif %}.</li>
       {% endfor %}
     </ul>
   </details>

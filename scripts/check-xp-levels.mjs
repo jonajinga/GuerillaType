@@ -476,7 +476,7 @@ console.log("\n## 6. Missed words in every alphabet");
 /* ------------------------------------------------------------------ */
 if (B) {
   console.log("\n## Browser: Stats and the public profile say what the engine says");
-  const { chromium } = await import("./lib/gate-browser.mjs");
+  const { chromium, showInPanel } = await import("./lib/gate-browser.mjs");
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
   const p = await ctx.newPage();
@@ -520,6 +520,7 @@ if (B) {
         await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
         await p.waitForTimeout(400);
         await p.click("#section-button-you");
+        await showInPanel(p, '.section-panel a.section-panel__link[href="/stats/"]');
         await p.click('.section-panel a.section-panel__link[href="/stats/"]');
       }
       await p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && !s.hidden && s.dataset.state === "ready"; }, null, { timeout: 30000 }).catch(() => {});

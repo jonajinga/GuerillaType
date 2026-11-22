@@ -29,6 +29,13 @@
         A link the header shows as a button of its own (Settings, from
         7 November 2026) is that button, named by its label, and not in
         its section's panel.
+     F. A group's line (release 119, plans/menus.md): the one second line
+        the menus have is the line under a group's title, in the
+        header's column of groups and on a section's page, never under a
+        link. Each group of a panel is a button (or, for a group of one
+        link, that link) holding its title and its line and nothing
+        else, as the data names them; Settings, after You's groups, is
+        a link like any other.
 
    Usage:
      OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
@@ -126,10 +133,33 @@ await page.goto(`${B}/privacy/`, { waitUntil: "load" });
    curly-copy; plans/copy.md, Typography). The rows after You's links
    (Sound, Dark theme and the link under each; plans/quiet.md, N6) are
    not links of the navigation data: check-keyboard-paths, K, has them. */
-const expected = items.filter((i) => !i.headerButton).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]);
+/* Release 119: each panel's groups, in the data's order; a group of one
+   link is its head, and Settings (panelTool) follows You's groups. */
+const curly = (t) => smartQuotes(" " + t).slice(1);
+const panelSections = nav.sections.filter((s) => s.page);
+const expected = panelSections.flatMap((s) => s.page.panel.groups.filter((g) => !g.single).flatMap((g) => [...(g.primary ? [g.primary] : []), ...g.items]))
+  .filter((i) => !i.headerButton).map((i) => [curly(i.label), i.href]);
 const rendered = await page.$$eval(".section-panel__groups .section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render every link in the data", `${rendered.length} of ${expected.length}`);
+const allInPanels = [...expected.map(([, h]) => h), ...panelSections.flatMap((s) => s.page.panel.groups.filter((g) => g.single).map((g) => g.single.href)), ...panelSections.flatMap((s) => s.page.panel.tools.map((i) => i.href))];
+chk(expected.length >= 20 && rendered.length === expected.length && allInPanels.length === items.filter((i) => !i.headerButton).length, "E. the section panels render every link in the data", `${rendered.length} links in groups of ${expected.length}; ${allInPanels.length} of ${items.length} in all`);
 chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
+{
+  const headsWant = panelSections.flatMap((s) => (s.page.panel.flat ? [] : s.page.panel.groups.map((g) => [curly(g.single ? g.single.label : g.label), curly(g.line), g.single ? g.single.href : null])));
+  const heads = await page.$$eval("[data-panel-head]", (els) => els.map((h) => ({
+    tag: h.tagName, kids: [...h.children].map((c) => c.className).join(" "),
+    name: (h.querySelector(".section-panel__name") || {}).textContent || "", line: (h.querySelector(".section-panel__line") || {}).textContent || "",
+    href: h.getAttribute("href"), icons: h.querySelectorAll("svg, img").length,
+  })));
+  chk(JSON.stringify(heads.map((h) => [h.name.trim(), h.line.trim(), h.href])) === JSON.stringify(headsWant),
+    "F. each panel's groups are its data's, each with its title and its line, in order", `${heads.length} of ${headsWant.length}`);
+  /* Account, a group of one link with accounts on, also holds who is
+     signed in, hidden until someone is (account.js), as its link did. */
+  chk(heads.every((h) => (h.kids === "section-panel__name section-panel__line" || (h.tag === "A" && h.href === "/you/account/" && h.kids === "section-panel__name section-panel__line section-panel__note")) && h.icons === 0 && (h.tag === "BUTTON" || (h.tag === "A" && h.href))),
+    "F. a group is a button (a group of one link, that link) holding its title and its line, and no icon", JSON.stringify(heads.filter((h) => h.kids !== "section-panel__name section-panel__line").slice(0, 2)));
+  const tools = await page.$$eval("#section-panel-you .section-panel__list--tools a.section-panel__link[href]:not([href*='#'])", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+  chk(JSON.stringify(tools) === JSON.stringify(panelSections.flatMap((s) => s.page.panel.tools.map((i) => [curly(i.label), i.href]))) && tools.length === 1,
+    "F. Settings follows You's groups, a link like any other", JSON.stringify(tools));
+}
 const buttonsExpected = items.filter((i) => i.headerButton).map((i) => [i.label, i.href]);
 const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
 chk(buttonsExpected.length === 0 && buttonsRendered.length === 0, "E. no link of the menus is a header button of its own: Settings is in You's panel (N6)", JSON.stringify(buttonsRendered));
@@ -160,7 +190,7 @@ await page.keyboard.press("Escape");
 // C. one row, label alone, no icon
 await page.click("#section-button-practice");
 await page.waitForTimeout(250);
-const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].map((a) => {
+const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].filter((a) => a.offsetParent !== null).map((a) => {
   const r = a.getBoundingClientRect();
   const lh = parseFloat(getComputedStyle(a).lineHeight) || 20;
   const range = document.createRange(); range.selectNodeContents(a);

@@ -27,7 +27,7 @@ eleventyExcludeFromCollections: true
     so the browse-everything list on /search/ and its page count show
     that destination once instead of thirty-two times. -#}
 {#- NAVIGATION. Every place the menus and the footer name comes first,
-    from src/_data/navigation.js, with its section ("Practice", "Learn",
+    from src/_data/navigation.js, with its section ("Practice", "Learn", "Play",
     "Library", "You", or "More" for the footer) and the old description
     words, which the menus no longer show and whose filter box is gone:
     search still finds Privacy by "cookies" and License by "copyright".
@@ -38,14 +38,14 @@ eleventyExcludeFromCollections: true
   {%- set entries = (entries.push({ title: n.title, url: n.url, section: n.section, keywords: n.keywords, nav: true }), entries) -%}
 {%- endfor -%}
 {#- The games (src/_data/games.js), each with its modes as words to find it by,
-    under Learn, where the menu has them. A game the menu links already has
+    under Play, where the menu has them. A game the menu links already has
     its entry above, so it is not listed twice. -#}
 {%- set navUrls = [] -%}
 {%- for n in navigation.searchIndex -%}{%- set navUrls = (navUrls.push(n.url), navUrls) -%}{%- endfor -%}
 {%- for g in games -%}
   {%- if g.url not in navUrls -%}
   {%- set kw -%}game{% for m in g.modes %} {{ m.label }}{% endfor %}{%- endset -%}
-  {%- set entries = (entries.push({ title: g.title, url: g.url, section: "Learn", keywords: kw, game: true }), entries) -%}
+  {%- set entries = (entries.push({ title: g.title, url: g.url, section: "Play", keywords: kw, game: true }), entries) -%}
   {%- endif -%}
 {%- endfor -%}
 {%- for list in wordlists -%}

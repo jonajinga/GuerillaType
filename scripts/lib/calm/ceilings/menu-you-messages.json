@@ -1,0 +1,12 @@
+{
+  "page": "/menu/you/messages/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 19, "first": 16, "screens": 1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 22, "first": 15, "screens": 1 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 21, "first": 17, "screens": 1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 24, "first": 16, "screens": 1 }
+  }
+}

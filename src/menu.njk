@@ -12,35 +12,31 @@ eleventyComputed:
   pageSlug: "menu-{{ section.id }}"
 ---
 {#- A section's page (plans/quiet.md, decisions 5 and 6, and N1 to N7;
-    release 76, M.1): the list a tab of the phone's bar opens, and a
-    real address at every width. Every section is laid out the same
-    way since release 76: its groups of rows under their names, at most
-    five of at most five, and every page a row. One page for each
-    section that has a `page` in src/_data/navigation.js, which also
-    says what it holds (page.primary, page.groups), so no link is written
-    here. Compete is a section only in builds with accounts, so
-    /menu/compete/ is built only there.
+    release 119, plans/menus.md, answer 1): the list a tab of the phone's
+    bar opens, and a real address at every width. Since release 119 it
+    is a short list: a row for each of the section's groups, at most six,
+    each with a line under its title saying what it holds, and each
+    opening the group's own page (src/menu-group.njk), which lists its
+    links. A group of one link in this build is that link's row. A
+    section of one group (Play without accounts) lists that group's
+    links here. One page for each section that has a `page` in
+    src/_data/navigation.js, which also says what it holds
+    (page.primary, page.rows), so no link is written here.
 
     Plain links: nothing here needs a script. nav.js, on every page,
     points Next lesson at this browser's next lesson and hides it once
-    every lesson is passed (data-next-lesson, data-nav-item), and writes
-    the line beside Stats (data-you-summary); account.js writes who is
-    signed in beside Account (data-account-line). On Compete,
-    lb/compete-values.js writes the values at the right of the rows: a
-    signed-in person's best place beside Leaderboards, the weekly hour's
-    countdown from the clock alone, and, signed in, whether your rival
-    practiced today and where your team stands (release 76, M.3).
-    Signed out it asks the account service for nothing. On You,
-    pages/you-picture-row.js draws your picture in the Your picture row
-    and names it. The title is the page title block (.page-title), the
-    rows are the grouped list (.glist) and the button is .btn--primary
-    .btn--big .btn--block, all shared components; pages/section-page.css
-    holds this page's own layout. A row is a label and a chevron (N3),
-    with no icon and no explanation. A row the data marks signedIn
-    (Inbox, Friends, Account) shows only to someone signed in, where one
-    Sign in row stands for them (partials/you/header.njk), and a group
-    of such rows alone goes with them (components/social.css,
+    every lesson is passed (data-next-lesson, data-nav-item). On You,
+    pages/you-head.js writes who you are at the top. On Play without
+    accounts, whose page is the games, a row holds no value. The title
+    is the page title block (.page-title), the rows are the grouped list
+    (.glist) and the button is .btn--primary .btn--big .btn--block, all
+    shared components; pages/section-page.css holds this page's own
+    layout. A row is a label, its line, and a chevron (N3), with no
+    icon. A group whose links are all the account's (People) shows only
+    to someone signed in, where one Sign in row stands for them
+    (partials/you/header.njk; components/social.css,
     html[data-signed-in]). -#}
+{%- import "partials/menu/rows.njk" as rows with context -%}
 {%- set p = section.page -%}
 <div class="section-page" data-section-page="{{ section.id }}">
   <header class="page-title">
@@ -48,43 +44,19 @@ eleventyComputed:
   </header>
   {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
   {%- if p.primary %}
-  <a class="btn btn--primary btn--big btn--block section-page__primary" href="{{ p.primary.href }}"
-     {%- if p.primary.id %} data-nav-item="{{ p.primary.id }}"{% endif %}
-     {%- if p.primary.id == "next-lesson" %} data-next-lesson{% endif %}>{{ p.primary.label }}</a>
+  {{ rows.primary(p.primary) }}
   {%- endif %}
   <div class="glist">
-    {%- for g in p.groups %}
-    {#- Each group is a region under its heading. -#}
-    <section class="glist__group" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
-      <h2 class="glist__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
-      <ul class="glist__rows" aria-labelledby="section-group-{{ g.id }}">
-        {%- for i in g.items %}
-        <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
-          <a class="glist__row" href="{{ i.href }}"{% if i.href == "/you/picture/" %} id="you-picture-row"{% endif %}>
-            {%- if i.href == "/you/picture/" %}
-            <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
-            {%- endif %}
-            <span class="glist__label">{{ i.label }}</span>
-            {%- if i.note == "you" %}
-            <span class="glist__value" data-you-summary hidden></span>
-            {%- elif i.note == "inbox" %}
-            <span class="glist__value" data-notice-count hidden></span>
-            {%- elif i.note == "account" %}
-            <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
-            {%- elif i.href == "/you/picture/" %}
-            <span class="glist__value" data-you-picture-value>None</span>
-            {%- elif section.id == "compete" %}
-            <span class="glist__value" data-compete-value hidden></span>
-            {%- endif %}
-            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-          </a>
-        </li>
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="section-page-title">
+        {%- for r in p.rows %}
+        {%- if p.flat %}
+{{ rows.link(r, section.id) }}
+        {%- else %}
+{{ rows.group(r, section.id) }}
+        {%- endif %}
         {%- endfor %}
       </ul>
-    </section>
-    {%- endfor %}
+    </div>
   </div>
 </div>
-{%- if section.id == "compete" %}
-<script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
-{%- endif %}

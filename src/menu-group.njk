@@ -1,0 +1,66 @@
+---
+pagination:
+  data: navigation.groupPages
+  size: 1
+  alias: entry
+permalink: "{{ entry.group.href }}"
+layout: layouts/base.njk
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ entry.group.label }}"
+  description: "{{ entry.group.line | safe }}."
+  pageSlug: "menu-{{ entry.section.id }}-{{ entry.group.id }}"
+---
+{#- A group's page (release 119, plans/menus.md, answer 1): the short
+    list a row of a section's page opens, at /menu/<section>/<group>/,
+    one for each group of two links or more (navigation.groupPages in
+    src/_data/navigation.js). It lists the group's links, as the
+    section's page listed them before release 119: the filled button
+    above the list where the group holds one (Start typing, Next
+    lesson), then a row for each link, with the same values and the
+    same signed-in rules (partials/menu/rows.njk). Its one way back is
+    the section's name above the title, to the section's page; the tab
+    of its section is marked in the bar.
+
+    Kept out of sitemap.xml: the section pages are listed there, and a
+    group's page is one press from its section's page. On Play with
+    accounts, lb/compete-values.js writes the values at the right of
+    the rows. On You's Yours, pages/you-picture-row.js draws your
+    picture in the Your picture row (main.js, by pageSlug). -#}
+{%- import "partials/menu/rows.njk" as rows with context -%}
+{%- set s = entry.section -%}
+{%- set g = entry.group -%}
+<div class="section-page" data-section-page="{{ s.id }}" data-group-page="{{ g.id }}">
+  <header class="page-title">
+    <a class="page-title__back" href="{{ s.page.href }}">{% inlineSvg "chevron-left" %}<span>{{ s.label }}</span></a>
+    <h1 class="page-title__heading" id="group-page-title">{{ g.label }}</h1>
+  </header>
+  {%- if g.signedIn and site.accounts.enabled %}
+  {#- A group whose links are all the account's (People): signed out,
+      one Sign in row stands for them, as on You's page. -#}
+  <div class="glist you-head-signin" data-signed-out-only>
+    <div class="glist__rows">
+      <a class="glist__row" href="/you/account/">
+        <span class="glist__label">Sign in</span>
+        <span class="glist__value">Optional</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </a>
+    </div>
+  </div>
+  {%- endif %}
+  {%- if g.primary %}
+  {{ rows.primary(g.primary) }}
+  {%- endif %}
+  <div class="glist">
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="group-page-title">
+        {%- for i in g.items %}
+{{ rows.link(i, s.id) }}
+        {%- endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{%- if s.id == "play" and site.accounts.enabled %}
+<script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
+{%- endif %}

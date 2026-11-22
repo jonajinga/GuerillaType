@@ -2,8 +2,8 @@
   "page": "/facts/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 24, "first": 17, "screens": 25.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 27, "first": 18, "screens": 19.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 23, "first": 18, "screens": 25.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 26, "first": 19, "screens": 19.1 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 25, "first": 19, "screens": 25.7, "tabs": 5 },

@@ -8,9 +8,10 @@
    At 1280 px:
      A. The header's tools are Search and You and nothing else; the old
         buttons and their panels are not in the page.
-     B. You's panel: its links (Settings among them), then Sound, Sound
-        settings, Dark theme and Look settings. Every row is at least
-        44 px tall, and the panel fits the window.
+     B. You's panel: its groups and their links, then Settings, Sound,
+        Sound settings, Dark theme and Look settings (Settings after the
+        groups, always in view, since release 119). Every row in view is
+        at least 44 px tall, and the panel fits the window.
      C. Dark theme is a switch: one press changes sides and says so,
         the panel stays open with focus on the switch, and each side
         keeps its theme. Escape closes the panel and focus returns to
@@ -57,7 +58,7 @@ await p.waitForSelector("#section-panel-you:not([hidden])", { timeout: 5000 });
 const panel = await p.evaluate(() => {
   const el = document.getElementById("section-panel-you");
   const r = el.getBoundingClientRect();
-  const rows = [...el.querySelectorAll(".section-panel__link")];
+  const rows = [...el.querySelectorAll(".section-panel__link")].filter((e) => e.getClientRects().length > 0);
   return {
     links: [...el.querySelectorAll(".section-panel__groups .section-panel__link")].map((a) => a.textContent.trim()),
     tools: [...el.querySelectorAll(".section-panel__list--tools .section-panel__link")].map((e) => `${e.getAttribute("role") || "link"}:${e.textContent.trim()}:${e.getAttribute("href") || ""}`),
@@ -74,11 +75,11 @@ const panel = await p.evaluate(() => {
    so the six are checked in their order among the rest. Release 76
    put Achievements before Highlights and notes, in Your progress. */
 {
-  const six = ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Your collections", "Settings"];
-  chk(panel.links.filter((l) => six.includes(l)).join() === six.join(), "its links, Your collections and Settings among them", panel.links.join(", "));
+  const five = ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Your collections"];
+  chk(panel.links.filter((l) => five.includes(l)).join() === five.join() && !panel.links.includes("Settings"), "its groups' links, Your collections among them, and Settings not among them", panel.links.join(", "));
 }
-chk(panel.tools.join() === "switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme" && panel.tracks === 2 && panel.named === "Sound and theme",
-  "then Sound, Sound settings, Dark theme and Look settings", JSON.stringify(panel.tools));
+chk(panel.tools.join() === "link:Settings:/settings/,switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme" && panel.tracks === 2 && panel.named === "Settings, sound and theme",
+  "then Settings, Sound, Sound settings, Dark theme and Look settings", JSON.stringify(panel.tools));
 chk(panel.short.length === 0 && panel.fits, "every row is at least 44 px tall and the panel fits the window", JSON.stringify({ short: panel.short, fits: panel.fits }));
 
 console.log("\n## C. Dark theme");

@@ -28,8 +28,10 @@
    Menu, each 44 px; on the test's page the test's controls take the
    place of the name and of Search.
 
-   With accounts on the header holds a fifth section, Compete, after
-   Library, with a panel of its own like the others.
+   Since release 119 the header holds five sections in both builds,
+   Play after Library in Compete's old place, each with a panel of its
+   own: a column of groups and, beside it, the links of the group in
+   focus (plans/menus.md, answer 5).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs
           (run with the same GT_ACCOUNTS as the build) */
@@ -39,9 +41,9 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
-/* The header's sections: Practice, Learn, Library, (Compete,) You. */
-const SECTIONS = ACCOUNTS ? 5 : 4;
-const SECTIONS_SAID = ACCOUNTS ? "five section buttons, Compete and You among them" : "four section buttons, You among them";
+/* The header's sections: Practice, Learn, Library, Play, You. */
+const SECTIONS = 5;
+const SECTIONS_SAID = "five section buttons, Play and You among them";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -173,8 +175,8 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "header-search,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-compete") === ACCOUNTS,
-        `${label}, ${where}: the header shows Practice, Learn${ACCOUNTS ? ", Library and Compete" : " and Library"}, then Search and You, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "header-search,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && !r.ids.includes("section-button-compete"),
+        `${label}, ${where}: the header shows Practice, Learn, Library and Play, then Search and You, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }

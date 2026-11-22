@@ -6,24 +6,27 @@
 
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
-        is there with four named tabs, Practice, Learn, Library and You,
-        and with accounts on a fifth, Compete, after Library; each is a
-        plain link to its section's page, at least 56 by 56. It is never
+        is there with five named tabs, Practice, Learn, Library, Play
+        and You, in both builds (release 119: Play took Compete's place,
+        which was there with accounts on only); each is a plain link to
+        its section's page, at least 56 by 56. It is never
         there at 768 px and wider (768x1024, 1024x768, 1440x900), in
         landscape (844x390, 740x360, 667x375, 568x320) or at 400% zoom
         (320x256). Below 768 px the header carries the Menu button at
         its top right, with the bar or without it. From 768 px the
-        header holds the four sections (five with accounts on: Compete),
+        header holds the five sections (Play among them),
         and Settings and You are icon buttons at its top right (the
         owner's request of 7 November 2026), each 44 by 44 and named;
         below 768 px neither is in the header.
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the section's own page (/menu/learn/) and
-        "true" on every other page of the section, the games included
-        in Learn's since 1 November; pages about the site mark none.
-        With accounts on, the leaderboards, a ranked run, the weekly hour
-        and the teams mark Compete, and the site totals Library (release
-        76, N.1); letter and adaptive practice mark Learn (N.2).
+        "true" on every other page of the section, and a group's page,
+        /menu/<section>/<group>/, marks its section's tab "true" (release
+        112); pages about the site mark none. The games mark Play since
+        release 119 (Learn's from 1 November until then). With accounts
+        on, the leaderboards, a ranked run, the weekly hour and the teams
+        mark Play, and the site totals Library (release 76, N.1); letter
+        and adaptive practice mark Learn (N.2).
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
         (a phone keyboard), a run in progress (and it stays away if the
@@ -111,9 +114,9 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     return { label: t.querySelector(".tab-bar__label").textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), tag: t.tagName, href: t.getAttribute("href") };
   }));
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
-  const NAMES = ACCOUNTS ? "Practice,Learn,Library,Compete,You" : "Practice,Learn,Library,You";
+  const NAMES = "Practice,Learn,Library,Play,You";
   const HREFS = NAMES.split(",").map((n) => `/menu/${n.toLowerCase()}/`).join();
-  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names`, tabs.map((t) => t.label).join(", "));
+  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: five tabs with their names`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 56 && t.h >= 56), `${w}x${h}: every tab is at least 56 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
   /* Measured in bold, as the current tab's label is drawn. */
   const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
@@ -149,7 +152,7 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
     chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
-    chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections (Compete with accounts on)" : "four sections"}`, sections);
+    chk(sections === 5, `${w}x${h}: the header holds the five sections, Play among them`, sections);
     const tools = await p.evaluate(() => ["header-search", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
@@ -175,7 +178,8 @@ console.log("\nB. the current tab");
   const SAMPLE = [
     ["/menu/practice/", "practice", "page"], ["/menu/learn/", "learn", "page"], ["/menu/library/", "library", "page"], ["/menu/you/", "you", "page"],
     ["/", "practice", "true"], ["/practice/", "practice", "true"], ["/endurance/", "practice", "true"], ["/dictation/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
-    ["/custom/", "practice", "true"], ["/games/", "learn", "true"], ["/practice/race/", "learn", "true"], ["/practice/storm/", "learn", "true"],
+    ["/custom/", "practice", "true"], ["/games/", "play", "true"], ["/practice/race/", "play", "true"], ["/practice/storm/", "play", "true"], ["/practice/star-shooter/", "play", "true"],
+    ["/menu/play/", "play", "page"], ["/menu/library/long/", "library", "true"], ["/menu/learn/drills/", "learn", "true"],
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/practice/?mode=letters", "learn", "true"], ["/practice/?mode=adaptive", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
@@ -187,7 +191,7 @@ console.log("\nB. the current tab");
     ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "compete", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/play/leaderboards/", "play", "true"], ["/leaderboards/", "play", "true"], ["/ranked/", "play", "true"], ["/practice/?ranked=daily", "play", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "play", "true"], ["/teams/", "play", "true"], ["/groups/", "play", "true"], ["/you/rival/", "play", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];
@@ -382,8 +386,10 @@ console.log("\nE. pressing a tab");
   await p.waitForLoadState("load");
   const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, panel: !!document.querySelector("#gt-panel[open]"), cur: document.querySelector('#tab-bar [data-tab="you"]').getAttribute("aria-current") }));
   chk(over.url === "/menu/you/" && over.page === "menu-you" && !over.panel && over.cur === "page", "the You tab on a deeper page opens the You page, where it is the current page", JSON.stringify(over));
-  /* On its own page a press goes to the top. Library's page is the one
-     taller than a phone's screen. */
+  /* On its own page a press goes to the top. Since release 119 every
+     menu page fits a phone's screen (plans/quiet.md, standard 11), so
+     this is a short phone, where Library's page is taller than it. */
+  await p.setViewportSize({ width: 390, height: 560 });
   await p.goto(B + "/menu/library/", { waitUntil: "load" });
   await p.evaluate(() => window.scrollTo(0, 400));
   await p.waitForTimeout(100);
@@ -393,6 +399,7 @@ console.log("\nE. pressing a tab");
   await p.waitForTimeout(900);
   const y = await p.evaluate(() => window.scrollY);
   chk(y0 > 20 && p.url() === before && y < 5, "on its own page it scrolls to the top instead", `${p.url()} y=${y0} -> ${y}`);
+  await p.setViewportSize({ width: 390, height: 844 });
   await p.tap("#header-menu");
   await p.waitForTimeout(200);
   const open = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded") }));
@@ -507,13 +514,19 @@ console.log("\nH. no tab opens a sheet");
   await p.waitForLoadState("load");
   const landed = await p.evaluate(() => ({ url: location.pathname, len: history.length, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), dialogs: document.querySelectorAll("dialog[open]").length, h1: document.querySelector("h1").textContent.trim() }));
   chk(landed.url === "/menu/library/" && landed.tab === "page" && landed.dialogs === 0 && landed.h1 === "Library" && landed.len === len0 + 1, "a press on Library opens its section's page, one step on in the history, with nothing over it", JSON.stringify({ ...landed, len0 }));
+  /* Release 119: a group's row, then a link on the group's page. */
+  await Promise.all([p.waitForURL(/\/menu\/library\/verse\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main a[href="/menu/library/verse/"]')]);
+  await p.waitForLoadState("load");
+  const group = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), h1: document.querySelector("h1").textContent.trim() }));
+  chk(group.url === "/menu/library/verse/" && group.tab === "true" && group.h1 === "Poems and songs", "a group's row opens the group's page, where Library is current", JSON.stringify(group));
   await Promise.all([p.waitForURL(/\/poetry\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main a[href="/poetry/"]')]);
   await p.waitForLoadState("load");
   const deeper = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current") }));
-  chk(deeper.url === "/poetry/" && deeper.tab === "true", "a row opens its page, where Library is current", JSON.stringify(deeper));
+  chk(deeper.url === "/poetry/" && deeper.tab === "true", "and a row there opens its page, where Library is current: three presses from the bar", JSON.stringify(deeper));
   await p.goBack({ waitUntil: "load" });
   await p.goBack({ waitUntil: "load" });
-  chk(new URL(p.url()).pathname === "/quotes/", "and Back, twice, returns to the page the tab was pressed on", p.url());
+  await p.goBack({ waitUntil: "load" });
+  chk(new URL(p.url()).pathname === "/quotes/", "and Back, three times, returns to the page the tab was pressed on", p.url());
 
   /* A history entry an old sheet left behind (a restored browser tab):
      nothing reads it, Back returns to the same page, and no error. */

@@ -275,7 +275,7 @@ if (B) {
   await probe.close();
   console.log(`\n  (a build with accounts ${accounts ? "on" : "off"})`);
   const libraryLinks = async (p) => {
-    await p.goto(`${B}/menu/library/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/library/site/`, { waitUntil: "load" });
     return p.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.getAttribute("href")));
   };
 

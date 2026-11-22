@@ -368,9 +368,24 @@ try {
   await page.keyboard.press("Escape");
 
   /* The You page: who you are, then the rows to the account's pages. */
+  /* Since release 119 the You page lists its groups, and each group's
+     page its rows: the rows are read from the group pages, in order. */
   const youPage = async () => {
     await page.goto(B + "/menu/you/", { waitUntil: "load" });
     await page.waitForTimeout(700);
+    const top = await youRead();
+    const groups = top.groups;
+    const rows = [];
+    for (const g of groups) {
+      if (!g.startsWith("/menu/you/")) { rows.push(g); continue; }
+      await page.goto(B + g, { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      rows.push((await youRead()).rows);
+    }
+    await page.goto(B + "/menu/you/", { waitUntil: "load" });
+    return { ...top, groups: groups.join(), rows: rows.filter(Boolean).join() };
+  };
+  const youRead = () => {
     return page.evaluate(() => {
       const vis = (e) => !!e && e.offsetParent !== null;
       const h = document.querySelector("[data-you-head]");
@@ -379,13 +394,14 @@ try {
         signin: [...document.querySelectorAll(".you-head-signin a")].filter(vis).map((a) => `${a.textContent.replace(/\s+/g, " ").trim()} ${a.getAttribute("href")}`).join(),
         /* The You pages, and Ideas and problems at /board/ (release 47). */
         rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x === "/board/").join(),
+        groups: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/menu/you/") || x.startsWith("/you/") || x === "/board/"),
       };
     });
   };
   let you = await youPage();
   chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, Inbox, Messages, Ideas and problems, Share my progress, Friends, Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, each on its own page since release 119, Inbox, Messages, Ideas and problems, Share my progress, Friends, Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();

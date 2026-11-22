@@ -147,7 +147,8 @@ console.log("## S. Signed out");
   const page = await ctx.newPage();
   const asked = [];
   page.on("request", (r) => { if (r.url().startsWith(API) && /\/(inbox|duels)/.test(r.url())) asked.push(r.url()); });
-  await page.goto(B + "/menu/you/", { waitUntil: "load" });
+  /* You's Messages group, on its own page since release 119. */
+  await page.goto(B + "/menu/you/messages/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   const s = await page.evaluate(() => {
     const row = document.querySelector('.section-page a.glist__row[href="/you/inbox/"]');
@@ -160,7 +161,7 @@ console.log("## S. Signed out");
       dots: [...document.querySelectorAll("[data-notice-dot]")].filter((d) => !d.hidden).length,
     };
   });
-  chk(s.row && s.first === "/you/inbox/", "the Inbox row is the first row on You after Your picture", JSON.stringify(s));
+  chk(s.row && s.first === "/you/inbox/", "the Inbox row is the first row of You's Messages", JSON.stringify(s));
   chk(!s.shown, "signed out, it is hidden with the account's rows");
   chk(s.dots === 0, "and no dot shows");
   await page.goto(B + "/you/inbox/", { waitUntil: "load" });

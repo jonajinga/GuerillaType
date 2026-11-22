@@ -1,0 +1,55 @@
+{#- The rows of a section's page and of a group's page (src/menu.njk,
+    src/menu-group.njk; release 119, plans/menus.md). Two macros, so the
+    two kinds of page draw a row the same way.
+
+    link(i, sectionId): a row that opens a page, its label and a chevron
+    (N3), with the value the browser writes at its right where it has
+    one: the line beside Stats (data-you-summary, nav.js), the inbox's
+    count, who is signed in (account.js), your picture and its name
+    (pages/you-picture-row.js), and on Play's pages the values
+    lb/compete-values.js writes (a best place, the weekly hour's
+    countdown, the rival's day, the team's place). A row the data marks
+    signedIn shows only to someone signed in (components/social.css).
+
+    group(g): a row that opens a group's page, its title and, under it,
+    the line saying what it holds (glist__sub). A group of one link is
+    that link, with the group's line under its label. -#}
+{%- macro link(i, sectionId, line) -%}
+        <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
+          <a class="glist__row" href="{{ i.href }}"{% if i.href == "/you/picture/" %} id="you-picture-row"{% endif %}>
+            {%- if i.href == "/you/picture/" %}
+            <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
+            {%- endif %}
+            <span class="glist__label">{{ i.label }}{% if line %}<span class="glist__sub" data-menu-line>{{ line }}</span>{% endif %}</span>
+            {%- if i.note == "you" %}
+            <span class="glist__value" data-you-summary hidden></span>
+            {%- elif i.note == "inbox" %}
+            <span class="glist__value" data-notice-count hidden></span>
+            {%- elif i.note == "account" %}
+            <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
+            {%- elif i.href == "/you/picture/" %}
+            <span class="glist__value" data-you-picture-value>None</span>
+            {%- elif sectionId == "play" and site.accounts.enabled %}
+            <span class="glist__value" data-compete-value hidden></span>
+            {%- endif %}
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+{%- endmacro -%}
+{%- macro group(g, sectionId) -%}
+{%- if g.single -%}
+{{ link(g.single, sectionId, g.line) }}
+{%- else %}
+        <li{% if g.signedIn %} data-signed-in-only{% endif %}>
+          <a class="glist__row" href="{{ g.href }}" data-menu-group="{{ g.id }}">
+            <span class="glist__label">{{ g.label }}<span class="glist__sub" data-menu-line>{{ g.line }}</span></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+{%- endif -%}
+{%- endmacro -%}
+{%- macro primary(p) -%}
+  <a class="btn btn--primary btn--big btn--block section-page__primary" href="{{ p.href }}"
+     {%- if p.id %} data-nav-item="{{ p.id }}"{% endif %}
+     {%- if p.id == "next-lesson" %} data-next-lesson{% endif %}>{{ p.label }}</a>
+{%- endmacro -%}

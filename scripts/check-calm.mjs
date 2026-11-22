@@ -52,6 +52,16 @@
            small control, no tiny text and nothing deeper than two
            levels; every ceilings file belongs to a page that is
            measured; no page throws an error.
+     F.    The menus (release 119, plans/menus.md, answer 4): every menu
+           page (a section's page or a group's, under /menu/) fits one
+           phone screen, 390 by 844, without scrolling (screens at most
+           1.0 at 390, with no tolerance); and, from
+           src/_data/navigation.js, nothing in the navigation is more
+           than three presses from the bar: a tab opens its section's
+           page, a row there opens a group's page (or is the link, for a
+           group of one link, or the section lists its links itself, for
+           a section of one group), and a row there opens the link. Every
+           group page is measured here.
 
    A value above its ceiling fails, and the line names the page, the
    measure, the value and the ceiling, and under it the worst few
@@ -92,7 +102,7 @@ import { get as httpGet } from "node:http";
 import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
 /* Settings is measured as a visitor has it: one group at a time. */
 settingsAsBuilt();
-import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH } from "./lib/calm/pages.mjs";
+import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_MENU_SCREENS, MAX_PRESSES } from "./lib/calm/pages.mjs";
 import { SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
 
@@ -466,6 +476,37 @@ console.log("\nE. the whole site");
     chk(stray.length === 0, "every ceilings file belongs to a page that is measured", stray.join(", "));
   }
   chk(pageErrors.length === 0, "no page threw an error while it was measured", [...new Set(pageErrors)].slice(0, 3).join(" | "));
+}
+
+console.log("\nF. the menus");
+{
+  /* One phone screen: every menu page measured at 390. */
+  const menus = tasks.filter((t) => t.m && !t.state && t.size === "390" && MENU_PAGE.test(t.url));
+  const tall = menus.filter((t) => t.m.screens > MAX_MENU_SCREENS + 1e-9);
+  if (!ONLY || menus.length) chk(menus.length > 0 && tall.length === 0, `every menu page fits one phone screen without scrolling (${menus.length} measured at 390)`, tall.map((t) => `${t.url}: ${t.m.screens} screens`).join("; "));
+  /* Three presses at most, from the data, as the build has it. */
+  const nav = (await import(pathToFileURL(join(ROOT, "src", "_data", "navigation.js")).href)).default;
+  const presses = new Map();
+  for (const s of nav.sectionPages) {
+    for (const g of s.page.groups) {
+      for (const i of [...(g.primary ? [g.primary] : []), ...g.items]) {
+        /* The tab (1); then the link itself, on the section's page (2),
+           where the section lists its links, a group of one link is that
+           link, or it is the section's filled button; or the group's row
+           (2) and then the link on the group's page (3). */
+        const n = s.page.flat || g.single || (s.page.primary && i === s.page.primary) ? 2 : 3;
+        presses.set(i.href, Math.min(presses.get(i.href) || 99, n));
+      }
+    }
+  }
+  const all = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+  const far = all.filter((i) => !(presses.get(i.href) <= MAX_PRESSES));
+  const pages = new Set(nav.groupPages.map((e) => e.group.href));
+  const measured = new Set(PAGES.filter((p) => p.builds.includes(BUILD)).map((p) => p.url));
+  const unmeasured = [...pages].filter((u) => !measured.has(u));
+  chk(far.length === 0 && all.length > 30, `nothing in the navigation is more than ${MAX_PRESSES} presses from the bar (${all.length} links, the farthest ${Math.max(...presses.values())})`, far.map((i) => i.href).join(" "));
+  chk(unmeasured.length === 0 && [...measured].filter((u) => /^\/menu\/[a-z]+\/[a-z-]+\/$/.test(u) && !pages.has(u)).length === 0,
+    `every group page of this build is measured, and no other (${pages.size})`, unmeasured.join(" "));
 }
 
 /* ── writing ──────────────────────────────────────────────────────── */

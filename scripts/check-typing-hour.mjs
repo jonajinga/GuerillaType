@@ -68,7 +68,7 @@ const CLOSE = OPEN + HOUR_MS;
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
   "is one hour a week when everyone types the same text. The results appear when the hour closes.",
-  "It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page shows the time in your own time zone, and Compete → Weekly hour counts down to it.",
+  "It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page shows the time in your own time zone, and Play → This week → Weekly hour counts down to it.",
   "The text is 60 seconds of the ranked words, chosen by the server and kept secret until the hour opens, so nobody can practice it before.",
   "With an account at least a day old, the button starts your one ranked run of the hour. There is no second, even if you do not submit the first, since everyone types the same text and a second try would be rehearsed.",
   "Start it by two minutes before the close, and submit it before the close; a run sent after it does not count.",
@@ -105,7 +105,7 @@ console.log("\n## B. The words");
 {
   chk(leftText(2 * 86400000 + 4 * 3600000 + 11 * 60000 + 1) === "2 d 4 h 12 min" && leftText(59 * 60000) === "59 min" && leftText(0) === "", "the countdown: days, hours and minutes, rounded up");
   chk(rowText(OPEN - (2 * 86400000 + 4 * 3600000)) === "Opens in 2 d 4 h" && rowText(OPEN - 30 * 60000) === "Opens in 30 min" && rowText(OPEN + 1) === "Open now",
-    "the Compete row: Opens in 2 d 4 h, Opens in 30 min, Open now", [rowText(OPEN - (2 * 86400000 + 4 * 3600000)), rowText(OPEN - 30 * 60000), rowText(OPEN + 1)].join(" | "));
+    "the This week row: Opens in 2 d 4 h, Opens in 30 min, Open now", [rowText(OPEN - (2 * 86400000 + 4 * 3600000)), rowText(OPEN - 30 * 60000), rowText(OPEN + 1)].join(" | "));
   chk(rowText(CLOSE + 1) === "Opens in 6 d 23 h", "after the close, it counts to next Sunday", rowText(CLOSE + 1));
   const iso = (ms) => new Date(ms).toISOString();
   const data = (state, extra = {}) => ({ state, opensAt: iso(OPEN), closesAt: iso(CLOSE), lastStartAt: iso(CLOSE - LAST_START_MS), nextOpensAt: iso(state === "before" ? OPEN : OPEN + 7 * 86400000), ...extra });
@@ -156,19 +156,19 @@ console.log("\n## C. The account service");
 console.log("\n## D. The site's source");
 {
   const nav = read("src/_data/navigation.js");
-  const compete = nav.slice(nav.indexOf('id: "compete"'), nav.indexOf('id: "you"'));
+  const compete = nav.slice(nav.indexOf('id: "play"'), nav.indexOf('id: "you"'));
   /* Until release 76 Compete's panel was full and the hour had no menu
      row: Compete's page drew a group of its own for it (lb/hour-row.js).
      Release 76 (M.3) made it a real row, Weekly hour, in Compete's This
      week group, in the build with accounts; the drawn group went. */
   const week = compete.slice(compete.indexOf('label: "This week"'), compete.indexOf('label: "Together"'));
   chk(/\{ label: "Weekly hour", href: "\/weekly-hour\/"/.test(week) && !existsSync(join(ROOT, "src/assets/js/lb/hour-row.js")) && !/hour-row\.js/.test(read("src/menu.njk")),
-    "a menu row, Weekly hour, in Compete's This week group; no group drawn for it (M.3)");
+    "a menu row, Weekly hour, in Play's This week group; no group drawn for it (M.3; Play since release 119)");
   chk(/permalink: on \? "\/weekly-hour\/" : false/.test(read("src/weekly-hour.11tydata.js")), "the page is built only with accounts");
   const page = read("src/weekly-hour.njk");
   chk(/href="\/guide\/#weekly-hour" aria-label="How the weekly hour works"/.test(page), "the information button opens the guide's Weekly hour");
   chk(/>Type the hour's text</.test(page), "during the hour the card holds one button");
-  chk(/if \(u\.pathname === "\/weekly-hour\/"\) return \{ kind: "hour" \};/.test(read("src/assets/js/lb/compete-values.js")), "the Compete row counts down from the clock alone");
+  chk(/if \(u\.pathname === "\/weekly-hour\/"\) return \{ kind: "hour" \};/.test(read("src/assets/js/lb/compete-values.js")), "the This week row counts down from the clock alone");
   const prac = read("src/assets/js/pages/practice-boot.js");
   chk(/params\.get\("hour"\) === "1" && state\.mode === "time"/.test(prac) && /d && d\.state === "open" && rk\.isSeed\(d\.seed\) \? rk\.rankedText\("hour", d\.seed\)/.test(prac), "the unranked run types the hour's text, only while the hour is open");
   chk(/if \(state\._hourText\) return "practice";/.test(prac), "and sets no personal best");
@@ -214,8 +214,8 @@ if (!built) {
     chk(!/Weekly hour|weekly hour/.test(guide) && !/weekly hour/i.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(existsSync(page), "the page is built");
-    const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? site("menu/compete/index.html") : "";
-    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Compete's page holds the Weekly hour row, and no script that draws a group for it");
+    const compete = existsSync(join(SITE, "menu", "play", "week", "index.html")) ? site("menu/play/week/index.html") : "";
+    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Play's This week page holds the Weekly hour row, and no script that draws a group for it (release 119)");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
   }
@@ -336,10 +336,10 @@ if (B && built && API) {
     await ctx.close();
   }
   {
-    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/compete/", signedIn: true });
+    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/play/week/", signedIn: true });
     await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
     const value = await p.evaluate(() => { const a = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return a && !a.hidden ? a.textContent.trim() : ""; });
-    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Compete's Weekly hour row counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
+    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, This week's Weekly hour row counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
     await ctx.close();
   }
   {
