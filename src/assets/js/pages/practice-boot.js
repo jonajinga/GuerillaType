@@ -4571,6 +4571,9 @@ function renderBackLink() {
   el.hidden = false;
   el.href = href;
   label.textContent = `Back to ${place}`;
+  /* A long name takes the smaller size in a phone's header, where it
+     wraps to three lines (test-bar.css); the early script says so too. */
+  label.toggleAttribute("data-long", label.textContent.length > 36);
 }
 
 /* Is the active session a user-imported custom text — one that was
@@ -4671,10 +4674,8 @@ function renderHead() {
     el = document.createElement("header");
     el.id = want.id;
     el.className = "tt-head";
-    /* Above the row of the text's actions on a phone (typing-shell.njk,
-       #tt-mode-row), where the early script puts it too. */
-    const before = document.getElementById("tt-mode-row") || stage;
-    before.parentNode.insertBefore(el, before);
+    /* Above the text. */
+    stage.parentNode.insertBefore(el, stage);
   }
   el.toggleAttribute("data-reader", !!want.reader);
   const h = el.querySelector("h2") || el.appendChild(document.createElement("h2"));
@@ -4952,6 +4953,14 @@ function nextBookPos() {
   if (page + 1 < pagesInChapter) return { ch, page: page + 1 };
   if (ch + 1 < book.chapters.length) return { ch: ch + 1, page: 0 };
   return null;
+}
+
+/* The page (or paragraph) typed now, as the practice page's address:
+   opened again, it comes back to the spot where the run stopped
+   (resumeAt). */
+function hereBookUrl() {
+  const b = `/practice/?book=${encodeURIComponent(state.bookSlug)}&ch=${state.bookCh || 0}`;
+  return state.bookPage == null ? `${b}&p=${encodeURIComponent(state.bookParaId || "p0")}` : `${b}&page=${state.bookPage}`;
 }
 
 function nextBookUrl() {
@@ -5567,6 +5576,11 @@ function renderResults(r) {
   const suggestBtn = suggestItem
     ? menuItem(ICONS.suggest, "Suggest to a friend", "button", `id="tt-suggest" type="button" aria-haspopup="dialog" data-signed-in-only data-suggest data-suggest-item="${htmlEscape(JSON.stringify(suggestItem))}"`) : "";
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
+  /* A paged text left part way (Esc, or the time up): Continue goes back
+     to the spot, which the run has just saved (handleFinish), not on to
+     the next page (the owner's request of 22 November 2026: a person
+     can stop anywhere, so the button says Continue, not Next page). */
+  const stoppedShort = (Number(r.endCursor) || 0) < (Number(r.targetLen) || 0) && (Number(r.endCursor) || 0) > 0;
   if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
@@ -5584,10 +5598,10 @@ function renderResults(r) {
       const nx = nextBookPos();
       const inPage = !!(nx && nx.ch === (state.bookCh || 0));
       const parts = wikiParts() > 1;
-      row.push(wrap(ICONS.next, inPage ? "Next part" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, inPage ? "Move on to the next part of this page." : "Move on to the next page of this article.", true));
+      row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : inPage ? "Go on to the next part of this page." : "Go on to the next page of this article.", true));
       row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
     } else {
-    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Go on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
     }
     if (isStory() || isSpeech() || isPlay()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
@@ -5601,9 +5615,9 @@ function renderResults(r) {
     // SAME segment, which is why a 481-segment PDF looked like it only
     // had a first page. Sequential "next" is no way to reach segment
     // 3,900 of an imported book, so Details deep-links the picker.
-    const nextUrl = nextCustomUrl();
+    const nextUrl = stoppedShort ? `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${state.customSeg || 0}` : nextCustomUrl();
     row.push(nextUrl
-      ? wrap(ICONS.next, "Next segment", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, "Continue with the next part of this text.", true)
+      ? wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, stoppedShort ? "Go on from where you stopped." : "Go on to the next part of this text.", true)
       : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/custom/"` }, "You have typed every segment of this text.", true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, "Type this segment again from the start."));
     more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/custom/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));

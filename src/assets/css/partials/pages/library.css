@@ -1,25 +1,29 @@
 /* A book's page, /library/<slug>/, and a story's and a speech's (the
    list of books is in quotes.css, with the library's other lists). It
-   opens on the text (plans/quiet.md, section 7, answer 1): one row of
-   the cover small, the title and the author on one line, and Continue;
-   then the page in the reading face, and under it the bar that turns
-   the page and chooses the chapter. The rest is in the details sheet
-   the cover opens. No rules and no boxes (the owner's request of
-   1 November 2026). */
+   opens on the text (plans/quiet.md, section 7; the owner's answers of
+   14 and 22 November 2026): the cover, the title and the author, each
+   on a line of its own, centered, then Continue and Read side by side,
+   as wide as each other; then the page in the reading face, and under
+   it the bar that turns the page and chooses the chapter. The rest is
+   in the details sheet the cover opens. No rules and no boxes (the
+   owner's request of 1 November 2026). */
 
-/* The head: as wide as the page under it, so the cover stands at the
-   text's left edge. On a phone Continue takes a line of its own. */
+/* The head: as wide as the page under it. */
 .book-header{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-2) var(--space-3);
-  max-width:36rem;margin:0 auto var(--space-5);
+  display:flex;flex-direction:column;align-items:center;gap:var(--space-2);
+  max-width:36rem;margin:0 auto var(--space-5);text-align:center;
 }
-.book-header__name{min-width:0}
-/* The title and the author run on as one line, wrapping as one. */
-.book-header__title,.book-header__byline{display:inline;margin:0;max-width:none}
+/* The title, and the author, each with its information button after
+   it, which hangs in the margin so the words stay centered. */
+.book-header__line{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;max-width:calc(100% - 2 * var(--tap-target))}
+.book-header__title,.book-header__byline{margin:0;max-width:none}
 /* Widths in em, not ch: see layout.css. */
-.book-header__title{font-size:var(--fs-600);line-height:1.2;margin-right:.35em}
-/* The author moves to the next line whole, not broken between names. */
-.book-header__byline{display:inline-block;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2)}
+.book-header__title{font-size:var(--fs-600);line-height:1.2}
+.book-header__byline{font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2)}
+/* The author's name on a line of its own is a control of its own: a full
+   44 px to press, as its information button is. */
+.book-header__byline a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
+.book-header__info{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:2px}
 /* The cover, 44 by 66 px, is the button; a text without one has the
    information button (components/info-button.css) in its place. */
 .book-header__details{
@@ -32,9 +36,15 @@
 .book-header__details:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .book-header__details--cover{height:66px;background:var(--bg-1);overflow:hidden;box-shadow:var(--shadow-1)}
 .book-header__cover-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-/* Continue, and Read beside it, quiet. */
-.book-header__go{display:flex;align-items:center;gap:var(--space-2);white-space:nowrap}
-.book-header__go .btn--quiet .icon{width:18px;height:18px}
+/* Continue and Read: two buttons of one width, side by side. */
+.book-header__go{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);width:100%;max-width:24rem;margin-top:var(--space-2);white-space:nowrap}
+.book-header__go .btn{justify-content:center}
+.book-header__go .btn .icon{width:18px;height:18px}
+/* The book's description and the note on its author (the information
+   buttons above): a few short paragraphs in a small dialog. */
+@media (min-width:640px){.book-about{width:min(32rem,92vw)}}
+.book-about__body p{margin:0 0 var(--space-3);max-width:none}
+.book-about__credit,.book-about__works{color:var(--fg-2);font-size:var(--fs-200)}
 /* A book typed together, the line under the head (release 39, F10;
    social/together.js), in the column the head and the page share: as
    wide as they are and centered as they are, so its left edge is the
@@ -44,10 +54,7 @@
    width, for all three. */
 .book-together{max-width:36rem;margin:0 auto var(--space-4);color:var(--fg-1);font-size:var(--fs-200)}
 @media (max-width:600px){
-  .book-header{grid-template-columns:auto minmax(0,1fr)}
   .book-header__title{font-size:var(--fs-500)}
-  .book-header__go{grid-column:1 / -1}
-  .book-header__go .btn--primary{flex:1 1 auto}
 }
 
 /* The details sheet: the cover and its credit beside the facts, then
@@ -147,3 +154,9 @@
 @media (prefers-reduced-motion:reduce){
   .book-reader__para,.book-reader__para-reset.btn--icon{transition:none}
 }
+
+/* Where typing stopped part way into a paragraph (partials/book-reader.njk,
+   the owner's report of 22 November 2026): the part typed in the quiet
+   ink of a typed paragraph, and a short line in the accent at the spot. */
+.book-reader__done{color:var(--fg-2)}
+.book-reader__stop{display:inline-block;width:2px;height:1.1em;margin:0 1px;vertical-align:-.15em;border-radius:1px;background:var(--accent)}

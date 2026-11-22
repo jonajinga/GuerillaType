@@ -260,10 +260,12 @@ const PAGES = [
     { side: "left", items: [["the group", "#settings-main", "box"], ["its title", ".settings-pane .settings-section__head", "box"]] }] },
   ...["guide"].map((n) => ({ name: n, url: `/${n}/`, checks: (w) => [
     { side: "left", items: [COL, ["the article layout", ".article-layout", "content"], pc(w) ? ["the contents", ".article-toc", "box"] : ["the article", ".article-body", "box"]] }] })),
-  /* Item pages and the reader: centered on the column's axis. */
+  /* Item pages and the reader: centered on the column's axis (the
+     reader's way back is the row it heads, the way back at its left and
+     More at its right, since 22 November 2026). */
   ...[["library-item", "/library/princess-of-mars/", ".book-header"], ["poem", "/poetry/p-blake-tyger/", ".corpus-page"],
-    ["reader-quote", "/read/?quote=q-paine-times", ".reader-page__back a"], ["idiom", "/idioms/id-eager-beaver/", ".corpus-page"],
-    ["reader", "/read/?book=princess-of-mars&ch=1", ".reader-page__back a"], ["reader-poem", "/read/?poem=p-blake-tyger", ".reader-page__back a"],
+    ["reader-quote", "/read/?quote=q-paine-times", ".reader-page__back"], ["idiom", "/idioms/id-eager-beaver/", ".corpus-page"],
+    ["reader", "/read/?book=princess-of-mars&ch=1", ".reader-page__back"], ["reader-poem", "/read/?poem=p-blake-tyger", ".reader-page__back"],
     ["share-missing", "/s/", ".notfound"]].map(([name, url, sel]) => ({
     name, url, checks: () => [{ side: "center", items: [COL, ["the page's centered column", sel, "box"]] }] })),
   { name: "library-item-text", url: "/library/princess-of-mars/", checks: () => [

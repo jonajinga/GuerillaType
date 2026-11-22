@@ -117,6 +117,7 @@ function singleKeyOff() {
      onPlace(place)    the place or the view changed: { ch, para, view }
      quietChapter      a chapter whose heading the page shows already
      focusOpen         move focus to the paragraph it opens at
+     zen               open in Zen reading, without remembering it
      source            the text's id for whatever attaches to it (a
                        highlight), on the reader as data-text-source:
                        "<kind>:<id>" unless given
@@ -212,23 +213,23 @@ export function mountReader(host, opts) {
   root.dataset.size = String(size);
   root.dataset.view = view;
 
-  /* ── The tools: Type this book, and one More (plans/quiet.md, section
-     7, answers 7 and 9) ──
-     The row holds Type this book and More; More holds the rest: a
-     book's chapters, Highlights and notes, Zen, then what the page adds
-     (o.more: Save to my texts, Share, a quote's favorite and rating, a
-     Wikipedia article's own links), then the ways to take the typed and
-     read marks off. More is a disclosure, not a menu: it holds a
-     chapter list and a rating, which keep their own keys. It looks like
-     the test's More (.more-menu, components/test-bar.css), and on a
-     phone it rises from the bottom as that one does. */
+  /* ── The tools: the way back, and one More (plans/quiet.md, section
+     7, answers 7 and 9; the owner's requests of 22 November 2026) ──
+     One row: More at the right; on the reader page it rises into the
+     line of the page's way back, at the left (reader.css). More holds the rest:
+     Type this book (or poem, parable and so on), a book's chapters,
+     Highlights and notes, Zen, then what the page adds (o.more: Save to
+     my texts, Share, a quote's favorite and rating, a Wikipedia
+     article's own links), then the ways to take the typed and read marks
+     off. Sound is in the site's header, never here. More is a
+     disclosure, not a menu: it holds a chapter list and a rating, which
+     keep their own keys. It looks like the test's More (.more-menu,
+     components/test-bar.css), and on a phone it rises from the bottom as
+     that one does. */
   const tools = document.createElement("div");
   tools.className = "reader__tools";
-  const typeBtn = document.createElement("a");
-  typeBtn.className = "btn btn--primary reader__type";
-  typeBtn.textContent = `Type this ${NOUN[kind] || "text"}`;
+  const typeBtn = menuRow("a", "keyboard", `Type this ${NOUN[kind] || "text"}`, "reader__type");
   typeBtn.href = "#";
-  tools.appendChild(typeBtn);
   const moreWrap = document.createElement("div");
   moreWrap.className = "reader__more-wrap";
   const moreBtn = document.createElement("button");
@@ -243,7 +244,12 @@ export function mountReader(host, opts) {
   menu.id = `reader-more-${uid}`;
   menu.setAttribute("role", "group");
   menu.setAttribute("aria-label", "More");
+  /* Focus goes to the list itself when it opens, not to its first row:
+     on a phone a chapter list that took focus opened its picker at once
+     (the owner's report of 22 November 2026). */
+  menu.tabIndex = -1;
   menu.hidden = true;
+  menu.appendChild(typeBtn);
   moreWrap.append(moreBtn, menu);
   tools.appendChild(moreWrap);
   let picker = null;
@@ -271,8 +277,7 @@ export function mountReader(host, opts) {
   function openMore() {
     menu.hidden = false;
     moreBtn.setAttribute("aria-expanded", "true");
-    const first = [...menu.querySelectorAll("button, a[href], select")].find((el) => !el.disabled && el.getClientRects().length);
-    if (first) first.focus({ preventScroll: true });
+    menu.focus({ preventScroll: true });
   }
   function closeMore({ focus = true } = {}) {
     if (menu.hidden) return;
@@ -374,13 +379,12 @@ export function mountReader(host, opts) {
   const chapterHead = document.createElement("h2");
   chapterHead.className = "reader__chapter";
   if (several) article.appendChild(chapterHead);
-  /* One paragraph alone: above it only a thin line, how far through the
+  /* One paragraph alone: under it only a thin line, how far through the
      chapter (or the text) this paragraph is, between Previous and Next,
-     and the way back to the whole chapter (the owner's request of 8
-     November 2026: no title, author, source or count in this view; a
-     screen reader still hears which paragraph, of how many). It sits
-     above the paragraph, so it stays where it is whatever the
-     paragraph's length. */
+     and the way back to the whole chapter (the owner's requests of 8
+     November 2026: no title, author, source or count in this view, a
+     screen reader still hears which paragraph, of how many; and of 22
+     November 2026: the arrows at the bottom, under the paragraph). */
   const whole = `Whole ${isBook ? chap : NOUN[kind] || "text"}`;
   const single = document.createElement("nav");
   single.className = "reader__single";
@@ -391,7 +395,6 @@ export function mountReader(host, opts) {
     + `<span class="reader__single-count visually-hidden"></span>`
     + `<button type="button" class="btn btn--icon reader__single-next" aria-label="Next ${unit}" aria-keyshortcuts="ArrowRight J" data-tip="<strong>Next ${unit}</strong><br>Or press <kbd>&rarr;</kbd> or <kbd>J</kbd>.">${icon("chevron-right")}</button>`
     + `<button type="button" class="btn btn--icon reader__single-all" aria-label="${whole}" aria-keyshortcuts="Escape" data-tip="<strong>${whole}</strong><br>Or press <kbd>Esc</kbd>.">${icon("book-open")}</button>`;
-  article.appendChild(single);
   const prevOne = single.querySelector(".reader__single-prev");
   const nextOne = single.querySelector(".reader__single-next");
   const countOne = single.querySelector(".reader__single-count");
@@ -401,6 +404,7 @@ export function mountReader(host, opts) {
   const body = document.createElement("div");
   body.className = "reader__body";
   article.appendChild(body);
+  article.appendChild(single);
   /* What Enter on a paragraph does, for a screen reader. */
   const hint = document.createElement("p");
   hint.id = `reader-hint-${uid}`;
@@ -483,6 +487,7 @@ export function mountReader(host, opts) {
   }
   function paint(list, cursor) {
     paras = list;
+    readIdx = null;
     const pick = choosable();
     body.innerHTML = list.map((p, i) => {
       const inner = p.parts.length > 1 || kind === "poem"
@@ -587,6 +592,12 @@ export function mountReader(host, opts) {
     }
     return Math.max(0, line) + 8;
   }
+  /* What covers the bottom of the window: a phone's tab bar, when it shows. */
+  function bottomRoom() {
+    const bar = document.querySelector(".tab-bar");
+    const r = bar ? bar.getBoundingClientRect() : null;
+    return (r && r.height && r.top < innerHeight ? innerHeight - r.top : 0) + 16;
+  }
   /* The paragraph being read: the one alone, or the first whose end is
      below the top of the window. Its index in this chapter's list. */
   function placeIndex() {
@@ -609,6 +620,20 @@ export function mountReader(host, opts) {
     if (!paras.length) return null;
     return placeOf(placeIndex());
   }
+  /* The paragraph Type this book types from: the one being read. Type
+     this book is a row of More, at the top of the page (the owner's
+     request of 22 November 2026), so scrolling up to reach it must not
+     move it: while the row of tools is in the window, the paragraph read
+     last before it came into view holds. */
+  let readIdx = null;
+  function typeIndex() {
+    if (view === "paragraph") return cur;
+    return readIdx != null && readIdx < paras.length ? readIdx : placeIndex();
+  }
+  function noteRead() {
+    const r = tools.getBoundingClientRect();
+    if (!r.height || r.bottom <= topLine()) readIdx = placeIndex();
+  }
   /* Type this book: from the paragraph being read. */
   function typeSpec(i) {
     const p = paras[i];
@@ -619,7 +644,7 @@ export function mountReader(host, opts) {
     return isBook ? { ch, para: p.idx, page: p.page, at: p.parts[0].start } : { para: i, at: p.parts[0].start };
   }
   function paintType() {
-    const spec = typeSpec(paras.length ? placeIndex() : 0);
+    const spec = typeSpec(paras.length ? typeIndex() : 0);
     if (o.hrefFor) typeBtn.href = o.hrefFor(spec);
     const where = paras.length > 1 ? `, from ${unit} ${spec.para + 1}` : "";
     typeBtn.setAttribute("aria-label", `Type this ${NOUN[kind] || "text"}${where}`);
@@ -627,7 +652,7 @@ export function mountReader(host, opts) {
   typeBtn.addEventListener("click", (e) => {
     if (!o.onTypeFrom || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    o.onTypeFrom(typeSpec(placeIndex()));
+    o.onTypeFrom(typeSpec(typeIndex()));
   });
   function tellPlace() {
     if (o.onPlace && paras.length) {
@@ -651,6 +676,7 @@ export function mountReader(host, opts) {
     const place = placeNow();
     if (!place) return;
     pending = place;
+    noteRead();
     paintType();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flush, SAVE_AFTER_MS);
@@ -706,14 +732,13 @@ export function mountReader(host, opts) {
     cur = Math.max(0, Math.min(paras.length - 1, i));
     paintSingle();
     rove(cur);
-    /* The way back and forth and the paragraph in view, scrolling as
-       little as that takes, so the tools above stay in view where they
-       can. */
+    /* The paragraph in view, and the way back and forth under it,
+       scrolling as little as that takes; the paragraph's top first. */
     const nav = single.getBoundingClientRect();
     const pEl = body.querySelector(`.reader__para[data-para="${cur}"]`);
     const pr = pEl ? pEl.getBoundingClientRect() : nav;
-    if (nav.top < topLine()) scrollTo({ top: Math.max(0, nav.top + scrollY - topLine()), behavior: behavior() });
-    else if (pr.bottom > innerHeight - 16) scrollBy({ top: Math.min(pr.bottom - innerHeight + 16, nav.top - topLine()), behavior: behavior() });
+    if (pr.top < topLine()) scrollTo({ top: Math.max(0, pr.top + scrollY - topLine()), behavior: behavior() });
+    else if (nav.bottom > innerHeight - bottomRoom()) scrollBy({ top: Math.min(nav.bottom - innerHeight + bottomRoom(), pr.top - topLine()), behavior: behavior() });
     if (focus) body.querySelector(`.reader__para[data-para="${cur}"]`).focus({ preventScroll: true });
     if (announce) say.textContent = countOne.textContent;
     placeChanged();
@@ -766,6 +791,7 @@ export function mountReader(host, opts) {
     }
     say.textContent = `The whole ${isBook ? chap : NOUN[kind] || "text"}, at ${unit} ${cur + 1}.`;
     pending = placeOf(cur);
+    readIdx = cur;
     paintType();
     flush();
     watchEnd();
@@ -851,10 +877,10 @@ export function mountReader(host, opts) {
   function paintZen() {
     zenBtn.setAttribute("aria-pressed", inZen() ? "true" : "false");
   }
-  function enterZen({ fullscreen = true, quiet = false } = {}) {
+  function enterZen({ fullscreen = true, quiet = false, remember = true } = {}) {
     html.setAttribute("data-zen", "");
     showExit(true);
-    rememberZen(true);
+    if (remember) rememberZen(true);
     paintZen();
     if (fullscreen && html.requestFullscreen && !document.fullscreenElement) {
       try {
@@ -910,7 +936,11 @@ export function mountReader(host, opts) {
     html.toggleAttribute("data-zen-awake", dy < 0 || y <= 0);
   };
   addEventListener("scroll", zenScrolled, { passive: true });
-  if (zenRemembered()) enterZen({ fullscreen: false, quiet: true });
+  /* Read on a book's page opens the reader in Zen (o.zen, from &zen=1;
+     the owner's request of 22 November 2026), without making Zen the
+     reader's choice on this device. */
+  if (o.zen) enterZen({ fullscreen: false, quiet: true, remember: false });
+  else if (zenRemembered()) enterZen({ fullscreen: false, quiet: true });
   paintZen();
 
   /* ── Keys: Escape leaves Zen reading; Z enters it; the arrow keys, J

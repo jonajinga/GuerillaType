@@ -403,7 +403,7 @@ async function browserHalf() {
     src: document.querySelector(".reader").dataset.textSource,
     chapters: [...document.querySelectorAll(".reader__chapter-pick option")].map((o) => o.textContent),
     credit: document.querySelector(".reader__wiki-credit").innerHTML,
-    type: document.querySelector(".reader__type").textContent,
+    type: document.querySelector(".reader__type").textContent.trim(),
     intro: document.querySelector("[data-wiki-intro]").getAttribute("href"),
     back: document.getElementById("reader-back-label").textContent,
     pic: document.querySelector(".reader__wiki-picture figcaption") && document.querySelector(".reader__wiki-picture figcaption").textContent,
@@ -555,6 +555,8 @@ async function browserHalf() {
     chk(/^Typing: page 2 of \d+, \d+% typed\.$/.test(rd.prog) && rd.cont === `/practice/?book=${enc}`, "it says how far typing has come, with Continue typing", rd.prog);
     const tu = new URL(rd.type, BASE);
     chk(tu.searchParams.get("ch") === "1" && tu.searchParams.get("page") === "0" && tu.searchParams.get("at") === String(lead), "Type this article types from that very character", rd.type);
+    /* Type this article is a row of More (the owner's request of 22 November 2026). */
+    await page.click(".reader__more");
     await page.click(".reader__type");
     await waitT();
     chk(await tgt() === want, "and does", (await tgt()).slice(0, 30));
@@ -580,7 +582,7 @@ async function browserHalf() {
     await page.keyboard.type(plainOf(await tgt()), { delay: 2 });
     await page.waitForSelector("#tt-results:not([hidden])", { timeout: 30000 });
     const card = await page.evaluate(() => ({ next: (document.getElementById("tt-next-page") || {}).textContent || "", href: (document.getElementById("tt-next-page") || {}).getAttribute && document.getElementById("tt-next-page").getAttribute("href") }));
-    chk(/Next part/.test(card.next) && /ch=1&page=1$/.test(card.href), "the results card: Next part, the second part of this page", JSON.stringify(card));
+    chk(/Continue/.test(card.next) && /ch=1&page=1$/.test(card.href), "the results card: Continue (the owner's request of 22 November 2026), to the second part of this page", JSON.stringify(card));
     await page.goto(BASE + "/wikipedia/");
     await page.waitForSelector(`#wiki-recent .wiki-row[data-id="${tt.id}"]`);
     const row2 = await page.$eval(`#wiki-recent .wiki-row[data-id="${tt.id}"] .lib-item__line`, (e) => e.textContent);

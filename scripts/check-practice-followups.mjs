@@ -326,7 +326,7 @@ const readSession = (pg) => pg.evaluate(() => {
     "B. Tab alone walks every action in the card, in order",
     `walked ${JSON.stringify(walked)} wanted ${JSON.stringify(cardOrder)}`);
   chk(walked.includes("card/tt-card-more"), "B. More, which holds Share and Details, is reachable by Tab alone", JSON.stringify(walked));
-  chk(walked.some((k) => /^card\/.*(Next test|Next segment|Next page|Next quote|Back to|All )/.test(k)),
+  chk(walked.some((k) => /^card\/.*(Next test|Continue|Next quote|Back to|All )/.test(k)),
     "B. and so is the next/back action", JSON.stringify(walked));
   chk(walked.every((k) => k.startsWith("card/")), "B. and Tab never left the card", JSON.stringify(walked));
 

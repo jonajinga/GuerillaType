@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import nunjucks from "nunjucks";
 import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
@@ -1084,6 +1085,34 @@ export default function (eleventyConfig) {
     if (!title) return "";
     const t = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     return kind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  });
+
+  /* A script written into a page, with each line's indent and trailing
+     space taken off: a book's page carries its reader script inline,
+     and its weight counts toward the page's budget (check-book-reader).
+     Used as a filter block, so what it returns is marked safe: the
+     values inside were escaped, or not, as they were written. */
+  eleventyConfig.addFilter("trimLines", (s) => new nunjucks.runtime.SafeString(String(s).replace(/^[ \t]+|[ \t]+$/gm, "").replace(/\n{2,}/g, "\n")));
+
+  /* The library's books by one author, as the book's page names them
+     under the note on its author (partials/book-reader.njk): the books
+     whose author is written the same, in title order. The map is built
+     once for the list of books it is given. */
+  const worksBy = new WeakMap();
+  eleventyConfig.addFilter("authorWorks", (books, author) => {
+    if (!Array.isArray(books)) return [];
+    let m = worksBy.get(books);
+    if (!m) {
+      m = new Map();
+      for (const b of books) {
+        if (!b || !b.author || b.kind) continue;
+        if (!m.has(b.author)) m.set(b.author, []);
+        m.get(b.author).push({ slug: b.slug, title: b.title });
+      }
+      for (const list of m.values()) list.sort((a, b) => a.title.localeCompare(b.title));
+      worksBy.set(books, m);
+    }
+    return m.get(author) || [];
   });
 
   /* A name and a source that lead to their pages here (lib/authors.js;

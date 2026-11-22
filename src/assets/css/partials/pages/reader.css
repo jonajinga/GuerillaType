@@ -8,10 +8,11 @@
      arrive (layout.css says why).
    - Five text sizes (readerSize, 1 to 5, Settings, Reading), the
      third by default.
-   - One row of tools at the top: Type this book and More; no label
-     beside the paragraphs.
+   - One row of tools at the top: the way back at the left, More at the
+     right (Type this book is in More); no label beside the paragraphs.
+     Sound is in the site's header.
    - Two views: the whole chapter, and one paragraph alone with the way
-     back and forth above it.
+     back and forth under it.
    - Zen reading: only the text (html[data-zen]).
    - No boxes: over a background picture the text keeps its contrast the
      way all the site's text does (components/backdrop.css), from the
@@ -33,16 +34,25 @@
   .reader[data-size="5"]{--reader-fs:1.5rem}
 }
 
-/* ── The tools: Type this book, and More (plans/quiet.md, section 7) ──
-   More holds a book's chapters, Highlights and notes, Zen and the rest;
-   it is the test's More (.more-menu, components/test-bar.css), which on
-   a phone rises from the bottom. As wide as the column of text, so the
-   tools end where the text does. */
+/* ── The tools: the way back, and More (plans/quiet.md, section 7; the
+   owner's requests of 22 November 2026) ──
+   One row: the way back at the left, never cut off (it wraps), and More
+   at the right. More holds Type this book, a book's chapters,
+   Highlights and notes, Zen and the rest; it is the test's More
+   (.more-menu, components/test-bar.css), which on a phone rises from
+   the bottom. As wide as the column of text, so the tools end where the
+   text does. */
 .reader__tools{
-  display:flex;align-items:center;justify-content:flex-end;gap:var(--space-1);
+  display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);
   max-width:max(calc(var(--reader-cols, 26) * var(--reader-fs)), 38rem);margin:0 auto var(--space-5);min-height:44px;
 }
-.reader__type.btn{margin-right:var(--space-1);white-space:nowrap}
+.reader__more-wrap{margin-left:auto}
+/* On the reader page the row rises into the line of the way back, which
+   the page drew before the text came (so nothing moves as it arrives):
+   the way back at the left, More at the right, one row. The row lets a
+   press through to the way back under it. */
+.reader-page .reader__tools{margin-top:calc(-44px - var(--space-5));pointer-events:none}
+.reader-page .reader__tools > *{pointer-events:auto}
 .reader__more-wrap{position:relative;display:inline-flex}
 .reader__menu{text-align:left}
 /* A book's chapters: a row that is a list, filling the row. */
@@ -64,10 +74,6 @@
 .reader__menu .quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
 .reader__menu .quote-marks__stars{padding-left:calc(.75rem + 18px + .7rem - 12px)}
 .reader__menu .quote-marks__note{flex-basis:100%;padding:0 .75rem .5rem}
-/* A narrow screen: Type this book across the width, More beside it. */
-@media (max-width:520px){
-  .reader__type.btn{flex:1 1 auto;justify-content:center}
-}
 
 /* ── The text ── */
 .reader__text{
@@ -166,7 +172,7 @@ html[data-text-indent="on"] .reader:not(:is([data-kind="poem"], [data-kind="song
 .reader[data-view="paragraph"] :is(.reader__head,.reader__chapter){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .reader__single{
   display:flex;align-items:center;gap:var(--space-2);
-  margin:0 0 1em;font-family:var(--font-sans);font-size:var(--fs-200);
+  margin:1em 0 0;font-family:var(--font-sans);font-size:var(--fs-200);
 }
 .reader__single[hidden]{display:none}
 .reader__single .btn--icon:disabled{opacity:.4;cursor:default}
@@ -246,7 +252,8 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--focus);outline-o
 .reader-page{max-width:60rem;margin:0 auto var(--space-8);padding:0 var(--space-4)}
 /* The way back: placed as partials/nav/breadcrumbs.njk places its
    link (components/breadcrumbs.css), without being a breadcrumb. */
-.reader-page__back{display:flex;justify-content:center;max-width:var(--max-width);margin:0 auto var(--space-2);padding:var(--space-3) var(--gutter) 0}
+.reader-page__back{display:flex;justify-content:flex-start;align-items:center;min-height:44px;max-width:max(calc(var(--reader-cols, 26) * var(--reader-fs, 1.25rem)), 38rem);margin:0 auto var(--space-5);padding-right:52px;box-sizing:border-box}
+.reader-page__back .breadcrumbs__link{min-height:44px}
 @media (max-width:479.98px){.reader-page{padding:0}}
 /* The text arrives after the page: its box holds the margins of what it
    shows while it waits, and is a window tall, so neither what is above
@@ -312,9 +319,9 @@ html[data-zen] .reader__wiki .reader__wiki-newer{display:none}
    quote, Restart paragraph, Skip sentence, Skip paragraph), Pause and
    End, and sound (release 80: the More menu is gone) step out of sight, keeping their
    room, so the bar is exactly as it was when typing comes back. On a
-   phone the text's actions stand in a row over the text (#tt-mode-row),
-   which goes while reading; in Zen the whole bar goes, so nothing sits
-   by the way out. */
+   phone a long text's own actions and Options stand in a row under the
+   text (#tt-mode-row), which goes while reading; in Zen the whole bar
+   goes, so nothing sits by the way out. */
 html[data-read-mode] .test-bar :is(.test-bar__summary,.test-bar__modes,.test-bar__mode-acts,.test-bar__runs,#tt-restart,.test-bar__bg,.test-bar__sound){visibility:hidden}
 html[data-read-mode] .tt-mode-row{display:none !important}
 html[data-zen][data-read-mode] .test-bar{display:none !important}
