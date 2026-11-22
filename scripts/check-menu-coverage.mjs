@@ -97,7 +97,8 @@
         Play takes Compete's place, in both builds; the games leave
         Learn for it. The total grows by exactly its new rows: Punctuation
         Storm and Star Shooter in both builds, and Open duel with
-        accounts on, so 71 with accounts on and 51 without.
+        accounts on, and More modes (releases 114 to 118), so 72 with accounts
+        on and 52 without.
      H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
         are the section pages, one for each, and nothing else; the phone
         menu holds what the tabs do not, Settings and the footer's
@@ -743,7 +744,8 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    Dictionary mode"). */
 /* Release 119 adds Punctuation Storm and Star Shooter in both builds,
    with the games in Play, and Open duel with accounts on. */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 : 46 + 1 + 1 + 1 + 2;
+/* + 1: More modes, in Practice's Other ways to type (releases 114 to 118). */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 : 46 + 1 + 1 + 1 + 2 + 1;
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group, so a section's page and a group's page
@@ -800,7 +802,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, 
 chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.section === "play" && i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && !nav.sections.some((s) => s.id === "compete"),
   "G. Group race is not a menu row (M.4), Site totals is Library's (N.1), Your rival is Play's, and there is no Compete");
 /* A link the header showed as a button of its own would not be in a
-   panel; none is, so the panels hold all 51 (71 with accounts on). */
+   panel; none is, so the panels hold all 52 (72 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 /* A new visitor is in no group, so the rows only someone in a group sees
    are in the panels and not shown (GROUP_ONLY, above). */

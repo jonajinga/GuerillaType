@@ -139,12 +139,15 @@ const sections = [
       {
         id: "other",
         label: "Other ways to type",
-        line: "Endurance and dictation",
+        line: "Endurance, dictation, proverbs, riddles and more",
         items: [
           /* Endurance (release 25): long runs with splits. */
           { label: "Endurance", href: "/endurance/", keywords: "endurance long run stamina hour minutes splits marathon" },
           /* Dictation (release 26): the device reads, the text stays hidden. */
           { label: "Dictation", href: "/dictation/", keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
+          /* More modes (releases 114 to 118): proverbs, riddles, numbers
+             and dates, Morse code, fill in the blank. */
+          { label: "More modes", href: "/modes/", keywords: "modes proverbs riddles numbers dates morse code fill in the blank puzzles" },
         ],
       },
     ],
