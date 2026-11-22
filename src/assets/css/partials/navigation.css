@@ -188,7 +188,12 @@
 .section-panel--wide .section-panel__row--big > .section-panel__link{font-size:var(--fs-600);letter-spacing:-.015em}
 .section-panel--wide .section-panel__row--under{margin-top:var(--space-1)}
 .section-panel--wide .section-panel__link:hover{color:var(--fg-2)}
-.section-panel--wide .section-panel__link[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+/* The page you are on: its weight and the darkest ink, no underline
+   (the owner, 22 November 2026: "don't underline links where the
+   current user is"). Forced colors, which drop weight cues less
+   reliably, keep an underline. */
+.section-panel--wide .section-panel__link[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold);text-decoration:none}
+@media (forced-colors:active){.section-panel--wide .section-panel__link[aria-current="page"]{text-decoration:underline}}
 .section-panel--wide .section-panel__link:focus-visible{outline-offset:2px}
 @media (min-width:768px) and (max-width:1023.98px){
   .section-panel--wide .section-panel__inner{gap:var(--space-5) var(--space-6)}
