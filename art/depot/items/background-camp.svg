@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120" aria-hidden="true">
+  <title>Base camp at night</title>
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .i { fill: var(--ink-c); } .p { fill: var(--paper-c); }
+    .disc { fill: var(--disc, var(--panel, var(--paper-c))); }
+    .halo { stroke: var(--paper-c); fill: var(--paper-c); stroke-linejoin: round; stroke-linecap: round; }
+    .ink { fill: var(--ink-c); } .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo-r { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <rect class="p" width="240" height="120"/><rect width="240" height="120" fill="#1E2C55" fill-opacity=".09"/><defs><radialGradient id="fire-g" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#E88A2E" stop-opacity=".34"/><stop offset="1" stop-color="#E88A2E" stop-opacity="0"/></radialGradient></defs><circle cx="18" cy="14" r="1" fill="var(--ink-c)" fill-opacity=".28"/><circle cx="44" cy="30" r="0.8" fill="var(--ink-c)" fill-opacity=".28"/><circle cx="70" cy="10" r="1.1" fill="var(--ink-c)" fill-opacity=".28"/><circle cx="132" cy="18" r="0.8" fill="var(--ink-c)" fill-opacity=".28"/><circle cx="160" cy="8" r="1" fill="var(--ink-c)" fill-opacity=".28"/><circle cx="96" cy="24" r="0.7" fill="var(--ink-c)" fill-opacity=".28"/><circle cx="120" cy="6" r="0.9" fill="var(--ink-c)" fill-opacity=".28"/><circle cx="30" cy="44" r="0.7" fill="var(--ink-c)" fill-opacity=".28"/><path d="M206,10 A13,13 0 1 0 220,32 A10,10 0 1 1 206,10 Z" fill="#D8C98E" fill-opacity=".5"/><path d="M0,108 C40,100 80,104 120,102 C160,100 200,104 240,98 V120 H0 Z" fill="var(--ink-c)" fill-opacity=".1"/><path d="M14,108 L40,82 L66,108 Z" fill="var(--ink-c)" fill-opacity=".15"/><path d="M40,82 L46,108 L34,108 Z" fill="#E88A2E" fill-opacity=".22"/><path d="M168,106 L196,78 L224,106 Z" fill="var(--ink-c)" fill-opacity=".15"/><path d="M196,78 L190,106" stroke="var(--ink-c)" stroke-opacity=".2"/><ellipse cx="112" cy="104" rx="40" ry="20" fill="url(#fire-g)"/><path d="M106,108 L118,104 M106,104 L118,108" stroke="var(--ink-c)" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/><path d="M112,103 C108,98 112,94 112,90 C116,95 117,99 112,103 Z" fill="#E88A2E" fill-opacity=".5"/></svg>

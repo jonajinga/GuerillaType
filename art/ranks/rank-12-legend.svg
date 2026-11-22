@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <title>Legend</title>
+  <!-- GuerillaType rank 12 of 12, levels 32 and up. Ink and paper follow the theme
+       (--ink, --paper); brass #A27A0C is the one fixed color. 24 box; reads at 16 and 48 px. -->
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .ink { fill: var(--ink-c); }
+    .ink-line { fill: none; stroke: var(--ink-c); stroke-width: 1.6; stroke-linecap: round; }
+    .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <path class="ink-line" d="M10.54,20.27 A8.4,8.4 0 0 1 4.45,8.32"/><ellipse class="ink" cx="7.34" cy="19.46" rx="2.8" ry="1.5" transform="rotate(-140 7.34 19.46)"/><ellipse class="ink" cx="4.09" cy="15.86" rx="2.8" ry="1.5" transform="rotate(-108 4.09 15.86)"/><ellipse class="ink" cx="3.25" cy="11.08" rx="2.8" ry="1.5" transform="rotate(-76 3.25 11.08)"/><ellipse class="ink" cx="4.88" cy="6.83" rx="2.8" ry="1.5" transform="rotate(-46 4.88 6.83)"/><path class="ink-line" d="M13.46,20.27 A8.4,8.4 0 0 0 19.55,8.32"/><ellipse class="ink" cx="16.66" cy="19.46" rx="2.8" ry="1.5" transform="rotate(320 16.66 19.46)"/><ellipse class="ink" cx="19.91" cy="15.86" rx="2.8" ry="1.5" transform="rotate(288 19.91 15.86)"/><ellipse class="ink" cx="20.75" cy="11.08" rx="2.8" ry="1.5" transform="rotate(256 20.75 11.08)"/><ellipse class="ink" cx="19.12" cy="6.83" rx="2.8" ry="1.5" transform="rotate(226 19.12 6.83)"/><path class="brass" d="M12,5.3 L14.06,9.47 L18.66,10.14 L15.33,13.38 L16.11,17.96 L12,15.8 L7.89,17.96 L8.67,13.38 L5.34,10.14 L9.94,9.47 Z"/>
+</svg>

@@ -92,3 +92,9 @@ A true live stream needs an audio server running all day, which the site does no
 
 - Offered as I recommended: the gorilla, the female gorilla (plain and with a tuft), the orangutan (with and without cheek pads) in its warm orange (#B0521F, a fixed color like a bandana's), the chimpanzee and the mandrill. Every character is free to choose, as faces and bandanas are; the Supply Depot sells gear only.
 - The picture id gains a character field (today `m:<cut>:<face>:<bandana>`); parsePicture, markLabel and check-pictures change with it.
+
+## Decisions made in the owner's absence (22 November 2026, under the owner's word: "You have full permissions to make all decisions necessary")
+
+- The Supply Depot's revised items, the glasses, the outfit screens (phone and computer), the holiday sets and the animated gear are approved as drawn (art/depot/), with these fixes when built: the jack-o'-lantern sits lower as a hat; Cache tiles for neck items show the whole item; background tiles show their pattern more strongly; the computer outfit screen enlarges the gorilla to fill its stage; key cap confetti uses the site's own fonts.
+- Season dates: Fourth of July, July 1 to 7; Halloween, October 15 to 31; Day of the Dead, October 28 to November 2; Thanksgiving, the week of the fourth Thursday of November; Christmas, December 1 to 26; New Year, December 27 to January 7; Valentine's Day, February 7 to 14; Lunar New Year, its first fifteen days each year; the site's birthday, its week (the date of the first release on The Wire).
+- The new characters' eyes are redrawn to the mark's size and weight before they ship.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <title>Unique</title>
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .i { fill: var(--ink-c); } .p { fill: var(--paper-c); }
+    .disc { fill: var(--disc, var(--panel, var(--paper-c))); }
+    .halo { stroke: var(--paper-c); fill: var(--paper-c); stroke-linejoin: round; stroke-linecap: round; }
+    .ink { fill: var(--ink-c); } .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo-r { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <path fill="#A27A0C" d="M8,1 L14.1,4.5 L14.1,11.5 L8,15 L1.9,11.5 L1.9,4.5 Z"/><circle class="p" cx="8" cy="8" r="2.6"/></svg>

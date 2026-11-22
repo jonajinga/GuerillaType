@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+  <title>Rare</title>
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .i { fill: var(--ink-c); } .p { fill: var(--paper-c); }
+    .disc { fill: var(--disc, var(--panel, var(--paper-c))); }
+    .halo { stroke: var(--paper-c); fill: var(--paper-c); stroke-linejoin: round; stroke-linecap: round; }
+    .ink { fill: var(--ink-c); } .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo-r { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <path fill="#1F8585" d="M8,1.2 L14.8,8 L8,14.8 L1.2,8 Z"/><path class="p" d="M8,5.6 L10.4,8 L8,10.4 L5.6,8 Z"/></svg>

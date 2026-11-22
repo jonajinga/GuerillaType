@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="250 70 176 176" width="512" height="512">
+  <title>Mandrill</title>
+  <!-- A base character for member pictures, drawn fresh in the mark's manner
+       (src/assets/img/mark/mark.svg), in the mark's 512 units, cut as the head picture
+       (circle 338, 158, r 88). Colors: the custom properties ink, paper and bandana, as in the mark.
+       The bandana is the mark's own, path for path, so every Depot hat and bandana fits.
+       The eyes are drawn for this head: one group per face (#eye-original shows; the
+       others are hidden until chosen). #mouth-at moves the mark's smile, lip,
+       mouth and teeth onto this head for any of the ten faces, unchanged. -->
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .ink, .skin { fill: var(--ink-c); }
+    .hair { fill: var(--ink-c); }
+    .paper, .band-line, .disc { fill: var(--paper-c); }
+    .band { fill: var(--bandana, var(--ink-c)); }
+  </style>
+  <clipPath id="cut"><circle cx="338" cy="158" r="88" /></clipPath>
+  <circle class="disc" cx="338" cy="158" r="88" />
+  <g clip-path="url(#cut)">
+  <g id="head">
+    <path id="body" class="hair" d="M238,166 C250,158 262,146 270,132 L278,112 C284,99 292,90 303,84 C316,78 330,76 344,78 C360,81 374,90 384,100 C390,108 394,116 396,124 C398,129 400,133 402,137 L419,165 C421.5,170 422.5,176 421.5,181 C420.5,186 417.5,189 412.5,190 L408,191 C410,195 410,200 407,204 C407,211 401,219 393,227 C388,225 382,225 376,227 C370,236 364,244 356,250 C372,256 390,266 400,280 C406,290 409,300 409,312 V330 H98 V226 C98,208 103,199 114,191 L146,170 C149,167 152,166 156,166 Z" />
+    <path id="ear" class="paper" d="M315,141 C316,135 312,131 306,131 C300,131 297,137 297,143 C297,149 300,154 305,158 C303,151 302,145 304,141 C306,137 310,136 315,141 Z" />
+  </g>
+  <g id="bandana">
+    <path id="tail-upper" class="band" d="M281,110 C276,101 270,94 262,90 C254,86 245,84 236,82 C239,92 244,101 251,106 C257,110 264,111 281,111 Z" />
+    <path id="tail-lower" class="band" d="M281,113 C268,113 256,113 249,116 L233,128 C240,133 252,135 260,132 C266,129 271,124 279,115 Z" />
+    <path id="band" class="band" d="M276,111 C278,106 284,104 292,103 L372,95 C378,96 381,99 384,104 L394,125 C380,121 340,118 300,118 L282,117 C277,116 275,114 276,111 Z" />
+    <path id="band-line" class="band-line" d="M300,106 L373,98 L383,121 L350,117 L310,114.5 L345,111.5 L330,108.5 Z" />
+  </g>
+  <g id="face">
+    <path id="brow" class="paper" d="M344,151 C343,140 350,131 361,130 C370,129.5 377,133 383,137 C389,136 394,136 397,138 C398.5,141 398,144 397,147 L392,144 L388,146 L384,148 L380,146 L376,148 C369,143 361,142 355,143.5 C350,145 346,148 344,151 Z" />
+    <path id="ridge-1" class="paper" d="M352,163 C366,159.5 382,157.5 397,156.5 C401,156.5 404,157.5 406,159.5 C394,161 376,163.5 352,168.5 Z" />
+    <path id="ridge-2" class="paper" d="M346,175.5 C364,171 386,168.5 405,167 C408.5,167 411,168 412.5,169.5 C392,172 370,175.5 346,181.5 Z" />
+    <path id="ridge-3" class="paper" d="M352,189 C368,184.5 388,181 407,179 C409.5,179 411,180 411.5,181 C392,184 372,188 354,193.5 Z" />
+    <path id="nostril" class="paper" d="M415,177 C417,175.5 419,176 419.5,178 C418,179.5 416,179.5 415,177 Z" />
+    <path id="jaw" class="paper" d="M370,197 C380,194.5 392,193 403,193.5 C404.5,197.5 403.5,201.5 400.5,204.5 C396,208.5 390,210 384,210 C377,210 372,204.5 370,197 Z" />
+    <path id="beard" class="paper" d="M378,214.5 C386,214.5 394,212.5 399.5,208.5 C399.5,214 396.5,219.5 392.5,223.5 C389,219.5 384,216.5 378,214.5 Z" />
+    <g id="eye-original"><g transform="rotate(-3 381 151.5)"><clipPath id="eye-original"><path d="M365.75,147.5 L396.25,147.5 L396.25,171.5 L365.75,171.5 Z"/></clipPath><g clip-path="url(#eye-original)"><path d="M373.75,151.5 C376.94,146.17 385.06,146.17 388.25,151.5 C385.06,156.03 376.94,156.03 373.75,151.5 Z" fill="var(--paper-c)"/><path d="M379.69,151.55 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z" fill="var(--ink-c)"/></g><path d="M382.82,150.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0 Z" fill="var(--paper-c)"/></g></g>
+    <g id="eye-grin" display="none"><g transform="rotate(-3 381 151.5)"><clipPath id="eye-grin"><path d="M365.75,147.87 L396.25,147.87 L396.25,171.5 L365.75,171.5 Z"/></clipPath><g clip-path="url(#eye-grin)"><path d="M373.75,151.5 C376.94,146.17 385.06,146.17 388.25,151.5 C385.06,156.03 376.94,156.03 373.75,151.5 Z" fill="var(--paper-c)"/><path d="M379.69,151.55 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z" fill="var(--ink-c)"/></g><path d="M382.82,150.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0 Z" fill="var(--paper-c)"/></g></g>
+    <g id="eye-determined" display="none"><g transform="rotate(-3 381 151.5)"><clipPath id="eye-determined"><path d="M365.75,147.5 L396.25,152.24 L396.25,171.5 L365.75,171.5 Z"/></clipPath><g clip-path="url(#eye-determined)"><path d="M373.75,151.5 C376.94,146.17 385.06,146.17 388.25,151.5 C385.06,156.03 376.94,156.03 373.75,151.5 Z" fill="var(--paper-c)"/><path d="M379.69,151.55 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z" fill="var(--ink-c)"/></g><clipPath id="eye-determined-lid"><path d="M371.75,151.5 C375.82,143.5 386.18,143.5 390.25,151.5 C386.18,158.7 375.82,158.7 371.75,151.5 Z"/></clipPath><g clip-path="url(#eye-determined-lid)"><path d="M369.75,147.65 L392.25,152.09" stroke="var(--paper-c)" stroke-width="2" stroke-linecap="round"/></g></g></g>
+    <g id="eye-skeptical" display="none"><g transform="rotate(-3 381 151.5)"><clipPath id="eye-skeptical"><path d="M365.75,151.04 L396.25,150.33 L396.25,171.5 L365.75,171.5 Z"/></clipPath><g clip-path="url(#eye-skeptical)"><path d="M373.75,151.5 C376.94,146.17 385.06,146.17 388.25,151.5 C385.06,156.03 376.94,156.03 373.75,151.5 Z" fill="var(--paper-c)"/><path d="M379.69,151.55 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z" fill="var(--ink-c)"/></g><path d="M382.82,150.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0 Z" fill="var(--paper-c)"/><clipPath id="eye-skeptical-lid"><path d="M371.75,151.5 C375.82,143.5 386.18,143.5 390.25,151.5 C386.18,158.7 375.82,158.7 371.75,151.5 Z"/></clipPath><g clip-path="url(#eye-skeptical-lid)"><path d="M369.75,151.01 L392.25,150.35" stroke="var(--paper-c)" stroke-width="2" stroke-linecap="round"/></g></g></g>
+    <g id="eye-sleepy" display="none"><g transform="rotate(-3 381 151.5)"><clipPath id="eye-sleepy"><path d="M365.75,152.24 L396.25,152.24 L396.25,171.5 L365.75,171.5 Z"/></clipPath><g clip-path="url(#eye-sleepy)"><path d="M373.75,151.5 C376.94,146.17 385.06,146.17 388.25,151.5 C385.06,156.03 376.94,156.03 373.75,151.5 Z" fill="var(--paper-c)"/><path d="M379.69,151.55 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z" fill="var(--ink-c)"/></g><clipPath id="eye-sleepy-lid"><path d="M371.75,151.5 C375.82,143.5 386.18,143.5 390.25,151.5 C386.18,158.7 375.82,158.7 371.75,151.5 Z"/></clipPath><g clip-path="url(#eye-sleepy-lid)"><path d="M369.75,152.24 L392.25,152.24" stroke="var(--paper-c)" stroke-width="2" stroke-linecap="round"/></g></g></g>
+    <g id="eye-tired" display="none"><g transform="rotate(-3 381 151.5)"><clipPath id="eye-tired"><path d="M365.75,152.25 L396.25,150.59 L396.25,171.5 L365.75,171.5 Z"/></clipPath><g clip-path="url(#eye-tired)"><path d="M373.75,151.5 C376.94,146.17 385.06,146.17 388.25,151.5 C385.06,156.03 376.94,156.03 373.75,151.5 Z" fill="var(--paper-c)"/><path d="M379.69,151.55 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z" fill="var(--ink-c)"/></g><clipPath id="eye-tired-lid"><path d="M371.75,151.5 C375.82,143.5 386.18,143.5 390.25,151.5 C386.18,158.7 375.82,158.7 371.75,151.5 Z"/></clipPath><g clip-path="url(#eye-tired-lid)"><path d="M369.75,152.2 L392.25,150.64" stroke="var(--paper-c)" stroke-width="2" stroke-linecap="round"/></g></g></g>
+    <g id="eye-surprised" display="none"><g transform="rotate(-3 381 151.5)"><clipPath id="eye-surprised"><path d="M365.75,145.33 L396.25,145.33 L396.25,171.5 L365.75,171.5 Z"/></clipPath><g clip-path="url(#eye-surprised)"><path d="M375.23,151.1 a5.77,5.77 0 1 0 11.54,0 a5.77,5.77 0 1 0 -11.54,0 Z" fill="var(--paper-c)"/><path d="M378.78,151.1 a2.62,2.62 0 1 0 5.25,0 a2.62,2.62 0 1 0 -5.25,0 Z" fill="var(--ink-c)"/></g><path d="M381.35,150.16 a0.94,0.94 0 1 0 1.89,0 a0.94,0.94 0 1 0 -1.89,0 Z" fill="var(--paper-c)"/></g></g>
+    <g id="eye-wink" display="none"><g transform="rotate(-3 381 151.5)"><path d="M388.75,146.9 L374.75,151.5 L388.75,155.5" fill="none" stroke="var(--paper-c)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    <g id="eye-calm" display="none"><g transform="rotate(-3 381 151.5)"><path d="M373.75,151 C378.1,156.1 383.9,156.1 388.25,150.4" fill="none" stroke="var(--paper-c)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    <g id="eye-proud" display="none"><g transform="rotate(-3 381 151.5)"><path d="M373.75,153.1 C378.1,146.3 383.9,146.3 388.25,152.5" fill="none" stroke="var(--paper-c)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    <g id="mouth-at" transform="translate(387 201.5) scale(0.44) translate(-376 -196)">
+    <path id="smile" class="ink" d="M342,187 C344,182 347,177 352,175 L355,177 C352,179 351,182 352,184 C358,190 366,194 378,195.5 C390,195 400,191 406,189 L408,194 C400,197 390,200 378,200.5 C366,201 356,196 352,190 C350,187 346,186 342,187 Z" />
+    <path id="lip" class="ink" d="M372,207.5 C384,206 394,203 402,201 C398,205 392,208.5 384,208.5 C380,208.5 376,208 372,207.5 Z" />
+    </g>
+  </g>
+  </g>
+</svg>

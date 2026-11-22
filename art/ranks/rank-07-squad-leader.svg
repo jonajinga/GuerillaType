@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <title>Squad Leader</title>
+  <!-- GuerillaType rank 7 of 12, levels 15 to 16. Ink and paper follow the theme
+       (--ink, --paper); brass #A27A0C is the one fixed color. 24 box; reads at 16 and 48 px. -->
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .ink { fill: var(--ink-c); }
+    .ink-line { fill: none; stroke: var(--ink-c); stroke-width: 1.6; stroke-linecap: round; }
+    .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <rect class="ink" x="4.5" y="4.5" width="15" height="15" rx="3"/><rect class="brass" x="6.75" y="6.41" width="10.5" height="9.79" rx="1.5"/>
+</svg>
