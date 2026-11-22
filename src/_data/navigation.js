@@ -180,6 +180,9 @@ const sections = [
           /* The tour (release 120): ?tour starts it, or picks it up
              where it stopped (tour/tour.js). */
           { label: "Take the tour", href: "/?tour", keywords: "tour take the tour walk through show me around new here getting started help" },
+          /* The guide, here since the owner took it off the footer
+             (22 November 2026). */
+          { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know about faq questions answered" },
         ],
       },
       /* Training's one home (release 76, N.2): the letters course and
@@ -507,12 +510,11 @@ const sections = [
    under "More" in the phone menu (decision 41). The about page and the
    FAQ are sections of the guide, the support page is gone because the
    site takes no payments, and the inbox is gone with its announcements.
-   What's new, the public changelog, joined them after the guide in
-   release 42 (plans/board.md). Since release 76 (N.3) it is five links
+   What's new, the public changelog, joined them in release 42 (plans/board.md). Since release 76 (N.3) it is five links
    on one line: Terms and License moved to the site map and to a line at
-   the foot of the privacy page. */
+   the foot of the privacy page. The Guide moved to Learn on 22 November
+   2026 (the owner: "Get rid of guide on the footer"). */
 const footer = [
-  { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know about faq questions answered" },
   { label: "What's new", href: "/changelog/", keywords: "what's new changelog changes updates recent release notes news feed rss" },
   { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },

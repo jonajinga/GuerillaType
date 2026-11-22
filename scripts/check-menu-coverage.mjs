@@ -856,9 +856,11 @@ const shownPanels = inPanels - GROUP_ONLY.length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.length + desk.header.length + GROUP_ONLY.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link (${GROUP_ONLY.length} only to someone in a group)`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 /* With accounts, Site totals sits before Site map (the owner, 22
    November 2026). */
-const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site totals", "/totals/"]] : []), ["Site map", "/sitemap/"]];
+/* The Guide is in Learn since 22 November 2026 (the owner: "Get rid
+   of guide on the footer"). */
+const FOOTER = [["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site totals", "/totals/"]] : []), ["Site map", "/sitemap/"]];
 chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
-  `G. the footer is Guide, What's new, Contact, Privacy${site.accounts.enabled ? ", Site totals" : ""} and Site map (N.3)`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is What's new, Contact, Privacy${site.accounts.enabled ? ", Site totals" : ""} and Site map (N.3)`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {
