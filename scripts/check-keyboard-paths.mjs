@@ -388,9 +388,15 @@ console.log("\nK. the header's sections are disclosures");
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
     `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, Learn, Library, Play, ${ACCOUNTS ? "Compete, Sign in, " : ""}Search, Settings, You`, stops.join(" > "));
+  /* With a mouse, resting on a section's name opens its panel, as
+     Apple's do (the owner, 22 November 2026); moving off it closes
+     it. The keys below work as before. */
   await p.hover("#section-button-library");
   await p.waitForTimeout(400);
-  chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");
+  chk(await p.evaluate(() => !document.getElementById("section-panel-library").hidden && document.getElementById("section-button-library").getAttribute("aria-expanded") === "true"), "resting the mouse on a section opens its panel and says so");
+  await p.mouse.move(2, (p.viewportSize() || { height: 800 }).height - 2);
+  await p.waitForTimeout(600);
+  chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden && document.getElementById("section-button-library").getAttribute("aria-expanded") === "false"), "and moving the mouse off closes it");
   await p.focus("#section-button-practice");
   await p.keyboard.press("Enter");
   chk(await p.evaluate(() => document.getElementById("section-button-practice").getAttribute("aria-expanded") === "true" && !document.getElementById("section-panel-practice").hidden), "Enter opens the panel and says so");
@@ -405,12 +411,11 @@ console.log("\nK. the header's sections are disclosures");
   const home = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("ArrowDown");
   const second = await p.evaluate(() => document.activeElement.textContent.trim());
-  /* The Practice panel ends at More modes (release 76, N.2: Type a
-     test, then Other ways to type; More modes since release 114). Its
-     labels are set with curly quotes by the build (the style review's
-     curly-copy). Since release 125 its groups are columns again, every
-     link in view (M.6). */
-  chk(last === "More modes" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+  /* The Practice panel ends at Dictation: its large places (Type a
+     test), More modes under them, then Other ways to type (the Apple
+     way, the owner's decision of 22 November 2026). Its labels are set
+     with curly quotes by the build (the style review's curly-copy). */
+  chk(last === "Dictation" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));

@@ -121,8 +121,8 @@ if (B) {
     {
       const q = await ctx.newPage();
       await q.goto(B + "/menu/learn/", { waitUntil: "load" });
-      const row = await q.evaluate(() => [...document.querySelectorAll("main #lessons .glist__row")].map((a) => [a.querySelector(".glist__label")?.textContent.trim(), a.getAttribute("href")]).find(([l]) => l === "Take the tour"));
-      chk(!!row && row[1] === "/?tour", `Learn's page has Take the tour under Lessons (${at})`, JSON.stringify(row));
+      const row = await q.evaluate(() => [...document.querySelectorAll("main #lessons .places__link")].map((a) => [a.querySelector(".places__label")?.textContent.trim(), a.getAttribute("href")]).find(([l]) => l === "Take the tour"));
+      chk(!!row && row[1] === "/?tour", `Learn's page has Take the tour under its large places, at Lessons' anchor (${at})`, JSON.stringify(row));
       await q.close();
     }
 

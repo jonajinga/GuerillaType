@@ -122,7 +122,7 @@ if (!ON) {
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
   const c = await p.evaluate(() => {
-    const links = (id) => [...document.querySelectorAll(`#section-panel-${id} .section-panel__groups .section-panel__link`)].map((a) => a.textContent.trim());
+    const links = (id) => [...document.querySelectorAll(`#section-panel-${id} :is(.section-panel__lead, .section-panel__groups) .section-panel__link`)].map((a) => a.textContent.trim());
     const groups = (id) => [...document.querySelectorAll(`#section-panel-${id} .section-panel__label`)].map((l) => l.textContent.trim());
     return { play: links("play"), compete: links("compete"), learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), you: links("you"),
       button: !!document.querySelector('[data-section="play"] [data-section-button]'), cbutton: !!document.querySelector('[data-section="compete"] [data-section-button]'),
@@ -132,11 +132,14 @@ if (!ON) {
   /* Release 125 (the owner, 22 November 2026): Play is every game, from
      src/_data/games.js, and All games; Compete holds Duels, Leaderboards
      and This week; Together is Learn's. */
+  /* Since the Apple way (the owner, 22 November 2026) the board's five
+     large games lead, then All games, then More games. */
+  const BIG = ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"];
   const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
-  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && JSON.stringify(c.play) === JSON.stringify([...games, "All games"]),
-    "Play is in the header, every game and All games, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Duels", "Leaderboards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Open duel", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival"]),
-    "Compete: Duels (Open duel), Leaderboards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
+  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Games", "More games"]) && JSON.stringify(c.play) === JSON.stringify([...BIG, "All games", ...games.filter((g) => !BIG.includes(g))]),
+    "Play is in the header: the five large games, All games and the other games, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "Leaderboards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Weekly hour", "Your rival"]),
+    "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then Leaderboards (Rating, Most improved) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   chk(c.lgroups[c.lgroups.length - 1] === "Together" && c.learn.slice(-4).join() === "Groups,Teams,Classes,Families", "Learn ends with Together: Groups, Teams, Classes and Families", JSON.stringify(c.lgroups));
   chk(!c.race && !c.play.includes("Site totals") && !c.compete.includes("Site totals"), "no Group race or Site totals row in Play's or Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));

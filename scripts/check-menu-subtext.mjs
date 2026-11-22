@@ -17,8 +17,10 @@
         the site search finds a page by one of its old description words
         (copyright, License; cookies, Privacy; answered, Guide, which
         holds the FAQ since 8 November 2026).
-     C. A panel link is one row, 44 px or taller, its label on one line,
-        with no icon in it.
+     C. A panel link is one line, its label alone, with no icon in it:
+        a large place at 22 px or more, every other link of a section's
+        panel in small type, each a 44 px target (the Apple way, 22
+        November 2026).
      D. The phone menu's rows are at least 48 px tall at 375 px, and
         every one of its rows can be reached by scrolling the menu on a
         landscape phone (568x320).
@@ -32,9 +34,10 @@
         button, named by its label, and not in its section's panel.
      F. A group's title (release 125, back to release 76's columns, M.6):
         each panel shows all its groups side by side, each a plain title
-        over its links, as the data names them, in order; no group is a
-        button and no group has a line under it (release 119's lines
-        went with its two-pane panels; the data keeps them).
+        over its links, as the data names them, in order, after the
+        section's large places under their own title (the Apple way); no
+        group is a button and no group has a line under it (release
+        119's lines went with its two-pane panels; the data keeps them).
 
    Usage:
      OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
@@ -136,19 +139,21 @@ await page.goto(`${B}/privacy/`, { waitUntil: "load" });
    curly-copy; plans/copy.md, Typography). The rows after You's links
    (Sound, Dark theme and the link under each; plans/quiet.md, N6) are
    not links of the navigation data: check-keyboard-paths, K, has them. */
-/* Release 125: each panel's groups, in the data's order, as columns,
-   a group's filled button first (Start typing, Start lessons). */
+/* Release 125: each panel's groups, in the data's order, as columns;
+   since the Apple way (22 November 2026) after the section's large
+   places and the small link under them (page.panel.lead). */
 const curly = (t) => smartQuotes(" " + t).slice(1);
 const panelSections = nav.sections.filter((s) => s.page);
-const expected = panelSections.flatMap((s) => s.page.panel.groups.flatMap((g) => [...(g.primary ? [g.primary] : []), ...g.items]))
+const leadLinks = (l) => (l ? [...l.items, ...(l.under ? [l.under] : [])] : []);
+const expected = panelSections.flatMap((s) => [...leadLinks(s.page.panel.lead), ...s.page.panel.groups.flatMap((g) => g.items)])
   .filter((i) => !i.headerButton).map((i) => [curly(i.label), i.href]);
-const rendered = await page.$$eval(".section-panel__groups .section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+const rendered = await page.$$eval(":is(.section-panel__lead, .section-panel__groups) .section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
 const allInPanels = [...expected.map(([, h]) => h), ...panelSections.flatMap((s) => s.page.panel.tools.map((i) => i.href))];
 chk(expected.length >= 20 && rendered.length === expected.length && allInPanels.length === items.filter((i) => !i.headerButton).length, "E. the section panels render every link in the data", `${rendered.length} links in groups of ${expected.length}; ${allInPanels.length} of ${items.length} in all`);
 chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
 {
-  const titlesWant = panelSections.flatMap((s) => s.page.panel.groups.map((g) => curly(g.label)));
-  const titles = await page.$$eval(".section-panel__groups .section-panel__group", (els) => els.map((g) => {
+  const titlesWant = panelSections.flatMap((s) => [...(s.page.panel.lead ? [s.page.panel.lead] : []), ...s.page.panel.groups].map((g) => curly(g.label)));
+  const titles = await page.$$eval(".section-panel__lead, .section-panel__groups .section-panel__group", (els) => els.map((g) => {
     const t = g.querySelector(":scope > .section-panel__label");
     const list = g.querySelector(":scope > .section-panel__list");
     return { title: t ? t.textContent.trim() : "", tag: t ? t.tagName : "", named: !!t && !!list && list.getAttribute("aria-labelledby") === t.id, kids: g.children.length };
@@ -196,10 +201,11 @@ const geom = await page.evaluate(() => [...document.querySelectorAll("#section-p
   const lh = parseFloat(getComputedStyle(a).lineHeight) || 20;
   const range = document.createRange(); range.selectNodeContents(a);
   const lines = range.getClientRects().length;
-  return { h: r.height, lines, lh, icons: a.querySelectorAll("svg, img, .icon").length, kids: a.children.length };
+  return { h: r.height, lines, lh, icons: a.querySelectorAll("svg, img, .icon").length, kids: a.children.length, big: !!a.closest(".section-panel__row--big"), px: parseFloat(getComputedStyle(a).fontSize) };
 }));
 chk(geom.length > 0, "C. the Practice panel opens on a click", `${geom.length} links`);
-chk(geom.every((g) => g.h >= 44 && g.h <= 52), "C. every panel link is one 44 px row", JSON.stringify(geom.map((g) => Math.round(g.h))));
+chk(geom.every((g) => (g.big ? g.h >= 44 && g.h <= 52 && g.px >= 22 : g.h >= 44 && g.h <= 52 && g.px < 22)) && geom.filter((g) => g.big).length === 5 && geom.slice(0, 5).every((g) => g.big),
+  "C. the panel's five large places come first, each a 44 px target at 22 px or more; every other link is one too, in small type", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
 chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
 chk(geom.every((g) => g.icons === 0 && g.kids === 0), "C. no panel link carries an icon or a second element");
 await page.close();

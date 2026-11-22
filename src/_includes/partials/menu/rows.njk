@@ -1,5 +1,5 @@
-{#- The links of a section's page (src/menu.njk; plans/menus.md). Two
-    macros.
+{#- The links of a section's page (src/menu.njk; plans/menus.md). One
+    macro.
 
     row(i, sectionId): one link as a full-width row (the owner's answer
     of 22 November 2026: one link to a row, with a chevron, under its
@@ -13,13 +13,13 @@
     countdown, the rival's day), and on Learn, with accounts, the
     team's place beside Teams (Together moved there in release 125). A row the data marks
     signedIn shows only to someone signed in (components/social.css).
+    Since the Apple way (22 November 2026) only You's page and the phone
+    menu draw rows; the bar's section pages draw plain links
+    (src/menu.njk).
 
     In the phone menu (`inMenu`, release 125: You's links moved there)
     Your picture is a plain row: the menu has no script to draw the
-    picture, and the page's id stays the page's.
-
-    primary(p): the filled button above the groups (Start typing, Next
-    lesson). -#}
+    picture, and the page's id stays the page's. -#}
 {%- macro row(i, sectionId, inMenu) -%}
         <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
           <a class="glist__row" href="{{ i.href }}"{% if i.href == "/you/picture/" and not inMenu %} id="you-picture-row"{% endif %}{% if inMenu and page.url == i.href %} aria-current="page"{% endif %}>
@@ -41,9 +41,4 @@
             <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
           </a>
         </li>
-{%- endmacro -%}
-{%- macro primary(p) -%}
-  <a class="btn btn--primary btn--big btn--block section-page__primary" href="{{ p.href }}"
-     {%- if p.id %} data-nav-item="{{ p.id }}"{% endif %}
-     {%- if p.id == "next-lesson" %} data-next-lesson{% endif %}>{{ p.label }}</a>
 {%- endmacro -%}

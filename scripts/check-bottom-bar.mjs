@@ -529,12 +529,13 @@ console.log("\nH. no tab opens a sheet");
   await p.waitForLoadState("load");
   const landed = await p.evaluate(() => ({ url: location.pathname, len: history.length, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), dialogs: document.querySelectorAll("dialog[open]").length, h1: document.querySelector("h1").textContent.trim() }));
   chk(landed.url === "/menu/library/" && landed.tab === "page" && landed.dialogs === 0 && landed.h1 === "Library" && landed.len === len0 + 1, "a press on Library opens its section's page, one step on in the history, with nothing over it", JSON.stringify({ ...landed, len0 }));
-  /* Release 125: a row on the section's page opens its page, two
-     presses from the bar. */
-  await Promise.all([p.waitForURL(/\/poetry\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main #verse a.glist__row[href="/poetry/"]')]);
+  /* Release 125: a link on the section's page opens its page, two
+     presses from the bar; since the Apple way (22 November 2026) a
+     plain link in small type under its group's title. */
+  await Promise.all([p.waitForURL(/\/songs\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main #verse a.places__link[href="/songs/"]')]);
   await p.waitForLoadState("load");
   const deeper = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current") }));
-  chk(deeper.url === "/poetry/" && deeper.tab === "true", "and Poetry, a row under Poems and songs there, opens its page, where Library is current: two presses from the bar", JSON.stringify(deeper));
+  chk(deeper.url === "/songs/" && deeper.tab === "true", "and Songs, a link under Poems and songs there, opens its page, where Library is current: two presses from the bar", JSON.stringify(deeper));
   await p.goBack({ waitUntil: "load" });
   await p.goBack({ waitUntil: "load" });
   chk(new URL(p.url()).pathname === "/quotes/", "and Back, twice, returns to the page the tab was pressed on", p.url());
