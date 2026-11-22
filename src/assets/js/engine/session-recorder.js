@@ -8,7 +8,7 @@ import { packSplits, keptKeys } from "./endurance-analysis.js";
 import { lessonPassed } from "./course.js";
 import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
-import { evaluate as evaluateAchievements, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
+import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
@@ -186,7 +186,12 @@ function skillStep(p, entry, result, now) {
 
 /* `link` is optional and additive: every caller that does not pass it
    keeps exactly the record it had before, minus the `link` key. */
-export function recordSession(result, modelSerialized, link) {
+/* `opts.before`: what the profile proved before the run's own records
+   were written (engine/achievements.js, passing). The practice page
+   reads it first, since it writes a book's paragraphs, a piece typed to
+   its end, and the bests of an endurance run or a mode on More modes
+   before it calls this; with none given, it is read here. */
+export function recordSession(result, modelSerialized, link, opts = {}) {
   /* A failed run (difficulty, or a minimum it fell under) is not a
      session. It is not listed, sets no best, earns no achievement,
      feeds no streak and does not persist the adaptive model it was
@@ -308,10 +313,17 @@ export function recordSession(result, modelSerialized, link) {
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
 
-  const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], xp: null };
+  const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null };
   const now = new Date();
 
   const profile = updateActive((p) => {
+    /* What the profile proved before this run: those achievements were
+       earned by the history, and are added quietly below. */
+    let before = null;
+    if (!entry.suspect) {
+      if (opts && opts.before instanceof Set) before = opts.before;
+      else { try { before = achievementsPassing(p); } catch { before = null; } }
+    }
     p.sessions = p.sessions || [];
     p.sessions.unshift(entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
@@ -558,10 +570,11 @@ export function recordSession(result, modelSerialized, link) {
     /* Never for a suspect run; and what evaluate() hands back always
        contains what the profile held before, so nothing is taken away. */
     if (!entry.suspect) {
-      const ach = evaluateAchievements(p, entry);
+      const ach = evaluateAchievements(p, judgedRun(entry, result), before);
       p.achievements = ach.unlocked;
       stampUnlocks(p, ach.added, now);
       meta.achievementsEarned = ach.earned;
+      meta.achievementsQuiet = ach.quiet;
     }
 
     return p;
@@ -573,7 +586,7 @@ export function recordSession(result, modelSerialized, link) {
      than hand back a profile and a celebration for a write that never
      landed. The caller tells the person, and files no replay under an
      id that no profile holds. */
-  if (!profile) return { profile: null, meta: { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], xp: null }, id: null, saved: false };
+  if (!profile) return { profile: null, meta: { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null }, id: null, saved: false };
 
   /* `id` is returned as well as stored on the entry: the caller needs
      it to file the keystroke log against this session in
@@ -657,20 +670,47 @@ function stampUnlocks(p, ids, now) {
   for (const id of ids) if (!p.achievementDates[id]) p.achievementDates[id] = aliasDate(id) || at;
 }
 
+/* The run as achievements judge it: the saved entry, and two things it
+   does not keep, the text typed (to where the cursor stopped) and the
+   presses of Backspace, read from the keystroke log. Neither is stored:
+   a run carries no words (linkRecord, above). */
+/* The keystroke log's marks for a Backspace and a word Backspace
+   (share/codec.js, MARK_BACKSPACE and MARK_WORD_BACKSPACE), written out
+   here so the recorder does not load the codec. */
+const BACKSPACE_MARKS = new Set([String.fromCharCode(0x01), String.fromCharCode(0x02)]);
+function judgedRun(entry, result) {
+  const out = { ...entry };
+  const t = typeof result.target === "string" ? result.target : Array.isArray(result.target) ? result.target.join("") : "";
+  const end = Number(result.endCursor);
+  out.typedText = Number.isFinite(end) && end >= 0 ? t.slice(0, end) : t;
+  if (Array.isArray(result.keylog)) out.backspaces = result.keylog.reduce((n, k) => n + (Array.isArray(k) && BACKSPACE_MARKS.has(k[0]) ? 1 : 0), 0);
+  return out;
+}
+
 /* Judge achievements again, after a page has written what a run earned
    outside recordSession: a challenge's best and a lesson's best are
    written after it returns, so their achievements arrived a run late
    (achievements survey, 2026-10-15). Returns what to celebrate. */
 export function recheckAchievements(currentSession) {
-  let earned = [];
+  return settleAchievements(currentSession, null).earned;
+}
+
+/* Judge achievements for a run or a game's round saved outside
+   recordSession (games/shell.js), with `before`, what the profile proved
+   before it was saved (engine/achievements.js, passing). Returns
+   { earned, quiet }: what this one earned, to celebrate, and what the
+   history had already earned, added quietly. */
+export function settleAchievements(currentSession, before) {
+  let earned = [], quiet = [];
   updateActive((p) => {
-    const ach = evaluateAchievements(p, currentSession || null);
+    const ach = evaluateAchievements(p, currentSession || null, before || null);
     p.achievements = ach.unlocked;
     stampUnlocks(p, ach.added, new Date());
     earned = ach.earned;
+    quiet = ach.quiet;
     return p;
   });
-  return earned;
+  return { earned, quiet };
 }
 
 function lengthTag(result) {

@@ -23,7 +23,7 @@ const bestWpm = (p) => Number(p.lifetime?.bestTestWpm) || 0;
 /* Accuracy badges say "in any run", and mean it: any saved run but a
    flagged one, read from the runs themselves, since the old lifetime
    best accuracy is gone with the rest of the old bests. */
-const accReached = (p, n) => (p.sessions || []).some((s) => s && !s.suspect && (Number(s.acc) || 0) >= n);
+const accReached = (p, n) => runList(p).some((s) => s && !s.suspect && (Number(s.acc) || 0) >= n);
 /* The LONGEST streak this profile has had, not the current one. An
    achievement is never taken away, and a missed day costs the streak but
    must not cost a badge earned on the way (owner's decision, 15 October).
@@ -49,7 +49,7 @@ function nextDay(iso) {
 }
 /* The highest level ever shown on any track (engine/skill.js). */
 const peakLevel = (p) => Number(p.skill && p.skill.peak) || 0;
-const langs = (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolean));
+const langs = (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean));
 /* A run whose speed is no fair measure: a test ended early (a sprint of
    a few seconds can be very fast) or paused (two short runs with a rest
    between). It is saved and listed, and earns no speed achievement
@@ -60,7 +60,7 @@ const langs = (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolea
    and a modified run earns no speed achievement (the owner's decision
    of 1 November 2026). */
 const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused" && !s.mods;
-const speedRuns = (p) => (p.sessions || []).filter(fairSpeed);
+const speedRuns = (p) => runList(p).filter(fairSpeed);
 /* How long a run lasted, in seconds: the time it took, which a run keeps
    as `ms`. `duration` is only the length a timed test was SET to (and,
    for the other modes, whatever the timed setting was at the time), so
@@ -272,7 +272,42 @@ const libParagraphs = (p) => libKeys(p).reduce((t, k) => t + k.length, 0);
 const libMostInBook = (p) => libKeys(p).reduce((m, k) => Math.max(m, k.length), 0);
 const libChapters = (p) => libKeys(p).reduce((t, k) => t + new Set(k.map((x) => x.split(":")[0])).size, 0);
 const libBooks = (p) => libKeys(p).filter((k) => k.length > 0).length;
-const fromBook = (s) => !!s && s.mode === "book";
+/* A run of a book of the library (a speech is one), by the book its
+   link names (session-recorder.js keeps it), or of the mode "book". */
+const libSlug = (s) => !!(s && s.link && typeof s.link.bookSlug === "string" && s.link.bookSlug && !isOutsideLibrarySlug(s.link.bookSlug));
+const fromBook = (s) => !!s && (s.mode === "book" || libSlug(s));
+/* The characters typed from the library, from the runs kept: a book's
+   record keeps paragraphs, not characters. */
+const libChars = (p) => runList(p).filter(libSlug).reduce((t, s) => t + (Number(s.chars) || 0), 0);
+
+/* After a run whose accuracy `bad` accepts, one at `good`% or better
+   within the next three runs, in the order they were typed. */
+function afterBad(p, bad, good) {
+  const list = runList(p).slice().sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+  for (let i = 0; i < list.length; i++) {
+    if (!bad(Number(list[i].acc) || 0)) continue;
+    for (let j = i + 1; j < Math.min(list.length, i + 4); j++) if ((Number(list[j].acc) || 0) >= good) return true;
+  }
+  return false;
+}
+
+/* The numbered lessons passed: those with a best (a best is kept only
+   for a pass) and those the lesson record shows passed. The record
+   keeps the latest results only, and holds a text of your own pinned as
+   a lesson too, which is no lesson of the course. */
+function lessonsPassed(p) {
+  const ids = new Set(Object.keys((p && p.lessonBests) || {}).filter((k) => /^\d+$/.test(k) && p.lessonBests[k]));
+  for (const r of (Array.isArray(p && p.lessonResults) ? p.lessonResults : [])) if (r && r.passed && /^\d+$/.test(String(r.lessonId))) ids.add(String(r.lessonId));
+  return ids.size;
+}
+
+/* What a run typed and how it typed it, which a saved run does not keep
+   (session-recorder.js gives them to the run being judged, and stores
+   neither): the text typed, to where the cursor stopped, and the
+   presses of Backspace. An achievement with `run` is judged on them. */
+const typedOf = (s) => (s && typeof s.typedText === "string" ? s.typedText : "");
+const noBackspace = (s) => !!s && Number.isFinite(s.backspaces) && s.backspaces === 0;
+const PI_50 = "3.14159265358979323846264338327950288419716939937510";
 
 /* Lessons: the stage cleared when every lesson of it is (engine/course.js). */
 const stageLessons = (stage) => stage.ranges.reduce((t, [lo, hi]) => t + hi - lo + 1, 0);
@@ -320,7 +355,7 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => bestWpm(p) >= 90 },
   { id: "wpm-100", name: "Triple digits", desc: "Hit 100 wpm in a test.", group: "Speed",
     test: (p) => bestWpm(p) >= 100 },
-  { id: "wpm-120", name: "120 wpm", desc: "Sustained 120 wpm. Welcome to the upper deck.", group: "Speed",
+  { id: "wpm-120", name: "120 wpm", desc: "Hit 120 wpm in a test. Welcome to the upper deck.", group: "Speed",
     test: (p) => bestWpm(p) >= 120 },
   { id: "wpm-140", name: "Sonic speed", desc: "Hit 140 wpm. Few people get here.", group: "Speed",
     test: (p) => bestWpm(p) >= 140 },
@@ -337,7 +372,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "acc-100", name: "Perfect run", desc: "Finish a run at 100% accuracy.", group: "Accuracy",
     test: (p) => accReached(p, 100) },
   { id: "acc-100-long", name: "Spotless marathon", desc: "Finish a run of 100 words or more at 100% accuracy.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => s.acc >= 100 && s.chars >= 500),
+    test: (p) => runList(p).some((s) => s.acc >= 100 && s.chars >= 500),
     requires: (s) => s.acc >= 100 && s.chars >= 500 },
 
   // ── Volume ─────────────────────────────────────────────────
@@ -413,30 +448,33 @@ export const ALL_ACHIEVEMENTS = [
     } },
   { id: "lesson-half", name: "Halfway through", desc: "Clear 12 lessons.", group: "Lessons",
     test: (p) => lessonClears(p) >= 12 },
+  /* The final stage is the course's last (engine/course.js); this read
+     lessons 20 to 24, the last stage of the course of 24 lessons, which
+     is now stage 12. */
   { id: "lesson-graduate", name: "Lesson graduate", desc: "Clear a lesson of the final stage.", group: "Lessons",
-    test: (p) => {
-      try { for (let i = 20; i <= 24; i++) if (hasLesson(p, i)) return true; }
-      catch {}
-      return false;
-    } },
+    test: (p) => STAGES[STAGES.length - 1].ranges.some(([lo, hi]) => { for (let i = lo; i <= hi; i++) if (hasLesson(p, i)) return true; return false; }) },
   { id: "lesson-all", name: "Curriculum complete", desc: "Clear 80 lessons.", group: "Lessons",
     test: (p) => lessonClears(p) >= 80 },
 
   // ── Modes & languages ──────────────────────────────────────
+  /* Languages, as it says: it counted word lists, so English 1k and
+     English 5k were two languages. */
   { id: "polyglot", name: "Polyglot", desc: "Practice in three or more languages.", group: "Modes",
-    test: (p) => langs(p).size >= 3 },
+    test: (p) => realLangs(p).size >= 3 },
   { id: "five-modes", name: "Mode explorer", desc: "Use five different modes.", group: "Modes",
-    test: (p) => new Set((p.sessions || []).map((s) => s.mode)).size >= 5 },
-  { id: "code-mode-50", name: "Code monkey", desc: "Hit 50 wpm in code mode.", group: "Modes",
-    test: (p) => speedRuns(p).some((s) => /code/.test(s.lang || "") && s.wpm >= 50) },
-  { id: "code-mode-80", name: "Code maestro", desc: "Hit 80 wpm in code mode.", group: "Modes",
-    test: (p) => speedRuns(p).some((s) => /code/.test(s.lang || "") && s.wpm >= 80) },
-  { id: "numbers-master", name: "Numbers master", desc: "Hit 50 wpm on the numbers gauntlet.", group: "Modes",
-    test: (p) => speedRuns(p).some((s) => /numbers/.test(s.lang || "") && s.wpm >= 50) },
-  { id: "punctuation-master", name: "Punctuation master", desc: "Hit 60 wpm on the punctuation gauntlet.", group: "Modes",
-    test: (p) => speedRuns(p).some((s) => /punctuation/.test(s.lang || "") && s.wpm >= 60) },
+    test: (p) => new Set(runList(p).map((s) => s.mode)).size >= 5 },
+  /* The code lists ("code-js") and the Numbers and Punctuation lists;
+     there is no code mode or gauntlet any more. */
+  { id: "code-mode-50", name: "Code monkey", desc: "Hit 50 wpm on a code list.", group: "Modes",
+    test: (p) => speedRuns(p).some((s) => /^code-/.test(s.lang || "") && s.wpm >= 50) },
+  { id: "code-mode-80", name: "Code maestro", desc: "Hit 80 wpm on a code list.", group: "Modes",
+    test: (p) => speedRuns(p).some((s) => /^code-/.test(s.lang || "") && s.wpm >= 80) },
+  { id: "numbers-master", name: "Numbers master", desc: "Hit 50 wpm on the Numbers word list.", group: "Modes",
+    test: (p) => speedRuns(p).some((s) => s.lang === "numbers" && s.wpm >= 50) },
+  { id: "punctuation-master", name: "Punctuation master", desc: "Hit 60 wpm on the Punctuation word list.", group: "Modes",
+    test: (p) => speedRuns(p).some((s) => s.lang === "punctuation" && s.wpm >= 60) },
   { id: "zen-1k", name: "Zen mile", desc: "Type 1,000 characters in a single Zen run.", group: "Modes",
-    test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && s.chars >= 1000) },
+    test: (p) => runList(p).some((s) => s.mode === "zen" && s.chars >= 1000) },
 
   // ── Challenges ─────────────────────────────────────────────
   { id: "challenge-first", name: "Challenge victor", desc: "Beat any challenge's goal.", group: "Challenges",
@@ -479,30 +517,31 @@ export const ALL_ACHIEVEMENTS = [
   { id: "drill-yours", name: "Your own keys", desc: "Finish a drill made from your own weakest keys, pairs or missed words.", group: "Drills",
     test: (p) => drillFamilyDone(p, "yours") },
   /* The month's goal and the year's ladders (engine/periodic.js), added
-     up from the day buckets, so any calendar year counts. */
-  { id: "monthly-1", name: "A month's goal", desc: "Meet the month's goal on the challenges page.", group: "Challenges",
+     up from the day buckets, so any calendar year counts. A game's round
+     counts toward them, as it does toward the goal itself (`games`). */
+  { id: "monthly-1", name: "A month's goal", desc: "Meet the month's goal on the challenges page.", group: "Challenges", games: true,
     test: (p) => allMonthsMet(p) >= 1 },
-  { id: "monthly-6", name: "Six months' goals", desc: "Meet the month's goal in six different months.", group: "Challenges",
+  { id: "monthly-6", name: "Six months' goals", desc: "Meet the month's goal in six different months.", group: "Challenges", games: true,
     test: (p) => allMonthsMet(p) >= 6 },
-  { id: "monthly-12", name: "Twelve months' goals", desc: "Meet the month's goal in twelve different months.", group: "Challenges",
+  { id: "monthly-12", name: "Twelve months' goals", desc: "Meet the month's goal in twelve different months.", group: "Challenges", games: true,
     test: (p) => allMonthsMet(p) >= 12 },
-  { id: "year-words-100k", name: "A hundred thousand words", desc: "Type 100,000 words in one calendar year.", group: "Challenges",
+  { id: "year-words-100k", name: "A hundred thousand words", desc: "Type 100,000 words in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "words") >= 100000 },
-  { id: "year-words-500k", name: "Half a million words", desc: "Type 500,000 words in one calendar year.", group: "Challenges",
+  { id: "year-words-500k", name: "Half a million words", desc: "Type 500,000 words in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "words") >= 500000 },
-  { id: "year-words-1m", name: "A million words", desc: "Type 1,000,000 words in one calendar year.", group: "Challenges",
+  { id: "year-words-1m", name: "A million words", desc: "Type 1,000,000 words in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "words") >= 1000000 },
-  { id: "year-hours-25", name: "Twenty-five hours", desc: "Type for 25 hours in one calendar year.", group: "Challenges",
+  { id: "year-hours-25", name: "Twenty-five hours", desc: "Type for 25 hours in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "hours") >= 25 },
-  { id: "year-hours-100", name: "A hundred hours", desc: "Type for 100 hours in one calendar year.", group: "Challenges",
+  { id: "year-hours-100", name: "A hundred hours", desc: "Type for 100 hours in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "hours") >= 100 },
-  { id: "year-hours-250", name: "Two hundred fifty hours", desc: "Type for 250 hours in one calendar year.", group: "Challenges",
+  { id: "year-hours-250", name: "Two hundred fifty hours", desc: "Type for 250 hours in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "hours") >= 250 },
-  { id: "year-days-100", name: "A hundred days", desc: "Practice on 100 days in one calendar year.", group: "Challenges",
+  { id: "year-days-100", name: "A hundred days", desc: "Practice on 100 days in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "days") >= 100 },
-  { id: "year-days-200", name: "Two hundred days", desc: "Practice on 200 days in one calendar year.", group: "Challenges",
+  { id: "year-days-200", name: "Two hundred days", desc: "Practice on 200 days in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "days") >= 200 },
-  { id: "year-days-300", name: "Three hundred days", desc: "Practice on 300 days in one calendar year.", group: "Challenges",
+  { id: "year-days-300", name: "Three hundred days", desc: "Practice on 300 days in one calendar year.", group: "Challenges", games: true,
     test: (p) => bestYearTotal(p, "days") >= 300 },
   { id: "weekly-4", name: "Four weeklies", desc: "Clear the weekly challenge in four different weeks.", group: "Challenges",
     test: (p) => weeksWon(p) >= 4 },
@@ -522,32 +561,29 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => [15, 30, 60, 120, 300].every((n) => hasTestBest(p, "time", n)) },
 
   // ── Special / hidden ───────────────────────────────────────
+  /* Seven days or more with no run, between two days with runs, as
+     "Back after a month" counts them, from the days kept whole; it read
+     the times of the last runs kept, more than a week apart. */
   { id: "comeback", name: "Comeback", desc: "Practice again after 7 days or more away.", group: "Special",
-    test: (p) => {
-      const days = (p.sessions || []).map((s) => s.at).filter(Boolean).sort();
-      if (days.length < 2) return false;
-      for (let i = 1; i < days.length; i++) {
-        const a = new Date(days[i - 1]).getTime();
-        const b = new Date(days[i]).getTime();
-        if (b - a > 7 * 86400000) return true;
-      }
-      return false;
-    } },
+    test: (p) => longestGap(p) >= 7 },
   { id: "consistency-90", name: "Metronome", desc: "Hit 90% consistency in any run.", group: "Consistency",
-    test: (p) => (p.sessions || []).some((s) => s.cons >= 90) },
+    test: (p) => runList(p).some((s) => s.cons >= 90) },
   { id: "consistency-95", name: "Tempo lord", desc: "Hit 95% consistency in any run.", group: "Consistency",
-    test: (p) => (p.sessions || []).some((s) => s.cons >= 95) },
+    test: (p) => runList(p).some((s) => s.cons >= 95) },
   { id: "custom-text", name: "Bring your own", desc: "Type one of your texts.", group: "Special",
-    test: (p) => (p.sessions || []).some((s) => s.mode === "custom") },
+    test: (p) => runList(p).some((s) => s.mode === "custom") },
   { id: "library-reader", name: "Library reader", desc: "Type a passage from the public-domain library.", group: "Special",
-    test: () => { try { return JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").some((t) => /passage/.test(t.title || "")); } catch { return false; } } },
+    /* A paragraph of the library typed. It read this browser's texts
+       for a title with "passage" in it, so it was decided by the
+       browser and by a text of your own, not by the library. */
+    test: (p) => libParagraphs(p) >= 1, requires: (s) => fromBook(s) },
   // (night-owl + early-bird previously here; canonical entries with
   // requires-hooks live in the Time of day group below.)
   { id: "speed-and-acc", name: "Speed and grace", desc: "Hit 80 wpm at 98% accuracy in the same run.", group: "Special",
     test: (p) => speedRuns(p).some((s) => s.wpm >= 80 && s.acc >= 98),
     requires: (s) => fairSpeed(s) && s.wpm >= 80 && s.acc >= 98 },
   { id: "epic-quote", name: "Epic-quote tamer", desc: "Type a quote of 500 characters or more.", group: "Special",
-    test: (p) => (p.sessions || []).some((s) => s.mode === "quote" && s.chars >= 500),
+    test: (p) => runList(p).some((s) => s.mode === "quote" && s.chars >= 500),
     requires: (s) => s.mode === "quote" && s.chars >= 500 },
   { id: "quote-collector", name: "Quote collector", desc: "Build a collection with at least 5 quotes.", group: "Collections and pins",
     /* Quotes only, as it says, whatever else the collection holds
@@ -575,10 +611,10 @@ export const ALL_ACHIEVEMENTS = [
 
   // Accuracy
   { id: "acc-99", name: "Three-nines: 99%", desc: "Finish a run at 99% accuracy or better.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => s.acc >= 99),
+    test: (p) => runList(p).some((s) => s.acc >= 99),
     requires: (s) => s.acc >= 99 },
   { id: "acc-995", name: "Surgical: 99.5%", desc: "Finish a run at 99.5% accuracy or better.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => s.acc >= 99.5),
+    test: (p) => runList(p).some((s) => s.acc >= 99.5),
     requires: (s) => s.acc >= 99.5 },
 
   // Streak milestones beyond the basic set above. (streak-30/60/100
@@ -594,21 +630,15 @@ export const ALL_ACHIEVEMENTS = [
 
   // Recovery -- celebration only fires on the comeback session.
   { id: "recover-bad-session", name: "Back on track", desc: "After a run at 60% accuracy or less, reach 95% within 3 runs.", group: "Recovery",
-    test: (p) => {
-      const s = p.sessions || [];
-      for (let i = 0; i < s.length - 1; i++) {
-        if (s[i].acc <= 60) {
-          for (let j = i + 1; j < Math.min(s.length, i + 4); j++) if (s[j].acc >= 95) return true;
-        }
-      }
-      return false;
-    },
+    /* In the order typed. The runs are kept newest first, and this
+       looked at the three runs BEFORE the bad one. */
+    test: (p) => afterBad(p, (a) => a <= 60, 95),
     // The session list is unshifted (newest first), so the current
     // session is at index 0. Comeback fires when the current session
     // is the high-accuracy follow-up to a recent bad-accuracy run.
     requires: (s, p) => {
       if ((s.acc || 0) < 95) return false;
-      const arr = p.sessions || [];
+      const arr = runList(p);
       // Look at the next 3 entries (index 1..3, i.e., the 3 sessions
       // before this one in time) for a ≤60% acc session.
       for (let i = 1; i <= 3 && i < arr.length; i++) {
@@ -619,30 +649,23 @@ export const ALL_ACHIEVEMENTS = [
 
   // Lessons
   { id: "lesson-3-passed", name: "Three down", desc: "Pass 3 lessons.", group: "Lessons",
-    test: (p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 3 },
+    test: (p) => lessonsPassed(p) >= 3 },
   { id: "lesson-10-passed", name: "Ten down", desc: "Pass 10 lessons.", group: "Lessons",
-    test: (p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 10 },
+    test: (p) => lessonsPassed(p) >= 10 },
   { id: "lesson-25-passed", name: "Quarter way", desc: "Pass 25 lessons.", group: "Lessons",
-    test: (p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 25 },
+    test: (p) => lessonsPassed(p) >= 25 },
   { id: "lesson-50-passed", name: "Halfway there", desc: "Pass 50 lessons.", group: "Lessons",
-    test: (p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 50 },
+    test: (p) => lessonsPassed(p) >= 50 },
 
   // Easter eggs -- celebrate only when the CURRENT session is the
   // qualifier. Without `requires`, these fire on whatever session
   // the catalog first sees a matching prior session, even if THIS
   // session was unrelated.
   { id: "fox-pangram", name: "Quick brown fox", desc: "Type a complete pangram (every letter A to Z).", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => {
-      const t = (s.target || "").toLowerCase();
-      const letters = new Set(t.replace(/[^a-z]/g, ""));
-      return letters.size === 26;
-    }),
-    requires: (s) => {
-      const t = (s.target || "").toLowerCase();
-      return new Set(t.replace(/[^a-z]/g, "")).size === 26;
-    } },
+    test: () => false,
+    run: (s) => new Set(typedOf(s).toLowerCase().replace(/[^a-z]/g, "")).size === 26 },
   { id: "no-mistakes", name: "Untouchable", desc: "Finish a 100+ char run with zero errors.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => s.errors === 0 && s.chars >= 100),
+    test: (p) => runList(p).some((s) => s.errors === 0 && s.chars >= 100),
     requires: (s) => s.errors === 0 && s.chars >= 100 },
 
   // ── Phase 4.3 expansion -- bringing total to ~120 ─────────────
@@ -656,25 +679,25 @@ export const ALL_ACHIEVEMENTS = [
   // matches (so the achievement appears unlocked retroactively in
   // the grid), but the toast only fires when THIS session matched.
   { id: "early-bird", name: "Early bird", desc: "Finish a run before 7 AM local time.", group: "Time of day",
-    test: (p) => (p.sessions || []).some((s) => {
+    test: (p) => runList(p).some((s) => {
       const d = new Date(s.at); return !isNaN(d) && d.getHours() < 7;
     }),
     requires: (s) => { const d = new Date(s.at); return !isNaN(d) && d.getHours() < 7; } },
   { id: "night-owl", name: "Night owl", desc: "Finish a run after midnight (between 12 AM and 4 AM).", group: "Time of day",
-    test: (p) => (p.sessions || []).some((s) => {
+    test: (p) => runList(p).some((s) => {
       const d = new Date(s.at); const h = d.getHours();
       return !isNaN(d) && h >= 0 && h < 4;
     }),
     requires: (s) => { const d = new Date(s.at); const h = d.getHours(); return !isNaN(d) && h >= 0 && h < 4; } },
   { id: "lunch-break", name: "Lunch break", desc: "Finish a run between noon and 1 PM.", group: "Time of day",
-    test: (p) => (p.sessions || []).some((s) => {
+    test: (p) => runList(p).some((s) => {
       const d = new Date(s.at); const h = d.getHours();
       return !isNaN(d) && h === 12;
     }),
     requires: (s) => { const d = new Date(s.at); return !isNaN(d) && d.getHours() === 12; } },
   { id: "weekend-warrior", name: "Weekend warrior", desc: "Type at least one run on a Saturday and one on a Sunday.", group: "Time of day",
     test: (p) => {
-      const days = new Set((p.sessions || []).map((s) => {
+      const days = new Set(runList(p).map((s) => {
         const d = new Date(s.at); return isNaN(d) ? -1 : d.getDay();
       }));
       return days.has(0) && days.has(6);
@@ -685,13 +708,13 @@ export const ALL_ACHIEVEMENTS = [
   // Endurance: a single long session without bail. Celebrate only on
   // the session that crosses the threshold for the first time.
   { id: "endurance-5", name: "Five-minute mile", desc: "Complete a single run lasting 5 minutes.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 300),
+    test: (p) => runList(p).some((s) => ranFor(s) >= 300),
     requires: (s) => ranFor(s) >= 300 },
   { id: "endurance-15", name: "Quarter hour", desc: "Complete a single run lasting 15 minutes.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 900),
+    test: (p) => runList(p).some((s) => ranFor(s) >= 900),
     requires: (s) => ranFor(s) >= 900 },
   { id: "endurance-30", name: "Half an hour in one run", desc: "Complete a single run lasting 30 minutes.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 1800),
+    test: (p) => runList(p).some((s) => ranFor(s) >= 1800),
     requires: (s) => ranFor(s) >= 1800 },
 
   // Missed-words mastery. "Cleaning house" now uses the persistent
@@ -711,20 +734,20 @@ export const ALL_ACHIEVEMENTS = [
   // book session so they don't fire during unrelated drills.
   { id: "library-first-paragraph", name: "First paragraph", desc: "Type your first paragraph from a public-domain book.", group: "Library",
     test: (p) => libraryProgress(p).some((b) => b.typed && Object.keys(b.typed).length > 0),
-    requires: (s) => s.mode === "book" },
+    requires: fromBook },
   { id: "library-first-chapter", name: "Chapter complete", desc: "Type at least 10 paragraphs in a single book.", group: "Library",
     test: (p) => libraryProgress(p).some((b) => b.typed && Object.keys(b.typed).length >= 10),
-    requires: (s) => s.mode === "book" },
+    requires: fromBook },
   { id: "library-bookworm", name: "Bookworm", desc: "Have typed paragraphs across 5 different books.", group: "Library",
     test: (p) => libraryProgress(p).filter((b) => b.typed && Object.keys(b.typed).length > 0).length >= 5,
-    requires: (s) => s.mode === "book" },
+    requires: fromBook },
 
   // Variety. The "Sampler" achievement naturally only triggers when
   // the user JUST completed the missing mode -- the requires hook
   // confirms the current session adds to the set.
-  { id: "variety-modes", name: "Sampler", desc: "Try all six modes: time, words, quote, zen, custom, adaptive.", group: "Variety",
+  { id: "variety-modes", name: "Sampler", desc: "Try all six modes: time, words, quote, zen, your texts, and adaptive.", group: "Variety",
     test: (p) => {
-      const used = new Set((p.sessions || []).map((s) => s.mode));
+      const used = new Set(runList(p).map((s) => s.mode));
       return ["time", "words", "quote", "zen", "custom", "adaptive"].every((m) => used.has(m));
     },
     requires: (s) => ["time", "words", "quote", "zen", "custom", "adaptive"].includes(s.mode) },
@@ -734,8 +757,8 @@ export const ALL_ACHIEVEMENTS = [
 
   // Easter eggs / specials -- celebrate only on the qualifying session.
   { id: "alphabet-word", name: "Whole alphabet", desc: "Type the whole alphabet a-z in a single run's text.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || "")),
-    requires: (s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || "") },
+    test: () => false,
+    run: (s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(typedOf(s)) },
   { id: "speed-300-chars", name: "Sprint demon", desc: "Reach 100 wpm in a run of 300 characters or more.", group: "Speed",
     test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300),
     requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 100 && (s.chars || 0) >= 300 },
@@ -781,25 +804,25 @@ export const ALL_ACHIEVEMENTS = [
 
   // ── Single-session endurance (consecutive minutes typing)
   { id: "endurance-10", name: "Ten-minute focus",    desc: "Type for 10 minutes in a single run.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 600),
+    test: (p) => runList(p).some((s) => ranFor(s) >= 600),
     requires: (s) => ranFor(s) >= 600 },
   { id: "endurance-60", name: "Hour of typing",      desc: "Type for an entire hour in one run.",  group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 3600),
+    test: (p) => runList(p).some((s) => ranFor(s) >= 3600),
     requires: (s) => ranFor(s) >= 3600 },
 
   // ── Time-of-day flavor
   { id: "time-day-weekend", name: "Weekend typist", desc: "Complete a run on a Saturday or Sunday.", group: "Time of day",
-    test: (p) => (p.sessions || []).some((s) => {
+    test: (p) => runList(p).some((s) => {
       try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; }
     }),
     requires: (s) => { try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; } } },
 
   // ── Accuracy tiers
   { id: "acc-99-medium",   name: "Steady at 99",   desc: "Reach 99% accuracy in a run of 200 characters or more.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99 && (s.chars || 0) >= 200),
+    test: (p) => runList(p).some((s) => (s.acc || 0) >= 99 && (s.chars || 0) >= 200),
     requires: (s) => (s.acc || 0) >= 99 && (s.chars || 0) >= 200 },
   { id: "acc-100-1000",    name: "Spotless thousand", desc: "Reach 100% accuracy in a run of 1,000 characters or more.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000),
+    test: (p) => runList(p).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000),
     requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 },
 
   // ── Speed-tier challenge clears (matching the new tiered challenges)
@@ -829,7 +852,7 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => ["speed-tier-bronze","speed-tier-silver","speed-tier-gold","speed-tier-platinum","speed-tier-diamond"].every((id) => won(p, id)) },
 
   // ── Lesson-progress milestones (lesson IDs 1..500)
-  { id: "lesson-foundation", name: "Foundation cleared",   desc: "Clear the home-row foundation lessons (1 to 9).", group: "Lessons",
+  { id: "lesson-foundation", name: "Foundation cleared",   desc: "Clear lessons 1 to 9: the home row, then the top and bottom rows.", group: "Lessons",
     test: (p) => { try { for (let i = 1; i <= 9; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } } },
   { id: "lesson-50",  name: "First fifty",   desc: "Clear 50 lessons.",  group: "Lessons",
     test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=50; } catch { return false; } } },
@@ -849,60 +872,59 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => langs(p).size >= 20, requires: (s) => !!s.lang },
   { id: "variety-drills-half", name: "Drill explorer", desc: "Practice with 35 different drills or more.", group: "Variety",
     test: (p) => {
-      const drills = new Set((p.sessions || []).map((s) => s.drill).filter(Boolean));
+      /* A run keeps its drill in its link (session-recorder.js); there
+         was never a `drill` on a run, so this could not be earned. */
+      const drills = new Set([...runList(p).map((s) => s.link && s.link.drillId).filter(Boolean).map(resolveDrillId), ...drillsDone(p)]);
       return drills.size >= 35;
     } },
-  { id: "variety-fingers", name: "All ten fingers", desc: "Have samples on all 10 fingers in your per-finger map.", group: "Variety",
+  /* No key of any layout is typed with the left thumb (engine/layouts.js:
+     the space bar is the right thumb's), so "all 10 fingers" could
+     never be earned. */
+  { id: "variety-fingers", name: "Every finger", desc: "Type with all eight fingers and a thumb on the space bar.", group: "Variety",
     test: (p) => {
       const pf = p.perFinger || {};
-      const required = ["L_pinky","L_ring","L_middle","L_index","L_thumb","R_thumb","R_index","R_middle","R_ring","R_pinky"];
+      const required = ["L_pinky","L_ring","L_middle","L_index","R_thumb","R_index","R_middle","R_ring","R_pinky"];
       return required.every((f) => (pf[f]?.n || 0) > 0);
     } },
 
   // ── Library-content tiers
   { id: "library-chars-10k", name: "First chapter",  desc: "Type 10,000 characters from the public-domain library.", group: "Library",
-    test: (p) => libraryProgress(p).reduce((sum, b) => sum + (b.chars || 0), 0) >= 10000,
-    requires: (s) => s.mode === "book" },
+    test: (p) => libChars(p) >= 10000, requires: fromBook },
   { id: "library-chars-50k", name: "Bound volume",   desc: "Type 50,000 characters from the library.", group: "Library",
-    test: (p) => libraryProgress(p).reduce((sum, b) => sum + (b.chars || 0), 0) >= 50000,
-    requires: (s) => s.mode === "book" },
+    test: (p) => libChars(p) >= 50000, requires: fromBook },
   { id: "library-chars-200k", name: "Full novel",    desc: "Type 200,000 characters from the library.", group: "Library",
-    test: (p) => libraryProgress(p).reduce((sum, b) => sum + (b.chars || 0), 0) >= 200000,
-    requires: (s) => s.mode === "book" },
+    test: (p) => libChars(p) >= 200000, requires: fromBook },
   { id: "library-books-10",  name: "Ten authors",    desc: "Have typed paragraphs across 10 different books.", group: "Library",
     test: (p) => libraryProgress(p).filter((b) => b.typed && Object.keys(b.typed).length > 0).length >= 10,
-    requires: (s) => s.mode === "book" },
+    requires: fromBook },
 
   // ── Easter eggs / specials (secret)
   { id: "easter-fox", name: "The lazy dog", desc: "Type the classic pangram in one run.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => /quick brown fox jumps over the lazy dog/i.test(s.target || "")),
-    requires: (s) => /quick brown fox jumps over the lazy dog/i.test(s.target || "") },
+    test: () => false,
+    run: (s) => /quick brown fox jumps over the lazy dog/i.test(typedOf(s)) },
   { id: "easter-pangram-2", name: "Sphinx of quartz", desc: "Type the 'Sphinx of black quartz' pangram.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => /sphinx of black quartz/i.test(s.target || "")),
-    requires: (s) => /sphinx of black quartz/i.test(s.target || "") },
+    test: () => false,
+    run: (s) => /sphinx of black quartz/i.test(typedOf(s)) },
   { id: "easter-100-on-fox", name: "Fox runner", desc: "Hit 100 wpm on a pangram run.", group: "Special", secret: true,
-    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "")),
-    requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "") },
+    test: () => false,
+    run: (s) => fairSpeed(s) && (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(typedOf(s)) },
   { id: "easter-leetspeak", name: "Pi mind", desc: "Type a run whose target contains the first 50 digits of pi.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || "")),
-    requires: (s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || "") },
+    test: () => false,
+    run: (s) => typedOf(s).includes(PI_50) },
   { id: "easter-call-me-ishmael", name: "Call me Ishmael", desc: "Type the opening of Moby-Dick.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => /^Call me Ishmael/.test(s.target || "")),
-    requires: (s) => /^Call me Ishmael/.test(s.target || "") },
+    test: () => false,
+    run: (s) => /^Call me Ishmael/.test(typedOf(s)) },
   { id: "easter-zen-master", name: "Zen master", desc: "Complete a 30+ minute Zen run.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && ranFor(s) >= 1800),
+    test: (p) => runList(p).some((s) => s.mode === "zen" && ranFor(s) >= 1800),
     requires: (s) => s.mode === "zen" && ranFor(s) >= 1800 },
   { id: "easter-no-mistakes-1k", name: "Untouchable thousand", desc: "1,000 or more characters at 100% accuracy with no backspace.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0),
-    requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0 },
-  { id: "easter-three-in-row", name: "Hat trick", desc: "Three runs in a row at 90+ wpm and 95+ accuracy.", group: "Special", secret: true,
-    test: (p) => {
-      const recent = (p.sessions || []).slice(0, 3);
-      return recent.length === 3 && recent.every((s) => fairSpeed(s) && (s.wpm || 0) >= 90 && (s.acc || 0) >= 95);
-    },
+    test: () => false,
+    run: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && noBackspace(s) },
+  { id: "easter-three-in-row", name: "Hat trick", desc: "Finish three runs in a row at 90 wpm or faster and 95% accuracy or better.", group: "Special", secret: true,
+    test: (p) => inARow(p, (s) => fairSpeed(s) && (s.wpm || 0) >= 90 && (s.acc || 0) >= 95) >= 3,
     requires: (s, p) => {
-      const recent = (p.sessions || []).slice(0, 3);
-      return recent.length === 3 && recent.every((x) => fairSpeed(x) && (x.wpm || 0) >= 90 && (x.acc || 0) >= 95);
+      const recent = runList(p).slice(0, 3);
+      return fairSpeed(s) && recent.length === 3 && recent.every((x) => fairSpeed(x) && (x.wpm || 0) >= 90 && (x.acc || 0) >= 95);
     } },
 
   // ── Phase 2 expansion — 56 → ~120 ──────────────────────────────
@@ -914,9 +936,9 @@ export const ALL_ACHIEVEMENTS = [
 
   // ── Volume tiers (extended) ─────────────────────────────────────
   { id: "five-million-chars", name: "Five million", desc: "Type five million characters lifetime.", group: "Volume",
-    test: (p) => (p.lifetime && p.lifetime.totalChars || 0) >= 5_000_000 },
+    test: (p) => chars(p) >= 5_000_000 },
   { id: "ten-million-chars", name: "Ten million", desc: "Type ten million characters lifetime.", group: "Volume",
-    test: (p) => (p.lifetime && p.lifetime.totalChars || 0) >= 10_000_000 },
+    test: (p) => chars(p) >= 10_000_000 },
   { id: "hours-10", name: "Ten hours typed", desc: "Spend ten hours actively typing.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 10 * 3600 * 1000 },
   { id: "hours-50", name: "Fifty hours typed", desc: "Spend fifty hours actively typing.", group: "Volume",
@@ -926,37 +948,40 @@ export const ALL_ACHIEVEMENTS = [
 
   // ── Accuracy tiers (extended) ───────────────────────────────────
   { id: "acc-99-5", name: "Razor-sharp", desc: "Reach 99.5% accuracy in a run of 50 words or more.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99.5 && (s.chars || 0) >= 250) },
+    test: (p) => runList(p).some((s) => (s.acc || 0) >= 99.5 && (s.chars || 0) >= 250) },
   { id: "acc-100-marathon", name: "Spotless long run", desc: "Reach 100% accuracy in a run of 500 characters or more.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 500) },
+    test: (p) => runList(p).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 500) },
   { id: "no-backspace-100", name: "First take", desc: "Finish a run of 100 characters or more without pressing Backspace.", group: "Accuracy",
-    test: (p) => (p.sessions || []).some((s) => (s.chars || 0) >= 100 && (s.backspaces || 0) === 0) },
+    test: () => false,
+    run: (s) => (s.chars || 0) >= 100 && noBackspace(s) },
 
   // ── Time-of-day badges ──────────────────────────────────────────
   { id: "monday-morning", name: "Monday momentum", desc: "Practice on a Monday before 9 AM.", group: "Rituals",
-    test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getDay() === 1 && d.getHours() < 9; } catch { return false; } }) },
+    test: (p) => runList(p).some((s) => { try { const d = new Date(s.at); return d.getDay() === 1 && d.getHours() < 9; } catch { return false; } }) },
 
   // ── Endurance ───────────────────────────────────────────────────
   { id: "endurance-5min", name: "Five-minute push", desc: "Type for 5 minutes or more in one run.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 5 * 60 * 1000) },
+    test: (p) => runList(p).some((s) => (s.ms || 0) >= 5 * 60 * 1000) },
   { id: "endurance-15min", name: "Fifteen-minute push", desc: "Type for 15 minutes or more in one run.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 15 * 60 * 1000) },
+    test: (p) => runList(p).some((s) => (s.ms || 0) >= 15 * 60 * 1000) },
   { id: "endurance-30min", name: "Half-hour push", desc: "Type for 30 minutes or more in one run.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 30 * 60 * 1000) },
+    test: (p) => runList(p).some((s) => (s.ms || 0) >= 30 * 60 * 1000) },
   { id: "endurance-60min", name: "Hour-long push", desc: "Type for 60 minutes or more in one run.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 60 * 60 * 1000) },
+    test: (p) => runList(p).some((s) => (s.ms || 0) >= 60 * 60 * 1000) },
 
   // ── Variety ─────────────────────────────────────────────────────
   { id: "modes-5", name: "Five modes", desc: "Use five different practice modes.", group: "Variety",
-    test: (p) => new Set((p.sessions || []).map((s) => s.mode).filter(Boolean)).size >= 5 },
-  { id: "modes-all", name: "Mode collector", desc: "Use every practice mode at least once.", group: "Variety",
+    test: (p) => new Set(runList(p).map((s) => s.mode).filter(Boolean)).size >= 5 },
+  /* Eight modes, named: "every practice mode" was untrue once the site
+     had more than these. */
+  { id: "modes-all", name: "Mode collector", desc: "Use eight modes: time, words, quote, zen, your texts, adaptive, idiom, and poem.", group: "Variety",
     test: (p) => {
-      const modes = new Set((p.sessions || []).map((s) => s.mode).filter(Boolean));
+      const modes = new Set(runList(p).map((s) => s.mode).filter(Boolean));
       const required = ["time","words","quote","zen","custom","adaptive","idiom","poem"];
       return required.every((m) => modes.has(m));
     } },
   { id: "langs-3", name: "Polyglot starter", desc: "Practice in three different word sources.", group: "Variety",
-    test: (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolean)).size >= 3 },
+    test: (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean)).size >= 3 },
   { id: "authors-5", name: "Curator", desc: "Type quotes from five different authors.", group: "Variety",
     test: (p) => {
       const authors = new Set();
@@ -983,35 +1008,21 @@ export const ALL_ACHIEVEMENTS = [
   // ── Streak recovery + comebacks ────────────────────────────────
   { id: "from-the-pit", name: "From the pit", desc: "After a run under 60% accuracy, reach 90% within three runs.", group: "Recovery",
     test: (p) => {
-      const sessions = [...(p.sessions || [])].sort((a, b) => new Date(a.at) - new Date(b.at));
-      for (let i = 0; i < sessions.length; i++) {
-        if ((sessions[i].acc || 100) < 60) {
-          for (let j = i + 1; j < Math.min(sessions.length, i + 4); j++) {
-            if ((sessions[j].acc || 0) >= 90) return true;
-          }
-        }
-      }
-      return false;
+      return afterBad(p, (a) => a < 60, 90);
     } },
 
   // ── Easter eggs (revealed only when unlocked) ───────────────────
   { id: "easter-alphabet", name: "Full alphabet", desc: "Type a run containing every letter of the alphabet.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => {
-      const target = (s.target || "").toLowerCase();
-      return /a/.test(target) && /b/.test(target) && /c/.test(target) && /d/.test(target) && /e/.test(target) &&
-             /f/.test(target) && /g/.test(target) && /h/.test(target) && /i/.test(target) && /j/.test(target) &&
-             /k/.test(target) && /l/.test(target) && /m/.test(target) && /n/.test(target) && /o/.test(target) &&
-             /p/.test(target) && /q/.test(target) && /r/.test(target) && /s/.test(target) && /t/.test(target) &&
-             /u/.test(target) && /v/.test(target) && /w/.test(target) && /x/.test(target) && /y/.test(target) && /z/.test(target);
-    }) },
+    test: () => false,
+    run: (s) => new Set(typedOf(s).toLowerCase().replace(/[^a-z]/g, "")).size === 26 },
   { id: "easter-leap", name: "Leap day", desc: "Practice on February 29.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 1 && d.getDate() === 29; } catch { return false; } }) },
+    test: (p) => runList(p).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 1 && d.getDate() === 29; } catch { return false; } }) },
   { id: "easter-pi", name: "Pi day", desc: "Practice on March 14.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 2 && d.getDate() === 14; } catch { return false; } }) },
+    test: (p) => runList(p).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 2 && d.getDate() === 14; } catch { return false; } }) },
   { id: "easter-newyear", name: "Resolution kept", desc: "Practice on January 1.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 0 && d.getDate() === 1; } catch { return false; } }) },
+    test: (p) => runList(p).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 0 && d.getDate() === 1; } catch { return false; } }) },
   { id: "easter-friday-13", name: "Unlucky day", desc: "Practice on Friday the 13th.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getDay() === 5 && d.getDate() === 13; } catch { return false; } }) },
+    test: (p) => runList(p).some((s) => { try { const d = new Date(s.at); return d.getDay() === 5 && d.getDate() === 13; } catch { return false; } }) },
 
   // ── Games ──────────────────────────────────────────────────
   /* From each game's own results, gameStats.byMode (games/shell.js),
@@ -1449,12 +1460,18 @@ export function shownTo(list, profile) {
    brought them back again (achievements survey, 2026-10-15).
    `added` is what is new in this pass, celebrated or not, so the caller
    can date it; `earned` is the part of it to celebrate. */
-export function evaluate(profile, currentSession) {
+export function evaluate(profile, currentSession, before = null) {
   const have = new Set((profile.achievements || []).filter((id) => typeof id === "string"));
   const unlockedSet = new Set(have);
   const addedSet = new Set();
   const earnedSet = new Set();
+  const quietSet = new Set();
   const seen = new Set();
+  const prior = before instanceof Set ? before : Array.isArray(before) ? new Set(before) : null;
+  /* A game's round counts toward the games' achievements and toward
+     the month's goal and the year's ladders, which add up game rounds
+     (engine/periodic.js), and toward nothing else (November 22, 2026). */
+  const round = fromGame(currentSession);
   /* An id that was a second name for another (ALIASES) brings the one
      kept with it, quietly: it was earned, and only its name has gone. */
   for (const [old, kept] of Object.entries(ALIASES)) {
@@ -1469,8 +1486,20 @@ export function evaluate(profile, currentSession) {
     /* A retired achievement is kept by a profile that holds it, and
        never earned anew. */
     if (a.retired) continue;
+    /* What the profile proved before this run or round was saved
+       (`before`, from passing()) was earned by the history, not by this
+       run: it is added quietly, and counted, so the card can say so in
+       one line instead of listing it (the owner's report of November
+       22, 2026: seventeen at once on a Star Shooter round). */
+    if (prior && prior.has(a.id)) {
+      seen.add(a.id);
+      unlockedSet.add(a.id);
+      addedSet.add(a.id);
+      quietSet.add(a.id);
+      continue;
+    }
     let pass = false;
-    try { pass = !!a.test(profile); } catch { pass = false; }
+    try { pass = !!a.test(profile) || (!!a.run && !!currentSession && !round && !!a.run(currentSession)); } catch { pass = false; }
     if (!pass) continue;
     seen.add(a.id);
     unlockedSet.add(a.id);
@@ -1479,7 +1508,11 @@ export function evaluate(profile, currentSession) {
     // silently. If the achievement specifies a `requires` predicate
     // and we have a current session, the session must match.
     let celebrate = true;
-    if (a.requires && currentSession) {
+    if (round && a.requires !== fromGame && !a.games) {
+      celebrate = false;
+    } else if (a.run && currentSession) {
+      try { celebrate = !!a.run(currentSession); } catch { celebrate = false; }
+    } else if (a.requires && currentSession) {
       try { celebrate = !!a.requires(currentSession, profile); }
       catch { celebrate = false; }
     } else if (a.requires && !currentSession) {
@@ -1490,7 +1523,32 @@ export function evaluate(profile, currentSession) {
     }
     if (celebrate) earnedSet.add(a.id);
   }
-  return { unlocked: [...unlockedSet], added: [...addedSet], earned: [...earnedSet] };
+  return { unlocked: [...unlockedSet], added: [...addedSet], earned: [...earnedSet], quiet: [...quietSet] };
+}
+
+/* The achievements a profile already proves and does not yet hold, read
+   just before a run or a round is saved and handed to evaluate() as
+   `before`. Whatever is in it was earned by the history: by runs typed
+   before the catalog grew, or by a pin made between two runs. */
+export function passing(profile) {
+  const have = new Set(((profile && profile.achievements) || []).filter((id) => typeof id === "string"));
+  for (const [old, kept] of Object.entries(ALIASES)) if (have.has(old)) have.add(kept);
+  const out = new Set();
+  for (const a of ACHIEVEMENTS) {
+    if (a.retired || have.has(a.id) || out.has(a.id)) continue;
+    try { if (a.test(profile)) out.add(a.id); } catch { /* not proved */ }
+  }
+  return out;
+}
+
+/* The one line a results card gives the achievements added quietly,
+   as text and as HTML with its link (both cards, the practice page's
+   and a game's). */
+export function quietLine(n) {
+  return n === 1 ? "You had already earned one achievement. See it in Achievements." : `You had already earned ${countWord(n)} achievements. See them in Achievements.`;
+}
+export function quietHtml(n) {
+  return quietLine(n).replace(/Achievements\.$/, '<a href="/stats/#achievements-grid">Achievements</a>.');
 }
 
 /* Ids that were second names for an achievement kept under another id

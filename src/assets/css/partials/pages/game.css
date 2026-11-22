@@ -39,6 +39,7 @@
 .gx-end__ach li{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3);border:1px solid var(--rule);border-radius:var(--radius)}
 .gx-end__ach li + li{margin-top:var(--space-2)}
 .gx-end__ach .icon{flex:0 0 auto;width:22px;height:22px;margin-top:2px}
+.gx-end__quiet{max-width:32rem;margin:0 auto var(--space-4);color:var(--fg-1)}
 .gx-end__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-5)}
 .gx-end__actions .btn{min-height:48px}
 
