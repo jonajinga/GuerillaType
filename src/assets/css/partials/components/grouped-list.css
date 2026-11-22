@@ -147,18 +147,21 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist--chips{gap:var(--space-3)}
 .glist--chips .glist__group{gap:var(--space-1)}
 .glist--chips .glist__title{padding-inline:0}
-.glist__chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0;padding:0;list-style:none}
-.glist__chips > li{flex:1 0 auto;display:flex;min-width:calc(25% + 1px);max-width:100%;margin:0;padding:0}
+/* Racked and stacked (the owner, 22 November 2026: "buttons the same
+   size aligned together"): three equal columns on every section page,
+   every button the same width and height, lined up from group to
+   group. A long label wraps to a second line inside its button; a note
+   sits under the label. 52 px tall, a target of its own size. */
+.glist__chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:0;padding:0;list-style:none}
+.glist__chips > li{display:flex;min-width:0;margin:0;padding:0}
 .glist__chip{
-  position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--space-2);
-  min-width:0;min-height:36px;padding:4px 10px;
+  position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-width:0;height:52px;padding:4px 8px;
   border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);
-  font:inherit;font-size:var(--fs-200);line-height:1.25;text-align:center;text-decoration:none;
+  font:inherit;font-size:var(--fs-200);line-height:1.2;text-align:center;text-decoration:none;
 }
-/* The target: 44 px tall, 4 px over the chip's top and bottom, half
-   the 8 px between two lines each, so two targets never overlap. */
-.glist__chip::after{content:"";position:absolute;inset:-4px 0}
-.glist__chip .glist__label{flex:0 1 auto;white-space:nowrap}
+.glist__chip .glist__label{max-width:100%;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.glist__chip:has(.glist__note:not([hidden])) .glist__label{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
 a.glist__chip,a.glist__chip:visited,a.glist__chip:hover{color:var(--fg-0);text-decoration:none}
 @media (hover:hover){a.glist__chip:hover{background:var(--bg-2)}}
 a.glist__chip:active{background:var(--bg-3)}
@@ -167,5 +170,8 @@ a.glist__chip:active{background:var(--bg-3)}
 .glist__note{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--fg-2);font-size:var(--fs-100);font-variant-numeric:tabular-nums;white-space:nowrap}
 .glist__note[hidden]{display:none}
 .glist__note--count{padding:0 6px;border-radius:var(--radius-pill);background:var(--accent);color:var(--bg-0);font-weight:var(--fw-semibold)}
-.glist__chip > .disc{flex:none;width:20px;height:20px}
+.glist__chip > .disc{flex:none;width:18px;height:18px}
+/* Your picture: the picture beside its name, and no note under them. */
+.glist__chip:has(> .disc){flex-direction:row;gap:6px}
+.glist__chip:has(> .disc) .glist__note{display:none}
 .glist--inset .glist__chip{background:var(--bg-2)}
