@@ -132,6 +132,10 @@
      (the library's lists, contact, search, announcements).
      Its head and its hairline take the same width (layout.css). */
   --col-list: 48rem;
+  /* The wide column of a book's page and an author's page (the Apple
+     way, plans/apple-sitewide.md, phase 1): a large cover beside the
+     title on a computer, the covers of an author's books in a row. */
+  --col-book: 64rem;
   /* Boxed text: the box a book page, a poem or a quote is typed in,
      and its inset (padding and border), where the text inside starts.
      The lines that go with the box (the way back, the title, the

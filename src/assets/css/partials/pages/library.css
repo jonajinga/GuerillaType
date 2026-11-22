@@ -1,61 +1,116 @@
-/* A book's page, /library/<slug>/, and a story's and a speech's (the
-   list of books is in quotes.css, with the library's other lists). It
-   opens on the text (plans/quiet.md, section 7; the owner's answers of
-   14 and 22 November 2026): the cover, the title and the author, each
-   on a line of its own, centered, then Continue and Read side by side,
-   as wide as each other; then the page in the reading face, and under
-   it the bar that turns the page and chooses the chapter. The rest is
-   in the details sheet the cover opens. No rules and no boxes (the
-   owner's request of 1 November 2026). */
+/* A book's page, /library/<slug>/, and a story's, a speech's and a
+   play's (the list of books is in quotes.css, with the library's other
+   lists). The Apple way (plans/apple-sitewide.md, phase 1; the owner,
+   22 November 2026): on a computer the cover large at the left, and at
+   its right the title very large, the author and the year, the
+   description as prose, a thin line of how much is typed, and Continue
+   and Read, two buttons of one width; then the chapters as a quiet list
+   and the page. On a phone the same in one column, centered, with the
+   description last. One column for all of it, --col-book wide. */
+.book-header,.book-together,.book-chapters,.book-author{max-width:var(--col-book);margin-inline:auto}
 
-/* The head: as wide as the page under it. */
+/* The way back ("Books", partials/nav/breadcrumbs.njk) stands at the
+   column's left edge, as plain words, over the cover. */
+body:has(.book-header) .breadcrumbs{justify-content:flex-start;width:100%;max-width:calc(var(--col-book) + 2 * var(--gutter))}
+body:has(.book-header) .breadcrumbs__link{margin-left:-.5rem;padding-inline:.5rem}
+body:has(.book-header) .breadcrumbs__link .icon{display:none}
+
 .book-header{
-  display:flex;flex-direction:column;align-items:center;gap:var(--space-2);
-  max-width:36rem;margin:0 auto var(--space-5);text-align:center;
+  display:grid;grid-template-columns:minmax(0,17.5rem) minmax(0,1fr);align-items:start;
+  gap:0 clamp(2rem,5vw,4rem);margin-bottom:var(--space-8);
 }
-/* The title, and the author, each with its information button after
-   it, which hangs in the margin so the words stay centered. */
-.book-header__line{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;max-width:calc(100% - 2 * var(--tap-target))}
-.book-header__title,.book-header__byline{margin:0;max-width:none}
-/* Widths in em, not ch: see layout.css. */
-.book-header__title{font-size:var(--fs-600);line-height:1.2}
-.book-header__byline{font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2)}
-/* The author's name on a line of its own is a control of its own: a full
-   44 px to press, as its information button is. */
-.book-header__byline a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
-.book-header__info{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:2px}
-/* The cover, 44 by 66 px, is the button; a text without one has the
-   information button (components/info-button.css) in its place. */
-.book-header__details{
-  position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;
-  width:var(--tap-target);height:var(--tap-target);margin:0;padding:0;
-  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);cursor:pointer;
+.book-header__text{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4);min-width:0;padding-top:var(--space-1)}
+.book-header__title,.book-header__byline,.book-header__about p,.book-header__place{margin:0;max-width:none}
+.book-header__title{
+  font-family:var(--font-display);font-size:clamp(2.25rem,1.2rem + 2.6vw,3.5rem);font-weight:var(--fw-bold);
+  line-height:1.05;letter-spacing:-.02em;text-wrap:balance;
 }
-.book-header__details .icon{width:18px;height:18px}
-.book-header__details:hover,.book-header__details:focus-visible{background:var(--bg-2);color:var(--fg-0)}
-.book-header__details:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.book-header__details--cover{height:66px;background:var(--bg-1);overflow:hidden;box-shadow:var(--shadow-1)}
-.book-header__cover-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.book-header__byline{font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-2)}
+/* The author's name is a control of its own: a full 44 px to press. */
+.book-header__byline a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-2)}
+.book-header__byline a:hover{color:var(--fg-0)}
+/* The description, as prose. */
+.book-header__about{display:flex;flex-direction:column;gap:var(--space-3);max-width:40rem;font-family:var(--font-body);font-size:var(--fs-400);line-height:1.6;color:var(--fg-0)}
+.book-header__credit{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.book-header__credit a{display:inline-block;padding:3px 0;color:var(--fg-2)}
+.book-header__more{
+  display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0 .5rem 0 0;padding:0;
+  border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.book-header__more:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+/* How much is typed: a thin line, and where typing stopped under it. */
+.book-header__progress{display:flex;flex-direction:column;gap:var(--space-2);width:100%;max-width:32.5rem}
+.book-header__bar{display:block;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
+.book-header__bar > span{display:block;width:0;height:100%;border-radius:2px;background:var(--fg-0)}
+.book-header__place{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
 /* Continue and Read: two buttons of one width, side by side. */
-.book-header__go{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);width:100%;max-width:24rem;margin-top:var(--space-2);white-space:nowrap}
-.book-header__go .btn{justify-content:center}
+.book-header__go{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);width:100%;max-width:32.5rem;white-space:nowrap}
+.book-header__go .btn{justify-content:center;min-height:52px;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .book-header__go .btn .icon{width:18px;height:18px}
-/* The book's description and the note on its author (the information
-   buttons above): a few short paragraphs in a small dialog. */
+
+/* The cover is the button that opens the details; a text without one
+   has a plain card with its title in the cover's place. */
+.book-header__details{
+  position:relative;display:block;width:100%;aspect-ratio:2 / 3;margin:0;padding:0;
+  border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);cursor:pointer;
+  overflow:hidden;box-shadow:var(--shadow-1);
+}
+.book-header__details:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.book-header__cover-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.book-header__blank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-5);text-align:center;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;text-wrap:balance}
+.book-header__details:hover .book-header__blank{color:var(--fg-0)}
+
+/* A phone: one column, centered; the description after the buttons. */
+@media (max-width:767.98px){
+  .book-header{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-bottom:var(--space-6);text-align:center}
+  .book-header__text{display:contents}
+  .book-header__details{width:150px;flex:none}
+  .book-header__blank{padding:var(--space-3);font-size:var(--fs-400)}
+  .book-header__title{font-size:var(--fs-700);line-height:1.1}
+  .book-header__byline{font-size:var(--fs-400)}
+  .book-header__progress,.book-header__go{max-width:none}
+  .book-header__progress{order:1}
+  .book-header__go{order:2}
+  .book-header__about{order:3;margin-top:var(--space-2);text-align:left;font-size:var(--fs-300);line-height:1.55}
+}
+
+/* The chapters: a quiet list, a row each, the one being read marked. */
+.book-chapters{margin-bottom:var(--space-8)}
+.book-chapters__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+.book-chapters__list{max-width:47.5rem;margin:0;padding:0;list-style:none}
+/* A row is its link: the chapter's name, then "Reading" at the right
+   on the one being read (pages/book-chapters.js). The board draws a
+   hairline under each row; a book's page keeps the owner's rule of
+   1 November 2026, no rules and no boxes (check-content-style, L5), so
+   the rows are set apart by their height alone. */
+.book-chapters__list a{
+  display:flex;align-items:center;gap:var(--space-4);min-height:var(--tap-target);padding:.6rem 0;
+  color:var(--fg-0);text-decoration:none;
+  font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.4;
+}
+.book-chapters__list a:hover{text-decoration:underline;text-underline-offset:3px}
+.book-chapters__list a > span{flex:none;margin-left:auto;font-size:var(--fs-200);color:var(--fg-2);text-decoration:none}
+@media (pointer:coarse){.book-chapters__list a{min-height:var(--tap-row)}}
+.book-chapters__all{
+  display:inline-flex;align-items:center;min-height:var(--tap-target);margin-top:var(--space-1);padding:0;
+  border:0;background:none;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;
+  text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px;
+}
+.book-chapters__all:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+
+/* The note on an author with no page of their own, under the text. */
+.book-author{padding-bottom:var(--space-8)}
+.book-author__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.book-author p{max-width:40rem;margin:0;font-size:var(--fs-300);line-height:1.6;color:var(--fg-1)}
+
+/* The description's dialog, for a long one: its paragraphs in full. */
 @media (min-width:640px){.book-about{width:min(32rem,92vw)}}
 .book-about__body p{margin:0 0 var(--space-3);max-width:none}
-.book-about__credit,.book-about__works{color:var(--fg-2);font-size:var(--fs-200)}
+.book-about__credit{color:var(--fg-2);font-size:var(--fs-200)}
 /* A book typed together, the line under the head (release 39, F10;
-   social/together.js), in the column the head and the page share: as
-   wide as they are and centered as they are, so its left edge is the
-   cover's and the chapter heading's (the owner, 15 November 2026: it
-   took a paragraph's width from the content's left edge, left of the
-   column, on a computer). On a phone the column is the content's
-   width, for all three. */
-.book-together{max-width:36rem;margin:0 auto var(--space-4);color:var(--fg-1);font-size:var(--fs-200)}
-@media (max-width:600px){
-  .book-header__title{font-size:var(--fs-500)}
-}
+   social/together.js), in the column the head and the page share. */
+.book-together{margin-bottom:var(--space-4);color:var(--fg-1);font-size:var(--fs-200)}
 
 /* The details sheet: the cover and its credit beside the facts, then
    Share and Reset progress as a grouped list. */
@@ -92,7 +147,10 @@
    for a paragraph: a ch is the width of the zero in whatever font is
    drawing, narrower in the stand-in that shows first, so a page set in
    ch rewrapped when the fonts arrived and moved everything under it. */
-.book-reader{max-width:36rem;margin:0 auto;padding:0 0 var(--space-8)}
+.book-reader{max-width:var(--col-book);margin:0 auto;padding:0 0 var(--space-8)}
+.book-reader > *{max-width:36rem}
+/* A chapter chosen in the list above is shown here, under the header. */
+.book-reader__chapter-title{scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
 .book-reader p{max-width:none}
 
 /* The bar under the page: the chapter list at the column's left edge,

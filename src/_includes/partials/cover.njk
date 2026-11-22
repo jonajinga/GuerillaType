@@ -20,8 +20,8 @@
    many in a list of 1,500; the item's own page has the picture as a
    button.
    A book's, a story's or a speech's page (partials/book-reader.njk)
-   shows its cover small beside the title, as the button that opens the
-   page's details (`small`), and larger in that sheet, with its credit
+   shows its cover large at the head, as the button that opens the
+   page's details (`small`), and again in that sheet, with its credit
    (`sheet`): the same file, so it is fetched once. The sheet's picture
    is not a button, since a sheet opens nothing over itself. #}
 {% macro page(cv, of) %}
@@ -42,12 +42,13 @@
 {%- else %}<span class="lib-item__cover lib-item__cover--none{% if art %} lib-item__cover--art{% endif %}" aria-hidden="true"></span>{% endif %}
 {%- endmacro %}
 
-{#- The cover beside a book's title: the picture alone, 44 by 66 px,
-    inside the button that opens the details (book-reader.njk). The
-    button names itself, so the picture is decorative here; a browser
-    that cannot show AVIF drops it, and the icon under it shows. -#}
+{#- The cover at the head of a book's page, large (plans/apple-sitewide.md,
+    phase 1): the picture alone, inside the button that opens the
+    details (book-reader.njk), 2 by 3 like every cover, drawn by the
+    page's CSS. The button names itself, so the picture is decorative
+    here; a browser that cannot show AVIF drops it. -#}
 {% macro small(cv) %}
-{%- if cv %}<img class="book-header__cover-img" src="{{ cv.avif }}" alt="" width="44" height="66" decoding="async" onerror="this.remove()">{% endif %}
+{%- if cv %}<img class="book-header__cover-img" src="{{ cv.avif }}" alt="" width="280" height="420" decoding="async" onerror="this.remove()">{% endif %}
 {%- endmacro %}
 
 {#- The cover in a book's details sheet: as `page`, without the button,

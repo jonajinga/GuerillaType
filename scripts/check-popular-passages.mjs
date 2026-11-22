@@ -141,7 +141,7 @@ console.log("\n## E. The rules in the code");
 {
   const reader = read("src/_includes/partials/book-reader.njk");
   chk(/\{%- if site\.accounts\.enabled %\}[\s\S]{0,700}<section class="glist__group book-details__popular" id="book-popular"[^>]*hidden>[\s\S]*?<\/section>\s*\{%- endif %\}/.test(reader), "the section is in a book's details, hidden, and only in the build with accounts (74.5 A)");
-  chk(/\{%- if site\.accounts\.enabled %\}\s*\/\* Popular passages[\s\S]{0,300}mountPopular\(\{ slug, details, loadChapter[\s\S]{0,80}\{%- endif %\}/.test(reader), "the page asks for them only with accounts");
+  chk(/\{%- if site\.accounts\.enabled %\}\s*(?:\/\*|\{#-) Popular passages[\s\S]{0,300}mountPopular\(\{ slug, details, loadChapter[\s\S]{0,80}\{%- endif %\}/.test(reader), "the page asks for them only with accounts");
   chk(reader.indexOf('id="book-popular"') > reader.indexOf('id="book-details"') && reader.indexOf('id="book-popular"') < reader.indexOf("book-details__actions"), "inside the details, above Share and Reset progress");
   const pp = read("src/assets/js/pages/popular-passages.js");
   chk(/new MutationObserver/.test(pp) && /attributeFilter: \["open"\]/.test(pp) && (pp.match(/topPassages\(/g) || []).length === 1 && /if \(asked\) return;/.test(pp), "asked once, the first time the details open");

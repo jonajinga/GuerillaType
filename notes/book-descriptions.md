@@ -1,6 +1,6 @@
 # Books without a description
 
-Written by `scripts/fetch-se-descriptions.mjs`. A book's page shows its description, from its Standard Ebooks edition (CC0), behind the information button beside its title. These 39 books have none, and show no button:
+Written by `scripts/fetch-se-descriptions.mjs`. A book's page shows its description, from its Standard Ebooks edition (CC0), as prose under its title. These 39 books have none, and show none:
 
 - `20000-leagues`, Twenty Thousand Leagues Under the Sea: a Project Gutenberg text, which has no description.
 - `a-modest-proposal`, A Modest Proposal: a Project Gutenberg text, which has no description.

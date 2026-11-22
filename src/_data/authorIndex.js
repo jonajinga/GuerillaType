@@ -11,6 +11,9 @@ import { AUTHOR_SHARDS, authorShardOf } from "../assets/js/util/author-names.js"
 import { sourceHref } from "../assets/js/util/work-links.js";
 import fs from "node:fs";
 import path from "node:path";
+import books from "./books.js";
+import { loadCovers, coverOf } from "../../lib/covers.js";
+import { lifeLine } from "../../lib/author-lives.js";
 
 function load() {
   const x = buildAuthorIndex();
@@ -19,7 +22,30 @@ function load() {
   const summary = (c) => KINDS.filter(([k]) => c[k]).map(([k, one, many]) => `${c[k].toLocaleString("en-US")} ${c[k] === 1 ? one : many}`).join(" · ");
   const authors = x.authors.map((a) => ({ slug: a.slug, name: a.name, names: a.names, total: a.total, counts: a.counts, summary: summary(a.counts), kinds: Object.keys(a.counts) }));
   const shards = Array.from({ length: AUTHOR_SHARDS }, (_, n) => ({ n, items: {} }));
-  for (const a of x.authors) shards[authorShardOf(a.slug)].items[a.slug] = { n: a.name, c: a.counts, l: a.listed, s: a.lists };
+  /* An author's page (pages/authors-boot.js; plans/apple-sitewide.md,
+     phase 1) opens on their name, their life in one line and the note
+     on them (src/_data/authorNotes.json, by any name the data gives
+     them; lib/author-lives.js reads the line out of the note), then
+     their books as covers, each with its year and the share the visitor
+     has typed: a book's row is [title, href, year, cover, paragraphs],
+     the cover's address or "" for a book without one. */
+  let notes = {};
+  try { notes = JSON.parse(fs.readFileSync(path.resolve("src/_data/authorNotes.json"), "utf8")); } catch {}
+  const covers = loadCovers();
+  const bookBy = new Map(books.map((b) => [`/library/${b.slug}/`, b]));
+  for (const a of x.authors) {
+    const note = a.names.map((nm) => notes[nm]).find((t) => typeof t === "string" && t.trim()) || "";
+    const l = { ...a.listed };
+    if (l.book) l.book = l.book.map(([t, href, year]) => {
+      const b = bookBy.get(href);
+      const cv = b ? coverOf(b, covers) : null;
+      return [t, href, year, cv ? cv.avif : "", b ? b.paragraphCount : 0];
+    });
+    const item = { n: a.name, c: a.counts, l, s: a.lists };
+    if (note) { item.o = note; const w = lifeLine(note); if (w) item.w = w; }
+    if (a.quoteSample && a.quoteSample.length) item.q = a.quoteSample;
+    shards[authorShardOf(a.slug)].items[a.slug] = item;
+  }
   /* The work each quote in the list is from, for the rows the quotes
      list draws from /data/quotes-list.json (src/quotes-list-data.njk):
      each page once, [href, the work's title when the quote names a part

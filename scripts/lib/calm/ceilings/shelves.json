@@ -2,11 +2,11 @@
   "page": "/shelves/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 19, "screens": 1.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 19, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 19, "screens": 1.4, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 19, "screens": 1.3 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 54, "first": 21, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 58, "first": 21, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 21, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 57, "first": 21, "screens": 1.3 }
   }
 }

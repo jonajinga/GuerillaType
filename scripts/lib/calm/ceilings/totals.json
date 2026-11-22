@@ -2,7 +2,7 @@
   "page": "/totals/",
   "final": true,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 77, "first": 20, "screens": 2.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 81, "first": 20, "screens": 1.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 74, "first": 20, "screens": 2.8, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 78, "first": 20, "screens": 1.8 }
   }
 }
