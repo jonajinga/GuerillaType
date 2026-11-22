@@ -9,9 +9,10 @@
      typeHref  the practice deep link for this item
      shareTitle, shareText   what the Share sheet offers
 
-   One Type button and one More (plans/quiet.md, section 7, answer 7).
-   More holds Read, which opens the text in the reader (/read/,
-   src/read.njk), Save to my texts, Share, Favorite and the rating, Add
+   Type this and Read, two buttons of one width, and one More
+   (plans/quiet.md, section 7, answer 7; the owner's request of 22
+   November 2026). Read opens the text in the reader (/read/,
+   src/read.njk), in Zen. More holds Save to my texts, Share, Favorite and the rating, Add
    to collection (release 44; collect-ui.js), and,
    while there is a mark to take off, the rows that take it off. It looks
    like the typing test's More (.more-menu, components/test-bar.css) and
@@ -28,13 +29,17 @@
    button[data-share] on every page from main.js. #}
 {% set kindName = ITEM.kind %}
 <div class="corpus-page__actions">
-  <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
+  {#- Type this and Read, side by side and as wide as each other, as on a
+      book's page (the owner's request of 22 November 2026); Read opens
+      the reader in Zen, the text alone, where a paragraph (a stanza) can
+      still be read alone. -#}
+  <div class="corpus-page__go">
+    <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
+    <a class="btn" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}&amp;zen=1" id="corpus-read-link">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+  </div>
   <div class="menu-anchor">
     <button type="button" class="btn btn--icon" id="corpus-more" aria-expanded="false" aria-controls="corpus-more-menu" aria-label="More" data-tip="More">{% inlineSvg "ellipsis" %}</button>
     <div class="more-menu" id="corpus-more-menu" role="group" aria-label="More" hidden>
-      <a class="more-menu__item" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}" id="corpus-read-link" aria-label="Read">
-        <span class="more-menu__icon">{% inlineSvg "book-open-text" %}</span><span class="more-menu__label">Read</span>
-      </a>
       <button type="button" class="more-menu__item" id="corpus-save">
         <span class="more-menu__icon">{% inlineSvg "file-plus" %}</span><span class="more-menu__label">Save to my texts</span>
       </button>
@@ -169,7 +174,7 @@
       readMark.hidden = true;
       readClear.hidden = true;
       toast("The read mark is off.");
-      /* Read is in More, which closes with the choice. */
+      /* The row was in More, which closes with the choice. */
       document.getElementById("corpus-more").focus();
     });
   }

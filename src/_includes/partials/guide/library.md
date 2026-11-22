@@ -2,7 +2,8 @@
 
 The [library](/library/) holds {{ books.length | num }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
-- **Continue** opens the first paragraph you have not typed yet; **Read** opens the reader.
+- **Continue** goes on from the very character where you stopped typing, or from the first paragraph you have not typed yet; **Read** opens the reader in Zen, the text alone. Where you stopped part way into a paragraph, the page shows the part you typed in a quieter ink, with a short line at the spot.
+- Where a book has one, the information button beside its title opens its description, from its Standard Ebooks edition. The one beside the author opens a short note on the author, with their books in the library.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
 - The cover, or the information button, opens the details: the source, the times, **Share** and **Reset progress**.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
@@ -47,7 +48,7 @@ Click a cover in a list, or a fable's picture, to see it larger, with its title,
 
 ### Restart and skip in a long text
 
-In a book, a poem, a parable, an idiom, or one of your texts, three actions help with a long text. Each has a key, and each is a button beside Restart (on a phone, in a row over the text):
+In a book, a poem, a parable, an idiom, or one of your texts, three actions help with a long text. Each has a key, and each is a button beside Restart (on a phone, in a row under the text, with **Options**):
 
 - **Restart paragraph** (`Tab`) takes the cursor back to the start of the paragraph you are typing. What you typed before it stays. `Tab` then `Enter` restarts the whole text, and a second `Tab` moves on through the page. Settings → Restart paragraph can give Tab back to Quick restart.
 - **Skip sentence** (`Shift + Enter`) moves on to the next sentence without typing the rest of this one.

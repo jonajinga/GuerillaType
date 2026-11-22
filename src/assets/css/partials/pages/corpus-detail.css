@@ -78,13 +78,18 @@
   font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2);
 }
 
-/* One Type button and one More (plans/quiet.md, section 7, answer 7).
+/* Type this and Read, and one More (plans/quiet.md, section 7, answer 7).
    The menu is .more-menu (components/test-bar.css): it drops from the
    button on a computer and rises from the bottom on a phone. */
 .corpus-page__actions{
-  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-2);
+  display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:var(--space-2);
 }
 .corpus-page__actions .menu-anchor{position:relative;display:inline-flex}
+/* Type this and Read: two buttons of one width (as a book's page has
+   Continue and Read, pages/library.css). */
+.corpus-page__go{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);flex:1 1 auto;max-width:24rem;white-space:nowrap}
+.corpus-page__go .btn{justify-content:center}
+.corpus-page__go .btn .icon{width:18px;height:18px}
 .corpus-page__actions .more-menu{text-align:left}
 /* Favorite and the rating (marks-ui.js wires them), as the reader's More
    draws them (pages/reader.css): Favorite is a row, and the five stars
