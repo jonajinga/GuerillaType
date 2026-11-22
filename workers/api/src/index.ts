@@ -41,6 +41,7 @@ import * as people from "./totals/people.js";
 import * as passages from "./totals/passages.js";
 import * as messages from "./messages/routes.js";
 import { deskInsights } from "./messages/insights.js";
+import { deskPlanner, deskPlannerPosted, deskPlannerSave } from "./planner/routes.js";
 import * as boardRoutes from "./board/routes.js";
 import * as boardVotes from "./board/votes.js";
 import * as fixedVotes from "./votes/routes.js";
@@ -435,6 +436,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/desk/count") return messages.deskCount(request, env, ctx);
   // The desk's Stats (release 109): counts, and the newest handles.
   if (m === "GET" && pathname === "/desk/insights") return deskInsights(request, env, ctx);
+  // The desk's Planner (release 126): a draft post a day, for the owner.
+  if (m === "GET" && pathname === "/desk/planner") return deskPlanner(request, env, ctx);
+  const deskPlanDay = match(pathname, "/desk/planner/:day");
+  if (deskPlanDay && m === "PUT") return deskPlannerSave(request, env, ctx, deskPlanDay.day!);
+  const deskPlanPosted = match(pathname, "/desk/planner/:day/posted");
+  if (deskPlanPosted && (m === "POST" || m === "DELETE")) return deskPlannerPosted(request, env, ctx, deskPlanPosted.day!, m === "POST");
   const deskArchive = match(pathname, "/desk/messages/:id/archive");
   if (deskArchive && (m === "POST" || m === "DELETE")) return messages.deskArchive(request, env, ctx, deskArchive.id!, m === "POST");
   const desk = match(pathname, "/desk/messages/:id");

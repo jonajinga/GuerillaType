@@ -120,6 +120,11 @@ export const deskArchive = (id, on) => call(on ? "POST" : "DELETE", `/desk/messa
 export const deskCount = () => call("GET", "/desk/count");
 /* The desk's Insights (release 109): counts, and the newest handles. */
 export const deskInsights = () => call("GET", "/desk/insights");
+/* The desk's Planner (release 126): a draft post a day, with the owner's
+   edits and the days marked posted. */
+export const deskPlanner = (from, days = 7) => call("GET", `/desk/planner?from=${encodeURIComponent(from)}&days=${encodeURIComponent(days)}`);
+export const deskPlannerSave = (day, title, body) => call("PUT", `/desk/planner/${encodeURIComponent(day)}`, { title, body });
+export const deskPlannerPosted = (day, on) => call(on ? "POST" : "DELETE", `/desk/planner/${encodeURIComponent(day)}/posted`, {});
 
 /* ---- what is published ---- */
 
