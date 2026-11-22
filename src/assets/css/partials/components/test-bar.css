@@ -414,6 +414,11 @@ html[data-bar-in-header] .site-header__slot .tt-back-link__label[data-long]{font
 /* The caption's room is kept from the first paint on a phone, so the row
    under it does not move when the text's title and page arrive. */
 html[data-bar-in-header][data-long-text] .tt-caption[hidden]{display:block;visibility:hidden;height:1.5em}
+/* Until the script under the text has moved them to the row, they are
+   not drawn in the header: a long page can paint the header before the
+   parser reaches that script, and they would then leave it, moving the
+   way back and sound. */
+html[data-bar-in-header][data-long-text] .site-header__slot :is(.test-bar__mode-acts,.test-bar__summary){display:none}
 /* With the results card up, the row goes with the text. */
 .practice-page:has(> #tt-results:not([hidden])) > .tt-mode-row{display:none!important}
 /* Read (practice-boot.js, the Read section): only for a text from the
