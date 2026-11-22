@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A clean release run (2026-11-22)
+
+Gates that failed in every release run, each traced to its cause.
+- Site: `look.js` calls `backdrop.js` in the same task once it is loaded, so None takes the picture away at once (a dynamic import resolved a task or more later; on a busy page the old picture stayed about 250 ms, and `check-sounds-backgrounds` read it at 200 ms). The inbox (`pages/inbox-page.js`) stays `aria-busy` until its rows are drawn; it went unbusy before fetching a book's title or a suggestion's name, so the list read as empty (`check-suggest-handicap`).
+- Site: the guide's Notifications and People like you headings are `#your-notifications` and `#people-like-you-in-stats`, since Settings and Stats, which open over the guide, hold the old ids (`check-overlay-panels` with accounts). The old addresses are aliases.
+- Stale gates, each against a later change: `check-teams` (release 88 made the duel and race replay give `ms` too), `check-brackets` (inbox kinds added after `relay`), `check-small-settings` (release 80 put the run's buttons after the corner readout), `check-background-sound` S (a typing page hides the footer's Guide link until a run is over, 15 November 2026; it now leaves by Lessons), `check-suggest-handicap` (a run ended early counts only after 5 seconds; and the duel panel's "Starting…"), `check-look-extras` E (it now waits for the picture's fade to end instead of 700 ms, which a loaded machine overran).
+
 ## Release 128: Settings in short pages (2026-11-22)
 
 The owner's answer 3 of 21 November 2026 (plans/menus.md, "A"): "Settings is a short list of its groups. Each group opens its own page. Search at the top finds any setting and opens its page at it."
