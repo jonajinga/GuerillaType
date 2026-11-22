@@ -164,7 +164,11 @@ export async function acceptInvite(request: Request, env: Env, ctx: ExecutionCon
 
 /* People your friends know: both sides opted in, a friend in common, not
    already following each other, no block either way. At most 10, most
-   friends in common first. */
+   friends in common first. The owner's account is never the friend in
+   common: since 22 November 2026 nearly every account is the owner's
+   friend (social/owner-friend.ts), so through it everyone who turned
+   this on would be suggested to everyone else who did. The owner can
+   still be suggested, and sees suggestions, as anyone. */
 export async function known(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -173,7 +177,7 @@ export async function known(request: Request, env: Env, ctx: ExecutionContext): 
   if (!on) return json({ on: false, people: [] }, request, env, { headers: NO_STORE });
   const r = await env.DB.prepare(
     `WITH mine AS (
-       SELECT a.follows_id AS id FROM follows a JOIN follows b ON b.user_id = a.follows_id AND b.follows_id = a.user_id WHERE a.user_id = ?1
+       SELECT a.follows_id AS id FROM follows a JOIN follows b ON b.user_id = a.follows_id AND b.follows_id = a.user_id WHERE a.user_id = ?1 AND a.follows_id != ?2
      ), theirs AS (
        SELECT a.user_id AS who, a.follows_id AS friend FROM follows a JOIN follows b ON b.user_id = a.follows_id AND b.follows_id = a.user_id
         WHERE a.follows_id IN (SELECT id FROM mine)
@@ -185,7 +189,7 @@ export async function known(request: Request, env: Env, ctx: ExecutionContext): 
         AND NOT EXISTS (SELECT 1 FROM follows f WHERE (f.user_id = ?1 AND f.follows_id = t.who) OR (f.user_id = t.who AND f.follows_id = ?1))
         AND NOT EXISTS (SELECT 1 FROM blocks bl WHERE (bl.user_id = ?1 AND bl.blocked_id = t.who) OR (bl.user_id = t.who AND bl.blocked_id = ?1))
       GROUP BY t.who ORDER BY shared DESC, u.handle LIMIT 10`,
-  ).bind(user.id).all<{ handle: string; shared: number }>();
+  ).bind(user.id, env.OWNER_ACCOUNT || "").all<{ handle: string; shared: number }>();
   const rows = r.results ?? [];
   const pics = await picturesFor(env, user.id, rows.map((x) => x.handle));
   return json({ on: true, people: rows.map((x) => ({ handle: x.handle, pic: pics.get(x.handle) ?? null, shared: x.shared })) }, request, env, { headers: NO_STORE });

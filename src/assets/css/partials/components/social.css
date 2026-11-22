@@ -155,7 +155,7 @@ html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li
 .inbox__row[data-opened]{outline:2px solid var(--fg-1);outline-offset:-2px}
 /* The welcome dispatch (22 November 2026): its words under its title,
    in the row's own text, and the P.S.'s two buttons, 44 px tall. */
-.inbox__row[data-kind="welcome"]{align-items:flex-start}
+.inbox__row[data-kind="welcome"],.inbox__row[data-kind="owner_friend"]{align-items:flex-start}
 .inbox__welcome{margin-top:var(--space-2);color:var(--fg-1)}
 .inbox__welcome p,.inbox__welcome ul{margin:0 0 var(--space-2)}
 .inbox__welcome ul{padding-left:1.25em;list-style:disc}

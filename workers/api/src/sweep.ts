@@ -26,6 +26,7 @@ import { sweepClasses } from "./social/classes.js";
 import { sweepFamilies } from "./social/families.js";
 import { sweepPush } from "./push/send.js";
 import { sweepFriendAsks } from "./social/friend-asks.js";
+import { befriendEveryone } from "./social/owner-friend.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -304,6 +305,15 @@ export async function runSweep(env: Env): Promise<void> {
   }
   /* Friend requests (release 83), 30 days after they were made. */
   await inRounds(() => sweepFriendAsks(env, BATCH));
+  /* Friends with the owner (22 November 2026, social/owner-friend.ts):
+     the accounts made before, once, in the first sweep after the deploy,
+     and never again. A failure must not stop what follows; nothing is
+     recorded then, so the next hour tries again. */
+  try {
+    await befriendEveryone(env);
+  } catch (e) {
+    console.error("[guerillatype-api] making the accounts friends with the owner failed; retrying next hour", e);
+  }
 
   /* Rank over time (release 36). A failure here must not stop the
      deletions below it; the next hour writes the day again. */

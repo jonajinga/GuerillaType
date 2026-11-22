@@ -19,6 +19,9 @@
      there is no search for people (social/routes.ts);
    - open duels and the leaderboards are under Compete (navigation.js),
      and the dispatch exists only in the build with accounts.
+   - (22 November 2026, later) a new account starts as the owner's
+     friend (workers/api/src/social/owner-friend.ts), and People, under
+     You, Friends, has Following beside each friend, which ends it.
    The approved list also said "You choose which ones you get in
    Settings." That was not true: the switches for what reaches the Field
    Post are on the Field Post itself, under What can reach you, and
@@ -52,17 +55,42 @@ export function welcomeDispatch(handle, owner = "") {
     ],
     close: "Type well, Comrade. The keyboard is the people's instrument.",
     sign: "GuerillaType",
-    ps: boss ? `P.S. I am ${boss}, and I built this place. Add me as a friend, then send me a duel. I will answer it.` : null,
-    /* The P.S.'s two ways on, each the feature the site already has: a
-       friend request to the owner's handle (social/friend-asks.ts), and
-       a duel sent to the owner (social/duels.ts), which needs the two to
-       be friends and the owner's Duels switch on. A request to the owner
-       is accepted at once (social/friend-asks.ts, the owner's decision of
-       22 November 2026), so Send a duel works right after Add friend. */
+    ps: boss ? `P.S. I am ${boss}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.` : null,
+    /* The P.S.'s way on: a duel sent to the owner (social/duels.ts),
+       which needs the two to be friends and the owner's Duels switch
+       on. A new account is the owner's friend from the start
+       (workers/api/src/social/owner-friend.ts, the owner's decision of
+       22 November 2026), so there is no Add friend here; once someone
+       has removed the owner, the button says that a duel needs a
+       friend. */
     links: boss ? [
-      { action: "friend", handle: boss, label: `Add ${boss} as a friend` },
       { action: "duel", handle: boss, label: "Send a duel" },
     ] : [],
+  };
+}
+
+export const OWNER_FRIEND_KIND = "owner_friend";
+
+/* The dispatch each account made before 22 November 2026 receives once,
+   when it becomes the owner's friend (the owner, that day: "yes all
+   accounts should be added as my friend."; workers/api/src/social/
+   owner-friend.ts). In the owner's words, like the welcome's P.S.; the
+   Field Post shows it only while the two are friends. `owner` is the
+   owner's handle as it is now. The same shape as the welcome, so the
+   Field Post draws both one way. */
+export function ownerFriendDispatch(owner) {
+  const boss = typeof owner === "string" && owner ? owner : "";
+  return {
+    title: boss ? `You are now friends with ${boss}` : "You are now friends with the site's owner",
+    body: [
+      `I am ${boss || "the site's owner"}, and I built this place. Now that we are friends, you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`,
+    ],
+    lead: "",
+    list: [],
+    close: "",
+    sign: "",
+    ps: null,
+    links: boss ? [{ action: "duel", handle: boss, label: "Send a duel" }] : [],
   };
 }
 
@@ -70,5 +98,5 @@ export function welcomeDispatch(handle, owner = "") {
    or a check. */
 export function welcomeText(w) {
   if (!w) return "";
-  return [w.title, ...w.body, w.lead, ...w.list.map((l) => `- ${l}`), w.close, w.sign, ...(w.ps ? [w.ps] : [])].join("\n");
+  return [w.title, ...w.body, w.lead, ...w.list.map((l) => `- ${l}`), w.close, w.sign, ...(w.ps ? [w.ps] : [])].filter(Boolean).join("\n");
 }
