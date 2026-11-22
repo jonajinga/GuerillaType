@@ -156,7 +156,8 @@ Added at the owner's request, a new game under an old name. The retired Word Sta
 - **Scoring**: 10 points a letter times the combo (Catch the Word's tiers), and 100 for each row cleared.
 - **Phone**: 10 columns and 8 to 14 rows, as many as the stage holds, fixed for a round; letters at 62% of a cell, 21 px on a 390 px phone.
 - **Reduced motion**: the block steps a whole row at a time, and no cell animates in.
-- **Gate**: `scripts/check-word-stack.mjs`.
+- **Gate**: `scripts/check-word-stack.mjs`, removed with the game.
+- **Retired** in release 127 (November 22, 2026), with Word Snake, at the owner's word: "The snake game sucks as does the word Tetris game." The address goes to /games/; the bests saved under `stack-*` stay in profiles; the achievements stay in the catalog, marked `retired`, shown only to a profile that holds one and never earned anew.
 
 ### Word Snake (release 122, November 22, 2026)
 
@@ -168,7 +169,8 @@ Added at the owner's request, a new game under an old name. The review retired t
 - **Scoring**: 10 points a letter times the combo (Catch the Word's tiers); a hit or a wrong key breaks it.
 - **Phone**: about 30 px cells, 13 columns on a 390 px phone, letters at 60% of a cell.
 - **Reduced motion**: the snake steps from cell to cell instead of easing.
-- **Gate**: `scripts/check-word-snake.mjs`.
+- **Gate**: `scripts/check-word-snake.mjs`, removed with the game.
+- **Retired** in release 127 (November 22, 2026), with Word Stack, as above. The bests saved under `snake-*` stay in profiles.
 
 ### Typing Golf (release 123, November 22, 2026)
 
@@ -180,6 +182,19 @@ Added at the owner's request. Golf, played with keys: the fewest strokes wins.
 - **Teaches**: accuracy, by making every mistake cost something visible.
 - **Phone**: the text wraps at 18 px or more; nothing moves but the cursor, so reduced motion changes nothing.
 - **Gate**: `scripts/check-typing-golf.mjs`.
+
+### Skyline Guard (release 127, November 22, 2026)
+
+Asked for by the owner the day Word Stack and Word Snake were retired ("Build a defenders style game too"), who chose base defense seen from above: words fall toward cities at the bottom of the screen, and typing a word fires a missile that destroys it before it lands. An original design and name, written fresh.
+
+- **Goal**: shoot down the falling words before they reach the cities.
+- **Rules**: six cities stand along the ground, three on each side of a launcher in the middle. Each word falls on a standing city, the one fewest words are falling on, from a point near it across the top, so its fall slants a little. The first letter picks the word that starts with it (no two in the sky share a first key) and the launcher turns to it; the last letter fires a missile, and the word bursts. Enter lets go. A word that reaches the ground knocks down the city under it and breaks the combo.
+- **Modes**: Classic (until every city is down; every third wave cleared brings back one that fell) and Sprint (two minutes; a city that falls comes back after 10 seconds).
+- **Difficulty**: by the wave alone. Wave 1 sends 8 words, and each wave two more; a fall takes 12 seconds in wave 1 and 0.9 less each wave, to 5; words come every 2.2 seconds, 0.15 less each wave, to 0.7; words of 3 to 5 letters, longer every two waves, to 5 to 9. Two seconds of quiet between waves, with the wave's number.
+- **Scoring**: 10 points a letter times the combo (Catch the Word's tiers). The count kept for a best is the words shot down.
+- **Phone**: at most three words at once under 480 px (four under 900, five above), words at 18 px or more, each plate kept wholly on the stage.
+- **Drawing**: one canvas in the theme's ink and paper. anime.js moves only decoration (the launcher's turn, the missile, the burst, the glow over a city hit); the shell's fireworks mark a new best. With reduced motion none of it is drawn, anime.js is never loaded, and the words are drawn in twelve steps down their fall rather than gliding. Screen readers hear each new word, each city hit with the cities left, each wave, a bonus city and the end.
+- **Gate**: `scripts/check-skyline-guard.mjs`, run in both builds by release-check.
 
 ## XP
 

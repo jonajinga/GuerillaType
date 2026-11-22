@@ -223,54 +223,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fireworks{position:fixed;inset:0;z-index:60;pointer-events:none}
 .gx-fireworks canvas{display:block;width:100%;height:100%}
 
-/* ── Word Stack (games/stack.js): one well of cells; the stack's
-   letters in ink on paper, the falling block raised, and dashed cells
-   where its letters would land. ── */
-.gx-stk{display:flex;align-items:flex-end;justify-content:center;--gx-cell:32px}
-.gx-stk__box{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding-bottom:var(--space-1)}
-.gx-stk__next{margin:0;font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
-.gx-stk__next-word{margin-left:var(--space-1);font-family:var(--font-typing);font-size:var(--fs-300);color:var(--fg-1)}
-.gx-stk__well{position:relative;box-sizing:content-box;border:2px solid var(--fg-0);border-top-color:transparent;background:var(--bg-1)}
-.gx-stk__stack,.gx-stk__aim{position:absolute;inset:0}
-.gx-stk__cell,.gx-stk__ghost,.gx-stk__bcell{position:absolute;left:0;top:0;box-sizing:border-box;width:var(--gx-cell);height:var(--gx-cell);display:flex;align-items:center;justify-content:center;font-family:var(--font-typing);font-size:calc(var(--gx-cell) * .62);line-height:1}
-.gx-stk__cell{border:1px solid var(--rule);background:var(--bg-0);color:var(--fg-0)}
-/* A blank: a word that landed untyped. Hatched, so it is told apart
-   by more than its color. */
-.gx-stk__cell.is-blank{background:repeating-linear-gradient(45deg, var(--bg-2) 0, var(--bg-2) 4px, var(--bg-0) 4px, var(--bg-0) 8px);border-color:var(--fg-2)}
-.gx-stk__cell.is-new{animation:gx-stk-in .16s ease-out}
-@keyframes gx-stk-in{from{opacity:.2;translate:0 calc(var(--gx-cell) * -.6)}to{opacity:1;translate:0 0}}
-.gx-stk__ghost{border:2px dashed var(--fg-2)}
-.gx-stk__block{position:absolute;left:0;top:0;display:flex;will-change:transform;z-index:1}
-.gx-stk__block[hidden]{display:none}
-.gx-stk__bcell{position:relative;border:2px solid var(--fg-0);background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-semibold)}
-.gx-stk__bcell.is-done{color:var(--fg-2);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.gx-stk__block.is-aimed .gx-stk__bcell{border-style:solid;box-shadow:inset 0 -3px 0 var(--fg-0)}
-.gx-stk.is-full .gx-stk__well{animation:gx-stk-full .5s ease-out}
-@keyframes gx-stk-full{from{border-color:var(--bad)}to{border-color:var(--fg-0)}}
-
-/* ── Word Snake (games/snake.js): a grid with a wall, or a dashed edge
-   in Calm, where there is none; the snake in ink, its head marked by
-   the way it goes; the word over the grid. ── */
-.gx-snake{display:flex;align-items:center;justify-content:center;--gx-cell:30px}
-.gx-snake__box{display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
-.gx-snake__word{margin:0;min-height:1.6em;font-family:var(--font-typing);font-size:var(--fs-600);letter-spacing:.06em;color:var(--fg-0);white-space:pre}
-.gx-snake__wl.is-typed{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
-.gx-snake__wl.is-eaten{color:var(--fg-2);text-decoration:line-through}
-.gx-snake__grid{position:relative;box-sizing:content-box;border:3px solid var(--fg-0);background:var(--bg-1)}
-.gx-snake__grid--open{border-style:dashed;border-width:2px;border-color:var(--fg-2)}
-.gx-snake__letters,.gx-snake__body{position:absolute;inset:0}
-.gx-snake__letter,.gx-snake__seg{position:absolute;left:0;top:0;box-sizing:border-box;width:var(--gx-cell);height:var(--gx-cell);display:flex;align-items:center;justify-content:center}
-.gx-snake__letter{font-family:var(--font-typing);font-size:calc(var(--gx-cell) * .6);line-height:1;color:var(--fg-0);background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius-sm)}
-.gx-snake__letter.is-typed{border:2px solid var(--fg-0)}
-.gx-snake__letter.is-target{border:3px solid var(--fg-0);font-weight:var(--fw-semibold)}
-.gx-snake__seg{will-change:transform;padding:2px}
-.gx-snake__seg::before{content:"";position:absolute;inset:3px;border-radius:var(--radius-sm);background:var(--fg-1)}
-.gx-snake__seg--head::before{inset:1px;background:var(--fg-0)}
-.gx-snake__seg--head .icon{position:relative;width:70%;height:70%;color:var(--bg-0);stroke-width:3;transform:rotate(var(--gx-turn,0deg))}
-.gx-snake.is-hit .gx-snake__grid{animation:gx-snake-hit .4s ease-out}
-@keyframes gx-snake-hit{from{box-shadow:0 0 0 4px var(--bad)}to{box-shadow:0 0 0 0 var(--bad)}}
-.gx-arena[data-compact] .gx-snake__word{font-size:var(--fs-500);min-height:1.3em}
-
 /* ── Typing Golf (games/golf.js): the hole's text set large, done
    letters dimmed and underlined, the cursor under the next one, a wrong
    key boxed and struck through, and a strip of the nine holes. ── */
@@ -290,6 +242,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-golf__slot.is-now{border:2px solid var(--fg-0)}
 .gx-golf__strokes{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .gx-arena[data-compact] .gx-golf__by,.gx-arena[data-compact] .gx-golf__card{display:none}
+/* ── Skyline Guard (games/skyline.js): one canvas, drawn in the theme's
+   ink and paper, the cities along the ground and the words falling. ── */
+.gx-sky__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gx-sky.is-hit{animation:gx-sky-hit .4s ease-out}
+@keyframes gx-sky-hit{from{box-shadow:inset 0 -6px 0 0 var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
 /* The scorecard at the end of a round. */
 .gx-end__card{margin:0 auto var(--space-4);max-width:28rem;overflow-x:auto}
 .gx-end__card[hidden]{display:none}
@@ -301,11 +258,10 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 
 /* ── Reduced motion: no decoration moves. The falling and racing that
    are the game still do, smoothly. ── */
-.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-boss__body.is-hit,.gx[data-reduced] .gx-boss.is-struck,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-stk__cell.is-new,.gx[data-reduced] .gx-stk.is-full .gx-stk__well,.gx[data-reduced] .gx-snake.is-hit .gx-snake__grid{animation:none}
+.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-boss__body.is-hit,.gx[data-reduced] .gx-boss.is-struck,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-sky.is-hit{animation:none}
 .gx[data-reduced] .gx-boss__hpfill{transition:none}
 @media (prefers-reduced-motion:reduce){
-  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-boss__body.is-hit,.gx-boss.is-struck,.gx-stars.is-hit,.gx-stk__cell.is-new,.gx-stk.is-full .gx-stk__well,.gx-snake.is-hit .gx-snake__grid{animation:none}
-  .gx-snake__seg{transition:none!important}
+  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-boss__body.is-hit,.gx-boss.is-struck,.gx-stars.is-hit,.gx-sky.is-hit{animation:none}
   .gx-boss__hpfill{transition:none}
   .gx-fireworks{display:none}
 }

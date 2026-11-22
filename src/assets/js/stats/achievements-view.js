@@ -28,6 +28,9 @@ const GLYPH = {
   Consistency: "scale", "Collections and pins": "pin", "Course stages": "flag", "Kinds of typing": "blocks",
   "More modes": "puzzle", "Languages and layouts": "keyboard", "Rules and modifiers": "wand-sparkles", Ranked: "trophy",
   "Catch the Word": "arrow-down-to-line", "Typing Race": "car", "Boss Battle": "castle", "Punctuation Storm": "cloud-lightning", "Star Shooter": "rocket", "Word Stack": "layers", "Word Snake": "worm", "Typing Golf": "flag",
+  /* Release 127: Skyline Guard. Word Stack and Word Snake were retired
+     then; their groups show only to a profile that holds one of theirs. */
+  "Skyline Guard": "building-2",
 };
 const CHARS = { "first-1k-chars": 1e3, "ten-k-chars": 1e4, "fifty-k-chars": 5e4, "hundred-k-chars": 1e5, "half-million-chars": 5e5, "million-chars": 1e6, "vol-1k": 1e3, "vol-10k": 1e4, "vol-100k": 1e5, "vol-1m": 1e6, "chars-2m": 2e6, "chars-5m": 5e6, "chars-10m": 1e7, "five-million-chars": 5e6, "ten-million-chars": 1e7, "chars-25m": 2.5e7, "chars-50m": 5e7 };
 const HOURS = { "time-30min": 0.5, "time-2h": 2, "time-10h": 10, "time-50h": 50, "time-1h": 1, "time-5h": 5, "time-25h": 25, "time-100h": 100, "time-500h": 500, "hours-10": 10, "hours-50": 50, "hours-100": 100, "time-250h": 250, "time-1000h": 1000 };
@@ -53,12 +56,20 @@ export function ladderOf(a, profile) {
    { name, glyph, earned, total, items }, an item being
    { a, earned, at, step }. Earned badges come first, in the order they
    were earned; then the rest, the steps of a ladder by their size. */
+/* What one profile is shown: every achievement it can earn, and those
+   of a retired game (engine/achievements.js, `retired`) only when it
+   holds them, so a retired game's group appears only to a profile that
+   earned something in it. */
+export const shownTo = (catalog, profile) => {
+  const have = new Set((profile && profile.achievements) || []);
+  return catalog.filter((a) => !a.retired || have.has(a.id));
+};
 export function groupsOf(catalog, profile) {
   const have = new Set((profile && profile.achievements) || []);
   const dates = (profile && profile.achievementDates) || {};
   const order = [];
   const map = new Map();
-  catalog.forEach((a, i) => {
+  shownTo(catalog, profile).forEach((a, i) => {
     if (!map.has(a.group)) { map.set(a.group, []); order.push(a.group); }
     map.get(a.group).push({ a, i, earned: have.has(a.id), at: typeof dates[a.id] === "string" ? dates[a.id] : "", step: ladderOf(a, profile) });
   });
@@ -77,7 +88,7 @@ export function nearest(catalog, profile, max = 3) {
   const have = new Set((profile && profile.achievements) || []);
   const next = new Map();
   for (const a of catalog) {
-    if (have.has(a.id)) continue;
+    if (have.has(a.id) || a.retired) continue;
     const s = ladderOf(a, profile);
     if (!s || !s.ladder || !(s.need > 0) || s.done >= s.need) continue;
     const cur = next.get(s.ladder);
@@ -94,7 +105,8 @@ const count = (n, unit, UNIT) => (unit === "wpm" ? speedValue(n, UNIT).toLocaleS
 const total = (n, unit, UNIT) => (unit === "wpm" ? speedText(n, UNIT) : `${n.toLocaleString("en-US")} ${unit}`);
 
 /* Draw the report. `els` are its places in the page. */
-export function renderAchievements(els, catalog, profile, UNIT) {
+export function renderAchievements(els, all, profile, UNIT) {
+  const catalog = shownTo(all, profile);
   const groups = groupsOf(catalog, profile);
   const earned = groups.reduce((t, g) => t + g.earned, 0);
   if (els.count) els.count.innerHTML = `<strong>${earned}</strong> of ${catalog.length} earned`;

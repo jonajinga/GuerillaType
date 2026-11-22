@@ -111,6 +111,8 @@
  "short-links": 107,
  "short-stories": 32,
  "signin-button@accounts": 20,
+ "skyline-guard": 120,
+ "skyline-guard@accounts": 120,
  "small-settings": 106,
  "social": 121,
  "sounds-backgrounds": 136,
@@ -143,7 +145,5 @@
  "word-lists": 3,
  "tour": 90,
  "tour@accounts": 100,
- "word-snake": 170,
- "word-stack": 150,
  "xp": 1
 }

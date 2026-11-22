@@ -12,7 +12,7 @@ Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone
 
 A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.
 
-Catch the Word, Typing Race, Boss Battle, Star Shooter, Word Stack, and Word Snake use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments, and Typing Golf plays proverbs and quotes from the library, in English.
+Catch the Word, Typing Race, Boss Battle, Star Shooter, and Skyline Guard use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments, and Typing Golf plays proverbs and quotes from the library, in English.
 
 </details>
 
@@ -39,6 +39,6 @@ Catch the Word, Typing Race, Boss Battle, Star Shooter, Word Stack, and Word Sna
 {% endfor %}
 ### Why games
 
-The practice page is for deliberate work. When that starts to feel like a chore, the games give your fingers the same work in another form. Each one leans on something a test can let you avoid, named under How to play for each game above. Catch the Word, Boss Battle, Star Shooter, Word Stack, and Word Snake bring back the words you have missed in tests. Every game works on a phone, with the phone's keyboard or the site's own typing keyboard, and pauses when you leave it.
+The practice page is for deliberate work. When that starts to feel like a chore, the games give your fingers the same work in another form. Each one leans on something a test can let you avoid, named under How to play for each game above. Catch the Word, Boss Battle, Star Shooter, and Skyline Guard bring back the words you have missed in tests. Every game works on a phone, with the phone's keyboard or the site's own typing keyboard, and pauses when you leave it.
 
 If you have an idea for a game you would play, [pitch it on the contact page](/contact/?about=game). Tell me how one round goes, why it is fun, and what habit it builds.

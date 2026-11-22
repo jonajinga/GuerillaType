@@ -773,7 +773,9 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    four newest) and All games, so with accounts on Word Stack is one row
    more, and without them it takes Typing Race's row, which All games
    still lists. Release 122: Word Snake takes Boss Battle's row, in both
-   builds; release 123: Typing Golf takes Punctuation Storm's. */
+   builds; release 123: Typing Golf takes Punctuation Storm's. Release
+   127: Word Stack and Word Snake are retired and Skyline Guard comes,
+   so Punctuation Storm is back; the count is the same in both builds. */
 /* + 1: Take the tour, in Learn's Lessons (release 120). */
 /* - 1 with accounts: Site totals moved to the footer (22 November 2026). */
 /* Release 125: Play lists every game again, Typing Race too (the

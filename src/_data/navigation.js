@@ -103,9 +103,8 @@ const GAME_WORDS = {
   boss: "boss battle hp game",
   storm: "punctuation storm falling fragments commas quotes dashes game",
   stars: "star shooter asteroids ship space shoot words game",
-  stack: "word stack blocks well rows stack falling letters drop game",
-  snake: "word snake grid letters grow steer eat game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
+  skyline: "skyline guard cities missiles defend falling words launcher waves game",
 };
 const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
 
