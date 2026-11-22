@@ -1,39 +1,39 @@
-{#- The links of a section's page (src/menu.njk; release 125, the
-    owner's decision of 22 November 2026, plans/menus.md). Two macros.
+{#- The links of a section's page (src/menu.njk; plans/menus.md). Two
+    macros.
 
-    chip(i, sectionId): one link as a chip, its label and, where it has
-    one, the note the browser writes after the label, inside the link,
-    so a screen reader hears it with the name: the line beside Stats
-    (data-you-summary, nav.js), the inbox's count as a badge
-    (data-notice-count, social/notice-dot.js), who is signed in
-    (data-account-line, account.js), your picture and its name
-    (pages/you-picture-row.js), and on Play the values
+    row(i, sectionId): one link as a full-width row (the owner's answer
+    of 22 November 2026: one link to a row, with a chevron, under its
+    group's title, as Settings looks): its label, the value the browser
+    writes at its right where it has one, and the chevron (N3). The
+    values: the line beside Stats (data-you-summary, nav.js), the
+    inbox's count (data-notice-count, social/notice-dot.js), who is
+    signed in (data-account-line, account.js), your picture and its name
+    (pages/you-picture-row.js), and on Play with accounts the values
     lb/compete-values.js writes (a best place, the weekly hour's
-    countdown, the rival's day, the team's place). A chip the data marks
+    countdown, the rival's day, the team's place). A row the data marks
     signedIn shows only to someone signed in (components/social.css).
-    A chip is a link to a page, so it has no chevron: its tinted,
-    rounded box says it can be pressed (components/grouped-list.css).
 
     primary(p): the filled button above the groups (Start typing, Next
     lesson). -#}
-{%- macro chip(i, sectionId) -%}
+{%- macro row(i, sectionId) -%}
         <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
-          <a class="glist__chip" href="{{ i.href }}"{% if i.href == "/you/picture/" %} id="you-picture-row"{% endif %}>
+          <a class="glist__row" href="{{ i.href }}"{% if i.href == "/you/picture/" %} id="you-picture-row"{% endif %}>
             {%- if i.href == "/you/picture/" %}
             <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
             {%- endif %}
             <span class="glist__label">{{ i.label }}</span>
             {%- if i.note == "you" %}
-            <span class="glist__note" data-you-summary hidden></span>
+            <span class="glist__value" data-you-summary hidden></span>
             {%- elif i.note == "inbox" %}
-            <span class="glist__note glist__note--count" data-notice-count hidden></span>
+            <span class="glist__value" data-notice-count hidden></span>
             {%- elif i.note == "account" %}
-            <span class="glist__note" data-account-line hidden><span data-account-handle></span></span>
+            <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
             {%- elif i.href == "/you/picture/" %}
-            <span class="glist__note" data-you-picture-value>None</span>
+            <span class="glist__value" data-you-picture-value>None</span>
             {%- elif sectionId == "play" and site.accounts.enabled %}
-            <span class="glist__note" data-compete-value hidden></span>
+            <span class="glist__value" data-compete-value hidden></span>
             {%- endif %}
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
           </a>
         </li>
 {%- endmacro -%}

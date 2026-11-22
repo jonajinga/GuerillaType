@@ -21,7 +21,7 @@
         - /you/picture/: no picture at first, the letter disc; a face
           saves a picture at once, in the profile; the bandana and the cut
           change it; No picture goes back to none.
-        - /menu/you/: the Your picture chip names the picture.
+        - /menu/you/: the Your picture row names the picture.
         - The 404 page and the offline page show the mascot, hidden from
           screen readers; Settings has The gorilla on a new best, on.
 
@@ -154,7 +154,7 @@ if (BASE) {
   chk(await pref() === "m:whole:grin:teal", "the bandana and the cut change it", await pref());
   chk(await page.locator(".picture-tile__pic").first().evaluate((el) => el.innerHTML.includes("#1F8585")), "the faces are shown in the chosen bandana");
   await page.goto(BASE + "/menu/you/", { waitUntil: "networkidle" });
-  chk((await page.locator("[data-you-picture-value]").first().textContent()).trim() === "Grin, teal, whole mark", "the Your picture chip on You names the picture", await page.locator("[data-you-picture-value]").first().textContent());
+  chk((await page.locator("[data-you-picture-value]").first().textContent()).trim() === "Grin, teal, whole mark", "the Your picture row on You names the picture", await page.locator("[data-you-picture-value]").first().textContent());
   chk(await page.locator('[data-you-picture][data-pic="mark"] svg').first().count() === 1, "and draws it");
   await page.goto(BASE + "/you/picture/", { waitUntil: "networkidle" });
   await page.locator("#picture-none").click();

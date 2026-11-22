@@ -368,7 +368,7 @@ try {
   await page.keyboard.press("Escape");
 
   /* The You page: who you are, then the rows to the account's pages. */
-  /* Since release 125 the You page lists every link again, as chips
+  /* Since release 125 the You page lists every link again, in rows
      under its groups' titles: the links are read from it, in order. */
   const youPage = async () => {
     await page.goto(B + "/menu/you/", { waitUntil: "load" });
@@ -383,7 +383,7 @@ try {
         head: vis(h), disc: h ? h.querySelector("[data-you-disc]").textContent : "", handle: h ? h.querySelector("[data-you-handle]").textContent : "",
         signin: [...document.querySelectorAll(".you-head-signin a")].filter(vis).map((a) => `${a.textContent.replace(/\s+/g, " ").trim()} ${a.getAttribute("href")}`).join(),
         /* The You pages, and Ideas and problems at /board/ (release 47). */
-        rows: [...document.querySelectorAll("main .glist__group a.glist__chip")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x === "/board/").join(),
+        rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x === "/board/").join(),
       };
     });
   };

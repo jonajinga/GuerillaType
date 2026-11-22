@@ -16,9 +16,10 @@ eleventyComputed:
     address at every width. Since release 125 (the owner's decision of
     22 November 2026) it lists every link of the section again, so each
     is two presses from the bar: the tab, then the link. Each group is a
-    region under its title, its links chips two or three to a row,
-    wrapping as their labels need (partials/menu/rows.njk), so the page
-    stays about one phone screen tall. The group's id is its anchor, so
+    region under its title, one link to a row with a chevron, as
+    Settings looks (partials/menu/rows.njk; the owner's answer of the
+    same day, after chips and then a grid of buttons). Library and Play
+    scroll a little on a phone. The group's id is its anchor, so
     the group pages of release 119 redirect to /menu/<section>/#<group>
     (src/_redirects). The groups' lines are the header's panel's; this
     page shows only the titles. One page for each section that has a
@@ -30,8 +31,8 @@ eleventyComputed:
     every lesson is passed (data-next-lesson, data-nav-item). On You,
     pages/you-head.js writes who you are at the top and
     pages/you-picture-row.js draws your picture in the Your picture
-    chip. On Play with accounts, lb/compete-values.js writes the values
-    in the chips. The title is the page title block (.page-title), the
+    row. On Play with accounts, lb/compete-values.js writes the values
+    at the right of the rows. The title is the page title block (.page-title), the
     groups are the grouped list (.glist) and the button is .btn--primary
     .btn--big .btn--block, all shared components; pages/section-page.css
     holds this page's own layout. A group whose links are all the
@@ -48,13 +49,13 @@ eleventyComputed:
   {%- if p.primary %}
   {{ rows.primary(p.primary) }}
   {%- endif %}
-  <div class="glist glist--chips">
+  <div class="glist">
     {%- for g in p.groups %}
     <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
       <h2 class="glist__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
-      <ul class="glist__chips" aria-labelledby="section-group-{{ g.id }}">
+      <ul class="glist__rows" aria-labelledby="section-group-{{ g.id }}">
         {%- for i in g.items %}
-{{ rows.chip(i, section.id) }}
+{{ rows.row(i, section.id) }}
         {%- endfor %}
       </ul>
     </section>

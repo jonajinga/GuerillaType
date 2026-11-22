@@ -109,7 +109,7 @@
         release 119 to release 124 it was a tab, a group and a row;
         since release 125 (the owner's decision of 22 November 2026) it
         is a tab and a link again: the section's page lists every link
-        of the section, as chips under the groups' titles. From 768 px
+        of the section, one to a row under the groups' titles. From 768 px
         every width offers the same first clicks: 1440x900, 1024x768 and
         768x1024 through the header's panels.
      I. Breadcrumbs (plans/navigation.md, section 12), read from every
@@ -138,13 +138,12 @@
         Since release 125 (the owner's decision of 22 November 2026) a
         section's page lists every link of the section again, two
         presses from the bar: each group is a region under its title,
-        with the group's id as its anchor, and its links are chips, two
-        or three to a line, each answering a press over 44 px of height
-        (plans/quiet.md, standard 2: it looks 36 px, and its ::after
-        reaches 4 px over and under), no two targets overlapping, over a
-        quarter of its list wide, inside the list, with 8 px between two
-        chips; a chip holds its label and
-        the note the browser writes, and no chevron or icon. The group
+        with the group's id as its anchor, and its links are full-width
+        rows, one link to a row with a chevron, as Settings looks (the
+        owner's answer of the same day, after chips and a grid of
+        buttons): each row holds its label, the value the browser writes
+        and the chevron, and at 390 px no label wraps and no value is
+        cut short. The group
         pages of release 119 are not built: under /menu/<section>/
         there is no directory, and src/_redirects sends each old
         address, with and without its slash, to /menu/<section>/#<group>
@@ -424,14 +423,14 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
 
   /* Every menu page: what it lists and how a new visitor sees it: its
      groups, each under its title, and every link of each. */
-  const chipOf = (i) => ({ label: i.label, href: i.href, signedIn: !!i.signedIn, picture: i.href === "/you/picture/" });
+  const rowOf = (i) => ({ label: i.label, href: i.href, signedIn: !!i.signedIn, picture: i.href === "/you/picture/" });
   const menuPages = secPages.map((s) => ({ href: s.page.href, title: s.label, section: s, primary: s.page.primary,
-    groups: s.page.groups.map((g) => ({ id: g.id, label: g.label, signedIn: g.signedIn, chips: g.items.map(chipOf) })), signIn: s.id === "you" && ON }));
+    groups: s.page.groups.map((g) => ({ id: g.id, label: g.label, signedIn: g.signedIn, rows: g.items.map(rowOf) })), signIn: s.id === "you" && ON }));
   const shownGroups = (m) => m.groups.filter((g) => !(ON && g.signedIn));
   const expectedShown = (m) => [
     ...(m.signIn ? [["Sign in", "/you/account/"]] : []),
     ...(m.primary ? [[m.primary.label, m.primary.href]] : []),
-    ...shownGroups(m).flatMap((g) => g.chips.filter((r) => !hiddenNow(r)).map((r) => [r.label, r.href])),
+    ...shownGroups(m).flatMap((g) => g.rows.filter((r) => !hiddenNow(r)).map((r) => [r.label, r.href])),
   ];
 
   chk(JSON.stringify(primaryOf(byId.practice.page)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
@@ -443,11 +442,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     "J. every link of a section is in one of its titled groups, each with its line", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
   chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["All lessons", "Take the tour"]], ["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row", "All drills"]], ["Challenges", ["Sprint", "All challenges"]]]),
     "J. Learn: Start lessons, then Lessons, Training, Drills and Challenges; the games are Play's (release 119); Take the tour joins Lessons (release 120)", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
-  /* The whole site comes first (N.1): Today, Shelves and, with
+  /* Browse (The whole site until release 125) comes first (N.1): Today, Shelves and, with
      accounts, This season's book (Site totals moved to the footer on
      22 November 2026, the owner's word). */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["The whole site", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!ON || (byId.library.page.links[2].href === "/site-book/" && byId.library.page.links[3].href === "/totals/")),
-    `J. Library's groups are The whole site (Today, Shelves${ON ? " and This season's book" : ""}), then its fifteen collections under four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!ON || (byId.library.page.links[2].href === "/site-book/" && byId.library.page.links[3].href === "/library/")),
+    `J. Library's groups are Browse (Today, Shelves${ON ? " and This season's book" : ""}), then its fifteen collections under four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   /* Two presses from the bar (release 125): Library, then Books. */
   {
     const library = menuPages.find((m) => m.section.id === "library");
@@ -461,26 +460,29 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const readPage = (pg) => pg.evaluate(() => {
     const main = document.querySelector("main");
     const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
-    /* The height that answers a press: the box, and the ::after a small
-       chip stretches 4 px over its top and bottom (grouped-list.css). */
-    const reach = (e) => { const a = getComputedStyle(e, "::after"); const r = e.getBoundingClientRect(); return a.position === "absolute" && a.content !== "none" ? r.height - parseFloat(a.top) - parseFloat(a.bottom) : r.height; };
     /* The build sets an apostrophe as a curly one ("Today’s quote");
        the data has the plain key. */
     const clean = (t) => t.replace(/\s+/g, " ").replace(/’/g, "'").trim();
     const shown = (e) => e.offsetParent !== null;
     const own = (e) => (e ? clean([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ")) : "");
-    /* The Sign in row (You, signed out) and the chips. */
-    const rows = [...main.querySelectorAll(".glist__row, .glist__chip")].map((a) => {
-      const chip = a.classList.contains("glist__chip");
-      const list = a.closest(chip ? ".glist__chips" : ".glist__rows");
-      const value = a.querySelector(".glist__value, .glist__note");
+    /* The Sign in row (You, signed out) and the rows of the groups. A
+       label wraps when it is taller than one line; a value is cut short
+       when its text is wider than its box. */
+    const rows = [...main.querySelectorAll(".glist__row")].map((a) => {
+      const list = a.closest(".glist__rows");
+      const label = a.querySelector(".glist__label");
+      const value = a.querySelector(".glist__value");
       const sub = a.querySelector(".glist__sub");
       const lb = list ? list.getBoundingClientRect() : { x: 0, width: 0 };
+      const lh = label ? parseFloat(getComputedStyle(label).lineHeight) || 20 : 20;
+      const g = a.closest(".glist__group");
       return {
-        chip, tag: a.tagName, label: own(a.querySelector(".glist__label")), sub: sub ? clean(sub.textContent) : "", href: a.getAttribute("href"),
-        text: clean(a.textContent), value: value && shown(value) ? clean(value.textContent) : "", ...box(a), reach: reach(a), listX: lb.x, listW: lb.width,
-        group: chip ? a.closest(".glist__group").id : "",
-        pictures: a.querySelectorAll("svg, img").length, chevrons: a.querySelectorAll(".glist__chevron svg").length,
+        tag: a.tagName, label: own(label), sub: sub ? clean(sub.textContent) : "", href: a.getAttribute("href"),
+        text: clean(a.textContent), value: value && shown(value) ? clean(value.textContent) : "", ...box(a), listX: lb.x, listW: lb.width,
+        group: g && g.id ? g.id : "", menu: !!a.closest("[data-section-page] > .glist"),
+        wraps: !!label && !sub && label.getBoundingClientRect().height > lh * 1.5,
+        cut: !!value && shown(value) && value.scrollWidth > value.clientWidth + 1,
+        icons: [...a.querySelectorAll("svg, img")].filter((e) => !e.closest(".glist__chevron, .disc")).length, chevrons: a.querySelectorAll(".glist__chevron svg").length,
         visible: shown(a),
       };
     });
@@ -513,8 +515,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     { name: "390x844", viewport: { width: 390, height: 844 }, touch: true },
     { name: "1440x900", viewport: { width: 1440, height: 900 } },
   ];
-  const bad = { h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], primary: [], back: [], sideways: [], current: [], errors: [] };
-  let rowsSeen = 0, chipsAt390 = 0, linesAt390 = 0;
+  const bad = { h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], primary: [], back: [], sideways: [], current: [], errors: [] };
+  let rowsSeen = 0, rowsAt390 = 0;
   for (const size of SIZES) {
     const c = await browser.newContext({ viewport: size.viewport, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block" });
     await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
@@ -532,10 +534,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       const hrefs = got.links.map(([, h]) => h);
       if (repeats(hrefs).length) bad.repeat.push(`${where}: ${repeats(hrefs).join(" ")}`);
       /* No explanation: the title, the button, the groups' titles and
-         the chips' labels are every word on the page of a new visitor.
-         Your picture's chip says None (release 38, A7). */
+         the rows' labels are every word on the page of a new visitor.
+         Your picture's row says None (release 38, A7). */
       const said = (r) => [r.label, ...(r.picture ? ["None"] : [])].join(" ");
-      const allowed = [m.title, ...(m.signIn ? ["Sign in Optional"] : []), ...(m.primary ? [m.primary.label] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.chips.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
+      const allowed = [m.title, ...(m.signIn ? ["Sign in Optional"] : []), ...(m.primary ? [m.primary.label] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
       /* The weekly hour's row counts down from the clock alone, for
          everyone (release 76, M.3; lb/compete-values.js): its value is
          the one word a new visitor sees beside a label on This week. */
@@ -546,41 +548,23 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       const wantGroups = shownGroups(m).map((g) => [g.id, g.label]);
       if (JSON.stringify(got.groups.map((g) => [g.id, g.title])) !== JSON.stringify(wantGroups) || !got.groups.every((g) => g.named)) bad.groups.push(`${where}: ${JSON.stringify(got.groups)}`);
       const least = size.touch ? 48 : 44;
-      const lines = new Map();
       for (const r of got.rows) {
         rowsSeen++;
         if (!r.visible && ((ON && r.label !== "Sign in" && SIGNED_IN_ROWS.includes(r.href)) || GROUP_ONLY.includes(r.href))) continue;
         if (!r.visible && r.label === "Sign in") continue;
-        if (r.chip) {
-          /* A chip is its label and its note where it shows one, with no
-             chevron and no icon; 44 px tall where it answers a press (it
-             looks 36), over a quarter of its list wide, and inside it. */
-          const wantText = r.label + (r.value ? " " + r.value : "");
-          if (!(r.tag === "A" && r.visible && r.text === wantText && r.pictures === 0 && r.chevrons === 0)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.pictures} pictures`);
-          if (!(r.reach >= 44 - 0.5 && r.h >= 24 && r.w >= r.listW / 4 && r.x >= r.listX - 0.5 && r.x + r.w <= r.listX + r.listW + 0.5 && Math.abs(r.listW - got.glistW) < 1 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
-          const k = `${r.group} ${Math.round(r.y)}`;
-          (lines.get(k) || lines.set(k, []).get(k)).push(r);
-        } else {
-          /* The Sign in row: its label, its value (Optional) and a chevron. */
-          const wantText = r.label + r.sub + (r.value ? " " + r.value : "");
-          if (!(r.tag === "A" && r.visible && r.text === wantText && r.pictures === 1 && r.chevrons === 1)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.pictures} pictures`);
-          if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && Math.abs(r.listW - got.glistW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
+        /* A row is its label (and, for Sign in, its line), its value
+           where it shows one, and a chevron; no icon (N3). It is as wide
+           as its list, which is as wide as the page's list, and at
+           least 44 px tall (48 px on a touch screen). At 390 px no
+           label wraps and no value is cut short (the owner, 22 November
+           2026: no cut off text or wrapping). */
+        const wantText = r.label + r.sub + (r.value ? " " + r.value : "");
+        if (!(r.tag === "A" && r.visible && r.text === wantText && r.icons === 0 && r.chevrons === 1 && (r.menu || r.label === "Sign in"))) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.icons} icons, ${r.chevrons} chevrons`);
+        if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && Math.abs(r.listW - got.glistW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
+        if (size.name === "390x844") {
+          rowsAt390++;
+          if (r.wraps || r.cut) bad.rowFit.push(`${where} ${r.label}${r.value ? " / " + r.value : ""}: ${r.wraps ? "wraps" : "cut short"}`);
         }
-      }
-      /* Chips on one line: 8 px apart at least, and the line ends at
-         the list's right edge (each chip grows to fill it). Two lines'
-         targets never overlap. */
-      const byTop = [...lines.values()].map((l) => l[0]).sort((x, y) => x.y - y.y);
-      for (let n = 1; n < byTop.length; n++) {
-        const a = byTop[n - 1], b = byTop[n];
-        if (b.y - (b.reach - b.h) / 2 < a.y + a.h + (a.reach - a.h) / 2 - 0.5) bad.rowSize.push(`${where}: the targets of ${a.label} and ${b.label} overlap`);
-      }
-      for (const [k, line] of lines) {
-        line.sort((x, y) => x.x - y.x);
-        const gapsOk = line.every((r, n) => n === 0 || r.x - (line[n - 1].x + line[n - 1].w) >= 8 - 0.5);
-        const last = line[line.length - 1];
-        if (!gapsOk || Math.abs(last.x + last.w - (last.listX + last.listW)) > 1 || line.length > 3) bad.rowSize.push(`${where} line ${k}: ${line.map((r) => `${r.label} ${Math.round(r.x)}+${Math.round(r.w)}`).join(", ")}`);
-        if (size.name === "390x844") { chipsAt390 += line.length; linesAt390++; }
       }
       const p = got.primary, wantP = m.primary ? [m.primary.label, m.primary.href] : null;
       if (wantP) {
@@ -599,11 +583,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages has one h1, its section's name`, bad.h1.slice(0, 3).join(" | "));
   chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control", bad.links.slice(0, 2).join(" | "));
   chk(bad.repeat.length === 0, "J. no address twice on a menu page", bad.repeat.join(" | "));
-  chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the chips' labels", bad.words.slice(0, 2).join(" | "));
+  chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels", bad.words.slice(0, 2).join(" | "));
   chk(bad.groups.length === 0, "J. each group is a region named by its title, its id the group's (its anchor), in the data's order", bad.groups.slice(0, 2).join(" | "));
-  chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. every chip is a link holding its label and its note, with no chevron and no icon; the Sign in row is a label, a value and a chevron", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
-  chk(bad.rowSize.length === 0, "J. every chip answers a press over 44 px of height, no two targets overlapping, is over a quarter of its list wide, inside it, 8 px from the next, and at most three fill a line", bad.rowSize.slice(0, 3).join(" | "));
-  chk(linesAt390 > 0 && chipsAt390 >= linesAt390 * 2, "J. at 390 px the chips sit two or three to a line, on the whole", `${chipsAt390} chips in ${linesAt390} lines`);
+  chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. every link is a row holding its label, its value where it shows one, and a chevron, with no icon; so is the Sign in row, with its line", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
+  chk(bad.rowSize.length === 0, "J. every row is as wide as its list, which is as wide as the page's, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
+  chk(rowsAt390 > 40 && bad.rowFit.length === 0, `J. at 390 px no label wraps and no value is cut short (${rowsAt390} rows)`, bad.rowFit.slice(0, 4).join(" | "));
   chk(bad.primary.length === 0, "J. Start typing and Next lesson are filled buttons above the list, as wide as it, to the right address", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back", bad.back.slice(0, 2).join(" | "));
   chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
@@ -623,8 +607,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       const links = await pg.$$eval("main a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => {
         const l = a.querySelector(".glist__label");
         const t = l ? [...l.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ") : a.textContent;
-        const after = getComputedStyle(a, "::after");
-        const h = a.getBoundingClientRect().height - (after.position === "absolute" && after.content !== "none" ? parseFloat(after.top) + parseFloat(after.bottom) : 0);
+        const h = a.getBoundingClientRect().height;
         return [t.replace(/\s+/g, " ").replace(/’/g, "'").trim(), a.getAttribute("href"), h];
       }));
       if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expectedShown(m)) || links.some(([, , h]) => h < 44)) off.push(`${m.href}: ${JSON.stringify(links)}`);
@@ -663,7 +646,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await seed(order, {});
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction(() => document.querySelector("main [data-next-lesson]").hidden, null, { timeout: 8000 }).catch(() => {});
-    const done = await pg.evaluate(() => ({ hidden: document.querySelector("main [data-next-lesson]").offsetParent === null, first: [...document.querySelector("main .glist__chip .glist__label").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim(), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    const done = await pg.evaluate(() => ({ hidden: document.querySelector("main [data-next-lesson]").offsetParent === null, first: [...document.querySelector("main .glist__group .glist__row .glist__label").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim(), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
     chk(done.hidden && done.first === "All lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, and the list stays", JSON.stringify(done));
 
     await pg.goto(B + "/menu/you/", { waitUntil: "load" });
@@ -678,13 +661,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const you = await readPage(pg);
     const statsRow = you.rows.find((r) => r.label === "Stats") || {};
     chk(lineOf(none) === "" && /best 64 wpm/.test(lineOf(you) || ""),
-      "J. on You, the Stats chip shows its note (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
-    chk(statsRow.chip && statsRow.reach >= 43.5 && statsRow.x >= statsRow.listX - 0.5 && statsRow.x + statsRow.w <= statsRow.listX + statsRow.listW + 0.5 && you.sideways <= 0 && statsRow.chevrons === 0 && statsRow.text.startsWith("Stats "),
-      "J. and the note is inside the chip, read with its name, and the chip stays inside its list", JSON.stringify(statsRow));
+      "J. on You, the Stats row shows its value (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
+    chk(statsRow.menu && statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1 && statsRow.text.startsWith("Stats ") && !statsRow.cut,
+      "J. and the value is inside the row, read with its name, whole, and the row is as wide as its list", JSON.stringify(statsRow));
     const y = await readPage(pg);
     const accountGroup = y.rows.filter((r) => r.group === "account").map((r) => [r.label, r.href]);
     chk(JSON.stringify(accountGroup) === JSON.stringify(ON ? [["Account", "/you/account/"], ["Settings", "/settings/"]] : [["Settings", "/settings/"]]),
-      ON ? "J. You's Account group holds the Account chip, to the account's own page, and Settings" : "J. with accounts off You's Account group holds Settings alone, and no Account chip", JSON.stringify(accountGroup));
+      ON ? "J. You's Account group holds the Account row, to the account's own page, and Settings" : "J. with accounts off You's Account group holds Settings alone, and no Account row", JSON.stringify(accountGroup));
     await c.close();
   }
 }
@@ -791,7 +774,7 @@ const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 : 4
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists
-   every link of its groups, as chips. */
+   every link of its groups, one to a row. */
 const MAX_GROUPS = 6, MAX_LINKS = 6;
 chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && g.items.length >= 1 && g.items.length <= MAX_LINKS)),
   `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links (release 119)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
@@ -806,7 +789,7 @@ chk(badLines.length === 0, "G. no group's line holds a number, ends in a stop, o
 const GROUPS = {
   practice: ["Type a test", "Other ways to type"],
   learn: ["Lessons", "Training", "Drills", "Challenges"],
-  library: ["The whole site", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
+  library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
   play: site.accounts.enabled ? ["Games", "Duels and races", "Leaderboards", "This week", "Together"] : ["Games"],
   you: site.accounts.enabled ? ["Messages", "Your progress", "People", "Yours", "Account"] : ["Messages", "Your progress", "Yours", "Account"],
 };
@@ -817,7 +800,7 @@ const ROWS = [
   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Dictionary", "Your texts"]],
   ["practice", "Other ways to type", ["Endurance", "Dictation", "More modes"]],  // More modes: releases 114 to 118
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
-  ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
+  ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   /* Release 121: six links at most, so the first game, the four newest
      and All games (src/_data/navigation.js, MENU_GAMES). */
   ["play", "Games", ["Catch the Word", "Star Shooter", "Word Stack", "Word Snake", "Typing Golf", "All games"]],
@@ -834,7 +817,7 @@ const ROWS = [
   ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
-chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Play and You are the board's (M.1, N.1, N.2; release 119)", wrongRows.join(" | "));
+chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Play and You are the board's (M.1, N.1, N.2; release 119)", wrongRows.join(" | "));
 /* Play's Games are the games of src/_data/games.js, in its order
    (Typing Race in Duels and races with accounts on). A group holds six
    links at most, so since release 121 it holds the first game and the
@@ -858,9 +841,11 @@ const inPanels = total - panelItems.filter((i) => i.headerButton).length;
    are in the panels and not shown (GROUP_ONLY, above). */
 const shownPanels = inPanels - GROUP_ONLY.length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.length + desk.header.length + GROUP_ONLY.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link (${GROUP_ONLY.length} only to someone in a group)`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
-const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Site map", "/sitemap/"]];
+/* With accounts, Site totals sits before Site map (the owner, 22
+   November 2026). */
+const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Site totals", "/totals/"]] : []), ["Site map", "/sitemap/"]];
 chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
-  "G. the footer is Guide, What's new, Contact, Privacy and Site map (N.3)", nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is Guide, What's new, Contact, Privacy${site.accounts.enabled ? ", Site totals" : ""} and Site map (N.3)`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {

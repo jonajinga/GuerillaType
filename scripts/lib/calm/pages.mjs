@@ -462,11 +462,11 @@ export const MAX_BAR_TABS = 5;
 /* At most this many levels from a page to anything that opens. */
 export const MAX_DEPTH = 2;
 
-/* The menus (release 119, plans/menus.md, answer 4): a menu page, every
-   page under /menu/, fits one phone screen (390 by 844) without
-   scrolling, and nothing in the navigation is more than this many
-   presses from the bar: since release 125 (the owner, 22 November
-   2026), a tab and then a link. */
+/* The menus (release 119, plans/menus.md, answer 4): a menu page is
+   every page under /menu/. Since release 125 (the owner, 22 November
+   2026) it lists every link of its section in full-width rows and may
+   scroll (plans/quiet.md, standard 11 as restated), and nothing in the
+   navigation is more than this many presses from the bar: a tab and
+   then a link. */
 export const MENU_PAGE = /^\/menu\//;
-export const MAX_MENU_SCREENS = 1;
 export const MAX_PRESSES = 2;

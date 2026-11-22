@@ -786,7 +786,7 @@ try {
         const prev = a && a.closest("li").previousElementSibling;
         return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), after: prev && prev.querySelector('a[href="/you/messages/"]') ? "messages" : "" } : null;
       });
-      if (want) chk(!!row && /^Desk 3 new$/.test(row.text) && row.after === "messages", "the owner sees a Desk chip after Messages on You, with its count", JSON.stringify(row));
+      if (want) chk(!!row && /^Desk 3 new$/.test(row.text) && row.after === "messages", "the owner sees a Desk row after Messages on You, with its count", JSON.stringify(row));
       else chk(!row, "an account that is not the owner sees none", JSON.stringify(row));
       await rc.close();
     }

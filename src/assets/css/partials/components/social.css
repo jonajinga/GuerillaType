@@ -126,7 +126,10 @@ html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
    the data marks signedIn carry [data-signed-in-only] (src/menu.njk),
    and so does a group of such rows alone (People), so the rule above
    hides them. The header's panel and the phone menu keep the links;
-   each leads to a page that offers Sign in. */
+   each leads to a page that offers Sign in. Signed out, the row after
+   a hidden first row (Messages, after the Inbox) is the first shown, so
+   it has no hairline over it. */
+html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li > .glist__row::before{display:none}
 
 /* Who you are, at the top of the You page (partials/you/header.njk). */
 .you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}

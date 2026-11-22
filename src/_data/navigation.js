@@ -21,15 +21,16 @@
    (`line`, written plainly and true in the build it is in), and at most
    six links. Since release 125 (the owner's decision of 22 November
    2026) the section's page lists every link again, under its group's
-   title, as chips two or three to a row, so every link is two presses
-   from the bar: a tab, then the link. From 768 px the header's panel
+   title, one link to a row with a chevron (the owner's answer of the
+   same day, as Settings looks), so every link is two presses from the
+   bar: a tab, then the link. From 768 px the header's panel
    shows the groups in a column, each with its line, and beside them
    the links of the group in focus.
 
    A section's `page` is its section page (plans/quiet.md, decisions 5
    and 6, and N1 to N7): a page of its own at `page.href`. Its tab in
    the phone's bar is a plain link to it: no tab opens a sheet. A link
-   marked pagePrimary is the filled button above the list and not a chip
+   marked pagePrimary is the filled button above the list and not a row
    (N1: Start typing, Next lesson). The template (src/menu.njk) and the
    gate (scripts/check-menu-coverage.mjs, J) read what is worked out at
    the end of this file: `page.primary`, `page.groups` and
@@ -239,14 +240,17 @@ const sections = [
        November 2026 (plans/navigation.md, section 17). */
     groups: [
       {
-        /* The whole site (N.1): what is the same for everyone. Today,
+        /* Browse (N.1; "The whole site" until release 125, renamed at
+           the owner's ask of 22 November 2026, its id kept so
+           /menu/library/#site still lands): what is the same for
+           everyone. Today,
            the day's book, passage, fact and speech (plans/quiet.md,
            section 7); the themed shelves (release 34); with accounts,
            the book everyone types together this season (release 64);
            and the site totals, which left Compete (N.1, the owner's
            ask). */
         id: "site",
-        label: "The whole site",
+        label: "Browse",
         line: ACCOUNTS ? "Today's picks, shelves, and this season's book" : "Today's picks and the themed shelves",
         items: [
           { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
@@ -510,7 +514,7 @@ const footer = [
 
 /* What a section's page holds (see `page` above): the filled button,
    then each group under its title, with every one of its links as a
-   chip (release 125, the owner's decision of 22 November 2026: two
+   row (release 125, the owner's decision of 22 November 2026: two
    presses from the bar, a tab and then a link). No link is written
    twice on one page: each is one of the section's own. A group left
    with no links is not shown. A group whose links are all the

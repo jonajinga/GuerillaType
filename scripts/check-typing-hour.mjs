@@ -337,9 +337,9 @@ if (B && built && API) {
   }
   {
     const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/play/", signedIn: true });
-    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__chip[href="/weekly-hour/"] .glist__note'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
-    const value = await p.evaluate(() => { const a = document.querySelector('main a.glist__chip[href="/weekly-hour/"] .glist__note'); return a && !a.hidden ? a.textContent.trim() : ""; });
-    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Play's Weekly hour chip counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
+    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
+    const value = await p.evaluate(() => { const a = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return a && !a.hidden ? a.textContent.trim() : ""; });
+    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Play's Weekly hour row counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
     await ctx.close();
   }
   {
