@@ -73,3 +73,11 @@ A true live stream needs an audio server running all day, which the site does no
 - Every country and territory in the ISO 3166-1 list (about 250), as camp flags and as a small flag beside your codename if you choose; Standard grade, 50 GuerillaCoin each. Following that one published list keeps the site out of deciding which places count.
 - Drawn as simple, accurate flags from each flag's published specification, or taken from a public-domain or MIT-licensed set of flag drawings with its notice in THIRD-PARTY-NOTICES.md; never from a GPL source. Coats of arms simplified only where a flag's own rules allow.
 - A flag says nothing about where a person lives: anyone may fly any flag, and none is shown unless its owner puts it on.
+
+## Outfitting, kits and holidays (the owner, 22 November 2026)
+
+- **An inventory to outfit your gorilla**, in the manner of a role-playing game: the picture large, with slots around it (head, face, neck, back, frame, bandana, flag, background, cursor, nameplate, effect).
+- **The Cache**: every item you own, in a grid with grade marks, filtered by slot.
+- **Kits**: several saved outfits per person, named, swapped with one tap.
+- **At most four pieces of gear worn at once**, plus the frame, bandana and rank patch; face paint shows even on small pictures.
+- **Holiday gear**, sold only in its season: Fourth of July, Halloween, Christmas, New Year, Valentine's Day, Lunar New Year, Day of the Dead, Thanksgiving, and the site's birthday.
