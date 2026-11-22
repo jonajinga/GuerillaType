@@ -198,6 +198,139 @@ export function summarize(rows, today) {
   };
 }
 
+/* ── By period (Site totals by period, 22 November 2026) ─────────────
+   Every chart of the page for one span of UTC days, from `from` to `to`
+   with both ends counted. The page asks for a period by its name, and
+   the service works the span out from its own date, or for two dates
+   the reader chose. A period is the days that end today:
+
+     day    today
+     week   the 7 days to today
+     month  the 30 days to today
+     year   the 365 days to today
+     all    every day counted
+
+   The same rules hold in every span: no figure from fewer than
+   MIN_SHOWN runs, and the shares and the spread leave today out, so a
+   run just typed never shows on its own. A span of today alone has no
+   shares until tomorrow (sharesTo is null). */
+export const PERIODS = ["day", "week", "month", "year", "all"];
+const PERIOD_DAYS = { day: 1, week: 7, month: 30, year: 365 };
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const dayMs = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+/* A real calendar date "YYYY-MM-DD", or false. */
+export function isDay(d) {
+  return typeof d === "string" && DAY_RE.test(d) && dayOf(dayMs(d)) === d;
+}
+/* The span a period names, { from, to }; `since` is the first day
+   counted, for all time (today when nothing is counted yet). */
+/** @param {string | null} [since] */
+export function periodSpan(period, today, since = null) {
+  if (period === "all") return { from: since && since < today ? since : today, to: today };
+  const n = PERIOD_DAYS[period];
+  if (!n || !isDay(today)) return null;
+  return { from: dayOf(dayMs(today) - (n - 1) * 86400000), to: today };
+}
+/* The span a question asks for: `period`, or `from` and `to`. A day
+   after today becomes today, since nothing is counted there; a span
+   that ends before it starts, or a date that is not one, is null. */
+/** @param {string | null} [since] */
+export function askedSpan(q, today, since = null) {
+  const get = (k) => (q && typeof q.get === "function" ? q.get(k) : q ? q[k] : null);
+  const period = get("period");
+  if (period != null && period !== "") return PERIODS.includes(period) ? { period, ...periodSpan(period, today, since) } : null;
+  const from = get("from"), to = get("to");
+  if (!isDay(from) || !isDay(to) || from > to) return null;
+  const end = to > today ? today : to;
+  if (from > end) return null;
+  /* Nothing is counted before the first day, so a span starts there at
+     the earliest, and the chart never draws years of empty bars. */
+  const start = !since ? end : from < since ? (since < end ? since : end) : from;
+  return { period: null, from: start, to: end };
+}
+/* How the runs chart is cut: a bar a day up to 31 days, a bar a week
+   up to 366 days (53 bars at most), and a bar a month beyond. */
+export function stepOf(from, to) {
+  const days = (dayMs(to) - dayMs(from)) / 86400000 + 1;
+  return days <= 31 ? "day" : days <= 366 ? "week" : "month";
+}
+/* The chart's bars, [{ from, to }], each a day, a week counted from the
+   span's first day (the last one may be shorter), or a calendar month
+   (the first and last cut to the span). */
+export function barsOf(from, to, step) {
+  const out = [];
+  if (step === "month") {
+    let y = +from.slice(0, 4), m = +from.slice(5, 7) - 1;
+    for (;;) {
+      const start = dayOf(Date.UTC(y, m, 1));
+      const end = dayOf(Date.UTC(y, m + 1, 0));
+      if (start > to) break;
+      out.push({ from: start < from ? from : start, to: end > to ? to : end });
+      m++; if (m > 11) { m = 0; y++; }
+    }
+    return out;
+  }
+  const n = step === "week" ? 7 : 1;
+  for (let t = dayMs(from); dayOf(t) <= to; t += n * 86400000) {
+    const end = dayOf(t + (n - 1) * 86400000);
+    out.push({ from: dayOf(t), to: end > to ? to : end });
+  }
+  return out;
+}
+
+/* The answer for one span. `rows` are the stored counters, { day, k, n },
+   of the span's days at least; `since` is the first day counted. Returns
+     { from, to, period, step, sharesTo,
+       figures   { done, early, restarts, chars, keys, secs }, a figure
+                 under MIN_SHOWN runs left out (null)
+       runs      [{ from, to, runs }], a bar a step, runs null under
+                 MIN_SHOWN
+       modes, langs, layouts  [{ id, share }]
+       wpm, acc  [{ band, share }], from the span's days before today,
+                 each from MIN_SHOWN runs or more
+       since }  */
+/** @param {string | null} [since] */
+export function summarizeSpan(rows, span, today, since = null) {
+  const { from, to } = span;
+  const inSpan = rows.filter((r) => r && typeof r.day === "string" && r.day >= from && r.day <= to);
+  const sum = (list) => {
+    const t = {};
+    for (const r of list) t[r.k] = (t[r.k] || 0) + (Number(r.n) || 0);
+    return t;
+  };
+  const all = sum(inSpan);
+  const runs = (all["run:done"] || 0) + (all["run:early"] || 0);
+  const ok = runs >= MIN_SHOWN;
+  const shown = (k) => ((all[k] || 0) >= MIN_SHOWN ? all[k] : null);
+  const figures = {
+    done: shown("run:done"), early: shown("run:early"), restarts: shown("run:restart"),
+    chars: ok ? all.chars || 0 : null, keys: ok ? all.keys || 0 : null, secs: ok ? all.secs || 0 : null,
+  };
+  const step = stepOf(from, to);
+  const bars = barsOf(from, to, step).map((b) => {
+    const n = inSpan.filter((r) => r.day >= b.from && r.day <= b.to && RUN_KEYS.includes(r.k)).reduce((s, r) => s + (Number(r.n) || 0), 0);
+    return { from: b.from, to: b.to, runs: n >= MIN_SHOWN ? n : null };
+  });
+  const yesterday = dayOf(dayMs(today) - 86400000);
+  const sharesTo = to < today ? to : yesterday >= from ? yesterday : null;
+  const before = sharesTo ? sum(inSpan.filter((r) => r.day <= sharesTo)) : {};
+  const shares = (prefix) => {
+    const items = Object.entries(before).filter(([k]) => k.startsWith(prefix)).map(([k, n]) => ({ id: k.slice(prefix.length), n }));
+    const total = items.reduce((s, x) => s + x.n, 0);
+    if (total < MIN_SHOWN) return [];
+    return items.filter((x) => x.n >= MIN_SHOWN).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, share: x.n / total }));
+  };
+  const bands = (prefix) => shares(prefix).map((x) => ({ band: x.id, share: x.share })).sort((a, b) => Number(a.band) - Number(b.band));
+  return {
+    from, to, period: span.period ?? null, step, sharesTo,
+    figures, runs: bars,
+    modes: shares("mode:"), langs: shares("lang:"), layouts: shares("layout:"),
+    wpm: bands("wpm:"), acc: bands("acc:"),
+    since: since || null,
+  };
+}
+
 /* ── Release 51: the typical typist ─────────────────────────────────
    (plans/social.md, section 6; plans/boards.md, "Release 51").
 

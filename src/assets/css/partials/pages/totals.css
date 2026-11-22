@@ -14,16 +14,20 @@
 .totals__ticker[hidden]{display:none}
 .totals__range{margin-bottom:var(--space-2)}
 .totals__range .seg__opt{padding:0 .3rem}
-/* All four periods are in each row; the root says which one shows. */
+/* Two dates for a span of the reader's own, on one line with Show; on
+   a narrow screen each takes half the line and Show goes under them.
+   Each field and the button is a 44 px target. */
+.totals__span{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-2) var(--space-3);margin:0 0 var(--space-4)}
+.totals__date{flex:1 1 9rem;min-width:0}
+.totals__date label{margin-bottom:.25rem}
+.totals__date input{width:100%;min-height:var(--tap-target, 44px);padding:.45rem .6rem;background:var(--bg-1);color:var(--fg-0);border:1px solid var(--rule);border-radius:var(--radius);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.totals__date input[aria-invalid="true"]{border-color:var(--bad)}
+.totals__show{flex:0 0 auto;min-height:var(--tap-target, 44px)}
+@media (max-width:420px){.totals__show{flex:1 1 100%}}
 .totals__figures{margin:0}
 .totals__figures dt{margin:0;font-weight:inherit}
 .totals__figures dd{margin:0 0 0 auto}
-.totals__figures [data-col]{display:none}
-.totals[data-range="today"] [data-col="today"],
-.totals[data-range="week"] [data-col="week"],
-.totals[data-range="year"] [data-col="year"],
-.totals[data-range="all"] [data-col="all"]{display:inline}
-.totals__days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(30,1fr);gap:2px;align-items:end;height:7rem;border-bottom:1px solid var(--rule)}
+.totals__days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n, 30),1fr);gap:2px;align-items:end;height:7rem;border-bottom:1px solid var(--rule)}
 .totals__day{height:100%;display:flex;align-items:flex-end}
 .totals__day-bar{display:block;width:100%;height:calc(var(--h) * 100%);min-height:1px;background:var(--accent);border-radius:2px 2px 0 0}
 .totals__hist{grid-template-columns:repeat(var(--n, 16),1fr);gap:4px}

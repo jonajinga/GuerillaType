@@ -20,13 +20,20 @@
         place of a hidden one, with no layout shift and no sideways
         scroll at 390 and 1280 px. The page is figures and their names:
         no paragraph of explanation, which is in the guide behind the
-        information button. The period's control shows one figure a
-        row.
+        information button.
+     G. By period (Site totals by period): node checks of the span each
+        of Day, Week, Month, Year and All time names, two dates, the
+        runs chart's bars, and no figure under ten in any span; in the
+        browser (accounts on), each period's button and the From and To
+        pair ask the service for that span and every chart follows it,
+        by keyboard, with 44 px targets and the state said to a screen
+        reader. The service is stood in for by summarizeSpan over the
+        gate's own rows, as the Worker answers.
 
    Usage: node scripts/check-site-totals.mjs
           BASE_URL=http://127.0.0.1:8765 [GT_ACCOUNTS=1] node scripts/check-site-totals.mjs */
 
-import { makeRecord, recordRows, summarize, mayCount, sendRecord, MIN_SHOWN } from "../src/assets/js/engine/site-totals.js";
+import { makeRecord, recordRows, summarize, summarizeSpan, askedSpan, periodSpan, stepOf, barsOf, PERIODS, mayCount, sendRecord, MIN_SHOWN } from "../src/assets/js/engine/site-totals.js";
 
 const B = process.env.BASE_URL || "";
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
@@ -74,6 +81,58 @@ console.log("\n## C. No small numbers, shares a day behind");
   const all = [];
   for (const b of Object.values(t)) if (b && typeof b === "object" && !Array.isArray(b)) for (const v of Object.values(b)) if (typeof v === "number" && v > 0 && v < MIN_SHOWN) all.push(v);
   chk(!all.length, "no count under ten anywhere in the answer", all.join(" "));
+}
+
+console.log("\n## G. By period (node)");
+/* The gate's rows: today 5 runs; 3 days ago 20; 20 days ago 30; 200
+   days ago 40; 500 days ago 50; each a timed test at 60 wpm, with 100
+   characters a run. Used again by the browser half. */
+const TODAY = "2026-11-22";
+const agoDay = (n) => new Date(Date.parse(`${TODAY}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
+const SPAN_ROWS = [];
+for (const [d, n] of [[0, 5], [3, 20], [20, 30], [200, 40], [500, 50]]) {
+  SPAN_ROWS.push({ day: agoDay(d), k: "run:done", n }, { day: agoDay(d), k: "chars", n: n * 100 }, { day: agoDay(d), k: "secs", n: n * 60 },
+    { day: agoDay(d), k: "keys", n: n * 110 }, { day: agoDay(d), k: "mode:time", n }, { day: agoDay(d), k: "lang:en-1k", n },
+    { day: agoDay(d), k: "layout:qwerty", n }, { day: agoDay(d), k: "wpm:60", n }, { day: agoDay(d), k: "acc:97", n });
+}
+const SINCE = agoDay(500);
+/* The stand-in service: the Worker's own rule (routes.ts, readSpan). */
+function answerFor(query) {
+  const span = askedSpan(new URLSearchParams(query), TODAY, SINCE);
+  return span ? summarizeSpan(SPAN_ROWS, span, TODAY, SINCE) : null;
+}
+{
+  chk(JSON.stringify(PERIODS) === '["day","week","month","year","all"]', "five periods: day, week, month, year and all time");
+  const spans = Object.fromEntries(PERIODS.map((p) => [p, periodSpan(p, TODAY, SINCE)]));
+  chk(spans.day.from === TODAY && spans.week.from === agoDay(6) && spans.month.from === agoDay(29) && spans.year.from === agoDay(364) && spans.all.from === SINCE && PERIODS.every((p) => spans[p].to === TODAY),
+    "each period is the days that end today; all time starts on the first day counted", JSON.stringify(spans));
+  const want = { day: null, week: 25, month: 55, year: 95, all: 145 };
+  for (const p of PERIODS) {
+    const t = answerFor(`period=${p}`);
+    chk(t.figures.done === want[p] && t.period === p, `${p}: runs finished ${want[p] ?? "too few"}`, JSON.stringify(t.figures));
+  }
+  const day = answerFor("period=day");
+  chk(day.sharesTo === null && !day.modes.length && !day.wpm.length, "day: the shares and the spread leave today out, so today alone has none");
+  const week = answerFor("period=week");
+  chk(week.sharesTo === agoDay(1) && week.modes.length === 1 && week.modes[0].id === "time", "week: the shares count the week's days before today", JSON.stringify(week.modes));
+  chk(stepOf(TODAY, TODAY) === "day" && stepOf(agoDay(30), TODAY) === "day" && stepOf(agoDay(31), TODAY) === "week" && stepOf(agoDay(365), TODAY) === "week" && stepOf(agoDay(366), TODAY) === "month",
+    "a bar a day to 31 days, a week to 366 days, a month beyond");
+  chk(week.runs.length === 7 && answerFor("period=year").runs.length === 53 && answerFor("period=all").runs.length === 17, "the runs chart: 7 days, 53 weeks, 17 months",
+    [week.runs.length, answerFor("period=year").runs.length, answerFor("period=all").runs.length].join(" "));
+  const bars = barsOf("2026-01-30", "2026-03-02", "month");
+  chk(JSON.stringify(bars) === '[{"from":"2026-01-30","to":"2026-01-31"},{"from":"2026-02-01","to":"2026-02-28"},{"from":"2026-03-01","to":"2026-03-02"}]', "a month's bar is a calendar month, cut to the span", JSON.stringify(bars));
+  const span = answerFor(`from=${agoDay(25)}&to=${agoDay(3)}`);
+  chk(span && span.period === null && span.from === agoDay(25) && span.to === agoDay(3) && span.figures.done === 50 && span.sharesTo === agoDay(3), "two dates: both ends count, and a span before today has its shares", JSON.stringify(span && span.figures));
+  const wide = answerFor("from=1990-01-01&to=2999-12-31");
+  chk(wide && wide.from === SINCE && wide.to === TODAY && wide.figures.done === 145, "a span is cut to the first day counted and to today");
+  chk(["period=decade", `from=${agoDay(1)}&to=${agoDay(3)}`, "from=2026-02-30&to=2026-03-01", `from=${agoDay(3)}`, ""].every((q) => answerFor(q) === null), "a period that is not one, dates the wrong way round, a day no calendar has, or one date alone: refused");
+  const few = answerFor(`from=${agoDay(3)}&to=${agoDay(3)}`);
+  chk(few.figures.done === 20 && answerFor(`from=${TODAY}&to=${TODAY}`).figures.done === null, "a day of 20 runs shows them; today's 5 are too few");
+  /* No count under ten in any answer, for every period and a span. */
+  const small = [];
+  const walk = (x, path) => { if (typeof x === "number" && Number.isInteger(x) && x > 0 && x < MIN_SHOWN) small.push(path); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) walk(v, `${path}.${k}`); };
+  for (const q of [...PERIODS.map((p) => `period=${p}`), `from=${agoDay(25)}&to=${agoDay(3)}`]) { const t = answerFor(q); walk(t.figures, q); walk(t.runs, q); }
+  chk(!small.length, "no count under ten in any period's figures or bars", small.join(" "));
 }
 
 console.log("\n## D. When nothing is sent");
@@ -166,49 +225,114 @@ if (B) {
       await ctx.close();
     }
 
-    console.log("\n## F. The totals page");
-    const FIXTURE = summarize([
-      { day: "2026-11-01", k: "run:done", n: 120 }, { day: "2026-11-01", k: "run:early", n: 12 }, { day: "2026-11-01", k: "chars", n: 41000 },
-      { day: "2026-11-01", k: "keys", n: 43000 }, { day: "2026-11-01", k: "secs", n: 8000 }, { day: "2026-11-01", k: "mode:time", n: 100 },
-      { day: "2026-11-01", k: "mode:quote", n: 32 }, { day: "2026-11-01", k: "lang:en-1k", n: 132 }, { day: "2026-11-01", k: "layout:qwerty", n: 132 },
-      { day: "2026-11-01", k: "wpm:40", n: 60 }, { day: "2026-11-01", k: "wpm:60", n: 72 }, { day: "2026-11-01", k: "acc:97", n: 132 },
-    ], "2026-11-13");
+    console.log("\n## F and G. The totals page, by period");
     for (const w of [390, 1280]) {
       const { ctx, p } = await page({ viewport: { width: w, height: 900 } }, () => {
         window.__ls = 0;
         try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
       });
-      await ctx.route(/\/totals$/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(FIXTURE) }));
+      const asked = [];
+      await ctx.route(/\/totals(\?[^/]*)?$/, (route) => {
+        const q = new URL(route.request().url()).search.slice(1);
+        asked.push(q);
+        const t = answerFor(q);
+        return route.fulfill({ status: t ? 200 : 400, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(t || { error: "bad_span" }) });
+      });
       await p.goto(`${B}/totals/`, { waitUntil: "load" });
       await p.waitForFunction(() => /^Counting since/.test(document.querySelector("[data-totals-status]").textContent), null, { timeout: 8000 }).catch(() => {});
       await p.waitForTimeout(600);
-      const got = await p.evaluate(() => ({
-        allDone: document.querySelector('[data-cell="all:done"]').textContent,
-        todayDone: document.querySelector('[data-cell="today:done"]').textContent,
-        time: document.querySelector('[data-cell="all:secs"]').textContent,
+      const read = () => p.evaluate(() => ({
+        done: document.querySelector('[data-cell="done"]').textContent,
+        time: document.querySelector('[data-cell="secs"]').textContent,
+        pressed: [...document.querySelectorAll("[data-period-pick]")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.periodPick).join(),
+        from: document.querySelector("[data-span-from]").value,
+        to: document.querySelector("[data-span-to]").value,
+        title: document.querySelector("[data-days-title]").textContent,
+        bars: document.querySelectorAll("[data-days] .totals__day").length,
+        barText: [...document.querySelectorAll("[data-days] [data-day-text]")].map((e) => e.textContent),
         modes: [...document.querySelectorAll('[data-shares="modes"] li')].map((r) => r.textContent.trim()),
         langs: [...document.querySelectorAll('[data-shares="langs"] li')].map((r) => r.textContent.trim()),
-        seen: [...document.querySelectorAll('[data-cell$=":done"]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.dataset.cell),
+        speed: [...document.querySelectorAll('[data-hist="wpm"] [data-band-text]')].map((e) => e.textContent),
+        status: document.querySelector("[data-totals-status]").textContent,
+        daysHeight: document.querySelector("[data-days]").getBoundingClientRect().height,
+      }));
+      const got = await read();
+      const extra = await p.evaluate(() => ({
         paragraphs: [...document.querySelectorAll("[data-totals] p")].filter((e) => !e.matches("[data-totals-status], [aria-hidden]") && e.textContent.trim()).length,
         info: (document.querySelector("[data-totals] .info-btn") || {}).href || "",
-        status: document.querySelector("[data-totals-status]").textContent,
-        speed: [...document.querySelectorAll('[data-hist="wpm"] [data-band-text]')].map((e) => e.textContent),
-        shift: window.__ls,
+        targets: [...document.querySelectorAll("[data-period-pick], [data-span-from], [data-span-to], .totals__show")].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim() || e.name, Math.round(r.width), Math.round(r.height)]; }),
+        labels: [...document.querySelectorAll("[data-span-from], [data-span-to]")].map((e) => (e.labels && e.labels[0] ? e.labels[0].textContent : "")).join(),
+        group: (document.querySelector(".totals__range") || {}).getAttribute?.("aria-label") || "",
         wide: document.documentElement.scrollWidth > innerWidth + 1,
       }));
-      chk(got.allDone === "120" && got.time === "2 h 13 min", `${w}px: all time shows the service's numbers`, `${got.allDone} | ${got.time}`);
-      chk(got.todayDone === "Too few", `${w}px: a hidden figure says so`, got.todayDone);
-      chk(got.seen.join() === "all:done", `${w}px: each row shows one period's figure, all time first`, got.seen.join());
-      await p.click('[data-range-pick="today"]');
-      const picked = await p.evaluate(() => [...document.querySelectorAll('[data-cell$=":done"]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.dataset.cell).join());
-      chk(picked === "today:done", `${w}px: the period's control changes which figure shows`, picked);
-      chk(got.paragraphs === 0 && /\/guide\/#site-totals$/.test(got.info), `${w}px: no paragraph of explanation; the information button leads to the guide`, `${got.paragraphs} ${got.info}`);
-      chk(got.modes.length === 2 && /^Timed tests/.test(got.modes[0]) && /76%$/.test(got.modes[0]), `${w}px: the kinds of practice by name and share`, got.modes.join(" | "));
+      chk(asked[0] === "period=all" && got.pressed === "all", `${w}px: the page opens on All time and asks the service for it`, `${asked[0]} ${got.pressed}`);
+      chk(got.done === "145" && got.time === "2 h 25 min", `${w}px: all time shows the service's numbers`, `${got.done} | ${got.time}`);
+      chk(got.from === SINCE && got.to === TODAY, `${w}px: From and To show the span`, `${got.from} ${got.to}`);
+      chk(got.status === "Counting since July 10, 2025.", `${w}px: the first day counted`, got.status);
+      chk(got.title === "Runs by month" && got.bars === 17, `${w}px: all time draws a bar a month`, `${got.title} ${got.bars}`);
+      chk(extra.paragraphs === 0 && /\/guide\/#site-totals$/.test(extra.info), `${w}px: no paragraph of explanation; the information button leads to the guide`, `${extra.paragraphs} ${extra.info}`);
+      chk(/^Timed tests/.test(got.modes[0] || "") && /100%$/.test(got.modes[0] || ""), `${w}px: the kinds of practice by name and share`, got.modes.join(" | "));
       chk(/^English 1k/.test(got.langs[0] || ""), `${w}px: word lists by their names`, got.langs.join(" | "));
-      chk(got.speed.length === 16 && got.speed[4] === "40 to 49 wpm: 45%." && got.speed[0] === "0 to 9 wpm: too few to show.", `${w}px: the speed chart has a bar a band, each said in words`, got.speed.slice(3, 7).join(" | "));
-      chk(got.status === "Counting since November 1, 2026.", `${w}px: the first day counted`, got.status);
-      chk(got.shift < 0.01, `${w}px: no layout shift as the numbers come`, got.shift.toFixed(4));
-      chk(!got.wide, `${w}px: no sideways scroll`);
+      chk(got.speed.length === 16 && got.speed[6] === "60 to 69 wpm: 100%." && got.speed[0] === "0 to 9 wpm: too few to show.", `${w}px: the speed chart has a bar a band, each said in words`, got.speed.slice(5, 8).join(" | "));
+      chk(extra.group === "Period" && extra.labels === "From,To", `${w}px: the period's buttons are a named group, and each date has its label`, `${extra.group} ${extra.labels}`);
+      const small = extra.targets.filter(([, tw, th]) => tw < 44 || th < 44);
+      chk(extra.targets.length === 8 && !small.length, `${w}px: five periods, two dates and Show, each a 44 px target`, JSON.stringify(small.length ? small : extra.targets.length));
+      chk(!extra.wide, `${w}px: no sideways scroll`);
+
+      /* Each period by keyboard: focus its button, press Enter. */
+      const want = {
+        day: { done: "Too few", title: "Runs by day", bars: 1, from: TODAY, status: "November 22, 2026.", modes: "Today's runs show here tomorrow." },
+        week: { done: "25", title: "Runs by day", bars: 7, from: agoDay(6), status: "November 16 to November 22, 2026.", modes: "Timed tests" },
+        month: { done: "55", title: "Runs by day", bars: 30, from: agoDay(29), status: "October 24 to November 22, 2026.", modes: "Timed tests" },
+        year: { done: "95", title: "Runs by week", bars: 53, from: agoDay(364), status: "November 23, 2025 to November 22, 2026.", modes: "Timed tests" },
+        all: { done: "145", title: "Runs by month", bars: 17, from: SINCE, status: "Counting since July 10, 2025.", modes: "Timed tests" },
+      };
+      for (const [period, x] of Object.entries(want)) {
+        await p.focus(`[data-period-pick="${period}"]`);
+        await p.keyboard.press(period === "month" ? "Space" : "Enter");
+        await p.waitForFunction((s) => document.querySelector("[data-totals-status]").textContent === s, x.status, { timeout: 5000 }).catch(() => {});
+        const g = await read();
+        chk(asked.includes(`period=${period}`) && g.pressed === period && g.done === x.done && g.title === x.title && g.bars === x.bars && g.from === x.from && g.to === TODAY && g.status === x.status && (g.modes[0] || "").startsWith(x.modes),
+          `${w}px: ${period}: asked for, pressed, and every chart follows (${x.done} runs, ${x.bars} bars)`, JSON.stringify({ ...g, speed: undefined, barText: g.barText.slice(-1) }));
+        chk(Math.abs(g.daysHeight - got.daysHeight) < 1, `${w}px: ${period}: the runs chart keeps its height`, `${g.daysHeight} ${got.daysHeight}`);
+      }
+      {
+        const g = await read();
+        chk(g.barText.length === 17 && g.barText.every((t) => / to .*: (too few to show|[0-9,]+ runs)\.$/.test(t)) && g.barText.some((t) => /: 50 runs\.$/.test(t)), `${w}px: each month's bar is said in words, a bar under ten as too few`, g.barText.slice(0, 2).join(" | "));
+      }
+      /* Two dates by keyboard: type them, press Enter in the form. */
+      await p.fill("[data-span-from]", agoDay(25));
+      await p.fill("[data-span-to]", agoDay(3));
+      await p.focus("[data-span-to]");
+      await p.keyboard.press("Enter");
+      await p.waitForFunction(() => /^October 28 to November 19, 2026\.$/.test(document.querySelector("[data-totals-status]").textContent), null, { timeout: 5000 }).catch(() => {});
+      {
+        const g = await read();
+        chk(asked.includes(`from=${agoDay(25)}&to=${agoDay(3)}`) && g.pressed === "" && g.done === "50" && g.bars === 23 && g.status === "October 28 to November 19, 2026." && /^Timed tests/.test(g.modes[0] || ""),
+          `${w}px: From and To ask for that span; no period is pressed, and every chart follows`, JSON.stringify({ ...g, speed: undefined, barText: undefined }));
+      }
+      /* Under ten in the chosen span: a day of 5 runs. */
+      await p.fill("[data-span-from]", TODAY);
+      await p.fill("[data-span-to]", TODAY);
+      await p.click(".totals__show");
+      await p.waitForFunction(() => document.querySelector("[data-totals-status]").textContent === "November 22, 2026.", null, { timeout: 5000 }).catch(() => {});
+      {
+        const g = await read();
+        const cells = await p.evaluate(() => [...document.querySelectorAll("[data-cell]")].map((e) => e.textContent));
+        chk(cells.every((c) => c === "Too few") && g.barText.join() === "November 22: too few to show.", `${w}px: a span of 5 runs shows no figure and an empty bar`, cells.join(" | "));
+      }
+      /* The wrong way round: said, with focus on From, and nothing asked. */
+      const before = asked.length;
+      await p.fill("[data-span-from]", agoDay(2));
+      await p.fill("[data-span-to]", agoDay(4));
+      await p.click(".totals__show");
+      await p.waitForTimeout(300);
+      {
+        const e = await p.evaluate(() => ({ status: document.querySelector("[data-totals-status]").textContent, focus: document.activeElement && document.activeElement.name, invalid: document.querySelector("[data-span-from]").getAttribute("aria-invalid") }));
+        chk(asked.length === before && e.status === "The From date must come before the To date, or be the same day." && e.focus === "from" && e.invalid === "true", `${w}px: dates the wrong way round say what to do, and ask nothing`, JSON.stringify(e));
+      }
+      const shift = await p.evaluate(() => window.__ls);
+      chk(shift < 0.01, `${w}px: no layout shift as the numbers come`, shift.toFixed(4));
       await ctx.close();
     }
   }

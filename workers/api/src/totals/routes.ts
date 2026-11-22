@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { clientKey } from "../auth/routes.js";
 import type { Env } from "../env.js";
-import { recordRows, summarize, textSpeed, typicalOf, isTextKey, pbCount } from "../../../../src/assets/js/engine/site-totals.js";
+import { recordRows, summarize, summarizeSpan, askedSpan, textSpeed, typicalOf, isTextKey, pbCount } from "../../../../src/assets/js/engine/site-totals.js";
 import { missedWordOf, everyoneOf, drillDays, shiftDay, isLang } from "../../../../src/assets/js/engine/missed-words.js";
 import { siteLists, blocked } from "./lists.js";
 import { SITE_BOOK, seasonKey, countsOf, bookCount, progressOf } from "../../../../src/assets/js/engine/site-book.js";
@@ -20,7 +20,10 @@ import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from 
                      adds its speed band to that text's counts (release
                      51, text_speeds).
    GET /totals       the public page's numbers, a figure from fewer than
-                     ten runs left out, cached for five minutes.
+                     ten runs left out, cached for five minutes. With
+                     ?period= (day, week, month, year or all) or ?from=
+                     and ?to=, every chart for that span of days (read,
+                     below).
    GET /totals/text/:key
                      the typical typist of one site text (release 51):
                      { text, runs, wpm }, the middle speed of its runs,
@@ -252,8 +255,17 @@ export async function sweepTicker(env: Env): Promise<void> {
   }
 }
 
+type Row = { day: string; k: string; n: number };
+/* GET /totals?period=day|week|month|year|all, or ?from=YYYY-MM-DD&to=
+   YYYY-MM-DD (Site totals by period): every chart of the page for that
+   span of UTC days, by engine/site-totals.js (summarizeSpan), with the
+   same rules as the rest: no figure from fewer than ten runs, the shares
+   a day behind. Reads only the span's rows. With no question at all,
+   the answer of before, for a page from before periods. */
 export async function read(request: Request, env: Env): Promise<Response> {
-  let rows: Array<{ day: string; k: string; n: number }> = [];
+  const q = new URL(request.url).searchParams;
+  if (q.has("period") || q.has("from") || q.has("to")) return readSpan(request, env, q);
+  let rows: Row[] = [];
   try {
     const r = await env.DB.prepare(`SELECT day, k, n FROM site_totals`).all<{ day: string; k: string; n: number }>();
     rows = r.results || [];
@@ -262,6 +274,25 @@ export async function read(request: Request, env: Env): Promise<Response> {
     if (!noTable(e)) throw e;
   }
   return json(summarize(rows, utcDay(Date.now())), request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+}
+
+async function readSpan(request: Request, env: Env, q: URLSearchParams): Promise<Response> {
+  const today = utcDay(Date.now());
+  let since: string | null = null;
+  try {
+    const r = await env.DB.prepare(`SELECT MIN(day) AS day FROM site_totals`).first<{ day: string | null }>();
+    since = r?.day ?? null;
+  } catch (e) {
+    if (!noTable(e)) throw e;
+  }
+  const span = askedSpan(q, today, since) as { period: string | null; from: string; to: string } | null;
+  if (!span) throw new HttpError(400, "bad_span", "Ask for a period, or for two dates written YYYY-MM-DD, the first no later than the second.");
+  let rows: Row[] = [];
+  if (since) {
+    const r = await env.DB.prepare(`SELECT day, k, n FROM site_totals WHERE day >= ? AND day <= ?`).bind(span.from, span.to).all<Row>();
+    rows = r.results || [];
+  }
+  return json(summarizeSpan(rows, span, today, since), request, env, { headers: { "Cache-Control": "public, max-age=300" } });
 }
 
 /* The typical typist of a site text (release 51). Public and the same

@@ -3,7 +3,13 @@
    Every place is in the markup already, so filling it moves nothing. A
    figure the service leaves out (fewer than ten runs) reads "Too few";
    the guide says why. Under the title, the quiet ticker's one line
-   (release 72), set once with the numbers. */
+   (release 72), set once with the numbers.
+
+   By period (22 November 2026): Day, Week, Month, Year and All time, or
+   two dates, choose the span, and every chart is drawn from the
+   service's answer for it (GET /totals?period= or ?from=&to=;
+   engine/site-totals.js, summarizeSpan). Each answer is asked once a
+   page visit. */
 
 const root = document.querySelector("[data-totals]");
 const MODES = {
@@ -25,29 +31,60 @@ function names() {
   try { return JSON.parse(document.getElementById("totals-names").textContent); } catch { return { lists: {}, layouts: {} }; }
 }
 
+const longDay = (d, opts = {}) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", ...opts, timeZone: "UTC" });
+const fullDay = (d) => longDay(d, { year: "numeric" });
+/* A bar's dates in words: "November 7", or "November 1 to November 7". */
+const barWhen = (b) => (b.from === b.to ? longDay(b.from) : `${longDay(b.from)} to ${longDay(b.to)}`);
+/* The span in words, for the status line: all time from its first day
+   is "Counting since", any other span its dates, one line on a phone. */
+export function spanText(t) {
+  if (!t.since) return "Nothing has been counted yet.";
+  if (!t.from || (t.period === "all" && t.from === t.since)) return `Counting since ${fullDay(t.since)}.`;
+  if (t.from === t.to) return `${fullDay(t.from)}.`;
+  const a = t.from.slice(0, 4) === t.to.slice(0, 4) ? longDay(t.from) : fullDay(t.from);
+  return `${a} to ${fullDay(t.to)}.`;
+}
+const STEP_TITLE = { day: "Runs by day", week: "Runs by week", month: "Runs by month" };
+
+/* The runs chart: a bar a step of the span, each to the busiest, with
+   its words. The list keeps its height, so only the bars' width
+   changes. */
+function paintRuns(t) {
+  const bars = Array.isArray(t.runs) ? t.runs : [];
+  const list = root.querySelector("[data-days]");
+  const title = root.querySelector("[data-days-title]");
+  if (title) title.textContent = STEP_TITLE[t.step] || STEP_TITLE.day;
+  if (!list) return;
+  const max = bars.reduce((m, b) => Math.max(m, b.runs || 0), 0);
+  list.style.setProperty("--n", String(Math.max(1, bars.length)));
+  list.replaceChildren(...bars.map((b) => {
+    const li = document.createElement("li");
+    li.className = "totals__day";
+    const bar = document.createElement("span");
+    bar.className = "totals__day-bar";
+    bar.style.setProperty("--h", max && b.runs ? String(b.runs / max) : "0");
+    const text = document.createElement("span");
+    text.className = "visually-hidden";
+    text.dataset.dayText = "";
+    const words = b.runs == null ? `${barWhen(b)}: too few to show` : `${barWhen(b)}: ${fmt(b.runs)} ${b.runs === 1 ? "run" : "runs"}`;
+    text.textContent = `${words}.`;
+    li.title = words;
+    li.append(bar, text);
+    return li;
+  }));
+}
+
 function paint(t) {
   const N = names();
-  for (const col of ["today", "week", "year", "all"]) {
-    const b = t[col] || {};
-    for (const row of ["done", "early", "restarts", "chars", "keys", "secs"]) {
-      const cell = root.querySelector(`[data-cell="${col}:${row}"]`);
-      if (!cell) continue;
-      const v = b[row];
-      cell.textContent = v == null ? "Too few" : row === "secs" ? timeText(v) : fmt(v);
-      cell.classList.toggle("is-few", v == null);
-    }
+  const f = t.figures || {};
+  for (const row of ["done", "early", "restarts", "chars", "keys", "secs"]) {
+    const cell = root.querySelector(`[data-cell="${row}"]`);
+    if (!cell) continue;
+    const v = f[row];
+    cell.textContent = v == null ? "Too few" : row === "secs" ? timeText(v) : fmt(v);
+    cell.classList.toggle("is-few", v == null);
   }
-  /* Runs a day: bars to the busiest day, each with its words. */
-  const days = Array.isArray(t.perDay) ? t.perDay : [];
-  const max = days.reduce((m, d) => Math.max(m, d.runs || 0), 0);
-  root.querySelectorAll("[data-days] .totals__day").forEach((li, i) => {
-    const d = days[i];
-    if (!d) return;
-    const when = new Date(`${d.day}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
-    li.querySelector(".totals__day-bar").style.setProperty("--h", max && d.runs ? String(d.runs / max) : "0");
-    li.querySelector("[data-day-text]").textContent = d.runs == null ? `${when}: too few to show.` : `${when}: ${fmt(d.runs)} runs.`;
-    li.title = d.runs == null ? `${when}: too few to show` : `${when}: ${fmt(d.runs)} runs`;
-  });
+  paintRuns(t);
   const label = {
     modes: (id) => MODES[id] || "Other",
     langs: (id) => N.lists[id] || "Other",
@@ -55,6 +92,9 @@ function paint(t) {
     wpm: (b) => (b === "150" ? "150 wpm and faster" : `${b} to ${Number(b) + 9} wpm`),
     acc: (b) => (b === "0" ? "Under 80%" : b === "99" ? "99% and over" : `${b}% to under ${({ 80: 85, 85: 90, 90: 92, 92: 94, 94: 95, 95: 96, 96: 97, 97: 98, 98: 99 })[b]}%`),
   };
+  /* A span of today alone has no day before today: its shares come
+     tomorrow, and the lists say so. */
+  const empty = t.sharesTo ? `${TOO_FEW} yet.` : "Today's runs show here tomorrow.";
   /* Speed and accuracy: a bar a band, a hidden line for each. */
   const BANDS = { wpm: Array.from({ length: 16 }, (_, i) => String(i * 10)), acc: ["0", "80", "85", "90", "92", "94", "95", "96", "97", "98", "99"] };
   for (const key of ["wpm", "acc"]) {
@@ -85,20 +125,109 @@ function paint(t) {
     }
     body.innerHTML = merged.length
       ? merged.map((x) => `<li class="totals__share"><span class="totals__share-name">${x.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</span><span class="totals__bar" style="--w:${x.share.toFixed(4)}"></span><span class="totals__pct">${pct(x.share)}</span></li>`).join("")
-      : `<li class="totals__share totals__empty">${TOO_FEW} yet.</li>`;
+      : `<li class="totals__share totals__empty">${empty}</li>`;
   }
 }
 
-/* The period: the segmented control says which of the four figures
-   each row shows. */
-function wireRange() {
-  const picks = root.querySelectorAll("[data-range-pick]");
-  for (const b of picks) {
+/* The period's answer, asked once a page visit for each span. A service
+   from before periods answers every question with its old shape, which
+   has no span: All time is drawn from it (its runs chart was always the
+   30 days before today), and any other period says it could not load. */
+const asked = new Map();
+function fromOld(t, period) {
+  if (period !== "all" || !t || !t.all) return null;
+  const runs = (Array.isArray(t.perDay) ? t.perDay : []).map((d) => ({ from: d.day, to: d.day, runs: d.runs }));
+  return { ...t, from: null, to: null, step: "day", sharesTo: true, figures: t.all, runs };
+}
+function ask(q) {
+  const key = new URLSearchParams(q).toString();
+  if (!asked.has(key)) {
+    asked.set(key, fetch(`${root.dataset.api}/totals?${key}`, { credentials: "omit" }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }).then((t) => {
+      if (t && t.figures) return t;
+      const old = t && fromOld(t, q.period);
+      if (!old) throw new Error("old");
+      return old;
+    }));
+    asked.get(key).catch(() => asked.delete(key));
+  }
+  return asked.get(key);
+}
+
+function setStatus(text) {
+  const status = root.querySelector("[data-totals-status]");
+  if (status && status.textContent !== text) status.textContent = text;
+}
+/* The two dates, filled with the span of the answer shown, and kept
+   between the first day counted and the service's today. */
+function fillDates(t) {
+  const from = root.querySelector("[data-span-from]"), to = root.querySelector("[data-span-to]");
+  if (!from || !to || !t.from || !t.to) return;
+  from.value = t.from;
+  to.value = t.to;
+  for (const el of [from, to]) {
+    if (t.period) el.max = t.to;
+    if (t.since) el.min = t.since;
+    el.removeAttribute("aria-invalid");
+  }
+}
+let shown = 0;
+async function show(q, first = false) {
+  const turn = ++shown;
+  let line = null;
+  if (first) line = tickerSoon();
+  root.setAttribute("aria-busy", "true");
+  try {
+    const t = await ask(q);
+    if (turn !== shown) return;
+    if (line) showTicker(await Promise.race([line, new Promise((done) => setTimeout(() => done(null), TICKER_WAIT_MS))]));
+    paint(t);
+    fillDates(t);
+    setStatus(spanText(t));
+  } catch {
+    if (turn === shown) setStatus("The totals could not be loaded. Try again in a few minutes.");
+  } finally {
+    if (turn === shown) root.removeAttribute("aria-busy");
+  }
+}
+
+/* The period: one button pressed at a time, or none while two dates
+   of the reader's own are shown. */
+function press(period) {
+  for (const x of root.querySelectorAll("[data-period-pick]")) x.setAttribute("aria-pressed", String(x.dataset.periodPick === period));
+  root.dataset.period = period || "span";
+}
+function wirePeriod() {
+  for (const b of root.querySelectorAll("[data-period-pick]")) {
     b.addEventListener("click", () => {
-      root.dataset.range = b.dataset.rangePick;
-      for (const x of picks) x.setAttribute("aria-pressed", String(x === b));
+      press(b.dataset.periodPick);
+      show({ period: b.dataset.periodPick });
     });
   }
+  const form = root.querySelector("[data-span-form]");
+  if (!form) return;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const from = form.querySelector("[data-span-from]"), to = form.querySelector("[data-span-to]");
+    const ok = (el) => /^\d{4}-\d{2}-\d{2}$/.test(el.value);
+    from.setAttribute("aria-invalid", String(!ok(from)));
+    to.setAttribute("aria-invalid", String(!ok(to)));
+    if (!ok(from) || !ok(to)) {
+      setStatus("Choose a date in both From and To.");
+      (ok(from) ? to : from).focus();
+      return;
+    }
+    if (from.value > to.value) {
+      from.setAttribute("aria-invalid", "true");
+      setStatus("The From date must come before the To date, or be the same day.");
+      from.focus();
+      return;
+    }
+    press(null);
+    show({ from: from.value, to: to.value });
+  });
 }
 
 /* A quiet ticker (release 72; engine/ticker.js): the line for the first
@@ -126,24 +255,6 @@ function showTicker(parts) {
     return i;
   }));
   el.hidden = false;
-}
-
-async function load() {
-  const status = root.querySelector("[data-totals-status]");
-  /* Asked beside the totals and shown with them, so the page changes
-     once, when the numbers come. A line later than that is left out
-     rather than move the page under the reader. */
-  const line = tickerSoon();
-  try {
-    const r = await fetch(`${root.dataset.api}/totals`, { credentials: "omit" });
-    if (!r.ok) throw new Error(String(r.status));
-    const t = await r.json();
-    showTicker(await Promise.race([line, new Promise((done) => setTimeout(() => done(null), TICKER_WAIT_MS))]));
-    paint(t);
-    status.textContent = t.since ? `Counting since ${new Date(`${t.since}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.` : "Nothing has been counted yet.";
-  } catch {
-    status.textContent = "The totals could not be loaded. Try again in a few minutes.";
-  }
 }
 
 /* From synced profiles (release 61; GET /totals/profiles, worked out once
@@ -196,4 +307,4 @@ async function loadProfiles() {
   }
 }
 
-if (root) { wireRange(); load(); loadProfiles(); }
+if (root) { wirePeriod(); show({ period: "all" }, true); loadProfiles(); }

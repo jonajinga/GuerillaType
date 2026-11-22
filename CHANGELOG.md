@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Site totals by period (2026-11-22; release number set at the merge)
+
+TODO.md, "Site totals by period". Accounts on only, since /totals/ is built only with accounts.
+- `/totals/` has a Period group (Day, Week, Month, Year, All time) and a From and To pair with Show. Day is today, Week, Month and Year the 7, 30 and 365 UTC days that end today, All time every day since the first counted. A period fills From and To with its days; Show asks for the two dates and leaves no period pressed. Dates the wrong way round say so in the status line and put focus on From.
+- Every chart follows the choice: the six figures (one figure a row now, in place of four hidden columns), the runs chart (a bar a day up to 31 days, a week up to 366, a calendar month beyond; its title says which, and the list keeps its height), the three shares and the two spreads. The shares and spreads still count only the span's days before today; for today alone they say "Today's runs show here tomorrow."
+- The Worker: `GET /totals?period=` or `?from=&to=` (`workers/api/src/totals/routes.ts`, `readSpan`) reads only the span's rows of `site_totals`, which already kept one row a UTC day and counter, so no migration. The answer comes from `summarizeSpan` in `engine/site-totals.js`, with the same rule as before: no figure or bar from fewer than 10 runs. `GET /totals` with no question answers as before, and the page draws All time from that older answer, so the page works before the Worker is deployed.
+- The three lists from synced profiles stay the latest day's: the privacy page promises those figures are replaced each day, and the facts carry no date. The guide says so.
+- Gates: `site-totals` gains G (node: each period's span, two dates, the bars, refusals, no count under 10; browser: each period by keyboard, the date pair, a span of 5 runs, 44 px targets); `ticker` asks with the period's query. Worker test in `workers/api/test/totals.test.ts`.
+
 ## Fixes with releases 125 to 128 (2026-11-22)
 
 - A "/" typed in the first keys of a test, while the page was still loading, opened search: base.njk's catcher and shortcuts.js counted a run only by `data-running`, and keys kept by the early script did not count once it let go. `window.__ttEarlyTyped` now stays set until practice-boot.js has typed the kept keys, and shortcuts.js reads it too (`check-search` J).

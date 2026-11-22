@@ -138,6 +138,77 @@ describe("site totals", () => {
     expect((await words("xx")).status).toBe(404);
     expect((await words("EN")).status).toBe(404);
   });
+  it("answers every chart for a period or two dates, with no figure under ten (by period)", async () => {
+    const span = async (qs: string) => {
+      const req = new Request(`https://api.guerillatype.com/totals?${qs}`, { headers: { Origin: ORIGIN } });
+      return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
+    };
+    const today = new Date().toISOString().slice(0, 10);
+    const ago = (n: number) => new Date(Date.parse(today + "T00:00:00Z") - n * 86400000).toISOString().slice(0, 10);
+    const put = (d: string, k: string, n: number) => env.DB.prepare("INSERT INTO site_totals (day, k, n) VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = n + excluded.n").bind(d, k, n).run();
+    await env.DB.prepare("DELETE FROM site_totals").run();
+    /* Today 5 runs; 3 days ago 20; 20 days ago 30; 200 days ago 40;
+       500 days ago 50. Each a timed test at 60 wpm. */
+    for (const [d, n] of [[0, 5], [3, 20], [20, 30], [200, 40], [500, 50]] as Array<[number, number]>) {
+      await put(ago(d), "run:done", n);
+      await put(ago(d), "chars", n * 100);
+      await put(ago(d), "mode:time", n);
+      await put(ago(d), "wpm:60", n);
+    }
+    const want = { day: 5, week: 25, month: 55, year: 95, all: 145 } as Record<string, number>;
+    for (const [period, runs] of Object.entries(want)) {
+      const res = await span(`period=${period}`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
+      const t = await res.json<any>();
+      expect(t.period).toBe(period);
+      expect(t.to).toBe(today);
+      /* Today's 5 runs alone are too few to show. */
+      expect(t.figures.done).toBe(runs < 10 ? null : runs);
+      expect(t.figures.chars).toBe(runs < 10 ? null : runs * 100);
+      /* The shares leave today out. */
+      const n = runs - 5;
+      expect(t.modes).toEqual(n >= 10 ? [{ id: "time", share: 1 }] : []);
+      expect(t.since).toBe(ago(500));
+      /* No count under ten anywhere in the answer. */
+      const small: number[] = [];
+      const walk = (x: unknown) => { if (typeof x === "number" && x > 0 && x < 10 && Number.isInteger(x)) small.push(x); else if (x && typeof x === "object") Object.values(x).forEach(walk); };
+      walk(t.figures); walk(t.runs);
+      expect(small).toEqual([]);
+    }
+    const day = await (await span("period=day")).json<any>();
+    expect(day.from).toBe(today);
+    expect(day.sharesTo).toBe(null);
+    expect(day.runs).toEqual([{ from: today, to: today, runs: null }]);
+    const week = await (await span("period=week")).json<any>();
+    expect(week.from).toBe(ago(6));
+    expect(week.step).toBe("day");
+    expect(week.runs.length).toBe(7);
+    expect(week.runs.find((b: any) => b.from === ago(3)).runs).toBe(20);
+    expect((await (await span("period=year")).json<any>()).step).toBe("week");
+    expect((await (await span("period=all")).json<any>()).step).toBe("month");
+    /* Two dates: the span holds both ends; a date after today becomes
+       today, and one before the first day counted becomes that day. */
+    let t = await (await span(`from=${ago(25)}&to=${ago(3)}`)).json<any>();
+    expect([t.from, t.to, t.period, t.figures.done, t.sharesTo]).toEqual([ago(25), ago(3), null, 50, ago(3)]);
+    t = await (await span(`from=${ago(3)}&to=${ago(3)}`)).json<any>();
+    expect(t.figures.done).toBe(20);
+    t = await (await span(`from=1990-01-01&to=2999-12-31`)).json<any>();
+    expect([t.from, t.to, t.figures.done]).toEqual([ago(500), today, 145]);
+    /* A span of 9 runs shows nothing of them. */
+    await put(ago(10), "run:done", 9);
+    t = await (await span(`from=${ago(10)}&to=${ago(10)}`)).json<any>();
+    expect(t.figures.done).toBe(null);
+    expect(t.runs[0].runs).toBe(null);
+    /* What is not a span is refused. */
+    for (const qs of ["period=decade", `from=${ago(1)}&to=${ago(3)}`, "from=2026-02-30&to=2026-03-01", `from=${ago(3)}`, "from=yesterday&to=today"]) {
+      expect((await span(qs)).status).toBe(400);
+    }
+    /* With no question, the answer of before, for a page from before. */
+    const old = await (await get()).json<any>();
+    expect(old.all.done).toBe(154);
+    expect(old.perDay.length).toBe(30);
+  });
   it("refuses a record the site never sends, and another site's", async () => {
     expect((await post({ ...REC, extra: 1 })).status).toBe(400);
     expect((await post({ ...REC, c: 99999 })).status).toBe(400);

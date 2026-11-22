@@ -170,9 +170,11 @@ When the hour closes, the page shows its board: the top ten by speed and how man
 
 ### Site totals
 
-The [site totals](/totals/) page, under Library, shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
+The [site totals](/totals/) page, under Library, shows what everyone has typed here together: runs, characters, keystrokes and time, for a day, a week, a month, a year, all time, or two dates you choose. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, apart from one word of the site's own lists (below).
 
-A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.
+Day, Week, Month and Year show today and the 7, 30 or 365 days that end today, and All time every day counted; or choose two dates in From and To and press Show. Every chart on the page follows the choice.
+
+A figure from fewer than ten runs reads Too few and is not shown, whatever the dates. The runs chart has a bar a day for up to 31 days, a bar a week for up to a year, and a bar a month beyond, and a bar of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count the chosen days before today, so a run just typed never shows on its own; for today alone they show tomorrow. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.
 
 A run of one of the site's own quotes, poems, parables or idioms, typed from its start to its end without modifiers, also counts toward that text's typical typist: the middle speed of all its runs, which the pace cursor can race (Settings, under While you type). It is given only once 10 runs or more have typed the text.
 
@@ -182,7 +184,7 @@ A timed or word test on one of the site's lists of common words, finished withou
 
 Under the title, one line may say what someone did a few minutes ago: finished a book of the library, set a personal best, or passed a lesson stage. It names no one, no place and none of your texts. It shows something only once it is five minutes old, and only on a day of 10 finished runs or more, so one visitor alone is never the one it means. The line is set when the page opens and does not change while you read.
 
-The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row counts 10 people or more, and a list with no such row is not shown. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.
+The page ends with three lists worked out once a day from the synced profiles of people with an account: the achievements held by the most people, the books most often read to their end, and the letter pairs most often among a person's five hardest. Each row counts 10 people or more, and a list with no such row is not shown. These lists are the latest day's, whatever the dates chosen above. [People like you](/stats/#people-like-you), in Stats, comes from the same profiles. The [privacy page](/privacy/#site-totals) says what your browser sends for them.
 
 ### The site's book
 

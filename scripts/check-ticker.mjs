@@ -206,7 +206,7 @@ if (B) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: o.reduce ? "reduce" : "no-preference" });
     if (o.init) await ctx.addInitScript(o.init);
     const asked = [], sent = [];
-    await ctx.route(/\/totals$/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify(FIXTURE) }));
+    await ctx.route(/\/totals(\?[^/]*)?$/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify(FIXTURE) }));
     await ctx.route(/\/totals\/profiles$/, (route) => route.fulfill({ status: 404, contentType: "application/json", headers: CORS, body: '{"error":"not_found"}' }));
     await ctx.route(/\/totals\/ticker$/, async (route) => {
       asked.push({ cookie: (await route.request().allHeaders()).cookie || "" });
@@ -225,7 +225,7 @@ if (B) {
     const el = document.querySelector("[data-ticker]");
     if (!el) return null;
     const cs = getComputedStyle(el);
-    return { hidden: el.hidden, shown: el.getClientRects().length > 0, text: el.textContent, italic: [...el.querySelectorAll("i")].map((i) => i.textContent), anim: cs.animationName, trans: cs.transitionDuration, numbers: (document.querySelector('[data-cell="all:done"]') || {}).textContent };
+    return { hidden: el.hidden, shown: el.getClientRects().length > 0, text: el.textContent, italic: [...el.querySelectorAll("i")].map((i) => i.textContent), anim: cs.animationName, trans: cs.transitionDuration, numbers: (document.querySelector('[data-cell="done"]') || {}).textContent };
   });
 
   const probe = await browser.newPage();

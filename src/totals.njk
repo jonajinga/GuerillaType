@@ -24,14 +24,17 @@ pageSlug: totals
   did a few minutes ago, from GET /totals/ticker, asked with the
   totals so the line comes with the numbers.
 
-  The six figures are one grouped list; the segmented control chooses
-  the period, and the list shows that period's figure in each row. All
-  four periods are in the markup, and the root's data-range says which
-  one is shown.
+  The control under it chooses the period: Day, Week, Month, Year or
+  All time, each the days that end today by the service's own date, or
+  two dates in the From and To fields. Every chart follows it: the
+  figures, the runs chart, the shares and the spread. The page asks the
+  service for that span (GET /totals?period= or ?from=&to=) and draws
+  the answer into the places the markup already holds; only the runs
+  chart's count of bars changes, inside the height it keeps.
 #}
 {%- set ROWS = [["done", "Runs finished"], ["early", "Runs ended early"], ["restarts", "Restarts"], ["chars", "Characters typed"], ["keys", "Keystrokes"], ["secs", "Time typed"]] -%}
-{%- set COLS = [["today", "Today"], ["week", "7 days"], ["year", "This year"], ["all", "All time"]] -%}
-<div class="totals" data-totals data-api="{{ site.accounts.api }}" data-range="all">
+{%- set PERIODS = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "Year"], ["all", "All time"]] -%}
+<div class="totals" data-totals data-api="{{ site.accounts.api }}" data-period="all">
   <header class="page-title">
     <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
     <h1 class="page-title__heading">Site totals</h1>
@@ -46,24 +49,31 @@ pageSlug: totals
   <p class="totals__ticker" data-ticker hidden></p>
 
   <div class="seg seg--full totals__range" role="group" aria-label="Period">
-    {%- for c in COLS %}
-    <button type="button" class="seg__opt" data-range-pick="{{ c[0] }}" aria-pressed="{{ 'true' if c[0] == 'all' else 'false' }}">{{ c[1] }}</button>
+    {%- for c in PERIODS %}
+    <button type="button" class="seg__opt" data-period-pick="{{ c[0] }}" aria-pressed="{{ 'true' if c[0] == 'all' else 'false' }}">{{ c[1] }}</button>
     {%- endfor %}
   </div>
+  {#- Two dates for a span of the reader's own: Show asks for it, and a
+      period's button fills both with its days. #}
+  <form class="totals__span" data-span-form novalidate>
+    <div class="totals__date"><label for="totals-from">From</label><input type="date" id="totals-from" name="from" data-span-from required></div>
+    <div class="totals__date"><label for="totals-to">To</label><input type="date" id="totals-to" name="to" data-span-to required></div>
+    <button type="submit" class="btn totals__show">Show</button>
+  </form>
 
   <div class="glist totals__list">
     <section class="glist__group" aria-labelledby="totals-sum">
       <h2 class="visually-hidden" id="totals-sum">Runs and time</h2>
       <dl class="glist__rows totals__figures">
         {%- for r in ROWS %}
-        <div class="glist__row"><dt class="glist__label">{{ r[1] }}</dt><dd class="glist__value">{% for c in COLS %}<span data-col="{{ c[0] }}" data-cell="{{ c[0] }}:{{ r[0] }}">&nbsp;</span>{% endfor %}</dd></div>
+        <div class="glist__row"><dt class="glist__label">{{ r[1] }}</dt><dd class="glist__value" data-cell="{{ r[0] }}">&nbsp;</dd></div>
         {%- endfor %}
       </dl>
     </section>
 
     <section class="glist__group" aria-labelledby="totals-days">
-      <h2 class="glist__title" id="totals-days">Runs a day, the last 30 days</h2>
-      <ol class="totals__days" data-days aria-label="Runs on each of the 30 days before today">
+      <h2 class="glist__title" id="totals-days" data-days-title>Runs by day</h2>
+      <ol class="totals__days" data-days aria-labelledby="totals-days">
         {%- for i in range(0, 30) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-day-text></span></li>{% endfor %}
       </ol>
     </section>
@@ -84,7 +94,7 @@ pageSlug: totals
     {%- for h in HISTS %}
     <section class="glist__group" aria-labelledby="totals-{{ h[0] }}">
       <h2 class="glist__title" id="totals-{{ h[0] }}">{{ h[1] }}</h2>
-      <ol class="totals__days totals__hist" data-hist="{{ h[0] }}" aria-label="{{ h[1] }} of the runs before today, by band">
+      <ol class="totals__days totals__hist" data-hist="{{ h[0] }}" aria-label="{{ h[1] }} of the runs before today in the period, by band">
         {%- for i in range(0, h[2]) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-band-text></span></li>{% endfor %}
       </ol>
       <p class="totals__axis" aria-hidden="true"><span>{{ h[3] }}</span><span>{{ h[4] }}</span></p>
