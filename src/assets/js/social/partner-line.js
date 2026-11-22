@@ -14,6 +14,7 @@
 import { todayIso } from "../util/format.js";
 import { getActive } from "../profiles.js";
 import { discNode } from "./person.js";
+import { insigniaInLine } from "./rank-tag.js";
 
 const KEY = "gt:partner";
 let api = null;
@@ -57,6 +58,7 @@ function paint(el, box, uid) {
     const typed = partner.day === todayIso();
     /* Their picture beside the line: a friend's, always (release 41b). */
     el.append(discNode(partner.handle, "disc--small", partner.pic), `Study partner: ${partner.handle}. ${typed ? "Typed today." : "Not typed yet today."}`);
+    insigniaInLine(el, partner.handle, partner.rankNo);
   } else if (asks.length) {
     const who = asks[0];
     el.append(`${who} asks to be your study partner. `);

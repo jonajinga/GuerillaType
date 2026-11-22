@@ -19,6 +19,7 @@
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
+import { insigniaInLine } from "../social/rank-tag.js";
 import { setInGroup } from "../social/in-group.js";
 import { endedText, startedText, untilText } from "../social/group-race.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -71,7 +72,9 @@ export function mountGroupRace() {
         const li = document.createElement("li");
         li.className = "glist__row person";
         li.dataset.handle = m.handle;
-        li.append(discNode(m.handle, "", m.pic), label(m.me ? `${m.handle} (you)` : m.handle), value(memberValue(m, race)));
+        const l = label(m.me ? `${m.handle} (you)` : m.handle);
+        insigniaInLine(l, m.handle, m.rankNo);
+        li.append(discNode(m.handle, "", m.pic, m.rankNo), l, value(memberValue(m, race)));
         ul.append(li);
       }
       if (race.open) {

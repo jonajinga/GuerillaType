@@ -61,6 +61,7 @@ import { getActive } from "../profiles.js";
 import { weekSecs } from "../stats/week-time.js";
 import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
+import { insigniaInLine } from "../social/rank-tag.js";
 import { friendButton, friendStates } from "../social/add-friend.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
 import { setInGroup } from "../social/in-group.js";
@@ -105,10 +106,12 @@ export function gameText(state) {
 function row(label, value, who) {
   const li = document.createElement("li");
   li.className = who ? "glist__row person" : "glist__row";
-  if (who) li.append(discNode(who.handle, "", who.pic));
+  if (who) li.append(discNode(who.handle, "", who.pic, who.rankNo));
   const l = document.createElement("span");
   l.className = "glist__label";
   l.textContent = label;
+  /* A member's rank before their codename (social/rank-tag.js). */
+  if (who) insigniaInLine(l, who.handle, who.rankNo);
   li.append(l);
   if (value != null) {
     const v = document.createElement("span");

@@ -113,7 +113,7 @@ console.log("\n## C. The site's source");
   chk(/duelsPartTwo\(\)\.then\(\(ok\) => \{ if \(ok/.test(panel) && /m\.startBestOfThree\(h\)/.test(panel), "shown only once the service knows it");
   const priv = read("src/privacy.md");
   chk(/your run's keystrokes and their timing/.test(priv) && /race your run as a second cursor/.test(priv), "the privacy page says the maker's keystrokes are kept, and raced");
-  chk(/A preview of the link, where you post it, shows your handle and your speed, and nothing else/.test(priv), "and what a preview of the link shows");
+  chk(/A preview of the link, where you post it, shows your codename and your speed, and nothing else/.test(priv), "and what a preview of the link shows");
   chk(/press Rematch/.test(priv) && /A best of three is up to three such duels/.test(priv) && /Block deletes it with the duels/.test(priv) && /a duel, or a best of three is deleted 30 days/.test(priv),
     "and what a rematch and a best of three keep, and for how long");
   chk(/Best of three plays up to three, and Rematch on a result asks for another/.test(people), "People's help says so");

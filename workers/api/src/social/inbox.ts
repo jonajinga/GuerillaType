@@ -224,7 +224,7 @@ const switchedOff = (what: string) => new HttpError(409, "off", `They have ${wha
 async function friendTarget(env: Env, me: string, handle: unknown): Promise<string> {
   const target = typeof handle === "string" ? await userIdByHandle(env, handle) : null;
   if (!target) throw notFriend();
-  if (target === me) throw new HttpError(400, "self", "That is your own handle.");
+  if (target === me) throw new HttpError(400, "self", "That is your own codename.");
   if (!(await areFriends(env, me, target)) || (await blockedEitherWay(env, me, target))) throw notFriend();
   return target;
 }

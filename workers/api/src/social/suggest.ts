@@ -84,7 +84,7 @@ export async function send(request: Request, env: Env, ctx: ExecutionContext): P
   const item = cleanItem(body.item, { isList });
   if (!item) throw new HttpError(400, "bad_item", "Only a book, a quote, a poem, a shelf, a theme or a test from the site can be suggested.");
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
-  if (target === user.id) throw new HttpError(400, "self", "That is your own handle.");
+  if (target === user.id) throw new HttpError(400, "self", "That is your own codename.");
   if (!target || !(await areFriends(env, user.id, target)) || (await blockedEitherWay(env, user.id, target))) throw notFriend();
   if (!(await prefsOf(env, target)).suggestions) throw new HttpError(409, "off", "They are not taking suggestions.");
 

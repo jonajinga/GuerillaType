@@ -35,7 +35,7 @@
       <ul class="signin-lead__list">
         <li>{% inlineSvg "refresh-cw" %}<span>Your runs, bests and settings on every device.</span></li>
         <li>{% inlineSvg "trophy" %}<span>The leaderboards, friends and duels.</span></li>
-        <li>{% inlineSvg "key-round" %}<span>Free, with no password and a handle made for you.</span></li>
+        <li>{% inlineSvg "key-round" %}<span>Free, with no password and a codename made for you.</span></li>
       </ul>
     </section>
     {#- The age question (release 75; plans/boards.md, "School features",
@@ -82,7 +82,7 @@
         </div>
       </form>
       <p class="glist__footnote" id="account-devlink" hidden></p>
-      <p class="glist__footnote">There is no password to choose or forget. Your name on this site is a generated handle, not something you type.</p>
+      <p class="glist__footnote">There is no password to choose or forget. Your name on this site is a generated codename, not something you type.</p>
     </div>
   </div>
 
@@ -90,8 +90,8 @@
     <div class="glist__group">
       <div class="glist__rows">
         <div class="glist__row">
-          <span class="glist__label"><span class="glist__sub you-over">Handle</span><strong id="account-handle" class="you-handle"></strong></span>
-          <button type="button" class="btn btn--small" id="account-reroll">New handle</button>
+          <span class="glist__label"><span class="glist__sub you-over">Codename</span><strong id="account-handle" class="you-handle"></strong></span>
+          <button type="button" class="btn btn--small" id="account-reroll">New codename</button>
         </div>
         {#- Your picture, beside the handle (the owner's request of 15
             November 2026, with release 41b): the same row as on You,
@@ -158,7 +158,7 @@
   {{ you.help("account-help", "About accounts", [
     ["Optional", "Everything on this site works signed out."],
     ["No password", "There is no password to choose or forget."],
-    ["Your handle", "Generated, never typed. A new handle changes the address of your public page."],
+    ["Your codename", "Generated, never typed. A new codename changes the address of your public page."],
     ["Sync", "Your profiles, word lists and texts stay up to date on every device you sign in on. Switch a profile off to keep it on this device only."]
   ]) }}
   <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>

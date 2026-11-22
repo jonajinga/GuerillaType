@@ -33,7 +33,7 @@ async function boot() {
     return;
   }
   const handle = who.handle;
-  try { (await import("../social/person.js")).fillDisc($("iv-disc"), handle, who.pic); } catch {}
+  try { (await import("../social/person.js")).fillDisc($("iv-disc"), handle, who.pic, who.rankNo); } catch {}
   if (who.mine) {
     show("This is your own invite", "Share it with a friend: whoever opens it and presses Add friend becomes your friend.");
     $("iv-friends").hidden = false;

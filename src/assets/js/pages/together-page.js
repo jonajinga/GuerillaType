@@ -52,7 +52,7 @@ export function mountTogether() {
     li.className = "glist__row together__row person";
     li.dataset.id = b.id;
     /* The friend's picture, always (release 41b). */
-    li.append(discNode(b.with, "", b.pic));
+    li.append(discNode(b.with, "", b.pic, b.withRankNo));
     const what = document.createElement("a");
     what.className = "glist__label";
     what.href = `/library/${encodeURIComponent(b.book)}/`;

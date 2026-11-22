@@ -322,8 +322,8 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     } else {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" role="status">${spec.hour
-          ? "Not submitted. This is your one ranked run of the hour: Submit puts it on the hour's board, under your handle, which is shown when the hour closes."
-          : "Not submitted. Submit puts your best on the public board, under your handle."}</p>`;
+          ? "Not submitted. This is your one ranked run of the hour: Submit puts it on the hour's board, under your codename, which is shown when the hour closes."
+          : "Not submitted. Submit puts your best on the public board, under your codename."}</p>`;
     }
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);

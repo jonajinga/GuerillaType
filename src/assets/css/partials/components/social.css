@@ -91,7 +91,25 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
    background or a cover, cut to the circle. */
 .disc{--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .disc[data-pic]{background-color:var(--bg-2);overflow:hidden;background-repeat:no-repeat}
-.disc[data-pic] svg{display:block;width:100%;height:100%}
+.disc[data-pic] > svg{display:block;width:100%;height:100%}
+/* A rank (plans/guerrilla-theme.md, items 1 and 2; social/rank-tag.js):
+   its insignia and name before a codename, ink and paper the theme's and
+   brass the one fixed color, and on a picture of 32 px or more its patch
+   at the lower left, breaking the circle a little. */
+.rank-tag{display:inline-flex;align-items:center;gap:.3em;vertical-align:-.15em;white-space:nowrap;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.rank-tag svg{flex:none;display:block;width:16px;height:16px}
+.disc,.lb__disc{position:relative}
+.disc[data-rank-patch],.lb__disc[data-rank-patch]{overflow:visible}
+.disc__patch{position:absolute;left:-8%;bottom:-10%;width:42%;line-height:0;pointer-events:none;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.disc__patch svg{display:block;width:100%;height:auto}
+.disc--small .disc__patch{display:none}
+/* Your own rank, large, on You and Stats. */
+.rank-own{display:flex;align-items:center;gap:var(--space-3);margin:0 0 var(--space-5);font-family:var(--font-sans);--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.rank-own[hidden]{display:none}
+.rank-own__mark svg{display:block;width:48px;height:48px}
+.rank-own__text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rank-own__name{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.rank-own__next{font-size:var(--fs-200);color:var(--fg-2)}
 /* The mascot (release 38, A8): the whole mark on the page, in the
    theme's ink and paper, still, where a page would be empty. */
 .mascot{display:block;width:max-content;margin:0 auto var(--space-3);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}

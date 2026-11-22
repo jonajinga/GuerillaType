@@ -75,7 +75,7 @@ export async function sweepFriendAsks(env: Env, batch: number): Promise<number> 
   return r.meta.changes ?? 0;
 }
 
-const notFound = () => new HttpError(404, "not_found", "No account has that handle.");
+const notFound = () => new HttpError(404, "not_found", "No account has that codename.");
 const since = () => new Date(Date.now() - ASK_GAP_DAYS * DAY_MS).toISOString();
 
 export type FriendState = "none" | "asked" | "asks_you" | "friends";
@@ -108,7 +108,7 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext, han
   await ensureFriendAsks(env);
   const target = await userIdByHandle(env, handle);
   if (!target) throw notFound();
-  if (target === user.id) throw new HttpError(400, "self", "That is your own handle.");
+  if (target === user.id) throw new HttpError(400, "self", "That is your own codename.");
   if (await blockedEitherWay(env, user.id, target)) throw notFound();
 
   const owner = env.OWNER_ACCOUNT || "";
@@ -204,7 +204,7 @@ export async function states(request: Request, env: Env, ctx: ExecutionContext):
   await ensureFriendAsks(env);
   const raw = new URL(request.url).searchParams.get("h") || "";
   const handles = [...new Set(raw.split(",").filter((h) => HANDLE_RE.test(h)))];
-  if (handles.length > MAX_STATES) throw new HttpError(400, "too_many", `At most ${MAX_STATES} handles at a time.`);
+  if (handles.length > MAX_STATES) throw new HttpError(400, "too_many", `At most ${MAX_STATES} codenames at a time.`);
   const out: Record<string, FriendState> = {};
   if (!handles.length) return json({ states: out }, request, env);
   const { results } = await env.DB.prepare(

@@ -18,6 +18,18 @@
    --pic-paper on the disc). */
 
 import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
+import { patchNode } from "./rank-tag.js";
+
+/* The rank's patch at the lower left (plans/guerrilla-theme.md,
+   "Approvals of 22 November 2026"), over the letter or the picture,
+   breaking the circle a little. A disc under 32 px hides it
+   (components/social.css). */
+function addPatch(el, rankNo) {
+  const p = patchNode(rankNo);
+  if (!p) { delete el.dataset.rankPatch; return; }
+  el.dataset.rankPatch = p.dataset.rank;
+  el.append(p);
+}
 
 const tone = (handle) => {
   let h = 0;
@@ -52,9 +64,10 @@ export async function backgroundPictureCss(id) {
 
 /* Write a handle's letter and tone, or a picture, into a disc already in
    the page. `pic` is a picture id ("m:head:grin:teal", "bg:twilight"),
-   or nothing for the letter. */
+   or nothing for the letter. `rankNo`, from the account service beside
+   the codename (social/rank-tag.js), adds the rank's patch. */
 let stamps = 0;
-export function fillDisc(el, handle, pic) {
+export function fillDisc(el, handle, pic, rankNo) {
   if (!el) return;
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
@@ -62,22 +75,26 @@ export function fillDisc(el, handle, pic) {
   delete el.dataset.pic;
   el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
   el.dataset.tone = String(tone(handle));
+  delete el.dataset.rankPatch;
   /* An id the account service sent, or one already checked by
      parsePicture: only the service sends the owner's (22 November 2026,
      workers/api/src/social/owner-picture.ts), and no link or profile
      can carry it, since parsePicture refuses it. */
   const p = parseServedPicture(pic);
-  if (!p) return;
+  if (!p) { addPatch(el, rankNo); return; }
   if (p.kind === "owner") {
     el.dataset.pic = "mark";
     el.innerHTML = ownerSvg({ size: 64 });
+    addPatch(el, rankNo);
     return;
   }
   if (p.kind === "mark") {
     el.dataset.pic = "mark";
     el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, size: 64 });
+    addPatch(el, rankNo);
     return;
   }
+  addPatch(el, rankNo);
   backgroundPictureCss(p.id).then((css) => {
     /* A newer fill since this one began wins; an unknown picture keeps
        the letter. */
@@ -85,14 +102,15 @@ export function fillDisc(el, handle, pic) {
     el.textContent = "";
     el.dataset.pic = "bg";
     el.setAttribute("style", css);
+    addPatch(el, rankNo);
   });
 }
 
 /* A new disc. It says nothing to a screen reader: the handle beside it does. */
-export function discNode(handle, extra = "", pic) {
+export function discNode(handle, extra = "", pic, rankNo) {
   const s = document.createElement("span");
   s.className = "disc" + (extra ? " " + extra : "");
   s.setAttribute("aria-hidden", "true");
-  fillDisc(s, handle, pic);
+  fillDisc(s, handle, pic, rankNo);
   return s;
 }

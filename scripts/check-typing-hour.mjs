@@ -81,7 +81,7 @@ const GUIDE = [
 const PRIVACY = [
   "Signed out, the request carries no cookie and nothing about you. Signed in, starting your ranked run of the hour records the week and the time you started, so you have one;",
   "the server keeps its own measure of the speed, raw speed, accuracy, consistency and length, and the time, but not your keystrokes.",
-  "Nothing of the hour is shown before it closes. Then its page shows how many typed it, however few, and, to you alone, your own result and place. It shows the handles and speeds of the ten fastest only when 10 or more typed it.",
+  "Nothing of the hour is shown before it closes. Then its page shows how many typed it, however few, and, to you alone, your own result and place. It shows the codenames and speeds of the ten fastest only when 10 or more typed it.",
   "or sooner with Remove my entries. A run of the weekly hour is deleted in the same way.",
 ];
 
@@ -124,7 +124,7 @@ console.log("\n## B. The words");
     "your own line once your run is in");
   chk(closedLine({ closesAt: iso(CLOSE) }, "UTC") === "Closed Sunday, November 22, at 5:00 PM, your time.", "the closed hour, in your own time");
   chk(countLine({ total: 12 }) === "12 people typed it." && countLine({ total: 0 }) === "Nobody typed it." && countLine({ total: null }) === "", "how many typed it, or that nobody did");
-  chk(countLine({ total: 1 }) === "1 person typed it. The list of handles shows only when 10 or more type it." && countLine({ total: 2 }) === "2 people typed it. The list of handles shows only when 10 or more type it.", "one typist and two: the true count, and why there is no list");
+  chk(countLine({ total: 1 }) === "1 person typed it. The list of codenames shows only when 10 or more type it." && countLine({ total: 2 }) === "2 people typed it. The list of codenames shows only when 10 or more type it.", "one typist and two: the true count, and why there is no list");
   chk(failText({ status: 404 }) === "The weekly hour is not ready yet. Try again later." && /could not be reached/.test(failText({ offline: true })), "an older service: not ready, said plainly");
   chk(/^The weekly hour is not open now\./.test(errorText({ code: "hour_closed" })) && /^You have already started this hour's ranked run/.test(errorText({ code: "hour_typed" })), "the two refusals say what happened");
   chk(RANKED_URL === "/practice/?ranked=hour" && UNRANKED_URL === "/practice/?mode=time&duration=60&hour=1", "the ranked run and the same text unranked");
@@ -299,7 +299,7 @@ if (B && built && API) {
       chk((await txt(p, "#wh-card-label")) === "Next hour" && /^(\d+ d )?(\d+ h )?\d+ min$/.test(await txt(p, "#wh-left")) && /^Opens Sunday, /.test(await txt(p, "#wh-line")), "before the hour: the time left and when it opens", `${await txt(p, "#wh-left")} | ${await txt(p, "#wh-line")}`);
       chk(!(await vis(p, "#wh-go")), "and no button before it opens");
     }
-    chk(await vis(p, "#wh-signed-out") && (await txt(p, "#wh-count")) === "3 people typed it. The list of handles shows only when 10 or more type it." && !(await vis(p, "#wh-entries")), "signed out, a small last hour: its true count, no list, and your result needs an account");
+    chk(await vis(p, "#wh-signed-out") && (await txt(p, "#wh-count")) === "3 people typed it. The list of codenames shows only when 10 or more type it." && !(await vis(p, "#wh-entries")), "signed out, a small last hour: its true count, no list, and your result needs an account");
     await ctx.close();
   }
   {

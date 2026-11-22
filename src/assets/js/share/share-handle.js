@@ -32,6 +32,8 @@
 
 import { KEY_ACTIVE, KEY_PROFILES, KEY_SHARE_UNNAMED } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { mainTrack } from "../engine/skill-summary.js";
+import { rankOfLevel } from "../engine/rank.js";
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
@@ -81,6 +83,25 @@ export function sharePicture() {
     return typeof pic === "string" ? pic : "";
   } catch {
     return "";
+  }
+}
+
+/* Your rank's number (engine/rank.js), from the open profile's level
+   on the track used most lately (engine/skill-summary.js, mainTrack), or
+   null with no level yet. A run you share with your name carries it as
+   `rk`, beside `by`, so its card writes "typed by Scout
+   BrassKestrel482" (plans/guerrilla-theme.md, items 1 and 2). */
+export function shareRank() {
+  try {
+    const list = JSON.parse(localStorage.getItem(KEY_PROFILES) || "[]");
+    const id = JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null");
+    const p = Array.isArray(list) ? (list.find((x) => x && x.id === id) || list[0]) : null;
+    const tid = p && mainTrack(p);
+    const cur = tid && p.skill.tracks[tid].cur;
+    const r = cur ? rankOfLevel(cur.l) : null;
+    return r ? r.n : null;
+  } catch {
+    return null;
   }
 }
 

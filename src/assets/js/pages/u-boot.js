@@ -48,6 +48,8 @@ import { localDayIso } from "../util/format.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 import { setProfileShare } from "../share/profile-share.js";
 import { fillDisc } from "../social/person.js";
+import { setCodename } from "../social/rank-tag.js";
+import { rankByNo } from "../engine/rank.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
@@ -113,11 +115,14 @@ function tag(kind) {
 
 function paint(data) {
   const s = data.summary || {};
-  document.title = `${data.handle} | GuerillaType`;
-  $("u-handle").textContent = data.handle;
+  /* The rank before the codename, and its patch on the picture, when
+     the account service knows it (rankNo; plans/guerrilla-theme.md). */
+  const rank = rankByNo(data.rankNo);
+  document.title = `${rank ? `${rank.name} ` : ""}${data.handle} | GuerillaType`;
+  setCodename($("u-handle"), data.handle, data.rankNo);
   /* The picture comes with a public profile (release 38, A10); a
      Worker from before release 38 sends none, and the letter shows. */
-  fillDisc($("u-disc"), data.handle, data.pic);
+  fillDisc($("u-disc"), data.handle, data.pic, data.rankNo);
 
   const since = longDate(data.since), updated = longDate(data.updatedAt);
   $("u-since").textContent = since ? `Since ${since}` : "";
@@ -527,7 +532,7 @@ function paintWeeks(daily, sum) {
 async function boot() {
   const handle = handleFromPath();
   if (!handle) {
-    $("u-missing-text").textContent = "This address has no handle in it. A public profile lives at /u/ followed by the person’s handle.";
+    $("u-missing-text").textContent = "This address has no codename in it. A public profile lives at /u/ followed by the person’s codename.";
     show("u-missing");
     return;
   }

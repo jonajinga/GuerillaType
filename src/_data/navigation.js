@@ -522,7 +522,7 @@ const sections = [
         label: "People",
         line: "Friends, books together, and your public page",
         items: [
-          { label: "Friends", href: "/you/friends/", signedIn: true, keywords: "friends feed share follow following followers people block blocked handle" },
+          { label: "Friends", href: "/you/friends/", signedIn: true, keywords: "friends feed share follow following followers people block blocked codename handle rank" },
           /* Books together (release 39, F10). */
           { label: "Books together", href: "/you/books/", signedIn: true, keywords: "books together type a book with a friend chapters reading together" },
           { label: "Your public page", href: "/you/page/", signedIn: true, keywords: "public page public profile show a public profile share pinned achievements favorites" },
@@ -548,7 +548,7 @@ const sections = [
         line: ACCOUNTS ? "Your account, and settings" : "Theme, sound, keyboard, and the rest",
         items: [
           ...(ACCOUNTS ? [
-            { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
+            { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys codename handle delete account" },
           ] : []),
           { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
         ],

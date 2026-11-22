@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 34" width="30" height="34">
+  <title>Platoon Leader</title>
+  <!-- The patch for rank 8: the insignia on a shoulder patch, set at the lower left
+       of a member's round picture. Ink and paper follow the theme; brass #A27A0C. -->
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .ink { fill: var(--ink-c); }
+    .ink-line { fill: none; stroke: var(--ink-c); stroke-width: 1.6; stroke-linecap: round; }
+    .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <path class="halo" d="M3,13 C3,6 9,3 15,3 C21,3 27,6 27,13 V27.5 C27,29.5 25.5,31 23.5,31 H6.5 C4.5,31 3,29.5 3,27.5 Z"/><path class="patch" d="M3,13 C3,6 9,3 15,3 C21,3 27,6 27,13 V27.5 C27,29.5 25.5,31 23.5,31 H6.5 C4.5,31 3,29.5 3,27.5 Z"/><g transform="translate(5.4 9.2) scale(0.8)"><rect class="ink" x="1.05" y="6.85" width="10.3" height="10.3" rx="2.06"/><rect class="brass" x="2.59" y="8.16" width="7.21" height="6.72" rx="1.03"/><rect class="ink" x="12.65" y="6.85" width="10.3" height="10.3" rx="2.06"/><rect class="brass" x="14.2" y="8.16" width="7.21" height="6.72" rx="1.03"/></g>
+</svg>

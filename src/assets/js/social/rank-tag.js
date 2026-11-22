@@ -1,0 +1,116 @@
+/* A rank beside a codename (plans/guerrilla-theme.md, items 1 and 2; the
+   owner, 22 November 2026: "Definitely add their ranks to their
+   handles").
+
+   Wherever a codename is shown, the rank's name and its 16 px insignia
+   come before it: "Scout BrassKestrel482". The rank's number comes from
+   the account service beside the codename (`rankNo`, workers/api/src/
+   social/ranks.ts); with none, the codename shows alone. The insignia
+   says nothing to a screen reader: the rank's name beside it does.
+
+   Ink and paper are the theme's (--rank-ink, --rank-paper, set in
+   components/social.css); brass is the one fixed color. */
+
+import { rankByNo, rankOfLevel, nextRankText } from "../engine/rank.js";
+import { insigniaSvg, patchSvg } from "../og/rank-art.js";
+
+/* The rank tag: the insignia and the rank's name, or null. */
+export function rankTag(rankNo, { size = 16 } = {}) {
+  const r = rankByNo(rankNo);
+  if (!r) return null;
+  const s = document.createElement("span");
+  s.className = "rank-tag";
+  s.dataset.rank = r.id;
+  s.innerHTML = insigniaSvg(r.n, { size });
+  const name = document.createElement("span");
+  name.className = "rank-tag__name";
+  name.textContent = r.name;
+  s.append(name);
+  return s;
+}
+
+/* Write a codename into `el`, with its rank before it when there is
+   one. `el` keeps its own class and attributes; only its contents change. */
+export function setCodename(el, codename, rankNo) {
+  if (!el) return el;
+  el.textContent = "";
+  const tag = rankTag(rankNo);
+  if (tag) el.append(tag, " ");
+  const name = document.createElement("span");
+  name.className = "codename";
+  name.textContent = String(codename || "");
+  el.append(name);
+  if (tag) el.dataset.rank = tag.dataset.rank; else delete el.dataset.rank;
+  return el;
+}
+
+/* A new span holding a rank and a codename. */
+export function codenameNode(codename, rankNo, cls = "") {
+  const s = document.createElement("span");
+  if (cls) s.className = cls;
+  return setCodename(s, codename, rankNo);
+}
+
+/* "Scout BrassKestrel482", in words: for a label or a message. */
+export function codenameText(codename, rankNo) {
+  const r = rankByNo(rankNo);
+  return r ? `${r.name} ${codename}` : String(codename || "");
+}
+
+/* The rank's patch at the lower left of a picture (social/person.js),
+   on pictures 32 px and larger; a smaller disc hides it (social.css). */
+export function patchNode(rankNo) {
+  const r = rankByNo(rankNo);
+  if (!r) return null;
+  const s = document.createElement("span");
+  s.className = "disc__patch";
+  s.setAttribute("aria-hidden", "true");
+  s.dataset.rank = r.id;
+  s.innerHTML = patchSvg(r.n, { width: 30 });
+  return s;
+}
+
+/* Your own rank, large (You and Stats): the 48 px insignia, the rank's
+   name and where the next one begins ("Courier at 40 wpm"), from this
+   browser's own level (engine/skill.js), in both builds. `el` holds
+   [data-rank-own-mark], [data-rank-own-name] and [data-rank-own-next];
+   it is hidden while there is no level. `speed` writes a speed in the
+   person's unit (util/speed-unit.js speedText). */
+export function paintOwnRank(el, level, speed) {
+  if (!el) return null;
+  const r = rankOfLevel(level);
+  el.hidden = !r;
+  if (!r) return null;
+  el.dataset.rank = r.id;
+  const q = (k) => el.querySelector(`[data-rank-own-${k}]`);
+  q("mark").innerHTML = insigniaSvg(r.n, { size: 48 });
+  q("name").textContent = r.name;
+  const next = nextRankText(level, speed);
+  q("next").textContent = next || "The highest rank";
+  return r;
+}
+
+/* A line of words that names someone: the rank tag goes in before the
+   first place it names them. Words that already say the rank ("Scout
+   BrassKestrel482 asked you to a duel.") lose it to the tag, which
+   carries the name itself; words with the codename alone gain it. Text
+   nodes only; nothing else in `root` changes. */
+export function insigniaInLine(root, codename, rankNo) {
+  const r = rankByNo(rankNo);
+  if (!root || !r || !codename) return;
+  const doc = root.ownerDocument;
+  for (const words of [`${r.name} ${codename}`, String(codename)]) {
+    const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const at = t.nodeValue.indexOf(words);
+      if (at < 0) continue;
+      const rest = t.splitText(at);
+      if (words === String(codename)) rest.before(rankTag(r.n), " ");
+      else {
+        rest.nodeValue = rest.nodeValue.slice(r.name.length);
+        rest.before(rankTag(r.n));
+      }
+      return;
+    }
+  }
+}

@@ -3,11 +3,13 @@
     builds since release 41b (plans/boards.md, 41b.4).
 
     Signed in: the disc with your picture, or the first letter of the
-    handle (P4), the handle, and this browser's level and streak, and
+    codename (P4), with your rank's patch, the codename after your rank,
+    and this browser's level and streak, and
     under it the line for a study partner (release 39, F9). Without an
     account (accounts off, or signed out): your picture, your level and
-    your streak, the level in the handle's place; with none of the three
-    the head is hidden. pages/you-head.js writes it, from this browser
+    your streak, the level in the codename's place; with none of the three
+    the head is hidden. Under it, your rank, large (partials/you/
+    rank.njk). pages/you-head.js writes it, from this browser
     alone, and loads no account module. The head's box is the big
     disc's, so the words arrive without moving anything.
 
@@ -30,6 +32,7 @@
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
 </div>
+{% include "partials/you/rank.njk" %}
 {#- Decided before the first paint (TODO.md, "The You head should not
     jump"): with no picture and no handle on this browser (you-early.njk
     marks html[data-you]) and an empty head the last time

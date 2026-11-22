@@ -61,11 +61,11 @@ const GUIDE = [
   "The Daily, the Weekly challenge and the text of the year do not count, since their text stays the same, and neither does a quote's own board.",
   "Your gain is your best run this week against the average of all your runs in the four weeks before, on the same board, in percent: a best of 66 wpm against an average of 60 wpm is a gain of 10%.",
   "You need 5 runs this week and 5 in the four weeks before.",
-  "The board lists the 20 largest gains of the week by handle, and shows the gains, not anyone's speed. A gain under 1% is not listed.",
+  "The board lists the 20 largest gains of the week by codename, and shows the gains, not anyone's speed, beyond the rank each codename carries. A gain under 1% is not listed.",
 ];
 const PRIVACY = [
   "For each such run the server keeps the board, the week it was typed in, its own measure of the speed and the time, through that week and the four after it, and then deletes it.",
-  "The board shows the handle and gain of the 20 largest gains, only for people with an entry on that board, and never anyone's speed.",
+  "The board shows the codename and gain of the 20 largest gains, only for people with an entry on that board, and never anyone's speed, beyond the rank each codename carries.",
   "Remove my entries deletes these runs with your entries, and deleting your account deletes them too.",
   "A run kept for Most improved is deleted within an hour of the end of the fourth week after the week it was typed in, or sooner with Remove my entries.",
 ];

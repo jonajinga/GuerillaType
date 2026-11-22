@@ -16,6 +16,7 @@ import { duelUrl, OPEN_DAYS } from "../social/open-duels.js";
 import { signedInHandle } from "../social/add-friend.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { qrSvg } from "../og/qr.js";
+import { setCodename } from "../social/rank-tag.js";
 
 const $ = (id) => document.getElementById(id);
 const api = () => import("../net/inbox-api.js");
@@ -81,7 +82,7 @@ function makerView(d) {
     const a = document.createElement("a");
     a.className = "glist__label";
     a.href = `/u/${encodeURIComponent(r.handle)}`;
-    a.textContent = r.handle;
+    setCodename(a, r.handle, r.rankNo);
     const v = document.createElement("span");
     v.className = "glist__value";
     v.textContent = speed(r.wpm);
@@ -92,7 +93,7 @@ function makerView(d) {
 
 function takerView(d) {
   const them = d.maker.handle;
-  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic); $("od-disc").hidden = false; }); } catch {}
+  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo); $("od-disc").hidden = false; }); } catch {}
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;
     show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${Math.abs(a - b) < 0.5 ? "Dead even." : a > b ? "You were faster." : `${them} was faster.`}`);
@@ -105,11 +106,11 @@ function takerView(d) {
   type.hidden = false;
   if (signedInHandle()) {
     $("od-count-box").hidden = false;
-    $("od-count-sub").textContent = `${them} will see your handle and speed.`;
+    $("od-count-sub").textContent = `${them} will see your codename and speed.`;
     go(true);
     $("od-count").addEventListener("change", (e) => {
       go(e.target.checked);
-      $("od-count-sub").textContent = e.target.checked ? `${them} will see your handle and speed.` : "Your run is compared, and not kept.";
+      $("od-count-sub").textContent = e.target.checked ? `${them} will see your codename and speed.` : "Your run is compared, and not kept.";
     });
   } else {
     go(false);

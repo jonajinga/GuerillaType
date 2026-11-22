@@ -434,7 +434,7 @@ export const KEYWORDS = {
   "presets": "preset save load",
   "result-tags": "tags label",
   "backup": "export import backup json download transfer storage settings file",
-  "account-card": "sign in login sync friends public page handle",
+  "account-card": "sign in login sync friends public page codename handle rank",
   "modifiers": "modifier modifiers mods",
   "pref-mod-backward": "reverse backwards",
   "pref-mod-randomCaps": "random case uppercase shift",

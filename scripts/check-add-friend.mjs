@@ -58,8 +58,8 @@ const squash = (s) => s.replace(/\s+/g, " ");
 const PRIVACY = [
   "Add friend sends someone a friend request: it follows them, and a dispatch in their Field Post says so (see The Field Post).",
   "Only you see those lists. Nobody is told when you block them, or when you decline their request.",
-  "A friend request. Someone presses Add friend on your handle, and a dispatch names them, with Accept and Decline. It shows while the request stands. Decline ends it, and they are not told.",
-  "A friend request has no switch either: anyone signed in who has your handle can send one, at most once in 30 days, and Block stops them.",
+  "A friend request. Someone presses Add friend on your codename, and a dispatch names them, with Accept and Decline. It shows while the request stands. Decline ends it, and they are not told.",
+  "A friend request has no switch either: anyone signed in who has your codename can send one, at most once in 30 days, and Block stops them.",
   "The record of a friend request is deleted within an hour of 30 days after it was made, or sooner when the two of you become friends or either blocks the other.",
 ];
 const GUIDE = "That sends a friend request, which reaches their Field Post, and the button then says Request sent. When they accept you are friends, the button says Friends, and the leaderboards' friends filter shows you both.";
@@ -119,7 +119,7 @@ console.log("\n## B. The site's source");
   const friends = read("src/you-friends.njk");
   chk(/id="friend-requests" aria-labelledby="friend-requests-h" hidden>/.test(friends) && friends.indexOf('id="friend-requests"') < friends.indexOf('id="friends-feed"'), "Friend requests sits above the feed, hidden until there are some");
   chk(/id="friends-add">Add friend<\/button>/.test(read("src/you-friends-people.njk")), "People: Add friend by handle");
-  chk(/\["Friend requests", "Someone pressed Add friend on your handle\./.test(read("src/you-inbox.njk")), "the inbox's help says what a request is");
+  chk(/\["Friend requests", "Someone pressed Add friend on your codename\./.test(read("src/you-inbox.njk")), "the inbox's help says what a request is");
   chk(/case "friend_ask":\s*\/\*[^*]*\*\/\s*return \[`\$\{who\} asks to be your friend\.`, day\];/.test(read("src/assets/js/pages/inbox-page.js")), "the inbox says who asks");
   const priv = squash(read("src/privacy.md"));
   const missing = PRIVACY.filter((s) => !priv.includes(s));

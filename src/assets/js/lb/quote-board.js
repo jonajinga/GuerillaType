@@ -150,7 +150,7 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
 
   /* One plain fact where the press makes something public (release 41a,
      part 2): what the server replays and keeps is on the privacy page. */
-  const tip = "Send your best to the quote's public board, under your handle.";
+  const tip = "Send your best to the quote's public board, under your codename.";
   const verdict = document.createElement("p");
   verdict.className = "results__meta results__quote-verdict";
   verdict.id = "tt-quote-verdict";

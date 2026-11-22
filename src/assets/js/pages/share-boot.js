@@ -52,6 +52,8 @@ import { CODE_RE, SHORT_PATH, WORD_STREAM_MODES } from "../og/short-run.js";
 import { noteForCode } from "../engine/modifiers.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 import { parsePicture } from "../og/picture.js";
+import { rankByNo } from "../engine/rank.js";
+const rankName = (n) => (rankByNo(n) || { name: "" }).name;
 
 /* The sharer's picture (release 38; since release 41b also with no handle
    beside it), kept only when it is one of the site's own. */
@@ -333,7 +335,7 @@ async function boot() {
   const byShown = !!(model.by && document.getElementById("tt-shared-by"));
   if (byShown) {
     const h = $("#tt-shared-heading");
-    if (h) h.textContent = `${model.by} typed this`;
+    if (h) h.textContent = `${model.rk ? `${rankName(model.rk)} ` : ""}${model.by} typed this`;
   }
   if (modsCode) {
     const meta = byRole("meta");

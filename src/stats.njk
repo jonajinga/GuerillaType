@@ -241,6 +241,9 @@ description: "Your progress: your speed over time, a calendar of the days you pr
      hidden until there is a run. #}
   <section class="stats-section" id="level" hidden>
     {{ head("level-and-xp", "Level and XP", "xp-and-levels", "levels and XP") }}
+    {#- Your rank (plans/guerrilla-theme.md, items 1 and 2), from the same
+        level, large, with where the next one begins. -#}
+    {% include "partials/you/rank.njk" %}
     <div class="stats-level">
       <span class="stats-level__label">Level</span>
       <span class="stats-level__value" data-xp="level">1</span>

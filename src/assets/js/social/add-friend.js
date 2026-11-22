@@ -27,8 +27,8 @@
 import { readSession } from "../auth/session.js";
 
 const ERRORS = {
-  not_found: "That handle cannot be added.",
-  self: "That is your own handle.",
+  not_found: "That codename cannot be added.",
+  self: "That is your own codename.",
   too_many: "You already have 100 friends and requests, which is the most. Remove someone under You, Friends, People first.",
   daily_limit: "You have sent 20 things today, which is the most. Try again tomorrow.",
 };

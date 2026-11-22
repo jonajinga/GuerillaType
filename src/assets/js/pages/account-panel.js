@@ -36,6 +36,7 @@ import { passkeysSupported, signInWithPasskey, addPasskey, listPasskeys, removeP
 import { getMe } from "../net/api.js";
 import { icon } from "../util/icons.js";
 import { discNode, fillDisc } from "../social/person.js";
+import { setCodename } from "../social/rank-tag.js";
 
 /* Where each id of the old Account card lives now. An address such as
    /settings/#sync-now is in bookmarks, in the search and in other pages;
@@ -677,8 +678,8 @@ mounted.add(card);
   const frSay = (msg) => { fr.status.textContent = msg; fr.status.hidden = !msg; };
 
   const FR_ERRORS = {
-    not_found: "No account has that handle. Handles are matched exactly, capitals included.",
-    self: "That is your own handle.",
+    not_found: "No account has that codename. Codenames are matched exactly, capitals included.",
+    self: "That is your own codename.",
     too_many: "You already follow 100 people, which is the most. Unfollow someone first.",
   };
   const frExplain = (e, fallback) => (e && FR_ERRORS[e.code]) || explain(e, fallback);
@@ -698,7 +699,7 @@ mounted.add(card);
      calls, never innerHTML: a handle is generated and safe, but this
      page should not have to rely on that. `button` is [label, action,
      fn]; the action names the button for the gates. */
-  function frRow(handle, { mutual = false, pub = false, more = false, pic = "" } = {}, button) {
+  function frRow(handle, { mutual = false, pub = false, more = false, pic = "", rankNo } = {}, button) {
     const li = document.createElement("li");
     li.className = "friends__row glist__row person";
     li.dataset.handle = handle;
@@ -714,7 +715,8 @@ mounted.add(card);
       name = document.createElement("span");
     }
     name.classList.add("friends__handle");
-    name.textContent = handle;
+    /* The rank before the codename, when the service knows it. */
+    setCodename(name, handle, rankNo);
     what.append(name);
     if (mutual) {
       const tag = document.createElement("span");
@@ -724,7 +726,7 @@ mounted.add(card);
     }
     /* The picture: a friend's always, anyone else's only while their
        public page is on (release 41b; the account service decides). */
-    li.append(discNode(handle, "", pic), what);
+    li.append(discNode(handle, "", pic, rankNo), what);
     const [label, action, fn] = button;
     const b = document.createElement("button");
     b.type = "button";
@@ -742,7 +744,7 @@ mounted.add(card);
       m.setAttribute("aria-label", `More for ${handle}`);
       m.setAttribute("aria-haspopup", "dialog");
       m.innerHTML = icon("ellipsis");
-      m.addEventListener("click", () => openMore(handle, mutual, pic));
+      m.addEventListener("click", () => openMore(handle, mutual, pic, rankNo));
       li.append(m);
     }
     return li;
@@ -757,7 +759,7 @@ mounted.add(card);
   /* Behind the three dots: Block, and Report (the contact form). One
      dialog serves every row, so it is told whose it is as it opens. */
   let moreFor = "";
-  function openMore(handle, mutual = false, pic = "") {
+  function openMore(handle, mutual = false, pic = "", rankNo) {
     if (!fr.more) return;
     moreFor = handle;
     /* Duel (release 35, R8) is for a friend, a follow returned. */
@@ -772,8 +774,8 @@ mounted.add(card);
     /* Study partner (release 39, F9) is for a friend too. */
     const partner = fr.more.querySelector('[data-action="partner"]');
     if (partner) partner.hidden = !mutual;
-    fr.more.querySelector("[data-person-handle]").textContent = handle;
-    fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic);
+    setCodename(fr.more.querySelector("[data-person-handle]"), handle, rankNo);
+    fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic, rankNo);
     fr.more.showModal();
   }
   if (fr.more) listen(fr.more.querySelector('[data-action="block"]'), "click", async () => {
@@ -982,14 +984,14 @@ mounted.add(card);
     // Friends first, then the rest, each in the order they were followed.
     const sorted = [...following.filter((f) => f.mutual), ...following.filter((f) => !f.mutual)];
     for (const f of sorted) {
-      fr.following.append(frRow(f.handle, { mutual: !!f.mutual, pub: !!f.public, pic: f.pic, more: true }, ["Following", "unfollow", () => unfollow(f.handle)]));
+      fr.following.append(frRow(f.handle, { mutual: !!f.mutual, pub: !!f.public, pic: f.pic, rankNo: f.rankNo, more: true }, ["Following", "unfollow", () => unfollow(f.handle)]));
     }
     /* A follower is { handle, public }; a Worker from before release 5
        sent the handle alone, which stays plain text. */
     for (const f of followers) {
       const h = typeof f === "string" ? f : (f && f.handle) || "";
       if (!h) continue;
-      fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public, pic: typeof f === "object" ? f.pic : "", more: true }, ["Follow", "follow-back", () => follow(h)]));
+      fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public, pic: typeof f === "object" ? f.pic : "", rankNo: typeof f === "object" ? f.rankNo : undefined, more: true }, ["Follow", "follow-back", () => follow(h)]));
     }
     for (const h of blocked) fr.blocked.append(frRow(h, {}, ["Unblock", "unblock", () => unblock(h)]));
     if (!sorted.length) frEmpty(fr.following, "Nobody yet.");
@@ -1004,7 +1006,7 @@ mounted.add(card);
     ev.preventDefault();
     const handle = fr.input.value.trim();
     if (!HANDLE_RE.test(handle)) {
-      frSay("A handle is letters, digits and hyphens, like BrassKestrel482. Type it exactly as it is shown.");
+      frSay("A codename is letters, digits and hyphens, like BrassKestrel482. Type it exactly as it is shown.");
       fr.input.focus();
       return;
     }
@@ -1121,9 +1123,9 @@ mounted.add(card);
       const { handle } = await rerollHandle();
       const s = getAccount();
       if (s) adopt({ ...s.user, handle }, s.expiresAt);
-      showStatus(`Your handle is now ${handle}.`);
+      showStatus(`Your codename is now ${handle}.`);
     } catch (e) {
-      showError(explain(e, "A new handle could not be made. Please try again."));
+      showError(explain(e, "A new codename could not be made. Please try again."));
     } finally {
       btn.disabled = false;
     }

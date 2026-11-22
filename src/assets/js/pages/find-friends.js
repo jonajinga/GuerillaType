@@ -17,6 +17,7 @@ import { normalizeInvite, inviteUrl, INVITE_USES } from "../social/invites.js";
 import { metList } from "../social/met.js";
 import { friendButton, friendStates, signedInHandle, explain } from "../social/add-friend.js";
 import { qrSvg } from "../og/qr.js";
+import { setCodename } from "../social/rank-tag.js";
 
 const $ = (id) => document.getElementById(id);
 const api = () => import("../net/social-api.js");
@@ -95,7 +96,7 @@ function useCode(ev) {
 }
 
 /* A row for a person: their handle, a line under it, and Add friend. */
-function personRow(handle, sub, states) {
+function personRow(handle, sub, states, rankNo) {
   const li = document.createElement("li");
   const row = document.createElement("div");
   row.className = "glist__row";
@@ -103,7 +104,7 @@ function personRow(handle, sub, states) {
   label.className = "glist__label";
   const a = document.createElement("a");
   a.href = `/u/${encodeURIComponent(handle)}`;
-  a.textContent = handle;
+  setCodename(a, handle, rankNo);
   label.append(a);
   if (sub) {
     const s = document.createElement("span");
@@ -139,7 +140,7 @@ async function paintKnown(answer) {
   const people = on && Array.isArray(answer.people) ? answer.people : [];
   if (!people.length) { list.hidden = true; list.replaceChildren(); return; }
   const states = await friendStates(people.map((p) => p.handle));
-  list.replaceChildren(...people.map((p) => personRow(p.handle, `${p.shared} ${p.shared === 1 ? "friend" : "friends"} in common`, states)));
+  list.replaceChildren(...people.map((p) => personRow(p.handle, `${p.shared} ${p.shared === 1 ? "friend" : "friends"} in common`, states, p.rankNo)));
   list.hidden = false;
 }
 
