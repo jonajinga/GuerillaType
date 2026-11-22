@@ -116,7 +116,8 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
 /* The narrowest phones: room for "Time · 30 s" in full beside the mark
    and the buttons, from the header's own padding. */
 @media (max-width:360px){
-  html[data-bar-in-header] .site-header__inner{padding-left:max(var(--space-2), env(safe-area-inset-left));padding-right:max(var(--space-2), env(safe-area-inset-right));gap:var(--space-1)}
+  html[data-bar-in-header] .site-header__inner,
+  .site-header__inner[data-test-page]{padding-left:max(var(--space-2), env(safe-area-inset-left));padding-right:max(var(--space-2), env(safe-area-inset-right));gap:var(--space-1)}
   .site-header__slot .test-bar{gap:var(--space-1)}
   .site-header__slot .test-bar__actions{gap:0}
 }

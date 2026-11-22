@@ -308,7 +308,11 @@ function checkMeasure(m, problems, when, vp) {
 }
 
 const browser = await chromium.launch();
-const CONC = Math.max(1, Number(process.env.COMBO_CONCURRENCY || 2));
+/* Three viewports at a time: with nine tests (release 90 brought it to
+   nine) two at a time ran past release-check's 15 minutes on a loaded
+   machine. Each case waits on fixed pauses and page loads, not on the
+   processor, so a third runs beside the others for little more. */
+const CONC = Math.max(1, Number(process.env.COMBO_CONCURRENCY || 3));
 const jobs = [];
 for (const vp of VIEWPORTS) {
   jobs.push(async () => {

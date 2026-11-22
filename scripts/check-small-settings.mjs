@@ -157,7 +157,7 @@ console.log("B. Readout style");
       const bars = Array.from(live.querySelectorAll(".live-stats__bar")).map((b) => getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width > 0);
       const fill = (k) => Number(getComputedStyle(live.querySelector(`.live-stats__metric--${k}`)).getPropertyValue("--fill")) || 0;
       const r = live.getBoundingClientRect();
-      return { style: live.dataset.style, bars, time: fill("time"), wpm: fill("wpm"), acc: fill("acc"), pos: getComputedStyle(live).position, right: Math.round(Math.max(...Array.from(live.querySelectorAll(".live-stats__metric")).filter((m) => getComputedStyle(m).display !== "none").map((m) => m.getBoundingClientRect().right))), left: Math.round(r.left), vis: getComputedStyle(live).visibility, size: parseFloat(getComputedStyle(live.querySelector(".live-stats__value")).fontSize) };
+      return { style: live.dataset.style, bars, time: fill("time"), wpm: fill("wpm"), acc: fill("acc"), pos: getComputedStyle(live).position, right: Math.round(Math.max(...Array.from(live.querySelectorAll(".live-stats__metric")).filter((m) => getComputedStyle(m).display !== "none").map((m) => m.getBoundingClientRect().right))), left: Math.round(r.left), liveRight: Math.round(r.right), acts: (() => { const a = document.querySelector(".tt-live-row .tt-live-acts"); if (!a || getComputedStyle(a).display === "none") return null; const b = [...a.children].filter((c) => getComputedStyle(c).display !== "none").map((c) => c.getBoundingClientRect()); return b.length ? Math.round(Math.min(...b.map((x) => x.left))) : null; })(), vis: getComputedStyle(live).visibility, size: parseFloat(getComputedStyle(live.querySelector(".live-stats__value")).fontSize) };
     });
     const row1 = await rowBox();
     chk(st.style === style && st.vis === "visible", `B. ${style}: the row takes the style and shows during the run`, JSON.stringify(st));
@@ -170,7 +170,12 @@ console.log("B. Readout style");
       chk(st.time > 0 && st.time < 1 && st.wpm > 0 && st.acc > 0.5, "B. bar: the bars fill (time, speed, accuracy)", `${st.time} ${st.wpm} ${st.acc}`);
     }
     if (style === "corner") {
-      chk(st.pos !== "absolute" && Math.abs(st.right - row1.right) <= 2, "B. corner: the numbers sit at the right end of the line, in its flow", `${st.right} vs ${row1.right}`);
+      /* The line's right end is the row's, or, since release 80 put the
+         run's Restart, Pause, End test and sound in this line, the left
+         of those buttons: the numbers end at the readouts' own right
+         edge, and nothing but the buttons comes after them. */
+      const end = st.acts == null ? row1.right : st.acts;
+      chk(st.pos !== "absolute" && Math.abs(st.right - st.liveRight) <= 2 && st.liveRight <= end + 2 && end - st.liveRight <= 24, "B. corner: the numbers sit at the right end of the line, in its flow", `${st.right} (readouts end ${st.liveRight}) vs ${end} (row ${row1.right}, buttons from ${st.acts})`);
       chk(base && st.size < base.size, "B. corner: and are smaller than in text", `${st.size} vs ${base && base.size}`);
     }
     chk(row0.h === row1.h && (!base || row1.h === base.h), `B. ${style}: the line above the text keeps its height`, `${row0.h} -> ${row1.h}`);

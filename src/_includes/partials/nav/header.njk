@@ -2,13 +2,16 @@
     decisions 5 and N6).
 
     From 768 px: the mark and the name, the section buttons (Practice,
-    Learn, Library, Play and, with accounts, Compete: release 125),
+    Learn, Library, Play and, with accounts, Compete: release 125;
+    plain words since the Apple way of 22 November 2026, with no arrow
+    and no underline, the current one in the full ink and semibold),
     then two tools at the right and no more: Search and You (N6, the
     owner's answer of 13 November 2026, which reverses the requests of
     7 and 13 November for buttons of their own). Each section button,
-    You included, opens a panel of links on click, never on hover (the
-    disclosure pattern: a button that shows a list of links, not an
-    ARIA menu). You's panel also holds what the header's own buttons
+    You included, opens a panel of links on a click (the disclosure
+    pattern: a button that shows a list of links, not an ARIA menu);
+    with a mouse a section's opens when the pointer rests on it, as
+    Apple's do (the owner, 22 November 2026; nav.js). You's panel also holds what the header's own buttons
     used to: Settings (a link, which opens Settings over the page,
     panel-links.js), then Sound and Dark theme, each a switch that one
     press works, and under each a link to its group in Settings, where
@@ -31,16 +34,23 @@
     browser for the practice addresses whose query decides
     (assets/js/nav-current.js). -#}
 {%- set here = navigation.sectionOf(page.url) -%}
-{#- A section's panel: all its groups side by side as columns, each
-    title over its links, every link in view, one press to any page (as
-    from release 76 to release 118, plans/boards.md M.6; back since
-    release 125, the owner's word of 22 November 2026: "Rework the
-    desktop navigation ... You can go back to the previous method").
-    A group's filled button (Start typing, Next lesson) is its first
-    link here. `end` anchors the panel to its button's right edge, for a
-    button at the right of the header, and adds the rows that follow
-    You's groups, always in view: Settings (marked panelTool in the
-    data; it opens over the page, panel-links.js), then the two
+{#- A section's panel. Since the owner's decision of 22 November 2026
+    ("navigation the Apple way", the design board in plans/boards.md),
+    a section of the header's row opens a panel as wide as the window,
+    under the header: first its main places in large type under a small
+    title (page.panel.lead), with one small link under them, then its
+    other groups side by side as columns, each title over its links in
+    small type. Plain text links: no boxes, no icons, no chevrons, a
+    change of color on hover. Every link is in view, one press to any
+    page. The order in the page is the order seen, so Tab and the arrow
+    keys go from the large places to the groups (nav.js). A group's
+    filled button of release 125 (Start typing, Next lesson) is the
+    first of the large places now.
+
+    `end` is You's panel, among the tools at the right, as before: it
+    hangs from its button's right edge, its groups as columns, and adds
+    the rows that follow, always in view: Settings (marked panelTool in
+    the data; it opens over the page, panel-links.js), then the two
     switches and the link under each. A switch is a button, so the
     panel stays open when it is pressed; its class makes it one of the
     rows the arrow keys move through (nav.js). Both switches are the
@@ -48,25 +58,44 @@
     (util/sound-switch.js; nav.js works every [data-sound-switch]), and
     Dark theme is main.js's toggleTheme, kept in step by nav.js on every
     [data-theme-switch]. -#}
-{%- macro sectionPanel(s, url, end) -%}
-          {%- set pn = s.page.panel -%}
-          <div class="section-panel section-panel--{{ pn.groups.length }}{% if end %} section-panel--end{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
-            <div class="section-panel__groups">
-              {%- for g in pn.groups %}
-              <div class="section-panel__group">
-                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
-                <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}">
-                  {%- for i in ([g.primary] if g.primary else []).concat(g.items) %}
-                  <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
+{%- macro panelRow(i, url, kind) -%}
+                  <li class="section-panel__row{% if kind %} section-panel__row--{{ kind }}{% endif %}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
                     <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
                     {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
                     {%- if i.note == "inbox" %}<span class="section-panel__note" data-notice-count hidden></span>{% endif %}
                     {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
                   </li>
+{%- endmacro -%}
+{%- macro sectionPanel(s, url, end) -%}
+          {%- set pn = s.page.panel -%}
+          {%- set lead = pn.lead -%}
+          <div class="section-panel section-panel--{{ pn.groups.length }}{% if end %} section-panel--end{% else %} section-panel--wide{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
+            <div class="section-panel__inner">
+            {%- if lead %}
+            <div class="section-panel__lead">
+              <p class="section-panel__label" id="section-group-{{ s.id }}-{{ lead.id }}">{{ lead.label }}</p>
+              <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ lead.id }}">
+                {%- for i in lead.items %}
+{{ panelRow(i, url, "big") }}
+                {%- endfor %}
+                {%- if lead.under %}
+{{ panelRow(lead.under, url, "under") }}
+                {%- endif %}
+              </ul>
+            </div>
+            {%- endif %}
+            <div class="section-panel__groups">
+              {%- for g in pn.groups %}
+              <div class="section-panel__group">
+                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
+                <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}">
+                  {%- for i in g.items %}
+{{ panelRow(i, url, "" if end else "small") }}
                   {%- endfor %}
                 </ul>
               </div>
               {%- endfor %}
+            </div>
             </div>
             {%- if end %}
             <ul class="section-panel__list section-panel__list--tools" aria-label="Sound and theme">
@@ -91,7 +120,9 @@
           </div>
 {%- endmacro -%}
 <header class="site-header" id="site-header">
-  <div class="site-header__inner">
+  {#- data-test-page: as on the slot below, and here too, since the mark
+      and the name are drawn before the parser reaches the slot. -#}
+  <div class="site-header__inner"{% if page.url == "/" or page.url == "/practice/" %} data-test-page{% endif %}>
     <a class="site-brand" href="/" aria-label="{{ site.title }} home">
       <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="" width="32" height="32" loading="eager" decoding="async" data-brand-mark>
       {# The light mark on a dark theme from the first frame. The head
@@ -123,8 +154,7 @@
           <button type="button" class="section-nav__button" id="section-button-{{ s.id }}"
                   aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
                   {% if here == s.id %}aria-current="true"{% endif %}>
-            <span class="section-nav__label">{{ s.label }}</span>
-            {% inlineSvg "chevron-down" %}
+            <span class="section-nav__label" data-text="{{ s.label }}">{{ s.label }}</span>
           </button>
 {{ sectionPanel(s, page.url, false) }}
         </li>

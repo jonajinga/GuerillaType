@@ -119,9 +119,9 @@ console.log("\n## B. The account service");
     "a ranked run counts only after every refusal, by the replay's own characters");
   chk(!/recordTeamRun\([^)]*claimed/.test(routes + duels + races), "never by a number the browser claims");
   const dRun = duels.slice(duels.indexOf("export async function run"));
-  chk(/const \{ wpm, acc, correctChars \} = checkedRun\(/.test(dRun) && dRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > dRun.indexOf("checkedRun("), "a duel's run counts by the Worker's replay");
+  chk(/const \{ wpm, acc, (?:ms, )?correctChars \} = checkedRun\(/.test(dRun) && dRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > dRun.indexOf("checkedRun("), "a duel's run counts by the Worker's replay");
   const rRun = races.slice(races.indexOf("export async function run"));
-  chk(/const \{ wpm, acc, correctChars \} = checkedRun\(/.test(rRun) && rRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > rRun.indexOf("checkedRun("), "a group race's run counts by the Worker's replay");
+  chk(/const \{ wpm, acc, (?:ms, )?correctChars \} = checkedRun\(/.test(rRun) && rRun.indexOf("await recordTeamRun(env, user.id, correctChars)") > rRun.indexOf("checkedRun("), "a group race's run counts by the Worker's replay");
   chk(/correctChars: v\.correctChars/.test(read("workers/api/src/social/replay.ts")), "the replay gives its characters typed correctly");
   chk(/FROM team_members WHERE user_id = \?1 AND team IS NOT NULL/.test(teams), "a run counts only for someone on a team, under that team");
   chk(/SELECT team, SUM\(chars\) AS chars, COUNT\(DISTINCT user_id\) AS typists\s+FROM team_typing WHERE week = \? AND chars > 0 GROUP BY team/.test(teams) && /return rankTeams\(/.test(teams),
@@ -261,9 +261,9 @@ if (B && built && API) {
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
   /* The value in Learn's Teams row (release 76, M.3; on Learn's page since release 125), as shown. */
-  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
+  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.places__link[href="/teams/"] .places__value'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
   const waitTeamValue = async (p) => {
-    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => { const v = document.querySelector('main a.places__link[href="/teams/"] .places__value'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
     return teamValue(p);
   };
   /* A row's label without its hidden "Your team" line, which shows only
@@ -319,7 +319,7 @@ if (B && built && API) {
     chk(!(await vis(p, "#teams-choose")) && (await txt(p, "#teams-status")) === "You have changed team this season. You can change again from January 1, 2027.", "and Change team says so plainly");
     await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
     const row = await waitTeamValue(p);
-    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
+    chk(row === "Gold, 1st this week" && (await p.$eval('main a.places__link[href="/teams/"]', (a) => [a.closest(".places__group").querySelector(".places__title").textContent.trim(), a.querySelector(".places__label").textContent.trim()].join(" / "))) === "Together / Teams",
       "Learn: the Teams row under Together, with your team and its place this week", row);
     await ctx.close();
   }

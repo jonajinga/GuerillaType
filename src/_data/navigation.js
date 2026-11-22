@@ -27,14 +27,25 @@
    panel shows all of a section's groups side by side as columns, each
    title over its links, as it did from release 76 to release 118 (M.6).
 
+   Since the owner's decision of 22 November 2026 ("I definitely want
+   what I see in the design board, navigation the Apple way"; the board
+   is recorded in plans/boards.md, "Navigation the Apple way") a
+   section's panel and its page lead with its main places in large
+   type, under a small title of their own (`lead`), with one small link
+   under them (`under`), and then the rest of its groups in small type,
+   each under its title: plain text links, no boxes, no chevrons. The
+   board names the large places of Practice, Library and Play; Learn's
+   and Compete's are the ones people use most by the same reasoning (a
+   way in, the whole list, and the practice most come for).
+
    A section's `page` is its section page (plans/quiet.md, decisions 5
    and 6, and N1 to N7): a page of its own at `page.href`. Its tab in
-   the phone's bar is a plain link to it: no tab opens a sheet. A link
-   marked pagePrimary is the filled button above the list and not a row
-   (N1: Start typing, Next lesson). The template (src/menu.njk) and the
-   gate (scripts/check-menu-coverage.mjs, J) read what is worked out at
-   the end of this file: `page.primary`, `page.groups` and
-   `page.links`. `page.description` is the page's
+   the phone's bar is a plain link to it: no tab opens a sheet. Start
+   typing and Next lesson were filled buttons above the list (N1) until
+   the Apple way made them the first of their sections' large places.
+   The template (src/menu.njk) and the gate
+   (scripts/check-menu-coverage.mjs, J) read what is worked out at the
+   end of this file: `page.lead`, `page.groups` and `page.links`. `page.description` is the page's
    description for search engines and link previews; the page itself
    shows no explanation.
 
@@ -50,9 +61,13 @@
      label     the link's text, and nothing else (check-menu-subtext);
      href      where it goes;
      keywords  the old description words, for the site search only;
-     pagePrimary
-               the filled button above the list on its section's page
-               (Start typing, Next lesson), and so not one of its rows;
+     big       one of its section's main places, shown first and in
+               large type in the header's panel and on the section's
+               page, under the section's `lead` title; the number is
+               its place among them, 1 first (the owner, 22 November
+               2026: the design board, "navigation the Apple way");
+     under     the one small link under the large places, such as More
+               modes under Practice's (the board's "Every mode");
      note      plain text the browser writes beside the link, never in
                it: "you" (streak, level and best speed), "account" (who
                is signed in), "inbox" (how many notices are new);
@@ -80,6 +95,9 @@
                ([data-group-only], components/social.css). No row uses it
                since release 76 moved Group race to each group's own rows
                inside Groups (M.4).
+   A group may also have `rest`: the title it takes once its large
+   links are shown under the lead, for the links left in it (Play's
+   Games, whose other games are More games).
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
@@ -106,7 +124,10 @@ const GAME_WORDS = {
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
   skyline: "skyline guard cities missiles defend falling words launcher waves game",
 };
-const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
+/* Play's large places, in the board's order (the owner, 22 November
+   2026; the board's "new defense game" is Skyline Guard). */
+const BIG_GAMES = { catch: 1, stars: 2, race: 3, boss: 4, skyline: 5 };
+const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
 
 const sections = [
   {
@@ -114,6 +135,8 @@ const sections = [
     label: "Practice",
     icon: "keyboard",
     href: "/",
+    /* The board's own words and order (the owner, 22 November 2026). */
+    lead: "Type a test",
     page: {
       href: "/menu/practice/",
       description: "Every way to type a test here: the typing test, today's quote, dialogue, the dictionary, your texts, endurance, and dictation.",
@@ -126,15 +149,15 @@ const sections = [
         label: "Type a test",
         line: "Today's quote, dialogue, the dictionary, and your texts",
         items: [
-          { label: "Start typing", href: "/", pagePrimary: true, keywords: "test typing test start begin timed words quote zen tape" },
-          { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", keywords: "daily quote one quote per day shared" },
+          { label: "Start typing", href: "/", big: 1, keywords: "test typing test start begin timed words quote zen tape" },
+          { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", big: 2, keywords: "daily quote one quote per day shared" },
           /* Dialogue (release 82): spoken lines from the library's books
              and short stories, a passage to a test. */
-          { label: "Dialogue", href: "/practice/?mode=dialogue", keywords: "dialogue conversation spoken lines speech said characters books stories" },
+          { label: "Dialogue", href: "/practice/?mode=dialogue", big: 4, keywords: "dialogue conversation spoken lines speech said characters books stories" },
           /* Dictionary (release 90): an entry of Webster's dictionary of
              1913 a test, its word, part of speech and first definition. */
-          { label: "Dictionary", href: "/practice/?mode=dictionary", keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
-          { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
+          { label: "Dictionary", href: "/practice/?mode=dictionary", big: 5, keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
+          { label: "Your texts", href: "/custom/", big: 3, keywords: "paste upload file chapter your own text" },
         ],
       },
       {
@@ -148,7 +171,7 @@ const sections = [
           { label: "Dictation", href: "/dictation/", keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
           /* More modes (releases 114 to 118): proverbs, riddles, numbers
              and dates, Morse code, fill in the blank. */
-          { label: "More modes", href: "/modes/", keywords: "modes proverbs riddles numbers dates morse code fill in the blank puzzles" },
+          { label: "More modes", href: "/modes/", under: true, keywords: "modes proverbs riddles numbers dates morse code fill in the blank puzzles" },
         ],
       },
     ],
@@ -158,6 +181,12 @@ const sections = [
     label: "Learn",
     icon: "graduation-cap",
     href: "/lessons/",
+    /* Learn's large places (the owner, 22 November 2026, "the Apple
+       way"): the board names none, so these are the most used by the
+       board's own reasoning: the way into the course, the course, the
+       two kinds of practice it is built on, and the lists of drills and
+       challenges. The tour is the small link under them. */
+    lead: "Learn to type",
     page: {
       href: "/menu/learn/",
       description: "Your next lesson, and the lessons, training, drills, and challenges.",
@@ -175,11 +204,11 @@ const sections = [
              nothing (decision 43). It reads Start lessons until a lesson
              is passed, then Next lesson (NEXT_LESSON in nav.js; the
              owner's look-round of 15 November 2026). */
-          { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", pagePrimary: true, keywords: "continue course next lesson start lessons begin" },
-          { label: "All lessons", href: "/lessons/", keywords: "course curriculum home row lessons in order" },
+          { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
+          { label: "All lessons", href: "/lessons/", big: 2, keywords: "course curriculum home row lessons in order" },
           /* The tour (release 120): ?tour starts it, or picks it up
              where it stopped (tour/tour.js). */
-          { label: "Take the tour", href: "/?tour", keywords: "tour take the tour walk through show me around new here getting started help" },
+          { label: "Take the tour", href: "/?tour", under: true, keywords: "tour take the tour walk through show me around new here getting started help" },
         ],
       },
       /* Training's one home (release 76, N.2): the letters course and
@@ -190,8 +219,8 @@ const sections = [
         label: "Training",
         line: "Letter practice, adaptive practice, and training",
         items: [
-          { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
-          { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
+          { label: "Letter practice", href: "/practice/?mode=letters", big: 3, keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
+          { label: "Adaptive practice", href: "/practice/?mode=adaptive", big: 4, keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Training", href: "/lessons/?view=training", keywords: "training adaptive letters unlock focus letter target speed accuracy" },
         ],
       },
@@ -203,7 +232,7 @@ const sections = [
           { label: "Home row", href: "/practice/?drill=home-row", keywords: "a s d f j k l home row drill" },
           { label: "Top row", href: "/practice/?drill=top-row", keywords: "q w e r t y u i o p top row drill" },
           { label: "Bottom row", href: "/practice/?drill=bottom-row", keywords: "z x c v b n m bottom row drill" },
-          { label: "All drills", href: "/drills/", keywords: "finger row key cluster code numpad drills" },
+          { label: "All drills", href: "/drills/", big: 5, keywords: "finger row key cluster code numpad drills" },
         ],
       },
       {
@@ -212,7 +241,7 @@ const sections = [
         line: "A sprint, and every challenge",
         items: [
           { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sp-60-60", keywords: "sprint challenge 60 seconds" },
-          { label: "All challenges", href: "/challenges/", keywords: "goals speed accuracy stamina challenges" },
+          { label: "All challenges", href: "/challenges/", big: 6, keywords: "goals speed accuracy stamina challenges" },
         ],
       },
       /* Together (accounts only): friend groups, teams, classes and
@@ -244,6 +273,10 @@ const sections = [
     label: "Library",
     icon: "library",
     href: "/library/",
+    /* The board's own words and order (the owner, 22 November 2026):
+       All books (Books here), Short stories, Poetry, Quotes, Speeches
+       and Today, with the shelves ("Shelves by theme") under them. */
+    lead: "Explore the Library",
     page: {
       href: "/menu/library/",
       description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, quotes, poems, songs, word lists, and facts.",
@@ -268,8 +301,8 @@ const sections = [
         label: "Browse",
         line: ACCOUNTS ? "Today's picks, shelves, and this season's book" : "Today's picks and the themed shelves",
         items: [
-          { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
-          { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
+          { label: "Today", href: "/today/", big: 6, keywords: "today's picks daily book passage fact speech of the day same for everyone" },
+          { label: "Shelves", href: "/shelves/", under: true, keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
           ...(ACCOUNTS ? [
             { label: "This season's book", href: "/site-book/", keywords: "site book season book everyone together shared book chapter progress community reading" },
           ] : []),
@@ -280,9 +313,9 @@ const sections = [
         label: "Long texts",
         line: "Books, stories, speeches, first lines, and Wikipedia",
         items: [
-          { label: "Books", href: "/library/", keywords: "public domain books project gutenberg classics novels" },
-          { label: "Short stories", href: "/stories/", keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
-          { label: "Speeches", href: "/speeches/", keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
+          { label: "Books", href: "/library/", big: 1, keywords: "public domain books project gutenberg classics novels" },
+          { label: "Short stories", href: "/stories/", big: 2, keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
+          { label: "Speeches", href: "/speeches/", big: 5, keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
           /* First and last lines of the books (release 27): one link, the
              page switches between the two lists. */
           { label: "First and last lines", href: "/first-lines/", keywords: "first lines last lines opening sentences closing sentences how books begin end famous openings" },
@@ -294,7 +327,7 @@ const sections = [
         label: "Short texts",
         line: "Quotes, idioms, fables, self-talk, and plays",
         items: [
-          { label: "Quotes", href: "/quotes/", keywords: "quotes collection browse" },
+          { label: "Quotes", href: "/quotes/", big: 4, keywords: "quotes collection browse" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
           { label: "Self-talk", href: "/self-talk/", keywords: "self-talk affirmations encouragement stoic marcus aurelius epictetus emerson james allen" },
@@ -308,7 +341,7 @@ const sections = [
         label: "Poems and songs",
         line: "Poetry, songs, and rhymes",
         items: [
-          { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
+          { label: "Poetry", href: "/poetry/", big: 3, keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Songs", href: "/songs/", keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
           /* Rhymes (notes/rhymes.md): the tongue twisters have no link of
              their own here; the Rhymes page, the Drills page, the site map
@@ -338,6 +371,9 @@ const sections = [
     label: "Play",
     icon: "gamepad-2",
     href: "/games/",
+    /* The board's own words (the owner, 22 November 2026): Games, the
+       five large (BIG_GAMES, above), then More games and All games. */
+    lead: "Games",
     page: {
       href: "/menu/play/",
       description: "Every game here, in one list.",
@@ -346,12 +382,13 @@ const sections = [
       {
         id: "games",
         label: "Games",
+        rest: "More games",
         /* From the data, so it stays true as games come: the first
            game and the last. */
         line: `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
         items: [
           ...GAME_ROWS,
-          { label: "All games", href: "/games/", keywords: "every game mini-games play" },
+          { label: "All games", href: "/games/", under: true, keywords: "every game mini-games play" },
         ],
       },
     ],
@@ -366,6 +403,12 @@ const sections = [
     label: "Compete",
     icon: "trophy",
     href: "/leaderboards/",
+    /* Compete's large places, by likely use (the owner, 22 November
+       2026: "Compete should be its own navbar and bottom bar button too
+       with the most commonly used/likely used ranked runs and what
+       not"): Ranked runs, Leaderboards, Weekly leagues and Open duel;
+       the rest small. */
+    lead: "Compete with others",
     page: {
       href: "/menu/compete/",
       description: "Open duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
@@ -378,7 +421,7 @@ const sections = [
         label: "Duels",
         line: "Make a duel anyone can take",
         items: [
-          { label: "Open duel", href: "/d/", keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
+          { label: "Open duel", href: "/d/", big: 4, keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
         ],
       },
       {
@@ -386,16 +429,16 @@ const sections = [
         label: "Leaderboards",
         line: "The boards, ranked runs, the rating, and the weekly leagues",
         items: [
-          { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard boards rank top speeds" },
+          { label: "Leaderboards", href: "/leaderboards/", big: 2, keywords: "ranked runs leaderboard boards rank top speeds" },
           /* One row for the ranked runs (plans/quiet.md, section 7,
              answer 3): its page lists them, and a tap starts one. */
-          { label: "Ranked runs", href: "/ranked/", keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
+          { label: "Ranked runs", href: "/ranked/", big: 1, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
           /* The rating (release 37; plans/boards.md, Q7). */
           { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
           /* Most improved (release 54, 54.3 A). */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
           /* Weekly leagues (release 55). */
-          { label: "Weekly leagues", href: "/leagues/", keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
+          { label: "Weekly leagues", href: "/leagues/", big: 3, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
         ],
       },
       /* This week (release 76, M.3): the weekly hour (release 63) and a
@@ -532,43 +575,70 @@ const footer = [
   { label: "Terrain", href: "/sitemap/", keywords: "terrain site map sitemap full index pages every page one list terms of use license" },
 ];
 
-/* What a section's page holds (see `page` above): the filled button,
-   then each group under its title, with every one of its links as a
-   row (release 125, the owner's decision of 22 November 2026: two
-   presses from the bar, a tab and then a link). No link is written
-   twice on one page: each is one of the section's own. A group left
-   with no links is not shown. A group whose links are all the
-   account's (signedIn) goes with them signed out. A group's id is its
-   anchor on the section's page, /menu/<section>/#<group>, where the
-   group pages of release 119 now redirect (src/_redirects).
+/* What a section's page holds (see `page` above): its main places in
+   large type under the section's `lead` title, with the one small link
+   under them, then each group under its title with the rest of its
+   links (the owner's decision of 22 November 2026, "navigation the
+   Apple way"; before it, release 125's filled button and full-width
+   rows). Every link of the section is on it, so each is two presses
+   from the bar: a tab, then the link. No link is written twice on one
+   page. A group left with no links is not shown, and the lead takes
+   its id, so /menu/<section>/#<group>, where the group pages of release
+   119 redirect (src/_redirects), still lands on its links; at most one
+   group of a section may empty so. A group whose links are all the
+   account's (signedIn) goes with them signed out.
 
-   page.groups     the groups: id, label, line (the header's panel shows
-                   it; the section's page does not), items (its links,
-                   the button left out), primary and signedIn;
-   page.links      every link of the section, the button first;
-   page.panel      the header's panel: its groups (as page.groups, less
-                   the links marked panelTool), shown side by side as
-                   columns, each with its button first where it has one,
-                   and its tools (those). */
+   page.lead       the main places: id (its anchor), label, items (the
+                   large links, in their `big` order) and under (the
+                   small link, or null); null for a section without any
+                   (You);
+   page.groups     the other groups: id, label (its `rest` title when
+                   some of its links went to the lead), line (the
+                   data's; neither the panel nor the page shows it),
+                   items, signedIn and col (its column on a phone);
+   page.links      every link of the section, in the order shown;
+   page.panel      the header's panel: lead and groups as above, less
+                   the links marked panelTool or headerButton, and its
+                   tools (those marked panelTool). */
 for (const s of sections) {
   if (!s.page) continue;
   const all = s.groups.flatMap((g) => g.items);
-  const primary = all.find((i) => i.pagePrimary) || null;
+  const big = all.filter((i) => i.big).sort((a, b) => a.big - b.big);
+  const under = all.find((i) => i.under) || null;
+  const inLead = (i) => !!(i.big || i.under);
   const groups = s.groups
     .map((g) => ({
-      id: g.id, label: g.label, line: g.line,
-      primary: g.items.find((i) => i.pagePrimary) || null,
-      items: g.items.filter((i) => !i.pagePrimary),
+      id: g.id, label: g.rest && g.items.some(inLead) ? g.rest : g.label, line: g.line,
+      items: g.items.filter((i) => !inLead(i)),
     }))
     .filter((g) => g.items.length);
   for (const g of groups) g.signedIn = g.items.every((i) => i.signedIn);
-  s.page.primary = primary;
+  /* On a phone the section's page sets its groups in two columns
+     (pages/section-page.css): each group's column (`col`, 1 or 2) is
+     chosen here, the longest first into the shorter column, so the
+     two end level and the page fits one screen. The page keeps the
+     data's order for reading and for the keyboard. */
+  const load = [0, 0];
+  for (const g of [...groups].sort((a, b) => b.items.length - a.items.length)) {
+    const c = load[0] <= load[1] ? 0 : 1;
+    g.col = c + 1;
+    load[c] += g.items.length + 1;
+  }
+  /* The first group starts the first column, so the page reads left
+     to right and down, as its order is. */
+  if (groups.length && groups[0].col === 2) for (const g of groups) g.col = 3 - g.col;
+  const emptied = s.groups.map((g) => g.id).filter((id) => !groups.some((g) => g.id === id));
+  if (emptied.length > 1) throw new Error(`navigation: ${s.id} empties ${emptied.join(" and ")}; the lead can take one group's id`);
+  if (big.length && !s.lead) throw new Error(`navigation: ${s.id} has large places but no lead title`);
+  s.page.lead = big.length ? { id: emptied[0] || "places", label: s.lead, items: big, under } : null;
   s.page.groups = groups;
-  s.page.links = [...(primary ? [primary] : []), ...groups.flatMap((g) => g.items)];
-  const panelGroups = groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.panelTool && !i.headerButton) }))
-    .filter((g) => g.items.length || g.primary);
-  s.page.panel = { groups: panelGroups, tools: all.filter((i) => i.panelTool && !i.headerButton) };
+  s.page.links = [...big, ...(under ? [under] : []), ...groups.flatMap((g) => g.items)];
+  const inPanel = (i) => !i.panelTool && !i.headerButton;
+  s.page.panel = {
+    lead: s.page.lead ? { ...s.page.lead, items: big.filter(inPanel), under: under && inPanel(under) ? under : null } : null,
+    groups: groups.map((g) => ({ ...g, items: g.items.filter(inPanel) })).filter((g) => g.items.length),
+    tools: all.filter((i) => i.panelTool && !i.headerButton),
+  };
 }
 
 const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s }))));

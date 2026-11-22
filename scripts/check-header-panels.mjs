@@ -25,6 +25,22 @@
         loses none of the sounds chosen.
      E. Sound settings and Look settings open Settings over the page at
         Sound and at the themes.
+     F. The sections' panels, the Apple way (the owner's decision of 22
+        November 2026, the design board in plans/boards.md): each is as
+        wide as the window, right under the header; its large places
+        come first, in the data's order, each at least 22 px, then every
+        other link in small type, each a 44 px target, plain text with no
+        icon, chevron or fill; and the whole panel shows, with nothing
+        to scroll, at 1280 by 720 and 1440 by 900.
+     G. The section names, the Apple way (the owner, 22 November 2026:
+        "Apple only requires hover to open header navlinks ... drop the
+        underlines and arrows"): plain words with no arrow and no
+        underline, the current section in semibold. With a mouse,
+        resting on a name opens its panel after a short delay and says
+        so; moving to the next name switches at once; a diagonal move
+        down into the panel keeps it open; leaving both closes it; a
+        click on a name the pointer opened keeps it open; and You opens
+        on a click only.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-header-panels.mjs */
 
@@ -137,6 +153,100 @@ for (const [name, hash, inside, at] of [["Sound settings", "#sound", "#pref-soun
   await p.waitForTimeout(200);
 }
 await ctx.close();
+
+console.log("\n## F. The sections' panels");
+{
+  const { pathToFileURL } = await import("node:url");
+  const { resolve } = await import("node:path");
+  const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+  const curly = (t) => t.replace(/'/g, "\u2019");
+  for (const [w, h] of [[1280, 720], [1440, 900]]) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    const q = await c.newPage();
+    q.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+    await q.goto(B + "/privacy/", { waitUntil: "load" });
+    const bad = [];
+    let n = 0;
+    for (const s of nav.barSections) {
+      await q.click(`#section-button-${s.id}`);
+      await q.waitForSelector(`#section-panel-${s.id}:not([hidden])`, { timeout: 5000 });
+      await q.waitForTimeout(250);
+      const got = await q.evaluate((id) => {
+        const el = document.getElementById(`section-panel-${id}`);
+        const r = el.getBoundingClientRect();
+        const head = document.getElementById("site-header").getBoundingClientRect();
+        const links = [...el.querySelectorAll(".section-panel__link")].filter((a) => a.getClientRects().length).map((a) => {
+          const b = a.getBoundingClientRect();
+          const cs = getComputedStyle(a);
+          const range = document.createRange(); range.selectNodeContents(a);
+          return { label: a.textContent.trim(), big: !!a.closest(".section-panel__row--big"), px: parseFloat(cs.fontSize), h: b.height, lines: range.getClientRects().length,
+            fill: getComputedStyle(a.closest("li")).backgroundColor, extra: a.querySelectorAll("svg, img").length, right: b.right, bottom: b.bottom };
+        });
+        return { left: r.left, right: r.right, width: document.documentElement.clientWidth, top: r.top, headBottom: head.bottom, bottom: r.bottom, h: innerHeight, scrolls: el.scrollHeight - el.clientHeight, links };
+      }, s.id);
+      const want = s.page.panel.lead.items.map((i) => curly(i.label));
+      const bigs = got.links.filter((l) => l.big);
+      const problems = [];
+      if (!(Math.abs(got.left) < 1 && Math.abs(got.right - got.width) < 1 && got.top >= got.headBottom - 1 && got.top <= got.headBottom + 2)) problems.push(`placed ${JSON.stringify([got.left, got.right, got.top, got.headBottom])}`);
+      if (!(got.bottom <= got.h && got.scrolls <= 0 && got.links.every((l) => l.bottom <= got.h && l.right <= got.width))) problems.push(`does not fit: ends at ${Math.round(got.bottom)} of ${got.h}, scrolls ${got.scrolls}`);
+      if (!(JSON.stringify(bigs.map((l) => l.label)) === JSON.stringify(want) && got.links.slice(0, want.length).every((l) => l.big))) problems.push(`large places ${JSON.stringify(bigs.map((l) => l.label))}`);
+      if (!bigs.every((l) => l.px >= 22 && l.h >= 43.5)) problems.push(`a large place under 22 px or 44 px: ${JSON.stringify(bigs.map((l) => [l.px, l.h]))}`);
+      if (!got.links.filter((l) => !l.big).every((l) => l.px < 22 && l.h >= 43.5)) problems.push("a small link too large, or under 44 px");
+      if (!got.links.every((l) => l.lines === 1 && l.extra === 0 && /rgba\(0, 0, 0, 0\)|transparent/.test(l.fill))) problems.push("a link wraps, or carries an icon or a fill");
+      if (problems.length) bad.push(`${s.id}: ${problems.join("; ")}`);
+      n++;
+      await q.keyboard.press("Escape");
+      await q.waitForTimeout(80);
+    }
+    chk(n === nav.barSections.length && bad.length === 0, `at ${w}x${h}, each section's panel spans the window under the header, leads with its large places (22 px or more) and fits with nothing to scroll`, bad.join(" | "));
+    await c.close();
+  }
+}
+
+console.log("\n## G. The section names, and hover");
+{
+  const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+  const q = await c.newPage();
+  q.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await q.goto(B + "/poetry/", { waitUntil: "load" });
+  const look = await q.evaluate(() => [...document.querySelectorAll(".section-nav__button")].map((b) => {
+    const after = getComputedStyle(b, "::after");
+    return { id: b.id, icons: b.querySelectorAll("svg").length, line: after.content !== "none" && after.content !== "normal" && parseFloat(after.height) > 0, deco: getComputedStyle(b).textDecorationLine, weight: getComputedStyle(b).fontWeight, current: b.getAttribute("aria-current") === "true", w: b.getBoundingClientRect().width };
+  }));
+  chk(look.length >= 4 && look.every((b) => b.icons === 0 && !b.line && b.deco === "none"), "the section names have no arrow and no underline", JSON.stringify(look));
+  chk(look.filter((b) => b.current).map((b) => b.id).join() === "section-button-library" && look.every((b) => (b.current ? Number(b.weight) >= 600 : Number(b.weight) < 600)), "the current section (Library, on Poetry) is in semibold, the others are not", JSON.stringify(look.map((b) => [b.id, b.weight])));
+  const state = () => q.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-section-panel]")].map((el) => [el.id.replace("section-panel-", ""), !el.hidden && document.getElementById(el.id.replace("panel", "button")).getAttribute("aria-expanded") === "true"])));
+  const shown = (st) => Object.keys(st).filter((k) => st[k]).join();
+  await q.hover("#section-button-practice");
+  await q.waitForTimeout(40);
+  const early = await state();
+  await q.waitForTimeout(300);
+  const rest = await state();
+  chk(shown(early) === "" && shown(rest) === "practice", "resting on Practice opens its panel after a short delay, and says so", JSON.stringify({ early: shown(early), rest: shown(rest) }));
+  await q.hover("#section-button-learn");
+  await q.waitForTimeout(30);
+  chk(shown(await state()) === "learn", "moving to Learn switches to its panel at once");
+  const box = await q.locator("#section-button-learn").boundingBox();
+  await q.mouse.move(box.x + box.width / 2 + 200, box.y + box.height / 2 + 300, { steps: 20 });
+  await q.waitForTimeout(400);
+  chk(shown(await state()) === "learn", "a diagonal move down into the panel keeps it open");
+  await q.mouse.move(700, 880);
+  await q.waitForTimeout(80);
+  const grace = await state();
+  await q.waitForTimeout(450);
+  chk(shown(grace) === "learn" && shown(await state()) === "", "leaving the name and the panel closes it, after a short grace", JSON.stringify(grace));
+  await q.hover("#section-button-library");
+  await q.waitForTimeout(300);
+  await q.click("#section-button-library");
+  await q.waitForTimeout(100);
+  chk(shown(await state()) === "library", "a click on a name the pointer opened keeps its panel open");
+  await q.mouse.move(700, 880);
+  await q.waitForTimeout(500);
+  await q.hover("#section-button-you");
+  await q.waitForTimeout(400);
+  chk(shown(await state()) === "", "You opens on a click only");
+  await c.close();
+}
 
 chk(!errors.length, "no page errors", errors.join(" | "));
 await browser.close();

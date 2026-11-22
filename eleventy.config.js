@@ -806,7 +806,7 @@ export default function (eleventyConfig) {
        where each id is, written into /settings/ for its old addresses,
        and every setting's name and words, for Find a setting. */
     try {
-      const { settingsWhere, settingsFind } = await import("./scripts/lib/settings-pages.mjs");
+      const { settingsWhere, settingsFind, settingsState } = await import("./scripts/lib/settings-pages.mjs");
       const copy = await import("./src/assets/js/util/settings-copy.js");
       const meta = await import("./src/assets/js/util/settings-meta.js");
       const pages = settingsGroupsData.groups.map((g) => [g.id, fs.readFileSync(path.resolve("_site", `settings/${g.id}/index.html`), "utf8")]);
@@ -816,10 +816,15 @@ export default function (eleventyConfig) {
       fs.mkdirSync(path.resolve("_site/data"), { recursive: true });
       fs.writeFileSync(path.resolve("_site/data/settings.json"), JSON.stringify({ where, titles, find }));
       const hub = path.resolve("_site/settings/index.html");
-      const html = fs.readFileSync(hub, "utf8");
-      const empty = /(<script type="?application\/json"? id="?settings-where"?>)[^<]*(<\/script>)/;
-      if (!empty.test(html)) throw new Error("/settings/ has no settings-where script to fill");
-      fs.writeFileSync(hub, html.replace(empty, (m, a, b) => a + JSON.stringify(where).replace(/</g, "\\u003c") + b));
+      let html = fs.readFileSync(hub, "utf8");
+      /* And what the list's rows show at their right (settingsState). */
+      const state = settingsState(pages, meta, { themes: themesData, values: settingsGroupsData.groups.map((g) => g.value).filter(Boolean) });
+      for (const [id, data] of [["settings-where", where], ["settings-state", state]]) {
+        const empty = new RegExp(`(<script type="?application\\/json"? id="?${id}"?>)[^<]*(<\\/script>)`);
+        if (!empty.test(html)) throw new Error(`/settings/ has no ${id} script to fill`);
+        html = html.replace(empty, (m, a, b) => a + JSON.stringify(data).replace(/</g, "\\u003c") + b);
+      }
+      fs.writeFileSync(hub, html);
     } catch (e) { throw new Error("[11ty:settings] " + (e && e.message)); }
     /* The command line's index (src/assets/js/command-line.js): every
        setting as the built Settings page shows it, with the defaults

@@ -258,11 +258,12 @@ async function competeRow(p, go = true) {
     await p.waitForTimeout(1200);
   }
   return p.evaluate(() => {
-    const a = document.querySelector('main a.glist__row[href="/you/rival/"]');
+    const a = document.querySelector('main a.places__link[href="/you/rival/"]');
     if (!a) return null;
-    const v = a.querySelector(".glist__value");
-    /* A row on Compete's page since release 125, under its group's title. */
-    return { group: a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), label: a.querySelector(".glist__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
+    const v = a.querySelector(".places__value");
+    /* A link on Compete's page since release 125, under its group's
+       title; plain text since the Apple way (22 November 2026). */
+    return { group: a.closest(".places__group").querySelector(".places__title").textContent.trim(), label: a.querySelector(".places__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
   });
 }
 

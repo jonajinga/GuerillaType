@@ -168,9 +168,12 @@ console.log("\n## 3. Typing a word");
     const s2 = await snap(p);
     chk(s2.destroyed === 1 && s2.score === pts(w0.text, 1) && s2.combo === 1 && !s2.words.some((w) => w.text === w0.text) && s2.buffer === "", `typing ${w0.text} destroys it and scores ${pts(w0.text, 1)}`, JSON.stringify({ destroyed: s2.destroyed, score: s2.score, combo: s2.combo, buffer: s2.buffer }));
     chk(others.every((t) => s2.words.some((w) => w.text === t)), "the other words keep falling", JSON.stringify(s2.words.map((w) => w.text)));
+    /* The owner, 22 November 2026: the word stays in the air, still
+       falling, until the shot reaches it, and bursts only then. */
+    chk(s2.fx.doomed === 1 && s2.fx.bursts === 0, "the word stays in the air until the shot reaches it", JSON.stringify(s2.fx));
     await p.waitForTimeout(400);
     const s2b = await snap(p);
-    chk(s2b.fx.turns >= 1 && s2b.fx.missiles === 1 && s2b.fx.bursts === 1, "the launcher turned and fired one missile, and the word burst", JSON.stringify(s2b.fx));
+    chk(s2b.fx.turns >= 1 && s2b.fx.missiles === 1 && s2b.fx.bursts === 1 && s2b.fx.doomed === 0, "the launcher turned and fired one missile, and the word burst when it was hit", JSON.stringify(s2b.fx));
     const taken = new Set(s2b.words.map((w) => w.text[0]));
     const bad = "zqxjkvwy".split("").find((c) => !taken.has(c)) || "z";
     const wr = s2b.wrong;

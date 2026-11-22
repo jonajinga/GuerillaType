@@ -308,11 +308,19 @@ window.reconcileFontForWordlist = reconcileFontForWordlist;
    page's life (Settings switching it off), when backdrop.js takes it
    away again. */
 let backdropUsed = false;
+/* Once loaded, backdrop.js is called in the same task as the choice:
+   a dynamic import resolves a task or more later even when the module
+   is in, and on a busy page that left the old picture up for a quarter
+   of a second after None was chosen (check-sounds-backgrounds). */
+let backdropModule = null;
 export function applyBackground(prefs) {
   const on = !!(prefs && prefs.background);
   if (!on && !backdropUsed) return Promise.resolve();
   backdropUsed = true;
-  return import("./backdrop.js").then((m) => m.applyBackdrop(prefs || {})).catch(() => {});
+  if (backdropModule) {
+    try { return backdropModule.applyBackdrop(prefs || {}).catch(() => {}); } catch { return Promise.resolve(); }
+  }
+  return import("./backdrop.js").then((m) => { backdropModule = m; return m.applyBackdrop(prefs || {}); }).catch(() => {});
 }
 window.applyBackground = applyBackground;
 

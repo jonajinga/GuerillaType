@@ -18,6 +18,16 @@
                             had, its search words, its choices, its
                             group's and category's titles).
 
+     settingsState(pages, meta, { themes, values })
+                            what the list of groups shows at each row's
+                            right without its controls: for each list a
+                            row names (`values`, from settingsGroups.js),
+                            its choices' short names ("English 1k", up
+                            to the first colon or comma, as the one page
+                            showed them) and its default; and each
+                            theme's name. Written into /settings/
+                            (#settings-state) for pages/settings-changed.js.
+
    `pages` is [[group id, the page's HTML], ...]. Written by
    eleventy.config.js to /data/settings.json and into /settings/
    itself; read by the gates through settingsPath() below. */
@@ -56,6 +66,24 @@ export function settingsWhere(pages) {
      the old Account card's ids lead nowhere, and are not named. */
   const aliases = Object.fromEntries(Object.entries(list.aliases).filter(([, to]) => to in ids));
   return { ids, aliases, groups: pages.map(([g]) => g) };
+}
+
+export function settingsState(pages, meta, { themes = [], values = [] } = {}) {
+  const want = new Set(values.filter((v) => /^(set|pref)-/.test(v)));
+  const out = { values: {}, defaults: {}, themes: Object.fromEntries(themes.map((t) => [t.id, t.name])) };
+  for (const [, html] of pages) {
+    for (const n of walk(parse(html))) {
+      if (n.tag !== "select" || !want.has(n.attrs.id) || out.values[n.attrs.id]) continue;
+      const names = {};
+      for (const o of walk(n)) if (o.tag === "option") names[o.attrs.value ?? clean(text(o))] = clean(text(o)).split(/[:,]/)[0].trim();
+      out.values[n.attrs.id] = names;
+      const d = meta.DEFAULTS[n.attrs.id];
+      if (typeof d === "string" && d !== meta.AUTO && d !== meta.MARKUP) out.defaults[n.attrs.id] = d;
+    }
+  }
+  const missing = [...want].filter((id) => !out.values[id]);
+  if (missing.length) throw new Error(`settings: no group page has the list ${missing.join(", ")}, which a row of the list shows`);
+  return out;
 }
 
 export function settingsFind(pages, copy, meta, { themes = [] } = {}) {

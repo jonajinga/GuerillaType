@@ -72,6 +72,12 @@ export default {
     let wave = 1, sent = 0, spawnIn = 600, rest = 0, waveShownUntil = 0;
     const launcher = { angle: 0 };
     let missiles = [], bursts = [], flashes = [];
+    /* A word typed in full stays where it is, still falling, until the
+       shot reaches it, and only then bursts (the owner, 22 November 2026:
+       "the word immediately disappears and then the shot hits nothing in
+       the air"). With reduced motion, or before anime.js has loaded, it
+       goes at once, as before. */
+    let doomed = [];
     const fx = { missiles: 0, bursts: 0, turns: 0 };
     const skylines = Array.from({ length: CITIES }, () => makeSkyline());
     const col = {};
@@ -90,6 +96,11 @@ export default {
       col.paper = v("--bg-0", "#fff"); col.raised = v("--bg-2", "#eee"); col.sunk = v("--bg-1", "#f4f4f4");
       col.bad = v("--bad", "#b00");
       col.font = v("--font-typing", "monospace");
+      /* Whether the paper is light, for the sparks' lightness: the canvas
+         writes any CSS color back as #rrggbb. */
+      ctx.fillStyle = "#ffffff"; ctx.fillStyle = col.paper;
+      const hex = String(ctx.fillStyle), m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex);
+      col.light = !m || (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) > 140;
     }
     readColors();
     const themeWatch = new MutationObserver(() => { readColors(); draw(); });
@@ -154,28 +165,66 @@ export default {
       fx.turns++;
       A.animate(launcher, { angle: want, duration: 120, ease: "outQuad" });
     }
+    /* The shot homes on the word: its end is the word's place at each
+       frame, so it meets the word wherever the word has fallen to. */
     function fire(w) {
-      if (reduced || !A) return;
-      const { x, y } = posOf(w);
-      const m = { x0: baseX(), y0: baseY() - 22, x1: x, y1: y, t: 0 };
+      if (reduced || !A) return false;
+      const m = { x0: baseX(), y0: baseY() - 22, w, t: 0 };
       missiles.push(m);
+      doomed.push(w);
       fx.missiles++;
-      A.animate(m, { t: 1, duration: 200, ease: "inQuad", onComplete: () => { missiles = missiles.filter((o) => o !== m); burst(x, y, w.labelW / 2 + 10); } });
-    }
-    function burst(x, y, size) {
-      if (reduced || !A) return;
-      const n = 12;
-      const parts = Array.from({ length: n }, (_, i) => ({ x, y, a: 1, ang: (i / n) * TAU + Math.random() * 0.3, d: size * (0.6 + Math.random() * 0.6) }));
-      const b = { parts, ring: { r: 2, a: 1, x, y } };
-      bursts.push(b);
-      fx.bursts++;
-      A.animate(parts, {
-        x: (q) => q.x + Math.cos(q.ang) * q.d,
-        y: (q) => q.y + Math.sin(q.ang) * q.d,
-        a: 0, duration: 480, ease: "outQuad",
-        onComplete: () => { bursts = bursts.filter((o) => o !== b); },
+      A.animate(m, {
+        t: 1, duration: 170, ease: "inQuad",
+        onComplete: () => {
+          missiles = missiles.filter((o) => o !== m);
+          doomed = doomed.filter((o) => o !== w);
+          const { x, y } = posOf(w);
+          burst(x, y, w);
+        },
       });
-      A.animate(b.ring, { r: size * 0.9, a: 0, duration: 420, ease: "outQuad" });
+      return true;
+    }
+    /* A burst in the manner of fireworks: sparks in two colors thrown out
+       from the word, each with a short trail, slowing and falling as they
+       fade, and the word's letters flung apart, turning as they go. Moved
+       by frame() rather than anime.js, so gravity acts on each spark. */
+    function burst(x, y, w) {
+      if (reduced) return;
+      const hue = Math.floor(Math.random() * 360), hue2 = (hue + 40 + Math.floor(Math.random() * 80)) % 360;
+      const n = 48, size = Math.max(40, w.labelW / 2 + 16);
+      const sparks = Array.from({ length: n }, (_, i) => {
+        const ang = (i / n) * TAU + Math.random() * 0.25, v = size * (3.6 + Math.random() * 2.4);
+        return { x, y, px: x, py: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, hue: i % 3 ? hue : hue2 };
+      });
+      ctx.font = `${fs}px ${col.font}`;
+      const L = [...w.text];
+      let lx = x - w.labelW / 2;
+      const letters = L.map((ch) => {
+        const cw = ctx.measureText(ch).width, cx = lx + cw / 2;
+        lx += cw;
+        const dx = cx - x;
+        return { ch, x: cx, y, vx: dx * 3 + (Math.random() - 0.5) * 60, vy: -60 - Math.random() * 90, rot: 0, vr: (Math.random() - 0.5) * 8 };
+      });
+      bursts.push({ sparks, letters, age: 0, life: 1100, ring: { x, y, r: 2 } });
+      fx.bursts++;
+    }
+    const GRAVITY = 260;          // px per second per second
+    function moveBursts(dt) {
+      const s = dt / 1000;
+      for (const b of bursts) {
+        b.age += dt;
+        b.ring.r += s * 180;
+        for (const q of b.sparks) {
+          q.px = q.x; q.py = q.y;
+          q.vx *= 1 - 1.9 * s; q.vy = q.vy * (1 - 1.9 * s) + GRAVITY * s;
+          q.x += q.vx * s; q.y += q.vy * s;
+        }
+        for (const l of b.letters) {
+          l.vy += GRAVITY * 1.4 * s;
+          l.x += l.vx * s; l.y += l.vy * s; l.rot += l.vr * s;
+        }
+      }
+      bursts = bursts.filter((b) => b.age < b.life);
     }
     function flash(city) {
       if (reduced || !A) return;
@@ -197,8 +246,9 @@ export default {
       api.streak(combo);
       destroyed++;
       score += points(w.text, combo);
-      fire(w);
+      w.typed = [...w.text].length;
       removeWord(w);
+      fire(w);
       paintHud();
     }
     function land(w) {
@@ -356,7 +406,7 @@ export default {
       ctx.stroke();
       ctx.font = `${fs}px ${col.font}`;
       ctx.textBaseline = "middle";
-      const n = on ? w.typed : 0;
+      const n = on || doomed.includes(w) ? w.typed : 0;
       const L = [...w.text];
       const done = L.slice(0, n).join(""), rest = L.slice(n).join("");
       const tx = b.x + PAD_X, ty = b.y + b.h / 2 + 1;
@@ -387,19 +437,38 @@ export default {
       ctx.strokeStyle = col.ink;
       ctx.lineWidth = 2;
       for (const m of missiles) {
-        const t = m.t, x = m.x0 + (m.x1 - m.x0) * t, y = m.y0 + (m.y1 - m.y0) * t;
+        const end = posOf(m.w, true);
+        const t = m.t, x = m.x0 + (end.x - m.x0) * t, y = m.y0 + (end.y - m.y0) * t;
         const bt = Math.max(0, t - 0.25);
-        ctx.beginPath(); ctx.moveTo(m.x0 + (m.x1 - m.x0) * bt, m.y0 + (m.y1 - m.y0) * bt); ctx.lineTo(x, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(m.x0 + (end.x - m.x0) * bt, m.y0 + (end.y - m.y0) * bt); ctx.lineTo(x, y); ctx.stroke();
         ctx.fillStyle = col.ink;
         ctx.fillRect(x - 2, y - 2, 4, 4);
       }
+      for (const w of doomed) drawWord(w);
+      const light = col.light;
       for (const b of bursts) {
-        ctx.globalAlpha = Math.max(0, b.ring.a);
-        ctx.strokeStyle = col.ink;
+        const k = b.age / b.life, fade = Math.max(0, 1 - k);
+        ctx.globalAlpha = fade * fade * 0.45;
+        ctx.strokeStyle = `hsl(${b.sparks[0].hue} 90% ${light ? 45 : 65}%)`;
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(b.ring.x, b.ring.y, b.ring.r, 0, TAU); ctx.stroke();
-        ctx.fillStyle = col.soft;
-        for (const q of b.parts) { ctx.globalAlpha = Math.max(0, q.a); ctx.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }
+        ctx.beginPath(); ctx.arc(b.ring.x, b.ring.y, b.ring.r * (1 - k * 0.3), 0, TAU); ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        for (const q of b.sparks) {
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = `hsl(${q.hue} 90% ${light ? 45 : 65}%)`;
+          ctx.beginPath(); ctx.moveTo(q.px - (q.x - q.px) * 3, q.py - (q.y - q.py) * 3); ctx.lineTo(q.x, q.y); ctx.stroke();
+        }
+        ctx.lineCap = "butt";
+        ctx.font = `${fs}px ${col.font}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = col.ink;
+        for (const l of b.letters) {
+          ctx.globalAlpha = fade;
+          ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.rot); ctx.fillText(l.ch, 0, 0); ctx.restore();
+        }
+        ctx.textAlign = "start";
       }
       ctx.globalAlpha = 1;
       for (const w of words) if (w !== target) drawWord(w);
@@ -429,6 +498,9 @@ export default {
       },
       frame(dt) {
         if (sprint && api.gameMs >= SPRINT_MS) { paintHud(); api.end({ title: "Time is up" }); return; }
+        /* A word already shot keeps falling until the shot arrives. */
+        for (const w of doomed) w.p = Math.min(1, w.p + dt * w.rate);
+        moveBursts(dt);
         for (const w of words.slice()) {
           w.p += dt * w.rate;
           if (w.p >= 1) { land(w); if (over) return; }
@@ -491,7 +563,7 @@ export default {
           fontPx: fs, target: target ? target.text : null, width: W, height: H,
           cityTop: cityTop(), ground: groundY(),
           words: words.map((w) => ({ text: w.text, p: w.p, rate: w.rate, city: w.city, ...posOf(w), drawn: posOf(w, true), label: labelBox(w) })),
-          fx: { ...fx, live: missiles.length + bursts.length + flashes.length }, anime: !!A,
+          fx: { ...fx, live: missiles.length + bursts.length + flashes.length + doomed.length, doomed: doomed.length }, anime: !!A,
         };
       },
     };

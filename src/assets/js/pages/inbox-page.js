@@ -701,7 +701,6 @@ export function mountInbox() {
       return;
     }
     if (mine !== seq) return;
-    list.removeAttribute("aria-busy");
     switches.hidden = false;
     const notices = Array.isArray(box && box.notices) ? box.notices : [];
     if (notices.some((n) => n.kind === "book_ask")) {
@@ -714,6 +713,11 @@ export function mountInbox() {
     }
     for (const n of notices) list.append(row(n));
     if (!notices.length) empty();
+    /* Busy until the rows are drawn: a book's title or a suggestion's
+       name is fetched first, and until then the list was empty and not
+       busy, which said "nothing here" to a screen reader and to
+       pages/you-boot.js (check-suggest-handicap read it so). */
+    list.removeAttribute("aria-busy");
     /* After pages/you-boot.js has shown the list in place of the kept
        copy, and kept it without the mark. */
     setTimeout(opened, 0);

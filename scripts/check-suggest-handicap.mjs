@@ -339,7 +339,10 @@ try {
   await pA.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
   await pA.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 20000 });
   await pA.focus("#tt-input");
-  await pA.keyboard.type(String(await pA.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target))).slice(0, 24), { delay: 40 });
+  /* Ended early, a run counts (and so has Share) only past 20 keys and
+     5 seconds (typing-engine.js, MIN_COUNTED_KEYS and MIN_COUNTED_MS):
+     24 keys over about 5.5 seconds. */
+  await pA.keyboard.type(String(await pA.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target))).slice(0, 24), { delay: 230 });
   await pA.keyboard.press("Escape");
   await openCardMore(pA);
   await pA.waitForTimeout(100);
@@ -356,6 +359,9 @@ try {
   const test = rows.find((r) => r.kind === "suggest" && /a test/.test(r.text));
   chk(test && test.text === `${a.handle} suggests a test: 60 seconds, English.`, "B's inbox reads a test: 60 seconds, English.", JSON.stringify(rows));
   chk(test && /^\/practice\/\?mode=time&duration=60&lang=en-1k$/.test(test.href || ""), "and Open starts that test", test && test.href);
+  /* That run counted, so A has an average now; H begins with none
+     anywhere. */
+  await pA.evaluate(async () => (await import("/assets/js/profiles.js")).updateActive((pr) => { pr.sessions = []; return pr; }));
 
   console.log("\n## K. Something the site lacks, a theme, and the cap");
   const fake = await apiCall(pA, "POST", "/suggest", { to: b.handle, item: { kind: "quote", id: "no-such-quote-here" } });
@@ -420,7 +426,8 @@ try {
   const askSub = await pB.evaluate(() => (document.querySelector('#inbox-list [data-kind="duel"] .glist__sub') || {}).textContent || "");
   chk(/^Your average is .+, from your last 30 runs in this browser\. .+ sees it only if you accept\./.test(askSub), "and B's own average, which A sees only if B accepts", askSub);
   await pB.goto(B + `/practice/?duel=${duelId}`, { waitUntil: "load" });
-  await pB.waitForSelector("#tt-duel:not([hidden])", { timeout: 15000 });
+  /* Past "Starting…", which the panel shows while it asks for the duel. */
+  await pB.waitForSelector("#tt-duel:not([hidden]) #tt-duel-title", { timeout: 15000 });
   chk(/Accept the handicap first/.test(await pB.textContent("#tt-duel")), "the duel's address asks B to accept first");
   await inboxRows(pB);
   await Promise.all([

@@ -16,9 +16,13 @@
    a one-key shortcut, so the switch that turns those off turns this off
    too (WCAG 2.1.4).
 
+   Under the list, Show only changed, and at each group's right its
+   value: pages/settings-changed.js.
+
    settingAddress(id) is the page of any id, for a link to a setting
    that is not on the page it is followed from. */
 import { getActive } from "../profiles.js";
+import { mountGroupList } from "./settings-changed.js";
 
 const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
   .replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
@@ -58,6 +62,7 @@ export function mountFind({ signal } = {}) {
   const emptyButton = document.getElementById("settings-empty-clear");
   const clearButton = document.getElementById("settings-search-clear");
   const keyHint = document.getElementById("settings-search-key");
+  const changedSwitch = document.querySelector(".settings-hub__head .page-title__actions");
   if (!search || !list) return { refresh() {}, settle() {}, reveal() {} };
   let items = null;
   let announceTimer = 0;
@@ -101,6 +106,8 @@ export function mountFind({ signal } = {}) {
     clearButton.hidden = !search.value;
     const on = words.length > 0;
     if (groupsList) groupsList.hidden = on;
+    /* Show only changed is for the list, which a search takes the place of. */
+    if (changedSwitch) changedSwitch.hidden = on;
     if (!on) {
       results.hidden = true;
       empty.hidden = true;
@@ -165,9 +172,13 @@ export function mountFind({ signal } = {}) {
     search.select();
   }, { capture: true, signal });
 
+  /* The values on the groups' rows, and Show only changed
+     (pages/settings-changed.js). */
+  const groupList = mountGroupList({ signal });
+
   /* Back to this page with words still in the field (the browser keeps them). */
   if (search.value.trim()) load();
   const shell = document.getElementById("settings-shell");
   if (shell) shell.setAttribute("data-mounted", "");
-  return { refresh() {}, settle() {}, reveal() {}, apply, items: [] };
+  return { refresh() { groupList.refresh(); }, settle() {}, reveal() {}, apply, items: [] };
 }

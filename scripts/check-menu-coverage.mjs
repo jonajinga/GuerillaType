@@ -129,10 +129,9 @@
         group names and its links; and marks its section current in
         the header and the bar. Start typing opens the test and Next
         lesson follows this browser's progress, as the menus' does, and
-        goes when every lesson is passed; both are filled buttons above
-        the list. A row is a label and a chevron and nothing else, at
-        least 44 px tall (48 px on a touch screen) and as wide as its
-        list. Nothing scrolls sideways at 320, 390 and 1440 px, and the
+        goes when every lesson is passed. On You's page a row is a label
+        and a chevron and nothing else, at least 44 px tall (48 px on a
+        touch screen) and as wide as its list. Nothing scrolls sideways at 320, 390 and 1440 px, and the
         links are there with scripts off. Stats shows the line about
         this browser's runs. The pages are in sitemap.xml and on the
         site map.
@@ -144,7 +143,18 @@
         owner's answer of the same day, after chips and a grid of
         buttons): each row holds its label, the value the browser writes
         and the chevron, and at 390 px no label wraps and no value is
-        cut short. The group
+        cut short.
+        Since the owner's decision of 22 November 2026 ("navigation the
+        Apple way", plans/boards.md) the bar's section pages lead with
+        the section's main places (`big` in the data): first in the
+        page, under their own title, each at least 22 px and a 44 px
+        target, then the one small link under them, then the other
+        groups, each link plain text (no icon, no chevron) in small type
+        and a 44 px target too. Start typing and Next lesson are
+        the first large places, not filled buttons. Each page fits one
+        screen at 390 by 844, between the header and the bar, with
+        nothing to scroll, and no label wraps there or at 320 px.
+        You's page keeps its rows. The group
         pages of release 119 are not built: under /menu/<section>/
         there is no directory, and src/_redirects sends each old
         address, with and without its slash, to /menu/<section>/#<group>
@@ -290,8 +300,9 @@ for (const w of WIDTHS) {
       await page.waitForTimeout(120);
       const id = await b.getAttribute("aria-controls");
       /* Release 125 (back to release 76's columns, M.6): every group of
-         the section side by side, every link in view at once. */
-      got.menu.push(...await page.$$eval("#" + id + " .section-panel__groups a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href"))));
+         the section side by side, every link in view at once; since the
+         Apple way (22 November 2026) after the large places. */
+      got.menu.push(...await page.$$eval("#" + id + " :is(.section-panel__lead, .section-panel__groups) a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href"))));
       await page.keyboard.press("Escape");
     }
   } else {
@@ -405,7 +416,6 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   }
 
   const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
-  const primaryOf = (x) => (x.primary ? [x.primary.label, x.primary.href] : null);
   /* You, with accounts on, as a visitor who is not signed in sees it
      (plans/quiet.md, the profiles board; partials/you/header.njk): one
      quiet Sign in row, marked Optional, where the header would name
@@ -425,29 +435,48 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   /* Every menu page: what it lists and how a new visitor sees it: its
      groups, each under its title, and every link of each. */
   const rowOf = (i) => ({ label: i.label, href: i.href, signedIn: !!i.signedIn, picture: i.href === "/you/picture/" });
-  const menuPages = secPages.map((s) => ({ href: s.page.href, title: s.label, section: s, primary: s.page.primary,
+  const menuPages = secPages.map((s) => ({ href: s.page.href, title: s.label, section: s,
+    lead: s.page.lead ? { id: s.page.lead.id, label: s.page.lead.label, signedIn: false, big: s.page.lead.items.length, rows: [...s.page.lead.items, ...(s.page.lead.under ? [s.page.lead.under] : [])].map(rowOf) } : null,
     groups: s.page.groups.map((g) => ({ id: g.id, label: g.label, signedIn: g.signedIn, rows: g.items.map(rowOf) })), signIn: s.id === "you" && ON }));
-  const shownGroups = (m) => m.groups.filter((g) => !(ON && g.signedIn));
+  const shownGroups = (m) => [...(m.lead ? [m.lead] : []), ...m.groups].filter((g) => !(ON && g.signedIn));
   const expectedShown = (m) => [
     ...(m.signIn ? [["Sign in", "/you/account/"]] : []),
-    ...(m.primary ? [[m.primary.label, m.primary.href]] : []),
     ...shownGroups(m).flatMap((g) => g.rows.filter((r) => !hiddenNow(r)).map((r) => [r.label, r.href])),
   ];
 
-  chk(JSON.stringify(primaryOf(byId.practice.page)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
-    "J. Start typing, to the test, and the lesson button (Start lessons, then Next lesson) are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
+  /* The Apple way (the owner, 22 November 2026): the board's large
+     places for Practice, Library and Play, in its order (Books is its
+     "All books", Skyline Guard its new defense game); Learn's and
+     Compete's chosen by the same reasoning; one small link under each
+     lead; You has none. */
+  {
+    const leadOf = (id) => { const l = byId[id] && byId[id].page.lead; return l ? [l.label, l.items.map((i) => i.label), l.under ? l.under.label : null] : null; };
+    const WANT = {
+      practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue", "Dictionary"], "More modes"],
+      learn: ["Learn to type", ["Start lessons", "All lessons", "Letter practice", "Adaptive practice", "All drills", "All challenges"], "Take the tour"],
+      library: ["Explore the Library", ["Books", "Short stories", "Poetry", "Quotes", "Speeches", "Today"], "Shelves"],
+      play: ["Games", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
+      ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel"], null] } : {}),
+    };
+    const got = Object.fromEntries(secPages.map((s) => [s.id, leadOf(s.id)]));
+    chk(JSON.stringify(got) === JSON.stringify({ ...WANT, you: null }) && byId.practice.page.lead.items[0].href === "/" && byId.learn.page.lead.items[0].id === "next-lesson",
+      "J. each bar section leads with its large places, in order, and one small link under them (the Apple way); Start typing opens the test and Next lesson comes first on Learn; You has none", JSON.stringify(got));
+    chk(secPages.every((s) => !s.page.lead || (s.page.lead.items.length >= 4 && s.page.lead.items.length <= 6)), "J. four to six large places a section");
+  }
   /* Every link of a section is on its page, under its group's title,
      in the order of the data (release 125). */
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["All lessons", "Take the tour"]], ["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row", "All drills"]], ["Challenges", ["Sprint", "All challenges"]], ...(ON ? [["Together", ["Groups", "Teams", "Classes", "Families"]]] : [])]),
-    "J. Learn: Start lessons, then Lessons, Training, Drills and Challenges; the games are Play's (release 119); Take the tour joins Lessons (release 120); with accounts, Together last (release 125)", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
-  /* Browse (The whole site until release 125) comes first (N.1): Today, Shelves and, with
-     accounts, This season's book (Site totals moved to the footer on
-     22 November 2026, the owner's word). */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!ON || (byId.library.page.links[2].href === "/site-book/" && byId.library.page.links[3].href === "/library/")),
-    `J. Library's groups are Browse (Today, Shelves${ON ? " and This season's book" : ""}), then its fifteen collections under four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint"]], ...(ON ? [["Together", ["Groups", "Teams", "Classes", "Families"]]] : [])]) && byId.learn.page.lead.id === "lessons",
+    "J. Learn: the large places, then what is left of Training, Drills and Challenges; the games are Play's (release 119); with accounts, Together last (release 125); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
+  /* Browse (The whole site until release 125) comes first (N.1):
+     Today and Shelves are in the lead since the Apple way, so Browse
+     holds This season's book alone, with accounts; without them the
+     lead takes its anchor. */
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([...(ON ? ["Browse"] : []), "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[6].href === "/shelves/" && byId.library.page.lead.id === (ON ? "places" : "site") && (!ON || byId.library.page.links[7].href === "/site-book/"),
+    `J. Library leads with its six large places and Shelves, then ${ON ? "Browse (This season's book), " : ""}its collections under four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  chk(byId.play.page.groups.length === 1 && byId.play.page.groups[0].label === "More games" && byId.play.page.groups[0].id === "games", "J. Play's other games are More games, at Games' anchor", JSON.stringify(byId.play.page.groups.map((g) => [g.id, g.label])));
   /* Two presses from the bar (release 125): Library, then Books. */
   {
     const library = menuPages.find((m) => m.section.id === "library");
@@ -469,39 +498,43 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     /* The Sign in row (You, signed out) and the rows of the groups. A
        label wraps when it is taller than one line; a value is cut short
        when its text is wider than its box. */
-    const rows = [...main.querySelectorAll(".glist__row")].map((a) => {
-      const list = a.closest(".glist__rows");
-      const label = a.querySelector(".glist__label");
+    const rows = [...main.querySelectorAll(".glist__row, .places__link")].map((a) => {
+      const list = a.closest(".glist__rows, .places__list");
+      const label = a.querySelector(".glist__label, .places__label");
       const value = a.querySelector(".glist__value");
       const sub = a.querySelector(".glist__sub");
       const lb = list ? list.getBoundingClientRect() : { x: 0, width: 0 };
       const lh = label ? parseFloat(getComputedStyle(label).lineHeight) || 20 : 20;
-      const g = a.closest(".glist__group");
-      return {
+      const g = a.closest(".glist__group, .places__lead, .places__group");
+      const kind = a.closest(".places__item--big") ? "big" : a.closest(".places__item--under") ? "under" : a.closest(".places") ? "small" : "row";
+      return { kind, px: parseFloat(getComputedStyle(a).fontSize), bottom: a.getBoundingClientRect().bottom,
         tag: a.tagName, label: own(label), sub: sub ? clean(sub.textContent) : "", href: a.getAttribute("href"),
         text: clean(a.textContent), value: value && shown(value) ? clean(value.textContent) : "", ...box(a), listX: lb.x, listW: lb.width,
-        group: g && g.id ? g.id : "", menu: !!a.closest("[data-section-page] > .glist"),
+        group: g && g.id ? g.id : "", menu: !!a.closest("[data-section-page] > :is(.glist, .places)"),
         wraps: !!label && !sub && label.getBoundingClientRect().height > lh * 1.5,
         cut: !!value && shown(value) && value.scrollWidth > value.clientWidth + 1,
         icons: [...a.querySelectorAll("svg, img")].filter((e) => !e.closest(".glist__chevron, .disc")).length, chevrons: a.querySelectorAll(".glist__chevron svg").length,
         visible: shown(a),
       };
     });
-    const btn = main.querySelector(".section-page__primary");
+    const bar = document.getElementById("tab-bar");
     const back = main.querySelector(".page-title__back");
     return {
       h1: [...document.querySelectorAll("h1")].map((h) => clean(h.textContent)),
-      links: [...main.querySelectorAll("a[href]")].filter(shown).map((a) => [own(a.querySelector(".glist__label")) || clean(a.textContent), a.getAttribute("href")]),
+      links: [...main.querySelectorAll("a[href]")].filter(shown).map((a) => [own(a.querySelector(".glist__label, .places__label")) || clean(a.textContent), a.getAttribute("href")]),
       controls: [...main.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]")].filter(shown).length,
-      groups: [...main.querySelectorAll(".glist__group")].filter(shown).map((g) => {
-        const h = g.querySelector(":scope > .glist__title");
+      groups: [...main.querySelectorAll(".glist__group, .places__lead, .places__group")].filter(shown).map((g) => {
+        const h = g.querySelector(":scope > :is(.glist__title, .places__title)");
         return { id: g.id, title: h ? clean(h.textContent) : "", named: !!h && g.getAttribute("aria-labelledby") === h.id };
       }),
       words: clean(main.innerText),
       rows,
       back: back ? { label: clean(back.textContent), href: back.getAttribute("href"), ...box(back) } : null,
-      primary: btn ? { label: clean(btn.textContent), href: btn.getAttribute("href"), hidden: btn.hidden || !shown(btn), filled: btn.classList.contains("btn--primary"), ...box(btn) } : null,
+      filled: main.querySelectorAll(".btn--primary").length,
       glistW: main.querySelector(".glist")?.getBoundingClientRect().width || 0,
+      places: !!main.querySelector(".places"),
+      scroll: document.documentElement.scrollHeight - innerHeight,
+      barTop: bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : innerHeight,
       sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       width: document.documentElement.clientWidth,
       current: {
@@ -516,7 +549,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     { name: "390x844", viewport: { width: 390, height: 844 }, touch: true },
     { name: "1440x900", viewport: { width: 1440, height: 900 } },
   ];
-  const bad = { h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], primary: [], back: [], sideways: [], current: [], errors: [] };
+  const bad = { h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], primary: [], big: [], fit: [], back: [], sideways: [], current: [], errors: [] };
   let rowsSeen = 0, rowsAt390 = 0;
   for (const size of SIZES) {
     const c = await browser.newContext({ viewport: size.viewport, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block" });
@@ -538,7 +571,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
          the rows' labels are every word on the page of a new visitor.
          Your picture's row says None (release 38, A7). */
       const said = (r) => [r.label, ...(r.picture ? ["None"] : [])].join(" ");
-      const allowed = [m.title, ...(m.signIn ? ["Sign in Optional"] : []), ...(m.primary ? [m.primary.label] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
+      const allowed = [m.title, ...(m.signIn ? ["Sign in Optional"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
       /* The weekly hour's row counts down from the clock alone, for
          everyone (release 76, M.3; lb/compete-values.js): its value is
          the one word a new visitor sees beside a label on This week. */
@@ -547,10 +580,25 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       /* Each group shown is a region named by its title, its id the
          group's, in the data's order. */
       const wantGroups = shownGroups(m).map((g) => [g.id, g.label]);
+      /* The bar's pages: the large places first, each at least 22 px;
+         every other link plain and smaller; each a 44 px target; at 390 by 844 the page ends above the bar with
+         nothing to scroll, and no label wraps at 390 or 320. */
+      if (m.lead) {
+        const shownRows = got.rows.filter((r) => r.visible);
+        const bigs = shownRows.filter((r) => r.kind === "big");
+        const wantBig = m.lead.rows.slice(0, m.lead.big).filter((r) => !hiddenNow(r)).map((r) => r.label);
+        const firstBig = shownRows.slice(0, bigs.length).every((r) => r.kind === "big");
+        if (!(firstBig && JSON.stringify(bigs.map((r) => r.label)) === JSON.stringify(wantBig) && bigs.every((r) => r.px >= 22 && r.h >= 43.5) && shownRows.filter((r) => r.kind !== "big").every((r) => r.px < 22 && r.h >= 43.5)))
+          bad.big.push(`${where}: ${JSON.stringify(shownRows.map((r) => [r.label, r.kind, r.px, Math.round(r.h)]))}`);
+        if (got.filled) bad.primary.push(`${where}: ${got.filled} filled buttons`);
+        if (size.name === "390x844" && !(got.scroll <= 0 && shownRows.every((r) => r.bottom <= got.barTop + 0.5))) bad.fit.push(`${where}: scrolls ${got.scroll} px, last link ends at ${Math.round(Math.max(...shownRows.map((r) => r.bottom)))} with the bar at ${Math.round(got.barTop)}`);
+        if (size.touch && shownRows.some((r) => r.wraps)) bad.rowFit.push(`${where}: ${shownRows.filter((r) => r.wraps).map((r) => r.label).join(", ")} wrap`);
+      }
       if (JSON.stringify(got.groups.map((g) => [g.id, g.title])) !== JSON.stringify(wantGroups) || !got.groups.every((g) => g.named)) bad.groups.push(`${where}: ${JSON.stringify(got.groups)}`);
       const least = size.touch ? 48 : 44;
       for (const r of got.rows) {
         rowsSeen++;
+        if (r.kind !== "row") continue;
         if (!r.visible && ((ON && r.label !== "Sign in" && SIGNED_IN_ROWS.includes(r.href)) || GROUP_ONLY.includes(r.href))) continue;
         if (!r.visible && r.label === "Sign in") continue;
         /* A row is its label (and, for Sign in, its line), its value
@@ -567,11 +615,6 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
           if (r.wraps || r.cut) bad.rowFit.push(`${where} ${r.label}${r.value ? " / " + r.value : ""}: ${r.wraps ? "wraps" : "cut short"}`);
         }
       }
-      const p = got.primary, wantP = m.primary ? [m.primary.label, m.primary.href] : null;
-      if (wantP) {
-        const firstRow = got.rows.find((r) => r.visible);
-        if (!(p && !p.hidden && p.filled && p.label === wantP[0] && p.href === wantP[1] && p.h >= least - 0.5 && Math.abs(p.w - got.glistW) < 1 && firstRow && p.y + p.h <= firstRow.y)) bad.primary.push(`${where}: ${JSON.stringify(p)}`);
-      } else if (p) bad.primary.push(`${where}: a button the data does not name`);
       if (got.back) bad.back.push(`${where}: ${JSON.stringify(got.back)}`);
       if (got.sideways > 0) bad.sideways.push(`${where}: ${got.sideways} px`);
       /* The header marks the section from 768 px (You is a button among
@@ -588,10 +631,12 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(bad.repeat.length === 0, "J. no address twice on a menu page", bad.repeat.join(" | "));
   chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels", bad.words.slice(0, 2).join(" | "));
   chk(bad.groups.length === 0, "J. each group is a region named by its title, its id the group's (its anchor), in the data's order", bad.groups.slice(0, 2).join(" | "));
-  chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. every link is a row holding its label, its value where it shows one, and a chevron, with no icon; so is the Sign in row, with its line", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
-  chk(bad.rowSize.length === 0, "J. every row is as wide as its list, which is as wide as the page's, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
-  chk(rowsAt390 > 40 && bad.rowFit.length === 0, `J. at 390 px no label wraps and no value is cut short (${rowsAt390} rows)`, bad.rowFit.slice(0, 4).join(" | "));
-  chk(bad.primary.length === 0, "J. Start typing and Next lesson are filled buttons above the list, as wide as it, to the right address", bad.primary.slice(0, 2).join(" | "));
+  chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. on You's page every link is a row holding its label, its value where it shows one, and a chevron, with no icon; so is the Sign in row, with its line", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
+  chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
+  chk(rowsAt390 > 8 && bad.rowFit.length === 0, `J. at 390 px (and 320 on the bar's pages) no label wraps and no value is cut short (${rowsAt390} rows of You's)`, bad.rowFit.slice(0, 4).join(" | "));
+  chk(bad.big.length === 0, "J. on the bar's pages the large places come first, each at least 22 px, and every other link is smaller; each is a 44 px target", bad.big.slice(0, 2).join(" | "));
+  chk(bad.fit.length === 0, "J. at 390 by 844 each bar's page fits one screen: nothing to scroll, and every link above the bar", bad.fit.slice(0, 3).join(" | "));
+  chk(bad.primary.length === 0, "J. no filled button on a section's page: Start typing and Next lesson are large places (the Apple way)", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back", bad.back.slice(0, 2).join(" | "));
   chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
   chk(bad.current.length === 0, "J. each marks its own section, and no other, in the header (from 768 px) and in the bar", bad.current.slice(0, 4).join(" | "));
@@ -608,12 +653,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     for (const m of menuPages) {
       await pg.goto(B + m.href, { waitUntil: "load" });
       const links = await pg.$$eval("main a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => {
-        const l = a.querySelector(".glist__label");
+        const l = a.querySelector(".glist__label, .places__label");
         const t = l ? [...l.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ") : a.textContent;
         const h = a.getBoundingClientRect().height;
-        return [t.replace(/\s+/g, " ").replace(/’/g, "'").trim(), a.getAttribute("href"), h];
+        const least = 44;
+        return [t.replace(/\s+/g, " ").replace(/’/g, "'").trim(), a.getAttribute("href"), h, least];
       }));
-      if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expectedShown(m)) || links.some(([, , h]) => h < 44)) off.push(`${m.href}: ${JSON.stringify(links)}`);
+      if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expectedShown(m)) || links.some(([, , h, least]) => h < least)) off.push(`${m.href}: ${JSON.stringify(links)}`);
     }
     chk(off.length === 0, "J. with scripts off, every link shown is there and can be pressed", off.slice(0, 2).join(" | "));
     await c.close();
@@ -639,7 +685,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     });
     await pg.goto(B + "/menu/learn/", { waitUntil: "load" });
     const fresh = await state();
-    chk(fresh.href === `/practice/?lesson=${order[0]}` && !fresh.hidden && fresh.label === "Start lessons" && fresh.menuLabel === "Start lessons", "J. for a new visitor the button reads Start lessons and opens the first lesson of the course, as the Learn panel's row does", JSON.stringify(fresh));
+    chk(fresh.href === `/practice/?lesson=${order[0]}` && !fresh.hidden && fresh.label === "Start lessons" && fresh.menuLabel === "Start lessons", "J. for a new visitor the first large place reads Start lessons and opens the first lesson of the course, as the Learn panel's row does", JSON.stringify(fresh));
     await seed(order.slice(0, 3), {});
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction((h) => document.querySelector("main [data-next-lesson]").getAttribute("href") === h, `/practice/?lesson=${order[3]}`, { timeout: 8000 }).catch(() => {});
@@ -649,7 +695,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await seed(order, {});
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction(() => document.querySelector("main [data-next-lesson]").hidden, null, { timeout: 8000 }).catch(() => {});
-    const done = await pg.evaluate(() => ({ hidden: document.querySelector("main [data-next-lesson]").offsetParent === null, first: [...document.querySelector("main .glist__group .glist__row .glist__label").childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim(), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    const done = await pg.evaluate(() => ({ hidden: document.querySelector("main [data-next-lesson]").offsetParent === null, first: [...document.querySelectorAll("main .places__link")].find((a) => a.offsetParent !== null).querySelector(".places__label").textContent.trim(), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
     chk(done.hidden && done.first === "All lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, and the list stays", JSON.stringify(done));
 
     await pg.goto(B + "/menu/you/", { waitUntil: "load" });

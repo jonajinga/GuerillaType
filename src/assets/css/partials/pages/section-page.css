@@ -1,27 +1,97 @@
 /* The section pages, /menu/practice/ and its four siblings
    (plans/quiet.md, decisions 5 and 6, and N1 to N7; src/menu.njk).
    Only the page's own layout is here: the title is the page title
-   block (components/page-title.css), the groups and their rows are the
-   grouped list (components/grouped-list.css) and the main action is
-   .btn--primary .btn--big .btn--block (components/buttons.css).
+   block (components/page-title.css), and You's page draws its groups
+   and rows as the grouped list (components/grouped-list.css).
 
    One centered column at every width: the whole screen on a phone, and
    on a computer a column narrow enough that a row's label and its
-   chevron stay in one glance. */
+   chevron stay in one glance (You's), or wide enough for the large
+   places and the groups beside them (the bar's sections, below). */
 .section-page{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto}
 /* Its rows are all in the page's HTML and keep their room while a
    value arrives, so it needs no main area a screen tall to keep the
    footer below the fold (layout.css), and the footer follows the list.
-   Since release 125 the page lists every link of its section, one to a
-   row, so Library and Play scroll a little on a phone. */
+   Since the Apple way every bar section's page fits one phone screen. */
 .site-main:has(> [data-section-page]){min-height:0}
-/* The filled button above the list (N1): 48 px tall, as a row is on a
-   touch screen, and the same space under it as between two groups. The
-   height is set here, on the link, because base.css gives every a.btn
-   a min-height of 44 px, which outranks .btn--big's own. */
-.section-page a.section-page__primary{min-height:3rem;margin-bottom:var(--space-5)}
-/* Next lesson goes once every lesson is passed (nav.js). */
-.section-page__primary[hidden]{display:none}
+/* The bar's section pages, the Apple way (the owner's decision of 22
+   November 2026, the design board in plans/boards.md; src/menu.njk):
+   the section's main places in large type (26 px on a phone, 24 px
+   from 768 px, semibold) under a small muted title, one small link
+   under them, then the other groups in small type (14 px, semibold),
+   two columns on a phone, each under its small muted title. Plain text
+   links: no box, no chevron; a hover changes the ink alone. A large
+   place and a small link are each a 44 px target (plans/quiet.md: a
+   final page has no small control). On a phone all of it fits one
+   screen between the header and the bar, so the page's title is left
+   to screen readers there, as the bar already names the section. */
+.section-page--places{--page-col:34rem}
+@media (max-width:767.98px){
+  .site-main:has(> .section-page--places){padding-top:var(--space-4);padding-bottom:0}
+  .section-page--places > .page-title{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.places{display:flex;flex-direction:column;gap:var(--space-5)}
+.places__title{
+  margin:0 0 var(--space-1);max-width:none;
+  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-regular);line-height:1.4;letter-spacing:0;color:var(--fg-2);
+}
+.places__list{margin:0;padding:0;list-style:none}
+.places__item[hidden]{display:none}
+.places__link{
+  display:flex;align-items:center;gap:var(--space-2);min-height:2.75rem;
+  color:var(--fg-0);text-decoration:none;white-space:nowrap;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.2;
+  border-radius:var(--radius-sm);transition:color var(--t-fast) var(--ease);
+}
+.places__item--big > .places__link{font-size:1.625rem;letter-spacing:-.02em}
+.places__item--under{margin-top:var(--space-1)}
+.places__link:hover{color:var(--fg-2)}
+.places__link:focus-visible{outline-offset:2px}
+/* A value the browser writes beside a link (Compete's, and Teams on
+   Learn: lb/compete-values.js), muted and small, on the link's line. */
+.places__value{font-size:var(--fs-150);font-weight:var(--fw-regular);letter-spacing:0;color:var(--fg-2)}
+.places__value[hidden]{display:none}
+/* On a phone the groups sit in two columns on a grid of 11 px rows: a
+   title is two of them, a link four, and the space after a group two,
+   so a group of n links spans 4n + 4. Each group's column is the
+   data's `col` (src/_data/navigation.js), chosen so the two end level;
+   the grid fills each column from the top, and the page keeps the
+   data's order for reading and for the keyboard. */
+.places__groups{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));grid-auto-rows:11px;grid-auto-flow:row dense;column-gap:var(--space-5)}
+.places__group{min-width:0}
+.places__group .places__title{margin:0;line-height:22px}
+.places__group--c1{grid-column:1}
+.places__group--c2{grid-column:2}
+.places__group--n1{grid-row:span 8}
+.places__group--n2{grid-row:span 12}
+.places__group--n3{grid-row:span 16}
+.places__group--n4{grid-row:span 20}
+.places__group--n5{grid-row:span 24}
+.places__group--n6{grid-row:span 28}
+.places__group[hidden]{display:none}
+/* Where the bar shows, the footer's links are the phone menu's More
+   rows (decision 41), so these pages leave the footer out there and
+   end on one screen, with nothing to scroll (the board's phone). */
+@media (max-width:767.98px) and (min-height:500px){
+  body:has(.section-page--places) .site-footer{display:none}
+}
+/* The narrowest phones: one column, so no label wraps; the page
+   scrolls a little there. */
+@media (max-width:359.98px){
+  .places__groups{grid-template-columns:minmax(0, 1fr)}
+  .places__group--c2{grid-column:1}
+}
+/* From 768 px, as the header's panel: the large places at the left,
+   the groups beside them as columns. */
+@media (min-width:768px){
+  .section-page--places{--page-col:64rem}
+  .places{flex-direction:row;align-items:flex-start;gap:3rem}
+  .places__lead{flex:0 0 auto;min-width:15rem}
+  .places__item--big > .places__link{font-size:var(--fs-600);letter-spacing:-.015em}
+  .places__groups{display:block;flex:1 1 auto;min-width:0;columns:11rem 3;column-gap:3rem}
+  .places__group{break-inside:avoid;padding-bottom:var(--space-5)}
+  .places__group .places__title{margin:0 0 var(--space-1);line-height:1.4}
+}
 
 /* Today (src/today.njk): the day's pick and its length, a line each
    under its kind, each holding its room before assets/js/today.js

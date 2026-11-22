@@ -101,7 +101,9 @@ export const STEPS = Object.freeze([
     id: "settings",
     path: "/settings/",
     targets: [".settings-groups"],
-    phoneTargets: [".settings-groups .glist__group:nth-child(2)", ".settings-groups"],
+    /* Since release 130 the groups are one list, too tall to sit above
+       the card on a phone: its first row is the target there. */
+    phoneTargets: [".settings-groups .glist__rows li:first-child", ".settings-groups"],
     title: "Settings",
     text: "Each row is a group of settings, with a page of its own. Find a setting, at the top, finds any of them by name.",
     guide: "settings",
