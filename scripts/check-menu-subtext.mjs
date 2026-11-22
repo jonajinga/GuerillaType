@@ -29,7 +29,7 @@
         A link the header shows as a button of its own (Settings, from
         7 November 2026) is that button, named by its label, and not in
         its section's panel.
-     F. A group's line (release 112, plans/menus.md): the one second line
+     F. A group's line (release 119, plans/menus.md): the one second line
         the menus have is the line under a group's title, in the
         header's column of groups and on a section's page, never under a
         link. Each group of a panel is a button (or, for a group of one
@@ -133,7 +133,7 @@ await page.goto(`${B}/privacy/`, { waitUntil: "load" });
    curly-copy; plans/copy.md, Typography). The rows after You's links
    (Sound, Dark theme and the link under each; plans/quiet.md, N6) are
    not links of the navigation data: check-keyboard-paths, K, has them. */
-/* Release 112: each panel's groups, in the data's order; a group of one
+/* Release 119: each panel's groups, in the data's order; a group of one
    link is its head, and Settings (panelTool) follows You's groups. */
 const curly = (t) => smartQuotes(" " + t).slice(1);
 const panelSections = nav.sections.filter((s) => s.page);

@@ -427,7 +427,7 @@ console.log("\nE. every kind of result, each opening its own page");
   await p.waitForFunction(() => [...document.querySelectorAll("#site-search [role=option] .site-search__title")].some((e) => /Christmas Carol/.test(e.textContent)), null, { timeout: 8000 }).catch(() => {});
   const loose = await p.$$eval("#site-search [role=option] .site-search__title", (els) => els.map((e) => e.textContent));
   chk(loose.some((t) => /Christmas Carol/.test(t)), "E. a title still comes up with a letter missing", JSON.stringify(loose.slice(0, 3)));
-  /* The games are in Play since release 112 (plans/menus.md, answer 2;
+  /* The games are in Play since release 119 (plans/menus.md, answer 2;
      in Learn from 1 November until then), and search names the section
      the menus put them in. */
   const games = [];

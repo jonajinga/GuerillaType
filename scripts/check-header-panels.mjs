@@ -10,7 +10,7 @@
         buttons and their panels are not in the page.
      B. You's panel: its groups and their links, then Settings, Sound,
         Sound settings, Dark theme and Look settings (Settings after the
-        groups, always in view, since release 112). Every row in view is
+        groups, always in view, since release 119). Every row in view is
         at least 44 px tall, and the panel fits the window.
      C. Dark theme is a switch: one press changes sides and says so,
         the panel stays open with focus on the switch, and each side

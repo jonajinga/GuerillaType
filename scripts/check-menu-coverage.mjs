@@ -18,7 +18,7 @@
      B. Every page in sitemap.xml is reachable in at most two clicks,
         apart from the few listed in EXEMPT with the reason.
      C. With accounts on, Leaderboards and the ranked runs are in
-        Play (Compete until release 112); with accounts off, no leaderboard link anywhere. (Each mode
+        Play (Compete until release 119); with accounts off, no leaderboard link anywhere. (Each mode
         one click from the home page is the mode bar's to prove now:
         modes and lengths left the menu, navigation.md section 4.)
      D. Every lesson, drill and challenge in the data is reachable in at
@@ -89,7 +89,7 @@
         changes the owner's decision of 8 November 2026 on its seven
         links; Terms and License are on the site map and at the foot of
         the privacy page, two clicks away).
-        Release 112, short lists (plans/menus.md, the owner's answers of
+        Release 119, short lists (plans/menus.md, the owner's answers of
         21 November 2026), replaces release 76's rule with this one: at
         most six groups in a section, each with a title and a line
         saying what it holds, and at most six links in a group (Play's
@@ -105,7 +105,7 @@
         pages first. Every place the header's panels offer is a tab and
         a row away on a phone: since release 76 every section page lists
         all its section's rows, Learn's shortcuts too (M.1). Since
-        release 112 it is a tab, a group and a row: the section's page
+        release 119 it is a tab, a group and a row: the section's page
         lists its groups, and each group's page its links. From 768 px
         every width offers the same first clicks: 1440x900, 1024x768 and
         768x1024 through the header's panels.
@@ -119,7 +119,7 @@
      J. The section pages (plans/quiet.md, decisions 5 and 6, and N1 to
         N7): every section with a `page` in the navigation data has its
         page at /menu/<section>/, and only those are built (Play in both
-        builds since release 112, and no Compete). Each has one h1, the
+        builds since release 119, and no Compete). Each has one h1, the
         section's name; holds exactly the links the data names, in
         order, and no address twice; has no words but its title, its
         group names and its links; and marks its section current in
@@ -132,7 +132,7 @@
         links are there with scripts off. Stats shows the line about
         this browser's runs. The pages are in sitemap.xml and on the
         site map.
-        Since release 112 a section's page lists its groups, one row
+        Since release 119 a section's page lists its groups, one row
         each, its title and its line; a group of one link is that
         link's row; a section of one group (Play without accounts) lists
         that group's links. Each group of two links or more has its own
@@ -281,7 +281,7 @@ for (const w of WIDTHS) {
       await b.click();
       await page.waitForTimeout(120);
       const id = await b.getAttribute("aria-controls");
-      /* Release 112: a column of groups; a group shows its links when
+      /* Release 119: a column of groups; a group shows its links when
          pressed, and a group of one link is that link. Settings sits
          after You's groups, always in view (panelTool). */
       for (const g of await page.$$(`#${id} [data-panel-group]`)) {
@@ -378,8 +378,8 @@ for (const u of rowPages) await readLinks(u);
   chk(secPages.length === 5 && JSON.stringify(built) === JSON.stringify(want),
     "J. a page for each of the five sections, and no other, is built under /menu/", `built ${built.join(" ")}; the data names ${want.join(" ")}`);
   chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && !built.includes("/menu/compete/") && built.includes("/menu/play/"),
-    "J. each is at /menu/<section>/; Play is built in both builds, and /menu/compete/ in neither (release 112)");
-  /* The group pages (release 112): one for each group of two links or
+    "J. each is at /menu/<section>/; Play is built in both builds, and /menu/compete/ in neither (release 119)");
+  /* The group pages (release 119): one for each group of two links or
      more, at /menu/<section>/<group>/, and no other directory there. */
   const builtGroups = [];
   for (const s of secPages) {
@@ -433,12 +433,12 @@ for (const u of rowPages) await readLinks(u);
   chk(grpPages.filter((e) => e.group.primary).map((e) => `${e.group.href} ${e.group.primary.label}`).join() === `/menu/practice/type/ Start typing,/menu/learn/lessons/ ${byId.learn.page.primary.label}`,
     "J. and each is also the filled button of its own group's page: Type a test, and Lessons");
   /* Every link of a section is on its group's page, or is a group of
-     one link's row, in the order of the data (release 112). */
+     one link's row, in the order of the data (release 119). */
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
   chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["All lessons"]], ["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row", "All drills"]], ["Challenges", ["Sprint", "All challenges"]]]),
-    "J. Learn: Start lessons, then Lessons, Training, Drills and Challenges; the games are Play's (release 112)", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
+    "J. Learn: Start lessons, then Lessons, Training, Drills and Challenges; the games are Play's (release 119)", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* The whole site comes first (N.1): Today, Shelves and, with
      accounts, This season's book and Site totals. */
   chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["The whole site", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!ON || (byId.library.page.links[2].href === "/site-book/" && byId.library.page.links[3].href === "/totals/")),
@@ -741,16 +741,16 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 /* Release 90 adds Dictionary to Practice's Type a test, by exactly its
    row, in both builds (plans/boards.md, "Release 90, Webster's words and
    Dictionary mode"). */
-/* Release 112 adds Punctuation Storm and Star Shooter in both builds,
+/* Release 119 adds Punctuation Storm and Star Shooter in both builds,
    with the games in Play, and Open duel with accounts on. */
 const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 : 46 + 1 + 1 + 1 + 2;
-/* Release 112 (plans/menus.md, answer 1): at most six groups in a
+/* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group, so a section's page and a group's page
    each list six rows at most. */
 const MAX_GROUPS = 6, MAX_LINKS = 6;
 chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && g.items.length >= 1 && g.items.length <= MAX_LINKS)),
-  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links (release 112)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
+  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links (release 119)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
 /* A group's line says what it holds in a few plain words: no count,
    which a line could not keep true, and short enough for two lines on
    a phone. */
@@ -788,14 +788,14 @@ const ROWS = [
   ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
-chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Play and You are the board's (M.1, N.1, N.2; release 112)", wrongRows.join(" | "));
+chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Play and You are the board's (M.1, N.1, N.2; release 119)", wrongRows.join(" | "));
 /* Play's Games are the games of src/_data/games.js, every one, in its
    order (Typing Race in Duels and races with accounts on). */
 {
   const games = await imp("src/_data/games.js");
   const inPlay = panelItems.filter((i) => i.section === "play").map((i) => i.href);
   chk(games.every((g) => inPlay.includes(g.url)) && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
-    "G. every game, Star Shooter too, is a row of Play, and none is Learn's (release 112)", games.map((g) => g.title).join(", "));
+    "G. every game, Star Shooter too, is a row of Play, and none is Learn's (release 119)", games.map((g) => g.title).join(", "));
 }
 chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.section === "play" && i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && !nav.sections.some((s) => s.id === "compete"),
   "G. Group race is not a menu row (M.4), Site totals is Library's (N.1), Your rival is Play's, and there is no Compete");
@@ -839,7 +839,7 @@ chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(
   const deskFirst = [...new Set([...desk.menu, ...desk.header, ...desk.footer].map((u) => norm(u)).filter(Boolean))];
   const further = deskFirst.filter((u) => !phone3.has(u));
   chk(deskFirst.length >= 30 && further.length === 0,
-    "H. on a phone every place the header offers is at most three presses away: a tab, a group, a row (release 112)", `${deskFirst.length} places, ${further.length} a page further: ${further.join(" ") || "none"}`);
+    "H. on a phone every place the header offers is at most three presses away: a tab, a group, a row (release 119)", `${deskFirst.length} places, ${further.length} a page further: ${further.join(" ") || "none"}`);
   const sideFirst = new Set(allFirst(side).map((u) => norm(u)).filter(Boolean));
   chk([...phone1].every((u) => sideFirst.has(u)), "H. held sideways the menu and the footer offer every first press the bar and the menu do", [...phone1].filter((u) => !sideFirst.has(u)).join(" "));
 }

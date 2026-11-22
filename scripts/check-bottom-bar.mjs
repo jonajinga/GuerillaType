@@ -7,7 +7,7 @@
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
         is there with five named tabs, Practice, Learn, Library, Play
-        and You, in both builds (release 112: Play took Compete's place,
+        and You, in both builds (release 119: Play took Compete's place,
         which was there with accounts on only); each is a plain link to
         its section's page, at least 56 by 56. It is never
         there at 768 px and wider (768x1024, 1024x768, 1440x900), in
@@ -23,7 +23,7 @@
         "true" on every other page of the section, and a group's page,
         /menu/<section>/<group>/, marks its section's tab "true" (release
         112); pages about the site mark none. The games mark Play since
-        release 112 (Learn's from 1 November until then). With accounts
+        release 119 (Learn's from 1 November until then). With accounts
         on, the leaderboards, a ranked run, the weekly hour and the teams
         mark Play, and the site totals Library (release 76, N.1); letter
         and adaptive practice mark Learn (N.2).
@@ -384,7 +384,7 @@ console.log("\nE. pressing a tab");
   await p.waitForLoadState("load");
   const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, panel: !!document.querySelector("#gt-panel[open]"), cur: document.querySelector('#tab-bar [data-tab="you"]').getAttribute("aria-current") }));
   chk(over.url === "/menu/you/" && over.page === "menu-you" && !over.panel && over.cur === "page", "the You tab on a deeper page opens the You page, where it is the current page", JSON.stringify(over));
-  /* On its own page a press goes to the top. Since release 112 every
+  /* On its own page a press goes to the top. Since release 119 every
      menu page fits a phone's screen (plans/quiet.md, standard 11), so
      this is a short phone, where Library's page is taller than it. */
   await p.setViewportSize({ width: 390, height: 560 });
@@ -512,7 +512,7 @@ console.log("\nH. no tab opens a sheet");
   await p.waitForLoadState("load");
   const landed = await p.evaluate(() => ({ url: location.pathname, len: history.length, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), dialogs: document.querySelectorAll("dialog[open]").length, h1: document.querySelector("h1").textContent.trim() }));
   chk(landed.url === "/menu/library/" && landed.tab === "page" && landed.dialogs === 0 && landed.h1 === "Library" && landed.len === len0 + 1, "a press on Library opens its section's page, one step on in the history, with nothing over it", JSON.stringify({ ...landed, len0 }));
-  /* Release 112: a group's row, then a link on the group's page. */
+  /* Release 119: a group's row, then a link on the group's page. */
   await Promise.all([p.waitForURL(/\/menu\/library\/verse\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main a[href="/menu/library/verse/"]')]);
   await p.waitForLoadState("load");
   const group = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), h1: document.querySelector("h1").textContent.trim() }));

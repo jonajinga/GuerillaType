@@ -86,7 +86,7 @@
 /* A panel from a button at the right of the header (You) hangs from
    the button's right edge, so it never runs off the window. */
 .section-panel--end{left:auto;right:0}
-/* A section's short lists (release 112, plans/menus.md, answer 5): its
+/* A section's short lists (release 119, plans/menus.md, answer 5): its
    groups in a column, each a button with its title and its line, and
    beside them the links of the group in focus, which nav.js shows. Each
    group's links follow its button in the page, so Tab goes through
@@ -272,7 +272,7 @@ html[data-you] .you-disc{
 @media (max-width:767.98px) and (min-height:500px){
   .tab-bar{
     position:fixed;left:0;right:0;bottom:0;z-index:var(--z-bar);
-    /* Five tabs, in both builds since release 112: equal columns. */
+    /* Five tabs, in both builds since release 119: equal columns. */
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
     padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background:var(--bg-1);border-top:1px solid var(--rule-soft);

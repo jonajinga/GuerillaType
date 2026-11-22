@@ -1,6 +1,6 @@
 /* Signing in from the header, and the Play menu (the owner's
    requests of 12 and 13 November 2026; plans/quiet.md, N7; Play took
-   Compete's place in release 112, plans/menus.md, answer 2).
+   Compete's place in release 119, plans/menus.md, answer 2).
 
    Accounts ON:
      A. Signed out, every width has a labeled Sign in in the header,
@@ -122,7 +122,7 @@ if (!ON) {
     return { play: links("play"), groups, you: links("you"), button: !!document.querySelector('[data-section="play"] [data-section-button]'), compete: !!document.querySelector('[data-section="compete"]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab),
       race: !!document.querySelector('#section-panel-play a[href="/groups/race/"]') };
   });
-  /* Release 112 (plans/menus.md, answer 2): Play in five groups, which
+  /* Release 119 (plans/menus.md, answer 2): Play in five groups, which
      hold what Compete's three did (release 76: Boards, This week and
      Together) and the games, which left Learn. */
   chk(c.button && !c.compete && JSON.stringify(c.groups) === JSON.stringify(["Games", "Duels and races", "Leaderboards", "This week", "Together"])
@@ -137,9 +137,9 @@ if (!ON) {
   chk(sectionOf("/leaderboards/") === "play" && sectionOf("/ranked/") === "play" && sectionOf("/practice/", "?ranked=time-15") === "play" && sectionOf("/practice/", "?ranked=daily") === "play", "the boards and ranked runs are Play's");
   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
   chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "play" && sectionOf("/teams/") === "play" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
-    "release 76: the site totals are Library's, the weekly hour and the teams Play's (Compete's until release 112), letter and adaptive practice Learn's");
+    "release 76: the site totals are Library's, the weekly hour and the teams Play's (Compete's until release 119), letter and adaptive practice Learn's");
   chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/groups/") === "play" && sectionOf("/you/rival/") === "play" && sectionOf("/menu/play/together/") === "play" && sectionOf("/menu/compete/") === null,
-    "release 112: the games, the groups and your rival are Play's, with its group pages, and /menu/compete/ is no section's");
+    "release 119: the games, the groups and your rival are Play's, with its group pages, and /menu/compete/ is no section's");
 }
 
 await browser.close();

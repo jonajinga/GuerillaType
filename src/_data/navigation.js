@@ -15,7 +15,7 @@
    its main page (`href`), and its groups of links. Which section a
    page belongs to is assets/js/nav-current.js, shared with the browser.
 
-   Since release 112 (plans/menus.md, the owner's answers of 21 November
+   Since release 119 (plans/menus.md, the owner's answers of 21 November
    2026) every section is short lists one level deep: at most six
    groups, each with a title, a short line saying what it holds
    (`line`, written plainly and true in the build it is in), and at most
@@ -297,7 +297,7 @@ const sections = [
       },
     ],
   },
-  /* Play (release 112, plans/menus.md, answer 2): the games, the races
+  /* Play (release 119, plans/menus.md, answer 2): the games, the races
      and duels, the leaderboards, this week's events, and what is typed
      together, in place of Compete, the section of the build with
      accounts (the owner's request of 12 November 2026; release 76, M.1
@@ -577,7 +577,7 @@ export default {
     ...footer.map((i) => ({ title: i.label, url: i.href, section: "More", keywords: i.keywords || "" })),
   ],
   /* The sections that have a page of their own, for src/menu.njk, the
-     site map and the gates: five in both builds since release 112. */
+     site map and the gates: five in both builds since release 119. */
   sectionPages: sections.filter((s) => s.page),
   /* The groups that have a page of their own, /menu/<section>/<group>/,
      for src/menu-group.njk and the gates. */

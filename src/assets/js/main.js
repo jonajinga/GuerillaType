@@ -539,7 +539,7 @@ const map = {
     document.getElementById("you-partner") ? import("./pages/you-boot.js" + _v) : null,
   ]),
   /* You's Yours group, whose Your picture row shows the picture (release
-     38; its own page since release 112). */
+     38; its own page since release 119). */
   "menu-you-yours": () => import("./pages/you-picture-row.js" + _v),
   /* The picture page (release 38, A6), in both builds. */
   "you-picture": () => import("./pages/picture-boot.js" + _v),

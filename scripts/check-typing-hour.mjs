@@ -163,7 +163,7 @@ console.log("\n## D. The site's source");
      week group, in the build with accounts; the drawn group went. */
   const week = compete.slice(compete.indexOf('label: "This week"'), compete.indexOf('label: "Together"'));
   chk(/\{ label: "Weekly hour", href: "\/weekly-hour\/"/.test(week) && !existsSync(join(ROOT, "src/assets/js/lb/hour-row.js")) && !/hour-row\.js/.test(read("src/menu.njk")),
-    "a menu row, Weekly hour, in Play's This week group; no group drawn for it (M.3; Play since release 112)");
+    "a menu row, Weekly hour, in Play's This week group; no group drawn for it (M.3; Play since release 119)");
   chk(/permalink: on \? "\/weekly-hour\/" : false/.test(read("src/weekly-hour.11tydata.js")), "the page is built only with accounts");
   const page = read("src/weekly-hour.njk");
   chk(/href="\/guide\/#weekly-hour" aria-label="How the weekly hour works"/.test(page), "the information button opens the guide's Weekly hour");
@@ -215,7 +215,7 @@ if (!built) {
   } else {
     chk(existsSync(page), "the page is built");
     const compete = existsSync(join(SITE, "menu", "play", "week", "index.html")) ? site("menu/play/week/index.html") : "";
-    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Play's This week page holds the Weekly hour row, and no script that draws a group for it (release 112)");
+    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Play's This week page holds the Weekly hour row, and no script that draws a group for it (release 119)");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
   }

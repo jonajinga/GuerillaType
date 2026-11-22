@@ -163,7 +163,7 @@ console.log("\n## C. The site");
   }
   chk(!read("src/classes-join.njk").includes("data-account-root") && !read("src/classes-join.njk").includes("you.signedOut"), "Join a class asks nobody to sign in");
   const nav = read("src/_data/navigation.js");
-  chk(/label: "Teams"[^\n]*\n[\s\S]*?\{ label: "Classes", href: "\/classes\/"/.test(nav), "a Classes row in Play's Together group, after Teams (release 76, S.7 A; Play since release 112)");
+  chk(/label: "Teams"[^\n]*\n[\s\S]*?\{ label: "Classes", href: "\/classes\/"/.test(nav), "a Classes row in Play's Together group, after Teams (release 76, S.7 A; Play since release 119)");
   const groups = read("src/groups.njk");
   chk(!groups.includes('id="groups-classes"'), "Groups has no row of its own to Classes: the menu has it");
   chk(["src/classes-class.njk", "src/classes-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a class and joining one go back to Classes by the breadcrumb");

@@ -220,7 +220,7 @@ if (!API) {
     chk(s.kept.length === 1 && s.kept[0].id === ID && s.kept[0].key === KEY, "this browser keeps the message's key", JSON.stringify(s.kept));
 
     await p.goto(BASE + "/menu/you/messages/", { waitUntil: "load" });
-    chk(await p.isVisible('.section-page a.glist__row[href="/you/messages/"]'), "Messages is a row on You, in its Messages group (its own page since release 112)");
+    chk(await p.isVisible('.section-page a.glist__row[href="/you/messages/"]'), "Messages is a row on You, in its Messages group (its own page since release 119)");
     await openMessages(p);
     const rows = await listRows(p);
     chk(rows.length === 1 && /A word list for Welsh\./.test(rows[0].text) && /Idea, M-4821/.test(rows[0].text) && /Sent/.test(rows[0].text), "Messages lists it, as Sent", JSON.stringify(rows));

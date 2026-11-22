@@ -42,7 +42,7 @@
       Library, Search, theme, Settings, You: Settings and You moved to
       the top right on 7 November 2026, the owner's request); Enter
       opens a panel and nothing opens on hover; Down opens and moves to
-      the first group; inside, the short lists of release 112
+      the first group; inside, the short lists of release 119
       (plans/menus.md, answer 5): Up and Down move through the groups,
       Right goes into a group's links and Left back to the group, and
       Up, Down, Home and End move through a group's links; Escape
@@ -54,7 +54,7 @@
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
 
-   Since release 112 the header has five sections in both builds, Play
+   Since release 119 the header has five sections in both builds, Play
    after Library in Compete's old place. With accounts on, signed out,
    Sign in is one more Tab stop.
 
@@ -376,7 +376,7 @@ console.log("\nK. the header's sections are disclosures");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
   /* Practice, Learn, Library, Play, Search, You (plans/quiet.md, N6;
-     Play since release 112). */
+     Play since release 119). */
   const SECTIONS = ["practice", "learn", "library", "play"].map((x) => `section-button-${x}`);
   /* Signed out with accounts, Sign in comes first among the tools (release 106). */
   const ORDER = [...SECTIONS, ...(ACCOUNTS ? ["header-signin"] : []), "header-search", "section-button-you"];
@@ -459,7 +459,7 @@ console.log("\nK. the header's sections are disclosures");
   const youLinks = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a")].map((a) => a.getAttribute("href")));
   chk(youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel holds Settings, keeps Highlights and notes, and has no Inbox", youLinks.join(" "));
   /* After its groups: Settings, Sound, Sound settings, Dark theme, Look
-     settings (N6; Settings since release 112, always in view). Down
+     settings (N6; Settings since release 119, always in view). Down
      from the last group goes to them, and the arrow keys move through
      the switches as through the links; a switch pressed leaves the
      panel open and focus on it. */

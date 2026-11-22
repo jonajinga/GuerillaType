@@ -147,7 +147,7 @@ console.log("## S. Signed out");
   const page = await ctx.newPage();
   const asked = [];
   page.on("request", (r) => { if (r.url().startsWith(API) && /\/(inbox|duels)/.test(r.url())) asked.push(r.url()); });
-  /* You's Messages group, on its own page since release 112. */
+  /* You's Messages group, on its own page since release 119. */
   await page.goto(B + "/menu/you/messages/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   const s = await page.evaluate(() => {

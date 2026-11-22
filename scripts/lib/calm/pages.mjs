@@ -212,13 +212,13 @@ export const PAGES = [
   { slug: "families-family", url: "/families/family/", builds: ON },
   { slug: "families-join", url: "/families/join/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar,
-     five in both builds since release 112 (Play in Compete's place). */
+     five in both builds since release 119 (Play in Compete's place). */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
   { slug: "menu-library", url: "/menu/library/", builds: BOTH },
   { slug: "menu-play", url: "/menu/play/", builds: BOTH },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
-  /* The group pages (release 112, plans/menus.md, answer 1): one for each
+  /* The group pages (release 119, plans/menus.md, answer 1): one for each
      group of two links or more, at /menu/<section>/<group>/. Play's are
      built only with accounts, where Play has groups (without them it is
      the games, one list, on its own page); so are You's People, and
@@ -475,7 +475,7 @@ export const CONTENT = [
 
 /* The phone's bar of tabs, and how many it may hold: the standard's
    five (Practice, Learn, Library, Play, You, in both builds since
-   release 112). Phase 3 moved Menu to the header and lowered this
+   release 119). Phase 3 moved Menu to the header and lowered this
    from 6. */
 export const BAR = "[data-tab-bar]";
 export const MAX_BAR_TABS = 5;
@@ -483,7 +483,7 @@ export const MAX_BAR_TABS = 5;
 /* At most this many levels from a page to anything that opens. */
 export const MAX_DEPTH = 2;
 
-/* The menus (release 112, plans/menus.md, answer 4): a menu page, every
+/* The menus (release 119, plans/menus.md, answer 4): a menu page, every
    page under /menu/, fits one phone screen (390 by 844) without
    scrolling, and nothing in the navigation is more than this many
    presses from the bar: a tab, a group, a link. */

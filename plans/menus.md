@@ -28,7 +28,7 @@ The owner asked on November 21, 2026 for shorter menus that never need scrolling
 - Settings: each group becomes its own page, at `/settings/<group>/`. `/settings/` lists the groups, with a search box over the settings' own names (`src/assets/js/util/settings-copy.js`). Old anchors such as `/settings/#look` redirect to the group's page. The anchors gate holds them.
 - Gates change in the same commits: `menu-coverage`, `menu-subtext`, `calm` (the one-screen rule and the three-press rule), `anchors`, `settings-copy`, `bottom-bar` and `signin-button`.
 
-## As built (release 112, November 21, 2026)
+## As built (release 119, November 21, 2026)
 
 Answers 1, 2, 4 and 5 shipped together. Answer 3, Settings in short pages, is a release of its own, still to come.
 

@@ -142,7 +142,7 @@ console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
   const together = nav.slice(nav.indexOf('label: "Together"'), nav.indexOf('id: "you"'));
-  chk(/\{ label: "Teams", href: "\/teams\/"/.test(together), "a menu row, Teams, in Play's Together group (release 76, M.3; Play since release 112)");
+  chk(/\{ label: "Teams", href: "\/teams\/"/.test(together), "a menu row, Teams, in Play's Together group (release 76, M.3; Play since release 119)");
   chk(/permalink: on \? "\/teams\/" : false/.test(read("src/teams.11tydata.js")), "the page is built only with accounts");
   const page = read("src/teams.njk");
   chk(/data-you-page="teams"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");

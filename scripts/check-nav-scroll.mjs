@@ -28,7 +28,7 @@
    Menu, each 44 px; on the test's page the test's controls take the
    place of the name and of Search.
 
-   Since release 112 the header holds five sections in both builds,
+   Since release 119 the header holds five sections in both builds,
    Play after Library in Compete's old place, each with a panel of its
    own: a column of groups and, beside it, the links of the group in
    focus (plans/menus.md, answer 5).

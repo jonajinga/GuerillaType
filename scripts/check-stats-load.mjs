@@ -183,7 +183,7 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await Promise.all([q.waitForURL(/\/menu\/you\/$/, { timeout: 15000 }), q.click("[data-you-tab]")]);
   await q.waitForLoadState("domcontentloaded");
   await q.waitForTimeout(400);
-  /* Since release 112 You lists its groups: Your progress holds Stats. */
+  /* Since release 119 You lists its groups: Your progress holds Stats. */
   await Promise.all([q.waitForURL(/\/menu\/you\/progress\/$/, { timeout: 15000 }), q.click('main a.glist__row[href="/menu/you/progress/"]')]);
   await q.waitForLoadState("domcontentloaded");
   await q.waitForTimeout(400);

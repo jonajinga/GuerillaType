@@ -494,7 +494,7 @@ try {
      that destination once. */
   /* The navigation's own entries (nav: true, src/_data/navigation.js)
      carry their menu's section, Practice, Learn, Library, Play, You or
-     More, in both builds since release 112, when Play took Compete's
+     More, in both builds since release 119, when Play took Compete's
      place in the bar; the rule here is about the generated lists and
      layouts. */
   /* A game the menu does not link (src/search-pages.njk) is under

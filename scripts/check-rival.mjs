@@ -261,7 +261,7 @@ async function competeRow(p, go = true) {
     const a = document.querySelector('main a.glist__row[href="/you/rival/"]');
     if (!a) return null;
     const v = a.querySelector(".glist__value");
-    /* The group's own page since release 112: its name is the h1. */
+    /* The group's own page since release 119: its name is the h1. */
     return { group: document.querySelector("main h1").textContent.trim(), label: a.querySelector(".glist__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
   });
 }

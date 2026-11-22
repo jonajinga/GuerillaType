@@ -9,7 +9,7 @@
    file, as engine/course.js is read. Pages about the site (About, the
    guide, the legal pages) and a person's public page mark no section.
 
-   The games are Play's since release 112 (plans/menus.md, answer 2;
+   The games are Play's since release 119 (plans/menus.md, answer 2;
    Learn's from 1 November until then): /games/ and every page under
    /practice/ but the practice page itself, which are the games
    (/practice/race/, /practice/storm/ and the rest). Play took Compete's
@@ -24,7 +24,7 @@
    the authors and, since release 76 (N.1), the site totals are Library's,
    Highlights and notes is You's, and the ranked runs, the weekly hour and
    the teams are Play's. A group's own page, /menu/<section>/<group>/
-   (release 112), is in its section too. Letter practice and adaptive practice are
+   (release 119), is in its section too. Letter practice and adaptive practice are
    Learn's since release 76 (N.2), in its Training group. */
 
 const PRACTICE = /^\/(custom|endurance|dictation)\//;
