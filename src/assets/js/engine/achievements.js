@@ -881,6 +881,15 @@ export const ACHIEVEMENTS = [
   /* Star Shooter (release 110): the pieces of a split asteroid count. */
   { id: "game-stars-40", name: "Clear skies", desc: "Destroy 40 asteroids in one round of Star Shooter.", group: "Games",
     test: (p) => gameModes(p, /^stars-/).some(([, m]) => (Number(m.bestCount) || 0) >= 40), requires: fromGame },
+  /* Word Stack (release 121): rows cleared in one round. */
+  { id: "game-stack-10", name: "Full rows", desc: "Clear 10 rows in one round of Word Stack.", group: "Games",
+    test: (p) => gameModes(p, /^stack-/).some(([, m]) => (Number(m.bestCount) || 0) >= 10), requires: fromGame },
+  /* Word Snake (release 122): words eaten in one round. */
+  { id: "game-snake-25", name: "Long snake", desc: "Eat 25 words in one round of Word Snake.", group: "Games",
+    test: (p) => gameModes(p, /^snake-/).some(([, m]) => (Number(m.bestCount) || 0) >= 25), requires: fromGame },
+  /* Typing Golf (release 123): every hole of a round at par. */
+  { id: "game-golf-clean", name: "Clean card", desc: "Play all nine holes of Typing Golf at par.", group: "Games",
+    test: (p) => gameModes(p, /^golf-/).some(([, m]) => (Number(m.bestCount) || 0) >= 9), requires: fromGame },
 ];
 
 /* Evaluate a profile snapshot. Returns { unlocked, earned }.

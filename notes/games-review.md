@@ -145,6 +145,42 @@ Added after this review, at the owner's request, as a fifth game with its own ad
 - **Drawing**: one canvas in the theme's ink and paper (read from its CSS, again when the theme changes). anime.js moves only decoration (the turn, the shots, the bursts), and fireworks-js marks a new personal best; with reduced motion none of it is drawn and anime.js is never loaded. Screen readers hear each new word, each hit with the lives left, the power-ups and the end, through the shell.
 - **Gate**: `scripts/check-star-shooter.mjs`.
 
+### Word Stack (release 121, November 22, 2026)
+
+Added at the owner's request, a new game under an old name. The retired Word Stack asked for a dictionary word spelled by the tops of random columns, which rarely existed; this one asks only that each falling word be typed, and leaves the choice of when.
+
+- **Goal**: drop the falling words to fill rows, and keep the well from filling.
+- **Rules**: one word falls at a time as a block, a letter to a cell, sliding a column at a time and turning at the walls. The first right letter holds it over the columns it is above, and dashed cells show where each letter will land; the last letter drops it, and each letter falls to the bottom of its own column, so there are no holes. A row with a letter in every column clears. A word that lands before it is typed scores nothing, breaks the combo and lands as blank cells, and a row with a blank never clears: letting words fall is never a way to clear rows. Enter lets go of the block.
+- **Modes**: Classic (until a letter finds no room in its column) and Sprint (two minutes; a full well empties and breaks the combo).
+- **Difficulty**: by time alone. A fall takes 5 seconds plus 0.9 a letter, so a short word lands sooner, and every fall shrinks with time to 45%. The block slides a column every 0.52 seconds at first and every 0.26 at the fastest. Words of 2 to 4 letters, then up to 5, 6 and 7 every 25 seconds.
+- **Scoring**: 10 points a letter times the combo (Catch the Word's tiers), and 100 for each row cleared.
+- **Phone**: 10 columns and 8 to 14 rows, as many as the stage holds, fixed for a round; letters at 62% of a cell, 21 px on a 390 px phone.
+- **Reduced motion**: the block steps a whole row at a time, and no cell animates in.
+- **Gate**: `scripts/check-word-stack.mjs`.
+
+### Word Snake (release 122, November 22, 2026)
+
+Added at the owner's request, a new game under an old name. The review retired the old Word Snake because steering by typing direction words did not teach typing and it was lost before it could be played on a phone; this one is steered by the letters of a word, and waits.
+
+- **Goal**: eat the letters of each word in order.
+- **Rules**: the word is shown over the grid and each letter lies in a cell of its own, three steps or more from the head. Typing the word's next letter sends the snake to that letter by the shortest way that crosses none of its body; letters typed ahead are eaten in order, and until a letter is typed the snake goes straight on. The last letter grows it by a cell and brings the next word. Hitting its own body, or a wall in Classic, costs one of three lives and cuts it back to three cells. It waits for the first letter of the round, and after a hit for the next key (or a second, when a letter is already typed), so it is never lost before it is played.
+- **Modes**: Classic (walls; a step every 0.38 seconds, 12 ms quicker for each word eaten, to 0.15) and Calm (no walls: the snake comes back on the other side, one speed, a step every 0.42 seconds).
+- **Scoring**: 10 points a letter times the combo (Catch the Word's tiers); a hit or a wrong key breaks it.
+- **Phone**: about 30 px cells, 13 columns on a 390 px phone, letters at 60% of a cell.
+- **Reduced motion**: the snake steps from cell to cell instead of easing.
+- **Gate**: `scripts/check-word-snake.mjs`.
+
+### Typing Golf (release 123, November 22, 2026)
+
+Added at the owner's request. Golf, played with keys: the fewest strokes wins.
+
+- **Goal**: type nine short texts in as few strokes as you can.
+- **Rules**: a hole is a short public-domain text already on the site: a proverb (short course) or a quote (long course). Its par is its number of characters. Every right key is a stroke, and so is every Backspace. Unlike every other game, a wrong key is typed: it stands in the text, struck through, and nothing more types until Backspace takes it out. So each mistake is one stroke over par, and taking back a right letter costs two (the Backspace and the letter again). There is no clock and no shortcut.
+- **Scoring**: points a hole, so that a higher score is better, as the shell's personal bests need: 3 at par, 2 one over, 1 two over, none for more. A perfect card is 27. A scorecard ends the round.
+- **Teaches**: accuracy, by making every mistake cost something visible.
+- **Phone**: the text wraps at 18 px or more; nothing moves but the cursor, so reduced motion changes nothing.
+- **Gate**: `scripts/check-typing-golf.mjs`.
+
 ## XP
 
 Games do not feed skill XP, and this branch does not change `engine/skill.js`. A skill level measures typing on a word list in a test (`notes/xp-model.md`); a game round is not that. Its pace is set by the game (waiting for a word to fall, a ghost, a bar), its text is not one word list, and a wrong key is refused rather than left in the text, so its speed and accuracy are not comparable with a test's. Feeding them in would move a level for reasons that have nothing to do with the skill it measures.

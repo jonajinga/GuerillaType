@@ -1,0 +1,12 @@
+---
+layout: layouts/base.njk
+permalink: /practice/word-snake/
+title: "Word Snake: type the letters to steer the snake"
+description: "The letters of a word lie on a grid. Type the next one and the snake goes to eat it; a whole word grows the snake."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-word-snake
+gameId: snake
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+<script type="module" src="/assets/js/pages/word-snake-boot.js?v={{ cssVersion }}"></script>

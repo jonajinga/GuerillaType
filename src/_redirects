@@ -555,10 +555,12 @@
 # repeated another page. Their personal bests stay in each profile.
 /practice/hangman /games/ 301
 /practice/hangman/ /games/ 301
-/practice/snake /games/ 301
-/practice/snake/ /games/ 301
-/practice/tetris /games/ 301
-/practice/tetris/ /games/ 301
+# Word Snake came back as a new game (release 122), at its own address.
+/practice/snake /practice/word-snake/ 301
+/practice/snake/ /practice/word-snake/ 301
+# Word Stack came back as a new game (release 121), at its own address.
+/practice/tetris /practice/word-stack/ 301
+/practice/tetris/ /practice/word-stack/ 301
 /practice/memory /games/ 301
 /practice/memory/ /games/ 301
 /practice/bigrams /drills/ 301

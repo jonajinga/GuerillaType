@@ -20,7 +20,8 @@
    input method composes before anything counts; paste types nothing;
    the site's typing keyboard sends its keys the same way. A curly quote
    or dash (a phone's smart punctuation) is its plain key. The game says
-   whether a key is right; a wrong key is counted and not typed.
+   whether a key is right; a wrong key is counted and not typed (Typing
+   Golf shows it in its own text until Backspace, through backspace()).
 
    TIME. Game time runs only while the round is playing: not during the
    countdown, a pause, or a hidden tab. A frame longer than 50 ms counts
@@ -82,7 +83,7 @@ export function runGame(game) {
     pauseMenu: $("gx-pause-menu"), resumeBtn: $("gx-resume"), restartBtn: $("gx-restart"), quitBtn: $("gx-quit"),
     count: $("gx-count"), live: $("gx-live"), hint: $("gx-hint"),
     endTitle: $("gx-end-title"), endScore: $("gx-end-score"), endStats: $("gx-end-stats"), endBest: $("gx-end-best"),
-    endNote: $("gx-end-note"), endAch: $("gx-end-ach"), againBtn: $("gx-again"), changeBtn: $("gx-change"),
+    endNote: $("gx-end-note"), endAch: $("gx-end-ach"), endCard: $("gx-end-card"), againBtn: $("gx-again"), changeBtn: $("gx-change"),
   };
   const profile = getActive() || {};
   const prefs = profile.preferences || {};
@@ -308,7 +309,11 @@ export function runGame(game) {
     if (round.afterKey) round.afterKey(buffer);
   }
   function onBackspace(word) {
-    if (state !== "play" || !round || !buffer) return;
+    if (state !== "play" || !round) return;
+    /* A game that counts Backspace itself (Typing Golf, where each is a
+       stroke) is given it whatever the line holds. */
+    if (round.backspace) { round.backspace(word); bad = false; paintLine(); return; }
+    if (!buffer) return;
     buffer = word ? "" : buffer.slice(0, -1);
     bad = false;
     paintLine();
@@ -548,6 +553,17 @@ export function runGame(game) {
       ...(sum.rows || []),
     ];
     el.endStats.innerHTML = rows.map(([k, v]) => `<div class="gx-end__stat"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    /* A game may add a table of its round (Typing Golf's scorecard):
+       { caption, head, rows, foot }, text only. */
+    if (el.endCard) {
+      const card = sum.card;
+      el.endCard.hidden = !(card && card.rows && card.rows.length);
+      el.endCard.innerHTML = el.endCard.hidden ? "" : `<table class="gx-end__table"><caption>${esc(card.caption || "")}</caption>`
+        + `<thead><tr>${card.head.map((h, i) => `<th scope="col"${i ? ' class="gx-end__num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead>`
+        + `<tbody>${card.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="gx-end__num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody>`
+        + (card.foot ? `<tfoot><tr>${card.foot.map((c, i) => (i ? `<td class="gx-end__num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr></tfoot>` : "")
+        + `</table>`;
+    }
     const after = readBest(mode);
     const fmt = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
     el.endBest.textContent = isBest
