@@ -515,7 +515,19 @@ export class Renderer {
     if (this.container.classList.contains("tt-text--tape") && this.inner.offsetParent === this.container) {
       this._innerOffX = this.inner.offsetLeft + this.container.clientLeft;
     }
-    this._innerOffY = (ir.top - cr.top) + (this.scrollPx || 0);
+    /* The shift drawn now, read from the style rather than assumed to be
+       scrollPx: a transform just written can still be at its start for a
+       moment (any transition, even the 0.01 ms one reduced motion
+       gives every element), and then the rect has not moved yet. A
+       resumed run's first placement scrolls the window and is measured
+       again at once, and an assumed shift put the cursor a whole window
+       below its letter. */
+    let shownY = this.scrollPx || 0;
+    try {
+      const tf = getComputedStyle(this.inner).transform;
+      shownY = tf && tf !== "none" ? -new DOMMatrixReadOnly(tf).m42 : 0;
+    } catch {}
+    this._innerOffY = (ir.top - cr.top) + shownY;
     /* Container top in DOCUMENT space, so it stays valid as the page
        scrolls and the per-keystroke caret-follow below never needs a
        rect of its own. _measure only runs when the layout is dirty or
@@ -1047,7 +1059,7 @@ export class Renderer {
        a few comparisons, once a key, and no layout read. */
     if (this._phoneMq && this._phoneMq.matches && (cont.classList.contains("tt-text--full") || cont.classList.contains("tt-text--reader")) && !cont.classList.contains("tt-text--all-lines")) {
       const at = past ? n - 1 : i;
-      let prevTop = 0;
+      let prevTop = 0, found = false;
       for (let j = at - 1, guard = 0; j >= 0 && guard < 400; j--, guard++) {
         const yj = this._pos[j * 4 + 1], hj = this._pos[j * 4 + 3];
         if (hj > 0 && yj < y - 1) {
@@ -1060,7 +1072,35 @@ export class Renderer {
             top = Math.min(top, ym);
           }
           prevTop = this._innerOffY + top;
+          found = true;
           break;
+        }
+      }
+      /* The cursor on the first line of a resumed run: the line before it
+         is the text left behind (this.before, drawn as typed but never
+         measured). Read once for that line, from the last of those
+         characters on a higher line, so the window shows where the person
+         is and not the top of the page (the owner's report of 22 November
+         2026: Continue showed only text already typed). */
+      if (!found && this.before.length) {
+        const c = this._beforeLine;
+        if (c && c.y === y && c.n === this.before.length && c.w === this._contW) prevTop = this._innerOffY + c.top;
+        else {
+          const base = this.inner.getBoundingClientRect().top;
+          let top = null;
+          for (let j = this.before.length - 1, guard = 0; j >= 0 && guard < 400; j--, guard++) {
+            const el = this.before[j].el;
+            const r = el.getBoundingClientRect();
+            if (!r.height) continue;
+            const t = r.top - base;
+            if (top == null) { if (t < y - 1) top = t; continue; }
+            if (t < top - 1) break;
+            top = Math.min(top, t);
+          }
+          if (top != null) {
+            this._beforeLine = { y, n: this.before.length, w: this._contW, top };
+            prevTop = this._innerOffY + top;
+          }
         }
       }
       const want = Math.max(0, Math.round(prevTop - this._innerOffY));

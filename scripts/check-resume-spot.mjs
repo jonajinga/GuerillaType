@@ -28,7 +28,15 @@
         opens at the spot.
      I. A library book in the reader: where typing stopped is marked,
         the reader opens there when typing is newer than reading, and
-        Type this book types from that very character.
+        Type this book, in More, types from that very character.
+     J. Continue on the book's page opens the view and the character
+        where typing stopped.
+     K. On a phone (the owner's report of 22 November 2026): type part
+        of a page, go back by the way back. The book's page shows the
+        part typed and a line at the spot; the results card of a run
+        ended part way says Continue and goes back to the same page;
+        Continue opens it at the spot, and the four lines on show hold
+        the cursor, not the start of the page.
 
    And every text opened at its spot still shows what came before it
    (the owner's report of 9 November 2026: the words typed before were
@@ -361,7 +369,8 @@ console.log("\nI. a library book in the reader");
   const bat = firstNonSpace(bfull, 45);
   const tu = new URL(br.type, B);
   chk(!!br.here && bfull.slice(bat).startsWith(br.here) && br.top != null && br.top < 900, "I. the reader opens at the paragraph where typing stopped, the word marked", JSON.stringify(br));
-  chk(tu.searchParams.get("page") === "1" && tu.searchParams.get("at") === String(bat), "I. Type this book types from that very character", br.type);
+  chk(tu.searchParams.get("page") === "1" && tu.searchParams.get("at") === String(bat), "I. Type this book, in More, types from that very character", br.type);
+  await p.click(".reader__more");
   await p.click(".reader__type");
   await ready();
   chk(await target() === bfull.slice(bat), "I. and does", JSON.stringify((await target()).slice(0, 20)));
@@ -389,6 +398,51 @@ console.log("\nJ. Continue typing on the book's page comes back to the same view
     chk(want(new URL(p.url())), `J. ${label}: Continue typing opens the view it was left in`, p.url());
     chk(got.before === n && got.cursor === 0, `J. ${label}: and the cursor is on the character where typing stopped`, JSON.stringify({ ...got, n }));
   }
+}
+
+/* ---------------------------------------------------------------- K */
+console.log("\nK. a phone: stop part way down a page, go back, Continue");
+{
+  const ctxK = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block", reducedMotion: "reduce" });
+  const q = await ctxK.newPage();
+  q.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  const kslug = "a-christmas-carol";
+  const kurl = `/practice/?book=${kslug}&ch=0&page=0`;
+  await q.goto(B + kurl, { waitUntil: "load" });
+  await q.evaluate(() => localStorage.clear());
+  await q.goto(B + kurl, { waitUntil: "load" });
+  await q.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0, null, { timeout: 20000 });
+  const kt = await q.evaluate(() => window.__tt.target);
+  const kfull = Array.isArray(kt) ? kt.join("\n") : kt;
+  /* Past the first paragraph's first lines, to a sentence's end: the
+     owner stopped at "...hand to." */
+  const N = kfull.indexOf("hand to.") + "hand to.".length;
+  await q.evaluate(() => document.getElementById("tt-input").focus());
+  for (let i = 0; i < N; i++) await q.keyboard.type(keyFor(kfull[i], true), { delay: 5 });
+  await q.waitForTimeout(300);
+  /* The card of a run ended part way: Continue, back to this page. */
+  await q.keyboard.press("Escape");
+  await q.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
+  const card = await q.evaluate(() => { const a = document.getElementById("tt-next-page"); return a ? { text: a.textContent.trim(), href: a.getAttribute("href") } : null; });
+  chk(!!card && /^Continue/.test(card.text) && !/Next page/.test(card.text) && new URL(card.href, B).searchParams.get("page") === "0", "K. the card of a run stopped part way says Continue, and goes back to the same page", JSON.stringify(card));
+  await Promise.all([q.waitForURL(/\/library\//), q.click("#tt-back-link")]);
+  await q.waitForSelector(".book-reader__stop", { timeout: 15000 }).catch(() => {});
+  const shown = await q.evaluate(() => { const d = document.querySelector(".book-reader__done"), s = document.getElementById("book-stop"); return { done: d ? d.textContent : "", stop: !!s, said: s ? s.textContent : "", label: document.getElementById("book-page-label").textContent }; });
+  const at = firstNonSpace(kfull, N);
+  const paraStart = kfull.lastIndexOf("\n", at - 1) + 1;
+  chk(shown.stop && flat(shown.done).trim() === flat(kfull.slice(paraStart, at)).trim() && /You stopped here/.test(shown.said), "K. the book's page shows the part typed, and a line at the spot", JSON.stringify({ ...shown, done: shown.done.slice(-30) }));
+  await Promise.all([q.waitForURL(/\/practice\//), q.click("#book-resume")]);
+  await q.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0, null, { timeout: 20000 });
+  await q.waitForTimeout(800);
+  const win = await q.evaluate(() => {
+    const box = document.getElementById("tt-text").getBoundingClientRect();
+    const c = document.querySelector("#tt-text .tt-caret").getBoundingClientRect();
+    const first = window.__tt.renderer.chars[0].el.getBoundingClientRect();
+    return { target: (Array.isArray(window.__tt.target) ? window.__tt.target.join("\n") : window.__tt.target).slice(0, 30), cursor: window.__tt.cursor, box: [Math.round(box.top), Math.round(box.bottom)], caret: [Math.round(c.top), Math.round(c.bottom)], first: [Math.round(first.top), Math.round(first.bottom)] };
+  });
+  chk(win.target === kfull.slice(at, at + 30) && win.cursor === 0, "K. Continue opens the page at the spot", JSON.stringify(win));
+  chk(win.caret[0] >= win.box[0] - 1 && win.caret[1] <= win.box[1] + 1 && win.first[0] >= win.box[0] - 1 && win.first[1] <= win.box[1] + 1, "K. and the four lines on show hold the cursor and the next letter to type", JSON.stringify(win));
+  await ctxK.close();
 }
 
 chk(errs.length === 0, "no page errors", errs.join(" | "));

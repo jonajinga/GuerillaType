@@ -151,6 +151,7 @@ for (const [label, setup] of [
   await p.goto(B + "/practice/?book=alice-in-wonderland&ch=0", { waitUntil: "domcontentloaded" });
   const ok = await p.waitForSelector(".tt-char", { timeout: 25000 }).then(() => true).catch(() => false);
   if (ok) {
+    await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 25000 }).catch(() => {});
     await p.click(".tt-stage").catch(() => {});
     const keys = Array.from(await p.evaluate(() => window.__tt.target)).slice(0, 700);
     let worst = { out: 0, scrolled: 0, cut: 0, n: 0 };
