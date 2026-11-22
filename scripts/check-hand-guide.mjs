@@ -135,6 +135,7 @@ if (!BASE) {
 }
 
 const { chromium } = await import("./lib/gate-browser.mjs");
+const { findsSetting } = await import("./lib/settings-pages.mjs");
 const browser = await chromium.launch();
 /* Held for release 17 (src/_data/held.js): until then, a first lesson
    has no hands and no room kept for them. */
@@ -147,7 +148,7 @@ const browser = await chromium.launch();
     p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(BASE + "/practice/?mode=lesson&lesson=1", { waitUntil: "networkidle" });
     chk(await p.evaluate(() => !document.getElementById("tt-hands")), "held: a first lesson has no hand guide box");
-    const setHtml = await (await fetch(BASE + "/settings/")).text();
+    const setHtml = await (await fetch(BASE + "/settings/keyboard/")).text();
     chk(!/pref-handGuide/.test(setHtml), "held: Settings offers no Hand guide");
     chk(errs.length === 0, "held: no page errors", errs.join(" "));
     await browser.close();
@@ -349,7 +350,7 @@ console.log("D. Settings");
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await newPage(ctx);
   await p.goto(BASE + "/settings/");
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent !== undefined, null, { timeout: 20000 }).catch(() => {});
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(800);
   const row = await p.evaluate(() => {
     const s = document.getElementById("pref-handGuide");
@@ -363,10 +364,8 @@ console.log("D. Settings");
   const saved = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.handGuide; });
   const ft = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}").hg || "");
   chk(saved === "on" && ft === "on", "a choice is saved, and told to the next first paint", `${saved} ${ft}`);
-  await p.fill("#settings-search", "hands");
-  await p.waitForTimeout(400);
-  const found = await p.evaluate(() => { const r = document.getElementById("pref-handGuide").closest(".settings__row"); return !!r && !r.hidden && r.offsetParent !== null; });
-  chk(found, "searching for hands finds it");
+  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  chk(await findsSetting(p, "hands", "pref-handGuide"), "searching for hands finds it");
   await ctx.close();
 }
 

@@ -2,8 +2,8 @@
   "page": "/settings/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 19, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 125, "first": 31, "screens": 1.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 23, "screens": 1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 22, "screens": 1 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 21, "screens": 1.4, "tabs": 5 },

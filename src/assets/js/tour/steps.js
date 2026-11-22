@@ -103,7 +103,7 @@ export const STEPS = Object.freeze([
     targets: [".settings-groups"],
     phoneTargets: [".settings-groups .glist__group:nth-child(2)", ".settings-groups"],
     title: "Settings",
-    text: "Each row is a group of settings and shows its values. Every setting has one home here.",
+    text: "Each row is a group of settings, with a page of its own. Find a setting, at the top, finds any of them by name.",
     guide: "settings",
   },
   {

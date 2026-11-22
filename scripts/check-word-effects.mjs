@@ -27,6 +27,7 @@
    WORD_SHOTS=<dir> also saves frames of each effect there. */
 import { chromium } from "./lib/gate-browser.mjs";
 import { join } from "node:path";
+import { findsSetting } from "./lib/settings-pages.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 const SHOTS = process.env.WORD_SHOTS || "";
@@ -294,7 +295,7 @@ console.log("G. The setting");
   /* The control is in the HTML before the page wires it; under load a
      choice made in between is never saved. Wait for the count the page
      writes once it is ready, as the other Settings gates do. */
-  await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
   const opts = await page.evaluate(() => [...document.querySelectorAll("#pref-wordEffect option")].map((o) => o.value));
   chk(JSON.stringify(opts) === JSON.stringify(EFFECTS), "G. Finished words offers the eight effects", opts.join(" "));
   const label = await page.evaluate(() => { const el = document.getElementById("pref-wordEffect"); return (el.labels[0] || {}).textContent; });
@@ -305,10 +306,8 @@ console.log("G. The setting");
   const prof = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive());
   chk(prof.preferences.wordEffect === "burn" && prof.preferencesAt.wordEffect, "G. the choice is saved and stamped for sync");
   chk(await page.evaluate(() => document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed")), "G. and marked changed");
-  await page.fill("#settings-search", "explode");
-  await page.waitForTimeout(250);
-  chk(await page.evaluate(() => !document.getElementById("pref-wordEffect").closest("[data-settings-hidden]")), "G. searching \"explode\" finds it");
-  await page.fill("#settings-search", "");
+  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  chk(await findsSetting(page, "explode", "pref-wordEffect"), "G. searching \"explode\" finds it");
   const kept = await page.evaluate(async () => { const s = await import("/assets/js/engine/social.js"); const m = await import("/assets/js/profiles.js"); return { preset: s.capturePreset(m.getActive(), "time-30", false, new Date().toISOString()).preferences.wordEffect, file: m.settingsFile().preferences.wordEffect }; });
   chk(kept.preset === "burn" && kept.file === "burn", "G. a preset and a settings file keep it", JSON.stringify(kept));
   /* Set, a test opens with it, and the next word typed fades. (Quick

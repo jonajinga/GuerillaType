@@ -15,6 +15,8 @@
 
 const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
 const KINDS = { "/settings/": "settings", "/stats/": "stats" };
+/* Settings is a page for each of its groups since release 125. */
+const kindOfPath = (path) => (/^\/settings\/([a-z-]+\/)?$/.test(path) ? "settings" : KINDS[path] || null);
 /* The page's own address, which the dialog's history entry hides while
    it is open. */
 const PAGE_PATH = location.pathname;
@@ -25,10 +27,11 @@ export function panelKind(href) {
   let u;
   try { u = new URL(href, location.href); } catch { return null; }
   if (u.origin !== location.origin || u.search) return null;
-  const kind = KINDS[u.pathname];
+  const kind = kindOfPath(u.pathname);
   if (!kind) return null;
-  /* On the page itself, a link to it is the page's own business. */
-  if (u.pathname === PAGE_PATH) return null;
+  /* On the page itself, a link to it is the page's own business; and on
+     a page of Settings, so is a link to another of them. */
+  if (u.pathname === PAGE_PATH || kindOfPath(PAGE_PATH) === kind) return null;
   return kind;
 }
 
@@ -60,7 +63,7 @@ document.addEventListener("click", (e) => {
 const warm = (e) => {
   const a = e.target.closest && e.target.closest("a[href]");
   const kind = a && panelKind(a.href);
-  if (kind) load().then((m) => m.warm(kind)).catch(() => {});
+  if (kind) load().then((m) => m.warm(kind, new URL(a.href).pathname)).catch(() => {});
 };
 document.addEventListener("pointerover", warm, { passive: true });
 document.addEventListener("focusin", warm);

@@ -97,6 +97,7 @@ if (!BASE) {
 }
 
 const { chromium } = await import("./lib/gate-browser.mjs");
+const { findsSetting } = await import("./lib/settings-pages.mjs");
 const browser = await chromium.launch();
 const errors = [];
 /* The stub: two voices on the device, one on a server; every utterance
@@ -277,7 +278,7 @@ console.log("C. Settings");
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await newPage(ctx);
   await p.goto(BASE + "/settings/");
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent !== undefined, null, { timeout: 20000 }).catch(() => {});
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(800);
   const rows = await p.evaluate(() => {
     const g = document.getElementById("spoken-words");
@@ -307,10 +308,8 @@ console.log("C. Settings");
   const sample = await spoken(p);
   chk(sample.length && sample[sample.length - 1].voice === "Test French", "Hear a sample speaks in the chosen voice", JSON.stringify(sample));
   await p.selectOption("#set-language", "en-1k");
-  await p.fill("#settings-search", "text to speech");
-  await p.waitForTimeout(400);
-  const found = await p.evaluate(() => { const r = document.getElementById("pref-speech").closest(".settings__row"); return !!r && r.offsetParent !== null; });
-  chk(found, "searching for text to speech finds it");
+  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  chk(await findsSetting(p, "text to speech", "pref-speech"), "searching for text to speech finds it");
   await ctx.close();
 
   /* A browser with no speech at all. */

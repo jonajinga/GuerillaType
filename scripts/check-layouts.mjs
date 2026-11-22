@@ -468,7 +468,7 @@ try {
   const settingsOpts = await (async () => {
     await page.goto(`${BASE}/settings/`);
     // Settings wires its controls after load; the count is filled last.
-    await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
     return page.$eval("#set-layout", (s) => ({ n: s.options.length, groups: s.querySelectorAll("optgroup").length, value: s.value, emu: !!document.getElementById("pref-layoutEmulate") }));
   })();
   chk(settingsOpts.n === EXPECTED.length && settingsOpts.groups === L.LAYOUT_FAMILIES.length && settingsOpts.value === "russian" && settingsOpts.emu,
@@ -582,7 +582,7 @@ try {
   const sm = await page.evaluate(() => {
     /* The names are marked in the item (src/sitemap-human.njk), read
        whether or not its section is open. */
-    const a = document.querySelector('main a[href="/settings/#set-layout"]');
+    const a = document.querySelector('main a[href="/settings/keyboard/#set-layout"]');
     const li = a && a.closest("li");
     const names = li && li.querySelector("[data-layout-names]");
     const tail = names ? names.textContent.replace(/\s+/g, " ").trim() : "";

@@ -1,53 +1,45 @@
 #!/usr/bin/env node
-/* The settings page (the quiet redesign of 13 November 2026;
-   plans/quiet.md, S1, S2 and decision 3): a list of ten groups and one
-   group at a time, rows of a name and a value, pickers one level down,
-   a search that filters, changed marks with Reset under Show only
-   changed, links to any setting, and a preview.
+/* The Settings pages (the quiet redesign of 13 November 2026, plans/
+   quiet.md, S1, S2 and decision 3; since release 125 a page for each
+   group, plans/menus.md, answer 3; scripts/check-settings-pages.mjs
+   holds the pages and their old addresses): rows of a name and a value,
+   pickers one level down, Find a setting, changed marks with Reset,
+   links to any setting, and a preview.
 
    Node half (always):
      S. The source: every control the page script names (defaults and
-        search words) exists on the page; the script writes no storage;
+        search words) exists in the parts; the script writes no storage;
         the page says where a new setting goes; the row macro says how
         it is used.
    Browser half (with BASE_URL):
-     A. Structure: one h1; the groups of S1 in order, each with a row in
-        the list; every row in a category; every category named by its
-        h2; headings never skip a level; Account only with accounts on;
-        no hint under a row; an information button on each titled group.
-     B. A new profile shows no setting as changed, and the list shows
-        the values Start here showed.
-     C. Search: filters across the groups, says how many, names a
-        matching choice, finds other words for a setting, the words the
-        page used to show under it and a name it had before, says when
-        nothing matches, Escape clears it, Enter goes to the first match.
-     D. The list of groups: on a computer a sidebar that stays, one
-        group beside it, a press changes the group and the address; on a
-        phone the list is the page, a press shows the group in its
-        place, and the back row returns.
+     A. Structure: the list's one h1 and its rows; on each group's page
+        one h1, every row in a category, every category named by its
+        heading, headings that never skip a level, no hint under a row,
+        an information button on each titled group.
+     B. A new profile shows no setting as changed, on any page.
+     C. Find a setting: lists matches from every group, says how many,
+        finds a list by its choices, a setting by other words and by
+        what the page used to say under it, says when nothing matches,
+        Clear search, Enter opens the first.
+     D. A row of the list opens its group's page, with the way back.
      E. Changed marks and Reset, for a list, a switch, the theme and the
-        picture: a dot marks the row, Show only changed gives it Reset,
-        which puts the default back and saves it. The themes and the
-        pictures open one level down from a row that names the choice.
-     F. Show only changed: only changed settings, from every group, a
-        count; a reset one leaves; none changed says so.
-     G. Links to a setting: its group shows, focus and scroll land on it
-        clear of the header, it is marked; a category that joined a
-        group; a sub-page; the address of an id that left the page.
-     H. With scripts off every group shows.
+        picture; the themes and the pictures open one level down.
+     G. Links to a setting: its page opens, focus and scroll land on it
+        clear of the header, it is marked; a category that shares a
+        page; a sub-page; the address of an id that left the page.
+     H. With scripts off every category and sub-page shows.
      I. Keyboard: "/" puts focus in the search unless the one-key
         shortcuts are off; Tab goes from the search into the list.
-     J. No layout shift as the page loads, at phone and desktop sizes,
+     J. No layout shift as a page loads, at phone and desktop sizes,
         with a new profile and with changed settings.
-     K. 320 px wide: nothing runs off the side, in the list, in a group
-        and in a picker; on a short screen (400% zoom) nothing is sticky.
+     K. 320 px wide: nothing runs off the side.
      L. Reduced motion: the mark on a linked setting holds still; the
         preview does not animate.
-     M. The preview follows the cursor, the typo display and the
-        whitespace mark.
-     N. A visit, a search and a trip through the groups store nothing.
-     O. The pickers: a search finds a theme by name while its picker is
-        closed, and a link to the grid opens it.
+     M. The preview follows the cursor, the typo display (from another
+        group's page) and the whitespace mark.
+     N. A visit, a search and a trip through the pages store nothing.
+     O. The pickers: a search finds a theme by name, and a link to the
+        grid opens it.
 
    The gate sees Settings as a visitor does (settingsAsBuilt, in
    lib/gate-browser.mjs).
@@ -149,7 +141,10 @@ async function open(path = "/settings/", { viewport = DESK, mobile = false, redu
     }, [prefs, settings]);
   }
   await p.goto(B + path, { waitUntil: "load" });
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+  /* An old address, /settings/#<id>, is sent on to its group's page. */
+  if (path.startsWith("/settings/#")) await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {});
+  await p.waitForLoadState("load");
+  await p.waitForTimeout(400);
   return { ctx, p };
 }
 /* Wait for a scroll (smooth, unless reduced motion) to come to rest. */
@@ -163,66 +158,67 @@ async function settle(p) {
   }
 }
 const profile = (p) => p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { settings: a.settings, preferences: a.preferences }; });
-const visibleRows = (p) => p.evaluate(() => [...document.querySelectorAll("#settings-main .settings__row, #settings-main .settings-card, #look-preview")]
-  .filter((el) => (el.matches(".settings-card") || !el.closest(".settings-card")) && el.getClientRects().length > 0)
-  .map((el) => el.id || (el.querySelector("input[id], select[id], a[href]") || {}).id || (el.querySelector("a[href]") || {}).hash || el.textContent.trim().slice(0, 30)));
+const { default: SG } = await import(join(ROOT, "src/_data/settingsGroups.js"));
+const ACCOUNTS = /<meta name="?gt-api"?/.test(await (await fetch(B + "/settings/")).text());
+const GROUPS = SG.all.filter((g) => ACCOUNTS || g !== "account");
 
 try {
   /* ── A. structure ───────────────────────────────────────────────── */
   console.log("\nA. structure");
   {
     const { ctx, p } = await open();
-    const s = await p.evaluate(() => {
-      const main = document.getElementById("settings-main");
-      const panes = [...main.querySelectorAll(":scope > [data-settings-pane]")];
-      const sections = [...main.querySelectorAll(".settings-section")];
-      const links = [...document.querySelectorAll("#start-here [data-settings-group]")];
-      const rows = [...document.querySelectorAll(".settings__row")];
-      const shown = (el) => el.getClientRects().length > 0;
-      const heads = [...document.querySelectorAll("main h1, main h2, main h3, main h4")].filter((h) => !h.closest("dialog") && shown(h));
-      let skip = null;
-      for (let i = 1; i < heads.length; i++) {
-        const a = +heads[i - 1].tagName[1], b = +heads[i].tagName[1];
-        if (b > a + 1) { skip = `${heads[i - 1].tagName} ${heads[i - 1].textContent.trim()} -> ${heads[i].tagName} ${heads[i].textContent.trim()}`; break; }
-      }
-      return {
-        h1: document.querySelectorAll("main h1").length,
-        panes: panes.map((x) => x.dataset.settingsPane),
-        links: links.map((a) => a.dataset.settingsGroup),
-        hrefs: links.every((a) => a.getAttribute("href") === "#" + a.dataset.settingsGroup && !!document.getElementById(a.dataset.settingsGroup)),
-        firsts: panes.every((x) => (x.querySelector(".settings-section") || {}).id === x.dataset.settingsPane),
-        named: sections.every((x) => { const h = document.getElementById(x.getAttribute("aria-labelledby") || ""); return h && h.tagName === "H2" && x.contains(h) && h.textContent.trim(); }),
-        homeless: sections.filter((x) => !x.closest("[data-settings-pane]")).length,
-        orphans: rows.filter((r) => !r.closest(".settings-section")).length,
-        rows: rows.length,
-        skip,
-        search: !!document.querySelector('[role="search"] input#settings-search') && !!document.querySelector('label[for="settings-search"]'),
-        nav: (document.querySelector("nav#start-here") || { getAttribute: () => null }).getAttribute("aria-label"),
-        status: (document.getElementById("settings-search-status") || { getAttribute: () => null }).getAttribute("role"),
-        accounts: !!document.querySelector('meta[name="gt-api"]'),
-        account: !!document.getElementById("account"),
-        hints: document.querySelectorAll("#settings-pane-look .field__hint, #settings-pane-sound .field__hint, #settings-pane-keyboard .field__hint, #settings-pane-reading .field__hint, #settings-pane-after-a-run .field__hint, #settings-pane-accessibility .field__hint, #settings-pane-profile-and-data .field__hint").length,
-        /* Since release 41a each opens its sheet on the page, with More in
-           the guide; the label says what it is about (check-info-sheets). */
-        info: [...document.querySelectorAll("#settings-main .settings-group__head .info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet"))]),
-        notes: [...document.querySelectorAll("#settings-main .settings-group")].filter((g) => g.querySelectorAll(":scope > .glist__footnote").length > 1).map((g) => g.id),
-      };
-    });
-    const want = ["profile-and-data", "typing-test", "while-you-type", "after-a-run", "look", "reading", "sound", "keyboard", "accessibility"];
-    if (s.accounts) want.unshift("account");
-    chk(s.h1 === 1, "one h1");
-    chk(JSON.stringify(s.panes) === JSON.stringify(want) && want.length === (s.accounts ? 10 : 9), `the groups of S1, in order: ten with accounts on, nine without (this build: ${want.length})`, JSON.stringify(s.panes));
-    chk(JSON.stringify(s.links) === JSON.stringify(s.panes) && s.hrefs, "the list has a row for each group, in the same order, and each row is a link to its group", JSON.stringify(s.links));
-    chk(s.firsts && s.homeless === 0, "each group begins with the category it is named for, and every category is in a group");
-    chk(s.rows >= 66 && s.orphans === 0, `every setting sits in a category (${s.rows} rows)`, `${s.orphans} outside`);
-    chk(s.named, "every category is a region named by its h2");
-    chk(!s.skip, "the headings that show never skip a level", s.skip || "");
-    chk(s.search && s.nav === "Settings groups" && s.status === "status", "a search region with a labelled field, a named navigation, and a status for the count");
-    chk(s.accounts === s.account, `Account is a group exactly when accounts are on (this build: ${s.accounts ? "on" : "off"})`);
-    chk(s.hints === 0, "decision 3: the rebuilt groups print no hint under a row", String(s.hints));
+    const hub = await p.evaluate(() => ({
+      h1: document.querySelectorAll("main h1").length,
+      links: [...document.querySelectorAll("#start-here [data-settings-group]")].map((a) => [a.dataset.settingsGroup, a.getAttribute("href")]),
+      search: !!document.querySelector('[role="search"] input#settings-search') && !!document.querySelector('label[for="settings-search"]'),
+      nav: (document.querySelector("nav#start-here") || { getAttribute: () => null }).getAttribute("aria-label"),
+      status: (document.getElementById("settings-search-status") || { getAttribute: () => null }).getAttribute("role"),
+    }));
+    chk(hub.h1 === 1, "/settings/: one h1");
+    chk(JSON.stringify(hub.links) === JSON.stringify(GROUPS.map((g) => [g, `/settings/${g}/`])) && GROUPS.length === (ACCOUNTS ? 10 : 9), `the groups of S1, in order, each a link to its page: ten with accounts on, nine without (this build: ${GROUPS.length})`, JSON.stringify(hub.links.map((l) => l[0])));
+    chk(hub.search && hub.nav === "Settings groups" && hub.status === "status", "a search region with a labelled field, a named navigation, and a status for the count");
+    const all = { rows: 0, orphans: 0, info: [], notes: [], hints: 0, skip: [], named: true, firsts: true, h1: true };
+    for (const g of GROUPS) {
+      await p.goto(`${B}/settings/${g}/`, { waitUntil: "load" });
+      const s = await p.evaluate(() => {
+        const main = document.getElementById("settings-main");
+        const pane = main.querySelector("[data-settings-pane]");
+        const sections = [...main.querySelectorAll(".settings-section")];
+        const rows = [...document.querySelectorAll(".settings__row")];
+        const shown = (el) => el.getClientRects().length > 0;
+        const heads = [...document.querySelectorAll("main h1, main h2, main h3, main h4")].filter((h) => !h.closest("dialog") && shown(h));
+        let skip = null;
+        for (let i = 1; i < heads.length; i++) {
+          const a = +heads[i - 1].tagName[1], b = +heads[i].tagName[1];
+          if (b > a + 1) { skip = `${heads[i - 1].tagName} ${heads[i - 1].textContent.trim()} -> ${heads[i].tagName} ${heads[i].textContent.trim()}`; break; }
+        }
+        return {
+          h1: document.querySelectorAll("main h1").length,
+          first: (pane.querySelector(".settings-section") || {}).id === pane.dataset.settingsPane,
+          named: sections.every((x) => { const h = document.getElementById(x.getAttribute("aria-labelledby") || ""); return h && h.tagName === "H2" && x.contains(h) && h.textContent.trim(); }),
+          orphans: rows.filter((r) => !r.closest(".settings-section")).length,
+          rows: rows.length, skip,
+          hints: document.querySelectorAll("#settings-main .field__hint").length,
+          info: [...document.querySelectorAll("#settings-main .settings-group__head .info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet"))]),
+          notes: [...document.querySelectorAll("#settings-main .settings-group")].filter((x) => x.querySelectorAll(":scope > .glist__footnote").length > 1).map((x) => x.id),
+        };
+      });
+      all.rows += s.rows; all.orphans += s.orphans; all.info.push(...s.info); all.notes.push(...s.notes);
+      if (!["typing-test", "while-you-type"].includes(g)) all.hints += s.hints;
+      if (s.skip) all.skip.push(`${g}: ${s.skip}`);
+      if (!s.named) all.named = false;
+      if (!s.first) all.firsts = false;
+      if (s.h1 !== 1) all.h1 = false;
+    }
+    chk(all.h1, "each group's page has one h1");
+    chk(all.firsts, "each group's page begins with the category it is named for");
+    chk(all.rows >= 66 && all.orphans === 0, `every setting sits in a category (${all.rows} rows)`, `${all.orphans} outside`);
+    chk(all.named, "every category is a region named by its h2");
+    chk(all.skip.length === 0, "the headings that show never skip a level", all.skip.join("; "));
+    chk(all.hints === 0, "decision 3: the rebuilt groups print no hint under a row", String(all.hints));
     const infoOk = ([h, l, sheet]) => /^\/guide\/#[\w-]+$/.test(h) && /^About [^,]+$/.test(l) && sheet;
-    chk(s.info.length >= 15 && s.info.every(infoOk), `each titled group's information button is a link to a heading of the guide, named for its group, and opens its sheet on the page (${s.info.length})`, JSON.stringify(s.info.filter((x) => !infoOk(x)).slice(0, 3)));
-    chk(s.notes.length === 0, "no group has more than one footnote", s.notes.join(", "));
+    chk(all.info.length >= 15 && all.info.every(infoOk), `each titled group's information button is a link to a heading of the guide, named for its group, and opens its sheet on the page (${all.info.length})`, JSON.stringify(all.info.filter((x) => !infoOk(x)).slice(0, 3)));
+    chk(all.notes.length === 0, "no group has more than one footnote", all.notes.join(", "));
     await ctx.close();
   }
 
@@ -230,168 +226,77 @@ try {
   console.log("\nB. a new profile");
   {
     const { ctx, p } = await open();
-    const r = await p.evaluate(() => ({
-      changed: [...document.querySelectorAll("[data-changed]")].map((el) => (el.querySelector("[id]") || {}).id),
-      count: document.getElementById("settings-changed-count").textContent,
-      resets: [...document.querySelectorAll(".settings-reset")].filter((b) => b.getClientRects().length > 0).length,
-      start: [...document.querySelectorAll("#start-here [data-start-for]")].map((v) => [v.dataset.startFor, v.textContent]),
-    }));
-    chk(r.changed.length === 0 && r.resets === 0 && r.count === "0", "a new profile shows no setting as changed: the defaults table matches the profile's", r.changed.join(", "));
-    const values = Object.fromEntries(r.start);
-    delete values.account;
-    chk(JSON.stringify(values) === JSON.stringify({ profile: "Default", "set-language": "English 1k", "pref-typingFont": "JetBrains Mono", theme: "Light", "pref-soundTheme": "Off", "set-layout": "QWERTY (US)" }),
-      "the list shows the values Start here showed, and they are the defaults (Light: this browser asks for a light page)", JSON.stringify(r.start));
+    const changed = [];
+    for (const g of GROUPS) {
+      await p.goto(`${B}/settings/${g}/`, { waitUntil: "load" });
+      await p.waitForTimeout(300);
+      const r = await p.evaluate(() => ({
+        changed: [...document.querySelectorAll("[data-changed]")].map((el) => (el.querySelector("[id]") || {}).id),
+        resets: [...document.querySelectorAll(".settings-reset")].filter((b) => b.getClientRects().length > 0).length,
+      }));
+      changed.push(...r.changed.map((id) => `${g}: ${id}`));
+      if (r.resets) changed.push(`${g}: ${r.resets} Reset shown`);
+    }
+    chk(changed.length === 0, "a new profile shows no setting as changed on any group's page: the defaults table matches the profile's", changed.join(", "));
+    await p.goto(`${B}/settings/look/`, { waitUntil: "load" });
+    await p.waitForTimeout(300);
+    const v = await p.evaluate(() => ({ theme: document.getElementById("settings-theme-name").textContent, bg: document.getElementById("pref-background-value").textContent }));
+    chk(v.theme === "Light" && v.bg === "None", "a row that opens a picker shows the choice now made (Light: this browser asks for a light page)", JSON.stringify(v));
     await ctx.close();
   }
 
   /* ── C. search ──────────────────────────────────────────────────── */
-  console.log("\nC. search");
+  console.log("\nC. Find a setting");
   {
     const { ctx, p } = await open();
-    await p.fill("#settings-search", "font");
-    await p.waitForTimeout(700);
-    const r = await p.evaluate(() => {
-      const items = [...document.querySelectorAll("#settings-main .settings__row, #settings-main .settings-card")]
-        .filter((el) => (el.matches(".settings-card") || !el.closest(".settings-card")) && el.getClientRects().length > 0);
-      return {
-        n: items.length,
-        view: document.getElementById("settings-shell").dataset.view,
-        panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane),
-        haptics: document.getElementById("pref-haptics").closest(".settings__row").getClientRects().length,
-        sound: document.getElementById("sound").getClientRects().length,
-        list: document.getElementById("start-here").getClientRects().length,
+    const find = async (q) => {
+      await p.fill("#settings-search", q);
+      await p.waitForFunction(() => document.getElementById("settings-search-status").textContent.length > 0, null, { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(500);
+      return p.evaluate(() => ({
         status: document.getElementById("settings-search-status").textContent,
-      };
-    });
-    chk(r.n >= 4 && r.view === "results" && r.panes.length >= 2, `"font" leaves ${r.n} settings, from more than one group`, JSON.stringify(r.panes));
-    chk(r.haptics === 0 && r.sound === 0, "settings and categories without a match are hidden");
-    chk(r.list > 0, "on a computer the list of groups stays beside what was found");
-    chk(r.status === `${r.n} settings match “font”.`, "the status says how many match", r.status);
+        list: document.getElementById("start-here").getClientRects().length > 0,
+        rows: [...document.querySelectorAll("#settings-results-list a")].map((a) => ({ name: a.querySelector(".glist__label").firstChild.textContent, href: a.getAttribute("href"), where: a.querySelector(".glist__sub").textContent })),
+      }));
+    };
+    const font = await find("font");
+    const pages = new Set(font.rows.map((r) => r.href.split("#")[0]));
+    chk(font.rows.length >= 4 && pages.size >= 2 && !font.list, `"font" lists ${font.rows.length} settings, from more than one group, in the list's place`, [...pages].join(" "));
+    chk(font.status === `${font.rows.length} settings match “font”.`, "the status says how many match", font.status);
+    chk(font.rows.every((r) => r.where.trim()), "each match names its group");
     chk(await p.isVisible("#settings-search-clear"), "a Clear search button shows while there is a search");
-
-    await p.fill("#settings-search", "dvorak");
-    await p.waitForTimeout(150);
-    const note = await p.evaluate(() => {
-      const row = document.getElementById("set-layout").closest(".settings__row");
-      return { shown: row.getClientRects().length > 0, note: (row.querySelector(".settings-match-note") || {}).textContent || "" };
-    });
-    chk(note.shown && /^Matching choices?: .*Dvorak/.test(note.note), "a match among a list's choices names the choice", JSON.stringify(note));
-
-    await p.fill("#settings-search", "caret");
-    await p.waitForTimeout(150);
-    chk(await p.evaluate(() => document.getElementById("set-caret").closest(".settings__row").getClientRects().length > 0), "another word for a setting finds it (caret: the cursor style)");
-
-    /* What the page said under a setting is not on it now, and still finds it. */
-    await p.fill("#settings-search", "double tick");
-    await p.waitForFunction(() => /match/.test(document.getElementById("settings-search-status").textContent), null, { timeout: 10000 }).catch(() => {});
-    chk(await p.evaluate(() => document.getElementById("pref-timeWarning").closest(".settings__row").getClientRects().length > 0), "a setting is found by what it does, in words the page no longer shows (double tick: Time warning)");
-    const renamed = await p.evaluate(async () => {
-      const m = await import("/assets/js/util/settings-copy.js");
-      const hit = Object.entries(m.controls).find(([id, c]) => (c.oldNames || []).length && document.getElementById(id));
-      return hit ? { id: hit[0], old: hit[1].oldNames[0] } : null;
-    });
-    if (renamed) {
-      await p.fill("#settings-search", renamed.old);
-      await p.waitForTimeout(300);
-      chk(await p.evaluate((id) => document.getElementById(id).closest(".settings__row").getClientRects().length > 0, renamed.id), `S9: a renamed setting is found by its old name (${renamed.old})`);
-    } else {
-      console.log("  NOTE  no setting carries an old name yet: the S9 renames are made with the Typing test and While you type groups");
-    }
-
-    await p.fill("#settings-search", "zzqxj");
-    await p.waitForTimeout(700);
-    const none = await p.evaluate(() => ({
-      empty: !document.getElementById("settings-empty").hidden,
-      text: document.getElementById("settings-empty-text").textContent,
-      sections: [...document.querySelectorAll(".settings-section")].filter((s) => s.getClientRects().length).length,
-      status: document.getElementById("settings-search-status").textContent,
-    }));
-    chk(none.empty && /^No settings match “zzqxj”\. Try /.test(none.text) && none.sections === 0, "nothing found says so, says what to try, and shows no category", JSON.stringify(none));
-    chk(none.status === "No settings match “zzqxj”.", "and the status says so too", none.status);
-
+    const dv = await find("dvorak");
+    chk(dv.rows.some((r) => r.href === "/settings/keyboard/#set-layout"), "a match among a list's choices finds the list (Dvorak: Keyboard layout)", JSON.stringify(dv.rows.slice(0, 3)));
+    const caret = await find("caret");
+    chk(caret.rows.some((r) => r.href.endsWith("#set-caret")), "another word for a setting finds it (caret: the cursor style)");
+    const tick = await find("double tick");
+    chk(tick.rows.some((r) => r.href.endsWith("#pref-timeWarning")), "a setting is found by what it does, in words the page no longer shows (double tick: Time warning)", JSON.stringify(tick.rows.slice(0, 3)));
+    const none = await find("zzqxj");
+    const empty = await p.evaluate(() => ({ empty: !document.getElementById("settings-empty").hidden, text: document.getElementById("settings-empty-text").textContent }));
+    chk(none.rows.length === 0 && empty.empty && /^No settings match “zzqxj”\. Try /.test(empty.text) && none.status === "No settings match “zzqxj”.", "nothing found says so, and says what to try", JSON.stringify(empty));
     await p.click("#settings-search-clear");
     await p.waitForTimeout(150);
-    const cb = await p.evaluate(() => ({ value: document.getElementById("settings-search").value, focus: document.activeElement.id, button: document.getElementById("settings-search-clear").hidden }));
-    chk(cb.value === "" && cb.focus === "settings-search" && cb.button, "Clear search empties the field, keeps focus in it, and goes", JSON.stringify(cb));
-    await p.fill("#settings-search", "zzqxj");
-    await p.focus("#settings-search");
-    await p.keyboard.press("Escape");
-    await p.waitForTimeout(150);
-    const cleared = await p.evaluate(() => ({
-      value: document.getElementById("settings-search").value,
-      marks: document.querySelectorAll("mark.settings-mark").length,
-      empty: document.getElementById("settings-empty").hidden,
-      view: document.getElementById("settings-shell").dataset.view,
-      panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane),
-    }));
-    chk(cleared.value === "" && cleared.marks === 0 && cleared.empty && cleared.view === "group" && JSON.stringify(cleared.panes) === '["typing-test"]', "Escape clears the search and brings back the group that showed before it", JSON.stringify(cleared));
-
-    await p.fill("#settings-search", "volume");
-    await p.keyboard.press("Enter");
-    await p.waitForTimeout(250);
-    chk(await p.evaluate(() => document.activeElement && document.activeElement.id) === "pref-soundVolume", "Enter goes to the first match's control");
+    const cb = await p.evaluate(() => ({ value: document.getElementById("settings-search").value, focus: document.activeElement.id, button: document.getElementById("settings-search-clear").hidden, list: document.getElementById("start-here").getClientRects().length > 0 }));
+    chk(cb.value === "" && cb.focus === "settings-search" && cb.button && cb.list, "Clear search empties the field, keeps focus in it, goes, and the list comes back", JSON.stringify(cb));
+    await find("volume");
+    await Promise.all([p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {}), p.keyboard.press("Enter")]);
+    await p.waitForTimeout(700);
+    chk(await p.evaluate(() => document.activeElement && document.activeElement.id) === "pref-soundVolume", "Enter opens the first match's page, at its control");
     await ctx.close();
   }
 
-  /* ── D. the list of groups ──────────────────────────────────────── */
-  console.log("\nD. the list of groups");
-  {
-    const { ctx, p } = await open();
-    const first = await p.evaluate(() => ({
-      view: document.getElementById("settings-shell").dataset.view,
-      panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane),
-      current: (document.querySelector("#start-here [aria-current='true']") || { dataset: {} }).dataset.settingsGroup,
-      side: getComputedStyle(document.getElementById("settings-bar")).position,
-      beside: document.getElementById("settings-bar").getBoundingClientRect().right <= document.getElementById("settings-main").getBoundingClientRect().left,
-      back: document.getElementById("settings-back").hidden,
-    }));
-    chk(first.view === "group" && JSON.stringify(first.panes) === '["typing-test"]' && first.current === "typing-test", "S2: on a computer one group shows, Typing test at first, and the list marks it", JSON.stringify(first));
-    chk(first.side === "sticky" && first.beside && first.back, "the list is a sidebar that stays, with the group beside it and no back row", JSON.stringify(first));
-    await p.click("#start-here [data-settings-group='sound']");
-    await settle(p);
-    const r = await p.evaluate(() => ({
-      panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane),
-      hash: location.hash,
-      current: (document.querySelector("#start-here [aria-current='true']") || { dataset: {} }).dataset.settingsGroup,
-      top: document.getElementById("sound").getBoundingClientRect().top,
-      header: document.querySelector(".site-header").getBoundingClientRect().bottom,
-    }));
-    chk(JSON.stringify(r.panes) === '["sound"]' && r.hash === "#sound" && r.current === "sound", "a press on a group shows that group alone, names it in the address and marks it", JSON.stringify(r));
-    chk(r.top >= r.header && r.top < r.header + 120, "and it shows from its top, clear of the header", JSON.stringify(r));
-    await p.goBack();
+  /* ── D. a group's page ──────────────────────────────────────────── */
+  console.log("\nD. a group's page");
+  for (const [vw, mobile] of [[PHONE, true], [DESK, false]]) {
+    const { ctx, p } = await open("/settings/", { viewport: vw, mobile });
+    await Promise.all([p.waitForURL((u) => u.pathname === "/settings/keyboard/"), p.click("#start-here [data-settings-group='keyboard']")]);
     await p.waitForTimeout(300);
-    chk(await p.evaluate(() => [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join()) === "typing-test", "Back returns to the group before");
-    await ctx.close();
-  }
-  {
-    const { ctx, p } = await open("/settings/", { viewport: PHONE, mobile: true });
-    const before = await p.evaluate(() => ({
-      view: document.getElementById("settings-shell").dataset.view,
-      list: document.getElementById("start-here").getClientRects().length > 0,
-      panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).length,
-      rows: [...document.querySelectorAll("#start-here .glist__row")].every((a) => a.getBoundingClientRect().height >= 44),
-      screens: document.documentElement.scrollHeight / innerHeight,
-    }));
-    chk(before.view === "list" && before.list && before.panes === 0, "S1: on a phone the page is the list of groups, and no group shows", JSON.stringify(before));
-    chk(before.rows && before.screens < 1.6, "every row of the list is at least 44 px tall, and the list is about one screen", JSON.stringify(before));
-    await p.click("#start-here [data-settings-group='keyboard']");
-    await settle(p);
     const r = await p.evaluate(() => ({
-      view: document.getElementById("settings-shell").dataset.view,
-      list: document.getElementById("start-here").getClientRects().length > 0,
-      panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane),
-      focus: document.activeElement && document.activeElement.id,
-      back: !document.getElementById("settings-back").hidden && document.getElementById("settings-back").textContent.trim(),
-      backH: document.getElementById("settings-back").getBoundingClientRect().height,
-      hash: location.hash,
+      panes: [...document.querySelectorAll("[data-settings-pane]")].map((x) => x.dataset.settingsPane),
+      back: document.getElementById("settings-back").textContent.trim(), backH: document.getElementById("settings-back").getBoundingClientRect().height,
+      top: document.getElementById("keyboard").getBoundingClientRect().top, header: document.querySelector(".site-header").getBoundingClientRect().bottom,
     }));
-    chk(r.view === "group" && !r.list && JSON.stringify(r.panes) === '["keyboard"]' && r.hash === "#keyboard", "a press on a group shows that group in the list's place", JSON.stringify(r));
-    chk(r.focus === "keyboard-title", "and puts focus on its heading", r.focus);
-    chk(r.back === "Settings" && r.backH >= 44, "a back row, 44 px tall, names Settings", JSON.stringify(r));
-    await p.click("#settings-back");
-    await p.waitForTimeout(200);
-    const b = await p.evaluate(() => ({ view: document.getElementById("settings-shell").dataset.view, focus: (document.activeElement.dataset || {}).settingsGroup }));
-    chk(b.view === "list" && b.focus === "keyboard", "the back row returns to the list, with focus on the group's row", JSON.stringify(b));
+    chk(JSON.stringify(r.panes) === '["keyboard"]' && r.back === "Settings" && r.backH >= 44 && r.top >= r.header, `${vw.width} px: a row opens its group's page, with Settings, 44 px tall, at its top to go back`, JSON.stringify(r));
     await ctx.close();
   }
 
@@ -402,28 +307,22 @@ try {
     const rowState = (id) => p.evaluate((i) => {
       const row = document.getElementById(i).closest(".settings__row");
       const b = row.querySelector(".settings-reset");
-      return { changed: row.hasAttribute("data-changed"), reset: !!b && b.getClientRects().length > 0, name: b ? b.textContent : "", count: document.getElementById("settings-changed-count").textContent };
+      return { changed: row.hasAttribute("data-changed"), reset: !!b && b.getClientRects().length > 0, name: b ? b.textContent : "" };
     }, id);
     const reset = (id) => p.click(`#${id} >> xpath=ancestor::*[contains(@class,'settings__row')][1]//button[contains(@class,'settings-reset')]`);
     await p.selectOption("#pref-keyboardShape", "split");
     await p.waitForTimeout(200);
-    let s = await rowState("pref-keyboardShape");
-    chk(s.changed && s.count === "1", "a list changed from its default is marked, and the list of groups counts it", JSON.stringify(s));
-    chk(!s.reset, "in its group the row shows no Reset: a name and a value only", JSON.stringify(s));
+    const s = await rowState("pref-keyboardShape");
+    chk(s.changed, "a list changed from its default is marked", JSON.stringify(s));
     chk(await p.evaluate(() => { const l = document.querySelector('label[for="pref-keyboardShape"]'); return getComputedStyle(l, "::before").content !== "none" && getComputedStyle(l, "::before").width !== "auto"; }), "the mark is a dot before the name, not a color alone");
+    chk(s.reset && s.name === "Reset Keyboard shape to its default", "and it has a Reset, which names the setting for a screen reader", JSON.stringify(s));
     chk((await profile(p)).preferences.keyboardShape === "split", "(the change itself was saved)");
-    await p.click("#settings-changed-only");
-    await p.waitForTimeout(300);
-    s = await rowState("pref-keyboardShape");
-    chk(s.reset && s.name === "Reset Keyboard shape to its default", "Show only changed gives it a Reset, which names the setting for a screen reader", JSON.stringify(s));
     await reset("pref-keyboardShape");
     await p.waitForTimeout(300);
-    const after = await p.evaluate(() => ({ value: document.getElementById("pref-keyboardShape").value, announce: document.getElementById("settings-announce").textContent, count: document.getElementById("settings-changed-count").textContent }));
-    chk(after.value === "staggered" && (await profile(p)).preferences.keyboardShape === "staggered" && after.count === "0", "Reset puts the default back and saves it", JSON.stringify(after));
+    const after = await p.evaluate(() => ({ value: document.getElementById("pref-keyboardShape").value, changed: document.getElementById("pref-keyboardShape").closest(".settings__row").hasAttribute("data-changed") }));
+    chk(after.value === "staggered" && !after.changed && (await profile(p)).preferences.keyboardShape === "staggered", "Reset puts the default back and saves it", JSON.stringify(after));
     await p.waitForTimeout(100);
     chk(/Keyboard shape is back to its default\./.test(await p.textContent("#settings-announce")), "and a status says so");
-    await p.click("#settings-empty-clear");
-    await p.waitForTimeout(150);
 
     await p.$eval("#pref-showVirtualKeyboard", (el) => el.closest("label").click());
     await p.waitForTimeout(200);
@@ -432,14 +331,14 @@ try {
     chk(sw.row >= 44 && sw.cover, "a switch's target is its whole row, at least 44 px tall", JSON.stringify(sw));
 
     /* The theme is one setting: its row names the theme in use and opens the picker. */
-    await p.goto(B + "/settings/#look", { waitUntil: "load" });
-    await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+    await p.goto(B + "/settings/look/", { waitUntil: "load" });
+    await p.waitForTimeout(400);
     const themeRow = () => p.evaluate(() => {
       const row = document.getElementById("settings-theme-row");
-      return { changed: row.hasAttribute("data-changed"), name: document.getElementById("settings-theme-name").textContent, start: document.querySelector('[data-start-for="theme"]').textContent, attr: document.documentElement.getAttribute("data-theme"), grid: document.getElementById("theme-grid").getClientRects().length > 0 };
+      return { changed: row.hasAttribute("data-changed"), name: document.getElementById("settings-theme-name").textContent, attr: document.documentElement.getAttribute("data-theme"), grid: document.getElementById("theme-grid").getClientRects().length > 0 };
     });
     let t = await themeRow();
-    chk(!t.changed && t.name === "Light" && !t.grid, "the Theme row names Light, is not marked, and the 190 themes are not on the group's page", JSON.stringify(t));
+    chk(!t.changed && t.name === "Light" && !t.grid, "the Theme row names Light, is not marked, and the themes are not on the group's page", JSON.stringify(t));
     await p.click("#settings-theme-open");
     await p.waitForTimeout(300);
     const picker = await p.evaluate(() => ({
@@ -454,21 +353,18 @@ try {
     await p.click("#settings-back");
     await p.waitForTimeout(300);
     t = await themeRow();
-    chk(t.attr === "nord" && t.changed && t.name === "Nord" && t.start === "Nord" && !t.grid, "a theme chosen in the picker applies; back in the group its row names it, is marked, and the list's value follows", JSON.stringify(t));
-    chk(await p.evaluate(() => document.activeElement.id) === "settings-theme-open", "back puts focus on the row that opened the picker");
-    await p.click("#settings-changed-only");
-    await p.waitForTimeout(300);
+    chk(t.attr === "nord" && t.changed && t.name === "Nord" && !t.grid, "a theme chosen in the picker applies; back on the group's page its row names it and is marked", JSON.stringify(t));
+    chk(await p.evaluate(() => document.activeElement.id === "settings-theme-open" && location.pathname === "/settings/look/"), "back puts focus on the row that opened the picker, on the same page");
     await p.click("#settings-theme-row > .settings-reset");
     await p.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark", null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(200);
     const tp = (await profile(p)).preferences.themePreset;
     t = await themeRow();
-    chk(t.attr === "dark" && tp === "dark" && !t.changed && t.start === "Dark", "Reset puts on the site's own theme of the same kind (Dark for Nord), saved", JSON.stringify({ ...t, tp }));
-    await p.click("#settings-empty-clear").catch(() => {});
+    chk(t.attr === "dark" && tp === "dark" && !t.changed, "Reset puts on the site's own theme of the same kind (Dark for Nord), saved", JSON.stringify({ ...t, tp }));
 
     /* The picture: a picker one level down too; its rows show only with a picture. */
-    await p.goto(B + "/settings/#look", { waitUntil: "load" });
-    await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+    await p.goto(B + "/settings/look/", { waitUntil: "load" });
+    await p.waitForTimeout(400);
     await p.click("#pref-background-open");
     await p.waitForSelector("#bg-grid .bg-card__pick", { timeout: 10000 });
     const bgp = await p.evaluate(() => ({ hash: location.hash, box: document.getElementById("bg-grid-scroll").getBoundingClientRect().height, page: document.documentElement.scrollHeight }));
@@ -476,43 +372,8 @@ try {
     await p.$eval("#pref-background", (el) => { el.selectedIndex = 3; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
     await p.click("#settings-back");
     await p.waitForTimeout(300);
-    const bg = await p.evaluate(() => ({ dim: document.getElementById("pref-backgroundDim-row").getClientRects().length > 0, dimChanged: document.getElementById("pref-backgroundDim-row").hasAttribute("data-changed"), changed: document.getElementById("pref-background-row").hasAttribute("data-changed"), value: document.getElementById("pref-background-value").textContent, count: document.getElementById("settings-changed-count").textContent }));
+    const bg = await p.evaluate(() => ({ dim: document.getElementById("pref-backgroundDim-row").getClientRects().length > 0, dimChanged: document.getElementById("pref-backgroundDim-row").hasAttribute("data-changed"), changed: document.getElementById("pref-background-row").hasAttribute("data-changed"), value: document.getElementById("pref-background-value").textContent }));
     chk(bg.dim && !bg.dimChanged && bg.changed && bg.value.length > 2 && bg.value !== "None", "a picture chosen shows on its row, with its dimming row at its default", JSON.stringify(bg));
-    await ctx.close();
-  }
-
-  /* ── F. show only changed ───────────────────────────────────────── */
-  console.log("\nF. show only changed");
-  {
-    const { ctx, p } = await open("/settings/", { prefs: { keyboardShape: "split", soundTheme: "thock" } });
-    await p.click("#settings-changed-only");
-    await p.waitForTimeout(600);
-    const rows = await visibleRows(p);
-    const st = await p.evaluate(() => ({ pressed: document.getElementById("settings-changed-only").getAttribute("aria-pressed"), status: document.getElementById("settings-search-status").textContent, count: document.getElementById("settings-changed-count").textContent, view: document.getElementById("settings-shell").dataset.view }));
-    chk(JSON.stringify(rows.sort()) === JSON.stringify(["pref-keyboardShape", "pref-soundTheme"]), "only the changed settings stay, from every group", JSON.stringify(rows));
-    chk(st.pressed === "true" && st.status === "2 settings are changed from their defaults." && st.count === "2" && st.view === "results", "the row is pressed, its count and the status say how many", JSON.stringify(st));
-    chk(await p.isVisible("#settings-show-all"), "and Show all settings sits beside the count");
-    await p.click("#pref-keyboardShape >> xpath=ancestor::*[contains(@class,'settings__row')][1]//button[contains(@class,'settings-reset')]");
-    await p.waitForTimeout(250);
-    const left = await visibleRows(p);
-    const focus = await p.evaluate(() => { const a = document.activeElement; const row = a && a.closest(".settings__row"); return a && a.classList.contains("settings-reset") && row && row.contains(document.getElementById("pref-soundTheme")); });
-    chk(JSON.stringify(left) === JSON.stringify(["pref-soundTheme"]) && focus, "a setting reset there leaves the list, and focus goes to the next one's Reset", JSON.stringify({ left, focus }));
-    await p.click("#pref-soundTheme >> xpath=ancestor::*[contains(@class,'settings__row')][1]//button[contains(@class,'settings-reset')]");
-    await p.waitForTimeout(600);
-    const none = await p.evaluate(() => ({ empty: !document.getElementById("settings-empty").hidden, text: document.getElementById("settings-empty-text").textContent, button: document.getElementById("settings-empty-clear").textContent }));
-    chk(none.empty && /^Every setting is at its default\./.test(none.text) && none.button === "Show all settings", "with nothing changed, it says every setting is at its default", JSON.stringify(none));
-    await p.click("#settings-empty-clear");
-    await p.waitForTimeout(150);
-    const back = await p.evaluate(() => ({ pressed: document.getElementById("settings-changed-only").getAttribute("aria-pressed"), view: document.getElementById("settings-shell").dataset.view }));
-    chk(back.pressed === "false" && back.view === "group", "Show all settings brings the group back", JSON.stringify(back));
-    await ctx.close();
-  }
-  {
-    const { ctx, p } = await open("/settings/", { viewport: PHONE, mobile: true, prefs: { keyboardShape: "split" } });
-    await p.click("#settings-changed-only");
-    await p.waitForTimeout(500);
-    const r = await p.evaluate(() => ({ list: document.getElementById("start-here").getClientRects().length, row: document.getElementById("pref-keyboardShape").closest(".settings__row").getClientRects().length, search: document.getElementById("settings-search").getClientRects().length, all: document.getElementById("settings-show-all").getClientRects().length }));
-    chk(r.list === 0 && r.row > 0 && r.search > 0 && r.all > 0, "on a phone the changed settings take the list's place, under the search, with Show all settings to go back", JSON.stringify(r));
     await ctx.close();
   }
 
@@ -520,58 +381,57 @@ try {
   console.log("\nG. links to a setting");
   {
     const { ctx, p } = await open("/settings/#pref-haptics");
-    await p.waitForTimeout(500);
+    await p.waitForTimeout(300);
     const r = await p.evaluate(() => {
       const el = document.getElementById("pref-haptics");
       const row = el.closest(".settings__row");
       return {
-        panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(),
-        focus: document.activeElement.id, flash: row.classList.contains("settings-flash"), current: (document.querySelector("#start-here [aria-current='true']") || { dataset: {} }).dataset.settingsGroup,
+        path: location.pathname, focus: document.activeElement.id, flash: row.classList.contains("settings-flash"),
         top: row.getBoundingClientRect().top, header: document.querySelector(".site-header").getBoundingClientRect().bottom, inView: row.getBoundingClientRect().bottom <= innerHeight,
       };
     });
-    chk(r.panes === "sound" && r.current === "sound" && r.focus === "pref-haptics", "a link to a setting shows its group and puts focus on its control", JSON.stringify(r));
+    chk(r.path === "/settings/sound/" && r.focus === "pref-haptics", "an old link to a setting opens its group's page and puts focus on its control", JSON.stringify(r));
     chk(r.flash && r.top >= r.header && r.inView, "the setting is marked, in view and clear of the header", JSON.stringify(r));
     await p.evaluate(() => { location.hash = "#pref-readerZen"; });
-    await p.waitForTimeout(400);
-    chk(await p.evaluate(() => document.activeElement.id + "/" + [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join()) === "pref-readerZen/reading", "a link followed after the page has loaded changes the group too");
+    await p.waitForURL((u) => u.pathname === "/settings/reading/", { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(700);
+    chk(await p.evaluate(() => document.activeElement.id + "/" + location.pathname) === "pref-readerZen//settings/reading/", "an address of a setting on another group's page, followed after the page has loaded, opens that page at it");
     await ctx.close();
   }
   {
     const { ctx, p } = await open("/settings/#pref-haptics", { viewport: PHONE, mobile: true });
-    await p.waitForTimeout(500);
-    const r = await p.evaluate(() => ({ view: document.getElementById("settings-shell").dataset.view, top: document.getElementById("pref-haptics").closest(".settings__row").getBoundingClientRect().top, header: document.querySelector(".site-header").getBoundingClientRect().bottom, back: !document.getElementById("settings-back").hidden }));
-    chk(r.view === "group" && r.top >= r.header && r.back, "on a phone the link opens the group, clear of the header, with the back row", JSON.stringify(r));
+    const r = await p.evaluate(() => ({ path: location.pathname, top: document.getElementById("pref-haptics").closest(".settings__row").getBoundingClientRect().top, header: document.querySelector(".site-header").getBoundingClientRect().bottom }));
+    chk(r.path === "/settings/sound/" && r.top >= r.header, "on a phone the link opens the group's page, clear of the header", JSON.stringify(r));
     await ctx.close();
   }
   for (const [hash, pane, what] of [["#privacy", "profile-and-data", "Privacy, in Profile and data"], ["#text-and-cursor", "while-you-type", "Text and cursor, in While you type"], ["#modifiers", "typing-test", "Modifiers, in Typing test"]]) {
     const { ctx, p } = await open("/settings/" + hash);
-    await p.waitForTimeout(400);
-    const r = await p.evaluate((h) => ({ panes: [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(), top: document.querySelector(h).getBoundingClientRect().top, inView: document.querySelector(h).getBoundingClientRect().top < innerHeight }), hash);
-    chk(r.panes === pane && r.inView, `S1: an old link to a category that joined a group lands on it there (${what})`, JSON.stringify(r));
+    const r = await p.evaluate((h) => ({ path: location.pathname, inView: document.querySelector(h).getBoundingClientRect().top < innerHeight && document.querySelector(h).getBoundingClientRect().top >= 0 }), hash);
+    chk(r.path === `/settings/${pane}/` && r.inView, `S1: an old link to a category that shares a group's page lands on it there (${what})`, JSON.stringify(r));
     await ctx.close();
   }
   {
     const { ctx, p } = await open("/settings/#results-card");
-    await p.waitForTimeout(500);
     const r = await p.evaluate(() => ({ sub: document.getElementById("results-card-page").hasAttribute("data-current"), shown: document.getElementById("card-parts").getClientRects().length > 0, back: document.getElementById("settings-back").textContent.trim(), rest: document.getElementById("auto-advance").getClientRects().length }));
     chk(r.sub && r.shown && r.back === "After a run" && r.rest === 0, "a link into a sub-page (the results card's layout) opens it, with the way back to its group", JSON.stringify(r));
+    await p.click("#settings-back");
+    await p.waitForTimeout(300);
+    const b = await p.evaluate(() => ({ path: location.pathname, rest: document.getElementById("auto-advance").getClientRects().length > 0, back: document.getElementById("settings-back").textContent.trim() }));
+    chk(b.path === "/settings/after-a-run/" && b.rest && b.back === "Settings", "its back row returns to the group's page, whose own back row then names Settings", JSON.stringify(b));
     await ctx.close();
   }
   {
     const { ctx, p } = await open("/settings/#theme-builder");
-    await p.waitForTimeout(400);
     chk(await p.evaluate(() => document.getElementById("theme-builder-more").hasAttribute("data-current") && document.getElementById("theme-builder-save").getClientRects().length > 0), "a link to the theme builder opens Your own theme");
     await ctx.close();
   }
   {
     /* Ids that left the page with the hints: each address still leads somewhere. */
     const { ctx, p } = await open("/settings/#pref-haptics-hint");
-    await p.waitForTimeout(400);
     chk(await p.evaluate(() => document.activeElement.id) === "pref-haptics", "the address of a hint that has left the page leads to its setting");
-    await p.evaluate(() => { location.hash = "#settings-sections-toggle"; });
+    await p.goto(B + "/settings/#settings-sections-toggle", { waitUntil: "load" });
     await p.waitForTimeout(300);
-    chk(await p.evaluate(() => !!document.activeElement.closest("#start-here")), "and the address of the old Sections button leads to the list of groups");
+    chk(await p.evaluate(() => location.pathname === "/settings/" && document.getElementById("start-here").getClientRects().length > 0), "and the address of the old Sections button leads to the list of groups");
     await ctx.close();
   }
 
@@ -580,13 +440,14 @@ try {
   {
     const ctx = await browser.newContext({ viewport: DESK, javaScriptEnabled: false, serviceWorkers: "block" });
     const p = await ctx.newPage();
-    await p.goto(B + "/settings/", { waitUntil: "load" });
+    await p.goto(B + "/settings/look/", { waitUntil: "load" });
     const r = await p.evaluate(() => ({
-      panes: [...document.querySelectorAll("[data-settings-pane]")].every((x) => x.getClientRects().length > 0),
       subs: [...document.querySelectorAll("[data-settings-sub]")].every((x) => x.getClientRects().length > 0),
-      list: document.getElementById("start-here").getClientRects().length > 0,
+      sections: [...document.querySelectorAll(".settings-section")].every((x) => x.getClientRects().length > 0),
     }));
-    chk(r.panes && r.subs && r.list, "every group and every sub-page is shown, under the list, whose rows are links down the page", JSON.stringify(r));
+    chk(r.subs && r.sections, "a group's page shows every category and every sub-page, one under another", JSON.stringify(r));
+    await p.goto(B + "/settings/", { waitUntil: "load" });
+    chk(await p.evaluate(() => document.querySelectorAll("#start-here a[href^='/settings/']").length >= 9), "and the list's rows are links to the groups' pages");
     await ctx.close();
   }
 
@@ -598,13 +459,12 @@ try {
     await p.keyboard.press("/");
     await p.waitForTimeout(100);
     const r = await p.evaluate(() => ({ focus: document.activeElement.id, dialog: !!document.querySelector("dialog[open]"), hint: !document.getElementById("settings-search-key").hidden, keys: document.getElementById("settings-search").getAttribute("aria-keyshortcuts") }));
-    chk(r.focus === "settings-search" && !r.dialog, "\"/\" puts focus in the settings search, not the site search", JSON.stringify(r));
+    chk(r.focus === "settings-search" && !r.dialog, "\"/\" puts focus in Find a setting, not the site search", JSON.stringify(r));
     chk(r.hint && r.keys === "/", "the field shows the key and names it for assistive technology", JSON.stringify(r));
     await p.keyboard.press("Tab");
     chk(await p.evaluate(() => !!document.activeElement.closest("#start-here") && document.activeElement.hasAttribute("data-settings-group")), "Tab goes from the search into the list of groups");
-    await p.keyboard.press("Enter");
-    await p.waitForTimeout(200);
-    chk(await p.evaluate(() => [...document.querySelectorAll("[data-settings-pane]")].filter((x) => x.getClientRects().length).length) === 1, "and Enter on a row opens its group");
+    await Promise.all([p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {}), p.keyboard.press("Enter")]);
+    chk(await p.evaluate(() => document.querySelectorAll("[data-settings-pane]").length) === 1, "and Enter on a row opens its group's page");
     await ctx.close();
   }
   {
@@ -619,11 +479,12 @@ try {
 
   /* ── J. no layout shift ─────────────────────────────────────────── */
   console.log("\nJ. no layout shift as the page loads");
-  for (const [label, viewport, mobile, prefs, settings] of [
-    ["phone, new profile", PHONE, true, null, null],
-    ["desktop, new profile", DESK, false, null, null],
-    ["phone, changed settings", PHONE, true, { themePreset: "nord", typingFont: "iosevka", difficulty: "expert" }, { caret: "block", showLiveWPM: true, layout: "dvorak" }],
-    ["desktop, changed settings", DESK, false, { themePreset: "nord", typingFont: "iosevka", difficulty: "expert" }, { caret: "block", showLiveWPM: true, layout: "dvorak" }],
+  for (const [label, viewport, mobile, prefs, settings, path] of [
+    ["phone, new profile, the list", PHONE, true, null, null, "/settings/"],
+    ["phone, new profile, Typing test", PHONE, true, null, null, "/settings/typing-test/"],
+    ["desktop, new profile, While you type", DESK, false, null, null, "/settings/while-you-type/"],
+    ["phone, changed settings, Look", PHONE, true, { themePreset: "nord", typingFont: "iosevka", difficulty: "expert" }, { caret: "block", showLiveWPM: true, layout: "dvorak" }, "/settings/look/"],
+    ["desktop, changed settings, Typing test", DESK, false, { themePreset: "nord", typingFont: "iosevka", difficulty: "expert" }, { caret: "block", showLiveWPM: true, layout: "dvorak" }, "/settings/typing-test/"],
   ]) {
     const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
     await ctx.addInitScript(() => {
@@ -640,7 +501,7 @@ try {
         localStorage.setItem("tt:theme", pr.themePreset);
       }, [prefs, settings]);
     }
-    await p.goto(B + "/settings/", { waitUntil: "load" });
+    await p.goto(B + path, { waitUntil: "load" });
     await p.waitForTimeout(2500);
     const shifts = await p.evaluate(() => window.__cls);
     const total = shifts.reduce((a, s) => a + s.v, 0);
@@ -648,36 +509,28 @@ try {
     await ctx.close();
   }
 
-  /* ── K. narrow and short screens ────────────────────────────────── */
-  console.log("\nK. 320 px and 400% zoom");
-  for (const hash of ["", "#look", "#sound", "#after-a-run", "#profile-and-data", "#theme-picker", "#results-card"]) {
-    const { ctx, p } = await open("/settings/" + hash, { viewport: { width: 320, height: 640 }, mobile: true });
-    await p.waitForTimeout(300);
+  /* ── K. narrow screens ──────────────────────────────────────────── */
+  console.log("\nK. 320 px");
+  for (const path of ["/settings/", "/settings/look/", "/settings/sound/", "/settings/after-a-run/", "/settings/profile-and-data/", "/settings/typing-test/", "/settings/look/#theme-picker", "/settings/after-a-run/#results-card"]) {
+    const { ctx, p } = await open(path, { viewport: { width: 320, height: 640 }, mobile: true });
     const r = await p.evaluate(() => {
-      const wide = [...document.querySelectorAll("#settings-main *, #settings-bar *")].filter((el) => { const b = el.getBoundingClientRect(); return b.width && (b.right > document.documentElement.clientWidth + 1 || b.left < -1) && !el.closest(".visually-hidden, .card-editor__stage, .bg-grid__scroll") && getComputedStyle(el).position !== "fixed"; });
+      const wide = [...document.querySelectorAll("#main *")].filter((el) => { const b = el.getBoundingClientRect(); return b.width && (b.right > document.documentElement.clientWidth + 1 || b.left < -1) && !el.closest(".visually-hidden, .card-editor__stage, .bg-grid__scroll, dialog") && getComputedStyle(el).position !== "fixed"; });
       return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, over: wide.slice(0, 4).map((el) => el.id || el.className || el.tagName) };
     });
-    chk(r.sw <= r.cw && r.over.length === 0, `at 320 px nothing runs off the side (${hash || "the list"})`, JSON.stringify(r));
-    await ctx.close();
-  }
-  {
-    const { ctx, p } = await open("/settings/", { viewport: { width: 1100, height: 256 } });
-    chk(await p.evaluate(() => getComputedStyle(document.getElementById("settings-bar")).position) === "static", "on a screen 256 px tall (400% zoom) the list does not stay in view");
+    chk(r.sw <= r.cw && r.over.length === 0, `at 320 px nothing runs off the side (${path})`, JSON.stringify(r));
     await ctx.close();
   }
 
   /* ── L. reduced motion ──────────────────────────────────────────── */
   console.log("\nL. reduced motion");
   {
-    const { ctx, p } = await open("/settings/#pref-haptics", { reducedMotion: "reduce" });
-    await p.waitForTimeout(300);
+    const { ctx, p } = await open("/settings/sound/#pref-haptics", { reducedMotion: "reduce" });
     const r = await p.evaluate(() => { const row = document.getElementById("pref-haptics").closest(".settings__row"); return { flash: row.classList.contains("settings-flash"), anim: getComputedStyle(row).animationName }; });
     chk(r.flash && r.anim === "none", "a linked setting is marked without movement", JSON.stringify(r));
     await ctx.close();
   }
   {
     const { ctx, p } = await open("/settings/#settings-preview", { reducedMotion: "reduce" });
-    await p.waitForTimeout(300);
     await p.click("#settings-preview-play");
     await p.waitForTimeout(50);
     const pos = await p.evaluate(() => [...document.querySelectorAll("#settings-preview-text .tt-char--correct, #settings-preview-text .tt-char--incorrect")].length);
@@ -688,10 +541,11 @@ try {
   /* ── M. the preview ─────────────────────────────────────────────── */
   console.log("\nM. the preview");
   {
-    const { ctx, p } = await open("/settings/#settings-preview");
+    /* The typo display is on Typing test's page; the preview, on While
+       you type's, shows the profile's choice. */
+    const { ctx, p } = await open("/settings/#settings-preview", { prefs: { indicateTypos: "replace" } });
     const set = (id, value) => p.$eval("#" + id, (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }, value);
     await set("set-caret", "underline");
-    await set("pref-indicateTypos", "replace");
     await set("pref-whitespaceMark", "bullet");
     await p.waitForTimeout(3200);
     const r = await p.evaluate(() => ({
@@ -702,7 +556,7 @@ try {
       font: getComputedStyle(document.getElementById("settings-preview-text")).fontFamily === getComputedStyle(document.documentElement).getPropertyValue("--font-typing").trim() || /JetBrains/.test(getComputedStyle(document.getElementById("settings-preview-text")).fontFamily),
     }));
     chk(/tt-caret--underline/.test(r.caret), "the preview's cursor follows Cursor style", r.caret);
-    chk(r.typos === "replace" && r.wrong === "i", "a wrong key shows the way its setting says", JSON.stringify(r));
+    chk(r.typos === "replace" && r.wrong === "i", "a wrong key shows the way its setting says, though that setting is on another group's page", JSON.stringify(r));
     chk(r.ws === "bullet" && r.font, "the whitespace mark and the typing font follow too", JSON.stringify(r));
     chk(await p.evaluate(() => document.getElementById("settings-preview").getAttribute("aria-hidden")) === "true", "the preview is hidden from screen readers: the controls say it all");
     await ctx.close();
@@ -713,16 +567,15 @@ try {
   {
     const { ctx, p } = await open();
     await p.fill("#settings-search", "sound");
-    await p.waitForTimeout(100);
+    await p.waitForTimeout(600);
     await p.keyboard.press("Escape");
-    await p.click("#start-here [data-settings-group='look']");
+    await Promise.all([p.waitForURL((u) => u.pathname === "/settings/look/"), p.click("#start-here [data-settings-group='look']")]);
+    await p.waitForTimeout(400);
     await p.click("#settings-theme-open");
     await p.click("#settings-back");
-    await p.click("#settings-changed-only");
-    await p.click("#settings-changed-only");
     await p.waitForTimeout(300);
     const keys = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("tt:")));
-    chk(keys.length === 0, "searching, filtering and moving through the groups and a picker store nothing", keys.join(", "));
+    chk(keys.length === 0, "searching, and moving through the list, a group's page and a picker, store nothing", keys.join(", "));
     await ctx.close();
   }
 
@@ -732,11 +585,9 @@ try {
     const { ctx, p } = await open();
     await p.fill("#settings-search", "nord");
     await p.waitForFunction(() => /match/.test(document.getElementById("settings-search-status").textContent), null, { timeout: 10000 }).catch(() => {});
-    const found = await p.evaluate(() => ({
-      row: document.getElementById("settings-theme-row").getClientRects().length > 0,
-      status: document.getElementById("settings-search-status").textContent,
-    }));
-    chk(found.row && /match/.test(found.status), "a search for a theme's name finds the Theme setting, though the picker is closed", JSON.stringify(found));
+    await p.waitForTimeout(300);
+    const found = await p.evaluate(() => [...document.querySelectorAll("#settings-results-list a")].map((a) => a.getAttribute("href")));
+    chk(found.includes("/settings/look/#settings-theme-open"), "a search for a theme's name finds the Theme setting", JSON.stringify(found));
     await ctx.close();
   }
   {
@@ -744,8 +595,8 @@ try {
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`O link: ${String(e.message || e).slice(0, 160)}`));
     await p.goto(B + "/settings/#theme-grid", { waitUntil: "load" });
-    await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
-    await p.waitForTimeout(600);
+    await p.waitForURL((u) => u.pathname === "/settings/look/", { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
       const chosen = document.querySelector('#theme-grid .theme-card__pick[aria-pressed="true"]');
       return { open: document.getElementById("theme-picker").hasAttribute("data-current"), tab: !!chosen && chosen.tabIndex === 0, shown: !!chosen && chosen.getClientRects().length > 0 };

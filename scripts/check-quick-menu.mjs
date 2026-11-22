@@ -300,12 +300,14 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
   chk(!run.open && run.running, "D. during a run, with focus off the text, ? does not open it", JSON.stringify(run));
   await p.keyboard.press("Escape");
   await p.goto(B + "/settings/", { waitUntil: "load" });
-  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
-  await p.waitForSelector("#settings-search");
-  await p.focus("#settings-search");
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
+  /* A text field of Settings (the search is on /settings/ alone since
+     release 125, which the gates' layout of every group replaces). */
+  await p.waitForSelector("#theme-builder-name", { state: "attached" });
+  await p.focus("#theme-builder-name");
   await p.keyboard.type("a?");
   await p.waitForTimeout(200);
-  const field = await p.evaluate(() => ({ open: !!(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open), value: document.getElementById("settings-search").value }));
+  const field = await p.evaluate(() => ({ open: !!(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open), value: document.getElementById("theme-builder-name").value }));
   chk(!field.open && field.value === "a?", "D. in a field, ? is typed and the list stays shut", JSON.stringify(field));
   await ctx.close();
 }

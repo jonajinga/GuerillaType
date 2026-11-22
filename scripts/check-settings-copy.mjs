@@ -26,7 +26,7 @@
 
    Usage: node scripts/check-settings-copy.mjs      after a build; Node only
           SITE=<folder> node scripts/check-settings-copy.mjs    another build */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource, pageFiles } from "./lib/page-source.mjs";
@@ -121,16 +121,23 @@ console.log("\nB. the guide");
   chk(heads.size > 80 && want.length > 0 && gone.length === 0, `every guide anchor is a heading of the guide (${want.length} anchors, ${heads.size} headings)`, few(gone));
 }
 
-/* ── C. the built Settings page ─────────────────────────────────────── */
-console.log("\nC. the built Settings page");
+/* ── C. the built Settings pages ────────────────────────────────────── */
+console.log("\nC. the built Settings pages");
+/* Since release 125 each group of Settings is a page of its own,
+   /settings/<group>/, beside the list at /settings/: they are read as
+   one. */
 const built = join(SITE, "settings", "index.html");
 if (!existsSync(built)) {
   console.log(`  SKIP  no ${built}: build first (npm run build)`);
 } else {
-  const html = readFileSync(built, "utf8");
-  const root = parse(html);
+  const groupPages = readdirSync(join(SITE, "settings"), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(SITE, "settings", d.name, "index.html")))
+    .map((d) => readFileSync(join(SITE, "settings", d.name, "index.html"), "utf8"));
+  chk(groupPages.length >= 9, `the group pages are read (${groupPages.length})`);
   const here = new Set();
-  (function walk(n) { for (const k of n.kids) if (typeof k !== "string") { if (k.attrs.id) here.add(k.attrs.id); walk(k); } })(root);
+  for (const html of [readFileSync(built, "utf8"), ...groupPages]) {
+    (function walk(n) { for (const k of n.kids) if (typeof k !== "string") { if (k.attrs.id) here.add(k.attrs.id); walk(k); } })(parse(html));
+  }
   const accounts = here.has("account");
   console.log(`  (a build with accounts ${accounts ? "on" : "off"})`);
   const due = ids.filter((id) => accounts || !controls[id].accountsOnly);
@@ -144,7 +151,8 @@ if (!existsSync(built)) {
 
   /* The page as the command line reads it: each setting's name and
      choices are the data's. */
-  const index = settingsIndex(html);
+  const index = { sections: [], groups: [], rows: [] };
+  for (const html of groupPages) { const one = settingsIndex(html); for (const k of Object.keys(index)) index[k].push(...one[k]); }
   const rows = index.rows.filter((r) => !r.mod);
   const unknown = rows.filter((r) => !controls[r.id]).map((r) => r.id);
   chk(rows.length >= 150 && unknown.length === 0, `the page has no setting the data lacks (${rows.length} settings, the modifiers' switches aside)`, few(unknown));

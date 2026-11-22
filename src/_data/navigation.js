@@ -570,9 +570,12 @@ const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.m
    menu names it ("Books", "Word lists"). Every other page has none: the
    menus, the bottom bar and the footer already say where it sits. */
 const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
+/* A page of Settings' groups (release 125) is not an item: it carries
+   its own way back to the list, which also leads out of a sub-page. */
+const OWN_WAY_BACK = new Set(["/settings/"]);
 function parentOf(url) {
   const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(String(url || ""));
-  if (!m || !indexPages.has(m[1])) return null;
+  if (!m || !indexPages.has(m[1]) || OWN_WAY_BACK.has(m[1])) return null;
   return { label: indexPages.get(m[1]), href: m[1] };
 }
 

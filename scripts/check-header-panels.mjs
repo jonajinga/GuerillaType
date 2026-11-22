@@ -119,13 +119,15 @@ pr = await prefs(p);
 chk(pr.soundMuted !== true && pr.soundTheme === "click", "and one more turns them on again, as they were", JSON.stringify({ soundMuted: pr.soundMuted, soundTheme: pr.soundTheme }));
 
 console.log("\n## E. The links to Settings");
-for (const [name, hash, inside] of [["Sound settings", "#sound", "#pref-soundTheme"], ["Look settings", "#theme", "#theme-grid"]]) {
+/* Each opens its group's page in the dialog since release 125: Sound's
+   page itself, and Look's at its theme. */
+for (const [name, hash, inside, at] of [["Sound settings", "#sound", "#pref-soundTheme", "/settings/sound/"], ["Look settings", "#theme", "#theme-grid", "/settings/look/#theme"]]) {
   if (await p.evaluate(() => document.getElementById("section-panel-you").hidden)) await p.click("#section-button-you");
   await p.click(`#section-panel-you a[href="/settings/${hash}"]`);
   await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(400);
-  s = await p.evaluate((inside) => ({ open: !!document.querySelector("#gt-panel[open][data-panel='settings']"), hash: location.hash, has: !!document.querySelector(`#gt-panel ${inside}`), panel: document.getElementById("section-panel-you").hidden }), inside);
-  chk(s.open && s.hash === hash && s.has && s.panel, `${name} opens Settings over the page at ${hash}, and the panel closes`, JSON.stringify(s));
+  s = await p.evaluate((inside) => ({ open: !!document.querySelector("#gt-panel[open][data-panel='settings']"), at: location.pathname + location.hash, has: !!document.querySelector(`#gt-panel ${inside}`), panel: document.getElementById("section-panel-you").hidden }), inside);
+  chk(s.open && s.at === at && s.has && s.panel, `${name} opens Settings over the page at ${at}, and the panel closes`, JSON.stringify(s));
   await p.keyboard.press("Escape");
   await p.waitForSelector("#gt-panel[open]", { state: "detached", timeout: 5000 }).catch(() => {});
   await p.waitForTimeout(200);

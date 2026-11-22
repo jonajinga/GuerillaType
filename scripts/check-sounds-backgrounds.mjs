@@ -426,8 +426,8 @@ if (!BASE) {
      readout has its text, and so has the changed count where the page
      wires its controls after load. */
   const settled = (page) => page.waitForFunction(() => {
-    const c = document.getElementById("settings-changed-count");
-    return (document.getElementById("pref-maxLineWidth-out") || {}).textContent && (!c || c.textContent !== "");
+    const c = document.getElementById("settings-shell");
+    return (document.getElementById("pref-maxLineWidth-out") || {}).textContent && (!c || c.hasAttribute("data-mounted"));
   }, null, { timeout: 15000 }).catch(() => {});
 
   /* ---- made in the browser: every theme plays, and each is its own ---- */

@@ -510,7 +510,7 @@ console.log("\nG. Settings and Search");
   await fresh();
   await page.goto(BASE + "/settings/");
   await page.waitForSelector("#pref-quickEnd", { state: "attached" });
-  await page.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(300);
   const shown = await page.evaluate((ids) => ids.map((id) => {
     const el = document.getElementById(id);
@@ -530,11 +530,15 @@ console.log("\nG. Settings and Search");
   await page.waitForTimeout(200);
   const pr = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
   chk(pr.deleteOnError === "letterHard" && pr.indicateTypos === "both" && pr.commandList === "menus" && pr.lockCorrectWords === true && (TEASE ? pr.teasing === true : pr.teasing !== true), "G. the controls write the profile", JSON.stringify({ d: pr.deleteOnError, t: pr.indicateTypos, c: pr.commandList, l: pr.lockCorrectWords, te: pr.teasing }));
-  await page.fill("#settings-search", "freedom mode");
-  await page.waitForTimeout(300);
-  const found = await page.evaluate(() => !document.getElementById("pref-lockCorrectWords").closest(".settings__row").hidden && getComputedStyle(document.getElementById("pref-lockCorrectWords").closest(".settings__row")).display !== "none");
-  chk(found, "G. search finds Lock words typed right by the other test's name for it");
-  await page.fill("#settings-search", "");
+  /* Find a setting, on /settings/ since release 125, looks through
+     /data/settings.json: every word of "freedom mode" is among those of
+     Lock words typed right, as the page's search matches them. */
+  const found = await page.evaluate(async () => {
+    const d = await (await fetch("/data/settings.json")).json();
+    const norm = (x) => String(x).toLowerCase();
+    return d.find.some((f) => f.id === "pref-lockCorrectWords" && ["freedom", "mode"].every((w) => norm(f.name + " " + f.where + " " + f.words).includes(w)));
+  });
+  chk(found, "G. Find a setting finds Lock words typed right by the other test's name for it");
 
   await page.keyboard.press("Control+k");
   await page.waitForSelector("#site-search-input, .site-search input", { timeout: 5000 }).catch(() => {});

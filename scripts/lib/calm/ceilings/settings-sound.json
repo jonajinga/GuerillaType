@@ -1,0 +1,8 @@
+{
+  "page": "/settings/sound/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 68, "first": 21, "screens": 1.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 71, "first": 21, "screens": 1.4 }
+  }
+}

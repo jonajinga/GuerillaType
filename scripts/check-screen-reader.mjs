@@ -51,6 +51,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
 import { copyInPlace } from "./lib/settings-copy-source.mjs";
+import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(resolve(ROOT, p), "utf8");
@@ -92,8 +93,8 @@ console.log("\nC. the setting");
   /* The row macro prints a select's choices from settings-copy.js, so
      the source holds no <option>: the built page is read where there is
      one. */
-  const builtPage = resolve(ROOT, "_site/settings/index.html");
-  const s = existsSync(builtPage) ? readFileSync(builtPage, "utf8") : copyInPlace(pageSource("src/settings.njk"));
+  /* Settings is a page for each group since release 125: all of them. */
+  const s = settingsPagesHtml() || copyInPlace(pageSource("src/settings.njk"));
   const sel = (s.match(/<select id="?pref-readAloud[\s">][\s\S]*?<\/select>/) || [""])[0];
   const values = [...sel.matchAll(/value="?([^"\s>]+)/g)].map((m) => m[1]);
   chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));
@@ -105,7 +106,7 @@ console.log("\nC. the setting");
      or a modifier's one line in the picker. */
   const builtSettings = resolve(ROOT, "_site/settings/index.html");
   if (existsSync(builtSettings)) {
-    const html = readFileSync(builtSettings, "utf8");
+    const html = settingsPagesHtml();
     /* The built page is minified: an attribute may have lost its quotes. */
     const ids = new Set([...html.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]));
     const at = (id) => html.search(new RegExp(`\\sid="?${id}["\\s>]`));

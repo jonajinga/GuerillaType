@@ -1,32 +1,41 @@
 ---
+pagination:
+  data: settingsGroups.pages
+  size: 1
+  alias: entry
+permalink: "{{ entry.href }}"
 layout: layouts/base.njk
-title: "Settings"
-description: "Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress."
+eleventyComputed:
+  title: "{% if entry.hub %}Settings{% else %}{{ settingsCopy.title(entry.id) | safe }} settings{% endif %}"
+  description: "{% if entry.hub %}Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress.{% else %}{{ entry.line }}.{% endif %}"
 ---
-{#- How this page is built (the quiet redesign of 13 November 2026,
-    plans/quiet.md, S1, S2 and decision 3; the page before it is in
-    notes/settings-redesign.md).
+{#- How these pages are built (release 125, plans/menus.md, answer 3;
+    before it, the one page of the quiet redesign, plans/quiet.md, S1,
+    S2 and decision 3, and notes/settings-redesign.md before that).
 
-    Settings is a short list of ten groups and, for each group, its
-    settings as grouped lists. On a phone the list is the page, and a
-    press on a group shows that group alone, with a back row. On a
-    computer the list is a sidebar and the group is beside it. It is one
-    page: every group is in it, and settings-page.js shows one and hides
-    the rest, so the search, the command line, a link to any setting
-    (/settings/#<id>) and Settings opened over a page (panels.js) all
-    work on the same markup. With scripts off every group is shown, one
-    under another, and the list's rows are links down the page.
+    One template, paginated over settingsGroups.pages
+    (src/_data/settingsGroups.js): /settings/ first, then a page for
+    each group, /settings/<group>/.
 
-    The ten groups, and the categories each holds, are GROUPS below. A
-    category is a file of its own in _includes/partials/settings/, named
-    for its section's id, a <section class="settings-section"> with an
-    h2. Three categories have joined another's group (S1): Modifiers is
-    in Typing test, Text and cursor in While you type, and Privacy in
-    Profile and data. Start here is now the list itself, whose rows show
-    the values it showed (partials/settings/start-here.njk). An include
-    stands on a line of its own. A variable set inside a part stays in
-    that part. A gate that reads this page as text reads it with the
-    parts in place, through scripts/lib/page-source.mjs.
+    /settings/ is the list of the groups, a row each with the group's
+    name and a line saying what it holds, and "Find a setting" above
+    them. The search reads /data/settings.json, written at the end of
+    the build from the group pages themselves (every setting's name,
+    and the words util/settings-copy.js and util/settings-meta.js keep
+    for it), and a match is a link to its group's page at the setting.
+    An old address, /settings/#<id>, is sent on to the page that holds
+    the id (the first script on the page).
+
+    A group's page holds its categories, each a file of its own in
+    _includes/partials/settings/, named for its section's id, a
+    <section class="settings-section"> with an h2; the first one's is the
+    group's title, and the page's h1, "<group> settings", is for a
+    screen reader. Three
+    categories share another's page (S1): Modifiers is in Typing test,
+    Text and cursor in While you type, and Privacy in Profile and data.
+    The parts are included below, each on a line of its own, so a gate
+    that reads this page as text (scripts/lib/page-source.mjs) reads
+    every part in place. A variable set inside a part stays in that part.
 
     Inside a category every group and every row is written with the
     macros of partials/settings/row.njk, whose first comment is how to
@@ -62,115 +71,110 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     Reset; check-settings-page fails until it has one. Extra search
     words in KEYWORDS there are optional.
 
-    The page's own script is settings-page.js (the groups, search, Show
-    only changed, changed marks, links to a setting, the preview);
-    settings-boot.js saves every control. -#}
-{%- set GROUPS = [
-  [
-    { id: "account", icon: "circle-user", value: "account", accountsOnly: true, parts: ["account"] },
-    { id: "profile-and-data", icon: "user-check", value: "profile", parts: ["profile-and-data", "privacy"] }
-  ],
-  [
-    { id: "typing-test", icon: "timer", value: "set-language", parts: ["typing-test", "modifiers"] },
-    { id: "while-you-type", icon: "gauge", value: "pref-typingFont", parts: ["while-you-type", "text-and-cursor"] },
-    { id: "after-a-run", icon: "flag", parts: ["after-a-run"] }
-  ],
-  [
-    { id: "look", icon: "palette", value: "theme", parts: ["look"] },
-    { id: "reading", icon: "book-open", parts: ["reading"] },
-    { id: "sound", icon: "volume-2", value: "pref-soundTheme", parts: ["sound"] },
-    { id: "keyboard", icon: "keyboard", value: "set-layout", parts: ["keyboard"] },
-    { id: "accessibility", icon: "a-large-small", parts: ["accessibility"] }
-  ]
-] -%}
-{%- set settingsBlocks = GROUPS -%}
-<div class="settings-shell" id="settings-shell">
-{#- Before the first paint: with scripts on, one group shows, and on a
-    phone the list alone. Which group is settled by the second script,
-    at the end of the page, once the groups are there to be found; until
-    then none is drawn, so nothing moves. settings-page.js takes over
-    from both. -#}
-<script>
-(function () {
-  var s = document.getElementById("settings-shell");
-  var wide = window.matchMedia("(min-width: 1024px)").matches;
-  s.setAttribute("data-ready", "");
-  s.setAttribute("data-pending", "");
-  s.setAttribute("data-view", wide || location.hash.length > 1 ? "group" : "list");
-})();
-</script>
-<div class="settings-side" id="settings-bar">
-  <header class="page-title settings-side__head">
-    <h1 class="page-title__heading">Settings</h1>
-  </header>
-  <div class="settings-search" role="search">
-    <label for="settings-search" class="visually-hidden">Search settings</label>
+    The pages' own script is settings-page.js (on /settings/ the search;
+    on a group's page its sub-pages, changed marks, links to a setting
+    and the preview); settings-boot.js saves every control. -#}
+{%- set settingsBlocks = settingsGroups.blocks -%}
+{%- if entry.hub %}
+<div class="settings-hub" id="settings-shell" data-settings-hub>
+{#- An old address, /settings/#<id>: the page is hidden until the
+    script at its end has sent it on, or found the id here. -#}
+<script>if (location.hash.length > 1) document.documentElement.setAttribute("data-settings-forward", "");</script>
+<header class="page-title settings-hub__head">
+  <h1 class="page-title__heading">Settings</h1>
+</header>
+<div class="settings-search" role="search">
+  <label for="settings-search" class="visually-hidden">Find a setting</label>
+  <div class="settings-search__box">
     <span class="settings-search__icon">{% inlineSvg "search" %}</span>
-    <input type="search" id="settings-search" class="settings-search__input" placeholder="Search settings" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="settings-search-status">
+    <input type="search" id="settings-search" class="settings-search__input" placeholder="Find a setting" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="settings-search-status" aria-controls="settings-results">
     <kbd class="settings-search__key" id="settings-search-key" aria-hidden="true" hidden>/</kbd>
     <button type="button" class="settings-search__clear" id="settings-search-clear" aria-label="Clear search" data-tip="Clear search" hidden>{% inlineSvg "x" %}</button>
   </div>
-{% include "partials/settings/start-here.njk" %}
 </div>
-
-<div class="settings" id="settings-main">
-<div class="settings-back-row">
-  <button type="button" class="settings-back" id="settings-back" hidden>{% inlineSvg "chevron-left" %}<span id="settings-back-label">Settings</span></button>
+<p class="settings-status" id="settings-search-status" role="status"></p>
+<div class="glist settings-results" id="settings-results" hidden>
+  <div class="glist__group"><ul class="glist__rows" id="settings-results-list" aria-label="Matching settings"></ul></div>
 </div>
-<div class="settings-filter">
-  <p class="settings-status" id="settings-search-status" role="status"></p>
-  <button type="button" class="btn btn--small settings-filter__all" id="settings-show-all" hidden>Show all settings</button>
-</div>
-<p class="visually-hidden" id="settings-announce" role="status"></p>
 <div class="settings-empty" id="settings-empty" hidden>
   <p class="settings-empty__text" id="settings-empty-text"></p>
   <button type="button" class="btn btn--small" id="settings-empty-clear">Clear search</button>
 </div>
-
-{% if site.accounts.enabled %}<div class="settings-pane" id="settings-pane-account" data-settings-pane="account">
-{% include "partials/settings/account.njk" %}
-</div>{% endif %}
-<div class="settings-pane" id="settings-pane-profile-and-data" data-settings-pane="profile-and-data">
-{% include "partials/settings/profile-and-data.njk" %}
-{% include "partials/settings/privacy.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-typing-test" data-settings-pane="typing-test">
-{% include "partials/settings/typing-test.njk" %}
-{% include "partials/settings/modifiers.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-while-you-type" data-settings-pane="while-you-type">
-{% include "partials/settings/while-you-type.njk" %}
-{% include "partials/settings/text-and-cursor.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-after-a-run" data-settings-pane="after-a-run">
-{% include "partials/settings/after-a-run.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-look" data-settings-pane="look">
-{% include "partials/settings/look.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-reading" data-settings-pane="reading">
-{% include "partials/settings/reading.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-sound" data-settings-pane="sound">
-{% include "partials/settings/sound.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-keyboard" data-settings-pane="keyboard">
-{% include "partials/settings/keyboard.njk" %}
-</div>
-<div class="settings-pane" id="settings-pane-accessibility" data-settings-pane="accessibility">
-{% include "partials/settings/accessibility.njk" %}
-</div>
-
-</div>
+{% include "partials/settings/start-here.njk" %}
+<script type="application/json" id="settings-where">{"ids":{},"aliases":{},"groups":[]}</script>
+{#- An old address, /settings/#<id>: the page that holds that id now.
+    The map is every id of every group page, written into the script
+    below at the end of the build (eleventy.config.js, from the built
+    group pages); an id that left the page goes where its alias says.
+    It runs as soon as the map is read, before the page is drawn. -#}
 <script>
 (function () {
-  var s = document.getElementById("settings-shell");
-  var el = null;
-  try { el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) {}
-  var pane = (el && el.closest("[data-settings-pane]")) || document.getElementById("settings-pane-typing-test");
-  if (el && !el.closest("[data-settings-pane]") && s.getAttribute("data-view") === "group" && !window.matchMedia("(min-width: 1024px)").matches) s.setAttribute("data-view", "list");
-  if (pane) pane.setAttribute("data-current", "");
-  s.removeAttribute("data-pending");
+  var q = location.search, h = location.hash;
+  {%- if site.accounts.enabled %}
+  /* The account service sends a failed sign-in back here, with the reason. */
+  var m = /[?&]auth_error=([^&#]*)/.exec(q);
+  if (m) { location.replace("/you/account/?auth_error=" + m[1]); return; }
+  {%- endif %}
+  var root = document.documentElement;
+  if (h.length < 2) return;
+  root.removeAttribute("data-settings-forward");
+  var id = "", w = null;
+  try { id = decodeURIComponent(h.slice(1)); w = JSON.parse(document.getElementById("settings-where").textContent); } catch (e) { return; }
+  var to = w.ids[id] || w.ids[w.aliases[id]] || w.ids[id.replace(/-hint$/, "")] || w.ids[id.replace(/-hint$/, "-name")];
+  if (!to) return;
+  root.setAttribute("data-settings-forward", "");
+  location.replace("/settings/" + to + "/" + (w.groups.indexOf(id) >= 0 ? "" : h) + q);
 })();
 </script>
 </div>
+{%- else %}
+<div class="settings-shell" id="settings-shell" data-settings-group="{{ entry.id }}">
+{#- Before the first paint, with scripts on: sub-pages hide until a row
+    opens one, and the group waits until settings-page.js has every
+    control showing the profile's values and the rows that hang on them
+    shown or hidden, so nothing moves as the page fills in. -#}
+<script>(function () { var s = document.getElementById("settings-shell"); s.setAttribute("data-ready", ""); s.setAttribute("data-pending", ""); })();</script>
+<div class="settings" id="settings-main">
+<h1 class="visually-hidden" id="settings-group-title">{{ settingsCopy.title(entry.id) | safe }} settings</h1>
+<div class="settings-back-row">
+  <a class="settings-back" id="settings-back" href="/settings/">{% inlineSvg "chevron-left" %}<span id="settings-back-label">Settings</span></a>
+</div>
+<p class="visually-hidden" id="settings-announce" role="status"></p>
+<div class="settings-pane" id="settings-pane-{{ entry.id }}" data-settings-pane="{{ entry.id }}" data-current>
+{%- if entry.id == "account" and site.accounts.enabled %}
+{% include "partials/settings/account.njk" %}
+{%- endif %}
+{%- if entry.id == "profile-and-data" %}
+{% include "partials/settings/profile-and-data.njk" %}
+{% include "partials/settings/privacy.njk" %}
+{%- endif %}
+{%- if entry.id == "typing-test" %}
+{% include "partials/settings/typing-test.njk" %}
+{% include "partials/settings/modifiers.njk" %}
+{%- endif %}
+{%- if entry.id == "while-you-type" %}
+{% include "partials/settings/while-you-type.njk" %}
+{% include "partials/settings/text-and-cursor.njk" %}
+{%- endif %}
+{%- if entry.id == "after-a-run" %}
+{% include "partials/settings/after-a-run.njk" %}
+{%- endif %}
+{%- if entry.id == "look" %}
+{% include "partials/settings/look.njk" %}
+{%- endif %}
+{%- if entry.id == "reading" %}
+{% include "partials/settings/reading.njk" %}
+{%- endif %}
+{%- if entry.id == "sound" %}
+{% include "partials/settings/sound.njk" %}
+{%- endif %}
+{%- if entry.id == "keyboard" %}
+{% include "partials/settings/keyboard.njk" %}
+{%- endif %}
+{%- if entry.id == "accessibility" %}
+{% include "partials/settings/accessibility.njk" %}
+{%- endif %}
+</div>
+</div>
+</div>
+{%- endif %}

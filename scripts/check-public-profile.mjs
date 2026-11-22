@@ -75,6 +75,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -253,8 +254,9 @@ if (!API) {
   const site404 = readFileSync(join(ROOT, "_site", "404.html"), "utf8");
   chk(out.html === site404, "with the site's own 404 page, not a page about profiles");
   chk(!/gt-u-data|Public profile/.test(out.html), "and nothing about profiles in it");
-  const settings = readFileSync(SETTINGS, "utf8");
-  chk(!/account-public|Show a public profile/.test(settings), "the settings page has no public-profile switch");
+  /* Settings is a page for each group since release 125: all of them. */
+  const settings = settingsPagesHtml();
+  chk(!/account-public|Show a public profile/.test(settings), "the settings pages have no public-profile switch");
   console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
   /* exitCode, not process.exit(): Node on Windows can abort with a libuv
      assertion when it exits with fetch sockets still closing. The rest of

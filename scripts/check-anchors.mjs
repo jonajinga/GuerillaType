@@ -41,7 +41,7 @@
               adds to the lists every id on those two builds (accounts
               off, accounts on) that they lack. Nothing is ever taken
               out, and the aliases are left alone. */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { parse } from "./lib/command-index.mjs";
@@ -67,7 +67,11 @@ const slugify = (s) => String(s || "").toLowerCase().replace(/[^\w\s-]/g, "").tr
 
 const PAGES = [
   {
-    name: "Settings", file: "settings-ids.json", path: "settings/index.html", floor: 700,
+    /* Since release 125 Settings is /settings/, the list of its groups,
+       and a page for each group, /settings/<group>/: an id is kept when
+       it is on any of them, since /settings/#<id> is sent on to the page
+       that holds it (src/settings.njk). */
+    name: "Settings", file: "settings-ids.json", path: "settings/index.html", also: "settings", floor: 700,
     what: "Every element id inside <main> on the built /settings/ page, as it stood on 13 November 2026 (scripts/check-anchors.mjs). An id that leaves the page is listed under aliases, with the id its address now leads to.",
     /* Every element inside <main> that has an id. */
     ids(root) {
@@ -95,7 +99,16 @@ function read(site, page) {
   const root = parse(readFileSync(file, "utf8"));
   /* The build says whether accounts are on through the API tag in its head. */
   const accounts = [...inside(root)].some((n) => n.tag === "meta" && n.attrs.name === "gt-api");
-  return { ids: [...new Set(page.ids(root))], accounts };
+  const ids = page.ids(root);
+  /* The pages in the folders beside it (Settings' group pages). */
+  if (page.also) {
+    const dir = join(site, page.also);
+    for (const d of readdirSync(dir, { withFileTypes: true })) {
+      const f = join(dir, d.name, "index.html");
+      if (d.isDirectory() && existsSync(f)) ids.push(...page.ids(parse(readFileSync(f, "utf8"))));
+    }
+  }
+  return { ids: [...new Set(ids)], accounts };
 }
 const load = (page) => {
   const f = join(LISTS, page.file);

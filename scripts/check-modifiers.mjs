@@ -610,7 +610,7 @@ try {
   console.log("\nQ. Settings");
   {
     const { ctx, p } = await open("/settings/#modifiers", { prefs: { modifiers: { mirror: true } } });
-    await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+    await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 10000 }).catch(() => {});
     const s = await p.evaluate(() => ({
       mirror: document.getElementById("pref-mod-mirror").checked, back: document.getElementById("pref-mod-backward").checked,
       changed: document.getElementById("pref-mod-mirror").closest(".settings__row").hasAttribute("data-changed"),

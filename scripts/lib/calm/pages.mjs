@@ -126,7 +126,13 @@ export const PAGES = [
      groups come from the account service, which calm never meets, so it
      measures the page's lines, its two rows and no chart. */
   { slug: "stats-people", url: "/stats/#people-like-you", builds: ON },
+  /* Settings in short pages (release 125, plans/menus.md, answer 3): the
+     list of groups, a menu page that fits one phone screen (MENU_PAGE),
+     and each group's page. */
   { slug: "settings", url: "/settings/", builds: BOTH },
+  { slug: "settings-account", url: "/settings/account/", builds: ON },
+  ...["profile-and-data", "typing-test", "while-you-type", "after-a-run", "look", "reading", "sound", "keyboard", "accessibility"]
+    .map((g) => ({ slug: `settings-${g}`, url: `/settings/${g}/`, builds: BOTH })),
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   /* Your collections, a page of their own under You since 14 November
      2026 (plans/quiet.md, section 7, answer 4). */
@@ -372,15 +378,13 @@ export const STATES = [
       390: { depth: 1, steps: [{ press: "#book-details-open", opens: "#book-details[open]" }] },
       1440: { depth: 1, steps: [{ press: "#book-details-open", opens: "#book-details[open]" }] },
     } },
-  /* Settings is a list of groups and one group (plans/quiet.md, S1): a
-     group is one press from the list on a phone, and a picker one more.
-     Nothing in Settings is deeper than that. */
-  { slug: "settings-group", name: "a group of Settings, on a phone (Look)", url: "/settings/", builds: BOTH, scope: "#settings-main",
-    at: { 390: { depth: 1, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }] } } },
-  { slug: "settings-picker", name: "the theme picker of Settings", url: "/settings/", builds: BOTH, scope: "#settings-main",
+  /* Settings is a list of groups, and a page for each (release 125): a
+     group's page is one press from the list, and a picker one press on
+     its page. Nothing in Settings is deeper than that. */
+  { slug: "settings-picker", name: "the theme picker of Settings", url: "/settings/look/", builds: BOTH, scope: "#settings-main",
     at: {
-      390: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
-      1440: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
+      390: { depth: 1, steps: [{ press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
+      1440: { depth: 1, steps: [{ press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
     } },
   /* An item page's More (a poem, an idiom, a parable): Read, Save to my
      texts and Share (plans/quiet.md, section 7, answer 7). */
@@ -488,9 +492,10 @@ export const MAX_BAR_TABS = 5;
 export const MAX_DEPTH = 2;
 
 /* The menus (release 119, plans/menus.md, answer 4): a menu page, every
-   page under /menu/, fits one phone screen (390 by 844) without
+   page under /menu/, and the list of Settings' groups since release 125
+   (plans/menus.md, answer 3), fits one phone screen (390 by 844) without
    scrolling, and nothing in the navigation is more than this many
    presses from the bar: a tab, a group, a link. */
-export const MENU_PAGE = /^\/menu\//;
+export const MENU_PAGE = /^\/menu\/|^\/settings\/$/;
 export const MAX_MENU_SCREENS = 1;
 export const MAX_PRESSES = 3;

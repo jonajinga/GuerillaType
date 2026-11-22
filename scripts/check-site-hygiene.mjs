@@ -19,6 +19,7 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
+import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 
 const SITE = process.env.SITE || "_site";
 let pass = 0, fail = 0;
@@ -56,7 +57,8 @@ console.log("\nC. the debug overlay");
 
 console.log("\nD. the theme builder's name");
 {
-  const html = read("settings/index.html");
+  /* Settings is a page for each group since release 125: all of them. */
+  const html = settingsPagesHtml();
   const tag = (html.match(/<input[^>]*id="?theme-builder-name"?[^>]*>/) || [""])[0];
   chk(!!tag && /aria-label="?Theme name/.test(tag), "the name field has a name for a screen reader", tag.slice(0, 160));
 }

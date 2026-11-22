@@ -161,6 +161,7 @@ if (!BASE) {
 }
 
 const { chromium } = await import("./lib/gate-browser.mjs");
+const { findsSetting } = await import("./lib/settings-pages.mjs");
 const browser = await chromium.launch();
 const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 const ANDROID_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
@@ -184,7 +185,7 @@ async function setPrefs(p, prefs, settings = {}) {
 }
 /* Settings wires its controls after load: ready once the changed count
    has its text. */
-const settingsReady = (p) => p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 20000 }).catch(() => {});
+const settingsReady = (p) => p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 20000 }).catch(() => {});
 /* The stage is in the HTML with data-state="idle", so the state alone is
    true before the page's script has made the engine; on a busy machine
    the script can take longer than the pauses below, and window.__tt
@@ -374,20 +375,10 @@ console.log("D. Settings, the profile, sync and the first paint");
     return { k, value: el && el.value, opts: el ? [...el.options].map((o) => o.value) : [], hint: hint ? hint.textContent.trim() : "", label: label ? label.textContent.trim() : "", changed: el ? !!el.closest(".settings__row").querySelector(".settings-reset:not([hidden])") : true };
   }));
   const want = { keyboardShape: ["staggered", G.KB_SHAPES], keyboardLabels: ["lower", G.KB_LABELS], keyboardKeys: ["numbers", G.KB_KEYS] };
-  chk(rows.every((r) => r.value === want[r.k][0] && JSON.stringify([...r.opts].sort()) === JSON.stringify([...want[r.k][1]].sort()) && r.hint.length > 20 && r.label && !r.changed),
-    "D. Settings has Keyboard shape, Key labels and Keys to draw, each with a hint, every choice, and its default (not marked changed)", JSON.stringify(rows.map((r) => [r.k, r.value, r.label, r.changed])));
-  const found = await p.evaluate(async () => {
-    const box = document.querySelector("#settings-search, input[type=search]");
-    if (!box) return "no search box";
-    box.value = "ortholinear";
-    box.dispatchEvent(new Event("input", { bubbles: true }));
-    await new Promise((r) => setTimeout(r, 300));
-    const row = document.getElementById("pref-keyboardShape").closest(".settings__row");
-    const shown = row && row.offsetParent !== null;
-    box.value = "";
-    box.dispatchEvent(new Event("input", { bubbles: true }));
-    return shown;
-  });
+  chk(rows.every((r) => r.value === want[r.k][0] && JSON.stringify([...r.opts].sort()) === JSON.stringify([...want[r.k][1]].sort()) && r.label && !r.changed),
+    "D. Settings has Keyboard shape, Key labels and Keys to draw, each with its name, every choice, and its default (not marked changed; since plans/quiet.md, decision 3, the guide explains them, not a hint)", JSON.stringify(rows.map((r) => [r.k, r.value, r.label, r.changed])));
+  /* Find a setting is on /settings/ since release 125: it lists a setting whose words hold every word searched. */
+  const found = await findsSetting(p, "ortholinear", "pref-keyboardShape");
   chk(found === true, "D. searching Settings for \"ortholinear\" finds Keyboard shape", String(found));
   /* Choose, as a person would. */
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.showVirtualKeyboard = true; pr.settings.layout = "dvorak"; return pr; }); });
@@ -415,11 +406,14 @@ console.log("D. Settings, the profile, sync and the first paint");
   await p.waitForTimeout(200);
   const ft2 = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
   chk(ft2.kv === G.viewBoxFor("qwertz", look) && ft2.kl === G.boxKey("qwertz", look), "D. a new layout in Settings gives the first paint its box too", JSON.stringify([ft2.kv, ft2.kl]));
-  /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
-  await p.keyboard.press("Escape");
+  /* (Quick settings offered this too, until it went on 13 November 2026:
+     plans/quiet.md, S3. Settings is a page, so the next test is where
+     the choices show.) */
+  await p.goto(BASE + "/practice/");
+  await ready(p);
   await p.waitForTimeout(500);
   const redrawn = await p.evaluate(() => document.getElementById("tt-live-keyboard").dataset.shape + "/" + document.getElementById("tt-live-keyboard").dataset.keys);
-  chk(redrawn === "matrix/full", "D. once the menu closes, the test is drawn with them", redrawn);
+  chk(redrawn === "split/letters", "D. the next test is drawn with them", redrawn);
   /* The profile: defaults and cleaning. */
   const prof = await p.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
@@ -436,8 +430,9 @@ console.log("D. Settings, the profile, sync and the first paint");
   chk(m1.values.keyboardShape === "split" && m1.values.keyboardLabels === "lower" && m1.values.mobileKeyboard === false && merge.DEVICE_PREFERENCES.includes("mobileKeyboard") && !merge.DEVICE_PREFERENCES.includes("keyboardShape"),
     "D. sync: the newer shape wins, the newer local label style stays, and the typing keyboard never leaves its device", JSON.stringify(m1.values));
   /* A settings file carries them. */
+  /* (The profile holds what Settings saved above: split, capitals, letters.) */
   const file = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const f = m.settingsFile(); return [f.preferences.keyboardShape, f.preferences.keyboardLabels, f.preferences.keyboardKeys]; });
-  chk(file.join(",") === "matrix,shift,full", "D. Export settings carries the keyboard's look", file.join(","));
+  chk(file.join(",") === "split,upper,letters", "D. Export settings carries the keyboard's look", file.join(","));
   await ctx.close();
 }
 

@@ -24,6 +24,12 @@ const SHELL_URLS = [
   "/practice/",
   "/stats/",
   "/settings/",
+  /* Each group of Settings is a page of its own since release 125, and
+     Find a setting reads /data/settings.json. */
+  {%- for g in settingsGroups.groups %}
+  "{{ g.href }}",
+  {%- endfor %}
+  "/data/settings.json",
   "/offline/",
   "/assets/css/global.css?v=" + CACHE_VERSION,
   // The page bundles of the pages above (eleventy.config.js, PAGE_BUNDLES):

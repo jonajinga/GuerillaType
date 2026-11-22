@@ -513,7 +513,7 @@ await open(WORDS, { stopOnError: true });
 await page.goto(BASE + "/settings/");
 /* Settings fills in and wires its controls after the module loads;
    the changed count comes last. */
-await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
+await page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
 {
   await seen("#test-behaviour");
   /* Since the settings redesign of 1 November 2026 the old Test behavior
@@ -543,7 +543,7 @@ await open(WORDS);
   await seen("#tt-rules-dialog[open]");
   await page.click("#tt-rules-customize");
   await page.waitForSelector("dialog[open] #pref-stopOnErrorMode", { state: "attached", timeout: 15000 });
-  await page.waitForFunction(() => (document.querySelector("dialog[open] #settings-changed-count") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector("dialog[open] #settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
   await page.selectOption("dialog[open] #pref-stopOnErrorMode", "letter", { force: true });
   await page.selectOption("dialog[open] #pref-confidenceMode", "max", { force: true });
   await page.keyboard.press("Escape");

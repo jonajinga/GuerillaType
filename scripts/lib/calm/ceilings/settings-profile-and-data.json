@@ -1,0 +1,8 @@
+{
+  "page": "/settings/profile-and-data/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 86, "first": 23, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 89, "first": 23, "screens": 1.7 }
+  }
+}

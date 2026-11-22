@@ -27,6 +27,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
+import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);   // src/_data/wordlists.js resolves its paths off cwd
@@ -315,7 +316,7 @@ console.log("\n## H. Lists held back stay off the site, and the people who used 
       if (site("sitemap.xml").includes(`/wordlists/${id}/`)) leaks.push(`${id}: sitemap.xml`);
       if (site("sitemap/index.html").includes(`/wordlists/${id}/`)) leaks.push(`${id}: /sitemap/`);
       if (site("practice/index.html").includes(`<option value="${id}"`)) leaks.push(`${id}: practice picker`);
-      if (site("settings/index.html").includes(`<option value="${id}"`)) leaks.push(`${id}: settings picker`);
+      if (settingsPagesHtml().includes(`<option value="${id}"`)) leaks.push(`${id}: settings picker`);
     }
     for (const f of ["search-pages.json", "search-index.json"]) if (hidden.some((id) => site(f).includes(`/wordlists/${id}/`))) leaks.push(f);
     chk(leaks.length === 0, "the built site publishes no page, file, picker entry, sitemap or search entry for a hidden list", few(leaks));
