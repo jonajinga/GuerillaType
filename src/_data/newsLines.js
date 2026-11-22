@@ -70,7 +70,7 @@ const LIST = [
   { id: "a-2027-10-04-guide", start: "2027-10-04", end: "2027-10-10", text: "New here, or missing something? The guide explains every part of the site.", href: "/guide/", label: "Guide" },
   { id: "a-2027-10-18-tales", start: "2027-10-18", end: "2027-10-31", text: "Ghost stories for October, from Poe to Lovecraft.", href: "/stories/", label: "Stories" },
   { id: "a-2027-11-01-dictionary", start: "2027-11-01", end: "2027-11-07", text: "Dictionary mode: type a word and its meaning, and learn a new word each day.", href: "/practice/?mode=dictionary", label: "Dictionary" },
-  { id: "a-2027-11-15-thanks", start: "2027-11-15", end: "2027-11-28", text: "Thank you for typing here. Ideas for the site are always welcome.", href: "/contact/", label: "Contact" },
+  { id: "a-2027-11-15-thanks", start: "2027-11-15", end: "2027-11-28", text: "Thank you for typing here. Ideas for the site are always welcome.", href: "/contact/", label: "Dead Drop" },
 ];
 
 export default LIST;

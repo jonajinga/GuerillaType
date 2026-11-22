@@ -220,7 +220,7 @@ console.log("\n## P. The words on the site");
   const at = privacy.indexOf("**Notifications on your devices.**"), howLong = privacy.indexOf(PRIVACY[PRIVACY.length - 1]);
   chk(from > 0 && to > from && at > privacy.indexOf('<h2 id="if-you-sign-in">') && at < to && howLong > at && howLong < to, "and they are in If you sign in, with accounts only");
   const guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
-  chk(/\n### Notifications\n\nSigned in, the site can tell this device when something arrives in your Field Post, even with the site closed\./.test(guide), "the guide has Notifications, under Accounts, with accounts only");
+  chk(/\n(?:### Notifications|<h3 id="your-notifications">Notifications<\/h3>)\n\nSigned in, the site can tell this device when something arrives in your Field Post, even with the site closed\./.test(guide), "the guide has Notifications, under Accounts, with accounts only");
   const entry = read("src/changelog/release-78.md");
   chk(/^---\nrelease: 78\ndate: 2026-11-16\norder: 92\n/.test(entry) && /\naccounts: true\n/.test(entry), "What's new has release 78, about accounts alone");
   const sw = read("src/sw.njk");

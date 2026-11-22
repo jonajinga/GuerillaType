@@ -118,8 +118,10 @@ const PAGES = [
      words live here now. */
   { title: "Terms", url: "/terms/", section: "More", keywords: "terms of use plain-english" },
   { title: "License", url: "/license/", section: "More", keywords: "license cc0 public domain dedication copyright code open free third party credits" },
-  { title: "Site map", url: "/sitemap/", section: "More" },
-  { title: "Contact", url: "/contact/", section: "More" },
+  /* Terrain and the Dead Drop since 22 November 2026 (the owner's
+     renames), found by their old names too. */
+  { title: "Terrain", url: "/sitemap/", section: "More", keywords: "site map sitemap every page" },
+  { title: "Dead Drop", url: "/contact/", section: "More", keywords: "contact feedback write to me" },
 ];
 
 /* How many results the dialog lists; the search page lists them all. */
