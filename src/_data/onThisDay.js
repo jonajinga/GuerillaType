@@ -8,8 +8,9 @@
    [{ md: "06-04", year: 2009, date: "June 4, 2009", slug, title, author,
       whole, ch, p?, words, chars }], by day of the year, then year.
    /data/on-this-day.json (src/on-this-day-data.njk); assets/js/today.js
-   picks by the reader's own date. Authors' birth and death dates are to
-   come, from a list the owner reviews (TODO.md). */
+   picks by the reader's own date. Authors' birth and death dates, for
+   the days with no speech near, are src/_data/authorDays.js, a draft
+   the owner reviews (notes/authors-dates.md). */
 import speeches from "./speeches.js";
 import dailyPicks from "./dailyPicks.js";
 const speechPick = (s) => dailyPicks.speechPick(s);

@@ -83,6 +83,7 @@
     "board-past-releases": "node scripts/board-past-releases.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",
     "today": "node scripts/check-today.mjs",
+    "author-dates": "node scripts/check-author-dates.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",
