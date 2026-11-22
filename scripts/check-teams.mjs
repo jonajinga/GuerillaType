@@ -261,9 +261,9 @@ if (B && built && API) {
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
   /* The value in Learn's Teams row (release 76, M.3; on Learn's page since release 125), as shown. */
-  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
+  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.places__link[href="/teams/"] .places__value'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
   const waitTeamValue = async (p) => {
-    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => { const v = document.querySelector('main a.places__link[href="/teams/"] .places__value'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
     return teamValue(p);
   };
   /* A row's label without its hidden "Your team" line, which shows only
@@ -319,7 +319,7 @@ if (B && built && API) {
     chk(!(await vis(p, "#teams-choose")) && (await txt(p, "#teams-status")) === "You have changed team this season. You can change again from January 1, 2027.", "and Change team says so plainly");
     await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
     const row = await waitTeamValue(p);
-    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
+    chk(row === "Gold, 1st this week" && (await p.$eval('main a.places__link[href="/teams/"]', (a) => [a.closest(".places__group").querySelector(".places__title").textContent.trim(), a.querySelector(".places__label").textContent.trim()].join(" / "))) === "Together / Teams",
       "Learn: the Teams row under Together, with your team and its place this week", row);
     await ctx.close();
   }

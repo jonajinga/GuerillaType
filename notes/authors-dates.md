@@ -1,3 +1,5 @@
+**Live since November 22, 2026:** the owner approved the list as written ("go ahead as written"); every entry has `review: false`.
+
 # Authors' dates for On this day: a draft for the owner
 
 Drafted November 22, 2026, on `task/authors`, for the owner's answer Q14 (TODO.md, "Authors' dates for On this day"; notes/on-this-day.md). Nothing here is live.

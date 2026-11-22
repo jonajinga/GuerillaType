@@ -12,43 +12,82 @@ eleventyComputed:
   pageSlug: "menu-{{ section.id }}"
 ---
 {#- A section's page (plans/quiet.md, decisions 5 and 6, and N1 to N7;
-    plans/menus.md): the list a tab of the phone's bar opens, and a real
-    address at every width. Since release 125 (the owner's decision of
-    22 November 2026) it lists every link of the section again, so each
-    is two presses from the bar: the tab, then the link. Each group is a
-    region under its title, one link to a row with a chevron, as
-    Settings looks (partials/menu/rows.njk; the owner's answer of the
-    same day, after chips and then a grid of buttons). Library and Play
-    may scroll a little on a phone. The group's id is its anchor, so
-    the group pages of release 119 redirect to /menu/<section>/#<group>
-    (src/_redirects). The groups' lines are the header's panel's; this
-    page shows only the titles. One page for each section that has a
-    `page` in src/_data/navigation.js, which also says what it holds
-    (page.primary, page.groups), so no link is written here.
+    plans/menus.md): the page a tab of the phone's bar opens, and a real
+    address at every width. It lists every link of the section, so each
+    is two presses from the bar: the tab, then the link.
+
+    Since the owner's decision of 22 November 2026 ("navigation the
+    Apple way", the design board in plans/boards.md) a section of the
+    bar lays them out as the header's panel does: its main places in
+    large type under a small title (page.lead), with one small link
+    under them, then its other groups in small type, two columns on a
+    phone, each under its title. Plain text links: no boxes, no
+    chevrons. All of it fits one phone screen (390 by 844), under the
+    header and above the bar, so the page's title is for screen readers
+    there; from 768 px it shows. The lead's id is the anchor of the
+    group it emptied, if any, so the group pages of release 119 still
+    redirect to their links (/menu/<section>/#<group>, src/_redirects).
+    One page for each section that has a `page` in
+    src/_data/navigation.js, which also says what it holds, so no link
+    is written here.
+
+    You's page (/menu/you/, which no tab opens: its links are the phone
+    menu's) keeps the grouped list (.glist), one link to a row with a
+    chevron, as Settings looks (partials/menu/rows.njk).
 
     Plain links: nothing here needs a script. nav.js, on every page,
     points Next lesson at this browser's next lesson and hides it once
     every lesson is passed (data-next-lesson, data-nav-item). On You,
     pages/you-head.js writes who you are at the top and
     pages/you-picture-row.js draws your picture in the Your picture
-    row. On Compete (accounts only), lb/compete-values.js writes the values
-    at the right of the rows. The title is the page title block (.page-title), the
-    groups are the grouped list (.glist) and the button is .btn--primary
-    .btn--big .btn--block, all shared components; pages/section-page.css
-    holds this page's own layout. A group whose links are all the
-    account's (People) shows only to someone signed in, where one Sign
-    in row stands for them (partials/you/header.njk; components/social.css,
-    html[data-signed-in]). -#}
+    row. On Compete and, with accounts, Learn, lb/compete-values.js
+    writes the values beside the links (data-compete-value: a best
+    place, the weekly hour's countdown, the rival's day, your team).
+    pages/section-page.css holds this page's own layout. A group whose
+    links are all the account's (People) shows only to someone signed
+    in, where one Sign in row stands for them (partials/you/header.njk;
+    components/social.css, html[data-signed-in]). -#}
 {%- import "partials/menu/rows.njk" as rows with context -%}
 {%- set p = section.page -%}
-<div class="section-page" data-section-page="{{ section.id }}">
+{%- macro place(i, kind) -%}
+        <li class="places__item places__item--{{ kind }}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
+          <a class="places__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}><span class="places__label">{{ i.label }}</span>
+            {%- if section.id == "compete" or (i.href == "/teams/" and section.id == "learn") %}<span class="places__value" data-compete-value hidden></span>{% endif -%}
+          </a>
+        </li>
+{%- endmacro -%}
+<div class="section-page{% if p.lead %} section-page--places{% endif %}" data-section-page="{{ section.id }}">
   <header class="page-title">
     <h1 class="page-title__heading" id="section-page-title">{{ section.label }}</h1>
   </header>
   {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
-  {%- if p.primary %}
-  {{ rows.primary(p.primary) }}
-  {%- endif %}
+  {%- if p.lead %}
+  <div class="places">
+    <section class="places__lead" id="{{ p.lead.id }}" aria-labelledby="section-group-{{ p.lead.id }}">
+      <h2 class="places__title" id="section-group-{{ p.lead.id }}">{{ p.lead.label }}</h2>
+      <ul class="places__list" aria-labelledby="section-group-{{ p.lead.id }}">
+        {%- for i in p.lead.items %}
+{{ place(i, "big") }}
+        {%- endfor %}
+        {%- if p.lead.under %}
+{{ place(p.lead.under, "under") }}
+        {%- endif %}
+      </ul>
+    </section>
+    <div class="places__groups">
+      {%- for g in p.groups %}
+      <section class="places__group places__group--c{{ g.col }} places__group--n{{ g.items.length }}" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
+        <h2 class="places__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
+        <ul class="places__list" aria-labelledby="section-group-{{ g.id }}">
+          {%- for i in g.items %}
+{{ place(i, "small") }}
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+    </div>
+  </div>
+  {%- else %}
   <div class="glist">
     {%- for g in p.groups %}
     <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
@@ -61,6 +100,7 @@ eleventyComputed:
     </section>
     {%- endfor %}
   </div>
+  {%- endif %}
 </div>
 {%- if section.id == "compete" or (section.id == "learn" and site.accounts.enabled) %}
 <script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>

@@ -32,6 +32,9 @@
    and, with accounts, Compete, then Search, Settings and You, each
    section with a panel of its own that shows all its groups side by
    side as columns (release 76, M.6; the owner, 22 November 2026).
+   Since the Apple way (the owner, 22 November 2026) a section's panel
+   is as wide as the window and leads with its large places; the
+   panel's content is the box that holds both (.section-panel__inner).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs
           (run with the same GT_ACCOUNTS as the build) */
@@ -92,11 +95,13 @@ for (const size of PANEL_SIZES) {
       /* Its links, and under You's the list of Sound and Dark theme
          with the space above it. */
       const tools = panel.querySelector(".section-panel__list--tools");
-      const inner = panel.querySelector(".section-panel__groups").getBoundingClientRect().height
+      const inner = panel.querySelector(".section-panel__inner").getBoundingClientRect().height
         + (tools ? tools.getBoundingClientRect().height + parseFloat(getComputedStyle(tools).marginTop) : 0);
       const fitsContent = box.height <= inner + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
       panel.scrollTop = max;
-      const last = links[links.length - 1];
+      /* The lowest link, which in a panel of columns (the Apple way)
+         need not be the last in the page's order. */
+      const last = links.reduce((lo, a) => (!lo || a.getBoundingClientRect().bottom > lo.getBoundingClientRect().bottom ? a : lo), null);
       const lb = last ? last.getBoundingClientRect() : null;
       return {
         below: Math.round(box.bottom - window.innerHeight),

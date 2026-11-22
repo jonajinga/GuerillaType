@@ -925,7 +925,9 @@ console.log("\nS. from page to page (Chrome's own autoplay rule)");
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate((f) => sessionStorage.setItem("tt:bg-resume", JSON.stringify({ id: f.id, track: f.id, file: f.file, time: 12, vol: 0.3, at: Date.now() - 31 * 60 * 1000 })), tune);
     await p.mouse.click(5, 5);
-    await follow(p, "/guide/");
+    /* The footer's What's new, since the Guide left the footer (the owner,
+       22 November 2026). */
+    await follow(p, "/changelog/");
     await p.waitForTimeout(1500);
     const s = await look(p);
     chk(!s.plays && s.status !== "playing" && s.float && s.float.offer, "a page left over half an hour before only offers the sound", JSON.stringify({ plays: s.plays, status: s.status, float: s.float }));

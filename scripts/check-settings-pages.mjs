@@ -6,7 +6,10 @@
 
    Node half (always, after a build):
      N. src/_data/settingsGroups.js names every group the one page had,
-        each with a line (plain, no number, no stop, one phone line);
+        with no line under its name on the list (the owner, November 22,
+        2026) and a description for its page's meta tags; the list is
+        one surface of rows, each group with a value has its place, and
+        Show only changed is there;
         each group's page holds exactly the ids its group held on the one
         page (scripts/lib/settings-pages/before.json, the ids of each
         group's pane on November 21, 2026, in each build); every id of a
@@ -27,7 +30,21 @@
         with its changed mark.
      E. Over another page, in the Settings dialog: an old address opens
         the group's page at the control; a row of the list and the back
-        link move within the dialog.
+        link move within the dialog; the list there has its values and
+        nothing under a name.
+     F. The values on the list's rows: a new profile's, each at the
+        row's right before the chevron, muted, on one line and never cut
+        (left out where it does not fit), at 320 and 390 px; a changed
+        value shows. The same line between every two rows, in the light
+        and the dark theme.
+     G. Show only changed, beside the title: with nothing changed it says so and what to
+        do; with a change, only its group, and on that page only the
+        changed setting, with its Reset; Reset leaves the page saying so;
+        it holds across the pages and a reload in the tab, is off in a
+        new one, and turning it off brings everything back.
+     H. The list agrees with the group pages: one setting changed on
+        each group's page in turn, the list shows exactly the groups whose
+        pages mark a change.
 
    Usage: node scripts/check-settings-pages.mjs                 (node half)
           BASE_URL=http://127.0.0.1:8765 npm run settings-pages  (both) */
@@ -46,6 +63,7 @@ function chk(ok, label, detail = "") {
 }
 const few = (a) => a.slice(0, 10).join(", ") + (a.length > 10 ? ` (+${a.length - 10})` : "");
 function* inside(n) { for (const k of n.kids) if (typeof k !== "string") { yield k; yield* inside(k); } }
+const text = (n) => n.kids.map((k) => (typeof k === "string" ? k : text(k))).join("");
 
 /* ── N. the pages as built ─────────────────────────────────────────── */
 console.log("\nN. the pages as built");
@@ -61,8 +79,34 @@ const { default: SG } = await import(join(ROOT, "src/_data/settingsGroups.js"));
 const before = JSON.parse(readFileSync(join(ROOT, "scripts/lib/settings-pages/before.json"), "utf8"));
 const groups = SG.groups.map((g) => g.id);
 chk(JSON.stringify(groups) === JSON.stringify(Object.keys(before[BUILD])), "the groups are the ones the one page had, in its order", `${groups.join(" ")} | ${Object.keys(before[BUILD]).join(" ")}`);
-const badLines = SG.groups.filter((g) => !g.line || g.line.length > 40 || /\d|[.!?]$/.test(g.line) || /—|–/.test(g.line));
-chk(badLines.length === 0, "each group has a line saying what it holds: no number, no stop at its end, no dash, short enough for one phone line", badLines.map((g) => g.id).join(" "));
+/* The owner, November 22, 2026: no line under a group's name on the
+   list. A group keeps a description for its page's meta tags only. */
+const badDesc = SG.groups.filter((g) => "line" in g || !g.description || !/^[A-Z][^.!?]*\.$/.test(g.description) || /\d|—|–/.test(g.description));
+chk(badDesc.length === 0, "no group has a line for the list; each has a description for its page's meta tags only: a plain sentence, no number, no dash", badDesc.map((g) => g.id).join(" "));
+{
+  const nav = [...inside(hubRoot)].find((n) => n.attrs.id === "start-here");
+  const all = nav ? [...inside(nav)] : [];
+  const rowsOf = all.filter((n) => (n.attrs.class || "").split(" ").includes("glist__rows"));
+  const links = all.filter((n) => n.attrs["data-settings-group"]);
+  const firstRows = rowsOf[0] ? [...inside(rowsOf[0])].filter((n) => n.attrs["data-settings-group"]) : [];
+  const hubText = readFileSync(hubFile, "utf8");
+  chk(!all.some((n) => (n.attrs.class || "").split(" ").includes("glist__sub")) && SG.groups.every((g) => !hubText.includes(g.description.replace(/\.$/, "") + "<")),
+    "the list writes nothing under a group's name, on /settings/ and so in the dialog");
+  chk(links.length === groups.length && firstRows.length === groups.length, "the groups are one list on one surface, so every two rows have the same line between them", `${firstRows.length} of ${links.length} rows in the first surface`);
+  const values = links.filter((a) => [...inside(a)].some((n) => n.attrs["data-start-for"])).map((a) => a.attrs["data-settings-group"]);
+  const wantValues = SG.groups.filter((g) => g.value).map((g) => g.id);
+  chk(JSON.stringify(values) === JSON.stringify(wantValues) && wantValues.length >= 6, "a group that has a value has its place at the row's right, before the chevron", values.join(" "));
+  const head = [...inside(hubRoot)].find((n) => (n.attrs.class || "").split(" ").includes("settings-hub__head"));
+  const sw = head && [...inside(head)].find((n) => n.attrs.id === "settings-changed-only");
+  chk(!!sw && sw.attrs.type === "checkbox" && sw.attrs.role === "switch" && [...inside(head)].some((n) => n.tag === "label" && [...inside(n)].includes(sw) && text(n).trim() === "Show only changed") && all.some((n) => n.attrs.id === "settings-changed-none"),
+    "Show only changed is a switch beside the title, named by its label, with the sentence the list shows when nothing is changed");
+  const stateNode = [...inside(hubRoot)].find((n) => n.attrs.id === "settings-state");
+  let state = null;
+  try { state = JSON.parse(stateNode.kids.join("")); } catch {}
+  const ids = SG.groups.map((g) => g.value).filter((v) => /^(set|pref)-/.test(v || ""));
+  chk(!!state && ids.every((id) => Object.keys(state.values[id] || {}).length > 2 && state.values[id][state.defaults[id]]) && Object.keys(state.themes).length > 50,
+    "/settings/ carries the names of the choices its rows show, from the group pages, and every theme's name", state ? ids.map((id) => `${id}: ${Object.keys(state.values[id] || {}).length}`).join(", ") : "missing");
+}
 
 const paneIds = {};
 const own = (id) => !/^settings-info-/.test(id);
@@ -128,7 +172,7 @@ const pkg = readFileSync(join(ROOT, "package.json"), "utf8");
 chk(/"settings-pages":\s*"node scripts\/check-settings-pages\.mjs"/.test(pkg), "npm run settings-pages runs this gate");
 
 if (!B) {
-  console.log("\nBASE_URL is not set: the browser half (A to E) is skipped.");
+  console.log("\nBASE_URL is not set: the browser half (A to H) is skipped.");
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 }
@@ -155,17 +199,17 @@ try {
     const { ctx, p } = await open("/settings/");
     await p.waitForTimeout(400);
     const s = await p.evaluate(() => ({
-      rows: [...document.querySelectorAll("#start-here a[data-settings-group]")].map((a) => ({ g: a.dataset.settingsGroup, href: a.getAttribute("href"), line: (a.querySelector(".glist__sub") || {}).textContent || "", h: Math.round(a.getBoundingClientRect().height) })),
+      rows: [...document.querySelectorAll("#start-here a[data-settings-group]")].map((a) => ({ g: a.dataset.settingsGroup, href: a.getAttribute("href"), sub: !!a.querySelector(".glist__sub"), h: Math.round(a.getBoundingClientRect().height) })),
       search: (() => { const i = document.getElementById("settings-search"); return i && i.labels[0] ? i.labels[0].textContent.trim() + "|" + i.placeholder : ""; })(),
       before: (() => { const i = document.getElementById("settings-search"), l = document.getElementById("start-here"); return !!(i && l && (i.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)); })(),
       h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()),
       tall: document.documentElement.scrollHeight, vh: innerHeight, wide: document.documentElement.scrollWidth,
       controls: document.querySelectorAll("#main input[id^='pref-'], #main select[id^='set-']").length,
     }));
-    chk(JSON.stringify(s.rows.map((r) => r.g)) === JSON.stringify(groups) && s.rows.every((r) => r.href === `/settings/${r.g}/` && r.line.trim()), `/settings/ lists the ${groups.length} groups, a link to each group's page with a line under its name`, JSON.stringify(s.rows.map((r) => r.g)));
+    chk(JSON.stringify(s.rows.map((r) => r.g)) === JSON.stringify(groups) && s.rows.every((r) => r.href === `/settings/${r.g}/` && !r.sub), `/settings/ lists the ${groups.length} groups, a link to each group's page with nothing under its name`, JSON.stringify(s.rows.map((r) => r.g)));
     chk(s.search === "Find a setting|Find a setting" && s.before, "Find a setting is above the list");
     chk(s.h1.join() === "Settings" && s.controls === 0, "one h1, Settings, and no control of a group on the list");
-    chk(s.tall <= s.vh && s.wide <= 390 && s.rows.every((r) => r.h >= 44), `it fits one phone screen, 390 by 844, without scrolling, every row a 44 px target (${s.tall} px tall)`, JSON.stringify({ tall: s.tall, wide: s.wide, rows: s.rows.map((r) => r.h) }));
+    chk(s.tall <= s.vh && s.wide <= 390 && s.rows.every((r) => r.h >= 44), `it fits one phone screen, 390 by 844, without scrolling, with Show only changed beside the title, every row a 44 px target (${s.tall} px tall)`, JSON.stringify({ tall: s.tall, wide: s.wide, rows: s.rows.map((r) => r.h) }));
     /* A row opens its group's page; Settings at its top comes back. */
     await Promise.all([p.waitForURL((u) => u.pathname === "/settings/sound/"), p.click("#start-here a[data-settings-group='sound']")]);
     await p.waitForTimeout(300);
@@ -288,6 +332,9 @@ try {
     await p.waitForSelector("#gt-panel[data-ready] #start-here", { timeout: 8000 }).catch(() => {});
     const d2 = await p.evaluate(() => ({ path: location.pathname, open: document.getElementById("gt-panel").open, rows: document.querySelectorAll("#gt-panel #start-here a[data-settings-group]").length }));
     chk(d2.path === "/settings/" && d2.open && d2.rows === groups.length, "its Settings link shows the list in the same dialog", JSON.stringify(d2));
+    await p.waitForTimeout(300);
+    const dv = await p.evaluate(() => ({ subs: document.querySelectorAll("#gt-panel #start-here .glist__sub").length, layout: (document.querySelector("#gt-panel [data-start-for='set-layout']") || {}).textContent, sw: !!document.querySelector("#gt-panel #settings-changed-only") }));
+    chk(dv.subs === 0 && dv.layout === "QWERTY (US)" && dv.sw, "there the list has its values, Show only changed, and nothing under a name", JSON.stringify(dv));
     await p.click("#gt-panel #start-here a[data-settings-group='look']");
     await p.waitForSelector("#gt-panel[data-ready] #settings-pane-look", { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(300);
@@ -296,6 +343,177 @@ try {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(400);
     chk(await p.evaluate(() => location.pathname === "/practice/" && !document.getElementById("gt-panel").open), "Escape closes it, back on the page underneath");
+    await ctx.close();
+  }
+
+  /* ── F. the values on the rows ─────────────────────────────────────── */
+  console.log("\nF. the values on the list's rows, and the lines between them");
+  {
+    const read = (p) => p.evaluate(() => [...document.querySelectorAll("#start-here a[data-settings-group]")].map((a) => {
+      const v = a.querySelector("[data-start-for]");
+      const ch = a.querySelector(".glist__chevron");
+      const label = a.querySelector(".glist__label");
+      const shown = !!v && !v.hidden && v.getClientRects().length > 0;
+      const r = shown ? v.getBoundingClientRect() : null;
+      const before = getComputedStyle(a, "::before");
+      return {
+        g: a.dataset.settingsGroup, has: !!v, text: v ? v.textContent : "", shown,
+        cut: shown && v.scrollWidth > v.clientWidth + 1,
+        oneLine: shown ? r.height < 30 : true,
+        beforeChevron: shown ? r.right <= ch.getBoundingClientRect().left + 1 && r.left >= label.getBoundingClientRect().right : true,
+        muted: shown ? getComputedStyle(v).color === getComputedStyle(ch).color && getComputedStyle(v).color !== getComputedStyle(label).color : true,
+        h: Math.round(a.getBoundingClientRect().height),
+        line: before.content === "none" || before.display === "none" ? "none" : `${before.height} ${before.backgroundColor} ${before.left}`,
+        first: !a.closest("li").previousElementSibling,
+      };
+    }));
+    const { ctx, p } = await open("/settings/");
+    await p.waitForSelector("#settings-shell[data-mounted]", { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(400);
+    const v = await read(p);
+    const want = { "profile-and-data": "Default", "typing-test": "English 1k", "while-you-type": "JetBrains Mono", look: "Light", sound: "Off", keyboard: "QWERTY (US)", ...(ACCOUNTS ? { account: "Signed out" } : {}) };
+    const got = Object.fromEntries(v.filter((r) => r.has).map((r) => [r.g, r.text]));
+    chk(JSON.stringify(got) === JSON.stringify(Object.fromEntries(groups.filter((g) => want[g]).map((g) => [g, want[g]]))), "a new profile's values: the profile, the word list, the typing font, the theme, the key sound and the layout" + (ACCOUNTS ? ", and Signed out" : ""), JSON.stringify(got));
+    chk(v.every((r) => r.shown || !r.has ? !r.cut && r.oneLine && r.beforeChevron && r.muted : true) && v.filter((r) => r.has).every((r) => r.shown), "at 390 px each shows in full at the row's right, before the chevron, muted, on one line", JSON.stringify(v.filter((r) => r.cut || !r.oneLine || !r.beforeChevron || !r.muted || (r.has && !r.shown))));
+    /* The lines between the rows: the same line above every row but the first. */
+    for (const theme of ["light", "dark"]) {
+      await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+      await p.waitForTimeout(150);
+      const lines = (await read(p)).map((r) => (r.first ? "first:" + r.line : r.line));
+      const rest = lines.slice(1);
+      chk(lines[0] === "first:none" && rest.every((l) => l === rest[0] && l !== "none") && rest.length === groups.length - 1, `the same line between every two rows of the list, ${theme} theme`, JSON.stringify(lines));
+    }
+    await p.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    /* A changed value shows; a long one is left out where it does not fit, never cut. */
+    await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((q) => { q.settings.layout = "croatian"; q.settings.language = "en-advanced"; q.preferences.typingFont = "atkinson-hyperlegible-mono"; q.preferences.soundTheme = "mechanical"; return q; });
+    });
+    for (const width of [390, 320]) {
+      await p.setViewportSize({ width, height: 844 });
+      await p.reload({ waitUntil: "load" });
+      await p.waitForTimeout(500);
+      const w = await read(p);
+      const bad = w.filter((r) => r.cut || !r.oneLine || !r.beforeChevron || r.h > 48);
+      const wide = await p.evaluate(() => document.documentElement.scrollWidth);
+      chk(bad.length === 0 && wide <= width, `${width} px: with long values, none is cut, none wraps, and no row grows (${w.filter((r) => r.has && !r.shown).length} left out)`, JSON.stringify({ bad, wide, shown: w.filter((r) => r.shown).map((r) => r.text) }));
+    }
+    const layoutRow = await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((q) => { q.settings.layout = "dvorak"; return q; });
+      location.reload();
+    }).catch(() => {});
+    void layoutRow;
+    await p.waitForLoadState("load");
+    await p.waitForTimeout(500);
+    const dv = await p.evaluate(() => (document.querySelector("[data-start-for='set-layout']") || {}).textContent);
+    chk(dv === "Dvorak", "a changed value shows on its group's row", dv);
+    await ctx.close();
+  }
+
+  /* ── G. Show only changed ──────────────────────────────────────────── */
+  console.log("\nG. Show only changed");
+  {
+    const { ctx, p } = await open("/settings/");
+    await p.waitForTimeout(400);
+    const list = () => p.evaluate(() => ({
+      shown: [...document.querySelectorAll("#start-here a[data-settings-group]")].filter((a) => a.getClientRects().length).map((a) => a.dataset.settingsGroup),
+      none: (() => { const n = document.getElementById("settings-changed-none"); return n && !n.hidden && n.getClientRects().length ? n.textContent.trim() : ""; })(),
+      on: document.getElementById("settings-changed-only").checked,
+      tall: document.documentElement.scrollHeight, vh: innerHeight,
+    }));
+    const flip = async () => { await p.click("label:has(> .switch > #settings-changed-only), label:has(#settings-changed-only)"); await p.waitForTimeout(700); };
+    const l0 = await list();
+    chk(!l0.on && l0.shown.length === groups.length, "it is off at first, and every group shows", JSON.stringify(l0));
+    await flip();
+    const l1 = await list();
+    chk(l1.on && l1.shown.length === 0 && /^Every setting is at its default\. Turn off Show only changed to see every group\.$/.test(l1.none), "with nothing changed, on, it says so in a sentence, and what to do", JSON.stringify(l1));
+    await flip();
+    const l2 = await list();
+    chk(!l2.on && l2.shown.length === groups.length && !l2.none, "turned off, every group is back", JSON.stringify(l2));
+    await flip();
+    /* A change on Keyboard's page, with the switch still on. */
+    await p.goto(B + "/settings/keyboard/", { waitUntil: "load" });
+    await p.waitForTimeout(600);
+    const k0 = await p.evaluate(() => ({ bar: !document.getElementById("settings-changed-bar").hidden, on: document.getElementById("settings-changed-only").checked, none: !document.getElementById("settings-changed-none").hidden, rows: [...document.querySelectorAll(".settings__row")].filter((r) => r.getClientRects().length).length }));
+    chk(k0.bar && k0.on && k0.none && k0.rows === 0, "it holds on a group's page: its row at the top, on, and with nothing changed no setting shows, with the sentence", JSON.stringify(k0));
+    await p.click("label:has(#settings-changed-only)");
+    await p.waitForTimeout(400);
+    await p.selectOption("#set-layout", "colemak");
+    await p.waitForTimeout(300);
+    await p.click("label:has(#settings-changed-only)");
+    await p.waitForTimeout(500);
+    const k1 = await p.evaluate(() => ({
+      rows: [...document.querySelectorAll(".settings__row")].filter((r) => r.getClientRects().length).map((r) => (r.querySelector("select, input") || {}).id),
+      reset: [...document.querySelectorAll(".settings__row .settings-reset")].filter((b) => b.getClientRects().length).length,
+      none: !document.getElementById("settings-changed-none").hidden,
+    }));
+    chk(JSON.stringify(k1.rows) === JSON.stringify(["set-layout"]) && k1.reset === 1 && !k1.none, "on a group's page only the changed setting shows, with its Reset", JSON.stringify(k1));
+    await p.goto(B + "/settings/", { waitUntil: "load" });
+    await p.waitForTimeout(700);
+    const l3 = await list();
+    chk(l3.on && JSON.stringify(l3.shown) === JSON.stringify(["keyboard"]) && !l3.none && l3.tall <= l3.vh, "back on the list it is still on, and only Keyboard shows", JSON.stringify(l3));
+    const line = await p.evaluate(() => { const a = [...document.querySelectorAll("#start-here a[data-settings-group]")].find((x) => x.getClientRects().length); if (!a) return "?"; const b = getComputedStyle(a, "::before"); return b.content === "none" || b.display === "none" ? "none" : b.content; });
+    chk(line === "none", "the row that shows first has no line above it", line);
+    await p.reload({ waitUntil: "load" });
+    await p.waitForTimeout(700);
+    const l4 = await list();
+    chk(l4.on && JSON.stringify(l4.shown) === JSON.stringify(["keyboard"]), "it holds across a reload in the same tab", JSON.stringify(l4));
+    const p2 = await ctx.newPage();
+    await p2.goto(B + "/settings/", { waitUntil: "load" });
+    await p2.waitForTimeout(500);
+    const n2 = await p2.evaluate(() => ({ on: document.getElementById("settings-changed-only").checked, shown: [...document.querySelectorAll("#start-here a[data-settings-group]")].filter((a) => a.getClientRects().length).length }));
+    chk(!n2.on && n2.shown === groups.length, "a new tab starts with it off", JSON.stringify(n2));
+    await p2.close();
+    /* Reset on the page: the setting leaves it, and the page says so. */
+    await p.goto(B + "/settings/keyboard/", { waitUntil: "load" });
+    await p.waitForTimeout(600);
+    await p.click(".settings__row:has(#set-layout) .settings-reset");
+    await p.waitForTimeout(500);
+    const k2 = await p.evaluate(() => ({ v: document.getElementById("set-layout").value, rows: [...document.querySelectorAll(".settings__row")].filter((r) => r.getClientRects().length).length, none: !document.getElementById("settings-changed-none").hidden, focus: document.activeElement && document.activeElement.id }));
+    chk(k2.v === "qwerty" && k2.rows === 0 && k2.none && k2.focus === "settings-changed-only", "Reset puts it back and it leaves the page, which says so; focus goes to the switch", JSON.stringify(k2));
+    await p.click("label:has(#settings-changed-only)");
+    await p.waitForTimeout(400);
+    const k3 = await p.evaluate(() => ({ rows: [...document.querySelectorAll(".settings__row")].filter((r) => r.getClientRects().length).length, none: !document.getElementById("settings-changed-none").hidden, stored: sessionStorage.getItem("tt:settings-changed-only") }));
+    chk(k3.rows > 5 && !k3.none && k3.stored === null, "turned off on the page, every setting is back, and the tab keeps nothing", JSON.stringify(k3));
+    await ctx.close();
+  }
+
+  /* ── H. the list agrees with the pages ─────────────────────────────── */
+  console.log("\nH. the list agrees with the group pages");
+  {
+    const { ctx, p } = await open("/settings/");
+    const marked = new Set();
+    const bad = [];
+    for (const g of groups) {
+      await p.evaluate(() => sessionStorage.removeItem("tt:settings-changed-only"));
+      await p.goto(`${B}/settings/${g}/`, { waitUntil: "load" });
+      await p.waitForSelector("#settings-shell[data-mounted]", { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(300);
+      /* The first switch or list with a default that shows, set away from it. */
+      const changed = await p.evaluate(() => {
+        const row = [...document.querySelectorAll(".settings-pane .settings__row")].find((r) => r.getClientRects().length && !r.closest("[data-settings-sub]") && r.querySelector("input[type=checkbox]:not(:disabled), select:not(:disabled)"));
+        if (!row) return null;
+        const c = row.querySelector("input[type=checkbox]:not(:disabled), select:not(:disabled)");
+        if (c.type === "checkbox") c.checked = !c.checked;
+        else { const o = [...c.options].find((x) => x.value !== c.value && !x.disabled); if (!o) return null; c.value = o.value; }
+        c.dispatchEvent(new Event("input", { bubbles: true }));
+        c.dispatchEvent(new Event("change", { bubbles: true }));
+        return c.id;
+      });
+      await p.waitForTimeout(500);
+      await p.reload({ waitUntil: "load" });
+      await p.waitForSelector("#settings-shell[data-mounted]", { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(400);
+      if (await p.evaluate(() => !!document.querySelector(".settings-pane [data-changed]"))) marked.add(g);
+      await p.evaluate(() => sessionStorage.setItem("tt:settings-changed-only", "1"));
+      await p.goto(`${B}/settings/`, { waitUntil: "load" });
+      await p.waitForTimeout(800);
+      const shown = await p.evaluate(() => [...document.querySelectorAll("#start-here a[data-settings-group]")].filter((a) => a.getClientRects().length).map((a) => a.dataset.settingsGroup));
+      const want = groups.filter((x) => marked.has(x));
+      if (JSON.stringify(shown) !== JSON.stringify(want)) bad.push(`after ${changed || "nothing"} on ${g}: list ${shown.join(" ")} | pages ${want.join(" ")}`);
+    }
+    chk(bad.length === 0 && marked.size >= groups.length - 2, `one setting changed on each group's page in turn, the list shows exactly the groups their pages mark (${marked.size} marked)`, bad.join("; "));
     await ctx.close();
   }
   chk(errors.length === 0, "no page threw an error", few(errors));

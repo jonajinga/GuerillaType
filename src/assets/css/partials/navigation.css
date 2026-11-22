@@ -61,16 +61,18 @@
   font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
+/* Plain words, as on the board (the owner, 22 November 2026: "drop
+   the underlines and arrows for those nav header links"): no fill, no
+   arrow, no underline. The pointer on a name, or its panel open, brings
+   it to the full ink; the section that holds this page is in the full
+   ink and semibold, a change of weight as well as of color. A bold
+   word is wider, so each name keeps the room its semibold needs from
+   the first paint (the ::before below), and nothing moves. */
 .section-nav__button:hover,
-.section-nav__button[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
-.section-nav__button .icon{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
-.section-nav__button[aria-expanded="true"] .icon{transform:rotate(180deg)}
-/* The section that holds this page: a 2 px underline, not color alone. */
-.section-nav__button[aria-current="true"]{color:var(--fg-0)}
-.section-nav__button[aria-current="true"]::after{
-  content:"";position:absolute;left:.7rem;right:.7rem;bottom:5px;height:2px;
-  border-radius:2px;background:var(--fg-0);
-}
+.section-nav__button[aria-expanded="true"]{color:var(--fg-0)}
+.section-nav__button[aria-current="true"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.section-nav__label{display:inline-grid}
+.section-nav__label::after{content:attr(data-text);height:0;visibility:hidden;overflow:hidden;font-weight:var(--fw-semibold)}
 
 /* ---- A section's panel ---- */
 .section-panel{
@@ -141,6 +143,58 @@
   .section-panel:not([hidden]){animation:section-panel-in var(--t-fast) var(--ease)}
 }
 @keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---- A section's panel, the Apple way ----
+   The owner's decision of 22 November 2026 ("navigation the Apple
+   way", the design board in plans/boards.md): Practice's, Learn's,
+   Library's, Play's and Compete's panels are as wide as the window,
+   under the header, on the panels' soft fill. First the section's main
+   places in large type (24 px, semibold) under a small muted title,
+   with one small link under them; then its other groups, side by side
+   as columns, each a small muted title over links in small type
+   (13 px, semibold). Plain text links: no fill, no box, no icon, no
+   chevron; a hover changes the ink alone, and the page you are on is
+   underlined. Every link is a 44 px target (plans/quiet.md: a final
+   page has no small control), so the lists breathe a little more than
+   the board's. The panel starts where
+   the page's column starts (--frame-pad), so its first title sits under
+   the mark. You's panel, at the right, keeps its own look above. */
+.section-nav .section-nav__item{position:static}
+.section-panel--wide{
+  top:calc(100% + 1px);left:0;right:0;min-width:0;max-width:none;
+  max-height:calc(100vh - var(--header-h, 56px) - 1px);
+  max-height:calc(100dvh - var(--header-h, 56px) - 1px);
+  padding:var(--space-7) max(var(--frame-pad), env(safe-area-inset-right)) var(--space-7) max(var(--frame-pad), env(safe-area-inset-left));
+  border-radius:0;border-bottom:1px solid var(--rule-soft);
+}
+.section-panel--wide::before{top:calc(var(--space-7) * -1)}
+.section-panel--wide::after{bottom:calc(var(--space-7) * -1)}
+.section-panel--wide .section-panel__inner{display:flex;align-items:flex-start;gap:var(--space-5) 3rem}
+.section-panel--wide .section-panel__lead{flex:0 0 auto;min-width:15rem}
+.section-panel--wide .section-panel__groups{display:block;flex:1 1 auto;min-width:0;columns:11rem 4;column-gap:3rem}
+.section-panel--wide .section-panel__group{break-inside:avoid;padding-bottom:var(--space-5)}
+.section-panel--wide .section-panel__label{
+  margin:0 0 var(--space-2);padding:0;
+  font-size:var(--fs-100);font-weight:var(--fw-regular);line-height:1.4;color:var(--fg-2);
+}
+.section-panel--wide .section-panel__row:not([hidden]){display:block;border-radius:0}
+.section-panel--wide .section-panel__row:hover,
+.section-panel--wide .section-panel__row:has(> .section-panel__link[aria-current="page"]){background:none}
+.section-panel--wide .section-panel__link{
+  display:flex;align-items:center;min-height:2.75rem;padding:0;border-radius:var(--radius-sm);
+  color:var(--fg-0);font-size:var(--fs-150);font-weight:var(--fw-semibold);line-height:1.2;
+  transition:color var(--t-fast) var(--ease);
+}
+.section-panel--wide .section-panel__row--big > .section-panel__link{font-size:var(--fs-600);letter-spacing:-.015em}
+.section-panel--wide .section-panel__row--under{margin-top:var(--space-1)}
+.section-panel--wide .section-panel__link:hover{color:var(--fg-2)}
+.section-panel--wide .section-panel__link[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+.section-panel--wide .section-panel__link:focus-visible{outline-offset:2px}
+@media (min-width:768px) and (max-width:1023.98px){
+  .section-panel--wide .section-panel__inner{gap:var(--space-5) var(--space-6)}
+  .section-panel--wide .section-panel__lead{min-width:12rem}
+  .section-panel--wide .section-panel__groups{column-gap:var(--space-6)}
+}
 
 /* ---- Search, You and Menu ---- */
 .site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
@@ -228,7 +282,6 @@ html[data-you] .you-disc{
 @media (min-width:768px) and (max-width:1023.98px){
   .site-header__inner{gap:var(--space-2)}
   .section-nav__button{padding:0 .5rem}
-  .section-nav__button .icon{display:none}
 }
 /* A narrow phone (under 390 px) has no room for Settings beside Sign
    in: while Sign in shows, Settings is in the menu only. */
@@ -317,7 +370,7 @@ html[data-you] .you-disc{
 .tab-bar__tab[aria-current] .tab-bar__icon{background:var(--bg-3)}
 @media (forced-colors:active){
   .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
-  .section-nav__button[aria-current="true"]::after,
+  .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-link[aria-current]::after,.header-tool__button[aria-current]::after{background:CanvasText}
   /* Fills are dropped in forced colors; a list keeps its shape. */
   .phone-menu .glist__rows{border:1px solid ButtonText}
@@ -445,7 +498,6 @@ html:has(.phone-menu[open]){overflow:hidden}
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){
-  .section-nav__button:not([aria-expanded="true"]):hover,
   .header-search:hover,.header-menu:hover,
   .header-tool__button:not([aria-expanded="true"]):hover,
   .phone-menu .sheet__close:hover,

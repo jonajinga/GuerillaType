@@ -7,7 +7,7 @@ permalink: "{{ entry.href }}"
 layout: layouts/base.njk
 eleventyComputed:
   title: "{% if entry.hub %}Settings{% else %}{{ settingsCopy.title(entry.id) | safe }} settings{% endif %}"
-  description: "{% if entry.hub %}Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress.{% else %}{{ entry.line }}.{% endif %}"
+  description: "{% if entry.hub %}Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress.{% else %}{{ entry.description }}{% endif %}"
 ---
 {#- How these pages are built (release 128, plans/menus.md, answer 3;
     before it, the one page of the quiet redesign, plans/quiet.md, S1,
@@ -18,8 +18,8 @@ eleventyComputed:
     each group, /settings/<group>/.
 
     /settings/ is the list of the groups, a row each with the group's
-    name and a line saying what it holds, and "Find a setting" above
-    them. The search reads /data/settings.json, written at the end of
+    name and, where it has one, its current value, "Find a setting"
+    above them and "Show only changed" under them. The search reads /data/settings.json, written at the end of
     the build from the group pages themselves (every setting's name,
     and the words util/settings-copy.js and util/settings-meta.js keep
     for it), and a match is a link to its group's page at the setting.
@@ -74,14 +74,21 @@ eleventyComputed:
     The pages' own script is settings-page.js (on /settings/ the search;
     on a group's page its sub-pages, changed marks, links to a setting
     and the preview); settings-boot.js saves every control. -#}
-{%- set settingsBlocks = settingsGroups.blocks -%}
 {%- if entry.hub %}
 <div class="settings-hub" id="settings-shell" data-settings-hub>
 {#- An old address, /settings/#<id>: the page is hidden until the
-    script at its end has sent it on, or found the id here. -#}
-<script>if (location.hash.length > 1) document.documentElement.setAttribute("data-settings-forward", "");</script>
+    script at its end has sent it on, or found the id here. And with Show
+    only changed on in this tab, the groups wait until it is known which
+    are changed (pages/settings-changed.js). -#}
+<script>if (location.hash.length > 1) document.documentElement.setAttribute("data-settings-forward", "");
+try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.documentElement.setAttribute("data-settings-changed-wait", ""); } catch (e) {}</script>
 <header class="page-title settings-hub__head">
   <h1 class="page-title__heading">Settings</h1>
+  {#- Show only changed: on, the list keeps the groups with a changed
+      setting, and a group's page its changed settings
+      (pages/settings-changed.js). Beside the title, so the list still
+      fits one phone screen with accounts on. -#}
+  <div class="page-title__actions"><label class="settings-changed"><span class="settings-changed__label">Show only changed</span><span class="switch"><input type="checkbox" id="settings-changed-only" role="switch"><span class="switch__track"></span></span></label></div>
 </header>
 <div class="settings-search" role="search">
   <label for="settings-search" class="visually-hidden">Find a setting</label>
@@ -101,6 +108,11 @@ eleventyComputed:
   <button type="button" class="btn btn--small" id="settings-empty-clear">Clear search</button>
 </div>
 {% include "partials/settings/start-here.njk" %}
+{#- What the list's values and Show only changed read, written at the
+    end of the build from the group pages (scripts/lib/settings-pages.mjs,
+    settingsState): each group's settings that have a default, and the
+    names of the choices a row's value shows. -#}
+<script type="application/json" id="settings-state">{}</script>
 <script type="application/json" id="settings-where">{"ids":{},"aliases":{},"groups":[]}</script>
 {#- An old address, /settings/#<id>: the page that holds that id now.
     The map is every id of every group page, written into the script
@@ -140,6 +152,17 @@ eleventyComputed:
   <a class="settings-back" id="settings-back" href="/settings/">{% inlineSvg "chevron-left" %}<span id="settings-back-label">Settings</span></a>
 </div>
 <p class="visually-hidden" id="settings-announce" role="status"></p>
+{#- Show only changed, turned on on the list, holds here too: this row
+    shows only while it is on, so it can be turned off on this page
+    (pages/settings-changed.js). -#}
+<div class="glist settings-changed-bar" id="settings-changed-bar" hidden>
+  <div class="glist__group">
+    <div class="glist__rows">
+      <label class="glist__row settings-changed"><span class="glist__label">Show only changed</span><span class="switch"><input type="checkbox" id="settings-changed-only" role="switch"><span class="switch__track"></span></span></label>
+    </div>
+  </div>
+  <p class="glist__footnote settings-changed-none" id="settings-changed-none" hidden>Every setting on this page is at its default. Turn off Show only changed to see them all.</p>
+</div>
 <div class="settings-pane" id="settings-pane-{{ entry.id }}" data-settings-pane="{{ entry.id }}" data-current>
 {%- if entry.id == "account" and site.accounts.enabled %}
 {% include "partials/settings/account.njk" %}
