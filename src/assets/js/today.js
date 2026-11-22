@@ -24,21 +24,38 @@ export const monthFile = (date) => `/data/daily/${String(date.getUTCMonth() + 1)
 
 /* On this day (release 99): a speech given on the reader's own date, in
    any year; with none, the nearest within three days ("This week in
-   1863"). With several, one each year in turn. */
+   1863"). With several, one each year in turn. Where no speech is that
+   near, an author of the library born or died on the date, or the
+   nearest within three days, by the same rule (src/_data/authorDays.js;
+   an entry with `ev`). */
 export function onThisDayPick(list, date) {
   if (!Array.isArray(list) || !list.length) return null;
   const md = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-  const exact = list.filter((x) => x.md === md);
-  if (exact.length) return { exact: true, ...exact[date.getFullYear() % exact.length] };
   const dayNum = (s) => { const [m, d] = s.split("-").map(Number); return Date.UTC(2024, m - 1, d) / 864e5; };
   const today = dayNum(md);
-  let best = null;
-  for (const x of list) {
-    let gap = Math.abs(dayNum(x.md) - today);
-    gap = Math.min(gap, 366 - gap);
-    if (gap <= 3 && (!best || gap < best.gap)) best = { gap, x };
-  }
-  return best ? { exact: false, ...best.x } : null;
+  /* turn: authors equally near take the years in turn, as several on
+     the day itself do; a speech keeps the first, as it always has. */
+  const near = (items, turn) => {
+    const exact = items.filter((x) => x.md === md);
+    if (exact.length) return { exact: true, ...exact[date.getFullYear() % exact.length] };
+    let best = null, ties = [];
+    for (const x of items) {
+      let gap = Math.abs(dayNum(x.md) - today);
+      gap = Math.min(gap, 366 - gap);
+      if (gap > 3) continue;
+      if (!best || gap < best.gap) { best = { gap, x }; ties = [x]; } else if (gap === best.gap) ties.push(x);
+    }
+    if (!best) return null;
+    return { exact: false, ...(turn ? ties[date.getFullYear() % ties.length] : best.x) };
+  };
+  return near(list.filter((x) => !x.ev), false) || near(list.filter((x) => x.ev === "born" || x.ev === "died"), true);
+}
+
+/* "Born on this day in 1775, Jane Austen", or "Died this week in 1892,
+   Walt Whitman" when the date is near, not exact. */
+export function authorDayLine(x) {
+  const verb = x.ev === "born" ? "Born" : "Died";
+  return `${verb} ${x.exact ? "on this day" : "this week"} in ${x.year}, ${x.author}`;
 }
 
 const el = typeof document !== "undefined" ? document.getElementById("today") : null;
@@ -53,6 +70,19 @@ async function onThisDay(set) {
     if (!x) {
       const line = a.querySelector("[data-today-pick]");
       if (line) line.textContent = "No speech in the library was given this week.";
+      return;
+    }
+    if (x.ev) {
+      /* An author's date: the row opens a text of theirs, named on the
+         line under it. */
+      const line = a.querySelector("[data-today-pick]");
+      const len = a.querySelector("[data-today-length]");
+      if (!line || !len) return;
+      a.href = x.href;
+      line.textContent = authorDayLine(x);
+      const c = document.createElement("cite");
+      c.textContent = x.title;
+      len.replaceChildren(c);
       return;
     }
     const slug = encodeURIComponent(x.slug);
