@@ -10,3 +10,4 @@ labels: [help, games]
 - Better: Take the tour is at the foot of Settings instead of in Learn.
 - Better: At the end of a game the score sits centered under its title, the numbers fill whole rows, and they count up as the card opens, as the numbers on a test's results card now do too.
 - Better: Learn's challenges start with one of each kind: a sprint, distance, accuracy, endurance and no fixing. Shelves sits under Browse in the Library's menu.
+- Fixed: With punctuation passed over for you, as in Dictation, accuracy no longer passes 100%: the marks typed for you count toward speed but not toward accuracy.

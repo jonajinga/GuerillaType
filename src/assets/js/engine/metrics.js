@@ -117,6 +117,9 @@ export function analyseRun(keylog, target, opts = {}) {
   let cursor = 0;
   let t = 0;
   let correctKeys = 0;
+  /* Cleared with no key pressed (skip punctuation): speed counts them,
+     accuracy does not (typing-engine.js autoCorrect). */
+  let autoKeys = 0;
   let totalKeys = 0;
   let wrongKeys = 0;
   let wordStartT = 0;
@@ -230,6 +233,7 @@ export function analyseRun(keylog, target, opts = {}) {
       while (cursor < arr.length && PUNCT.test(arr[cursor])) {
         typed[cursor] = { ch: arr[cursor], ok: true };
         correctKeys++;
+        autoKeys++;
         cursor++;
       }
       const nextExpected = arr[cursor];
@@ -337,7 +341,7 @@ export function analyseRun(keylog, target, opts = {}) {
     wrongKeys,
     wpm: netWpm(correctKeys, ms),
     raw: rawWpm(totalKeys, ms),
-    accuracy: accuracy(correctKeys, totalKeys),
+    accuracy: accuracy(correctKeys - autoKeys, totalKeys),
     chars: charClasses(arr, typed, cursor),
     series: bucketSeries(events, ms, opts.smooth),
     words: words.map((w) => describeWord(arr, typed, erroredAt, w)),

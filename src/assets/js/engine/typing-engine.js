@@ -171,6 +171,11 @@ export class TypingEngine {
     this.errors = 0;
     this.totalKeystrokes = 0;
     this.correctChars = 0;
+    /* Characters cleared for the typist with no key pressed (skip
+       punctuation): they count toward speed, never toward accuracy,
+       which is right keys over keys pressed (the owner, 22 November
+       2026: dictation showed 103% accuracy). */
+    this.autoCorrect = 0;
     this.suspect = false;
     this.imeUsed = false;
     this.running = false;
@@ -489,6 +494,11 @@ export class TypingEngine {
     this.errors = 0;
     this.totalKeystrokes = 0;
     this.correctChars = 0;
+    /* Characters cleared for the typist with no key pressed (skip
+       punctuation): they count toward speed, never toward accuracy,
+       which is right keys over keys pressed (the owner, 22 November
+       2026: dictation showed 103% accuracy). */
+    this.autoCorrect = 0;
     this.wrongShift = 0;
     this.shiftJudged = 0;
     this.perWordWpm = [];
@@ -628,7 +638,7 @@ export class TypingEngine {
     }
     this._dashAt = -1;
     if (this.splitAt && !this._split && this._pastSplit(ts)) {
-      this._split = { correctChars: this.correctChars, keys: this.totalKeystrokes, ms: ts - this.startTs };
+      this._split = { correctChars: this.correctChars, auto: this.autoCorrect, keys: this.totalKeystrokes, ms: ts - this.startTs };
     }
     /* Logged here, next to totalKeystrokes++, so the log and the
        keystroke count stay one-to-one: every key that counts is in the
@@ -670,6 +680,7 @@ export class TypingEngine {
       while (this.cursor < this.targetArr.length && SKIP_PUNCT.test(this.targetArr[this.cursor])) {
         this.renderer.setCorrect(this.cursor);
         this.correctChars++;
+        this.autoCorrect++;
         this.cursor++;
       }
       this.renderer.moveCaretTo(this.cursor);
@@ -1047,7 +1058,7 @@ export class TypingEngine {
       const ms = ts - this.startTs;
       const w = netWpm(this.correctChars, ms);
       if (this.minWpm && w < this.minWpm) return this.fail("minWpm", { value: Math.round(w), min: this.minWpm });
-      const a = accuracy(this.correctChars, this.totalKeystrokes);
+      const a = accuracy(this.correctChars - this.autoCorrect, this.totalKeystrokes);
       if (this.minAcc && a < this.minAcc) return this.fail("minAcc", { value: Math.round(a), min: this.minAcc });
     }
     return false;
@@ -1372,7 +1383,7 @@ export class TypingEngine {
     const now = this._pauseAt || this.now();
     const ms = now - this.startTs;
     const w = netWpm(this.correctChars, ms);
-    const acc = accuracy(this.correctChars, this.totalKeystrokes);
+    const acc = accuracy(this.correctChars - this.autoCorrect, this.totalKeystrokes);
     this.updateLive(w, acc, ms);
     this.onTick({ wpm: w, accuracy: acc, ms });
   }
@@ -1477,7 +1488,7 @@ export class TypingEngine {
     if (this._stopped) this._klog(MARK_END, this.now());
     const w = netWpm(this.correctChars, ms);
     const r = rawWpm(this.totalKeystrokes, ms);
-    const acc = accuracy(this.correctChars, this.totalKeystrokes);
+    const acc = accuracy(this.correctChars - this.autoCorrect, this.totalKeystrokes);
     const cons = consistency(this.perWordWpm);
     /* The last word of a text has no space after it, so nothing above
        ever submitted it, and a timed run can drift under a minimum
@@ -1515,7 +1526,7 @@ export class TypingEngine {
       const sCorrect = this.correctChars - this._split.correctChars;
       afterSplit = {
         wpm: netWpm(sCorrect, sMs),
-        accuracy: accuracy(sCorrect, this.totalKeystrokes - this._split.keys),
+        accuracy: accuracy(sCorrect - (this.autoCorrect - (this._split.auto || 0)), this.totalKeystrokes - this._split.keys),
         ms: sMs,
       };
     }

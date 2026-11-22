@@ -70,6 +70,12 @@ console.log("\n## Settings that change what a key means");
   chk(stop.cursor === 5 && stop.chars.correct === 5 && stop.chars.incorrect === 0, "stop on error: a wrong key does not move the caret", JSON.stringify(stop.chars));
   chk(stop.wrongKeys === 1 && near(stop.accuracy, 500 / 6), "but it still costs accuracy", String(stop.accuracy));
 
+  /* Skip punctuation clears marks with no key pressed: they count
+     toward speed, never accuracy, which cannot pass 100% (the owner,
+     22 November 2026: a dictation run showed 103%). */
+  const skipP = analyseRun([["H", 0], ["i", 100], [" ", 100], ["y", 100], ["o", 100], ["u", 100]], "Hi, you.", { ms: 1000, prefs: { skipPunctuation: true } });
+  chk(skipP.correctKeys === 7 && skipP.totalKeys === 6 && near(skipP.accuracy, 100), "skip punctuation: the marks cleared for you count toward speed, and accuracy stays at 100%", `${skipP.correctKeys} ${skipP.totalKeys} ${skipP.accuracy}`);
+
   const forgive = analyseRun([["a", 0], [" ", 100], ["c", 100], ["d", 100]], target, { ms: 1000, prefs: { forgiveErrors: true } });
   chk(forgive.chars.missed === 1 && forgive.chars.correct === 4 && forgive.cursor === 5, "forgive errors: a dropped letter is missed and the run carries on", JSON.stringify(forgive.chars));
 
