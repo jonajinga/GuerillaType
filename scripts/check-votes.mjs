@@ -2,7 +2,7 @@
 /* Votes, following and merging (release 48; plans/board.md, release 48,
    and plans/boards.md, "Release 48"), the site side. The account
    service's own rules (one vote per account, from an account a day old;
-   votes and follows from 1 (release 92), asks from 10, and never a
+   votes, follows and asks from 1 (the asks since 22 November 2026), and never a
    voter; notices only to followers whose
    switch is on, and always to the senders; asks counted apart; votes
    closed on Live and Not planned; a merge counts each account once and
@@ -11,8 +11,9 @@
 
    Node only:
      A. The shared rules (src/assets/js/board/fields.js): votes and
-        follows survive cleanPublicPost from 1 (release 92), the asks
-        only from 10; the count line's words; votes close
+        follows survive cleanPublicPost from 1 (release 92), and the asks
+        from 1 too (the owner, 22 November 2026); the count line's words,
+        one ask said as 1 person; votes close
         on Live and Not planned. The service: migration 0028 keeps one
         vote and one follow per account and post, the inbox has the
         notice kind "board" and the switch Posts you follow, on to begin
@@ -37,7 +38,7 @@
         closed hide Vote and keep Follow; a service older than votes (404
         on /me) shows neither and nothing breaks; a merged post leads to
         the post it was merged into. Accounts off: no Vote anywhere, and
-        the count line still shows a count of asks of 10.
+        the count line still shows a count of asks.
 
    Usage: BASE_URL=http://localhost:8940 node scripts/check-votes.mjs */
 import { existsSync, readFileSync } from "node:fs";
@@ -70,12 +71,14 @@ const B = await mod("src/assets/js/board/fields.js");
   const ten = B.cleanPublicPost({ ...base, votes: 10, followers: 11, asks: 12 });
   const none = B.cleanPublicPost({ ...base, votes: 0, followers: 0, asks: 0 });
   const old = B.cleanPublicPost(base);
-  chk(B.COUNT_FLOOR === 10 && B.POST_COUNT_FLOOR === 1 && nine.votes === 1 && nine.followers === 2 && nine.asks === null && ten.votes === 10 && ten.asks === 12
+  const one = B.cleanPublicPost({ ...base, asks: 1 }), two = B.cleanPublicPost({ ...base, asks: 2 });
+  chk(B.COUNT_FLOOR === 1 && B.POST_COUNT_FLOOR === 1 && nine.votes === 1 && nine.followers === 2 && nine.asks === 9 && ten.votes === 10 && ten.asks === 12 && one.asks === 1 && two.asks === 2 && none.asks === null
     && none.votes === null && none.followers === null && old.votes === null && old.followers === null,
-    "votes and follows survive from 1 (release 92), the asks only from 10, and a service older than votes gives none", JSON.stringify({ nine, ten }));
+    "votes, follows and asks survive from 1, and a service older than votes gives none", JSON.stringify({ nine, ten }));
   chk(B.countLine(ten) === "10 votes, 11 following. Also asked for through the contact form by 12 people." && B.countLine({ votes: null, asks: 11 }) === "Asked for through the contact form by 11 people."
-    && B.countLine(nine) === "1 vote, 2 following." && B.countLine(none) === "" && B.countsText({ followers: 3 }) === "3 following",
-    "the count line: votes and follows from 1, then the asks apart from 10", B.countLine(ten));
+    && B.countLine(nine) === "1 vote, 2 following. Also asked for through the contact form by 9 people." && B.countLine(none) === "" && B.countsText({ followers: 3 }) === "3 following"
+    && B.countLine(one) === "Asked for through the contact form by 1 person." && B.countLine(two) === "Asked for through the contact form by 2 people.",
+    "the count line: votes and follows from 1, then the asks apart, from 1 person", B.countLine(ten));
   chk(JSON.stringify([...B.VOTES_CLOSED]) === '["live","not_planned"]', "votes close on Live and Not planned (48.7 A)");
 }
 {
@@ -124,7 +127,7 @@ if (accounts) {
   chk(sorts.join() === "Newest first,By status", "no Most votes without accounts, so no choice sorts by nothing", sorts.join());
   chk(!/never who voted|kept with your account/.test(priv + board), "nothing about votes on the board or the privacy page without accounts");
 }
-chk(/how many messages asked for it, from 10, never whose\./.test(priv), "the privacy page says the asks are counted from 10, never whose");
+chk(/how many messages asked for it, from 1, never whose\./.test(priv), "the privacy page says the asks are counted from 1, never whose");
 chk(/id="?release-48"?/.test(read("changelog/index.html")), "48's entry is on What's new");
 
 if (!BASE) {

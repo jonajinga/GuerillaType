@@ -6,9 +6,10 @@
    workers/api/src/totals/people.ts), worked out once a day from the
    facts of synced profiles (engine/profile-totals.js): for each band of
    10 wpm a first week fell in (61.2 A), the middle speed of the group in
-   each week. A group of fewer than 10 people is not in the answer, and
-   the page says so in plain words and draws nothing (61.5). Anyone can
-   open it and choose "Started at" (61.4 A).
+   each week. Every group shows, from one person up (the owner,
+   22 November 2026, ended the floor of 10 people); a band nobody began
+   in has no group, and the page says so in plain words and draws
+   nothing (61.5). Anyone can open it and choose "Started at" (61.4 A).
 
    Your own line is drawn here, from this browser's profile, dashed, and
    on until you turn off Show my line (61.3 A); it is never sent. The two
@@ -35,13 +36,14 @@ export function bandText(from, unit = "wpm") {
 /* The lines of the page for one band. */
 export function peopleLines({ answer, band, own, unit = "wpm" }) {
   const name = bandText(band, unit);
-  if (!answer || answer.day == null) return { line: "Nothing has been counted yet. I work the groups out once a day.", why: false };
+  if (!answer || answer.day == null) return { line: "Nothing has been counted yet. I work the groups out once a day." };
   const g = groupOf(answer, band);
   if (!g) {
     const whose = own != null && bandOf(own) === band ? "your starting speed" : "this starting speed";
-    return { line: `I have no chart for ${whose} yet. Fewer than 10 typists began at ${name}.`, why: true };
+    return { line: `I have no chart for ${whose} yet. No typist had begun at ${name} when I last counted.` };
   }
-  return { line: `Typists who began at ${name}, and the middle speed of their group in each of their first five weeks. From ${g.people.toLocaleString("en-US")} typists, with no names.`, why: false };
+  const from = g.people === 1 ? "1 typist" : `${g.people.toLocaleString("en-US")} typists`;
+  return { line: `Typists who began at ${name}, and the middle speed of their group in each of their first five weeks. From ${from}, with no names.` };
 }
 
 function readMine() { try { return localStorage.getItem(KEY_PEOPLE_MINE) !== "0"; } catch { return true; } }
@@ -124,8 +126,6 @@ export async function mountPeople({ root = document, profile, unit = "wpm", from
   function paint() {
     const words = peopleLines({ answer, band, own, unit });
     lineEl.textContent = words.line;
-    const why = $("people-why");
-    if (why) why.hidden = !words.why;
     const g = has.has(band) ? groupOf(answer, band) : null;
     const showMine = hasOwn && (!mineBox || mineBox.checked);
     const chart = $("people-chart"), key = $("people-key"), keyMine = $("people-key-mine");
@@ -138,7 +138,7 @@ export async function mountPeople({ root = document, profile, unit = "wpm", from
     if (g) drawPeople($("people-svg"), group, mine, { unit, fromZero });
     const body = $("people-rows");
     if (body) {
-      body.innerHTML = g ? g.weeks.map((v, i) => `<tr><th scope="row">Week ${i + 1}</th><td>${v == null ? "Too few" : esc(speedText(v, unit))}</td><td>${!showMine || ownWeeks[i] == null ? "None" : esc(speedText(ownWeeks[i], unit))}</td></tr>`).join("") : "";
+      body.innerHTML = g ? g.weeks.map((v, i) => `<tr><th scope="row">Week ${i + 1}</th><td>${v == null ? "None yet" : esc(speedText(v, unit))}</td><td>${!showMine || ownWeeks[i] == null ? "None" : esc(speedText(ownWeeks[i], unit))}</td></tr>`).join("") : "";
     }
   }
   paint();

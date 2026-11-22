@@ -34,8 +34,7 @@ export function dayText(ms) {
 }
 
 /* { planned: [...], building: [...], live: [...] }. Planned and Building
-   put the posts with a count of votes first, most first (a count shows
-   only from 10), then the newest; Live lately is newest live first, each
+   put the posts with votes first, most first, then the newest; Live lately is newest live first, each
    with `liveAt`, the day it went live. */
 export function roadmapGroups(posts, now = Date.now()) {
   const list = Array.isArray(posts) ? posts : [];

@@ -7,10 +7,9 @@
    - open, not voted: the answers and Vote; signed out, Sign in to vote;
      an account under a day old, a line that says when it can;
    - voted: the share of each answer, with a check beside the one this
-     device chose (71.3 A), or, under 10 votes, a line that says there is
-     no result yet;
+     device chose (71.3 A), at any number of votes;
    - closed: the result for everyone, until the next vote opens (71.4 A),
-     or a line that there is none under 10 votes.
+     or, when nobody voted, a line that there is none.
    An account service older than release 71 answers 404, and the page
    says votes are not ready yet. */
 

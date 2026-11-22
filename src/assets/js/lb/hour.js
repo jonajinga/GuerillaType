@@ -5,7 +5,7 @@
    paint. The rules are in engine/hour.js; every result comes from the
    account service. */
 
-import { hourState } from "../engine/hour.js";
+import { hourState, showsList, LIST_MIN } from "../engine/hour.js";
 
 /* "5:00 PM", in the reader's own time zone (63.1 A). */
 export const localTime = (ms, timeZone) =>
@@ -68,15 +68,18 @@ export function startedText(me) {
 }
 
 /* The closed hour's lines (63.4 A): "Closed Sunday, November 15, at
-   6:00 PM, your time.", and how many typed it, or why there is no list. */
+   6:00 PM, your time.", and how many typed it, with why there is no
+   list when there is none. */
 export function closedLine(results, timeZone) {
   const c = Date.parse(results.closesAt);
   return `Closed ${localDay(c, timeZone)}, at ${localTime(c, timeZone)}, your time.`;
 }
 export function countLine(results) {
+  if (results.total == null || !Number.isInteger(Number(results.total))) return "";
   const n = Number(results.total);
-  if (results.total != null && n >= 10) return `${n.toLocaleString("en-US")} people typed it.`;
-  return "Fewer than 10 people typed it, so there is no list.";
+  if (n === 0) return "Nobody typed it.";
+  const who = n === 1 ? "1 person typed it." : `${n.toLocaleString("en-US")} people typed it.`;
+  return showsList(n) ? who : `${who} The list of handles shows only when ${LIST_MIN} or more type it.`;
 }
 
 /* The one line when the board cannot be shown. A service from before

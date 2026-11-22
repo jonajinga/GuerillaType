@@ -23,11 +23,11 @@ export function leadLine(s) {
   return `Your vote is counted.${s.result ? ` ${votesText(s.result.total)} so far.` : ""} ${until}`;
 }
 
-/* What shows in place of a result under 10 votes, or "". */
+/* What shows in place of a result when there is none, or "". */
 export function noResultLine(s) {
   if (s.result) return "";
-  if (!s.open) return "Fewer than 10 people voted, so there is no result.";
-  if (s.voted) return "Results show when at least 10 people have voted.";
+  if (!s.open) return "Nobody voted, so there is no result.";
+  if (s.voted) return "There is no result yet.";
   return "";
 }
 
@@ -35,7 +35,7 @@ export function noResultLine(s) {
 export function footLine(s) {
   if (s.result && s.mine) return "The check marks the answer you chose, on this device only.";
   if (s.open && !s.voted) return "One vote for each account, and it cannot be changed. I count the answers, and I never show anyone's vote.";
-  return "I never show a result from fewer than 10 votes, or anyone's vote.";
+  return "I show every result, however few voted, and never anyone's vote.";
 }
 
 export const TOO_NEW = "Voting opens 24 hours after an account is created.";

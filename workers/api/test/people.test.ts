@@ -7,9 +7,10 @@ import { runSweep } from "../src/sweep.js";
 /* Totals worked out from synced profiles (release 19's unfinished part)
    and People like you (release 61; plans/boards.md, "Release 61, people
    like you"): a profile's facts are kept only for a profile the account
-   syncs, the answer is worked out once a UTC day, no group, week or
-   count from fewer than 10 people is in it, and nothing in it names an
-   account, a profile or a handle. */
+   syncs, the answer is worked out once a UTC day, every group, week and
+   count is in it at its true size, from one person up (the owner,
+   22 November 2026), and nothing in it names an account, a profile or a
+   handle. */
 
 beforeEach(async () => {
   await clearAll();
@@ -112,32 +113,46 @@ describe("the day's answer", () => {
     expect(a.groups).toEqual([{ from: 30, to: 39, people: 10, weeks: [33, 38, 41, 45, 47] }]);
   });
 
-  it("leaves out a group, a week and a count from fewer than 10 people", async () => {
+  it("keeps every group, week and count, however few people are behind it", async () => {
     /* 10 at 30 to 39 wpm, of whom 9 reached week 3; 9 at 50 to 59. */
     await people(10, (i) => facts([30 + i, 40 + i, i < 9 ? 50 : null, null, null], { pairs: ["th"], books: i < 9 ? ["walden"] : [] }));
     await people(9, (i) => facts([50 + i, 60, 70, 80, 90], { ach: ["first-session", "ten-k-chars"], pairs: i < 1 ? ["th"] : ["qu"] }));
     await buildProfileTotals(env);
     const a = await read();
     expect(a.people).toBe(19);
-    expect(a.groups.length).toBe(1);
-    const g = a.groups[0];
-    expect(g.from).toBe(30);
-    expect(g.people).toBe(10);
-    /* The middle of 30..39 is 34.5, of 40..49 is 44.5; week 3 has 9. */
-    expect(g.weeks).toEqual([35, 45, null, null, null]);
-    expect(a.achievements).toEqual([{ id: "first-session", people: 19 }]);
-    expect(a.books).toEqual([]);
-    expect(a.pairs).toEqual([{ pair: "th", people: 11 }]);
+    /* The middle of 30..39 is 34.5, of 40..49 is 44.5; week 3 has 9.
+       The middle of 50..58 is 54. */
+    expect(a.groups).toEqual([
+      { from: 30, to: 39, people: 10, weeks: [35, 45, 50, null, null] },
+      { from: 50, to: 59, people: 9, weeks: [54, 60, 70, 80, 90] },
+    ]);
+    expect(a.achievements).toEqual([{ id: "first-session", people: 19 }, { id: "ten-k-chars", people: 9 }]);
+    expect(a.books).toEqual([{ id: "walden", people: 9 }]);
+    expect(a.pairs).toEqual([{ pair: "th", people: 11 }, { pair: "qu", people: 8 }]);
   });
 
-  it("counts two profiles of one account as one person toward the 10", async () => {
+  it("shows a group of one, and a group of two, with their true figures", async () => {
+    await people(1, () => facts([72, 75, null, null, null], { books: ["walden"] }));
+    await people(2, (i) => facts([41 + i * 2, 50, 60, null, null], { pairs: ["qu"] }));
+    await buildProfileTotals(env);
+    const a = await read();
+    expect(a.people).toBe(3);
+    expect(a.groups).toEqual([
+      { from: 40, to: 49, people: 2, weeks: [42, 50, 60, null, null] },
+      { from: 70, to: 79, people: 1, weeks: [72, 75, null, null, null] },
+    ]);
+    expect(a.books).toEqual([{ id: "walden", people: 1 }]);
+    expect(a.pairs).toEqual([{ pair: "qu", people: 2 }]);
+  });
+
+  it("counts two profiles of one account as one person", async () => {
     const many = await people(9, () => facts([35, 40, null, null, null]));
     await synced(many[0]!, pid(2));
     expect((await put(many[0]!, pid(2), facts([36, 41, null, null, null]))).status).toBe(200);
     await buildProfileTotals(env);
     const a = await read();
-    expect(a.groups).toEqual([]);
-    expect(a.people).toBe(null);
+    expect(a.groups).toEqual([{ from: 30, to: 39, people: 9, weeks: [35, 40, null, null, null] }]);
+    expect(a.people).toBe(9);
   });
 
   it("names no account, profile or handle", async () => {

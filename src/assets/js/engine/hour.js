@@ -18,9 +18,12 @@
    - 63.3 A: a timed 60 seconds on the hour's text, so it compares with
      the 60-second ranked run. The text is the ranked words, shuffled by
      a seed only the account service knows until the hour opens.
-   - 63.4 A: the top ten and your own place. The number who typed is
-     shown only at 10 or more; under 10 the board shows only your own
-     result, with no place and no list.
+   - 63.4 A: the top ten and your own place. The number who typed and
+     your place show at any size (the owner, 22 November 2026, ended the
+     floor of 10 for counts). The list of handles still shows only at
+     LIST_MIN typists or more: under it, the hours typed so far were
+     typed on the promise that no handle would show, so that floor waits
+     for the owner's own word (plans/boards.md, "Real counts").
    - A run counts only inside the hour: a ranked run may start until two
      minutes before the close, so a minute's run fits, and is counted only
      if it is submitted before the close. The board is published only
@@ -42,7 +45,7 @@ export const LAST_START_MS = 2 * 60000;
 export const HOUR_SECONDS = 60;
 /* What the board shows (63.4 A). */
 export const TOP = 10;
-export const COUNT_MIN = 10;
+export const LIST_MIN = 10;
 /* How long the hour's runs are kept, in weeks after their own. */
 export const KEEP_WEEKS = 4;
 
@@ -102,10 +105,11 @@ export function nextOpensAt(ms) {
   return now.state === "before" ? now.opensAt : opensAt(hourWeek(ms + WEEK));
 }
 
-/* Is the board's count of typists shown (63.4 A)? At 10 or more only. */
-export const showsCount = (n) => Number(n) >= COUNT_MIN;
+/* Is the board's list of handles shown (63.4 A)? At LIST_MIN or more
+   only. The count and your place always show. */
+export const showsList = (n) => Number(n) >= LIST_MIN;
 
 /* The oldest week whose runs are still kept at `ms`. */
 export const oldestKeptWeek = (ms) => hourWeek(ms - KEEP_WEEKS * WEEK);
 
-export default { HOUR_BOARD, TOP, COUNT_MIN, hourState, canStart, counts, isClosed, lastClosedWeek, nextOpensAt, opensAt, closesAt };
+export default { HOUR_BOARD, TOP, LIST_MIN, hourState, canStart, counts, isClosed, lastClosedWeek, nextOpensAt, opensAt, closesAt };

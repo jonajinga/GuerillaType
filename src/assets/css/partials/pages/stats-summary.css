@@ -324,7 +324,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
    weight and dash and not by color alone (plans/boards.md, 61.5). Both
    in the page's own ink, so they read in a light and a dark theme. */
 .people__chart svg{height:236px}
-.people__chart[hidden],.people__key[hidden],.people__key li[hidden],#people-why[hidden]{display:none}
+.people__chart[hidden],.people__key[hidden],.people__key li[hidden]{display:none}
 .lc .people-group{fill:none;stroke:var(--fg-2);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .lc .people-group__dot{fill:var(--fg-2)}
 .lc .people-mine{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}

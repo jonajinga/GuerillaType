@@ -14,8 +14,9 @@
         check against the real lists (engine/ranked-words) and the real
         word filter, a book's word, a code list and a quote refused, and
         no word the filter blocks ever counted, in any language.
-     D. Nothing under 10: no word under 10 runs in the drill or as the
-        word of the day; under 20 such words, no drill and no word.
+     D. From a word's first miss (the owner, 22 November 2026): a word
+        missed once or twice is in the drill and can be the word of the
+        day; under 20 missed words, no drill and no word.
      E. The page asks once, without credentials or referrer, takes only
         a whole answer, and asks nothing without the service.
      F. The rules in the code.
@@ -121,20 +122,23 @@ console.log("\n## C. No word outside the site's lists enters the counts");
   chk(LISTS.size >= 30 && counted > 30000 && !leak.length, `every word of the ${LISTS.size} lists: only the list's own, filtered words count (${counted.toLocaleString("en-US")})`, leak.slice(0, 5).join(" "));
 }
 
-console.log("\n## D. Nothing under 10");
+console.log("\n## D. From a word's first miss");
 {
-  chk(MIN_MISSES === 10 && DRILL_WORDS === 20, "the line is 10 runs, and a drill is 20 words");
-  const words = (n, misses = 10) => Array.from({ length: n }, (_, i) => ({ word: `word${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`, n: misses + n - i }));
-  chk(everyoneOf({ week: words(19) }).words === null, "19 words past the line: no drill");
-  const twenty = everyoneOf({ week: words(20), today: [{ word: "because", n: 12 }] });
+  chk(MIN_MISSES === 1 && DRILL_WORDS === 20, "a word counts from one miss, and a drill is 20 words");
+  const words = (n, misses = 1) => Array.from({ length: n }, (_, i) => ({ word: `word${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`, n: misses + n - i }));
+  chk(everyoneOf({ week: words(19) }).words === null, "19 missed words: no drill");
+  const twenty = everyoneOf({ week: words(20), today: [{ word: "because", n: 1 }] });
   chk(twenty.words && twenty.words.length === 20 && twenty.words[0] === words(20)[0].word && twenty.hardest === "because" && twenty.when === "today", "20 words: the drill, most missed first, and today's word", JSON.stringify(twenty));
-  chk(everyoneOf({ week: [...words(19), { word: "under", n: 9 }] }).words === null, "a word at 9 runs is not one of the 20");
-  chk(everyoneOf({ week: words(20, 9).map((r) => ({ ...r, n: 9 })) }).words === null, "20 words at 9 runs: no drill");
+  const ones = everyoneOf({ week: [...words(19, 5), { word: "under", n: 1 }] });
+  chk(ones.words && ones.words.length === 20 && ones.words[19] === "under", "a word missed once is one of the 20", JSON.stringify(ones.words));
+  const twos = everyoneOf({ week: words(20).map((r, i) => ({ ...r, n: i < 10 ? 2 : 1 })) });
+  chk(twos.words && twos.words.length === 20, "20 words missed once or twice: the drill");
+  chk(everyoneOf({ week: [...words(19), { word: "under", n: 0 }] }).words === null, "a word missed in no run is not one");
   const none = everyoneOf({ week: words(19), today: [{ word: "because", n: 50 }] });
   chk(none.words === null && none.hardest === null, "no drill, no word of the day (53.4)");
-  const early = everyoneOf({ week: words(20), today: [{ word: "because", n: 9 }], yesterday: [{ word: "people", n: 14 }] });
+  const early = everyoneOf({ week: words(20), today: [], yesterday: [{ word: "people", n: 1 }] });
   chk(early.hardest === "people" && early.when === "yesterday", "early in the day, yesterday's word, and the answer says so (53.5)", JSON.stringify(early));
-  chk(everyoneOf({ week: words(20), today: [{ word: "because", n: 9 }], yesterday: [{ word: "people", n: 9 }] }).hardest === null, "no word of either day past 10: none");
+  chk(everyoneOf({ week: words(20), today: [], yesterday: [] }).hardest === null, "no word missed on either day: none");
   const filtered = everyoneOf({ week: [...words(20), { word: "zzz", n: 999 }], today: [{ word: "zzz", n: 999 }] }, (w) => w !== "zzz");
   chk(!filtered.words.includes("zzz") && filtered.hardest === null, "the filter and the list apply to the drill and the word");
   /* Weeks start on Monday, UTC; the drill is last week's. */

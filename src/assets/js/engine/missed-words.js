@@ -14,14 +14,15 @@
    it through; anything else, from a book, a quote, Wikipedia or a
    person's own texts, never enters the counts.
 
-   What is shown, from 10 runs or more (MIN_MISSES; the owner's rule that
-   no count about fewer than ten people is shown):
+   What is shown, from a word's first miss on (MIN_MISSES; the owner,
+   22 November 2026, ended the rule of ten runs):
      the drill   the 20 words missed most in the week before this one
-                 (weeks start on Monday, UTC), each missed in 10 runs or
-                 more; with fewer than 20 such words, no drill (the
+                 (weeks start on Monday, UTC), each missed in at least
+                 one run; with fewer than 20 such words, no drill (the
                  board's 53.4: never padded with other words);
-     the word    of the day: today's most-missed word from 10 runs, or
-                 until one has, yesterday's (53.5); with no drill, none.
+     the word    of the day: today's most-missed word, or until a word
+                 is missed today, yesterday's (53.5); with no drill,
+                 none.
    The language is the one of the person's current word list (53.3).
 
    This file has no imports: the Worker uses it to check a record and to
@@ -29,7 +30,7 @@
    word and to read the answer, and scripts/check-missed-words.mjs to
    test both in node. The word filter is handed in by each. */
 
-export const MIN_MISSES = 10;
+export const MIN_MISSES = 1;
 export const DRILL_WORDS = 20;
 export const DRILL_ID = "everyone-missed";
 

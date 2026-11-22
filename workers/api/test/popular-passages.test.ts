@@ -67,7 +67,7 @@ describe("popular passages", () => {
     expect(await rows()).toEqual([]);
   });
 
-  it("shows a book's three highest counts, none under ten, with nothing else", async () => {
+  it("shows a book's three highest counts, at any size, with nothing else", async () => {
     await put("moby-dick", 0, 0, 40);
     await put("moby-dick", 0, 1, 9);
     await put("moby-dick", 3, 2, 12);
@@ -79,9 +79,14 @@ describe("popular passages", () => {
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
     const t = await res.json<any>();
     expect(t).toEqual({ passages: [{ c: 0, p: 0, n: 40 }, { c: 1, p: 5, n: 12 }, { c: 3, p: 2, n: 12 }] });
-    /* Under ten: nothing at all. */
+    /* Under ten, the true counts: one passage typed nine times. */
     await env.DB.prepare("DELETE FROM popular_passages WHERE n >= 10 AND book = 'moby-dick'").run();
-    expect(await (await top("moby-dick")).json<any>()).toEqual({ passages: [] });
+    expect(await (await top("moby-dick")).json<any>()).toEqual({ passages: [{ c: 0, p: 1, n: 9 }] });
+    /* A passage typed once, and one typed twice. */
+    await put("walden", 2, 3, 1);
+    await put("walden", 4, 4, 2);
+    await env.DB.prepare("DELETE FROM popular_passages WHERE n > 2 AND book = 'walden'").run();
+    expect(await (await top("walden")).json<any>()).toEqual({ passages: [{ c: 4, p: 4, n: 2 }, { c: 2, p: 3, n: 1 }] });
   });
 
   it("answers no book but a site book's", async () => {

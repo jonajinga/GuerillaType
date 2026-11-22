@@ -16,7 +16,9 @@
      league's typists sorted by the average speed of last week's runs
      and cut into boards of about 30 (SIZE).
    - A board would have fewer than 10 (55.5 A): it joins the board
-     nearest to it in speed, so no board has fewer than MIN_BOARD.
+     nearest to it in speed, so each board has rivals enough to race.
+     With fewer than MIN_BOARD in all, everyone is on one board, however
+     few (the owner, 22 November 2026: before, there was no board).
    - A week's score is your best ranked run of the week, as the server
      replayed it: the same runs Most improved keeps (engine/improved.js,
      isImprovedBoard), any test and language.
@@ -36,7 +38,7 @@ export const TOP_LEVEL = LEVELS.length - 1;
 
 /* About this many on a board. */
 export const SIZE = 30;
-/* No board has fewer (55.5 A). */
+/* A smaller board joins its nearest while another is left (55.5 A). */
 export const MIN_BOARD = 10;
 /* How many move up and down at most (55.1 A). */
 export const UP = 5;
@@ -103,7 +105,7 @@ const middle = (speeds) => {
    SIZE, as even as they can be; then, while a board has fewer than
    MIN_BOARD and another board is left, the smallest joins the board
    nearest to it in middle speed, whichever league that is (55.5 A).
-   With fewer than MIN_BOARD in all, there is no board.
+   With fewer than MIN_BOARD in all, that leaves one board of everyone.
 
    Returns [{ level, ids }], slowest league first and slowest board first
    in each; `level` is the league the board was cut from, and each
@@ -145,6 +147,5 @@ export function buildBoards(members) {
     into.members = [...into.members, ...boards[small].members].sort((a, b) => a.speed - b.speed || (a.id < b.id ? -1 : 1));
     boards = boards.filter((_, i) => i !== small);
   }
-  if (boards.length === 1 && boards[0].members.length < MIN_BOARD) return [];
   return boards.map((b) => ({ level: b.level, ids: b.members.map((m) => m.id) }));
 }

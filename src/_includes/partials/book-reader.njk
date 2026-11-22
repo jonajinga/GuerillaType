@@ -174,13 +174,13 @@
     {#- Popular passages (release 74; plans/boards.md, "Release 74"): the
         three passages of this text that most devices highlighted or typed
         to the end, each a test of that passage. Hidden until the account
-        service answers with one counted 10 times or more
+        service answers with one counted at least once
         (pages/popular-passages.js); the build without accounts has none
         of it (74.5 A). -#}
     <section class="glist__group book-details__popular" id="book-popular" aria-labelledby="book-popular-title" hidden>
       <h3 class="glist__title" id="book-popular-title">Popular passages</h3>
       <ul class="glist__rows" id="book-popular-list"></ul>
-      <p class="glist__footnote">Each counts the devices that highlighted it or typed it to the end, never who. A passage shows from 10.</p>
+      <p class="glist__footnote">Each counts the devices that highlighted it or typed it to the end, never who. A passage shows from its first count.</p>
     </section>
     {%- endif %}
     <ul class="glist__rows book-details__actions">

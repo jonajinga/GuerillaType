@@ -23,8 +23,9 @@
      D. The total is computed from the records: a season played through
         record by record, the progress the sum of what each added, each
         chapter up to its size, the next chapter opening when the open
-        one is typed once over (64.2 A), no figure under ten runs, and
-        the book done when every chapter is.
+        one is typed once over (64.2 A), the true figures from the first
+        run (a run of one, and of two, shows them), and the book done when
+        every chapter is.
      E. What the page and the card say (64.4 A), and an answer about
         another season or book not shown.
      F. The rules in the code: the service counts only through
@@ -35,7 +36,8 @@
      G. Accounts off: no /site-book/, no link on Library's page, and a run
         of the book sends nothing.
      H. Accounts on: the page with an answer (the progress, the open
-        chapter, the chapters, the button), under ten runs, a finished
+        chapter, the chapters, the button), a null answer from a service
+        from before 22 November 2026, a finished
         book, an answer about another book, an older service; a run of
         the book sends its chapter and the card shows what was added; a
         run of another book names no book.
@@ -46,12 +48,13 @@
 import { readFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { makeRecord, recordRows, MIN_SHOWN } from "../src/assets/js/engine/site-totals.js";
+import { makeRecord, recordRows } from "../src/assets/js/engine/site-totals.js";
 import {
-  SITE_BOOK, MIN_RUNS, SITE_BOOK_PATH, bookOf, seasonKey, isBookKey, runBookKey, countsOf, openChapter,
+  SITE_BOOK, SITE_BOOK_PATH, bookOf, seasonKey, isBookKey, runBookKey, countsOf, openChapter,
   bookCount, progressOf, readProgress, progressLine, cardLine,
 } from "../src/assets/js/engine/site-book.js";
 import SEASON from "../src/assets/js/engine/site-book-season.js";
+import * as SB from "../src/assets/js/engine/site-book.js";
 import { chapterSizes } from "./lib/site-book.mjs";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -77,7 +80,7 @@ console.log("## A. The setting");
   const own = existsSync(file) ? chapterSizes(JSON.parse(readFileSync(file, "utf8"))) : [];
   chk(JSON.stringify(own) === JSON.stringify(book.chapters), "each chapter's characters are the book's own, as its page counts them (run scripts/site-book-season.mjs after changing the book)", `${JSON.stringify(own)} vs ${JSON.stringify(book.chapters)}`);
   chk(book.slug === "alice-in-wonderland" && book.chapters.length === 12, "the first book is Alice's Adventures in Wonderland, twelve chapters (64.1 A)", `${book.slug}, ${book.chapters.length}`);
-  chk(MIN_RUNS === MIN_SHOWN && MIN_RUNS === 10, "no figure from fewer than ten runs, as on the site totals", `${MIN_RUNS} ${MIN_SHOWN}`);
+  chk(!("MIN_RUNS" in SB), "no floor of runs, as on the site totals");
   chk(seasonKey() === `${book.season}:${book.slug}`, "the counts are kept by season and book, so a new choice starts from nothing", seasonKey());
   chk(bookOf({ ...SEASON, season: "winter" }) === null && bookOf({ ...SEASON, chapters: [] }) === null && bookOf({ ...SEASON, slug: "Bad Slug" }) === null && bookOf({ ...SEASON, chapters: [10, 0] }) === null,
     "a setting that is not one is refused");
@@ -136,16 +139,22 @@ console.log("\n## D. The total is computed from the records");
     given += r.add;
     return r.add;
   };
-  for (let i = 0; i < 9; i++) send(REC({ b: key(0), c: 100 }));
+  let p = progressOf(rows);
+  chk(p.open === 0 && p.typed === 0 && p.pct === 0 && p.chapterPct === 0 && p.total === sum(book.chapters), "before any run: the open chapter, at 0", JSON.stringify(p));
+  send(REC({ b: key(0), c: 100 }));
+  p = progressOf(rows);
+  chk(p.typed === 100 && p.chapterPct === Math.floor(10000 / book.chapters[0]), "one run: its 100 characters show at once", JSON.stringify(p));
+  send(REC({ b: key(0), c: 100 }));
+  p = progressOf(rows);
+  chk(p.typed === 200 && p.chapterPct === Math.floor(20000 / book.chapters[0]), "two runs: their 200 characters", JSON.stringify(p));
+  for (let i = 0; i < 7; i++) send(REC({ b: key(0), c: 100 }));
   send(REC({ b: "alice-adams:0", c: 5000, s: 300 }));
   send(REC({ b: key(4), c: 5000, s: 300 }));
   send(REC({ m: "words", c: 5000, s: 300 }));
-  let p = progressOf(rows);
-  chk(p.open === 0 && p.typed === null && p.pct === null && p.chapterPct === null && p.total === sum(book.chapters), "under ten runs: the open chapter, and no figure", JSON.stringify(p));
   send(REC({ b: key(0), c: 100 }));
   p = progressOf(rows);
   chk(p.typed === 1000 && given === 1000 && p.pct === Math.floor(100000 / sum(book.chapters)) && p.chapterPct === Math.floor(100000 / book.chapters[0]),
-    "at ten, the figures are the sum of what each run of the open chapter added, and nothing else", JSON.stringify(p));
+    "the figures are the sum of what each run of the open chapter added, and nothing else", JSON.stringify(p));
   /* Type the first chapter through, and more. */
   while (progressOf(rows).open === 0) send(REC({ b: key(0), c: 2000, s: 100 }));
   p = progressOf(rows);
@@ -167,12 +176,12 @@ console.log("\n## E. What the page and the card say");
   const ans = { season: book.season, slug: book.slug, open: 2, typed: 38000, total, pct: Math.floor(3800000 / total), chapterPct: 41 };
   const p = readProgress(ans);
   chk(!!p && progressLine(p) === `${p.pct}% of the book. 38,000 of ${total.toLocaleString("en-US")} characters.`, "the percent and \"N of M characters\" (64.4 A)", p && progressLine(p));
-  chk(progressLine(readProgress({ ...ans, typed: null, pct: null, chapterPct: null })) === "Too few runs yet to show the progress.", "under ten runs, a line and no number");
+  chk(progressLine(readProgress({ ...ans, typed: null, pct: null, chapterPct: null })) === "Too few runs yet to show the progress.", "a null answer, from a service from before 22 November 2026, a line and no number");
   chk(readProgress({ ...ans, slug: "alice-adams" }) === null && readProgress({ ...ans, season: "2027-Q1" }) === null && readProgress({ ...ans, open: 12 }) === null && readProgress({ ...ans, pct: 101 }) === null && readProgress({ ...ans, typed: total + 1 }) === null,
     "an answer about another book or season, or with a number out of its place, is not shown");
   chk(readProgress({ ...ans, open: null, typed: total, pct: 100, chapterPct: null }).open === null, "a finished book is an answer");
   chk(cardLine({ added: 1204, ch: 2, open: 2, pct: 41 }) === "Your run added 1,204 characters to the site’s book. It is 41% typed.", "the card says what the run added, and the book's percent");
-  chk(cardLine({ added: 1204, ch: 2, open: 2, pct: null }) === "Your run added 1,204 characters to the site’s book.", "and no percent under ten runs");
+  chk(cardLine({ added: 1204, ch: 2, open: 2, pct: null }) === "Your run added 1,204 characters to the site’s book.", "and no percent in a null answer");
   chk(cardLine({ added: 0, ch: 5, open: 2, pct: 41 }) === "Only chapter 3 counts toward the site’s book now.", "a run of another chapter is told which counts");
   chk(cardLine({ added: 0, ch: 11, open: null, pct: 100 }) === "The site has typed the whole of this season’s book.", "a run after the book is done is told so");
   chk(cardLine(null) === null && cardLine({ added: "5" }) === null && cardLine({ added: 0, ch: 2, open: 2 }) === null, "with no answer, or nothing to say, no line");
@@ -306,7 +315,7 @@ if (B) {
     {
       const { ctx, p } = await page({ ...ANSWER, open: 0, typed: null, pct: null, chapterPct: null });
       const b = await bookPage(p);
-      chk(b.line === "Too few runs yet to show the progress." && b.openPct === "" && b.states[0] === "Open", "under ten runs: no number, and the open chapter", JSON.stringify(b));
+      chk(b.line === "Too few runs yet to show the progress." && b.openPct === "" && b.states[0] === "Open", "a null answer from an older service: no number, and the open chapter", JSON.stringify(b));
       await ctx.close();
     }
     {

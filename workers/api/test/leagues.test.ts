@@ -85,14 +85,16 @@ describe("engine/leagues.js", () => {
     expect(buildBoards(sixty.slice(0, 45)).map((x: any) => x.ids.length)).toEqual([23, 22]);
   });
 
-  it("joins a board under 10 to the nearest in speed, and makes none from fewer than 10 in all (55.5 A)", () => {
+  it("joins a board under 10 to the nearest in speed, and puts fewer than 10 in all on one board (55.5 A)", () => {
     const silver = Array.from({ length: 20 }, (_, i) => ({ id: `s${i}`, level: 1, speed: 70 + i }));
     const gold = Array.from({ length: 3 }, (_, i) => ({ id: `g${i}`, level: 2, speed: 95 + i }));
     const b = buildBoards([...silver, ...gold]);
     expect(b).toHaveLength(1);
     expect(b[0]!.ids).toHaveLength(23);
-    expect(buildBoards(Array.from({ length: 9 }, (_, i) => ({ id: `x${i}`, level: 0, speed: 40 })))).toEqual([]);
-    /* Whatever the numbers, no board has fewer than 10. */
+    expect(buildBoards(Array.from({ length: 9 }, (_, i) => ({ id: `x${i}`, level: 0, speed: 40 }))).map((x: any) => x.ids.length)).toEqual([9]);
+    expect(buildBoards([{ id: "one", level: 3, speed: 80 }])).toEqual([{ level: 3, ids: ["one"] }]);
+    expect(buildBoards([{ id: "a", level: 0, speed: 30 }, { id: "b", level: 4, speed: 120 }]).map((x: any) => x.ids.length)).toEqual([2]);
+    /* From 10 in all, no board has fewer than 10. */
     for (let n = 10; n < 140; n += 7) {
       const people = Array.from({ length: n }, (_, i) => ({ id: `r${i}`, level: i % 5, speed: 20 + ((i * 37) % 120) }));
       const boards = buildBoards(people);
@@ -157,9 +159,15 @@ describe("the weekly placing", () => {
     expect(await view(idle.h)).toMatchObject({ on: true, board: null });
   });
 
-  it("makes no board from fewer than 10 (55.5 A)", async () => {
+  it("puts fewer than 10 on one board, however few (55.5 A, the owner's real counts)", async () => {
     await members(9);
-    expect(await placeLeagues(env, MONDAY())).toEqual({ moved: 0, placed: 0, boards: 0 });
+    expect(await placeLeagues(env, MONDAY())).toEqual({ moved: 0, placed: 9, boards: 1 });
+  });
+
+  it("places a lone member on a board of one", async () => {
+    const [only] = await members(1);
+    expect(await placeLeagues(env, MONDAY())).toEqual({ moved: 0, placed: 1, boards: 1 });
+    expect((await view(only!.h)).board.members).toBe(1);
   });
 
   it("lists only the members with a run this week, by their best, and nothing but place, handle, speed and move", async () => {

@@ -19,25 +19,24 @@ import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from 
                      A finished run of one of the site's own texts also
                      adds its speed band to that text's counts (release
                      51, text_speeds).
-   GET /totals       the public page's numbers, a figure from fewer than
-                     ten runs left out, cached for five minutes. With
+   GET /totals       the public page's numbers, each the true count
+                     however small, cached for five minutes. With
                      ?period= (day, week, month, year or all) or ?from=
                      and ?to=, every chart for that span of days (read,
                      below).
    GET /totals/text/:key
                      the typical typist of one site text (release 51):
                      { text, runs, wpm }, the middle speed of its runs,
-                     both null under ten runs. Cached for five minutes.
+                     both null with no run. Cached for five minutes.
    GET /totals/pb    the day's count of personal bests (release 52):
-                     { day, pb }, pb null under ten. Not cached, so the
+                     { day, pb }, the true count. Not cached, so the
                      run just sent is in it.
    GET /totals/words/:lang
                      words everyone misses (release 53): { lang, week,
                      words, hardest, when }, the 20 words of the site's
                      list missed most last week, and the hardest word of
-                     today or, until one has ten runs, of yesterday
-                     (when says which), each from ten runs or more, or
-                     null.
+                     today or, until a word is missed today, of
+                     yesterday (when says which), or null.
                      Cached for five minutes.
 
    POST /totals/event
@@ -49,12 +48,12 @@ import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from 
    GET /totals/ticker
                      the events 5 to 15 minutes old, newest first,
                      { events: [{ kind, book? }] }, no time and nothing
-                     else, and none on a day of fewer than ten finished
-                     runs. Cached for a minute.
+                     else, however few runs the day has had. Cached for
+                     a minute.
    GET /totals/book  the site's book (release 64): { season, slug, open,
                      typed, total, pct, chapterPct }, from the counts of
                      the season's book alone (engine/site-book.js,
-                     progressOf), the figures null under ten runs.
+                     progressOf), the figures true from the first run.
                      Cached for a minute.
 
    A run of the site's book may name its chapter (`b`); the service adds
@@ -230,20 +229,15 @@ export async function ticker(request: Request, env: Env): Promise<Response> {
   const now = minuteOf(Date.now());
   type Row = { m: number; kind: string; book: string };
   let rows: Row[] = [];
-  let runs = 0;
   try {
     const t = await env.DB.prepare(`SELECT m, kind, book FROM ticker WHERE m <= ? AND m >= ? ORDER BY m DESC LIMIT 20`).bind(now - LATE_MIN, now - SHOWN_MIN).all<Row>();
     rows = t.results || [];
-    if (rows.length) {
-      const d = await env.DB.prepare(`SELECT n FROM site_totals WHERE day = ? AND k = 'run:done'`).bind(utcDay(Date.now())).first<{ n: number }>();
-      runs = Number(d?.n) || 0;
-    }
   } catch (e) {
     /* No table yet: nothing to say. */
     if (!noTable(e)) throw e;
   }
-  const answer = tickerAnswer as unknown as (rows: Row[], nowMin: number, runsToday: number) => { events: Array<{ kind: string; book?: string }> };
-  return json(answer(rows, now, runs), request, env, { headers: { "Cache-Control": "public, max-age=60" } });
+  const answer = tickerAnswer as unknown as (rows: Row[], nowMin: number) => { events: Array<{ kind: string; book?: string }> };
+  return json(answer(rows, now), request, env, { headers: { "Cache-Control": "public, max-age=60" } });
 }
 
 /* The ticker's rows too old to show (sweep.ts). */
@@ -259,8 +253,8 @@ type Row = { day: string; k: string; n: number };
 /* GET /totals?period=day|week|month|year|all, or ?from=YYYY-MM-DD&to=
    YYYY-MM-DD (Site totals by period): every chart of the page for that
    span of UTC days, by engine/site-totals.js (summarizeSpan), with the
-   same rules as the rest: no figure from fewer than ten runs, the shares
-   a day behind. Reads only the span's rows. With no question at all,
+   same rules as the rest: every figure the true count, the shares a day
+   behind. Reads only the span's rows. With no question at all,
    the answer of before, for a page from before periods. */
 export async function read(request: Request, env: Env): Promise<Response> {
   const q = new URL(request.url).searchParams;
@@ -326,8 +320,8 @@ export async function pbToday(request: Request, env: Env): Promise<Response> {
 
 /* Words everyone misses (release 53), for one language: the 20 words of
    the site's list missed most last week (Monday to Sunday, UTC), and
-   the hardest word of today, or of yesterday until a word of today has
-   ten runs. Public and the same for everyone; nothing of the request is
+   the hardest word of today, or of yesterday until a word is missed
+   today. Public and the same for everyone; nothing of the request is
    kept. A language with no list of the site's is not one. */
 export async function everyone(request: Request, env: Env, lang: string): Promise<Response> {
   const lists = siteLists();
@@ -339,9 +333,9 @@ export async function everyone(request: Request, env: Env, lang: string): Promis
   let weekRows: Row[] = [], todayRows: Row[] = [], yesterdayRows: Row[] = [];
   try {
     const [w, t, y] = await env.DB.batch<Row>([
-      env.DB.prepare(`SELECT word, SUM(n) AS n FROM word_misses WHERE lang = ? AND day >= ? AND day <= ? GROUP BY word HAVING SUM(n) >= 10 ORDER BY SUM(n) DESC, word LIMIT 80`).bind(lang, from, to),
-      env.DB.prepare(`SELECT word, n FROM word_misses WHERE lang = ? AND day = ? AND n >= 10 ORDER BY n DESC, word LIMIT 20`).bind(lang, today),
-      env.DB.prepare(`SELECT word, n FROM word_misses WHERE lang = ? AND day = ? AND n >= 10 ORDER BY n DESC, word LIMIT 20`).bind(lang, yesterday),
+      env.DB.prepare(`SELECT word, SUM(n) AS n FROM word_misses WHERE lang = ? AND day >= ? AND day <= ? GROUP BY word HAVING SUM(n) >= 1 ORDER BY SUM(n) DESC, word LIMIT 80`).bind(lang, from, to),
+      env.DB.prepare(`SELECT word, n FROM word_misses WHERE lang = ? AND day = ? AND n >= 1 ORDER BY n DESC, word LIMIT 20`).bind(lang, today),
+      env.DB.prepare(`SELECT word, n FROM word_misses WHERE lang = ? AND day = ? AND n >= 1 ORDER BY n DESC, word LIMIT 20`).bind(lang, yesterday),
     ]);
     weekRows = w?.results || [];
     todayRows = t?.results || [];

@@ -74,21 +74,21 @@ describe("a quiet ticker", () => {
     expect(await rows()).toEqual([]);
   });
 
-  it("gives events five to fifteen minutes old, with no time, and none on a quiet day", async () => {
+  it("gives events five to fifteen minutes old, with no time, however quiet the day", async () => {
     const now = minute();
     const put = (m: number, kind: string, book = "") => env.DB.prepare("INSERT INTO ticker (m, kind, book) VALUES (?, ?, ?)").bind(m, kind, book).run();
     await put(now - 1, "pb");
     await put(now - 8, "book", "moby-dick");
     await put(now - 10, "stage");
     await put(now - 30, "pb");
-    /* Fewer than ten finished runs today: nothing. */
-    await setRuns(9);
+    /* No finished run counted today: the events still show (the owner,
+       22 November 2026, ended the floor of ten runs). */
     let res = await ticker();
-    expect(await res.json<any>()).toEqual({ events: [] });
-    await setRuns(10);
-    res = await ticker();
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=60");
-    const t = await res.json<any>();
+    let t = await res.json<any>();
+    expect(t).toEqual({ events: [{ kind: "book", book: "moby-dick" }, { kind: "stage" }] });
+    await setRuns(1);
+    t = await (await ticker()).json<any>();
     expect(t).toEqual({ events: [{ kind: "book", book: "moby-dick" }, { kind: "stage" }] });
     /* Nothing in the answer but the kind and a book's slug. */
     expect(JSON.stringify(t)).not.toMatch(/"m"|"at"|"time"|"day"/);

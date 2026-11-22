@@ -26,7 +26,7 @@ const el = (tag, cls, text) => {
 };
 
 /* One row, as the build draws it: the title, the labels (and the day a
-   Live post went live), the votes from 10, opening the post; a Live
+   Live post went live), the votes from 1, opening the post; a Live
    post's What's new entry under it. Everything a post holds is text. */
 function rowEl(p, names, entries) {
   const li = el("li", "roadmap-row");

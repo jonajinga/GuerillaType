@@ -1,7 +1,7 @@
 /* Votes, following and merging (release 48; plans/board.md, release 48,
    and plans/boards.md, "Release 48"). Each rule of src/board/votes.ts has
    a test here: one vote per account, from an account a day old, taken
-   back at will; votes and follows from 1 (release 92), asks from 10, and never a voter; a vote follows the
+   back at will; votes and follows from 1 (release 92), asks from 1 (the owner, 22 November 2026), and never a voter; a vote follows the
    post, and Follow turns that off; notices go only to followers whose
    switch is on, and always to the senders; asks are counted apart;
    votes close on Live and Not planned; a merge counts each account once
@@ -191,7 +191,7 @@ describe("following and notices", () => {
 });
 
 describe("asks through the contact form", () => {
-  it("counted apart from votes, from 10, and their senders hear", async () => {
+  it("counted apart from votes, from 1, and their senders hear", async () => {
     const n = await make();
     const senders = [];
     for (let i = 0; i < 10; i++) {
@@ -199,7 +199,7 @@ describe("asks through the contact form", () => {
       const sent = (await send("idea", IDEA, s.h)).body;
       expect((await call("POST", `/desk/board/${n}/asks`, { h, body: { ref: sent.ref } })).status).toBe(200);
       senders.push({ s, sent });
-      if (i === 8) expect((await call("GET", `/board/${n}`)).body.post.asks).toBe(null);
+      expect((await call("GET", `/board/${n}`)).body.post.asks).toBe(i + 1);
     }
     const pub = (await call("GET", `/board/${n}`)).body.post;
     expect(pub.asks).toBe(10);
@@ -214,7 +214,7 @@ describe("asks through the contact form", () => {
     expect((await call("POST", `/desk/board/${other}/asks`, { h, body: { ref: senders[0]!.sent.ref } })).body.error).toBe("already");
     expect((await call("POST", "/desk/board", { h, body: { ...POST, message: senders[0]!.sent.id } })).body.error).toBe("already");
     expect((await call("DELETE", `/desk/board/${n}/asks/${senders[0]!.sent.id}`, { h })).status).toBe(200);
-    expect((await call("GET", `/board/${n}`)).body.post.asks).toBe(null);
+    expect((await call("GET", `/board/${n}`)).body.post.asks).toBe(9);
   });
 });
 

@@ -52,8 +52,8 @@
         message opens on the right with the list still beside it, and
         reads as opened; Archive moves it from Open to Archived, and
         Unarchive puts it back.
-     P. A post's page: the sections in order; the four figures, with a
-        count under 10 as "under 10"; Save off and "Everything is
+     P. A post's page: the sections in order; the four figures, each the
+        true count (no "under 10" since 22 November 2026); Save off and "Everything is
         saved." until something changes, then "2 changes, not saved.";
         Not planned with no response turns the response's hint into the
         error in place (aria-invalid, and the error is what
@@ -64,7 +64,7 @@
         red; Take it down asks for the typed word delete, stays off for a
         near miss, and takes the post down once typed.
      S. The board: chips to sort; sorted by Votes each row leads with its
-        votes (under 10 as "under 10"), and a post past its estimate is
+        votes, 3 as 3, and a post past its estimate is
         marked Late; Archive on a post moves it to the Archived chip and
         nothing is sent to the public board.
      W. Write a post shows the board's card for it as it is typed.
@@ -557,7 +557,7 @@ try {
   await p.waitForFunction(() => document.querySelectorAll("#desk-board-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
   await p.click('#desk-board-sort [data-sort="votes"]');
   const rowsV = await p.$$eval("#desk-board-list a.desk-row", (as) => as.map((a) => ({ lead: a.querySelector(".desk-row__lead").firstChild.textContent, late: !!a.querySelector(".desk-pill--late"), t: a.querySelector(".desk-row__title").textContent })));
-  chk(rowsV.length === 2 && rowsV[0].lead === "21" && rowsV[1].lead === "under 10", "sorted by Votes, each row leads with its votes, under 10 as \"under 10\"", JSON.stringify(rowsV));
+  chk(rowsV.length === 2 && rowsV[0].lead === "21" && rowsV[1].lead === "3", "sorted by Votes, each row leads with its votes, 3 as 3", JSON.stringify(rowsV));
   chk(rowsV[0].late && !rowsV[1].late, "a post past its estimate is marked Late");
   chk((await p.getAttribute('#desk-board-sort [data-sort="votes"]', "aria-pressed")) === "true", "the chip pressed says which sort");
   await p.click('#desk-board-list a.desk-row[href="#post=16"]');

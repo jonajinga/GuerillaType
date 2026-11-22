@@ -68,10 +68,6 @@ const REPORT_REASONS = ["bot", "impossible", "other"];
 /* The first daily board. Nothing before it can exist. */
 const FIRST_DAY = "2026-01-01";
 
-/* Fewer entries than this on a board, and its spread is not given: a
-   handful of counts would come too close to saying who typed what. */
-const SPREAD_MIN = 10;
-
 export const proofPath = (board: string, period: string, handle: string, layout = "") =>
   `/lb/${encodeURIComponent(board)}/proof/${encodeURIComponent(handle)}?period=${encodeURIComponent(period)}${layout ? `&layout=${encodeURIComponent(layout)}` : ""}`;
 
@@ -499,8 +495,9 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
    wide (a band is its lower edge), and nothing else: no handle, no
    time, no account. The results card works out "faster than N%" from
    it in the browser, so the speed of the run never leaves the device
-   (plans/boards.md, L8 and L9). Under ten entries the bands are left
-   out. Public and the same for everyone: no session is read. */
+   (plans/boards.md, L8 and L9). The bands are given at any number of
+   entries (the owner, 22 November 2026, ended the floor of ten); a band
+   names nobody. Public and the same for everyone: no session is read. */
 export async function spread(request: Request, env: Env, boardId: string): Promise<Response> {
   if (!boardSpec(boardId) || isHourBoard(boardId)) throw new HttpError(404, "no_board", "No such board.");
   await limitClient(env, request);
@@ -515,7 +512,7 @@ export async function spread(request: Request, env: Env, boardId: string): Promi
   const total = rows.reduce((a, r) => a + r.n, 0);
   return json({
     board: boardId, period, layout: layout || null, total,
-    bands: total >= SPREAD_MIN ? rows.map((r) => [r.band, r.n]) : [],
+    bands: rows.map((r) => [r.band, r.n]),
   }, request, env, { headers: cacheHeaders(false) });
 }
 

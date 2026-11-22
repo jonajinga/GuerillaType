@@ -737,8 +737,8 @@ try {
   /* ---- P ---- */
   console.log("\n## P. Faster than N%, for any run with a ranked run's setup");
   {
-    /* The real service first: a board of fewer than ten entries gives
-       no bands, and the card says nothing. The request names the board
+    /* The real service first: an empty board gives no bands, and the
+       card says nothing. The request names the board
        and carries no cookie and no speed. */
     const spreadReqs = [];
     const onReq = (r) => { if (/\/lb\/[^/]+\/spread/.test(r.url())) spreadReqs.push({ url: r.url(), cookie: r.headers().cookie || "" }); };
@@ -755,7 +755,7 @@ try {
     };
     await typeTen();
     chk(spreadReqs.length === 1 && /\/lb\/words-10\/spread\?period=all$/.test(spreadReqs[0].url) && !spreadReqs[0].cookie, "a plain 10-word run asks for the 10-word board's spread, naming only the board, with no cookie", JSON.stringify(spreadReqs));
-    chk(await ap.evaluate(() => !document.getElementById("tt-percentile")), "a board under ten entries gives no line");
+    chk(await ap.evaluate(() => !document.getElementById("tt-percentile")), "an empty board gives no line");
     /* Then a board with a spread, answered here: the line is worked out
        in the browser, under the figures. */
     await ap.route(`${API}/lb/words-10/spread*`, (route) => route.fulfill({
@@ -767,6 +767,19 @@ try {
     const line = await ap.evaluate(() => { const p = document.getElementById("tt-percentile"); return p ? { text: p.textContent, inHead: !!p.closest(".results__head") } : null; });
     chk(line && line.text === "Faster than 50% of the people on the 10-word board." && line.inHead, "the card says it in one line under its figures", JSON.stringify(line));
     await ap.unroute(`${API}/lb/words-10/spread*`);
+    /* A board of one entry and of two (the owner, 22 November 2026: a
+       spread at any size). */
+    for (const [bands, want] of [[[[10, 1]], "Faster than everyone on the 10-word board."], [[[10, 1], [399, 1]], "Faster than 50% of the people on the 10-word board."]]) {
+      await ap.route(`${API}/lb/words-10/spread*`, (route) => route.fulfill({
+        status: 200, contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true" },
+        body: JSON.stringify({ board: "words-10", period: "all", layout: null, total: bands.length, bands }),
+      }));
+      await typeTen();
+      const small = await ap.evaluate(() => (document.getElementById("tt-percentile") || {}).textContent || null);
+      chk(small === want, `a board of ${bands.length === 1 ? "one entry" : "two entries"} gives its line`, small);
+      await ap.unroute(`${API}/lb/words-10/spread*`);
+    }
     ap.off("request", onReq);
   }
 
