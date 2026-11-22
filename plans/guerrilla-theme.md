@@ -8,7 +8,7 @@ The owner's decisions of 22 November 2026, after the list of ideas offered in th
 2. **Codenames.** "Rename handles to codenames": every visitor-facing "handle" becomes "codename" (addresses and internal names stay). A rank and codename read together, for example "Scout BrassKestrel482".
 3. **Missions.** Daily goals stay exactly as they are. Missions are added beside them: daily, weekly, monthly and annual, each a short set of tasks (for example "15 minutes, or three quotes at 95%"). A week of dailies completes a campaign.
 4. **The field report.** A weekly dispatch in the Field Post: what you typed, your best run, your rank's progress and one key to work on, written as a briefing.
-5. **GuerillaCoin and the shop.** Coins are earned by missions, campaigns and supply drops, never bought: the site takes no payments of any kind (CLAUDE.md), so no coin is ever sold for money, and nothing that changes how the site works is behind coins; only flair: accessories for your picture, backgrounds, cursors, bandanas, banners. The shop's name is to be chosen on the board (offered: the Quartermaster, the Supply Depot, the Armory).
+5. **GuerillaCoin and the shop.** Coins are earned by missions, campaigns and supply drops, never bought: the site takes no payments of any kind (CLAUDE.md), so no coin is ever sold for money, and nothing that changes how the site works is behind coins; only flair: accessories for your picture, backgrounds, cursors, bandanas, banners. The shop is the **Supply Depot** (the owner, 22 November 2026). Its first catalog is in "The Supply Depot's catalog" below.
 6. **Supply drops.** Now and then after a good run, a small crate in the results, opened with anime.js: coins, a background, a word effect to try, or an unseen quote. Never with reduced motion's animation; always free.
 7. **Camps.** Groups and teams become camps, each with a banner (the bandana in the camp's color) and quiet weekly camp totals.
 8. **The radio.** The background music player becomes the radio, with named stations and a dial.
@@ -34,3 +34,21 @@ The owner's decisions of 22 November 2026, after the list of ideas offered in th
 ## Order
 
 Boards first: (A) ranks and codenames; (B) missions, campaigns and the field report; (C) GuerillaCoin, the shop and supply drops; (D) camps; (E) the radio; (F) ciphers; (G) medals; (H) the Apple-way pages 12 to 18. Then the releases in that order, after the Apple phases in progress.
+
+## The Supply Depot's catalog (first draft, for the board)
+
+Everything is flair; nothing changes how the site works, and every item is earned with GuerillaCoin, never bought with money. Prices by rarity: common 50, uncommon 150, rare 400, legendary 1,000. Earning, roughly: a daily mission 10, a weekly 50, a monthly 200, an annual 1,000, a campaign 100, a supply drop 5 to 25. The owner's beret is never for sale.
+
+- **Picture frames** (a ring around your round picture): rope, bamboo, brass, woodland camouflage, a map's contour lines, typewriter ribbon, a laurel (rare), a signal flare's glow (legendary).
+- **Bandanas** (beyond the free colors): woodland, desert, tiger stripe, night, star field, checker, paisley, a camp's own pattern.
+- **Headgear** (over the bandana, never a beret): a boonie hat, a field cap, a helmet with leaves, headphones (the radio's), goggles pushed up.
+- **Accessories** (at the shoulder or neck, beside the rank patch): dog tags, a compass on a cord, a field radio on the back, binoculars, aviator glasses, a scarf.
+- **Backgrounds** (behind the typing test): jungle canopy, base camp at night, rain on leaves, a topographic map, an old typewriter desk, a mountain pass, the radio room, stacked supply crates.
+- **Cursors**: tracer, brass caret, ember, compass needle.
+- **Nameplates** (how your codename is set on boards and your profile): stencil, brass plate, field tape, typewriter.
+- **Personal best effects** (in place of, or beside, the fireworks): a signal flare, green smoke, a burst of brass shells (confetti), searchlights.
+- **Camp banners**: flags for a camp's page, in its color.
+
+## The radio, streamed
+
+A true live stream needs an audio server running all day, which the site does not have and which costs money to run. The plan instead: **stations that play in step for everyone**. Each station is a long schedule of free tracks (CC0 or public domain, credited on /license/), fixed in advance; the page works out from the clock which track is playing now and how far into it, so everyone tuned to a station hears the same moment, as with a broadcast, with no server streaming anything. The radio shows the station's name, the track now playing, what comes next, and (with accounts) how many are listening now, counted by the account service. Station breaks between tracks can carry short spoken idents, recorded by the owner or written as text and read by the browser's voice, off by default. Stations to start: Jungle (ambient), Rain, Old Records (public-domain recordings), Lo-fi Camp, Typewriter Room. A real live stream (the owner live on air during the weekly hour, for example) can come later through a streaming service, as its own decision.
