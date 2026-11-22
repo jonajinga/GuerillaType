@@ -1,6 +1,7 @@
 ---
+release: 137
 date: 2026-11-22
-order: 999
+order: 160
 title: "Three doors on the home page"
 labels: [typing-test, library, lessons]
 ---

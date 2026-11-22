@@ -1,6 +1,7 @@
 ---
+release: 136
 date: 2026-11-22
-order: 999
+order: 159
 title: "A book's page and an author's page, simpler"
 labels: [library]
 ---

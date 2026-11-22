@@ -35,6 +35,7 @@ These are the owner's standing decisions.
 - A sentence that a gate pins changes in the same commit as the gate.
 - Icons are Lucide only. No color emoji anywhere. A drawing that shows something, such as a stretch (release 40) or the mascot, is a picture, not an icon, and is allowed (owner, 14 November 2026).
 - Avatars and the mascot (release 38): ink and paper follow the viewer's theme; only the bandana keeps its color (owner, 14 November 2026, plans/boards.md).
+- The owner's own picture, the beret (release 135), keeps its red and gold too, and belongs to the owner's account alone: nobody else can choose it or send it (owner, 22 November 2026, plans/boards.md).
 - The repository is public. It names no other typing site, no person and no business, and does not talk about money; `npm run public-clean` checks every file and the built site against `scripts/lib/public-clean-terms.json`.
 - No email address on the site, ever, and nothing that invites people to email. The contact form is the only way to reach the owner.
 - The word filter (`src/assets/js/engine/wordfilter.js`) applies to word lists, lessons, drills and games. It never touches public-domain books, quotes, idioms, poems or parables, or a person's own texts.
