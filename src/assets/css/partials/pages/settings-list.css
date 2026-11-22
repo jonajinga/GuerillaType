@@ -111,12 +111,12 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 
 /* /settings/: the title, Find a setting, and the groups (release 128).
    It is a menu page, and fits one phone screen, 390 by 844, in both
-   builds (plans/quiet.md, standard 11): a row is 44 px, its name and
-   its line, and the room under the list is the list's own. */
+   builds (plans/quiet.md, standard 11): a row is 44 px, Show only
+   changed sits beside the title, and the room under the list is small. */
 .settings-hub{max-width:42rem;margin-inline:auto}
 html[data-settings-forward] .settings-hub{visibility:hidden}
-.site-main:has(> .settings-hub){min-height:0;padding-bottom:var(--space-5)}
-.site-main:has(> .settings-hub) + .site-footer{margin-top:var(--space-5)}
+.site-main:has(> .settings-hub){min-height:0;padding-bottom:var(--space-2)}
+.site-main:has(> .settings-hub) + .site-footer{margin-top:var(--space-3)}
 .settings-hub__head{margin-bottom:var(--space-2)}
 .settings-hub .settings-search{margin-bottom:var(--space-3)}
 .settings-search__box{position:relative}
@@ -124,14 +124,45 @@ html[data-settings-forward] .settings-hub{visibility:hidden}
 .settings-hub .settings-status:empty{display:none}
 .settings-hub .settings-status{margin:0 0 var(--space-3);padding:0 var(--space-4);color:var(--fg-2);font-size:var(--fs-200)}
 .settings-groups .glist,.settings-results.glist{gap:var(--space-2)}
+.settings-groups .glist{gap:var(--space-4)}
 .settings-groups .glist__row,.settings-results .glist__row{min-height:44px;padding-block:3px}
-.settings-groups .glist__sub,.settings-results .glist__sub{margin-top:0;line-height:1.3}
+.settings-results .glist__sub{margin-top:0;line-height:1.3}
 .settings-groups[hidden],.settings-results[hidden]{display:none}
 .settings-results .glist__label{min-width:0}
+/* The groups are one list, with the same line between every two rows
+   (the owner, November 22, 2026). A group's value sits at the right,
+   before the chevron, on one line: where it does not fit beside the
+   name, pages/settings-changed.js leaves it out rather than cut it. */
+.settings-groups .glist__label{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
+.settings-groups .glist__value{flex:0 1 auto;max-width:none;min-width:0;text-overflow:clip}
+/* With Show only changed on, the line is between the rows that show:
+   none above the first of them. */
+.settings-groups .glist__rows > li > .glist__row::before{display:none}
+.settings-groups .glist__rows > li:not([hidden]) ~ li > .glist__row::before{display:block}
+.settings-groups .glist__value[hidden],.settings-groups .glist__rows > li[hidden],.settings-groups .glist__group[hidden]{display:none}
+/* Show only changed, remembered on: the groups wait until it is known
+   which have a change, so none shows and then goes. */
+html[data-settings-changed-wait] .settings-groups .glist__group:first-child{visibility:hidden}
+.settings-changed-none[hidden]{display:none}
+.settings-changed-none{margin:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4}
+/* Show only changed, at the right of the title: its name, then the switch,
+   one 44 px target. Under 360 px it takes a line of its own. */
+.settings-hub__head{align-items:center}
+.settings-changed{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);margin:0;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.settings-changed .switch{min-height:0}
+@media (max-width:359.98px){
+  .settings-hub__head > .page-title__heading,.settings-hub__head > .page-title__actions{grid-column:1 / -1}
+  .settings-hub__head > .page-title__actions{justify-self:end}
+}
 
 /* A group's page: the way back, then its categories. */
 .settings-shell{display:block;min-width:0}
 .settings{max-width:42rem;margin-inline:auto}
+/* Show only changed, on: its row at the top, and every sub-page that
+   holds a changed setting in its category's place. */
+.settings-changed-bar{margin-bottom:var(--space-5)}
+.settings-changed-bar[hidden]{display:none}
+.settings-shell[data-ready][data-changed-only] [data-settings-sub]:not([data-settings-hidden]){display:block}
 
 /* A category: its heading is the group's title, or a second one under it. */
 .settings-section{margin-bottom:var(--space-6)}
@@ -159,8 +190,10 @@ a.settings-back:visited{color:var(--fg-1)}
 .settings-shell[data-ready] .settings-section[data-sub-holder] > :not([data-settings-sub]){display:none}
 .settings-shell[data-ready] [data-settings-sub][data-current] > .settings-sub__title{margin-top:0;font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-semibold);line-height:1.15;letter-spacing:-.015em}
 
-/* In the dialog its own bar says Settings. */
-.gt-panel .settings-hub__head{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* In the dialog its own bar says Settings: the title is for a screen
+   reader, and Show only changed keeps its place at the right. */
+.gt-panel .settings-hub__head > .page-title__heading{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.gt-panel .settings-hub__head > .page-title__actions{grid-column:1 / -1;justify-self:end}
 
 /* ════════ The pickers and editors one level down ════════ */
 

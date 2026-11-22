@@ -184,6 +184,15 @@ const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSat
   "readerSize",
   /* The paragraph indent in em (look.js applyTextLayout). */
   "textIndent"]);
+/* A setting's value now, read as the command line reads it, without the
+   Settings page open: for Show only changed on the list of Settings'
+   groups (pages/settings-changed.js). undefined for a setting read only
+   on its page. */
+export function readSetting(row) {
+  const w = writerFor(row);
+  return w ? w.get() : undefined;
+}
+
 /* How each kind of setting is read and saved, by its id, as
    settings-boot.js saves it. A setting not described here is opened in
    Settings instead. */

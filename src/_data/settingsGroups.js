@@ -3,48 +3,43 @@
    Each group opens its own page. Search at the top finds any setting
    and opens its page at it.").
 
-   /settings/ lists them, a row each with the group's name and its
-   `line`, what it holds (plain words, no count, no stop at the end, true
-   in the build it is in, short enough for one line on a phone, so the
-   list fits one phone screen, plans/quiet.md, standard 11).
-   /settings/<id>/ is the group's page, made of
-   its `parts`: the files of src/_includes/partials/settings/, in order,
-   each a category of the page as it was (src/settings.njk includes
-   them).
+   /settings/ lists them, one row each, in one list with a line between
+   every two rows: the group's icon, its name and, where the group has
+   one, its current value at the right (`value`: the control it shows,
+   or "theme", "profile" or "account"; pages/settings-changed.js fills
+   it in). Nothing is written under a group's name (the owner, November
+   22, 2026). `description` is the group's page's description for
+   search results and link previews only: plain words, true in the
+   build it is in, ending with a stop; the list never shows it.
+   /settings/<id>/ is the group's page, made of its `parts`: the files
+   of src/_includes/partials/settings/, in order, each a category of the
+   page as it was (src/settings.njk includes them).
 
-   `blocks` keeps the three blocks the list is drawn in. `pages` is what
-   src/settings.njk paginates over: the list first, then each group of
-   this build. Account is only in a build with accounts. */
+   `pages` is what src/settings.njk paginates over: the list first,
+   then each group of this build. Account is only in a build with
+   accounts. */
 import site from "./site.js";
 
 const ACCOUNTS = site.accounts.enabled;
 
-const BLOCKS = [
-  [
-    { id: "account", icon: "circle-user", accountsOnly: true, parts: ["account"], line: "Sign in, friends and your public page" },
-    { id: "profile-and-data", icon: "user-check", parts: ["profile-and-data", "privacy"], line: "Profiles, backups and privacy" },
-  ],
-  [
-    { id: "typing-test", icon: "timer", parts: ["typing-test", "modifiers"], line: "Rules, mistakes and modifiers" },
-    { id: "while-you-type", icon: "gauge", parts: ["while-you-type", "text-and-cursor"], line: "Live numbers, text and cursor" },
-    { id: "after-a-run", icon: "flag", parts: ["after-a-run"], line: "Results card and daily goal" },
-  ],
-  [
-    { id: "look", icon: "palette", parts: ["look"], line: "Theme and background picture" },
-    { id: "reading", icon: "book-open", parts: ["reading"], line: "The reader, highlights and notes" },
-    { id: "sound", icon: "volume-2", parts: ["sound"], line: "Key sounds and background sound" },
-    { id: "keyboard", icon: "keyboard", parts: ["keyboard"], line: "Layout and on-screen keyboard" },
-    { id: "accessibility", icon: "a-large-small", parts: ["accessibility"], line: "Screen readers and shortcuts" },
-  ],
+const ALL = [
+  { id: "account", icon: "circle-user", value: "account", accountsOnly: true, parts: ["account"], description: "Sign in, friends and your public page." },
+  { id: "profile-and-data", icon: "user-check", value: "profile", parts: ["profile-and-data", "privacy"], description: "Profiles, backups and privacy." },
+  { id: "typing-test", icon: "timer", value: "set-language", parts: ["typing-test", "modifiers"], description: "Rules, mistakes and modifiers." },
+  { id: "while-you-type", icon: "gauge", value: "pref-typingFont", parts: ["while-you-type", "text-and-cursor"], description: "Live numbers, text and cursor." },
+  { id: "after-a-run", icon: "flag", parts: ["after-a-run"], description: "Results card and daily goal." },
+  { id: "look", icon: "palette", value: "theme", parts: ["look"], description: "Theme and background picture." },
+  { id: "reading", icon: "book-open", parts: ["reading"], description: "The reader, highlights and notes." },
+  { id: "sound", icon: "volume-2", value: "pref-soundTheme", parts: ["sound"], description: "Key sounds and background sound." },
+  { id: "keyboard", icon: "keyboard", value: "set-layout", parts: ["keyboard"], description: "Layout and on-screen keyboard." },
+  { id: "accessibility", icon: "a-large-small", parts: ["accessibility"], description: "Screen readers and shortcuts." },
 ];
 
-const blocks = BLOCKS.map((b) => b.filter((g) => ACCOUNTS || !g.accountsOnly)).filter((b) => b.length);
-const groups = blocks.flat().map((g) => ({ ...g, href: `/settings/${g.id}/` }));
+const groups = ALL.filter((g) => ACCOUNTS || !g.accountsOnly).map((g) => ({ ...g, href: `/settings/${g.id}/` }));
 
 export default {
-  blocks: blocks.map((b) => b.map((g) => groups.find((x) => x.id === g.id))),
   groups,
   /* Every group of either build, for the gates and the old addresses. */
-  all: BLOCKS.flat().map((g) => g.id),
+  all: ALL.map((g) => g.id),
   pages: [{ id: "", hub: true, href: "/settings/" }, ...groups],
 };
