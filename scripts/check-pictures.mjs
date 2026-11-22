@@ -17,6 +17,11 @@
           on the shape of an id.
         - A shared run's link keeps a picture only beside a handle, and
           its card draws the mark's picture beside the handle.
+     O. Node only. The owner's picture, the beret (22 November 2026):
+        an id no list, link, summary or PUT /me/picture can carry; drawn
+        in ink, paper, red and gold; sent by the Worker for the account
+        in OWNER_ACCOUNT wherever it sends a picture; the picture page's
+        line for the owner.
      B. In a browser, with BASE_URL:
         - /you/picture/: no picture at first, the letter disc; a face
           saves a picture at once, in the profile; the bandana and the cut
@@ -119,6 +124,33 @@ console.log("\nN. The drawing, the choices and the ids");
   const card = (q) => JSON.stringify(C.buildCard(V.validate(new URLSearchParams(q))));
   chk(card("v=1&wpm=80&acc=97&by=SteadyHeron208&pic=m:head:grin:teal").includes("data:image/svg+xml;base64,"), "the card draws the sharer's picture beside the handle");
   chk(!card("v=1&wpm=80&acc=97&by=SteadyHeron208").includes("data:image/svg+xml;base64,"), "and none without one");
+}
+
+console.log("\nO. The owner's picture, the beret (22 November 2026)");
+{
+  /* Only the account service names it, for the account in OWNER_ACCOUNT
+     (workers/api/src/social/owner-picture.ts); nobody chooses or sends
+     it. */
+  chk(P.OWNER_PICTURE === "owner" && P.parsePicture("owner") === null && JSON.stringify(P.parseServedPicture("owner")) === '{"kind":"owner"}',
+    "its id is one only the account service hands out: parsePicture refuses it, parseServedPicture reads it");
+  const inLists = [...P.CUTS, ...P.FACES, ...P.BANDANAS].some((x) => /owner|beret/i.test(x.id + " " + x.name));
+  const choices = read("src/_data/pictureChoices.js");
+  chk(!inLists && !/owner|beret/i.test(choices), "it is in no list a person chooses from (the cuts, faces, bandanas and the picker's data)");
+  const S = await mod("src/assets/js/engine/public-summary.js");
+  chk(!S.PICTURE_RE.test("owner") && !("pic" in S.buildSummary({ preferences: { picture: "owner" } })), "the Worker's shape refuses it, so PUT /me/picture and a public summary cannot carry it");
+  const R = await mod("lib/og/r-meta.js");
+  chk(R.canonicalQuery("v=1&wpm=80&acc=97&by=SteadyHeron208&pic=owner") === "v=1&wpm=80&acc=97&by=SteadyHeron208", "a run's link cannot carry it");
+  const svg = P.ownerSvg({ size: 32 });
+  const fills = [...new Set([...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1]))].sort();
+  chk(JSON.stringify(fills) === JSON.stringify(["#B8282E", "#E2B227", "var(--pic-ink, #111)", "var(--pic-paper, #fff)"].sort()),
+    "it is drawn in the theme's ink and paper, and its own red and gold", fills.join(" "));
+  chk(P.OWNER_BERET.length === 3 && svg.includes('width="32" height="32"') && /viewBox="236 46 200 200"/.test(svg), "the mark's head with a beret, in its own frame, at any size");
+  const worker = (f) => read("workers/api/src/" + f);
+  const uses = ["social/pictures.ts", "social/feed.ts", "social/partners.ts", "social/together.ts", "lb/routes.ts", "lb/time-skill.ts", "profile/routes.ts"].filter((f) => !/pictureOf\(env, /.test(worker(f)));
+  chk(!uses.length, "the Worker sends it for the owner wherever it sends a picture", uses.join(" "));
+  const page = read("src/you-picture.njk");
+  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>This picture is yours alone\.<\/p>[\s\S]*?\{%- endif %\}/.test(page) && (page.match(/data-picture-choices/g) || []).length === 4,
+    "the picture page has a line for the owner, in the build with accounts, and can hide its four choices");
 }
 
 if (BASE) {

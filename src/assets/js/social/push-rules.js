@@ -74,6 +74,10 @@ export const KIND_GROUP = Object.freeze({
      It is made with the account, before any device can turn
      notifications on, so it is in a group for completeness only. */
   welcome: "replies",
+  /* An older account is now the owner's friend (22 November 2026). It
+     is written straight to the Field Post, never through putNotice, so
+     no device is sent it; it is in a group for completeness only. */
+  owner_friend: "replies",
 });
 
 export const groupOf = (kind) => (Object.prototype.hasOwnProperty.call(KIND_GROUP, kind) ? KIND_GROUP[kind] : null);
@@ -227,6 +231,7 @@ export function lineFor(n, who) {
     case "bracket": return n.turn ? `A duel of yours is open in the bracket${inGroup}.` : `${by} started a bracket${inGroup}.`;
     case "relay": return n.turn ? `Your part of the relay${inGroup} is open.` : `${by} started a relay${inGroup}.`;
     case "welcome": return "Welcome to the Revolution, Comrade.";
+    case "owner_friend": return `You are now friends with ${by === "Someone" ? "the site's owner" : by}.`;
     case "message": return typeof d.ref === "string" && REF.test(d.ref) ? `I replied to your message ${d.ref}.` : "I replied to your message.";
     case "board": return d.status && Object.prototype.hasOwnProperty.call(STATUSES, d.status) ? `A post you follow is now ${STATUSES[d.status]}.` : "A post you follow has an update.";
     case "suggest": return `${by} suggests something for you to type.`;

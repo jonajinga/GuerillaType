@@ -7,6 +7,7 @@ import {
   OVERLAP_SLACK_MS, SKILL_KEEP_RUNS, TIME_BOARD, TIME_OPENS_ON, TIME_WINDOWS,
   countedMs, effectiveWpm, isSkillLang, isSkillRun, skillBoardFor, skillOf,
 } from "../../../../src/assets/js/engine/time-skill.js";
+import { pictureOf } from "../social/owner-picture.js";
 import type { Env } from "../env.js";
 
 /* Time typed and Skill (release 88; plans/boards.md, "Release 88, Time
@@ -199,7 +200,7 @@ async function blockedBy(env: Env, me: string | undefined): Promise<Set<string>>
   return new Set((results ?? []).map((b) => b.blocked_id));
 }
 
-const who = (r: Placed) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? cleanPicture(r.pic) : null });
+const who = (env: Env, r: Placed) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: pictureOf(env, r.user_id, r.pub ? cleanPicture(r.pic) : null) });
 
 /* The period a request names: the one running now in its window. Past
    windows are not kept (the sweep deletes them), as Most improved shows
@@ -247,7 +248,7 @@ export async function timeBoard(request: Request, env: Env, ctx: ExecutionContex
   const mine = own?.results?.[0] ?? null;
   const out: Record<string, unknown> = {
     board: TIME_BOARD, period, window: windowOf(period),
-    entries: rows.map((r) => ({ ...who(r), ms: r.ms, runs: r.runs })),
+    entries: rows.map((r) => ({ ...who(env, r), ms: r.ms, runs: r.runs })),
     total: top?.results?.[0]?.n ?? mine?.n ?? 0,
     now: iso(nowMs), resetsAt: iso(periodEnd(period)!), version: 1,
   };
@@ -287,7 +288,7 @@ export async function skillBoard(request: Request, env: Env, ctx: ExecutionConte
   const level = (wpm: number) => 1 + Math.floor(Math.max(0, wpm) / 5);
   const out: Record<string, unknown> = {
     board: skillBoardFor(lang), lang, layout: layout || null,
-    entries: rows.map((r) => ({ ...who(r), xp: r.xp, wpm: r.wpm, level: level(r.wpm), layout: r.layout })),
+    entries: rows.map((r) => ({ ...who(env, r), xp: r.xp, wpm: r.wpm, level: level(r.wpm), layout: r.layout })),
     total: top?.results?.[0]?.n ?? mine?.n ?? 0, now: iso(Date.now()), version: 1,
   };
   if (session) {

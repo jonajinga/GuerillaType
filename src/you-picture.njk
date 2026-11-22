@@ -32,8 +32,14 @@
     <span class="disc picture-page__big" data-picture-preview aria-hidden="true"></span>
     <figcaption class="picture-page__name" id="picture-name" aria-live="polite">None</figcaption>
   </figure>
+  {%- if site.accounts.enabled %}
+  {#- The owner's account (22 November 2026): its picture is the beret,
+      which nobody else can have, so pages/picture-boot.js shows this line
+      and hides the choices. -#}
+  <p class="picture-page__alone" id="picture-alone" hidden>This picture is yours alone.</p>
+  {%- endif %}
 
-  <fieldset class="picture-page__set">
+  <fieldset class="picture-page__set" data-picture-choices>
     <legend class="glist__title">Cut</legend>
     <div class="seg seg--full picture-page__cuts">
       {%- for c in pictureChoices.cuts %}
@@ -42,7 +48,7 @@
     </div>
   </fieldset>
 
-  <fieldset class="picture-page__set">
+  <fieldset class="picture-page__set" data-picture-choices>
     <legend class="glist__title">Face</legend>
     <div class="picture-page__tiles">
       {%- for f in pictureChoices.faces %}
@@ -54,7 +60,7 @@
     </div>
   </fieldset>
 
-  <fieldset class="picture-page__set">
+  <fieldset class="picture-page__set" data-picture-choices>
     <legend class="glist__title">Bandana</legend>
     <div class="picture-page__tiles picture-page__tiles--bands">
       {%- for b in pictureChoices.bandanas %}
@@ -66,7 +72,7 @@
     </div>
   </fieldset>
 
-  <div class="glist">
+  <div class="glist" data-picture-choices>
     <div class="glist__rows">
       <button type="button" class="glist__row" id="picture-other" data-opens="picture-sheet" aria-haspopup="dialog">
         <span class="glist__label">A picture or a book cover</span>

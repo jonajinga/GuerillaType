@@ -34,6 +34,7 @@ useRankedQuotes(RANKED_QUOTES);
 useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
+import { pictureOf } from "../social/owner-picture.js";
 import type { Env } from "../env.js";
 
 /* Leaderboards (M5).
@@ -389,11 +390,12 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consiste
 
 /* `view` is the layout the board is read for ("" for every layout): the
    proof link names it, so Watch plays the run that row shows. */
-const entryOf = (r: Row, rank: number, board: string, period: string, view: string) => ({
+const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, view: string) => ({
   rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
   layout: r.layout || null, public: !!r.pub,
-  /* Release 38: the picture, only while the profile is public (A10). */
-  pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
+  /* Release 38: the picture, only while the profile is public (A10);
+     the owner's, the beret, always (social/owner-picture.ts). */
+  pic: pictureOf(env, r.user_id, r.pub ? cleanPicture(r.pic) : null), proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
 });
 
 /* The GLOB that matches every period of one window, for "first". */
@@ -431,7 +433,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
   const friends = url.searchParams.get("friends") === "1";
   if (friends && !session) throw new HttpError(401, "unauthenticated", "Sign in to see your friends' board.");
   const me = session?.user.id;
-  const entry = (r: Row, rank: number) => entryOf(r, rank, boardId, period, layout);
+  const entry = (r: Row, rank: number) => entryOf(env, r, rank, boardId, period, layout);
 
   let entries: ReturnType<typeof entryOf>[];
   let mine: ReturnType<typeof entryOf> | null = null;

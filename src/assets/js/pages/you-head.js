@@ -18,7 +18,7 @@ import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { fillDisc } from "../social/person.js";
-import { myPicture, PICTURE_EVENT } from "../social/my-picture.js";
+import { shownPicture, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
 
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
@@ -31,7 +31,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   const paint = () => {
     const s = ACCOUNTS ? readSessionCache() : null;
     const handle = (s && s.user && s.user.handle) || "";
-    const pic = myPicture();
+    const pic = shownPicture();
     /* The level of the track used most lately and the streak as of
        today, as the Stats row's line counts them (nav.js). */
     const p = getActive();

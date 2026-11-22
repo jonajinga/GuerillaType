@@ -58,7 +58,7 @@ import { $ } from "../util/dom.js";
 import { STATUSES } from "../board/fields.js";
 import { placeText, untilText } from "../social/group-race.js";
 import { timeText as relayTime } from "../social/relay.js";
-import { welcomeDispatch } from "../social/welcome.js";
+import { ownerFriendDispatch, welcomeDispatch } from "../social/welcome.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/inbox-api.js"));
@@ -260,6 +260,10 @@ export function noticeText(n, titles, names) {
       /* The welcome dispatch (22 November 2026, social/welcome.js): its
          title here, its words below it (welcomeBody). */
       return [(n.welcome && n.welcome.title) || welcomeDispatch("").title, day];
+    case "owner_friend":
+      /* Friends with the owner (22 November 2026): drawn as the welcome
+         is, its title here and its words below it. */
+      return [(n.ownerFriend && n.ownerFriend.title) || ownerFriendDispatch(n.from || "").title, day];
     case "shared":
       /* A shared achievement (release 62): earned with this friend, from
          a duel they finished while you were away, or a book together. */
@@ -343,7 +347,8 @@ export function mountInbox() {
       sub.textContent = subText;
       what.append(sub);
     }
-    if (n.kind === "welcome") what.append(welcomeBody(n));
+    if (n.kind === "welcome") what.append(welcomeBody(n.welcome || welcomeDispatch("")));
+    if (n.kind === "owner_friend") what.append(welcomeBody(n.ownerFriend || ownerFriendDispatch(n.from || "")));
     /* Who sent it: a friend's picture or letter, always (release 41b);
        Someone, an empty disc. */
     li.append(discNode(n.from || "", "", n.from ? n.pic : ""), what);
@@ -494,17 +499,19 @@ export function mountInbox() {
     return li;
   }
 
-  /* The welcome dispatch's words (22 November 2026): its paragraphs,
-     the list, the close and the name, and, when the account service
-     named the owner, the P.S. with its two ways on: Add friend, which
-     sends the owner a friend request as Add friend does everywhere
-     (social/add-friend.js), and Send a duel, which asks the account
-     service for a duel with the owner and opens it, as Duel on Friends
-     does. A duel needs the two to be friends, and the service says so
-     when they are not yet; a request to the owner is accepted at once
-     (the owner, 22 November 2026), so a duel can follow straight away. Every word is text, never markup. */
-  function welcomeBody(n) {
-    const w = n.welcome || welcomeDispatch("");
+  /* The welcome dispatch's words (22 November 2026), and those of the
+     dispatch that says an older account is now the owner's friend: the
+     paragraphs, the list, the close and the name, and, when the account
+     service named the owner, the P.S. with its way on, Send a duel,
+     which asks the account service for a duel with the owner and opens
+     it, as Duel on Friends does. A new account is the owner's friend
+     from the start (the owner, 22 November 2026), so a duel can follow
+     straight away; a duel needs the two to be friends, and once someone
+     has removed the owner the button says so. A link with the action
+     "friend" (none is sent since then) still draws Add friend, as
+     social/add-friend.js does everywhere. Every word is text, never
+     markup. */
+  function welcomeBody(w) {
     const box = document.createElement("div");
     box.className = "inbox__welcome";
     const para = (text, cls) => {
@@ -527,7 +534,18 @@ export function mountInbox() {
     }
     if (w.close) para(w.close);
     if (w.sign) para(w.sign, "inbox__welcome-sign");
-    if (w.ps) para(w.ps, "inbox__welcome-ps");
+    if (w.ps) {
+      const ps = para(w.ps, "inbox__welcome-ps");
+      /* The owner's picture beside the P.S. (22 November 2026): the
+         beret, which only the account service names. */
+      const boss = (Array.isArray(w.links) && w.links[0] && w.links[0].handle) || "";
+      if (w.psPic) {
+        ps.textContent = "";
+        const words = document.createElement("span");
+        words.textContent = w.ps;
+        ps.append(discNode(boss, "inbox__welcome-pic", w.psPic), words);
+      }
+    }
     const links = Array.isArray(w.links) ? w.links : [];
     if (links.length) {
       const acts = document.createElement("div");
@@ -557,7 +575,7 @@ export function mountInbox() {
               location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
             } catch (e) {
               b.disabled = false;
-              say(e && e.code === "not_friend" ? `Add ${l.handle} as a friend first, then send a duel.`
+              say(e && e.code === "not_friend" ? `A duel is only between friends. Add ${l.handle} as a friend under You → Friends → People, then send a duel.`
                 : e && e.code === "open" ? `You already have a duel open with ${l.handle}.`
                 : e && e.code === "off" ? `${l.handle} has duels turned off.`
                 : m.inboxErrorText(e));

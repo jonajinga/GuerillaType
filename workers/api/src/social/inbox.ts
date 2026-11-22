@@ -15,6 +15,7 @@ import { relayNotice } from "./relay.js";
 import { isOwner, unreadCount } from "../messages/routes.js";
 import { clearHeld, pushNotice } from "../push/send.js";
 import { welcomeFor } from "./welcome.js";
+import { ownerFriendDispatch } from "../../../../src/assets/js/social/welcome.js";
 import type { Env } from "../env.js";
 
 /* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -73,6 +74,12 @@ import type { Env } from "../env.js";
      once, when the account is made, from the account itself, in the
      site's own words, with the owner's handle in its P.S.
 
+   - friends with the owner (22 November 2026, social/owner-friend.ts):
+     one dispatch, once, to each account made before that day, from the
+     owner, saying the two are now friends, in the owner's words
+     (social/welcome.js). It shows only while the two are friends, and
+     no notification is sent for it.
+
    - a friend request (release 83, social/friend-asks.ts): someone
      pressed Add friend on your handle. It names them, since asking is
      their own choice to be known to you, with their picture by the rule
@@ -100,7 +107,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome", "owner_friend"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -122,7 +129,7 @@ export type Kind = typeof KINDS[number];
    you are in its group. Each is one notice, which comes back unread when
    a duel of the bracket, or a part of the relay, is yours to type. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask', 'owner_friend')
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
   OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
@@ -139,6 +146,8 @@ const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'gr
   OR (n.kind = 'desk' AND EXISTS (SELECT 1 FROM messages m WHERE m.id = n.ref))
   OR (n.kind = 'friend_ask' AND EXISTS (SELECT 1 FROM follows fa WHERE fa.user_id = n.from_id AND fa.follows_id = n.user_id)
         AND NOT EXISTS (SELECT 1 FROM follows fb WHERE fb.user_id = n.user_id AND fb.follows_id = n.from_id))
+  OR (n.kind = 'owner_friend' AND EXISTS (SELECT 1 FROM follows oa WHERE oa.user_id = n.from_id AND oa.follows_id = n.user_id)
+        AND EXISTS (SELECT 1 FROM follows ob WHERE ob.user_id = n.user_id AND ob.follows_id = n.from_id))
   OR (n.kind = 'board' AND EXISTS (SELECT 1 FROM board_posts bp WHERE bp.id = CAST(n.ref AS INTEGER))))`;
 
 /* Tell `to` of an ask from `from`. An earlier notice of the same ask goes
@@ -256,7 +265,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined" || r.kind === "shared"
+    if (!friend && (r.kind === "reaction" || r.kind === "owner_friend" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined" || r.kind === "shared"
       || (ASK_KINDS as readonly string[]).includes(r.kind))) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
@@ -275,6 +284,9 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* The welcome dispatch (22 November 2026, social/welcome.ts): its
        words, with the handle as it is now and the owner's for the P.S. */
     if (r.kind === "welcome") out.welcome = await welcomeFor(env, user.id, user.handle);
+    /* Friends with the owner (22 November 2026, social/owner-friend.ts):
+       its words, with the owner's handle as it is now. */
+    if (r.kind === "owner_friend") out.ownerFriend = ownerFriendDispatch(r.handle);
     /* An open duel that closed (release 97): which one. */
     if (r.kind === "open_duel") out.openDuel = r.ref;
     if (r.kind === "duel") {

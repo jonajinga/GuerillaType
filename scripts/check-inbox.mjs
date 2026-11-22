@@ -286,6 +286,7 @@ try {
       paras: [...li.querySelectorAll(".inbox__welcome p")].map((x) => x.textContent),
       items: [...li.querySelectorAll(".inbox__welcome li")].map((x) => x.textContent),
       ps: (li.querySelector(".inbox__welcome-ps") || {}).textContent || "",
+      psPic: !!li.querySelector(".inbox__welcome-ps .inbox__welcome-pic svg[data-owner]"),
       buttons: [...li.querySelectorAll(".inbox__welcome-acts button")].map((x) => [x.dataset.action, x.textContent, x.getBoundingClientRect().height]),
     }));
     await shot(pA, "0-welcome");
@@ -294,30 +295,39 @@ try {
       && w.paras.includes("GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels and boards.")
       && w.paras.includes("Type well, Comrade. The keyboard is the people's instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
     chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
-    chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. Add me as a friend, then send me a duel. I will answer it.`, "the P.S. names the owner by handle", w.ps);
-    chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-friend", `Add ${OWNER_HANDLE} as a friend`], ["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
-      "and its two buttons, Add the owner as a friend and Send a duel, 44 px tall", JSON.stringify(w.buttons));
+    chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`, "the P.S. names the owner by handle and says the two start out as friends", w.ps);
+    chk(w.psPic, "and the owner's picture, the beret, sits beside it");
+    chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
+      "and its one button, Send a duel, 44 px tall (no Add friend: they are friends already)", JSON.stringify(w.buttons));
+    /* A new account is the owner's friend as it is made (the owner, 22
+       November 2026; workers/api/src/social/owner-friend.ts). */
+    const start = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
+    const mine = await apiCall(pA, "GET", "/friends");
+    chk(start.body.states[OWNER_HANDLE] === "friends" && mine.body.following.some((f) => f.handle === OWNER_HANDLE && f.mutual),
+      "a new account starts as the owner's friend, an ordinary one on People", JSON.stringify([start.body, mine.body.following]));
+    /* Removed, the owner is not a friend, and Send a duel says what a
+       duel needs. */
+    const rm = await apiCall(pA, "DELETE", `/friends/${OWNER_HANDLE}`);
+    const gone = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
+    chk(rm.status === 200 && gone.body.states[OWNER_HANDLE] !== "friends", "the owner can be removed like any friend", JSON.stringify([rm.status, gone.body]));
     await pA.click('#inbox-list [data-action="welcome-duel"]');
-    await pA.waitForFunction(() => /as a friend first/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
-    chk((await pA.textContent("#inbox-status")) === `Add ${OWNER_HANDLE} as a friend first, then send a duel.`, "Send a duel before the two are friends says what to do first", await pA.textContent("#inbox-status"));
+    await pA.waitForFunction(() => /only between friends/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
+    chk((await pA.textContent("#inbox-status")) === `A duel is only between friends. Add ${OWNER_HANDLE} as a friend under You → Friends → People, then send a duel.`, "Send a duel once the owner is removed says a duel needs a friend, and how", await pA.textContent("#inbox-status"));
     /* A request to the owner is accepted at once (the owner, 22 November
        2026), so Send a duel works right after it. */
-    const ask = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
-    await pA.click('#inbox-list [data-action="welcome-friend"]');
-    await pA.waitForFunction(() => /are friends/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
-    const asked = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
-    chk(ask.body.states[OWNER_HANDLE] === "none" && asked.body.states[OWNER_HANDLE] === "friends" && (await pA.textContent('#inbox-list [data-action="welcome-friend"]')) === "Friends"
-      && (await pA.textContent("#inbox-status")) === `You and ${OWNER_HANDLE} are friends.`,
-      "Add the owner as a friend makes the two friends at once, and says so", JSON.stringify([ask.body, asked.body]));
+    const back = await apiCall(pA, "POST", `/friends/${OWNER_HANDLE}/ask`);
+    chk(back.body.state === "friends", "asking the owner again makes the two friends at once", JSON.stringify(back.body));
     await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }).catch(() => {}), pA.click('#inbox-list [data-action="welcome-duel"]')]);
     chk(/\/practice\/\?duel=/.test(pA.url()), "and Send a duel then opens a duel with the owner, to be typed first", pA.url());
-    /* Back to where the steps below begin: nothing between A and the
-       owner. A block takes away both follows and the duel; lifting it
-       leaves nothing behind. */
-    const blk = await apiCall(pA, "POST", `/blocks/${OWNER_HANDLE}`);
-    const unblk = await apiCall(pA, "DELETE", `/blocks/${OWNER_HANDLE}`);
-    const after = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
-    chk(blk.status === 200 && unblk.status === 200 && after.body.states[OWNER_HANDLE] === "none", "(reset: nothing left between A and the owner)", JSON.stringify([blk.status, unblk.status, after.body]));
+    /* Back to where the steps below begin: nothing between A or B and
+       the owner. A block takes away both follows and the duel; lifting
+       it leaves nothing behind. */
+    const reset = [];
+    for (const p of [pA, pB]) {
+      reset.push((await apiCall(p, "POST", `/blocks/${OWNER_HANDLE}`)).status, (await apiCall(p, "DELETE", `/blocks/${OWNER_HANDLE}`)).status);
+      reset.push((await apiCall(p, "GET", `/friends/state?h=${OWNER_HANDLE}`)).body.states[OWNER_HANDLE]);
+    }
+    chk(JSON.stringify(reset) === JSON.stringify([200, 200, "none", 200, 200, "none"]), "(reset: nothing left between A or B and the owner)", JSON.stringify(reset));
     await apiCall(pB, "POST", "/inbox/seen");
     const again = await apiCall(pA, "GET", "/inbox");
     chk(again.body.notices.filter((n) => n.kind === "welcome").length === 1, "and it is still the only welcome after the page is opened again");

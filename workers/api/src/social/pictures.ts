@@ -1,6 +1,7 @@
 import { assertTrustedOrigin, HttpError, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { cleanPicture, limitUser, readJsonObject } from "./common.js";
+import { pictureOf } from "./owner-picture.js";
 import type { Env } from "../env.js";
 
 /* The account's picture (release 41b; plans/boards.md, "Accounts keep
@@ -50,7 +51,9 @@ export async function picturesFor(env: Env, viewerId: string, handles: readonly 
     const part = list.slice(i, i + CHUNK);
     const marks = part.map((_, j) => `?${j + 2}`).join(", ");
     const { results } = await env.DB.prepare(
-      `SELECT u.handle,
+      `SELECT u.handle, u.id,
+              EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = u.id)
+                                                OR (b.user_id = u.id AND b.blocked_id = ?1)) AS blk,
               CASE
                 WHEN u.id = ?1 THEN u.pic
                 WHEN EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = u.id)
@@ -61,8 +64,10 @@ export async function picturesFor(env: Env, viewerId: string, handles: readonly 
                 ELSE (SELECT p.pic FROM public_profiles p WHERE p.user_id = u.id)
               END AS pic
          FROM users u WHERE u.handle IN (${marks})`,
-    ).bind(viewerId, ...part).all<{ handle: string; pic: string | null }>();
-    for (const r of results ?? []) out.set(r.handle, cleanPicture(r.pic));
+    ).bind(viewerId, ...part).all<{ handle: string; id: string; blk: number; pic: string | null }>();
+    /* The owner's account shows the owner's picture to everyone it is
+       shown to, past a block never (social/owner-picture.ts). */
+    for (const r of results ?? []) out.set(r.handle, r.blk ? null : pictureOf(env, r.id, cleanPicture(r.pic)));
   }
   return out;
 }

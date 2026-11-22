@@ -8,7 +8,8 @@ import { welcomeText } from "../../../src/assets/js/social/welcome.js";
 
 /* The welcome dispatch (22 November 2026, social/welcome.ts): one in
    each new account's Field Post, once, with its handle, and with the
-   owner's handle and the two ways on (Add as a friend, Send a duel) in a
+   owner's handle and Send a duel (release 134 had Add as a friend too;
+   since 22 November 2026 a new account starts as the owner's friend) in a
    P.S. when OWNER_ACCOUNT names another account; no P.S. otherwise. */
 
 beforeEach(clearAll);
@@ -56,14 +57,14 @@ describe("the welcome dispatch", () => {
     expect(m?.n).toBe(0);
   });
 
-  it("names the owner, with Add as a friend and Send a duel, when OWNER_ACCOUNT is set", async () => {
+  it("names the owner, says the two start out as friends, and offers Send a duel, when OWNER_ACCOUNT is set", async () => {
     const boss = await signIn();
     owner = boss.u.id;
     const a = await signIn(undefined, { welcome: true });
     const [w] = welcomes(await inbox(a.h));
-    expect(w.welcome.ps).toBe(`P.S. I am ${boss.u.handle}, and I built this place. Add me as a friend, then send me a duel. I will answer it.`);
+    expect(w.welcome.ps).toBe(`P.S. I am ${boss.u.handle}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`);
+    /* Already friends (social/owner-friend.ts), so no Add friend. */
     expect(w.welcome.links).toEqual([
-      { action: "friend", handle: boss.u.handle, label: `Add ${boss.u.handle} as a friend` },
       { action: "duel", handle: boss.u.handle, label: "Send a duel" },
     ]);
     expect(welcomeText(w.welcome)).toContain(boss.u.handle);
