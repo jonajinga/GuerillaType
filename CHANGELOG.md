@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 121: Word Tetris (2026-11-22)
+
+- A sixth game in the shared shell, at `/practice/word-tetris/` (`games/tetris.js`, `games/tetris-rules.js`, `pages/word-tetris-boot.js`). The retired Word Tetris (notes/games-review.md) asked for a word spelled by the tops of random columns and was rarely winnable; this one is new and shares only the name. `/practice/tetris/` now redirects to it.
+- Rules: one word falls at a time as a block, a letter to a cell, sliding a column at a time and turning at the walls. The first right letter holds it over its columns (dashed cells show where each letter will land); the last letter drops it, and each letter falls to the bottom of its own column. A row with a letter in every column clears (100 points). A word that lands untyped scores nothing, breaks the combo and lands as blank cells, which keep their row from clearing. A short word falls sooner: a fall takes (5 + 0.9 per letter) seconds, shrinking with time to 45%. Words of 2 to 4 letters, longer every 25 seconds, up to 7.
+- Modes: Classic (until a letter finds no room in its column) and Sprint (two minutes; a full well empties and breaks the combo). Keys `tetris-classic`, `tetris-sprint`; the achievement `game-tetris-10` (Full rows). Words from `loadWords("tetris")` (`WORD_NEEDS.tetris`), with missed words and the word filter.
+- The well is DOM: 10 columns and 8 to 14 rows, fixed for a round from the stage's size; letters at 62% of a cell (21 px on a 390 px phone). Reduced motion: the block steps a whole row at a time and no cell animates in.
+- Menus: a group holds six links at most, so Play's Games now holds the first game and the four newest, and All games (`MENU_GAMES` in `src/_data/navigation.js`); without accounts Typing Race leaves the menu for All games, and the Play page's line says so. `check-menu-coverage` G and `check-signin-button` follow.
+- Gate: `scripts/check-word-tetris.mjs` (`npm run word-tetris`); `check-games` plays it in both modes at both sizes.
+
 ## Fix: room for the results card's numbers on a phone (2026-11-22)
 
 - The owner's screenshot: under 640 px the speed, accuracy and time shared one line, and "Under a minute today" pressed against the edge. The speed now has the first line, accuracy and time share the second in equal columns, and the today line may wrap (components/results-card.css).

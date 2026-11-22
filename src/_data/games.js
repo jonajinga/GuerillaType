@@ -128,4 +128,28 @@ export default [
       "Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last. Your missed words from tests come up too.",
     ],
   },
+  {
+    id: "tetris",
+    title: "Word Tetris",
+    url: "/practice/word-tetris/",
+    icon: "blocks",
+    words: true,
+    goal: "Drop the falling words to fill rows, and keep the well from filling.",
+    hook: "Words fall into a well as blocks. Type one to drop it, and fill a row to clear it.",
+    why: "It trains you to type a word at the moment you choose, not only as fast as you can.",
+    modes: [
+      { id: "classic", key: "tetris-classic", label: "Classic", line: "The round lasts until a letter finds no room in its column." },
+      { id: "sprint", key: "tetris-sprint", label: "Sprint", line: "2 minutes. A full well empties, and your combo breaks." },
+    ],
+    aliases: {},
+    howto: [
+      "One word falls at a time, a letter to a cell, sliding from side to side. A short word falls faster than a long one.",
+      "The first right letter holds the block over the columns it is above; the dashed cells show where each letter will land. The last letter drops it, and each letter falls to the bottom of its own column.",
+      "A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of the block so it slides again.",
+      "A row is full when every column has a letter at that height. A full row clears, and the letters above it move down.",
+      "A word that lands before you finish it scores nothing, breaks your combo, and lands as blank cells. A row with a blank cell never clears.",
+      "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. Each row cleared scores 100.",
+      "Words get longer every 25 seconds, and they fall and slide faster the longer you last. Your missed words from tests come up too.",
+    ],
+  },
 ];

@@ -100,12 +100,21 @@ const GAME_WORDS = {
   boss: "boss battle hp game",
   storm: "punctuation storm falling fragments commas quotes dashes game",
   stars: "star shooter asteroids ship space shoot words game",
+  tetris: "word tetris blocks well rows stack falling letters drop game",
 };
 const game = (id) => {
   const g = games.find((x) => x.id === id);
   return { label: g.title, href: g.url, keywords: GAME_WORDS[id] || `${g.title.toLowerCase()} game` };
 };
 const GAME_ROWS = games.map((g) => g.id).filter((id) => !(ACCOUNTS && id === "race")).map(game);
+/* A group holds six links at most (release 119; check-menu-coverage
+   G), so Play's Games holds five games and All games. With more games
+   than that it keeps the first, Catch the Word, and the four newest
+   (games.js lists them in the order they came), and All games lists
+   every one (release 121). */
+const MENU_GAMES = 5;
+const MENU_GAME_ROWS = GAME_ROWS.length > MENU_GAMES ? [GAME_ROWS[0], ...GAME_ROWS.slice(-(MENU_GAMES - 1))] : GAME_ROWS;
+const ALL_GAMES_IN_MENU = MENU_GAME_ROWS.length === GAME_ROWS.length;
 
 const sections = [
   {
@@ -316,7 +325,7 @@ const sections = [
       href: "/menu/play/",
       description: ACCOUNTS
         ? "The games, races and duels, the leaderboards, this week's events, and groups and teams."
-        : "Every game here, in one list.",
+        : ALL_GAMES_IN_MENU ? "Every game here, in one list." : `${GAME_ROWS[0].label}, the newest games, and All games, which lists every one.`,
     },
     groups: [
       {
@@ -324,9 +333,9 @@ const sections = [
         label: "Games",
         /* From the data, so it stays true as games come: the first
            game and the last, and All games holds every one. */
-        line: `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
+        line: ALL_GAMES_IN_MENU ? `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}` : `${GAME_ROWS[0].label}, the newest games, and the full list`,
         items: [
-          ...GAME_ROWS,
+          ...MENU_GAME_ROWS,
           { label: "All games", href: "/games/", keywords: "every game mini-games play" },
         ],
       },

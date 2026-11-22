@@ -223,12 +223,37 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fireworks{position:fixed;inset:0;z-index:60;pointer-events:none}
 .gx-fireworks canvas{display:block;width:100%;height:100%}
 
+/* ── Word Tetris (games/tetris.js): one well of cells; the stack's
+   letters in ink on paper, the falling block raised, and dashed cells
+   where its letters would land. ── */
+.gx-tet{display:flex;align-items:flex-end;justify-content:center;--gx-cell:32px}
+.gx-tet__box{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding-bottom:var(--space-1)}
+.gx-tet__next{margin:0;font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
+.gx-tet__next-word{margin-left:var(--space-1);font-family:var(--font-typing);font-size:var(--fs-300);color:var(--fg-1)}
+.gx-tet__well{position:relative;box-sizing:content-box;border:2px solid var(--fg-0);border-top-color:transparent;background:var(--bg-1)}
+.gx-tet__stack,.gx-tet__aim{position:absolute;inset:0}
+.gx-tet__cell,.gx-tet__ghost,.gx-tet__bcell{position:absolute;left:0;top:0;box-sizing:border-box;width:var(--gx-cell);height:var(--gx-cell);display:flex;align-items:center;justify-content:center;font-family:var(--font-typing);font-size:calc(var(--gx-cell) * .62);line-height:1}
+.gx-tet__cell{border:1px solid var(--rule);background:var(--bg-0);color:var(--fg-0)}
+/* A blank: a word that landed untyped. Hatched, so it is told apart
+   by more than its color. */
+.gx-tet__cell.is-blank{background:repeating-linear-gradient(45deg, var(--bg-2) 0, var(--bg-2) 4px, var(--bg-0) 4px, var(--bg-0) 8px);border-color:var(--fg-2)}
+.gx-tet__cell.is-new{animation:gx-tet-in .16s ease-out}
+@keyframes gx-tet-in{from{opacity:.2;translate:0 calc(var(--gx-cell) * -.6)}to{opacity:1;translate:0 0}}
+.gx-tet__ghost{border:2px dashed var(--fg-2)}
+.gx-tet__block{position:absolute;left:0;top:0;display:flex;will-change:transform;z-index:1}
+.gx-tet__block[hidden]{display:none}
+.gx-tet__bcell{position:relative;border:2px solid var(--fg-0);background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-semibold)}
+.gx-tet__bcell.is-done{color:var(--fg-2);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.gx-tet__block.is-aimed .gx-tet__bcell{border-style:solid;box-shadow:inset 0 -3px 0 var(--fg-0)}
+.gx-tet.is-full .gx-tet__well{animation:gx-tet-full .5s ease-out}
+@keyframes gx-tet-full{from{border-color:var(--bad)}to{border-color:var(--fg-0)}}
+
 /* ── Reduced motion: no decoration moves. The falling and racing that
    are the game still do, smoothly. ── */
-.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-boss__body.is-hit,.gx[data-reduced] .gx-boss.is-struck,.gx[data-reduced] .gx-stars.is-hit{animation:none}
+.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-boss__body.is-hit,.gx[data-reduced] .gx-boss.is-struck,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-tet__cell.is-new,.gx[data-reduced] .gx-tet.is-full .gx-tet__well{animation:none}
 .gx[data-reduced] .gx-boss__hpfill{transition:none}
 @media (prefers-reduced-motion:reduce){
-  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-boss__body.is-hit,.gx-boss.is-struck,.gx-stars.is-hit{animation:none}
+  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-boss__body.is-hit,.gx-boss.is-struck,.gx-stars.is-hit,.gx-tet__cell.is-new,.gx-tet.is-full .gx-tet__well{animation:none}
   .gx-boss__hpfill{transition:none}
   .gx-fireworks{display:none}
 }

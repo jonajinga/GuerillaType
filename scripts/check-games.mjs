@@ -30,7 +30,7 @@
         Catch the Word and Punctuation Storm, typed while they fall,
         stays at 60 frames a second, and the game's own work in a frame
      stays under 4 ms at the 95th percentile.
-     J. The games page: five cards, every mode's personal best computed
+     J. The games page: six cards, every mode's personal best computed
         from the profile, and the retired games gone from it.
      L. The words' language (games/words.js): with Spanish chosen, Catch
         the Word, Typing Race and Boss Battle draw from Spanish 1k, say
@@ -67,6 +67,10 @@ const GAMES = [
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"]] },
   /* Release 110; its own gate is check-star-shooter.mjs. */
   { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
+  /* Release 121; its own gate is check-word-tetris.mjs. A round left to
+     itself ends when blanks fill the well, which takes longer, so its
+     game time runs faster here. */
+  { id: "tetris", url: "/practice/word-tetris/", modes: [["classic", "tetris-classic"], ["sprint", "tetris-sprint"]], rate: 10 },
 ].filter((g) => !ONLY.length || ONLY.includes(g.id));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -98,6 +102,7 @@ function nextText(s) {
     const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
     return r ? r.text : "";
   }
+  if (s.game === "tetris") return s.block ? s.block.text.slice(s.buffer.length) : "";
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
     return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
@@ -176,7 +181,7 @@ for (const view of VIEWS) {
       if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
 
       /* B */
-      await p.evaluate(() => { window.__ttGameRate = 4; });
+      await p.evaluate((r) => { window.__ttGameRate = r; }, g.rate || 4);
       await press(p, "#game-start", touch);
       const counting = await stateOf(p);
       const playing = await waitState(p, "play");
@@ -225,7 +230,9 @@ for (const view of VIEWS) {
         await waitState(p, "play", 4000);
       }
 
-      /* C: play. A wrong key first. */
+      /* C: play. A wrong key first, while there is something to type
+         (Word Tetris has a moment between one block and the next). */
+      for (let i = 0; i < 50; i++) { const s = await snap(p); if (!s || s.game !== "tetris" || s.block) break; await p.waitForTimeout(20); }
       const s0 = await snap(p);
       await p.keyboard.press(g.id === "storm" ? "Z" : "Q");
       const s1 = await snap(p);
@@ -392,10 +399,11 @@ if (!ONLY.length) {
     sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
     race: document.querySelector('[data-game-best="race-medium"]').textContent,
     none: document.querySelector('[data-game-best="boss-normal"]').textContent,
-    retired: /Hangman|Snake|Tetris|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids/.test(document.querySelector("main").textContent),
+    /* Word Tetris came back as a new game in release 121. */
+    retired: /Hangman|Snake|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "catch,race,boss,storm,stars" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. five games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "catch,race,boss,storm,stars,tetris" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. six games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }
@@ -407,7 +415,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + "/guide/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "word-tetris"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
   await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
@@ -470,7 +478,9 @@ if (!ONLY.length) {
 /* K: the targets can be seen. */
 const lumOf = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1] };
+const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1],
+  /* Word Tetris (release 121): the falling block's letters. */
+  tetris: [".gx-tet__bcell", 2] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
   /* Star Shooter draws its words on a canvas, which has no elements to
      measure; check-star-shooter.mjs reads their ink from the pixels. */

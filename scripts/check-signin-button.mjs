@@ -127,7 +127,7 @@ if (!ON) {
      hold what Compete's three did (release 76: Boards, This week and
      Together) and the games, which left Learn. */
   chk(c.button && !c.compete && JSON.stringify(c.groups) === JSON.stringify(["Games", "Duels and races", "Leaderboards", "This week", "Together"])
-      && JSON.stringify(c.play) === JSON.stringify(["Catch the Word", "Boss Battle", "Punctuation Storm", "Star Shooter", "All games", "Typing Race", "Open duel", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival", "Groups", "Teams", "Classes", "Families"]),
+      && JSON.stringify(c.play) === JSON.stringify(["Catch the Word", "Boss Battle", "Punctuation Storm", "Star Shooter", "Word Tetris", "All games", "Typing Race", "Open duel", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival", "Groups", "Teams", "Classes", "Families"]),
     "Play is in the bar: Games, Duels and races (Typing Race, Open duel), Leaderboards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues), This week (Weekly hour, Your rival) and Together (Groups, Teams, Classes, Families)", JSON.stringify({ groups: c.groups, links: c.play }));
   chk(!c.race && !c.play.includes("Site totals"), "no Group race or Site totals row in Play's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));

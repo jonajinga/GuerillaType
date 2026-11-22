@@ -557,8 +557,9 @@
 /practice/hangman/ /games/ 301
 /practice/snake /games/ 301
 /practice/snake/ /games/ 301
-/practice/tetris /games/ 301
-/practice/tetris/ /games/ 301
+# Word Tetris came back as a new game (release 121), at its own address.
+/practice/tetris /practice/word-tetris/ 301
+/practice/tetris/ /practice/word-tetris/ 301
 /practice/memory /games/ 301
 /practice/memory/ /games/ 301
 /practice/bigrams /drills/ 301

@@ -745,7 +745,11 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 /* Release 119 adds Punctuation Storm and Star Shooter in both builds,
    with the games in Play, and Open duel with accounts on. */
 /* + 1: More modes, in Practice's Other ways to type (releases 114 to 118). */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 : 46 + 1 + 1 + 1 + 2 + 1;
+/* Release 121: Play's Games holds five games at most (the first and the
+   four newest) and All games, so with accounts on Word Tetris is one row
+   more, and without them it takes Typing Race's row, which All games
+   still lists. */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 : 46 + 1 + 1 + 1 + 2 + 1;
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group, so a section's page and a group's page
@@ -776,7 +780,9 @@ const ROWS = [
   ["practice", "Other ways to type", ["Endurance", "Dictation"]],
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
   ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book", "Site totals"] : ["Today", "Shelves"]],
-  ["play", "Games", site.accounts.enabled ? ["Catch the Word", "Boss Battle", "Punctuation Storm", "Star Shooter", "All games"] : ["Catch the Word", "Typing Race", "Boss Battle", "Punctuation Storm", "Star Shooter", "All games"]],
+  /* Release 121: six links at most, so the first game, the four newest
+     and All games (src/_data/navigation.js, MENU_GAMES). */
+  ["play", "Games", site.accounts.enabled ? ["Catch the Word", "Boss Battle", "Punctuation Storm", "Star Shooter", "Word Tetris", "All games"] : ["Catch the Word", "Boss Battle", "Punctuation Storm", "Star Shooter", "Word Tetris", "All games"]],
   ...(site.accounts.enabled ? [
     ["play", "Duels and races", ["Typing Race", "Open duel"]],
     ["play", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues"]],
@@ -791,13 +797,19 @@ const ROWS = [
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
 chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Play and You are the board's (M.1, N.1, N.2; release 119)", wrongRows.join(" | "));
-/* Play's Games are the games of src/_data/games.js, every one, in its
-   order (Typing Race in Duels and races with accounts on). */
+/* Play's Games are the games of src/_data/games.js, in its order
+   (Typing Race in Duels and races with accounts on). A group holds six
+   links at most, so since release 121 it holds the first game and the
+   four newest, and All games, whose page (/games/) lists every game
+   (check-games J). */
 {
-  const games = await imp("src/_data/games.js");
+  const games = (await imp("src/_data/games.js"));
   const inPlay = panelItems.filter((i) => i.section === "play").map((i) => i.href);
-  chk(games.every((g) => inPlay.includes(g.url)) && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
-    "G. every game, Star Shooter too, is a row of Play, and none is Learn's (release 119)", games.map((g) => g.title).join(", "));
+  const listed = games.filter((g) => !(site.accounts.enabled && g.id === "race"));
+  const want = listed.length > 5 ? [listed[0], ...listed.slice(-4)] : listed;
+  const gamesRows = rowsOf("play", "Games");
+  chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
+    "G. Play's Games holds the first game, the newest, and All games, and Learn holds none (releases 119, 121)", gamesRows.join(", "));
 }
 chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.section === "play" && i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && !nav.sections.some((s) => s.id === "compete"),
   "G. Group race is not a menu row (M.4), Site totals is Library's (N.1), Your rival is Play's, and there is no Compete");
