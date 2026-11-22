@@ -458,7 +458,21 @@ console.log("\nH. A phone");
   await p.tap("#tt-text").catch(() => {});
   const vis = await shownIds(p, LONG_IDS);
   const row = await p.evaluate((ids) => ids.map((id) => { const b = document.getElementById(id); const r = b.getBoundingClientRect(); return { row: !!b.closest("#tt-mode-row"), w: Math.round(r.width), h: Math.round(r.height), inView: r.left >= 0 && r.right <= innerWidth }; }), LONG_IDS);
-  chk(vis.every(Boolean) && row.every((x) => x.row && x.w >= 44 && x.h >= 44 && x.inView), "H. the three actions of a long text are in a row over the text, each at least 44 px", JSON.stringify(row));
+  chk(vis.every(Boolean) && row.every((x) => x.row && x.w >= 44 && x.h >= 44 && x.inView), "H. the three actions of a long text are in a row of their own, each at least 44 px", JSON.stringify(row));
+  /* The owner's requests of 22 November 2026: the row under the text's
+     caption (its title, author and page) and above the daily goal, with
+     Read and Options; the header keeps the way back, whole, and sound. */
+  const place = await p.evaluate(() => {
+    const r = document.getElementById("tt-mode-row").getBoundingClientRect(), cap = document.getElementById("tt-caption").getBoundingClientRect(), goal = document.getElementById("tt-goal");
+    const head = document.querySelector(".site-header");
+    const inHead = ["tt-mode-summary", "tt-para-restart"].filter((id) => head.contains(document.getElementById(id)));
+    const inRow = ["tt-mode-summary"].filter((id) => document.getElementById(id).closest("#tt-mode-row"));
+    const read = head.contains(document.getElementById("tt-read-btn"));
+    const lab = document.querySelector(".site-header .tt-back-link__label");
+    const sound = [...document.querySelectorAll("#tt-sound, #tt-bg-btn")].filter((b) => b.offsetParent);
+    return { under: Math.round(r.top) >= Math.round(cap.bottom) - 1, aboveGoal: !goal || goal.hidden || r.bottom <= goal.getBoundingClientRect().top + 1, inHead, inRow, whole: !!lab && lab.scrollWidth <= lab.clientWidth + 1 && getComputedStyle(lab).textOverflow !== "ellipsis", sound: sound.length === 1 && head.contains(sound[0]), read };
+  });
+  chk(place.under && place.aboveGoal && place.inRow.length === 1 && place.inHead.length === 0 && place.whole && place.sound && place.read, "H. the row is under the caption and above the daily goal, with Options; the header keeps the way back whole, Read and sound", JSON.stringify(place));
   await p.waitForTimeout(200);
   const top0 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY));
   await p.tap("#tt-skip-para");

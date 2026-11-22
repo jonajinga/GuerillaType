@@ -642,11 +642,13 @@ const POEM = (() => { const d = JSON.parse(readFileSync(join(SITE, "data/poetry.
   await p.goto(B + "/read/?poem=" + POEM, { waitUntil: "load" }).catch(() => {});
   await p.waitForSelector(".reader__tools", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(600);
-  const r = await p.evaluate(() => { const b = document.querySelector(".reader__tools .reader__bg"); const m = document.querySelector(".reader__tools .reader__more-wrap"); return b ? { shown: !!b.getClientRects().length, name: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed"), beforeMore: !!m && b.nextElementSibling === m } : null; });
-  chk(r && r.shown && r.name === "Background sound" && r.pressed === "false" && r.beforeMore, "the reader's bar has the button, before More (Zen is in More)", JSON.stringify(r));
+  /* In the site's header, never in the reader's row (the owner's request
+     of 22 November 2026: sound only ever in the header). */
+  const r = await p.evaluate(() => { const b = document.querySelector(".site-header .reader__bg"); return b ? { shown: !!b.getClientRects().length, name: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed"), inRow: !!document.querySelector(".reader__tools .reader__bg") } : null; });
+  chk(r && r.shown && r.name === "Background sound" && r.pressed === "false" && !r.inRow, "the reader has the button in the site's header, not in its own row", JSON.stringify(r));
   const s0 = await STATE(p);
   chk(s0.ctxs === 0, "it plays nothing by itself", s0.ctxs);
-  await p.click(".reader__tools .reader__bg");
+  await p.click(".site-header .reader__bg");
   let s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing", "one press plays it", s.status);
   await p.click(".reader__more");

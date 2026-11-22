@@ -255,11 +255,15 @@ html[data-you] .you-disc{
   .site-header__inner{gap:var(--space-2)}
   .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
   .site-header__slot:empty{display:none}
-  .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-search,
-  .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-link,
-  .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-signin-link,
-  .site-header__inner:has(> .site-header__slot:not(:empty)) .site-brand__name{display:none}
+  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-search,
+  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-link,
+  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-signin-link,
+  .site-header__inner:has(> .site-header__slot:not(:empty):not([data-sound-only])) .site-brand__name{display:none}
 }
+/* The reader's background sound (pages/read-boot.js, soundButton): in
+   the header, at the right of the slot, at every width (the owner's
+   request of 22 November 2026: sound only ever in the header). */
+.site-header__slot[data-sound-only]:not(:empty){display:flex;align-items:center;justify-content:flex-end;flex:1 1 auto;min-width:0}
 /* The narrowest phones give the test's bar the header's own padding
    (test-bar.css), 8 px a side: Menu hangs by that much and no more, so
    its target ends on the window's edge. */

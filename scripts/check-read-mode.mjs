@@ -308,11 +308,11 @@ for (const [kind, id, dir] of ITEMS) {
      once /data/quotes-list.json is in (pages/quotes-boot.js). */
   const link = kind === "quote" ? await p.waitForSelector(`#quotes-list .lib-item[data-id="${id}"] .lib-item__type`, { state: "attached", timeout: 15000 }).catch(() => null) : await p.$("#corpus-read-link");
   if (kind === "quote") chk(!!link && (await link.getAttribute("href")) === `/read/?quote=${id}`, "quote: its row's Read on the list opens it in the reader");
-  else chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
+  else chk(!!link && (await link.textContent()).trim() === "Read" && /[?&]zen=1/.test(await link.getAttribute("href")), `${kind}: its page has a Read link, named Read, that opens the reader in Zen`);
   /* A row past the first page of the list is not shown: go to its address. */
   if (kind === "quote") await p.goto(B + `/read/?quote=${id}`, { waitUntil: "load" });
-  // Read is in the page's More menu (plans/quiet.md, section 7, answer 7).
-  else { await p.click("#corpus-more"); await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]); }
+  // Read is beside Type this, as wide as it (the owner's request of 22 November 2026).
+  else await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]);
   await p.waitForSelector(".reader__para", { timeout: 10000 });
   const item = JSON.parse(readFileSync(resolve(`_site/data/${files[kind]}.json`), "utf8")).find((x) => x.id === id);
   const t = itemTarget(kind, item);
@@ -324,8 +324,8 @@ for (const [kind, id, dir] of ITEMS) {
   chk(h1.n === 1 && (titled ? h1.text === item.title && !h1.sr : h1.sr && h1.text.length > 3), `${kind}: one h1, ${titled ? "its title" : "for a screen reader"}`, JSON.stringify(h1));
   if (kind === "poem") chk((await p.$$eval(".reader__stanza", (e) => e.length)) === item.text.split(/\n[ \t]*\n+/).filter((s) => s.trim()).length, "poem: one block per stanza");
   chk(await p.evaluate(() => document.getElementById("reader-back").getAttribute("href")) === (kind === "quote" ? dir : dir + id + "/"), `${kind}: the way back goes to ${kind === "quote" ? "the list" : "its page"}`);
-  const typeBtn = await p.evaluate(() => ({ from: document.querySelectorAll(".reader__from").length, said: /Type from here/.test(document.querySelector(".reader").textContent), type: (document.querySelector(".reader__tools .reader__type") || {}).textContent }));
-  chk(typeBtn.from === 0 && !typeBtn.said && typeBtn.type === `Type this ${kind}`, `${kind}: no Type from here anywhere; Type this ${kind} at the top`, JSON.stringify(typeBtn));
+  const typeBtn = await p.evaluate(() => ({ from: document.querySelectorAll(".reader__from").length, said: /Type from here/.test(document.querySelector(".reader").textContent), type: ((document.querySelector(".reader__menu .reader__type") || {}).textContent || "").trim() }));
+  chk(typeBtn.from === 0 && !typeBtn.said && typeBtn.type === `Type this ${kind}`, `${kind}: no Type from here anywhere; Type this ${kind} in More`, JSON.stringify(typeBtn));
 }
 const slug = "alice-in-wonderland";
 const bindex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
@@ -333,6 +333,9 @@ await p.goto(B + `/library/${slug}/`, { waitUntil: "load" });
 /* Read is beside Continue (the owner's answer of 14 November 2026). */
 await Promise.all([p.waitForURL(/\/read\/\?book=/), p.click("#book-read-link")]);
 await p.waitForSelector(".reader__para", { timeout: 10000 });
+const zenRead = await p.evaluate(() => ({ zen: document.documentElement.hasAttribute("data-zen"), kept: localStorage.getItem("tt:reader-zen") }));
+chk(zenRead.zen && zenRead.kept !== "1", "book: Read on its page opens the reader in Zen (the owner's request of 22 November 2026), without making Zen the reader's choice on this device", JSON.stringify(zenRead));
+await p.keyboard.press("Escape");
 const bk = await p.evaluate(() => ({ h1: (document.querySelector("h1") || {}).textContent, h2: (document.querySelector("h2.reader__chapter") || {}).textContent, n: document.querySelectorAll(".reader__para").length, select: !!document.querySelector(".reader__select") }));
 chk(bk.h1 === bindex.title && bk.h2 === bindex.chapters[0].title && bk.n === bindex.chapters[0].n && bk.select, "book: h1 the title, h2 the chapter, every paragraph of the chapter, and a chapter list", JSON.stringify(bk));
 
@@ -509,6 +512,8 @@ const third = await p.evaluate(() => document.querySelectorAll("#tt-read .reader
 chk(await p.evaluate(() => !document.querySelector("#tt-read .reader__from") && !/Type from here/.test(document.getElementById("tt-read").textContent)), "no Type from here in Read on the practice page either");
 await p.click('#tt-read .reader__para[data-para="2"]');
 await p.waitForFunction(() => document.querySelector("#tt-read .reader").dataset.view === "paragraph", null, { timeout: 5000 }).catch(() => {});
+/* Type this poem is a row of More (the owner's request of 22 November 2026). */
+await p.click("#tt-read .reader__more");
 await p.click("#tt-read .reader__type");
 await p.waitForFunction((t) => window.__tt && window.__tt.target && String(window.__tt.target).startsWith(t), third.trimStart().slice(0, 20), { timeout: 10000 }).catch(() => {});
 st = await p.evaluate(() => ({ reading: document.querySelector(".practice-page").hasAttribute("data-reading"), pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed") }));
@@ -607,10 +612,11 @@ await p.waitForSelector(".reader__para", { timeout: 10000 });
    (release 44). No reading or typing
    time is shown. */
 const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
-chk(same(names, ["More"]), "the reader's row: Type this poem and More", JSON.stringify(names));
+const row0 = await p.evaluate(() => { const t = document.querySelector(".reader__tools"); const kids = [...t.children].filter((c) => c.getClientRects().length); const b = document.querySelector(".reader-page__back a"), m = t.querySelector(".reader__more"); return { kids: kids.map((c) => c.className.split(" ")[0]), back: b && b.getBoundingClientRect().left < m.getBoundingClientRect().left, top: b && Math.abs(b.getBoundingClientRect().top + b.getBoundingClientRect().height / 2 - (m.getBoundingClientRect().top + m.getBoundingClientRect().height / 2)) < 4, sound: !!t.querySelector(".reader__bg"), type: !!t.querySelector(".reader__type:not(.more-menu__item)") }; });
+chk(same(names, ["More"]) && row0.back && row0.top && !row0.sound && !row0.type, "the reader's row (the owner's request of 22 November 2026): the way back at the left and More at the right, on one line; no Type this poem button and no sound there", JSON.stringify({ names, ...row0 }));
 await p.click(".reader__more");
-const rows = await p.evaluate(() => ({ expanded: document.querySelector(".reader__more").getAttribute("aria-expanded"), focus: document.activeElement && document.activeElement.textContent.trim(), rows: [...document.querySelectorAll(".reader__menu .more-menu__item")].filter((b) => b.getClientRects().length).map((b) => b.querySelector(".more-menu__label").textContent), time: !!document.querySelector(".reader__time") }));
-chk(rows.expanded === "true" && same(rows.rows, ["Highlights and notes", "Zen", "Save to my texts", "Share", "Favorite", "Add to collection"]) && rows.focus === "Highlights and notes" && !rows.time, "More opens on its first row: Highlights and notes, Zen, Save to my texts, Share, Favorite (with its stars, since 14 November 2026), Add to collection (release 44); no time line", JSON.stringify(rows));
+const rows = await p.evaluate(() => ({ expanded: document.querySelector(".reader__more").getAttribute("aria-expanded"), focus: document.activeElement && document.activeElement.classList.contains("reader__menu") ? "the list" : (document.activeElement && document.activeElement.textContent.trim()), rows: [...document.querySelectorAll(".reader__menu .more-menu__item")].filter((b) => b.getClientRects().length).map((b) => b.querySelector(".more-menu__label").textContent), time: !!document.querySelector(".reader__time") }));
+chk(rows.expanded === "true" && same(rows.rows, ["Type this poem", "Highlights and notes", "Zen", "Save to my texts", "Share", "Favorite", "Add to collection"]) && rows.focus === "the list" && !rows.time, "More opens with focus on its list, not on a row (a chapter list that took focus opened itself on a phone, the owner's report of 22 November 2026): Type this poem, Highlights and notes, Zen, Save to my texts, Share, Favorite (with its stars, since 14 November 2026), Add to collection (release 44); no time line", JSON.stringify(rows));
 await p.keyboard.press("Escape");
 chk(await p.evaluate(() => document.querySelector(".reader__menu").hidden && document.activeElement === document.querySelector(".reader__more")), "Escape closes More and focus goes back to it");
 
@@ -624,6 +630,16 @@ console.log("\nK. at 320 px");
     const w = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, tools: [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).every((b) => { const r = b.getBoundingClientRect(); return r.right <= 320 && r.left >= 0 && r.width >= 36; }) }));
     chk(w.sw <= 320 && w.tools, `${url}: no sideways scroll, the tools fit`, JSON.stringify(w));
   }
+  /* More on a phone (the owner's report of 22 November 2026): opening it
+     opened the chapter list too, since focus went to its first row.
+     Focus goes to the list itself now. */
+  await q.goto(B + `/read/?book=${slug}`, { waitUntil: "load" });
+  await q.waitForSelector(".reader__para", { timeout: 10000 });
+  await q.tap(".reader__more");
+  await q.waitForTimeout(200);
+  const opened = await q.evaluate(() => ({ open: !document.querySelector(".reader__menu").hidden, on: document.activeElement && (document.activeElement.tagName + "." + document.activeElement.className), select: document.activeElement === document.querySelector(".reader__select") }));
+  chk(opened.open && !opened.select && /\breader__menu\b/.test(opened.on || ""), "a phone: More opens with focus on its list, not on the chapter list", JSON.stringify(opened));
+  await q.keyboard.press("Escape");
   await q.goto(B + pUrl, { waitUntil: "load" });
   await ready(q);
   const fits = () => q.evaluate(() => {
@@ -631,7 +647,7 @@ console.log("\nK. at 320 px");
     const rs = ids.map((b) => b.getBoundingClientRect());
     const inside = rs.every((r) => r.left >= 0 && r.right <= 320);
     let overlap = false;
-    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (rs[i].left < rs[j].right - 1 && rs[j].left < rs[i].right - 1) overlap = true;
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (rs[i].left < rs[j].right - 1 && rs[j].left < rs[i].right - 1 && rs[i].top < rs[j].bottom - 1 && rs[j].top < rs[i].bottom - 1) overlap = true;
     return { n: ids.length, inside, overlap, sw: document.documentElement.scrollWidth };
   });
   const f1 = await fits();
@@ -741,7 +757,11 @@ console.log("\nM. one paragraph alone");
   });
   const want = Math.round((lean.cur + 1) / lean.n * 100);
   chk(!lean.title && !lean.byline && !lean.chapter && !lean.count && lean.h1, "one paragraph alone: no title, byline, chapter name or count to see; the heading stays for a screen reader", JSON.stringify(lean));
-  chk(Math.abs(lean.share - want) <= 2 && lean.lineH > 0 && lean.lineH <= 4, "a thin line above it shows how far through the chapter it is", JSON.stringify({ ...lean, want }));
+  chk(Math.abs(lean.share - want) <= 2 && lean.lineH > 0 && lean.lineH <= 4, "a thin line under it shows how far through the chapter it is", JSON.stringify({ ...lean, want }));
+  /* Previous and Next at the bottom, under the paragraph (the owner's
+     request of 22 November 2026). */
+  const below = await p.evaluate(() => { const para = document.querySelector(".reader__para.is-current").getBoundingClientRect(); const prev = document.querySelector(".reader__single-prev").getBoundingClientRect(), next = document.querySelector(".reader__single-next").getBoundingClientRect(); return { para: Math.round(para.bottom), prev: Math.round(prev.top), next: Math.round(next.top) }; });
+  chk(below.prev >= below.para && below.next >= below.para, "Previous and Next paragraph sit under the paragraph", JSON.stringify(below));
   /* Escape: back to the whole chapter, at that paragraph. */
   await p.keyboard.press("Escape");
   await settle();
@@ -1135,8 +1155,8 @@ console.log("\nP. no typing control while reading");
         const where = `${name}, ${w} x ${h}${zen ? ", Zen" : ""}`;
         chk(typing.length === 0 && (!zen || during.length === 0), `${where}: no typing control shows while the text is read${zen ? " (nothing of the bar in Zen)" : ""}`, JSON.stringify(typing.length ? typing : during));
         /* Type this and More, which holds Highlights and notes and Zen. */
-        const own = await q.evaluate(() => [".reader__type", ".reader__more"].map((s) => { const el = document.querySelector("#tt-read " + s); return !!el && !!el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"; }));
-        if (!zen) chk(own.every(Boolean), `${where}: the reader's own controls stay (Type this, and More with Highlights and Zen)`, JSON.stringify(own));
+        const own = await q.evaluate(() => [".reader__more"].map((s) => { const el = document.querySelector("#tt-read " + s); return !!el && !!el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"; }));
+        if (!zen) chk(own.every(Boolean), `${where}: the reader's own control stays (More, with Type this, Highlights and Zen)`, JSON.stringify(own));
         else {
           const ox = await q.evaluate(OVER_X);
           chk(!!ox.x && ox.over.length === 0, `${where}: nothing overlaps Zen's X`, JSON.stringify(ox));

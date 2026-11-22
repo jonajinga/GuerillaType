@@ -11,9 +11,9 @@
    then the part of the book that holds the chapter
    (scripts/lib/book-parts.mjs), as the practice page loads it.
 
-   Type this book goes to the practice page with the spot in the address
-   (&at=, practice-boot.js resumeAt): the page types the text from the
-   paragraph being read.
+   Type this book, in More, goes to the practice page with the spot in
+   the address (&at=, practice-boot.js resumeAt): the page types the text
+   from the paragraph being read.
 
    The reader page marks where typing stopped in the text, and a book's
    typed paragraphs (reader.js, `typing`); without &p= it opens there when
@@ -51,6 +51,12 @@ async function json(url) {
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return r.json();
 }
+/* &zen=1, from Read on a book's page (or a poem's, a parable's or an
+   idiom's), opens the text in Zen (the owner's request of 22 November
+   2026). The way back stays where the page drew it, and the reader's
+   row of tools rises into its line, More at the right (reader.css). */
+const mount = (h, opts) => mountReader(h, { zen: q.get("zen") === "1", ...opts });
+
 /* The address follows the reader's place and view. */
 function follow({ ch, para, view }) {
   const u = new URL(location.href);
@@ -124,7 +130,7 @@ async function openBook(slug) {
   const sig = bookStructureSig(chapters.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
   const ch = whole(q.get("ch"));
   const para = whole(q.get("p"));
-  mountReader(host, {
+  mount(host, {
     kind: "book",
     id: slug,
     heading: 1,
@@ -173,7 +179,7 @@ async function openItem(kind, id) {
   const items = all.filter((x) => x && x.id && x.text);
   const titles = new Map(items.map((x) => [x.id, x.title || (x.text.length > 60 ? x.text.slice(0, 59).trimEnd() + "…" : x.text)]));
   const siblings = siblingsOf(kind, id, items.map((x) => x.id), (x) => `/read/?${kind}=${encodeURIComponent(x)}`, (x) => titles.get(x));
-  mountReader(host, {
+  mount(host, {
     kind,
     id,
     heading: 1,
@@ -290,15 +296,18 @@ function itemMore(kind, item) {
   return rows;
 }
 
-/* The background sound's button in the reader's bar, before Zen
-   (bg-sound-ui.js; notes/reading-features-plan.md, part C), only while a
-   sound is chosen, and its script loaded only then. */
+/* The background sound's button (bg-sound-ui.js;
+   notes/reading-features-plan.md, part C), only while a sound is chosen,
+   and its script loaded only then. In the site's header, as the typing
+   test's is, never in the reader's row (the owner's request of 22
+   November 2026: sound only ever in the header). */
 function soundButton() {
   const chosen = ((getActive() || {}).preferences || {}).bgSound;
   if (!chosen || chosen === "off") { document.documentElement.removeAttribute("data-bg-sound"); try { localStorage.removeItem("tt:bg"); } catch {} return; }
-  const tools = host.querySelector(".reader__tools");
-  /* In the row, before More (Zen is in More). */
-  import("../bg-sound-ui.js").then((m) => m.mountReaderBg(tools, tools && tools.querySelector(".reader__more-wrap"))).catch(() => {});
+  const slot = document.getElementById("header-slot");
+  if (!slot) return;
+  slot.setAttribute("data-sound-only", "");
+  import("../bg-sound-ui.js").then((m) => m.mountReaderBg(slot, null)).catch(() => {});
 }
 
 /* ── A Wikipedia article ── */
@@ -385,7 +394,7 @@ async function openWiki(lang, id) {
     if (backLabel) backLabel.textContent = "Back to Wikipedia";
     const ch = whole(q.get("ch"));
     const para = whole(q.get("p"));
-    const reader = mountReader(host, {
+    const reader = mount(host, {
       kind: "wiki",
       id: key,
       heading: 1,
@@ -502,7 +511,7 @@ async function openSong(id) {
     const titles = new Map(list.map((r) => [r.id, r.title || ""]));
     return siblingsOf("song", id, list.map((r) => r.id), (x) => m.songReadUrl(x), (x) => titles.get(x));
   });
-  mountReader(host, {
+  mount(host, {
     kind: "song",
     siblings,
     id,
@@ -573,7 +582,7 @@ async function openShort(kind, id) {
     const titles = new Map(list.map((x) => [x.id, short(x.text)]));
     return siblingsOf(kind, id, list.map((x) => x.id), (x) => m.shortReadUrl(kind, x), (x) => titles.get(x));
   });
-  mountReader(host, {
+  mount(host, {
     kind,
     siblings,
     id,
@@ -658,7 +667,7 @@ async function openRhyme(kind, id) {
     });
     foot.append(btn, out);
   }
-  mountReader(host, {
+  mount(host, {
     kind,
     siblings,
     id,

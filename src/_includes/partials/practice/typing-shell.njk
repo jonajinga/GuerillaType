@@ -122,12 +122,6 @@
     <p class="tt-test-link__text" data-for="refused">That link named someone's own text or word list, which cannot be shared. This is your usual test.</p>
     <button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false" data-for="test">{% inlineSvg "pin" %}<span>Pin</span></button>
   </div>
-  {# On a phone, the actions of this kind of text (#tt-mode-acts, in the
-     bar above), in a row of their own over the text, after the text's
-     title (which the script further down puts after the bar's place). Empty, and not
-     shown, from 768 px, and for any other test. #}
-  <div class="tt-mode-row" id="tt-mode-row"></div>
-
   {# On a phone the bar sits in the header's own row (header.njk, the
      slot): the room a bar of its own took goes to the text (the owner's
      request of 1 November 2026). Moved here, before the first paint, and
@@ -141,17 +135,9 @@
         var mq = window.matchMedia("(max-width: 767px)"), mark = d.createComment("tt-bar");
         bar.parentNode.insertBefore(mark, bar);
         bar._ttHome = mark;
-        /* The text's own actions go to their row over the text, with
-           a mark where they stand in the bar. */
-        var acts = d.getElementById("tt-mode-acts"), row = d.getElementById("tt-mode-row"), actsMark = d.createComment("tt-mode-acts");
-        if (acts && row) acts.parentNode.insertBefore(actsMark, acts);
         var place = function(){
           if (mq.matches) { if (bar.parentNode !== slot) slot.appendChild(bar); }
           else if (bar.parentNode === slot) mark.parentNode.insertBefore(bar, mark);
-          if (acts && row) {
-            if (mq.matches) { if (acts.parentNode !== row) row.appendChild(acts); }
-            else if (acts.parentNode === row) actsMark.parentNode.insertBefore(acts, actsMark);
-          }
           d.documentElement.toggleAttribute("data-bar-in-header", mq.matches);
         };
         place();
@@ -434,6 +420,42 @@
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
     <div class="tt-progress" aria-hidden="true"><div class="tt-progress__fill" id="tt-progress-fill"></div></div>
   </div>
+  {# On a phone, a long text's controls (the owner's requests of 22
+     November 2026): its own actions (#tt-mode-acts: Restart paragraph,
+     Skip sentence, Skip paragraph) and Options leave the header, so the
+     way back there is never cut off, and stand in a row of their own
+     under the text and its caption, above the daily goal. Read and sound
+     stay in the header: Read switches between reading and typing, so it
+     stays where it is either way. A comment marks each one's place in
+     the bar, and the script puts them back from 768 px, or when the text
+     is not a long one (html[data-long-text], set in the head,
+     early-data.njk). Empty, and not shown, for any other test. #}
+  <div class="tt-mode-row" id="tt-mode-row" role="group" aria-label="This text"></div>
+  <script>{% minscript %}
+    (function(){
+      try{
+        var d = document, row = d.getElementById("tt-mode-row"), html = d.documentElement;
+        if (!row || !window.matchMedia) return;
+        var mq = window.matchMedia("(max-width: 767px)");
+        var parts = ["tt-mode-acts", "tt-mode-summary"].map(function (id) {
+          var el = d.getElementById(id), m = d.createComment(id);
+          if (el) el.parentNode.insertBefore(m, el);
+          return { el: el, mark: m };
+        });
+        var place = function(){
+          var here = mq.matches && html.hasAttribute("data-long-text");
+          parts.forEach(function (x) {
+            if (!x.el) return;
+            if (here) { if (x.el.parentNode !== row) row.appendChild(x.el); }
+            else if (x.el.parentNode === row) x.mark.parentNode.insertBefore(x.el, x.mark);
+          });
+        };
+        place();
+        if (mq.addEventListener) mq.addEventListener("change", place); else mq.addListener(place);
+        if (window.MutationObserver) new MutationObserver(place).observe(html, { attributes: true, attributeFilter: ["data-long-text"] });
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
   {# Read (practice-boot.js, the Read section): the text to read, in the
      text's place, drawn by reader/practice-read.js. #}
   <section id="tt-read" class="tt-read" aria-label="The text to read" hidden></section>
@@ -1067,7 +1089,7 @@
             title("tt-book-header", info.display || info.title);
             var bl = d.querySelector("#tt-back-link .tt-back-link__label");
             /* "Back to Poetry, by John Keats" for a bare title (lib/book-title.js). */
-            if (bl && b.title) bl.textContent = "Back to " + (b.alone || b.title);
+            if (bl && b.title) { bl.textContent = "Back to " + (b.alone || b.title); if (bl.textContent.length > 36) bl.setAttribute("data-long", ""); else bl.removeAttribute("data-long"); }
             /* A book in one part carries it in its outline (book-parts.mjs). */
             return (info.part === 0 && b.text && b.text.chapters ? Promise.resolve(b.text) : get(base + info.part + ".json")).then(function (p) {
               var raw = p.chapters[ci - p.first] || [], paras = [];
