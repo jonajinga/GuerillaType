@@ -129,13 +129,15 @@ console.log("\nA. the header's Search");
       return { w: Math.round(r.width), h: Math.round(r.height), label: vis(b.querySelector(".header-search__label")), key: vis(b.querySelector(".header-search__key")), border: getComputedStyle(b).borderTopWidth };
     });
     /* A phone's header holds Search beside Menu since the quiet
-       redesign (plans/quiet.md, decision 5); on the test's page the
-       test's controls take its place, and it is in the Menu. */
+       redesign (plans/quiet.md, decision 5), and Settings between them
+       since release 125 (the owner, 22 November 2026); on the test's
+       page the test's controls take their place, and both are in the
+       Menu. */
     if (touch) chk(!t.label && !t.key && t.w >= 44 && t.h >= 44, `at ${w} px: Search is an icon button in the header, at least 44 by 44`, JSON.stringify(t));
     else chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
     if (touch) {
       const order = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id));
-      chk(order.join() === "header-search,header-menu", "on a phone the header's tools are Search, then Menu", order.join());
+      chk(order.join() === "header-search,header-settings,header-menu", "on a phone the header's tools are Search, Settings, then Menu", order.join());
       await q.click("#header-menu");
       await q.waitForTimeout(200);
       const row = await q.evaluate(() => { const b = document.querySelector("[data-menu-search]"); const cs = getComputedStyle(b); return { border: cs.borderTopWidth, fill: getComputedStyle(b.closest(".glist__rows")).backgroundColor, h: Math.round(b.getBoundingClientRect().height) }; });

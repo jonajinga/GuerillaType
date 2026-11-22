@@ -255,9 +255,9 @@ html[data-you] .you-disc{
   .site-header__inner{gap:var(--space-2)}
   .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
   .site-header__slot:empty{display:none}
-  .site-header__slot:not(:empty) ~ .site-header__tools .header-search,
-  .site-header__slot:not(:empty) ~ .site-header__tools .header-link,
-  .site-header__slot:not(:empty) ~ .site-header__tools .header-signin-link,
+  .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-search,
+  .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-link,
+  .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-signin-link,
   .site-header__inner:has(> .site-header__slot:not(:empty)) .site-brand__name{display:none}
 }
 /* The narrowest phones give the test's bar the header's own padding

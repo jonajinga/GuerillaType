@@ -111,8 +111,10 @@
         row (the owner's request of 1 November 2026: save the room a bar of
         its own took). partials/practice/typing-shell.njk moves its test bar
         in below 768 px and back out above it; on every other page the slot
-        is empty. -#}
-    <div class="site-header__slot" id="header-slot"></div>
+        is empty. The two pages with a test say so here, so the tools the
+        bar replaces are hidden from the first paint, not after the bar
+        moves in (practice-shift). -#}
+    <div class="site-header__slot" id="header-slot"{% if page.url == "/" or page.url == "/practice/" %} data-test-slot{% endif %}></div>
 
     <nav class="section-nav" aria-label="Primary" data-section-nav>
       <ul class="section-nav__list">
