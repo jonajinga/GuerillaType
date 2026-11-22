@@ -1,7 +1,7 @@
 ---
 release: 124
 date: 2026-11-22
-order: 144
+order: 143
 title: "Many more achievements"
 labels: [stats, games]
 ---
