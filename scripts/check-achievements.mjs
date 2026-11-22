@@ -31,11 +31,28 @@
      F. In a browser (needs BASE_URL and a built _site): a run ended with
         Escape before 20 keystrokes and 5 seconds is shown and not saved,
         while one past both is saved. Skipped, and said so, without a server.
+     I. The catalog of November 22, 2026 (the owner: many more
+        achievements, and no group with only one): every group holds two
+        or more in both builds, an achievement about accounts is only in
+        the build with them, every id ever shipped is still there
+        (scripts/lib/achievement-ids.json), no two share a name, and each
+        new one is one sentence saying what earns it.
+     J. A sample of the new checks against crafted profiles: each passes
+        on what its sentence asks for and fails just short of it, and one
+        unlocked from history is added quietly.
+     K. The catalog agrees with what it counts: the games' modes, the
+        modes on More modes, the course's stages and their lessons.
+     L. With a built _site: the guide's count of achievements and groups
+        is the catalog's, in the build that was made.
+     M. In a browser, after F: Stats draws every group of the build's
+        catalog with its count, at 390 and 1440 px, with no sideways
+        scroll and no console error.
 
    Usage: node scripts/check-achievements.mjs   (npm run achievements)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-achievements.mjs */
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
+import { readFileSync, existsSync } from "node:fs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 let pass = 0, fail = 0;
@@ -181,6 +198,149 @@ console.log("\nH. a run that is not a test earns no best and no speed badge");
   chk(["pr-time-60", "all-time-prs", "wpm-100"].every((id) => kept.unlocked.includes(id)), "a badge earned under the old bests is kept, though those bests are gone", kept.unlocked.join(","));
 }
 
+console.log("\nI. every group holds two or more, and every id stays");
+const { ALL_ACHIEVEMENTS, catalogFor, GAME_KEYS } = await mod("src/assets/js/engine/achievements.js");
+const SHIPPED = JSON.parse(readFileSync(resolve(ROOT, "scripts/lib/achievement-ids.json"), "utf8"));
+const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
+{
+  for (const [label, list] of [["without accounts", catalogFor(false)], ["with accounts", catalogFor(true)]]) {
+    const groups = new Map();
+    for (const a of list) groups.set(a.group, (groups.get(a.group) || 0) + 1);
+    const thin = [...groups].filter(([, n]) => n < 2).map(([g, n]) => `${g} (${n})`);
+    chk(thin.length === 0, `${label}: each of the ${groups.size} groups holds two achievements or more (${list.length} in all)`, thin.join(", "));
+  }
+  chk(!ALL_ACHIEVEMENTS.some((a) => a.group === "Growth"), "Growth's one achievement joined Recovery (November 22, 2026)", ALL_ACHIEVEMENTS.filter((a) => a.group === "Growth").map((a) => a.id).join());
+  chk(ACHIEVEMENTS.length === catalogFor(false).length, "in Node, with no page, the catalog is the build without accounts", `${ACHIEVEMENTS.length} of ${ALL_ACHIEVEMENTS.length}`);
+  const acc = ALL_ACHIEVEMENTS.filter((a) => a.accounts);
+  chk(acc.length > 0 && acc.every((a) => !catalogFor(false).includes(a) && catalogFor(true).includes(a)), `the ${acc.length} achievements about accounts are only in the build with them`, acc.map((a) => a.id).join(","));
+  const ids = ALL_ACHIEVEMENTS.map((a) => a.id);
+  const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+  chk(twice.length === 0, `each of the ${ids.length} ids, in both builds, is defined once`, twice.join(","));
+  const shipped = Object.entries(SHIPPED).filter(([k]) => !k.startsWith("_")).flatMap(([, v]) => v);
+  const lost = shipped.filter((id) => !ids.includes(id) && !(id in ALIASES));
+  chk(lost.length === 0, `no id ever shipped is renamed or gone (${shipped.length} in scripts/lib/achievement-ids.json)`, lost.join(","));
+  const unlisted = ids.filter((id) => !shipped.includes(id));
+  chk(unlisted.length === 0, "every id in the catalog is listed there, under the release that added it", unlisted.join(","));
+  const names = ALL_ACHIEVEMENTS.map((a) => a.name);
+  const sameName = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
+  chk(sameName.length === 0, "no two achievements share a name", sameName.join(", "));
+  const added = ALL_ACHIEVEMENTS.filter((a) => NEW_IDS.has(a.id));
+  chk(added.length >= 150, `the catalog grew by ${added.length} on November 22, 2026`, String(added.length));
+  const badDesc = added.filter((a) => !/^[A-Z][^.]*(?:\d[.,]\d[^.]*)*\.$/.test(a.desc) || /[—–]/.test(a.desc) || /[—–]/.test(a.name) || a.name.length > 44);
+  chk(badDesc.length === 0, "each new one has a short name and one sentence that says what earns it", badDesc.map((a) => `${a.id}: ${a.desc}`).join(" | "));
+}
+
+console.log("\nJ. each new check does what its sentence says");
+{
+  const A = (id) => ALL_ACHIEVEMENTS.find((a) => a.id === id);
+  const iso = (n) => { const d = new Date(Date.UTC(2026, 0, 5)); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };   // day 0, Monday, January 5, 2026
+  const days = (list) => Object.fromEntries(list.map((n) => [iso(n), { sessions: 1, timeMs: 60000, chars: 300 }]));
+  const runs = (n, over = {}) => Array.from({ length: n }, (_, i) => ({ id: `r${i}`, at: new Date(Date.UTC(2026, 0, 5, 12, 0, i)).toISOString(), mode: "time", wpm: 50, acc: 96, cons: 70, chars: 250, ms: 30000, layout: "qwerty", ...(typeof over === "function" ? over(i) : over) }));
+  const P = (o) => ({ lifetime: {}, sessions: [], daily: {}, hourly: {}, achievements: [], ...o });
+  const both = (id, yes, no, what) => {
+    const a = A(id);
+    let ok = false, detail = "";
+    try { ok = !!a && a.test(yes) === true && a.test(no) === false; } catch (e) { detail = String(e); }
+    chk(ok, `${id} (${a ? a.desc : "missing"}): ${what}`, detail);
+  };
+  both("days-10", P({ daily: days([...Array(10).keys()].map((i) => i * 3)) }), P({ daily: days([...Array(9).keys()]) }), "ten different days earn it, nine do not");
+  both("weekdays-all", P({ daily: days([0, 1, 2, 3, 4, 5, 13]) }), P({ daily: days([0, 1, 2, 3, 4, 5, 12]) }), "Monday to Saturday and a Sunday earn it; a second Saturday does not");
+  both("weeks-10", P({ daily: days([...Array(10).keys()].map((i) => i * 7)) }), P({ daily: days([...Array(14).keys()].map((i) => (i % 7) + Math.floor(i / 7) * 7)) }), "ten different weeks, not fourteen days in two");
+  both("weekends-10", P({ daily: days([...Array(10).keys()].map((i) => i * 7 + 5)) }), P({ daily: days([...Array(10).keys()].map((i) => i * 7 + 4)) }), "ten Saturdays in ten weeks earn it; ten Fridays do not");
+  both("months-12", P({ daily: days([...Array(12).keys()].map((i) => i * 31)) }), P({ daily: days([...Array(30).keys()].map((i) => i * 10)) }), "twelve calendar months, not eleven");
+  both("return-30", P({ daily: days([0, 31]) }), P({ daily: days([0, 30]) }), "thirty days with no run between two days with runs, not twenty-nine");
+  both("streak-rebuilt", P({ daily: days([0, 1, 2, 3, 4, 5, 6, 20, 21, 22, 23, 24, 25, 26]) }), P({ daily: days([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) }), "two separate seven-day streaks, not one long one");
+  both("streak-21", P({ daily: days([...Array(21).keys()]) }), P({ daily: days([...Array(20).keys()]) }), "21 days in a row, not 20");
+  const hourly = (h, n) => ({ [`2026-01-05T${String(h).padStart(2, "0")}`]: { sessions: n, timeMs: 1, chars: 1 } });
+  both("runs-night-50", P({ hourly: { ...hourly(23, 30), ...hourly(2, 20) } }), P({ hourly: { ...hourly(23, 30), ...hourly(5, 20) } }), "the hours from 10 PM to 5 AM, across midnight");
+  both("hours-24-of-day", P({ hourly: Object.assign({}, ...[...Array(24).keys()].map((h) => hourly(h, 1))) }), P({ hourly: Object.assign({}, ...[...Array(23).keys()].map((h) => hourly(h, 1))) }), "all 24 hours, not 23");
+  both("day-hour", P({ daily: { "2026-01-05": { sessions: 3, timeMs: 3600000, chars: 1 } } }), P({ daily: { "2026-01-05": { sessions: 3, timeMs: 3599000, chars: 1 }, "2026-01-06": { sessions: 3, timeMs: 3599000, chars: 1 } } }), "an hour in one day, not two days of fifty-nine minutes");
+  both("clean-60-100", P({ sessions: runs(1, { wpm: 61, acc: 100, chars: 120 }) }), P({ sessions: runs(1, { wpm: 61, acc: 100, chars: 120, mods: "mirror" }) }), "60 wpm at 100%; a run with modifiers does not count for speed");
+  both("clean-80-100", P({ sessions: runs(1, { wpm: 81, acc: 100, chars: 100 }) }), P({ sessions: runs(1, { wpm: 81, acc: 100, chars: 99 }) }), "a run of 100 characters, not 99");
+  both("acc95-row-10", P({ sessions: runs(12, (i) => ({ acc: i === 1 ? 80 : 96 })) }), P({ sessions: runs(12, (i) => ({ acc: i === 5 ? 80 : 96 })) }), "ten in a row in the order typed, broken by one below");
+  both("acc100-runs-10", P({ sessions: runs(10, { acc: 100 }) }), P({ sessions: runs(10, (i) => ({ acc: 100, suspect: i === 0 })) }), "ten runs at 100%; a flagged run counts for nothing");
+  both("cons-85-60", P({ sessions: runs(1, { wpm: 60, cons: 85 }) }), P({ sessions: runs(1, { wpm: 59, cons: 95 }) }), "85% consistency at 60 wpm, not at 59");
+  both("lang-3", P({ sessions: [...runs(1, { lang: "en-1k" }), ...runs(1, { lang: "es-1k" }), ...runs(1, { lang: "fr-5k" })] }), P({ sessions: [...runs(1, { lang: "en-1k" }), ...runs(1, { lang: "en-5k" }), ...runs(1, { lang: "es-1k" }), ...runs(1, { lang: "code-js" })] }), "three languages; English 1k and 5k are one, and code is none");
+  both("lang-rtl", P({ sessions: runs(1, { lang: "he-1k" }) }), P({ sessions: runs(1, { lang: "ru-1k", scr: "cyrl" }) }), "Hebrew is written right to left; Russian is not");
+  both("script-cyrillic", P({ sessions: runs(1, { lang: "ru-1k", scr: "cyrl" }) }), P({ sessions: runs(1, { lang: "el-1k", scr: "grek" }) }), "a run in Cyrillic, not Greek");
+  both("code-3", P({ sessions: ["code-js", "code-py", "code-go"].flatMap((l) => runs(1, { lang: l })) }), P({ sessions: ["code-js", "code-js", "en-1k"].flatMap((l) => runs(1, { lang: l })) }), "three code lists");
+  both("layout-2", P({ sessions: [...runs(1, { layout: "qwerty" }), ...runs(1, { layout: "dvorak" })] }), P({ sessions: runs(3, { layout: "qwerty" }) }), "two layouts");
+  both("mods-5", P({ sessions: runs(2, (i) => ({ mods: i ? "hideAhead_3.mirror.fade" : "backward.memory" })) }), P({ sessions: runs(3, { mods: "hideAhead_3.hideAhead_5.mirror.fade.backward" }) }), "five different modifiers by id, a setting after the underscore aside");
+  both("rule-master", P({ sessions: runs(1, { rule: "master" }) }), P({ sessions: runs(1, { rule: "expert" }) }), "a run under Master, not Expert");
+  both("extras-both", P({ sessions: runs(1, { extras: "pn" }) }), P({ sessions: runs(2, (i) => ({ extras: i ? "p" : "n" })) }), "punctuation and numbers in one test");
+  both("kind-poem", P({ sessions: runs(1, { mode: "poem" }) }), P({ sessions: runs(1, { mode: "poem", suspect: true }) }), "a poem, not a flagged one");
+  both("kind-dictation", P({ sessions: runs(1, { dict: "w" }) }), P({ sessions: runs(1) }), "a dictation of words");
+  both("dictation-both", P({ sessions: runs(2, (i) => ({ dict: i ? "w" : "s" })) }), P({ sessions: runs(2, { dict: "w" }) }), "words and sentences");
+  both("kinds-10", P({ sessions: ["time", "words", "quote", "zen", "poem", "idiom", "parable", "book", "lesson", "drill"].flatMap((m) => runs(1, { mode: m })) }), P({ sessions: ["time", "words", "quote", "zen", "poem", "idiom", "parable", "book", "lesson", "lesson"].flatMap((m) => runs(1, { mode: m })) }), "ten different kinds, not nine");
+  both("puzzle-morse-25", P({ sessions: runs(25, { mode: "morse" }) }), P({ sessions: runs(24, { mode: "morse" }) }), "25 runs of Morse code, not 24");
+  both("puzzle-proverb-best", P({ puzzleBests: { "proverb:standard": { wpm: 50 } } }), P({ puzzleBests: { "proverb:standard": { wpm: 49.9 }, "riddle:standard": { wpm: 80 } } }), "a best of 50 wpm for proverbs, whatever riddles hold");
+  both("puzzle-all", P({ sessions: ["proverb", "riddle", "numbers", "morse", "blank"].flatMap((m) => runs(1, { mode: m })) }), P({ sessions: ["proverb", "riddle", "numbers", "morse"].flatMap((m) => runs(1, { mode: m })) }), "every mode on More modes");
+  both("endurance-run-60", P({ enduranceBests: { "t:3600": { wpm: 31 } } }), P({ enduranceBests: { "t:1800": { wpm: 90 } } }), "a one-hour endurance run to its end, not a half-hour one");
+  both("endurance-60-60", P({ enduranceBests: { "t:3600": { wpm: 60 } } }), P({ enduranceBests: { "t:3600": { wpm: 59.9 } } }), "an hour at 60 wpm, not 59.9");
+  both("bests-10", P({ testBests: Object.fromEntries([15, 30, 60, 120, 300].flatMap((t) => [[`time:${t}|en-1k|-|standard|qwerty`, { wpm: 50 }], [`time:${t}|en-5k|-|standard|qwerty`, { wpm: 50 }]])) }), P({ testBests: Object.fromEntries([...Array(12).keys()].map((i) => [`qid:q${i}|standard|qwerty`, { wpm: 50 }]).concat([["time:30|en-1k|-|standard|qwerty", { wpm: 1 }]])) }), "ten setups of timed and word tests; a quote's own best is not a setup");
+  both("quote-bests-10", P({ testBests: Object.fromEntries([...Array(10).keys()].map((i) => [`qid:q${i}|standard|qwerty`, { wpm: 50 }])) }), P({ testBests: Object.fromEntries([...Array(10).keys()].map((i) => [`qid:q${i % 5}|${i < 5 ? "standard" : "expert"}|qwerty`, { wpm: 50 }])) }), "ten quotes, not five under two rules");
+  both("all-word-prs", P({ testBests: Object.fromEntries([10, 25, 50, 100].map((n) => [`words:${n}|en-1k|-|standard|qwerty`, { wpm: 50 }])) }), P({ testBests: Object.fromEntries([10, 25, 50].map((n) => [`words:${n}|en-1k|-|standard|qwerty`, { wpm: 50 }])) }), "all four word counts");
+  const lessons = (ids) => Object.fromEntries(ids.map((i) => [String(i), { wpm: 30, acc: 95 }]));
+  both("course-stage-2", P({ lessonBests: lessons([8, 9]) }), P({ lessonBests: lessons([8]) }), "both lessons of stage 2");
+  both("course-stage-8", P({ lessonBests: lessons([16, 17, 18, 19, ...Array.from({ length: 23 }, (_, i) => 92 + i), ...Array.from({ length: 9 }, (_, i) => 204 + i)]) }), P({ lessonBests: lessons([16, 17, 18, 19, ...Array.from({ length: 23 }, (_, i) => 92 + i)]) }), "every range of a stage in three parts");
+  both("lesson-wpm-60", P({ lessonBests: { "5": { wpm: 61, acc: 95 } } }), P({ lessonBests: { "5": { wpm: 59, acc: 95 }, "custom:abc": { wpm: 90, acc: 99 } } }), "a numbered lesson at 60 wpm; a text of your own pinned as a lesson is not one");
+  both("challenge-10", P({ challengeBests: Object.fromEntries([...Array(10).keys()].map((i) => [`c-${i}`, { wpm: 40 }])) }), P({ challengeBests: Object.fromEntries([...Array(9).keys()].map((i) => [`c-${i}`, { wpm: 40 }])) }), "ten challenges, not nine");
+  both("dailies-50", P({ dailyChallenges: { d: Object.fromEntries([...Array(50).keys()].map((i) => [iso(i * 2), "x"])), w: {} } }), P({ dailyChallenges: { d: Object.fromEntries([...Array(49).keys()].map((i) => [iso(i), "x"])), w: {} } }), "fifty days, in a row or not");
+  both("drill-code", P({ drillBests: { "cx-code-js-symbols": { wpm: 30 } } }), P({ drillBests: { "sym-at": { wpm: 30 } } }), "a code drill, not a symbol drill");
+  both("missed-drill-1", P({ sessions: runs(1, { lang: "missed" }) }), P({ sessions: runs(1, { lang: "en-1k" }) }), "a run of your missed words");
+  const books = (n, per) => Object.fromEntries([...Array(n).keys()].map((b) => [`book-${b}`, { typed: Object.fromEntries([...Array(per).keys()].map((i) => [`${i % 3}:p${i}`, { at: "x" }])) }]));
+  both("library-paragraphs-100", P({ bookProgress: books(4, 25) }), P({ bookProgress: { ...books(3, 25), "custom:mine": { typed: Object.fromEntries([...Array(40).keys()].map((i) => [`0:p${i}`, { at: "x" }])) } } }), "a hundred paragraphs of the library; your own text is not the library");
+  both("library-chapters-10", P({ bookProgress: books(4, 9) }), P({ bookProgress: books(3, 30) }), "ten chapters across books, three to a book here");
+  both("library-book-100", P({ bookProgress: books(1, 100) }), P({ bookProgress: books(5, 99) }), "a hundred paragraphs of one book");
+  both("idiom-100", P({ corpusProgress: { idiom: Object.fromEntries([...Array(100).keys()].map((i) => [`i${i}`, {}])) } }), P({ corpusProgress: { idiom: Object.fromEntries([...Array(99).keys()].map((i) => [`i${i}`, {}])), poem: { a: {} } } }), "a hundred idioms");
+  both("collection-kinds", P({ collections: [{ id: "c", items: ["quote", "poem", "idiom", "parable"].map((k) => ({ kind: k, id: "x1" })) }] }), P({ collections: [{ id: "c", items: ["quote", "poem", "idiom"].map((k) => ({ kind: k, id: "x1" })) }, { id: "d", items: [{ kind: "parable", id: "x1" }] }] }), "all four kinds in one collection");
+  both("pins-5", P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, { at: "x", kind: "test", url: "/" }])) }), P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, i ? { at: "x", kind: "test", url: "/" } : { at: "x", deleted: true }])) }), "five pins kept; an unpinned one is not a pin");
+  const games = (byMode) => ({ gameStats: { rounds: 0, byMode } });
+  both("games-every-game", P(games({ "catch-sprint": { rounds: 1 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, storm: { rounds: 1 }, "stars-classic": { rounds: 1 }, "stack-classic": { rounds: 1 }, "snake-calm": { rounds: 1 }, "golf-short": { rounds: 1 } })), P(games({ "catch-sprint": { rounds: 3 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, "storm-code": { rounds: 1 } })), "a round of each game");
+  both("storm-all-modes", P(games({ storm: { rounds: 1 }, "storm-prose": { rounds: 1 }, "storm-code": { rounds: 1 } })), P(games({ storm: { rounds: 2 }, "storm-prose": { rounds: 1 } })), "all three modes of Punctuation Storm, the Mixed one kept as \"storm\"");
+  both("catch-defuse-30", P(games({ "catch-defuse": { rounds: 1, bestCount: 30 } })), P(games({ "catch-classic": { rounds: 1, bestCount: 90 }, "catch-defuse": { rounds: 1, bestCount: 29 } })), "thirty in Defuse, whatever Classic holds");
+  both("race-wins-10", P(games({ "race-easy": { wins: 6 }, "race-pro": { wins: 4 } })), P(games({ "race-easy": { wins: 9, rounds: 30 } })), "ten wins across the ghosts");
+  both("boss-three", P(games({ "boss-normal": { bestCount: 3 } })), P(games({ "boss-normal": { bestCount: 2 }, storm: { bestCount: 60 } })), "three bosses in one round");
+  both("stars-total-1000", P(games({ "stars-classic": { totalCaught: 600 }, "stars-sprint": { totalCaught: 400 } })), P(games({ "stars-classic": { totalCaught: 999 }, "catch-classic": { totalCaught: 5000 } })), "a thousand asteroids across its modes");
+  both("games-days-7", P({ daily: Object.fromEntries([...Array(7).keys()].map((i) => [iso(i), { sessions: 0, timeMs: 0, chars: 0, games: 1 }])) }), P({ daily: Object.fromEntries([...Array(7).keys()].map((i) => [iso(i), { sessions: 2, timeMs: 1, chars: 1 }])) }), "seven days with a round, not seven days of runs");
+  both("ranked-10", P({ sessions: runs(10, { noBest: "ranked" }) }), P({ sessions: runs(10, { noBest: "practice" }) }), "ten ranked runs");
+  const wentQuiet = evaluate(P({ sessions: runs(1, { mode: "poem" }) }), runs(1, { mode: "time" })[0]);
+  chk(wentQuiet.unlocked.includes("kind-poem") && !wentQuiet.earned.includes("kind-poem"), "a poem from history unlocks First poem quietly on a timed test, with no celebration", JSON.stringify(wentQuiet.earned));
+  const won = evaluate(P(games({ "stars-classic": { rounds: 1, bestCount: 20 } })), { game: "stars", mode: "stars-classic" });
+  chk(won.earned.includes("stars-20") && !evaluate(P(games({ "stars-classic": { rounds: 1, bestCount: 20 } })), runs(1)[0]).earned.includes("stars-20"), "a game's achievement is celebrated at the end of a round, and added quietly after a run");
+}
+
+console.log("\nK. the catalog agrees with what it counts");
+{
+  const games = (await mod("src/_data/games.js")).default;
+  const fromData = Object.fromEntries(games.map((g) => [g.id, g.modes.map((m) => m.key)]));
+  chk(JSON.stringify(fromData) === JSON.stringify(GAME_KEYS), "the games' modes are those of src/_data/games.js", JSON.stringify(fromData));
+  chk(games.every((g) => ALL_ACHIEVEMENTS.some((a) => a.group === g.title)), "each game has its own group, named for it", games.map((g) => g.title).join(", "));
+  const { KINDS } = await mod("src/assets/js/puzzles/kinds.js");
+  chk(Object.keys(KINDS).every((k) => ["1", "25", "best"].every((t) => ALL_ACHIEVEMENTS.some((a) => a.id === `puzzle-${k}-${t}`))), "each mode on More modes has a first run, 25 runs and a best", Object.keys(KINDS).join(","));
+  const { STAGES } = await mod("src/assets/js/engine/course.js");
+  const stages = ALL_ACHIEVEMENTS.filter((a) => a.group === "Course stages");
+  chk(stages.length === STAGES.length - 1 && stages.every((a, i) => a.name === STAGES[i + 1].label), `a badge for each of the ${STAGES.length} stages but the first, which Home row complete asks for`, stages.map((a) => a.id).join(","));
+  const lessons = (await mod("src/_data/lessons.js")).default;
+  const lessonIds = new Set((Array.isArray(lessons) ? lessons : Object.values(lessons)).map((l) => Number(l.id)));
+  const missing = STAGES.flatMap((s) => s.ranges.flatMap(([lo, hi]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i))).filter((id) => !lessonIds.has(id));
+  chk(missing.length === 0, "every lesson a stage asks for is a lesson, so each stage can be cleared", missing.join(","));
+}
+
+console.log("\nL. the guide's count is the catalog's, in the build made");
+{
+  const guide = resolve(ROOT, "_site/guide/index.html");
+  if (!existsSync(guide)) console.log("  (skipped: no _site. Build first to run this section.)");
+  else {
+    const on = /<meta[^>]*name="?gt-api"?[ >]/.test(readFileSync(resolve(ROOT, "_site/index.html"), "utf8"));
+    const list = catalogFor(on);
+    const html = readFileSync(guide, "utf8");
+    const m = /A profile can earn ([\d,]+) achievements, in (\d+) groups\./.exec(html);
+    const want = `${list.length.toLocaleString("en-US")} achievements, in ${new Set(list.map((a) => a.group)).size} groups`;
+    chk(!!m && `${m[1]} achievements, in ${m[2]} groups` === want, `the guide says how many a profile can earn, ${on ? "with" : "without"} accounts: ${want}`, m ? m[0] : "no sentence");
+  }
+}
+
 console.log("\nF. in a browser: runs ended early are held to the minimum");
 const B = process.env.BASE_URL;
 if (!B) {
@@ -227,6 +387,50 @@ if (!B) {
   chk(two.failed === "short" && two.sessions === 0, "two keys then Escape: not saved", JSON.stringify(two));
   const real = await attempt(30, 6000);
   chk(!real.failed && real.sessions === 1, "thirty keys over six seconds then Escape: saved", JSON.stringify(real));
+
+  /* M. Stats draws every group of the build's catalog, at a phone's
+     width and a computer's, with no error. */
+  console.log("\nM. in a browser: Stats shows every group, with its count");
+  const { groupsOf } = await mod("src/assets/js/stats/achievements-view.js");
+  for (const width of [390, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(String(e)));
+    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    const accounts = await p.evaluate(() => !!document.querySelector('meta[name="gt-api"]'));
+    const profile = {
+      lifetime: { sessions: 12, chars: 3000, correctChars: 2900, totalMs: 600000, bestTestWpm: 52, bestTestAcc: 98, streakDays: 1, lastDay: null },
+      sessions: [{ id: "s_m1", at: new Date().toISOString(), mode: "poem", wpm: 52, raw: 54, acc: 98, cons: 82, chars: 250, correctChars: 245, errors: 5, ms: 30000, layout: "qwerty" }],
+      achievements: ["first-session", "kind-poem", "game-first-round", "games-rounds-10"],
+      achievementDates: { "first-session": "2026-11-01T10:00:00.000Z", "kind-poem": "2026-11-20T10:00:00.000Z" },
+    };
+    await p.evaluate(async (prof) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((x) => Object.assign(x, prof));
+    }, profile);
+    await p.goto(B + "/stats/#achievements-grid", { waitUntil: "networkidle" });
+    await p.waitForSelector("#achievements-grid .ach-group", { timeout: 15000 }).catch(() => {});
+    const got = await p.evaluate(() => ({
+      groups: [...document.querySelectorAll("#achievements-grid .ach-group")].map((g) => ({
+        name: g.dataset.group, count: (g.querySelector(".ach-group__count") || {}).textContent || "", items: g.querySelectorAll(".ach").length,
+      })),
+      total: (document.getElementById("achievements-count") || {}).textContent || "",
+      note: (document.getElementById("achievements-groups") || {}).textContent || "",
+      wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    const list = catalogFor(accounts);
+    const want = groupsOf(list, { ...profile, achievements: profile.achievements });
+    const tag = `${width} px, ${accounts ? "with" : "without"} accounts`;
+    chk(got.groups.length === want.length && got.groups.every((g, i) => g.name === want[i].name && g.items === want[i].total && g.count === `${want[i].earned} of ${want[i].total}`),
+      `${tag}: all ${want.length} groups, each with its badges and "earned of all"`, JSON.stringify(got.groups.filter((g, i) => !want[i] || g.name !== want[i].name || g.items !== want[i].total).slice(0, 4)));
+    chk(got.groups.every((g) => g.items >= 2), `${tag}: no group shows only one`, got.groups.filter((g) => g.items < 2).map((g) => g.name).join(","));
+    chk(new RegExp(`of ${list.length} earned$`).test(got.total.trim()) && got.note.trim() === `${want.length} groups`, `${tag}: the count is the catalog's: ${got.total.trim()}, ${got.note.trim()}`);
+    chk(got.wide <= 0, `${tag}: no sideways scroll`, String(got.wide));
+    chk(errors.length === 0, `${tag}: no console error`, errors.slice(0, 3).join(" | "));
+    await ctx.close();
+  }
   await browser.close();
 }
 

@@ -332,7 +332,7 @@ console.log("\nI. the catalogs");
     pick("lessons.js", (await load("src/_data/lessons.js")).default, items);
     pick("course.js", (await load("src/assets/js/engine/course.js")).STAGES, items);
     pick("modes.js", (await load("src/_data/modes.js")).default, items);
-    pick("achievements.js", (await load("src/assets/js/engine/achievements.js")).ACHIEVEMENTS, items);
+    pick("achievements.js", (await load("src/assets/js/engine/achievements.js")).ALL_ACHIEVEMENTS, items);
     pick("navigation.js", (await load("src/_data/navigation.js")).default, items);
   } finally { process.chdir(cwd); }
   chk(items.length > 1000, `catalog names and descriptions are read (${items.length})`);
