@@ -745,7 +745,8 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 /* Release 119 adds Punctuation Storm and Star Shooter in both builds,
    with the games in Play, and Open duel with accounts on. */
 /* + 1: More modes, in Practice's Other ways to type (releases 114 to 118). */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 : 46 + 1 + 1 + 1 + 2 + 1;
+/* + 1: Take the tour, in Learn's Lessons (release 120). */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 : 46 + 1 + 1 + 1 + 2 + 1 + 1;
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group, so a section's page and a group's page
@@ -787,7 +788,7 @@ const ROWS = [
   ["you", "Messages", site.accounts.enabled ? ["Inbox", "Messages", "Ideas and problems"] : ["Messages", "Ideas and problems"]],
   ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Highlights and notes"]],
   ["you", "Yours", ["Pinned", "Your collections", "Your picture"]],
-  ["you", "Account", site.accounts.enabled ? ["Account", "Settings"] : ["Settings"]],
+  ["you", "Account", site.accounts.enabled ? ["Account", "Settings", "Take the tour"] : ["Settings", "Take the tour"]],
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
 chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, Play and You are the board's (M.1, N.1, N.2; release 119)", wrongRows.join(" | "));

@@ -176,6 +176,9 @@ const sections = [
              owner's look-round of 15 November 2026). */
           { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", pagePrimary: true, keywords: "continue course next lesson start lessons begin" },
           { label: "All lessons", href: "/lessons/", keywords: "course curriculum home row lessons in order" },
+          /* The tour (release 120): ?tour starts it, or picks it up
+             where it stopped (tour/tour.js). */
+          { label: "Take the tour", href: "/?tour", keywords: "tour take the tour walk through show me around new here getting started help" },
         ],
       },
       /* Training's one home (release 76, N.2): the letters course and

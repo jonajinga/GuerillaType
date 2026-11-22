@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/* check-tour: the tour of the site (release 120; tour/steps.js,
+   tour/tour.js, tour/tour.css; the Take the tour links in the guide's
+   Quick start and Learn's Lessons group).
+
+   Node:
+     A. Every step has a page, a target, a heading and one or two short
+        sentences in the site's voice (no dashes), and a section of the
+        guide; ids are unique, the guide is last, and the accounts steps
+        are left out of a build without them.
+   Browser (BASE_URL), in the build that is served, at 390x844 and at
+   1440x900:
+     B. The guide offers Take the tour near its top, and Learn's Lessons
+        group has a Take the tour row (release 120 moved it there).
+     C. From the guide's link, Next walks every step on its own page: the
+        card is a non-modal dialog with the step's heading, focus moves
+        to it, its buttons are at least 44 px, its target is on the page
+        with an outline and described by the card, the card never covers
+        the target and stays on the screen (on a phone, at the bottom,
+        above the tab bar), the guide's section it links exists, and the
+        page has no sideways scroll.
+     D. On the results step, a typed run moves the card to the results,
+        still clear of them.
+     E. Back goes to the step before, on its own page.
+     F. A reload picks up at the same step.
+     G. Leave, and Esc, end the tour, and Take the tour picks up where it
+        stopped. Done on the last step ends it, and the next tour starts
+        at the beginning.
+     H. No console error on any page of the tour.
+
+   Usage: node scripts/check-tour.mjs
+          BASE_URL=http://127.0.0.1:8765 node scripts/check-tour.mjs */
+
+import { STEPS, stepsFor, onPage } from "../src/assets/js/tour/steps.js";
+import { counter, openBrowser, ready } from "./lib/puzzle-gate.mjs";
+
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+const { chk, done } = counter();
+
+console.log("\n## A. The steps");
+{
+  const ids = STEPS.map((s) => s.id);
+  chk(new Set(ids).size === ids.length, "every step has its own id", ids.join(" "));
+  const bad = STEPS.filter((s) => !(typeof s.path === "string" && s.path.startsWith("/") && Array.isArray(s.targets) && s.targets.length && s.title && s.text));
+  chk(!bad.length, "every step names its page, its target, a heading and its words", bad.map((s) => s.id).join());
+  const sentences = (t) => t.split(/(?<=[.!?])\s+/).filter(Boolean).length;
+  const long = STEPS.filter((s) => s.title.length > 40 || sentences(s.text) > 3 || (s.thenText && sentences(s.thenText) > 3));
+  chk(!long.length, "each heading is short, and each card is at most three sentences", long.map((s) => s.id).join());
+  const dashes = STEPS.filter((s) => /[–—]/.test(s.title + s.text + (s.thenText || "")));
+  chk(!dashes.length, "no em or en dash in the tour's words", dashes.map((s) => s.id).join());
+  chk(STEPS.every((s) => s.id === "guide" || s.guide), "every step but the last links a section of the guide");
+  chk(STEPS[STEPS.length - 1].id === "guide", "the guide is the last step");
+  const off = stepsFor(false), on = stepsFor(true);
+  chk(off.length >= 10 && off.length <= 14 && on.length >= off.length && off.every((s) => !s.accounts) && on.some((s) => s.accounts), `about twelve steps: ${off.length} without accounts, ${on.length} with them`);
+  const need = ["test", "mode-bar", "results", "lessons", "library", "book", "stats", "settings", "games"];
+  chk(need.every((id) => ids.includes(id)) && ["account", "leaderboards"].every((id) => (STEPS.find((s) => s.id === id) || {}).accounts), "it shows the test, the mode bar, a run's results, the lessons, the library, a book, stats, settings and the games, and with accounts the account and the leaderboards");
+  chk(onPage(STEPS[2], { pathname: "/practice/", search: "?mode=words&words=10" }) && !onPage(STEPS[2], { pathname: "/practice/", search: "?mode=time" }) && onPage(STEPS[0], { pathname: "/", search: "?tour" }), "a step is on its page by its path, and on the test by its mode too");
+}
+
+if (B) {
+  const { browser, errors, page } = await openBrowser();
+  const home = await (await fetch(B + "/")).text();
+  const accounts = /<meta[^>]*name="?gt-api/.test(home);
+  const list = stepsFor(accounts);
+  console.log(`\n  (the build ${accounts ? "with" : "without"} accounts: ${list.length} steps)`);
+
+  const guideHtml = await (await fetch(B + "/guide/")).text();
+  const ids = new Set([...guideHtml.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]));
+  const missing = list.filter((s) => s.guide && !ids.has(s.guide));
+  chk(!missing.length, "every section of the guide a step links is on the guide", missing.map((s) => s.guide).join());
+
+  const state = (p) => p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:tour") || "null"); } catch { return null; } });
+  const cardOn = (p, id) => p.waitForFunction((want) => { const c = document.getElementById("tour-card"); return c && !c.hidden && c.dataset.step === want && c.getBoundingClientRect().width > 0; }, id, { timeout: 20000 });
+  const cardGone = (p) => p.waitForFunction(() => !document.getElementById("tour-card"), null, { timeout: 5000 }).then(() => true, () => false);
+
+  /* What the card and its target are, as drawn. */
+  const look = (p) => p.evaluate(() => {
+    const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const c = document.getElementById("tour-card");
+    const t = document.querySelector(".tour-target");
+    const bar = document.getElementById("tab-bar");
+    const barShown = bar && getComputedStyle(bar).display !== "none";
+    const buttons = [...c.querySelectorAll("button")].map((b) => ({ id: b.id, ...box(b) }));
+    const more = c.querySelector("#tour-more");
+    return {
+      card: box(c), target: t ? box(t) : null,
+      outline: t ? getComputedStyle(t).outlineStyle : "",
+      described: t ? (t.getAttribute("aria-describedby") || "").split(/\s+/).includes("tour-text") : false,
+      role: c.getAttribute("role"), modal: c.getAttribute("aria-modal"),
+      heading: c.querySelector("h2")?.textContent || "", labelled: c.getAttribute("aria-labelledby") === "tour-title",
+      focus: !!document.activeElement && c.contains(document.activeElement),
+      buttons, more: more && !more.closest("[hidden]") ? more.getAttribute("href") : "",
+      barTop: barShown ? bar.getBoundingClientRect().top : null,
+      vw: document.documentElement.clientWidth, vh: window.innerHeight,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      text: c.querySelector("#tour-text").textContent,
+    };
+  });
+  const overlap = (a, b) => !!a && !!b && a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
+
+  const sizes = [
+    { name: "390x844", viewport: { width: 390, height: 844 }, phone: true },
+    { name: "1440x900", viewport: { width: 1440, height: 900 }, phone: false },
+  ];
+  for (const size of sizes) {
+    const { ctx, p } = await page(size.viewport);
+    const at = size.name;
+
+    console.log(`\n## B. The ways in (${at})`);
+    await p.goto(B + "/guide/", { waitUntil: "load" });
+    const link = await p.evaluate(() => {
+      const a = document.querySelector("main a[data-tour-start]");
+      if (!a) return null;
+      const h2 = [...document.querySelectorAll("main h2")][1];
+      return { text: a.textContent.trim(), href: a.getAttribute("href"), early: !h2 || a.getBoundingClientRect().top < h2.getBoundingClientRect().top };
+    });
+    chk(!!link && link.text === "Take the tour" && link.href === "/?tour" && link.early, `the guide offers Take the tour in its first section (${at})`, JSON.stringify(link));
+    {
+      const q = await ctx.newPage();
+      await q.goto(B + "/menu/learn/lessons/", { waitUntil: "load" });
+      const row = await q.evaluate(() => [...document.querySelectorAll("main .glist__row")].map((a) => [a.querySelector(".glist__label")?.textContent.trim(), a.getAttribute("href")]).find(([l]) => l === "Take the tour"));
+      chk(!!row && row[1] === "/?tour", `Learn's Lessons has a Take the tour row (${at})`, JSON.stringify(row));
+      await q.close();
+    }
+
+    console.log(`\n## C to G. The walk (${at})`);
+    await p.click("main a[data-tour-start]");
+    const bad = { card: [], target: [], cover: [], screen: [], buttons: [], sideways: [], focus: [], more: [] };
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      await cardOn(p, s.id).catch(() => {});
+      await p.waitForTimeout(400);
+      const g = await look(p).catch((e) => ({ error: String(e) }));
+      if (g.error) { bad.card.push(`${s.id}: ${g.error.slice(0, 120)}`); break; }
+      const where = `${s.id} at ${at}`;
+      if (!(g.role === "dialog" && g.modal === "false" && g.labelled && g.heading === s.title)) bad.card.push(`${where}: ${g.role} ${g.modal} "${g.heading}"`);
+      if (!g.focus) bad.focus.push(where);
+      if (!(g.target && g.outline !== "none" && g.described)) bad.target.push(`${where}: ${JSON.stringify(g.target)} ${g.outline} ${g.described}`);
+      if (overlap(g.card, g.target)) bad.cover.push(`${where}: card ${JSON.stringify(g.card)} target ${JSON.stringify(g.target)}`);
+      const inside = g.card.x >= 0 && g.card.r <= g.vw + 0.5 && g.card.y >= 0 && g.card.b <= g.vh + 0.5;
+      const phoneOk = !size.phone || (g.barTop !== null && g.card.b <= g.barTop + 0.5 && g.card.w >= g.vw - 20);
+      if (!(inside && phoneOk)) bad.screen.push(`${where}: ${JSON.stringify(g.card)} bar ${g.barTop}`);
+      const small = g.buttons.filter((b) => b.w < 43.5 || b.h < 43.5);
+      if (g.buttons.length !== 3 || small.length) bad.buttons.push(`${where}: ${g.buttons.map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`).join(", ")}`);
+      if (g.sideways > 0) bad.sideways.push(`${where}: ${g.sideways} px`);
+      if (g.more !== (s.guide ? `/guide/#${s.guide}` : "")) bad.more.push(`${where}: ${g.more}`);
+
+      if (s.id === "results") {
+        await p.focus("#tt-input");
+        await ready(p).catch(() => {});
+        const target = await p.evaluate(() => window.__tt.target);
+        await p.keyboard.type(target, { delay: 25 });
+        const moved = await p.waitForFunction(() => document.querySelector("#tt-results.tour-target, #tt-results .tour-target"), null, { timeout: 8000 }).then(() => true, () => false);
+        await p.waitForTimeout(200);
+        const h = await look(p);
+        chk(moved && h.text === s.thenText && !overlap(h.card, h.target) && h.target.h > 0, `D. once a run ends the card moves to its results, clear of them (${at})`, JSON.stringify({ moved, card: h.card, target: h.target }));
+      }
+      if (s.id === "lessons") {
+        await p.click("#tour-back");
+        await cardOn(p, list[i - 1].id).then(() => {}, () => {});
+        const back = await p.evaluate(() => ({ step: document.getElementById("tour-card")?.dataset.step, path: location.pathname }));
+        chk(back.step === list[i - 1].id && back.path === new URL(list[i - 1].path, B).pathname, `E. Back goes to the step before, on its own page (${at})`, JSON.stringify(back));
+        await p.click("#tour-next");
+        await cardOn(p, s.id).catch(() => {});
+      }
+      if (s.id === "library") {
+        await p.reload({ waitUntil: "load" });
+        const again = await cardOn(p, s.id).then(() => true, () => false);
+        chk(again, `F. a reload picks up at the same step (${at})`);
+      }
+      if (s.id === "book") {
+        await p.click("#tour-leave");
+        const gone = await cardGone(p);
+        const st = await state(p);
+        chk(gone && st && st.on === false && st.step === i && !(await p.$(".tour-target")), `G. Leave ends the tour, and keeps its step (${at})`, JSON.stringify(st));
+        await p.goto(B + "/guide/", { waitUntil: "load" });
+        chk(!(await p.$("#tour-card")), `G. a left tour shows nothing on the next page (${at})`);
+        await p.click("main a[data-tour-start]");
+        const resumed = await cardOn(p, s.id).then(() => true, () => false);
+        chk(resumed && new URL(p.url()).pathname === new URL(s.path, B).pathname, `G. Take the tour picks up where it stopped (${at})`, p.url());
+      }
+      if (s.id === "texts") {
+        await p.focus("#tour-title");
+        await p.keyboard.press("Escape");
+        const gone = await cardGone(p);
+        const st = await state(p);
+        chk(gone && st && st.on === false && st.step === i, `G. Esc ends the tour too (${at})`, JSON.stringify(st));
+        await p.goto(B + "/?tour", { waitUntil: "load" });
+        const resumed = await cardOn(p, s.id).then(() => true, () => false);
+        chk(resumed, `G. and ?tour picks it up at the same step (${at})`, p.url());
+      }
+      if (i < list.length - 1) {
+        const next = list[i + 1];
+        const nav = !onPage(next, new URL(B + s.path));
+        if (nav) await Promise.all([p.waitForNavigation({ waitUntil: "load" }), p.click("#tour-next")]);
+        else await p.click("#tour-next");
+      } else {
+        const label = await p.textContent("#tour-next");
+        await p.click("#tour-next");
+        const gone = await cardGone(p);
+        const st = await state(p);
+        chk(label === "Done" && gone && st && st.on === false && st.step === 0, `G. Done on the last step ends the tour, and the next one starts at the beginning (${at})`, JSON.stringify({ label, st }));
+      }
+    }
+    chk(!bad.card.length, `C. every step's card is a non-modal dialog with the step's heading (${at})`, bad.card.slice(0, 3).join(" | "));
+    chk(!bad.focus.length, `C. focus moves to the card at every step (${at})`, bad.focus.join(" | "));
+    chk(!bad.target.length, `C. every step's target is on its page, outlined and described by the card (${at})`, bad.target.slice(0, 3).join(" | "));
+    chk(!bad.cover.length, `C. the card never covers its target (${at})`, bad.cover.slice(0, 2).join(" | "));
+    chk(!bad.screen.length, `C. the card stays on the screen${size.phone ? ", at the bottom above the tab bar" : ""} (${at})`, bad.screen.slice(0, 2).join(" | "));
+    chk(!bad.buttons.length, `C. Back, Next and Leave are at least 44 px (${at})`, bad.buttons.slice(0, 2).join(" | "));
+    chk(!bad.more.length, `C. every card links its section of the guide (${at})`, bad.more.slice(0, 2).join(" | "));
+    chk(!bad.sideways.length, `C. no sideways scroll on any page of the tour (${at})`, bad.sideways.join(" | "));
+    await ctx.close();
+  }
+
+  console.log("\n## H. The console");
+  chk(!errors.length, "no console error on any page of the tour", errors.slice(0, 3).join(" | "));
+  await browser.close();
+}
+done();

@@ -550,3 +550,17 @@ const map = {
   "you-picture": () => import("./pages/picture-boot.js" + _v),
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));
+
+/* The tour (release 120; tour/tour.js): loaded only while a tour is
+   going (tt:tour) or asked for (?tour), or when a Take the tour link is
+   pressed. Last, after the page's own boot: placed before it, it slowed
+   the first keys on a throttled phone enough to fail check-search. */
+try {
+  if (/[?&]tour(=|&|$)/.test(location.search) || /"on":true/.test(localStorage.getItem("tt:tour") || "")) import("./tour/tour.js").then((m) => m.boot()).catch(() => {});
+} catch {}
+document.addEventListener("click", (e) => {
+  const a = e.target && e.target.closest && e.target.closest("a[data-tour-start]");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  import("./tour/tour.js").then((m) => m.start()).catch(() => { location.href = a.href; });
+});
