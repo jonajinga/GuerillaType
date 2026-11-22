@@ -128,11 +128,13 @@ export function amountText(kind, n) {
   if (kind === "hours") return `${fmt(n)} ${Math.floor(n) === 1 ? "hour" : "hours"}`;
   return `${fmt(n)} ${Math.floor(n) === 1 ? "day" : "days"}`;
 }
-/* "Type 50,000 words", "Practice on 20 days", "Type for 10 hours". */
+/* "Type 50,000 words in runs or games", "Type or play on 20 days",
+   "Type or play for 10 hours": a game's round counts toward the goal,
+   and the sentence says so (the owner, November 22, 2026). */
 export function goalText(goal) {
-  if (goal.kind === "words") return `Type ${amountText("words", goal.amount)}`;
-  if (goal.kind === "hours") return `Type for ${amountText("hours", goal.amount)}`;
-  return `Practice on ${amountText("days", goal.amount)}`;
+  if (goal.kind === "words") return `Type ${amountText("words", goal.amount)} in runs or games`;
+  if (goal.kind === "hours") return `Type or play for ${amountText("hours", goal.amount)}`;
+  return `Type or play on ${amountText("days", goal.amount)}`;
 }
 /* How far: "12,340 of 50,000 words". Hours show one decimal under ten. */
 export function doneText(kind, done, amount) {

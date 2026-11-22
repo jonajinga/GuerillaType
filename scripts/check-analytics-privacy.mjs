@@ -189,7 +189,7 @@ async function openPractice(qs, label) {
    worst_char / worst_word block only runs when the finished result
    carries errored cursors, so a clean run would "pass" the absence
    checks in D without ever reaching the code they are about. 70 ms/key
-   matters too — the engine flags anything over 250 wpm as suspect. */
+   matters too — the engine flags anything over 285 wpm as suspect. */
 function wrongKeyPlan(target) {
   const spots = [];
   const re = /[A-Za-z]{4,}/g;

@@ -184,7 +184,7 @@ console.log("D. On");
 console.log("E. Auto-advance");
 {
   /* Typed at 60 ms a key, 200 wpm at most. The engine flags a run over
-     250 wpm as faster than a person types (engine/typing-engine.js), and
+     285 wpm as faster than a person types (engine/typing-engine.js), and
      a flagged run never skips the card (pages/practice-boot.js). At
      40 ms a key, as the sections above type, a run on an idle machine
      comes out near 290 wpm and is flagged; it passed only when a busy

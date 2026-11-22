@@ -524,6 +524,9 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {{ fig("Runs finished", "total", "finished", "0") }}
       {{ fig("Restarts", "total", "restarts", "0") }}
     </div></div>
+    {#- The owner, November 22, 2026: a flagged run is kept in history,
+        marked, and left out of every total (engine/session-recorder.js). #}
+    <p class="stats-section__lede" id="totals-flagged">Runs flagged as faster than a person types are not counted here.</p>
   </section>
 </section>
 

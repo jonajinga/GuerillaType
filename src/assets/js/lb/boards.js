@@ -24,6 +24,7 @@ import {
   buildFragment, decodeLog, fromBase64Url, encodeLog, toBase64Url,
   MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
 } from "../share/codec.js";
+import { FLAG_WPM } from "../engine/limits.js";
 
 /* The runs, in the groups the Ranked runs page and the Filters sheet
    list them in (the owner's "More ranked runs" of 14 November 2026). */
@@ -216,7 +217,7 @@ const REASONS = {
   overrun: "keys were typed after the run was over.",
   overtime: "keys were typed after the bell.",
   accuracy: "accuracy was under 95%. A ranked run needs 95% or better.",
-  speed: "it was faster than 250 wpm, which the boards do not accept.",
+  speed: `it was faster than ${FLAG_WPM} wpm, which the boards do not accept.`,
   empty: "nothing was typed.",
   too_long: "its keystroke record is longer than any real run of this board.",
   board: "the board it was typed for does not exist.",

@@ -28,6 +28,7 @@ import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
 import { speedUnit, speedUnitOf, speedValue, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
+import { FLAG_WPM } from "../engine/limits.js";
 
 export const PAGE_SIZE = 50;
 export const PRESETS_MAX = 8;
@@ -244,7 +245,7 @@ export function toCsv(rows, unit = "wpm") {
    a profile that ranges from 20 to 200, and wider still (50, 100, ...)
    when that would be more than fifteen.
 
-   Flagged runs (over 250 wpm) are left out and counted in `flagged`,
+   Flagged runs (over FLAG_WPM, engine/limits.js) are left out and counted in `flagged`,
    the same way they never hold a best. One of them, and a very short
    run can report thousands, stretched the axis to fifty bars with the
    real runs squeezed into two at the left. */
@@ -428,7 +429,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(r.lang)}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
-      <td class="r history__wpm">${speedValue(r.wpm, unit)}${r.suspect ? ` <span title="flagged: over ${speedText(250, unit)}">⚠</span>` : ""}</td>
+      <td class="r history__wpm">${speedValue(r.wpm, unit)}${r.suspect ? ` <span title="flagged: over ${speedText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
       <td class="r">${speedValue(r.raw, unit)}</td>
       <td class="r">${Math.round(r.acc)}%</td>
       <td class="r">${Math.round(r.cons)}%</td>

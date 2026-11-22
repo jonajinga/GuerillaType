@@ -848,7 +848,7 @@ await page.waitForSelector(".tt-char", { timeout: 9000 });
 await page.click(".tt-stage").catch(() => {});
 const surfaceText = await page.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-/* 70 ms/key: the engine flags anything over 250 wpm as suspect and a
+/* 70 ms/key: the engine flags anything over 285 wpm as suspect and a
    robot-speed run tests a different code path. Two deliberate errors
    so accuracy lands below 100 and the band is not a constant. */
 let ix = 0;

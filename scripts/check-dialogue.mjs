@@ -259,7 +259,7 @@ async function browserHalf(B) {
     // H. Typed to its end.
     if (vpName === "phone") await p.tap("#tt-text").catch(() => {});
     else await p.click("#tt-text").catch(() => {});
-    /* Under 250 wpm (typing-engine.js marks a faster run suspect, and a
+    /* Under 285 wpm (typing-engine.js marks a faster run suspect, and a
        suspect run sets no best). */
     await p.keyboard.type(keysFor(text), { delay: 60 });
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 90000 });

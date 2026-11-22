@@ -467,7 +467,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
 
    J2 reads the BUILT module over HTTP rather than src/, so it measures
    what a browser gets. J3 drives a real 15-second run at 65 ms/key --
-   the engine flags anything over 250 wpm as suspect, and a suspect run
+   the engine flags anything over 285 wpm as suspect, and a suspect run
    is not what a person sees. */
 
 // ── J1. /stats/ points to the ink ramp's account in the guide ────
@@ -550,7 +550,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   await p.click(".tt-stage").catch(() => {});
   const target = await p.$$eval(".tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  /* 65 ms/key is deliberate: faster than ~250 wpm and the engine marks
+  /* 65 ms/key is deliberate: faster than ~285 wpm and the engine marks
      the result suspect. Every ninth letter is typed wrong on purpose so
      the session produces weak keys and the label under test exists. */
   let shown = false;

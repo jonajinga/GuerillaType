@@ -30,6 +30,10 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 0000. For the owner, by hand: the flag limit at 285 wpm (22 November 2026)
+
+The owner raised the speed over which a run is flagged from 250 to 285 wpm on November 22, 2026 (`FLAG_WPM` in `src/assets/js/engine/limits.js`). The site takes it on the push. The leaderboards' replay check runs in the account service, so until it is deployed a ranked run between 250 and 285 wpm is refused there while the site accepts it. In `workers/api`: `npx wrangler deploy` (the same deploy as the section below is enough). The ranked texts of the 2-, 5- and 10-minute time boards were sized for 250 wpm and were not changed, since every entry replays against them: a typist over about 262 wpm for the whole of one of those runs could reach the end of its text. Say whether to give those boards longer texts under new board ids.
+
 ## 0000. For the owner, by hand: everything from the night of 21 to 22 November 2026 (read this first)
 
 One deploy of the account service carries all of it. In `workers/api`:

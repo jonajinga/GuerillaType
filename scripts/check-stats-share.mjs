@@ -240,7 +240,7 @@ const surfaceText = () => page.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 
 /* 70 ms/key. Anything faster is flagged suspect by the engine (over
-   250 wpm) and would be testing a different code path. Two wrong keys
+   285 wpm) and would be testing a different code path. Two wrong keys
    on purpose, so accuracy lands below 100 and the numbers in the link
    are not all the same constant. */
 async function typeRun(target, { errorsAt = [3, 9] } = {}) {

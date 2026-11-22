@@ -55,7 +55,7 @@ console.log("\n## A. Which runs feed it");
   const r = S.rng(9);
   const run = S.typeRun({ tr, pick: S.zipfPicker(list, r), s: S.factorFor(tr, ref, 50, 1), e: 1, seconds: 60, r, at: Date.UTC(2026, 4, 1) });
   for (const [label, flags, reason] of [
-    ["a flagged run (over 250 wpm)", { suspect: true }, "flagged"],
+    ["a flagged run (over 285 wpm)", { suspect: true }, "flagged"],
     ["a failed run", { failed: { reason: "minAcc" } }, "failed"],
     ["an assisted run", { rule: "assisted" }, "assisted"],
     ["a run under a modifier", { mods: "mirror" }, "modified"],

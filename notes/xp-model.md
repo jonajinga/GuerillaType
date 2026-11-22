@@ -85,7 +85,7 @@ The file says plainly what it measures (lines 3 and 16 to 20): "XP is a measure 
 ### 1.2 What earns it
 
 - **Every saved run, of any kind.** Tests, and all practice: lessons, drills, challenges, adaptive, zen, books typed, your texts, poems, idioms, parables, Practice my mistakes, and "Type this test" from a shared run (`share/ghost.js` calls the same recorder). The test rules say so (`engine/test-rules.js`, lines 9 to 11): practice "counts for stats, XP and streaks as before".
-- **Not** a flagged run (over 250 wpm, `typing-engine.js` line 1024), which is listed but earns nothing (`session-recorder.js` lines 275 to 278, the owner's decision of 15 October).
+- **Not** a flagged run (over 285 wpm, `typing-engine.js` line 1024), which is listed but earns nothing (`session-recorder.js` lines 275 to 278, the owner's decision of 15 October).
 - **Not** a failed run, which is never recorded (`session-recorder.js` lines 115 to 120).
 - **Not** a run ended early with fewer than 20 keystrokes or 5 seconds of typing, which is failed as "short" (`typing-engine.js` lines 25, 26 and 997 to 998).
 - **Not** reading mode (`engine/reading.js` line 4), and **not** the games, which keep their own `gameStats`.
@@ -228,7 +228,7 @@ The owner's request is that XP show progress. Effort is already on the site thre
 | The same easy words over and over | The keys and pairs never typed stay at the cautious guess, and the word list mastery stays near zero. Rates a level and 1,800 XP below honest practice at the same true skill. | Section 5, table E |
 | Short sprints, faster than anyone keeps up | Runs under 30 seconds teach the table which keys are hard (ratios within a run are the same in a sprint) but set no pace. Sprints alone earn no level; mixed with one-minute runs they rate at the one-minute speed. Without the rule, sprints rated two levels high. | Table E; `check.mjs` F |
 | Very short runs | Runs under 10 seconds feed nothing. | `check.mjs` A |
-| Flagged runs (over 250 wpm), failed runs | Feed nothing, as today. | `check.mjs` A |
+| Flagged runs (over 285 wpm), failed runs | Feed nothing, as today. | `check.mjs` A |
 | Assists (forgive errors, space skips words, ignore capitals, skip punctuation, lazy mode) | An assisted run feeds nothing: its misses do not mean what misses mean. The same line the public bests draw (`public-summary.js` lines 65 to 75). | `check.mjs` A |
 | Test modifiers (backward, mirror and the rest) | Feed nothing: they change what a key is. | `check.mjs` A |
 | Typing slowly on purpose, to gain later | Possible, and pointless: the gain only recovers what was given up, and there is nothing to farm. | |

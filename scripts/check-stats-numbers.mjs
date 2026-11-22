@@ -314,7 +314,7 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
     chk(named === 100 && t.dots === named, `the chart is named for ${named} runs and draws ${t.dots}${how}`, t.heading);
     chk(t.maxX < t.width, `the newest dot is inside the chart${how}`, `${t.maxX} of ${t.width}`);
     chk(t.topTick < 150, `a flagged 320 wpm run does not stretch the speed axis${how}`, String(t.topTick));
-    chk(/1 flagged run \(over 250 wpm\) left out/.test(t.note) && /1 run with no speed left out/.test(t.note), `the line under the chart says what was left out${how}`, t.note);
+    chk(/1 flagged run \(over 285 wpm\) left out/.test(t.note) && /1 run with no speed left out/.test(t.note), `the line under the chart says what was left out${how}`, t.note);
   }
   await blockD3(false);
   /* Fewer runs than the heading names: the line says how many. */
@@ -388,9 +388,14 @@ console.log("\n## G. A flagged run enters no accuracy figure and adds nothing to
     recordSession(result({ wpm: 300, raw: 300, accuracy: 100, errors: 0, correctChars: 260, suspect: true }), null);
     const after = prof.getActive();
     const sum = (h) => Object.values(h || {}).reduce((t, x) => t + (x.sessions || 0), 0);
-    return { sessions: after.lifetime.sessions, bestAcc: after.lifetime.bestTestAcc, bestWpm: after.lifetime.bestTestWpm, hoursBefore: sum(before.hourly), hoursAfter: sum(after.hourly), flagged: !!after.sessions[0].suspect };
+    return { sessions: after.lifetime.sessions, listed: after.sessions.length, chars: after.lifetime.chars, ms: after.lifetime.totalMs, charsBefore: before.lifetime.chars, msBefore: before.lifetime.totalMs, bestAcc: after.lifetime.bestTestAcc, bestWpm: after.lifetime.bestTestWpm, hoursBefore: sum(before.hourly), hoursAfter: sum(after.hourly), flagged: !!after.sessions[0].suspect };
   });
-  chk(g.sessions === 2 && g.flagged, "the flagged run is recorded and listed", JSON.stringify(g));
+  chk(g.listed === 2 && g.flagged, "the flagged run is recorded and listed", JSON.stringify(g));
+  /* The owner, November 22, 2026: and it is left out of the lifetime
+     totals, the runs, characters and time Stats shows under Totals. */
+  chk(g.sessions === 1 && g.chars === g.charsBefore && g.ms === g.msBefore, "and it adds no run, no characters and no time to the totals", JSON.stringify(g));
+  const line = await p.evaluate(() => { const el = document.getElementById("totals-flagged"); return el ? el.textContent.trim() : ""; });
+  chk(line === "Runs flagged as faster than a person types are not counted here.", "Stats says so, in one line under Totals", line);
   chk(g.bestAcc === 95 && g.bestWpm === 60, "best accuracy stays at the clean run's 95%, as best speed stays at 60", JSON.stringify(g));
   chk(g.hoursBefore === 1 && g.hoursAfter === 1, "and the hours hold the clean run only, as the days do", JSON.stringify(g));
   await p.reload({ waitUntil: "networkidle" });

@@ -252,7 +252,7 @@ const readSession = (pg) => pg.evaluate(() => {
   page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
   const surfaceText = () => page.$$eval("#tt-text .tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  /* 70 ms a key. The engine flags anything over 250 wpm as suspect and
+  /* 70 ms a key. The engine flags anything over 285 wpm as suspect and
      the results card is not the same card for a suspect run. */
   const runToTheEnd = async () => {
     await page.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });

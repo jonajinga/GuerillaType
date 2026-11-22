@@ -1,3 +1,4 @@
+import { FLAG_WPM } from "../assets/js/engine/limits.js";
 export default {
   title: "GuerillaType",
   shortTitle: "GuerillaType",
@@ -31,6 +32,8 @@ export default {
      site map and the guide name this number, and the chart reads it
      from the page (data-runs on #trend-svg), so the four stay in step. */
   trendRuns: 100,
+  /* The speed over which a run is flagged (engine/limits.js). */
+  flagWpm: FLAG_WPM,
   /* Optional accounts (sign-in and cross-device sync).
 
      OFF unless the build is given GT_ACCOUNTS=1. That keeps this site

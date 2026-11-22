@@ -24,7 +24,7 @@ A research note and proposal, written on 1 November 2026, from the owner's remar
 
 1. A test is a timed, word or quote run with a setup fixed before the first key: kind and length, word list, punctuation, numbers, and rules. Everything else (zen, adaptive, lessons, drills, challenges, books, your texts, games) is practice.
 2. The setup is shown in the mode bar, with one new "Rules" button, and carried whole in the address.
-3. A test counts when it reaches its own end and lasts at least 15 seconds or 10 words, and it was not paused, idle at the end, a repeat, taken from a link, or over 250 wpm.
+3. A test counts when it reaches its own end and lasts at least 15 seconds or 10 words, and it was not paused, idle at the end, a repeat, taken from a link, or over 285 wpm.
 4. A counted test can set a personal best for exactly its setup, kept in a new `testBests` map; settings that make a test easier split the best, settings that make it harder do not.
 5. It all works without an account. With accounts, each board is one named setup, and the card of a counted test on that setup offers a ranked run.
 
@@ -110,7 +110,7 @@ The server checks key timing on fast runs with a module that is not public. Ther
 
 - Its text is 80 words drawn from the list, shuffled, with punctuation and numbers added when they are on (`decorated(uniformText(list, 80))`, practice-boot.js line 1199, and `decorate()` in `engine/wordpicker.js`). As the cursor nears the end it streams more, so an hour never runs out (line 1302).
 - The clock starts on the first key and the run ends on the first frame after the bell (`typing-engine.js`, `beginRunning`). Pause in More stops the clock, a key resumes it, and the paused time is left out (lines 788 to 816). Esc or End test ends it early.
-- Speed is correct keystrokes over five, per minute; raw is every keystroke; accuracy is correct over all keystrokes; consistency is 100 minus the coefficient of variation of the word speeds (`engine/metrics.js` lines 7 to 27). A run over 250 wpm is flagged suspect (typing-engine.js line 955).
+- Speed is correct keystrokes over five, per minute; raw is every keystroke; accuracy is correct over all keystrokes; consistency is 100 minus the coefficient of variation of the word speeds (`engine/metrics.js` lines 7 to 27). A run over 285 wpm is flagged suspect (typing-engine.js line 955).
 
 It is the de facto test because it is the first test (decision 14) and the guide sends newcomers to it to measure their speed ("Take a 30-second test"; under Time, "Use this mode to measure your current speed"). Nothing about it is a test in the sense of a fixed, recorded setup.
 
@@ -124,7 +124,7 @@ Not stored: punctuation, numbers, difficulty, confidence, the minimums, whether 
 
 - A failed run (difficulty or a minimum) is shown and dropped.
 - A run ended early is dropped below 20 keystrokes or 5 seconds (`MIN_COUNTED_KEYS`, `MIN_COUNTED_MS`, typing-engine.js lines 25 and 26). Above that it is saved like any other.
-- A run over 250 wpm is saved, flagged, and counts toward nothing: no best, no XP, no streak day (session-recorder.js; owner's decision of 15 October).
+- A run over 285 wpm is saved, flagged, and counts toward nothing: no best, no XP, no streak day (session-recorder.js; owner's decision of 15 October).
 - A run that reaches its own end always counts, however short. There is no idle rule.
 
 ### Personal bests today
@@ -138,7 +138,7 @@ Not stored: punctuation, numbers, difficulty, confidence, the minimums, whether 
 
 ### Ranked runs and leaderboards (accounts only)
 
-Four boards (`engine/ranked.js` lines 28 to 33): 15 seconds, 60 seconds, 50 words, and a daily 50 words that everyone types the same on a UTC day. A ranked run starts from Leaderboards ("Play ranked") or `/practice/?ranked=<board>`. The server picks a seed when you press Start, from a frozen copy of English 1k; the run uses the default settings whatever yours are; it cannot pause; a run ended early cannot be submitted; nothing is sent until you press Submit. The server replays the keystroke log and refuses a run under 75% accuracy, over 250 wpm, with machine-like key timing, with claims that differ from its replay, or older than its ten-minute ticket; the account must be a day old (`engine/verify.js`, `lb/boards.js`, `workers/api/src/lb/routes.ts`). One entry per account per board and period, with a public replay as proof. The leaderboards page is built only with accounts.
+Four boards (`engine/ranked.js` lines 28 to 33): 15 seconds, 60 seconds, 50 words, and a daily 50 words that everyone types the same on a UTC day. A ranked run starts from Leaderboards ("Play ranked") or `/practice/?ranked=<board>`. The server picks a seed when you press Start, from a frozen copy of English 1k; the run uses the default settings whatever yours are; it cannot pause; a run ended early cannot be submitted; nothing is sent until you press Submit. The server replays the keystroke log and refuses a run under 75% accuracy, over 285 wpm, with machine-like key timing, with claims that differ from its replay, or older than its ten-minute ticket; the account must be a day old (`engine/verify.js`, `lb/boards.js`, `workers/api/src/lb/routes.ts`). One entry per account per board and period, with a public replay as proof. The leaderboards page is built only with accounts.
 
 ### Where GuerillaType already matches or leads
 
@@ -193,7 +193,7 @@ Numbered so the gap list and the build plan can point at them.
 | Away from keyboard | not saved | in lobbies, a player who is away is moved to the spectators | nothing | Yes: idle seconds shown; no best if the last 5 seconds had no key (11). |
 | Repeat of the same words | not saved (quotes exempt) | repeats are normal (per quote) | saved, can set a best | Yes: saved, marked, no best; quotes keep a per-quote best (3). |
 | Pause | none found | not seen | yes, can set a best | Yes: keep Pause, but a paused test sets no best (4). |
-| Speed ceiling | 350 (420 for 10 words) | not documented | 250, flagged | Have (250 is stricter). |
+| Speed ceiling | 350 (420 for 10 words) | not documented | 285, flagged (250 until November 22, 2026) | Have (285 is stricter). |
 | Accuracy floor | 75% | not documented | none locally; 75% for boards | No for local tests: a slow, careful run is still yours. Keep 75% for boards. |
 | Personal best per setup | mode, length, language, extras, difficulty, lazy | per quote | mode and length only | Yes (2). |
 | Per-quote best | no | yes | no | Yes (9). |
@@ -261,7 +261,7 @@ A test **counts** (may set a personal best) when every row holds. A test that do
 | A key in its last 5 seconds (timed tests) | A run left to the clock is not a measure | Saved; no best; its idle seconds are shown | Nothing |
 | Not a Repeat of the words just typed | A rehearsed text is not a fresh test | Saved, marked repeated; no length best (a quote's own best still counts) | Can set a best |
 | Its text was drawn by the site | A link can carry any text | Saved as practice ("Type this test"); no best | Can set a best |
-| At most 250 wpm | Owner's rule of 15 October | Saved, flagged, counts toward nothing, as now | Same |
+| At most 285 wpm | Owner's rule of 15 October | Saved, flagged, counts toward nothing, as now | Same |
 | Not failed (difficulty, minimums) | As now | Shown, not saved, as now | Same |
 
 One repair goes with these rules: a word test always gets every word it asks for. Once the list runs out, the draw starts again with a fresh shuffle, so a 1,000-word test on the 824 words of English 1k is 1,000 words (finding 6).

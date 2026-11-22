@@ -261,7 +261,7 @@ if (B) {
     const t = await p.evaluate(() => { const x = window.__tt.target; return Array.isArray(x) ? x.join(" ") : String(x); });
     await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
     /* Slow enough that the run is a person's: the engine marks a run over
-       250 wpm as suspect, and a suspect run sends no record. */
+       285 wpm as suspect, and a suspect run sends no record. */
     await p.keyboard.type(t.slice(0, 40).replace(/[^\x20-\x7e]/g, " "), { delay: 130 });
     await p.keyboard.press("Escape");
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});

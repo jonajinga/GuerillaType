@@ -98,7 +98,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, mountRunDetail, xpResultHtml, mountRunTags, mountQuoteMarks,
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpResultHtml, mountRunTags, mountQuoteMarks,
   achievementById, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
@@ -126,6 +126,8 @@ function loadLate() {
       ({ xpResultHtml } = xp);
       ({ mountRunTags, mountQuoteMarks } = marks);
       achievementById = ach.byId;
+      achievementsPassing = ach.passing;
+      achievementsQuietHtml = ach.quietHtml;
       ({ wireResultShare, setRunCard } = link);
       isOwnTextOf = link.isOwnText;
       ({ textHash } = replay);
@@ -3623,6 +3625,12 @@ function handleFinish(result) {
   const modIds = state._mods || [];
   result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
+  /* What the profile proved before this run wrote anything (an
+     endurance or a More modes best, a book's paragraphs, a piece typed
+     to its end): those achievements were earned earlier, and the card
+     gives them one line, not a list (engine/achievements.js, passing). */
+  let achBefore = null;
+  try { achBefore = achievementsPassing ? achievementsPassing(getActive()) : null; } catch { achBefore = null; }
   /* Endurance (release 25): the whole run's numbers, a resumed part
      included, its splits and its record, before anything reads them. */
   result._endurance = endurance && endurance.active ? endurance.finish(result, !!(engine && engine._stopped)) : null;
@@ -3979,7 +3987,7 @@ function handleFinish(result) {
   if (shortKind()) result.mode = shortKind();
   /* A rhyme's and a tongue twister's likewise ("rhyme", "twister"). */
   if (isRhyme()) result.mode = rhymeKind();
-  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
+  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore });
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   /* Site totals (engine/site-totals.js): an anonymous record, without
@@ -4110,6 +4118,8 @@ function handleFinish(result) {
   result._earnedAchievements = earnedIds
     .map((id) => achievementById(id))
     .filter(Boolean);
+  /* The ones the history had already earned: a count, for one line. */
+  result._quietAchievements = ((meta && meta.achievementsQuiet) || []).filter((id) => !earnedIds.includes(id)).length;
   presentResults(result, replayWrite);
 }
 
@@ -5740,6 +5750,7 @@ function renderResults(r) {
         </li>`).join("")}
       </ul>
     </details>` : ""}
+    ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}
     <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
       <summary class="results__details-summary"><span>Details</span>${ICONS.chevron}</summary>
       <div class="results__details-body" id="results-detail">

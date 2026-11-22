@@ -83,7 +83,7 @@ export function runGame(game) {
     pauseMenu: $("gx-pause-menu"), resumeBtn: $("gx-resume"), restartBtn: $("gx-restart"), quitBtn: $("gx-quit"),
     count: $("gx-count"), live: $("gx-live"), hint: $("gx-hint"),
     endTitle: $("gx-end-title"), endScore: $("gx-end-score"), endStats: $("gx-end-stats"), endBest: $("gx-end-best"),
-    endNote: $("gx-end-note"), endAch: $("gx-end-ach"), endCard: $("gx-end-card"), againBtn: $("gx-again"), changeBtn: $("gx-change"),
+    endNote: $("gx-end-note"), endAch: $("gx-end-ach"), endQuiet: $("gx-end-quiet"), endCard: $("gx-end-card"), againBtn: $("gx-again"), changeBtn: $("gx-change"),
   };
   const profile = getActive() || {};
   const prefs = profile.preferences || {};
@@ -494,10 +494,17 @@ export function runGame(game) {
     const kept = tally.right >= MIN_KEYS;
     const counts = sum.counts !== false;           // a lost race sets no best
     const isBest = kept && counts && score > 0 && score > before.score;
-    let earned = [];
+    let earned = [], quiet = 0;
     if (kept) {
+      /* What the profile proved before this round was saved: earned by
+         the history (by runs typed before the catalog grew, say), so the
+         card says so in one line and lists only what the round earned
+         (the owner's report of November 22, 2026). */
+      let lib = null, before = null;
+      try { lib = await catalog; } catch {}
       try {
         updateActive((p) => {
+          try { before = lib && lib.passing ? lib.passing(p) : null; } catch { before = null; }
           p.gameStats = p.gameStats || { rounds: 0, totalCaught: 0 };
           p.gameStats.byMode = p.gameStats.byMode || {};
           const k = keyOf(mode);
@@ -531,7 +538,9 @@ export function runGame(game) {
       } catch {}
       try {
         const rec = await recorder;
-        earned = rec.recheckAchievements({ game: game.id, mode: keyOf(mode) }) || [];
+        const got = rec.settleAchievements({ game: game.id, mode: keyOf(mode) }, before) || {};
+        earned = got.earned || [];
+        quiet = (got.quiet || []).length;
       } catch {}
     }
     try {
@@ -580,6 +589,12 @@ export function runGame(game) {
       }).join("");
       el.endAch.hidden = false;
     } else { el.endAch.hidden = true; el.endAch.innerHTML = ""; }
+    if (el.endQuiet) {
+      let lib = null;
+      if (quiet) { try { lib = await catalog; } catch {} }
+      el.endQuiet.hidden = !(quiet && lib && lib.quietHtml);
+      el.endQuiet.innerHTML = el.endQuiet.hidden ? "" : lib.quietHtml(quiet);
+    }
     say(`${title}. ${el.endScore.textContent.trim()}. Accuracy ${rows[0][1]}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
     /* A game may mark a new personal best its own way (Star Shooter's
        fireworks); it is told whether motion is reduced. */

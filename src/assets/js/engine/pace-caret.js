@@ -120,7 +120,7 @@ export class PaceCaret {
    tail; the tail is the oldest runs the cap has kept, which for a
    regular would be a ghost from months ago.
 
-   A run the engine flagged as suspect (over 250 wpm; see finish() in
+   A run the engine flagged as suspect (over FLAG_WPM, engine/limits.js; see finish() in
    typing-engine.js) is left out of both, for the same reason it never
    sets a personal best: one such run would set a ghost nobody
    can catch.

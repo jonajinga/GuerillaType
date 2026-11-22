@@ -12,7 +12,7 @@
      B. Streak badges follow the LONGEST streak, worked out from the days
         with runs in them, so a missed day costs the streak and no badge.
      C. Every unlock is dated, once, and sync keeps the earlier date.
-     D. A suspect run (over 250 wpm) counts toward nothing: no
+     D. A suspect run (over 285 wpm) counts toward nothing: no
         achievement, no XP, no day of activity and so no streak.
      E. A lesson's best is written after recordSession; recheckAchievements
         judges again, so "Clear lesson 1" arrives on the run that cleared it.
@@ -50,6 +50,23 @@
      M. In a browser, after F: Stats draws every group of the build's
         catalog with its count, at 390 and 1440 px, with no sideways
         scroll and no console error.
+     N. Every achievement, retired ones too, unlocks at its threshold
+        and not one step short, from a constructed history
+        (scripts/lib/achievement-thresholds.mjs; notes/achievements-audit.md).
+     O. A game's round (the owner's report of November 22, 2026: seventeen
+        achievements, nearly all about tests, on a Star Shooter round's
+        card) celebrates only the games' achievements it earned, and the
+        month's and the year's, which count game rounds; what the history
+        had already earned is added quietly and counted for one line.
+     P. A run likewise: what the profile proved before it (achievements
+        a release added, a pin made between runs) is added quietly, dated,
+        and counted, never listed; what the run's own records earned (a
+        poem typed to its end, written before the run is saved) is.
+     Q. The achievements judged on the run being saved (the text typed,
+        the presses of Backspace), which a saved run does not keep.
+     R. In a browser, after M: a Star Shooter round on a profile with a
+        long history lists only what the round earned, and says once,
+        in one line, how many the history had already earned.
 
    Usage: node scripts/check-achievements.mjs   (npm run achievements)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-achievements.mjs */
@@ -138,6 +155,22 @@ console.log("\nD. a suspect run counts toward nothing");
   chk(!p.daily || Object.keys(p.daily).length === 0, "no day of activity", JSON.stringify(p.daily));
   chk(!r.meta.xp || r.meta.xp.skipped === "flagged", "no XP: it feeds no level (engine/skill.js)", JSON.stringify(r.meta.xp));
   chk(p.sessions.length === 1 && p.sessions[0].suspect === true, "but it is listed, flagged");
+  /* The owner, November 22, 2026: and it is left out of the lifetime
+     totals (runs, characters, time), which Stats and the achievements
+     read. */
+  const lt = p.lifetime || {};
+  chk(!lt.sessions && !lt.chars && !lt.totalMs && !lt.runsFinished, "and out of the lifetime totals: no run, no characters, no time", JSON.stringify(lt));
+  recordSession(run(), null);
+  const lt2 = profiles.getActive().lifetime;
+  chk(lt2.sessions === 1 && lt2.chars === 150 && lt2.totalMs === 30000, "the next run, not flagged, is the first counted", JSON.stringify(lt2));
+  const { FLAG_WPM } = await mod("src/assets/js/engine/limits.js");
+  const eng = readFileSync(resolve(ROOT, "src/assets/js/engine/typing-engine.js"), "utf8");
+  chk(FLAG_WPM === 285 && /if \(w > FLAG_WPM\) this\.suspect = true;/.test(eng), "a run is flagged over 285 wpm (engine/limits.js, FLAG_WPM; the owner raised it from 250 on November 22, 2026)", String(FLAG_WPM));
+  /* Every sentence that names the limit takes it from FLAG_WPM; none of
+     the site's own words still says 250. */
+  const stale = ["src/_includes/partials/guide/troubleshooting.md", "src/_includes/partials/guide/stats.md", "src/assets/js/lb/boards.js", "src/assets/js/stats/viz-trend.js", "src/assets/js/stats/history.js", "src/assets/js/pages/stats-boot.js", "src/assets/js/engine/verify.js"]
+    .filter((f) => /250 ?wpm|[(>]\s*250\b|maxWpm: 250/.test(readFileSync(resolve(ROOT, f), "utf8")));
+  chk(stale.length === 0, "no sentence or check about the flag still says 250", stale.join(","));
 }
 
 console.log("\nE. a lesson's achievement arrives on the run that cleared it");
@@ -234,10 +267,23 @@ const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
   /* Word Stack and Word Snake were retired in release 127. A profile
      that earned one of their achievements keeps it; no profile earns
      one anew, and only a profile holding one is shown it, with its group. */
-  const retired = ALL_ACHIEVEMENTS.filter((a) => a.retired);
+  const retired = ALL_ACHIEVEMENTS.filter((a) => a.retired && !a.sameAs);
   const retiredGroups = [...new Set(retired.map((a) => a.group))];
   chk(retired.length === 10 && retiredGroups.join() === "Word Stack,Word Snake" && retired.every((a) => shipped.includes(a.id)), `the ${retired.length} achievements of Word Stack and Word Snake are kept in the catalog, marked retired`, retired.map((a) => a.id).join(","));
   chk(retiredGroups.every((g) => ALL_ACHIEVEMENTS.filter((a) => a.group === g).every((a) => a.retired)) && !offered(catalogFor(true)).some((a) => retiredGroups.includes(a.group)), "their groups are not offered, in either build");
+  /* The owner, November 22, 2026: of each pair of achievements that asked
+     the same thing, one is retired (`sameAs` names the one kept). */
+  const PAIRS = [["first-1k-chars", "vol-1k"], ["ten-k-chars", "vol-10k"], ["hundred-k-chars", "vol-100k"], ["million-chars", "vol-1m"], ["five-million-chars", "chars-5m"], ["ten-million-chars", "chars-10m"],
+    ["time-10h", "hours-10"], ["time-50h", "hours-50"], ["hours-100", "time-100h"], ["acc-100-long", "acc-100-marathon"], ["five-modes", "modes-5"], ["langs-3", "variety-langs-3"],
+    ["endurance-5min", "endurance-5"], ["endurance-15min", "endurance-15"], ["endurance-30min", "endurance-30"], ["endurance-60min", "endurance-60"], ["lesson-50-passed", "lesson-50"], ["easter-alphabet", "fox-pangram"]];
+  const twins = ALL_ACHIEVEMENTS.filter((a) => a.sameAs);
+  const byId = (id) => ALL_ACHIEVEMENTS.find((a) => a.id === id);
+  chk(twins.length === 18 && PAIRS.every(([old, kept]) => { const a = byId(old), k = byId(kept); return a && k && a.retired && a.sameAs === kept && !k.retired; }), "the 18 of the owner's pairs are retired, each naming the one kept, which is offered", twins.map((a) => `${a.id}>${a.sameAs}`).join(","));
+  chk(twins.every((a) => shipped.includes(a.id)), "and every one of them stays in the catalog, for whoever holds it");
+  const holds = evaluate({ achievements: ["first-1k-chars", "endurance-5min"], lifetime: { chars: 5000 }, sessions: [], daily: {} }, null);
+  chk(holds.unlocked.includes("first-1k-chars") && holds.unlocked.includes("endurance-5min") && !evaluate({ achievements: [], lifetime: { chars: 5000 }, sessions: [], daily: {} }, null).unlocked.includes("first-1k-chars"), "a profile that holds one keeps it; none earns one anew", holds.unlocked.join(","));
+  const { shownTo: sTo2 } = await mod("src/assets/js/engine/achievements.js");
+  chk(!sTo2(catalogFor(false), { achievements: [] }).some((a) => a.sameAs) && sTo2(catalogFor(false), { achievements: ["first-1k-chars"] }).some((a) => a.id === "first-1k-chars"), "Stats shows a retired one only to a profile that holds it");
   chk(Object.keys(RETIRED_GAME_KEYS).every((g) => !(g in GAME_KEYS)), "the retired games' modes are no longer among the games' modes", Object.keys(GAME_KEYS).join());
   const full = { achievements: [], gameStats: { byMode: { "stack-classic": { rounds: 9, bestCount: 99, totalCaught: 999, bestStreak: 9 }, "stack-sprint": { rounds: 1 }, "snake-classic": { rounds: 9, bestCount: 99, totalCaught: 999 }, "snake-calm": { rounds: 1 } } }, lifetime: {}, sessions: [], daily: {} };
   const anew = evaluate(full, { game: "stack", mode: "stack-classic" });
@@ -365,6 +411,148 @@ console.log("\nL. the guide's count is the catalog's, in the build made");
   }
 }
 
+console.log("\nN. each achievement unlocks at its threshold, and not one step short");
+const { THRESHOLDS, earns } = await mod("scripts/lib/achievement-thresholds.mjs");
+{
+  const missing = ALL_ACHIEVEMENTS.filter((a) => !THRESHOLDS[a.id]).map((a) => a.id);
+  const stray = Object.keys(THRESHOLDS).filter((id) => !ALL_ACHIEVEMENTS.some((a) => a.id === id));
+  chk(missing.length === 0 && stray.length === 0, `a row for each of the ${ALL_ACHIEVEMENTS.length} achievements, retired ones too, and none for an id the catalog lacks`, [...missing, ...stray.map((x) => "stray " + x)].join(","));
+  const byGroup = new Map();
+  for (const a of ALL_ACHIEVEMENTS) {
+    const t = THRESHOLDS[a.id];
+    if (!t) continue;
+    let yes = false, no = true, err = "";
+    try { yes = earns(a, t.at()); no = earns(a, t.below()); } catch (e) { err = String(e && e.message || e); }
+    const g = byGroup.get(a.group) || { n: 0, bad: [] };
+    g.n++;
+    if (!yes || no || err) g.bad.push(`${a.id} (${err || (!yes ? "not at its threshold" : "one step short")}: ${t.what})`);
+    byGroup.set(a.group, g);
+  }
+  for (const [group, g] of byGroup) chk(g.bad.length === 0, `${group}: each of ${g.n} unlocks at its threshold and not one step short`, g.bad.join(" | "));
+}
+
+console.log("\nO. a game's round announces only the games' achievements it earned");
+const { passing, quietLine, quietHtml } = await mod("src/assets/js/engine/achievements.js");
+const { settleAchievements } = await mod("src/assets/js/engine/session-recorder.js");
+/* The owner's profile, as near as the report shows it: a long history of
+   tests, held achievements from before the catalog grew, and a first
+   Star Shooter round of 28 asteroids. */
+const SHIPPED_BEFORE = new Set(Object.entries(SHIPPED).filter(([k]) => !k.startsWith("_") && k !== "2026-11-22").flatMap(([, v]) => v));
+const historyProfile = () => {
+  const daily = {}, hourly = {};
+  for (let i = 0; i < 12; i++) daily[new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10)] = { sessions: i === 3 ? 30 : 2, timeMs: 600000, chars: 3000 };
+  for (let h = 8; h < 20; h++) hourly[`2026-11-01T${String(h).padStart(2, "0")}`] = { sessions: 2, timeMs: 1, chars: 1 };
+  const testBests = {};
+  for (const t of [15, 30, 60, 120]) testBests[`time:${t}|en-1k|-|standard|qwerty`] = { wpm: 80, acc: 97 };
+  for (const w of [10, 25, 50, 100]) testBests[`words:${w}|en-1k|-|standard|qwerty`] = { wpm: 80, acc: 97 };
+  for (const l of ["en-5k", "es-1k"]) testBests[`time:30|${l}|-|standard|qwerty`] = { wpm: 70, acc: 97 };
+  testBests["quote:short|-|-|standard|qwerty"] = { wpm: 70, acc: 97 };
+  const modes = ["time", "words", "quote", "zen", "poem", "idiom", "parable", "book", "lesson", "drill"];
+  const sessions = modes.map((m, i) => ({ id: "h" + i, at: `2026-11-0${(i % 9) + 1}T10:00:00.000Z`, mode: m, wpm: 70, acc: 95, cons: 70, chars: 300, errors: 2, ms: 30000, layout: "qwerty", lang: "en-1k" }));
+  const p = { lifetime: { sessions: 60, chars: 30000, correctChars: 29000, totalMs: 3600000, bestTestWpm: 80, streakDays: 12 }, daily, hourly, testBests, sessions,
+    skill: { tracks: {}, days: {}, peak: 16 }, lessonBests: { 1: { wpm: 65, acc: 97 } }, pins: { a: { at: "2026-11-02T00:00:00.000Z", kind: "test", url: "/practice/" } },
+    gameStats: { rounds: 0, totalCaught: 0, byMode: {} }, achievements: [] };
+  /* It holds what the catalog before November 22 would have given it. */
+  p.achievements = evaluate(p, null).unlocked.filter((id) => SHIPPED_BEFORE.has(id));
+  return p;
+};
+const playRound = (p, count) => {
+  const m = p.gameStats.byMode["stars-classic"] || { rounds: 0, totalCaught: 0 };
+  m.rounds++; m.bestCount = Math.max(m.bestCount || 0, count); m.totalCaught += count; m.bestStreak = Math.max(m.bestStreak || 0, 24); m.highScore = 2510;
+  p.gameStats.byMode["stars-classic"] = m;
+  const day = new Date().toISOString().slice(0, 10);
+  p.daily[day] = { ...(p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 }), games: 1, gameMs: 60000, gameChars: 400 };
+};
+{
+  const ctx = { game: "stars", mode: "stars-classic" };
+  const p = historyProfile();
+  const before = passing(p);
+  playRound(p, 28);
+  const r = evaluate(p, ctx, before);
+  const games = (id) => { const a = ALL_ACHIEVEMENTS.find((x) => x.id === id); return !!a && (a.requires === undefined ? false : true) && /^(Games|Star Shooter)$/.test(a.group); };
+  chk(before.size >= 15 && ["streak-5", "days-10", "hours-12-of-day", "day-runs-25", "level-7", "level-15", "pr-time-15", "bests-10", "lesson-wpm-60", "kinds-10", "pin-first"].every((id) => before.has(id)),
+    `the history proves ${before.size} achievements before the round, those of the report among them`, [...before].join(","));
+  chk(r.earned.length > 0 && r.earned.every(games), "the round's card lists only achievements of the games", r.earned.join(","));
+  chk(r.earned.includes("stars-20") && r.earned.includes("game-first-round"), "and those the round earned: First volley at 28 asteroids, First round", r.earned.join(","));
+  chk(!r.earned.some((id) => before.has(id)) && [...before].every((id) => r.quiet.includes(id) && r.unlocked.includes(id)), `the ${before.size} the history earned are added quietly, every one, and none listed`, r.quiet.length + " quiet");
+  const p2 = historyProfile();
+  playRound(p2, 28);
+  const lost = evaluate(p2, ctx, null);
+  chk(lost.earned.every(games), "with no reading from before (the catalog failed to load), a round still celebrates only the games'", lost.earned.filter((id) => !games(id)).join(","));
+  const yd = evaluate({ ...p2, achievements: [...p2.achievements, ...lost.unlocked], daily: { ...Object.fromEntries(Array.from({ length: 100 }, (_, i) => [new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), { sessions: 0, games: 1 }])) } }, ctx, new Set());
+  chk(yd.earned.includes("year-days-100") && yd.earned.every((id) => games(id) || ALL_ACHIEVEMENTS.find((a) => a.id === id).games), "a round that brings the year to 100 days of practice celebrates A hundred days, as the round counts toward the year", yd.earned.join(","));
+  const tests = evaluate({ lifetime: { sessions: 5, chars: 1200 }, sessions: [], daily: {}, achievements: [], gameStats: { byMode: { "stars-classic": { rounds: 1, bestCount: 3 } } } }, ctx, new Set());
+  chk(!tests.earned.some((id) => /^(first-session|sessions-5|first-1k-chars|vol-1k)$/.test(id)) && tests.unlocked.includes("first-session"), "a test's achievement found true at a round's end is added, and never on the round's card", tests.earned.join(","));
+
+  /* Through the recorder, as games/shell.js calls it. */
+  fresh();
+  profiles.updateActive((q) => Object.assign(q, historyProfile()));
+  let seen = null;
+  profiles.updateActive((q) => { seen = passing(q); playRound(q, 28); return q; });
+  const got = settleAchievements(ctx, seen);
+  const held = profiles.getActive();
+  chk(got.earned.every(games) && got.earned.includes("stars-20") && got.quiet.length === seen.size, `settleAchievements: the round's own, and ${seen.size} quietly`, JSON.stringify({ earned: got.earned, quiet: got.quiet.length }));
+  chk([...seen].every((id) => held.achievements.includes(id) && typeof (held.achievementDates || {})[id] === "string"), "each one the history earned is held and dated");
+  const again = settleAchievements(ctx, passing(held));
+  chk(again.earned.length === 0 && again.quiet.length === 0, "and the next round names none of them again", JSON.stringify(again));
+  chk(quietLine(12) === "You had already earned 12 achievements. See them in Achievements." && quietLine(1) === "You had already earned one achievement. See it in Achievements." && quietLine(3).includes(" three "),
+    "the card's one line: a count, in words under ten", quietLine(3));
+  chk(/<a href="\/stats\/#achievements-grid">Achievements<\/a>\.$/.test(quietHtml(5)), "with Achievements a link to them on Stats", quietHtml(5));
+}
+
+console.log("\nP. a run: the history is added quietly; the run's own records are celebrated");
+{
+  fresh();
+  profiles.updateActive((q) => Object.assign(q, historyProfile()));
+  const before = passing(profiles.getActive());
+  const r = recordSession(run({ mode: "time", duration: 30, wpm: 40, accuracy: 93, consistency: 60 }), null);
+  const p = profiles.getActive();
+  chk(r.meta.achievementsEarned.every((id) => !before.has(id)) && before.size >= 15, `the first run after the catalog grew lists none of the ${before.size} its history earned`, r.meta.achievementsEarned.join(","));
+  chk([...before].every((id) => r.meta.achievementsQuiet.includes(id) && p.achievements.includes(id) && typeof (p.achievementDates || {})[id] === "string"), "they are held, dated, and counted for the card's one line", String(r.meta.achievementsQuiet.length));
+  const r2 = recordSession(run(), null);
+  chk(r2.meta.achievementsQuiet.length === 0, "the next run counts none of them again", r2.meta.achievementsQuiet.join(","));
+
+  /* The practice page writes a poem typed to its end before it saves the
+     run, and reads what the profile proved before that write. */
+  fresh();
+  profiles.updateActive((q) => { q.corpusProgress = { poem: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`p${i}`, { wpm: 40 }])) }; q.lifetime.sessions = 1; q.achievements = ["first-session"]; return q; });
+  const pre = passing(profiles.getActive());
+  profiles.updateActive((q) => { q.corpusProgress.poem.p9 = { wpm: 40 }; return q; });
+  const poem = recordSession(run({ mode: "poem" }), null, null, { before: pre });
+  chk(poem.meta.achievementsEarned.includes("poem-10") && !poem.meta.achievementsQuiet.includes("poem-10"), "the tenth poem typed to its end earns Verse keeper on its own card", poem.meta.achievementsEarned.join(","));
+  fresh();
+  profiles.updateActive((q) => { q.pins = { a: { at: "x", kind: "test", url: "/" } }; return q; });
+  const pin = recordSession(run(), null);
+  chk(!pin.meta.achievementsEarned.includes("pin-first") && pin.meta.achievementsQuiet.includes("pin-first") && profiles.getActive().achievements.includes("pin-first"), "a pin made between runs is added quietly, not listed on a run's card");
+}
+
+console.log("\nQ. achievements judged on the run being saved");
+{
+  const codec = await mod("src/assets/js/share/codec.js");
+  const src = readFileSync(resolve(ROOT, "src/assets/js/engine/session-recorder.js"), "utf8");
+  chk(codec.MARK_BACKSPACE === String.fromCharCode(0x01) && codec.MARK_WORD_BACKSPACE === String.fromCharCode(0x02) && /String\.fromCharCode\(0x01\), String\.fromCharCode\(0x02\)/.test(src),
+    "the recorder counts Backspace by the keystroke log's own marks (share/codec.js)");
+  fresh();
+  const fox = "the quick brown fox jumps over the lazy dog and keeps running past the old barn door until the sun goes down";
+  const keys = [...fox].map((ch) => [ch, 90]);
+  const a = recordSession(run({ target: fox, endCursor: fox.length, chars: fox.length, correctChars: fox.length, errors: 0, accuracy: 100, keylog: keys }), null);
+  chk(["easter-fox", "fox-pangram", "no-backspace-100"].every((id) => a.meta.achievementsEarned.includes(id)), "typing the classic pangram cleanly, 100 characters with no Backspace, earns The lazy dog, Quick brown fox and First take", a.meta.achievementsEarned.join(","));
+  const { PANGRAMS } = await mod("src/assets/js/engine/achievements.js");
+  chk(JSON.stringify(PANGRAMS) === JSON.stringify(JSON.parse(readFileSync(resolve(ROOT, "src/data/pangrams.json"), "utf8"))), "Quick brown fox knows the site's pangram list (src/data/pangrams.json)", PANGRAMS.length + " pangrams");
+  const A = (id) => ALL_ACHIEVEMENTS.find((x) => x.id === id);
+  const longText = "every letter: zebra quiz jog vex fix pack my bowl with dozen liquor kites under the hymn";
+  chk(new Set(longText.replace(/[^a-z]/g, "")).size === 26 && !A("fox-pangram").run({ typedText: longText, errors: 0 }), "a text with every letter that holds no pangram of the list does not earn Quick brown fox");
+  chk(A("fox-pangram").run({ typedText: "Sphinx of black quartz, judge my vow.", errors: 0 }) && !A("fox-pangram").run({ typedText: "Sphinx of black quartz, judge my vow.", errors: 1 }), "a pangram of the list typed cleanly earns it; with one error it does not");
+  chk(A("alphabet-word").run({ typedText: "a b c d e f g h i j k l m n o p q r s t u v w x y z" }) && !A("alphabet-word").run({ typedText: longText + " " + "abc defg hij klm nop qrs tuv wx yz".replace(/ /g, " the ") }), "Whole alphabet asks for a to z in a row, not every letter somewhere");
+  const { quoteAuthorsSource } = await mod("scripts/build-quote-authors.mjs");
+  chk(quoteAuthorsSource() === readFileSync(resolve(ROOT, "src/assets/js/engine/quote-authors.js"), "utf8"), "Curator's authors (engine/quote-authors.js) are those of src/data/quotes.json: run node scripts/build-quote-authors.mjs after a quote changes");
+  const stored = profiles.getActive().sessions[0];
+  chk(!("typedText" in stored) && !("backspaces" in stored) && !("target" in stored), "and the saved run keeps neither the text nor the count", Object.keys(stored).join(","));
+  fresh();
+  const b = recordSession(run({ target: fox, endCursor: 12, chars: 120, keylog: [...keys.slice(0, 50), [codec.MARK_BACKSPACE, 80], ...keys.slice(50)] }), null);
+  chk(!b.meta.achievementsEarned.some((id) => /easter-fox|fox-pangram|no-backspace-100/.test(id)), "a run stopped after twelve characters, with a Backspace, earns none of them", b.meta.achievementsEarned.join(","));
+}
+
 console.log("\nF. in a browser: runs ended early are held to the minimum");
 const B = process.env.BASE_URL;
 if (!B) {
@@ -453,6 +641,48 @@ if (!B) {
     chk(new RegExp(`of ${offered(list).length} earned$`).test(got.total.trim()) && got.note.trim() === `${want.length} groups`, `${tag}: the count is the catalog's: ${got.total.trim()}, ${got.note.trim()}`);
     chk(got.wide <= 0, `${tag}: no sideways scroll`, String(got.wide));
     chk(errors.length === 0, `${tag}: no console error`, errors.slice(0, 3).join(" | "));
+    await ctx.close();
+  }
+
+  /* R. A Star Shooter round on a long history, as in the owner's report. */
+  console.log("\nR. in a browser: a Star Shooter round lists only what it earned");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(String(e)));
+    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await p.goto(B + "/practice/star-shooter/?mode=classic", { waitUntil: "load" });
+    const seed = historyProfile();
+    const accounts = await p.evaluate(() => !!document.querySelector('meta[name="gt-api"]'));
+    await p.evaluate(async (prof) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => Object.assign(x, prof)); }, seed);
+    await p.goto(B + "/practice/star-shooter/?mode=classic", { waitUntil: "load" });
+    const proved = (await p.evaluate(async () => { const m = await import("/assets/js/engine/achievements.js"); const pr = await import("/assets/js/profiles.js"); return [...m.passing(pr.getActive())]; }));
+    await p.evaluate(() => { window.__ttGameRate = 3; });
+    await p.click("#game-start");
+    const t0 = Date.now();
+    while (Date.now() - t0 < 8000) {
+      const s = await p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
+      if (!s || s.state !== "play") { await p.waitForTimeout(50); if (s && s.state === "end") break; continue; }
+      const rock = s.target ? s.rocks.find((x) => x.text === s.target) : s.rocks.slice().sort((x, y) => y.p - x.p)[0];
+      const text = rock ? (s.target ? rock.text.slice(s.buffer.length) : rock.text) : "";
+      if (text) await p.keyboard.type(text, { delay: 10 }); else await p.waitForTimeout(60);
+      if ((s.right || 0) >= 40) break;
+    }
+    if ((await p.evaluate(() => window.__ttGame.state)) === "play") { await p.keyboard.press("Escape"); await p.waitForTimeout(300); await p.click("#gx-quit"); }
+    await p.waitForFunction(() => window.__ttGame && window.__ttGame.state === "end", null, { timeout: 20000 }).catch(() => {});
+    const out = await p.evaluate(() => ({
+      names: [...document.querySelectorAll("#gx-end-ach li strong")].map((x) => x.textContent),
+      quiet: document.getElementById("gx-end-quiet") && !document.getElementById("gx-end-quiet").hidden ? document.getElementById("gx-end-quiet").textContent : "",
+      link: (document.querySelector("#gx-end-quiet a") || {}).getAttribute ? document.querySelector("#gx-end-quiet a").getAttribute("href") : "",
+      held: (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).achievements || [],
+    }));
+    const list = catalogFor(accounts);
+    const gameNames = new Set(list.filter((a) => /^(Games|Star Shooter)$/.test(a.group)).map((a) => a.name));
+    chk(out.names.length >= 1 && out.names.every((n) => gameNames.has(n)), "the card lists only achievements of the games", out.names.join(", "));
+    chk(proved.length >= 15 && out.quiet === quietLine(proved.length) && out.link === "/stats/#achievements-grid", `and one line for the ${proved.length} the history had earned, with a link to Achievements`, out.quiet);
+    chk(proved.every((id) => out.held.includes(id)), "each of them is held", proved.filter((id) => !out.held.includes(id)).join(","));
+    chk(errors.length === 0, "no console error", errors.slice(0, 3).join(" | "));
     await ctx.close();
   }
   await browser.close();

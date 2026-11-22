@@ -205,6 +205,26 @@ describe("POST /lb/submit", () => {
     expect(b.flags).toEqual(expect.arrayContaining(["bot_median", "speed"]));
   });
 
+  /* The flag limit is 285 wpm (engine/limits.js, FLAG_WPM; raised from
+     250 on November 22, 2026): the boards refuse what the run flag flags. */
+  it("accepts a clean run just under 285 wpm and refuses one just over it", async () => {
+    const { u, h } = await signIn();
+    const alt = (a: number, b: number) => { let i = 0; return () => (i++ % 2 ? a : b); };
+    const t = await ticketFor(u.id, "words-50");
+    const under = typeRun(rankedText("words-50", t.seed), "words-50", { errRate: 0, gap: alt(38, 48) });
+    const a = await (await submit(h, { ticket: t.ticket, log: pack(under), claimed: claimFor(under, "words-50", t.seed) })).json<any>();
+    expect(a.accepted).toBe(true);
+    expect(a.computed.wpm).toBeGreaterThan(250);
+    expect(a.computed.wpm).toBeLessThanOrEqual(285);
+
+    const t2 = await ticketFor(u.id, "words-50");
+    const over = typeRun(rankedText("words-50", t2.seed), "words-50", { errRate: 0, gap: alt(36, 45) });
+    const b = await (await submit(h, { ticket: t2.ticket, log: pack(over), claimed: claimFor(over, "words-50", t2.seed) })).json<any>();
+    expect(b.accepted).toBe(false);
+    expect(b.reason).toBe("speed");
+    expect(b.flags).toEqual(["speed"]);
+  });
+
   it("refuses a log typed against the wrong text", async () => {
     const { u, h } = await signIn();
     const t = await ticketFor(u.id, "words-50");

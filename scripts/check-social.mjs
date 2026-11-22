@@ -98,7 +98,7 @@ const profileOf = (page) => page.evaluate(() => {
   return ps.find((p) => p && p.id === id) || ps[0] || null;
 });
 const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-/* 70 ms a key: anything over 250 wpm is flagged suspect, and a suspect
+/* 70 ms a key: anything over 285 wpm is flagged suspect, and a suspect
    card is not the ordinary card. */
 async function typeRun(page, url) {
   await page.goto(B + url, { waitUntil: "networkidle" });

@@ -110,7 +110,9 @@ const T = (mode, n, extra = {}) => Object.freeze({
   mode, duration: mode === "time" ? n : 0,
   /* Enough words that 250 wpm never runs out, and never fewer than the
      400 the first two time boards were built with (their proofs replay
-     against these texts). */
+     against these texts). The flag limit rose to 285 wpm on November
+     22, 2026 (engine/limits.js, FLAG_WPM); this recipe did not, since
+     every entry of a board replays against it. */
   words: mode === "time" ? Math.max(400, Math.ceil((n / 60) * 250 * 1.05)) : n,
   ...extra,
 });

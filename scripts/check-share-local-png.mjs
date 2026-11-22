@@ -285,7 +285,7 @@ function watch(page) {
 const surfaceText = (page) => page.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 
-/* 70 ms/key. TypingEngine.finish() flags anything over 250 wpm as
+/* 70 ms/key. TypingEngine.finish() flags anything over 285 wpm as
    suspect, and a robot-speed run is a different code path. */
 async function typeAll(page, text, wrongAt = []) {
   let i = 0;
