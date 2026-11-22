@@ -67,3 +67,9 @@ A true live stream needs an audio server running all day, which the site does no
 - **Rank insignia** approved as drawn: four families (chevrons; chevrons on a brass bar; key caps; brass stars, then a star in a laurel), brass #A27A0C the one fixed color; the patch at the lower left of a picture.
 - **The Supply Depot board** approved, with revisions: better headphones and aviators; more kinds of items (face paint, scarves, a backpack strap, a radio antenna, a grass stem, a monocle, camp flags, two more backgrounds and cursors); solid, fully colored bandanas as options, every pattern distinct; the signal flare in red, green, white and violet; a smoke screen personal-best effect. Hats drawn higher so the bandana shows; accessories only on large pictures; gear may break the circle; a softer flare trail.
 - **The menu review's six questions**: as recommended (Together beside People in You; Ideas and problems to the footer's list; Settings into Yours without accounts; "More boards" in Compete; Today and the Training group as they are).
+
+## Country flags (the owner, 22 November 2026: "For camp flags could we have country flags made and for sale?")
+
+- Every country and territory in the ISO 3166-1 list (about 250), as camp flags and as a small flag beside your codename if you choose; Standard grade, 50 GuerillaCoin each. Following that one published list keeps the site out of deciding which places count.
+- Drawn as simple, accurate flags from each flag's published specification, or taken from a public-domain or MIT-licensed set of flag drawings with its notice in THIRD-PARTY-NOTICES.md; never from a GPL source. Coats of arms simplified only where a flag's own rules allow.
+- A flag says nothing about where a person lives: anyone may fly any flag, and none is shown unless its owner puts it on.
