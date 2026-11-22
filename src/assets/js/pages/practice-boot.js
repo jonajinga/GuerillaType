@@ -7126,7 +7126,8 @@ function wireWordlistPicker() {
 }
 
 /* ── The phone sheet (decision 18) ─────────────────────────────────
-   One button ("Time · 30 s") opens the same groups as large rows: the
+   One button ("Time · 30 s") opens the same groups as large rows (on a
+   phone, under 768 px, over the whole screen; pages/practice.css): the
    mode bar itself moves into the sheet, and back when it closes. It
    closes on a choice, on Escape (the dialog's own), on a swipe down,
    and on the phone's back gesture: opening it adds an entry to the
@@ -7173,10 +7174,12 @@ if (sheet) {
   // A tap on the dimmed page around the sheet closes it.
   sheet.addEventListener("click", (e) => { if (e.target === sheet) closeModeSheet(); });
   document.getElementById("tt-mode-sheet-close")?.addEventListener("click", () => { closeModeSheet(); });
-  /* A swipe down from the top of the sheet. */
+  /* A swipe down from the top of the sheet. On a phone the sheet fills
+     the screen and its body is what scrolls, if anything does (under
+     360 px), so both must be at their top. */
   let y0 = null;
   sheet.addEventListener("touchstart", (e) => {
-    y0 = sheet.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+    y0 = sheet.scrollTop <= 0 && (!sheetBody || sheetBody.scrollTop <= 0) && e.touches.length === 1 ? e.touches[0].clientY : null;
   }, { passive: true });
   sheet.addEventListener("touchmove", (e) => {
     if (y0 == null) return;

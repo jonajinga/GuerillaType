@@ -476,37 +476,9 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
   .more-menu:not([hidden]){animation:sheet-in var(--t-fast) var(--ease)}
 }
 
-/* ---- The phone sheet ---- */
-/* .mode-sheet and its grip, title row, Close button and body are the
-   sheet (components/sheet.css and components/dialog.css). */
-/* The mode bar, moved in: the modes and the lengths as large buttons
-   under their names, then Options unfolded as two grouped lists. */
-.mode-sheet .mode-bar{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:var(--space-4)}
-.mode-sheet .mode-bar > * + *{margin:0;padding:0;border:0;border-image:none}
-.mode-sheet .mode-bar__cluster{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);gap:var(--space-1)}
-.mode-sheet .mode-bar__cluster > .mode-bar__group{display:contents}
-/* Four to a row: the first four tests, then Dictionary (release 90, the
-   fifth) and the three kinds of practice (release 82 brought Dialogue,
-   the fourth test). */
-.mode-sheet .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:var(--space-1)}
-.mode-sheet .mode-bar__cluster[data-for="quote"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
-/* Dialogue's four lengths on one row, as the modes are. */
-.mode-sheet .mode-bar__cluster[data-for="dialogue"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
-/* Dictionary's today and four lengths, as a quote's five. */
-.mode-sheet .mode-bar__cluster[data-for="dictionary"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
-.mode-sheet .mode-bar__label{position:static;width:auto;height:auto;margin:0;padding:0 0 2px;clip:auto;overflow:visible;grid-column:1 / -1;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-semibold)}
-.mode-sheet .mode-bar__opt{min-height:var(--tap-row);padding:0 .25rem;border:0;border-radius:var(--radius);font-size:var(--fs-300);background-color:var(--bg-1);color:var(--fg-0)}
-.mode-sheet .mode-bar__opt[aria-checked="true"]{background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
-.mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:var(--tap-row);line-height:var(--tap-row);border:0;border-radius:var(--radius);background-color:var(--bg-1);color:var(--fg-0);font-size:var(--fs-300)}
-.mode-sheet .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-0)}
-.mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background-color:var(--fg-0);color:var(--bg-0)}
-.mode-sheet .mode-bar__divider{display:none}
-/* Options: no button, and its panel in the sheet's own flow. */
-.mode-sheet .mode-bar__options{display:block}
-.mode-sheet .mode-bar__options-btn{display:none}
-.mode-sheet .mode-bar__panel,
-.mode-sheet .mode-bar__panel[hidden]{display:flex;position:static;width:auto;max-width:none;gap:var(--space-4);padding:0;background:none;border-radius:0;box-shadow:none}
-.mode-sheet .mode-bar[data-mode] .mode-bar__panel [data-for][hidden]{display:none}
+/* ---- The phone sheet ----
+   The mode bar inside .mode-sheet is styled in pages/practice.css: only
+   the home page and the practice page have the sheet. */
 
 /* ---- Test rules (practice-boot.js, the rules section) ----
    A dialog over the page on a computer; on a phone it rises from the

@@ -18,8 +18,8 @@
         keys move inside a group and choose, and focus stays.
      D. The bar fits a 320 px screen with no sideways scroll, folded into
         one button that says what the test is.
-     E. On a phone that button opens a bottom sheet with the same groups
-        as large rows; a choice closes it, so do Escape and Back, and Back
+     E. On a phone that button opens a sheet with the same groups as
+        large rows; a choice closes it, so do Escape and Back, and Back
         leaves the page where it was.
      F. Memory: a fresh browser starts on 30 seconds, timed; after a
         choice, "/" opens on that test, in the first paint.
@@ -77,6 +77,14 @@
         brings it back; nothing in the bar, the line or the text moves as
         the run starts; Pause pauses and says Resume, a key goes on, End
         test shows the card, and the mode controls are back.
+     R. On a phone (under 768 px) the sheet covers the screen (the owner's
+        request of November 22, 2026), and at 390 by 844 and 360 by 640,
+        for each mode, a lesson, and with a pin, nothing in it scrolls:
+        its title and a 44 px Close at the top, the short choices in grids
+        of buttons of one size, in columns, every target 44 px, no label
+        wrapped or cut, the current choice marked, focus on it as the
+        sheet opens, and Escape closing it with focus back on the mode
+        button. From 768 px it still rises from the bottom.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
@@ -838,6 +846,122 @@ for (const path of ["/", "/practice/"]) {
   const sh = await p2.evaluate(() => { const s = document.getElementById("tt-mode-sheet"); return { open: s.open, scroll: s.scrollWidth, client: s.clientWidth, rules: !!document.querySelector("#tt-mode-sheet #tt-rules").offsetParent }; });
   chk(sh.open && sh.rules && sh.scroll <= sh.client + 1, "P. the sheet fits 320 px, rules included", JSON.stringify(sh));
   await c2.close();
+}
+
+/* ── R: the phone sheet fills the screen and fits it ─────────────── */
+{
+  console.log("\nR. on a phone the sheet covers the screen, with nothing to scroll");
+  const URLS = ["/practice/?mode=time&duration=30", "/practice/?mode=words&words=25", "/practice/?mode=quote&quote=medium", "/practice/?mode=dialogue&dialogue=medium", "/practice/?mode=dictionary&dictionary=medium", "/practice/?mode=zen", "/practice/?lesson=1"];
+  const measure = (p) => p.evaluate(() => {
+    const s = document.getElementById("tt-mode-sheet"), body = document.getElementById("tt-mode-sheet-body");
+    const r = s.getBoundingClientRect();
+    const seen = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[hidden]:not(#tt-options-panel)");
+    const ctl = [...s.querySelectorAll("button, input, select, a")].filter(seen);
+    /* The word list's select is worked by the whole row around it. */
+    const small = ctl.filter((e) => { const b = (e.tagName === "SELECT" && e.closest("label") || e).getBoundingClientRect(); return b.height < 43.5 || b.width < 43.5; }).map((e) => e.id || e.textContent.trim() || e.className);
+    /* One line each, whole: a button's words, a row's name, Custom. */
+    const cv = document.createElement("canvas").getContext("2d");
+    const cut = [];
+    for (const e of ctl) {
+      if (e.tagName === "INPUT") {
+        const cs = getComputedStyle(e);
+        cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        if (cv.measureText(e.placeholder).width > e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5) cut.push(e.placeholder);
+        continue;
+      }
+      if (e.tagName === "SELECT" || e.tagName === "A") continue;
+      const label = e.querySelector(".glist__label") || (e.classList.contains("mode-bar__opt") ? e : null);
+      if (!label) continue;
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const lines = new Set([...range.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size;
+      const w = range.getBoundingClientRect().width;
+      const box = label.getBoundingClientRect();
+      if (lines > 1 || w > box.width + 0.5 || label.scrollWidth > label.clientWidth + 1) cut.push(label.textContent.trim());
+    }
+    /* Each grid: its buttons one height, and those in one column one width. */
+    const grids = [...s.querySelectorAll('.mode-bar__group[data-group="mode"], .mode-bar__cluster, [data-group="extras"] .glist__rows, [data-group="setup"] .glist__rows')].filter(seen).filter((g) => getComputedStyle(g).display === "grid");
+    const uneven = [];
+    for (const g of grids) {
+      const items = [...g.querySelectorAll(".mode-bar__opt, input.mode-bar__custom, .glist__row")].filter(seen);
+      const hs = new Set(items.map((e) => Math.round(e.getBoundingClientRect().height)));
+      const single = items.filter((e) => getComputedStyle(e).gridColumnEnd !== "-1");
+      const ws = new Set(single.map((e) => Math.round(e.getBoundingClientRect().width)));
+      const cols = getComputedStyle(g).gridTemplateColumns.split(" ").length;
+      const lefts = new Set(single.map((e) => Math.round(e.getBoundingClientRect().left)));
+      if (hs.size > 1 || ws.size > 1 || lefts.size > cols) uneven.push(`${g.dataset.for || g.parentNode.dataset.group || g.dataset.group}: h ${[...hs]}, w ${[...ws]}, ${lefts.size} lefts in ${cols} columns`);
+    }
+    const rows = new Set([...s.querySelectorAll(".mode-bar__opt")].filter(seen).map((e) => Math.round(e.getBoundingClientRect().top)));
+    const checked = [...s.querySelectorAll('[role="radiogroup"]')].filter(seen).map((g) => {
+      const on = g.querySelector('[aria-checked="true"]'), off = g.querySelector('[aria-checked="false"]');
+      return !!on && (!off || getComputedStyle(on).backgroundColor !== getComputedStyle(off).backgroundColor);
+    });
+    const close = document.getElementById("tt-mode-sheet-close").getBoundingClientRect();
+    const title = document.getElementById("tt-mode-sheet-title").getBoundingClientRect();
+    return {
+      box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], vw: innerWidth, vh: innerHeight,
+      sheet: [s.scrollHeight, s.clientHeight, s.scrollWidth, s.clientWidth], body: [body.scrollHeight, body.clientHeight, body.scrollWidth, body.clientWidth],
+      small, cut, uneven, grids: grids.length, rows: rows.size, checked,
+      top: { close: [Math.round(close.top), Math.round(close.width), Math.round(close.height)], title: Math.round(title.top) },
+      pins: !document.getElementById("tt-pins").hidden,
+    };
+  });
+  for (const [w, h] of [[390, 844], [360, 640]]) {
+    for (const pins of [false, true]) {
+      const ctx = await browser.newContext({ ...PHONE, viewport: { width: w, height: h } });
+      const p = await ctx.newPage();
+      const errs = [];
+      p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+      if (pins) {
+        /* A pin, and so the row of pins at the top of the sheet. */
+        await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+        await ready(p);
+        await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); if (!m.hasStoredProfiles()) m.saveProfiles(m.getProfiles()); });
+        await p.tap("#tt-mode-summary");
+        await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+        await p.tap("#tt-pin");
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(600);
+      }
+      for (const url of pins ? URLS.slice(0, 1) : URLS) {
+        await p.goto(B + url, { waitUntil: "load" });
+        await ready(p);
+        await p.tap("#tt-mode-summary");
+        await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+        await p.waitForTimeout(350);
+        const m = await measure(p);
+        const tag = `R. ${w} by ${h}, ${url.replace("/practice/?", "")}${pins ? ", with a pin" : ""}`;
+        chk(m.box[0] === 0 && m.box[1] === 0 && m.box[2] === m.vw && m.box[3] === m.vh && (!pins || m.pins), `${tag}: the sheet covers the screen`, JSON.stringify({ box: m.box, vw: m.vw, vh: m.vh, pins: m.pins }));
+        chk(m.sheet[0] <= m.sheet[1] + 1 && m.body[0] <= m.body[1] + 1 && m.sheet[2] <= m.sheet[3] + 1 && m.body[2] <= m.body[3] + 1, `${tag}: nothing in it scrolls`, JSON.stringify({ sheet: m.sheet, body: m.body }));
+        chk(m.top.title <= 24 && m.top.close[0] <= 16 && m.top.close[1] >= 44 && m.top.close[2] >= 44, `${tag}: its title and a 44 px Close at the top`, JSON.stringify(m.top));
+        chk(m.small.length === 0, `${tag}: every target is 44 px or more`, m.small.join(", "));
+        chk(m.cut.length === 0, `${tag}: no label wraps or is cut`, m.cut.join(", "));
+        chk(m.uneven.length === 0 && (url.includes("lesson") || m.grids >= 2), `${tag}: each grid's buttons are one size, in columns`, JSON.stringify({ grids: m.grids, uneven: m.uneven }));
+        if (!url.includes("lesson")) chk(m.rows === (url.includes("zen") ? 2 : url.includes("quote") || url.includes("dictionary") ? 4 : 3) && m.checked.length >= 1 && m.checked.every(Boolean), `${tag}: the modes two rows of four, the lengths under them, the current choice marked`, JSON.stringify({ rows: m.rows, checked: m.checked }));
+        if (!pins && url.includes("time")) {
+          const focus = await p.evaluate(() => { const a = document.activeElement; return { inside: !!a && !!a.closest("#tt-mode-sheet"), checked: a && a.getAttribute("aria-checked"), mode: a && a.dataset.mode }; });
+          chk(focus.inside && focus.checked === "true" && focus.mode === "time", `${tag}: focus moves to the current mode`, JSON.stringify(focus));
+        }
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(400);
+        const after = await p.evaluate(() => ({ open: document.getElementById("tt-mode-sheet").open, focus: document.activeElement && document.activeElement.id }));
+        chk(!after.open && after.focus === "tt-mode-summary", `${tag}: Escape closes it, and focus is back on the mode button`, JSON.stringify(after));
+      }
+      chk(errs.length === 0, `R. ${w} by ${h}${pins ? ", with a pin" : ""}: no page errors`, errs.join(" | "));
+      await ctx.close();
+    }
+  }
+  /* From 768 px the button opens the sheet that rises from the bottom, as before. */
+  const ctx = await browser.newContext({ ...PHONE, viewport: { width: 800, height: 1100 } });
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  await p.tap("#tt-mode-summary");
+  await p.waitForSelector("#tt-mode-sheet[open]", { timeout: 5000 });
+  await p.waitForTimeout(350);
+  const tab = await p.evaluate(() => { const r = document.getElementById("tt-mode-sheet").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight, grip: getComputedStyle(document.querySelector(".mode-sheet__grip")).display }; });
+  chk(tab.top > 0 && Math.abs(tab.bottom - tab.vh) <= 2 && tab.grip !== "none", "R. at 800 px the sheet still rises from the bottom, with its grip", JSON.stringify(tab));
+  await ctx.close();
 }
 
 /* ── Q: the run's own line on a computer, during a run ── */
