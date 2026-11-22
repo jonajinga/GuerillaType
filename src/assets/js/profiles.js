@@ -211,6 +211,8 @@ const DEFAULT_PREFERENCES = {
        glarses           the results card hidden, the numbers in the console
        cardMascot        the gorilla beside a new personal best on the
                          results card (release 38); off keeps the card plain
+       bestFireworks     a few seconds of fireworks on any new personal best
+                         (fx/best-fireworks.js); never with reduced motion
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
                          live numbers, the timer bar and the pace cursor
        errorSoundAlone   the error sound plays with the key sounds off
@@ -220,7 +222,7 @@ const DEFAULT_PREFERENCES = {
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
-  showKeyTips: true, focusWarning: false, glarses: false, cardMascot: true, fpsLimit: 0,
+  showKeyTips: true, focusWarning: false, glarses: false, cardMascot: true, bestFireworks: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", teasing: false,
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint

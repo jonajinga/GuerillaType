@@ -21,6 +21,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The owner's screenshot: under 640 px the speed, accuracy and time shared one line, and "Under a minute today" pressed against the edge. The speed now has the first line, accuracy and time share the second in equal columns, and the today line may wrap (components/results-card.css).
 
+## Fireworks on every new best (2026-11-22)
+
+- The owner's request: fireworks-js on all personal bests. fx/best-fireworks.js plays one burst of 3.2 s over the page, loads the library only then, and is fixed, pointer-free and hidden from assistive technology. Called from the test's results card for a test's, an endurance length's and a mode's best, and from the game shell for every game (Star Shooter keeps its own, honoring the same switch).
+- Never with prefers-reduced-motion, never when Settings, After a run, Fireworks on a new best (bestFireworks, on by default) is off, and not in a gate's browser unless it asks (window.__ttFireworks), so calm and the others measure the same page.
+- Gate: check-best-fireworks.
+
 ## Release 119: short menus, and Play (2026-11-21)
 
 The owner's answers to plans/menus.md, "A A A A A" (21 November 2026), all but the third (Settings in short pages), which is a later release.

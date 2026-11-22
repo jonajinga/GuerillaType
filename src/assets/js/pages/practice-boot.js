@@ -7,6 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
@@ -5982,6 +5983,11 @@ function renderResults(r) {
   });
   /* What an account adds, once a week after a good run, signed out (release 106). */
   offerAccount(resultsEl, r);
+  /* Fireworks on any new personal best: the test's, an endurance length's
+     or a mode's (fx/best-fireworks.js). */
+  if (!r.failed && !r._notSaved && ((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best))) {
+    celebrateBest({ prefs: ((getActive() || profile).preferences) || null }).catch(() => {});
+  }
 }
 
 /* The card's More menu (S8): Share, Send to a friend (release 35),
