@@ -5,8 +5,10 @@
 
 import { bestYearTotal, allMonthsMet } from "./periodic.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
-import { quoteIdsOf } from "./collection-items.js";
+import { quoteIdsOf, entriesOf } from "./collection-items.js";
 import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, resolveDrillId, drillRecipe } from "./catalog.js";
+import { STAGES } from "./course.js";
+import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 const sessions = (p) => p.lifetime?.sessions || 0;
@@ -128,7 +130,152 @@ const gameModes = (p, re) => Object.entries(((p && p.gameStats) || {}).byMode ||
 const raceWon = (p, key) => gameModes(p, new RegExp("^" + key + "$")).some(([, m]) => (Number(m.wins) || 0) > 0 || (Number(m.highScore) || 0) > 0);
 const fromGame = (s) => !!(s && s.game);
 
-export const ACHIEVEMENTS = [
+/* ── What the catalog of November 22, 2026 reads ──────────────────────
+   The owner asked for many more achievements, and for no group to hold
+   only one (November 22, 2026). Every one below is judged from what a
+   profile already keeps, so each unlocks for whatever the profile
+   proves, on the next run or round after the catalog grew:
+
+     sessions        the runs kept (up to SESSIONS_CAP, newest first):
+                     mode, list, layout, rules, modifiers, speed,
+                     accuracy, consistency, touch, script, dictation,
+                     the reason a test set no best ("ranked")
+     daily, hourly   every day and every local hour with runs in it,
+                     never trimmed, added up across devices by sync
+     gameStats       each game mode's rounds, wins, best count, combo
+     puzzleBests     the best of each mode on /modes/
+     enduranceBests  the best of each endurance length ("t:1800")
+     testBests       a personal best per setup, and per quote ("qid:")
+     corpusProgress  the quotes, poems, idioms, parables, dialogue
+                     passages and dictionary entries typed to the end
+     bookProgress    the library's paragraphs typed, by chapter
+     lessonBests, drillBests, challengeBests, dailyChallenges
+     letters, collections, pins
+
+   No new counter was needed. A flagged run counts toward none of them. */
+const runList = (p) => (Array.isArray(p && p.sessions) ? p.sessions : []).filter((s) => s && typeof s === "object" && !s.suspect);
+const modeCount = (p, mode) => runList(p).filter((s) => s.mode === mode).length;
+const isMode = (mode) => (s) => !!s && s.mode === mode;
+const kindsTyped = (p) => new Set(runList(p).map((s) => s.mode).filter((m) => typeof m === "string" && m));
+/* A word list's language is the two letters its id begins with
+   ("es-1k", "en-field-law"); a code list ("code-js") has none. */
+const realLang = (id) => { const m = /^([a-z]{2})-/.exec(String(id || "")); return m ? m[1] : null; };
+const realLangs = (p) => new Set(runList(p).map((s) => realLang(s.lang)).filter(Boolean));
+const codeLists = (p) => new Set(runList(p).map((s) => String(s.lang || "")).filter((l) => /^code-[a-z]+$/.test(l)));
+/* The lists written right to left (src/_data/languages.js, RTL_SCRIPTS):
+   Arabic, Persian, Urdu and Hebrew. */
+const RTL_LANGS = new Set(["ar", "fa", "ur", "he"]);
+const layoutsTyped = (p) => new Set(runList(p).map((s) => s.layout).filter((l) => typeof l === "string" && l));
+/* A run's modifiers by id: "hideAhead_3.mirror" is hideAhead and mirror. */
+const modsOf = (s) => (typeof (s && s.mods) === "string" && s.mods ? s.mods.split(".").map((x) => x.split("_")[0]).filter(Boolean) : []);
+const modsTried = (p) => new Set(runList(p).flatMap(modsOf));
+const ranked = (s) => !!s && s.noBest === "ranked";
+/* Fast and clean in one fair run of 100 characters or more. */
+const cleanAt = (p, wpm, acc) => speedRuns(p).some((s) => !s.suspect && (Number(s.wpm) || 0) >= wpm && (Number(s.acc) || 0) >= acc && (Number(s.chars) || 0) >= 100);
+const cleanAtRun = (wpm, acc) => (s) => fairSpeed(s) && (Number(s.wpm) || 0) >= wpm && (Number(s.acc) || 0) >= acc && (Number(s.chars) || 0) >= 100;
+/* The most runs in a row, in the order they were typed, that pass. */
+function inARow(p, ok) {
+  const list = runList(p).slice().sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+  let best = 0, run = 0;
+  for (const s of list) { run = ok(s) ? run + 1 : 0; if (run > best) best = run; }
+  return best;
+}
+
+/* Days with runs in them, as "YYYY-MM-DD", oldest first (a day with
+   only game rounds has none, as the streak has it). */
+function practiceDays(p) {
+  const d = p && p.daily && typeof p.daily === "object" ? p.daily : {};
+  return Object.keys(d).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && d[k] && Number(d[k].sessions) > 0).sort();
+}
+const dayNum = (iso) => Math.round(Date.parse(iso + "T00:00:00Z") / 86400000);
+const weekdayOf = (iso) => new Date(iso + "T00:00:00Z").getUTCDay();
+/* A week runs Monday to Sunday; day 0 of the count was a Thursday. */
+const weekOf = (iso) => Math.floor((dayNum(iso) + 3) / 7);
+/* The longest stretch of days with no run, between two days with runs. */
+function longestGap(p) {
+  const days = practiceDays(p);
+  let gap = 0;
+  for (let i = 1; i < days.length; i++) gap = Math.max(gap, dayNum(days[i]) - dayNum(days[i - 1]) - 1);
+  return gap;
+}
+/* How many separate streaks reached `len` days. */
+function streaksOf(p, len) {
+  const days = practiceDays(p);
+  let n = 0, run = 0;
+  for (let i = 0; i < days.length; i++) {
+    run = i > 0 && dayNum(days[i]) - dayNum(days[i - 1]) === 1 ? run + 1 : 1;
+    if (run === len) n++;
+  }
+  return n;
+}
+const dayMax = (p, field) => { const d = (p && p.daily) || {}; return practiceDays(p).reduce((m, k) => Math.max(m, Number(d[k][field]) || 0), 0); };
+/* Runs by the local hour they were typed in (profile.hourly). */
+function hourRuns(p) {
+  const out = new Array(24).fill(0);
+  for (const [k, v] of Object.entries((p && p.hourly) || {})) {
+    const m = /T(\d{2})$/.exec(k);
+    if (m && v && Number(v.sessions) > 0 && Number(m[1]) < 24) out[Number(m[1])] += Number(v.sessions);
+  }
+  return out;
+}
+/* Runs from the hour `from` up to the hour `to`, across midnight when
+   `to` is the smaller. */
+const runsBetween = (p, from, to) => hourRuns(p).reduce((n, c, h) => n + ((from < to ? h >= from && h < to : h >= from || h < to) ? c : 0), 0);
+const hourOfRun = (s) => { const d = new Date(s && s.at); return isNaN(d) ? -1 : d.getHours(); };
+const runIn = (from, to) => (s) => { const h = hourOfRun(s); return h >= 0 && (from < to ? h >= from && h < to : h >= from || h < to); };
+
+/* The games' modes, as games/shell.js keeps them in gameStats.byMode
+   (src/_data/games.js, `key`; check-achievements holds the two in step). */
+export const GAME_KEYS = {
+  catch: ["catch-classic", "catch-sprint", "catch-defuse"],
+  race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
+  boss: ["boss-normal", "boss-hard"],
+  storm: ["storm", "storm-prose", "storm-code"],
+  stars: ["stars-classic", "stars-sprint", "stars-survival"],
+};
+const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
+/* A count in a sentence: a word under ten, figures from ten. */
+const countWord = (n) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n.toLocaleString("en-US");
+const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
+const gameSum = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => t + (Number(m[field]) || 0), 0);
+const gameMax = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => Math.max(t, Number(m[field]) || 0), 0);
+const playedAll = (p, keys) => keys.every((k) => gameSum(p, [k], "rounds") > 0);
+const gameDays = (p) => Object.values((p && p.daily) || {}).filter((b) => b && Number(b.games) > 0).length;
+const gameHours = (p) => Object.values((p && p.daily) || {}).reduce((t, b) => t + (Number(b && b.gameMs) || 0), 0) / 3600000;
+
+/* The best of a mode on /modes/, any choice and rules (pages/puzzle-run.js,
+   "proverb:standard"), or -1 for none. */
+const puzzleBest = (p, kind) => Object.entries((p && p.puzzleBests) || {}).reduce((t, [k, v]) => ((k === kind || k.startsWith(kind + ":")) && v && typeof v === "object" ? Math.max(t, Number(v.wpm) || 0) : t), -1);
+/* The best of an endurance length (pages/endurance-run.js), or -1. */
+const enduranceBest = (p, secs) => { const b = ((p && p.enduranceBests) || {})[`t:${secs}`]; return b && typeof b === "object" ? Number(b.wpm) || 0 : -1; };
+/* Personal bests: the setups of timed and word tests that hold one, and
+   the quotes that hold their own. */
+const setupBests = (p) => Object.keys((p && p.testBests) || {}).filter((k) => /^(?:time|words):/.test(k)).length;
+const quoteBests = (p) => new Set(Object.keys((p && p.testBests) || {}).filter((k) => k.startsWith("qid:")).map((k) => k.split("|")[0])).size;
+const hasKindBest = (p, mode) => Object.keys((p && p.testBests) || {}).some((k) => k.startsWith(`${mode}:`));
+const PUZZLE_KINDS = Object.keys(PUZZLE_KIND_MAP);
+const corpusCount = (p, kind) => Object.keys(((p && p.corpusProgress) || {})[kind] || {}).length;
+
+/* The library's paragraphs typed: in all, in one book, and the chapters
+   with any typed ("<chapter>:<paragraph>" keys). */
+const libKeys = (p) => libraryProgress(p).map((b) => Object.keys((b && b.typed) || {}));
+const libParagraphs = (p) => libKeys(p).reduce((t, k) => t + k.length, 0);
+const libMostInBook = (p) => libKeys(p).reduce((m, k) => Math.max(m, k.length), 0);
+const libChapters = (p) => libKeys(p).reduce((t, k) => t + new Set(k.map((x) => x.split(":")[0])).size, 0);
+const libBooks = (p) => libKeys(p).filter((k) => k.length > 0).length;
+const fromBook = (s) => !!s && s.mode === "book";
+
+/* Lessons: the stage cleared when every lesson of it is (engine/course.js). */
+const stageLessons = (stage) => stage.ranges.reduce((t, [lo, hi]) => t + hi - lo + 1, 0);
+const stageCleared = (p, stage) => stage.ranges.every(([lo, hi]) => { for (let i = lo; i <= hi; i++) if (!hasLesson(p, i)) return false; return true; });
+const lessonBestWpm = (p) => Object.entries((p && p.lessonBests) || {}).reduce((m, [k, v]) => (/^\d+$/.test(k) && v ? Math.max(m, Number(v.wpm) || 0) : m), 0);
+
+const liveCollections = (p) => (Array.isArray(p && p.collections) ? p.collections : []).filter((c) => c && typeof c === "object" && !c.deleted);
+const livePins = (p) => Object.values((p && p.pins) || {}).filter((x) => x && typeof x === "object" && !x.deleted).length;
+
+/* Every achievement there is, in both builds. ACHIEVEMENTS, below, is
+   the catalog of the build this page came from. */
+export const ALL_ACHIEVEMENTS = [
   // ── First steps ─────────────────────────────────────────────
   { id: "first-session", name: "First keystroke", desc: "Complete your first run.", group: "First steps",
     test: (p) => sessions(p) >= 1 },
@@ -377,9 +524,9 @@ export const ACHIEVEMENTS = [
       }
       return false;
     } },
-  { id: "consistency-90", name: "Metronome", desc: "Hit 90% consistency in any run.", group: "Special",
+  { id: "consistency-90", name: "Metronome", desc: "Hit 90% consistency in any run.", group: "Consistency",
     test: (p) => (p.sessions || []).some((s) => s.cons >= 90) },
-  { id: "consistency-95", name: "Tempo lord", desc: "Hit 95% consistency in any run.", group: "Special",
+  { id: "consistency-95", name: "Tempo lord", desc: "Hit 95% consistency in any run.", group: "Consistency",
     test: (p) => (p.sessions || []).some((s) => s.cons >= 95) },
   { id: "custom-text", name: "Bring your own", desc: "Type one of your texts.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.mode === "custom") },
@@ -393,7 +540,7 @@ export const ACHIEVEMENTS = [
   { id: "epic-quote", name: "Epic-quote tamer", desc: "Type a quote of 500 characters or more.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.mode === "quote" && s.chars >= 500),
     requires: (s) => s.mode === "quote" && s.chars >= 500 },
-  { id: "quote-collector", name: "Quote collector", desc: "Build a collection with at least 5 quotes.", group: "Special",
+  { id: "quote-collector", name: "Quote collector", desc: "Build a collection with at least 5 quotes.", group: "Collections and pins",
     /* Quotes only, as it says, whatever else the collection holds
        (engine/collection-items.js; schema 9). */
     test: (p) => (Array.isArray(p.collections) ? p.collections : []).some((c) => quoteIdsOf(c).length >= 5) },
@@ -437,7 +584,7 @@ export const ACHIEVEMENTS = [
   // unrelated sessions.)
 
   // Recovery -- celebration only fires on the comeback session.
-  { id: "recover-bad-session", name: "Comeback", desc: "After a run at 60% accuracy or less, reach 95% within 3 runs.", group: "Recovery",
+  { id: "recover-bad-session", name: "Back on track", desc: "After a run at 60% accuracy or less, reach 95% within 3 runs.", group: "Recovery",
     test: (p) => {
       const s = p.sessions || [];
       for (let i = 0; i < s.length - 1; i++) {
@@ -534,7 +681,7 @@ export const ACHIEVEMENTS = [
   { id: "endurance-15", name: "Quarter hour", desc: "Complete a single run lasting 15 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 900),
     requires: (s) => ranFor(s) >= 900 },
-  { id: "endurance-30", name: "Half hour", desc: "Complete a single run lasting 30 minutes.", group: "Endurance",
+  { id: "endurance-30", name: "Half an hour in one run", desc: "Complete a single run lasting 30 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 1800),
     requires: (s) => ranFor(s) >= 1800 },
 
@@ -588,7 +735,7 @@ export const ACHIEVEMENTS = [
   { id: "wpm-25", name: "25 wpm",  desc: "Hit 25 wpm.",  group: "Speed", test: (p) => bestWpm(p) >= 25 },
   { id: "wpm-170", name: "Mach 1",  desc: "Hit 170 wpm. Almost too fast to read.", group: "Speed", test: (p) => bestWpm(p) >= 170 },
   { id: "wpm-180", name: "180 wpm", desc: "Hit 180 wpm. Record-book territory.", group: "Speed", test: (p) => bestWpm(p) >= 180 },
-  { id: "wpm-200", name: "Two hundred",  desc: "Hit 200 wpm. The ceiling.", group: "Speed", test: (p) => bestWpm(p) >= 200 },
+  { id: "wpm-200", name: "200 wpm",  desc: "Hit 200 wpm. The ceiling.", group: "Speed", test: (p) => bestWpm(p) >= 200 },
 
   // ── Sustained-speed milestones (require N+ chars for credit)
   { id: "sustain-60-500", name: "Sustained 60", desc: "Reach 60 wpm in a run of 500 characters or more.", group: "Speed",
@@ -619,7 +766,7 @@ export const ACHIEVEMENTS = [
   // ── Time-spent tiers
   { id: "time-1h",   name: "One hour",     desc: "Spend a total of one hour typing.",      group: "Time", test: (p) => minutes(p) >= 60 },
   { id: "time-5h",   name: "Five hours",   desc: "Spend five hours typing.",               group: "Time", test: (p) => minutes(p) >= 300 },
-  { id: "time-25h",  name: "Twenty-five hours", desc: "Type for 25 hours in all.", group: "Time", test: (p) => minutes(p) >= 25 * 60 },
+  { id: "time-25h",  name: "Twenty-five hours in all", desc: "Type for 25 hours in all.", group: "Time", test: (p) => minutes(p) >= 25 * 60 },
   { id: "time-100h", name: "One hundred hours", desc: "Spend 100 hours typing.",            group: "Time", test: (p) => minutes(p) >= 100 * 60 },
   { id: "time-500h", name: "Five hundred hours", desc: "Spend 500 hours typing. Expert territory.", group: "Time", test: (p) => minutes(p) >= 500 * 60 },
 
@@ -679,7 +826,7 @@ export const ACHIEVEMENTS = [
     test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=50; } catch { return false; } } },
   { id: "lesson-100", name: "First hundred", desc: "Clear 100 lessons.", group: "Lessons",
     test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=100; } catch { return false; } } },
-  { id: "lesson-250", name: "Halfway there", desc: "Clear 250 lessons.", group: "Lessons",
+  { id: "lesson-250", name: "Half the lessons", desc: "Clear 250 lessons.", group: "Lessons",
     test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=250; } catch { return false; } } },
   { id: "lesson-500", name: "Curriculum master", desc: "Clear all 500 lessons.", group: "Lessons",
     test: (p) => { try { for (let i=1; i<=500; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } } },
@@ -718,7 +865,7 @@ export const ACHIEVEMENTS = [
     requires: (s) => s.mode === "book" },
 
   // ── Easter eggs / specials (secret)
-  { id: "easter-fox", name: "Quick brown fox", desc: "Type the classic pangram in one run.", group: "Special", secret: true,
+  { id: "easter-fox", name: "The lazy dog", desc: "Type the classic pangram in one run.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => /quick brown fox jumps over the lazy dog/i.test(s.target || "")),
     requires: (s) => /quick brown fox jumps over the lazy dog/i.test(s.target || "") },
   { id: "easter-pangram-2", name: "Sphinx of quartz", desc: "Type the 'Sphinx of black quartz' pangram.", group: "Special", secret: true,
@@ -736,7 +883,7 @@ export const ACHIEVEMENTS = [
   { id: "easter-zen-master", name: "Zen master", desc: "Complete a 30+ minute Zen run.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && ranFor(s) >= 1800),
     requires: (s) => s.mode === "zen" && ranFor(s) >= 1800 },
-  { id: "easter-no-mistakes-1k", name: "Untouchable", desc: "1,000 or more characters at 100% accuracy with no backspace.", group: "Special", secret: true,
+  { id: "easter-no-mistakes-1k", name: "Untouchable thousand", desc: "1,000 or more characters at 100% accuracy with no backspace.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0),
     requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0 },
   { id: "easter-three-in-row", name: "Hat trick", desc: "Three runs in a row at 90+ wpm and 95+ accuracy.", group: "Special", secret: true,
@@ -761,9 +908,9 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.lifetime && p.lifetime.totalChars || 0) >= 5_000_000 },
   { id: "ten-million-chars", name: "Ten million", desc: "Type ten million characters lifetime.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalChars || 0) >= 10_000_000 },
-  { id: "hours-10", name: "Ten hours", desc: "Spend ten hours actively typing.", group: "Volume",
+  { id: "hours-10", name: "Ten hours typed", desc: "Spend ten hours actively typing.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 10 * 3600 * 1000 },
-  { id: "hours-50", name: "Fifty hours", desc: "Spend fifty hours actively typing.", group: "Volume",
+  { id: "hours-50", name: "Fifty hours typed", desc: "Spend fifty hours actively typing.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 50 * 3600 * 1000 },
   { id: "hours-100", name: "Hundred hours", desc: "A hundred hours of focused typing.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 100 * 3600 * 1000 },
@@ -791,7 +938,7 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 60 * 60 * 1000) },
 
   // ── Variety ─────────────────────────────────────────────────────
-  { id: "modes-5", name: "Mode explorer", desc: "Use five different practice modes.", group: "Variety",
+  { id: "modes-5", name: "Five modes", desc: "Use five different practice modes.", group: "Variety",
     test: (p) => new Set((p.sessions || []).map((s) => s.mode).filter(Boolean)).size >= 5 },
   { id: "modes-all", name: "Mode collector", desc: "Use every practice mode at least once.", group: "Variety",
     test: (p) => {
@@ -809,7 +956,7 @@ export const ACHIEVEMENTS = [
     } },
 
   // ── Mode mastery ────────────────────────────────────────────────
-  { id: "quote-25", name: "Quote collector", desc: "Complete twenty-five different quotes.", group: "Mastery",
+  { id: "quote-25", name: "Twenty-five quotes", desc: "Complete twenty-five different quotes.", group: "Mastery",
     test: (p) => Object.keys((p.corpusProgress && p.corpusProgress.quote) || {}).length >= 25 },
   { id: "quote-100", name: "Quote scholar", desc: "Complete one hundred different quotes.", group: "Mastery",
     test: (p) => Object.keys((p.corpusProgress && p.corpusProgress.quote) || {}).length >= 100 },
@@ -819,13 +966,13 @@ export const ACHIEVEMENTS = [
     test: (p) => Object.keys((p.corpusProgress && p.corpusProgress.poem) || {}).length >= 10 },
   { id: "poem-25", name: "Verse scholar", desc: "Complete twenty-five public-domain poems.", group: "Mastery",
     test: (p) => Object.keys((p.corpusProgress && p.corpusProgress.poem) || {}).length >= 25 },
-  { id: "books-1", name: "First chapter", desc: "Start typing a book from the library.", group: "Mastery",
+  { id: "books-1", name: "A first book", desc: "Start typing a book from the library.", group: "Mastery",
     test: (p) => libraryProgress(p).length >= 1 },
   { id: "books-5", name: "Five-book shelf", desc: "Begin five different books.", group: "Mastery",
     test: (p) => libraryProgress(p).length >= 5 },
 
   // ── Streak recovery + comebacks ────────────────────────────────
-  { id: "from-the-pit", name: "From the pit", desc: "After a run under 60% accuracy, reach 90% within three runs.", group: "Growth",
+  { id: "from-the-pit", name: "From the pit", desc: "After a run under 60% accuracy, reach 90% within three runs.", group: "Recovery",
     test: (p) => {
       const sessions = [...(p.sessions || [])].sort((a, b) => new Date(a.at) - new Date(b.at));
       for (let i = 0; i < sessions.length; i++) {
@@ -864,24 +1011,369 @@ export const ACHIEVEMENTS = [
      already true adds it quietly. */
   { id: "game-first-round", name: "First round", desc: "Finish a round of any game.", group: "Games",
     test: (p) => gameModes(p).some(([, m]) => (Number(m.rounds) || 0) > 0), requires: fromGame },
-  { id: "game-catch-25", name: "Steady hands", desc: "Catch 25 words in a row in Catch the Word.", group: "Games",
+  { id: "game-catch-25", name: "Steady hands", desc: "Catch 25 words in a row in Catch the Word.", group: "Catch the Word",
     test: (p) => gameModes(p, /^catch-/).some(([, m]) => (Number(m.bestStreak) || 0) >= 25), requires: fromGame },
-  { id: "game-catch-50", name: "Word catcher", desc: "Catch 50 words in one round of Catch the Word.", group: "Games",
+  { id: "game-catch-50", name: "Word catcher", desc: "Catch 50 words in one round of Catch the Word.", group: "Catch the Word",
     test: (p) => gameModes(p, /^catch-/).some(([, m]) => (Number(m.bestCount) || 0) >= 50), requires: fromGame },
-  { id: "game-race-60", name: "Ghost at 60", desc: "Beat the 60 wpm ghost in Typing Race.", group: "Games",
+  { id: "game-race-60", name: "Ghost at 60", desc: "Beat the 60 wpm ghost in Typing Race.", group: "Typing Race",
     test: (p) => raceWon(p, "race-medium"), requires: fromGame },
-  { id: "game-race-100", name: "Ghost at 100", desc: "Beat the 100 wpm ghost in Typing Race.", group: "Games",
+  { id: "game-race-100", name: "Ghost at 100", desc: "Beat the 100 wpm ghost in Typing Race.", group: "Typing Race",
     test: (p) => raceWon(p, "race-pro"), requires: fromGame },
-  { id: "game-boss-win", name: "Gauntlet", desc: "Defeat all five bosses in Boss Battle.", group: "Games",
+  { id: "game-boss-win", name: "Gauntlet", desc: "Defeat all five bosses in Boss Battle.", group: "Boss Battle",
     test: (p) => gameModes(p, /^boss-/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
-  { id: "game-boss-hard", name: "Hard gauntlet", desc: "Defeat all five bosses in Boss Battle on Hard.", group: "Games",
+  { id: "game-boss-hard", name: "Hard gauntlet", desc: "Defeat all five bosses in Boss Battle on Hard.", group: "Boss Battle",
     test: (p) => gameModes(p, /^boss-hard$/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
-  { id: "game-storm-30", name: "Storm chaser", desc: "Clear 30 fragments in one round of Punctuation Storm.", group: "Games",
+  { id: "game-storm-30", name: "Storm chaser", desc: "Clear 30 fragments in one round of Punctuation Storm.", group: "Punctuation Storm",
     test: (p) => gameModes(p, /^storm/).some(([, m]) => (Number(m.bestCount) || 0) >= 30), requires: fromGame },
   /* Star Shooter (release 110): the pieces of a split asteroid count. */
-  { id: "game-stars-40", name: "Clear skies", desc: "Destroy 40 asteroids in one round of Star Shooter.", group: "Games",
+  { id: "game-stars-40", name: "Clear skies", desc: "Destroy 40 asteroids in one round of Star Shooter.", group: "Star Shooter",
     test: (p) => gameModes(p, /^stars-/).some(([, m]) => (Number(m.bestCount) || 0) >= 40), requires: fromGame },
+
+  // ── The catalog of November 22, 2026 ─────────────────────────────
+  /* The owner's request of November 22, 2026: many more achievements,
+     and no group with only one. Each is judged from what the profile
+     keeps (the helpers above), so it unlocks for what that proves. */
+
+  // Streaks
+  { id: "streak-5", name: "Five-day streak", desc: "Practice on five consecutive days.", group: "Streaks", test: (p) => streak(p) >= 5 },
+  { id: "streak-10", name: "Ten-day streak", desc: "Practice on ten consecutive days.", group: "Streaks", test: (p) => streak(p) >= 10 },
+  { id: "streak-21", name: "Three-week streak", desc: "Practice on 21 consecutive days.", group: "Streaks", test: (p) => streak(p) >= 21 },
+  { id: "streak-45", name: "Forty-five-day streak", desc: "Practice on 45 consecutive days.", group: "Streaks", test: (p) => streak(p) >= 45 },
+  { id: "streak-90", name: "Ninety-day streak", desc: "Practice on 90 consecutive days.", group: "Streaks", test: (p) => streak(p) >= 90 },
+  { id: "streak-250", name: "250-day streak", desc: "Practice on 250 consecutive days.", group: "Streaks", test: (p) => streak(p) >= 250 },
+  { id: "streak-500", name: "500-day streak", desc: "Practice on 500 consecutive days.", group: "Streaks", test: (p) => streak(p) >= 500 },
+
+  // Recovery
+  { id: "return-30", name: "Back after a month", desc: "Practice again after 30 days or more without a run.", group: "Recovery", test: (p) => longestGap(p) >= 30 },
+  { id: "return-90", name: "Back after a season", desc: "Practice again after 90 days or more without a run.", group: "Recovery", test: (p) => longestGap(p) >= 90 },
+  { id: "streak-rebuilt", name: "Streak rebuilt", desc: "Reach a seven-day streak a second time, after the first one ended.", group: "Recovery", test: (p) => streaksOf(p, 7) >= 2 },
+
+  // Rituals: the days and weeks you practice on
+  { id: "days-10", name: "Ten days of practice", desc: "Practice on 10 different days.", group: "Rituals", test: (p) => practiceDays(p).length >= 10 },
+  { id: "days-30", name: "Thirty days of practice", desc: "Practice on 30 different days.", group: "Rituals", test: (p) => practiceDays(p).length >= 30 },
+  { id: "days-100", name: "A hundred days of practice", desc: "Practice on 100 different days.", group: "Rituals", test: (p) => practiceDays(p).length >= 100 },
+  { id: "days-250", name: "250 days of practice", desc: "Practice on 250 different days.", group: "Rituals", test: (p) => practiceDays(p).length >= 250 },
+  { id: "days-500", name: "500 days of practice", desc: "Practice on 500 different days.", group: "Rituals", test: (p) => practiceDays(p).length >= 500 },
+  { id: "days-1000", name: "A thousand days of practice", desc: "Practice on 1,000 different days.", group: "Rituals", test: (p) => practiceDays(p).length >= 1000 },
+  { id: "weekdays-all", name: "Every day of the week", desc: "Practice on each of the seven days of the week, Monday to Sunday.", group: "Rituals",
+    test: (p) => new Set(practiceDays(p).map(weekdayOf)).size === 7 },
+  { id: "weeks-10", name: "Ten weeks", desc: "Practice in 10 different weeks.", group: "Rituals", test: (p) => new Set(practiceDays(p).map(weekOf)).size >= 10 },
+  { id: "weeks-52", name: "Fifty-two weeks", desc: "Practice in 52 different weeks.", group: "Rituals", test: (p) => new Set(practiceDays(p).map(weekOf)).size >= 52 },
+  { id: "weekends-10", name: "Ten weekends", desc: "Practice on 10 different weekends.", group: "Rituals",
+    test: (p) => new Set(practiceDays(p).filter((d) => weekdayOf(d) === 0 || weekdayOf(d) === 6).map(weekOf)).size >= 10 },
+  { id: "months-12", name: "Twelve months", desc: "Practice in 12 different calendar months.", group: "Rituals", test: (p) => new Set(practiceDays(p).map((d) => d.slice(0, 7))).size >= 12 },
+
+  // Time of day, from the local hour each run was typed in
+  { id: "hours-12-of-day", name: "Day and night", desc: "Practice in 12 different hours of the day.", group: "Time of day", test: (p) => hourRuns(p).filter((n) => n > 0).length >= 12 },
+  { id: "hours-24-of-day", name: "Around the clock", desc: "Practice in every one of the 24 hours of the day.", group: "Time of day", test: (p) => hourRuns(p).every((n) => n > 0) },
+  { id: "runs-morning-50", name: "Morning habit", desc: "Finish 50 runs between 5 AM and noon.", group: "Time of day", test: (p) => runsBetween(p, 5, 12) >= 50, requires: runIn(5, 12) },
+  { id: "runs-afternoon-50", name: "Afternoon habit", desc: "Finish 50 runs between noon and 5 PM.", group: "Time of day", test: (p) => runsBetween(p, 12, 17) >= 50, requires: runIn(12, 17) },
+  { id: "runs-evening-50", name: "Evening habit", desc: "Finish 50 runs between 5 PM and 10 PM.", group: "Time of day", test: (p) => runsBetween(p, 17, 22) >= 50, requires: runIn(17, 22) },
+  { id: "runs-night-50", name: "Night habit", desc: "Finish 50 runs between 10 PM and 5 AM.", group: "Time of day", test: (p) => runsBetween(p, 22, 5) >= 50, requires: runIn(22, 5) },
+
+  // Volume and time
+  { id: "sessions-2000", name: "2,000 runs", desc: "Complete 2,000 runs.", group: "Volume", test: (p) => sessions(p) >= 2000 },
+  { id: "sessions-5000", name: "5,000 runs", desc: "Complete 5,000 runs.", group: "Volume", test: (p) => sessions(p) >= 5000 },
+  { id: "sessions-10000", name: "10,000 runs", desc: "Complete 10,000 runs.", group: "Volume", test: (p) => sessions(p) >= 10000 },
+  { id: "chars-25m", name: "Twenty-five million characters", desc: "Type 25,000,000 characters.", group: "Volume", test: (p) => chars(p) >= 25_000_000 },
+  { id: "chars-50m", name: "Fifty million characters", desc: "Type 50,000,000 characters.", group: "Volume", test: (p) => chars(p) >= 50_000_000 },
+  { id: "time-250h", name: "Two hundred fifty hours in all", desc: "Type for 250 hours in all.", group: "Time", test: (p) => minutes(p) >= 250 * 60 },
+  { id: "time-1000h", name: "A thousand hours", desc: "Type for 1,000 hours in all.", group: "Time", test: (p) => minutes(p) >= 1000 * 60 },
+  { id: "day-hour", name: "An hour in a day", desc: "Type for an hour in one day.", group: "Time", test: (p) => dayMax(p, "timeMs") >= 3600000 },
+  { id: "day-3h", name: "Three hours in a day", desc: "Type for three hours in one day.", group: "Time", test: (p) => dayMax(p, "timeMs") >= 3 * 3600000 },
+  { id: "day-runs-25", name: "Twenty-five runs in a day", desc: "Finish 25 runs in one day.", group: "Time", test: (p) => dayMax(p, "sessions") >= 25 },
+  { id: "day-runs-100", name: "A hundred runs in a day", desc: "Finish 100 runs in one day.", group: "Time", test: (p) => dayMax(p, "sessions") >= 100 },
+  { id: "day-chars-50k", name: "Fifty thousand in a day", desc: "Type 50,000 characters in one day.", group: "Time", test: (p) => dayMax(p, "chars") >= 50000 },
+
+  // Speed held over a long run
+  { id: "sustain-40-1000", name: "Sustained 40", desc: "Reach 40 wpm in a run of 1,000 characters or more.", group: "Speed",
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 40 && (s.chars || 0) >= 1000), requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 40 && (s.chars || 0) >= 1000 },
+  { id: "sustain-140-2000", name: "Sustained 140", desc: "Reach 140 wpm in a run of 2,000 characters or more.", group: "Speed",
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 140 && (s.chars || 0) >= 2000), requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 140 && (s.chars || 0) >= 2000 },
+
+  // Levels
+  ...[[7, 30], [11, 50], [15, 70], [19, 90], [23, 110], [27, 130], [35, 170]].map(([lv, w]) => ({
+    id: `level-${lv}`, name: `Level ${lv}`, desc: `Reach level ${lv} on any keyboard layout: an effective speed of ${w} wpm or more.`, group: "Levels",
+    test: (p) => peakLevel(p) >= lv,
+  })),
+
+  // Accuracy at speed, and accuracy kept up
+  ...[[40, 100], [60, 100], [80, 100], [100, 100], [120, 100], [90, 99], [120, 99]].map(([w, a]) => ({
+    id: `clean-${w}-${a}`, name: a === 100 ? `Spotless at ${w} wpm` : `${a}% at ${w} wpm`,
+    desc: `Reach ${w} wpm at ${a}% accuracy in a run of 100 characters or more.`, group: "Accuracy",
+    test: (p) => cleanAt(p, w, a), requires: cleanAtRun(w, a),
+  })),
+  { id: "acc100-runs-10", name: "Ten perfect runs", desc: "Finish 10 runs at 100% accuracy.", group: "Accuracy",
+    test: (p) => runList(p).filter((s) => (Number(s.acc) || 0) >= 100).length >= 10, requires: (s) => (Number(s.acc) || 0) >= 100 },
+  { id: "acc100-runs-50", name: "Fifty perfect runs", desc: "Finish 50 runs at 100% accuracy.", group: "Accuracy",
+    test: (p) => runList(p).filter((s) => (Number(s.acc) || 0) >= 100).length >= 50, requires: (s) => (Number(s.acc) || 0) >= 100 },
+  { id: "acc95-row-10", name: "Ten steady runs", desc: "Finish 10 runs in a row at 95% accuracy or better.", group: "Accuracy",
+    test: (p) => inARow(p, (s) => (Number(s.acc) || 0) >= 95) >= 10, requires: (s) => (Number(s.acc) || 0) >= 95 },
+  { id: "acc98-row-10", name: "Ten sharp runs", desc: "Finish 10 runs in a row at 98% accuracy or better.", group: "Accuracy",
+    test: (p) => inARow(p, (s) => (Number(s.acc) || 0) >= 98) >= 10, requires: (s) => (Number(s.acc) || 0) >= 98 },
+
+  // Consistency
+  { id: "cons-80-500", name: "Even pace", desc: "Reach 80% consistency in a run of 500 characters or more.", group: "Consistency",
+    test: (p) => runList(p).some((s) => (Number(s.cons) || 0) >= 80 && (Number(s.chars) || 0) >= 500), requires: (s) => (Number(s.cons) || 0) >= 80 && (Number(s.chars) || 0) >= 500 },
+  { id: "cons-85-60", name: "Steady at 60 wpm", desc: "Reach 85% consistency at 60 wpm or faster in one run.", group: "Consistency",
+    test: (p) => speedRuns(p).some((s) => (Number(s.cons) || 0) >= 85 && (Number(s.wpm) || 0) >= 60), requires: (s) => fairSpeed(s) && (Number(s.cons) || 0) >= 85 && (Number(s.wpm) || 0) >= 60 },
+  { id: "cons-90-80", name: "Steady at 80 wpm", desc: "Reach 90% consistency at 80 wpm or faster in one run.", group: "Consistency",
+    test: (p) => speedRuns(p).some((s) => (Number(s.cons) || 0) >= 90 && (Number(s.wpm) || 0) >= 80), requires: (s) => fairSpeed(s) && (Number(s.cons) || 0) >= 90 && (Number(s.wpm) || 0) >= 80 },
+  { id: "cons-85-runs-10", name: "Ten even runs", desc: "Finish 10 runs at 85% consistency or better.", group: "Consistency",
+    test: (p) => runList(p).filter((s) => (Number(s.cons) || 0) >= 85).length >= 10, requires: (s) => (Number(s.cons) || 0) >= 85 },
+
+  // Personal bests
+  { id: "pr-time-15", name: "15-second best", desc: "Set a personal best at the 15-second test.", group: "Bests", test: (p) => hasTestBest(p, "time", 15) },
+  { id: "pr-time-120", name: "Two-minute best", desc: "Set a personal best at the 2-minute test.", group: "Bests", test: (p) => hasTestBest(p, "time", 120) },
+  { id: "pr-words-10", name: "10-word best", desc: "Set a personal best at 10 words.", group: "Bests", test: (p) => hasTestBest(p, "words", 10) },
+  { id: "pr-words-50", name: "50-word best", desc: "Set a personal best at 50 words.", group: "Bests", test: (p) => hasTestBest(p, "words", 50) },
+  { id: "all-word-prs", name: "Word-count collector", desc: "Set a personal best at 10, 25, 50, and 100 words.", group: "Bests",
+    test: (p) => [10, 25, 50, 100].every((n) => hasTestBest(p, "words", n)) },
+  { id: "pr-quote", name: "Quote best", desc: "Set a personal best at a quote test.", group: "Bests", test: (p) => hasKindBest(p, "quote") },
+  { id: "pr-dialogue", name: "Dialogue best", desc: "Set a personal best at a dialogue test.", group: "Bests", test: (p) => hasKindBest(p, "dialogue") },
+  { id: "bests-10", name: "Ten setups", desc: "Hold personal bests on 10 different setups of timed and word tests.", group: "Bests", test: (p) => setupBests(p) >= 10 },
+  { id: "quote-bests-10", name: "Ten quotes of your own", desc: "Hold your own best on 10 different quotes.", group: "Bests", test: (p) => quoteBests(p) >= 10 },
+
+  // Endurance, from the endurance page's records
+  ...[[1800, "Thirty minutes"], [3600, "One hour"], [7200, "Two hours"], [14400, "Four hours"], [28800, "Eight hours"]].map(([secs, label]) => ({
+    id: `endurance-run-${secs / 60}`, name: `${label}, start to end`,
+    desc: `Finish an endurance run of ${secs < 3600 ? `${secs / 60} minutes` : secs === 3600 ? "one hour" : `${secs / 3600} hours`} to its end.`, group: "Endurance",
+    test: (p) => enduranceBest(p, secs) >= 0,
+  })),
+  { id: "endurance-40-30", name: "Forty for half an hour", desc: "Finish a 30-minute endurance run at 40 wpm or faster.", group: "Endurance", test: (p) => enduranceBest(p, 1800) >= 40 },
+  { id: "endurance-80-30", name: "Eighty for half an hour", desc: "Finish a 30-minute endurance run at 80 wpm or faster.", group: "Endurance", test: (p) => enduranceBest(p, 1800) >= 80 },
+  { id: "endurance-60-60", name: "Sixty for an hour", desc: "Finish a one-hour endurance run at 60 wpm or faster.", group: "Endurance", test: (p) => enduranceBest(p, 3600) >= 60 },
+
+  // Lessons
+  { id: "lesson-wpm-40", name: "A lesson at 40 wpm", desc: "Clear a lesson at 40 wpm or faster.", group: "Lessons", test: (p) => lessonBestWpm(p) >= 40 },
+  { id: "lesson-wpm-60", name: "A lesson at 60 wpm", desc: "Clear a lesson at 60 wpm or faster.", group: "Lessons", test: (p) => lessonBestWpm(p) >= 60 },
+  { id: "lesson-wpm-80", name: "A lesson at 80 wpm", desc: "Clear a lesson at 80 wpm or faster.", group: "Lessons", test: (p) => lessonBestWpm(p) >= 80 },
+  /* One for each stage of the course but the first, which "Home row
+     complete" already asks for. */
+  ...STAGES.slice(1).map((stage, i) => ({
+    id: `course-stage-${i + 2}`, name: stage.label,
+    desc: `Clear ${stageLessons(stage) === 2 ? "both lessons" : `all ${countWord(stageLessons(stage))} lessons`} of stage ${i + 2}.`, group: "Course stages",
+    test: (p) => stageCleared(p, stage),
+  })),
+
+  // Challenges and drills
+  { id: "challenge-10", name: "Ten challenges down", desc: "Beat 10 different challenges.", group: "Challenges", test: (p) => challengesWon(p) >= 10 },
+  { id: "challenge-50", name: "Fifty challenges down", desc: "Beat 50 different challenges.", group: "Challenges", test: (p) => challengesWon(p) >= 50 },
+  { id: "challenge-500", name: "Five hundred goals", desc: "Beat 500 different challenges.", group: "Challenges", test: (p) => challengesWon(p) >= 500 },
+  { id: "daily-14", name: "Two weeks of dailies", desc: "Clear the daily challenge 14 days in a row.", group: "Challenges", test: (p) => dailyRun(p) >= 14 },
+  { id: "daily-100", name: "A hundred dailies in a row", desc: "Clear the daily challenge 100 days in a row.", group: "Challenges", test: (p) => dailyRun(p) >= 100 },
+  { id: "dailies-50", name: "Fifty dailies", desc: "Clear the daily challenge on 50 different days.", group: "Challenges", test: (p) => Object.keys(((p.dailyChallenges || {}).d) || {}).length >= 50 },
+  { id: "weekly-12", name: "Twelve weeklies", desc: "Clear the weekly challenge in 12 different weeks.", group: "Challenges", test: (p) => weeksWon(p) >= 12 },
+  { id: "weekly-52", name: "A year of weeklies", desc: "Clear the weekly challenge in 52 different weeks.", group: "Challenges", test: (p) => weeksWon(p) >= 52 },
+  { id: "drills-25", name: "Twenty-five drills done", desc: "Finish 25 different drills at 95% accuracy or better.", group: "Drills", test: (p) => drillsDone(p).size >= 25 },
+  { id: "drill-bands", name: "Word bands", desc: "Finish a drill of a band of a word list, such as its words 100 to 200.", group: "Drills", test: (p) => drillFamilyDone(p, "bands") },
+  { id: "drill-numbers", name: "Number drill", desc: "Finish a drill of numbers.", group: "Drills", test: (p) => drillFamilyDone(p, "numbers") },
+  { id: "drill-symbols", name: "Symbol drill", desc: "Finish a drill of a symbol.", group: "Drills", test: (p) => drillFamilyDone(p, "symbols") },
+  { id: "drill-code", name: "Code drill", desc: "Finish a drill of a code list's keywords, symbols, or brackets.", group: "Drills", test: (p) => drillFamilyDone(p, "code") },
+  /* The words everyone misses come from the account service, and the
+     drill is on /drills/ only in the build with accounts. */
+  { id: "drill-everyone", name: "Everyone's missed words", desc: "Finish the drill of the words everyone misses this week.", group: "Drills", accounts: true, test: (p) => drillFamilyDone(p, "everyone") },
+
+  // Practice
+  { id: "missed-drill-1", name: "Your missed words", desc: "Practice your missed words.", group: "Practice",
+    test: (p) => runList(p).some((s) => s.lang === "missed"), requires: (s) => !!s && s.lang === "missed" },
+  { id: "missed-drill-25", name: "Twenty-five missed-word runs", desc: "Practice your missed words 25 times.", group: "Practice",
+    test: (p) => runList(p).filter((s) => s.lang === "missed").length >= 25, requires: (s) => !!s && s.lang === "missed" },
+
+  // Library
+  { id: "library-paragraphs-100", name: "A hundred paragraphs", desc: "Type 100 paragraphs from the public-domain library.", group: "Library", test: (p) => libParagraphs(p) >= 100, requires: fromBook },
+  { id: "library-paragraphs-500", name: "Five hundred paragraphs", desc: "Type 500 paragraphs from the library.", group: "Library", test: (p) => libParagraphs(p) >= 500, requires: fromBook },
+  { id: "library-paragraphs-2000", name: "Two thousand paragraphs", desc: "Type 2,000 paragraphs from the library.", group: "Library", test: (p) => libParagraphs(p) >= 2000, requires: fromBook },
+  { id: "library-book-100", name: "Deep in one book", desc: "Type 100 paragraphs of one book from the library.", group: "Library", test: (p) => libMostInBook(p) >= 100, requires: fromBook },
+  { id: "library-book-500", name: "Lost in one book", desc: "Type 500 paragraphs of one book from the library.", group: "Library", test: (p) => libMostInBook(p) >= 500, requires: fromBook },
+  { id: "library-chapters-10", name: "Ten chapters", desc: "Type paragraphs in 10 different chapters of the library's books.", group: "Library", test: (p) => libChapters(p) >= 10, requires: fromBook },
+  { id: "library-books-25", name: "Twenty-five books", desc: "Have typed paragraphs across 25 different books.", group: "Library", test: (p) => libBooks(p) >= 25, requires: fromBook },
+  { id: "library-books-50", name: "Fifty books", desc: "Have typed paragraphs across 50 different books.", group: "Library", test: (p) => libBooks(p) >= 50, requires: fromBook },
+
+  // Mastery: pieces typed to their end
+  { id: "quote-250", name: "Quote keeper", desc: "Complete 250 different quotes.", group: "Mastery", test: (p) => corpusCount(p, "quote") >= 250 },
+  { id: "quote-500", name: "Quote library", desc: "Complete 500 different quotes.", group: "Mastery", test: (p) => corpusCount(p, "quote") >= 500 },
+  { id: "idiom-100", name: "Phrase scholar", desc: "Complete 100 different idioms.", group: "Mastery", test: (p) => corpusCount(p, "idiom") >= 100 },
+  { id: "idiom-250", name: "Phrase book", desc: "Complete 250 different idioms.", group: "Mastery", test: (p) => corpusCount(p, "idiom") >= 250 },
+  { id: "poem-50", name: "Verse book", desc: "Complete 50 public-domain poems.", group: "Mastery", test: (p) => corpusCount(p, "poem") >= 50 },
+  { id: "parable-10", name: "Parable keeper", desc: "Complete 10 different parables.", group: "Mastery", test: (p) => corpusCount(p, "parable") >= 10 },
+  { id: "parable-50", name: "Parable scholar", desc: "Complete 50 different parables.", group: "Mastery", test: (p) => corpusCount(p, "parable") >= 50 },
+  { id: "dialogue-10", name: "Ten conversations", desc: "Complete 10 different dialogue passages.", group: "Mastery", test: (p) => corpusCount(p, "dialogue") >= 10 },
+  { id: "dictionary-25", name: "Twenty-five entries", desc: "Complete 25 different dictionary entries.", group: "Mastery", test: (p) => corpusCount(p, "dictionary") >= 25 },
+  { id: "dictionary-100", name: "A hundred entries", desc: "Complete 100 different dictionary entries.", group: "Mastery", test: (p) => corpusCount(p, "dictionary") >= 100 },
+
+  // Kinds of typing: a first run of each
+  ...[
+    ["poem", "First poem", "Type a poem."],
+    ["idiom", "First idiom", "Type an idiom."],
+    ["parable", "First parable", "Type a parable."],
+    ["speech", "First speech", "Type from a speech."],
+    ["song", "First song", "Type from a song."],
+    ["selftalk", "First self-talk line", "Type a self-talk line."],
+    ["fact", "First fact", "Type a fact."],
+    ["rhyme", "First rhyme", "Type a rhyme."],
+    ["twister", "First tongue twister", "Type a tongue twister."],
+    ["wikipedia", "First article", "Type from a Wikipedia article."],
+    ["letters", "First letter practice", "Finish a run of letter practice."],
+    ["dialogue", "First dialogue", "Type a dialogue passage."],
+    ["dictionary", "First dictionary entry", "Type a dictionary entry."],
+    ["adaptive", "First adaptive run", "Finish an adaptive run."],
+    ["drill", "First drill", "Finish a run of a drill."],
+  ].map(([mode, name, desc]) => ({
+    id: `kind-${mode}`, name, desc, group: "Kinds of typing",
+    test: (p) => modeCount(p, mode) >= 1, requires: isMode(mode),
+  })),
+  { id: "kind-dictation", name: "First dictation", desc: "Finish a dictation.", group: "Kinds of typing",
+    test: (p) => runList(p).some((s) => !!s.dict), requires: (s) => !!s && !!s.dict },
+  { id: "dictation-25", name: "Twenty-five dictations", desc: "Finish 25 dictations.", group: "Kinds of typing",
+    test: (p) => runList(p).filter((s) => !!s.dict).length >= 25, requires: (s) => !!s && !!s.dict },
+  { id: "dictation-both", name: "Words and sentences", desc: "Finish a dictation of words and one of sentences.", group: "Kinds of typing",
+    test: (p) => { const k = new Set(runList(p).map((s) => s.dict).filter(Boolean)); return k.has("w") && k.has("s"); }, requires: (s) => !!s && !!s.dict },
+  { id: "kinds-10", name: "Ten kinds of typing", desc: "Finish runs of 10 different kinds.", group: "Kinds of typing", test: (p) => kindsTyped(p).size >= 10 },
+  { id: "kinds-20", name: "Twenty kinds of typing", desc: "Finish runs of 20 different kinds.", group: "Kinds of typing", test: (p) => kindsTyped(p).size >= 20 },
+
+  // More modes (/modes/): a first run, 25 runs and a best of each
+  ...[
+    ["proverb", "proverbs", "Proverbs", 50],
+    ["riddle", "riddles", "Riddles", 40],
+    ["numbers", "numbers and dates", "Numbers and dates", 40],
+    ["morse", "Morse code", "Morse code", 30],
+    ["blank", "Fill in the blank", "Fill in the blank", 50],
+  ].flatMap(([kind, nouns, title, wpm]) => [
+    { id: `puzzle-${kind}-1`, name: `${title}: a first run`, desc: `Finish a run of ${nouns}.`, group: "More modes",
+      test: (p) => modeCount(p, kind) >= 1, requires: isMode(kind) },
+    { id: `puzzle-${kind}-25`, name: `${title}: 25 runs`, desc: `Finish 25 runs of ${nouns}.`, group: "More modes",
+      test: (p) => modeCount(p, kind) >= 25, requires: isMode(kind) },
+    { id: `puzzle-${kind}-best`, name: `${title} at ${wpm} wpm`, desc: `Set a best of ${wpm} wpm or more for ${nouns}.`, group: "More modes",
+      test: (p) => puzzleBest(p, kind) >= wpm, requires: isMode(kind) },
+  ]),
+  { id: "puzzle-all", name: "Every mode on More modes", desc: `Finish a run of each of the ${countWord(PUZZLE_KINDS.length)} modes on More modes.`, group: "More modes",
+    test: (p) => PUZZLE_KINDS.every((k) => modeCount(p, k) >= 1) },
+
+  // Languages and layouts
+  { id: "lang-2", name: "A second language", desc: "Type from the word lists of two languages.", group: "Languages and layouts", test: (p) => realLangs(p).size >= 2 },
+  { id: "lang-3", name: "Three languages", desc: "Type from the word lists of three languages.", group: "Languages and layouts", test: (p) => realLangs(p).size >= 3 },
+  { id: "lang-5", name: "Five languages", desc: "Type from the word lists of five languages.", group: "Languages and layouts", test: (p) => realLangs(p).size >= 5 },
+  { id: "lang-10", name: "Ten languages", desc: "Type from the word lists of ten languages.", group: "Languages and layouts", test: (p) => realLangs(p).size >= 10 },
+  { id: "script-cyrillic", name: "Cyrillic", desc: "Finish a run in the Cyrillic alphabet.", group: "Languages and layouts",
+    test: (p) => runList(p).some((s) => s.scr === "cyrl"), requires: (s) => !!s && s.scr === "cyrl" },
+  { id: "script-greek", name: "Greek", desc: "Finish a run in the Greek alphabet.", group: "Languages and layouts",
+    test: (p) => runList(p).some((s) => s.scr === "grek"), requires: (s) => !!s && s.scr === "grek" },
+  { id: "lang-rtl", name: "Right to left", desc: "Type from the word list of a language written right to left.", group: "Languages and layouts",
+    test: (p) => runList(p).some((s) => RTL_LANGS.has(realLang(s.lang))), requires: (s) => !!s && RTL_LANGS.has(realLang(s.lang)) },
+  { id: "code-3", name: "Three programming languages", desc: "Type from the code lists of three programming languages.", group: "Languages and layouts", test: (p) => codeLists(p).size >= 3 },
+  { id: "code-10", name: "Ten programming languages", desc: "Type from the code lists of ten programming languages.", group: "Languages and layouts", test: (p) => codeLists(p).size >= 10 },
+  { id: "layout-2", name: "A second layout", desc: "Type on two keyboard layouts.", group: "Languages and layouts", test: (p) => layoutsTyped(p).size >= 2 },
+  { id: "layout-3", name: "Three layouts", desc: "Type on three keyboard layouts.", group: "Languages and layouts", test: (p) => layoutsTyped(p).size >= 3 },
+  { id: "touch-run", name: "On a touch screen", desc: "Finish a run on a touch screen.", group: "Languages and layouts",
+    test: (p) => runList(p).some((s) => !!s.tch), requires: (s) => !!s && !!s.tch },
+
+  // Rules and modifiers
+  { id: "rule-strict", name: "Strict rules", desc: "Finish a run under the Strict rules.", group: "Rules and modifiers",
+    test: (p) => runList(p).some((s) => s.rule === "strict"), requires: (s) => !!s && s.rule === "strict" },
+  { id: "rule-expert", name: "Expert rules", desc: "Finish a run under the Expert rules.", group: "Rules and modifiers",
+    test: (p) => runList(p).some((s) => s.rule === "expert"), requires: (s) => !!s && s.rule === "expert" },
+  { id: "rule-master", name: "Master rules", desc: "Finish a run under the Master rules.", group: "Rules and modifiers",
+    test: (p) => runList(p).some((s) => s.rule === "master"), requires: (s) => !!s && s.rule === "master" },
+  { id: "master-60", name: "Master at 60 wpm", desc: "Reach 60 wpm in a run under the Master rules.", group: "Rules and modifiers",
+    test: (p) => speedRuns(p).some((s) => s.rule === "master" && (Number(s.wpm) || 0) >= 60), requires: (s) => fairSpeed(s) && s.rule === "master" && (Number(s.wpm) || 0) >= 60 },
+  { id: "extras-both", name: "Punctuation and numbers", desc: "Finish a test with both Punctuation and Numbers on.", group: "Rules and modifiers",
+    test: (p) => runList(p).some((s) => /p/.test(s.extras || "") && /n/.test(s.extras || "")) },
+  { id: "mods-1", name: "First modifier", desc: "Finish a run with a test modifier on.", group: "Rules and modifiers",
+    test: (p) => modsTried(p).size >= 1, requires: (s) => modsOf(s).length > 0 },
+  { id: "mods-5", name: "Five modifiers", desc: "Finish runs with 5 different test modifiers.", group: "Rules and modifiers",
+    test: (p) => modsTried(p).size >= 5, requires: (s) => modsOf(s).length > 0 },
+  { id: "mods-15", name: "Fifteen modifiers", desc: "Finish runs with 15 different test modifiers.", group: "Rules and modifiers",
+    test: (p) => modsTried(p).size >= 15, requires: (s) => modsOf(s).length > 0 },
+
+  // Collections and pins
+  { id: "collection-first", name: "A first collection", desc: "Make a collection.", group: "Collections and pins", test: (p) => liveCollections(p).length >= 1 },
+  { id: "collections-5", name: "Five collections", desc: "Keep five collections.", group: "Collections and pins", test: (p) => liveCollections(p).length >= 5 },
+  { id: "collection-25", name: "A full collection", desc: "Put 25 texts in one collection.", group: "Collections and pins", test: (p) => liveCollections(p).some((c) => entriesOf(c).length >= 25) },
+  { id: "collection-kinds", name: "Every kind of text", desc: "Put a quote, a poem, an idiom, and a parable in one collection.", group: "Collections and pins",
+    test: (p) => liveCollections(p).some((c) => { const k = new Set(entriesOf(c).map((e) => e.kind)); return ["quote", "poem", "idiom", "parable"].every((x) => k.has(x)); }) },
+  { id: "pin-first", name: "A first pin", desc: "Pin something you can start, such as a test, a game, or a book.", group: "Collections and pins", test: (p) => livePins(p) >= 1 },
+  { id: "pins-5", name: "Five pins", desc: "Keep five pins at once.", group: "Collections and pins", test: (p) => livePins(p) >= 5 },
+
+  // Ranked runs, only in the build with accounts
+  { id: "ranked-1", name: "First ranked run", desc: "Finish a ranked run, a duel, or a race.", group: "Ranked", accounts: true,
+    test: (p) => runList(p).some(ranked), requires: ranked },
+  { id: "ranked-10", name: "Ten ranked runs", desc: "Finish 10 ranked runs, duels, or races.", group: "Ranked", accounts: true,
+    test: (p) => runList(p).filter(ranked).length >= 10, requires: ranked },
+  { id: "ranked-50", name: "Fifty ranked runs", desc: "Finish 50 ranked runs, duels, or races.", group: "Ranked", accounts: true,
+    test: (p) => runList(p).filter(ranked).length >= 50, requires: ranked },
+  { id: "ranked-100", name: "A hundred ranked runs", desc: "Finish 100 ranked runs, duels, or races.", group: "Ranked", accounts: true,
+    test: (p) => runList(p).filter(ranked).length >= 100, requires: ranked },
+  { id: "ranked-clean", name: "A clean ranked run", desc: "Finish a ranked run, a duel, or a race at 100% accuracy.", group: "Ranked", accounts: true,
+    test: (p) => runList(p).some((s) => ranked(s) && (Number(s.acc) || 0) >= 100), requires: (s) => ranked(s) && (Number(s.acc) || 0) >= 100 },
+  { id: "ranked-80", name: "Ranked at 80 wpm", desc: "Reach 80 wpm in a ranked run, a duel, or a race.", group: "Ranked", accounts: true,
+    test: (p) => runList(p).some((s) => ranked(s) && (Number(s.wpm) || 0) >= 80), requires: (s) => ranked(s) && (Number(s.wpm) || 0) >= 80 },
+
+  // Games
+  { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 10, requires: fromGame },
+  { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 50, requires: fromGame },
+  { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 250, requires: fromGame },
+  { id: "games-every-game", name: "Every game", desc: `Finish a round of each of the ${countWord(Object.keys(GAME_KEYS).length)} games.`, group: "Games",
+    test: (p) => Object.values(GAME_KEYS).every((keys) => gameSum(p, keys, "rounds") > 0), requires: fromGame },
+  { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_GAME_KEYS.length} modes of the games.`, group: "Games",
+    test: (p) => playedAll(p, ALL_GAME_KEYS), requires: fromGame },
+  { id: "games-days-7", name: "A week of games", desc: "Play the games on 7 different days.", group: "Games", test: (p) => gameDays(p) >= 7, requires: fromGame },
+  { id: "games-days-30", name: "A month of games", desc: "Play the games on 30 different days.", group: "Games", test: (p) => gameDays(p) >= 30, requires: fromGame },
+  { id: "games-hour", name: "An hour of games", desc: "Type for an hour in all in the games.", group: "Games", test: (p) => gameHours(p) >= 1, requires: fromGame },
+  { id: "games-10h", name: "Ten hours of games", desc: "Type for 10 hours in all in the games.", group: "Games", test: (p) => gameHours(p) >= 10, requires: fromGame },
+
+  { id: "catch-rounds-25", name: "Twenty-five catches", desc: "Finish 25 rounds of Catch the Word.", group: "Catch the Word", test: (p) => gameSum(p, GAME_KEYS.catch, "rounds") >= 25, requires: fromGame },
+  { id: "catch-100", name: "A hundred caught", desc: "Catch 100 words in one round of Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GAME_KEYS.catch, "bestCount") >= 100, requires: fromGame },
+  { id: "catch-combo-50", name: "Fifty in a row", desc: "Catch 50 words in a row in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GAME_KEYS.catch, "bestStreak") >= 50, requires: fromGame },
+  { id: "catch-sprint-40", name: "Sprint catcher", desc: "Catch 40 words in one Sprint round of Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, ["catch-sprint"], "bestCount") >= 40, requires: fromGame },
+  { id: "catch-defuse-30", name: "Defuser", desc: "Catch 30 words in one Defuse round of Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, ["catch-defuse"], "bestCount") >= 30, requires: fromGame },
+  { id: "catch-total-1000", name: "A thousand caught", desc: "Catch 1,000 words in all in Catch the Word.", group: "Catch the Word", test: (p) => gameSum(p, GAME_KEYS.catch, "totalCaught") >= 1000, requires: fromGame },
+  { id: "catch-all-modes", name: "Every way to catch", desc: `Finish a round in each of the ${countWord(GAME_KEYS.catch.length)} modes of Catch the Word.`, group: "Catch the Word", test: (p) => playedAll(p, GAME_KEYS.catch), requires: fromGame },
+
+  { id: "race-40", name: "Ghost at 40", desc: "Beat the 40 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-easy"), requires: fromGame },
+  { id: "race-80", name: "Ghost at 80", desc: "Beat the 80 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-hard"), requires: fromGame },
+  { id: "race-best", name: "Faster than yourself", desc: "Beat the ghost of your fastest win in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-best"), requires: fromGame },
+  { id: "race-120", name: "A win at 120 wpm", desc: "Win a race in Typing Race at 120 wpm or faster.", group: "Typing Race", test: (p) => gameMax(p, GAME_KEYS.race, "highScore") >= 120, requires: fromGame },
+  { id: "race-wins-10", name: "Ten wins", desc: "Win 10 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 10, requires: fromGame },
+  { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 50, requires: fromGame },
+  { id: "race-rounds-25", name: "Twenty-five races", desc: "Finish 25 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "rounds") >= 25, requires: fromGame },
+
+  { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestCount") >= 1, requires: fromGame },
+  { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestCount") >= 3, requires: fromGame },
+  { id: "boss-wins-5", name: "Five gauntlets", desc: "Defeat all five bosses in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, GAME_KEYS.boss, "wins") >= 5, requires: fromGame },
+  { id: "boss-hard-5", name: "Five hard gauntlets", desc: "Defeat all five bosses on Hard in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, ["boss-hard"], "wins") >= 5, requires: fromGame },
+  { id: "boss-combo-30", name: "Combo of 30", desc: "Reach a combo of 30 in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestStreak") >= 30, requires: fromGame },
+  { id: "boss-rounds-25", name: "Twenty-five battles", desc: "Finish 25 rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, GAME_KEYS.boss, "rounds") >= 25, requires: fromGame },
+
+  { id: "storm-15", name: "First squall", desc: "Clear 15 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 15, requires: fromGame },
+  { id: "storm-60", name: "Storm rider", desc: "Clear 60 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 60, requires: fromGame },
+  { id: "storm-prose-30", name: "Prose storm", desc: "Clear 30 fragments in one Prose round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, ["storm-prose"], "bestCount") >= 30, requires: fromGame },
+  { id: "storm-code-30", name: "Code storm", desc: "Clear 30 fragments in one Code round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, ["storm-code"], "bestCount") >= 30, requires: fromGame },
+  { id: "storm-combo-25", name: "Storm combo", desc: "Reach a combo of 25 in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestStreak") >= 25, requires: fromGame },
+  { id: "storm-total-500", name: "Five hundred fragments", desc: "Clear 500 fragments in all in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameSum(p, GAME_KEYS.storm, "totalCaught") >= 500, requires: fromGame },
+  { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(GAME_KEYS.storm.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => playedAll(p, GAME_KEYS.storm), requires: fromGame },
+
+  { id: "stars-20", name: "First volley", desc: "Destroy 20 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestCount") >= 20, requires: fromGame },
+  { id: "stars-80", name: "Asteroid field", desc: "Destroy 80 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestCount") >= 80, requires: fromGame },
+  { id: "stars-sprint-50", name: "Sprint shooter", desc: "Destroy 50 asteroids in one Sprint round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, ["stars-sprint"], "bestCount") >= 50, requires: fromGame },
+  { id: "stars-survival-60", name: "Survivor", desc: "Destroy 60 asteroids in one Survival round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, ["stars-survival"], "bestCount") >= 60, requires: fromGame },
+  { id: "stars-combo-30", name: "Steady aim", desc: "Reach a combo of 30 in Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestStreak") >= 30, requires: fromGame },
+  { id: "stars-total-1000", name: "A thousand asteroids", desc: "Destroy 1,000 asteroids in all in Star Shooter.", group: "Star Shooter", test: (p) => gameSum(p, GAME_KEYS.stars, "totalCaught") >= 1000, requires: fromGame },
+  { id: "stars-all-modes", name: "Every flight", desc: `Finish a round in each of the ${countWord(GAME_KEYS.stars.length)} modes of Star Shooter.`, group: "Star Shooter", test: (p) => playedAll(p, GAME_KEYS.stars), requires: fromGame },
 ];
+
+/* An achievement marked `accounts` is about a part of the site that only
+   the build with accounts has (a ranked run, a duel, the words everyone
+   misses), so it is in the catalog of that build alone, and every
+   sentence about the catalog is true in both (CLAUDE.md). That build
+   writes <meta name="gt-api"> on every page (layouts/base.njk). In Node,
+   with no page, the catalog is the one without accounts; a gate asks for
+   either with catalogFor(). */
+export const accountsBuild = () => {
+  try { return typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]'); } catch { return false; }
+};
+export const catalogFor = (accounts) => ALL_ACHIEVEMENTS.filter((a) => !a.accounts || !!accounts);
+export const ACHIEVEMENTS = catalogFor(accountsBuild());
 
 /* Evaluate a profile snapshot. Returns { unlocked, earned }.
    `unlocked` reflects every achievement whose state predicate passes
