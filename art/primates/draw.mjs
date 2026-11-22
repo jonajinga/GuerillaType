@@ -170,38 +170,53 @@ CHARACTERS.chimpanzee = {
   ],
 };
 
-/* A mandrill: a long snout in a straight line from the brow, its
-   sides ridged, its end the ink of the nose; a heavy brow over small
-   eyes set far back; a small mouth under the snout and a pointed beard. */
-CHARACTERS.mandrill = {
-  name: "Mandrill",
-  head: [
-    ["body", "hair", `M238,166 C250,158 262,146 270,132 L278,112 C284,99 292,90 303,84 C316,78 330,76 344,78 C360,81 374,90 384,100 C390,108 394,116 396,124 C398,129 400,133 402,137 L419,165 C421.5,170 422.5,176 421.5,181 C420.5,186 417.5,189 412.5,190 L408,191 C410,195 410,200 407,204 C407,211 401,219 393,227 C388,225 382,225 376,227 C370,236 364,244 356,250 C372,256 390,266 400,280 C406,290 409,300 409,312 ${BUST_FOOT} Z`],
-    MARK_HEAD[1],
-  ],
+/* A mandrill: a long, deep muzzle running forward and a little down
+   from under a heavy brow to a broad nose; two thin grooves along its
+   length; a narrow ridge down its top; a pale pointed beard; a small
+   crest on the crown behind the bandana; small eyes under the brow.
+   The colored version keeps the mandrill's own red, blue and gold as
+   fixed accents, an exception like the warm orangutan's hair. */
+export const MANDRILL_COLORS = { red: "#C2352F", blue: "#3E7CC7", gold: "#C9971C" };
+const MANDRILL_BODY = `M238,166 C250,158 262,146 270,132 L278,112 C282,100 290,92 302,88 C306,84 309,80 312,76 C316,79 318,82 320,85 C322,80 324,76 326,72 C330,76 333,80 334,83 C336,79 338,76 340,73 C344,77 346,81 348,85 C364,88 376,94 384,100 C391,108 395,116 397,124 C400,127 403,130 405,134 C406,137 406,139 405,141 L417,157 C421,160 423.5,165 423.5,171 C423.5,177 421,182 416.5,185 C415,189 414.5,194 414,198.5 C412.5,200 409,204 403,207.5 C397,211 392,213 389,215 L380,233 C376,237 365,242 356,248 C372,254 390,264 400,280 C406,290 409,300 409,312 ${BUST_FOOT} Z`;
+const M_BROW = ["brow", "paper", "M342,148 C341,136 350,127 362,126 C372,125.5 380,129 386,133 C392,132 398,132 402,134 C404,137 404,140 402,143 L397,140.5 L393,142.5 L389,144.5 L385,142.5 L381,144.5 L377,142.5 L373,144 C366,140 358,139.5 352,141 C347,142.5 344,145 342,148 Z"];
+const M_MUZZLE = ["muzzle", "paper", "M342,165 C350,160.4 361,158.6 372,158 L398,155.5 C402,155.5 405,157 407,159.5 L412,165 C410.8,170 410.5,175 410.8,180 C410.6,183 409.6,185.6 407.4,187.6 C400,195 390,201 378,204 C368,206 359.5,204 354,198.5 C348,192.5 344,180 342,165 Z"];
+const M_SIDE = "M342.4,165.4 C350,160.6 361,158.6 372,158 L398,155.5 C402,155.5 405,157 407,159.5 L411.6,164.6 C411,168.6 410.7,172 410.7,175.4 C390,175.6 367,177.2 345.6,180.2 C344,175.6 343,170.6 342.4,165.4 Z";
+const M_GROOVES = [
+  ["groove-1", "ink", "M356,164.6 C372,160.8 392,160.8 407.8,164.4 C392,162.9 372,163.8 356.4,166.6 C355.4,166.2 355.4,165 356,164.6 Z"],
+  ["groove-2", "ink", "M360,177 C376,171.4 394,168.6 409.8,169.6 C394,170.8 376,174.2 360.6,179.2 C359.6,178.8 359.4,177.4 360,177 Z"],
+];
+const M_BEARD = (cls) => ["beard", cls, "M362,211 C370,212 378,211 385.5,208.5 C384,214.5 381,220.5 377.5,226 C374,220 369,215 362,211 Z"];
+const mandrill = (color) => ({
+  name: color ? "Mandrill, in its colors" : "Mandrill",
+  head: [["body", "hair", MANDRILL_BODY]],
   face: [
-    ["brow", "paper", "M344,149 C343,138 350,129 361,128 C370,127.5 377,131 383,135 C389,134 394,134 397,136 C398.5,139 398,142 397,145 L392,142 L388,144 L384,146 L380,144 L376,146 C369,141 361,140 355,141.5 C350,143 346,146 344,149 Z"],
-    ["ridge-1", "paper", "M352,165 C366,161.5 382,159.5 397,158.5 C401,158.5 404,159.5 406,161.5 C394,163 376,165.5 352,170.5 Z"],
-    ["ridge-2", "paper", "M346,175.5 C364,171 386,168.5 405,167 C408.5,167 411,168 412.5,169.5 C392,172 370,175.5 346,181.5 Z"],
-    ["ridge-3", "paper", "M352,189 C368,184.5 388,181 407,179 C409.5,179 411,180 411.5,181 C392,184 372,188 354,193.5 Z"],
-    ["nostril", "paper", "M415,177 C417,175.5 419,176 419.5,178 C418,179.5 416,179.5 415,177 Z"],
-    ["jaw", "paper", "M370,197 C380,194.5 392,193 403,193.5 C404.5,197.5 403.5,201.5 400.5,204.5 C396,208.5 390,210 384,210 C377,210 372,204.5 370,197 Z"],
-    ["beard", "paper", "M378,214.5 C386,214.5 394,212.5 399.5,208.5 C399.5,214 396.5,219.5 392.5,223.5 C389,219.5 384,216.5 378,214.5 Z"],
+    M_BROW,
+    M_MUZZLE,
+    ...(color ? [["side", "blue", M_SIDE]] : []),
+    ...M_GROOVES,
+    color
+      ? ["ridge", "red", "M399.5,146.5 L412.8,163 L416,160.5 L403,143.5 Z"]
+      : ["ridge", "paper", "M400.5,146 L413.6,162 L415.4,160.8 L402.4,144.6 Z"],
+    ...(color ? [["nose", "red", "M412.8,163.5 C416.5,160.5 421,162 422.2,167.5 C423.2,173 421.6,179 417,182.5 C414.8,184 412.6,183.4 411.8,180.5 C410.8,175 410.8,168.5 412.8,163.5 Z"]] : []),
+    ["nostril", color ? "ink" : "paper", "M414.5,178.5 C416.5,177 419.5,177.3 420.5,179 C418.5,180.6 416,180.4 414.5,178.5 Z"],
+    M_BEARD(color ? "gold" : "paper"),
   ],
-  eyeAt: [-9, -3, 1.05], mouthAt: [11, 5.5, 0.44],
-  /* Small, deep and bright under the heavy brow, just above the snout. */
+  accents: color,
+  eyeAt: [-14, -4, 1], mouthAt: [4, -6, 0.64, -9],
   eyes: [
-    { cx: 378.5, cy: 152.5, w: 18.5, ht: 5.4, hb: 4.4, r: 2.9, ground: "ink", tilt: -3, stroke: 3.6, lidLine: 2.3 },
-    { cx: 399.5, cy: 151.6, w: 8.6, ht: 4.8, hb: 4, r: 2.2, ground: "ink", tilt: 4, stroke: 2.8, lidLine: 1.9 },
+    { cx: 375, cy: 151, w: 17, ht: 5, hb: 4.2, r: 2.9, ground: "ink", tilt: -3, stroke: 3.6, lidLine: 2.3 },
+    { cx: 395.5, cy: 150, w: 8, ht: 4.6, hb: 3.8, r: 2.1, ground: "ink", tilt: 4, stroke: 2.8, lidLine: 1.9 },
   ],
-};
+});
+CHARACTERS.mandrill = mandrill(false);
+CHARACTERS["mandrill-color"] = mandrill(true);
 
 /* ---------------------------------------------------------------- *
  * The picture.                                                      *
  * ---------------------------------------------------------------- */
 const C = { cx: 338, cy: 158, r: 88 };
 const EYE0 = [389, 155], MOUTH0 = [376, 196];
-const moveTo = ([x0, y0], [dx, dy, s]) => `translate(${f(x0 + dx)} ${f(y0 + dy)}) scale(${s}) translate(${-x0} ${-y0})`;
+const moveTo = ([x0, y0], [dx, dy, s, rot = 0]) => `translate(${f(x0 + dx)} ${f(y0 + dy)})${rot ? ` rotate(${rot})` : ""} scale(${s}) translate(${-x0} ${-y0})`;
 const EYE_IDS = new Set(["eye"]);
 const MOUTH_IDS = new Set(["smile", "lip", "mouth", "teeth"]);
 
@@ -218,7 +233,7 @@ export function picture(o = {}) {
   const ink = "var(--ink-c)", paper = "var(--paper-c)";
   const bandFill = o.band || ink;
   const hair = (o.warm ?? ch.warm) ? WARM : ink;
-  const fill = (cls) => ({ ink, skin: ink, hair, paper, "band-line": paper, band: bandFill })[cls];
+  const fill = (cls) => ({ ink, skin: ink, hair, paper, "band-line": paper, band: bandFill, ...MANDRILL_COLORS })[cls];
   const path = ([id, cls, d], extra = "") => `<path data-part="${id}" style="fill:${fill(cls)}"${extra} d="${d}"/>`;
   const fparts = faceParts(o.face || "original").filter(([id]) => EYE_IDS.has(id) || MOUTH_IDS.has(id));
   const eye = fparts.filter(([id]) => EYE_IDS.has(id)).map((p) => path(p)).join("");
@@ -267,7 +282,9 @@ export function fileSvg(who) {
        (src/assets/img/mark/mark.svg), in the mark's 512 units, cut as the head picture
        (circle 338, 158, r 88). Colors: the custom properties ink, paper and bandana, as in the mark.${warm ? `
        The hair is the fixed warm tint ${WARM}, an exception for the owner to approve;
-       the bare face stays ink.` : ""}
+       the bare face stays ink.` : ""}${ch.accents ? `
+       The red ridge and nose, blue sides and gold beard are fixed accents, an
+       exception for the owner to approve.` : ""}
        The bandana is the mark's own, path for path, so every Depot hat and bandana fits.
        ${ch.eyes ? "The eyes are drawn for this head: one group per face (#eye-original shows; the\n       others are hidden until chosen). " : "#eye-at moves the mark's eye onto this head. "}#mouth-at moves the mark's smile, lip,
        mouth and teeth onto this head for any of the ten faces, unchanged. -->
@@ -276,7 +293,8 @@ export function fileSvg(who) {
     .ink, .skin { fill: var(--ink-c); }
     .hair { fill: ${warm ? WARM : "var(--ink-c)"}; }
     .paper, .band-line, .disc { fill: var(--paper-c); }
-    .band { fill: var(--bandana, var(--ink-c)); }
+    .band { fill: var(--bandana, var(--ink-c)); }${ch.accents ? `
+    .red { fill: ${MANDRILL_COLORS.red}; } .blue { fill: ${MANDRILL_COLORS.blue}; } .gold { fill: ${MANDRILL_COLORS.gold}; }` : ""}
   </style>
   <clipPath id="cut"><circle cx="${C.cx}" cy="${C.cy}" r="${C.r}" /></clipPath>
   <circle class="disc" cx="${C.cx}" cy="${C.cy}" r="${C.r}" />

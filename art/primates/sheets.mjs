@@ -12,12 +12,12 @@ const T = {
   light: { label: "Light", paper: "#FFFFFF", ink: "#111111", muted: "#5C5C5C", panel: "#F4F4F3", line: "#E4E4E2" },
   dark: { label: "Dark", paper: "#111111", ink: "#EDEDED", muted: "#9B9B9B", panel: "#1C1C1C", line: "#2A2A2A" },
 };
-const WHO = ["gorilla", "gorilla-female", "gorilla-female-tuft", "orangutan", "orangutan-flanged", "orangutan-warm", "orangutan-flanged-warm", "chimpanzee", "mandrill"];
+const WHO = ["gorilla", "gorilla-female", "gorilla-female-tuft", "orangutan", "orangutan-flanged", "orangutan-warm", "orangutan-flanged-warm", "chimpanzee", "mandrill", "mandrill-color"];
 const LABEL = {
   gorilla: ["Gorilla", "the mark, as now"], "gorilla-female": ["Gorilla, female", ""], "gorilla-female-tuft": ["Gorilla, female", "with a tuft"],
   orangutan: ["Orangutan", "ink"], "orangutan-flanged": ["Orangutan, flanged", "ink"],
   "orangutan-warm": ["Orangutan", "warm hair: an exception"], "orangutan-flanged-warm": ["Orangutan, flanged", "warm hair: an exception"],
-  chimpanzee: ["Chimpanzee", ""], mandrill: ["Mandrill", ""],
+  chimpanzee: ["Chimpanzee", ""], mandrill: ["Mandrill", "ink"], "mandrill-color": ["Mandrill", "its colors: an exception"],
 };
 const GEAR = [
   { band: "#1F8585", hat: "boonie", frame: "rope", rank: "scout", note: "Teal bandana, boonie hat, rope frame, Scout patch" },
@@ -52,7 +52,7 @@ for (const th of ["light", "dark"]) {
     `<p>Grin face. Each at 160 px, then 32 and 48 px as in a list.</p>` + GEAR.map((g) => `<h3>${g.note}</h3><div class="row">${WHO.map((w) => cell(w, 160, [32, 48], { face: "grin", ...g })).join("")}</div>`).join(""))]);
   sheets.push([`sheet-03-faces${sfx}.png`, page(t, `The ten faces on each head, ${t.label.toLowerCase()} theme`,
     `<p>72 px. The warm orangutans and the tuft take the same faces as their ink twins.</p><table><tr><th></th>${FACES.map((f) => `<th>${f.name}</th>`).join("")}</tr>`
-    + WHO.filter((w) => !w.endsWith("-warm") && w !== "gorilla-female-tuft").map((w) => `<tr><th>${LABEL[w][0]}</th>${FACES.map((f) => `<td>${pic({ who: w, face: f.id, size: 82 })}</td>`).join("")}</tr>`).join("") + `</table>`)]);
+    + WHO.filter((w) => !w.endsWith("-warm") && w !== "gorilla-female-tuft" && w !== "mandrill-color").map((w) => `<tr><th>${LABEL[w][0]}</th>${FACES.map((f) => `<td>${pic({ who: w, face: f.id, size: 82 })}</td>`).join("")}</tr>`).join("") + `</table>`)]);
   const O = ["orangutan", "orangutan-warm", "orangutan-flanged", "orangutan-flanged-warm"];
   sheets.push([`sheet-04-orangutan-color${sfx}.png`, page(t, `Orangutan: ink or warm hair, ${t.label.toLowerCase()} theme`,
     `<p>Ink follows the theme like every other picture. Warm hair is one fixed color (${D.WARM}), kept like a bandana's color: an exception to the color rule, for the owner to accept or refuse. Each at 240 px, then 32 and 48 px.</p>`
@@ -76,6 +76,20 @@ for (const th of ["light", "dark"]) {
     + `<div class="row" style="gap:6px;margin-top:10px">${EYE_FACES.map((fc) => `<div style="text-align:center">${zoom({ who: w, face: fc, size: 104 })}<div class="sub">${fc}</div></div>`).join("")}</div>`;
   sheets.push([`sheet-05-eyes${sfx}.png`, page(t, `New eyes for the orangutan, chimpanzee and mandrill, ${t.label.toLowerCase()} theme`,
     `<p>Each head now has its own eyes, drawn for each of the ten faces. The close-ups below each head show the eye for every face.</p>` + heads.map(ba).join(""))]);
+}
+
+/* Sheet 06: the mandrill, redrawn, in ink and in its own colors. */
+for (const th of ["light", "dark"]) {
+  const t = T[th], sfx = th === "dark" ? "-dark" : "";
+  const M = ["mandrill", "mandrill-color"];
+  const wide = (w, o = {}) => cell(w, 240, [48, 32], o).replace('class="cell"', 'class="cell wide"');
+  sheets.push([`sheet-06-mandrill${sfx}.png`, page(t, `The mandrill, redrawn, ${t.label.toLowerCase()} theme`,
+    `<p>A long muzzle running forward and a little down to a broad nose, two thin grooves along its length, a narrow ridge down its top, a pale pointed beard, a small crest behind the bandana, and both eyes under a heavy brow. The colored version keeps its red ridge and nose, blue sides and gold beard as fixed accents: an exception, like the warm orangutan. Each at 240 px, then 48 and 32 px.</p>`
+    + `<div class="row">${M.map((w) => wide(w)).join("")}${wide("gorilla")}${wide("chimpanzee")}</div>`
+    + `<h3>Beside the others<span>32 px, as in a list</span></h3><div class="row" style="gap:16px;align-items:center">${["gorilla", "gorilla-female", "orangutan", "orangutan-flanged-warm", "chimpanzee", ...M].map((w) => pic({ who: w, size: 32 })).join("")}</div>`
+    + `<h3>The ten faces<span>82 px</span></h3><table><tr><th></th>${FACES.map((f) => `<th>${f.name}</th>`).join("")}</tr>`
+    + M.map((w) => `<tr><th>${LABEL[w][1] === "ink" ? "Ink" : "Colors"}</th>${FACES.map((f) => `<td>${pic({ who: w, face: f.id, size: 82 })}</td>`).join("")}</tr>`).join("") + `</table>`
+    + `<h3>Wearing gear<span>grin; 240 px, then 48 and 32 px</span></h3><div class="row">${M.map((w) => wide(w, { face: "grin", ...GEAR[0] })).join("")}${M.map((w) => wide(w, { face: "grin", ...GEAR[2] })).join("")}</div>`)]);
 }
 
 const { chromium } = require("playwright");
