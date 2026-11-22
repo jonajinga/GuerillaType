@@ -261,13 +261,15 @@ console.log("\nF. the rest of the release");
   const at = shown.findIndex((i) => i.href === "/changelog/");
   /* First in the footer since the Guide left it for the phone menu
      alone (the owner, 22 November 2026). */
-  chk(at === 0 && shown[at].label === "What's new", "the footer links What's new, first", shown.map((i) => i.label).join(", "));
+  /* The page is The Wire since 22 November 2026 (the owner: "whats new
+     is now The Wire"); "what's new" stays among its keywords. */
+  chk(at === 0 && shown[at].label === "The Wire" && /what's new/.test(shown[at].keywords || ""), "the footer links The Wire, first, and search still finds it as what's new", shown.map((i) => i.label).join(", "));
   const guideParts = readdirSync(join(ROOT, "src/_includes/partials/guide")).filter((f) => /\.md$/.test(f)).map((f) => read(`src/_includes/partials/guide/${f}`)).join("\n");
   chk(/\]\(\/changelog\/\)/.test(guideParts), "the guide links What's new");
   chk(/href="\/changelog\/"/.test(read("src/sitemap-human.njk")) && /href="\/changelog\/feed\.xml"/.test(read("src/sitemap-human.njk")), "the site map links What's new and its feed");
   chk(/public What's new entry/.test(read("CLAUDE.md")), "CLAUDE.md asks every release for its What's new entry");
   const page = read("src/changelog.njk");
-  chk(/^permalink: \/changelog\/$/m.test(page) && /feed: \{ url: "\/changelog\/feed\.xml"/.test(page) && /^title: "What's new"$/m.test(page), "the page is What's new, at /changelog/, and names its feed");
+  chk(/^permalink: \/changelog\/$/m.test(page) && /feed: \{ url: "\/changelog\/feed\.xml"/.test(page) && /^title: "The Wire"$/m.test(page) && /feed: \{[^}]*title: "The Wire at GuerillaType"/.test(page) && /<h1 class="page-title__heading">The Wire<\/h1>/.test(page), "the page is The Wire, at /changelog/, with its heading, and names its feed The Wire");
 }
 
 /* ── the build ─────────────────────────────────────────────────────── */
@@ -322,6 +324,7 @@ else {
   chk(!why, "the feed is well-formed XML", why);
   chk(/^<\?xml[^>]*\?>\s*<rss version="2\.0"[^>]*>\s*<channel>/.test(xml) && /<channel>[\s\S]*?<title>[^<]+<\/title>[\s\S]*?<link>[^<]*\/changelog\/<\/link>[\s\S]*?<description>[^<]+<\/description>/.test(xml),
     "it is RSS 2.0: one channel with its title, its link to the page and its description");
+  chk(/<channel>\s*<title>The Wire at GuerillaType<\/title>/.test(xml), "the feed's title is The Wire at GuerillaType", (/<channel>\s*<title>([^<]*)/.exec(xml) || [])[1]);
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => ({
     title: (/<title>([^<]*)<\/title>/.exec(m[1]) || [])[1], link: (/<link>([^<]*)<\/link>/.exec(m[1]) || [])[1],
     guid: (/<guid[^>]*>([^<]*)<\/guid>/.exec(m[1]) || [])[1], date: (/<pubDate>([^<]*)<\/pubDate>/.exec(m[1]) || [])[1],
@@ -400,7 +403,7 @@ else {
       /* The footer on another page, and the guide. */
       await page.goto(`${BASE}/privacy/`, { waitUntil: "load" });
       const foot = await page.$$eval(".site-footer a", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-      chk(foot.some(([t, h]) => h === "/changelog/" && /^What.s new$/.test(t)), `${tag} the footer of another page links What's new`, foot.map((f) => f[0]).join(", "));
+      chk(foot.some(([t, h]) => h === "/changelog/" && /^The Wire$/.test(t)), `${tag} the footer of another page links The Wire`, foot.map((f) => f[0]).join(", "));
       await page.goto(`${BASE}/guide/`, { waitUntil: "load" });
       chk(await page.$("main a[href='/changelog/']") != null, `${tag} the guide links What's new`);
       const feed = await page.evaluate(async () => {

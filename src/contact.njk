@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "Contact"
+title: "Dead Drop"
 description: "Report a problem, suggest an idea or something to type, leave a review, say thanks or ask a question. One form, and it comes straight to me."
 pageSlug: contact
 ---
@@ -55,8 +55,13 @@ pageSlug: contact
       <p class="contact__similar-state" role="status" data-similar-state></p>
     </div>
 {% endmacro %}
+{#- The Dead Drop since 22 November 2026 (the owner's rename), with one
+    line to say what it is. The form's own words keep "message": a
+    visitor still sends a message, and "Send a dispatch" to me read
+    oddly. -#}
 <header class="page-title contact__head">
-  <h1 class="page-title__heading" id="contact-title" tabindex="-1">Get in touch</h1>
+  <h1 class="page-title__heading" id="contact-title" tabindex="-1">Dead Drop</h1>
+  <p class="page-title__lede" id="contact-lede">{% if site.ownerHandle %}Send a note to {{ site.ownerHandle }}.{% else %}Send a note to me.{% endif %}</p>
 </header>
 
 <form id="contact-form" class="contact" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
@@ -287,7 +292,7 @@ pageSlug: contact
       <textarea id="c-question" name="question" rows="4" maxlength="4000" data-required aria-describedby="c-faq-hint"></textarea>
     </div>
     <div class="contact__faq" id="c-faq" hidden>
-      <p class="contact__faq-title" id="c-faq-hint">The guide may already answer it:</p>
+      <p class="contact__faq-title" id="c-faq-hint">The Field Manual may already answer it:</p>
       <ul class="contact__faq-list" id="c-faq-list"></ul>
     </div>
     <script type="application/json" id="c-faq-index">{{ faqIndex | dump | safe }}</script>

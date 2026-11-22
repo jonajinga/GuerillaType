@@ -41,6 +41,8 @@ One deploy of the account service carries all of it. In `workers/api`:
 
 6. The Planner's drafts are bundled into the Worker, so a change to them is `npm run build-planner` and another deploy. Your edits and the days you mark posted live in the service and survive it. Read each draft before you post it: the weekly hour drafts (the first Sunday of each month) need accounts live, and the desk says so on each.
 
+7. The welcome dispatch and the new names (22 November 2026, `task/field-post`): no migration. The deploy in step 2 carries it. The P.S. names your handle only while the `OWNER_ACCOUNT` secret names your account, as it does for the desk. For "send me a duel" to work, turn on Duels under What can reach you on your Field Post (it starts off for everyone), and accept each friend request in your Field Post: a duel needs the two of you to be friends. A friend request counts toward the 100 friends and requests an account may have, yours included, so once you have 100 the P.S.'s Add friend still sends, but Accept tells you that you are at the most. `site.ownerHandle` in `src/_data/site.js` is CrimsonCypress834; change it there if you reroll your handle.
+
 The two sections below give each release's details.
 
 ## 0000. For the owner, by hand: open duels, part two, and link previews (21 November 2026)

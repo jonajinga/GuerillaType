@@ -56,13 +56,13 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
 const PRIVACY = [
-  "Add friend sends someone a friend request: it follows them, and a notice in their inbox says so (see The inbox).",
+  "Add friend sends someone a friend request: it follows them, and a dispatch in their Field Post says so (see The Field Post).",
   "Only you see those lists. Nobody is told when you block them, or when you decline their request.",
-  "A friend request. Someone presses Add friend on your handle, and a notice names them, with Accept and Decline. It shows while the request stands. Decline ends it, and they are not told.",
+  "A friend request. Someone presses Add friend on your handle, and a dispatch names them, with Accept and Decline. It shows while the request stands. Decline ends it, and they are not told.",
   "A friend request has no switch either: anyone signed in who has your handle can send one, at most once in 30 days, and Block stops them.",
   "The record of a friend request is deleted within an hour of 30 days after it was made, or sooner when the two of you become friends or either blocks the other.",
 ];
-const GUIDE = "That sends a friend request, which reaches their inbox, and the button then says Request sent. When they accept you are friends, the button says Friends, and the leaderboards' friends filter shows you both.";
+const GUIDE = "That sends a friend request, which reaches their Field Post, and the button then says Request sent. When they accept you are friends, the button says Friends, and the leaderboards' friends filter shows you both.";
 
 console.log("\n## A. The account service");
 {
@@ -252,7 +252,7 @@ if (B && built && API) {
     await p.waitForFunction(() => document.getElementById("u-follow").textContent === "Request sent", null, { timeout: 5000 }).catch(() => {});
     const after = await btnOf(p, "#u-follow");
     const note = await p.evaluate(() => document.getElementById("u-follow-note").textContent);
-    chk(after.text === "Request sent" && after.off && note === "Request sent. BraveFinch finds it in their inbox." && await p.evaluate(() => document.activeElement && document.activeElement.id === "u-follow"),
+    chk(after.text === "Request sent" && after.off && note === "Request sent. BraveFinch finds it in their Field Post." && await p.evaluate(() => document.activeElement && document.activeElement.id === "u-follow"),
       "one press sends the request: Request sent, keeping its focus, and a line that says where it went", JSON.stringify({ after, note }));
     await p.click("#u-follow", { force: true });
     await p.waitForTimeout(300);

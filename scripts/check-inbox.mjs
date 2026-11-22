@@ -178,6 +178,14 @@ const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir],
   { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
+/* The owner's account, for the welcome dispatch's P.S. (W, below): one
+   row made here and named by OWNER_ACCOUNT, as the secret names the
+   owner's account in production. */
+const OWNER_ID = "gate-owner-0000-0000-000000000001", OWNER_HANDLE = "SteadyHeron007";
+const seed = spawnSync(process.execPath, [WRANGLER, "d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+  `INSERT INTO users (id, email, handle, created_at, updated_at) VALUES ('${OWNER_ID}', 'owner@example.com', '${OWNER_HANDLE}', '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z')`],
+  { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+if (seed.status !== 0) die("Could not make the owner's account:\n" + (seed.stdout || "") + (seed.stderr || ""));
 let apiLog = "";
 const api = spawn(process.execPath, [
   WRANGLER, "dev", "--port", apiUrl.port || "80", "--persist-to", stateDir,
@@ -185,6 +193,7 @@ const api = spawn(process.execPath, [
   "--var", `APP_ORIGIN:${B}`,
   "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
   "--var", "DEV_LINKS:1",
+  "--var", `OWNER_ACCOUNT:${OWNER_ID}`,
   "--show-interactive-dev-session=false",
 ], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
 api.stdout.on("data", (d) => { apiLog += d; });
@@ -221,11 +230,13 @@ const apiCall = (p, method, path, body) => p.evaluate(async ([apiBase, m, pth, b
   const r = await fetch(apiBase + pth, { method: m, credentials: "include", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined });
   return { status: r.status, body: await r.json().catch(() => null) };
 }, [API, method, path, body]);
+/* The rows of the Field Post, the welcome dispatch left out: W checks
+   it, and every other step counts only what that step sent. */
 async function inboxRows(p) {
   await p.goto(B + "/you/inbox/", { waitUntil: "load" });
   await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
   await p.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
-  return p.$$eval("#inbox-list .inbox__row", (els) => els.map((li) => ({
+  return p.$$eval('#inbox-list .inbox__row:not([data-kind="welcome"])', (els) => els.map((li) => ({
     kind: li.dataset.kind, text: li.querySelector(".inbox__line").textContent,
     actions: [...li.querySelectorAll("[data-action]")].map((b) => b.dataset.action),
   })));
@@ -255,6 +266,47 @@ try {
   const a = await signIn(pA, "inbox-a@example.com");
   const b = await signIn(pB, "inbox-b@example.com");
   chk(!!(a && a.handle && b && b.handle), "two accounts signed in", JSON.stringify([a, b]));
+
+  console.log("\n## W. The welcome dispatch (22 November 2026)");
+  {
+    await pA.goto(B + "/menu/you/", { waitUntil: "load" });
+    await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});
+    const fresh = await pA.evaluate(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return v ? v.textContent : ""; });
+    chk(fresh === "1 new", "a new account has one dispatch waiting, the welcome", fresh);
+    await pA.goto(B + "/you/inbox/", { waitUntil: "load" });
+    await pA.waitForSelector('#inbox-list [data-kind="welcome"]', { timeout: 15000 });
+    const w = await pA.$eval('#inbox-list [data-kind="welcome"]', (li) => ({
+      n: document.querySelectorAll('#inbox-list [data-kind="welcome"]').length,
+      title: li.querySelector(".inbox__line").textContent,
+      paras: [...li.querySelectorAll(".inbox__welcome p")].map((x) => x.textContent),
+      items: [...li.querySelectorAll(".inbox__welcome li")].map((x) => x.textContent),
+      ps: (li.querySelector(".inbox__welcome-ps") || {}).textContent || "",
+      buttons: [...li.querySelectorAll(".inbox__welcome-acts button")].map((x) => [x.dataset.action, x.textContent, x.getBoundingClientRect().height]),
+    }));
+    await shot(pA, "0-welcome");
+    chk(w.n === 1 && w.title === `Welcome to the Revolution, Comrade ${a.handle}`, "one welcome, its title calls A Comrade by A's handle", JSON.stringify(w.title));
+    chk(w.paras[0] === "You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free."
+      && w.paras.includes("GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels and boards.")
+      && w.paras.includes("Type well, Comrade. The keyboard is the people's instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
+    chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post." && !w.items.some((t) => /Settings\.$/.test(t) && /choose which/.test(t)), "its list holds the four true lines", JSON.stringify(w.items));
+    chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. Add me as a friend, then send me a duel. I will answer it.`, "the P.S. names the owner by handle", w.ps);
+    chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-friend", `Add ${OWNER_HANDLE} as a friend`], ["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
+      "and its two buttons, Add the owner as a friend and Send a duel, 44 px tall", JSON.stringify(w.buttons));
+    await pA.click('#inbox-list [data-action="welcome-duel"]');
+    await pA.waitForFunction(() => /as a friend first/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
+    chk((await pA.textContent("#inbox-status")) === `Add ${OWNER_HANDLE} as a friend first. Once ${OWNER_HANDLE} accepts, you can send a duel.`, "Send a duel before the two are friends says what to do first", await pA.textContent("#inbox-status"));
+    const ask = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
+    await pA.click('#inbox-list [data-action="welcome-friend"]');
+    await pA.waitForFunction(() => /Request sent/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
+    const asked = await apiCall(pA, "GET", `/friends/state?h=${OWNER_HANDLE}`);
+    chk(ask.body.states[OWNER_HANDLE] === "none" && asked.body.states[OWNER_HANDLE] === "asked" && (await pA.textContent('#inbox-list [data-action="welcome-friend"]')) === "Request sent",
+      "Add the owner as a friend sends the owner a friend request", JSON.stringify([ask.body, asked.body]));
+    /* Back to where the steps below begin: nothing between A and the owner. */
+    await apiCall(pA, "DELETE", `/friends/${OWNER_HANDLE}`);
+    await apiCall(pB, "POST", "/inbox/seen");
+    const again = await apiCall(pA, "GET", "/inbox");
+    chk(again.body.notices.filter((n) => n.kind === "welcome").length === 1, "and it is still the only welcome after the page is opened again");
+  }
 
   console.log("\n## R. A race notice");
   await pA.goto(B + "/you/page/", { waitUntil: "load" });
@@ -291,7 +343,7 @@ try {
   const dot = await dotState(pA);
   await shot(pA, "1-you-page-with-dot");
   chk(dot.tab && dot.button, "A has a dot on the Menu button and the header's You button (release 125)", JSON.stringify(dot));
-  chk(dot.label === "Menu, new in your inbox", "and the Menu button's name says so", dot.label);
+  chk(dot.label === "Menu, new in your Field Post", "and the Menu button's name says so", dot.label);
   /* Since release 125 You lists every link again; the Inbox row,
      first in Messages, carries the count at its right, inside the link. */
   await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});
@@ -300,7 +352,7 @@ try {
     const v = row && row.querySelector("[data-notice-count]");
     return { text: v && v.textContent, shown: !!row && row.getClientRects().length > 0 && !!v && v.getClientRects().length > 0, name: row && row.textContent.replace(/\s+/g, " ").trim() };
   });
-  chk(count.shown && count.text === "1 new" && count.name === "Inbox 1 new", "the Inbox row, first in You's Messages, says 1 new, and its name says so", JSON.stringify(count));
+  chk(count.shown && count.text === "1 new" && count.name === "Field Post 1 new", "the Inbox row, first in You's Messages, says 1 new, and its name says so", JSON.stringify(count));
   let rowsA = await inboxRows(pA);
   chk(rowsA.length === 1 && rowsA[0].kind === "race" && /^Someone raced your run: /.test(rowsA[0].text), "the notice is from Someone: they are not friends", JSON.stringify(rowsA));
   chk(!rowsA[0].actions.includes("react"), "and Someone cannot be reacted to");

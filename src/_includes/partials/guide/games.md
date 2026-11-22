@@ -41,4 +41,4 @@ Catch the Word, Typing Race, Boss Battle, Star Shooter, and Skyline Guard use th
 
 The practice page is for deliberate work. When that starts to feel like a chore, the games give your fingers the same work in another form. Each one leans on something a test can let you avoid, named under How to play for each game above. Catch the Word, Boss Battle, Star Shooter, and Skyline Guard bring back the words you have missed in tests. Every game works on a phone, with the phone's keyboard or the site's own typing keyboard, and pauses when you leave it.
 
-If you have an idea for a game you would play, [pitch it on the contact page](/contact/?about=game). Tell me how one round goes, why it is fun, and what habit it builds.
+If you have an idea for a game you would play, [pitch it on the Dead Drop](/contact/?about=game). Tell me how one round goes, why it is fun, and what habit it builds.

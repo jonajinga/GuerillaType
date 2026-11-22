@@ -1014,7 +1014,7 @@ mounted.add(card);
       /* Add friend (release 83): a request, which reaches their inbox. */
       const res = await api.askFriend(handle);
       fr.input.value = "";
-      frSay(res && res.state === "friends" ? `You and ${res.handle} are friends.` : `Request sent. You follow ${handle}, and become friends when ${handle} accepts it in their inbox.`);
+      frSay(res && res.state === "friends" ? `You and ${res.handle} are friends.` : `Request sent. You follow ${handle}, and become friends when ${handle} accepts it in their Field Post.`);
       showList("following");
     } catch (e) {
       frSay(frExplain(e, "That request could not be sent. Please try again."));

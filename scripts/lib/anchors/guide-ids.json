@@ -121,7 +121,8 @@
  ],
  "accountsOn": [
   "accounts-leaderboards-and-public-profiles",
-  "people-like-you"
+  "people-like-you",
+  "site-totals"
  ],
  "accountsOff": [
   "why-no-leaderboards"
@@ -159,6 +160,7 @@
   "recent-runs": "recent-runs-in-stats",
   "games": "typing-games",
   "assists": "test-assists",
-  "tags-presets-and-favorites": "tags-pins-and-favorites"
+  "tags-presets-and-favorites": "tags-pins-and-favorites",
+  "site-totals": "strength-in-numbers"
  }
 }

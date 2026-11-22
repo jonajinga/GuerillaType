@@ -45,7 +45,7 @@ const PAGES = [
   { title: "Your texts", url: "/custom/", section: "Practice" },
   { title: "Lessons", url: "/lessons/", section: "Learn" },
   { title: "Drills", url: "/drills/", section: "Learn" },
-  { title: "Guide", url: "/guide/", section: "More" },
+  { title: "Field Manual", url: "/guide/", section: "More", keywords: "guide help user guide" },
   { title: "Questions and answers", url: "/guide/#faq", section: "More", keywords: "faq questions common answered" },
   { title: "Quotes", url: "/quotes/", section: "Library" },
   { title: "Books", url: "/library/", section: "Library" },

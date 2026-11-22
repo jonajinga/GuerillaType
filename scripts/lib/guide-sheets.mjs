@@ -166,7 +166,7 @@ export function sheet({ id, guide, title, body, chevron, fromGuide = false }) {
     + `<div class="dialog__body info-sheet__body">`
     + `<h2 class="dialog__title info-sheet__title" id="${esc(id)}-title">${title}</h2>`
     + `<div class="info-sheet__text"${fromGuide ? " data-calm-content" : ""}>${body}</div>`
-    + `<div class="glist__rows info-sheet__more"><a class="glist__row" href="/guide/#${esc(guide)}"><span class="glist__label">More in the guide</span><span class="glist__chevron" aria-hidden="true">${chevron}</span></a></div>`
+    + `<div class="glist__rows info-sheet__more"><a class="glist__row" href="/guide/#${esc(guide)}"><span class="glist__label">More in the Field Manual</span><span class="glist__chevron" aria-hidden="true">${chevron}</span></a></div>`
     + `<button type="button" class="btn btn--block info-sheet__close" data-closes>Close</button>`
     + `</div></dialog>`;
 }

@@ -1,6 +1,6 @@
 ## Test behavior
 
-[Settings → Typing test](/settings/#typing-test) decides how strict a run is. Nothing here is on unless you turn it on, and each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside a group's title opens the first paragraph of that group's part of this guide, with **More in the guide** for the rest.
+[Settings → Typing test](/settings/#typing-test) decides how strict a run is. Nothing here is on unless you turn it on, and each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside a group's title opens the first paragraph of that group's part of the Field Manual, with **More in the Field Manual** for the rest.
 
 ### Rule levels
 

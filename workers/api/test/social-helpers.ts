@@ -89,10 +89,14 @@ let seq = 0;
    an account at least a day old, so the default is two days. `ready`
    marks it as having typed its 90 minutes (release 84, lb/ninety.ts),
    which every board needs; ninety.test.ts signs in without it. */
-export async function signIn(ageMs = 2 * DAY, { ready = true }: { ready?: boolean } = {}) {
+export async function signIn(ageMs = 2 * DAY, { ready = true, welcome = false }: { ready?: boolean; welcome?: boolean } = {}) {
   seq++;
   const id = `${Date.now()}-${seq}-${Math.random().toString(36).slice(2, 8)}`;
   const u = await resolveUser(env, "google", { providerUserId: id, email: `p${id}@example.com`, name: null, avatarUrl: null });
+  /* A new account's welcome dispatch (social/welcome.ts) is tested in
+     welcome.test.ts; every other test starts from an empty Field Post,
+     as it did before, unless it asks to keep it. */
+  if (!welcome) await env.DB.prepare("DELETE FROM notices WHERE user_id = ? AND kind = 'welcome'").bind(u.id).run();
   await env.DB.prepare("UPDATE users SET created_at = ? WHERE id = ?")
     .bind(new Date(Date.now() - ageMs).toISOString(), u.id).run();
   if (ready) await env.DB.prepare("INSERT INTO lb_ready (user_id) VALUES (?)").bind(u.id).run();

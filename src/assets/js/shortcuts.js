@@ -153,7 +153,7 @@ function fill(el) {
   el.querySelector("[data-shortcuts-foot]").innerHTML = (off
     ? `<p>The one-key shortcuts, <kbd>?</kbd> and <kbd>/</kbd>, are turned off. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them on in Settings</a>.</p>`
     : `<p><kbd>?</kbd> and <kbd>/</kbd> act only when you are not typing. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them off in Settings</a>.</p>`)
-    + `<p><a href="/guide/#keyboard-shortcuts">Every shortcut, in the guide</a></p>`;
+    + `<p><a href="/guide/#keyboard-shortcuts">Every shortcut, in the Field Manual</a></p>`;
 }
 function open() {
   const el = build();

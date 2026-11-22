@@ -153,6 +153,16 @@ html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li
 /* A notice opened from a notification (release 78) is marked until the
    next press, by an outline, not color alone. */
 .inbox__row[data-opened]{outline:2px solid var(--fg-1);outline-offset:-2px}
+/* The welcome dispatch (22 November 2026): its words under its title,
+   in the row's own text, and the P.S.'s two buttons, 44 px tall. */
+.inbox__row[data-kind="welcome"]{align-items:flex-start}
+.inbox__welcome{margin-top:var(--space-2);color:var(--fg-1)}
+.inbox__welcome p,.inbox__welcome ul{margin:0 0 var(--space-2)}
+.inbox__welcome ul{padding-left:1.25em;list-style:disc}
+.inbox__welcome li{display:list-item;list-style:disc;margin-bottom:var(--space-1)}
+.inbox__welcome-sign{font-weight:var(--fw-semibold)}
+.inbox__welcome-acts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.inbox__welcome-acts .btn{min-height:44px}
 /* The offer at the top of the inbox (release 78, P.2): the question and
    its line, then Turn on and Not now, which wrap under it on a phone. */
 .inbox-push__row{flex-wrap:wrap;row-gap:var(--space-2)}

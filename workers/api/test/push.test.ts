@@ -351,7 +351,7 @@ describe("how often (P.4)", () => {
     clock = NOON + 15 * 60_000;
     await putNotice(envNow(), a.u.id, f.u.id, "duel", {}, "d3");
     expect(sent.length).toBe(2);
-    expect(await dev.open(sent[1]!.body)).toEqual({ title: "GuerillaType", body: "3 new in your inbox.", url: "/you/inbox/", tag: "gt-inbox" });
+    expect(await dev.open(sent[1]!.body)).toEqual({ title: "GuerillaType", body: "3 new in your Field Post.", url: "/you/inbox/", tag: "gt-inbox" });
     expect((await devices(a.u.id))[0].held).toBe(0);
   });
 
@@ -369,7 +369,7 @@ describe("how often (P.4)", () => {
     clock = NOON + 16 * 60_000;
     await sweepPush(envNow(), 500);
     expect(sent.length).toBe(2);
-    expect((await dev.open(sent[1]!.body)).body).toBe("2 new in your inbox.");
+    expect((await dev.open(sent[1]!.body)).body).toBe("2 new in your Field Post.");
     await sweepPush(envNow(), 500);
     expect(sent.length).toBe(2);
   });

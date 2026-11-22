@@ -52,7 +52,7 @@ function rowEl(p, names, entries) {
   a.append(ch);
   li.append(a);
   if (p.changelog && entries[p.changelog]) {
-    const e = el("a", "roadmap-row__entry", `What's new: ${entries[p.changelog]}`);
+    const e = el("a", "roadmap-row__entry", `The Wire: ${entries[p.changelog]}`);
     e.href = `/changelog/#${encodeURIComponent(p.changelog)}`;
     li.append(e);
   }
@@ -84,7 +84,7 @@ async function start() {
   } else if (copyDay) {
     state.textContent = `This is the list as of ${dayText(Date.parse(copyDay + "T12:00:00Z"))}. The latest could not be loaded.`;
   } else {
-    state.textContent = "The roadmap could not be loaded. Try again later.";
+    state.textContent = "The Battle Plans could not be loaded. Try again later.";
   }
   root.dataset.roadmapLoaded = posts ? "latest" : "copy";
 }

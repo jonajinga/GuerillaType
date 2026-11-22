@@ -1,5 +1,6 @@
 import { nowIso } from "./crypto.js";
 import { generateHandle } from "./auth/handle.js";
+import { putWelcome } from "./social/welcome.js";
 import type { Env } from "./env.js";
 import type { NormalizedProfile, ProviderName } from "./auth/providers.js";
 import type { SessionUser } from "./auth/session.js";
@@ -62,6 +63,9 @@ export async function resolveUser(
        VALUES (?, ?, ?, ?, ?)`,
     ).bind(provider, profile.providerUserId, id, email, ts),
   ]);
+  /* The welcome dispatch (22 November 2026, social/welcome.ts): once, as
+     the account is made. */
+  await putWelcome(env, id, handle);
   return { id, email, handle };
 }
 
