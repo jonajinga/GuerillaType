@@ -14,7 +14,7 @@
 
    With a profile of 2,000 runs, put in through the real recorder:
      A. Every way in shows Stats, whole: the header's You menu, the
-        phone's You tab, /stats/ itself, Back and Forward, after a run,
+        phone's menu, /stats/ itself, Back and Forward, after a run,
         and open, close and open again; with the processor slowed six
         times and the network slowed.
      B. One file that fails once: Stats itself, a chart, the history
@@ -178,18 +178,16 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const q = await page(phone);
   await q.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await q.waitForTimeout(400);
-  /* The You tab is a link to the You page (plans/quiet.md, decision
-     6); its Stats row opens Stats over that page. */
-  await Promise.all([q.waitForURL(/\/menu\/you\/$/, { timeout: 15000 }), q.click("[data-you-tab]")]);
-  await q.waitForLoadState("domcontentloaded");
-  await q.waitForTimeout(400);
-  /* Since release 125 You lists every link again: Stats is a row
-     under Your progress. */
-  await q.click('main #progress a.glist__row[href="/stats/"]');
+  /* Since release 125 You's links are in the phone menu (the owner:
+     "You goes into the menu"): the Menu button, then its Stats row,
+     which opens Stats over the page. */
+  await q.click("#header-menu");
+  await q.waitForSelector("#phone-menu[open]", { timeout: 8000 });
+  await q.click('#phone-menu a.glist__row[href="/stats/"]');
   await waitDialog(q);
   await waitLevel(q);
   const v = await look(q);
-  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar, then its Stats row", JSON.stringify(v));
+  chk(v.inDialog && whole(v, runs + 1), "on a phone, the Menu button, then its Stats row", JSON.stringify(v));
   await phone.close();
 }
 

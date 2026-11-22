@@ -132,8 +132,8 @@ console.log("\n## C. The site's source");
 {
   const page = read("src/leaderboards.njk");
   chk(/id="lb" data-view="hub"/.test(page) && /new URLSearchParams\(location\.search\)\.has\("board"\)\) document\.getElementById\("lb"\)\.dataset\.view = "board"/.test(page), "the view is chosen before anything is drawn: a board when the address names one");
-  chk(/class="page-title__back lb__back lb__back--hub" href="\/menu\/play\/"/.test(page) && /class="page-title__back lb__back lb__back--board" id="lb-all" href="\/leaderboards\/">\{% inlineSvg "chevron-left" %\}<span>All leaderboards<\/span>/.test(page),
-    "the hub goes back to Play, a board to All leaderboards");
+  chk(/class="page-title__back lb__back lb__back--hub" href="\/menu\/compete\/"/.test(page) && /class="page-title__back lb__back lb__back--board" id="lb-all" href="\/leaderboards\/">\{% inlineSvg "chevron-left" %\}<span>All leaderboards<\/span>/.test(page),
+    "the hub goes back to Compete, a board to All leaderboards");
   chk(/data-hub-lead><span class="lb-hub__ph" aria-hidden="true"><\/span>/.test(page) && /data-hub-count><span class="lb-hub__ph lb-hub__ph--short" aria-hidden="true"><\/span>/.test(page), "each row holds the room of its figures from the start");
   chk(page.includes(NOTE) && page.includes(ENGLISH) && /<span class="glist__label">Language<\/span>/.test(page), "one Language control, and the footnote");
   const icons = [...page.matchAll(/inlineSvg "([^"]+)"/g)].map((m) => m[1]);
@@ -280,7 +280,7 @@ if (B && built && API) {
         top: Math.round(document.querySelector('[data-hub-test="code-json"]').getBoundingClientRect().top + scrollY),
       };
     });
-    chk(view.view === "hub" && view.hub && !view.board && view.back.join() === "Play /menu/play/", "with no board in the address, the hub, going back to Play", JSON.stringify(view.back));
+    chk(view.view === "hub" && view.hub && !view.board && view.back.join() === "Compete /menu/compete/", "with no board in the address, the hub, going back to Compete", JSON.stringify(view.back));
     chk(view.rows === HUB_TESTS.length && JSON.stringify(view.titles) === JSON.stringify(GROUP_TITLES), `every board in its group (${view.rows})`, view.titles.join(" | "));
     release();
     await filled(p);

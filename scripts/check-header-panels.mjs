@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 /* check-header-panels: what the header's tools hold since the quiet
-   redesign (plans/quiet.md, N6): Search and You, and in You's panel the
-   rows that took the place of the Settings, Sound and Theme buttons.
+   redesign (plans/quiet.md, N6): Search and You and, since release 125
+   (the owner, 22 November 2026), Settings as an icon button between
+   them again; and in You's panel the rows that took the place of the
+   Sound and Theme buttons.
    The Sound and Theme panels of release 21 are gone; everything they
    offered is in Settings, which the panel's links open.
 
    At 1280 px:
-     A. The header's tools are Search and You and nothing else; the old
-        buttons and their panels are not in the page.
-     B. You's panel: its groups and their links, then Settings, Sound,
-        Sound settings, Dark theme and Look settings (Settings after the
-        groups, always in view, since release 119). Every row in view is
-        at least 44 px tall, and the panel fits the window.
+     A. The header's tools are Search, Settings and You (and, with
+        accounts, signed out, Sign in) and nothing else; Settings is a
+        plain link to /settings/; the old Sound and Theme buttons and
+        their panels are not in the page.
+     B. You's panel: its groups side by side and their links, then
+        Sound, Sound settings, Dark theme and Look settings. Every row in
+        view is at least 44 px tall, and the panel fits the window.
      C. Dark theme is a switch: one press changes sides and says so,
         the panel stays open with focus on the switch, and each side
         keeps its theme. Escape closes the panel and focus returns to
@@ -45,12 +48,13 @@ await p.goto(B + "/privacy/", { waitUntil: "load" });
 
 console.log("\n## A. The header's tools");
 const tools = await p.evaluate(() => ({
-  shown: [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id || (e.querySelector("[data-section-button]") || {}).id || e.className),
-  old: ["header-sound-panel", "header-theme-panel", "hpanel-sheet", "header-signin"].filter((id) => document.getElementById(id)),
-  pops: document.querySelectorAll("[data-header-pop], .hpanel, [data-header-link]").length,
+  shown: [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id || (e.querySelector("[data-section-button]") || {}).id || e.className).filter((id) => id !== "header-signin"),
+  old: ["header-sound-panel", "header-theme-panel", "hpanel-sheet"].filter((id) => document.getElementById(id)),
+  pops: document.querySelectorAll("[data-header-pop], .hpanel").length,
+  settings: (() => { const e = document.getElementById("header-settings"); return e ? [e.tagName, e.getAttribute("href"), e.getAttribute("aria-label"), !!e.querySelector("svg.icon")].join(":") : ""; })(),
 }));
-chk(tools.shown.join() === "header-search,section-button-you", "Search and You, and nothing else", tools.shown.join(" "));
-chk(tools.old.length === 0 && tools.pops === 0, "no Settings, Sound or Theme button, and no panel of theirs", JSON.stringify(tools));
+chk(tools.shown.join() === "header-search,header-settings,section-button-you" && tools.settings === "A:/settings/:Settings:true", "Search, Settings (a link with its icon) and You, and nothing else", tools.shown.join(" ") + " " + tools.settings);
+chk(tools.old.length === 0 && tools.pops === 0, "no Sound or Theme button, and no panel of theirs", JSON.stringify(tools));
 
 console.log("\n## B. You's panel");
 await p.click("#section-button-you");
@@ -78,8 +82,8 @@ const panel = await p.evaluate(() => {
   const five = ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Your collections"];
   chk(panel.links.filter((l) => five.includes(l)).join() === five.join() && !panel.links.includes("Settings"), "its groups' links, Your collections among them, and Settings not among them", panel.links.join(", "));
 }
-chk(panel.tools.join() === "link:Settings:/settings/,switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme" && panel.tracks === 2 && panel.named === "Settings, sound and theme",
-  "then Settings, Sound, Sound settings, Dark theme and Look settings", JSON.stringify(panel.tools));
+chk(panel.tools.join() === "switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme" && panel.tracks === 2 && panel.named === "Sound and theme",
+  "then Sound, Sound settings, Dark theme and Look settings", JSON.stringify(panel.tools));
 chk(panel.short.length === 0 && panel.fits, "every row is at least 44 px tall and the panel fits the window", JSON.stringify({ short: panel.short, fits: panel.fits }));
 
 console.log("\n## C. Dark theme");

@@ -6,7 +6,9 @@
    slides, and nothing moving when reduced motion is asked for.
 
    Widths: from 768 px the header holds the sections (Practice, Learn,
-   Library and Play in a row, and You at the right, beside Search); below it the bottom bar does, on screens
+   Library and Play in a row, with Compete where accounts are on, and
+   You at the right, beside Search); below it the bottom bar does, on
+   screens
    at least 500 px tall (phones in portrait), and the header holds
    Search and the Menu button (plans/quiet.md, decisions 5 and N6). On
    shorter screens (landscape phones, 400% zoom), where the bar does not
@@ -86,38 +88,22 @@
 /* A panel from a button at the right of the header (You) hangs from
    the button's right edge, so it never runs off the window. */
 .section-panel--end{left:auto;right:0}
-/* A section's short lists (release 119, plans/menus.md, answer 5): its
-   groups in a column, each a button with its title and its line, and
-   beside them the links of the group in focus, which nav.js shows. Each
-   group's links follow its button in the page, so Tab goes through
-   them in order; here the links sit in the second column, across every
-   row, and the last row takes what they need beyond the groups, so the
-   groups never spread out. A section of one group is its links alone
-   (--flat). The panel is two columns wide at most, and never covers the
-   whole page. */
-.section-panel__groups{display:grid;grid-template-columns:minmax(11rem, 16rem)}
-.section-panel__groups--short{
-  grid-template-columns:minmax(14rem, 16rem) minmax(11rem, 16rem);
-  grid-template-rows:repeat(var(--groups, 5), auto) 1fr;
-  column-gap:var(--space-2);align-items:start;
-}
-.section-panel__groups--short > .section-panel__group{display:contents}
-.section-panel__groups--short .section-panel__head{grid-column:1}
-.section-panel__groups--short .section-panel__list{grid-column:2;grid-row:1 / -1;padding-left:var(--space-2);border-left:1px solid var(--rule-soft)}
-.section-panel__list[hidden]{display:none}
+/* A section's groups side by side as columns, every row in view
+   (release 76, M.6): at most five groups of at most five rows (M.2), so
+   a panel is at most five columns and five rows tall. A column is at
+   least 11rem wide and at most 16rem; a note too long to sit beside its
+   link goes under it. Below 1024 px, a tablet, four or five groups sit
+   three to a row, so the panel fits the window. nav.js keeps an open
+   panel inside the window (place). */
+.section-panel__groups{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(11rem, 16rem);gap:var(--space-1) var(--space-3);align-items:start}
 .section-panel__group{min-width:0}
-.section-panel__head{
-  display:flex;flex-direction:column;justify-content:center;gap:2px;
-  box-sizing:border-box;width:100%;min-height:52px;padding:.4rem .75rem;
-  border:0;border-radius:var(--radius-sm);background:transparent;cursor:pointer;
-  text-align:left;text-decoration:none;color:var(--fg-0);
-  font-family:var(--font-sans);
+@media (max-width:1023.98px){
+  .section-panel--4 .section-panel__groups,.section-panel--5 .section-panel__groups{grid-auto-flow:row;grid-template-columns:repeat(3, minmax(11rem, 16rem))}
 }
-.section-panel__head:hover,.section-panel__head[aria-expanded="true"]{background:var(--bg-2)}
-.section-panel__head[aria-current="page"] .section-panel__name{font-weight:var(--fw-semibold)}
-.section-panel__name{font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.25}
-.section-panel__head[aria-expanded="true"] .section-panel__name{font-weight:var(--fw-semibold)}
-.section-panel__line{font-size:.8125rem;font-weight:var(--fw-regular);line-height:1.3;color:var(--fg-2)}
+.section-panel__label{
+  margin:0;padding:.5rem .75rem .25rem;
+  font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);
+}
 .section-panel__list{margin:0;padding:0;list-style:none}
 .section-panel__row{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);border-radius:var(--radius-sm)}
 .section-panel__row[hidden]{display:none}
@@ -133,7 +119,6 @@
 .section-panel__row:has(> .section-panel__link[aria-current="page"]){background:var(--bg-2)}
 .section-panel__link[aria-current="page"]{font-weight:var(--fw-semibold)}
 .section-panel__note{flex:0 1 auto;max-width:100%;padding:0 .75rem;font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2)}.section-panel__note[hidden]{display:none}
-.section-panel__head .section-panel__note{padding:0}
 /* You's panel: after its links, the Sound and Dark theme switches and
    the link under each, set off by a hairline. A switch is a row like a
    link, with its track (components/switch.css) at the right. */
@@ -186,7 +171,7 @@
    opens its section's panel. The section it leads to is marked as a
    section button is, with a 2 px underline, not color alone. */
 .header-tool{display:none}
-.header-tool__button{position:relative}
+.header-tool__button,.header-menu{position:relative}
 .header-tool__button[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
 .header-tool__button[aria-current]{color:var(--fg-0)}
 .header-tool__button[aria-current]::after{
@@ -221,21 +206,34 @@ html[data-you] .you-disc{
 .you-disc[data-tone="2"]{background:var(--fg-0);color:var(--bg-0)}
 .you-disc[data-pic]{background-color:var(--bg-2);background-repeat:no-repeat}
 .you-disc svg{display:block;width:100%;height:100%}
-.tab-bar__tab[aria-current] .you-disc{box-shadow:0 0 0 2px var(--fg-0)}
 @media (forced-colors:active){html[data-you] .you-disc{border:1px solid CanvasText}}
 /* A notice waiting in the inbox (release 35, plans/boards.md, R2): a dot
-   on You's button and its tab, in the text's own color, ringed with the
+   on You's button and, since release 125, the Menu button (the You tab
+   before), in the text's own color, ringed with the
    page's so it reads over the icon. Builds with accounts only; written
    by social/notice-dot.js, which also says so in the button's name. */
 .notice-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0);pointer-events:none}
 .notice-dot[hidden]{display:none}
-.tab-bar__icon .notice-dot{top:2px;right:calc(50% - 16px)}
 @media (forced-colors:active){.notice-dot{background:CanvasText;box-shadow:0 0 0 2px Canvas}}
 @media (min-width:768px){
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}
   .header-tool{display:block}
   .header-menu{display:none}
+}
+/* A tablet (768 to 1023 px) holds five sections, Sign in and three
+   tools since release 125 (Play and Compete, and Settings beside You):
+   the section buttons drop their chevrons and some padding there, and
+   the row its gaps, so everything fits. */
+@media (min-width:768px) and (max-width:1023.98px){
+  .site-header__inner{gap:var(--space-2)}
+  .section-nav__button{padding:0 .5rem}
+  .section-nav__button .icon{display:none}
+}
+/* A narrow phone (under 390 px) has no room for Settings beside Sign
+   in: while Sign in shows, Settings is in the menu only. */
+@media (max-width:389.98px){
+  html:not([data-signed-in]) .header-signin-link ~ .header-link{display:none}
 }
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
@@ -250,13 +248,15 @@ html[data-you] .you-disc{
 /* ---- A phone's header: the mark and the name, Search and Menu ----
    On a page with a typing test the slot holds the test's bar below
    768 px (typing-shell.njk moves it in): the name gives it the room,
-   and Search is in the Menu. */
+   and Search is in the Menu, and so is Settings (release 125: the
+   Settings button sits left of Menu on every other page). */
 .site-header__slot{display:none}
 @media (max-width:767.98px){
   .site-header__inner{gap:var(--space-2)}
   .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
   .site-header__slot:empty{display:none}
   .site-header__slot:not(:empty) ~ .site-header__tools .header-search,
+  .site-header__slot:not(:empty) ~ .site-header__tools .header-link,
   .site-header__slot:not(:empty) ~ .site-header__tools .header-signin-link,
   .site-header__inner:has(> .site-header__slot:not(:empty)) .site-brand__name{display:none}
 }
@@ -272,7 +272,8 @@ html[data-you] .you-disc{
 @media (max-width:767.98px) and (min-height:500px){
   .tab-bar{
     position:fixed;left:0;right:0;bottom:0;z-index:var(--z-bar);
-    /* Five tabs, in both builds since release 119: equal columns. */
+    /* Five tabs, or four with accounts off (no Compete), You being in
+       the phone menu since release 125: equal columns across the width. */
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
     padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background:var(--bg-1);border-top:1px solid var(--rule-soft);

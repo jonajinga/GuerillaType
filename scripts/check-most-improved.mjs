@@ -125,8 +125,8 @@ console.log("\n## D. The site's source");
   const nav = read("src/_data/navigation.js");
   const compete = nav.slice(nav.indexOf('id: "play"'), nav.indexOf('id: "you"'));
   /* Release 76 (M.1) puts Rating between them, in Compete's Boards group. */
-  chk(/id: "leaderboards"[\s\S]*?label: "Ranked runs"[\s\S]{0,400}?label: "Rating"[\s\S]{0,300}?label: "Most improved", href: "\/most-improved\/"/.test(compete), "Most improved is a row under Play, in Leaderboards after Ranked runs and Rating (54.3 A; release 76, M.1)");
-  chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Play's Leaderboards, with its rows, only with accounts");
+  chk(/id: "leaderboards"[\s\S]*?label: "Ranked runs"[\s\S]{0,400}?label: "Rating"[\s\S]{0,300}?label: "Most improved", href: "\/most-improved\/"/.test(compete), "Most improved is a row under Compete, in Leaderboards after Ranked runs and Rating (54.3 A; release 76, M.1)");
+  chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");
   chk(/permalink: on \? "\/most-improved\/" : false/.test(read("src/most-improved.11tydata.js")), "the page is built only with accounts");
   const page = read("src/most-improved.njk");
   chk(/href="\/guide\/#most-improved" aria-label="How the gain is measured"/.test(page), "the information button opens the guide's Most improved");
@@ -175,8 +175,8 @@ if (!built) {
     const sel = (/<select[^>]*id="?mi-test"?[\s\S]*?<\/select>/.exec(html) || [""])[0];
     const opts = [...sel.matchAll(/value="?([a-z0-9-]+)"?/g)].map((m) => m[1]);
     chk(opts.length > 10 && opts.every(isImprovedBoard) && !opts.some((o) => ["daily", "weekly", "year"].includes(o)), "Filters lists only the runs that count", opts.join(" "));
-    const compete = existsSync(join(SITE, "menu", "play", "index.html")) ? (site("menu/play/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
-    chk(/href="?\/ranked\/"?[\s\S]*?href="?\/most-improved\/"?/.test(compete), "Play's page has Most improved after Ranked runs, under Leaderboards");
+    const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? (site("menu/compete/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
+    chk(/href="?\/ranked\/"?[\s\S]*?href="?\/most-improved\/"?/.test(compete), "Compete's page has Most improved after Ranked runs, under Leaderboards");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
   }

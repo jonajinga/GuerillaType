@@ -66,7 +66,7 @@ process.on("unhandledRejection", (err) => {
 
 /* The privacy page's sentences on a rival, accounts on. */
 const PRIVACY = [
-  "Under Play → This week → Your rival, Find me a rival is off until you turn it on.",
+  "Under Compete → This week → Your rival, Find me a rival is off until you turn it on.",
   "While it is on, the account service keeps that it is on, and for each week the number of your ranked runs it replayed and the sum of their speeds, nothing else about them; once a week it pairs you with someone else who turned it on and types near your speed, never someone either of you follows or blocked.",
   "Your rival sees your handle, your speed this week and last week, and whether you typed today, on their Rival page and on Play, and nothing else: no picture, no link and no way to send you anything.",
   "Either of you can end the pairing, which deletes it, and the other is told only that it ended; each of you keeps the other as your last rival, so you are not paired again straight away.",
@@ -146,9 +146,9 @@ console.log("\n## S. Signed out");
   await page.goto(B + "/you/rival/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   chk(await page.isVisible("#account-signed-out") && !(await page.isVisible("#account-signed-in")), "the Rival page shows the one Sign in row");
-  await page.goto(B + "/menu/play/", { waitUntil: "load" });
+  await page.goto(B + "/menu/compete/", { waitUntil: "load" });
   await page.waitForTimeout(500);
-  chk((await competeRow(page, false)).value === "", "Play's Your rival row shows no value");
+  chk((await competeRow(page, false)).value === "", "Compete's Your rival row shows no value");
   chk(asked.length === 0, "nothing asked the account service about a rival", asked.join(" "));
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   const text = (await mainText(page)).replace(/[‘’]/g, "'");
@@ -249,19 +249,19 @@ async function setSwitch(p, on) {
     await p.waitForFunction(() => !document.getElementById("rival-on").disabled, null, { timeout: 10000 });
   }
 }
-/* Play's Your rival row (release 76, M.3: a menu row in This week,
-   in place of the group Compete's page drew; on Play's page since release 125):
+/* Compete's Your rival row (release 76, M.3: a menu row in This week,
+   in place of the group Compete's page drew; on Compete's page since release 125):
    its group, its label and its value as shown, "" when none shows. */
 async function competeRow(p, go = true) {
   if (go) {
-    await p.goto(B + "/menu/play/", { waitUntil: "load" });
+    await p.goto(B + "/menu/compete/", { waitUntil: "load" });
     await p.waitForTimeout(1200);
   }
   return p.evaluate(() => {
     const a = document.querySelector('main a.glist__row[href="/you/rival/"]');
     if (!a) return null;
     const v = a.querySelector(".glist__value");
-    /* A row on Play's page since release 125, under its group's title. */
+    /* A row on Compete's page since release 125, under its group's title. */
     return { group: a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), label: a.querySelector(".glist__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
   });
 }
@@ -304,7 +304,7 @@ try {
   chk(JSON.stringify(st.buttons) === JSON.stringify(["End pairing"]) && st.status === "", "the only thing to press is End pairing", JSON.stringify(st));
   let row = await competeRow(pA);
   chk(row && row.group === "This week" && row.label === "Your rival" && row.value === "Not yet today",
-    "Play's Your rival row, in This week, says Not yet today (release 76, M.3)", JSON.stringify(row));
+    "Compete's Your rival row, in This week, says Not yet today (release 76, M.3)", JSON.stringify(row));
   row = await competeRow(pC);
   chk(row && row.value === "", "C, with the switch off, sees no value beside Your rival", JSON.stringify(row));
   st = await rivalPage(pB);
@@ -315,7 +315,7 @@ try {
   st = await rivalPage(pA);
   chk(st.today === "Yes", "and A's page says B practiced today", JSON.stringify(st));
   row = await competeRow(pA);
-  chk(row && row.value === "Practiced today", "and so does Play's This week page", JSON.stringify(row));
+  chk(row && row.value === "Practiced today", "and so does Compete's This week group", JSON.stringify(row));
 
   console.log("\n## X. Nothing can be sent between rivals");
   await apiCall(pB, "PUT", "/inbox/prefs", { duels: true, runs: true, reactions: true, suggestions: true });
@@ -339,7 +339,7 @@ try {
   st = await rivalPage(pB);
   chk(!st.paired && st.status === "The pairing ended. I look again on Monday." && st.on, "B's page says only that the pairing ended, and B's switch stays on", JSON.stringify(st));
   row = await competeRow(pB);
-  chk(row && row.value === "", "Play shows B no rival beside Your rival", JSON.stringify(row));
+  chk(row && row.value === "", "Compete shows B no rival beside Your rival", JSON.stringify(row));
   await setSwitch(pA, false);
   chk((await pA.textContent("#rival-status")) === "Find me a rival is off. What was kept for it is deleted.", "A turns the switch off, and the page says what that did");
   st = await rivalPage(pA);
@@ -351,7 +351,7 @@ try {
   st = await rivalPage(pB);
   chk(st.status === "Rivals are not ready yet. Try again later." && !st.switchShown && !st.paired, "the Rival page says rivals are not ready, and shows no switch", JSON.stringify(st));
   row = await competeRow(pB);
-  chk(row && row.value === "", "Play shows no value beside Your rival", JSON.stringify(row));
+  chk(row && row.value === "", "Compete shows no value beside Your rival", JSON.stringify(row));
   await pB.unroute(`${API}/rival`);
 } finally {
   await ctxA.close().catch(() => {});

@@ -3,16 +3,12 @@
 /collections /plays/ 301
 /collections/ /plays/ 301
 
-# Play took Compete's place in the bar in release 119 (plans/menus.md,
-# answer 2): its page is /menu/play/.
-/menu/compete /menu/play/ 301
-/menu/compete/ /menu/play/ 301
-
 # Each group of a section had a page of its own from release 119 to
 # release 124. Since release 125 the section's page lists every link
 # again, two presses from the bar, and a group's old address opens
 # the section's page at the group (the owner, 22 November 2026,
-# plans/menus.md).
+# plans/menus.md). Play's groups but Games went to Compete the same
+# day, and Together to Learn.
 /menu/practice/type /menu/practice/#type 301
 /menu/practice/type/ /menu/practice/#type 301
 /menu/practice/other /menu/practice/#other 301
@@ -37,14 +33,14 @@
 /menu/library/words/ /menu/library/#words 301
 /menu/play/games /menu/play/#games 301
 /menu/play/games/ /menu/play/#games 301
-/menu/play/duels /menu/play/#duels 301
-/menu/play/duels/ /menu/play/#duels 301
-/menu/play/leaderboards /menu/play/#leaderboards 301
-/menu/play/leaderboards/ /menu/play/#leaderboards 301
-/menu/play/week /menu/play/#week 301
-/menu/play/week/ /menu/play/#week 301
-/menu/play/together /menu/play/#together 301
-/menu/play/together/ /menu/play/#together 301
+/menu/play/duels /menu/compete/#duels 301
+/menu/play/duels/ /menu/compete/#duels 301
+/menu/play/leaderboards /menu/compete/#leaderboards 301
+/menu/play/leaderboards/ /menu/compete/#leaderboards 301
+/menu/play/week /menu/compete/#week 301
+/menu/play/week/ /menu/compete/#week 301
+/menu/play/together /menu/learn/#together 301
+/menu/play/together/ /menu/learn/#together 301
 /menu/you/messages /menu/you/#messages 301
 /menu/you/messages/ /menu/you/#messages 301
 /menu/you/progress /menu/you/#progress 301

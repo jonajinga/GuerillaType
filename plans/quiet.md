@@ -33,7 +33,7 @@ Each answer below is the board's question number and the letter chosen.
 - **N3, B.** A row that opens a page shows a label and a chevron.
 - **N4, A.** The phone menu holds only what the tabs do not, about ten rows: Search, Settings, Sound, Theme, Guide and the footer's links. Where the bar does not show (in landscape, and on short screens) it also lists the five sections.
 - **N5, A.** On a phone, Sound and Theme are switches in the menu, one tap each, with a new switch that turns every sound on or off.
-- **N6, B.** The desktop header's tools are Search and You only. Settings, Sound and Theme move into the You panel. This reverses the requests of 7 and 13 November.
+- **N6, B.** The desktop header's tools are Search and You only. Settings, Sound and Theme move into the You panel. This reverses the requests of 7 and 13 November. Since release 125 (the owner, 22 November 2026) Settings is an icon button again, just left of You from 768 px and just left of Menu on a phone, so the tools are Search, Settings and You; Sound and Theme stay in the You panel (plans/menus.md).
 - **N7, A.** The five section pages live at `/menu/practice/`, `/menu/learn/`, `/menu/library/`, `/menu/compete/` (accounts on only) and `/menu/you/`. The Practice tab opens its section page; the mark and Start typing open the test. Sign in leaves the phone header and becomes the Account row on You. **Replaced on November 21, 2026 (release 106):** the owner chose not to keep this part of N7. Signed out, the header shows a labeled Sign in button at every width, and the Account row on You stays. **Since release 119** the fourth is `/menu/play/`, in both builds, and `/menu/compete/` redirects to it (plans/menus.md, answer 2).
 
 ### Settings and typing

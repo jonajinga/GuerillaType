@@ -233,7 +233,7 @@ console.log("\nThe computer at 1440 px");
 {
   const { ctx, p } = await open(DESK(), "/practice/?mode=time&duration=60");
   const bar = await p.evaluate(() => ({ more: !!document.getElementById("tt-more") || !!document.querySelector(".test-bar__more"), header: [...document.querySelectorAll("#site-header button, #site-header a")].filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e) => e.id).filter(Boolean) }));
-  chk(!bar.more && bar.header.includes("header-search") && bar.header.includes("section-button-you"), "H.2 no More menu; Search and You (with Settings) are in the header", JSON.stringify(bar));
+  chk(!bar.more && bar.header.includes("header-search") && bar.header.includes("header-settings") && bar.header.includes("section-button-you"), "H.2 no More menu; Search, Settings and You are in the header (Settings a button of its own again since release 125)", JSON.stringify(bar));
   await p.click("#tt-options");
   await p.waitForSelector("#tt-options-panel:not([hidden])");
   const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));

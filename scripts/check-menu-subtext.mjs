@@ -11,7 +11,8 @@
      A. No description element is rendered in either menu, on any page:
         a panel link holds its label and nothing else, and a row of the
         phone menu its label and a chevron or a switch, with no second
-        line, value or footnote.
+        line or footnote (You's rows, in the menu since release 125,
+        keep their values at their right, as on the You page).
      B. Every navigation link carries keywords richer than its label, and
         the site search finds a page by one of its old description words
         (copyright, License; cookies, Privacy; answered, Guide, which
@@ -24,19 +25,16 @@
      E. Nothing else in the menus changed: the same labels and hrefs as
         the navigation data, in the same order, in the panels and in the
         phone menu (the section pages, shown only where the bar is not;
-        Settings; then the footer's links under More: plans/quiet.md,
-        N4).
+        with accounts, the Sign in row; You's rows, since release 125;
+        then the footer's links under More: plans/quiet.md, N4).
         A link the header shows as a button of its own (Settings, from
-        7 November 2026) is that button, named by its label, and not in
-        its section's panel.
-     F. A group's line (release 119, plans/menus.md): the one second line
-        the menus have is the line under a group's title, in the
-        header's column of groups, never under a link (a section's page
-        shows its groups' titles alone since release 125, its links as
-        chips; check-menu-coverage, J, reads it). Each group of a panel is a button (or, for a group of one
-        link, that link) holding its title and its line and nothing
-        else, as the data names them; Settings, after You's groups, is
-        a link like any other.
+        7 November 2026 to N6, and again since release 125) is that
+        button, named by its label, and not in its section's panel.
+     F. A group's title (release 125, back to release 76's columns, M.6):
+        each panel shows all its groups side by side, each a plain title
+        over its links, as the data names them, in order; no group is a
+        button and no group has a line under it (release 119's lines
+        went with its two-pane panels; the data keeps them).
 
    Usage:
      OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
@@ -91,6 +89,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
 const B = `http://127.0.0.1:${PORT}`;
 
+const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
 const items = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
 
@@ -109,9 +108,12 @@ const extraOn = [];
 /* A menu link whose text is followed by an element before </a>. */
 const NOT_ALONE = /<a class="section-panel__link"[^>]*>[^<]*<(?!\/a>)/;
 /* The phone menu, whole: its rows are the grouped list's, and none has
-   the list's second line, value or footnote. */
+   the list's second line or footnote. Since release 125 it holds You's
+   rows, whose values (the Inbox's count, Stats' line, who is signed
+   in, the Sign in row's Optional) sit at their right, as on the You
+   page: a value, not a second line. */
 const PHONE_MENU = /<dialog\b[^>]*\bid="?phone-menu\b[\s\S]*?<\/dialog>/;
-const MORE_WORDS = /glist__(?:sub|value|footnote)/;
+const MORE_WORDS = /glist__(?:sub|footnote)/;
 for (const f of pages) {
   const h = await readFile(f, "utf8");
   if (h.includes("section-panel__link")) withPanels++;
@@ -134,45 +136,43 @@ await page.goto(`${B}/privacy/`, { waitUntil: "load" });
    curly-copy; plans/copy.md, Typography). The rows after You's links
    (Sound, Dark theme and the link under each; plans/quiet.md, N6) are
    not links of the navigation data: check-keyboard-paths, K, has them. */
-/* Release 119: each panel's groups, in the data's order; a group of one
-   link is its head, and Settings (panelTool) follows You's groups. */
+/* Release 125: each panel's groups, in the data's order, as columns,
+   a group's filled button first (Start typing, Start lessons). */
 const curly = (t) => smartQuotes(" " + t).slice(1);
 const panelSections = nav.sections.filter((s) => s.page);
-const expected = panelSections.flatMap((s) => s.page.panel.groups.filter((g) => !g.single).flatMap((g) => [...(g.primary ? [g.primary] : []), ...g.items]))
+const expected = panelSections.flatMap((s) => s.page.panel.groups.flatMap((g) => [...(g.primary ? [g.primary] : []), ...g.items]))
   .filter((i) => !i.headerButton).map((i) => [curly(i.label), i.href]);
 const rendered = await page.$$eval(".section-panel__groups .section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-const allInPanels = [...expected.map(([, h]) => h), ...panelSections.flatMap((s) => s.page.panel.groups.filter((g) => g.single).map((g) => g.single.href)), ...panelSections.flatMap((s) => s.page.panel.tools.map((i) => i.href))];
+const allInPanels = [...expected.map(([, h]) => h), ...panelSections.flatMap((s) => s.page.panel.tools.map((i) => i.href))];
 chk(expected.length >= 20 && rendered.length === expected.length && allInPanels.length === items.filter((i) => !i.headerButton).length, "E. the section panels render every link in the data", `${rendered.length} links in groups of ${expected.length}; ${allInPanels.length} of ${items.length} in all`);
 chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
 {
-  const headsWant = panelSections.flatMap((s) => (s.page.panel.flat ? [] : s.page.panel.groups.map((g) => [curly(g.single ? g.single.label : g.label), curly(g.line), g.single ? g.single.href : null])));
-  const heads = await page.$$eval("[data-panel-head]", (els) => els.map((h) => ({
-    tag: h.tagName, kids: [...h.children].map((c) => c.className).join(" "),
-    name: (h.querySelector(".section-panel__name") || {}).textContent || "", line: (h.querySelector(".section-panel__line") || {}).textContent || "",
-    href: h.getAttribute("href"), icons: h.querySelectorAll("svg, img").length,
-  })));
-  chk(JSON.stringify(heads.map((h) => [h.name.trim(), h.line.trim(), h.href])) === JSON.stringify(headsWant),
-    "F. each panel's groups are its data's, each with its title and its line, in order", `${heads.length} of ${headsWant.length}`);
-  /* Account, a group of one link with accounts on, also holds who is
-     signed in, hidden until someone is (account.js), as its link did. */
-  chk(heads.every((h) => (h.kids === "section-panel__name section-panel__line" || (h.tag === "A" && h.href === "/you/account/" && h.kids === "section-panel__name section-panel__line section-panel__note")) && h.icons === 0 && (h.tag === "BUTTON" || (h.tag === "A" && h.href))),
-    "F. a group is a button (a group of one link, that link) holding its title and its line, and no icon", JSON.stringify(heads.filter((h) => h.kids !== "section-panel__name section-panel__line").slice(0, 2)));
-  const tools = await page.$$eval("#section-panel-you .section-panel__list--tools a.section-panel__link[href]:not([href*='#'])", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-  chk(JSON.stringify(tools) === JSON.stringify(panelSections.flatMap((s) => s.page.panel.tools.map((i) => [curly(i.label), i.href]))) && tools.length === 1,
-    "F. Settings follows You's groups, a link like any other", JSON.stringify(tools));
+  const titlesWant = panelSections.flatMap((s) => s.page.panel.groups.map((g) => curly(g.label)));
+  const titles = await page.$$eval(".section-panel__groups .section-panel__group", (els) => els.map((g) => {
+    const t = g.querySelector(":scope > .section-panel__label");
+    const list = g.querySelector(":scope > .section-panel__list");
+    return { title: t ? t.textContent.trim() : "", tag: t ? t.tagName : "", named: !!t && !!list && list.getAttribute("aria-labelledby") === t.id, kids: g.children.length };
+  }));
+  chk(JSON.stringify(titles.map((t) => t.title)) === JSON.stringify(titlesWant) && titles.every((t) => t.tag === "P" && t.named && t.kids === 2),
+    "F. each panel's groups are its data's, in order, each a plain title naming its list of links (M.6, back since release 125)", `${titles.length} of ${titlesWant.length}`);
+  chk(await page.evaluate(() => !document.querySelector("[data-panel-head], .section-panel__line, .section-panel__head, [data-panel-links]")), "F. no group is a button, and no group has a line under it");
 }
 const buttonsExpected = items.filter((i) => i.headerButton).map((i) => [i.label, i.href]);
 const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
-chk(buttonsExpected.length === 0 && buttonsRendered.length === 0, "E. no link of the menus is a header button of its own: Settings is in You's panel (N6)", JSON.stringify(buttonsRendered));
+chk(JSON.stringify(buttonsRendered) === JSON.stringify(buttonsExpected) && JSON.stringify(buttonsExpected) === JSON.stringify([["Settings", "/settings/"]]), "E. Settings is a header button of its own, named by its label, and not in You's panel (release 125)", JSON.stringify(buttonsRendered));
+const youSec = nav.sectionPages.find((s) => s.id === "you");
 const phoneExpected = [
-  ...nav.sectionPages.map((s) => [s.label, s.page.href]),
-  ...items.filter((i) => i.href === "/settings/").map((i) => [i.label, i.href]),
+  ...nav.barSections.map((s) => [s.label, s.page.href]),
+  ...(site.accounts.enabled ? [["Sign in", "/you/account/"]] : []),
+  ...youSec.page.groups.flatMap((g) => g.items).map((i) => [curly(i.label), i.href]),
   ...nav.footer.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
 ];
 const phoneRendered = await page.$$eval("#phone-menu a.glist__row", (els) => els.map((a) => [a.querySelector(".glist__label").textContent.trim(), a.getAttribute("href")]));
-chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), "E. and in the phone menu: the section pages, Settings, then More", `${phoneRendered.length} of ${phoneExpected.length}`);
-const phoneWords = await page.$$eval("#phone-menu .glist__row", (els) => els.filter((r) => r.textContent.replace(/\s+/g, " ").trim() !== r.querySelector(".glist__label").textContent.trim()).map((r) => r.textContent.trim()));
-chk(phoneWords.length === 0, "A. a row of the phone menu holds no words but its label", phoneWords.join(" | "));
+chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), `E. and in the phone menu: the section pages, ${site.accounts.enabled ? "Sign in, " : ""}You's rows (Settings among them), then More`, `${phoneRendered.length} of ${phoneExpected.length}`);
+/* The Sign in row says Optional, as on the You page; You's rows write
+   a value only once there is one (none for a new visitor). */
+const phoneWords = await page.$$eval("#phone-menu .glist__row", (els) => els.filter((r) => r.getAttribute("href") !== "/you/account/" || !r.closest("[data-signed-out-only]")).filter((r) => r.textContent.replace(/\s+/g, " ").trim() !== r.querySelector(".glist__label").textContent.trim()).map((r) => r.textContent.trim()));
+chk(phoneWords.length === 0, "A. a row of the phone menu holds no words but its label, the Sign in row's Optional aside", phoneWords.join(" | "));
 
 // B. the old description words find their pages through the site search
 const thin = items.concat(nav.footer).filter((i) => !(typeof i.keywords === "string" && i.keywords.length > i.label.length + 2));
@@ -212,8 +212,11 @@ await phone.goto(`${B}/`, { waitUntil: "load" });
 await phone.click("#header-menu");
 await phone.waitForTimeout(300);
 const rows = await phone.$$eval("#phone-menu .glist__row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
-/* Search, Sound, Dark theme and Settings, then the footer's links (What's new since release 42). */
-chk(rows.length === 4 + nav.footer.length && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
+/* Search, Sign in (accounts), You's rows as a new visitor sees them
+   (release 125), Sound and Dark theme, then the footer's links (What's
+   new since release 42). */
+const youShown = nav.youSection.page.groups.filter((g) => !(site.accounts.enabled && g.signedIn)).flatMap((g) => g.items.filter((i) => !(site.accounts.enabled && i.signedIn)));
+chk(rows.length === 3 + (site.accounts.enabled ? 1 : 0) + youShown.length + nav.footer.length && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 
 const land = await browser.newPage({ viewport: { width: 568, height: 320 }, serviceWorkers: "block", hasTouch: true, isMobile: true });

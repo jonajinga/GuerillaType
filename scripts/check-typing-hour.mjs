@@ -68,7 +68,7 @@ const CLOSE = OPEN + HOUR_MS;
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
   "is one hour a week when everyone types the same text. The results appear when the hour closes.",
-  "It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page shows the time in your own time zone, and Play → This week → Weekly hour counts down to it.",
+  "It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page shows the time in your own time zone, and Compete → This week → Weekly hour counts down to it.",
   "The text is 60 seconds of the ranked words, chosen by the server and kept secret until the hour opens, so nobody can practice it before.",
   "With an account at least a day old, the button starts your one ranked run of the hour. There is no second, even if you do not submit the first, since everyone types the same text and a second try would be rehearsed.",
   "Start it by two minutes before the close, and submit it before the close; a run sent after it does not count.",
@@ -163,7 +163,7 @@ console.log("\n## D. The site's source");
      week group, in the build with accounts; the drawn group went. */
   const week = compete.slice(compete.indexOf('label: "This week"'), compete.indexOf('label: "Together"'));
   chk(/\{ label: "Weekly hour", href: "\/weekly-hour\/"/.test(week) && !existsSync(join(ROOT, "src/assets/js/lb/hour-row.js")) && !/hour-row\.js/.test(read("src/menu.njk")),
-    "a menu row, Weekly hour, in Play's This week group; no group drawn for it (M.3; Play since release 119)");
+    "a menu row, Weekly hour, in Compete's This week group; no group drawn for it (M.3; Play's from release 119 to release 124)");
   chk(/permalink: on \? "\/weekly-hour\/" : false/.test(read("src/weekly-hour.11tydata.js")), "the page is built only with accounts");
   const page = read("src/weekly-hour.njk");
   chk(/href="\/guide\/#weekly-hour" aria-label="How the weekly hour works"/.test(page), "the information button opens the guide's Weekly hour");
@@ -214,8 +214,8 @@ if (!built) {
     chk(!/Weekly hour|weekly hour/.test(guide) && !/weekly hour/i.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(existsSync(page), "the page is built");
-    const compete = existsSync(join(SITE, "menu", "play", "index.html")) ? (site("menu/play/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
-    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Play's page holds the Weekly hour link, and no script that draws a group for it (release 125)");
+    const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? (site("menu/compete/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
+    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Compete's page holds the Weekly hour link, and no script that draws a group for it (release 125)");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
   }
@@ -336,10 +336,10 @@ if (B && built && API) {
     await ctx.close();
   }
   {
-    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/play/", signedIn: true });
+    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/compete/", signedIn: true });
     await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
     const value = await p.evaluate(() => { const a = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return a && !a.hidden ? a.textContent.trim() : ""; });
-    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Play's Weekly hour row counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
+    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Compete's Weekly hour row counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
     await ctx.close();
   }
   {

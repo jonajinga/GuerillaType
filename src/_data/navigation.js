@@ -19,13 +19,13 @@
    2026) every section is short lists one level deep: at most six
    groups, each with a title, a short line saying what it holds
    (`line`, written plainly and true in the build it is in), and at most
-   six links. Since release 125 (the owner's decision of 22 November
-   2026) the section's page lists every link again, under its group's
-   title, one link to a row with a chevron (the owner's answer of the
-   same day, as Settings looks), so every link is two presses from the
-   bar: a tab, then the link. From 768 px the header's panel
-   shows the groups in a column, each with its line, and beside them
-   the links of the group in focus.
+   six links (Play's Games, which lists every game, aside). Since release
+   125 (the owner's decisions of 22 November 2026, plans/menus.md) the
+   section's page lists every link again, under its group's title, one
+   link to a row with a chevron, as Settings looks, so every link is two
+   presses from the bar: a tab, then the link. From 768 px the header's
+   panel shows all of a section's groups side by side as columns, each
+   title over its links, as it did from release 76 to release 118 (M.6).
 
    A section's `page` is its section page (plans/quiet.md, decisions 5
    and 6, and N1 to N7): a page of its own at `page.href`. Its tab in
@@ -41,8 +41,10 @@
    A section with `tool` is not in the header's row of section buttons:
    from 768 px it is an icon button at the right, among the tools, with
    its section's icon and the same panel (You, beside Settings: the
-   owner's request of 7 November 2026). The bottom bar shows it as it
-   shows the others.
+   owner's request of 7 November 2026). The bottom bar leaves it out
+   (release 125, the owner: "You goes into the menu"): the phone menu
+   holds its groups (partials/nav/phone-menu.njk), and /menu/you/ stays
+   a page.
 
    For each link:
      label     the link's text, and nothing else (check-menu-subtext);
@@ -62,9 +64,13 @@
                worked out from this browser's progress;
      headerButton
                the Lucide icon of a button of its own in the header's
-               tools from 768 px, so that section's panel leaves the link
-               out: one address once in the header (none since
-               plans/quiet.md, N6);
+               tools, at every width, so that section's panel leaves the
+               link out: one address once in the header. None from
+               plans/quiet.md, N6, until release 125, when Settings came
+               back as an icon button beside You, and beside the Menu
+               button on a phone (the owner, 22 November 2026); on the
+               section's page and in the phone menu it stays in its
+               group;
      panelTool in the header's panel, a row of its own after the groups,
                with the switches, so it is always in view (Settings,
                which opens over the page: panel-links.js); on the
@@ -88,9 +94,9 @@ const ORDER = courseOrder(lessons.map((l) => l.id));
 
 /* The games, from src/_data/games.js, in its order, so a new game is a
    row of Play's Games group without a line here. The words the site
-   search knows each by. Typing Race is a race, so with accounts it sits
-   in Duels and races beside the open duel; without them Play is the
-   games alone, and it is one of them. */
+   search knows each by. Since release 125 (the owner, 22 November
+   2026) Play is the games alone, in both builds: every game, Typing
+   Race too, then All games. */
 const GAME_WORDS = {
   catch: "falling words game",
   race: "race ghost game",
@@ -101,19 +107,7 @@ const GAME_WORDS = {
   snake: "word snake grid letters grow steer eat game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
 };
-const game = (id) => {
-  const g = games.find((x) => x.id === id);
-  return { label: g.title, href: g.url, keywords: GAME_WORDS[id] || `${g.title.toLowerCase()} game` };
-};
-const GAME_ROWS = games.map((g) => g.id).filter((id) => !(ACCOUNTS && id === "race")).map(game);
-/* A group holds six links at most (release 119; check-menu-coverage
-   G), so Play's Games holds five games and All games. With more games
-   than that it keeps the first, Catch the Word, and the four newest
-   (games.js lists them in the order they came), and All games lists
-   every one (release 121). */
-const MENU_GAMES = 5;
-const MENU_GAME_ROWS = GAME_ROWS.length > MENU_GAMES ? [GAME_ROWS[0], ...GAME_ROWS.slice(-(MENU_GAMES - 1))] : GAME_ROWS;
-const ALL_GAMES_IN_MENU = MENU_GAME_ROWS.length === GAME_ROWS.length;
+const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
 
 const sections = [
   {
@@ -222,6 +216,28 @@ const sections = [
           { label: "All challenges", href: "/challenges/", keywords: "goals speed accuracy stamina challenges" },
         ],
       },
+      /* Together (accounts only): friend groups, teams, classes and
+         families, Compete's until release 125, moved to Learn at the
+         owner's word of 22 November 2026 ("Teams, classes and families
+         doesn't seem to fit the Compete theme"). */
+      ...(ACCOUNTS ? [
+        /* Together: friend groups (release 39, F7), whose own rows hold
+           what a group does, its race among them (M.4), and teams by
+           bandana color (release 65). */
+        {
+          id: "together",
+          label: "Together",
+          line: "Groups, teams, classes, and families",
+          items: [
+            { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join group race reading league bracket relay boss" },
+            { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
+            /* Classes (release 75) and Families (release 70), beside Groups
+               (S.7 A, 70.6 A). */
+            { label: "Classes", href: "/classes/", keywords: "classes class teacher pupils school code set work lessons" },
+            { label: "Families", href: "/families/", keywords: "families family household parent child children code goal set work" },
+          ],
+          },
+      ] : []),
     ],
   },
   {
@@ -312,13 +328,12 @@ const sections = [
       },
     ],
   },
-  /* Play (release 119, plans/menus.md, answer 2): the games, the races
-     and duels, the leaderboards, this week's events, and what is typed
-     together, in place of Compete, the section of the build with
-     accounts (the owner's request of 12 November 2026; release 76, M.1
-     to M.4). The games left Learn for it. Play is in both builds, as
-     the games are free for everyone; without accounts it holds the
-     games alone, as one list. */
+  /* Play (release 119, plans/menus.md, answer 2): the games, in both
+     builds, as the games are free for everyone. Since release 125 (the
+     owner, 22 November 2026: "make the new button Play and the other
+     button Compete") Play is the games alone, every one from
+     src/_data/games.js, Typing Race too, and All games; what is ranked
+     or shared went back to Compete. */
   {
     id: "play",
     label: "Play",
@@ -326,84 +341,80 @@ const sections = [
     href: "/games/",
     page: {
       href: "/menu/play/",
-      description: ACCOUNTS
-        ? "The games, races and duels, the leaderboards, this week's events, and groups and teams."
-        : ALL_GAMES_IN_MENU ? "Every game here, in one list." : `${GAME_ROWS[0].label}, the newest games, and All games, which lists every one.`,
+      description: "Every game here, in one list.",
     },
     groups: [
       {
         id: "games",
         label: "Games",
         /* From the data, so it stays true as games come: the first
-           game and the last, and All games holds every one. */
-        line: ALL_GAMES_IN_MENU ? `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}` : `${GAME_ROWS[0].label}, the newest games, and the full list`,
+           game and the last. */
+        line: `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
         items: [
-          ...MENU_GAME_ROWS,
+          ...GAME_ROWS,
           { label: "All games", href: "/games/", keywords: "every game mini-games play" },
         ],
       },
-      ...(ACCOUNTS ? [
-        /* A race against a ghost, and an open duel (release 97), whose
-           page makes one when it is asked to. */
-        {
-          id: "duels",
-          label: "Duels and races",
-          line: "Race a ghost, or make a duel anyone can take",
-          items: [
-            game("race"),
-            { label: "Open duel", href: "/d/", keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
-          ],
-        },
-        {
-          id: "leaderboards",
-          label: "Leaderboards",
-          line: "The boards, ranked runs, the rating, and the weekly leagues",
-          items: [
-            { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard boards rank top speeds" },
-            /* One row for the ranked runs (plans/quiet.md, section 7,
-               answer 3): its page lists them, and a tap starts one. */
-            { label: "Ranked runs", href: "/ranked/", keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
-            /* The rating (release 37; plans/boards.md, Q7). */
-            { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
-            /* Most improved (release 54, 54.3 A). */
-            { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
-            /* Weekly leagues (release 55). */
-            { label: "Weekly leagues", href: "/leagues/", keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
-          ],
-        },
-        /* This week (release 76, M.3): the weekly hour (release 63) and a
-           rival (release 60), paired a week at a time, with their values
-           written on Play's page (lb/compete-values.js: the hour's
-           countdown from the clock alone, the rival's day only signed
-           in). */
-        {
-          id: "week",
-          label: "This week",
-          line: "The weekly hour and your rival",
-          items: [
-            { label: "Weekly hour", href: "/weekly-hour/", keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
-            { label: "Your rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous" },
-          ],
-        },
-        /* Together: friend groups (release 39, F7), whose own rows hold
-           what a group does, its race among them (M.4), and teams by
-           bandana color (release 65). */
-        {
-          id: "together",
-          label: "Together",
-          line: "Groups, teams, classes, and families",
-          items: [
-            { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join group race reading league bracket relay boss" },
-            { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
-            /* Classes (release 75) and Families (release 70), beside Groups
-               (S.7 A, 70.6 A). */
-            { label: "Classes", href: "/classes/", keywords: "classes class teacher pupils school code set work lessons" },
-            { label: "Families", href: "/families/", keywords: "families family household parent child children code goal set work" },
-          ],
-        },
-      ] : []),
     ],
   },
+  /* Compete (release 76, M.1 to M.4; Play's from release 119 until
+     release 125, when the owner chose Compete again, 22 November 2026:
+     "I like Compete better than Play"): the open duels, the
+     leaderboards and this week's events. A section of the build with
+     accounts only: without them it has nothing to hold, and no tab. */
+  ...(ACCOUNTS ? [{
+    id: "compete",
+    label: "Compete",
+    icon: "trophy",
+    href: "/leaderboards/",
+    page: {
+      href: "/menu/compete/",
+      description: "Open duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
+    },
+    groups: [
+      /* An open duel (release 97), whose page makes one when it is
+         asked to. */
+      {
+        id: "duels",
+        label: "Duels",
+        line: "Make a duel anyone can take",
+        items: [
+          { label: "Open duel", href: "/d/", keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
+        ],
+      },
+      {
+        id: "leaderboards",
+        label: "Leaderboards",
+        line: "The boards, ranked runs, the rating, and the weekly leagues",
+        items: [
+          { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard boards rank top speeds" },
+          /* One row for the ranked runs (plans/quiet.md, section 7,
+             answer 3): its page lists them, and a tap starts one. */
+          { label: "Ranked runs", href: "/ranked/", keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
+          /* The rating (release 37; plans/boards.md, Q7). */
+          { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
+          /* Most improved (release 54, 54.3 A). */
+          { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
+          /* Weekly leagues (release 55). */
+          { label: "Weekly leagues", href: "/leagues/", keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
+        ],
+      },
+      /* This week (release 76, M.3): the weekly hour (release 63) and a
+         rival (release 60), paired a week at a time, with their values
+         written on Compete's page (lb/compete-values.js: the hour's
+         countdown from the clock alone, the rival's day only signed
+         in). */
+      {
+        id: "week",
+        label: "This week",
+        line: "The weekly hour and your rival",
+        items: [
+          { label: "Weekly hour", href: "/weekly-hour/", keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
+          { label: "Your rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous" },
+        ],
+      },
+    ],
+  }] : []),
   {
     id: "you",
     label: "You",
@@ -486,7 +497,7 @@ const sections = [
           ...(ACCOUNTS ? [
             { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),
-          { label: "Settings", href: "/settings/", panelTool: true, keywords: "settings profile theme layout preferences export" },
+          { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
         ],
       },
     ],
@@ -527,9 +538,9 @@ const footer = [
                    the button left out), primary and signedIn;
    page.links      every link of the section, the button first;
    page.panel      the header's panel: its groups (as page.groups, less
-                   the links marked panelTool, and with single, the one
-                   link of a group of one link, which the panel shows
-                   as a link and not a group) and its tools (those). */
+                   the links marked panelTool), shown side by side as
+                   columns, each with its button first where it has one,
+                   and its tools (those). */
 for (const s of sections) {
   if (!s.page) continue;
   const all = s.groups.flatMap((g) => g.items);
@@ -546,10 +557,9 @@ for (const s of sections) {
   s.page.groups = groups;
   s.page.links = [...(primary ? [primary] : []), ...groups.flatMap((g) => g.items)];
   const panelGroups = groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.panelTool) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => !i.panelTool && !i.headerButton) }))
     .filter((g) => g.items.length || g.primary);
-  for (const g of panelGroups) g.single = !g.primary && g.items.length === 1 ? g.items[0] : null;
-  s.page.panel = { groups: panelGroups, flat: panelGroups.length === 1, tools: all.filter((i) => i.panelTool) };
+  s.page.panel = { groups: panelGroups, tools: all.filter((i) => i.panelTool && !i.headerButton) };
 }
 
 const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s }))));
@@ -585,8 +595,15 @@ export default {
     ...footer.map((i) => ({ title: i.label, url: i.href, section: "More", keywords: i.keywords || "" })),
   ],
   /* The sections that have a page of their own, for src/menu.njk, the
-     site map and the gates: five in both builds since release 119. */
+     site map and the gates: Practice, Learn, Library, Play, Compete
+     with accounts, and You. */
   sectionPages: sections.filter((s) => s.page),
+  /* The phone's bar (release 125, the owner, 22 November 2026): every
+     section page but You's, whose links are in the phone menu: Practice,
+     Learn, Library, Play and, with accounts, Compete. */
+  barSections: sections.filter((s) => s.page && !s.tool),
+  /* You's section, whose groups the phone menu lists (release 125). */
+  youSection: sections.find((s) => s.id === "you"),
   /* For the templates: the section a page belongs to, from its path. */
   sectionOf,
   /* For the templates: an item page's parent, or null. */

@@ -1,10 +1,15 @@
 {#- The phone menu (plans/quiet.md, N4 and N5; plans/navigation.md,
-    section 6). It holds only what the bar's tabs do not, about ten rows
-    in one screen: Search; Sound and Dark theme, a switch each, one tap;
-    Settings; and the footer's links under More. Install the app joins
-    them while the browser offers it (pwa.js). Where the bar does not
-    show (a phone held sideways, a screen under 500 px tall) it lists
-    the sections first, each a link to its section page.
+    section 6). It holds what the bar's tabs do not: Search; You's links
+    (release 125, the owner's word of 22 November 2026: "You goes into
+    the menu"), its groups under their titles as rows, with the values
+    the You page shows (the Inbox's count, Stats' line, who is signed
+    in) and, signed out with accounts, one Sign in row standing for the
+    account's rows, as on the You page; Sound and Dark theme, a switch
+    each, one tap; and the footer's links under More. Settings is in
+    You's Account group. Install the app joins the switches while the
+    browser offers it (pwa.js). Where the bar does not show (a phone
+    held sideways, a screen under 500 px tall) it lists the sections
+    first, each a link to its section page.
 
     A native <dialog> opened with showModal(): it keeps focus inside,
     makes the page behind it inert and closes on Escape by itself. The
@@ -19,7 +24,9 @@
     (components/switch.css). Sound is the preference soundMuted
     (util/sound-switch.js), the one Settings, Sound shows as Mute all
     sounds, and it takes its name from there. -#}
+{%- import "partials/menu/rows.njk" as rows with context -%}
 {%- set here = navigation.sectionOf(page.url) -%}
+{%- set you = navigation.youSection -%}
 <dialog class="phone-menu" id="phone-menu" aria-labelledby="phone-menu-title" data-phone-menu>
   <div class="phone-menu__top">
     <h2 class="sheet__title phone-menu__title" id="phone-menu-title" tabindex="-1">Menu</h2>
@@ -30,7 +37,7 @@
     {#- Shown only where the bar is not (navigation.css). -#}
     <nav class="glist__group phone-menu__sections" aria-label="Sections">
       <ul class="glist__rows">
-        {%- for s in navigation.sectionPages %}
+        {%- for s in navigation.barSections %}
         <li>
           <a class="glist__row" href="{{ s.page.href }}" data-menu-section="{{ s.id }}"{% if here == s.id %} aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>
             <span class="glist__label">{{ s.label }}</span>
@@ -50,6 +57,31 @@
       </div>
     </div>
 
+    {%- if site.accounts.enabled %}
+    {#- Signed out: one Sign in row stands for the account's rows. -#}
+    <div class="glist__group" data-signed-out-only>
+      <div class="glist__rows">
+        <a class="glist__row" href="/you/account/">
+          <span class="glist__label">Sign in</span>
+          <span class="glist__value">Optional</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+    {%- endif %}
+
+    {#- You's groups, as its page lists them (src/menu.njk). -#}
+    {%- for g in you.page.groups %}
+    <section class="glist__group phone-menu__you" aria-labelledby="phone-you-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
+      <h3 class="glist__title" id="phone-you-{{ g.id }}">{{ g.label }}</h3>
+      <ul class="glist__rows" aria-labelledby="phone-you-{{ g.id }}">
+        {%- for i in g.items %}
+{{ rows.row(i, "you", true) }}
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+
     <div class="glist__group">
       <ul class="glist__rows" aria-labelledby="phone-menu-title">
         <li>
@@ -65,15 +97,6 @@
             <span class="switch__track" aria-hidden="true"></span>
           </button>
         </li>
-        {#- Settings, as navigation.js names it in You's list. -#}
-        {%- for s in navigation.sections %}{% for g in s.groups %}{% for i in g.items %}{% if i.href == "/settings/" %}
-        <li>
-          <a class="glist__row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>
-            <span class="glist__label">{{ i.label }}</span>
-            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-          </a>
-        </li>
-        {%- endif %}{% endfor %}{% endfor %}{% endfor %}
         {#- Shown only while the browser offers to install the site
             (pwa.js); hidden where it does not, and once installed. -#}
         <li>

@@ -1,7 +1,8 @@
 /* The dot on You (release 35; plans/boards.md, R1 and R2): a notice
-   waiting in the inbox shows as a dot on the You tab and on the
-   header's You button, and as a count beside Inbox on the You page and
-   in You's panel.
+   waiting in the inbox shows as a dot on the header's You button and,
+   since release 125, when You's links moved into the phone menu, on
+   the Menu button (it was on the You tab before), and as a count
+   beside Inbox on the You page, in the phone menu and in You's panel.
 
    Loaded by main.js in builds with accounts, and only while the session
    cache says somebody is signed in, so a visitor sends nothing. The
@@ -35,12 +36,11 @@ export function paintNoticeCount(n) {
   const count = Number(n) > 0 ? Math.floor(Number(n)) : 0;
   for (const dot of document.querySelectorAll("[data-notice-dot]")) {
     dot.hidden = !count;
-    const owner = dot.closest("[data-you-button], [data-you-tab]");
+    const owner = dot.closest("[data-you-button], [data-menu-button]");
     if (!owner) continue;
     /* The dot is drawn, so its meaning is said in the name too. */
     if (owner.hasAttribute("data-you-button")) owner.setAttribute("aria-label", count ? "You, new in your inbox" : "You");
-    else if (count) owner.setAttribute("aria-label", "You, new in your inbox");
-    else owner.removeAttribute("aria-label");
+    else owner.setAttribute("aria-label", count ? "Menu, new in your inbox" : "Menu");
   }
   for (const el of document.querySelectorAll("[data-notice-count]")) {
     el.textContent = count ? count.toLocaleString() + " new" : "";

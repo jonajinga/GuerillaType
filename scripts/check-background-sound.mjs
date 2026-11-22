@@ -395,12 +395,11 @@ const DECIDED = () => {
 };
 const until = async (p, fn, ms = 8000) => { const t = Date.now(); let s; while (Date.now() - t < ms) { s = await STATE(p); if (fn(s)) return s; await p.waitForTimeout(150); } return s; };
 
-/* Settings over the test, at Sound: You's menu, its Settings link, then
+/* Settings over the test, at Sound: the header's Settings button (You's
+   menu's Settings link until release 125), then
    the Sound group in Settings' list (panels.js opens Settings over the
    page). The test's More, which held a Settings row, went in release 80. */
 async function openSound(p) {
-  await p.click("#section-button-you");
-  await p.waitForTimeout(150);
   await p.click("#header-settings");
   await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 });
   await p.click("#gt-panel [data-settings-group='sound']");

@@ -364,7 +364,10 @@ try {
      You page's header says who is signed in (check-signin-button). */
   await page.click("#section-button-you");
   const navLine = await page.evaluate(() => [...document.querySelectorAll("[data-account-line]")].map((l) => ({ hidden: l.hidden, text: l.textContent.trim(), inPanel: !!l.closest("#section-panel-you"), visible: l.offsetParent !== null })));
-  chk(navLine.length === 1 && navLine.every((l) => !l.hidden && l.text.includes(firstHandle) && l.inPanel && l.visible), "the You panel says who is signed in", JSON.stringify(navLine));
+  /* Since release 125 the phone menu holds You's rows too, its line
+     written the same way, out of sight on a computer. */
+  const inPanel = navLine.filter((l) => l.inPanel);
+  chk(inPanel.length === 1 && navLine.length === 2 && navLine.every((l) => !l.hidden && l.text.includes(firstHandle)) && inPanel.every((l) => l.visible), "the You panel says who is signed in, and so does the phone menu's Account row", JSON.stringify(navLine));
   await page.keyboard.press("Escape");
 
   /* The You page: who you are, then the rows to the account's pages. */

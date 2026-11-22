@@ -38,25 +38,25 @@
       key does.
    J. The features page no longer claims what the site does not do.
    K. The header's sections are disclosures (navigation.md, section 5):
-      nine Tab stops before the page (skip link, logo, Practice, Learn,
-      Library, Search, theme, Settings, You: Settings and You moved to
-      the top right on 7 November 2026, the owner's request); Enter
-      opens a panel and nothing opens on hover; Down opens and moves to
-      the first group; inside, the short lists of release 119
-      (plans/menus.md, answer 5): Up and Down move through the groups,
-      Right goes into a group's links and Left back to the group, and
-      Up, Down, Home and End move through a group's links; Escape
-      closes and returns focus to the button; Tab goes through a
-      group's links before the next group, and past the last link
-      closes the panel and goes on to the next. You at the right does
-      the same, and Space opens it too; after its groups come Settings
-      and the switches; one panel is open at a time.
+      Tab stops before the page: skip link, logo, Practice, Learn,
+      Library, Play, Compete (accounts), Sign in (accounts, signed out),
+      Search, Settings, You (release 125: Settings an icon button
+      beside You again); Enter opens a panel and nothing opens on
+      hover; Down opens and moves to the first link; every group shows
+      side by side, as columns (M.6, back since release 125), and Up,
+      Down, Home and End move through the links; Escape closes and
+      returns focus to the button; Tab past the last link closes the
+      panel and goes on to the next. You at the right does the same,
+      and Space opens it too; after its groups come the switches; one
+      panel is open at a time.
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
 
-   Since release 119 the header has five sections in both builds, Play
-   after Library in Compete's old place. With accounts on, signed out,
-   Sign in is one more Tab stop.
+   Since release 125 the header has Practice, Learn, Library, Play and,
+   with accounts, Compete, then Search, Settings and You; each panel
+   shows its groups side by side as columns, every link in view, as from
+   release 76 to release 118. With accounts on, signed out, Sign in is
+   one more Tab stop.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-keyboard-paths.mjs
    (needs _site served; an OG_SKIP=1 build is fine; run with the same
@@ -375,18 +375,19 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
-  /* Practice, Learn, Library, Play, Search, You (plans/quiet.md, N6;
-     Play since release 119). */
-  const SECTIONS = ["practice", "learn", "library", "play"].map((x) => `section-button-${x}`);
+  /* Practice, Learn, Library, Play, (Compete,) Search, Settings, You
+     (plans/quiet.md, N6; release 125: Play and Compete, and Settings an
+     icon button beside You again). */
+  const SECTIONS = ["practice", "learn", "library", "play", ...(ACCOUNTS ? ["compete"] : [])].map((x) => `section-button-${x}`);
   /* Signed out with accounts, Sign in comes first among the tools (release 106). */
-  const ORDER = [...SECTIONS, ...(ACCOUNTS ? ["header-signin"] : []), "header-search", "section-button-you"];
+  const ORDER = [...SECTIONS, ...(ACCOUNTS ? ["header-signin"] : []), "header-search", "header-settings", "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ACCOUNTS ? "nine" : "eight"} Tab stops before the page: skip link, logo, Practice, Learn, Library, Play, ${ACCOUNTS ? "Sign in, " : ""}Search, You`, stops.join(" > "));
+    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, Learn, Library, Play, ${ACCOUNTS ? "Compete, Sign in, " : ""}Search, Settings, You`, stops.join(" > "));
   await p.hover("#section-button-library");
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");
@@ -395,52 +396,28 @@ console.log("\nK. the header's sections are disclosures");
   chk(await p.evaluate(() => document.getElementById("section-button-practice").getAttribute("aria-expanded") === "true" && !document.getElementById("section-panel-practice").hidden), "Enter opens the panel and says so");
   await p.keyboard.press("Enter");
   chk(await p.evaluate(() => document.getElementById("section-panel-practice").hidden), "Enter again closes it");
-  /* What has focus: a group by its title, a link by its label. */
-  const said = () => p.evaluate(() => { const a = document.activeElement; const n = a.querySelector(".section-panel__name"); return (n || a).textContent.trim(); });
-  const shownLinks = () => p.evaluate(() => [...document.querySelectorAll("#section-panel-practice [data-panel-links]")].filter((l) => !l.hidden).map((l) => l.id).join());
   await p.keyboard.press("ArrowDown");
-  const first = await said();
-  chk(first === "Type a test" && (await shownLinks()) === "section-links-practice-type", "Down opens it and moves to the first group, whose links show", first);
-  await p.keyboard.press("ArrowRight");
-  const into = await said();
+  const first = await p.evaluate(() => document.activeElement.textContent.trim());
+  chk(first === "Start typing", "Down opens it and moves to the first link", first);
   await p.keyboard.press("End");
-  const last = await said();
+  const last = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("Home");
-  const home = await said();
+  const home = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("ArrowDown");
-  const second = await said();
-  /* Type a test's links (release 76, N.2). Its labels are set with
-     curly quotes by the build (the style review's curly-copy). */
-  chk(into === "Start typing" && last === "Your texts" && home === "Start typing" && second === "Today\u2019s quote", "Right goes into the group's links; End, Home and Down move inside them", `${into} / ${last} / ${home} / ${second}`);
-  await p.keyboard.press("ArrowLeft");
-  const back = await said();
-  await p.keyboard.press("ArrowDown");
-  const next = await said();
-  const nextShown = await shownLinks();
-  await p.keyboard.press("ArrowRight");
-  const nextFirst = await said();
-  chk(back === "Type a test" && next === "Other ways to type" && nextShown === "section-links-practice-other" && nextFirst === "Endurance",
-    "Left goes back to the group, Down to the next group, which shows its links in place of the first's, and Right into them", `${back} / ${next} (${nextShown}) / ${nextFirst}`);
-  /* Hover shows a group's links too, and a click on a group. */
-  await p.hover("#section-group-practice-type");
-  await p.waitForTimeout(300);
-  const hovered = await shownLinks();
-  chk(hovered === "section-links-practice-type", "hovering a group shows its links", hovered);
+  const second = await p.evaluate(() => document.activeElement.textContent.trim());
+  /* The Practice panel ends at More modes (release 76, N.2: Type a
+     test, then Other ways to type; More modes since release 114). Its
+     labels are set with curly quotes by the build (the style review's
+     curly-copy). Since release 125 its groups are columns again, every
+     link in view (M.6). */
+  chk(last === "More modes" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));
   await p.keyboard.press("ArrowDown");
   await p.keyboard.press("End");
-  const lastGroup = await said();
-  await p.keyboard.press("Tab");
-  const tab1 = await said();
-  await p.keyboard.press("Tab");
-  const tab2 = await said();
-  await p.keyboard.press("Tab");
-  const tab3 = await said();
   await p.keyboard.press("Tab");
   const tabbed = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
-  chk(lastGroup === "Other ways to type" && tab1 === "Endurance" && tab2 === "Dictation" && tab3 === "More modes", "End is the last group, and Tab goes through its links", `${lastGroup} / ${tab1} / ${tab2} / ${tab3}`);
   chk(tabbed.hidden && tabbed.focus === "section-button-learn", "Tab past the last link closes it and goes on to Learn", JSON.stringify(tabbed));
   chk(await p.evaluate(() => !document.querySelector(".site-header [role=menu], .site-header [role=menuitem], .site-header h2, .site-header h3")), "no ARIA menu and no heading in the header");
 
@@ -453,24 +430,18 @@ console.log("\nK. the header's sections are disclosures");
   const youEsc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, focus: document.activeElement.id }));
   chk(youEsc.hidden && youEsc.focus === "section-button-you", "Escape closes You's panel and focus returns to You", JSON.stringify(youEsc));
   await p.keyboard.press("ArrowDown");
-  const youFirst = await p.evaluate(() => { const a = document.activeElement; const n = a.querySelector(".section-panel__name"); return { text: (n || a).textContent.trim(), inPanel: !!a.closest("#section-panel-you") }; });
-  /* The group Messages leads You (release 46), in both builds; with
-     accounts its first link is the inbox (release 35, R1). */
-  const youTop = "Messages";
+  const youFirst = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#section-panel-you") }));
+  /* With accounts on, the inbox is You's first row (release 35, R1). */
+  /* Messages (release 46) leads You without accounts; Inbox leads it with them. */
+  const youTop = ACCOUNTS ? "Inbox" : "Messages";
   chk(youFirst.inPanel && youFirst.text === youTop, `Down on You opens it at ${youTop}`, JSON.stringify(youFirst));
   const youLinks = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a")].map((a) => a.getAttribute("href")));
-  chk(youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel holds Settings, keeps Highlights and notes, and has no Inbox", youLinks.join(" "));
-  /* After its groups: Settings, Sound, Sound settings, Dark theme, Look
-     settings (N6; Settings since release 119, always in view). Down
-     from the last group goes to them, and the arrow keys move through
-     the switches as through the links; a switch pressed leaves the
-     panel open and focus on it. */
+  chk(!youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel keeps Highlights and notes, has no Inbox, and leaves Settings to its button (release 125)", youLinks.join(" "));
+  /* After its links: Sound, Sound settings, Dark theme, Look settings
+     (N6). The arrow keys move through the switches as through the
+     links; a switch pressed leaves the panel open and focus on it. */
   const rows = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you .section-panel__list--tools .section-panel__link")].map((e) => [e.tagName, e.getAttribute("role") || "", e.textContent.trim(), e.getAttribute("href") || ""].join(":")));
-  chk(rows.join() === "A::Settings:/settings/,BUTTON:switch:Sound:,A::Sound settings:/settings/#sound,BUTTON:switch:Dark theme:,A::Look settings:/settings/#theme", "then Settings, and Sound and Dark theme, a switch each, and a link to each one's settings", rows.join());
-  await p.keyboard.press("End");
-  await p.keyboard.press("ArrowDown");
-  const toTools = await p.evaluate(() => document.activeElement.id);
-  chk(toTools === "header-settings", "Down from You's last group goes to Settings", toTools);
+  chk(rows.join() === "BUTTON:switch:Sound:,A::Sound settings:/settings/#sound,BUTTON:switch:Dark theme:,A::Look settings:/settings/#theme", "then Sound and Dark theme, a switch each, and a link to each one's settings", rows.join());
   await p.keyboard.press("End");
   const youEnd = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("ArrowUp");

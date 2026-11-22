@@ -6,27 +6,30 @@
 
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
-        is there with five named tabs, Practice, Learn, Library, Play
-        and You, in both builds (release 119: Play took Compete's place,
-        which was there with accounts on only); each is a plain link to
-        its section's page, at least 56 by 56. It is never
+        is there with its named tabs, Practice, Learn, Library, Play and,
+        with accounts on, Compete (release 125, the owner's decisions of
+        22 November 2026: You's links went into the phone menu, and Play
+        and Compete are two tabs); each is a plain link to its section's
+        page, at least 56 by 56, and the tabs share the width. It is never
         there at 768 px and wider (768x1024, 1024x768, 1440x900), in
         landscape (844x390, 740x360, 667x375, 568x320) or at 400% zoom
         (320x256). Below 768 px the header carries the Menu button at
-        its top right, with the bar or without it. From 768 px the
-        header holds the five sections (Play among them),
-        and Settings and You are icon buttons at its top right (the
-        owner's request of 7 November 2026), each 44 by 44 and named;
-        below 768 px neither is in the header.
+        its top right, with the bar or without it, and the Settings icon
+        button just before it (release 125); You is not in the header.
+        From 768 px the header holds the sections (Play and, with
+        accounts, Compete among them), and Search, Settings and You are
+        icon buttons at its top right, each 44 by 44 and named.
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the section's own page (/menu/learn/) and
         "true" on every other page of the section; pages about the site
         mark none, and nor does an old group page's address (release 125:
         it redirects to its section's page). The games mark Play since
         release 119 (Learn's from 1 November until then). With accounts
-        on, the leaderboards, a ranked run, the weekly hour and the teams
-        mark Play, and the site totals Library (release 76, N.1); letter
-        and adaptive practice mark Learn (N.2).
+        on, the leaderboards, a ranked run, the weekly hour and your
+        rival mark Compete, groups and teams Learn (release 125), and the
+        site totals Library (release 76, N.1); letter and adaptive
+        practice mark Learn (N.2). A page of You's marks no tab, as there
+        is no You tab.
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
         (a phone keyboard), a run in progress (and it stays away if the
@@ -59,10 +62,12 @@
         page's script has run does the same. A history entry left by an
         old sheet ({ gtSheet }) is ignored, with no error.
      I. The phone menu (N4, N5): one modal dialog named Menu, focus on
-        its heading. It holds what the tabs do not: Search;
-        Sound and Dark theme, a switch each; Settings; and under More
-        the footer's links. Every row is at least 48 px tall, and the
-        whole fits one screen at 390x844. Sound turns every sound off
+        its heading. It holds what the tabs do not: Search; with
+        accounts, signed out, one Sign in row; You's groups and their
+        rows (release 125: "You goes into the menu"), Settings among
+        them; Sound and Dark theme, a switch each; and under More the
+        footer's links. Every row is at least 48 px tall, and the sheet
+        scrolls, so its last row can be reached. Sound turns every sound off
         and on again with one press each, and the sounds chosen are
         kept; turned on with none chosen it chooses Click. Dark theme
         changes the theme. Neither opens anything: one dialog at most
@@ -114,10 +119,10 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     return { label: t.querySelector(".tab-bar__label").textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), tag: t.tagName, href: t.getAttribute("href") };
   }));
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
-  const NAMES = "Practice,Learn,Library,Play,You";
+  const NAMES = ACCOUNTS ? "Practice,Learn,Library,Play,Compete" : "Practice,Learn,Library,Play";
   const HREFS = NAMES.split(",").map((n) => `/menu/${n.toLowerCase()}/`).join();
-  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: five tabs with their names`, tabs.map((t) => t.label).join(", "));
-  chk(tabs.every((t) => t.w >= 56 && t.h >= 56), `${w}x${h}: every tab is at least 56 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
+  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names, and no You`, tabs.map((t) => t.label).join(", "));
+  chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= w - tabs.length, `${w}x${h}: every tab is at least 56 by 56, and they share the width`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
   /* Measured in bold, as the current tab's label is drawn. */
   const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
   chk(clipped.length === 0, `${w}x${h}: every label fits on one line, in bold too`, clipped.join(", "));
@@ -135,8 +140,18 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   /* Signed out with accounts, Sign in is in the header (release 106; the
      owner replaced N7's rule on 21 November 2026). */
   chk(hm.signin === ACCOUNTS, `${w}x${h}: the header has ${ACCOUNTS ? "a Sign in button, signed out" : "no Sign in button"}`, JSON.stringify(hm));
-  const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
-  chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
+  const set = await p.evaluate(() => {
+    const e = document.getElementById("header-settings");
+    const m = document.getElementById("header-menu");
+    const you = document.getElementById("section-button-you");
+    const r = e && e.getBoundingClientRect();
+    const shown = [...m.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
+    return { settings: !!r && r.width >= 44 && r.height >= 44 && e.getAttribute("aria-label") === "Settings" && e.getAttribute("href") === "/settings/" && !!e.querySelector("svg.icon"), beforeMenu: shown[shown.length - 2] === e, you: !!you && you.getClientRects().length > 0 };
+  });
+  /* Under 390 px, while Sign in shows, Settings is in the menu only:
+     there is no room for both (release 125). */
+  if (ACCOUNTS && w < 390) chk(!set.beforeMenu && !set.you, `${w}x${h}: signed out, Sign in takes the room, Settings is in the menu only, and You is not in the header`, JSON.stringify(set));
+  else chk(set.settings && set.beforeMenu && !set.you, `${w}x${h}: a 44 px Settings icon button sits just before Menu, and You is not in the header`, JSON.stringify(set));
   await ctx.close();
 }
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
@@ -149,11 +164,11 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
     const hm = await p.evaluate(() => { const b = document.getElementById("header-menu"); return getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width >= 44; });
     chk(hm, `${w}x${h}: the header carries the Menu button`);
     const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
-    chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
+    chk((tools[0] || (ACCOUNTS && w < 390)) && !tools[1], `${w}x${h}: the header has ${ACCOUNTS && w < 390 ? "no You button (Settings gives way to Sign in under 390 px)" : "the Settings button and no You button"}`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
-    chk(sections === 5, `${w}x${h}: the header holds the five sections, Play among them`, sections);
-    const tools = await p.evaluate(() => ["header-search", "section-button-you"].map((id) => {
+    chk(sections === (ACCOUNTS ? 6 : 5), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections, Play and Compete among them," : "four sections, Play among them,"} and You`, sections);
+    const tools = await p.evaluate(() => ["header-search", "header-settings", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
       /* "At the top right": the last of the header's tools, nothing after
@@ -164,8 +179,8 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
     const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "You" && tools[1].last && shown === (ACCOUNTS ? 3 : 2),
-      `${w}x${h}: Search and You are 44 px icon buttons at the top right, and the header's only tools${ACCOUNTS ? " besides Sign in" : ""}`, JSON.stringify({ tools, shown }));
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "Settings" && tools[1].href === "/settings/" && tools[2].name === "You" && tools[2].last && shown === (ACCOUNTS ? 4 : 3),
+      `${w}x${h}: Search, Settings and You are 44 px icon buttons at the top right, and the header's only tools${ACCOUNTS ? " besides Sign in" : ""} (release 125)`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }
@@ -176,7 +191,7 @@ console.log("\nB. the current tab");
   const books = readdirSync(resolve("_site/library"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const stories = readdirSync(resolve("_site/stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const SAMPLE = [
-    ["/menu/practice/", "practice", "page"], ["/menu/learn/", "learn", "page"], ["/menu/library/", "library", "page"], ["/menu/you/", "you", "page"],
+    ["/menu/practice/", "practice", "page"], ["/menu/learn/", "learn", "page"], ["/menu/library/", "library", "page"], ["/menu/you/", null, null],
     ["/", "practice", "true"], ["/practice/", "practice", "true"], ["/endurance/", "practice", "true"], ["/dictation/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
     ["/custom/", "practice", "true"], ["/games/", "play", "true"], ["/practice/race/", "play", "true"], ["/practice/storm/", "play", "true"], ["/practice/star-shooter/", "play", "true"],
     ["/menu/play/", "play", "page"],
@@ -188,10 +203,10 @@ console.log("\nB. the current tab");
     ["/speeches/", "library", "true"], ["/speeches/gettysburg-address/", "library", "true"],
     ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
     ["/first-lines/", "library", "true"],
-    ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
+    ["/stats/", null, null], ["/settings/", null, null], ["/highlights/", null, null],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/leaderboards/", "play", "true"], ["/ranked/", "play", "true"], ["/practice/?ranked=daily", "play", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "play", "true"], ["/teams/", "play", "true"], ["/groups/", "play", "true"], ["/you/rival/", "play", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "learn", "true"], ["/groups/", "learn", "true"], ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];
@@ -381,11 +396,11 @@ console.log("\nE. pressing a tab");
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "E");
   /* A tab is a link to its section's page, from anywhere in the section. */
-  await p.goto(B + "/settings/", { waitUntil: "load" });
-  await Promise.all([p.waitForURL(/\/menu\/you\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="you"]')]);
+  await p.goto(B + "/drills/", { waitUntil: "load" });
+  await Promise.all([p.waitForURL(/\/menu\/learn\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="learn"]')]);
   await p.waitForLoadState("load");
-  const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, panel: !!document.querySelector("#gt-panel[open]"), cur: document.querySelector('#tab-bar [data-tab="you"]').getAttribute("aria-current") }));
-  chk(over.url === "/menu/you/" && over.page === "menu-you" && !over.panel && over.cur === "page", "the You tab on a deeper page opens the You page, where it is the current page", JSON.stringify(over));
+  const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, panel: !!document.querySelector("#gt-panel[open]"), cur: document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-current") }));
+  chk(over.url === "/menu/learn/" && over.page === "menu-learn" && !over.panel && over.cur === "page", "the Learn tab on a deeper page opens Learn's page, where it is the current page", JSON.stringify(over));
   /* On its own page a press goes to the top. Since release 119 every
      menu page fits a phone's screen (plans/quiet.md, standard 11), so
      this is a short phone, where Library's page is taller than it. */
@@ -552,7 +567,12 @@ console.log("\nI. the phone menu");
 {
   const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
   const footer = nav.footer.map((i) => [i.label, i.href]);
-  const sections = nav.sectionPages.map((s) => [s.label, s.page.href]);
+  const sections = nav.barSections.map((s) => [s.label, s.page.href]);
+  /* You's rows as a new visitor sees them: signed out, the account's
+     rows are hidden and one Sign in row stands for them. */
+  const youPage = nav.sectionPages.find((s) => s.id === "you").page;
+  const youGroups = youPage.groups.filter((g) => !g.signedIn);
+  const youRows = [...(ACCOUNTS ? [["Sign in", "/you/account/"]] : []), ...youGroups.flatMap((g) => g.items.filter((i) => !i.signedIn).map((i) => [i.label, i.href]))];
   const read = (p) => p.evaluate(() => {
     const d = document.getElementById("phone-menu");
     const shown = (e) => e.getClientRects().length > 0;
@@ -581,28 +601,39 @@ console.log("\nI. the phone menu");
   await p.waitForTimeout(250);
   const m = await read(p);
   chk(m.open && m.modal && m.name === "Menu" && m.focus === "phone-menu-title" && m.dialogs === 1, "Menu opens one modal dialog named Menu, with focus on its heading", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
-  const want = [["Search", null], ["Sound", null], ["Dark theme", null], ["Settings", "/settings/"], ...footer];
+  const want = [["Search", null], ...youRows, ["Sound", null], ["Dark theme", null], ...footer];
   /* The page sets apostrophes curly (What’s new, release 42); the data has them straight. */
   const asData = (t) => String(t).replace(/’/g, "'");
-  chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(want) && m.rows.length === want.length && JSON.stringify(m.groups) === '["More"]',
-    `it holds Search, Sound, Dark theme, Settings and, under More, the footer's links: ${want.length} rows`, JSON.stringify(m.rows.map((r) => r.label)));
+  chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(want) && m.rows.length === want.length && JSON.stringify(m.groups) === JSON.stringify([...youGroups.map((g) => g.label), "More"]),
+    `it holds Search, ${ACCOUNTS ? "Sign in, " : ""}You's groups and rows (Settings among them), Sound, Dark theme and, under More, the footer's links: ${want.length} rows`, JSON.stringify(m.rows.map((r) => r.label)));
+  const SW = want.findIndex(([l]) => l === "Sound"), DK = SW + 1;
   chk(!m.rows.some((r) => r.section), "with the bar showing it does not list the sections", JSON.stringify(m.rows.filter((r) => r.section).map((r) => r.label)));
   chk(m.rows.every((r) => r.h >= 48), "every row is at least 48 px tall", m.rows.map((r) => r.h).join(" "));
   chk(m.rows.filter((r) => r.tag === "A").every((r) => r.chevron) && m.rows.filter((r) => r.tag === "BUTTON").every((r) => !r.chevron), "a row that opens a page ends in a chevron, and no other does", JSON.stringify(m.rows.map((r) => [r.label, r.chevron])));
-  chk(m.rows.filter((r) => r.role === "switch").map((r) => r.label).join() === "Sound,Dark theme" && m.rows[1].checked === "false" && m.rows[2].checked === "false", "Sound and Dark theme are switches, both off for a new visitor in the light theme", JSON.stringify(m.rows.slice(1, 3)));
+  chk(m.rows.filter((r) => r.role === "switch").map((r) => r.label).join() === "Sound,Dark theme" && m.rows[SW].checked === "false" && m.rows[DK].checked === "false", "Sound and Dark theme are switches, both off for a new visitor in the light theme", JSON.stringify(m.rows.slice(SW, DK + 1)));
   chk(m.rows.find((r) => r.label === "Privacy").current === "page", "the page shown is marked", JSON.stringify(m.rows.find((r) => r.label === "Privacy")));
-  chk(m.bottom <= m.vh && !m.scrolls && m.sideways <= 0, "the whole menu fits one screen, with nothing to scroll", JSON.stringify({ bottom: m.bottom, vh: m.vh, scrolls: m.scrolls, sideways: m.sideways }));
+  {
+    const end = await p.evaluate(() => {
+      const d = document.getElementById("phone-menu");
+      d.scrollTop = d.scrollHeight;
+      const last = [...d.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
+      const out = { bottom: Math.round(last.bottom), vh: innerHeight, sideways: d.scrollWidth - d.clientWidth };
+      d.scrollTop = 0;
+      return out;
+    });
+    chk(end.bottom <= end.vh && end.sideways <= 0, "the sheet scrolls, so its last row can be reached, and nothing goes sideways (release 125: it holds You's links)", JSON.stringify(end));
+  }
 
   /* Sound: on with nothing chosen chooses Click; off keeps the choice. */
   await p.tap("#phone-menu [data-sound-switch]");
   await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
   const on = { ...(await read(p)), prefs: await prefs(p) };
-  chk(on.rows[1].checked === "true" && on.prefs && on.prefs.soundMuted === false && on.prefs.soundTheme === "click" && on.open && on.dialogs === 1,
-    "one press turns Sound on, choosing Click where no sound was chosen, and opens nothing", JSON.stringify({ checked: on.rows[1].checked, soundMuted: on.prefs && on.prefs.soundMuted, soundTheme: on.prefs && on.prefs.soundTheme, dialogs: on.dialogs }));
+  chk(on.rows[SW].checked === "true" && on.prefs && on.prefs.soundMuted === false && on.prefs.soundTheme === "click" && on.open && on.dialogs === 1,
+    "one press turns Sound on, choosing Click where no sound was chosen, and opens nothing", JSON.stringify({ checked: on.rows[SW].checked, soundMuted: on.prefs && on.prefs.soundMuted, soundTheme: on.prefs && on.prefs.soundTheme, dialogs: on.dialogs }));
   await p.tap("#phone-menu [data-sound-switch]");
   await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
   const off = { ...(await read(p)), prefs: await prefs(p) };
-  chk(off.rows[1].checked === "false" && off.prefs.soundMuted === true && off.prefs.soundTheme === "click", "one press turns it off, and the sound chosen is kept", JSON.stringify({ checked: off.rows[1].checked, soundMuted: off.prefs.soundMuted, soundTheme: off.prefs.soundTheme }));
+  chk(off.rows[SW].checked === "false" && off.prefs.soundMuted === true && off.prefs.soundTheme === "click", "one press turns it off, and the sound chosen is kept", JSON.stringify({ checked: off.rows[SW].checked, soundMuted: off.prefs.soundMuted, soundTheme: off.prefs.soundTheme }));
   /* A profile with its own sounds: off silences them, on brings them back. */
   await p.evaluate(() => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles"));
@@ -638,7 +669,7 @@ console.log("\nI. the phone menu");
   await p.tap("#phone-menu [data-theme-switch]");
   await p.waitForFunction(() => document.querySelector("#phone-menu [data-theme-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
   const dark = { scheme: await scheme(), ...(await read(p)) };
-  chk(light !== "dark" && dark.scheme === "dark" && dark.rows[2].checked === "true" && dark.open && dark.dialogs === 1, "one press on Dark theme changes the theme, in place", JSON.stringify({ light, dark: dark.scheme, checked: dark.rows[2].checked, dialogs: dark.dialogs }));
+  chk(light !== "dark" && dark.scheme === "dark" && dark.rows[DK].checked === "true" && dark.open && dark.dialogs === 1, "one press on Dark theme changes the theme, in place", JSON.stringify({ light, dark: dark.scheme, checked: dark.rows[DK].checked, dialogs: dark.dialogs }));
   await p.tap("#phone-menu [data-theme-switch]");
   await p.waitForTimeout(200);
 
@@ -661,7 +692,7 @@ console.log("\nI. the phone menu");
   await q.waitForTimeout(250);
   const l = await read(q);
   const first = l.rows.slice(0, sections.length);
-  chk(JSON.stringify(first.map((r) => [r.label, r.href])) === JSON.stringify(sections) && first.every((r) => r.section && r.tag === "A" && r.chevron && r.h >= 48) && l.rows.length === 4 + footer.length + sections.length,
+  chk(JSON.stringify(first.map((r) => [r.label, r.href])) === JSON.stringify(sections) && first.every((r) => r.section && r.tag === "A" && r.chevron && r.h >= 48) && l.rows.length === want.length + sections.length,
     `held sideways, with no bar, the menu lists the ${sections.length} sections first, each to its page`, JSON.stringify(l.rows.map((r) => r.label)));
   chk(first.filter((r) => r.current).map((r) => r.label).join() === "Learn", "and marks the section of the page shown", JSON.stringify(first.map((r) => [r.label, r.current])));
   const reach = await q.evaluate(() => {

@@ -24,14 +24,14 @@
    whole, inside the window, at least 44 px each way (the mark too)
    and clear of every other, the name beside the mark is not cut
    short, and the page does not scroll sideways. On a phone (390x844
-   and 360x640, touch) it holds the mark and the name, Search and
-   Menu, each 44 px; on the test's page the test's controls take the
-   place of the name and of Search.
+   and 360x640, touch) it holds the mark and the name, Search, Settings
+   and Menu, each 44 px; on the test's page the test's controls take
+   the place of the name, of Search and of Settings.
 
-   Since release 119 the header holds five sections in both builds,
-   Play after Library in Compete's old place, each with a panel of its
-   own: a column of groups and, beside it, the links of the group in
-   focus (plans/menus.md, answer 5).
+   Since release 125 the header holds Practice, Learn, Library, Play
+   and, with accounts, Compete, then Search, Settings and You, each
+   section with a panel of its own that shows all its groups side by
+   side as columns (release 76, M.6; the owner, 22 November 2026).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs
           (run with the same GT_ACCOUNTS as the build) */
@@ -41,9 +41,10 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
-/* The header's sections: Practice, Learn, Library, Play, You. */
-const SECTIONS = 5;
-const SECTIONS_SAID = "five section buttons, Play and You among them";
+/* The header's sections: Practice, Learn, Library, Play, Compete (with
+   accounts), You. */
+const SECTIONS = ACCOUNTS ? 6 : 5;
+const SECTIONS_SAID = ACCOUNTS ? "six section buttons, Play, Compete and You among them" : "five section buttons, Play and You among them";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -151,7 +152,7 @@ const HEADER_FIT = () => {
     nameShown: !!name && vis(name),
     nameWhole: !!name && vis(name) && name.scrollWidth <= name.clientWidth + 1,
     scrollX: document.documentElement.scrollWidth > W + 1,
-    order: ids.slice(-2).join(),
+    order: ids.slice(-3).join(),
   };
 };
 for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, height: 768 }, { width: 1280, height: 800 }, { width: 1600, height: 900 }]) {
@@ -175,8 +176,8 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "header-search,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && !r.ids.includes("section-button-compete"),
-        `${label}, ${where}: the header shows Practice, Learn, Library and Play, then Search and You, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "header-search,header-settings,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && r.ids.includes("section-button-compete") === ACCOUNTS,
+        `${label}, ${where}: the header shows Practice, Learn, Library, Play${ACCOUNTS ? ", Compete" : ""}, then Search, Settings and You, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }
@@ -184,16 +185,19 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
   }
 }
 
-/* A phone's header (decision 5): the mark and the name, Search and Menu.
-   On the test's page the test's bar is in the row, so the mark stands
-   alone and Search is in the menu. */
+/* A phone's header (decision 5): the mark and the name, Search,
+   Settings (release 125) and Menu. On the test's page the test's bar is
+   in the row, so the mark stands alone and Search and Settings are in
+   the menu. */
 for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   const label = `${size.width}x${size.height}`;
   const ctx = await b.newContext({ viewport: size, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   let r = await p.evaluate(HEADER_FIT);
-  chk(r.ids.join() === "site-brand,header-search,header-menu" && r.nameWhole, `${label}: the header holds the mark and the name, Search and Menu`, `${r.ids.join(" ")} name ${r.nameWhole}`);
+  /* Under 390 px, while Sign in shows, Settings is in the menu only. */
+  const wantIds = ACCOUNTS && size.width < 390 ? "site-brand,header-search,header-menu" : "site-brand,header-search,header-settings,header-menu";
+  chk(r.ids.join() === wantIds && r.nameWhole, `${label}: the header holds the mark and the name, Search, ${wantIds.includes("settings") ? "Settings " : ""}and Menu${ACCOUNTS ? ", with Sign in signed out" : ""}`, `${r.ids.join(" ")} name ${r.nameWhole}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}: each is at least 44 px, whole and clear of the others`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
   const wired = await p.evaluate(() => { const m = document.getElementById("header-menu"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), opener: m.hasAttribute("data-menu-open"), signin: !!document.getElementById("header-signin") }; });
   chk(wired.controls === "phone-menu" && wired.exp === "false" && wired.name === "Menu" && wired.opener && wired.signin === ACCOUNTS, `${label}: Menu is the phone menu's button${ACCOUNTS ? ", and Sign in is beside it signed out (release 106)" : ", and there is no Sign in button"}`, JSON.stringify(wired));
@@ -202,7 +206,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   await p.waitForTimeout(300);
   r = await p.evaluate(HEADER_FIT);
   const bar = await p.evaluate(() => { const s = document.getElementById("header-slot"), bar = s.querySelector(".test-bar"); if (!bar) return null; const W = document.documentElement.clientWidth; const bad = [...bar.querySelectorAll("button, a[href], select, input")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -0.5 || q.right > W + 0.5).length; return { bad }; });
-  chk(r.ids.join() === "site-brand,header-menu" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and Menu; Search is in the menu`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
+  chk(r.ids.join() === "site-brand,header-menu" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and Menu; Search and Settings are in the menu`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and Menu are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
   await ctx.close();
 }

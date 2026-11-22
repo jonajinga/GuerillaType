@@ -61,7 +61,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold, accounts on. */
 const GUIDE = [
-  "**A shared boss.** Each group on Play → Together → Groups has a Boss row.",
+  "**A shared boss.** Each group on Learn → Together → Groups has a Boss row.",
   "The person who made the group picks one of Boss Battle's five bosses, and it comes every week, Monday to Sunday (UTC), until they stop it.",
   "Its health is 2,000 for each member, so a small group can win.",
   "Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week.",

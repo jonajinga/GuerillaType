@@ -158,8 +158,9 @@ async function closeWith(p, how) {
 
 /* The ways in. Each answers the kind it should open. */
 const WAYS = {
-  /* Settings is a link of You's panel (plans/quiet.md, N6). */
-  async headerSettings(p) { await p.click("#section-button-you"); await p.click("#section-panel-you #header-settings"); return "settings"; },
+  /* Settings is the header's icon button beside You since release 125
+     (a link of You's panel from N6 until then). */
+  async headerSettings(p) { await p.click("#header-settings"); return "settings"; },
   async headerStats(p) { await p.click("#section-button-you"); await showInPanel(p, '.section-panel a.section-panel__link[href="/stats/"]'); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
   async search(p) {
     await p.keyboard.press("Control+k");
@@ -309,8 +310,9 @@ console.log("\nC. links to a part open there, with focus there");
   await ctx.close();
 }
 
-/* Settings in You's panel (plans/quiet.md, N6): the panel closes as
-   Settings opens, and focus comes back to You after. */
+/* Settings, the header's icon button since release 125 (You's panel's
+   link from N6 until then): no panel stays open while Settings is, and
+   focus comes back to the button after. */
 {
   const { ctx, p } = await open("/practice/");
   await WAYS.headerSettings(p);
@@ -318,7 +320,7 @@ console.log("\nC. links to a part open there, with focus there");
   const during = await p.evaluate(() => document.getElementById("section-panel-you").hidden);
   await closeWith(p, "esc");
   const after = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, focus: document.activeElement && document.activeElement.id }));
-  chk(during && after.hidden && after.focus === "section-button-you", "You's Settings closes the panel as Settings opens, and focus comes back to You", JSON.stringify({ during, after }));
+  chk(during && after.hidden && after.focus === "header-settings", "the header's Settings opens Settings with no panel open, and focus comes back to the button", JSON.stringify({ during, after }));
   await ctx.close();
 }
 
@@ -380,8 +382,7 @@ console.log("\nF. a middle click and a Ctrl click open a new tab");
 {
   const { ctx, p } = await open("/practice/");
   for (const [how, opts] of [["a middle click", { button: "middle" }], ["a Ctrl click", { modifiers: ["Control"] }]]) {
-    const link = "#section-panel-you #header-settings";
-    await p.click("#section-button-you");
+    const link = "#header-settings";
     const href = await p.$eval(link, (a) => a.getAttribute("href"));
     const [tab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click(link, opts)]);
     /* A new tab starts as about:blank, whose load is over at once: wait

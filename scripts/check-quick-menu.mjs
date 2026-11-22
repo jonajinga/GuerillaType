@@ -319,8 +319,6 @@ console.log("\nE. Quick settings is gone; Settings opens over the test");
   const words = await targetText(p);
   const gone = await (await p.request.get(B + "/assets/js/pages/quick-settings.js")).status();
   chk(gone === 404, "E. the site no longer ships quick-settings.js", String(gone));
-  await p.click("#section-button-you");
-  await p.waitForTimeout(150);
   await p.click("#header-settings");
   await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(600);

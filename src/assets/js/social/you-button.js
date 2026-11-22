@@ -1,10 +1,11 @@
 /* Your picture on You (release 41b; plans/boards.md, "Accounts keep more,
    and fewer words about privacy", and the board's 41b.1).
 
-   The You button, in the phone's tab bar ([data-you-tab]) and the
-   computer's header ([data-you-button]), shows your picture; with none,
-   the first letter of your handle while you are signed in; otherwise
-   the plain icon it always showed. The tab bar still says You under it.
+   The You button in the computer's header ([data-you-button]) shows
+   your picture; with none, the first letter of your handle while you
+   are signed in; otherwise the plain icon it always showed. (The
+   phone's bar had a You tab until release 125, when You's links moved
+   into the phone menu.)
    Both builds: without accounts there is no handle, so it is the picture
    or the icon.
 

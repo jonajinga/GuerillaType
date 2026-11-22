@@ -1,18 +1,16 @@
 /* The navigation's behavior (plans/navigation.md, sections 5 to 8).
 
-   - The header's five section panels: a button that shows a list of
-     links (the disclosure pattern), opened by a click or a tap, never by
-     hovering. Practice, Learn, Library and Play sit in a row; You is an
-     icon button among the tools at the right, beside Search, and
-     behaves the same. Enter or Space toggles; Down opens and moves to
-     the first group; Escape closes and returns focus to the button; Tab
-     past the last link closes it. Inside, the short lists of release
-     112 (plans/menus.md, answer 5): a column of groups, each a button
-     that shows its links beside the column when it is hovered, focused
-     or pressed, the first group's when the panel opens. Up and Down
-     move through the groups, or through a group's links; Right goes
-     into a group's links and Left back to the group; Home and End go to
-     the first and the last.
+   - The header's section panels: a button that shows a list of links
+     (the disclosure pattern), opened by a click or a tap, never by
+     hovering. Practice, Learn, Library, Play and, with accounts,
+     Compete sit in a row; You is an icon button among the tools at the
+     right, beside Search, and behaves the same. A panel shows all its
+     section's groups side by side as columns, every link in view (as
+     from release 76 to release 118, M.6; back since release 125, the
+     owner's word of 22 November 2026). Enter or Space toggles; Down
+     opens and moves to the first link; Up, Down, Home and End move
+     inside; Escape closes and returns focus to the button; Tab past the
+     last link closes it.
    - The current section and page, corrected for the practice addresses
      whose query decides (nav-current.js), and the header's Settings
      button, current on /settings/ and while Settings is open over a
@@ -126,30 +124,9 @@ const panelOf = (item) => item.querySelector("[data-section-panel]");
 const buttonOf = (item) => item.querySelector("[data-section-button]");
 /* A row only someone in a group sees (Group race, release 41e) is not
    one the arrow keys reach while it is not shown. */
-const usable = (a) => !a.closest("[hidden]") && !(a.closest("[data-group-only]") && !doc.documentElement.hasAttribute("data-in-group"));
-/* The groups' buttons (or a group of one link, which is that link), the
-   links of each group, and the rows after You's groups. */
-const headsOf = (item) => Array.from(panelOf(item).querySelectorAll("[data-panel-head]"));
-const listOf = (head) => (head.getAttribute("aria-controls") ? doc.getElementById(head.getAttribute("aria-controls")) : null);
-const linksIn = (box) => (box ? Array.from(box.querySelectorAll(".section-panel__link")).filter(usable) : []);
-const toolsOf = (item) => linksIn(panelOf(item).querySelector(".section-panel__list--tools"));
-const flatLinks = (item) => linksIn(panelOf(item).querySelector(".section-panel--flat .section-panel__groups") || (panelOf(item).classList.contains("section-panel--flat") ? panelOf(item).querySelector(".section-panel__groups") : null));
+const linksOf = (item) => Array.from(panelOf(item).querySelectorAll(".section-panel__link"))
+  .filter((a) => !a.closest("[hidden]") && !(a.closest("[data-group-only]") && !doc.documentElement.hasAttribute("data-in-group")));
 const openItem = () => items.find((it) => it.dataset.open === "true") || null;
-
-/* Show one group's links, and hide the others'. A group of one link has
-   none to show, and leaves the last group's in view. */
-function showGroup(item, head) {
-  const list = listOf(head);
-  if (!list) return;
-  headsOf(item).forEach((h) => {
-    const l = listOf(h);
-    if (!l) return;
-    const on = h === head;
-    h.setAttribute("aria-expanded", on ? "true" : "false");
-    l.hidden = !on;
-  });
-}
-const firstGroup = (item) => headsOf(item).find((h) => listOf(h)) || null;
 
 /* Fade cues at the top and bottom of a panel that is taller than the
    room it has, and only then (navigation.css). */
@@ -174,7 +151,6 @@ function openPanel(item) {
   if (other && other !== item) closePanel(other, false);
   const panel = panelOf(item);
   item.dataset.open = "true";
-  if (firstGroup(item)) showGroup(item, firstGroup(item));
   panel.hidden = false;
   buttonOf(item).setAttribute("aria-expanded", "true");
   /* A tooltip on the button (You's) would sit over the panel. */
@@ -207,60 +183,18 @@ items.forEach((item) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       openPanel(item);
-      const first = headsOf(item)[0] || flatLinks(item)[0] || toolsOf(item)[0];
+      const first = linksOf(item)[0];
       if (first) first.focus();
     }
   });
-  /* A group shows its links when it is focused, pressed, or hovered. A
-     hover waits a moment, so a pointer on its way to the links does not
-     open every group it crosses. */
-  let hoverTimer = 0;
-  headsOf(item).forEach((head) => {
-    if (!listOf(head)) return;
-    head.addEventListener("focus", () => showGroup(item, head));
-    head.addEventListener("click", () => showGroup(item, head));
-    head.addEventListener("mouseenter", () => { clearTimeout(hoverTimer); hoverTimer = setTimeout(() => showGroup(item, head), 90); });
-    head.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
-  });
-  panel.querySelectorAll("[data-panel-links]").forEach((l) => l.addEventListener("mouseenter", () => clearTimeout(hoverTimer)));
   panel.addEventListener("keydown", (e) => {
-    const heads = headsOf(item);
-    const tools = toolsOf(item);
-    const flat = flatLinks(item);
-    const at = doc.activeElement;
-    const head = at && at.closest ? at.closest("[data-panel-head]") : null;
-    const list = at && at.closest ? at.closest("[data-panel-links]") : null;
-    const inTools = tools.includes(at);
-    const move = (row, i) => {
-      if (e.key === "ArrowDown") return row[Math.min(row.length - 1, i + 1)];
-      if (e.key === "ArrowUp") return i <= 0 ? null : row[i - 1];
-      if (e.key === "Home") return row[0];
-      if (e.key === "End") return row[row.length - 1];
-      return undefined;
-    };
-    let next;
-    if (head) {
-      const i = heads.indexOf(head);
-      if (e.key === "ArrowRight") next = linksIn(listOf(head))[0];
-      else if (e.key === "ArrowDown" && i === heads.length - 1) next = tools[0] || head;
-      else {
-        next = move(heads, i);
-        if (next === null) next = btn;
-      }
-    } else if (list && flat.length === 0) {
-      const links = linksIn(list);
-      if (e.key === "ArrowLeft") next = heads.find((h) => listOf(h) === list);
-      else next = move(links, links.indexOf(at)) || undefined;
-    } else if (inTools) {
-      const i = tools.indexOf(at);
-      next = move(tools, i);
-      if (next === null) next = heads[heads.length - 1] || btn;
-    } else {
-      const i = flat.indexOf(at);
-      next = move(flat, i);
-      if (next === null) next = btn;
-      if (i < 0 && e.key === "ArrowDown") next = flat[0];
-    }
+    const links = linksOf(item);
+    const i = links.indexOf(doc.activeElement);
+    let next = null;
+    if (e.key === "ArrowDown") next = links[Math.min(links.length - 1, i + 1)];
+    else if (e.key === "ArrowUp") next = i <= 0 ? btn : links[i - 1];
+    else if (e.key === "Home") next = links[0];
+    else if (e.key === "End") next = links[links.length - 1];
     if (next) { e.preventDefault(); next.focus(); }
   });
   /* Focus leaving the section (Tab past the last link, a click on the

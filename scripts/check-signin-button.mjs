@@ -1,6 +1,8 @@
-/* Signing in from the header, and the Play menu (the owner's
-   requests of 12 and 13 November 2026; plans/quiet.md, N7; Play took
-   Compete's place in release 119, plans/menus.md, answer 2).
+/* Signing in from the header, and the Play and Compete menus (the
+   owner's requests of 12 and 13 November 2026; plans/quiet.md, N7;
+   Play took Compete's place in release 119, plans/menus.md, answer 2;
+   since release 125, the owner's word of 22 November 2026, Play is the
+   games alone and Compete is back, with accounts only).
 
    Accounts ON:
      A. Signed out, every width has a labeled Sign in in the header,
@@ -12,14 +14,16 @@
         button shows the handle's first letter in place of its icon
         (release 41b; plans/boards.md, 41b.1), and the button does not
         move.
-     C. Play is a section of the header with its five groups of release
-        112 (Games, Duels and races, Leaderboards, This week, Together;
-        Site totals is Library's since release 76); You does not list
-        the boards; the phone's bottom bar has its five tabs, Play after
-        Library.
-     D. /leaderboards/, /ranked/ and a ranked address belong to Play.
-   Accounts OFF: no button, no Account row, and Play is the games alone,
-   one list.
+     C. Play is a section of the header holding every game and All
+        games; Compete, after it, holds Duels, Leaderboards and This
+        week (release 125); Together is Learn's; You does not list the
+        boards; the phone's bottom bar has its five tabs, Practice,
+        Learn, Library, Play and Compete, and no You tab (You's links
+        are in the phone menu).
+     D. /leaderboards/, /ranked/ and a ranked address belong to
+        Compete, the games to Play, and groups and teams to Learn.
+   Accounts OFF: no button, no Account row, no Compete, and Play is the
+   games alone, one list.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-signin-button.mjs
           (a build with the same GT_ACCOUNTS as this run) */
@@ -39,14 +43,14 @@ const browser = await chromium.launch();
 if (!ON) {
   console.log("\nAccounts OFF");
   chk(!/id="header-signin"/.test(html), "no sign-in button");
-  chk(!/data-section="?compete/.test(html) && /data-section="?play/.test(html), "no Compete section, and Play is there");
+  chk(!/data-section="?compete/.test(html) && /data-section="?play/.test(html) && !/data-tab="?compete/.test(html), "no Compete section or tab, and Play is there");
   /* The build writes attributes without quotes where it can. */
   const at = html.search(/id="?section-panel-play[\s">]/);
   const tag = html.slice(html.lastIndexOf("<div", at), html.indexOf(">", at) + 1);
   const play = html.slice(at, html.indexOf("</nav>", at));
-  chk(/section-panel--flat/.test(tag) && !/data-panel-head/.test(play) && /href="?\/games\/"?/.test(play) && !/leaderboards/.test(play),
-    "Play's panel is the games alone, one list, with no leaderboard");
-  chk(sectionOf("/leaderboards/") === "play", "the address still belongs to Play in the data");
+  chk(/section-panel--1[\s"]/.test(tag) && /href="?\/games\/"?/.test(play) && !/leaderboards/.test(play),
+    "Play's panel is the games alone, one column, with no leaderboard");
+  chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
   const you = await (await fetch(B + "/menu/you/")).text();
   chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");
 } else {
@@ -119,28 +123,40 @@ if (!ON) {
   await p.goto(B + "/", { waitUntil: "load" });
   const c = await p.evaluate(() => {
     const links = (id) => [...document.querySelectorAll(`#section-panel-${id} .section-panel__groups .section-panel__link`)].map((a) => a.textContent.trim());
-    const groups = [...document.querySelectorAll("#section-panel-play [data-panel-head] .section-panel__name")].map((l) => l.textContent.trim());
-    return { play: links("play"), groups, you: links("you"), button: !!document.querySelector('[data-section="play"] [data-section-button]'), compete: !!document.querySelector('[data-section="compete"]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab),
-      race: !!document.querySelector('#section-panel-play a[href="/groups/race/"]') };
+    const groups = (id) => [...document.querySelectorAll(`#section-panel-${id} .section-panel__label`)].map((l) => l.textContent.trim());
+    return { play: links("play"), compete: links("compete"), learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), you: links("you"),
+      button: !!document.querySelector('[data-section="play"] [data-section-button]'), cbutton: !!document.querySelector('[data-section="compete"] [data-section-button]'),
+      order: [...document.querySelectorAll(".section-nav__item[data-section]")].map((i) => i.dataset.section),
+      race: !!document.querySelector('[data-section-panel] a[href="/groups/race/"]') };
   });
-  /* Release 119 (plans/menus.md, answer 2): Play in five groups, which
-     hold what Compete's three did (release 76: Boards, This week and
-     Together) and the games, which left Learn. */
-  chk(c.button && !c.compete && JSON.stringify(c.groups) === JSON.stringify(["Games", "Duels and races", "Leaderboards", "This week", "Together"])
-      && JSON.stringify(c.play) === JSON.stringify(["Catch the Word", "Star Shooter", "Word Stack", "Word Snake", "Typing Golf", "All games", "Typing Race", "Open duel", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival", "Groups", "Teams", "Classes", "Families"]),
-    "Play is in the bar: Games, Duels and races (Typing Race, Open duel), Leaderboards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues), This week (Weekly hour, Your rival) and Together (Groups, Teams, Classes, Families)", JSON.stringify({ groups: c.groups, links: c.play }));
-  chk(!c.race && !c.play.includes("Site totals"), "no Group race or Site totals row in Play's panel (M.4, N.1)");
+  /* Release 125 (the owner, 22 November 2026): Play is every game, from
+     src/_data/games.js, and All games; Compete holds Duels, Leaderboards
+     and This week; Together is Learn's. */
+  const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
+  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && JSON.stringify(c.play) === JSON.stringify([...games, "All games"]),
+    "Play is in the header, every game and All games, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Duels", "Leaderboards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Open duel", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Weekly hour", "Your rival"]),
+    "Compete: Duels (Open duel), Leaderboards (Leaderboards, Ranked runs, Rating, Most improved, Weekly leagues) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
+  chk(c.lgroups[c.lgroups.length - 1] === "Together" && c.learn.slice(-4).join() === "Groups,Teams,Classes,Families", "Learn ends with Together: Groups, Teams, Classes and Families", JSON.stringify(c.lgroups));
+  chk(!c.race && !c.play.includes("Site totals") && !c.compete.includes("Site totals"), "no Group race or Site totals row in Play's or Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
-  chk(c.tabs.join() === "practice,learn,library,play,you", "the bottom bar has five tabs, Play after Library", c.tabs.join());
   await ctx.close();
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
+    const tabs = await p.evaluate(() => [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab));
+    chk(tabs.join() === "practice,learn,library,play,compete", "the bottom bar has five tabs, Practice, Learn, Library, Play and Compete, and no You tab", tabs.join());
+    await ctx.close();
+  }
 
   console.log("\nD. the section a page belongs to");
-  chk(sectionOf("/leaderboards/") === "play" && sectionOf("/ranked/") === "play" && sectionOf("/practice/", "?ranked=time-15") === "play" && sectionOf("/practice/", "?ranked=daily") === "play", "the boards and ranked runs are Play's");
+  chk(sectionOf("/leaderboards/") === "compete" && sectionOf("/ranked/") === "compete" && sectionOf("/practice/", "?ranked=time-15") === "compete" && sectionOf("/practice/", "?ranked=daily") === "compete", "the boards and ranked runs are Compete's (Play's from release 119 to release 124)");
   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
-  chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "play" && sectionOf("/teams/") === "play" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
-    "release 76: the site totals are Library's, the weekly hour and the teams Play's (Compete's until release 119), letter and adaptive practice Learn's");
-  chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/groups/") === "play" && sectionOf("/you/rival/") === "play" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/play/together/") === null && sectionOf("/menu/compete/") === null,
-    "release 119: the games, the groups and your rival are Play's, with its page; since release 125 an old group page's address is no section's, and /menu/compete/ is none's");
+  chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "compete" && sectionOf("/teams/") === "learn" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
+    "release 125: the site totals are Library's, the weekly hour Compete's, the teams Learn's, letter and adaptive practice Learn's");
+  chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/practice/race/") === "play" && sectionOf("/groups/") === "learn" && sectionOf("/classes/") === "learn" && sectionOf("/families/") === "learn" && sectionOf("/you/rival/") === "compete" && sectionOf("/d/") === "compete" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/compete/") === "compete" && sectionOf("/menu/play/together/") === null,
+    "release 125: the games are Play's, groups, classes and families Learn's, your rival and the open duel Compete's, each with its page; an old group page's address is no section's");
 }
 
 await browser.close();

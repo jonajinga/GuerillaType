@@ -1,8 +1,8 @@
 {#- The header (plans/navigation.md, sections 5 and 6; plans/quiet.md,
     decisions 5 and N6).
 
-    From 768 px: the mark and the name, four section buttons (Practice,
-    Learn, Library and Play, which took Compete's place in release 119),
+    From 768 px: the mark and the name, the section buttons (Practice,
+    Learn, Library, Play and, with accounts, Compete: release 125),
     then two tools at the right and no more: Search and You (N6, the
     owner's answer of 13 November 2026, which reverses the requests of
     7 and 13 November for buttons of their own). Each section button,
@@ -31,67 +31,47 @@
     browser for the practice addresses whose query decides
     (assets/js/nav-current.js). -#}
 {%- set here = navigation.sectionOf(page.url) -%}
-{#- A section's panel (release 119, plans/menus.md, answer 5): the same
-    short lists as the section's page. A column of the section's groups,
-    each a button with its title and its line, and beside it the links
-    of the group in focus: hovering, focusing or pressing a group shows
-    its links, and the first group's show when the panel opens. Each
-    group's links follow its button, so Tab goes through a group's
-    links before the next group; the arrow keys move up and down the
-    groups, Right goes into a group's links and Left back out (nav.js).
-    A group of one link is that link, in the column, with the line
-    beside it that a link of its kind has (Account: who is signed in,
-    account.js). A section of one
-    group (Play without accounts) is its links alone, as one list.
-    `end` anchors the panel to its button's right edge, for a button at
-    the right of the header, and adds the rows that follow You's groups,
-    always in view: Settings (marked panelTool in the data; it opens
-    over the page, panel-links.js), then the two switches and the link
-    under each. A switch is a button, so
-    the panel stays open when it is pressed. Both switches are the
+{#- A section's panel: all its groups side by side as columns, each
+    title over its links, every link in view, one press to any page (as
+    from release 76 to release 118, plans/boards.md M.6; back since
+    release 125, the owner's word of 22 November 2026: "Rework the
+    desktop navigation ... You can go back to the previous method").
+    A group's filled button (Start typing, Next lesson) is its first
+    link here. `end` anchors the panel to its button's right edge, for a
+    button at the right of the header, and adds the rows that follow
+    You's groups, always in view: Settings (marked panelTool in the
+    data; it opens over the page, panel-links.js), then the two
+    switches and the link under each. A switch is a button, so the
+    panel stays open when it is pressed; its class makes it one of the
+    rows the arrow keys move through (nav.js). Both switches are the
     phone menu's: Sound is the preference soundMuted
     (util/sound-switch.js; nav.js works every [data-sound-switch]), and
     Dark theme is main.js's toggleTheme, kept in step by nav.js on every
     [data-theme-switch]. -#}
-{%- macro panelLinks(s, g, url, shown) -%}
-                <ul class="section-panel__list" id="section-links-{{ s.id }}-{{ g.id }}" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}"{% if not shown %} hidden{% endif %} data-panel-links>
+{%- macro sectionPanel(s, url, end) -%}
+          {%- set pn = s.page.panel -%}
+          <div class="section-panel section-panel--{{ pn.groups.length }}{% if end %} section-panel--end{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
+            <div class="section-panel__groups">
+              {%- for g in pn.groups %}
+              <div class="section-panel__group">
+                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
+                <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}">
                   {%- for i in ([g.primary] if g.primary else []).concat(g.items) %}
                   <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
-                    <a class="section-panel__link" href="{{ i.href }}"{% if i.href == "/settings/" %} id="header-settings"{% endif %}{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
+                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
                     {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
                     {%- if i.note == "inbox" %}<span class="section-panel__note" data-notice-count hidden></span>{% endif %}
                     {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
                   </li>
                   {%- endfor %}
                 </ul>
-{%- endmacro -%}
-{%- macro sectionPanel(s, url, end) -%}
-          {%- set pn = s.page.panel -%}
-          <div class="section-panel{% if pn.flat %} section-panel--flat{% endif %}{% if end %} section-panel--end{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
-            {%- if pn.flat %}
-            <div class="section-panel__groups">
-              <div class="section-panel__group">
-{{ panelLinks(s, pn.groups[0], url, true) }}
-              </div>
-            </div>
-            {%- else %}
-            <div class="section-panel__groups section-panel__groups--short" style="--groups:{{ pn.groups.length }}">
-              {%- for g in pn.groups %}
-              <div class="section-panel__group" data-panel-group>
-                {%- if g.single %}
-                <a class="section-panel__head" id="section-group-{{ s.id }}-{{ g.id }}" href="{{ g.single.href }}"{% if url == g.single.href %} aria-current="page"{% endif %} data-panel-head><span class="section-panel__name">{{ g.single.label }}</span><span class="section-panel__line">{{ g.line }}</span>{% if g.single.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}</a>
-                {%- else %}
-                <button type="button" class="section-panel__head" id="section-group-{{ s.id }}-{{ g.id }}" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="section-links-{{ s.id }}-{{ g.id }}" data-panel-head><span class="section-panel__name">{{ g.label }}</span><span class="section-panel__line">{{ g.line }}</span></button>
-{{ panelLinks(s, g, url, loop.first) }}
-                {%- endif %}
               </div>
               {%- endfor %}
             </div>
-            {%- endif %}
             {%- if end %}
-            <ul class="section-panel__list section-panel__list--tools" aria-label="Settings, sound and theme">
+            <ul class="section-panel__list section-panel__list--tools" aria-label="Sound and theme">
               {%- for i in pn.tools %}
-              <li class="section-panel__row"><a class="section-panel__link" href="{{ i.href }}"{% if i.href == "/settings/" %} id="header-settings"{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
+              <li class="section-panel__row"><a class="section-panel__link" href="{{ i.href }}"{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
               {%- endfor %}
               <li class="section-panel__row">
                 <button type="button" class="section-panel__link section-panel__switch" id="header-sound" role="switch" aria-checked="false" data-sound-switch>
@@ -167,6 +147,15 @@
         <span class="header-search__label" aria-hidden="true">Search</span>
         <kbd class="header-search__key" aria-hidden="true" data-shortcut-key>Ctrl K</kbd>
       </button>
+      {#- Settings, an icon button of its own beside You (release 125,
+          the owner, 22 November 2026, reversing N6's "two tools and no
+          more" for it), and beside the Menu button on a phone. A plain
+          link: panel-links.js opens Settings over the page. -#}
+      {%- for i in navigation.headerButtons %}
+      <a class="header-button header-link" id="header-{{ i.headerButton }}" data-header-link href="{{ i.href }}" aria-label="{{ i.label }}" data-tip="{{ i.label }}"{% if page.url == i.href %} aria-current="page"{% endif %}>
+        {% inlineSvg i.headerButton %}
+      </a>
+      {%- endfor %}
       {#- You: its section's panel from an icon button, anchored to the
           button's right edge. -#}
       {%- for s in navigation.sections %}{% if s.tool %}
@@ -185,10 +174,13 @@
       </div>
       {%- endif %}{% endfor %}
       {#- The phone menu's button, below 768 px (nav.js opens the menu
-          from every [data-menu-open] and says so on it). -#}
+          from every [data-menu-open] and says so on it). Since release
+          125 the menu holds You's links, so a notice waiting in the
+          inbox shows as a dot here (social/notice-dot.js). -#}
       <button type="button" class="header-button header-menu" id="header-menu" aria-label="Menu" data-tip="Menu"
-              aria-expanded="false" aria-controls="phone-menu" data-menu-open>
+              aria-expanded="false" aria-controls="phone-menu" data-menu-open data-menu-button>
         {% inlineSvg "menu" %}
+        {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}
       </button>
     </div>
   </div>

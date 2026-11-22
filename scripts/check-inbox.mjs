@@ -18,8 +18,9 @@
         an inbox.
      R. A race notice. A turns on their public page and types a run; its
         link names A. B races it on /r/ and sees "Tell A" at the end;
-        nothing is sent until B presses it. A sees the dot on the You tab
-        and the header's You button, "1 new" beside Inbox, and the notice
+        nothing is sent until B presses it. A sees the dot on the Menu
+        button (the You tab's until release 125, when You's links moved
+        into the phone menu) and the header's You button, "1 new" beside Inbox, and the notice
         from "Someone" (they are not friends); opening the inbox clears
         the dot. Once A and B are friends, B's next notice names B.
      X. Reactions: off until B turns them on, on the Inbox page; then A
@@ -240,9 +241,9 @@ async function setSwitch(p, id, on) {
   }
 }
 const dotState = (p) => p.evaluate(() => ({
-  tab: !document.querySelector("[data-you-tab] [data-notice-dot]").hidden,
+  tab: !document.querySelector("[data-menu-button] [data-notice-dot]").hidden,
   button: !document.querySelector("[data-you-button] [data-notice-dot]").hidden,
-  label: document.querySelector("[data-you-tab]").getAttribute("aria-label"),
+  label: document.querySelector("[data-menu-button]").getAttribute("aria-label"),
 }));
 
 const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
@@ -286,11 +287,11 @@ try {
 
   await pA.evaluate(() => sessionStorage.removeItem("gt:notice-count"));
   await pA.goto(B + "/menu/you/", { waitUntil: "load" });
-  await pA.waitForFunction(() => !document.querySelector("[data-you-tab] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
+  await pA.waitForFunction(() => !document.querySelector("[data-menu-button] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
   const dot = await dotState(pA);
   await shot(pA, "1-you-page-with-dot");
-  chk(dot.tab && dot.button, "A has a dot on the You tab and the header's You button", JSON.stringify(dot));
-  chk(dot.label === "You, new in your inbox", "and the tab's name says so", dot.label);
+  chk(dot.tab && dot.button, "A has a dot on the Menu button and the header's You button (release 125)", JSON.stringify(dot));
+  chk(dot.label === "Menu, new in your inbox", "and the Menu button's name says so", dot.label);
   /* Since release 125 You lists every link again; the Inbox row,
      first in Messages, carries the count at its right, inside the link. */
   await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});

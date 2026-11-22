@@ -6,13 +6,15 @@
    the site was BUILT (read from the gt-api tag).
 
    Both builds:
-     Y. The You button, in the phone's tab bar and the computer's header:
+     Y. The You button in the computer's header (the phone's tab bar had
+        one too until release 125, when You's links moved into the phone
+        menu):
         the plain icon at first; your picture once you choose one, at
         once and on every page after, drawn before the first paint (the
         early script sets it once, while the page is still loading) and
         in the icon's own box, so nothing moves; with the drawing kept
         for the first paint gone, it is drawn after load, still without
-        moving. "You" stays under it in the tab bar. Another profile with
+        moving. Another profile with
         no picture shows the icon again. Accounts on: signed in without a
         picture, the first letter of the handle, also before the first
         paint; signed out, the icon. Accounts off: a stored session
@@ -159,7 +161,7 @@ const qOf = (url) => { try { return new URL(url).searchParams; } catch { return 
 /* ================================================================ Y */
 console.log("\nY. The You button");
 {
-  for (const [w, h, sel, where] of [[390, 844, "[data-you-tab]", "tab bar"], [1280, 800, "[data-you-button]", "header"]]) {
+  for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     await ctx.addInitScript(WATCH);
     const p = await ctx.newPage();
@@ -181,7 +183,7 @@ console.log("\nY. The You button");
     chk(c.box === a.box, `${where}: in the icon's own box, so nothing moves`, `${a.box} / ${c.box}`);
     if (sel === "[data-you-tab]") chk(c.label === "You", "tab bar: You still under the picture", c.label);
     const ids = await p.evaluate(() => [...document.querySelectorAll("[data-you-nav] clipPath")].map((x) => x.id));
-    chk(ids.length === 2 && new Set(ids).size === 2, `${where}: each drawing has its own clip, so neither borrows the other's`, ids.join(" "));
+    chk(ids.length >= 1 && new Set(ids).size === ids.length, `${where}: each drawing has its own clip, so none borrows another's`, ids.join(" "));
     /* With the kept drawing gone (a picture that came by sync, say), the
        picture comes after load, in the same box. */
     await p.evaluate(() => localStorage.removeItem("tt:you-picture"));

@@ -221,6 +221,8 @@ export const PAGES = [
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
   { slug: "menu-library", url: "/menu/library/", builds: BOTH },
   { slug: "menu-play", url: "/menu/play/", builds: BOTH },
+  /* Compete (release 125, back): with accounts only. */
+  { slug: "menu-compete", url: "/menu/compete/", builds: ON },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
   /* The group pages of release 119 went in release 125: each section's
      page lists every link again, and their addresses redirect to it. */
@@ -336,8 +338,10 @@ export const STATES = [
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {
       390: { depth: 2, steps: [phoneMenu, phoneSettings] },
-      /* Two presses on a computer since N6: You, then Settings in its panel. */
-      1440: { depth: 2, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }, { press: "#section-panel-you #header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
+      /* One press on a computer since release 125: the Settings icon
+         button beside You (two from N6 until then: You, then Settings
+         in its panel). */
+      1440: { depth: 1, steps: [{ press: "#header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
     } },
   /* A book's details (plans/quiet.md, section 7, answer 1): the cover
      beside the title opens them, with the cover larger, the credits, the
