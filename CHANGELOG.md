@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 130: Settings shows its values again (2026-11-22)
+
+The owner's decisions of November 22, 2026, looking at the list on a phone: no line under a group's name; the values and Show only changed back, as the one page had them before release 128; the same divider between every row.
+- The list of `/settings/` (and the Settings dialog) is one surface of rows, so every two rows have the same hairline, in both themes; the three blocks and each group's `line` are gone. A group keeps a `description`, for its page's meta tags only (`src/_data/settingsGroups.js`).
+- Each group with a `value` (Account, Profile and data, Typing test, While you type, Look, Sound, Keyboard) shows it at the row's right, before the chevron, muted and on one line; one too long for the row is left out, never cut (`pages/settings-changed.js`). The names of the choices are written into `/settings/` at the end of the build from the group pages (`settingsState` in `scripts/lib/settings-pages.mjs`, `#settings-state`).
+- Show only changed is a switch beside the title of `/settings/` (in the dialog, at the top right), so ten rows still fit one phone screen with accounts on. On, the list keeps the groups with a changed setting, read as the command line reads each setting (`readSetting`, now exported from `command-line.js`, over `/data/commands.json`); a group's page shows only its changed rows, each with its Reset, and a row at its top to turn it off. It holds for the tab in `sessionStorage` (`tt:settings-changed-only`), written only while it is on. With nothing changed, the list and the page each say so and what to do.
+- `check-settings-pages` N and A follow, and F, G and H are new: the values at 320 and 390 px, the even lines in both themes, Show only changed across the pages, and the list agreeing with what each group's page marks.
 ## A clean release run (2026-11-22)
 
 Gates that failed in every release run, each traced to its cause.

@@ -7,7 +7,8 @@
    over to. Each group is a page of its own, /settings/<group>/, and
    this file is that page's: sub-pages one level down, the changed marks
    with their Reset buttons, links to any setting (/settings/look/#<id>),
-   the values on the rows that open a picker, and the preview.
+   the values on the rows that open a picker, the preview, and Show only
+   changed, turned on on the list (pages/settings-changed.js keeps it).
 
    A group's page holds one pane ([data-settings-pane]) of one or more
    categories (.settings-section); a sub-page ([data-settings-sub]) is a
@@ -47,6 +48,7 @@ import { scrollerOf, addressHash } from "../util/scroller.js";
 import { speedUnit, inputValue } from "../util/speed-unit.js";
 import { DEFAULTS, AUTO, MARKUP } from "../util/settings-meta.js";
 import { mountFind, settingAddress } from "./settings-find.js";
+import { changedOnly, setChangedOnly } from "./settings-changed.js";
 
 
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -209,7 +211,14 @@ export function mountSettingsPage({ signal } = {}) {
     }
     refresh();
     announce(`${nameOf(it)} is back to its default.`);
-    try { c.focus({ preventScroll: true }); } catch {}
+    /* With Show only changed on, the setting has just left the page:
+       focus goes to the next changed one's Reset, or to the switch. */
+    let f = c;
+    if (it.el.closest("[data-settings-hidden]")) {
+      const next = items.slice(items.indexOf(it) + 1).concat(items).find((x) => x.changed && x.reset && !x.el.closest("[data-settings-hidden]"));
+      f = next ? next.reset : changedBox;
+    }
+    try { f.focus({ preventScroll: true }); } catch {}
   }
   function resetButton(it) {
     if (it.reset) return it.reset;
@@ -404,6 +413,46 @@ export function mountSettingsPage({ signal } = {}) {
     set("results-card-value", shortValue(document.getElementById("pref-resultsCard")));
   }
 
+  /* ---------------- Show only changed ---------------- */
+
+  /* Turned on on the list, it holds here (pages/settings-changed.js):
+     only the changed settings show, each with its Reset, and every
+     sub-page with one in it shows in its category's place. Its row
+     shows while it is on, so it can be turned off here. */
+  const changedBar = document.getElementById("settings-changed-bar");
+  const changedBox = document.getElementById("settings-changed-only");
+  const changedNone = document.getElementById("settings-changed-none");
+  let onlyChanged = changedOnly();
+  if (changedBar && onlyChanged) { changedBar.hidden = false; changedBox.checked = true; }
+  function paintOnly() {
+    const on = onlyChanged;
+    shell.toggleAttribute("data-changed-only", on);
+    let shown = 0;
+    for (const it of items) {
+      const keep = !on || (it.changed && present(it));
+      if (keep) { delete it.el.dataset.settingsHidden; if (it.changed) shown++; }
+      else it.el.dataset.settingsHidden = "";
+    }
+    /* A box, a sub-page, a fold or a category with nothing left in it
+       goes too. */
+    const left = (root) => items.some((it) => root.contains(it.el) && !("settingsHidden" in it.el.dataset) && present(it));
+    for (const el of main.querySelectorAll(".settings-group, .settings__group, [data-settings-sub], details.settings-more, .settings-section")) {
+      if (items.some((it) => it.el === el)) continue;
+      if (on && !left(el)) el.dataset.settingsHidden = "";
+      else delete el.dataset.settingsHidden;
+      if (on && el.matches("details") && left(el)) el.open = true;
+    }
+    if (changedNone) changedNone.hidden = !on || shown > 0;
+    return shown;
+  }
+  if (changedBox) changedBox.addEventListener("change", () => {
+    onlyChanged = changedBox.checked;
+    setChangedOnly(onlyChanged);
+    if (onlyChanged && sub) show(null, { top: false });
+    paintOnly();
+    announce(onlyChanged ? "Only the changed settings show." : "Every setting shows.");
+  });
+
   /* ---------------- the preview ---------------- */
 
   const preview = mountPreview({ signal, later });
@@ -418,11 +467,15 @@ export function mountSettingsPage({ signal } = {}) {
   function refresh() {
     queued = false;
     paintChanged();
+    paintOnly();
     paintStart();
     preview.paint();
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(refresh); } };
-  main.addEventListener("change", queue);
+  /* And once more just after: a list that shows other settings (Rule
+     level, from the rules under it; pages/settings-typing.js) takes its
+     new value a moment after the change, without an event of its own. */
+  main.addEventListener("change", () => { queue(); later(queue, 30); });
   main.addEventListener("input", queue);
   main.addEventListener("click", (e) => { if (e.target.closest("[data-pref-auto], .toggle, .theme-card, .bg-card, .btn")) later(queue, 0); });
 
