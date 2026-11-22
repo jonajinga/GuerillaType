@@ -5,7 +5,9 @@
    of theirs to open. assets/js/today.js picks one only when no speech
    is near (onThisDayPick).
 
-   A DRAFT for the owner's review (notes/authors-dates.md). Every entry
+   Approved by the owner as written on 22 November 2026, so every entry
+   is out of review and built. Before that it was a draft (notes/
+   authors-dates.md): every entry
    in src/data/author-dates.json carries `review: true` until the owner
    has checked its date and its text, and such an entry is left out of
    the build unless it is given GT_AUTHOR_DATES=1. With the flag off and
