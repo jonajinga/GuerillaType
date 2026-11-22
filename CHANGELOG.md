@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Fixes with releases 125 to 128 (2026-11-22)
+
+- A "/" typed in the first keys of a test, while the page was still loading, opened search: base.njk's catcher and shortcuts.js counted a run only by `data-running`, and keys kept by the early script did not count once it let go. `window.__ttEarlyTyped` now stays set until practice-boot.js has typed the kept keys, and shortcuts.js reads it too (`check-search` J).
+- On the home and practice pages on a phone, Search and the Settings button showed for a moment before the test's bar moved into the header. The slot says so in the markup (`data-test-slot`), so they are hidden from the first paint (`practice-shift`, `long-text`).
+
 ## Release 128: Settings in short pages (2026-11-22)
 
 The owner's answer 3 of 21 November 2026 (plans/menus.md, "A"): "Settings is a short list of its groups. Each group opens its own page. Search at the top finds any setting and opens its page at it."

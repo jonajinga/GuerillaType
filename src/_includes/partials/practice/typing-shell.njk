@@ -747,7 +747,9 @@
             if (e.key.length === 1) window.__ttEarlyTyped = true;
           };
           d.addEventListener("keydown", keep, true);
-          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); window.__ttEarlyTyped = false; return early; };
+          /* __ttEarlyTyped stays set until practice-boot.js has typed the kept
+             keys and the run is going, so a "/" in between is typed too. */
+          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); return early; };
         };
         var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
         var title = function (id, text) {

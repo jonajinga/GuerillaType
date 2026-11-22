@@ -3328,6 +3328,11 @@ function startEngine(target) {
     } finally { engine.now = realNow; }
     if (escaped) setTimeout(() => inputEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })), 0);
   }
+  /* The kept keys are typed and the run is going (or there were none):
+     "/" is the test's or search's by data-running from here
+     (layouts/base.njk). Cleared only now, so no "/" between the early
+     script letting go and the run starting opens search. */
+  window.__ttEarlyTyped = false;
   adoptedFirst = false;
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";

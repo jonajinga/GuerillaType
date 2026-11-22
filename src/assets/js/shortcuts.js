@@ -44,7 +44,10 @@ const typingInput = (el) => !!(el && TYPING_INPUTS.has(el.id));
 /* A run in progress and not paused (util/run-state.js). */
 function runGoing() {
   const b = document.body;
-  return !!b && b.hasAttribute("data-running") && !b.hasAttribute("data-paused");
+  /* Keys already kept for the test by the early script (typing-shell.njk)
+     count as a run going until practice-boot.js has typed them, as in
+     layouts/base.njk. */
+  return !!window.__ttEarlyTyped || (!!b && b.hasAttribute("data-running") && !b.hasAttribute("data-paused"));
 }
 const ALT_LABEL = isMac ? "⌥" : "Alt";
 const MOD_LABEL = isMac ? "⌘" : "Ctrl";
