@@ -61,3 +61,9 @@ A true live stream needs an audio server running all day, which the site does no
 - **Nothing public by default**: your gear is listed only when you post it; you choose friends only or everyone.
 - **Fair limits**: a short cool-down on items just received, a cap on open listings per person, and the account service checks every trade against what each side owns, so nothing can be copied or faked. Revolutionary gear shows its history (who has held it) only if each holder allowed it.
 - Accounts only, since items belong to an account.
+
+## Approvals of 22 November 2026
+
+- **Rank insignia** approved as drawn: four families (chevrons; chevrons on a brass bar; key caps; brass stars, then a star in a laurel), brass #A27A0C the one fixed color; the patch at the lower left of a picture.
+- **The Supply Depot board** approved, with revisions: better headphones and aviators; more kinds of items (face paint, scarves, a backpack strap, a radio antenna, a grass stem, a monocle, camp flags, two more backgrounds and cursors); solid, fully colored bandanas as options, every pattern distinct; the signal flare in red, green, white and violet; a smoke screen personal-best effect. Hats drawn higher so the bandana shows; accessories only on large pictures; gear may break the circle; a softer flare trail.
+- **The menu review's six questions**: as recommended (Together beside People in You; Ideas and problems to the footer's list; Settings into Yours without accounts; "More boards" in Compete; Today and the Training group as they are).
