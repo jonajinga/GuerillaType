@@ -206,8 +206,8 @@ const geom = await page.evaluate(() => [...document.querySelectorAll("#section-p
   return { h: r.height, lines, lh, icons: a.querySelectorAll("svg, img, .icon").length, kids: a.children.length, big: !!a.closest(".section-panel__row--big"), px: parseFloat(getComputedStyle(a).fontSize) };
 }));
 chk(geom.length > 0, "C. the Practice panel opens on a click", `${geom.length} links`);
-chk(geom.every((g) => (g.big ? g.h >= 44 && g.h <= 52 && g.px >= 22 : g.h >= 44 && g.h <= 52 && g.px < 22)) && geom.filter((g) => g.big).length === 5 && geom.slice(0, 5).every((g) => g.big),
-  "C. the panel's five large places come first, each a 44 px target at 22 px or more; every other link is one too, in small type", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
+chk(geom.every((g) => (g.big ? g.h >= 44 && g.h <= 52 && g.px >= 22 : g.h >= 44 && g.h <= 52 && g.px < 22)) && geom.filter((g) => g.big).length === 4 && geom.slice(0, 4).every((g) => g.big),
+  "C. the panel's four large places come first (Dictionary went to the Library, 22 November 2026), each a 44 px target at 22 px or more; every other link is one too, in small type", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
 chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
 chk(geom.every((g) => g.icons === 0 && g.kids === 0), "C. no panel link carries an icon or a second element");
 await page.close();

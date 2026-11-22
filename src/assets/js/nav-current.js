@@ -27,7 +27,9 @@
    Highlights and notes is You's. The group pages of release 119 are
    gone since release 125: their addresses redirect to the section's
    page. Letter practice and adaptive practice are Learn's since
-   release 76 (N.2), in its Training group. */
+   release 76 (N.2), in its Training group. The Dictionary mode is the
+   Library's since 22 November 2026 (the owner: "Words and facts should
+   include Dictionary"). */
 
 const PRACTICE = /^\/(custom|endurance|dictation)\//;
 const LEARN = /^\/(lessons|drills|challenges|groups|group-boss|teams|classes|families)\//;
@@ -44,6 +46,7 @@ export function sectionOf(pathname, search) {
   if (p === "/" || p === "/practice/" || p === "/index.html") {
     if (q.has("ranked")) return "compete";
     if (q.has("lesson") || q.has("drill") || q.has("challenge") || TRAINING.has(q.get("mode"))) return "learn";
+    if (q.get("mode") === "dictionary") return "library";
     return "practice";
   }
   const own = SECTION_PAGE.exec(p);

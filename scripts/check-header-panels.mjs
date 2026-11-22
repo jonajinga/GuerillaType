@@ -93,9 +93,11 @@ const panel = await p.evaluate(() => {
 /* With accounts on, the Inbox (release 35) comes first and the account's
    rows (Books together, Friends, Your public page, Account) come later,
    so the six are checked in their order among the rest. Release 76
-   put Achievements before Highlights and notes, in Your progress. */
+   put Achievements before Highlights and notes, in Your progress; the
+   menu review of 22 November 2026 moved Highlights and notes into
+   Yours, after Your collections. */
 {
-  const five = ["Stats", "Personal bests", "Achievements", "Highlights and notes", "Your collections"];
+  const five = ["Stats", "Personal bests", "Achievements", "Your collections", "Highlights and notes"];
   chk(panel.links.filter((l) => five.includes(l)).join() === five.join() && !panel.links.includes("Settings"), "its groups' links, Your collections among them, and Settings not among them", panel.links.join(", "));
 }
 chk(panel.tools.join() === "switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme" && panel.tracks === 2 && panel.named === "Sound and theme",

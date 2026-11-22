@@ -79,7 +79,7 @@ export const PAGES = [
      quote, a poem, an idiom and a parable, as Share writes the link. */
   { slug: "collection-shared", url: "/collections/shared/?v=1&n=1.3&e=q.q-thousand-miles_m.p-blake-tyger_i.id-acid-test_p.p-aesop-ant", builds: BOTH },
   /* Plays (release 41, notes/plays.md): the list and a play's page. A row
-     of Library's Short texts since 17 November 2026, when the Collections
+     of the Library's since 17 November 2026 (Long texts since 22 November), when the Collections
      page that held them alone went. */
   { slug: "plays", url: "/plays/", builds: BOTH },
   { slug: "play", url: "/plays/hamlet-act-3-scene-1/", builds: BOTH },

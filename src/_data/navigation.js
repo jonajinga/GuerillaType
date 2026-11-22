@@ -139,7 +139,7 @@ const sections = [
     lead: "Type a test",
     page: {
       href: "/menu/practice/",
-      description: "Every way to type a test here: the typing test, today's quote, dialogue, the dictionary, your texts, endurance, and dictation.",
+      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, and dictation.",
     },
     /* Practice keeps the ways to type a test (release 76, N.2): Letter
        practice and Adaptive practice moved to Learn's Training group. */
@@ -147,16 +147,13 @@ const sections = [
       {
         id: "type",
         label: "Type a test",
-        line: "Today's quote, dialogue, the dictionary, and your texts",
+        line: "Today's quote, dialogue, and your texts",
         items: [
           { label: "Start typing", href: "/", big: 1, keywords: "test typing test start begin timed words quote zen tape" },
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", big: 2, keywords: "daily quote one quote per day shared" },
           /* Dialogue (release 82): spoken lines from the library's books
              and short stories, a passage to a test. */
           { label: "Dialogue", href: "/practice/?mode=dialogue", big: 4, keywords: "dialogue conversation spoken lines speech said characters books stories" },
-          /* Dictionary (release 90): an entry of Webster's dictionary of
-             1913 a test, its word, part of speech and first definition. */
-          { label: "Dictionary", href: "/practice/?mode=dictionary", big: 5, keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
           { label: "Your texts", href: "/custom/", big: 3, keywords: "paste upload file chapter your own text" },
         ],
       },
@@ -183,9 +180,11 @@ const sections = [
     href: "/lessons/",
     /* Learn's large places (the owner, 22 November 2026, "the Apple
        way"): the board names none, so these are the most used by the
-       board's own reasoning: the way into the course, the course, the
-       two kinds of practice it is built on, and the lists of drills and
-       challenges. The tour is the small link under them. */
+       board's own reasoning: the way into the course, the course, and
+       the lists of drills and challenges. Letter practice and adaptive
+       practice were large too until the menu review of 22 November 2026
+       (notes/menu-review.md): taken out, they left Training holding one
+       link, named Training, so they are back in their group. */
     lead: "Learn to type",
     page: {
       href: "/menu/learn/",
@@ -218,8 +217,8 @@ const sections = [
         label: "Training",
         line: "Letter practice, adaptive practice, and training",
         items: [
-          { label: "Letter practice", href: "/practice/?mode=letters", big: 3, keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
-          { label: "Adaptive practice", href: "/practice/?mode=adaptive", big: 4, keywords: "weak keys letter pairs personalized adaptive" },
+          { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
+          { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Training", href: "/lessons/?view=training", keywords: "training adaptive letters unlock focus letter target speed accuracy" },
         ],
       },
@@ -231,7 +230,7 @@ const sections = [
           { label: "Home row", href: "/practice/?drill=home-row", keywords: "a s d f j k l home row drill" },
           { label: "Top row", href: "/practice/?drill=top-row", keywords: "q w e r t y u i o p top row drill" },
           { label: "Bottom row", href: "/practice/?drill=bottom-row", keywords: "z x c v b n m bottom row drill" },
-          { label: "All drills", href: "/drills/", big: 5, keywords: "finger row key cluster code numpad drills" },
+          { label: "All drills", href: "/drills/", big: 3, keywords: "finger row key cluster code numpad drills" },
         ],
       },
       {
@@ -245,9 +244,9 @@ const sections = [
           { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sp-60-60", keywords: "sprint challenge 60 seconds speed" },
           { label: "Distance", href: "/practice/?mode=words&words=50&challenge=ds-50-40", keywords: "distance challenge 50 words 40 wpm" },
           { label: "Accuracy", href: "/practice/?mode=words&words=100&challenge=ac-100-97-20", keywords: "accuracy challenge 100 words 97 percent" },
-          { label: "Endurance", href: "/practice/?mode=time&duration=300&challenge=nd-5-30", keywords: "endurance challenge five minutes stamina" },
+          { label: "Stamina", href: "/practice/?mode=time&duration=300&challenge=nd-5-30", keywords: "endurance challenge five minutes stamina" },
           { label: "No fixing", href: "/practice/?mode=words&words=100&challenge=nf-100-95-30", keywords: "no fixing challenge no backspace 95 percent" },
-          { label: "All challenges", href: "/challenges/", big: 6, keywords: "goals speed accuracy stamina challenges" },
+          { label: "All challenges", href: "/challenges/", big: 4, keywords: "goals speed accuracy stamina challenges" },
         ],
       },
       /* Together (accounts only): friend groups, teams, classes and
@@ -281,17 +280,26 @@ const sections = [
     href: "/library/",
     /* The board's own words and order (the owner, 22 November 2026):
        All books (Books here), Short stories, Poetry, Quotes, Speeches
-       and Today, with the shelves ("Shelves by theme") under them. */
+       and Today, with the shelves ("Shelves by theme") under them.
+       Since the owner's word of the same day Shelves is in Browse and
+       Poetry in Poems and songs ("Poems and songs should include the
+       Poetry link"), and since the menu review (notes/menu-review.md)
+       Today is in Browse too, so Browse never holds one link alone. */
     lead: "Explore the Library",
     page: {
       href: "/menu/library/",
-      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, quotes, poems, songs, word lists, and facts.",
+      description: "Everything in the library to read and type: today's picks, themed shelves, books, stories, speeches, plays, quotes, poems, songs, word lists, the dictionary, and facts.",
     },
     /* Library's groups as drawn (release 76, N.4). Wikipedia's articles
        are typed a page at a time, as books and speeches are, so they sit
        with the long texts; songs sit with the poems they are most like.
        Self-talk joined the short texts and Facts the word lists on 8
-       November 2026 (plans/navigation.md, section 17). */
+       November 2026 (plans/navigation.md, section 17). Since the menu
+       review of 22 November 2026 (notes/menu-review.md) Plays, typed a
+       page at a time, are long texts, and First and last lines, a
+       sentence each, are short ones; the Dictionary joined Words and
+       facts at the owner's word ("Words and facts should include
+       Dictionary"). */
     groups: [
       {
         /* Browse (N.1; "The whole site" until release 125, renamed at
@@ -307,7 +315,7 @@ const sections = [
         label: "Browse",
         line: ACCOUNTS ? "Today's picks, shelves, and this season's book" : "Today's picks and the themed shelves",
         items: [
-          { label: "Today", href: "/today/", big: 6, keywords: "today's picks daily book passage fact speech of the day same for everyone" },
+          { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
           /* In Browse itself, not under the large places (the owner, 22
              November 2026: "move shelves to browse"). */
           { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
@@ -319,29 +327,31 @@ const sections = [
       {
         id: "long",
         label: "Long texts",
-        line: "Books, stories, speeches, first lines, and Wikipedia",
+        line: "Books, stories, speeches, plays, and Wikipedia",
         items: [
           { label: "Books", href: "/library/", big: 1, keywords: "public domain books project gutenberg classics novels" },
           { label: "Short stories", href: "/stories/", big: 2, keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
-          { label: "Speeches", href: "/speeches/", big: 5, keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
-          /* First and last lines of the books (release 27): one link, the
-             page switches between the two lists. */
-          { label: "First and last lines", href: "/first-lines/", keywords: "first lines last lines opening sentences closing sentences how books begin end famous openings" },
+          { label: "Speeches", href: "/speeches/", big: 4, keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
+          /* Plays, a row of their own (owner, 17 November 2026): the
+             Collections page held them alone, and goes to /plays/. Typed
+             a page at a time, so a long text (the menu review, 22
+             November 2026). */
+          { label: "Plays", href: "/plays/", keywords: "plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw collections" },
           { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
         ],
       },
       {
         id: "short",
         label: "Short texts",
-        line: "Quotes, idioms, fables, self-talk, and plays",
+        line: "Quotes, first and last lines, idioms, fables, and self-talk",
         items: [
-          { label: "Quotes", href: "/quotes/", big: 4, keywords: "quotes collection browse" },
+          { label: "Quotes", href: "/quotes/", big: 3, keywords: "quotes collection browse" },
+          /* First and last lines of the books (release 27): one link, the
+             page switches between the two lists. */
+          { label: "First and last lines", href: "/first-lines/", keywords: "first lines last lines opening sentences closing sentences how books begin end famous openings" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
           { label: "Self-talk", href: "/self-talk/", keywords: "self-talk affirmations encouragement stoic marcus aurelius epictetus emerson james allen" },
-          /* Plays, a row of their own (owner, 17 November 2026): the
-             Collections page held them alone, and goes to /plays/. */
-          { label: "Plays", href: "/plays/", keywords: "plays scenes drama theater shakespeare marlowe moliere wilde chekhov synge shaw collections" },
         ],
       },
       {
@@ -349,7 +359,7 @@ const sections = [
         label: "Poems and songs",
         line: "Poetry, songs, and rhymes",
         items: [
-          { label: "Poetry", href: "/poetry/", big: 3, keywords: "poems frost dickinson whitman shakespeare blake" },
+          { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Songs", href: "/songs/", keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
           /* Rhymes (notes/rhymes.md): the tongue twisters have no link of
              their own here; the Rhymes page, the Drills page, the site map
@@ -360,9 +370,13 @@ const sections = [
       {
         id: "words",
         label: "Words and facts",
-        line: "Word lists and facts",
+        line: "Word lists, the dictionary, and facts",
         items: [
           { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
+          /* Dictionary (release 90): an entry of Webster's dictionary of
+             1913 a test, its word, part of speech and first definition.
+             Practice's until the owner's word of 22 November 2026. */
+          { label: "Dictionary", href: "/practice/?mode=dictionary", keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
           { label: "Facts", href: "/facts/", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
         ],
       },
@@ -501,13 +515,11 @@ const sections = [
       {
         id: "progress",
         label: "Your progress",
-        line: "Stats, personal bests, achievements, and highlights",
+        line: "Stats, personal bests, and achievements",
         items: [
           { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
-          /* Highlights and notes (the owner's answer 9 of 7 November 2026). */
-          { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           /* A private progress link (release 73), also reached from
              Stats' list of reports. It needs no sign-in (73.2 A), so it
              shows signed out too. */
@@ -531,12 +543,16 @@ const sections = [
       {
         id: "yours",
         label: "Yours",
-        line: "Pins, your collections, and your picture",
+        line: "Pins, collections, highlights and notes, and your picture",
         items: [
           /* Pinned (release 43): every pin, in its order, and Recent. */
           { label: "Pinned", href: "/you/pinned/", keywords: "pinned pins pin shortcuts recent presets quick start my tests" },
           /* Your collections of quotes (plans/quiet.md, section 7, answer 4). */
           { label: "Your collections", href: "/you/collections/", keywords: "collections quote collections playlist lists of quotes poems idioms parables share warm-up" },
+          /* Highlights and notes (the owner's answer 9 of 7 November
+             2026): Your progress's until the menu review of 22 November
+             2026, beside the other things you keep. */
+          { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           /* Your picture (release 38, A5), in both builds. On the You
              page its row shows the picture (pages/you-picture-row.js). */
           { label: "Your picture", href: "/you/picture/", keywords: "picture avatar gorilla face bandana background picture book cover" },
@@ -544,7 +560,9 @@ const sections = [
       },
       {
         id: "account",
-        label: "Account",
+        /* Settings without accounts, where the build has no account to
+           name (the menu review, 22 November 2026); the id stays. */
+        label: ACCOUNTS ? "Account" : "Settings",
         line: ACCOUNTS ? "Your account, and settings" : "Theme, sound, keyboard, and the rest",
         items: [
           ...(ACCOUNTS ? [
