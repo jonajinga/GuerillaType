@@ -1745,3 +1745,26 @@ The owner's decisions of November 22, 2026:
 - Chosen without asking: People your friends know no longer counts the owner as a friend in common, or every account that turned it on would be suggested to every other. A run the owner shares still carries the picture the owner chose in its link and its card, since a link is the browser's and can be written by anyone; the run's page swaps in the beret when the account service names the owner (the owner's public page on).
 - CLAUDE.md's avatar rule says only the bandana keeps its color. The line to add there, left for the owner to make: "The owner's own picture, the beret, keeps its red and gold too, and belongs to the owner's account alone: nobody else can choose it or send it (owner, 22 November 2026, plans/boards.md)."
 - **Calm, accounts on.** Raised by exactly what this build measures, and nothing lowered: /guide/ screens 131.3 to 131.6 at 390 and 103.1 to 103.4 at 1440, the Friends paragraph's new sentences about the owner; /changelog/ screens 82.6 to 83.4 at 390 and 56.0 to 56.5 at 1440, this release's entry. /privacy/ and /you/picture/ stay under their ceilings (the owner's line on the picture page is hidden for everyone else). Nothing changes with accounts off.
+
+## The Apple way, phase 1: a book and an author (task/apple-1, 22 November 2026)
+
+plans/apple-sitewide.md, phase 1, from the board's drawings of a book on a computer, a book on a phone and an author on a computer. Built as drawn, in the site's own tokens and fonts, with these decisions made in the building:
+
+- **The description** is prose in the head, whole when it is 900 characters or less; a longer one shows its first paragraph and More opens release 132's dialog with all of it. A small line under it credits the Standard Ebooks edition.
+- **The progress line** is always there (empty, "Not typed yet.", for a new visitor), so the head keeps its height when the script fills it. It says "You stopped on page N of chapter M." when a place is kept, else the share typed.
+- **The chapters**: eight rows in the HTML, the window moved to the chapter being read, Show all for the rest (a book of 929 chapters would carry about 60 KB of rows, past check-book-reader's 200 KB). The board draws a hairline under each row; a book's page keeps the owner's rule of 1 November 2026, no rules (check-content-style, L5), so the rows have none. An author's page keeps the hairlines its lists already had.
+- **The note on an author** left the book page's dialog: it is prose on the author's page, or at the foot of the book's page for an author with no page of their own (230 of the 688).
+- **The life line** on an author's page ("1812 to 1870. English.") is read out of the author's note (`lib/author-lives.js`), so it adds no fact the note does not hold.
+- **The way back** ("Books", "Authors") stands at the column's left edge as plain words, without the chevron, on these pages only; the breadcrumb elsewhere is unchanged until a later phase.
+- **Quotes** on an author's page: the first five, each a test, then "All N quotes" to the quotes list chosen by them; the other counted kinds a link each under their own heading.
+
+- **Calm, accounts off.** Raised by exactly what was measured (`CALM_RAISE`, the owner's decision of 22 November 2026, phase 1), all on the pages the change draws:
+  - `/library/pinocchio/`: words of interface 105 to 124 at 390 and 109 to 128 at 1440 (the credit line under the description, the progress line's words, the year beside the author, the chapters' heading and Show all 36 chapters); screens tall 3.9 to 5.7 at 390 and 2.7 to 4.1 at 1440 (the cover large, the description as prose and eight rows of chapters above the page). First-screen controls fell, 17 to 12 and 18 to 14.
+  - `/stories/a-case-of-identity/`: words 95 to 99 and 99 to 103 (the progress line, the parts' heading); screens 3.3 to 3.7 and 2.6 to 2.8 (the card in the cover's place, the parts listed).
+  - `/speeches/gettysburg-address/`: words 121 to 128 and 125 to 132; screens 2.8 to 3.2 and 2 to 2.4 (the same).
+  - `/plays/hamlet-act-3-scene-1/`: words 29 to 32 and 33 to 36; screens 2.8 to 3.2 and 2.2 to 2.7 (the same).
+  - `/guide/`: screens 115.9 to 116.4 at 390 and 91.4 to 91.8 at 1440 (the Library section's lines on the new book page and author page).
+  - `/changelog/`: screens 48.4 to 52.2 at 390 and 33.4 to 35.8 at 1440, by this phase's entry.
+  - `/authors/?a=charles-dickens` is a new page for calm (`author`), its ceilings its first measure. The description, the note, the chapters, the books and the titles count as content (`CONTENT` in scripts/lib/calm/pages.mjs).
+- **Calm, accounts on.** The same pages, by the same causes: `/library/pinocchio/` words 110 to 129 and 114 to 133, screens 3.9 to 5.7 and 2.7 to 4.1; `/stories/a-case-of-identity/` words 100 to 104 and 104 to 108, screens 3.3 to 3.7 and 2.6 to 2.8; `/speeches/gettysburg-address/` words 126 to 133 and 130 to 137, screens 2.8 to 3.2 and 2 to 2.4; `/plays/hamlet-act-3-scene-1/` words 34 to 37 and 38 to 41, screens 2.8 to 3.2 and 2.2 to 2.7; `/guide/` screens 130.8 to 131.6 and 102.7 to 103.4; `/changelog/` screens 79 to 82.8 and 53.8 to 56.2; `author` new.
+- **Lowered**: 452 values across the site in the two builds (202 without accounts, 250 with them), most by a word of interface.

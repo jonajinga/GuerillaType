@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /* The notes on the library's authors and the books' descriptions (the
-   owner's request of 22 November 2026): on a book's page an information
-   button by the author's name opens a short note on the author, and one
-   by the title opens the book's description from its Standard Ebooks
-   edition (CC0; scripts/fetch-se-descriptions.mjs).
+   owner's request of 22 November 2026): a short note on each author, on
+   their page (/authors/?a=<slug>) or, for an author with no page, on
+   their book's page; and each book's description from its Standard
+   Ebooks edition (CC0; scripts/fetch-se-descriptions.mjs), as prose at
+   the head of the book's page.
 
    The notes are one file, src/_data/authorNotes.json, keyed by the
    author as the book names them. This holds it to the owner's rules:
@@ -21,10 +22,17 @@
      E. Every description is one or more paragraphs of text with no
         markup but <i>, for a book that is in the library.
 
-   With a built site (_site), it also reads A Christmas Carol's page:
-     F. The author's button and its dialog, with the note and the book
-        in the library; the description's button and its dialog, with the
-        credit to the edition; Continue and Read side by side.
+     G. The life in one line on an author's page (lib/author-lives.js,
+        plans/apple-sitewide.md, phase 1): read out of the note, every
+        year of it in the note.
+
+   With a built site (_site), it also reads book pages (phase 1: shown,
+   not hidden):
+     F. A Christmas Carol's description as prose in the head, whole and
+        credited, with no information button; then the progress line and
+        Continue and Read. A long description: its first paragraph, and
+        More opens the whole. An author with no page of their own: the
+        note at the foot of the book's page.
 
    Run: node scripts/check-author-notes.mjs */
 
@@ -112,20 +120,51 @@ console.log("\nE. the descriptions");
 const badDesc = Object.entries(descs).filter(([slug, d]) => !slugs.has(slug) || !Array.isArray(d.paras) || !d.paras.length || d.paras.some((p) => typeof p !== "string" || !p.trim() || /<(?!\/?i>)[^>]*>/.test(p))).map(([s]) => s);
 chk(badDesc.length === 0, "each description is paragraphs of text with no markup but <i>, for a book in the library", badDesc.slice(0, 8).join(" | "));
 
+console.log("\nG. the life in one line (lib/author-lives.js)");
+/* An author's page opens with their life in one plain line, read out of
+   the note, so each year in it must be in the note, and a word of where
+   they were from must open the note's first sentence. */
+const { lifeLine } = await import("../lib/author-lives.js");
+const lines = Object.entries(notes).map(([a, t]) => [a, t, lifeLine(t)]);
+const badLine = lines.filter(([, t, l]) => l && ((l.match(/\d+/g) || []).some((y) => !new RegExp(`\\b${y}\\b`).test(t)) || !/^(?:(?:About )?\d+ to \d+(?: BC)?\.)?(?: ?[A-Z][a-z]+(?: [A-Z][a-z]+)?\.)?$/.test(l))).map(([a, , l]) => `${a}: ${l}`);
+chk(badLine.length === 0, "every year in a life line is in its note, and the line is dates, a nationality, or both", badLine.slice(0, 5).join(" | "));
+const withLine = lines.filter(([, , l]) => l).length;
+chk(withLine >= Math.floor(lines.length * 0.9), `most notes give a line (${withLine} of ${lines.length})`);
+chk(lifeLine(notes["Charles Dickens"]) === "1812 to 1870. English.", "Charles Dickens: 1812 to 1870. English.", lifeLine(notes["Charles Dickens"]));
+
 const page = resolve(ROOT, "_site/library/a-christmas-carol/index.html");
 if (existsSync(page)) {
-  console.log("\nF. A Christmas Carol's page, as built");
+  console.log("\nF. book pages, as built (plans/apple-sitewide.md, phase 1)");
   /* The built page is minified: attribute values lose their quotes. */
-  const html = readFileSync(page, "utf8").replace(/="([^"<>\s]*)"/g, "=$1");
-  chk(/id=author-about-open[^>]*data-opens=author-about/.test(html) && /<dialog[^>]*id=author-about/.test(html), "the author's information button and its dialog");
-  const dlg = (html.match(/<dialog[^>]*id=author-about[\s\S]*?<\/dialog>/) || [""])[0];
-  chk(dlg.includes(notes["Charles Dickens"].slice(0, 40)) && /In this library:[\s\S]*\/library\/a-christmas-carol\//.test(dlg), "the dialog holds the note and the author's books in the library", dlg.replace(/\s+/g, " ").slice(0, 200));
-  if (descs["a-christmas-carol"]) {
-    const dd = (html.match(/<dialog[^>]*id=book-about[\s\S]*?<\/dialog>/) || [""])[0];
-    chk(/id=book-about-open[^>]*data-opens=book-about/.test(html) && /Ebenezer Scrooge/.test(dd) && /Standard Ebooks edition<\/a>, which its makers dedicate to the public domain/.test(dd), "the description's button and its dialog, with the credit to the edition", dd.replace(/\s+/g, " ").slice(0, 200));
-  }
+  const unq = (f) => readFileSync(f, "utf8").replace(/="([^"<>\s]*)"/g, "=$1");
+  const html = unq(page);
   const head = (html.match(/<header class=book-header>[\s\S]*?<\/header>/) || [""])[0];
-  chk(/book-header__details[\s\S]*book-header__title[\s\S]*book-header__byline[\s\S]*book-header__go[\s\S]*id=book-resume[^>]*>Continue<[\s\S]*id=book-read-link[^>]*zen=1/.test(head) || /book-header__details[\s\S]*book-header__title[\s\S]*book-header__byline[\s\S]*book-header__go[\s\S]*>Continue<[\s\S]*zen=1[^>]*id=book-read-link/.test(head), "the cover, the title, the author, then Continue and Read, in that order, with Read opening Zen", head.replace(/\s+/g, " ").slice(-300));
+  /* A short description is shown whole, as prose in the head, with the
+     credit to the edition, and no button or dialog. */
+  const about = (head.match(/<div class=book-header__about>[\s\S]*?<\/div>/) || [""])[0];
+  chk(/Ebenezer Scrooge/.test(about) && (about.match(/<p>/g) || []).length === descs["a-christmas-carol"].paras.length && /Standard Ebooks edition<\/a>/.test(about) && !/id=book-about/.test(html), "A Christmas Carol: its description as prose in the head, whole, credited, with no button or dialog", about.replace(/\s+/g, " ").slice(0, 200));
+  chk(!/info-btn/.test(head) && !/id=author-about/.test(html), "no information button in the head, and no author's dialog");
+  chk(/book-header__details[\s\S]*book-header__title[\s\S]*book-header__byline[\s\S]*book-header__about[\s\S]*book-header__progress[\s\S]*book-header__go[\s\S]*id=book-resume[^>]*>Continue<[\s\S]*zen=1[^>]*id=book-read-link/.test(head.replace(/id=book-read-link([^>]*)href=(\S+)/, "href=$2$1id=book-read-link")), "the cover, the title, the author, the description, the progress line, then Continue and Read, with Read opening Zen", head.replace(/\s+/g, " ").slice(-300));
+  chk(/class=book-header__byline>[\s\S]*Charles Dickens[\s\S]*, 1843</.test(head), "the author and the year on one line", (head.match(/<p class=book-header__byline>[\s\S]*?<\/p>/) || [""])[0]);
+  chk(/role=progressbar/.test(head) && /id=book-place>Not typed yet\.</.test(head), "a thin progress line, and words under it that a script fills");
+  chk(!/class=book-author\b/.test(html), "Dickens has his own page, so his note is there, not here");
+  /* A long description: its first paragraph, and More opens all of it. */
+  const long = Object.entries(descs).find(([slug, d]) => d.paras.length > 1 && d.paras.join(" ").length > 900 && existsSync(resolve(ROOT, `_site/library/${slug}/index.html`)));
+  if (long) {
+    const h2 = unq(resolve(ROOT, `_site/library/${long[0]}/index.html`));
+    const ab = (h2.match(/<div class=book-header__about>[\s\S]*?<\/div>/) || [""])[0];
+    const dlg = (h2.match(/<dialog[^>]*id=book-about[\s\S]*?<\/dialog>/) || [""])[0];
+    chk((ab.match(/<p>/g) || []).length === 1 && /id=book-about-open[^>]*data-opens=book-about[^>]*>More</.test(ab) && (dlg.match(/<p>/g) || []).length === long[1].paras.length && /which its makers dedicate to the public domain/.test(dlg), `${long[0]}: a long description shows its first paragraph, and More opens the whole in a dialog`, ab.replace(/\s+/g, " ").slice(0, 200));
+  }
+  /* An author with no page of their own: the note on this page, as prose. */
+  const { buildAuthorIndex } = await import("../lib/authors.js");
+  const X = buildAuthorIndex();
+  const lone = books.find((b) => notes[b.author] && !Object.hasOwn(X.links.a, b.author) && existsSync(resolve(ROOT, `_site/library/${b.slug}/index.html`)));
+  if (lone) {
+    const h3 = unq(resolve(ROOT, `_site/library/${lone.slug}/index.html`));
+    const sec = (h3.match(/<section[^>]*class=book-author[\s\S]*?<\/section>/) || [""])[0];
+    chk(sec.includes(notes[lone.author].slice(0, 40).replace(/&/g, "&amp;").replace(/'/g, "&#39;")) || sec.includes(notes[lone.author].slice(0, 20)), `${lone.slug}: an author with no page has the note on the book's page, as prose`, sec.replace(/\s+/g, " ").slice(0, 200));
+  }
 } else console.log("\n(no _site: F skipped)");
 
 console.log(`\n${pass} passed, ${fail} failed`);

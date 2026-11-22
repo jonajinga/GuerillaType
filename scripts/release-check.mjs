@@ -265,7 +265,10 @@ const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels",
   /* The tour has steps only with accounts (release 120). */
   "tour",
   /* Skyline Guard (release 127) is checked in both builds, as asked. */
-  "skyline-guard"];
+  "skyline-guard",
+  /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
+     phase 1): every sentence on them must be true in both builds. */
+  "book-page"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

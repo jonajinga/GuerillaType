@@ -99,6 +99,6 @@ for (const b of books.sort((x, y) => x.slug.localeCompare(y.slug))) {
 const sorted = Object.fromEntries(Object.keys(held).sort().map((k) => [k, held[k]]));
 writeFileSync(OUT, JSON.stringify(sorted, null, 1) + "\n");
 if (!only.length) {
-  writeFileSync(NOTE, `# Books without a description\n\nWritten by \`scripts/fetch-se-descriptions.mjs\`. A book's page shows its description, from its Standard Ebooks edition (CC0), behind the information button beside its title. These ${lacking.length} books have none, and show no button:\n\n${lacking.map(([slug, title, why]) => `- \`${slug}\`, ${title}: ${why}.`).join("\n")}\n`);
+  writeFileSync(NOTE, `# Books without a description\n\nWritten by \`scripts/fetch-se-descriptions.mjs\`. A book's page shows its description, from its Standard Ebooks edition (CC0), as prose under its title. These ${lacking.length} books have none, and show none:\n\n${lacking.map(([slug, title, why]) => `- \`${slug}\`, ${title}: ${why}.`).join("\n")}\n`);
 }
 console.log(`Done: ${fetched} read, ${Object.keys(sorted).length} held, ${lacking.length} without a description.`);

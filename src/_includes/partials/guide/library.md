@@ -3,9 +3,10 @@
 The [library](/library/) holds {{ books.length | num }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
 - **Continue** goes on from the very character where you stopped typing, or from the first paragraph you have not typed yet; **Read** opens the reader in Zen, the text alone. Where you stopped part way into a paragraph, the page shows the part you typed in a quieter ink, with a short line at the spot.
-- Where a book has one, the information button beside its title opens its description, from its Standard Ebooks edition. The one beside the author opens a short note on the author, with their books in the library.
+- A book's page opens on the book: the cover, the title, the author and the year, its description from its Standard Ebooks edition where it has one (a long one shows its first paragraph, and **More** shows the rest), a thin line of how much you have typed with the page where you stopped, and **Continue** and **Read**. On a phone it is one column, with the description last.
+- Under it, the chapters are a list. The one you are reading says Reading, and choosing one opens it on the page below; **Show all** lists every chapter of a long book.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
-- The cover, or the information button, opens the details: the source, the times, **Share** and **Reset progress**.
+- The cover opens the details: the source, the times, **Share** and **Reset progress**. A text with no cover has a plain card with its title in its place.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 <details class="article-more">
@@ -19,7 +20,7 @@ Know a public-domain book that belongs here? [Suggest a book](/contact/?about=ty
 
 An author's name is a link wherever it shows, when they have two texts or more here.
 
-It opens their entry on the [authors](/authors/) page, with every book, short story, poem and speech of theirs and links to their quotes, songs, rhymes, fables and self-talk lines. The authors page lists them all, with a search; the library's Filters link it too.
+It opens their page on the [authors](/authors/) page: their dates and where they were from, a short note on them, their books as covers with how much you have typed, then their short stories, poems, speeches, quotes, songs, rhymes, fables and self-talk lines, each under a heading of its own. The authors page lists them all, with a search; the library's Filters link it too. An author with only one text here has no page; the note on them is at the foot of their book's page.
 
 Where a quote, a poem or a self-talk line names the work it is from, and that work is here, the work's title is a link to its page. A source that is not here stays plain. Following one in the middle of a run pauses the run first.
 

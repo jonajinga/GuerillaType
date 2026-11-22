@@ -20,7 +20,7 @@ The owner, 22 November 2026: "Yes I want the apple design everywhere on the site
 
 ## Phases, one release each, in this order
 
-1. A book and an author: cover large, title, author, the description and the author's note as prose, a thin progress line with where you stopped, Continue and Read equal; chapters as a quiet list; the author page with life dates, note, books as covers, then quotes under a clear title, each count once.
+1. **Built on task/apple-1 (22 November 2026; plans/boards.md, "The Apple way, phase 1").** A book and an author: cover large, title, author, the description and the author's note as prose, a thin progress line with where you stopped, Continue and Read equal; chapters as a quiet list; the author page with life dates, note, books as covers, then quotes under a clear title, each count once.
 2. Home: the test as the hero; the three doors.
 3. The results card: the speed very large, three numbers, Next test and Share equal, More about this run.
 4. Stats: four large numbers (speed, accuracy, time, streak) with a period switch (Week, Month, Year, All time), one chart, the detail pages as plain links.

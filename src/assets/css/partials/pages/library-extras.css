@@ -1,7 +1,8 @@
 /* Similar books and Recommended for you (release 14), on the library's
    lists and item pages only, so global.css keeps its budget. */
 /* ── Similar books, on a book's, a story's or a speech's page ─────── */
-.similar{max-width:36rem;margin:0 auto;padding:0 0 var(--space-8)}
+.similar{max-width:var(--col-book);margin:0 auto;padding:0 0 var(--space-8)}
+.similar > *{max-width:47.5rem}
 .similar__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
 .similar__list{list-style:none;margin:0;padding:0}
 .similar__item{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:var(--space-3);min-height:var(--tap-row);padding:var(--space-2) 0}

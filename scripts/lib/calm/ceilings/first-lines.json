@@ -2,11 +2,11 @@
   "page": "/first-lines/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 18, "screens": 35.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 21, "screens": 22.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 30, "first": 18, "screens": 35.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 21, "screens": 22.1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 20, "screens": 35.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 23, "screens": 22.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 20, "screens": 35.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 23, "screens": 22.1 }
   }
 }

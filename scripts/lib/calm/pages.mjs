@@ -101,6 +101,9 @@ export const PAGES = [
   { slug: "self-talk", url: "/self-talk/", builds: BOTH },
   { slug: "facts", url: "/facts/", builds: BOTH },
   { slug: "authors", url: "/authors/", builds: BOTH },
+  /* An author's page (plans/apple-sitewide.md, phase 1): the name, the
+     life, the note, the books as covers and each kind under a heading. */
+  { slug: "author", url: "/authors/?a=charles-dickens", builds: BOTH },
   { slug: "first-lines", url: "/first-lines/", builds: BOTH },
   { slug: "last-lines", url: "/last-lines/", builds: BOTH },
   { slug: "wordlists", url: "/wordlists/", builds: BOTH },
@@ -457,6 +460,15 @@ export const CONTENT = [
   ".bg-card",                      //    a picture in the backgrounds gallery, with its title and maker
   "article.article-body",          // 4. the guide, privacy, terms, the license, the site map
   "article.prose",                 //    why contribute
+  /* A book's page and an author's (plans/apple-sitewide.md, phase 1):
+     the description and the note on an author are prose about the work,
+     and the chapters, the books and the titles are rows of a catalog. */
+  ".book-header__about > p:not(.book-header__credit)",
+  ".book-chapters__list",
+  ".book-author p",
+  "#author-note",
+  ".author-works__list:not(.author-works__list--lists)",
+  ".author-books",
 ];
 
 /* The phone's bar of tabs, and how many it may hold: the standard's

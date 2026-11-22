@@ -13,18 +13,21 @@
    its details differ: its length in words, where it first appeared, the
    edition it is typed from, and no chapter list when it has one
    chapter. #}
-{# The page opens on the text, ready (plans/quiet.md, section 7; the
-   owner's answers of 14 and 22 November 2026): the cover, the title and
-   the author, each on a line of its own; Continue and Read side by
-   side, as wide as each other; then the page at the reader's place.
-   Beside the title, an information button opens the book's description
-   (Standard Ebooks' own, CC0, src/_data/bookDescriptions.json, written
-   by scripts/fetch-se-descriptions.mjs), when it has one; beside the
-   author, one opens a short note on the author (src/_data/authorNotes.json,
-   held by scripts/check-author-notes.mjs) and their books here.
+{# The page opens on the book, the Apple way (plans/apple-sitewide.md,
+   phase 1; the owner, 22 November 2026, after the board's drawings of a
+   book on a computer and on a phone): on a computer the cover large at
+   the left, and at its right the title, the author and the year, the
+   description as prose, a thin line of how much is typed with where
+   typing stopped, and Continue and Read, two buttons of one width; then
+   the chapters as a quiet list, and the page at the reader's place. On
+   a phone the same in one column, the description last. The description
+   is Standard Ebooks' own (CC0, src/_data/bookDescriptions.json, written
+   by scripts/fetch-se-descriptions.mjs): a long one shows its first
+   paragraph, and More opens the rest. The note on the author
+   (src/_data/authorNotes.json) is on the author's page, which their name
+   links to, or at the foot of this one for an author with no page.
    Everything else about the text is one press down, in the details
-   sheet the cover opens (a text without a cover has the information
-   button in its place): the cover larger, the credits, translator and
+   sheet the cover opens: the cover with its credit, translator and
    source, the chapters and the size, how far it is typed, the times,
    Share and Reset progress. #}
 {% import "partials/cover.njk" as covers %}
@@ -36,25 +39,43 @@
 {% set cv = book | cover %}
 {% set about = bookDescriptions[book.slug] if not book.kind else null %}
 {% set authorNote = authorNotes[book.author] %}
+{% set byline = book.author | authorLinks %}
+{#- The year beside the author: a book's publication year (bookYear), a
+    story's, a speech's or a play's own. -#}
+{% if book.kind == "speech" or book.kind == "play" or book.kind == "story" %}{% set shownYear = book.year %}{% else %}{% set shownYear = book | bookYear(bookMeta[book.slug]) %}{% endif %}
+{#- A description of a few short paragraphs is shown whole; a longer one
+    shows its first paragraph, and More opens the rest in a dialog. -#}
+{% set aboutLong = about and ((about.paras | join(" ") | length) > 900) %}
 <header class="book-header">
-  <button type="button" class="book-header__details{% if cv %} book-header__details--cover{% endif %}" id="book-details-open" data-opens="book-details" aria-haspopup="dialog" aria-label="Details" data-tip="Details">{% inlineSvg "info" %}{{ covers.small(cv) }}</button>
-  <div class="book-header__line">
+  <button type="button" class="book-header__details{% if cv %} book-header__details--cover{% endif %}" id="book-details-open" data-opens="book-details" aria-haspopup="dialog" aria-label="Details" data-tip="Details">{% if cv %}{{ covers.small(cv) }}{% else %}<span class="book-header__blank" aria-hidden="true"><span>{{ book.title }}</span></span>{% endif %}</button>
+  <div class="book-header__text">
     <h1 class="book-header__title">{{ book.title }}</h1>
-    {%- if about %}<button type="button" class="info-btn book-header__info" id="book-about-open" data-opens="book-about" aria-haspopup="dialog" aria-label="About this {{ noun }}">{% inlineSvg "info" %}</button>{% endif %}
-  </div>
-  <div class="book-header__line">
-    <p class="book-header__byline">{{ book.author | authorLinks | safe }}</p>
-    {%- if authorNote %}<button type="button" class="info-btn book-header__info" id="author-about-open" data-opens="author-about" aria-haspopup="dialog" aria-label="About {{ book.author }}">{% inlineSvg "info" %}</button>{% endif %}
-  </div>
-  <div class="book-header__go">
-    <button type="button" class="btn btn--primary" id="book-resume">Continue</button>
-    {# The reader (/read/, src/read.njk), opened in Zen, the text alone
-       (the owner's request of 22 November 2026): a paragraph can still
-       be chosen and read alone there. #}
-    <a class="btn" id="book-read-link" href="/read/?book={{ book.slug }}&amp;zen=1">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+    <p class="book-header__byline">{{ byline | safe }}{% if shownYear %}<span class="book-header__year">, {{ shownYear }}</span>{% endif %}</p>
+    {%- if about %}
+    <div class="book-header__about">
+      {%- for para in about.paras %}{% if loop.first or not aboutLong %}
+      <p>{{ para | safe }}</p>
+      {%- endif %}{% endfor %}
+      <p class="book-header__credit">{% if aboutLong %}<button type="button" class="book-header__more" id="book-about-open" data-opens="book-about" aria-haspopup="dialog">More<span class="visually-hidden"> about this {{ noun }}</span></button> {% endif %}From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>.</p>
+    </div>
+    {%- endif %}
+    {#- How far it is typed, and where typing stopped (the script below
+        writes both from the profile; the bar is empty and the line says
+        nothing is typed until it does, so the head keeps its height). -#}
+    <div class="book-header__progress">
+      <div class="book-header__bar" id="book-bar" role="progressbar" aria-label="Typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="book-bar-fill"></span></div>
+      <p class="book-header__place" id="book-place">Not typed yet.</p>
+    </div>
+    <div class="book-header__go">
+      <button type="button" class="btn btn--primary" id="book-resume">Continue</button>
+      {# The reader (/read/, src/read.njk), opened in Zen, the text alone
+         (the owner's request of 22 November 2026): a paragraph can still
+         be chosen and read alone there. #}
+      <a class="btn" id="book-read-link" href="/read/?book={{ book.slug }}&amp;zen=1">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+    </div>
   </div>
 </header>
-{%- if about %}
+{%- if aboutLong %}
 <dialog class="dialog book-about" id="book-about" aria-labelledby="book-about-title">
   <div class="dialog__head">
     <h2 class="dialog__title" id="book-about-title">{{ book.title }}</h2>
@@ -65,21 +86,6 @@
     <p>{{ para | safe }}</p>
     {%- endfor %}
     <p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>
-  </div>
-</dialog>
-{%- endif %}
-{%- if authorNote %}
-{%- set works = books | authorWorks(book.author) %}
-<dialog class="dialog book-about" id="author-about" aria-labelledby="author-about-title">
-  <div class="dialog__head">
-    <h2 class="dialog__title" id="author-about-title">{{ book.author }}</h2>
-    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
-  </div>
-  <div class="dialog__body book-about__body">
-    <p>{{ authorNote }}</p>
-    {%- if works.length %}
-    <p class="book-about__works">In this library: {% for w in works %}<a href="/library/{{ w.slug }}/">{{ w.title | workTitle | safe }}</a>{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}.</p>
-    {%- endif %}
   </div>
 </dialog>
 {%- endif %}
@@ -198,6 +204,27 @@
   </div>
 </dialog>
 
+{#- The chapters, a quiet list under the head (plans/apple-sitewide.md,
+    phase 1): a press opens one on the page below. The first eight are
+    in the HTML; the script below moves the window to the chapter being
+    read, marks it "Reading", and All shows every one (a book of 900
+    chapters would carry 60 KB of them, over check-book-reader's
+    budget). A text in one part has none. -#}
+{%- if book.chapters.length > 1 %}
+{%- set chHead = "Scenes" if book.kind == "play" else ("Parts" if oneOrParts else "Chapters") %}
+<section class="book-chapters" aria-labelledby="book-chapters-title">
+  <h2 class="book-chapters__title" id="book-chapters-title">{{ chHead }}</h2>
+  <ol class="book-chapters__list" id="book-chapters-list">
+    {%- for ch in book.chapters %}{% if loop.index0 < 8 %}
+    <li><a href="#ch={{ loop.index0 }}&amp;page=0" data-ch="{{ loop.index0 }}">{% if oneOrParts and ch.title %}{{ ch.title | reading }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title | reading }}{% endif %}{% endif %}</a></li>
+    {%- endif %}{% endfor %}
+  </ol>
+  {%- if book.chapters.length > 8 %}
+  <button type="button" class="book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
+  {%- endif %}
+</section>
+{%- endif %}
+
 <div class="book-reader" data-book="{{ book.slug }}">
   {# The first page is in the HTML, so it shows before any script runs
      and search engines read it. The script paints the same paragraphs
@@ -243,6 +270,17 @@
   <p class="visually-hidden" id="book-para-typed">Typed. Press Enter to type it again.</p>
 </div>
 
+{#- The note on the author (src/_data/authorNotes.json), as prose. An
+    author with a page of their own on /authors/ has it there, at the
+    head of the page their name above links to; one with no other text
+    here has it on this page, under the text. -#}
+{%- if authorNote and byline.indexOf("<a ") == -1 %}
+<section class="book-author" aria-labelledby="book-author-title">
+  <h2 class="book-author__title" id="book-author-title">{{ book.author }}</h2>
+  <p>{{ authorNote }}</p>
+</section>
+{%- endif %}
+
 {# Similar books, stories or speeches (scripts/lib/similar.mjs): picked
    when the site is built, from what the site knows of each text (its
    author, subjects, genre, years and length), never from what anyone
@@ -287,6 +325,7 @@
   import { countWords } from "/assets/js/util/time-text.js?v={{ cssVersion }}";
   import { wireOpens } from "/assets/js/util/opens.js?v={{ cssVersion }}";
   import { swipeToClose } from "/assets/js/util/sheet-swipe.js?v={{ cssVersion }}";
+  import { mountHead } from "/assets/js/pages/book-chapters.js?v={{ cssVersion }}";
 
   {#- Render a public-domain book for typing: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -388,6 +427,8 @@
   {#- Where typing stopped part way into a paragraph: { ch, para, char },
      or null (showPlace, below). #}
   let stopAt = null;
+  {#- Where Continue goes, as placeOf found it, or null. #}
+  let placeAt = null;
 
   {#- A chapter's pages are cut by length; the outline says where each
      starts (engine/book-structure.js, pageStarts). #}
@@ -467,6 +508,7 @@
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
     nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
     progressEl.textContent = `${totalProgress()}%`;
+    paintHead();
     paintTimes();
     {#- A page painted while a dialog is open (its text arriving late)
        leaves the address alone: the address is the dialog's then. #}
@@ -540,6 +582,20 @@
       const anyTyped = paras.some((p) => isTyped(chapterIx, p.id));
       resetPageBtn.hidden = !anyTyped;
     }
+  }
+
+  {#- The head's progress line and the chapters under it
+     (pages/book-chapters.js). A row opens its chapter on the page
+     below, and the keyboard and the eye go there. #}
+  const head = mountHead({ chapters: CHAPTERS, unit: "{{ 'scene' if book.kind == 'play' else ('part' if oneOrParts else 'chapter') }}", parts: {{ "true" if oneOrParts else "false" }}, warm,
+    pick: (ch) => {
+      chapterIx = ch; pageIx = 0; chSel.value = String(ch); paint();
+      const h = content.querySelector(".book-reader__chapter-title");
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView({ block: "start" }); }
+    } });
+  function paintHead() {
+    const pl = placeAt || bookPlace(getActive(), slug, BOOK_SIG);
+    head(Object.keys(prog.typed || {}).length, placeAt, pl && pl.ch < CHAPTERS.length ? pl.ch : null);
   }
 
   function goType(pid) {
@@ -704,6 +760,8 @@
       });
       {#- Wipe the in-memory copy so the next paint reflects the cleared state. #}
       prog.typed = {};
+      stopAt = null;
+      placeAt = null;
       prog.lastChapter = 0;
       prog.lastParagraphId = null;
       paint();
@@ -747,10 +805,11 @@
      shown from the browser's back and forward cache, where the script
      does not run again. #}
   function showPlace({ move }) {
-    if (!bookPlace(getActive(), slug, BOOK_SIG)) { if (stopAt) { stopAt = null; paint(); } return; }
+    if (!bookPlace(getActive(), slug, BOOK_SIG)) { if (stopAt || placeAt) { stopAt = null; placeAt = null; paint(); } return; }
     const was = `${chapterIx}:${pageIx}`;
     placeOf().then((got) => {
       stopAt = got && !got.next ? { ch: got.ch, para: got.para, char: got.char } : null;
+      placeAt = got ? { ch: got.ch, page: got.next ? 0 : got.page, next: !!got.next } : null;
       if (got && move && `${chapterIx}:${pageIx}` === was) {
         chapterIx = got.ch;
         pageIx = got.next ? 0 : got.page;

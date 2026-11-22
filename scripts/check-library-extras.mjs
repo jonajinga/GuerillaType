@@ -386,11 +386,12 @@ console.log("\nH. a cover, larger");
   const got = [];
   page.on("request", (r) => { if (/\/data\/covers\.json/.test(r.url())) got.push(r.url()); });
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
-  /* Since 14 November 2026 a book's cover is small beside its title, and
-     opens the book's details, with the cover larger and its credit
-     (plans/quiet.md, section 7, answer 1). */
+  /* Since 22 November 2026 a book's cover is large at the head of its
+     page (plans/apple-sitewide.md, phase 1), and opens the book's
+     details, with the same picture and its credit (plans/quiet.md,
+     section 7, answer 1). */
   const btn = page.locator("#book-details-open.book-header__details--cover");
-  chk(await btn.count() === 1 && await page.locator(".book-header__cover-img").count() === 1, "H. the cover beside a book's title is a button");
+  chk(await btn.count() === 1 && await page.locator(".book-header__cover-img").count() === 1, "H. the cover at the head of a book's page is a button");
   await btn.focus();
   await page.keyboard.press("Enter");
   await page.waitForSelector("#book-details[open]", { timeout: 5000 }).catch(() => {});
@@ -398,9 +399,9 @@ console.log("\nH. a cover, larger");
   const v = await page.evaluate(() => {
     const d = document.getElementById("book-details");
     const img = d && d.querySelector(".item-cover img");
-    return d && img && { open: d.open, src: img.getAttribute("src"), wide: img.getBoundingClientRect().width, small: document.querySelector(".book-header__cover-img").getBoundingClientRect().width, credit: d.querySelector(".item-cover__credit").textContent,  dialogs: document.querySelectorAll("dialog[open]").length };
+    return d && img && { open: d.open, src: img.getAttribute("src"), wide: img.getBoundingClientRect().width, small: document.querySelector(".book-header__cover-img").getBoundingClientRect().width, head: document.querySelector(".book-header__cover-img").getAttribute("src"), credit: d.querySelector(".item-cover__credit").textContent,  dialogs: document.querySelectorAll("dialog[open]").length };
   });
-  chk(v && v.open && /\/assets\/img\/covers\/.+\.avif$/.test(v.src) && v.wide > v.small, "H. Enter opens the details, with the cover larger", v && `${v.src} ${v.small} then ${v.wide} px`);
+  chk(v && v.open && /\/assets\/img\/covers\/.+\.avif$/.test(v.src) && v.src === v.head && v.small >= 200, "H. the cover is large on the page, and Enter opens the details, with the same picture", v && `${v.src} ${v.small} px on the page, ${v.wide} px in the details`);
   chk(v && v.credit.length > 10, "H. with the artist's credit under it (the license is on /license/)", v && v.credit.slice(0, 80));
   chk(v && v.dialogs === 1, "H. and nothing else open", v && v.dialogs);
   await page.keyboard.press("Tab");

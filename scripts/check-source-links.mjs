@@ -131,7 +131,10 @@ if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
     const f = path.join(SITE, "data", "authors", `${authorShardOf(a.slug)}.json`);
     if (!fs.existsSync(f)) return false;
     const e = read(f)[a.slug];
-    return e && e.n === a.name && JSON.stringify(e.l) === JSON.stringify(a.listed);
+    /* A book's row also carries its cover and its paragraphs, for the
+       covers on the author's page (plans/apple-sitewide.md, phase 1). */
+    const l = e && Object.fromEntries(Object.entries(e.l || {}).map(([k, rows]) => [k, rows.map((r) => r.slice(0, 3))]));
+    return e && e.n === a.name && JSON.stringify(l) === JSON.stringify(a.listed) && (e.l.book || []).every((r) => r.length === 5 && typeof r[3] === "string" && Number.isInteger(r[4]));
   });
   chk(shardsOk && fs.readdirSync(path.join(SITE, "data", "authors")).length === AUTHOR_SHARDS, `the ${AUTHOR_SHARDS} files of entries hold every author's`);
   const deadWorks = X.authors.flatMap((a) => Object.values(a.listed).flat().map((x) => x[1])).filter((h) => !built(h));
