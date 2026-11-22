@@ -67,10 +67,10 @@ const GAMES = [
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"]] },
   /* Release 110; its own gate is check-star-shooter.mjs. */
   { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
-  /* Release 121; its own gate is check-word-tetris.mjs. A round left to
+  /* Release 121; its own gate is check-word-stack.mjs. A round left to
      itself ends when blanks fill the well, which takes longer, so its
      game time runs faster here. */
-  { id: "tetris", url: "/practice/word-tetris/", modes: [["classic", "tetris-classic"], ["sprint", "tetris-sprint"]], rate: 10 },
+  { id: "stack", url: "/practice/word-stack/", modes: [["classic", "stack-classic"], ["sprint", "stack-sprint"]], rate: 10 },
   /* Release 122; its own gate is check-word-snake.mjs. Calm has no end
      but the snake's own body, so its round is ended from the pause menu. */
   { id: "snake", url: "/practice/word-snake/", modes: [["classic", "snake-classic"], ["calm", "snake-calm"]], rate: 6, quit: true, play: 12000 },
@@ -109,7 +109,7 @@ function nextText(s) {
     const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
     return r ? r.text : "";
   }
-  if (s.game === "tetris") return s.block ? s.block.text.slice(s.buffer.length) : "";
+  if (s.game === "stack") return s.block ? s.block.text.slice(s.buffer.length) : "";
   if (s.game === "snake") return s.word ? s.word.slice(s.typed) : "";
   if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   if (s.game === "storm") {
@@ -242,8 +242,8 @@ for (const view of VIEWS) {
       }
 
       /* C: play. A wrong key first, while there is something to type
-         (Word Tetris has a moment between one block and the next). */
-      for (let i = 0; i < 50; i++) { const s = await snap(p); if (!s || s.game !== "tetris" || s.block) break; await p.waitForTimeout(20); }
+         (Word Stack has a moment between one block and the next). */
+      for (let i = 0; i < 50; i++) { const s = await snap(p); if (!s || s.game !== "stack" || s.block) break; await p.waitForTimeout(20); }
       const s0 = await snap(p);
       await p.keyboard.press(g.id === "storm" ? "Z" : "Q");
       const s1 = await snap(p);
@@ -416,11 +416,11 @@ if (!ONLY.length) {
     sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
     race: document.querySelector('[data-game-best="race-medium"]').textContent,
     none: document.querySelector('[data-game-best="boss-normal"]').textContent,
-    /* Word Tetris and Word Snake came back as new games in releases 121 and 122. */
+    /* Word Stack and Word Snake came back as new games in releases 121 and 122. */
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "catch,race,boss,storm,stars,tetris,snake,golf" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "catch,race,boss,storm,stars,stack,snake,golf" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }
@@ -432,7 +432,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + "/guide/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "word-tetris", "word-snake", "typing-golf"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "word-stack", "word-snake", "typing-golf"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
   await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
@@ -496,8 +496,8 @@ if (!ONLY.length) {
 const lumOf = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1],
-  /* Word Tetris (release 121): the falling block's letters. */
-  tetris: [".gx-tet__bcell", 2],
+  /* Word Stack (release 121): the falling block's letters. */
+  stack: [".gx-stk__bcell", 2],
   /* Word Snake (release 122): the letters on the grid. */
   snake: [".gx-snake__letter", 2],
   /* Typing Golf (release 123): the hole's letters. */

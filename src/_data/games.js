@@ -129,17 +129,17 @@ export default [
     ],
   },
   {
-    id: "tetris",
-    title: "Word Tetris",
-    url: "/practice/word-tetris/",
+    id: "stack",
+    title: "Word Stack",
+    url: "/practice/word-stack/",
     icon: "blocks",
     words: true,
     goal: "Drop the falling words to fill rows, and keep the well from filling.",
     hook: "Words fall into a well as blocks. Type one to drop it, and fill a row to clear it.",
     why: "It trains you to type a word at the moment you choose, not only as fast as you can.",
     modes: [
-      { id: "classic", key: "tetris-classic", label: "Classic", line: "The round lasts until a letter finds no room in its column." },
-      { id: "sprint", key: "tetris-sprint", label: "Sprint", line: "2 minutes. A full well empties, and your combo breaks." },
+      { id: "classic", key: "stack-classic", label: "Classic", line: "The round lasts until a letter finds no room in its column." },
+      { id: "sprint", key: "stack-sprint", label: "Sprint", line: "2 minutes. A full well empties, and your combo breaks." },
     ],
     aliases: {},
     howto: [

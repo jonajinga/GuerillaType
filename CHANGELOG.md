@@ -35,14 +35,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Menus: Word Snake takes Boss Battle's row in Play's Games, in both builds (the first game and the four newest).
 - Gate: `scripts/check-word-snake.mjs` (`npm run word-snake`); `check-games` plays both modes at both sizes, ending each round from the pause menu, since a snake that waits after a hit never ends a round on its own.
 
-## Release 121: Word Tetris (2026-11-22)
+## Release 121: Word Stack (2026-11-22)
 
-- A sixth game in the shared shell, at `/practice/word-tetris/` (`games/tetris.js`, `games/tetris-rules.js`, `pages/word-tetris-boot.js`). The retired Word Tetris (notes/games-review.md) asked for a word spelled by the tops of random columns and was rarely winnable; this one is new and shares only the name. `/practice/tetris/` now redirects to it.
+- A sixth game in the shared shell, at `/practice/word-stack/` (`games/stack.js`, `games/stack-rules.js`, `pages/word-stack-boot.js`). The retired Word Stack (notes/games-review.md) asked for a word spelled by the tops of random columns and was rarely winnable; this one is new and shares only the name. `/practice/tetris/` now redirects to it.
 - Rules: one word falls at a time as a block, a letter to a cell, sliding a column at a time and turning at the walls. The first right letter holds it over its columns (dashed cells show where each letter will land); the last letter drops it, and each letter falls to the bottom of its own column. A row with a letter in every column clears (100 points). A word that lands untyped scores nothing, breaks the combo and lands as blank cells, which keep their row from clearing. A short word falls sooner: a fall takes (5 + 0.9 per letter) seconds, shrinking with time to 45%. Words of 2 to 4 letters, longer every 25 seconds, up to 7.
-- Modes: Classic (until a letter finds no room in its column) and Sprint (two minutes; a full well empties and breaks the combo). Keys `tetris-classic`, `tetris-sprint`; the achievement `game-tetris-10` (Full rows). Words from `loadWords("tetris")` (`WORD_NEEDS.tetris`), with missed words and the word filter.
+- Modes: Classic (until a letter finds no room in its column) and Sprint (two minutes; a full well empties and breaks the combo). Keys `stack-classic`, `stack-sprint`; the achievement `game-tetris-10` (Full rows). Words from `loadWords("stack")` (`WORD_NEEDS.tetris`), with missed words and the word filter.
 - The well is DOM: 10 columns and 8 to 14 rows, fixed for a round from the stage's size; letters at 62% of a cell (21 px on a 390 px phone). Reduced motion: the block steps a whole row at a time and no cell animates in.
 - Menus: a group holds six links at most, so Play's Games now holds the first game and the four newest, and All games (`MENU_GAMES` in `src/_data/navigation.js`); without accounts Typing Race leaves the menu for All games, and the Play page's line says so. `check-menu-coverage` G and `check-signin-button` follow.
-- Gate: `scripts/check-word-tetris.mjs` (`npm run word-tetris`); `check-games` plays it in both modes at both sizes.
+- Gate: `scripts/check-word-stack.mjs` (`npm run word-stack`); `check-games` plays it in both modes at both sizes.
 
 ## Fix: room for the results card's numbers on a phone (2026-11-22)
 

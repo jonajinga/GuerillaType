@@ -145,9 +145,9 @@ Added after this review, at the owner's request, as a fifth game with its own ad
 - **Drawing**: one canvas in the theme's ink and paper (read from its CSS, again when the theme changes). anime.js moves only decoration (the turn, the shots, the bursts), and fireworks-js marks a new personal best; with reduced motion none of it is drawn and anime.js is never loaded. Screen readers hear each new word, each hit with the lives left, the power-ups and the end, through the shell.
 - **Gate**: `scripts/check-star-shooter.mjs`.
 
-### Word Tetris (release 121, November 22, 2026)
+### Word Stack (release 121, November 22, 2026)
 
-Added at the owner's request, a new game under an old name. The retired Word Tetris asked for a dictionary word spelled by the tops of random columns, which rarely existed; this one asks only that each falling word be typed, and leaves the choice of when.
+Added at the owner's request, a new game under an old name. The retired Word Stack asked for a dictionary word spelled by the tops of random columns, which rarely existed; this one asks only that each falling word be typed, and leaves the choice of when.
 
 - **Goal**: drop the falling words to fill rows, and keep the well from filling.
 - **Rules**: one word falls at a time as a block, a letter to a cell, sliding a column at a time and turning at the walls. The first right letter holds it over the columns it is above, and dashed cells show where each letter will land; the last letter drops it, and each letter falls to the bottom of its own column, so there are no holes. A row with a letter in every column clears. A word that lands before it is typed scores nothing, breaks the combo and lands as blank cells, and a row with a blank never clears: letting words fall is never a way to clear rows. Enter lets go of the block.
@@ -156,7 +156,7 @@ Added at the owner's request, a new game under an old name. The retired Word Tet
 - **Scoring**: 10 points a letter times the combo (Catch the Word's tiers), and 100 for each row cleared.
 - **Phone**: 10 columns and 8 to 14 rows, as many as the stage holds, fixed for a round; letters at 62% of a cell, 21 px on a 390 px phone.
 - **Reduced motion**: the block steps a whole row at a time, and no cell animates in.
-- **Gate**: `scripts/check-word-tetris.mjs`.
+- **Gate**: `scripts/check-word-stack.mjs`.
 
 ### Word Snake (release 122, November 22, 2026)
 

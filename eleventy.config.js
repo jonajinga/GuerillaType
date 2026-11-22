@@ -318,7 +318,7 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|storm|star-shooter|word-tetris|word-snake|typing-golf)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm|star-shooter|word-stack|word-snake|typing-golf)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page,

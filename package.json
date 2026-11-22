@@ -147,7 +147,7 @@
     "alignment": "node scripts/check-alignment.mjs",
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
     "star-shooter": "node scripts/check-star-shooter.mjs",
-    "word-tetris": "node scripts/check-word-tetris.mjs",
+    "word-stack": "node scripts/check-word-stack.mjs",
     "word-snake": "node scripts/check-word-snake.mjs",
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",

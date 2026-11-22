@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Word Tetris (release 121; games/tetris.js, games/tetris-rules.js):
+/* Word Stack (release 121; games/stack.js, games/stack-rules.js):
    gate the game as it is played, in a real browser, not its markup.
 
      1. The rules, in Node: each letter falls to the bottom of its own
@@ -8,7 +8,7 @@
         row from clearing; a short word falls sooner than a long one,
         and every fall gets shorter with time; a block turns at the
         walls; the well's rows suit its stage; English 1k serves it.
-     2. The page: /practice/word-tetris/ is the game, in the games'
+     2. The page: /practice/word-stack/ is the game, in the games'
         shell, with Classic and Sprint, and no console errors; the games
         page, the site map and the guide list it, and the old address
         leads to it.
@@ -37,7 +37,7 @@
     Every browser part runs in the build it is served from; run it
     against both (GT_ACCOUNTS=1 and not).
 
-   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-word-tetris.mjs */
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-word-stack.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
@@ -45,13 +45,13 @@ import { readFileSync } from "node:fs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
-const URL_ = "/practice/word-tetris/";
+const URL_ = "/practice/word-stack/";
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 
 globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
-const R = await mod("src/assets/js/games/tetris-rules.js");
+const R = await mod("src/assets/js/games/stack-rules.js");
 const WF = await mod("src/assets/js/engine/wordfilter.js");
 const { BLOCKED_BY_LANG } = await mod("src/assets/js/engine/wordfilter-langs.js");
 const G = await mod("src/assets/js/games/words.js");
@@ -82,7 +82,7 @@ console.log("\n## 1. The rules");
   chk(R.rowsFor(390, 600) >= R.MIN_ROWS && R.rowsFor(390, 200) === R.MIN_ROWS && R.rowsFor(1100, 2000) === R.MAX_ROWS && R.cellFor(390, 600, R.rowsFor(390, 600)) >= 27, "the well's rows suit its stage, and a phone's cells hold a 16 px letter", `${R.rowsFor(390, 600)} rows, ${R.cellFor(390, 600, R.rowsFor(390, 600))} px`);
   chk(R.lengths(0)[1] <= 4 && R.lengths(80)[1] <= R.COLS && R.lengths(80)[1] > R.lengths(0)[1], "words are short at first and longer later, never wider than the well");
   const en = JSON.parse(readFileSync(join(ROOT, "src/data/words/en-1k.json"), "utf8"));
-  chk(G.fits(G.cleanWords(Array.isArray(en) ? en : en.words), "tetris") && Array.isArray(G.WORD_NEEDS.tetris), "English 1k serves Word Tetris");
+  chk(G.fits(G.cleanWords(Array.isArray(en) ? en : en.words), "stack") && Array.isArray(G.WORD_NEEDS.stack), "English 1k serves Word Stack");
 }
 
 const browser = await chromium.launch();
@@ -160,18 +160,18 @@ console.log("\n## 2. The page");
     modes: [...document.querySelectorAll("[data-gx-mode]")].map((b) => b.dataset.gxMode),
     howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash,
   }));
-  chk(resp.status() === 200 && /Word Tetris/.test(d.title) && d.slug === "practice-word-tetris" && d.game === "tetris", `${URL_} is Word Tetris, in the games' shell`, JSON.stringify(d));
-  chk(d.modes.join() === "classic,sprint" && d.howto === "#word-tetris", "two modes, Classic and Sprint, and How to play in the guide", JSON.stringify(d));
+  chk(resp.status() === 200 && /Word Stack/.test(d.title) && d.slug === "practice-word-stack" && d.game === "stack", `${URL_} is Word Stack, in the games' shell`, JSON.stringify(d));
+  chk(d.modes.join() === "classic,sprint" && d.howto === "#word-stack", "two modes, Classic and Sprint, and How to play in the guide", JSON.stringify(d));
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-card[data-game-id="tetris"] a[href="/practice/word-tetris/"]'), rows: [...document.querySelectorAll('.game-card[data-game-id="tetris"] .glist__row')].map((a) => a.getAttribute("href")) }));
-  chk(g.card && g.rows.join() === "/practice/word-tetris/,/practice/word-tetris/?mode=sprint", "the games page lists it, a row for each mode", JSON.stringify(g));
+  const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-card[data-game-id="stack"] a[href="/practice/word-stack/"]'), rows: [...document.querySelectorAll('.game-card[data-game-id="stack"] .glist__row')].map((a) => a.getAttribute("href")) }));
+  chk(g.card && g.rows.join() === "/practice/word-stack/,/practice/word-stack/?mode=sprint", "the games page lists it, a row for each mode", JSON.stringify(g));
   await p.goto(B + "/guide/", { waitUntil: "load" });
-  const gd = await p.evaluate(() => { const h = document.getElementById("word-tetris"); return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "" }; });
+  const gd = await p.evaluate(() => { const h = document.getElementById("word-stack"); return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "" }; });
   chk(gd.h && gd.d && /blank/.test(gd.text) && /own column/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");
-  chk(/href="?\/practice\/word-tetris\/"?[ >]/.test(html), "the site map links it");
+  chk(/href="?\/practice\/word-stack\/"?[ >]/.test(html), "the site map links it");
   const redirects = readFileSync(join(ROOT, "src/_redirects"), "utf8");
-  chk(/^\/practice\/tetris\/ \/practice\/word-tetris\/ 301$/m.test(redirects) && /^\/practice\/tetris \/practice\/word-tetris\/ 301$/m.test(redirects), "the old Word Tetris address leads here");
+  chk(/^\/practice\/tetris\/ \/practice\/word-stack\/ 301$/m.test(redirects) && /^\/practice\/tetris \/practice\/word-stack\/ 301$/m.test(redirects), "the old Word Stack address leads here");
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }
@@ -242,14 +242,14 @@ console.log("\n## 6. Classic: the well fills");
   chk(["Accuracy", "Speed", "Rows cleared", "Words dropped", "Landed untyped", "Longest combo"].every((k) => e.stats.includes(k)), "the results show accuracy, speed, rows cleared, words dropped, words that landed untyped and the longest combo", e.stats.join());
   chk(e.said.some((t) => /^(The well is full|New personal best)\./.test(t)), "the live region says the round is over", JSON.stringify(e.said.slice(-2)));
   const prof = await profile(p);
-  chk(((prof.gameStats.byMode || {})["tetris-classic"] || {}).rounds === 1, "the round is kept under tetris-classic", JSON.stringify(prof.gameStats.byMode));
+  chk(((prof.gameStats.byMode || {})["stack-classic"] || {}).rounds === 1, "the round is kept under stack-classic", JSON.stringify(prof.gameStats.byMode));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }
 
 console.log("\n## 7. Sprint: two minutes, and a new best");
 {
-  const { ctx, p, errors } = await game("sprint", { clock: true, extra: { gameStats: { rounds: 1, totalCaught: 0, byMode: { "tetris-sprint": { highScore: 20, rounds: 1, bestStreak: 1 } } } } });
+  const { ctx, p, errors } = await game("sprint", { clock: true, extra: { gameStats: { rounds: 1, totalCaught: 0, byMode: { "stack-sprint": { highScore: 20, rounds: 1, bestStreak: 1 } } } } });
   await p.clock.runFor(800);
   let typed = 0;
   for (let i = 0; i < 8 && typed < 14; i++) {
@@ -268,8 +268,8 @@ console.log("\n## 7. Sprint: two minutes, and a new best");
   const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, best: document.getElementById("gx-end-best").textContent, score: document.getElementById("gx-end-score").textContent.trim() }));
   chk(st === "end" && /New personal best/.test(e.title) && e.best === "Your last best was 20.", "at two minutes Sprint ends, and the end screen shows the new personal best", JSON.stringify({ st, ...e }));
   const prof = await profile(p);
-  const m = prof.gameStats.byMode["tetris-sprint"] || {};
-  chk(m.highScore > 20 && m.rounds === 2 && e.score.startsWith(m.highScore.toLocaleString("en-US")), "the new best is kept under tetris-sprint", JSON.stringify(m));
+  const m = prof.gameStats.byMode["stack-sprint"] || {};
+  chk(m.highScore > 20 && m.rounds === 2 && e.score.startsWith(m.highScore.toLocaleString("en-US")), "the new best is kept under stack-sprint", JSON.stringify(m));
   const back = await p.goto(B + URL_ + "?mode=sprint", { waitUntil: "load" }).then(() => p.evaluate(() => document.querySelector('[data-gx-mode="sprint"] [data-gx-best]').textContent));
   chk(back.replace(/\s+/g, " ").includes(m.highScore.toLocaleString("en-US")), "the Sprint tab shows the best after a reload", back);
   chk(errors.length === 0, "no console errors", errors.join(" | "));
@@ -282,7 +282,7 @@ console.log("\n## 8. Reduced motion");
   const shown = [];
   for (let i = 0; i < 12; i++) { const s = await snap(p); if (s.block) shown.push(s.block.shown); await p.waitForTimeout(80); }
   const w = await dropAimed(p);
-  const h = await p.evaluate(() => ({ reduced: document.getElementById("gx").hasAttribute("data-reduced"), moving: document.querySelectorAll(".gx-tet__cell.is-new").length }));
+  const h = await p.evaluate(() => ({ reduced: document.getElementById("gx").hasAttribute("data-reduced"), moving: document.querySelectorAll(".gx-stk__cell.is-new").length }));
   const s = await snap(p);
   chk(h.reduced && shown.length >= 6 && shown.every((y) => Number.isInteger(y)), "the block steps a whole row at a time", JSON.stringify(shown));
   chk(!!w && s.locked >= 1 && h.moving === 0, "a word dropped lands at once, with no cell drawn moving in", JSON.stringify({ w, locked: s.locked, moving: h.moving }));
@@ -333,7 +333,7 @@ console.log("\n## 10. A phone");
   const s = await snap(p);
   const ui = await p.evaluate(() => {
     const pause = document.getElementById("game-pause").getBoundingClientRect();
-    const cell = document.querySelector(".gx-tet__bcell");
+    const cell = document.querySelector(".gx-stk__bcell");
     return { pw: Math.round(pause.width), ph: Math.round(pause.height), font: cell ? parseFloat(getComputedStyle(cell).fontSize) : 0, overflowX: document.documentElement.scrollWidth > innerWidth };
   });
   const inside = s.well.x >= 0 && s.well.y >= 0 && s.well.x + s.well.w <= s.well.sw + 1 && s.well.y + s.well.h <= s.well.sh + 1;
@@ -366,7 +366,7 @@ for (const scheme of ["light", "dark"]) {
   const r = await p.evaluate(() => {
     const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number).slice(0, 3);
     const one = (sel) => { const e = document.querySelector(sel); if (!e) return null; const cs = getComputedStyle(e); return { c: rgb(cs.color), b: rgb(cs.backgroundColor) }; };
-    return { block: one(".gx-tet__bcell:not(.is-done)"), cell: one(".gx-tet__cell:not(.is-blank)") };
+    return { block: one(".gx-stk__bcell:not(.is-done)"), cell: one(".gx-stk__cell:not(.is-blank)") };
   });
   const ok = r.block && r.cell && ratio(r.block.c, r.block.b) >= 4.5 && ratio(r.cell.c, r.cell.b) >= 4.5;
   chk(ok, `${scheme}: the block's letters and the stack's keep 4.5:1 against their cells`, JSON.stringify(r && { block: r.block && +ratio(r.block.c, r.block.b).toFixed(1), cell: r.cell && +ratio(r.cell.c, r.cell.b).toFixed(1) }));

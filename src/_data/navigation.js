@@ -100,7 +100,7 @@ const GAME_WORDS = {
   boss: "boss battle hp game",
   storm: "punctuation storm falling fragments commas quotes dashes game",
   stars: "star shooter asteroids ship space shoot words game",
-  tetris: "word tetris blocks well rows stack falling letters drop game",
+  stack: "word stack blocks well rows stack falling letters drop game",
   snake: "word snake grid letters grow steer eat game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
 };

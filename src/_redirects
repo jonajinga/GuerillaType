@@ -558,9 +558,9 @@
 # Word Snake came back as a new game (release 122), at its own address.
 /practice/snake /practice/word-snake/ 301
 /practice/snake/ /practice/word-snake/ 301
-# Word Tetris came back as a new game (release 121), at its own address.
-/practice/tetris /practice/word-tetris/ 301
-/practice/tetris/ /practice/word-tetris/ 301
+# Word Stack came back as a new game (release 121), at its own address.
+/practice/tetris /practice/word-stack/ 301
+/practice/tetris/ /practice/word-stack/ 301
 /practice/memory /games/ 301
 /practice/memory/ /games/ 301
 /practice/bigrams /drills/ 301

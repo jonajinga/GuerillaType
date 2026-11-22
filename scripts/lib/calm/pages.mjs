@@ -60,7 +60,7 @@ export const PAGES = [
   { slug: "boss", url: "/practice/boss/", builds: BOTH },
   { slug: "storm", url: "/practice/storm/", builds: BOTH },
   { slug: "star-shooter", url: "/practice/star-shooter/", builds: BOTH },
-  { slug: "word-tetris", url: "/practice/word-tetris/", builds: BOTH },
+  { slug: "word-stack", url: "/practice/word-stack/", builds: BOTH },
   { slug: "word-snake", url: "/practice/word-snake/", builds: BOTH },
   { slug: "typing-golf", url: "/practice/typing-golf/", builds: BOTH },
   /* Library */

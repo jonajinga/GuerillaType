@@ -1,4 +1,4 @@
-/* Word Tetris (release 121): words fall into a well as blocks, a letter
+/* Word Stack (release 121): words fall into a well as blocks, a letter
    to a cell, sliding from side to side as they fall. The first right
    letter holds a block over the columns it is above; its last letter
    drops it, and each letter falls to the bottom of its own column. A
@@ -15,18 +15,18 @@
    block is one element moved by `transform`. With reduced motion the
    block steps a whole row at a time and nothing else moves.
 
-   The rules are games/tetris-rules.js, which the gate reads in Node. */
+   The rules are games/stack-rules.js, which the gate reads in Node. */
 
 import { loadWords, makePicker, typesLetter } from "./words.js";
 import {
   COLS, SPRINT_MS, ROW_POINTS, rowsFor, cellFor, lengths, fallMs, slideMs, points, multiplier,
   restRow, settle, clearRows, slide,
-} from "./tetris-rules.js";
+} from "./stack-rules.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export default {
-  id: "tetris",
+  id: "stack",
   needed: "abcdefghijklmnopqrstuvwxyz",
   lineHint: "Type the falling word",
   consts: { COLS, SPRINT_MS, ROW_POINTS },
@@ -38,7 +38,7 @@ export default {
   startSay: () => "Words fall into the well. Type one to drop it where it is.",
 
   async create(api, mode) {
-    const { words, lang } = await loadWords("tetris");
+    const { words, lang } = await loadWords("stack");
     const pick = makePicker(words, { lang });
     const stage = api.stage;
     const sprint = mode === "sprint";
@@ -55,21 +55,21 @@ export default {
     let spawnIn = 300;
     let score = 0, combo = 0, bestCombo = 0, rows = 0, locked = 0, landed = 0, emptied = 0, over = false;
 
-    stage.classList.add("gx-tet");
+    stage.classList.add("gx-stk");
     stage.dataset.mode = mode;
-    stage.innerHTML = `<div class="gx-tet__box">
-        <p class="gx-tet__next" aria-hidden="true">Next <span class="gx-tet__next-word"></span></p>
-        <div class="gx-tet__well">
-          <div class="gx-tet__aim"></div>
-          <div class="gx-tet__stack"></div>
-          <div class="gx-tet__block" hidden></div>
+    stage.innerHTML = `<div class="gx-stk__box">
+        <p class="gx-stk__next" aria-hidden="true">Next <span class="gx-stk__next-word"></span></p>
+        <div class="gx-stk__well">
+          <div class="gx-stk__aim"></div>
+          <div class="gx-stk__stack"></div>
+          <div class="gx-stk__block" hidden></div>
         </div>
       </div>`;
-    const well = stage.querySelector(".gx-tet__well");
-    const stackEl = stage.querySelector(".gx-tet__stack");
-    const aimEl = stage.querySelector(".gx-tet__aim");
-    const blockEl = stage.querySelector(".gx-tet__block");
-    const nextEl = stage.querySelector(".gx-tet__next-word");
+    const well = stage.querySelector(".gx-stk__well");
+    const stackEl = stage.querySelector(".gx-stk__stack");
+    const aimEl = stage.querySelector(".gx-stk__aim");
+    const blockEl = stage.querySelector(".gx-stk__block");
+    const nextEl = stage.querySelector(".gx-stk__next-word");
 
     function paintHud() {
       api.hud("score", score.toLocaleString());
@@ -84,7 +84,7 @@ export default {
       let html = "";
       stack.forEach((col, c) => col.forEach((ch, r) => {
         const isNew = fresh && fresh.has(c + ":" + r);
-        html += `<span class="gx-tet__cell${ch === null ? " is-blank" : ""}${isNew && !reduced ? " is-new" : ""}" style="transform:translate(${c * cell}px,${(ROWS - 1 - r) * cell}px)">${ch === null ? "" : esc(ch)}</span>`;
+        html += `<span class="gx-stk__cell${ch === null ? " is-blank" : ""}${isNew && !reduced ? " is-new" : ""}" style="transform:translate(${c * cell}px,${(ROWS - 1 - r) * cell}px)">${ch === null ? "" : esc(ch)}</span>`;
       }));
       stackEl.innerHTML = html;
       paintAim();
@@ -96,7 +96,7 @@ export default {
       let html = "";
       for (let i = 0; i < block.len; i++) {
         const c = block.col + i, r = stack[c].length;
-        if (r < ROWS) html += `<span class="gx-tet__ghost" style="transform:translate(${c * cell}px,${(ROWS - 1 - r) * cell}px)"></span>`;
+        if (r < ROWS) html += `<span class="gx-stk__ghost" style="transform:translate(${c * cell}px,${(ROWS - 1 - r) * cell}px)"></span>`;
       }
       aimEl.innerHTML = html;
     }
@@ -105,7 +105,7 @@ export default {
       const L = [...block.text];
       blockEl.hidden = false;
       blockEl.classList.toggle("is-aimed", block.aimed);
-      blockEl.innerHTML = L.map((ch, i) => `<span class="gx-tet__bcell${i < block.typed ? " is-done" : ""}">${esc(ch)}</span>`).join("");
+      blockEl.innerHTML = L.map((ch, i) => `<span class="gx-stk__bcell${i < block.typed ? " is-done" : ""}">${esc(ch)}</span>`).join("");
       placeBlock();
     }
     function placeBlock() {
@@ -251,7 +251,7 @@ export default {
           rows: [["Rows cleared", String(rows)], ["Words dropped", String(locked)], ["Landed untyped", String(landed)], ["Longest combo", String(bestCombo)]],
         };
       },
-      destroy() { stage.classList.remove("gx-tet", "is-full"); },
+      destroy() { stage.classList.remove("gx-stk", "is-full"); },
       snapshot() {
         return {
           score, rows, locked, landed, emptied, combo, over, ROWS, COLS, cell,

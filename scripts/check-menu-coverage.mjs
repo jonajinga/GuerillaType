@@ -746,7 +746,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    with the games in Play, and Open duel with accounts on. */
 /* + 1: More modes, in Practice's Other ways to type (releases 114 to 118). */
 /* Release 121: Play's Games holds five games at most (the first and the
-   four newest) and All games, so with accounts on Word Tetris is one row
+   four newest) and All games, so with accounts on Word Stack is one row
    more, and without them it takes Typing Race's row, which All games
    still lists. Release 122: Word Snake takes Boss Battle's row, in both
    builds; release 123: Typing Golf takes Punctuation Storm's. */
@@ -783,7 +783,7 @@ const ROWS = [
   ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book", "Site totals"] : ["Today", "Shelves"]],
   /* Release 121: six links at most, so the first game, the four newest
      and All games (src/_data/navigation.js, MENU_GAMES). */
-  ["play", "Games", ["Catch the Word", "Star Shooter", "Word Tetris", "Word Snake", "Typing Golf", "All games"]],
+  ["play", "Games", ["Catch the Word", "Star Shooter", "Word Stack", "Word Snake", "Typing Golf", "All games"]],
   ...(site.accounts.enabled ? [
     ["play", "Duels and races", ["Typing Race", "Open duel"]],
     ["play", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues"]],

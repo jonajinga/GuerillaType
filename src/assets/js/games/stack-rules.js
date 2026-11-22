@@ -1,4 +1,4 @@
-/* Word Tetris's rules (games/tetris.js, release 121), kept apart from
+/* Word Stack's rules (games/stack.js, release 121), kept apart from
    the drawing so the gate can check them in Node.
 
    The well is COLS columns wide. One word falls at a time as a block,

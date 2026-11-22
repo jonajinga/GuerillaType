@@ -1,5 +1,5 @@
 {
-  "page": "/practice/word-tetris/",
+  "page": "/practice/word-stack/",
   "final": false,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 31, "first": 13, "screens": 1.4, "tabs": 5 },
