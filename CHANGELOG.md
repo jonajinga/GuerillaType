@@ -17,9 +17,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## The guide moves to Learn (2026-11-22)
+## The guide leaves the footer (2026-11-22)
 
-- The owner, 22 November 2026: "Get rid of guide on the footer." The footer is What's new, Contact, Privacy, Site totals (with accounts) and Site map; the Guide is a row in Learn's Lessons group, after Take the tour (`src/_data/navigation.js`). `check-menu-coverage` G and `check-changelog` F follow.
+- The owner, 22 November 2026: "Get rid of guide on the footer", and then "I don't want guide in lessons either, it is in the hamburger menu as well. I'm good with it just there." The footer is What's new, Contact, Privacy, Site totals (with accounts) and Site map; the Guide stays in the phone menu's More rows (`menuOnly` in `src/_data/navigation.js`, skipped by `site-footer.njk`). `check-menu-coverage` G and `check-changelog` F follow.
 
 ## Release 129: Site totals by period (2026-11-22)
 

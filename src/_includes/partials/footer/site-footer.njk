@@ -10,9 +10,9 @@
 <footer class="site-footer" role="contentinfo">
   <nav class="site-footer__nav" aria-label="More">
     <ul class="site-footer__links">
-      {%- for i in navigation.footer %}
+      {%- for i in navigation.footer %}{% if not i.menuOnly %}
       <li><a href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
-      {%- endfor %}
+      {%- endif %}{% endfor %}
     </ul>
   </nav>
   {#- People online, on the home page only (TODO.md, section 5a): Umami's

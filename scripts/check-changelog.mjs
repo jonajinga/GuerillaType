@@ -257,10 +257,11 @@ console.log("\nF. the rest of the release");
   const redirects = read("src/_redirects").split("\n").filter((l) => /^\/changelog\b/.test(l.trim()));
   chk(redirects.length === 0, "src/_redirects no longer sends /changelog anywhere", redirects.join(" | "));
   const nav = (await import(pathToFileURL(join(ROOT, "src/_data/navigation.js")).href)).default;
-  const at = nav.footer.findIndex((i) => i.href === "/changelog/");
-  /* First in the footer since the Guide moved to Learn (the owner, 22
-     November 2026). */
-  chk(at === 0 && nav.footer[at].label === "What's new", "the footer links What's new, first", nav.footer.map((i) => i.label).join(", "));
+  const shown = nav.footer.filter((i) => !i.menuOnly);
+  const at = shown.findIndex((i) => i.href === "/changelog/");
+  /* First in the footer since the Guide left it for the phone menu
+     alone (the owner, 22 November 2026). */
+  chk(at === 0 && shown[at].label === "What's new", "the footer links What's new, first", shown.map((i) => i.label).join(", "));
   const guideParts = readdirSync(join(ROOT, "src/_includes/partials/guide")).filter((f) => /\.md$/.test(f)).map((f) => read(`src/_includes/partials/guide/${f}`)).join("\n");
   chk(/\]\(\/changelog\/\)/.test(guideParts), "the guide links What's new");
   chk(/href="\/changelog\/"/.test(read("src/sitemap-human.njk")) && /href="\/changelog\/feed\.xml"/.test(read("src/sitemap-human.njk")), "the site map links What's new and its feed");
