@@ -81,3 +81,9 @@ A true live stream needs an audio server running all day, which the site does no
 - **Kits**: several saved outfits per person, named, swapped with one tap.
 - **At most four pieces of gear worn at once**, plus the frame, bandana and rank patch; face paint shows even on small pictures.
 - **Holiday gear**, sold only in its season: Fourth of July, Halloween, Christmas, New Year, Valentine's Day, Lunar New Year, Day of the Dead, Thanksgiving, and the site's birthday.
+
+## Animated gear (the owner, 22 November 2026: "using anime.js to animate some items for another special effect")
+
+- Some items move, with anime.js (already served from the site): a camp flag that waves, an antenna pennant that flutters, bandana tails that lift in a breeze, string lights that twinkle (Christmas), jack-o'-lantern eyes that flicker (Halloween), a brass frame with a glint that travels around it, embers rising from the ember cursor, the signal flare's sparks.
+- Animated items are a mark of their own on the card ("Animated") and come in the higher grades (Rare, Unique, Revolutionary).
+- Calm rules: they move on your profile, in the inventory, on the Trading Post and on the results card; never while you type; small and slow; paused when off screen; and still with reduced motion on (the item shows as its still drawing).
