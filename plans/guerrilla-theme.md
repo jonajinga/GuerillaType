@@ -87,3 +87,8 @@ A true live stream needs an audio server running all day, which the site does no
 - Some items move, with anime.js (already served from the site): a camp flag that waves, an antenna pennant that flutters, bandana tails that lift in a breeze, string lights that twinkle (Christmas), jack-o'-lantern eyes that flicker (Halloween), a brass frame with a glint that travels around it, embers rising from the ember cursor, the signal flare's sparks.
 - Animated items are a mark of their own on the card ("Animated") and come in the higher grades (Rare, Unique, Revolutionary).
 - Calm rules: they move on your profile, in the inventory, on the Trading Post and on the results card; never while you type; small and slow; paused when off screen; and still with reduced motion on (the item shows as its still drawing).
+
+## Characters (22 November 2026; the owner left the decision to me: "You have full permissions to make all decisions necessary")
+
+- Offered as I recommended: the gorilla, the female gorilla (plain and with a tuft), the orangutan (with and without cheek pads) in its warm orange (#B0521F, a fixed color like a bandana's), the chimpanzee and the mandrill. Every character is free to choose, as faces and bandanas are; the Supply Depot sells gear only.
+- The picture id gains a character field (today `m:<cut>:<face>:<bandana>`); parsePicture, markLabel and check-pictures change with it.
