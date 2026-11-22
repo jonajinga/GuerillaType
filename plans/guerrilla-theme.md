@@ -4,7 +4,7 @@ The owner's decisions of 22 November 2026, after the list of ideas offered in th
 
 ## Decided
 
-1. **Ranks** (plans in TODO.md, "Ranks with stripes"): twelve guerrilla ranks over the skill levels, following the current level up and down. Shown with every codename: "the owner: Definitely add their ranks to their handles."
+1. **Ranks** (plans in TODO.md, "Ranks with insignia"): twelve guerrilla ranks over the skill levels, following the current level up and down. Shown with every codename: "the owner: Definitely add their ranks to their handles."
 2. **Codenames.** "Rename handles to codenames": every visitor-facing "handle" becomes "codename" (addresses and internal names stay). A rank and codename read together, for example "Scout BrassKestrel482".
 3. **Missions.** Daily goals stay exactly as they are. Missions are added beside them: daily, weekly, monthly and annual, each a short set of tasks (for example "15 minutes, or three quotes at 95%"). A week of dailies completes a campaign.
 4. **The field report.** A weekly dispatch in the Field Post: what you typed, your best run, your rank's progress and one key to work on, written as a briefing.
@@ -40,7 +40,7 @@ Boards first: (A) ranks and codenames; (B) missions, campaigns and the field rep
 Everything is flair; nothing changes how the site works, and every item is earned with GuerillaCoin, never bought with money. Prices by rarity: common 50, uncommon 150, rare 400, legendary 1,000. Earning, roughly: a daily mission 10, a weekly 50, a monthly 200, an annual 1,000, a campaign 100, a supply drop 5 to 25. The owner's beret is never for sale.
 
 - **Picture frames** (a ring around your round picture): rope, bamboo, brass, woodland camouflage, a map's contour lines, typewriter ribbon, a laurel (rare), a signal flare's glow (legendary).
-- **Bandanas** (beyond the free colors): woodland, desert, tiger stripe, night, star field, checker, paisley, a camp's own pattern.
+- **Bandanas** (beyond the free colors): woodland, desert, tiger pattern, night, star field, checker, paisley, a camp's own pattern.
 - **Headgear** (over the bandana, never a beret): a boonie hat, a field cap, a helmet with leaves, headphones (the radio's), goggles pushed up.
 - **Accessories** (at the shoulder or neck, beside the rank patch): dog tags, a compass on a cord, a field radio on the back, binoculars, aviator glasses, a scarf.
 - **Backgrounds** (behind the typing test): jungle canopy, base camp at night, rain on leaves, a topographic map, an old typewriter desk, a mountain pass, the radio room, stacked supply crates.
