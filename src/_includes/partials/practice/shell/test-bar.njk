@@ -208,8 +208,8 @@
           late. -#}
       {#- The actions of this kind of text (the owner's request of 8
           November 2026: with the mode, not in More). Previous and Next
-          quote and Search quotes (pages/quote-search.js) in a quote test
-          (html[data-quote-test]); Restart
+          quote were here once (the owner took them out on 22 November 2026:
+          a quote test shows its text and nothing over it); Restart
           paragraph, Skip sentence and Skip paragraph in a long text, a
           book, a poem, a parable, an idiom or one of your texts
           (html[data-long-text]). The head sets both from the address
@@ -218,9 +218,6 @@
           whose header has no room, the script under the bar moves the
           group to a row of its own over the text (#tt-mode-row). -#}
       <span class="test-bar__mode-acts" id="tt-mode-acts" role="group" aria-label="This text">
-      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-prev-quote" data-quote-step="prev" aria-label="Previous quote" data-tip="Previous quote">{% inlineSvg "skip-back" %}</button>
-      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-next-quote" data-quote-step="next" aria-label="Next quote" data-tip="Next quote">{% inlineSvg "skip-forward" %}</button>
-      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-search-quote" aria-haspopup="dialog" aria-label="Search quotes" data-tip="Search quotes">{% inlineSvg "search" %}</button>
       <button type="button" class="test-bar__btn test-bar__long" id="tt-para-restart" data-long-text-action="restart-paragraph" aria-label="Restart paragraph" aria-keyshortcuts="Tab" data-tip="Restart paragraph">{% inlineSvg "undo-2" %}</button>
       <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-sentence" data-long-text-action="skip-sentence" aria-label="Skip sentence" aria-keyshortcuts="Shift+Enter" data-tip="Skip sentence">{% inlineSvg "step-forward" %}</button>
       <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="Skip paragraph">{% inlineSvg "fast-forward" %}</button>
