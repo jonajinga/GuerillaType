@@ -8,7 +8,7 @@
         (no em or en dash, no exclamation mark, no count); an href is a
         path of this site with a label.
      A. In a browser, against a build: the page carries the lines of the
-        next 120 days; on a day inside one, the line shows above the
+        next 45 days; on a day inside one, the line shows above the
         header with its link, its Close is 44 px, Close puts it away and
         it stays away after a reload; on a day with no line, nothing
         shows; a gate's browser that does not ask sees none; every line

@@ -16,7 +16,7 @@ Once a page has loaded, yes: the test, your stats and your saved texts work with
 
 {% if not site.accounts.enabled %}### Why no leaderboards?
 
-Leaderboards need accounts, and this site runs without them, so nothing about you leaves your browser. Your personal bests, kept on your device, track your own progress run by run.
+Leaderboards need accounts, and this site runs without them. Your personal bests, kept on your device, track your own progress run by run.
 
 {% endif %}### Can I message other people?
 

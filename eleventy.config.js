@@ -746,12 +746,12 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
   /* The announcements a page carries (release 108; partials/announcement.njk):
      those that end on or after the day of the build and start within the
-     next 120 days, only the build's own (an accounts line only with
+     next 45 days, only the build's own (an accounts line only with
      accounts), in order, with just what the banner draws. */
   eleventyConfig.addFilter("announceWindow", (list, accountsOn) => {
     const day = (t) => new Date(t).toISOString().slice(0, 10);
     const now = Date.now();
-    const from = day(now), until = day(now + 120 * 864e5);
+    const from = day(now), until = day(now + 45 * 864e5);
     return (list || [])
       .filter((a) => (accountsOn || !a.accounts) && a.end >= from && a.start <= until)
       .sort((a, b) => (a.start < b.start ? -1 : 1))

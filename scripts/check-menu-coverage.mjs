@@ -773,7 +773,7 @@ chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's gro
 const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
 const ROWS = [
   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Dictionary", "Your texts"]],
-  ["practice", "Other ways to type", ["Endurance", "Dictation"]],
+  ["practice", "Other ways to type", ["Endurance", "Dictation", "More modes"]],  // More modes: releases 114 to 118
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
   ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book", "Site totals"] : ["Today", "Shelves"]],
   ["play", "Games", site.accounts.enabled ? ["Catch the Word", "Boss Battle", "Punctuation Storm", "Star Shooter", "All games"] : ["Catch the Word", "Typing Race", "Boss Battle", "Punctuation Storm", "Star Shooter", "All games"]],

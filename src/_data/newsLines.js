@@ -21,7 +21,7 @@
 
    Two lines never overlap: check-announcements holds it. The build puts
    the lines that end on or after the day of the build, and start within
-   the next 120 days, into every page (partials/announcement.njk). */
+   the next 45 days, into every page (partials/announcement.njk). */
 
 const LIST = [
   { id: "a-2026-11-30-sonnets", start: "2026-11-30", end: "2026-12-06", text: "All of Shakespeare's sonnets are in the library now, ready to type.", href: "/poetry/", label: "Poetry" },

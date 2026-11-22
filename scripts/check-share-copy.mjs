@@ -338,7 +338,7 @@ const MUST = [
   /* Handicap duels (release 58): the average kept, and who sees it. */
   ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
   ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
-  ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
+  ["/privacy/", "A notice in the inbox, a duel, or a best of three is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
   ["/privacy/", "The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them", "on"],
   ["/you/inbox/", "A notice is deleted after 30 days. Nobody can send more than 20 a day.", "on"],

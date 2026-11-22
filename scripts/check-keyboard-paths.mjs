@@ -437,8 +437,10 @@ console.log("\nK. the header's sections are disclosures");
   await p.keyboard.press("Tab");
   const tab2 = await said();
   await p.keyboard.press("Tab");
+  const tab3 = await said();
+  await p.keyboard.press("Tab");
   const tabbed = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
-  chk(lastGroup === "Other ways to type" && tab1 === "Endurance" && tab2 === "Dictation", "End is the last group, and Tab goes through its links", `${lastGroup} / ${tab1} / ${tab2}`);
+  chk(lastGroup === "Other ways to type" && tab1 === "Endurance" && tab2 === "Dictation" && tab3 === "More modes", "End is the last group, and Tab goes through its links", `${lastGroup} / ${tab1} / ${tab2} / ${tab3}`);
   chk(tabbed.hidden && tabbed.focus === "section-button-learn", "Tab past the last link closes it and goes on to Learn", JSON.stringify(tabbed));
   chk(await p.evaluate(() => !document.querySelector(".site-header [role=menu], .site-header [role=menuitem], .site-header h2, .site-header h3")), "no ARIA menu and no heading in the header");
 

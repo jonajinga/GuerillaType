@@ -196,7 +196,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   chk(r.ids.join() === "site-brand,header-search,header-menu" && r.nameWhole, `${label}: the header holds the mark and the name, Search and Menu`, `${r.ids.join(" ")} name ${r.nameWhole}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}: each is at least 44 px, whole and clear of the others`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
   const wired = await p.evaluate(() => { const m = document.getElementById("header-menu"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), opener: m.hasAttribute("data-menu-open"), signin: !!document.getElementById("header-signin") }; });
-  chk(wired.controls === "phone-menu" && wired.exp === "false" && wired.name === "Menu" && wired.opener && !wired.signin, `${label}: Menu is the phone menu's button, and there is no Sign in button`, JSON.stringify(wired));
+  chk(wired.controls === "phone-menu" && wired.exp === "false" && wired.name === "Menu" && wired.opener && wired.signin === ACCOUNTS, `${label}: Menu is the phone menu's button${ACCOUNTS ? ", and Sign in is beside it signed out (release 106)" : ", and there is no Sign in button"}`, JSON.stringify(wired));
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(300);

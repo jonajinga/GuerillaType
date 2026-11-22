@@ -292,12 +292,16 @@ try {
   await shot(pA, "1-you-page-with-dot");
   chk(dot.tab && dot.button, "A has a dot on the You tab and the header's You button", JSON.stringify(dot));
   chk(dot.label === "You, new in your inbox", "and the tab's name says so", dot.label);
+  /* Since release 119 You lists its groups; Inbox is the first row of
+     Messages, a page further. */
+  await pA.goto(B + "/menu/you/messages/", { waitUntil: "load" });
+  await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});
   const count = await pA.evaluate(() => {
     const row = document.querySelector('.section-page a.glist__row[href="/you/inbox/"]');
     const v = row && row.querySelector("[data-notice-count]");
     return { text: v && v.textContent, shown: !!row && row.getClientRects().length > 0 };
   });
-  chk(count.shown && count.text === "1 new", "the Inbox row, first on You, says 1 new", JSON.stringify(count));
+  chk(count.shown && count.text === "1 new", "the Inbox row, first in You's Messages, says 1 new", JSON.stringify(count));
   let rowsA = await inboxRows(pA);
   chk(rowsA.length === 1 && rowsA[0].kind === "race" && /^Someone raced your run: /.test(rowsA[0].text), "the notice is from Someone: they are not friends", JSON.stringify(rowsA));
   chk(!rowsA[0].actions.includes("react"), "and Someone cannot be reacted to");
