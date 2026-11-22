@@ -36,6 +36,7 @@ import { todayIso } from "../util/format.js";
 import { setRunning, setPaused } from "../util/run-state.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
+import { countUp } from "../fx/count-up.js";
 import { Analytics } from "../analytics.js";
 import { loadWords } from "./words.js";
 /* Recent (release 43): a round begun is something started. */
@@ -555,7 +556,7 @@ export function runGame(game) {
     el.endTitle.textContent = title;
     el.endScore.innerHTML = game.formatScore
       ? `<span class="gx-end__big">${esc(game.formatScore(score, UNIT))}</span>`
-      : `<span class="gx-end__big">${score.toLocaleString()}</span> <span class="gx-end__unit">points</span>`;
+      : `<span class="gx-end__big">${score.toLocaleString()}<span class="gx-end__unit"> points</span></span>`;
     const rows = [
       ["Accuracy", keys ? acc + "%" : "None"],
       ["Speed", speedText(wpm, UNIT)],
@@ -596,6 +597,9 @@ export function runGame(game) {
       el.endQuiet.innerHTML = el.endQuiet.hidden ? "" : lib.quietHtml(quiet);
     }
     say(`${title}. ${el.endScore.textContent.trim()}. Accuracy ${rows[0][1]}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
+    /* The numbers count up from zero (the owner, 22 November 2026), after
+       the live region has said the final ones. */
+    countUp([el.endScore.querySelector(".gx-end__big"), ...el.endStats.querySelectorAll("dd")]);
     /* A game may mark a new personal best its own way (Star Shooter's
        fireworks); it is told whether motion is reduced. */
     if (isBest) {
