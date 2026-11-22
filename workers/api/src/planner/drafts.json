@@ -383,7 +383,7 @@
   "day": "2027-01-24",
   "theme": "poll",
   "title": "Poll: Which of the newest games do you play most?",
-  "body": "The games page has 8 games. Here are the four newest.\n\n- Star Shooter\n- Word Stack\n- Word Snake\n- Typing Golf\n\nhttps://guerillatype.com/games/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "body": "The games page has 7 games. Here are the four newest.\n\n- Punctuation Storm\n- Star Shooter\n- Typing Golf\n- Skyline Guard\n\nhttps://guerillatype.com/games/\n\nVote, then tell me why in the replies. What made you choose it?",
   "link": "/games/"
  },
  {
@@ -425,7 +425,7 @@
   "day": "2027-01-30",
   "theme": "thread",
   "title": "Which game do you play most?",
-  "body": "The games page has Catch the Word, Typing Race, Boss Battle, Punctuation Storm, Star Shooter, Word Stack, Word Snake, and Typing Golf.\n\nEach plays a different way. Tell me which one you come back to.\n\nhttps://guerillatype.com/games/\n\nWhat is your best round, and in which game?",
+  "body": "The games page has Catch the Word, Typing Race, Boss Battle, Punctuation Storm, Star Shooter, Typing Golf, and Skyline Guard.\n\nEach plays a different way. Tell me which one you come back to.\n\nhttps://guerillatype.com/games/\n\nWhat is your best round, and in which game?",
   "link": "/games/"
  },
  {
@@ -2386,9 +2386,9 @@
  {
   "day": "2027-11-05",
   "theme": "new",
-  "title": "Word Stack: fill the rows, keep the well clear",
-  "body": "Release 121 brought Word Stack. Words fall into a well as blocks. Type one to drop it, and each letter falls to the bottom of its own column.\n\nA row with a letter in every column clears. Classic lasts until the well is full, and Sprint lasts two minutes.\n\nhttps://guerillatype.com/practice/word-stack/\n\nHow many rows can you clear?",
-  "link": "/practice/word-stack/"
+  "title": "Typing Golf: as few strokes as you can",
+  "body": "Release 123 brought Typing Golf. A round is nine holes, each a proverb or a quote. A hole's par is its number of characters, and every Backspace is a stroke over par.\n\nThere is no clock. A scorecard ends the round.\n\nhttps://guerillatype.com/practice/typing-golf/\n\nWhat was your score for nine holes?",
+  "link": "/practice/typing-golf/"
  },
  {
   "day": "2027-11-06",
@@ -2436,9 +2436,9 @@
  {
   "day": "2027-11-12",
   "theme": "new",
-  "title": "Word Snake: type the letters to steer",
-  "body": "Release 122 brought Word Snake. The letters of a word lie on a grid. Type the next one and the snake goes to eat it, and a whole word grows the snake.\n\nIn Classic the walls cost a life. The other mode has no walls and keeps one speed.\n\nhttps://guerillatype.com/practice/word-snake/\n\nHow long did your snake get?",
-  "link": "/practice/word-snake/"
+  "title": "Many more achievements",
+  "body": "Release 124 added many more achievements: for each game and its modes, More modes, dictation, languages and layouts, each stage of the course, and endurance runs.\n\nThere are achievements for the days and hours you practice, and for coming back after time away. Stats lists them all.\n\nhttps://guerillatype.com/stats/#achievements\n\nWhich achievement took you longest?",
+  "link": "/stats/#achievements"
  },
  {
   "day": "2027-11-13",
@@ -2485,9 +2485,9 @@
  {
   "day": "2027-11-19",
   "theme": "new",
-  "title": "Typing Golf: as few strokes as you can",
-  "body": "Release 123 brought Typing Golf. A round is nine holes, each a proverb or a quote. A hole's par is its number of characters, and every Backspace is a stroke over par.\n\nThere is no clock. A scorecard ends the round.\n\nhttps://guerillatype.com/practice/typing-golf/\n\nWhat was your score for nine holes?",
-  "link": "/practice/typing-golf/"
+  "title": "Every menu link two presses away",
+  "body": "Since release 125, every link in a menu is two presses from the bar: the tab, then the link.\n\nOn a phone, a section's page lists all of its links under their groups, as buttons of one size, and each page fits on one screen.\n\nhttps://guerillatype.com/menu/practice/\n\nWhich menu link do you use most?",
+  "link": "/menu/practice/"
  },
  {
   "day": "2027-11-20",
@@ -2534,9 +2534,9 @@
  {
   "day": "2027-11-26",
   "theme": "new",
-  "title": "Many more achievements",
-  "body": "Release 124 added many more achievements: for each game and its modes, More modes, dictation, languages and layouts, each stage of the course, and endurance runs.\n\nThere are achievements for the days and hours you practice, and for coming back after time away. Stats lists them all.\n\nhttps://guerillatype.com/stats/#achievements\n\nWhich achievement took you longest?",
-  "link": "/stats/#achievements"
+  "title": "Skyline Guard: keep the words off the cities",
+  "body": "Release 127 brought Skyline Guard. Words fall toward six cities along the ground. Type one and a missile rises from the launcher and bursts it in the sky.\n\nA word that lands knocks down the city under it. Classic lasts until every city is down, and Sprint lasts two minutes.\n\nhttps://guerillatype.com/practice/skyline-guard/\n\nWhich wave did you reach?",
+  "link": "/practice/skyline-guard/"
  },
  {
   "day": "2027-11-27",

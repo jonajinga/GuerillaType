@@ -784,7 +784,9 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    four newest) and All games, so with accounts on Word Stack is one row
    more, and without them it takes Typing Race's row, which All games
    still lists. Release 122: Word Snake takes Boss Battle's row, in both
-   builds; release 123: Typing Golf takes Punctuation Storm's. */
+   builds; release 123: Typing Golf takes Punctuation Storm's. Release
+   127: Word Stack and Word Snake are retired and Skyline Guard comes,
+   so Punctuation Storm is back; the count is the same in both builds. */
 /* + 1: Take the tour, in Learn's Lessons (release 120). */
 /* - 1 with accounts: Site totals moved to the footer (22 November 2026). */
 const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 : 46 + 1 + 1 + 1 + 2 + 1 + 1;
@@ -820,7 +822,7 @@ const ROWS = [
   ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   /* Release 121: six links at most, so the first game, the four newest
      and All games (src/_data/navigation.js, MENU_GAMES). */
-  ["play", "Games", ["Catch the Word", "Star Shooter", "Word Stack", "Word Snake", "Typing Golf", "All games"]],
+  ["play", "Games", ["Catch the Word", "Punctuation Storm", "Star Shooter", "Typing Golf", "Skyline Guard", "All games"]],
   ...(site.accounts.enabled ? [
     ["play", "Duels and races", ["Typing Race", "Open duel"]],
     ["play", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues"]],

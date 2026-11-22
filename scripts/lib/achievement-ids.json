@@ -1,5 +1,5 @@
 {
- "_note": "Every achievement id the site has shipped, by the release that added it. An id is never renamed or removed: a profile that holds it keeps it (scripts/check-achievements.mjs, section I). Add a new id under its own release.",
+ "_note": "Every achievement id the site has shipped, by the release that added it. An id is never renamed or removed: a profile that holds it keeps it (scripts/check-achievements.mjs, section I). Add a new id under its own release. An id of a retired game stays here and in the catalog, marked retired (engine/achievements.js).",
  "before 2026-11-22": [
   "first-session",
   "first-1k-chars",
@@ -531,5 +531,13 @@
   "golf-par-5",
   "golf-total-100",
   "golf-all-modes"
+ ],
+ "2026-11-22, release 127": [
+  "skyline-20",
+  "skyline-80",
+  "skyline-sprint-60",
+  "skyline-combo-30",
+  "skyline-total-1000",
+  "skyline-all-modes"
  ]
 }

@@ -36,7 +36,10 @@
         or more in both builds, an achievement about accounts is only in
         the build with them, every id ever shipped is still there
         (scripts/lib/achievement-ids.json), no two share a name, and each
-        new one is one sentence saying what earns it.
+        new one is one sentence saying what earns it. The achievements
+        of a retired game (Word Stack and Word Snake, release 127) are
+        kept, never earned anew, and shown only to a profile that holds
+        one; every group that is offered holds two or more.
      J. A sample of the new checks against crafted profiles: each passes
         on what its sentence asks for and fails just short of it, and one
         unlocked from history is added quietly.
@@ -199,11 +202,13 @@ console.log("\nH. a run that is not a test earns no best and no speed badge");
 }
 
 console.log("\nI. every group holds two or more, and every id stays");
-const { ALL_ACHIEVEMENTS, catalogFor, GAME_KEYS } = await mod("src/assets/js/engine/achievements.js");
+const { ALL_ACHIEVEMENTS, catalogFor, GAME_KEYS, RETIRED_GAME_KEYS, offered } = await mod("src/assets/js/engine/achievements.js");
 const SHIPPED = JSON.parse(readFileSync(resolve(ROOT, "scripts/lib/achievement-ids.json"), "utf8"));
 const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
 {
-  for (const [label, list] of [["without accounts", catalogFor(false)], ["with accounts", catalogFor(true)]]) {
+  /* The groups a profile is offered: a retired game's achievements
+     (release 127) are kept, and shown only to a profile that holds one. */
+  for (const [label, list] of [["without accounts", offered(catalogFor(false))], ["with accounts", offered(catalogFor(true))]]) {
     const groups = new Map();
     for (const a of list) groups.set(a.group, (groups.get(a.group) || 0) + 1);
     const thin = [...groups].filter(([, n]) => n < 2).map(([g, n]) => `${g} (${n})`);
@@ -226,6 +231,25 @@ const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
   chk(sameName.length === 0, "no two achievements share a name", sameName.join(", "));
   const added = ALL_ACHIEVEMENTS.filter((a) => NEW_IDS.has(a.id));
   chk(added.length >= 150, `the catalog grew by ${added.length} on November 22, 2026`, String(added.length));
+  /* Word Stack and Word Snake were retired in release 127. A profile
+     that earned one of their achievements keeps it; no profile earns
+     one anew, and only a profile holding one is shown it, with its group. */
+  const retired = ALL_ACHIEVEMENTS.filter((a) => a.retired);
+  const retiredGroups = [...new Set(retired.map((a) => a.group))];
+  chk(retired.length === 10 && retiredGroups.join() === "Word Stack,Word Snake" && retired.every((a) => shipped.includes(a.id)), `the ${retired.length} achievements of Word Stack and Word Snake are kept in the catalog, marked retired`, retired.map((a) => a.id).join(","));
+  chk(retiredGroups.every((g) => ALL_ACHIEVEMENTS.filter((a) => a.group === g).every((a) => a.retired)) && !offered(catalogFor(true)).some((a) => retiredGroups.includes(a.group)), "their groups are not offered, in either build");
+  chk(Object.keys(RETIRED_GAME_KEYS).every((g) => !(g in GAME_KEYS)), "the retired games' modes are no longer among the games' modes", Object.keys(GAME_KEYS).join());
+  const full = { achievements: [], gameStats: { byMode: { "stack-classic": { rounds: 9, bestCount: 99, totalCaught: 999, bestStreak: 9 }, "stack-sprint": { rounds: 1 }, "snake-classic": { rounds: 9, bestCount: 99, totalCaught: 999 }, "snake-calm": { rounds: 1 } } }, lifetime: {}, sessions: [], daily: {} };
+  const anew = evaluate(full, { game: "stack", mode: "stack-classic" });
+  chk(!anew.unlocked.some((id) => retired.some((a) => a.id === id)), "a profile with every retired best earns none of their achievements anew", anew.unlocked.filter((id) => retired.some((a) => a.id === id)).join(","));
+  const holder = evaluate({ ...full, achievements: ["stack-rows-3", "snake-words-10"] }, null);
+  chk(["stack-rows-3", "snake-words-10"].every((id) => holder.unlocked.includes(id)) && Number(full.gameStats.byMode["stack-classic"].bestCount) === 99, "a profile that holds one keeps it, and its saved bests are untouched", holder.unlocked.join(","));
+  const { groupsOf: gOf, shownTo: sTo } = await mod("src/assets/js/stats/achievements-view.js");
+  const shownNone = gOf(catalogFor(false), { achievements: [] }).map((g) => g.name);
+  const shownOne = gOf(catalogFor(false), { achievements: ["stack-rows-3"] });
+  const stackRow = shownOne.find((g) => g.name === "Word Stack");
+  chk(!shownNone.includes("Word Stack") && !shownNone.includes("Word Snake") && !!stackRow && stackRow.total === 1 && stackRow.earned === 1 && !shownOne.some((g) => g.name === "Word Snake") && sTo(catalogFor(false), { achievements: [] }).length === offered(catalogFor(false)).length,
+    "Stats shows a retired game's group only to a profile that holds one of its achievements, and only the ones it holds", JSON.stringify(stackRow && { total: stackRow.total, earned: stackRow.earned }));
   const badDesc = added.filter((a) => !/^[A-Z][^.]*(?:\d[.,]\d[^.]*)*\.$/.test(a.desc) || /[—–]/.test(a.desc) || /[—–]/.test(a.name) || a.name.length > 44);
   chk(badDesc.length === 0, "each new one has a short name and one sentence that says what earns it", badDesc.map((a) => `${a.id}: ${a.desc}`).join(" | "));
 }
@@ -296,7 +320,7 @@ console.log("\nJ. each new check does what its sentence says");
   both("collection-kinds", P({ collections: [{ id: "c", items: ["quote", "poem", "idiom", "parable"].map((k) => ({ kind: k, id: "x1" })) }] }), P({ collections: [{ id: "c", items: ["quote", "poem", "idiom"].map((k) => ({ kind: k, id: "x1" })) }, { id: "d", items: [{ kind: "parable", id: "x1" }] }] }), "all four kinds in one collection");
   both("pins-5", P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, { at: "x", kind: "test", url: "/" }])) }), P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, i ? { at: "x", kind: "test", url: "/" } : { at: "x", deleted: true }])) }), "five pins kept; an unpinned one is not a pin");
   const games = (byMode) => ({ gameStats: { rounds: 0, byMode } });
-  both("games-every-game", P(games({ "catch-sprint": { rounds: 1 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, storm: { rounds: 1 }, "stars-classic": { rounds: 1 }, "stack-classic": { rounds: 1 }, "snake-calm": { rounds: 1 }, "golf-short": { rounds: 1 } })), P(games({ "catch-sprint": { rounds: 3 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, "storm-code": { rounds: 1 } })), "a round of each game");
+  both("games-every-game", P(games({ "catch-sprint": { rounds: 1 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, storm: { rounds: 1 }, "stars-classic": { rounds: 1 }, "golf-short": { rounds: 1 }, "skyline-sprint": { rounds: 1 } })), P(games({ "catch-sprint": { rounds: 3 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, "storm-code": { rounds: 1 } })), "a round of each game");
   both("storm-all-modes", P(games({ storm: { rounds: 1 }, "storm-prose": { rounds: 1 }, "storm-code": { rounds: 1 } })), P(games({ storm: { rounds: 2 }, "storm-prose": { rounds: 1 } })), "all three modes of Punctuation Storm, the Mixed one kept as \"storm\"");
   both("catch-defuse-30", P(games({ "catch-defuse": { rounds: 1, bestCount: 30 } })), P(games({ "catch-classic": { rounds: 1, bestCount: 90 }, "catch-defuse": { rounds: 1, bestCount: 29 } })), "thirty in Defuse, whatever Classic holds");
   both("race-wins-10", P(games({ "race-easy": { wins: 6 }, "race-pro": { wins: 4 } })), P(games({ "race-easy": { wins: 9, rounds: 30 } })), "ten wins across the ghosts");
@@ -315,7 +339,7 @@ console.log("\nK. the catalog agrees with what it counts");
   const games = (await mod("src/_data/games.js")).default;
   const fromData = Object.fromEntries(games.map((g) => [g.id, g.modes.map((m) => m.key)]));
   chk(JSON.stringify(fromData) === JSON.stringify(GAME_KEYS), "the games' modes are those of src/_data/games.js", JSON.stringify(fromData));
-  chk(games.every((g) => ALL_ACHIEVEMENTS.some((a) => a.group === g.title)), "each game has its own group, named for it", games.map((g) => g.title).join(", "));
+  chk(games.every((g) => offered(ALL_ACHIEVEMENTS).filter((a) => a.group === g.title).length >= 2), "each game has its own group, named for it, of two or more", games.map((g) => g.title).join(", "));
   const { KINDS } = await mod("src/assets/js/puzzles/kinds.js");
   chk(Object.keys(KINDS).every((k) => ["1", "25", "best"].every((t) => ALL_ACHIEVEMENTS.some((a) => a.id === `puzzle-${k}-${t}`))), "each mode on More modes has a first run, 25 runs and a best", Object.keys(KINDS).join(","));
   const { STAGES } = await mod("src/assets/js/engine/course.js");
@@ -333,7 +357,7 @@ console.log("\nL. the guide's count is the catalog's, in the build made");
   if (!existsSync(guide)) console.log("  (skipped: no _site. Build first to run this section.)");
   else {
     const on = /<meta[^>]*name="?gt-api"?[ >]/.test(readFileSync(resolve(ROOT, "_site/index.html"), "utf8"));
-    const list = catalogFor(on);
+    const list = offered(catalogFor(on));
     const html = readFileSync(guide, "utf8");
     const m = /A profile can earn ([\d,]+) achievements, in (\d+) groups\./.exec(html);
     const want = `${list.length.toLocaleString("en-US")} achievements, in ${new Set(list.map((a) => a.group)).size} groups`;
@@ -426,7 +450,7 @@ if (!B) {
     chk(got.groups.length === want.length && got.groups.every((g, i) => g.name === want[i].name && g.items === want[i].total && g.count === `${want[i].earned} of ${want[i].total}`),
       `${tag}: all ${want.length} groups, each with its badges and "earned of all"`, JSON.stringify(got.groups.filter((g, i) => !want[i] || g.name !== want[i].name || g.items !== want[i].total).slice(0, 4)));
     chk(got.groups.every((g) => g.items >= 2), `${tag}: no group shows only one`, got.groups.filter((g) => g.items < 2).map((g) => g.name).join(","));
-    chk(new RegExp(`of ${list.length} earned$`).test(got.total.trim()) && got.note.trim() === `${want.length} groups`, `${tag}: the count is the catalog's: ${got.total.trim()}, ${got.note.trim()}`);
+    chk(new RegExp(`of ${offered(list).length} earned$`).test(got.total.trim()) && got.note.trim() === `${want.length} groups`, `${tag}: the count is the catalog's: ${got.total.trim()}, ${got.note.trim()}`);
     chk(got.wide <= 0, `${tag}: no sideways scroll`, String(got.wide));
     chk(errors.length === 0, `${tag}: no console error`, errors.slice(0, 3).join(" | "));
     await ctx.close();

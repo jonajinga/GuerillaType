@@ -232,11 +232,17 @@ export const GAME_KEYS = {
   boss: ["boss-normal", "boss-hard"],
   storm: ["storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint", "stars-survival"],
-  stack: ["stack-classic", "stack-sprint"],
-  snake: ["snake-classic", "snake-calm"],
   golf: ["golf-short", "golf-long"],
+  skyline: ["skyline-classic", "skyline-sprint"],
 };
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
+/* The modes of the games that were retired (Word Stack and Word Snake,
+   release 127). Their bests stay in a profile as they were saved; their
+   achievements stay in the catalog, marked `retired` (below). */
+export const RETIRED_GAME_KEYS = {
+  stack: ["stack-classic", "stack-sprint"],
+  snake: ["snake-classic", "snake-calm"],
+};
 /* A count in a sentence: a word under ten, figures from ten. */
 const countWord = (n) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n.toLocaleString("en-US");
 const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
@@ -1031,11 +1037,12 @@ export const ALL_ACHIEVEMENTS = [
   /* Star Shooter (release 110): the pieces of a split asteroid count. */
   { id: "game-stars-40", name: "Clear skies", desc: "Destroy 40 asteroids in one round of Star Shooter.", group: "Star Shooter",
     test: (p) => gameModes(p, /^stars-/).some(([, m]) => (Number(m.bestCount) || 0) >= 40), requires: fromGame },
-  /* Word Stack (release 121): rows cleared in one round. */
-  { id: "game-stack-10", name: "Full rows", desc: "Clear 10 rows in one round of Word Stack.", group: "Word Stack",
+  /* Word Stack (release 121) and Word Snake (release 122) were retired
+     in release 127: their achievements are kept for the profiles that
+     earned them, and no longer offered (`retired`, below). */
+  { id: "game-stack-10", name: "Full rows", desc: "Clear 10 rows in one round of Word Stack.", group: "Word Stack", retired: true,
     test: (p) => gameModes(p, /^stack-/).some(([, m]) => (Number(m.bestCount) || 0) >= 10), requires: fromGame },
-  /* Word Snake (release 122): words eaten in one round. */
-  { id: "game-snake-25", name: "Long snake", desc: "Eat 25 words in one round of Word Snake.", group: "Word Snake",
+  { id: "game-snake-25", name: "Long snake", desc: "Eat 25 words in one round of Word Snake.", group: "Word Snake", retired: true,
     test: (p) => gameModes(p, /^snake-/).some(([, m]) => (Number(m.bestCount) || 0) >= 25), requires: fromGame },
   /* Typing Golf (release 123): every hole of a round at par. */
   { id: "game-golf-clean", name: "Clean card", desc: "Play all nine holes of Typing Golf at par.", group: "Typing Golf",
@@ -1374,18 +1381,28 @@ export const ALL_ACHIEVEMENTS = [
   { id: "stars-all-modes", name: "Every flight", desc: `Finish a round in each of the ${countWord(GAME_KEYS.stars.length)} modes of Star Shooter.`, group: "Star Shooter", test: (p) => playedAll(p, GAME_KEYS.stars), requires: fromGame },
   /* Word Stack, Word Snake and Typing Golf (releases 121 to 123): a
      group each, as every game has. bestCount is rows cleared, words
-     eaten and holes at par; totalCaught their sum over all rounds. */
-  { id: "stack-rows-3", name: "First rows", desc: "Clear three rows in one round of Word Stack.", group: "Word Stack", test: (p) => gameMax(p, GAME_KEYS.stack, "bestCount") >= 3, requires: fromGame },
-  { id: "stack-rows-25", name: "Deep well", desc: "Clear 25 rows in one round of Word Stack.", group: "Word Stack", test: (p) => gameMax(p, GAME_KEYS.stack, "bestCount") >= 25, requires: fromGame },
-  { id: "stack-total-200", name: "Two hundred rows", desc: "Clear 200 rows in all in Word Stack.", group: "Word Stack", test: (p) => gameSum(p, GAME_KEYS.stack, "totalCaught") >= 200, requires: fromGame },
-  { id: "stack-all-modes", name: "Both wells", desc: `Finish a round in each of the ${countWord(GAME_KEYS.stack.length)} modes of Word Stack.`, group: "Word Stack", test: (p) => playedAll(p, GAME_KEYS.stack), requires: fromGame },
-  { id: "snake-words-10", name: "Growing", desc: "Eat 10 words in one round of Word Snake.", group: "Word Snake", test: (p) => gameMax(p, GAME_KEYS.snake, "bestCount") >= 10, requires: fromGame },
-  { id: "snake-words-50", name: "Very long snake", desc: "Eat 50 words in one round of Word Snake.", group: "Word Snake", test: (p) => gameMax(p, GAME_KEYS.snake, "bestCount") >= 50, requires: fromGame },
-  { id: "snake-total-500", name: "Five hundred words", desc: "Eat 500 words in all in Word Snake.", group: "Word Snake", test: (p) => gameSum(p, GAME_KEYS.snake, "totalCaught") >= 500, requires: fromGame },
-  { id: "snake-all-modes", name: "Both gardens", desc: `Finish a round in each of the ${countWord(GAME_KEYS.snake.length)} modes of Word Snake.`, group: "Word Snake", test: (p) => playedAll(p, GAME_KEYS.snake), requires: fromGame },
+     eaten and holes at par; totalCaught their sum over all rounds.
+     Word Stack and Word Snake were retired in release 127, and their
+     groups with them. */
+  { id: "stack-rows-3", name: "First rows", desc: "Clear three rows in one round of Word Stack.", group: "Word Stack", retired: true, test: (p) => gameMax(p, RETIRED_GAME_KEYS.stack, "bestCount") >= 3, requires: fromGame },
+  { id: "stack-rows-25", name: "Deep well", desc: "Clear 25 rows in one round of Word Stack.", group: "Word Stack", retired: true, test: (p) => gameMax(p, RETIRED_GAME_KEYS.stack, "bestCount") >= 25, requires: fromGame },
+  { id: "stack-total-200", name: "Two hundred rows", desc: "Clear 200 rows in all in Word Stack.", group: "Word Stack", retired: true, test: (p) => gameSum(p, RETIRED_GAME_KEYS.stack, "totalCaught") >= 200, requires: fromGame },
+  { id: "stack-all-modes", name: "Both wells", desc: `Finish a round in each of the ${countWord(RETIRED_GAME_KEYS.stack.length)} modes of Word Stack.`, group: "Word Stack", retired: true, test: (p) => playedAll(p, RETIRED_GAME_KEYS.stack), requires: fromGame },
+  { id: "snake-words-10", name: "Growing", desc: "Eat 10 words in one round of Word Snake.", group: "Word Snake", retired: true, test: (p) => gameMax(p, RETIRED_GAME_KEYS.snake, "bestCount") >= 10, requires: fromGame },
+  { id: "snake-words-50", name: "Very long snake", desc: "Eat 50 words in one round of Word Snake.", group: "Word Snake", retired: true, test: (p) => gameMax(p, RETIRED_GAME_KEYS.snake, "bestCount") >= 50, requires: fromGame },
+  { id: "snake-total-500", name: "Five hundred words", desc: "Eat 500 words in all in Word Snake.", group: "Word Snake", retired: true, test: (p) => gameSum(p, RETIRED_GAME_KEYS.snake, "totalCaught") >= 500, requires: fromGame },
+  { id: "snake-all-modes", name: "Both gardens", desc: `Finish a round in each of the ${countWord(RETIRED_GAME_KEYS.snake.length)} modes of Word Snake.`, group: "Word Snake", retired: true, test: (p) => playedAll(p, RETIRED_GAME_KEYS.snake), requires: fromGame },
   { id: "golf-par-5", name: "Five at par", desc: "Play five holes of one round of Typing Golf at par.", group: "Typing Golf", test: (p) => gameMax(p, GAME_KEYS.golf, "bestCount") >= 5, requires: fromGame },
   { id: "golf-total-100", name: "A hundred at par", desc: "Play 100 holes at par in all in Typing Golf.", group: "Typing Golf", test: (p) => gameSum(p, GAME_KEYS.golf, "totalCaught") >= 100, requires: fromGame },
   { id: "golf-all-modes", name: "Both courses", desc: `Finish a round on each of the ${countWord(GAME_KEYS.golf.length)} courses of Typing Golf.`, group: "Typing Golf", test: (p) => playedAll(p, GAME_KEYS.golf), requires: fromGame },
+  /* Skyline Guard (release 127): bestCount is the words shot down in a
+     round, totalCaught their sum over all rounds. */
+  { id: "skyline-20", name: "First defense", desc: "Shoot down 20 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 20, requires: fromGame },
+  { id: "skyline-80", name: "Night watch", desc: "Shoot down 80 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 80, requires: fromGame },
+  { id: "skyline-sprint-60", name: "Sprint guard", desc: "Shoot down 60 words in one Sprint round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, ["skyline-sprint"], "bestCount") >= 60, requires: fromGame },
+  { id: "skyline-combo-30", name: "Unbroken watch", desc: "Reach a combo of 30 in Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestStreak") >= 30, requires: fromGame },
+  { id: "skyline-total-1000", name: "A thousand words shot down", desc: "Shoot down 1,000 words in all in Skyline Guard.", group: "Skyline Guard", test: (p) => gameSum(p, GAME_KEYS.skyline, "totalCaught") >= 1000, requires: fromGame },
+  { id: "skyline-all-modes", name: "Both watches", desc: `Finish a round in each of the ${countWord(GAME_KEYS.skyline.length)} modes of Skyline Guard.`, group: "Skyline Guard", test: (p) => playedAll(p, GAME_KEYS.skyline), requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only
@@ -1400,6 +1417,19 @@ export const accountsBuild = () => {
 };
 export const catalogFor = (accounts) => ALL_ACHIEVEMENTS.filter((a) => !a.accounts || !!accounts);
 export const ACHIEVEMENTS = catalogFor(accountsBuild());
+
+/* A retired achievement belongs to a game the site no longer has (Word
+   Stack and Word Snake, release 127). Every id ever shipped stays in the
+   catalog, since a profile that earned one keeps it: it is shown, with
+   its group, only to a profile that holds it, and it is never earned
+   anew (evaluate, below). `offered` is the catalog a profile can still
+   earn, which the guide counts; `shownTo` is what Stats draws for one
+   profile: the offered ones and the retired ones it holds. */
+export const offered = (list = ACHIEVEMENTS) => list.filter((a) => !a.retired);
+export function shownTo(list, profile) {
+  const have = new Set((profile && profile.achievements) || []);
+  return list.filter((a) => !a.retired || have.has(a.id));
+}
 
 /* Evaluate a profile snapshot. Returns { unlocked, earned }.
    `unlocked` reflects every achievement whose state predicate passes
@@ -1436,6 +1466,9 @@ export function evaluate(profile, currentSession) {
     // already processed this pass so the celebration panel can
     // never show the same achievement three times.
     if (seen.has(a.id) || have.has(a.id)) continue;
+    /* A retired achievement is kept by a profile that holds it, and
+       never earned anew. */
+    if (a.retired) continue;
     let pass = false;
     try { pass = !!a.test(profile); } catch { pass = false; }
     if (!pass) continue;

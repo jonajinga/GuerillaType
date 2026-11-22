@@ -30,7 +30,7 @@
         Catch the Word and Punctuation Storm, typed while they fall,
         stays at 60 frames a second, and the game's own work in a frame
      stays under 4 ms at the 95th percentile.
-     J. The games page: eight cards, every mode's personal best computed
+     J. The games page: seven cards, every mode's personal best computed
         from the profile, and the retired games gone from it.
      L. The words' language (games/words.js): with Spanish chosen, Catch
         the Word, Typing Race and Boss Battle draw from Spanish 1k, say
@@ -67,17 +67,14 @@ const GAMES = [
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"]] },
   /* Release 110; its own gate is check-star-shooter.mjs. */
   { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
-  /* Release 121; its own gate is check-word-stack.mjs. A round left to
-     itself ends when blanks fill the well, which takes longer, so its
-     game time runs faster here. */
-  { id: "stack", url: "/practice/word-stack/", modes: [["classic", "stack-classic"], ["sprint", "stack-sprint"]], rate: 10 },
-  /* Release 122; its own gate is check-word-snake.mjs. Calm has no end
-     but the snake's own body, so its round is ended from the pause menu. */
-  { id: "snake", url: "/practice/word-snake/", modes: [["classic", "snake-classic"], ["calm", "snake-calm"]], rate: 6, quit: true, play: 12000 },
   /* Release 123; its own gate is check-typing-golf.mjs. Nine holes take
      longer than the other games' rounds, so it is ended from the pause
      menu too. */
   { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"]], quit: true },
+  /* Release 127; its own gate is check-skyline-guard.mjs. Classic ends
+     when six words have landed, and Sprint lasts two minutes, so game
+     time runs faster here. */
+  { id: "skyline", url: "/practice/skyline-guard/", modes: [["classic", "skyline-classic"], ["sprint", "skyline-sprint"]], rate: 8 },
 ].filter((g) => !ONLY.length || ONLY.includes(g.id));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -109,8 +106,11 @@ function nextText(s) {
     const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
     return r ? r.text : "";
   }
-  if (s.game === "stack") return s.block ? s.block.text.slice(s.buffer.length) : "";
-  if (s.game === "snake") return s.word ? s.word.slice(s.typed) : "";
+  if (s.game === "skyline") {
+    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
+    const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
+    return w ? w.text : "";
+  }
   if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
@@ -241,9 +241,7 @@ for (const view of VIEWS) {
         await waitState(p, "play", 4000);
       }
 
-      /* C: play. A wrong key first, while there is something to type
-         (Word Stack has a moment between one block and the next). */
-      for (let i = 0; i < 50; i++) { const s = await snap(p); if (!s || s.game !== "stack" || s.block) break; await p.waitForTimeout(20); }
+      /* C: play. A wrong key first. */
       const s0 = await snap(p);
       await p.keyboard.press(g.id === "storm" ? "Z" : "Q");
       const s1 = await snap(p);
@@ -416,11 +414,12 @@ if (!ONLY.length) {
     sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
     race: document.querySelector('[data-game-best="race-medium"]').textContent,
     none: document.querySelector('[data-game-best="boss-normal"]').textContent,
-    /* Word Stack and Word Snake came back as new games in releases 121 and 122. */
-    retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids/.test(document.querySelector("main").textContent),
+    /* Word Stack and Word Snake came back as new games in releases 121
+       and 122, and were retired in release 127. */
+    retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "catch,race,boss,storm,stars,stack,snake,golf" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "catch,race,boss,storm,stars,golf,skyline" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. seven games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }
@@ -432,7 +431,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + "/guide/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "word-stack", "word-snake", "typing-golf"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
   await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
@@ -496,15 +495,12 @@ if (!ONLY.length) {
 const lumOf = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1],
-  /* Word Stack (release 121): the falling block's letters. */
-  stack: [".gx-stk__bcell", 2],
-  /* Word Snake (release 122): the letters on the grid. */
-  snake: [".gx-snake__letter", 2],
   /* Typing Golf (release 123): the hole's letters. */
   golf: [".gx-golf__c:not(.is-space)", 2] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
-  /* Star Shooter draws its words on a canvas, which has no elements to
-     measure; check-star-shooter.mjs reads their ink from the pixels. */
+  /* Star Shooter and Skyline Guard draw their words on a canvas, which
+     has no elements to measure; their own gates read the ink from the
+     pixels. */
   if (!TARGETS[g.id]) continue;
   const [sel, need] = TARGETS[g.id];
   const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
