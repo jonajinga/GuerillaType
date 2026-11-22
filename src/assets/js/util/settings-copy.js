@@ -1879,6 +1879,12 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-bestFireworks": {
+          label: "Fireworks on a new best",
+          hint: "A few seconds of fireworks over the page when a run, a game or a mode sets a new personal best. Never while you type, and never when your device asks for less motion. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-glarses": {
           label: "Results in the console",
           hint: "The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.",

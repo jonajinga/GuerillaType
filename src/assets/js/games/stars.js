@@ -21,6 +21,7 @@
    marks a new personal best on the end screen, and not with reduced
    motion either. */
 
+import { getActive } from "../profiles.js";
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import { icon } from "../util/icons.js";
@@ -60,6 +61,8 @@ export default {
      click or a screen reader. */
   async celebrate({ reduced }) {
     if (reduced) return;
+    /* Settings, After a run: Fireworks on a new best (fx/best-fireworks.js). */
+    try { if (((getActive() || {}).preferences || {}).bestFireworks === false) return; } catch {}
     let mod = null;
     try { mod = await import(FIREWORKS_URL); } catch { return; }
     if (!mod || !mod.Fireworks) return;

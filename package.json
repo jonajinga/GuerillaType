@@ -218,6 +218,7 @@
     "search": "node scripts/check-search.mjs",
     "accuracy": "node scripts/check-accuracy.mjs",
     "signin-button": "node scripts/check-signin-button.mjs",
+    "best-fireworks": "node scripts/check-best-fireworks.mjs",
     "site-hygiene": "node scripts/check-site-hygiene.mjs",
     "account-invite": "node scripts/check-account-invite.mjs",
     "announcements": "node scripts/check-announcements.mjs",

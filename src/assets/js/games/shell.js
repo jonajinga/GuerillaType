@@ -567,7 +567,12 @@ export function runGame(game) {
     say(`${title}. ${el.endScore.textContent.trim()}. Accuracy ${rows[0][1]}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
     /* A game may mark a new personal best its own way (Star Shooter's
        fireworks); it is told whether motion is reduced. */
-    if (isBest && game.celebrate) { try { Promise.resolve(game.celebrate({ reduced, root: el.end })).catch(() => {}); } catch {} }
+    if (isBest) {
+      /* Every game's new best has fireworks (fx/best-fireworks.js); a game
+         may still draw its own celebration. */
+      if (game.celebrate) { try { Promise.resolve(game.celebrate({ reduced, root: el.end })).catch(() => {}); } catch {} }
+      else import("../fx/best-fireworks.js").then((m) => m.celebrateBest({ prefs: (getActive && getActive() || {}).preferences || null })).catch(() => {});
+    }
     try { el.input.blur(); } catch {}
     el.end.scrollIntoView({ block: "start", behavior: "auto" });
     el.againBtn.focus({ preventScroll: true });
