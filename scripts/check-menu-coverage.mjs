@@ -652,7 +652,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 /* Release 90 adds Dictionary to Practice's Type a test, by exactly its
    row, in both builds (plans/boards.md, "Release 90, Webster's words and
    Dictionary mode"). */
-/* Release 119 adds Take the tour to You's Account group, after
+/* Release 120 adds Take the tour to You's Account group, after
    Settings, by exactly its row, in both builds. */
 const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 1 : 46 + 1 + 1 + 1 + 1;
 /* M.2: at most five groups in a section, each with a title and at most

@@ -1,4 +1,4 @@
-/* The tour's steps (release 119): one short card each, pointing at a
+/* The tour's steps (release 120): one short card each, pointing at a
    real control on a real page, in the order a newcomer meets them.
 
    Each step names

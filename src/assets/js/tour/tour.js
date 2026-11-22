@@ -1,4 +1,4 @@
-/* The tour (release 119): a card for each step of tour/steps.js, beside
+/* The tour (release 120): a card for each step of tour/steps.js, beside
    the control it describes, across the site's pages.
 
    What it promises (scripts/check-tour.mjs holds each one):

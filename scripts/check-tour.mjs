@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-tour: the tour of the site (release 119; tour/steps.js,
+/* check-tour: the tour of the site (release 120; tour/steps.js,
    tour/tour.js, tour/tour.css; the Take the tour links in the guide's
    Quick start and You's Account group).
 

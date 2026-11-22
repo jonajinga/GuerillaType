@@ -549,7 +549,7 @@ const map = {
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));
 
-/* The tour (release 119; tour/tour.js): loaded only while a tour is
+/* The tour (release 120; tour/tour.js): loaded only while a tour is
    going (tt:tour) or asked for (?tour), or when a Take the tour link is
    pressed. Last, after the page's own boot: placed before it, it slowed
    the first keys on a throttled phone enough to fail check-search. */
