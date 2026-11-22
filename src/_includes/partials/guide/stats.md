@@ -41,7 +41,7 @@ Your runs, their count, average speed and accuracy, grouped by **Mode** (dictati
 </details>
 
 {% if site.accounts.enabled -%}
-<h3 id="people-like-you">People like you</h3>
+<h3 id="people-like-you-in-stats">People like you</h3>
 
 <details class="article-more"><summary>How the groups are made</summary>
 

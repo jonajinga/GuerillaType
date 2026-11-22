@@ -215,7 +215,7 @@ if (!API) {
   await p.goto(B + "/stats/", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("people-like-you") && ![...document.querySelectorAll("#stats-nav .glist__label")].some((l) => /People like you/.test(l.textContent))), "Stats has no People like you, and no row for it");
   await p.goto(B + "/guide/", { waitUntil: "load" });
-  chk(await p.evaluate(() => !document.getElementById("people-like-you") && !/People like you/.test(document.body.textContent)), "the guide says nothing of it");
+  chk(await p.evaluate(() => !document.getElementById("people-like-you") && !document.getElementById("people-like-you-in-stats") && !/People like you/.test(document.body.textContent)), "the guide says nothing of it");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   chk(await p.evaluate(() => !/People like you|synced profiles/.test(document.body.textContent)), "nor does the privacy page");
   chk(!existsSync(join(ROOT, "_site", "totals", "index.html")), "the site totals page is not built");

@@ -44,4 +44,8 @@ export const GUIDE_ALIASES = {
   "assists": "test-assists",
   /* Release 43: presets became pins, and the heading says so. */
   "tags-presets-and-favorites": "tags-pins-and-favorites",
+  /* 22 November 2026: the same clash, with accounts on, with Settings'
+     Notifications page and Stats' People like you (check-overlay-panels). */
+  "notifications": "your-notifications",
+  "people-like-you": "people-like-you-in-stats",
 };
