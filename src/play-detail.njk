@@ -11,6 +11,9 @@ pagination:
   addAllPagesToCollections: true
 permalink: "/plays/{{ book.slug }}/"
 layout: layouts/base.njk
+# A page for reading one text carries no news line (release 108; the
+# 200 KB budget of check-book-reader).
+noAnnounce: true
 eleventyComputed:
   # `| safe` for the reason given in library-detail.njk.
   title: "{{ book.title | safe }} by {{ book.author | safe }}"

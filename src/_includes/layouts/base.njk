@@ -352,7 +352,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-{% include "partials/announcement.njk" %}
+{% if not noAnnounce %}{% include "partials/announcement.njk" %}{% endif %}
 
 {% include "partials/nav/header.njk" %}
 {#- The bottom bar comes right after the header in the source, so on a

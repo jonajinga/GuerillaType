@@ -92,7 +92,9 @@
    another (the owner's screenshot of 22 November 2026). */
 @media (max-width:639.98px){
   .results__head{grid-template-columns:minmax(0,1fr);gap:var(--space-1) var(--space-3);margin-bottom:var(--space-3)}
-  .results__title{grid-column:1;grid-row:1}
+  /* Alone on its line, the speed's tall figures need a line as tall as
+     they are, or they reach above the card's top under the header. */
+  .results__title{grid-column:1;grid-row:1;line-height:1.1}
   .results__side{grid-column:1;grid-row:2;justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--space-4);align-items:start}
   .results__today{white-space:normal}
   .results__head > .results__pr{grid-column:1 / -1;grid-row:3;margin-top:0}

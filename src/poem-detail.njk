@@ -6,6 +6,9 @@ pagination:
   addAllPagesToCollections: true
 permalink: "/poetry/{{ poem.id }}/"
 layout: layouts/base.njk
+# A page for reading one text carries no news line (release 108; the
+# 200 KB budget of check-book-reader).
+noAnnounce: true
 pageSlug: "poem-detail"
 eleventyComputed:
   # See quote-detail.njk for why every one of these carries `| safe`.
