@@ -390,7 +390,8 @@ try {
       const vis = (e) => !!e && e.offsetParent !== null;
       const h = document.querySelector("[data-you-head]");
       return {
-        head: vis(h), disc: h.querySelector("[data-you-disc]").textContent, handle: h.querySelector("[data-you-handle]").textContent,
+        /* A group page (release 119) has no head of its own. */
+        head: vis(h), disc: h ? h.querySelector("[data-you-disc]").textContent : "", handle: h ? h.querySelector("[data-you-handle]").textContent : "",
         signin: [...document.querySelectorAll(".you-head-signin a")].filter(vis).map((a) => `${a.textContent.replace(/\s+/g, " ").trim()} ${a.getAttribute("href")}`).join(),
         /* The You pages, and Ideas and problems at /board/ (release 47). */
         rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x === "/board/").join(),
