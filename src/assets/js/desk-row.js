@@ -13,8 +13,9 @@
    WHERE IT HOOKS, for the menu laid out again (release 76): the row is a
    copy of the Messages row (the <li> whose link is /you/messages/), put
    right after it, wherever that row is: You's panel in the header
-   (.section-panel__row) and the You section page (/menu/you/, a
-   .glist__rows <li>). A copy keeps the menu's own markup and classes,
+   (.section-panel__row) and the You section page (/menu/you/, a chip's
+   <li> in .glist__chips since release 125, its count a badge in the
+   chip). A copy keeps the menu's own markup and classes,
    so whatever 76 makes of a row, this row matches it. If 76 moves
    Messages into a group (its M.1, "Messages: Inbox, Messages, Ideas and
    problems"), the Desk row lands in that group, after Messages. At the
@@ -54,12 +55,14 @@ export function paintDeskRow(n) {
       } else {
         text.textContent = "Desk";
       }
-      /* The count: the section page's value, or a note after the panel's link. */
+      /* The count: the chip's badge on the section page, or a note after the panel's link. */
       for (const x of row.querySelectorAll("[data-notice-count], [data-you-summary], [data-account-line], [data-compete-value]")) x.remove();
       const value = document.createElement("span");
-      value.className = a.classList.contains("glist__row") ? "glist__value" : "section-panel__note";
+      const chip = a.classList.contains("glist__chip");
+      value.className = chip ? "glist__note glist__note--count" : a.classList.contains("glist__row") ? "glist__value" : "section-panel__note";
       value.setAttribute("data-desk-count", "");
-      if (a.classList.contains("glist__row")) a.insertBefore(value, a.querySelector(".glist__chevron"));
+      if (chip) a.append(" ", value);
+      else if (a.classList.contains("glist__row")) a.insertBefore(value, a.querySelector(".glist__chevron"));
       else row.append(value);
       if (location.pathname === "/desk/") a.setAttribute("aria-current", "page");
       li.after(row);

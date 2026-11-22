@@ -1,26 +1,29 @@
-/* The section pages, /menu/practice/ and its four siblings, and since
-   release 119 the groups' pages under them (plans/quiet.md,
-   decisions 5 and 6, and N1 to N7; src/menu.njk). Only the page's own
-   layout is here: the title is the page title block
-   (components/page-title.css), the rows are the grouped list
-   (components/grouped-list.css) and the main action is .btn--primary
-   .btn--big .btn--block (components/buttons.css).
+/* The section pages, /menu/practice/ and its four siblings
+   (plans/quiet.md, decisions 5 and 6, and N1 to N7; src/menu.njk).
+   Only the page's own layout is here: the title is the page title
+   block (components/page-title.css), the groups and their chips are the
+   grouped list (components/grouped-list.css) and the main action is
+   .btn--primary .btn--big .btn--block (components/buttons.css).
 
    One centered column at every width: the whole screen on a phone, and
    on a computer a column narrow enough that a row's label and its
    chevron stay in one glance. */
 .section-page{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto}
 /* A menu page fits one phone screen without scrolling (release 119,
-   plans/quiet.md, standard 11): its rows are all in the page's HTML and
-   keep their room while a value arrives, so it needs no main area a
-   screen tall to keep the footer below the fold (layout.css), and the
-   footer follows the list. */
-.site-main:has(> [data-section-page]){min-height:0}
+   plans/quiet.md, standard 11): its links are all in the page's HTML,
+   so it needs no main area a screen tall to keep the footer below the
+   fold (layout.css), and the footer follows the list. Since release 125
+   the page lists every link of its section, so the space under the
+   list and over the footer is less than elsewhere: 24 px, then 32 px
+   (layout.css, navigation.css: 72 px, then 104 px). */
+.site-main:has(> [data-section-page]){min-height:0;padding-bottom:var(--space-5)}
+body:has(.site-main > [data-section-page]) > .site-footer{margin-top:var(--space-6)}
 /* The filled button above the list (N1): 48 px tall, as a row is on a
-   touch screen, and the same space under it as between two groups. The
+   touch screen, and 16 px under it, a little more than between two
+   groups of chips (release 125). The
    height is set here, on the link, because base.css gives every a.btn
    a min-height of 44 px, which outranks .btn--big's own. */
-.section-page a.section-page__primary{min-height:3rem;margin-bottom:var(--space-5)}
+.section-page a.section-page__primary{min-height:3rem;margin-bottom:var(--space-4)}
 /* Next lesson goes once every lesson is passed (nav.js). */
 .section-page__primary[hidden]{display:none}
 

@@ -32,7 +32,7 @@
         with accounts only; Library's row; the guide and privacy page.
    Browser (BASE_URL; the service is answered by the gate itself, in
    whichever build was made, read from the page's gt-api tag):
-     G. Accounts off: no /site-book/, no row on Library's page, and a run
+     G. Accounts off: no /site-book/, no link on Library's page, and a run
         of the book sends nothing.
      H. Accounts on: the page with an answer (the progress, the open
         chapter, the chapters, the button), under ten runs, a finished
@@ -275,8 +275,8 @@ if (B) {
   await probe.close();
   console.log(`\n  (a build with accounts ${accounts ? "on" : "off"})`);
   const libraryLinks = async (p) => {
-    await p.goto(`${B}/menu/library/site/`, { waitUntil: "load" });
-    return p.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.getAttribute("href")));
+    await p.goto(`${B}/menu/library/`, { waitUntil: "load" });
+    return p.evaluate(() => [...document.querySelectorAll("main #site a")].map((a) => a.getAttribute("href")));
   };
 
   if (!accounts) {
@@ -284,7 +284,7 @@ if (B) {
     const { ctx, p, asked, sent } = await page(ANSWER);
     const b = await bookPage(p);
     chk(b.status === 404, "there is no /site-book/", String(b.status));
-    chk(!(await libraryLinks(p)).includes(SITE_BOOK_PATH), "Library's page has no row for it");
+    chk(!(await libraryLinks(p)).includes(SITE_BOOK_PATH), "Library's page has no link to it");
     await typeSome(p, `/practice/?book=${book.slug}&ch=0&page=0`);
     chk(asked.length === 0 && sent.length === 0, "a run of the book sends nothing and asks nothing", `${asked.length} ${sent.length}`);
     chk(!(await p.evaluate(() => !!document.getElementById("tt-site-book"))), "and the card has no line about it");
@@ -293,7 +293,7 @@ if (B) {
     console.log("\n## H. Accounts on");
     {
       const { ctx, p, asked } = await page(ANSWER);
-      chk((await libraryLinks(p)).includes(SITE_BOOK_PATH), "Library's page has the row");
+      chk((await libraryLinks(p)).includes(SITE_BOOK_PATH), "Library's page has the link");
       const b = await bookPage(p);
       chk(b.status === 200 && /Alice/.test(b.h1) && b.back === "/menu/library/", "the page has the book's title and goes back to Library", JSON.stringify(b));
       chk(b.line === progressLine(readProgress(ANSWER)), "the progress line is the answer's (64.4 A)", b.line);

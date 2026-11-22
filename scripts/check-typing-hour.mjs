@@ -214,8 +214,8 @@ if (!built) {
     chk(!/Weekly hour|weekly hour/.test(guide) && !/weekly hour/i.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(existsSync(page), "the page is built");
-    const compete = existsSync(join(SITE, "menu", "play", "week", "index.html")) ? site("menu/play/week/index.html") : "";
-    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Play's This week page holds the Weekly hour row, and no script that draws a group for it (release 119)");
+    const compete = existsSync(join(SITE, "menu", "play", "index.html")) ? (site("menu/play/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
+    chk(/href="?\/weekly-hour\/"?/.test(compete) && !/lb\/hour-row\.js/.test(compete), "Play's page holds the Weekly hour link, and no script that draws a group for it (release 125)");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
   }
@@ -336,10 +336,10 @@ if (B && built && API) {
     await ctx.close();
   }
   {
-    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/play/week/", signedIn: true });
-    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
-    const value = await p.evaluate(() => { const a = document.querySelector('main a.glist__row[href="/weekly-hour/"] .glist__value'); return a && !a.hidden ? a.textContent.trim() : ""; });
-    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, This week's Weekly hour row counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
+    const { ctx, p, asked } = await open({ body: HOUR(real) }, { url: "/menu/play/", signedIn: true });
+    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__chip[href="/weekly-hour/"] .glist__note'); return v && !v.hidden; }, null, { timeout: 10000 }).catch(() => {});
+    const value = await p.evaluate(() => { const a = document.querySelector('main a.glist__chip[href="/weekly-hour/"] .glist__note'); return a && !a.hidden ? a.textContent.trim() : ""; });
+    chk(/^(Opens in (\d+ d )?\d+ h|Opens in \d+ min|Open now)$/.test(value) && !asked.length, "signed in, Play's Weekly hour chip counts down to the hour, and asks the service nothing for it", `${value} ${JSON.stringify(asked)}`);
     await ctx.close();
   }
   {

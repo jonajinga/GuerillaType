@@ -260,10 +260,10 @@ if (B && built && API) {
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
-  /* The value of Compete's Teams row (release 76, M.3), as shown. */
-  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
+  /* The value in Play's Teams chip (release 76, M.3; a chip since release 125), as shown. */
+  const teamValue = (p) => p.evaluate(() => { const v = document.querySelector('main a.glist__chip[href="/teams/"] .glist__note'); return v && !v.hidden ? v.textContent.trim() : ""; }).catch(() => "");
   const waitTeamValue = async (p) => {
-    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__row[href="/teams/"] .glist__value'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => { const v = document.querySelector('main a.glist__chip[href="/teams/"] .glist__note'); return v && !v.hidden && v.textContent.trim(); }, null, { timeout: 5000 }).catch(() => {});
     return teamValue(p);
   };
   /* A row's label without its hidden "Your team" line, which shows only
@@ -277,9 +277,9 @@ if (B && built && API) {
   {
     const { ctx, p, asked } = await open(() => ({ body: VIEW({}) }));
     chk(await vis(p, "#account-signed-out") && !(await vis(p, "#account-signed-in")), "signed out: the Sign in row, and nothing of teams");
-    await p.goto(`${B}/menu/play/together/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/play/`, { waitUntil: "load" });
     await p.waitForTimeout(500);
-    chk(!asked.length && (await teamValue(p)) === "", "and nothing asked of the service, here or on Play's Together page, whose Teams row shows no value", asked.join(" | "));
+    chk(!asked.length && (await teamValue(p)) === "", "and nothing asked of the service, here or on Play's page, whose Teams chip shows no value", asked.join(" | "));
     await ctx.close();
   }
   {
@@ -317,15 +317,15 @@ if (B && built && API) {
     chk((await txt(p, "#teams-change-value")) === "From January 1, 2027", "a change used this season: from the next season's first day");
     await p.click("#teams-change");
     chk(!(await vis(p, "#teams-choose")) && (await txt(p, "#teams-status")) === "You have changed team this season. You can change again from January 1, 2027.", "and Change team says so plainly");
-    await p.goto(`${B}/menu/play/together/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/play/`, { waitUntil: "load" });
     const row = await waitTeamValue(p);
-    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__row[href="/teams/"]', (a) => [document.querySelector("main h1").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
-      "Play: the Teams row in Together, with your team and its place this week", row);
+    chk(row === "Gold, 1st this week" && (await p.$eval('main a.glist__chip[href="/teams/"]', (a) => [a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), a.querySelector(".glist__label").textContent.trim()].join(" / "))) === "Together / Teams",
+      "Play: the Teams chip under Together, with your team and its place this week", row);
     await ctx.close();
   }
   {
-    const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/play/together/" });
-    chk((await waitTeamValue(p)) === "Choose a team", "on no team, Play's Teams row says Choose a team");
+    const { ctx, p } = await open(() => ({ body: VIEW({}) }), { signedIn: true, url: "/menu/play/" });
+    chk((await waitTeamValue(p)) === "Choose a team", "on no team, Play's Teams chip says Choose a team");
     await ctx.close();
   }
   {
@@ -333,9 +333,9 @@ if (B && built && API) {
     const { ctx, p } = await open(old, { signedIn: true });
     chk((await txt(p, "#teams-status")) === "Teams are not ready yet. Try again later.", "a service from before release 65: not ready, said plainly");
     chk(!(await vis(p, "#teams-choose")) && !(await vis(p, "#teams-week")) && !(await vis(p, "#teams-actions")), "and nothing else shows");
-    await p.goto(`${B}/menu/play/together/`, { waitUntil: "load" });
+    await p.goto(`${B}/menu/play/`, { waitUntil: "load" });
     await p.waitForTimeout(800);
-    chk((await teamValue(p)) === "", "and Play's Teams row shows no value");
+    chk((await teamValue(p)) === "", "and Play's Teams chip shows no value");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

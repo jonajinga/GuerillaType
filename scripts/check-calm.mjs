@@ -53,15 +53,14 @@
            levels; every ceilings file belongs to a page that is
            measured; no page throws an error.
      F.    The menus (release 119, plans/menus.md, answer 4): every menu
-           page (a section's page or a group's, under /menu/) fits one
-           phone screen, 390 by 844, without scrolling (screens at most
-           1.0 at 390, with no tolerance); and, from
-           src/_data/navigation.js, nothing in the navigation is more
-           than three presses from the bar: a tab opens its section's
-           page, a row there opens a group's page (or is the link, for a
-           group of one link, or the section lists its links itself, for
-           a section of one group), and a row there opens the link. Every
-           group page is measured here.
+           page (a section's page, under /menu/) fits one phone screen,
+           390 by 844, without scrolling (screens at most 1.0 at 390,
+           with no tolerance); and, from src/_data/navigation.js,
+           nothing in the navigation is more than two presses from the
+           bar (release 125, the owner's decision of 22 November 2026):
+           a tab opens its section's page, which lists every link of the
+           section, the filled button and the chips under the groups'
+           titles. No group page is built or measured any more.
 
    A value above its ceiling fails, and the line names the page, the
    measure, the value and the ceiling, and under it the worst few
@@ -484,29 +483,20 @@ console.log("\nF. the menus");
   const menus = tasks.filter((t) => t.m && !t.state && t.size === "390" && MENU_PAGE.test(t.url));
   const tall = menus.filter((t) => t.m.screens > MAX_MENU_SCREENS + 1e-9);
   if (!ONLY || menus.length) chk(menus.length > 0 && tall.length === 0, `every menu page fits one phone screen without scrolling (${menus.length} measured at 390)`, tall.map((t) => `${t.url}: ${t.m.screens} screens`).join("; "));
-  /* Three presses at most, from the data, as the build has it. */
+  /* Two presses at most, from the data, as the build has it: the tab
+     (1), then the link on the section's page (2), the filled button or
+     a chip under its group's title. */
   const nav = (await import(pathToFileURL(join(ROOT, "src", "_data", "navigation.js")).href)).default;
   const presses = new Map();
   for (const s of nav.sectionPages) {
-    for (const g of s.page.groups) {
-      for (const i of [...(g.primary ? [g.primary] : []), ...g.items]) {
-        /* The tab (1); then the link itself, on the section's page (2),
-           where the section lists its links, a group of one link is that
-           link, or it is the section's filled button; or the group's row
-           (2) and then the link on the group's page (3). */
-        const n = s.page.flat || g.single || (s.page.primary && i === s.page.primary) ? 2 : 3;
-        presses.set(i.href, Math.min(presses.get(i.href) || 99, n));
-      }
-    }
+    for (const i of s.page.links) presses.set(i.href, 2);
   }
   const all = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
   const far = all.filter((i) => !(presses.get(i.href) <= MAX_PRESSES));
-  const pages = new Set(nav.groupPages.map((e) => e.group.href));
-  const measured = new Set(PAGES.filter((p) => p.builds.includes(BUILD)).map((p) => p.url));
-  const unmeasured = [...pages].filter((u) => !measured.has(u));
   chk(far.length === 0 && all.length > 30, `nothing in the navigation is more than ${MAX_PRESSES} presses from the bar (${all.length} links, the farthest ${Math.max(...presses.values())})`, far.map((i) => i.href).join(" "));
-  chk(unmeasured.length === 0 && [...measured].filter((u) => /^\/menu\/[a-z]+\/[a-z-]+\/$/.test(u) && !pages.has(u)).length === 0,
-    `every group page of this build is measured, and no other (${pages.size})`, unmeasured.join(" "));
+  const measured = PAGES.filter((p) => p.builds.includes(BUILD)).map((p) => p.url).filter((u) => MENU_PAGE.test(u));
+  chk(!("groupPages" in nav) && JSON.stringify(measured.sort()) === JSON.stringify(nav.sectionPages.map((s) => s.page.href).sort()),
+    `the menu pages measured are the section pages, and no group page (${measured.length})`, measured.join(" "));
 }
 
 /* ── writing ──────────────────────────────────────────────────────── */

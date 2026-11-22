@@ -20,9 +20,9 @@
         below 768 px neither is in the header.
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the section's own page (/menu/learn/) and
-        "true" on every other page of the section, and a group's page,
-        /menu/<section>/<group>/, marks its section's tab "true" (release
-        112); pages about the site mark none. The games mark Play since
+        "true" on every other page of the section; pages about the site
+        mark none, and nor does an old group page's address (release 125:
+        it redirects to its section's page). The games mark Play since
         release 119 (Learn's from 1 November until then). With accounts
         on, the leaderboards, a ranked run, the weekly hour and the teams
         mark Play, and the site totals Library (release 76, N.1); letter
@@ -179,7 +179,7 @@ console.log("\nB. the current tab");
     ["/menu/practice/", "practice", "page"], ["/menu/learn/", "learn", "page"], ["/menu/library/", "library", "page"], ["/menu/you/", "you", "page"],
     ["/", "practice", "true"], ["/practice/", "practice", "true"], ["/endurance/", "practice", "true"], ["/dictation/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
     ["/custom/", "practice", "true"], ["/games/", "play", "true"], ["/practice/race/", "play", "true"], ["/practice/storm/", "play", "true"], ["/practice/star-shooter/", "play", "true"],
-    ["/menu/play/", "play", "page"], ["/menu/library/long/", "library", "true"], ["/menu/learn/drills/", "learn", "true"],
+    ["/menu/play/", "play", "page"],
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/practice/?mode=letters", "learn", "true"], ["/practice/?mode=adaptive", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
@@ -191,7 +191,7 @@ console.log("\nB. the current tab");
     ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/menu/play/leaderboards/", "play", "true"], ["/leaderboards/", "play", "true"], ["/ranked/", "play", "true"], ["/practice/?ranked=daily", "play", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "play", "true"], ["/teams/", "play", "true"], ["/groups/", "play", "true"], ["/you/rival/", "play", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/leaderboards/", "play", "true"], ["/ranked/", "play", "true"], ["/practice/?ranked=daily", "play", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "play", "true"], ["/teams/", "play", "true"], ["/groups/", "play", "true"], ["/you/rival/", "play", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];
@@ -514,19 +514,15 @@ console.log("\nH. no tab opens a sheet");
   await p.waitForLoadState("load");
   const landed = await p.evaluate(() => ({ url: location.pathname, len: history.length, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), dialogs: document.querySelectorAll("dialog[open]").length, h1: document.querySelector("h1").textContent.trim() }));
   chk(landed.url === "/menu/library/" && landed.tab === "page" && landed.dialogs === 0 && landed.h1 === "Library" && landed.len === len0 + 1, "a press on Library opens its section's page, one step on in the history, with nothing over it", JSON.stringify({ ...landed, len0 }));
-  /* Release 119: a group's row, then a link on the group's page. */
-  await Promise.all([p.waitForURL(/\/menu\/library\/verse\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main a[href="/menu/library/verse/"]')]);
-  await p.waitForLoadState("load");
-  const group = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), h1: document.querySelector("h1").textContent.trim() }));
-  chk(group.url === "/menu/library/verse/" && group.tab === "true" && group.h1 === "Poems and songs", "a group's row opens the group's page, where Library is current", JSON.stringify(group));
-  await Promise.all([p.waitForURL(/\/poetry\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main a[href="/poetry/"]')]);
+  /* Release 125: a chip on the section's page opens its page, two
+     presses from the bar. */
+  await Promise.all([p.waitForURL(/\/poetry\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main #verse a.glist__chip[href="/poetry/"]')]);
   await p.waitForLoadState("load");
   const deeper = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current") }));
-  chk(deeper.url === "/poetry/" && deeper.tab === "true", "and a row there opens its page, where Library is current: three presses from the bar", JSON.stringify(deeper));
+  chk(deeper.url === "/poetry/" && deeper.tab === "true", "and Poetry, a chip under Poems and songs there, opens its page, where Library is current: two presses from the bar", JSON.stringify(deeper));
   await p.goBack({ waitUntil: "load" });
   await p.goBack({ waitUntil: "load" });
-  await p.goBack({ waitUntil: "load" });
-  chk(new URL(p.url()).pathname === "/quotes/", "and Back, three times, returns to the page the tab was pressed on", p.url());
+  chk(new URL(p.url()).pathname === "/quotes/", "and Back, twice, returns to the page the tab was pressed on", p.url());
 
   /* A history entry an old sheet left behind (a restored browser tab):
      nothing reads it, Back returns to the same page, and no error. */

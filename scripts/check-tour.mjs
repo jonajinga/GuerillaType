@@ -117,9 +117,9 @@ if (B) {
     chk(!!link && link.text === "Take the tour" && link.href === "/?tour" && link.early, `the guide offers Take the tour in its first section (${at})`, JSON.stringify(link));
     {
       const q = await ctx.newPage();
-      await q.goto(B + "/menu/learn/lessons/", { waitUntil: "load" });
-      const row = await q.evaluate(() => [...document.querySelectorAll("main .glist__row")].map((a) => [a.querySelector(".glist__label")?.textContent.trim(), a.getAttribute("href")]).find(([l]) => l === "Take the tour"));
-      chk(!!row && row[1] === "/?tour", `Learn's Lessons has a Take the tour row (${at})`, JSON.stringify(row));
+      await q.goto(B + "/menu/learn/", { waitUntil: "load" });
+      const row = await q.evaluate(() => [...document.querySelectorAll("main #lessons .glist__chip")].map((a) => [a.querySelector(".glist__label")?.textContent.trim(), a.getAttribute("href")]).find(([l]) => l === "Take the tour"));
+      chk(!!row && row[1] === "/?tour", `Learn's page has Take the tour under Lessons (${at})`, JSON.stringify(row));
       await q.close();
     }
 

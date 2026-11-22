@@ -1,8 +1,7 @@
-/* The values at the right of the rows of Play's group pages
-   (/menu/play/leaderboards/, /menu/play/week/, /menu/play/together/ and
-   the rest, src/menu-group.njk, in builds with accounts; the rows were
-   Compete's page's until release 119; plans/quiet.md, decision 3: a
-   row shows its name and its value).
+/* The values in the chips of Play's page (/menu/play/, src/menu.njk,
+   in builds with accounts; on Play's group pages from release 119 to
+   release 124, and Compete's page's rows before; plans/quiet.md,
+   decision 3: a link shows its name and its value).
 
    What a row shows is read from where the row leads, so the list of
    rows stays in src/_data/navigation.js and nothing is named twice:

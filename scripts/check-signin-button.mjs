@@ -139,8 +139,8 @@ if (!ON) {
   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
   chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "play" && sectionOf("/teams/") === "play" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
     "release 76: the site totals are Library's, the weekly hour and the teams Play's (Compete's until release 119), letter and adaptive practice Learn's");
-  chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/groups/") === "play" && sectionOf("/you/rival/") === "play" && sectionOf("/menu/play/together/") === "play" && sectionOf("/menu/compete/") === null,
-    "release 119: the games, the groups and your rival are Play's, with its group pages, and /menu/compete/ is no section's");
+  chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/groups/") === "play" && sectionOf("/you/rival/") === "play" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/play/together/") === null && sectionOf("/menu/compete/") === null,
+    "release 119: the games, the groups and your rival are Play's, with its page; since release 125 an old group page's address is no section's, and /menu/compete/ is none's");
 }
 
 await browser.close();

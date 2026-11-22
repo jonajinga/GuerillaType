@@ -146,9 +146,9 @@ console.log("\n## S. Signed out");
   await page.goto(B + "/you/rival/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   chk(await page.isVisible("#account-signed-out") && !(await page.isVisible("#account-signed-in")), "the Rival page shows the one Sign in row");
-  await page.goto(B + "/menu/play/week/", { waitUntil: "load" });
+  await page.goto(B + "/menu/play/", { waitUntil: "load" });
   await page.waitForTimeout(500);
-  chk((await competeRow(page, false)).value === "", "Play's Your rival row shows no value");
+  chk((await competeRow(page, false)).value === "", "Play's Your rival chip shows no value");
   chk(asked.length === 0, "nothing asked the account service about a rival", asked.join(" "));
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   const text = (await mainText(page)).replace(/[‘’]/g, "'");
@@ -249,20 +249,20 @@ async function setSwitch(p, on) {
     await p.waitForFunction(() => !document.getElementById("rival-on").disabled, null, { timeout: 10000 });
   }
 }
-/* Compete's Your rival row (release 76, M.3: a menu row in This week,
-   in place of the group Compete's page drew): its group, its label and
-   its value as shown, "" when none shows. */
+/* Play's Your rival chip (release 76, M.3: a menu row in This week,
+   in place of the group Compete's page drew; a chip since release 125):
+   its group, its label and its value as shown, "" when none shows. */
 async function competeRow(p, go = true) {
   if (go) {
-    await p.goto(B + "/menu/play/week/", { waitUntil: "load" });
+    await p.goto(B + "/menu/play/", { waitUntil: "load" });
     await p.waitForTimeout(1200);
   }
   return p.evaluate(() => {
-    const a = document.querySelector('main a.glist__row[href="/you/rival/"]');
+    const a = document.querySelector('main a.glist__chip[href="/you/rival/"]');
     if (!a) return null;
-    const v = a.querySelector(".glist__value");
-    /* The group's own page since release 119: its name is the h1. */
-    return { group: document.querySelector("main h1").textContent.trim(), label: a.querySelector(".glist__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
+    const v = a.querySelector(".glist__note");
+    /* A chip on Play's page since release 125, under its group's title. */
+    return { group: a.closest(".glist__group").querySelector(".glist__title").textContent.trim(), label: a.querySelector(".glist__label").textContent, value: v && !v.hidden ? v.textContent.trim() : "" };
   });
 }
 

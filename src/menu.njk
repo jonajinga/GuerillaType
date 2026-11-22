@@ -12,29 +12,31 @@ eleventyComputed:
   pageSlug: "menu-{{ section.id }}"
 ---
 {#- A section's page (plans/quiet.md, decisions 5 and 6, and N1 to N7;
-    release 119, plans/menus.md, answer 1): the list a tab of the phone's
-    bar opens, and a real address at every width. Since release 119 it
-    is a short list: a row for each of the section's groups, at most six,
-    each with a line under its title saying what it holds, and each
-    opening the group's own page (src/menu-group.njk), which lists its
-    links. A group of one link in this build is that link's row. A
-    section of one group (Play without accounts) lists that group's
-    links here. One page for each section that has a `page` in
-    src/_data/navigation.js, which also says what it holds
-    (page.primary, page.rows), so no link is written here.
+    plans/menus.md): the list a tab of the phone's bar opens, and a real
+    address at every width. Since release 125 (the owner's decision of
+    22 November 2026) it lists every link of the section again, so each
+    is two presses from the bar: the tab, then the link. Each group is a
+    region under its title, its links chips two or three to a row,
+    wrapping as their labels need (partials/menu/rows.njk), so the page
+    stays about one phone screen tall. The group's id is its anchor, so
+    the group pages of release 119 redirect to /menu/<section>/#<group>
+    (src/_redirects). The groups' lines are the header's panel's; this
+    page shows only the titles. One page for each section that has a
+    `page` in src/_data/navigation.js, which also says what it holds
+    (page.primary, page.groups), so no link is written here.
 
     Plain links: nothing here needs a script. nav.js, on every page,
     points Next lesson at this browser's next lesson and hides it once
     every lesson is passed (data-next-lesson, data-nav-item). On You,
-    pages/you-head.js writes who you are at the top. On Play without
-    accounts, whose page is the games, a row holds no value. The title
-    is the page title block (.page-title), the rows are the grouped list
-    (.glist) and the button is .btn--primary .btn--big .btn--block, all
-    shared components; pages/section-page.css holds this page's own
-    layout. A row is a label, its line, and a chevron (N3), with no
-    icon. A group whose links are all the account's (People) shows only
-    to someone signed in, where one Sign in row stands for them
-    (partials/you/header.njk; components/social.css,
+    pages/you-head.js writes who you are at the top and
+    pages/you-picture-row.js draws your picture in the Your picture
+    chip. On Play with accounts, lb/compete-values.js writes the values
+    in the chips. The title is the page title block (.page-title), the
+    groups are the grouped list (.glist) and the button is .btn--primary
+    .btn--big .btn--block, all shared components; pages/section-page.css
+    holds this page's own layout. A group whose links are all the
+    account's (People) shows only to someone signed in, where one Sign
+    in row stands for them (partials/you/header.njk; components/social.css,
     html[data-signed-in]). -#}
 {%- import "partials/menu/rows.njk" as rows with context -%}
 {%- set p = section.page -%}
@@ -46,17 +48,19 @@ eleventyComputed:
   {%- if p.primary %}
   {{ rows.primary(p.primary) }}
   {%- endif %}
-  <div class="glist">
-    <div class="glist__group">
-      <ul class="glist__rows" aria-labelledby="section-page-title">
-        {%- for r in p.rows %}
-        {%- if p.flat %}
-{{ rows.link(r, section.id) }}
-        {%- else %}
-{{ rows.group(r, section.id) }}
-        {%- endif %}
+  <div class="glist glist--chips">
+    {%- for g in p.groups %}
+    <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
+      <h2 class="glist__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
+      <ul class="glist__chips" aria-labelledby="section-group-{{ g.id }}">
+        {%- for i in g.items %}
+{{ rows.chip(i, section.id) }}
         {%- endfor %}
       </ul>
-    </div>
+    </section>
+    {%- endfor %}
   </div>
 </div>
+{%- if section.id == "play" and site.accounts.enabled %}
+<script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
+{%- endif %}

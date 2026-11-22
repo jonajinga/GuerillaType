@@ -222,33 +222,8 @@ export const PAGES = [
   { slug: "menu-library", url: "/menu/library/", builds: BOTH },
   { slug: "menu-play", url: "/menu/play/", builds: BOTH },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
-  /* The group pages (release 119, plans/menus.md, answer 1): one for each
-     group of two links or more, at /menu/<section>/<group>/. Play's are
-     built only with accounts, where Play has groups (without them it is
-     the games, one list, on its own page); so are You's People, and
-     Account, which holds Settings alone without accounts and is then
-     that row of You's page. */
-  { slug: "menu-practice-type", url: "/menu/practice/type/", builds: BOTH },
-  { slug: "menu-practice-other", url: "/menu/practice/other/", builds: BOTH },
-  { slug: "menu-learn-lessons", url: "/menu/learn/lessons/", builds: BOTH },
-  { slug: "menu-learn-training", url: "/menu/learn/training/", builds: BOTH },
-  { slug: "menu-learn-drills", url: "/menu/learn/drills/", builds: BOTH },
-  { slug: "menu-learn-challenges", url: "/menu/learn/challenges/", builds: BOTH },
-  { slug: "menu-library-site", url: "/menu/library/site/", builds: BOTH },
-  { slug: "menu-library-long", url: "/menu/library/long/", builds: BOTH },
-  { slug: "menu-library-short", url: "/menu/library/short/", builds: BOTH },
-  { slug: "menu-library-verse", url: "/menu/library/verse/", builds: BOTH },
-  { slug: "menu-library-words", url: "/menu/library/words/", builds: BOTH },
-  { slug: "menu-play-games", url: "/menu/play/games/", builds: ON },
-  { slug: "menu-play-duels", url: "/menu/play/duels/", builds: ON },
-  { slug: "menu-play-leaderboards", url: "/menu/play/leaderboards/", builds: ON },
-  { slug: "menu-play-week", url: "/menu/play/week/", builds: ON },
-  { slug: "menu-play-together", url: "/menu/play/together/", builds: ON },
-  { slug: "menu-you-messages", url: "/menu/you/messages/", builds: BOTH },
-  { slug: "menu-you-progress", url: "/menu/you/progress/", builds: BOTH },
-  { slug: "menu-you-people", url: "/menu/you/people/", builds: ON },
-  { slug: "menu-you-yours", url: "/menu/you/yours/", builds: BOTH },
-  { slug: "menu-you-account", url: "/menu/you/account/", builds: ON },
+  /* The group pages of release 119 went in release 125: each section's
+     page lists every link again, and their addresses redirect to it. */
   /* About the site */
   { slug: "guide", url: "/guide/", builds: BOTH },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
@@ -490,7 +465,8 @@ export const MAX_DEPTH = 2;
 /* The menus (release 119, plans/menus.md, answer 4): a menu page, every
    page under /menu/, fits one phone screen (390 by 844) without
    scrolling, and nothing in the navigation is more than this many
-   presses from the bar: a tab, a group, a link. */
+   presses from the bar: since release 125 (the owner, 22 November
+   2026), a tab and then a link. */
 export const MENU_PAGE = /^\/menu\//;
 export const MAX_MENU_SCREENS = 1;
-export const MAX_PRESSES = 3;
+export const MAX_PRESSES = 2;

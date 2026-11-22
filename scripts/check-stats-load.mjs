@@ -183,15 +183,13 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await Promise.all([q.waitForURL(/\/menu\/you\/$/, { timeout: 15000 }), q.click("[data-you-tab]")]);
   await q.waitForLoadState("domcontentloaded");
   await q.waitForTimeout(400);
-  /* Since release 119 You lists its groups: Your progress holds Stats. */
-  await Promise.all([q.waitForURL(/\/menu\/you\/progress\/$/, { timeout: 15000 }), q.click('main a.glist__row[href="/menu/you/progress/"]')]);
-  await q.waitForLoadState("domcontentloaded");
-  await q.waitForTimeout(400);
-  await q.click('main a.glist__row[href="/stats/"]');
+  /* Since release 125 You lists every link again: Stats is a chip
+     under Your progress. */
+  await q.click('main #progress a.glist__chip[href="/stats/"]');
   await waitDialog(q);
   await waitLevel(q);
   const v = await look(q);
-  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar, Your progress and its Stats row", JSON.stringify(v));
+  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar, then its Stats chip", JSON.stringify(v));
   await phone.close();
 }
 

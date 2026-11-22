@@ -592,14 +592,14 @@ try {
       const s3 = standIn();
       s3.desk = desk;
       await r.route(`${API}/**`, s3.handle);
-      await r.goto(BASE + "/menu/you/messages/", { waitUntil: "load" });
+      await r.goto(BASE + "/menu/you/", { waitUntil: "load" });
       await r.waitForFunction(() => !!document.querySelector('[data-desk-row] a[href="/desk/"]'), null, { timeout: want ? 8000 : 2500 }).catch(() => {});
       const row = await r.evaluate(() => {
         const a = document.querySelector('.section-page [data-desk-row] a[href="/desk/"]');
         const prev = a && a.closest("li").previousElementSibling;
         return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), after: prev && prev.querySelector('a[href="/you/messages/"]') ? "messages" : "" } : null;
       });
-      if (want) chk(!!row && /^Desk 3 new$/.test(row.text) && row.after === "messages", "the owner sees a Desk row after Messages, with its count", JSON.stringify(row));
+      if (want) chk(!!row && /^Desk 3 new$/.test(row.text) && row.after === "messages", "the owner sees a Desk chip after Messages on You, with its count", JSON.stringify(row));
       else chk(!row, "an account that is not the owner sees none", JSON.stringify(row));
       await rc.close();
     }

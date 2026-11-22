@@ -194,8 +194,8 @@ if (!built) {
     chk(!/Weekly leagues/i.test(guide) && !/Weekly leagues/i.test(priv), "the guide and the privacy page say nothing of it");
   } else {
     chk(existsSync(page), "the page is built");
-    const compete = existsSync(join(SITE, "menu", "play", "leaderboards", "index.html")) ? site("menu/play/leaderboards/index.html") : "";
-    chk(/href="?\/most-improved\/"?[\s\S]*?href="?\/leagues\/"?/.test(compete), "Play's Leaderboards page has Weekly leagues after Most improved");
+    const compete = existsSync(join(SITE, "menu", "play", "index.html")) ? (site("menu/play/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
+    chk(/href="?\/most-improved\/"?[\s\S]*?href="?\/leagues\/"?/.test(compete), "Play's page has Weekly leagues after Most improved, under Leaderboards");
     chk(GUIDE.every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
   }

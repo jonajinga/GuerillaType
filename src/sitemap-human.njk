@@ -38,7 +38,7 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>Sections</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       {% for s in navigation.sectionPages %}
-      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: {% if s.page.flat %}every place in this section, in one list{% else %}this section's groups, each a short list of its places{% endif %}.</li>
+      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: every place in this section, under its groups.</li>
       {% endfor %}
     </ul>
   </details>

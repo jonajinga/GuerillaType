@@ -313,7 +313,7 @@ async function browserHalf(B) {
       chk(inSheet, "J. phone: the sheet lists Dialogue");
       await p.keyboard.press("Escape").catch(() => {});
     } else {
-      await p.goto(B + "/menu/practice/type/", { waitUntil: "load" });
+      await p.goto(B + "/menu/practice/", { waitUntil: "load" });
       const row = await p.evaluate(() => { const a = [...document.querySelectorAll("a")].find((x) => x.textContent.trim().startsWith("Dialogue")); return a ? a.getAttribute("href") : ""; });
       chk(row === "/practice/?mode=dialogue", "J. the menu's Practice page holds Dialogue, which opens the mode", row);
     }

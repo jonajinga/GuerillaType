@@ -23,8 +23,8 @@
    and Dictation are Practice's, Today, the shelves, the site's book, First and last lines,
    the authors and, since release 76 (N.1), the site totals are Library's,
    Highlights and notes is You's, and the ranked runs, the weekly hour and
-   the teams are Play's. A group's own page, /menu/<section>/<group>/
-   (release 119), is in its section too. Letter practice and adaptive practice are
+   the teams are Play's. The group pages of release 119 are gone since
+   release 125: their addresses redirect to the section's page. Letter practice and adaptive practice are
    Learn's since release 76 (N.2), in its Training group. */
 
 const PRACTICE = /^\/(custom|endurance|dictation)\//;
@@ -33,7 +33,7 @@ const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|pla
 const YOU = /^\/(stats|settings|highlights)\//;
 const PLAY = /^\/(games|leaderboards|ranked|rating|most-improved|leagues|weekly-hour|teams|groups|group-boss|classes|families|d)\/|^\/you\/rival\/$/;
 const TRAINING = new Set(["letters", "adaptive"]);
-const SECTION_PAGE = /^\/menu\/(practice|learn|library|play|you)\/(?:[a-z-]+\/)?$/;
+const SECTION_PAGE = /^\/menu\/(practice|learn|library|play|you)\/$/;
 
 export function sectionOf(pathname, search) {
   const p = String(pathname || "/");

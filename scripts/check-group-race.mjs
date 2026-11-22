@@ -89,7 +89,7 @@ const markOf = (p) => p.evaluate(() => window.__gtGroupMark);
 /* The row on a section page and in the header's panel, as shown now. */
 const rowState = (p) => p.evaluate((href) => {
   const shown = (el) => !!el && getComputedStyle(el.closest("li")).display !== "none" && el.getClientRects().length > 0;
-  const onPage = document.querySelector(`main a.glist__row[href="${href}"]`);
+  const onPage = document.querySelector(`main :is(a.glist__row, a.glist__chip)[href="${href}"]`);
   const inPanel = document.querySelector(`#section-panel-play a[href="${href}"]`);
   return {
     page: !!onPage, pageShown: shown(onPage),
@@ -150,13 +150,13 @@ console.log("## S. Signed out");
   await ctx.addInitScript(WATCH);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`S: ${String(e).slice(0, 200)}`));
-  await page.goto(B + "/menu/play/together/", { waitUntil: "load" });
+  await page.goto(B + "/menu/play/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   const s = await rowState(page);
   const mark = await markOf(page);
   /* Release 76 (M.4): Group race left Compete's menu for each group's
      own rows inside Groups. */
-  chk(!s.page && !s.panel && !(await page.$("[data-group-only]")), "no Group race row in Play's Together page or its panel (M.4)", JSON.stringify(s));
+  chk(!s.page && !s.panel && !(await page.$("[data-group-only]")), "no Group race link on Play's page or in its panel (M.4)", JSON.stringify(s));
   chk(mark && !mark.ever, "and the page is never marked as in a group", JSON.stringify(mark));
   await page.goto(B + RACE, { waitUntil: "load" });
   await page.waitForTimeout(500);
@@ -279,7 +279,7 @@ try {
   chk(JSON.stringify(y) === JSON.stringify([["Group race", `/groups/race/#race-${g1.id}-h`]]), "the group on Groups has a Group race row, to its part of the Group race page", JSON.stringify(y));
   await Promise.all([pA.waitForURL((u) => u.pathname === RACE), pA.click('#groups-list [data-group-action="race-page"]')]);
   chk(new URL(pA.url()).pathname === RACE, "and the row opens it");
-  await pA.goto(B + "/menu/play/together/", { waitUntil: "load" });
+  await pA.goto(B + "/menu/play/", { waitUntil: "load" });
   await pA.waitForTimeout(300);
   const yc = await rowState(pA);
   chk(!yc.page && !yc.panel, "Play still has no Group race row", JSON.stringify(yc));

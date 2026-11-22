@@ -19,25 +19,21 @@
    2026) every section is short lists one level deep: at most six
    groups, each with a title, a short line saying what it holds
    (`line`, written plainly and true in the build it is in), and at most
-   six links. The section's page lists its groups only, one row each
-   with its line under it, and each group opens a page of its own at
-   /menu/<section>/<group>/ that lists the group's links. So nothing is
-   more than three presses from the bar: a tab, a group, a link. A
-   group of one link in a build is that link: its row opens the link,
-   and it has no page of its own. A section of one group (Play without
-   accounts) lists that group's links on its own page. From 768 px the
-   header's panel shows the same short lists: the groups in a column
-   and, beside them, the links of the group in focus.
+   six links. Since release 125 (the owner's decision of 22 November
+   2026) the section's page lists every link again, under its group's
+   title, as chips two or three to a row, so every link is two presses
+   from the bar: a tab, then the link. From 768 px the header's panel
+   shows the groups in a column, each with its line, and beside them
+   the links of the group in focus.
 
    A section's `page` is its section page (plans/quiet.md, decisions 5
    and 6, and N1 to N7): a page of its own at `page.href`. Its tab in
    the phone's bar is a plain link to it: no tab opens a sheet. A link
-   marked pagePrimary is the filled button above the list and not a row
-   (N1: Start typing, Next lesson), on the section's page and on its
-   group's page. The templates (src/menu.njk, src/menu-group.njk) and
-   the gate (scripts/check-menu-coverage.mjs, J) read what is worked out
-   at the end of this file: `page.primary`, `page.groups`, `page.rows`,
-   `page.links` and `groupPages`. `page.description` is the page's
+   marked pagePrimary is the filled button above the list and not a chip
+   (N1: Start typing, Next lesson). The template (src/menu.njk) and the
+   gate (scripts/check-menu-coverage.mjs, J) read what is worked out at
+   the end of this file: `page.primary`, `page.groups` and
+   `page.links`. `page.description` is the page's
    description for search engines and link previews; the page itself
    shows no explanation.
 
@@ -375,7 +371,7 @@ const sections = [
         },
         /* This week (release 76, M.3): the weekly hour (release 63) and a
            rival (release 60), paired a week at a time, with their values
-           written on the group's page (lb/compete-values.js: the hour's
+           written on Play's page (lb/compete-values.js: the hour's
            countdown from the clock alone, the rival's day only signed
            in). */
         {
@@ -512,26 +508,23 @@ const footer = [
 ];
 
 /* What a section's page holds (see `page` above): the filled button,
-   then a row for each group, with its line; and what each group's page
-   holds: its own filled button, if it has one, and its links. No link
-   is written twice on one page: each is one of the section's own. A
-   group left with no links is not shown. A group whose links are all
-   the account's (signedIn) goes with them signed out. A group of one
-   link (and no filled button) is that link. A section of one group
-   lists that group's links on its own page.
+   then each group under its title, with every one of its links as a
+   chip (release 125, the owner's decision of 22 November 2026: two
+   presses from the bar, a tab and then a link). No link is written
+   twice on one page: each is one of the section's own. A group left
+   with no links is not shown. A group whose links are all the
+   account's (signedIn) goes with them signed out. A group's id is its
+   anchor on the section's page, /menu/<section>/#<group>, where the
+   group pages of release 119 now redirect (src/_redirects).
 
-   page.groups     the groups: id, label, line, href (its page), items
-                   (its links, the button left out), primary, signedIn,
-                   and single (the one link, for a group of one link);
-   page.flat       true for a section of one group;
-   page.rows       what the section's page lists: the groups, or for a
-                   flat section the group's links;
+   page.groups     the groups: id, label, line (the header's panel shows
+                   it; the section's page does not), items (its links,
+                   the button left out), primary and signedIn;
    page.links      every link of the section, the button first;
    page.panel      the header's panel: its groups (as page.groups, less
-                   the links marked panelTool) and its tools (those);
-   groupPages      every group with a page of its own, for
-                   src/menu-group.njk and the gates. */
-const groupPages = [];
+                   the links marked panelTool, and with single, the one
+                   link of a group of one link, which the panel shows
+                   as a link and not a group) and its tools (those). */
 for (const s of sections) {
   if (!s.page) continue;
   const all = s.groups.flatMap((g) => g.items);
@@ -539,21 +532,14 @@ for (const s of sections) {
   const groups = s.groups
     .map((g) => ({
       id: g.id, label: g.label, line: g.line,
-      href: `${s.page.href}${g.id}/`,
       primary: g.items.find((i) => i.pagePrimary) || null,
       items: g.items.filter((i) => !i.pagePrimary),
     }))
     .filter((g) => g.items.length);
-  for (const g of groups) {
-    g.signedIn = g.items.every((i) => i.signedIn);
-    g.single = !g.primary && g.items.length === 1 ? g.items[0] : null;
-  }
+  for (const g of groups) g.signedIn = g.items.every((i) => i.signedIn);
   s.page.primary = primary;
   s.page.groups = groups;
-  s.page.flat = groups.length === 1;
-  s.page.rows = s.page.flat ? groups[0].items : groups;
   s.page.links = [...(primary ? [primary] : []), ...groups.flatMap((g) => g.items)];
-  if (!s.page.flat) for (const g of groups) if (!g.single) groupPages.push({ section: s, group: g });
   const panelGroups = groups
     .map((g) => ({ ...g, items: g.items.filter((i) => !i.panelTool) }))
     .filter((g) => g.items.length || g.primary);
@@ -596,9 +582,6 @@ export default {
   /* The sections that have a page of their own, for src/menu.njk, the
      site map and the gates: five in both builds since release 119. */
   sectionPages: sections.filter((s) => s.page),
-  /* The groups that have a page of their own, /menu/<section>/<group>/,
-     for src/menu-group.njk and the gates. */
-  groupPages,
   /* For the templates: the section a page belongs to, from its path. */
   sectionOf,
   /* For the templates: an item page's parent, or null. */

@@ -147,21 +147,20 @@ console.log("## S. Signed out");
   const page = await ctx.newPage();
   const asked = [];
   page.on("request", (r) => { if (r.url().startsWith(API) && /\/(inbox|duels)/.test(r.url())) asked.push(r.url()); });
-  /* You's Messages group, on its own page since release 119. */
-  await page.goto(B + "/menu/you/messages/", { waitUntil: "load" });
+  /* You's page, whose Messages group lists the Inbox again since
+     release 125. */
+  await page.goto(B + "/menu/you/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   const s = await page.evaluate(() => {
-    const row = document.querySelector('.section-page a.glist__row[href="/you/inbox/"]');
-    /* Your picture (release 38, A5) sits at the very top of You; the
-       Inbox is the first row after it. */
-    const first = [...document.querySelectorAll(".section-page > .glist:not(.you-head-signin) .glist__row")]
-      .find((r) => r.getAttribute("href") !== "/you/picture/");
+    const row = document.querySelector('.section-page #messages a.glist__chip[href="/you/inbox/"]');
+    /* The Inbox is the first chip of You's first group, Messages. */
+    const first = document.querySelector(".section-page > .glist:not(.you-head-signin) .glist__group a.glist__chip");
     return {
       row: !!row, first: first && first.getAttribute("href"), shown: !!row && row.getClientRects().length > 0,
       dots: [...document.querySelectorAll("[data-notice-dot]")].filter((d) => !d.hidden).length,
     };
   });
-  chk(s.row && s.first === "/you/inbox/", "the Inbox row is the first row of You's Messages", JSON.stringify(s));
+  chk(s.row && s.first === "/you/inbox/", "the Inbox chip is the first link of You's Messages, on You's page", JSON.stringify(s));
   chk(!s.shown, "signed out, it is hidden with the account's rows");
   chk(s.dots === 0, "and no dot shows");
   await page.goto(B + "/you/inbox/", { waitUntil: "load" });
@@ -292,16 +291,15 @@ try {
   await shot(pA, "1-you-page-with-dot");
   chk(dot.tab && dot.button, "A has a dot on the You tab and the header's You button", JSON.stringify(dot));
   chk(dot.label === "You, new in your inbox", "and the tab's name says so", dot.label);
-  /* Since release 119 You lists its groups; Inbox is the first row of
-     Messages, a page further. */
-  await pA.goto(B + "/menu/you/messages/", { waitUntil: "load" });
-  await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});
+  /* Since release 125 You lists every link again; the Inbox chip,
+     first in Messages, carries the count as a badge, inside the link. */
+  await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__chip[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});
   const count = await pA.evaluate(() => {
-    const row = document.querySelector('.section-page a.glist__row[href="/you/inbox/"]');
+    const row = document.querySelector('.section-page a.glist__chip[href="/you/inbox/"]');
     const v = row && row.querySelector("[data-notice-count]");
-    return { text: v && v.textContent, shown: !!row && row.getClientRects().length > 0 };
+    return { text: v && v.textContent, shown: !!row && row.getClientRects().length > 0 && !!v && v.getClientRects().length > 0, name: row && row.textContent.replace(/\s+/g, " ").trim() };
   });
-  chk(count.shown && count.text === "1 new", "the Inbox row, first in You's Messages, says 1 new", JSON.stringify(count));
+  chk(count.shown && count.text === "1 new" && count.name === "Inbox 1 new", "the Inbox chip, first in You's Messages, says 1 new, and its name says so", JSON.stringify(count));
   let rowsA = await inboxRows(pA);
   chk(rowsA.length === 1 && rowsA[0].kind === "race" && /^Someone raced your run: /.test(rowsA[0].text), "the notice is from Someone: they are not friends", JSON.stringify(rowsA));
   chk(!rowsA[0].actions.includes("react"), "and Someone cannot be reacted to");

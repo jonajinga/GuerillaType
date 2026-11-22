@@ -94,7 +94,7 @@ Each quote typed with the plain keys, with no curly quotes or dashes, also has a
 
 A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Race, Add friend, Report and Block. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
 
-After any run typed with a ranked run's setup, ranked or not, the results card can say how many people on that run's board you were faster than. It asks the service only for how the board's speeds are spread, with no names in it, and compares your run in your browser: your speed is not sent. A board with fewer than ten entries says nothing. Under Play → [Leaderboards](/menu/play/leaderboards/), signed in, the Leaderboards row shows your best place.
+After any run typed with a ranked run's setup, ranked or not, the results card can say how many people on that run's board you were faster than. It asks the service only for how the board's speeds are spread, with no names in it, and compares your run in your browser: your speed is not sent. A board with fewer than ten entries says nothing. Under Play → [Leaderboards](/menu/play/#leaderboards), signed in, the Leaderboards row shows your best place.
 
 </details>
 

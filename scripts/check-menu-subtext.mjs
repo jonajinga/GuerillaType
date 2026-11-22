@@ -31,8 +31,9 @@
         its section's panel.
      F. A group's line (release 119, plans/menus.md): the one second line
         the menus have is the line under a group's title, in the
-        header's column of groups and on a section's page, never under a
-        link. Each group of a panel is a button (or, for a group of one
+        header's column of groups, never under a link (a section's page
+        shows its groups' titles alone since release 125, its links as
+        chips; check-menu-coverage, J, reads it). Each group of a panel is a button (or, for a group of one
         link, that link) holding its title and its line and nothing
         else, as the data names them; Settings, after You's groups, is
         a link like any other.

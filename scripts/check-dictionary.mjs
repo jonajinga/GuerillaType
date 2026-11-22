@@ -408,7 +408,7 @@ async function browserHalf(B) {
       chk(await p.evaluate(() => !!document.querySelector('#tt-mode-sheet[open] [data-mode="dictionary"]')), "O. phone: the sheet lists Dictionary");
       await p.keyboard.press("Escape").catch(() => {});
     } else {
-      await p.goto(B + "/menu/practice/type/", { waitUntil: "load" });
+      await p.goto(B + "/menu/practice/", { waitUntil: "load" });
       const row = await p.evaluate(() => { const a = [...document.querySelectorAll("a")].find((x) => x.textContent.trim().startsWith("Dictionary")); return a ? a.getAttribute("href") : ""; });
       chk(row === "/practice/?mode=dictionary", "O. the menu's Practice page holds Dictionary, which opens the mode", row);
       await p.goto(B + "/license/", { waitUntil: "load" });
