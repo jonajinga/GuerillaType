@@ -33,11 +33,11 @@ export const STATUS_ORDER = Object.freeze(Object.keys(STATUSES));
    (release 48, 48.7 A). */
 export const VOTES_CLOSED = Object.freeze(["live", "not_planned"]);
 
-/* No count about people is shown under 10 (plans/board.md, Rules every
-   release keeps; 48.2 A and 48.3 A): the asks through the contact form
-   count people's messages, and stay under it. Under it the service
-   sends null. */
-export const COUNT_FLOOR = 10;
+/* The asks through the contact form show from 1, as votes do (the
+   owner, 22 November 2026, ended the floor of 10 from 48.2 A and
+   48.3 A): the count is the true one. With none, the service sends
+   null and the line leaves them out. */
+export const COUNT_FLOOR = 1;
 const count = (v) => (Number.isInteger(v) && v >= COUNT_FLOOR ? v : null);
 
 /* A post's votes and follows show from 1 (the owner, 21 November 2026,
@@ -58,14 +58,13 @@ export function countsText(p) {
 }
 
 /* A post's counts in words, or "": "12 votes, 15 following. Also asked
-   for through the contact form by 10 people." The asks are messages,
-   counted apart from votes and only from 10 (plans/board.md, release
-   48). */
+   for through the contact form by 3 people." The asks are messages,
+   counted apart from votes (plans/board.md, release 48). */
 export function countLine(p) {
   const c = countsText(p), a = count(p && p.asks);
   const out = [];
   if (c) out.push(`${c}.`);
-  if (a) out.push(`${c ? "Also asked" : "Asked"} for through the contact form by ${a.toLocaleString("en-US")} people.`);
+  if (a) out.push(`${c ? "Also asked" : "Asked"} for through the contact form by ${a === 1 ? "1 person" : `${a.toLocaleString("en-US")} people`}.`);
   return out.join(" ");
 }
 
@@ -218,8 +217,8 @@ export function cleanPublicPost(p) {
     updated: str(p.updated) || p.at,
     /* Release 50: the month a post is expected by, when the owner set one. */
     estimate: typeof p.estimate === "string" && ESTIMATE_RE.test(p.estimate) ? p.estimate : null,
-    /* Release 48, and 92: votes and follows from 1, the asks from 10;
-       null from a service older than either. */
+    /* Release 48, and 92: votes, follows and asks from 1; null for none,
+       or from a service older than either. */
     votes: postCount(p.votes),
     followers: postCount(p.followers),
     asks: count(p.asks),

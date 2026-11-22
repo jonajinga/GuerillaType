@@ -2,7 +2,7 @@
 /* check-typical-typist: release 51, the typical typist (plans/social.md,
    section 6; plans/boards.md, "Release 51"; engine/site-totals.js, the
    Worker's src/totals, pages/practice-boot.js). The account service's
-   side (the counts kept, the answer under ten runs) is also tested in
+   side (the counts kept, the answer from one run) is also tested in
    workers/api/test/totals.test.ts.
 
    Node:
@@ -11,11 +11,12 @@
         id; a person's own texts have no key, and nothing else is added.
      B. The service takes the key only on a finished run's record, and
         adds the run's speed band to that text's counts.
-     C. The middle speed comes from 10 runs or more, never fewer, and is
-        the middle of the counts: a ghost runs at the stored median.
+     C. The middle speed comes from the first run on, one run and two
+        included (the owner, 22 November 2026), and is the middle of the
+        counts: a ghost runs at the stored median.
      D. The page asks once a text for each visit (the speed is fixed for
-        the test, 51.3), without credentials or referrer, and takes no
-        speed from an answer under 10 runs, a failed one, or none.
+        the test, 51.3), without credentials or referrer, takes a speed
+        from one run, and none from a failed answer or one with no run.
      E. The rules in the code: the profile's own pace targets give no
         speed for this choice; the page names a text only when the text
         is the site's own in its own mode; the choice is in Settings only
@@ -25,9 +26,9 @@
      F. Accounts off: Pace cursor has no The typical typist, and a
         profile that chose it on another device gets no ghost and sends
         no request.
-     G. Accounts on: Settings offers it; on an idiom with 10 runs or more
-        a ghost races at the service's speed, asked once without a
-        cookie, and keeps it on a restart; under 10 runs, with no
+     G. Accounts on: Settings offers it; on an idiom with runs a ghost
+        races at the service's speed, asked once without a cookie, and
+        keeps it on a restart; with no run yet, with no
         answer, or on a timed test, there is none and nothing breaks; a
         finished run's record names the idiom and nothing more.
 
@@ -35,7 +36,7 @@
           BASE_URL=http://127.0.0.1:8765 node scripts/check-typical-typist.mjs */
 
 import { readFileSync } from "node:fs";
-import { makeRecord, recordRows, siteTextKey, isTextKey, textSpeed, typicalOf, typicalSpeed, MIN_SHOWN } from "../src/assets/js/engine/site-totals.js";
+import { makeRecord, recordRows, siteTextKey, isTextKey, textSpeed, typicalOf, typicalSpeed } from "../src/assets/js/engine/site-totals.js";
 import { paceTargetWpm } from "../src/assets/js/engine/pace-caret.js";
 import { controls } from "../src/assets/js/util/settings-copy.js";
 import { storeDefault } from "./lib/stored-profile.mjs";
@@ -76,11 +77,15 @@ console.log("\n## B. What the service takes");
   chk(isTextKey(KEY) && !isTextKey("q:") && !isTextKey("Q:abc"), "a key is a kind and an id, in lower case");
 }
 
-console.log("\n## C. The middle speed, from 10 runs or more");
+console.log("\n## C. The middle speed, from the first run");
 {
-  chk(MIN_SHOWN === 10, "the line is 10 runs");
   const nine = typicalOf([[50, 4], [60, 5]]);
-  chk(nine.runs === null && nine.wpm === null, "9 runs give no speed and no count", JSON.stringify(nine));
+  chk(nine.runs === 9 && nine.wpm === 61, "9 runs give their middle speed and their count", JSON.stringify(nine));
+  const lone = typicalOf([[70, 1]]);
+  chk(lone.runs === 1 && lone.wpm === 75, "one run gives its band's middle, 75", JSON.stringify(lone));
+  const pair = typicalOf([[50, 1], [70, 1]]);
+  chk(pair.runs === 2 && pair.wpm === 60, "two runs, at 50 to 59 and 70 to 79, give 60", JSON.stringify(pair));
+  chk(typicalOf([]).runs === null && typicalOf([]).wpm === null, "no run, no speed");
   const ten = typicalOf([[50, 5], [70, 5]]);
   chk(ten.runs === 10 && ten.wpm === 60, "10 runs, 5 at 50 to 59 and 5 at 70 to 79, give 60", JSON.stringify(ten));
   const one = typicalOf([[40, 12]]);
@@ -90,14 +95,14 @@ console.log("\n## C. The middle speed, from 10 runs or more");
   const top = typicalOf([[150, 11]]);
   chk(top.wpm === 150, "the top band (150 and over) gives 150", JSON.stringify(top));
   const junk = typicalOf([[55, 40], [-10, 40], ["x", 40], [60, -3], [60, 3]]);
-  chk(junk.runs === null, "a count that is not a band, or not a count, is left out", JSON.stringify(junk));
-  /* Every count from 1 to 40 runs in one band: never a speed under 10. */
-  const small = [];
-  for (let n = 1; n < 10; n++) if (typicalOf([[60, n]]).wpm !== null) small.push(n);
-  chk(!small.length, "from 1 to 9 runs, never a speed", small.join(" "));
+  chk(junk.runs === 3 && junk.wpm === 65, "a count that is not a band, or not a count, is left out: only the 3 runs at 60 to 69 count", JSON.stringify(junk));
+  /* Every count from 1 to 9 runs in one band: the band's middle. */
+  const off = [];
+  for (let n = 1; n < 10; n++) if (typicalOf([[60, n]]).wpm !== 65 || typicalOf([[60, n]]).runs !== n) off.push(n);
+  chk(!off.length, "from 1 to 9 runs, always a speed, with its count", off.join(" "));
 }
 
-console.log("\n## D. The page asks once, and takes only a speed from 10 runs");
+console.log("\n## D. The page asks once, and takes a speed from one run");
 {
   const fake = (answers, o = {}) => {
     const sent = [];
@@ -117,8 +122,10 @@ console.log("\n## D. The page asks once, and takes only a speed from 10 runs");
   const again = await typicalSpeed("id:id-a", { win: w });
   chk(a === 57 && again === 57 && w.sent.length === 1, "one question a text for the visit, and the speed is kept", `${a} ${again} ${w.sent.length}`);
   chk(w.sent[0].url === "https://api.example/totals/text/id%3Aid-a" && w.sent[0].init.credentials === "omit" && w.sent[0].init.referrerPolicy === "no-referrer", "asked by the text's key, without credentials or referrer", JSON.stringify(w.sent[0]));
-  const few = fake([{ text: "id:id-b", runs: 9, wpm: 40 }]);
-  chk(await typicalSpeed("id:id-b", { win: few }) === null, "an answer from 9 runs gives no speed");
+  const few = fake([{ text: "id:id-b", runs: 1, wpm: 40 }]);
+  chk(await typicalSpeed("id:id-b", { win: few }) === 40, "an answer from one run gives its speed");
+  const zero = fake([{ text: "id:id-e", runs: 0, wpm: 40 }]);
+  chk(await typicalSpeed("id:id-e", { win: zero }) === null, "an answer from no run gives none");
   const none = fake([{ text: "id:id-c", runs: null, wpm: null }]);
   chk(await typicalSpeed("id:id-c", { win: none }) === null, "an answer with no speed gives none");
   const down = fake(["fail"]);
@@ -227,7 +234,7 @@ if (B) {
       chk(!JSON.stringify(rec).includes(String(full).split(" ")[1] || "@@"), "and none of its words");
       await ctx.close();
     }
-    for (const [name, answer] of [["9 runs", { text: IKEY, runs: null, wpm: null }], ["no answer", "fail"]]) {
+    for (const [name, answer] of [["no run yet", { text: IKEY, runs: null, wpm: null }], ["no answer", "fail"]]) {
       const { ctx, p } = await page(answer);
       await open(p, `/practice/?mode=idiom&iid=${IDIOM}`);
       await p.waitForTimeout(600);

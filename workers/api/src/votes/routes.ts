@@ -22,8 +22,8 @@ import { closesAt, currentVote, isAnswer, publicVote, resultOf } from "../../../
      migrations/0043_fixed_votes.sql), so no answer is ever tied to an
      account, and a vote cannot be changed or taken back;
    - a result shows after you vote, or to everyone once the vote has
-     closed, and never under 10 votes: under it there is no result and
-     no number of votes;
+     closed, however few voted (the owner, 22 November 2026, ended the
+     floor of 10 votes); with no vote there is no result;
    - the marks of a vote go at the first sweep after it closes; the
      counts stay. */
 

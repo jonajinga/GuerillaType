@@ -37,7 +37,7 @@
 import * as msgs from "../messages/api.js";
 import { TOPICS, DESK_STATUS, shownFields } from "../messages/fields.js";
 import { entryBox, fieldsBox } from "../messages/view.js";
-import { BOARDS, STATUSES, BOARD_OF_TOPIC, MAX_LABELS, SIZES, COUNT_FLOOR, senderWords, estimateFor, estimateLine } from "../board/fields.js";
+import { BOARDS, STATUSES, BOARD_OF_TOPIC, MAX_LABELS, SIZES, senderWords, estimateFor, estimateLine } from "../board/fields.js";
 import { confirmModal } from "../util/modal.js";
 import { niceScale } from "../stats/line-chart.js";
 
@@ -172,8 +172,9 @@ function mount() {
     if (d < 730) return n(Math.floor(d / 30), "month");
     return n(Math.floor(d / 365), "year");
   }
-  /* The board's floor (D.4 A): under 10 is "under 10", as on the board. */
-  const floor = (v) => (Number.isInteger(v) && v >= COUNT_FLOOR ? v.toLocaleString("en-US") : "under 10");
+  /* A count as it is (D.4 A once said "under 10"; the owner,
+     22 November 2026, ended that floor). */
+  const floor = (v) => (Number.isInteger(v) ? v.toLocaleString("en-US") : "0");
   const monthName = (est) => {
     const [y, m] = String(est).split("-").map(Number);
     return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });

@@ -10,8 +10,9 @@
      A. A count carries the book's own numbers and nothing else: a site
         book's slug, a chapter and paragraph indexes, never words, a
         name, a time or one of your own texts (74.4 A).
-     B. What anyone sees: the three highest counts (74.6 A), none under
-        10.
+     B. What anyone sees: the three highest counts (74.6 A), each the
+        true one, a count of one and of two included (the owner,
+        22 November 2026).
      C. The device: the switch is off until turned on, and sends nothing
         without Count my visits too, or with Do Not Track or Global
         Privacy Control (74.2 A); a passage is sent once per device
@@ -39,7 +40,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  TOP, MIN_SHOWN, MAX_PER_COUNT, SWITCH_KEY, SENT_KEY, isSiteBook, paraIndex, bookOfText, makeCount, countRow, topAnswer,
+  TOP, MAX_PER_COUNT, SWITCH_KEY, SENT_KEY, isSiteBook, paraIndex, bookOfText, makeCount, countRow, topAnswer,
   passageLabel, timesText, passageHref, switchOn, mayCountPassages, countPassages, topPassages,
 } from "../src/assets/js/engine/popular-passages.js";
 import { pageSource } from "./lib/page-source.mjs";
@@ -73,14 +74,15 @@ console.log("\n## A. A count carries the book's own numbers and nothing else");
 
 console.log("\n## B. What anyone sees");
 {
-  chk(TOP === 3 && MIN_SHOWN === 10, "the top three (74.6 A), none counted fewer than 10 times");
+  chk(TOP === 3, "the top three (74.6 A)");
   const rows = [{ ch: 0, para: 0, n: 40 }, { ch: 0, para: 1, n: 9 }, { ch: 3, para: 2, n: 12 }, { ch: 1, para: 5, n: 12 }, { ch: 9, para: 9, n: 10 }, { ch: "x", para: 1, n: 99 }];
   const a = topAnswer(rows);
   chk(J(a) === '{"passages":[{"c":0,"p":0,"n":40},{"c":1,"p":5,"n":12},{"c":3,"p":2,"n":12}]}', "the three highest, the earlier passage first on a tie", J(a));
-  chk(J(topAnswer([{ ch: 0, para: 1, n: 9 }])) === '{"passages":[]}' && J(topAnswer(null)) === '{"passages":[]}', "under 10: nothing");
+  chk(J(topAnswer([{ ch: 0, para: 1, n: 1 }])) === '{"passages":[{"c":0,"p":1,"n":1}]}' && J(topAnswer([{ ch: 0, para: 1, n: 2 }, { ch: 2, para: 0, n: 1 }])) === '{"passages":[{"c":0,"p":1,"n":2},{"c":2,"p":0,"n":1}]}', "a passage counted once shows, and so do two counted twice and once");
+  chk(J(topAnswer([{ ch: 0, para: 1, n: 0 }])) === '{"passages":[]}' && J(topAnswer(null)) === '{"passages":[]}', "a count of none, or no rows: nothing");
   chk(!/"book"|"at"|"time"|"device"|"who"/.test(J(a)), "the answer carries only the numbers and the count");
   chk(passageLabel("Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse") === "Call me Ishmael. Some years ago—never mind how…" && passageLabel("Short one.") === "Short one.", "a row is the passage's first words, cut at a word", passageLabel("Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse"));
-  chk(timesText(14) === "14 times" && timesText(1200) === "1,200 times", "and how many times, in words");
+  chk(timesText(14) === "14 times" && timesText(1200) === "1,200 times" && timesText(2) === "2 times" && timesText(1) === "once", "and how many times, in words");
   chk(passageHref("moby-dick", 3, 12) === "/practice/?book=moby-dick&ch=3&p=p12", "each opens a test of that passage alone");
 }
 
@@ -127,9 +129,9 @@ console.log("\n## D. Asking");
     const sent = [];
     return { sent, document: { querySelector: () => (noApi ? null : { getAttribute: () => "https://api.example" }) }, fetch: (url, init) => { sent.push({ url, init }); return answer === "fail" ? Promise.reject(new Error("x")) : Promise.resolve({ ok: answer !== 500, json: () => Promise.resolve(answer) }); } };
   };
-  const g = fake({ passages: [{ c: 0, p: 1, n: 14 }, { c: 0, p: 2, n: 3 }] });
+  const g = fake({ passages: [{ c: 0, p: 1, n: 14 }, { c: 0, p: 2, n: 3 }, { c: 0, p: 3, n: 0 }] });
   const got = await topPassages("moby-dick", { win: g });
-  chk(J(got) === '[{"c":0,"p":1,"n":14}]' && g.sent[0].url === "https://api.example/totals/passages/moby-dick" && g.sent[0].init.credentials === "omit" && g.sent[0].init.referrerPolicy === "no-referrer", "asked without credentials, and nothing under 10 taken even if given", J([got, g.sent[0]]));
+  chk(J(got) === '[{"c":0,"p":1,"n":14},{"c":0,"p":2,"n":3}]' && g.sent[0].url === "https://api.example/totals/passages/moby-dick" && g.sent[0].init.credentials === "omit" && g.sent[0].init.referrerPolicy === "no-referrer", "asked without credentials, a small count taken as it is, and a count of none left out", J([got, g.sent[0]]));
   chk((await topPassages("moby-dick", { win: fake("fail") })).length === 0 && (await topPassages("moby-dick", { win: fake(500) })).length === 0 && (await topPassages("moby-dick", { win: fake({ x: 1 }) })).length === 0, "no answer, an error or another shape: nothing to show");
   const off = fake({ passages: [{ c: 0, p: 1, n: 14 }] }, true);
   chk((await topPassages("moby-dick", { win: off })).length === 0 && off.sent.length === 0, "a build without accounts asks nothing");
@@ -168,7 +170,7 @@ console.log("\n## E. The rules in the code");
   const idx = read("workers/api/src/index.ts");
   chk(/pathname === "\/totals\/passages"\) return passages\.count/.test(idx) && /match\(pathname, "\/totals\/passages\/:book"\)/.test(idx), "the Worker's two routes");
   const routes = read("workers/api/src/totals/passages.ts");
-  chk(/countRow\(rec\)/.test(routes) && /"Cache-Control": "public, max-age=300"/.test(routes) && /n >= \?/.test(routes) && /TOTALS_LIMIT/.test(routes) && /assertTrustedOrigin/.test(routes), "the service checks with the same rules, rate-limits, and answers the same to everyone");
+  chk(/countRow\(rec\)/.test(routes) && /"Cache-Control": "public, max-age=300"/.test(routes) && /n >= 1 ORDER BY/.test(routes) && /TOTALS_LIMIT/.test(routes) && /assertTrustedOrigin/.test(routes), "the service checks with the same rules, rate-limits, and answers the same to everyone");
   chk(!/session|cookie|account|clientKey\([^)]*\)\s*,/i.test(routes.replace(/no cookie read/, "").replace(/clientKey\(request\.headers\.get\("CF-Connecting-IP"\)\)/, "")), "no session, cookie or account is read");
   const mig = read("workers/api/migrations/0046_popular_passages.sql");
   chk(/CREATE TABLE IF NOT EXISTS popular_passages \(\s*book TEXT NOT NULL,\s*ch\s+INTEGER NOT NULL,\s*para INTEGER NOT NULL,\s*n\s+INTEGER NOT NULL DEFAULT 0,\s*PRIMARY KEY \(book, ch, para\)\s*\) WITHOUT ROWID;/.test(mig), "migration 0046: a book, a chapter, a paragraph and a count, nothing that joins anyone to a passage");
@@ -251,7 +253,7 @@ if (B) {
       await ctx.close();
     }
     {
-      const answer = { passages: [{ c: 0, p: 1, n: 14 }, { c: 0, p: 0, n: 12 }, { c: 1, p: 2, n: 10 }] };
+      const answer = { passages: [{ c: 0, p: 1, n: 14 }, { c: 0, p: 0, n: 2 }, { c: 1, p: 2, n: 1 }] };
       const { ctx, p, asked } = await open(answer);
       await p.goto(`${B}/library/${BOOK}/`, { waitUntil: "load" });
       await p.waitForTimeout(1500);
@@ -275,7 +277,7 @@ if (B) {
       }
       await ctx.close();
     }
-    for (const [name, answer] of [["nothing counted 10 times", { passages: [{ c: 0, p: 1, n: 9 }] }], ["no answer", "fail"], ["a passage the book does not have", { passages: [{ c: 0, p: 999999, n: 30 }, { c: 99999, p: 0, n: 20 }] }]]) {
+    for (const [name, answer] of [["nothing counted", { passages: [] }], ["no answer", "fail"], ["a passage the book does not have", { passages: [{ c: 0, p: 999999, n: 30 }, { c: 99999, p: 0, n: 20 }] }]]) {
       const { ctx, p } = await open(answer);
       await p.goto(`${B}/library/${BOOK}/`, { waitUntil: "load" });
       await p.click("#book-details-open");

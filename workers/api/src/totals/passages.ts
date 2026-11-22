@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { clientKey } from "../auth/routes.js";
 import type { Env } from "../env.js";
-import { countRow, topAnswer, isSiteBook, TOP, MIN_SHOWN } from "../../../../src/assets/js/engine/popular-passages.js";
+import { countRow, topAnswer, isSiteBook, TOP } from "../../../../src/assets/js/engine/popular-passages.js";
 
 /* Popular passages (release 74; src/assets/js/engine/popular-passages.js
    says what is counted and why). The routes:
@@ -16,7 +16,7 @@ import { countRow, topAnswer, isSiteBook, TOP, MIN_SHOWN } from "../../../../src
                      key. Adds one to each passage's count.
    GET /totals/passages/:book
                      { passages: [{ c, p, n }] }: the book's three highest
-                     counts, none under ten. Cached for five minutes.
+                     counts, each the true one. Cached for five minutes.
 
    What is kept: one row per passage, its book, chapter, paragraph and
    count. No person, run, device, time or address, so nothing joins
@@ -74,7 +74,7 @@ export async function top(request: Request, env: Env, book: string): Promise<Res
   type Row = { ch: number; para: number; n: number };
   let rows: Row[] = [];
   try {
-    const r = await env.DB.prepare(`SELECT ch, para, n FROM popular_passages WHERE book = ? AND n >= ? ORDER BY n DESC, ch, para LIMIT ?`).bind(book, MIN_SHOWN, TOP).all<Row>();
+    const r = await env.DB.prepare(`SELECT ch, para, n FROM popular_passages WHERE book = ? AND n >= 1 ORDER BY n DESC, ch, para LIMIT ?`).bind(book, TOP).all<Row>();
     rows = r.results || [];
   } catch (e) {
     /* No table yet: nothing to show. */

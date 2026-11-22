@@ -34,10 +34,9 @@
    at the hourly sweep when none comes (the privacy page says both).
 
    What anyone sees (tickerAnswer): the events from LATE_MIN to SHOWN_MIN
-   minutes old, newest first, with no time and nothing else, and none at
-   all on a day (the service's UTC date) with fewer than MIN_SHOWN
-   finished runs (72.5 A), so a lone visitor is never the one named. The
-   page asks once, when it opens, and sets the line then (72.3 A): no
+   minutes old, newest first, with no time and nothing else, on any day,
+   however few runs it has had (the owner, 22 November 2026, ended
+   72.5 A's floor of ten finished runs). The page asks once, when it opens, and sets the line then (72.3 A): no
    timer, no switch, nothing that moves, so reduced motion has nothing to
    stop.
 
@@ -45,7 +44,7 @@
    and build its answer, the page to send and say one, and
    scripts/check-ticker.mjs to test both in node. */
 
-import { MIN_SHOWN, mayCount } from "./site-totals.js";
+import { mayCount } from "./site-totals.js";
 import { STAGES } from "./course.js";
 
 export const KINDS = ["book", "pb", "stage"];
@@ -86,13 +85,10 @@ export function eventRow(rec) {
   return null;
 }
 
-/* The service's answer from its rows, [{ m, kind, book }], the minute
-   now and the day's finished runs: { events: [{ kind, book? }] }, the
-   events LATE_MIN to SHOWN_MIN minutes old, newest first, at most
-   MAX_GIVEN, and none under MIN_SHOWN finished runs today. */
-export function tickerAnswer(rows, nowMin, runsToday) {
-  const runs = Number(runsToday);
-  if (!Number.isFinite(runs) || runs < MIN_SHOWN) return { events: [] };
+/* The service's answer from its rows, [{ m, kind, book }], and the
+   minute now: { events: [{ kind, book? }] }, the events LATE_MIN to
+   SHOWN_MIN minutes old, newest first, at most MAX_GIVEN. */
+export function tickerAnswer(rows, nowMin) {
   const now = Math.floor(Number(nowMin));
   const out = (Array.isArray(rows) ? rows : [])
     .map((r) => ({ m: Number(r && r.m), kind: r && r.kind, book: r && r.book }))

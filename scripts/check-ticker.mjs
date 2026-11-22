@@ -9,8 +9,8 @@
      A. Events carry nothing that points to a person: a book's slug or
         nothing, never a handle, a time, a number or one of your texts.
      B. What anyone sees: events 5 to 15 minutes old, newest first, at
-        most five, with no time; none on a day of fewer than 10 finished
-        runs (72.5 A).
+        most five, with no time, however few runs the day has had (the
+        owner, 22 November 2026, ended 72.5 A's floor of 10).
      C. The only three sentences, "a few minutes ago" and never "just"
         (72.2 A); a book named only from the site's own list (72.4 A).
      D. A stage is passed by the run that passes its last lesson still
@@ -47,7 +47,6 @@ import {
   stageJustPassed, sendEvent, tickerEvents,
 } from "../src/assets/js/engine/ticker.js";
 import { STAGES } from "../src/assets/js/engine/course.js";
-import { MIN_SHOWN } from "../src/assets/js/engine/site-totals.js";
 import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
@@ -82,19 +81,20 @@ console.log("\n## A. Events carry nothing that points to a person");
 
 console.log("\n## B. What anyone sees");
 {
-  chk(MIN_SHOWN === 10 && LATE_MIN === 6 && SHOWN_MIN === 15 && KEEP_MIN === 16 && MAX_GIVEN === 5, "10 finished runs a day; shown from more than five minutes to a quarter of an hour; kept 16 minutes; five at most");
+  chk(LATE_MIN === 6 && SHOWN_MIN === 15 && KEEP_MIN === 16 && MAX_GIVEN === 5, "shown from more than five minutes to a quarter of an hour; kept 16 minutes; five at most");
   const now = 1000;
   const rows = [
     { m: now - 1, kind: "pb", book: "" }, { m: now - 5, kind: "stage", book: "" }, { m: now - 6, kind: "book", book: "walden" },
     { m: now - 9, kind: "pb", book: "" }, { m: now - 15, kind: "stage", book: "" }, { m: now - 16, kind: "book", book: "emma" },
     { m: now - 7, kind: "race", book: "" }, { m: now - 8, kind: "book", book: "Not A Slug" },
   ];
-  const a = tickerAnswer(rows, now, 10);
+  const a = tickerAnswer(rows, now);
   chk(JSON.stringify(a) === '{"events":[{"kind":"book","book":"walden"},{"kind":"pb"},{"kind":"stage"}]}', "only events 6 to 15 minute-steps old, newest first, of the three kinds", JSON.stringify(a));
   chk(!/"m"|"at"|"time"|"day"|"minute"/.test(JSON.stringify(a)), "the answer carries no time");
-  chk(JSON.stringify(tickerAnswer(rows, now, 9)) === '{"events":[]}' && JSON.stringify(tickerAnswer(rows, now, null)) === '{"events":[]}', "a day of fewer than 10 finished runs shows nothing (72.5 A)");
+  chk(JSON.stringify(tickerAnswer([rows[2]], now)) === '{"events":[{"kind":"book","book":"walden"}]}' && JSON.stringify(tickerAnswer(rows.slice(2, 4), now)) === '{"events":[{"kind":"book","book":"walden"},{"kind":"pb"}]}', "one event shows on its own, and two show both, however quiet the day");
+  chk(tickerAnswer.length === 2, "the answer reads no count of the day's runs");
   const many = Array.from({ length: 12 }, (_, i) => ({ m: now - 6 - (i % 10), kind: KINDS[i % 3], book: "walden" }));
-  chk(tickerAnswer(many, now, 500).events.length === MAX_GIVEN, "at most five");
+  chk(tickerAnswer(many, now).events.length === MAX_GIVEN, "at most five");
 }
 
 console.log("\n## C. The only three sentences");

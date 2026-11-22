@@ -9,7 +9,9 @@
    few facts from the open profile, once that profile is in the
    account, and sends them (social/profile-facts.js); the service keeps
    them beside the profile, adds every account's up once a day, and
-   shows only figures from 10 people or more. This file is both halves:
+   shows the true figures, whatever the number of people behind them
+   (the owner, 22 November 2026, ended the floor of 10 people). This
+   file is both halves:
    what one profile's facts are, and what the service makes of
    everyone's. The Worker imports it (workers/api/src/totals/people.ts),
    so the two never drift.
@@ -36,15 +38,15 @@
 
    A group is everyone whose first week fell in one band of 10 wpm
    (61.2 A), and its weeks are the middle speed of the group in each
-   week. A group of fewer than 10 people is left out, and so is a week
-   that fewer than 10 of a group reached. People are counted by account:
-   two profiles of one account in one group are one person toward the
-   10. Nothing in the answer names an account, a profile or a handle.
+   week. A group of one person shows, and a week that only one of a
+   group reached shows that one speed; a week nobody in the group has
+   reached is null. People are counted by account: two profiles of one
+   account in one group are one person. Nothing in the answer names an
+   account, a profile or a handle.
 
    Pure: the gate (scripts/check-people-like-you.mjs) and the Worker's
    tests call it with plain objects. */
 
-export const MIN_PEOPLE = 10;
 export const BAND = 10;
 export const TOP_BAND = 150;
 export const WEEKS = 5;
@@ -166,8 +168,8 @@ export function median(xs) {
   return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
 }
 
-/* How many people hold each id, from MIN_PEOPLE up, most first, then by
-   id; the first TOP. */
+/* How many people hold each id, most first, then by id; the first
+   TOP. */
 function counts(rows, key, name) {
   const by = new Map();
   for (const r of rows) for (const id of r.facts[key]) {
@@ -175,7 +177,6 @@ function counts(rows, key, name) {
     by.get(id).add(r.user);
   }
   return [...by.entries()].map(([id, users]) => ({ [name]: id, people: users.size }))
-    .filter((x) => x.people >= MIN_PEOPLE)
     .sort((a, b) => b.people - a.people || (a[name] < b[name] ? -1 : a[name] > b[name] ? 1 : 0))
     .slice(0, TOP);
 }
@@ -197,16 +198,15 @@ export function answerOf(rows) {
   for (const b of [...bands.keys()].sort((x, y) => x - y)) {
     const members = bands.get(b);
     const people = new Set(members.map((r) => r.user)).size;
-    if (people < MIN_PEOPLE) continue;
     const weeks = Array.from({ length: WEEKS }, (_, k) => {
       const reached = members.filter((r) => r.facts.weeks[k] != null);
-      if (new Set(reached.map((r) => r.user)).size < MIN_PEOPLE) return null;
+      if (!reached.length) return null;
       return median(reached.map((r) => r.facts.weeks[k]));
     });
     groups.push({ from: b, to: b === TOP_BAND ? null : b + BAND - 1, people, weeks });
   }
   return {
-    people: everyone >= MIN_PEOPLE ? everyone : null,
+    people: everyone,
     groups,
     achievements: counts(ok, "ach", "id"),
     books: counts(ok, "books", "id"),
@@ -214,7 +214,7 @@ export function answerOf(rows) {
   };
 }
 
-/* The group a band names in an answer, or null (fewer than 10 people). */
+/* The group a band names in an answer, or null (nobody began there). */
 export function groupOf(answer, band) {
   const gs = answer && Array.isArray(answer.groups) ? answer.groups : [];
   return gs.find((g) => g && g.from === band) || null;

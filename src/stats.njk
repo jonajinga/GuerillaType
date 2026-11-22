@@ -311,14 +311,14 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {% if site.accounts.enabled -%}
 {# ───────────── People like you (release 61; stats/people-view.js) ─────────────
    How typists who started at a speed went on over their first five
-   weeks: the middle speed of each group of 10 people or more, from the
+   weeks: the middle speed of each group, however small, from the
    account service, worked out once a day. Your own line is drawn here
-   from this browser's profile, dashed, and is never sent. A group under
-   10 says so and draws nothing (61.5). Only in the build with accounts. #}
+   from this browser's profile, dashed, and is never sent. A band nobody
+   began in says so and draws nothing (61.5). Only in the build with
+   accounts. #}
 <section class="stats-view stats-category" id="people-like-you" data-stats-view data-off aria-labelledby="people-like-you-title">
   {{ topi("people-like-you-title", "People like you", "people-like-you-in-stats", "People like you") }}
   <p class="stats-section__lede" id="people-line" role="status">Loading the groups.</p>
-  <p class="stats-section__note" id="people-why" hidden>I show a group only when it has 10 people or more, so that no line can point to one person.</p>
   <div class="stats-chart people__chart" id="people-chart" aria-hidden="true" hidden><svg id="people-svg"></svg></div>
   <ul class="people__key" id="people-key" hidden>
     <li><span class="people__swatch people__swatch--group" aria-hidden="true"></span>The group’s middle speed</li>

@@ -75,7 +75,8 @@ export function drawPost(p, names, entries) {
     est.textContent = estimateLine(p);
     est.hidden = !est.textContent;
   }
-  /* Votes and follows from 1 (release 92), the asks from 10 (48). */
+  /* Votes, follows and asks from 1 (release 92; the asks since
+     22 November 2026). */
   const counts = $("board-post-counts");
   if (counts) {
     counts.textContent = countLine(p);

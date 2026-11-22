@@ -2,8 +2,9 @@
 /* People like you (release 61; plans/social.md, section 6, and
    plans/boards.md, "Release 61, people like you"), with the totals
    worked out from synced profiles it needs (release 19's unfinished
-   part). The plan's gate: no group under 10, and nothing in the chart
-   points to a person. The account service's routes are tested in
+   part). The plan's gate, as the owner changed it on 22 November 2026:
+   every group at its true size, a group of one and of two included, and
+   nothing in the chart names a person. The account service's routes are tested in
    workers/api/test/people.test.ts; this holds the shared rules and the
    page.
 
@@ -15,15 +16,15 @@
         hardest letter pairs, letters only. Nothing else is in them: no
         name, no date, no id, nothing typed. The service's fence refuses
         anything else.
-     G. Everyone's facts into the answer: a group under 10 people is left
-        out, and so is a week fewer than 10 of a group reached; two
-        profiles of one account are one person; the middle speed; and
-        the answer names no account, profile or handle.
+     G. Everyone's facts into the answer: every group, however small, a
+        group of one and of two with their true figures, and every week
+        anyone reached; two profiles of one account are one person; the
+        middle speed; and the answer names no account, profile or handle.
      W. The Worker takes both rules from the same file, and gives everyone
         only the day's stored answer.
      P. The page's words (stats/people-view.js): a band in the person's
-        unit, the line for a group, and the plain words for a group under
-        10 (61.5). The privacy page's sentences are as pinned here (a
+        unit, the line for a group, one typist said as one, and the plain
+        words for a band nobody began in (61.5). The privacy page's sentences are as pinned here (a
         sentence a gate pins changes with the gate).
      M. The markup: the report's row and its view are only in the build
         with accounts.
@@ -60,7 +61,8 @@ function chk(ok, label, detail = "") {
 const PRIVACY = [
   "After a sync, your browser also works out a few facts from the profile you have open and sends them to the account service: your average speed in each of the profile's first five weeks, counted from its first run, the achievements it holds, the library books you read to their end, and its five hardest letter pairs.",
   "They carry no name, no date and nothing you typed.",
-  "It shows only a figure from 10 people or more, and none names anyone.",
+  "None of these figures names anyone.",
+  "So a figure from a small group may describe very few people, even one person.",
   "Your own line on People like you is drawn in your browser and is never sent.",
   "A profile's facts for the site totals stay until the profile leaves your account, a browser with Count my visits off deletes them, or you delete your account; the figures worked out from everyone's are replaced each day.",
 ];
@@ -125,16 +127,21 @@ console.log("\n## G. Everyone's facts into the answer");
   for (let i = 0; i < 9; i++) rows.push({ user: `u-c${i}`, facts: F([100, 101, 102, 103, 104]) });
   rows.push({ user: "u-c0", facts: F([105, 101, 102, 103, 104]) }, { user: "u-c0", facts: F([106, 101, 102, 103, 104]) });
   const a = T.answerOf(rows);
-  chk(a.groups.length === 1 && a.groups[0].from === 30 && a.groups[0].to === 39 && a.groups[0].people === 10, "only the group of 10 people or more is in it", JSON.stringify(a.groups));
-  chk(a.groups.every((g) => g.people >= T.MIN_PEOPLE), "no group under 10");
-  chk(JSON.stringify(a.groups[0].weeks) === JSON.stringify([35, 45, null, null, null]), "each week's middle speed, and no week fewer than 10 reached", JSON.stringify(a.groups[0].weeks));
-  chk(!a.groups.some((g) => g.from === 100), "two or three profiles of one account are one person toward the 10");
-  chk(JSON.stringify(a.achievements) === JSON.stringify([{ id: "first-session", people: 19 }]) && JSON.stringify(a.books) === JSON.stringify([{ id: "walden", people: 10 }]) && a.pairs.length === 0, "each count from 10 people or more", JSON.stringify([a.achievements, a.books, a.pairs]));
+  chk(JSON.stringify(a.groups.map((g) => [g.from, g.to, g.people])) === JSON.stringify([[30, 39, 10], [60, 69, 9], [100, 109, 9]]), "every group is in it, however small", JSON.stringify(a.groups));
+  chk(!("MIN_PEOPLE" in T), "no floor of people is left in the rules");
+  chk(JSON.stringify(a.groups[0].weeks) === JSON.stringify([35, 45, 50, null, null]), "each week's middle speed, a week 9 reached included", JSON.stringify(a.groups[0].weeks));
+  chk(a.groups[2].people === 9 && a.groups[2].weeks[0] === 100, "two or three profiles of one account are one person", JSON.stringify(a.groups[2]));
+  chk(JSON.stringify(a.achievements) === JSON.stringify([{ id: "first-session", people: 19 }]) && JSON.stringify(a.books) === JSON.stringify([{ id: "walden", people: 10 }]) && JSON.stringify(a.pairs) === JSON.stringify([{ pair: "th", people: 9 }]), "each count at its true size", JSON.stringify([a.achievements, a.books, a.pairs]));
+  /* A group of one, and a group of two, with their true figures. */
+  const one = T.answerOf([{ user: "u-x", facts: F([72, 75, null, null, null], { books: ["walden"] }) }]);
+  chk(one.people === 1 && JSON.stringify(one.groups) === JSON.stringify([{ from: 70, to: 79, people: 1, weeks: [72, 75, null, null, null] }]) && JSON.stringify(one.books) === JSON.stringify([{ id: "walden", people: 1 }]), "a group of one shows its true figures", JSON.stringify(one));
+  const two = T.answerOf([{ user: "u-y", facts: F([41, 50, null, null, null], { pairs: ["qu"] }) }, { user: "u-z", facts: F([43, 54, 60, null, null], { pairs: ["qu"] }) }]);
+  chk(two.people === 2 && JSON.stringify(two.groups) === JSON.stringify([{ from: 40, to: 49, people: 2, weeks: [42, 52, 60, null, null] }]) && JSON.stringify(two.pairs) === JSON.stringify([{ pair: "qu", people: 2 }]), "a group of two shows its true figures, a week one of them reached included", JSON.stringify(two));
   chk(a.people === 28, "the people counted", String(a.people));
   const text = JSON.stringify(a);
   chk(!/u-[abc]\d/.test(text), "the answer names no account", text.slice(0, 200));
   chk(JSON.stringify(Object.keys(a).sort()) === JSON.stringify(["achievements", "books", "groups", "pairs", "people"]) && a.groups.every((g) => JSON.stringify(Object.keys(g).sort()) === JSON.stringify(["from", "people", "to", "weeks"])), "and holds nothing but bands, weeks and counts");
-  chk(T.answerOf(rows.slice(0, 9)).people === null && T.answerOf([]).groups.length === 0, "fewer than 10 people in all: no count");
+  chk(T.answerOf(rows.slice(0, 9)).people === 9 && T.answerOf([]).people === 0 && T.answerOf([]).groups.length === 0, "fewer than 10 people in all: their true count");
   chk(T.median([1, 2, 3]) === 2 && T.median([1, 2, 3, 4]) === 3 && T.median([]) === null, "the middle of a list");
   chk(T.bandOf(39.9) === 30 && T.bandOf(150) === 150 && T.bandOf(230) === 150 && T.BANDS.length === 16, "bands of 10 wpm, the last from 150 up (61.2 A)");
 }
@@ -160,13 +167,15 @@ console.log("\n## P. The page's words, and the privacy page");
   chk(V.bandText(30) === "30 to 39 wpm" && V.bandText(30, "cpm") === "150 to 199 cpm" && V.bandText(150) === "150 wpm and faster" && V.bandText(30, "wps") === "0.5 to under 0.7 wps", "a band in the person's unit", [V.bandText(30), V.bandText(30, "cpm"), V.bandText(150), V.bandText(30, "wps")].join(" | "));
   const answer = { day: "2026-11-16", people: 40, groups: [{ from: 30, to: 39, people: 12, weeks: [34, 38, 41, 44, 46] }] };
   const g = V.peopleLines({ answer, band: 30, own: 35 });
-  chk(g.line === "Typists who began at 30 to 39 wpm, and the middle speed of their group in each of their first five weeks. From 12 typists, with no names." && !g.why, "a group: who they are and how many, with no names", g.line);
+  chk(g.line === "Typists who began at 30 to 39 wpm, and the middle speed of their group in each of their first five weeks. From 12 typists, with no names.", "a group: who they are and how many, with no names", g.line);
+  const lone = V.peopleLines({ answer: { ...answer, groups: [{ from: 70, to: 79, people: 1, weeks: [72, null, null, null, null] }] }, band: 70 });
+  chk(lone.line === "Typists who began at 70 to 79 wpm, and the middle speed of their group in each of their first five weeks. From 1 typist, with no names.", "a group of one shows, and says 1 typist", lone.line);
   const few = V.peopleLines({ answer, band: 50, own: 55 });
-  chk(few.line === "I have no chart for your starting speed yet. Fewer than 10 typists began at 50 to 59 wpm." && few.why, "a group under 10 says so in plain words (61.5)", few.line);
+  chk(few.line === "I have no chart for your starting speed yet. No typist had begun at 50 to 59 wpm when I last counted.", "a band nobody began in says so in plain words (61.5)", few.line);
   chk(V.peopleLines({ answer, band: 50, own: 35 }).line.startsWith("I have no chart for this starting speed yet."), "another band than your own is not called yours");
   chk(/^Nothing has been counted yet\./.test(V.peopleLines({ answer: { day: null, groups: [] }, band: 30 }).line), "before the first day's answer, it says so");
   const html = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
-  chk(html.includes("I show a group only when it has 10 people or more, so that no line can point to one person."), "the page says why a small group is not shown");
+  chk(!html.includes("people-why") && !/10 people or more/.test(html), "the page holds no line about a floor of people");
   const priv = readFileSync(join(ROOT, "src/privacy.md"), "utf8");
   const missing = PRIVACY.filter((s) => !priv.includes(s));
   chk(!missing.length, "the privacy page's sentences on the facts are as pinned", missing.join(" | "));
@@ -229,10 +238,10 @@ if (!API) {
 console.log("\n## S. Accounts on, the service's answer from a fixture");
 const ANSWER = {
   day: "2026-11-16", people: 140,
-  groups: [{ from: 30, to: 39, people: 23, weeks: [34, 38, 42, 45, 47] }, { from: 60, to: 69, people: 11, weeks: [64, 66, null, null, null] }],
+  groups: [{ from: 30, to: 39, people: 23, weeks: [34, 38, 42, 45, 47] }, { from: 60, to: 69, people: 2, weeks: [64, 66, null, null, null] }, { from: 90, to: 99, people: 1, weeks: [92, null, null, null, null] }],
   achievements: [{ id: "first-session", people: 140 }, { id: "not-an-achievement", people: 30 }],
   books: [{ id: "walden", people: 12 }],
-  pairs: [{ pair: "th", people: 41 }],
+  pairs: [{ pair: "th", people: 41 }, { pair: "qu", people: 1 }],
 };
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
@@ -287,11 +296,14 @@ const ANSWER = {
   chk(await p.evaluate(() => document.querySelectorAll("#people-svg path.people-mine").length === 0 && document.getElementById("people-key-mine").hidden), "Show my line hides yours");
   await p.click(mineSwitch);
   await p.selectOption("#people-band", "50");
-  const few = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, why: !document.getElementById("people-why").hidden, chart: document.getElementById("people-chart").hidden }));
-  chk(few.line === "I have no chart for this starting speed yet. Fewer than 10 typists began at 50 to 59 wpm." && few.why && few.chart, "a band with no group says so and draws nothing (61.5)", JSON.stringify(few));
+  const few = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, why: !!document.getElementById("people-why"), chart: document.getElementById("people-chart").hidden }));
+  chk(few.line === "I have no chart for this starting speed yet. No typist had begun at 50 to 59 wpm when I last counted." && !few.why && few.chart, "a band with no group says so and draws nothing (61.5)", JSON.stringify(few));
   await p.selectOption("#people-band", "60");
-  const sixty = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length }));
-  chk(/^Typists who began at 60 to 69 wpm/.test(sixty.line) && sixty.dots === 2, "a week fewer than 10 reached is not drawn", JSON.stringify(sixty));
+  const sixty = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length, cells: [...document.querySelectorAll("#people-rows tr td:first-of-type")].map((td) => td.textContent) }));
+  chk(/^Typists who began at 60 to 69 wpm.* From 2 typists, with no names\.$/.test(sixty.line) && sixty.dots === 2 && sixty.cells[2] === "None yet", "a group of two shows, and a week nobody in it reached is not drawn", JSON.stringify(sixty));
+  await p.selectOption("#people-band", "90");
+  const ninety = await p.evaluate(() => ({ line: document.getElementById("people-line").textContent, chart: document.getElementById("people-chart").hidden, dots: document.querySelectorAll("#people-svg circle.people-group__dot").length, cell: (document.querySelector("#people-rows tr td") || {}).textContent }));
+  chk(/ From 1 typist, with no names\.$/.test(ninety.line) && !ninety.chart && ninety.dots === 1 && ninety.cell === "92 wpm", "a group of one shows its chart, with its true speed", JSON.stringify(ninety));
   const page = await p.evaluate(() => document.getElementById("people-like-you").outerHTML);
   /* "u-" only at the start of a word: class names such as menu-title
      hold it too. */
@@ -313,7 +325,7 @@ const ANSWER = {
   const lists = await p.evaluate(() => Object.fromEntries(["achievements", "books", "pairs"].map((k) => [k, [...document.querySelectorAll(`[data-profile-list="${k}"] li`)].map((li) => [...li.children].map((c) => c.textContent.trim()).join(" ").replace(/\s+/g, " ")), ])));
   chk(lists.achievements.length === 1 && /^First keystroke 140 people$/.test(lists.achievements[0]), "the site totals list the achievements held most, by name, and leave out an id this build does not know", JSON.stringify(lists.achievements));
   chk(/^Walden.* 12 people$/.test(lists.books[0] || ""), "the books read to the end most, by title", JSON.stringify(lists.books));
-  chk(lists.pairs[0] === "th 41 people", "and the hardest letter pairs", JSON.stringify(lists.pairs));
+  chk(lists.pairs[0] === "th 41 people" && lists.pairs[1] === "qu 1 person", "and the hardest letter pairs, a pair of one person included", JSON.stringify(lists.pairs));
   await ctx.close();
 }
 chk(!errors.length, "no page errors", errors.join(" | "));

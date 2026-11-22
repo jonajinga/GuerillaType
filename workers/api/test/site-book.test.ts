@@ -38,22 +38,22 @@ describe("the site's book", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=60");
     const total = book.chapters.reduce((a: number, b: number) => a + b, 0);
-    expect(await res.json<any>()).toEqual({ season: book.season, slug: book.slug, open: 0, typed: null, total, pct: null, chapterPct: null });
+    expect(await res.json<any>()).toEqual({ season: book.season, slug: book.slug, open: 0, typed: 0, total, pct: 0, chapterPct: 0 });
 
     /* Nine runs of 100 correct characters in chapter 1, one ended early. */
     for (let i = 0; i < 8; i++) {
       const r = await post(run(0, 100));
       expect(r.status).toBe(200);
-      expect((await r.json<any>()).book).toEqual({ added: 100, ch: 0, open: 0, pct: null });
+      expect((await r.json<any>()).book).toEqual({ added: 100, ch: 0, open: 0, pct: Math.floor(((i + 1) * 100 * 100) / total) });
     }
     expect((await post(run(0, 100, { o: "early" }))).status).toBe(200);
     /* Another book, a chapter not yet open, and a run of another mode
        add nothing; a book key outside a book run is refused. */
     let r = await post(run(0, 500, { b: "alice-adams:0" }));
     expect(r.status).toBe(200);
-    expect((await r.json<any>()).book).toEqual({ added: 0, ch: 0, open: 0, pct: null });
+    expect((await r.json<any>()).book).toEqual({ added: 0, ch: 0, open: 0, pct: Math.floor((900 * 100) / total) });
     r = await post(run(3, 500));
-    expect((await r.json<any>()).book).toEqual({ added: 0, ch: 3, open: 0, pct: null });
+    expect((await r.json<any>()).book).toEqual({ added: 0, ch: 3, open: 0, pct: Math.floor((900 * 100) / total) });
     expect((await post(run(0, 500, { m: "time" }))).status).toBe(400);
     expect((await post(run(0, 500, { b: "Alice:0" }))).status).toBe(400);
     expect((await post(run(0, 0, { o: "restart" }))).status).toBe(400);
@@ -63,8 +63,10 @@ describe("the site's book", () => {
     expect(await plain.json<any>()).toEqual({ ok: true });
     expect(await stored()).toEqual([{ ch: 0, n: 900, runs: 9 }]);
     let p = await (await progress()).json<any>();
-    expect(p.typed).toBe(null);
-    /* The tenth run shows the figures, computed from the counts. */
+    /* From the first run, the true figures (the owner, 22 November 2026). */
+    expect(p.typed).toBe(900);
+    expect(p.chapterPct).toBe(Math.floor((900 * 100) / book.chapters[0]));
+    /* The tenth run adds to them, computed from the counts. */
     r = await post(run(0, 100));
     expect((await r.json<any>()).book.added).toBe(100);
     p = await (await progress()).json<any>();

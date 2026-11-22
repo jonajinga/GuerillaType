@@ -13,8 +13,8 @@
    handle, time or account in them (GET /lb/:board/spread, without
    credentials), and compares the run with it here. The run's speed
    never leaves the device. The spread is kept in this tab for an hour,
-   so a sitting of tests asks once. Under ten entries the service gives
-   no bands and there is no line. With an account service that has no
+   so a sitting of tests asks once. An empty board gives no bands and
+   there is no line. With an account service that has no
    spread yet (the route came with release 31), there is no line either.
 
    Only in a build with accounts: the caller checks the gt-api tag

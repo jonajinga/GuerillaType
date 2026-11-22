@@ -8,8 +8,10 @@
      A. The rules: every Sunday 16:00 to 17:00 UTC (63.1 A); a run may
         start until two minutes before the close and counts only before
         it; the board of an hour only once it has closed; a 60-second run
-        on the ranked words (63.3 A), on no list of boards; the top ten,
-        and a count only at 10 or more (63.4 A).
+        on the ranked words (63.3 A), on no list of boards; the count and
+        your place at any size, one typist and two included (the owner,
+        22 November 2026), and the list of the top ten by handle only at
+        10 or more (63.4 A, held for the owner's word).
      B. The words: the countdown, the Compete row's value, the card in
         each state, the closed hour's lines, the refusals, and "not
         ready" for an older service.
@@ -19,7 +21,8 @@
         inside the hour, a run only before the close, both refused
         before anything is spent; the runs kept apart from the
         leaderboards, so nothing is published before the close; under 10
-        typists no list and no count; Remove my entries, the sweep and
+        typists the true count and your place, and no list of handles;
+        Remove my entries, the sweep and
         migration 0035.
      D. The site: a menu row, Weekly hour, in Compete's This week group (release 76, M.3); the page only
         with accounts, the guide's section, the privacy paragraph, the
@@ -30,7 +33,8 @@
         section and the privacy paragraph.
    Browser (BASE_URL; the service is answered by the gate itself):
      F. Accounts on: the page before, during and after the hour, signed
-        out and signed in; the board with ten and under ten; an older
+        out and signed in; the board with ten, with three, with two and
+        with one; an older
         service; the Compete row's countdown; the hour's text unranked on
         the practice page, and nothing of it outside the hour; a refused
         second start on the ranked run.
@@ -42,8 +46,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  COUNT_MIN, HOUR_MS, LAST_START_MS, TOP, canStart, closesAt, counts, hourState, isClosed, isHourBoard, lastClosedWeek,
-  nextOpensAt, opensAt, showsCount,
+  LIST_MIN, HOUR_MS, LAST_START_MS, TOP, canStart, closesAt, counts, hourState, isClosed, isHourBoard, lastClosedWeek,
+  nextOpensAt, opensAt, showsList,
 } from "../src/assets/js/engine/hour.js";
 import { BOARD_IDS, boardSpec, periodFor, rankedText } from "../src/assets/js/engine/ranked.js";
 import { boardName, errorText, isBoard } from "../src/assets/js/lb/boards.js";
@@ -72,12 +76,12 @@ const GUIDE = [
   "The text is 60 seconds of the ranked words, chosen by the server and kept secret until the hour opens, so nobody can practice it before.",
   "With an account at least a day old, the button starts your one ranked run of the hour. There is no second, even if you do not submit the first, since everyone types the same text and a second try would be rehearsed.",
   "Start it by two minutes before the close, and submit it before the close; a run sent after it does not count.",
-  "When fewer than 10 people typed it, there is no list and no count, and you see only your own result.",
+  "The count and your place show however few typed it; the list of the ten fastest shows only when 10 or more did.",
 ];
 const PRIVACY = [
   "Signed out, the request carries no cookie and nothing about you. Signed in, starting your ranked run of the hour records the week and the time you started, so you have one;",
   "the server keeps its own measure of the speed, raw speed, accuracy, consistency and length, and the time, but not your keystrokes.",
-  "Nothing of the hour is shown before it closes. Then its page shows the handles and speeds of the ten fastest and how many typed it, only when 10 or more did, and, to you alone, your own result and place.",
+  "Nothing of the hour is shown before it closes. Then its page shows how many typed it, however few, and, to you alone, your own result and place. It shows the handles and speeds of the ten fastest only when 10 or more typed it.",
   "or sooner with Remove my entries. A run of the weekly hour is deleted in the same way.",
 ];
 
@@ -98,7 +102,7 @@ console.log("\n## A. The rules");
   chk(s && s.mode === "time" && s.duration === 60 && s.words === boardSpec("time-60").words && periodFor("hour", OPEN) === WEEK, "a 60-second run on the ranked words, its period the week (63.3 A)");
   chk(isHourBoard("hour") && !BOARD_IDS.includes("hour") && !isBoard("hour") && boardName("hour") === "Weekly hour", "on no list of boards: not on the leaderboards, the Ranked runs page or Most improved");
   chk(rankedText("hour", 42) === rankedText("hour", 42) && rankedText("hour", 42) !== rankedText("hour", 43), "the text is built from the seed alone");
-  chk(TOP === 10 && COUNT_MIN === 10 && !showsCount(9) && showsCount(10), "the top ten, and a count only at 10 or more (63.4 A)");
+  chk(TOP === 10 && LIST_MIN === 10 && !showsList(9) && showsList(10), "the top ten, and the list of handles only at 10 or more (63.4 A)");
 }
 
 console.log("\n## B. The words");
@@ -119,7 +123,8 @@ console.log("\n## B. The words");
   chk(startedText({ started: true, submitted: true }) === "Your ranked run is in. The results appear when the hour closes. Typing it again is not ranked." && startedText({ started: false }) === "",
     "your own line once your run is in");
   chk(closedLine({ closesAt: iso(CLOSE) }, "UTC") === "Closed Sunday, November 22, at 5:00 PM, your time.", "the closed hour, in your own time");
-  chk(countLine({ total: 12 }) === "12 people typed it." && countLine({ total: null }) === "Fewer than 10 people typed it, so there is no list.", "how many typed it, or why there is no list");
+  chk(countLine({ total: 12 }) === "12 people typed it." && countLine({ total: 0 }) === "Nobody typed it." && countLine({ total: null }) === "", "how many typed it, or that nobody did");
+  chk(countLine({ total: 1 }) === "1 person typed it. The list of handles shows only when 10 or more type it." && countLine({ total: 2 }) === "2 people typed it. The list of handles shows only when 10 or more type it.", "one typist and two: the true count, and why there is no list");
   chk(failText({ status: 404 }) === "The weekly hour is not ready yet. Try again later." && /could not be reached/.test(failText({ offline: true })), "an older service: not ready, said plainly");
   chk(/^The weekly hour is not open now\./.test(errorText({ code: "hour_closed" })) && /^You have already started this hour's ranked run/.test(errorText({ code: "hour_typed" })), "the two refusals say what happened");
   chk(RANKED_URL === "/practice/?ranked=hour" && UNRANKED_URL === "/practice/?mode=time&duration=60&hour=1", "the ranked run and the same text unranked");
@@ -141,8 +146,8 @@ console.log("\n## C. The account service");
   chk(sub.indexOf("if (spec.hour) {") > sub.indexOf('return refuse("too_quick"') && sub.indexOf("if (spec.hour) {") < sub.indexOf("INSERT INTO lb_entries") && /if \(spec\.hour\) \{\s*await recordHourRun[\s\S]*?return json\(\{\s*accepted: true, board, period, computed, hour:/.test(sub),
     "an accepted run of the hour is kept apart, after every refusal, and answered with no place: nothing reaches a leaderboard");
   chk(/const lw = lastClosedWeek\(nowMs\) as string;\s*if \(!isClosed\(lw, nowMs\)\)/.test(hour), "the board read is always an hour that has closed");
-  chk(/const listed = showsCount\(total\);/.test(hour) && /total: listed \? total : null, entries/.test(hour) && /LIMIT \?`,\s*\)\.bind\(lw, TOP\)/.test(hour), "the top ten and a count only at 10 or more (63.4 A)");
-  chk(/if \(listed\) \{\s*const ahead/.test(hour), "your place only when the list is shown");
+  chk(/const listed = showsList\(total\);/.test(hour) && /closesAt: iso\(closesAt\(lw\)!\), total, entries \}/.test(hour) && /LIMIT \?`,\s*\)\.bind\(lw, TOP\)/.test(hour), "the count always, and the top ten only at 10 or more (63.4 A)");
+  chk(!/if \(listed\) \{\s*const ahead/.test(hour) && /rank: \(ahead\?\.n \?\? 0\) \+ 1/.test(hour), "your place at any size");
   chk((routes.match(/isHourBoard\(boardId\)/g) || []).length === 3 && /!boardSpec\(b\) \|\| isHourBoard\(b\)/.test(routes), "no leaderboard, spread, proof or report reaches the hour");
   chk(/await deleteHourRuns\(env, user\.id\)/.test(routes.slice(routes.indexOf("export async function deleteMine"))) && /WHERE user_id = \? AND week = \?/.test(hour), "Remove my entries deletes the runs, keeping only the start of an hour not yet closed");
   chk(/sweepHourRuns\(env, runsAt, BATCH\)/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes old weeks");
@@ -236,8 +241,8 @@ if (B && built && API) {
     const lw = lastClosedWeek(now);
     return {
       version: 1, now: iso(now), week: s.week, state: s.state, opensAt: iso(s.opensAt), closesAt: iso(s.closesAt), lastStartAt: iso(s.lastStartAt),
-      nextOpensAt: iso(nextOpensAt(now)), seed: s.state === "open" ? SEED : null, top: 10, countMin: 10,
-      results: { week: lw, opensAt: iso(opensAt(lw)), closesAt: iso(closesAt(lw)), total: null, entries: [] },
+      nextOpensAt: iso(nextOpensAt(now)), seed: s.state === "open" ? SEED : null, top: 10, listMin: 10,
+      results: { week: lw, opensAt: iso(opensAt(lw)), closesAt: iso(closesAt(lw)), total: 3, entries: [] },
       ...extra,
     };
   };
@@ -294,7 +299,7 @@ if (B && built && API) {
       chk((await txt(p, "#wh-card-label")) === "Next hour" && /^(\d+ d )?(\d+ h )?\d+ min$/.test(await txt(p, "#wh-left")) && /^Opens Sunday, /.test(await txt(p, "#wh-line")), "before the hour: the time left and when it opens", `${await txt(p, "#wh-left")} | ${await txt(p, "#wh-line")}`);
       chk(!(await vis(p, "#wh-go")), "and no button before it opens");
     }
-    chk(await vis(p, "#wh-signed-out") && /^Fewer than 10 people typed it/.test(await txt(p, "#wh-count")) && !(await vis(p, "#wh-entries")), "signed out, a small last hour: no list, no count, and your result needs an account");
+    chk(await vis(p, "#wh-signed-out") && (await txt(p, "#wh-count")) === "3 people typed it. The list of handles shows only when 10 or more type it." && !(await vis(p, "#wh-entries")), "signed out, a small last hour: its true count, no list, and your result needs an account");
     await ctx.close();
   }
   {
@@ -324,10 +329,17 @@ if (B && built && API) {
     await ctx.close();
   }
   {
-    const body = HOUR(AFTER, { me: { started: true, submitted: true, result: { wpm: 80, acc: 96, rank: null } } });
+    const body = HOUR(AFTER, { results: { ...HOUR(AFTER).results, total: 2 }, me: { started: true, submitted: true, result: { wpm: 80, acc: 96, rank: 2 } } });
     const { ctx, p } = await open({ body }, { signedIn: true });
     const you = await rows(p, "#wh-you-rows");
-    chk(/^Speed = 80/.test(you[0] || "") && !you.some((r) => /^Place/.test(r)) && !(await vis(p, "#wh-entries")), "under 10: only your own result, with no place", JSON.stringify(you));
+    chk(you[0] === "Place = 2nd" && /^Speed = 80/.test(you[1] || "") && !(await vis(p, "#wh-entries")) && /^2 people typed it\./.test(await txt(p, "#wh-count")), "two typists: the count of 2 and your place, and no list of handles", JSON.stringify(you));
+    await ctx.close();
+  }
+  {
+    const body = HOUR(AFTER, { results: { ...HOUR(AFTER).results, total: 1 }, me: { started: true, submitted: true, result: { wpm: 80, acc: 96, rank: 1 } } });
+    const { ctx, p } = await open({ body }, { signedIn: true });
+    const you = await rows(p, "#wh-you-rows");
+    chk(you[0] === "Place = 1st" && /^1 person typed it\./.test(await txt(p, "#wh-count")) && !(await vis(p, "#wh-entries")), "one typist: a count of 1 and first place", JSON.stringify(you));
     await ctx.close();
   }
   {

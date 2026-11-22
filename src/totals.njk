@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Strength in Numbers"
-description: "What everyone has typed here together: runs, characters, keystrokes and time, the modes, languages and layouts in use, and how speed and accuracy are spread. No names, and no figure from fewer than ten runs."
+description: "What everyone has typed here together: runs, characters, keystrokes and time, the modes, languages and layouts in use, and how speed and accuracy are spread. No names, and every count is the true one."
 pageSlug: totals
 ---
 {#
@@ -9,11 +9,11 @@ pageSlug: totals
   section 4; plans/quiet.md, decision 3). Painted by
   pages/totals-boot.js from GET /totals on the account service. Every
   number's place is in the markup, so nothing moves when the numbers
-  come. A figure from fewer than ten runs reads "Too few".
+  come. Every figure is the true count, however small.
 
   The last three lists (release 61) come from GET /totals/profiles:
-  totals worked out from synced profiles, once a day, each row from 10
-  people or more, hidden until there is a row.
+  totals worked out from synced profiles, once a day, each row with its
+  true count, hidden until there is a row.
 
   The page is figures and their names. What is counted, what is left
   out and why is in the guide, behind the information button, and on
@@ -92,7 +92,7 @@ pageSlug: totals
     </div>
 
     {#- The spread of speed and accuracy: one bar a band, to the busiest
-        band, a band of fewer than ten runs left empty. #}
+        band, a band with no run left empty. #}
     {%- set HISTS = [["wpm", "Speed", 16, "0 wpm", "150 wpm and faster"], ["acc", "Accuracy", 11, "Under 80%", "99% and over"]] %}
     {%- for h in HISTS %}
     <section class="glist__group" aria-labelledby="totals-{{ h[0] }}">
@@ -106,7 +106,7 @@ pageSlug: totals
 
     {#- From synced profiles (release 61; engine/profile-totals.js): the
         achievements held most, the books read to their end most and the
-        hardest letter pairs, each from 10 people or more, worked out
+        hardest letter pairs, each with its true count, worked out
         once a day. Each stays hidden until the service has rows for it,
         and they are last on the page, so showing them moves nothing. #}
     {%- set LISTS = [["achievements", "Achievements held most"], ["books", "Books read to the end most"], ["pairs", "Hardest letter pairs"]] %}

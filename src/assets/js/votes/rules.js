@@ -9,10 +9,11 @@
      opened. Open from the start of its `opens` day to the end of its
      `closes` day (UTC); after that its result stays until the next one
      opens (71.4 A).
-   - No result under 10 votes: under it there is no result at all, not
-     even the number of votes. */
+   - The result is the true one from the first vote (the owner,
+     22 November 2026, ended the floor of 10 votes); with no vote there
+     is none. */
 
-export const RESULT_FLOOR = 10;
+export const RESULT_FLOOR = 1;
 export const MIN_ANSWERS = 2;
 export const MAX_ANSWERS = 6;
 export const QUESTION_MAX = 120;
@@ -87,8 +88,8 @@ export const publicVote = (v) => ({
 
 /* The result from the counts ({ answerId: n }): the number of votes and
    each answer's share in whole percents that add up to 100 (the largest
-   remainders round up, the earlier answer first on a tie). Null under
-   10 votes. A count under an id that is not an answer is not counted. */
+   remainders round up, the earlier answer first on a tie). Null with no
+   vote. A count under an id that is not an answer is not counted. */
 export function resultOf(vote, counts) {
   const ns = vote.answers.map((a) => {
     const n = counts && Number.isInteger(counts[a.id]) && counts[a.id] > 0 ? counts[a.id] : 0;
@@ -109,7 +110,7 @@ export function resultOf(vote, counts) {
 }
 
 /* A result from the service, checked against the vote: every answer
-   once, in its order, whole percents adding up to 100, and 10 votes or
+   once, in its order, whole percents adding up to 100, and a vote or
    more. Anything else is null. */
 export function cleanResult(vote, r) {
   if (!vote || !r || typeof r !== "object" || !Number.isInteger(r.total) || r.total < RESULT_FLOOR || !Array.isArray(r.answers)) return null;

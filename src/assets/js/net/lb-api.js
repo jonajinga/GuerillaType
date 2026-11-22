@@ -117,7 +117,7 @@ export const getImproved = (board) =>
 
 /* The weekly typing hour (release 63; workers/api/src/lb/hour.ts).
    GET /lb/hour -> { version, now, week, state, opensAt, closesAt, lastStartAt, nextOpensAt,
-   seed, top, countMin, results: { week, opensAt, closesAt, total, entries: [{ rank, handle, wpm, acc }] }, me? }.
+   seed, top, listMin, results: { week, opensAt, closesAt, total, entries: [{ rank, handle, wpm, acc }] }, me? }.
    Public: `seed` only while the hour is open; `results` is the latest
    hour that has closed. Signed in it adds `me`. An account service
    from before release 63 answers 404. */

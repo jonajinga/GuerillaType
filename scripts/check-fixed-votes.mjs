@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Votes with fixed answers (release 71; plans/social.md, section 6, and
    plans/boards.md, "Release 71"). The plan's gate: one vote per account,
-   fixed answers only, and nothing shown under 10. The account service's
+   fixed answers only, and every result at its true size, from one vote
+   (the owner, 22 November 2026). The account service's
    routes are tested in workers/api/test/fixed-votes.test.ts; this holds
    the shared rules, the Worker's source, the words and the pages.
 
@@ -10,8 +11,8 @@
         the list passes; a broken list is caught (an id twice, an answer
         twice, too few or too many answers, a day that is not a day, a
         vote that closes before it opens, two votes at once); one vote at
-        a time, a closed one shown until the next opens; a result only
-        from 10 votes, in whole percents that add up to 100; a result
+        a time, a closed one shown until the next opens; a result from
+        one vote and from two, in whole percents that add up to 100; a result
         from the service is checked against the vote.
      W. The Worker: its rules and answers from the same files; the answer
         checked before anything is written; an account a day old; a mark
@@ -31,9 +32,9 @@
         vote page.
      S. Accounts on, the account service stood in by page.route: the
         board's row; the vote's page signed out, signed in, too new,
-        voting, voted under 10, the result with this device's check,
-        closed with and without a result, an older service, and a result
-        that does not add up. The vote now is asked for without a cookie.
+        voting, voted with a result of one vote, the result with this
+        device's check, closed with and without a result, an older
+        service, and a result that does not add up. The vote now is asked for without a cookie.
 
    Usage: node scripts/check-fixed-votes.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-fixed-votes.mjs */
@@ -56,7 +57,7 @@ const PRIVACY = [
   "At the top of the board, one vote at a time asks a question of mine with fixed answers, and the board asks for it without a cookie.",
   "Voting keeps two things apart: a mark that your account voted, and a count for each answer, with nothing joining the two, so nothing kept says how you voted.",
   "That is also why a vote cannot be changed or taken back, and why your answer stays in its count when you delete your account.",
-  "A vote shows a result only from 10 votes, and the check beside your answer is kept on this device only.",
+  "A vote shows its result however few voted, so a result from very few votes can show how those few voted, though never who, and the check beside your answer is kept on this device only.",
   "The mark that your account voted on a vote at the top of the board is deleted within an hour of the vote closing; the counts stay.",
 ];
 
@@ -101,24 +102,28 @@ console.log("## R. The rules and the owner's list");
   chk(c4 && c4.vote.id === "second" && c4.open, "until the next one opens: one vote at a time (71.1 A)");
 
   const v = vote("x", "2026-12-01", "2026-12-07");
-  chk(R.resultOf(v, { a: 5, b: 4 }) === null, "no result under 10 votes, not even the count");
+  chk(R.resultOf(v, {}) === null && R.resultOf(v, { a: 0 }) === null, "no vote, no result");
+  chk(JSON.stringify(R.resultOf(v, { b: 1 })) === JSON.stringify({ total: 1, answers: [{ id: "a", pct: 0 }, { id: "b", pct: 100 }, { id: "c", pct: 0 }] }), "one vote: its true result", JSON.stringify(R.resultOf(v, { b: 1 })));
+  chk(JSON.stringify(R.resultOf(v, { a: 1, c: 1 })) === JSON.stringify({ total: 2, answers: [{ id: "a", pct: 50 }, { id: "b", pct: 0 }, { id: "c", pct: 50 }] }), "two votes: half and half", JSON.stringify(R.resultOf(v, { a: 1, c: 1 })));
+  chk(JSON.stringify(R.resultOf(v, { a: 5, b: 4 })) === JSON.stringify({ total: 9, answers: [{ id: "a", pct: 56 }, { id: "b", pct: 44 }, { id: "c", pct: 0 }] }), "nine votes: their result", JSON.stringify(R.resultOf(v, { a: 5, b: 4 })));
   const r10 = R.resultOf(v, { a: 6, b: 2, c: 2 });
-  chk(JSON.stringify(r10) === JSON.stringify({ total: 10, answers: [{ id: "a", pct: 60 }, { id: "b", pct: 20 }, { id: "c", pct: 20 }] }), "from 10, each answer's share", JSON.stringify(r10));
+  chk(JSON.stringify(r10) === JSON.stringify({ total: 10, answers: [{ id: "a", pct: 60 }, { id: "b", pct: 20 }, { id: "c", pct: 20 }] }), "ten votes: each answer's share", JSON.stringify(r10));
   const thirds = R.resultOf(v, { a: 4, b: 4, c: 4 });
   chk(thirds.answers.map((x) => x.pct).join() === "34,33,33", "whole percents that add up to 100, the earlier answer first on a tie", JSON.stringify(thirds));
   const odd = R.resultOf(v, { a: 5, b: 4, c: 3 });
   chk(odd.answers.map((x) => x.pct).join() === "42,33,25", "the largest remainder rounds up", JSON.stringify(odd));
-  chk(R.resultOf(v, { a: 5, b: 4, zzz: 50 }) === null, "a count under an answer that is not in the vote is not counted");
+  chk(R.resultOf(v, { a: 5, b: 4, zzz: 50 }).total === 9, "a count under an answer that is not in the vote is not counted");
   chk(R.isAnswer(v, "a") && !R.isAnswer(v, "d") && !R.isAnswer(v, "A") && !R.isAnswer(v, 1) && !R.isAnswer(v, null), "only the fixed answers are answers");
   chk(JSON.stringify(R.cleanResult(v, r10)) === JSON.stringify(r10), "a result from the service is taken as it is");
   const wrong = [
-    { total: 9, answers: r10.answers },
+    { total: 0, answers: r10.answers },
     { total: 10, answers: r10.answers.slice(1) },
     { total: 10, answers: [{ id: "a", pct: 60 }, { id: "b", pct: 20 }, { id: "c", pct: 21 }] },
     { total: 10, answers: [{ id: "b", pct: 60 }, { id: "a", pct: 20 }, { id: "c", pct: 20 }] },
     { total: 10, answers: [{ id: "a", pct: 60.5 }, { id: "b", pct: 19.5 }, { id: "c", pct: 20 }] },
   ];
-  chk(wrong.every((w) => R.cleanResult(v, w) === null), "and refused when it does not fit the vote, does not add up or is under 10");
+  chk(wrong.every((w) => R.cleanResult(v, w) === null), "and refused when it does not fit the vote, does not add up or has no vote");
+  chk(R.cleanResult(v, { total: 1, answers: [{ id: "a", pct: 100 }, { id: "b", pct: 0 }, { id: "c", pct: 0 }] }) !== null, "a result of one vote from the service is taken");
   chk(JSON.stringify(Object.keys(R.publicVote(VOTES[0])).sort()) === JSON.stringify(["answers", "closes", "id", "opens", "question"]), "what anyone reads of a vote: the question, the answers and the days");
 }
 
@@ -159,9 +164,11 @@ console.log("\n## P. The words, and the privacy page");
   const cases = [
     [{ vote: v, open: true, voted: false, result: null }, "Choose one. You see the results after you vote. Open until November 29, 2026.", "", "One vote for each account, and it cannot be changed. I count the answers, and I never show anyone's vote."],
     [{ vote: v, open: true, voted: true, result: res, mine: "b" }, "Your vote is counted. 34 votes so far. Open until November 29, 2026.", "", "The check marks the answer you chose, on this device only."],
-    [{ vote: v, open: true, voted: true, result: null }, "Your vote is counted. Open until November 29, 2026.", "Results show when at least 10 people have voted.", "I never show a result from fewer than 10 votes, or anyone's vote."],
-    [{ vote: v, open: false, voted: false, result: res }, "Voting closed on November 29, 2026. 34 votes.", "", "I never show a result from fewer than 10 votes, or anyone's vote."],
-    [{ vote: v, open: false, voted: false, result: null }, "Voting closed on November 29, 2026.", "Fewer than 10 people voted, so there is no result.", "I never show a result from fewer than 10 votes, or anyone's vote."],
+    [{ vote: v, open: true, voted: true, result: null }, "Your vote is counted. Open until November 29, 2026.", "There is no result yet.", "I show every result, however few voted, and never anyone's vote."],
+    [{ vote: v, open: true, voted: true, result: { total: 1, answers: res.answers } }, "Your vote is counted. 1 vote so far. Open until November 29, 2026.", "", "I show every result, however few voted, and never anyone's vote."],
+    [{ vote: v, open: false, voted: false, result: res }, "Voting closed on November 29, 2026. 34 votes.", "", "I show every result, however few voted, and never anyone's vote."],
+    [{ vote: v, open: false, voted: false, result: { total: 2, answers: res.answers } }, "Voting closed on November 29, 2026. 2 votes.", "", "I show every result, however few voted, and never anyone's vote."],
+    [{ vote: v, open: false, voted: false, result: null }, "Voting closed on November 29, 2026.", "Nobody voted, so there is no result.", "I show every result, however few voted, and never anyone's vote."],
   ];
   for (const [s, lead, none, foot] of cases) {
     const got = [V.leadLine(s), V.noResultLine(s), V.footLine(s)];
@@ -334,15 +341,17 @@ const now = (open, result = null) => ({ body: { vote: VOTE, open, result } });
 {
   const { p, ctx } = await open("/board/vote/", (u) => (u.pathname === "/votes" ? now(true) : u.pathname === "/votes/me" ? { body: { vote: VOTE.id, open: true, voted: true, canVote: true, result: RESULT } } : null));
   const s = await shares(p);
-  chk(s.length === 4 && !s.some((x) => x.check) && (await text(p, "#vote-foot")) === "I never show a result from fewer than 10 votes, or anyone's vote.", "voted elsewhere: the result, and no check, since this device did not choose", JSON.stringify(s));
+  chk(s.length === 4 && !s.some((x) => x.check) && (await text(p, "#vote-foot")) === "I show every result, however few voted, and never anyone's vote.", "voted elsewhere: the result, and no check, since this device did not choose", JSON.stringify(s));
   await ctx.close();
 }
 
-/* Voted, under 10. */
+/* Voted, the first vote: the result of one vote. */
 {
-  const { p, ctx } = await open("/board/vote/", (u) => (u.pathname === "/votes" ? now(true) : u.pathname === "/votes/me" ? { body: { vote: VOTE.id, open: true, voted: true, canVote: true, result: null } } : null), { mine: { "layout-test": "qwerty" } });
-  chk(!(await vis(p, "#vote-result")) && !(await vis(p, "#vote-form")) && (await text(p, "#vote-none")) === "Results show when at least 10 people have voted."
-    && (await text(p, "#vote-lead")) === "Your vote is counted. Open until November 29, 2026.", "under 10 votes: no result and no count, and the page says why", await text(p, "#vote-lead"));
+  const ONE = { total: 1, answers: [{ id: "qwerty", pct: 100 }, { id: "dvorak", pct: 0 }, { id: "colemak", pct: 0 }, { id: "other", pct: 0 }] };
+  const { p, ctx } = await open("/board/vote/", (u) => (u.pathname === "/votes" ? now(true) : u.pathname === "/votes/me" ? { body: { vote: VOTE.id, open: true, voted: true, canVote: true, result: ONE } } : null), { mine: { "layout-test": "qwerty" } });
+  const s = await shares(p);
+  chk(await vis(p, "#vote-result") && s.length === 4 && !(await vis(p, "#vote-form")) && (await text(p, "#vote-none")) === ""
+    && (await text(p, "#vote-lead")) === "Your vote is counted. 1 vote so far. Open until November 29, 2026.", "one vote: its result and its count of 1", await text(p, "#vote-lead"));
   await ctx.close();
 }
 
@@ -357,11 +366,11 @@ const now = (open, result = null) => ({ body: { vote: VOTE, open, result } });
 }
 {
   const { p, ctx } = await open("/board/vote/", (u) => (u.pathname === "/votes" ? now(false, null) : u.pathname === "/votes/me" ? UNAUTH : null));
-  chk(!(await vis(p, "#vote-result")) && (await text(p, "#vote-none")) === "Fewer than 10 people voted, so there is no result.", "closed under 10: no result, and the page says so");
+  chk(!(await vis(p, "#vote-result")) && (await text(p, "#vote-none")) === "Nobody voted, so there is no result.", "closed with no vote: no result, and the page says so");
   await ctx.close();
 }
 
-/* A result that does not add up, or under 10, is not drawn. */
+/* A result that does not add up is not drawn; one of two votes is. */
 {
   const bad = { total: 34, answers: RESULT.answers.map((a, i) => (i ? a : { ...a, pct: 80 })) };
   const { p, ctx } = await open("/board/vote/", (u) => (u.pathname === "/votes" ? now(false, bad) : u.pathname === "/votes/me" ? UNAUTH : null));
@@ -369,9 +378,9 @@ const now = (open, result = null) => ({ body: { vote: VOTE, open, result } });
   await ctx.close();
 }
 {
-  const few = { total: 9, answers: RESULT.answers };
+  const few = { total: 2, answers: [{ id: "qwerty", pct: 50 }, { id: "dvorak", pct: 50 }, { id: "colemak", pct: 0 }, { id: "other", pct: 0 }] };
   const { p, ctx } = await open("/board/vote/", (u) => (u.pathname === "/votes" ? now(false, few) : u.pathname === "/votes/me" ? UNAUTH : null));
-  chk(!(await vis(p, "#vote-result")) && !/\b9 votes\b/.test(await text(p, "#vote-lead")), "nor one from fewer than 10 votes, whatever the service sends");
+  chk(await vis(p, "#vote-result") && (await text(p, "#vote-lead")) === "Voting closed on November 29, 2026. 2 votes.", "a result of two votes is drawn, with its count");
   await ctx.close();
 }
 

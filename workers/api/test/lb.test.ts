@@ -665,13 +665,16 @@ describe("release 31: windows, languages and layouts", () => {
     expect(anon.entries[0].rank).toBe(1);
   });
 
-  it("gives the spread of speeds without anyone in it, and only from ten entries", async () => {
-    for (let i = 0; i < 9; i++) await putEntry((await signIn()).u.id, "time-60", "all", 50 + i * 10.4, "2026-02-01T00:00:00.000Z");
-    const few = await call("GET", "/lb/time-60/spread?period=all", anonHeaders());
-    expect(few.status).toBe(200);
-    expect(few.headers.get("Cache-Control")).toBe("public, max-age=60");
-    expect(await few.json<any>()).toEqual({ board: "time-60", period: "all", layout: null, total: 9, bands: [] });
-    await putEntry((await signIn()).u.id, "time-60", "all", 50.9, "2026-02-01T00:00:00.000Z");
+  it("gives the spread of speeds without anyone in it, at any number of entries", async () => {
+    await putEntry((await signIn()).u.id, "time-60", "all", 50.4, "2026-02-01T00:00:00.000Z");
+    const one = await call("GET", "/lb/time-60/spread?period=all", anonHeaders());
+    expect(one.status).toBe(200);
+    expect(one.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(await one.json<any>()).toEqual({ board: "time-60", period: "all", layout: null, total: 1, bands: [[50, 1]] });
+    await putEntry((await signIn()).u.id, "time-60", "all", 61.2, "2026-02-01T00:00:00.000Z");
+    const two = await (await call("GET", "/lb/time-60/spread?period=all", anonHeaders())).json<any>();
+    expect(two).toEqual({ board: "time-60", period: "all", layout: null, total: 2, bands: [[50, 1], [61, 1]] });
+    for (let i = 0; i < 8; i++) await putEntry((await signIn()).u.id, "time-60", "all", 50 + i * 10.4, "2026-02-01T00:00:00.000Z");
     const out = await (await call("GET", "/lb/time-60/spread?period=all", anonHeaders())).json<any>();
     expect(out.total).toBe(10);
     expect(out.bands[0]).toEqual([50, 2]);

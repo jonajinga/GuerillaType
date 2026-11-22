@@ -4,7 +4,7 @@ import { runSweep } from "../src/sweep.js";
 import { hourClock, hourSeed } from "../src/lb/hour.js";
 import { boardSpec, periodFor, rankedText } from "../../../src/assets/js/engine/ranked.js";
 import {
-  COUNT_MIN, HOUR_MS, LAST_START_MS, TOP, canStart, closesAt, counts, hourState, hourWeek, isClosed, lastClosedWeek,
+  LIST_MIN, HOUR_MS, LAST_START_MS, TOP, canStart, closesAt, counts, hourState, hourWeek, isClosed, lastClosedWeek,
   nextOpensAt, opensAt,
 } from "../../../src/assets/js/engine/hour.js";
 import { anonHeaders, call, claimFor, clearAll, pack, signIn, typeRun } from "./social-helpers.js";
@@ -81,7 +81,7 @@ describe("engine/hour.js", () => {
     expect(s.words).toBe(boardSpec("time-60")!.words);
     expect(periodFor("hour", OPEN)).toBe(WEEK);
     expect(TOP).toBe(10);
-    expect(COUNT_MIN).toBe(10);
+    expect(LIST_MIN).toBe(10);
   });
 });
 
@@ -182,13 +182,13 @@ describe("the board publishes only after the hour closes", () => {
   }
 
   it("shows nothing of this week's runs while the hour is open", async () => {
-    const people = await crowd(COUNT_MIN);
+    const people = await crowd(LIST_MIN);
     setNow(CLOSE - 1);
     const d = await (await getHour()).json<any>();
     expect(d.state).toBe("open");
     expect(d.results.week).toBe("2026-W46");
     expect(d.results.entries).toEqual([]);
-    expect(d.results.total).toBe(null);
+    expect(d.results.total).toBe(0);
     const mine = await (await getHour(people[0]!.h)).json<any>();
     expect(mine.me).toEqual({ started: true, submitted: true, result: null });
     expect((await call("GET", `/lb/hour?period=${WEEK}`, anonHeaders())).status).toBe(200);
@@ -212,19 +212,31 @@ describe("the board publishes only after the hour closes", () => {
     expect(mine.me.result.wpm).toBe(last.wpm);
   });
 
-  it("under 10 typists shows no list and no count, only your own result", async () => {
+  it("under 10 typists shows the true count and your place, and no list of handles", async () => {
     const people = await crowd(3);
     setNow(CLOSE + 60_000);
     const d = await (await getHour()).json<any>();
     expect(d.results.entries).toEqual([]);
-    expect(d.results.total).toBe(null);
+    expect(d.results.total).toBe(3);
+    expect(JSON.stringify(d)).not.toContain(people[0]!.u.handle);
+    const sorted = [...people].sort((a, b) => b.wpm - a.wpm);
+    const mine = await (await getHour(sorted[2]!.h)).json<any>();
+    expect(mine.me.result.rank).toBe(3);
+    expect(mine.me.result.wpm).toBe(sorted[2]!.wpm);
+  });
+
+  it("an hour of one typist shows a count of 1 and first place", async () => {
+    const people = await crowd(1);
+    setNow(CLOSE + 60_000);
+    const d = await (await getHour()).json<any>();
+    expect(d.results.total).toBe(1);
+    expect(d.results.entries).toEqual([]);
     const mine = await (await getHour(people[0]!.h)).json<any>();
-    expect(mine.me.result.rank).toBe(null);
-    expect(mine.me.result.wpm).toBe(people[0]!.wpm);
+    expect(mine.me.result.rank).toBe(1);
   });
 
   it("hides the people you blocked, and keeps the places", async () => {
-    const people = await crowd(COUNT_MIN);
+    const people = await crowd(LIST_MIN);
     setNow(CLOSE);
     const top = (await (await getHour()).json<any>()).results.entries[0];
     const viewer = people.find((p) => p.u.handle !== top.handle)!;

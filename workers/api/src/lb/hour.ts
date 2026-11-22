@@ -4,8 +4,8 @@ import { secretOf } from "../auth/state.js";
 import { b64urlToBytes, hmacSha256 } from "../crypto.js";
 import { boardHeaders, limitClient, limitUser } from "../social/common.js";
 import {
-  COUNT_MIN, TOP, canStart, closesAt, counts, hourState, hourWeek, isClosed, lastClosedWeek, nextOpensAt,
-  oldestKeptWeek, opensAt, showsCount,
+  LIST_MIN, TOP, canStart, closesAt, counts, hourState, hourWeek, isClosed, lastClosedWeek, nextOpensAt,
+  oldestKeptWeek, opensAt, showsList,
 } from "../../../../src/assets/js/engine/hour.js";
 import type { Env } from "../env.js";
 
@@ -30,8 +30,9 @@ import type { Env } from "../env.js";
    - Nothing is published before the close: the runs live here, not in
      lb_entries, so no leaderboard, place, spread, proof or report can
      reach them, and GET /lb/hour shows the board of the latest hour
-     that has closed. Under 10 typists it shows no list and no count,
-     only your own result (63.4 A).
+     that has closed: how many typed it and your own result and place,
+     at any size, and the list of handles only from LIST_MIN typists
+     (63.4 A; engine/hour.js says why that floor stays).
 
    Rows (hour_runs, migration 0035, also made on first use) are kept
    through their week and the four after it; the hourly sweep deletes
@@ -123,18 +124,17 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 /* GET /lb/hour
    -> { version, now, week, state: "before"|"open"|"closed", opensAt, closesAt, lastStartAt, nextOpensAt,
-        seed, top, countMin,
+        seed, top, listMin,
         results: { week, opensAt, closesAt, total, entries: [{ rank, handle, wpm, acc }] },
         me? }
 
    Public. Signed out it is the same for everyone and kept for a
    minute by the browser that asked (boardHeaders). `seed` is this week's while its hour is open, else null.
-   `results` is the latest hour that has closed: `total` and `entries`
-   (the top ten, the people you blocked hidden, places kept) only when 10
-   or more typed it; under 10, `total` is null and `entries` empty.
+   `results` is the latest hour that has closed: `total`, the true count,
+   and `entries` (the top ten, the people you blocked hidden, places
+   kept) only when LIST_MIN or more typed it, else empty.
    Signed in, `me` says whether you started and submitted this week's
-   hour, and gives your own result of the closed hour, with your place
-   only when the list is shown. */
+   hour, and gives your own result of the closed hour, with your place. */
 export async function board(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const session = await authenticate(request, env, ctx);
   if (session) await limitUser(env, session.user.id); else await limitClient(env, request);
@@ -148,7 +148,7 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM hour_runs WHERE week = ? AND wpm IS NOT NULL`)
     .bind(lw).first<{ n: number }>();
   const total = count?.n ?? 0;
-  const listed = showsCount(total);
+  const listed = showsList(total);
   const me = session?.user.id;
   let entries: { rank: number; handle: string; wpm: number; acc: number }[] = [];
   if (listed) {
@@ -168,8 +168,8 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   const out: Record<string, unknown> = {
     version: 1, now: iso(nowMs), week: now.week, state: now.state,
     opensAt: iso(now.opensAt!), closesAt: iso(now.closesAt!), lastStartAt: iso(now.lastStartAt!),
-    nextOpensAt: iso(nextOpensAt(nowMs)!), seed, top: TOP, countMin: COUNT_MIN,
-    results: { week: lw, opensAt: iso(opensAt(lw)!), closesAt: iso(closesAt(lw)!), total: listed ? total : null, entries },
+    nextOpensAt: iso(nextOpensAt(nowMs)!), seed, top: TOP, listMin: LIST_MIN,
+    results: { week: lw, opensAt: iso(opensAt(lw)!), closesAt: iso(closesAt(lw)!), total, entries },
   };
   if (me) {
     const rows = await env.DB.prepare(
@@ -179,14 +179,10 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
     const mineThen = (rows.results ?? []).find((r) => r.week === lw);
     let result: { wpm: number; acc: number; rank: number | null } | null = null;
     if (mineThen && mineThen.wpm != null) {
-      let rank: number | null = null;
-      if (listed) {
-        const ahead = await env.DB.prepare(
-          `SELECT COUNT(*) AS n FROM hour_runs WHERE week = ? AND wpm IS NOT NULL AND (wpm > ? OR (wpm = ? AND at < ?))`,
-        ).bind(lw, mineThen.wpm, mineThen.wpm, mineThen.at).first<{ n: number }>();
-        rank = (ahead?.n ?? 0) + 1;
-      }
-      result = { wpm: mineThen.wpm, acc: mineThen.acc ?? 0, rank };
+      const ahead = await env.DB.prepare(
+        `SELECT COUNT(*) AS n FROM hour_runs WHERE week = ? AND wpm IS NOT NULL AND (wpm > ? OR (wpm = ? AND at < ?))`,
+      ).bind(lw, mineThen.wpm, mineThen.wpm, mineThen.at).first<{ n: number }>();
+      result = { wpm: mineThen.wpm, acc: mineThen.acc ?? 0, rank: (ahead?.n ?? 0) + 1 };
     }
     out.me = {
       started: !!mineNow || (now.state === "closed" && !!mineThen),

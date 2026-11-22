@@ -1,8 +1,10 @@
 /* The site totals page (src/totals.njk): the numbers from GET /totals on
    the account service (workers/api, src/totals; engine/site-totals.js).
-   Every place is in the markup already, so filling it moves nothing. A
-   figure the service leaves out (fewer than ten runs) reads "Too few";
-   the guide says why. Under the title, the quiet ticker's one line
+   Every place is in the markup already, so filling it moves nothing.
+   Every figure is the true count, however small (the owner, 22 November
+   2026); only an account service from before that day still leaves a
+   figure out (null), and it reads "Too few" until the service is
+   deployed again. Under the title, the quiet ticker's one line
    (release 72), set once with the numbers.
 
    By period (22 November 2026): Day, Week, Month, Year and All time, or
@@ -17,7 +19,6 @@ const MODES = {
   tape: "Timed tests on tape", "tape-zen": "Zen on tape", lesson: "Lessons", drill: "Drills", book: "Books, stories and speeches",
   custom: "Your texts", poem: "Poems", idiom: "Idioms", parable: "Parables", wikipedia: "Wikipedia",
 };
-const TOO_FEW = "Too few to show";
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 function timeText(secs) {
   const min = Math.floor(secs / 60);
@@ -94,7 +95,7 @@ function paint(t) {
   };
   /* A span of today alone has no day before today: its shares come
      tomorrow, and the lists say so. */
-  const empty = t.sharesTo ? `${TOO_FEW} yet.` : "Today's runs show here tomorrow.";
+  const empty = t.sharesTo ? "No runs counted yet." : "Today's runs show here tomorrow.";
   /* Speed and accuracy: a bar a band, a hidden line for each. */
   const BANDS = { wpm: Array.from({ length: 16 }, (_, i) => String(i * 10)), acc: ["0", "80", "85", "90", "92", "94", "95", "96", "97", "98", "99"] };
   for (const key of ["wpm", "acc"]) {
@@ -104,7 +105,7 @@ function paint(t) {
       const band = BANDS[key][i];
       const sh = shares.get(band);
       li.querySelector(".totals__day-bar").style.setProperty("--h", sh && top ? String(sh / top) : "0");
-      const text = `${label[key](band)}: ${sh == null ? "too few to show" : pct(sh)}.`;
+      const text = `${label[key](band)}: ${sh == null ? "no runs" : pct(sh)}.`;
       li.querySelector("[data-band-text]").textContent = text;
       li.title = text.slice(0, -1);
     });
@@ -259,12 +260,13 @@ function showTicker(parts) {
 
 /* From synced profiles (release 61; GET /totals/profiles, worked out once
    a day): the achievements held most, the books read to their end most
-   and the hardest letter pairs, each row from 10 people or more. A list
+   and the hardest letter pairs, each row with its true count, from one
+   person up. A list
    with no row stays hidden, and so does all of it when the service has
    nothing yet, or is from before release 61. Names come from the site's
    own lists; a row whose id this build does not know is left out. */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const peopleText = (n) => `${fmt(n)} people`;
+const peopleText = (n) => `${fmt(n)} ${n === 1 ? "person" : "people"}`;
 async function bookNames() {
   try {
     const r = await fetch("/data/library-list.json");
@@ -284,7 +286,7 @@ export function profileRows(t, names) {
     books: (t.books || []).map((x) => ({ name: names.books.get(x.id) || null, people: x.people })),
     pairs: (t.pairs || []).map((x) => ({ name: x.pair, people: x.people, pair: true })),
   };
-  for (const k of Object.keys(rows)) rows[k] = rows[k].filter((r) => r.name && r.people >= 10);
+  for (const k of Object.keys(rows)) rows[k] = rows[k].filter((r) => r.name && r.people >= 1);
   return rows;
 }
 async function loadProfiles() {

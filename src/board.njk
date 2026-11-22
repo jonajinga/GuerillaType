@@ -40,9 +40,8 @@
   ],
   sorts: ([["", "Newest first", 1], ["votes", "Most votes", -1], ["status", "By status", 1]] if site.accounts.enabled else [["", "Newest first", 1], ["status", "By status", 1]]) } %}
 {#- Most votes (release 48, 47.2 A's Top) only where people can vote: the
-    build with accounts. A post under 10 votes has no count to sort by
-    (no count under 10 is shown), so those keep their newest-first order
-    after the rest. -#}
+    build with accounts. A post with no vote has no count to sort by, so
+    those keep their newest-first order after the rest. -#}
 {%- if site.accounts.enabled %}
 {#- A vote with fixed answers (release 71; plans/boards.md, "Release
     71"), at the top of the board, one at a time (71.1 A): the question,

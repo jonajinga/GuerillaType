@@ -7,8 +7,9 @@
         the run ended, its kind, list, layout, counts and rounded bands.
      B. The service takes only records the site sends, within a person's
         speed and a run's length.
-     C. No figure from fewer than ten runs is shown; the shares and the
-        spread leave today out.
+     C. Every figure is the true count, however small (the owner,
+        22 November 2026): a day of one run and of two shows them; the
+        shares and the spread leave today out.
      D. Nothing is sent when Count my visits is off, or under Do Not Track
         or Global Privacy Control, or without the service's address.
    Browser (BASE_URL; the service is answered by the gate itself):
@@ -16,14 +17,14 @@
         without credentials; with Count my visits off, or Global Privacy
         Control on, none. A build without accounts sends none and has no
         /totals/ page.
-     F. /totals/ (accounts on) shows the service's numbers, "Too few" in
-        place of a hidden one, with no layout shift and no sideways
+     F. /totals/ (accounts on) shows the service's numbers, a count of
+        one as 1, with no layout shift and no sideways
         scroll at 390 and 1280 px. The page is figures and their names:
         no paragraph of explanation, which is in the guide behind the
         information button.
      G. By period (Site totals by period): node checks of the span each
         of Day, Week, Month, Year and All time names, two dates, the
-        runs chart's bars, and no figure under ten in any span; in the
+        runs chart's bars, and the true count in every span; in the
         browser (accounts on), each period's button and the From and To
         pair ask the service for that span and every chart follows it,
         by keyboard, with 44 px targets and the state said to a screen
@@ -33,7 +34,7 @@
    Usage: node scripts/check-site-totals.mjs
           BASE_URL=http://127.0.0.1:8765 [GT_ACCOUNTS=1] node scripts/check-site-totals.mjs */
 
-import { makeRecord, recordRows, summarize, summarizeSpan, askedSpan, periodSpan, stepOf, barsOf, PERIODS, mayCount, sendRecord, MIN_SHOWN } from "../src/assets/js/engine/site-totals.js";
+import { makeRecord, recordRows, summarize, summarizeSpan, askedSpan, periodSpan, stepOf, barsOf, PERIODS, mayCount, sendRecord } from "../src/assets/js/engine/site-totals.js";
 
 const B = process.env.BASE_URL || "";
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
@@ -62,7 +63,7 @@ chk(recordRows({ ...rec, w: "65" }) === null && recordRows({ ...rec, a: "93" }) 
 chk(recordRows({ o: "restart", m: "time" }) === null, "a restart with more in it is refused");
 chk(recordRows("text") === null && recordRows(null) === null, "anything else is refused");
 
-console.log("\n## C. No small numbers, shares a day behind");
+console.log("\n## C. True counts, shares a day behind");
 {
   const today = "2026-11-13", yday = "2026-11-12";
   const rows = [
@@ -72,15 +73,18 @@ console.log("\n## C. No small numbers, shares a day behind");
     { day: today, k: "run:done", n: 7 }, { day: today, k: "chars", n: 700 }, { day: today, k: "mode:lesson", n: 7 }, { day: today, k: "wpm:150", n: 7 },
   ];
   const t = summarize(rows, today);
-  chk(t.today.done === null && t.today.chars === null, "today's 7 runs show nothing", JSON.stringify(t.today));
+  chk(t.today.done === 7 && t.today.chars === 700 && t.today.early === 0, "today's 7 runs show as 7", JSON.stringify(t.today));
   chk(t.all.done === 47 && t.all.chars === 9700, "all time adds every day", JSON.stringify(t.all));
-  chk(t.all.restarts === null, "4 restarts are too few to show");
-  chk(JSON.stringify(t.modes.map((m) => m.id)) === '["time"]' && Math.abs(t.modes[0].share - 31 / 40) < 1e-9, "a mode of 9 runs is left out; the shares leave today out", JSON.stringify(t.modes));
+  chk(t.all.restarts === 4, "4 restarts show as 4");
+  chk(JSON.stringify(t.modes.map((m) => m.id)) === '["time","quote"]' && Math.abs(t.modes[0].share - 31 / 40) < 1e-9 && Math.abs(t.modes[1].share - 9 / 40) < 1e-9, "a mode of 9 runs has its share; the shares leave today out", JSON.stringify(t.modes));
   chk(!t.wpm.some((x) => x.band === "150"), "today's runs are not in the spread of speed");
-  chk(t.perDay.length === 30 && t.perDay[29].day === yday && t.perDay[29].runs === 40 && t.perDay[0].runs === null, "the 30 days before today, a quiet day empty", JSON.stringify(t.perDay.slice(-2)));
-  const all = [];
-  for (const b of Object.values(t)) if (b && typeof b === "object" && !Array.isArray(b)) for (const v of Object.values(b)) if (typeof v === "number" && v > 0 && v < MIN_SHOWN) all.push(v);
-  chk(!all.length, "no count under ten anywhere in the answer", all.join(" "));
+  chk(t.perDay.length === 30 && t.perDay[29].day === yday && t.perDay[29].runs === 40 && t.perDay[0].runs === 0, "the 30 days before today, a quiet day 0", JSON.stringify(t.perDay.slice(-2)));
+  /* A day of one run, and a day of two, show their true figures. */
+  const one = summarize([{ day: yday, k: "run:done", n: 1 }, { day: yday, k: "chars", n: 210 }, { day: yday, k: "mode:quote", n: 1 }, { day: yday, k: "wpm:40", n: 1 }], today);
+  chk(one.all.done === 1 && one.all.chars === 210 && one.perDay[29].runs === 1 && JSON.stringify(one.modes) === '[{"id":"quote","share":1}]' && JSON.stringify(one.wpm) === '[{"band":"40","share":1}]', "one run: 1 run, its characters, its mode and its band", JSON.stringify(one.all));
+  const two = summarize([{ day: yday, k: "run:done", n: 1 }, { day: yday, k: "run:early", n: 1 }, { day: yday, k: "mode:time", n: 1 }, { day: yday, k: "mode:words", n: 1 }], today);
+  chk(two.all.done === 1 && two.all.early === 1 && two.perDay[29].runs === 2 && two.modes.length === 2 && two.modes.every((m) => m.share === 0.5), "two runs: each shows, half and half", JSON.stringify(two));
+  chk(JSON.stringify(summarize([], today).modes) === "[]" && summarize([], today).all.done === 0, "nothing counted: 0, and no shares");
 }
 
 console.log("\n## G. By period (node)");
@@ -106,10 +110,10 @@ function answerFor(query) {
   const spans = Object.fromEntries(PERIODS.map((p) => [p, periodSpan(p, TODAY, SINCE)]));
   chk(spans.day.from === TODAY && spans.week.from === agoDay(6) && spans.month.from === agoDay(29) && spans.year.from === agoDay(364) && spans.all.from === SINCE && PERIODS.every((p) => spans[p].to === TODAY),
     "each period is the days that end today; all time starts on the first day counted", JSON.stringify(spans));
-  const want = { day: null, week: 25, month: 55, year: 95, all: 145 };
+  const want = { day: 5, week: 25, month: 55, year: 95, all: 145 };
   for (const p of PERIODS) {
     const t = answerFor(`period=${p}`);
-    chk(t.figures.done === want[p] && t.period === p, `${p}: runs finished ${want[p] ?? "too few"}`, JSON.stringify(t.figures));
+    chk(t.figures.done === want[p] && t.period === p, `${p}: runs finished ${want[p]}`, JSON.stringify(t.figures));
   }
   const day = answerFor("period=day");
   chk(day.sharesTo === null && !day.modes.length && !day.wpm.length, "day: the shares and the spread leave today out, so today alone has none");
@@ -127,12 +131,10 @@ function answerFor(query) {
   chk(wide && wide.from === SINCE && wide.to === TODAY && wide.figures.done === 145, "a span is cut to the first day counted and to today");
   chk(["period=decade", `from=${agoDay(1)}&to=${agoDay(3)}`, "from=2026-02-30&to=2026-03-01", `from=${agoDay(3)}`, ""].every((q) => answerFor(q) === null), "a period that is not one, dates the wrong way round, a day no calendar has, or one date alone: refused");
   const few = answerFor(`from=${agoDay(3)}&to=${agoDay(3)}`);
-  chk(few.figures.done === 20 && answerFor(`from=${TODAY}&to=${TODAY}`).figures.done === null, "a day of 20 runs shows them; today's 5 are too few");
-  /* No count under ten in any answer, for every period and a span. */
-  const small = [];
-  const walk = (x, path) => { if (typeof x === "number" && Number.isInteger(x) && x > 0 && x < MIN_SHOWN) small.push(path); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) walk(v, `${path}.${k}`); };
-  for (const q of [...PERIODS.map((p) => `period=${p}`), `from=${agoDay(25)}&to=${agoDay(3)}`]) { const t = answerFor(q); walk(t.figures, q); walk(t.runs, q); }
-  chk(!small.length, "no count under ten in any period's figures or bars", small.join(" "));
+  const today5 = answerFor(`from=${TODAY}&to=${TODAY}`);
+  chk(few.figures.done === 20 && today5.figures.done === 5 && today5.figures.chars === 500 && today5.runs[0].runs === 5, "a day of 20 runs shows them; today's 5 show as 5");
+  const lone = summarizeSpan([{ day: agoDay(9), k: "run:done", n: 1 }, { day: agoDay(9), k: "secs", n: 30 }], { from: agoDay(9), to: agoDay(9) }, TODAY, SINCE);
+  chk(lone.figures.done === 1 && lone.figures.secs === 30 && lone.runs[0].runs === 1, "a span of one run shows 1 run and its 30 seconds", JSON.stringify(lone.figures));
 }
 
 console.log("\n## D. When nothing is sent");
@@ -273,7 +275,7 @@ if (B) {
       chk(extra.paragraphs === 0 && /\/guide\/#site-totals$/.test(extra.info), `${w}px: no paragraph of explanation; the information button leads to the guide`, `${extra.paragraphs} ${extra.info}`);
       chk(/^Timed tests/.test(got.modes[0] || "") && /100%$/.test(got.modes[0] || ""), `${w}px: the kinds of practice by name and share`, got.modes.join(" | "));
       chk(/^English 1k/.test(got.langs[0] || ""), `${w}px: word lists by their names`, got.langs.join(" | "));
-      chk(got.speed.length === 16 && got.speed[6] === "60 to 69 wpm: 100%." && got.speed[0] === "0 to 9 wpm: too few to show.", `${w}px: the speed chart has a bar a band, each said in words`, got.speed.slice(5, 8).join(" | "));
+      chk(got.speed.length === 16 && got.speed[6] === "60 to 69 wpm: 100%." && got.speed[0] === "0 to 9 wpm: no runs.", `${w}px: the speed chart has a bar a band, each said in words`, got.speed.slice(5, 8).join(" | "));
       chk(extra.group === "Period" && extra.labels === "From,To", `${w}px: the period's buttons are a named group, and each date has its label`, `${extra.group} ${extra.labels}`);
       const small = extra.targets.filter(([, tw, th]) => tw < 44 || th < 44);
       chk(extra.targets.length === 8 && !small.length, `${w}px: five periods, two dates and Show, each a 44 px target`, JSON.stringify(small.length ? small : extra.targets.length));
@@ -281,7 +283,7 @@ if (B) {
 
       /* Each period by keyboard: focus its button, press Enter. */
       const want = {
-        day: { done: "Too few", title: "Runs by day", bars: 1, from: TODAY, status: "November 22, 2026.", modes: "Today's runs show here tomorrow." },
+        day: { done: "5", title: "Runs by day", bars: 1, from: TODAY, status: "November 22, 2026.", modes: "Today's runs show here tomorrow." },
         week: { done: "25", title: "Runs by day", bars: 7, from: agoDay(6), status: "November 16 to November 22, 2026.", modes: "Timed tests" },
         month: { done: "55", title: "Runs by day", bars: 30, from: agoDay(29), status: "October 24 to November 22, 2026.", modes: "Timed tests" },
         year: { done: "95", title: "Runs by week", bars: 53, from: agoDay(364), status: "November 23, 2025 to November 22, 2026.", modes: "Timed tests" },
@@ -298,7 +300,7 @@ if (B) {
       }
       {
         const g = await read();
-        chk(g.barText.length === 17 && g.barText.every((t) => / to .*: (too few to show|[0-9,]+ runs)\.$/.test(t)) && g.barText.some((t) => /: 50 runs\.$/.test(t)), `${w}px: each month's bar is said in words, a bar under ten as too few`, g.barText.slice(0, 2).join(" | "));
+        chk(g.barText.length === 17 && g.barText.every((t) => / to .*: [0-9,]+ runs?\.$/.test(t)) && g.barText.some((t) => /: 50 runs\.$/.test(t)) && g.barText.some((t) => /: 0 runs\.$/.test(t)), `${w}px: each month's bar is said in words, a quiet month as 0 runs`, g.barText.slice(0, 2).join(" | "));
       }
       /* Two dates by keyboard: type them, press Enter in the form. */
       await p.fill("[data-span-from]", agoDay(25));
@@ -311,7 +313,7 @@ if (B) {
         chk(asked.includes(`from=${agoDay(25)}&to=${agoDay(3)}`) && g.pressed === "" && g.done === "50" && g.bars === 23 && g.status === "October 28 to November 19, 2026." && /^Timed tests/.test(g.modes[0] || ""),
           `${w}px: From and To ask for that span; no period is pressed, and every chart follows`, JSON.stringify({ ...g, speed: undefined, barText: undefined }));
       }
-      /* Under ten in the chosen span: a day of 5 runs. */
+      /* Under ten in the chosen span: a day of 5 runs shows them. */
       await p.fill("[data-span-from]", TODAY);
       await p.fill("[data-span-to]", TODAY);
       await p.click(".totals__show");
@@ -319,7 +321,7 @@ if (B) {
       {
         const g = await read();
         const cells = await p.evaluate(() => [...document.querySelectorAll("[data-cell]")].map((e) => e.textContent));
-        chk(cells.every((c) => c === "Too few") && g.barText.join() === "November 22: too few to show.", `${w}px: a span of 5 runs shows no figure and an empty bar`, cells.join(" | "));
+        chk(cells.join("|") === "5|0|0|500|550|5 min" && g.barText.join() === "November 22: 5 runs." && !cells.includes("Too few"), `${w}px: a span of 5 runs shows its true figures and its bar`, cells.join(" | "));
       }
       /* The wrong way round: said, with focus on From, and nothing asked. */
       const before = asked.length;

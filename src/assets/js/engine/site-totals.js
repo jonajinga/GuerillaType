@@ -18,10 +18,12 @@
    browser asks not to be tracked (Do Not Track, Global Privacy Control),
    or from a build without accounts, which talks to no service at all.
 
-   No small numbers: a figure from fewer than MIN_SHOWN runs is not shown
-   (the owner's decision 2, 12 November 2026). The shares and the spread
-   of speed and accuracy are a day behind: they leave today out, so a run
-   just typed cannot be picked out by watching the page change.
+   Every figure is the true one, whatever its size: a count of one run
+   shows as one (the owner, 22 November 2026, who ended the rule of
+   12 November 2026 that left out a figure from fewer than ten runs).
+   The shares and the spread of speed and accuracy are a day behind:
+   they leave today out, so a run just typed cannot be picked out by
+   watching the page change.
 
    This file has no imports from the page: the Worker uses it to check a
    record and to build the page's answer (workers/api/src/totals), the
@@ -30,8 +32,6 @@
 
 import { isMissWord } from "./missed-words.js";
 import { isBookKey } from "./site-book.js";
-
-export const MIN_SHOWN = 10;
 
 export const OUTCOMES = ["done", "early", "restart"];
 const WORD = /^[a-z0-9][a-z0-9-]{0,31}$/;
@@ -139,16 +139,28 @@ const BASE_FIELDS = ["a", "c", "k", "l", "m", "o", "s", "w", "x"];
    `rows` are the stored counters, { day, k, n }; `today` is the UTC date
    "YYYY-MM-DD". Returns:
      { today, week, year, all }  each { done, early, restarts, chars,
-                                 keys, secs }, a figure under MIN_SHOWN
-                                 runs left out (null)
+                                 keys, secs }, the true counts, 0 for
+                                 none
      perDay                      [{ day, runs }] for the last 30 days
-                                 before today, a day under MIN_SHOWN
-                                 shown as null
+                                 before today
      modes, langs, layouts       [{ id, share }] from every day before
-                                 today, each from MIN_SHOWN runs or more
+                                 today, every one with a run
      wpm, acc                    [{ band, share }], the same rule
      since                       the first day counted, or null */
 const RUN_KEYS = ["run:done", "run:early"];
+/* The figures of summed counters, each the true count, 0 for none. */
+function figuresOf(t) {
+  const n = (k) => Number(t[k]) || 0;
+  return { done: n("run:done"), early: n("run:early"), restarts: n("run:restart"), chars: n("chars"), keys: n("keys"), secs: n("secs") };
+}
+/* Each id's share of the counters under `prefix`, most first; none when
+   nothing is counted. */
+function sharesOf(t, prefix) {
+  const items = Object.entries(t).filter(([k]) => k.startsWith(prefix)).map(([k, n]) => ({ id: k.slice(prefix.length), n: Number(n) || 0 })).filter((x) => x.n > 0);
+  const total = items.reduce((s, x) => s + x.n, 0);
+  if (!total) return [];
+  return items.sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, share: x.n / total }));
+}
 export function summarize(rows, today) {
   const sum = (pred) => {
     const t = {};
@@ -158,30 +170,14 @@ export function summarize(rows, today) {
   const day0 = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const t0 = day0(today);
   const weekStart = new Date(t0 - 6 * 86400000).toISOString().slice(0, 10);
-  const block = (t) => {
-    const runs = (t["run:done"] || 0) + (t["run:early"] || 0);
-    const ok = runs >= MIN_SHOWN;
-    return {
-      done: (t["run:done"] || 0) >= MIN_SHOWN ? t["run:done"] : null,
-      early: (t["run:early"] || 0) >= MIN_SHOWN ? t["run:early"] : null,
-      restarts: (t["run:restart"] || 0) >= MIN_SHOWN ? t["run:restart"] : null,
-      chars: ok ? t.chars || 0 : null,
-      keys: ok ? t.keys || 0 : null,
-      secs: ok ? t.secs || 0 : null,
-    };
-  };
-  const shares = (t, prefix) => {
-    const items = Object.entries(t).filter(([k]) => k.startsWith(prefix)).map(([k, n]) => ({ id: k.slice(prefix.length), n }));
-    const total = items.reduce((s, x) => s + x.n, 0);
-    if (total < MIN_SHOWN) return [];
-    return items.filter((x) => x.n >= MIN_SHOWN).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, share: x.n / total }));
-  };
+  const block = figuresOf;
+  const shares = sharesOf;
   const before = sum((d) => d < today);
   const perDay = [];
   for (let i = 30; i >= 1; i--) {
     const d = new Date(t0 - i * 86400000).toISOString().slice(0, 10);
     const runs = rows.filter((r) => r.day === d && RUN_KEYS.includes(r.k)).reduce((s, r) => s + (Number(r.n) || 0), 0);
-    perDay.push({ day: d, runs: runs >= MIN_SHOWN ? runs : null });
+    perDay.push({ day: d, runs });
   }
   const days = rows.map((r) => r.day).filter(Boolean).sort();
   return {
@@ -211,9 +207,9 @@ export function summarize(rows, today) {
      year   the 365 days to today
      all    every day counted
 
-   The same rules hold in every span: no figure from fewer than
-   MIN_SHOWN runs, and the shares and the spread leave today out, so a
-   run just typed never shows on its own. A span of today alone has no
+   The same rules hold in every span: every figure is the true count,
+   and the shares and the spread leave today out, so a run just typed
+   never shows on its own there. A span of today alone has no
    shares until tomorrow (sharesTo is null). */
 export const PERIODS = ["day", "week", "month", "year", "all"];
 const PERIOD_DAYS = { day: 1, week: 7, month: 30, year: 365 };
@@ -283,13 +279,11 @@ export function barsOf(from, to, step) {
 /* The answer for one span. `rows` are the stored counters, { day, k, n },
    of the span's days at least; `since` is the first day counted. Returns
      { from, to, period, step, sharesTo,
-       figures   { done, early, restarts, chars, keys, secs }, a figure
-                 under MIN_SHOWN runs left out (null)
-       runs      [{ from, to, runs }], a bar a step, runs null under
-                 MIN_SHOWN
+       figures   { done, early, restarts, chars, keys, secs }, the
+                 true counts
+       runs      [{ from, to, runs }], a bar a step
        modes, langs, layouts  [{ id, share }]
-       wpm, acc  [{ band, share }], from the span's days before today,
-                 each from MIN_SHOWN runs or more
+       wpm, acc  [{ band, share }], from the span's days before today
        since }  */
 /** @param {string | null} [since] */
 export function summarizeSpan(rows, span, today, since = null) {
@@ -300,28 +294,16 @@ export function summarizeSpan(rows, span, today, since = null) {
     for (const r of list) t[r.k] = (t[r.k] || 0) + (Number(r.n) || 0);
     return t;
   };
-  const all = sum(inSpan);
-  const runs = (all["run:done"] || 0) + (all["run:early"] || 0);
-  const ok = runs >= MIN_SHOWN;
-  const shown = (k) => ((all[k] || 0) >= MIN_SHOWN ? all[k] : null);
-  const figures = {
-    done: shown("run:done"), early: shown("run:early"), restarts: shown("run:restart"),
-    chars: ok ? all.chars || 0 : null, keys: ok ? all.keys || 0 : null, secs: ok ? all.secs || 0 : null,
-  };
+  const figures = figuresOf(sum(inSpan));
   const step = stepOf(from, to);
   const bars = barsOf(from, to, step).map((b) => {
     const n = inSpan.filter((r) => r.day >= b.from && r.day <= b.to && RUN_KEYS.includes(r.k)).reduce((s, r) => s + (Number(r.n) || 0), 0);
-    return { from: b.from, to: b.to, runs: n >= MIN_SHOWN ? n : null };
+    return { from: b.from, to: b.to, runs: n };
   });
   const yesterday = dayOf(dayMs(today) - 86400000);
   const sharesTo = to < today ? to : yesterday >= from ? yesterday : null;
   const before = sharesTo ? sum(inSpan.filter((r) => r.day <= sharesTo)) : {};
-  const shares = (prefix) => {
-    const items = Object.entries(before).filter(([k]) => k.startsWith(prefix)).map(([k, n]) => ({ id: k.slice(prefix.length), n }));
-    const total = items.reduce((s, x) => s + x.n, 0);
-    if (total < MIN_SHOWN) return [];
-    return items.filter((x) => x.n >= MIN_SHOWN).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)).map((x) => ({ id: x.id, share: x.n / total }));
-  };
+  const shares = (prefix) => sharesOf(before, prefix);
   const bands = (prefix) => shares(prefix).map((x) => ({ band: x.id, share: x.share })).sort((a, b) => Number(a.band) - Number(b.band));
   return {
     from, to, period: span.period ?? null, step, sharesTo,
@@ -344,9 +326,9 @@ export function summarizeSpan(rows, span, today, since = null) {
    band to that text's counts: one row a text and band, for all time
    (text_speeds), and nothing else.
 
-   The typical typist is the middle speed of a text's runs, from
-   MIN_SHOWN runs or more: below that the service says nothing, and no
-   ghost runs. The practice page asks for it once a page visit, so the
+   The typical typist is the middle speed of a text's runs, from its
+   first run on: with none, the service says nothing, and no ghost
+   runs. The practice page asks for it once a page visit, so the
    ghost keeps the speed it had when the test began (the owner's
    answer 51.3). */
 export const TEXT_KINDS = { quote: "q", poem: "po", parable: "pa", idiom: "id" };
@@ -368,7 +350,7 @@ export function textSpeed(rec) {
 }
 
 /* The middle speed of a text's runs from its counts, [[band, n], ...]:
-   { runs, wpm }, both null under MIN_SHOWN runs. Inside the middle band
+   { runs, wpm }, both null with no run. Inside the middle band
    the runs are taken as spread evenly, so the speed is a whole wpm and
    not only a band's floor; in the top band (150 and over) it is 150. */
 const BAND = 10, TOP_BAND = 150;
@@ -378,7 +360,7 @@ export function typicalOf(bands) {
     .filter(([b, n]) => Number.isInteger(b) && b >= 0 && b <= TOP_BAND && b % BAND === 0 && n > 0)
     .sort((a, b) => a[0] - b[0]);
   const runs = rows.reduce((s, r) => s + r[1], 0);
-  if (runs < MIN_SHOWN) return { runs: null, wpm: null };
+  if (runs < 1) return { runs: null, wpm: null };
   const half = runs / 2;
   let before = 0;
   for (const [b, n] of rows) {
@@ -403,7 +385,7 @@ const GET = { method: "GET", credentials: "omit", mode: "cors", referrerPolicy: 
 const withTimeout = (init) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { ...init, signal: AbortSignal.timeout(5000) } : init);
 
 /* The typical typist's speed for a site text, in wpm, or null: none
-   yet (under MIN_SHOWN runs), no service, or no answer. One question a
+   yet (no run), no service, or no answer. One question a
    text for each page visit, so Repeat and Next race the same speed. */
 const typicalAsked = new Map();
 export function typicalSpeed(key, opts = {}) {
@@ -414,7 +396,7 @@ export function typicalSpeed(key, opts = {}) {
     if (!typicalAsked.has(key)) {
       typicalAsked.set(key, w.fetch(`${api}/totals/text/${encodeURIComponent(key)}`, withTimeout(GET))
         .then((r) => (r && r.ok ? r.json() : null))
-        .then((j) => (j && Number.isInteger(j.runs) && j.runs >= MIN_SHOWN && Number.isFinite(j.wpm) && j.wpm > 0 ? Math.round(j.wpm) : null))
+        .then((j) => (j && Number.isInteger(j.runs) && j.runs >= 1 && Number.isFinite(j.wpm) && j.wpm > 0 ? Math.round(j.wpm) : null))
         .catch(() => null));
     }
     return typicalAsked.get(key);
@@ -427,13 +409,14 @@ export function typicalSpeed(key, opts = {}) {
    The record of a finished run that set a personal best carries `p: 1`
    and nothing about the best. The service adds it to the day's counter
    "pb" (site_totals; the day is the service's UTC date) and answers
-   GET /totals/pb with that count, or null under MIN_SHOWN.
+   GET /totals/pb with that count, the true one.
 
    After a personal best the card says "N others set a personal best
    today": the day's count, less the person's own when their flag was
-   sent, printed only when that number is MIN_SHOWN or more (the
-   owner's answers 52.2 and 52.3), so no figure under ten is shown. */
-export const pbCount = (n) => (Number.isInteger(n) && n >= MIN_SHOWN ? n : null);
+   sent (the owner's answer 52.2), at any size from one (the owner,
+   22 November 2026, ended 52.3's floor of ten). With no one else, the
+   card says nothing. */
+export const pbCount = (n) => (Number.isInteger(n) && n >= 0 ? n : null);
 
 /* The card's line after a personal best, or null. `total` is the day's
    count from the service; `counted` says this run's flag was sent, so
@@ -442,12 +425,12 @@ export function othersLine(total, counted) {
   const t = Number(total);
   if (total === null || total === undefined || !Number.isInteger(t)) return null;
   const others = t - (counted ? 1 : 0);
-  if (others < MIN_SHOWN) return null;
-  return `${others.toLocaleString("en-US")} others set a personal best today.`;
+  if (others < 1) return null;
+  return others === 1 ? "1 other typist set a personal best today." : `${others.toLocaleString("en-US")} others set a personal best today.`;
 }
 
-/* The day's count of personal bests, or null: under MIN_SHOWN, no
-   service, or no answer. Asked only after a personal best, and fresh,
+/* The day's count of personal bests, or null: no service, or no
+   answer. Asked only after a personal best, and fresh,
    so the run just sent is in it. */
 export function pbToday(opts = {}) {
   try {

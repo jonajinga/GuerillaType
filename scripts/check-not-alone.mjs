@@ -2,7 +2,7 @@
 /* check-not-alone: release 52, you are not alone (plans/social.md,
    section 6; plans/boards.md, "Release 52"; engine/site-totals.js, the
    Worker's src/totals, pages/practice-boot.js). The account service's
-   side (the day's count, nothing under ten) is also tested in
+   side (the day's count, at its true size) is also tested in
    workers/api/test/totals.test.ts.
 
    Node:
@@ -10,11 +10,12 @@
         set a personal best, and nothing about the best goes with it.
      B. The service takes the flag only as 1, on a finished run, and adds
         it to the day's count of personal bests.
-     C. Never under 10: the service gives no count under 10, and the
-        line prints the count less the person's own flag, only when that
-        is 10 or more.
-     D. The card asks fresh, without credentials or referrer, and takes
-        nothing from an answer under 10, a failed one, or none.
+     C. The true count (the owner, 22 November 2026): the service gives
+        the day's count at any size, and the line prints the count less
+        the person's own flag, from 1 other up; with no one else, none.
+     D. The card asks fresh, without credentials or referrer, takes a
+        count of 1 or 2 as it is, and nothing from a failed answer or
+        none.
      E. The rules in the code: the flag is the card's own New personal
         best; the card asks only after one.
    Browser (BASE_URL; the service is answered by the gate itself, in
@@ -24,7 +25,8 @@
      G. Accounts on: a personal best sends p: 1 and the card says "41
         others set a personal best today." for a count of 42; a Repeat,
         which sets no best, asks nothing and shows nothing; a count of
-        10 that holds the person's own shows nothing; with Count my
+        2 that holds the person's own says 1 other, and a count of 1
+        that is only theirs says nothing; with Count my
         visits off, the flag is not sent and nothing is taken off; with
         no answer the card is as before.
 
@@ -32,7 +34,7 @@
           BASE_URL=http://127.0.0.1:8765 node scripts/check-not-alone.mjs */
 
 import { readFileSync } from "node:fs";
-import { makeRecord, recordRows, pbCount, othersLine, pbToday, MIN_SHOWN } from "../src/assets/js/engine/site-totals.js";
+import { makeRecord, recordRows, pbCount, othersLine, pbToday } from "../src/assets/js/engine/site-totals.js";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 let pass = 0, fail = 0;
@@ -65,30 +67,29 @@ console.log("\n## B. What the service takes");
   chk(recordRows({ ...rec, o: "early" }) === null, "a flag on a run ended early is refused");
 }
 
-console.log("\n## C. Never under 10");
+console.log("\n## C. The true count");
 {
-  chk(MIN_SHOWN === 10, "the line is 10");
-  const under = [];
-  for (let n = 0; n < 10; n++) if (pbCount(n) !== null) under.push(n);
-  chk(!under.length && pbCount(10) === 10 && pbCount(523) === 523, "the service gives no count from 0 to 9, and gives 10 and more", under.join(" "));
+  chk([0, 1, 2, 9, 10, 523].every((n) => pbCount(n) === n), "the service gives every whole count, 0, 1 and 2 included");
   chk(pbCount("12") === null && pbCount(12.5) === null && pbCount(null) === null, "only a whole count");
   chk(othersLine(42, true) === "41 others set a personal best today.", "42 with your own: \"41 others set a personal best today.\" (52.1, 52.2)", othersLine(42, true));
   chk(othersLine(42, false) === "42 others set a personal best today.", "42 without your own (not sent): all 42 are others", othersLine(42, false));
-  chk(othersLine(10, true) === null && othersLine(11, true) === "10 others set a personal best today.", "10 with your own prints nothing, since 9 would show; 11 prints 10 (52.3)");
+  chk(othersLine(1, true) === null && othersLine(2, true) === "1 other typist set a personal best today." && othersLine(3, true) === "2 others set a personal best today." && othersLine(10, true) === "9 others set a personal best today.", "only your own prints nothing; 2 with your own prints 1 other; 3 prints 2; 10 prints 9");
+  chk(othersLine(1, false) === "1 other typist set a personal best today." && othersLine(0, false) === null, "1 without your own: 1 other; none: no line");
   chk(othersLine(1234, true) === "1,233 others set a personal best today.", "a large count has its comma");
   chk(othersLine(null, false) === null && othersLine(undefined, true) === null && othersLine("x", true) === null, "no count, no line");
-  /* Every count from 0 to 60, with and without your own: never a number
-     under 10 in a line. */
-  const small = [];
+  /* Every count from 0 to 60, with and without your own: the line, when
+     there is one, says the true number of others. */
+  const wrong = [];
   for (let n = 0; n <= 60; n++) for (const own of [true, false]) {
     const l = othersLine(n, own);
-    const m = l && LINE.exec(l);
-    if (l && (!m || Number(m[1].replace(/,/g, "")) < 10)) small.push(`${n}/${own}`);
+    const others = n - (own ? 1 : 0);
+    const m = l && (LINE.exec(l) || /^(1) other typist set a personal best today\.$/.exec(l));
+    if (others < 1 ? l !== null : !m || Number(m[1].replace(/,/g, "")) !== others) wrong.push(`${n}/${own}`);
   }
-  chk(!small.length, "from 0 to 60, no line ever shows a number under 10", small.join(" "));
+  chk(!wrong.length, "from 0 to 60, every line says the true number of others", wrong.join(" "));
 }
 
-console.log("\n## D. The card asks fresh, and takes only a count of 10 or more");
+console.log("\n## D. The card asks fresh, and takes the true count");
 {
   const fake = (answer, o = {}) => {
     const sent = [];
@@ -105,7 +106,7 @@ console.log("\n## D. The card asks fresh, and takes only a count of 10 or more")
   const w = fake({ day: "2026-11-16", pb: 42 });
   chk(await pbToday({ win: w }) === 42, "a count of 42 is taken");
   chk(w.sent[0].url === "https://api.example/totals/pb" && w.sent[0].init.cache === "no-store" && w.sent[0].init.credentials === "omit" && w.sent[0].init.referrerPolicy === "no-referrer", "asked fresh, without credentials or referrer", JSON.stringify(w.sent[0].init));
-  chk(await pbToday({ win: fake({ day: "x", pb: 9 }) }) === null, "a count of 9, had the service sent one, is not taken");
+  chk(await pbToday({ win: fake({ day: "x", pb: 1 }) }) === 1 && await pbToday({ win: fake({ day: "x", pb: 2 }) }) === 2, "a count of 1, and of 2, is taken as it is");
   chk(await pbToday({ win: fake({ day: "x", pb: null }) }) === null, "no count, nothing");
   chk(await pbToday({ win: fake("fail") }) === null && await pbToday({ win: fake(500) }) === null, "no answer, or an error, gives nothing and no error");
   const off = fake({ pb: 42 }, { noApi: true });
@@ -195,20 +196,27 @@ if (B) {
       await ctx.close();
     }
     {
-      const { ctx, p, asked } = await page({ day: "x", pb: 10 });
+      const { ctx, p, asked } = await page({ day: "x", pb: 2 });
       await typeTest(p);
       const c = await card(p);
-      chk(c.best && asked.length === 1 && c.line === null, "a count of 10 that holds your own would show 9: no line", JSON.stringify(c));
+      chk(c.best && asked.length === 1 && c.line === "1 other typist set a personal best today.", "a count of 2 that holds your own says 1 other", JSON.stringify(c));
       await ctx.close();
     }
     {
-      const { ctx, p, sent } = await page({ day: "x", pb: 10 }, () => { try { localStorage.setItem("tt:count-visits", "0"); } catch {} });
+      const { ctx, p, asked } = await page({ day: "x", pb: 1 });
       await typeTest(p);
       const c = await card(p);
-      chk(sent.length === 0 && c.line === "10 others set a personal best today.", "Count my visits off: no flag is sent, so all 10 are others", JSON.stringify([sent.length, c.line]));
+      chk(c.best && asked.length === 1 && c.line === null, "a count of 1 that is only your own: no line", JSON.stringify(c));
       await ctx.close();
     }
-    for (const [name, answer] of [["no count under 10", { day: "x", pb: null }], ["no answer", "fail"]]) {
+    {
+      const { ctx, p, sent } = await page({ day: "x", pb: 2 }, () => { try { localStorage.setItem("tt:count-visits", "0"); } catch {} });
+      await typeTest(p);
+      const c = await card(p);
+      chk(sent.length === 0 && c.line === "2 others set a personal best today.", "Count my visits off: no flag is sent, so both are others", JSON.stringify([sent.length, c.line]));
+      await ctx.close();
+    }
+    for (const [name, answer] of [["no count", { day: "x", pb: null }], ["no answer", "fail"]]) {
       const { ctx, p } = await page(answer);
       await typeTest(p);
       const c = await card(p);

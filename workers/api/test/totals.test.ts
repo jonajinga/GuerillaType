@@ -27,17 +27,27 @@ describe("site totals", () => {
     expect(cols).toEqual(["day", "k", "n"]);
     const t = await (await get()).json<any>();
     expect(t.today.done).toBe(12);
-    expect(t.today.early).toBe(null);
+    expect(t.today.early).toBe(0);
   });
-  it("keeps a site text's speed bands, and gives its middle speed only from ten runs (release 51)", async () => {
+  it("keeps a site text's speed bands, and gives its middle speed from its first run (release 51)", async () => {
     const KEY = "q:q-test-typical";
     const typical = async (key: string) => {
       const req = new Request(`https://api.guerillatype.com/totals/text/${encodeURIComponent(key)}`, { headers: { Origin: ORIGIN } });
       return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
     };
-    for (let i = 0; i < 9; i++) expect((await post({ ...REC, t: KEY, w: i < 5 ? "50" : "70" })).status).toBe(200);
     let t = await (await typical(KEY)).json<any>();
     expect(t).toEqual({ text: KEY, runs: null, wpm: null });
+    /* One run at 70 to 79: the middle of that band. */
+    expect((await post({ ...REC, t: KEY, w: "70" })).status).toBe(200);
+    t = await (await typical(KEY)).json<any>();
+    expect(t).toEqual({ text: KEY, runs: 1, wpm: 75 });
+    /* Two runs, at 50 to 59 and 70 to 79: the top of the lower band. */
+    expect((await post({ ...REC, t: KEY, w: "50" })).status).toBe(200);
+    t = await (await typical(KEY)).json<any>();
+    expect(t).toEqual({ text: KEY, runs: 2, wpm: 60 });
+    for (let i = 0; i < 7; i++) expect((await post({ ...REC, t: KEY, w: i < 4 ? "50" : "70" })).status).toBe(200);
+    t = await (await typical(KEY)).json<any>();
+    expect(t.runs).toBe(9);
     expect((await post({ ...REC, t: KEY, w: "70" })).status).toBe(200);
     const res = await typical(KEY);
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
@@ -58,16 +68,20 @@ describe("site totals", () => {
     expect((await post({ ...REC, o: "early", t: KEY })).status).toBe(400);
     expect((await typical("custom:c_1")).status).toBe(404);
   });
-  it("counts the day's personal bests from the flag alone, and never says fewer than ten (release 52)", async () => {
+  it("counts the day's personal bests from the flag alone, and gives the true count (release 52)", async () => {
     const pb = async () => {
       const req = new Request("https://api.guerillatype.com/totals/pb", { headers: { Origin: ORIGIN } });
       return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
     };
     const day = new Date().toISOString().slice(0, 10);
-    expect(await (await pb()).json<any>()).toEqual({ day, pb: null });
-    for (let i = 0; i < 9; i++) expect((await post({ ...REC, p: 1 })).status).toBe(200);
+    expect(await (await pb()).json<any>()).toEqual({ day, pb: 0 });
+    expect((await post({ ...REC, p: 1 })).status).toBe(200);
+    expect(await (await pb()).json<any>()).toEqual({ day, pb: 1 });
+    expect((await post({ ...REC, p: 1 })).status).toBe(200);
+    expect(await (await pb()).json<any>()).toEqual({ day, pb: 2 });
+    for (let i = 0; i < 7; i++) expect((await post({ ...REC, p: 1 })).status).toBe(200);
     expect((await post(REC)).status).toBe(200);
-    expect(await (await pb()).json<any>()).toEqual({ day, pb: null });
+    expect(await (await pb()).json<any>()).toEqual({ day, pb: 9 });
     expect((await post({ ...REC, p: 1 })).status).toBe(200);
     const res = await pb();
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -79,7 +93,7 @@ describe("site totals", () => {
     expect((await post({ ...REC, p: true })).status).toBe(400);
     expect((await post({ ...REC, o: "early", p: 1 })).status).toBe(400);
   });
-  it("counts a missed word only from the site's list, and builds the drill from ten runs a word (release 53)", async () => {
+  it("counts a missed word only from the site's list, and builds the drill from a word's first miss (release 53)", async () => {
     const words = async (lang: string) => {
       const req = new Request(`https://api.guerillatype.com/totals/words/${lang}`, { headers: { Origin: ORIGIN } });
       return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
@@ -103,34 +117,30 @@ describe("site totals", () => {
     const cols = (await env.DB.prepare("PRAGMA table_info(word_misses)").all<any>()).results.map((c: any) => c.name);
     expect(cols).toEqual(["day", "lang", "word", "n"]);
 
-    /* Fewer than 20 words past ten runs: no drill and no word of the day. */
+    /* Fewer than 20 words missed last week: no drill and no word of the
+       day. */
     let res = await words("en");
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
     let j = await res.json<any>();
     expect(j.words).toBe(null);
     expect(j.hardest).toBe(null);
     /* Last week (Monday to Sunday before this week's Monday): 21 words
-       of the list, 19 of them missed in 10 runs or more, then a 20th. */
+       of the list, each missed at least once: the drill is the 20 missed
+       most. */
     const dayMs = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
     const monday = dayMs - ((new Date(dayMs).getUTCDay() + 6) % 7) * 86400000;
     const lastWeek = (i: number) => new Date(monday - (7 - i) * 86400000).toISOString().slice(0, 10);
     const LIST = ["of", "and", "to", "in", "that", "is", "was", "he", "for", "it", "with", "as", "his", "on", "be", "at", "by", "this", "had", "not", "are"];
     const put = (d: string, w: string | undefined, n: number) => env.DB.prepare("INSERT INTO word_misses (day, lang, word, n) VALUES (?, 'en', ?, ?)").bind(d, w as string, n).run();
-    /* Monday to Saturday, so that on a Monday yesterday holds no word
-       past ten runs. */
     for (let i = 0; i < 19; i++) await put(lastWeek(i % 6), LIST[i], 30 - i);
-    await put(lastWeek(0), LIST[19], 5);
-    await put(lastWeek(6), LIST[20], 9);
+    await put(lastWeek(0), LIST[19], 1);
+    await put(lastWeek(5), LIST[20], 2);
     j = await (await words("en")).json<any>();
-    expect(j.words).toBe(null);
-    await put(lastWeek(3), LIST[19], 5);
+    expect(j.words).toEqual([...LIST.slice(0, 19), LIST[20]]);
+    await put(lastWeek(3), LIST[19], 2);
     j = await (await words("en")).json<any>();
     expect(j.words).toEqual(LIST.slice(0, 20));
-    /* Today has no word past ten runs, and yesterday none: no word of the
-       day yet. Ten runs today make "the" the word. */
-    expect(j.hardest).toBe(null);
-    for (let i = 0; i < 9; i++) expect((await post({ ...RUN, v: "the" })).status).toBe(200);
-    j = await (await words("en")).json<any>();
+    /* One miss today makes "the" the word of the day. */
     expect(j.hardest).toBe("the");
     expect(j.when).toBe("today");
     expect(j.week).toBe(new Date(monday).toISOString().slice(0, 10));
@@ -138,7 +148,7 @@ describe("site totals", () => {
     expect((await words("xx")).status).toBe(404);
     expect((await words("EN")).status).toBe(404);
   });
-  it("answers every chart for a period or two dates, with no figure under ten (by period)", async () => {
+  it("answers every chart for a period or two dates, every figure the true count (by period)", async () => {
     const span = async (qs: string) => {
       const req = new Request(`https://api.guerillatype.com/totals?${qs}`, { headers: { Origin: ORIGIN } });
       return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
@@ -163,23 +173,19 @@ describe("site totals", () => {
       const t = await res.json<any>();
       expect(t.period).toBe(period);
       expect(t.to).toBe(today);
-      /* Today's 5 runs alone are too few to show. */
-      expect(t.figures.done).toBe(runs < 10 ? null : runs);
-      expect(t.figures.chars).toBe(runs < 10 ? null : runs * 100);
+      /* Today's 5 runs show as 5. */
+      expect(t.figures.done).toBe(runs);
+      expect(t.figures.chars).toBe(runs * 100);
+      expect(t.figures.early).toBe(0);
       /* The shares leave today out. */
       const n = runs - 5;
-      expect(t.modes).toEqual(n >= 10 ? [{ id: "time", share: 1 }] : []);
+      expect(t.modes).toEqual(n >= 1 ? [{ id: "time", share: 1 }] : []);
       expect(t.since).toBe(ago(500));
-      /* No count under ten anywhere in the answer. */
-      const small: number[] = [];
-      const walk = (x: unknown) => { if (typeof x === "number" && x > 0 && x < 10 && Number.isInteger(x)) small.push(x); else if (x && typeof x === "object") Object.values(x).forEach(walk); };
-      walk(t.figures); walk(t.runs);
-      expect(small).toEqual([]);
     }
     const day = await (await span("period=day")).json<any>();
     expect(day.from).toBe(today);
     expect(day.sharesTo).toBe(null);
-    expect(day.runs).toEqual([{ from: today, to: today, runs: null }]);
+    expect(day.runs).toEqual([{ from: today, to: today, runs: 5 }]);
     const week = await (await span("period=week")).json<any>();
     expect(week.from).toBe(ago(6));
     expect(week.step).toBe("day");
@@ -195,18 +201,24 @@ describe("site totals", () => {
     expect(t.figures.done).toBe(20);
     t = await (await span(`from=1990-01-01&to=2999-12-31`)).json<any>();
     expect([t.from, t.to, t.figures.done]).toEqual([ago(500), today, 145]);
-    /* A span of 9 runs shows nothing of them. */
-    await put(ago(10), "run:done", 9);
+    /* A span of one run shows it, and so does a span of two. */
+    await put(ago(10), "run:done", 1);
+    await put(ago(10), "mode:words", 1);
     t = await (await span(`from=${ago(10)}&to=${ago(10)}`)).json<any>();
-    expect(t.figures.done).toBe(null);
-    expect(t.runs[0].runs).toBe(null);
+    expect(t.figures.done).toBe(1);
+    expect(t.runs[0].runs).toBe(1);
+    expect(t.modes).toEqual([{ id: "words", share: 1 }]);
+    await put(ago(11), "run:done", 2);
+    t = await (await span(`from=${ago(11)}&to=${ago(11)}`)).json<any>();
+    expect(t.figures.done).toBe(2);
+    expect(t.runs[0].runs).toBe(2);
     /* What is not a span is refused. */
     for (const qs of ["period=decade", `from=${ago(1)}&to=${ago(3)}`, "from=2026-02-30&to=2026-03-01", `from=${ago(3)}`, "from=yesterday&to=today"]) {
       expect((await span(qs)).status).toBe(400);
     }
     /* With no question, the answer of before, for a page from before. */
     const old = await (await get()).json<any>();
-    expect(old.all.done).toBe(154);
+    expect(old.all.done).toBe(148);
     expect(old.perDay.length).toBe(30);
   });
   it("refuses a record the site never sends, and another site's", async () => {

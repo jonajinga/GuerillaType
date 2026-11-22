@@ -35,15 +35,15 @@
    joins anyone to a passage.
 
    What anyone sees (topAnswer): the three passages of a book with the
-   highest counts (74.6 A), none counted fewer than MIN_SHOWN times.
+   highest counts (74.6 A), each with its true count, from one time up
+   (the owner, 22 November 2026, ended the floor of ten).
 
    No imports from the page: the Worker uses this file to check a count
    and build its answer, the page to send and show them, and
    scripts/check-popular-passages.mjs tests both in node. */
 
-import { MIN_SHOWN, mayCount } from "./site-totals.js";
+import { mayCount } from "./site-totals.js";
 
-export { MIN_SHOWN };
 /* How many passages a book shows (74.6 A). */
 export const TOP = 3;
 /* The most paragraphs one count may carry: a page of a play holds about
@@ -103,11 +103,11 @@ export function countRow(rec) {
 
 /* The service's answer from a book's rows, [{ ch, para, n }]:
    { passages: [{ c, p, n }] }, the TOP highest counts, none under
-   MIN_SHOWN, the earlier passage first on a tie. */
+   one, the earlier passage first on a tie. */
 export function topAnswer(rows) {
   const out = (Array.isArray(rows) ? rows : [])
     .map((r) => ({ c: Number(r && r.ch), p: Number(r && r.para), n: Number(r && r.n) }))
-    .filter((r) => whole(r.c, MAX_CH) && whole(r.p, MAX_PARA) && Number.isInteger(r.n) && r.n >= MIN_SHOWN)
+    .filter((r) => whole(r.c, MAX_CH) && whole(r.p, MAX_PARA) && Number.isInteger(r.n) && r.n >= 1)
     .sort((a, b) => b.n - a.n || a.c - b.c || a.p - b.p)
     .slice(0, TOP);
   return { passages: out };
@@ -121,8 +121,8 @@ export function passageLabel(text, max = 48) {
   const sp = cut.lastIndexOf(" ");
   return (sp > max / 2 ? cut.slice(0, sp) : cut).replace(/[\s,;:.]+$/, "") + "…";
 }
-/* How many, in words: "14 times". */
-export const timesText = (n) => `${Number(n).toLocaleString("en-US")} times`;
+/* How many, in words: "14 times", "once". */
+export const timesText = (n) => (Number(n) === 1 ? "once" : `${Number(n).toLocaleString("en-US")} times`);
 /* The practice page's address for a test of one passage. */
 export const passageHref = (slug, c, p) => `/practice/?book=${encodeURIComponent(slug)}&ch=${c}&p=p${p}`;
 

@@ -14,8 +14,9 @@ import { COUNT_FLOOR, POST_COUNT_FLOOR, VOTES_CLOSED } from "../../../../src/ass
    - one vote per account per post, from an account at least a day old,
      as for ranked runs; a vote can be taken back. Votes close when a post
      is Live or Not planned, and the count stays (48.7 A);
-   - only counts are ever shown, never a voter or a follower, and no
-     count under 10 (48.2 A, 48.3 A): the public answer gives null;
+   - only counts are ever shown, never a voter or a follower, each the
+     true count from 1 (the owner, 22 November 2026, ended 48.2 A and
+     48.3 A's floor of 10): the public answer gives null only for none;
    - a vote follows the post; Follow turns that off, or on, per post;
    - a change of status or an update from the owner sends one inbox
      notice a post to each follower whose switch, Posts you follow, is on,

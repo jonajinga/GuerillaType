@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Vote",
-  description: "A question of mine with fixed answers, one at a time. The results show as percentages, from 10 votes.",
+  description: "A question of mine with fixed answers, one at a time. The results show as percentages, however few vote.",
   pageSlug: "board-vote",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -19,8 +19,7 @@
     (GET /votes, with no cookie); pages/board-vote.js draws them.
 
     Before you vote: the answers, and Vote, or Sign in to vote signed
-    out. After: the share of each answer, or, under 10 votes, a line
-    that says there is no result yet. Once closed, the result for
+    out. After: the share of each answer, however few voted. Once closed, the result for
     everyone until the next vote opens (71.4 A). The check beside your
     answer is kept on this device only (71.3 A). -#}
 {% import "partials/you/macros.njk" as you %}
@@ -57,7 +56,7 @@
   {{ you.help("vote-help", "How a vote works", [
     ["One at a time", "I write each question and its answers, and there is one vote at a time, at the top of Ideas and problems. When it closes, its result stays there until the next one opens."],
     ["Voting", "With an account at least a day old, you can vote once on each question. Your vote cannot be changed or taken back."],
-    ["Results", "You see the results after you vote, and everyone sees them once the vote closes. Each answer shows as a share of the votes. There is no result from fewer than 10 votes."],
+    ["Results", "You see the results after you vote, and everyone sees them once the vote closes. Each answer shows as a share of the votes, however few there are, so a result from very few votes can show how those few voted, though never who."],
     ["Nobody's vote", "I keep a mark that your account voted and, apart from it, a count for each answer, with nothing joining the two. So nobody, me included, can look up how you voted. The check beside your answer is kept on this device only."]
   ], "", "contact-and-suggestions") }}
 </div>

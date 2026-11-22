@@ -27,8 +27,8 @@
    What is shown. The percent of the book and "N of M characters" (64.4
    A), and the open chapter with its own percent, all computed from the
    counts, each chapter's count taken up to its size. As on the site
-   totals, no figure from fewer than MIN_RUNS counted runs: until then
-   the page shows the open chapter and no number.
+   totals, every figure is the true one from the first counted run
+   (the owner, 22 November 2026, ended the floor of ten runs).
 
    No imports but the setting: the Worker uses this file to count a
    record and to answer (workers/api/src/totals), the pages to send and
@@ -36,9 +36,6 @@
 
 import SEASON from "./site-book-season.js";
 
-/* The site totals' MIN_SHOWN (engine/site-totals.js); the gate holds
-   the two equal. */
-export const MIN_RUNS = 10;
 export const SITE_BOOK_PATH = "/site-book/";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -118,23 +115,21 @@ export function bookCount(rec, counts, book = SITE_BOOK) {
    the characters counted, each chapter's taken up to its size; total
    the book's characters; pct the percent of the book and chapterPct of
    the open chapter, rounded down, so 100 means done. typed, pct and
-   chapterPct are null under MIN_RUNS counted runs. */
+   chapterPct are the true figures, 0 before the first counted run. */
 export function progressOf(rows, book = SITE_BOOK) {
   if (!book) return null;
   const counts = countsOf(rows, book);
-  const runs = (Array.isArray(rows) ? rows : []).reduce((s, r) => s + (Number(r && r.runs) || 0), 0);
   const open = openChapter(counts, book);
   const total = book.chapters.reduce((s, n) => s + n, 0);
   const typed = counts.reduce((s, n, k) => s + Math.min(n, book.chapters[k]), 0);
-  const shown = runs >= MIN_RUNS;
   return {
     season: book.season,
     slug: book.slug,
     open,
-    typed: shown ? typed : null,
+    typed,
     total,
-    pct: shown ? Math.floor((typed * 100) / total) : null,
-    chapterPct: shown && open !== null ? Math.floor((Math.min(counts[open], book.chapters[open]) * 100) / book.chapters[open]) : null,
+    pct: Math.floor((typed * 100) / total),
+    chapterPct: open !== null ? Math.floor((Math.min(counts[open], book.chapters[open]) * 100) / book.chapters[open]) : null,
   };
 }
 
@@ -154,7 +149,8 @@ export function readProgress(j, book = SITE_BOOK) {
 
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
-/* The page's progress line (64.4 A), or the line under MIN_RUNS. */
+/* The page's progress line (64.4 A). An answer from a service from
+   before 22 November 2026 may still hold null figures. */
 export function progressLine(p) {
   if (!p) return null;
   if (p.typed === null || p.pct === null) return "Too few runs yet to show the progress.";

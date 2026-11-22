@@ -2,7 +2,7 @@
    Each rule of src/votes/routes.ts has a test here: fixed answers only;
    one vote per account, from an account a day old, while the vote is
    open; a mark and a count with nothing joining them; a result after you
-   vote or once the vote closes, never under 10; the marks go once the
+   vote or once the vote closes, however few voted; the marks go once the
    vote closes, the counts stay. */
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -126,26 +126,37 @@ describe("a vote", () => {
     expect(await cols("vote_tallies")).toEqual(["answer", "n", "vote_id"]);
     const mark = await env.DB.prepare("SELECT * FROM vote_marks").first<Record<string, unknown>>();
     expect(Object.values(mark!)).not.toContain("colemak");
+    /* The answer names no choice of this account's: only whether it
+       voted, and the result, which from one vote is that vote's count
+       (the owner, 22 November 2026: every result at its true size). */
     const me = await call("GET", "/votes/me", { h: a.h });
-    expect(JSON.stringify(me.body)).not.toContain("colemak");
+    expect(Object.keys(me.body).sort()).toEqual(["canVote", "open", "result", "vote", "voted"]);
+    expect(me.body.result).toEqual({ total: 1, answers: [{ id: "qwerty", pct: 0 }, { id: "dvorak", pct: 0 }, { id: "colemak", pct: 100 }] });
   });
 });
 
 describe("the result", () => {
-  it("shows nothing under 10 votes, even to a voter", async () => {
+  it("shows the true result from one vote, and from two, to a voter and once closed", async () => {
     setVote();
-    const people = [];
-    for (let i = 0; i < 9; i++) people.push(await signIn());
-    for (const p of people) expect((await vote(p.h, "qwerty")).status).toBe(200);
-    const me = await call("GET", "/votes/me", { h: people[0]!.h });
-    expect(me.body.voted).toBe(true);
-    expect(me.body.result).toBeNull();
+    const a = await signIn(), b = await signIn();
+    expect((await vote(a.h, "qwerty")).status).toBe(200);
+    const one = await call("GET", "/votes/me", { h: a.h });
+    expect(one.body.voted).toBe(true);
+    expect(one.body.result).toEqual({ total: 1, answers: [{ id: "qwerty", pct: 100 }, { id: "dvorak", pct: 0 }, { id: "colemak", pct: 0 }] });
+    expect((await vote(b.h, "dvorak")).status).toBe(200);
+    const two = await call("GET", "/votes/me", { h: b.h });
+    expect(two.body.result).toEqual({ total: 2, answers: [{ id: "qwerty", pct: 50 }, { id: "dvorak", pct: 50 }, { id: "colemak", pct: 0 }] });
     setVote(true);
     await env.DB.prepare("UPDATE vote_tallies SET vote_id = 'old-vote'").run();
+    expect((await call("GET", "/votes")).body.result).toEqual(two.body.result);
+  });
+
+  it("shows no result when nobody voted", async () => {
+    setVote(true);
     expect((await call("GET", "/votes")).body.result).toBeNull();
   });
 
-  it("shows percentages after you vote, from 10, and not before", async () => {
+  it("shows percentages after you vote, and not before", async () => {
     setVote();
     const people = [];
     for (let i = 0; i < 10; i++) people.push(await signIn());
