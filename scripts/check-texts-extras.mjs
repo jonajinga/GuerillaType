@@ -95,9 +95,10 @@ console.log("\nC. search quotes in a quote test");
   const { ctx, page, errors } = await fresh();
   await page.goto(`${B}/practice/?mode=quote`, { waitUntil: "load" });
   await ready(page);
-  await page.click("#tt-bar-search-quote");
+  /* No button on the bar since 22 November 2026: its command opens it. */
+  await page.evaluate(() => window.ttCommandHooks.openQuoteSearch());
   await page.waitForSelector("#tt-quote-search[open]", { timeout: 8000 }).catch(() => {});
-  chk(await page.evaluate(() => { const d = document.getElementById("tt-quote-search"); return !!(d && d.open); }), "C. the button opens Search quotes");
+  chk(await page.evaluate(() => { const d = document.getElementById("tt-quote-search"); return !!(d && d.open); }), "C. its command opens Search quotes");
   const lens = await page.$$eval("#tt-qs-len option", (os) => os.map((o) => o.value));
   const held = !(await mod("src/_data/held.js")).default.passages;
   chk(held ? !lens.includes("very-long") : lens.includes("very-long"), held ? "C. no Very long while the passages are held back" : "C. Very long is offered", lens.join(","));

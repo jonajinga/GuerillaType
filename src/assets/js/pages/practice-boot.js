@@ -2949,6 +2949,9 @@ function startEngine(target) {
        the same box (typing-shell.njk, tt:first-test "a"). */
     || (state.mode === "words" && allLinesOn());
   textEl.classList.toggle("tt-text--full", !!isLongFormPre);
+  /* A word test shown whole by choice keeps every line on a phone too;
+     every other long text shows four lines there (phoneWindow). */
+  textEl.classList.toggle("tt-text--all-lines", state.mode === "words" && !!isLongFormPre);
   // Mark every literary target (books, quotes, and the idioms, parables
   // and poems the corpus pages route through custom mode): shown in full.
   textEl.classList.toggle("tt-text--reader", isLiteraryText());

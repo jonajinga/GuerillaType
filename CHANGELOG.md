@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Four lines at a time on a phone (2026-11-22)
+
+- The owner's request: on a phone, long texts should show the test's window so nobody scrolls. Under 640 px a .tt-text--full or --reader box is four lines tall and slides (engine/renderer.js, _phoneWindow), the line before the cursor's set exactly at the top from the position cache, so a paragraph's spacing never cuts a line. A word test shown whole by choice (.tt-text--all-lines) keeps every line. check-caret-follow holds it.
+
 ## Release 126: the desk's Planner (2026-11-22)
 
 The owner's request of 22 November 2026: a social media planner with a post for every day of the year for the community's forum, prefilled, about content but also features and capabilities, following what works there. The owner's own page, so What's new says nothing of it (`NO_ENTRY` in `scripts/check-changelog.mjs`), and the drafts never go into the static site.

@@ -825,7 +825,7 @@
             for (var gi = 0; gi < words.length; gi++) if (Object.prototype.hasOwnProperty.call(gb, words[gi])) words[gi] = gb[words[gi]];
           }
           /* Every line of a word test, when Settings says so (a). */
-          draw(words.join(" "), tape ? "tt-text--tape" : (mode === "words" && saved.a ? "tt-text--full" : ""), "", mode);
+          draw(words.join(" "), tape ? "tt-text--tape" : (mode === "words" && saved.a ? "tt-text--full tt-text--all-lines" : ""), "", mode);
           window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" "), gb: !!saved.g };
           listen();
           return;

@@ -744,6 +744,13 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
    and the user can never reach the end of the quote. */
 @media (max-width:639.98px){
   .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(var(--text-lh, 1.55) * 4em)}
+  /* A long text on a phone (the owner, 22 November 2026): four lines,
+     sliding up as you type, as a word test does (engine/renderer.js,
+     _phoneWindow). A word test shown whole by choice keeps every line. */
+  html .tt-stage .tt-text:is(.tt-text--full, .tt-text--reader):not(.tt-text--all-lines):not(.tt-text--tape){
+    height:calc(var(--text-lh, 1.55) * 4em) !important;max-height:none !important;overflow:hidden !important;
+    mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
+  }
   /* Only the bar carets get the shorter phone height. This was a bare
      .tt-caret rule, which came after every shape rule at the same
      specificity, so on a phone the block, outline, box, underline and

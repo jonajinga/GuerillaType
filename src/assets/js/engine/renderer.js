@@ -267,6 +267,22 @@ export class Renderer {
     return !!this._reducedMotion;
   }
 
+  /* On a phone a long text (a quote, a book, a story, a poem, your
+     text) shows four lines at a time and slides, as a word test does,
+     so nothing needs scrolling (the owner, 22 November 2026). A word
+     test shown whole by choice (.tt-text--all-lines) keeps every line.
+     The same width as the stylesheet's (typing-surface.css). */
+  _phoneWindow(cont) {
+    if (cont.classList.contains("tt-text--all-lines") || cont.classList.contains("tt-text--tape")) return false;
+    if (!this._phoneMq) {
+      try {
+        this._phoneMq = window.matchMedia("(max-width:639.98px)");
+        this._phoneMq.addEventListener("change", () => { this.scrollPx = 0; this.inner.style.transform = ""; this._dirty = true; });
+      } catch { return false; }
+    }
+    return this._phoneMq.matches;
+  }
+
   _ensureCapacity(n) {
     if (this._pos && this._pos.length >= n * 4) return;
     const next = new Float32Array(Math.max(n, 64) * 8);
@@ -994,7 +1010,7 @@ export class Renderer {
     // shows the entire passage, so we don't slide lines up — just
     // pin the caret to the char's actual position. The sliding
     // transform below was causing ghost jumps in paragraph-block mode.
-    if (cont.classList.contains("tt-text--full") || cont.classList.contains("tt-text--reader")) {
+    if ((cont.classList.contains("tt-text--full") || cont.classList.contains("tt-text--reader")) && !this._phoneWindow(cont)) {
       if (this.scrollPx !== 0) {
         this.scrollPx = 0;
         this.inner.style.transform = "";
@@ -1023,6 +1039,39 @@ export class Renderer {
     // value (e.g. "1.55") for a unitless line-height. The computed-style
     // fallback only fires if measurement somehow yielded zero.
     const lineHeight = h || parseFloat(getComputedStyle(this.inner).lineHeight) || 28;
+
+    /* A long text on a phone (_phoneWindow): the line before the
+       cursor's sits exactly at the window's top, so no line is ever cut
+       in half by a paragraph's spacing. Found from the position cache,
+       walking back from the cursor to the first letter on a higher line:
+       a few comparisons, once a key, and no layout read. */
+    if (this._phoneMq && this._phoneMq.matches && (cont.classList.contains("tt-text--full") || cont.classList.contains("tt-text--reader")) && !cont.classList.contains("tt-text--all-lines")) {
+      const at = past ? n - 1 : i;
+      let prevTop = 0;
+      for (let j = at - 1, guard = 0; j >= 0 && guard < 400; j--, guard++) {
+        const yj = this._pos[j * 4 + 1], hj = this._pos[j * 4 + 3];
+        if (hj > 0 && yj < y - 1) {
+          /* The first letter of that line: keep walking while it stays on it. */
+          let top = yj;
+          for (let m = j - 1, g2 = 0; m >= 0 && g2 < 400; m--, g2++) {
+            const ym = this._pos[m * 4 + 1], hm = this._pos[m * 4 + 3];
+            if (hm <= 0) continue;
+            if (ym < top - 1) break;
+            top = Math.min(top, ym);
+          }
+          prevTop = this._innerOffY + top;
+          break;
+        }
+      }
+      const want = Math.max(0, Math.round(prevTop - this._innerOffY));
+      if (want !== this.scrollPx) {
+        this.scrollPx = want;
+        this.inner.style.transform = want > 0 ? `translateY(-${want}px)` : "";
+      }
+      this.caret.style.left = contX + "px";
+      this.caret.style.top = (contY - this.scrollPx) + "px";
+      return;
+    }
 
     // contY is untransformed; subtracting the current scroll gives where
     // the caret sits within the visible viewport.

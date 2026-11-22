@@ -141,7 +141,7 @@ async function page(vp = DESK) {
 }
 const shownIds = (p, ids) => p.evaluate((ids) => ids.map((id) => { const b = document.getElementById(id); return !!(b && b.getClientRects().length && getComputedStyle(b).visibility !== "hidden"); }), ids);
 const LONG_IDS = ["tt-para-restart", "tt-skip-sentence", "tt-skip-para"];
-const QUOTE_IDS = ["tt-bar-prev-quote", "tt-bar-next-quote"];
+const QUOTE_IDS = [];  // the bar has no quote buttons since 22 November 2026
 const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0
   && document.getElementById("tt-stage").dataset.state === "ready" && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
 const eng = (p, expr) => p.evaluate(`(() => { const e = window.__tt; return ${expr}; })()`);
@@ -366,38 +366,33 @@ console.log("\nF. Previous quote and Next quote");
   const { ctx, p } = await page();
   await p.goto(B + QUOTE, { waitUntil: "load" });
   await ready(p);
-  const bar = await p.evaluate(() => ["tt-bar-prev-quote", "tt-bar-next-quote"].map((id) => { const b = document.getElementById(id); return !!(b && b.offsetParent); }));
-  chk(bar.every(Boolean), "F. the bar shows Previous and Next quote in a quote test", JSON.stringify(bar));
+  /* The owner took Previous quote, Next quote and Search quotes off
+     the bar on 22 November 2026; the quotes of a visit still step by
+     ttQuoteStep (Details on the card, and More). */
+  const bar = await p.evaluate(() => ["tt-bar-prev-quote", "tt-bar-next-quote", "tt-bar-search-quote"].map((id) => !!document.getElementById(id)));
+  chk(bar.every((x) => !x), "F. the bar has no Previous quote, Next quote or Search quotes button", JSON.stringify(bar));
   chk(!(await shownIds(p, LONG_IDS)).some(Boolean), "F. and not the actions of a long text");
-  const prevOff = await p.getAttribute("#tt-bar-prev-quote", "aria-disabled");
-  chk(prevOff === "true", "F. Previous quote is unavailable at the first quote of the tab");
   const seen = [await eng(p, "e.target")];
-  const step = async (sel) => {
+  const step = async (dir) => {
     await p.evaluate(() => { window.__oldEngine = window.__tt; });
-    await p.click(sel);
+    await p.evaluate((d) => window.ttQuoteStep(d === "prev" ? -1 : 1), dir);
     await p.waitForFunction(() => window.__tt !== window.__oldEngine && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 10000 });
     return eng(p, "e.target");
   };
-  seen.push(await step("#tt-bar-next-quote"));
-  seen.push(await step("#tt-bar-next-quote"));
+  seen.push(await step("next"));
+  seen.push(await step("next"));
   chk(new Set(seen).size === 3, "F. Next quote brings a new quote each time", seen.map((s) => s.slice(0, 20)).join(" | "));
   const short = await p.evaluate(() => {
     const b = document.querySelector('#tt-mode-bar [data-quote][aria-checked="true"]');
     return { chosen: b && b.dataset.quote, url: new URL(location.href).searchParams.get("quote") };
   });
   chk(short.chosen === "short" && seen.every((s) => s.length < 80 + 1), "F. the length chosen stays short", JSON.stringify(short));
-  const back1 = await step("#tt-bar-prev-quote");
-  const back2 = await step("#tt-bar-prev-quote");
+  const back1 = await step("prev");
+  const back2 = await step("prev");
   chk(back1 === seen[1] && back2 === seen[0], "F. Previous quote goes back through them in order");
-  chk(await p.getAttribute("#tt-bar-prev-quote", "aria-disabled") === "true", "F. and stops at the first");
-  const fwd = await step("#tt-bar-next-quote");
+  const fwd = await step("next");
   chk(fwd === seen[1], "F. Next quote then goes forward again through the same quotes");
-  // Keyboard: Shift+Tab from the text reaches the bar; Enter on Next quote.
-  await p.focus("#tt-bar-next-quote");
-  await p.evaluate(() => { window.__oldEngine = window.__tt; });
-  await p.keyboard.press("Enter");
-  await p.waitForFunction(() => window.__tt !== window.__oldEngine, null, { timeout: 10000 }).catch(() => {});
-  chk(await eng(p, "e.target") === seen[2], "F. Enter on the focused Next quote works, forward to the third");
+  await step("next");
   // The card.
   await p.focus("#tt-input");
   const t = await eng(p, "e.target");
@@ -414,10 +409,7 @@ console.log("\nF. Previous quote and Next quote");
   await p.waitForFunction(() => window.__tt !== window.__oldEngine && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 10000 });
   const fourth = await eng(p, "e.target");
   chk(!seen.includes(fourth) && fourth.length <= 80, "F. the card's Next quote, past the newest, draws a new short one");
-  // Today's quote has the buttons too, and a quote by its id.
-  await p.goto(B + "/practice/?mode=quote&quote=daily", { waitUntil: "load" });
-  await ready(p);
-  chk(await p.getAttribute("#tt-bar-prev-quote", "aria-disabled") !== "true", "F. a new page in the same tab keeps the way back");
+
   chk(p.errs.length === 0, "F. no page errors", p.errs.join(" | "));
   await ctx.close();
 }
@@ -496,14 +488,9 @@ console.log("\nH. A phone");
   chk(qShift < 0.001, "H/I. a quote test loads on a phone without moving the header or the bar", qShift.toFixed(4));
   const inHeader = await q.p.evaluate(() => [...document.querySelectorAll(".test-bar__quote")].some((b) => b.offsetParent && b.closest(".site-header")));
   chk(!inHeader, "H. the phone's header holds no quote buttons");
-  const qv = await q.p.evaluate((ids) => ids.map((id) => { const b = document.getElementById(id); const r = b.getBoundingClientRect(); return !!(b.closest("#tt-mode-row") && r.width >= 44 && r.height >= 44); }), QUOTE_IDS);
-  chk(qv.every(Boolean), "H. Previous and Next quote are in a row over the quote", JSON.stringify(qv));
-  await q.p.waitForTimeout(200);
-  const t0 = await eng(q.p, "e.target");
-  await q.p.evaluate(() => { window.__oldEngine = window.__tt; });
-  await q.p.tap("#tt-bar-next-quote");
-  await q.p.waitForFunction(() => window.__tt !== window.__oldEngine, null, { timeout: 10000 }).catch(() => {});
-  chk(await eng(q.p, "e.target") !== t0, "H. a tap on Next quote there brings another");
+  /* Since 22 November 2026 a quote has no buttons over it (the owner). */
+  const rowEmpty = await q.p.evaluate(() => { const r = document.getElementById("tt-mode-row"); return !r || ![...r.querySelectorAll("button")].some((b) => b.offsetParent); });
+  chk(rowEmpty, "H. no buttons in a row over a quote");
   chk(q.p.errs.length === 0, "H. no page errors", q.p.errs.join(" | "));
   await q.ctx.close();
 }
