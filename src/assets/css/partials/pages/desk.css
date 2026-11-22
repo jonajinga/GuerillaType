@@ -150,6 +150,28 @@
 .desk-person__handle{font-weight:var(--fw-medium);overflow-wrap:anywhere}
 .desk-person__sub{color:var(--fg-2);font-size:var(--fs-200)}
 
+/* Planner (release 126): a week of draft posts, one day under another,
+   each with its theme, its title and post to edit, and its actions. It
+   takes the place of the list and the open item, as Stats does. */
+.desk-page[data-place=planner] .desk-list-pane,
+.desk-page[data-place=planner] .desk-item-pane{display:none}
+.desk-planner{display:grid;gap:var(--space-4);min-width:0;align-content:start}
+.desk-planner .desk-pane-title{margin-bottom:0}
+.desk-planner .desk-line{margin:0}
+.desk-plan-nav{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.desk-plan-nav .btn{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);min-width:var(--tap-target);text-decoration:none}
+.desk-plan-nav .btn svg{width:1.1rem;height:1.1rem}
+.desk-plan-nav .btn[aria-disabled=true]{opacity:.45;cursor:default}
+.desk-plan-days{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-5)}
+.desk-plan-day{display:grid;gap:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--rule-soft);min-width:0}
+.desk-plan-day__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2);margin:0;font-size:var(--fs-400)}
+.desk-plan-day__tags{display:flex;flex-wrap:wrap;gap:var(--space-2);font-weight:var(--fw-regular)}
+.desk-pill--today{border-color:var(--fg-0);color:var(--fg-0)}
+.desk-pill--posted{border-color:var(--fg-2);color:var(--fg-2)}
+.desk-plan-day textarea{min-height:12rem;line-height:1.5}
+.desk-plan-day .desk-actions .btn[hidden]{display:none}
+.desk-plan-day__status:empty{display:none}
+
 /* Under 64rem: one screen at a time. */
 @media (max-width:63.99rem){
   .desk-page[data-screen=list] .desk-item-pane{display:none}
@@ -181,5 +203,6 @@
   .desk-item-pane{padding:var(--space-3) 0 0 var(--space-5)}
   .desk-back{display:none}
   .desk-stats{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft)}
+  .desk-planner{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft);max-width:60rem}
   .desk-post-form{grid-template-columns:minmax(0,1fr)}
 }

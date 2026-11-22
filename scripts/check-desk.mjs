@@ -35,6 +35,16 @@
         the service: the page holds none and names no email; the service
         answers GET /desk/insights through requireOwner, and reads no
         email or provider's id; no public What's new entry for 109.
+     J. Planner (release 126): a place of its own, its week drawn at run
+        time and no draft in the page or any script of the site; the
+        drafts (workers/api/src/planner/drafts.json) are what
+        scripts/build-planner.mjs makes now, 365 days from December 1,
+        2026, a theme each by weekday, no emoji, dash or exclamation
+        mark, every body ending in a question with its link before it,
+        and every link a page of this build (an accounts-only draft, in
+        the build with accounts); the service answers through
+        requireOwner, and migration 0059 makes one table that names no
+        account; no public What's new entry for 126.
 
    In a browser (BASE_URL), against a stand-in service that answers as
    the owner (never the real one), in either build:
@@ -68,10 +78,18 @@
      N. Stats: the stand-in's numbers, at 1440 and at 390, with no
         email and no sideways scroll; for another account the desk's 404
         draws no Stats and no number at all.
+     Q. Planner: at 1440 and at 390, a week of the stand-in's drafts with
+        their days and themes, Previous off on the first week, controls
+        44 px and labeled, and no sideways scroll; Save sends the edit,
+        Copy puts "title, blank line, post" on the clipboard, Mark posted
+        marks it and Mark not posted takes it back, a draft for accounts
+        says so, and Next moves a week on; for another account the
+        desk's 404 draws no draft.
 
    Usage: node scripts/check-desk.mjs
           BASE_URL=http://127.0.0.1:8895 node scripts/check-desk.mjs */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -131,7 +149,7 @@ console.log("## A. The shape (D.1 A)");
   const [pl, li, it] = ["desk-places", "desk-list-pane", "desk-item-pane"].map(byId);
   chk(!!pl && !!li && !!it && pl.index < li.index && li.index < it.index, "the places, the list and the open item, in that order");
   const places = text(inner(pl));
-  chk(places === "Messages Board Write a post Stats", "the places are Messages, Board, Write a post and Stats (109)", places);
+  chk(places === "Messages Board Write a post Stats Planner", "the places are Messages, Board, Write a post, Stats (109) and Planner (126)", places);
   for (const id of ["desk-status-chips", "desk-board-sort", "desk-board-show"]) {
     const t = byId(id);
     chk(hasClass(t, "seg") && t.attrs.role === "group", `${id} is a row of chips (.seg, one line that scrolls)`);
@@ -257,10 +275,70 @@ console.log("\n## I. Stats (release 109)");
   const code = ins.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   chk(/await requireOwner\(request, env, ctx\)/.test(code) && /pathname === "\/desk\/insights"\) return deskInsights\(/.test(src("workers/api/src/index.ts")), "GET /desk/insights answers the owner alone (requireOwner, 404 to anyone else)");
   chk(!/email|identities|provider/i.test(code), "and reads no email or provider's id");
-  chk(!existsSync(join(ROOT, "src/changelog/release-109.md")) && /const NO_ENTRY = \[[^\]]*\b109\]/.test(src("scripts/check-changelog.mjs")), "no public What's new entry for 109, by check-changelog's NO_ENTRY (the desk stays off the public site)");
+  chk(!existsSync(join(ROOT, "src/changelog/release-109.md")) && /const NO_ENTRY = \[[^\]]*\b109\b/.test(src("scripts/check-changelog.mjs")), "no public What's new entry for 109, by check-changelog's NO_ENTRY (the desk stays off the public site)");
   chk(/## Release 109\b/.test(src("CHANGELOG.md")), "CHANGELOG.md records release 109");
   const insJs = js.slice(js.indexOf("---- stats"), js.indexOf("---- the address"));
   chk(insJs.length > 0 && !/innerHTML/.test(insJs), "the handles are drawn with textContent only");
+}
+
+/* ================================================================ J */
+console.log("\n## J. Planner (release 126)");
+const DRAFTS = JSON.parse(src("workers/api/src/planner/drafts.json"));
+const ACCOUNTS_BUILD = /<meta\b[^>]*\bname=["']?gt-api["']?/i.test(site("settings/index.html") || "");
+{
+  const view = byId("desk-planner-view");
+  chk(!!view && "hidden" in view.attrs && within(byId("desk-cols")).includes(view), "a section of its own in the desk's columns, hidden until the service answers");
+  chk(!!byId("desk-plan-days") && inner(byId("desk-plan-days")).trim() === "", "its list of days is empty in the page: the week is drawn from the service");
+  const nav = ["desk-plan-prev", "desk-plan-now", "desk-plan-next"].map((id) => text(inner(byId(id))));
+  chk(nav.join("|") === "Previous|Today|Next", "Previous, Today and Next move a week at a time", nav.join("|"));
+  /* No draft in the page, nor in any script the site serves. */
+  const sample = [0, 1, 2, 3, 4, 5, 6, 100, 200, 364].map((i) => DRAFTS[i].title);
+  const scripts = [];
+  const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(m?js|json|html)$/.test(f)) scripts.push(p); } };
+  walk(join(SITE, "assets"));
+  walk(join(SITE, "data"));
+  const leaked = [join(SITE, "desk/index.html"), ...scripts].filter((f) => { const t = readFileSync(f, "utf8"); return sample.some((x) => t.includes(x)); });
+  chk(!leaked.length, "no draft is in the desk page or in any script or data file the site serves", leaked.map((f) => relative(ROOT, f)).join(", "));
+
+  const r = spawnSync(process.execPath, [join(ROOT, "scripts/build-planner.mjs"), "--check"], { encoding: "utf8" });
+  chk(r.status === 0, "drafts.json is what scripts/build-planner.mjs makes now (npm run build-planner)", (r.stderr || r.stdout).trim());
+  const start = Date.parse("2026-12-01T00:00:00Z");
+  const want = { 1: ["challenge"], 2: ["tip"], 3: ["text"], 4: ["know"], 5: ["new"], 6: ["thread"], 0: ["hour", "poll"] };
+  const bad = [];
+  DRAFTS.forEach((d, i) => {
+    if (d.day !== new Date(start + i * 86400000).toISOString().slice(0, 10)) bad.push(`${d.day}: out of order`);
+    if (!want[new Date(`${d.day}T12:00:00Z`).getUTCDay()].includes(d.theme)) bad.push(`${d.day}: theme ${d.theme}`);
+    for (const t of [d.title, d.body]) if (/\p{Extended_Pictographic}|[\u2013\u2014!]/u.test(t)) bad.push(`${d.day}: an emoji, a dash or an exclamation mark`);
+    const parts = d.body.split("\n\n");
+    if (!/\?$/.test(d.body) || parts[parts.length - 2] !== `https://guerillatype.com${d.link}`) bad.push(`${d.day}: not words, link, question`);
+    if (d.theme === "hour" && !d.accounts) bad.push(`${d.day}: the weekly hour not marked for accounts`);
+  });
+  chk(DRAFTS.length === 365 && !bad.length, "365 drafts from December 1, 2026, a theme each by weekday, each its words, its link and a question, with no emoji, dash or exclamation mark", bad.slice(0, 5).join(" | "));
+  /* Every link a page of this build, and its anchor there. */
+  const missing = [];
+  for (const d of DRAFTS) {
+    if (d.accounts && !ACCOUNTS_BUILD) continue;
+    const u = new URL(d.link, "https://guerillatype.com");
+    const html = site(u.pathname.replace(/^\//, "") + (u.pathname.endsWith("/") ? "index.html" : ""));
+    if (html == null) missing.push(`${d.day} ${d.link}`);
+    else if (u.hash && !new RegExp(`\\bid="?${u.hash.slice(1)}["\\s>]`).test(html)) missing.push(`${d.day} ${d.link} (no anchor)`);
+  }
+  chk(!missing.length, `every link is a page of this build${ACCOUNTS_BUILD ? ", the accounts-only ones included" : " (the accounts-only ones are checked in the build with accounts)"}`, [...new Set(missing)].slice(0, 6).join(" | "));
+
+  const routes = src("workers/api/src/planner/routes.ts");
+  const code = routes.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  const handlers = [...code.matchAll(/export async function (\w+)\([^)]*\)[^{]*\{([\s\S]*?)\n\}/g)];
+  const index = src("workers/api/src/index.ts");
+  chk(handlers.length === 3 && handlers.every((h) => /await requireOwner\(request, env, ctx\)/.test(h[2])) &&
+    /pathname === "\/desk\/planner"\) return deskPlanner\(/.test(index) && /"\/desk\/planner\/:day"/.test(index) && /"\/desk\/planner\/:day\/posted"/.test(index),
+  "GET, PUT and posted answer the owner alone (requireOwner, 404 to anyone else)", handlers.map((h) => h[1]).join(", "));
+  chk(!/email|identities|provider|users/i.test(code), "and read no account, email or provider's id");
+  const mig = src("workers/api/migrations/0059_planner.sql").replace(/--.*$/gm, "");
+  chk(/CREATE TABLE IF NOT EXISTS planner_days/.test(mig) && (mig.match(/CREATE TABLE/g) || []).length === 1 && !/user|account|email/i.test(mig), "migration 0059 makes planner_days alone, which names no account");
+  chk(!existsSync(join(ROOT, "src/changelog/release-126.md")) && /const NO_ENTRY = \[[^\]]*\b126\b/.test(src("scripts/check-changelog.mjs")), "no public What's new entry for 126, by check-changelog's NO_ENTRY");
+  chk(/## Release 126\b/.test(src("CHANGELOG.md")), "CHANGELOG.md records release 126");
+  const planJs = js.slice(js.indexOf("---- planner"), js.indexOf("---- the address"));
+  chk(planJs.length > 0 && !/innerHTML/.test(planJs), "the drafts are drawn with textContent and value only");
 }
 
 if (!BASE) {
@@ -307,6 +385,12 @@ function standIn() {
     ],
   };
   const full = (p) => ({ ...p, plan: { size: p.size, notes: p.notes || "", estimate: p.estimate, estimatePassed: p.estimatePassed } });
+  s.plan = {};
+  const planned = (d) => {
+    const e = s.plan[d.day] || {};
+    const title = e.title ?? d.title, body = e.body ?? d.body;
+    return { ...d, accounts: !!d.accounts, title, body, edited: title !== d.title || body !== d.body, draft: { title: d.title, body: d.body }, posted: e.posted || null };
+  };
   s.handle = async (r) => {
     const req = r.request();
     const u = new URL(req.url());
@@ -346,6 +430,21 @@ function standIn() {
       if (x[2] === "/updates") q.updates.unshift({ at: new Date().toISOString(), status: null, body: body.text });
       if (x[2] === "/plan") Object.assign(q, { size: body.size, notes: body.notes, estimate: body.estimate });
       return ok({ post: full(q) });
+    }
+    /* The Planner (release 126), as the service answers it: the real
+       drafts, with what was saved here. */
+    if (p === "/desk/planner") {
+      const from = u.searchParams.get("from"), n = Number(u.searchParams.get("days") || 7);
+      const to = new Date(Date.parse(`${from}T00:00:00Z`) + (n - 1) * DAY).toISOString().slice(0, 10);
+      return ok({ today: "2026-12-03", from, days: n, first: DRAFTS[0].day, last: DRAFTS[DRAFTS.length - 1].day, drafts: DRAFTS.filter((d) => d.day >= from && d.day <= to).map(planned) });
+    }
+    if ((x = /^\/desk\/planner\/(\d{4}-\d{2}-\d{2})(\/posted)?$/.exec(p))) {
+      const d = DRAFTS.find((y) => y.day === x[1]);
+      if (!d) return r.fulfill({ status: 404, contentType: "application/json", headers: h, body: '{"error":"no_draft","message":"There is no draft for that day."}' });
+      const e = s.plan[d.day] || (s.plan[d.day] = {});
+      if (x[2]) e.posted = m === "POST" ? e.posted || new Date().toISOString() : null;
+      else Object.assign(e, { title: body.title.trim(), body: body.body.trim() });
+      return ok({ draft: planned(d) });
     }
     if (p === "/inbox/count") return ok({ unseen: 0, groups: 0, ...(s.desk != null ? { desk: s.desk } : {}) });
     return no();
@@ -579,6 +678,94 @@ try {
       n: document.getElementById("desk-ins-accounts").textContent + document.getElementById("desk-newest").textContent + document.getElementById("desk-totals").textContent,
     }));
     chk(seen.other && !seen.shown && seen.n === "", "another account: the desk's 404 draws no Stats and no number", JSON.stringify(seen));
+    await oc.close();
+  }
+
+  /* ---------------------------------------------------------------- Q */
+  console.log("\n## Q. Planner: a week of drafts, for the owner alone");
+  for (const [w, hgt] of [[1440, 900], [390, 844]]) {
+    const qc = await browser.newContext({ viewport: { width: w, height: hgt }, serviceWorkers: "block" });
+    /* The clipboard, caught: what Copy writes is kept on the page. */
+    await qc.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true });
+    });
+    const q = await qc.newPage();
+    q.on("pageerror", (e) => errors.push(`planner ${w}: ${String(e).slice(0, 200)}`));
+    const sq = standIn();
+    await q.route(`${MSG_API}/**`, sq.handle);
+    await onDesk(q, "#planner=2026-12-01");
+    await q.waitForFunction(() => document.querySelectorAll("#desk-plan-days > li").length === 7, null, { timeout: 8000 }).catch(() => {});
+    const got = await q.evaluate(() => {
+      const v = document.getElementById("desk-planner-view");
+      const days = [...document.querySelectorAll("#desk-plan-days > li")];
+      const small = [...v.querySelectorAll("button, a.btn, input, textarea")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 44).map((e) => e.id || e.textContent.trim());
+      const unlabeled = [...v.querySelectorAll("input, textarea")].filter((c) => !document.querySelector(`label[for="${c.id}"]`)).length;
+      return {
+        shown: v.getClientRects().length > 0,
+        current: document.querySelector('.desk-place[data-place="planner"]').getAttribute("aria-current"),
+        others: ["desk-list-pane", "desk-item-pane"].map((id) => getComputedStyle(document.getElementById(id)).display),
+        heads: days.map((d) => d.querySelector(".desk-plan-day__date").textContent),
+        themes: days.map((d) => d.querySelector(".desk-pill").textContent),
+        titles: days.map((d) => d.querySelector("input").value),
+        named: days.every((d) => document.getElementById(d.getAttribute("aria-labelledby"))),
+        status: days.every((d) => d.querySelector('[role="status"]')),
+        note: days.map((d) => (d.querySelector(".desk-note") || {}).textContent || ""),
+        today: days.map((d) => !!d.querySelector(".desk-pill--today")),
+        prev: document.getElementById("desk-plan-prev").getAttribute("aria-disabled"),
+        range: document.getElementById("desk-plan-range").textContent,
+        small, unlabeled,
+        wide: document.documentElement.scrollWidth <= window.innerWidth,
+      };
+    });
+    const week = DRAFTS.slice(0, 7);
+    chk(got.shown && got.current === "page" && got.others.every((d) => d === "none"), `${w}: Planner is the place shown, in place of the list and the item`, JSON.stringify([got.current, got.others]));
+    chk(got.heads[0] === "Tuesday, December 1" && got.heads[6] === "Monday, December 7" && got.range === "December 1, 2026 to December 7, 2026.", `${w}: a week from the day asked for, each day named`, JSON.stringify([got.heads, got.range]));
+    chk(got.titles.join("|") === week.map((d) => d.title).join("|") && got.themes.join("|") === "Tip|Text of the day|Did you know|What's new|Community thread|Weekly hour|Challenge", `${w}: each day's theme and title are the service's`, got.themes.join("|"));
+    chk(got.today[2] && got.today.filter(Boolean).length === 1, `${w}: today is marked`);
+    chk(/needs accounts/.test(got.note[5]) && got.note.filter(Boolean).length === 1, `${w}: the weekly hour says it needs accounts`, JSON.stringify(got.note));
+    chk(got.prev === "true", `${w}: Previous is off on the first week`);
+    chk(got.named && got.status && got.unlabeled === 0, `${w}: each day is named by its heading, has a status line, and every field a label`);
+    chk(!got.small.length, `${w}: every control is at least 44 px tall`, got.small.slice(0, 6).join(", "));
+    chk(got.wide, `${w}: the page never scrolls sideways`);
+    if (process.env.SHOTS) await q.screenshot({ path: `${process.env.SHOTS}/desk-planner-${w}.png`, fullPage: false });
+
+    // Edit and Save.
+    const day = '#desk-plan-days > li[data-day="2026-12-03"]';
+    chk(await q.isDisabled(`${day} .btn--primary`), `${w}: Save is off until something changes`);
+    await q.fill(`${day} input`, "A title of my own?");
+    await q.click(`${day} .btn--primary`);
+    await q.waitForFunction((sel) => document.querySelector(sel + " [role=status]").textContent === "Saved.", day, { timeout: 5000 }).catch(() => {});
+    chk(sq.sent.includes("PUT /desk/planner/2026-12-03") && sq.plan["2026-12-03"].title === "A title of my own?" && await q.isDisabled(`${day} .btn--primary`), `${w}: Save sends the edit, and is off again`, sq.sent.filter((x) => /planner/.test(x)).join(", "));
+    chk(await q.isVisible(`${day} .desk-actions .btn:nth-child(4)`), `${w}: once edited, Put back the draft is offered`);
+    // Copy, by the keyboard.
+    await q.focus(`${day} .desk-actions .btn:nth-child(2)`);
+    await q.keyboard.press("Enter");
+    await q.waitForFunction(() => typeof window.__copied === "string", null, { timeout: 5000 }).catch(() => {});
+    const copied = await q.evaluate(() => window.__copied);
+    chk(copied === `A title of my own?\n\n${DRAFTS[2].body}`, `${w}: Copy puts the title, a blank line and the post on the clipboard`, String(copied).slice(0, 80));
+    // Mark posted, and back.
+    await q.click(`${day} .desk-actions .btn:nth-child(3)`);
+    await q.waitForFunction((sel) => !document.querySelector(sel + " .desk-pill--posted").hidden, day, { timeout: 5000 }).catch(() => {});
+    chk(sq.sent.includes("POST /desk/planner/2026-12-03/posted") && (await q.textContent(`${day} .desk-actions .btn:nth-child(3)`)) === "Mark not posted", `${w}: Mark posted marks the day`);
+    await q.click(`${day} .desk-actions .btn:nth-child(3)`);
+    await q.waitForFunction((sel) => document.querySelector(sel + " .desk-pill--posted").hidden, day, { timeout: 5000 }).catch(() => {});
+    chk(sq.sent.includes("DELETE /desk/planner/2026-12-03/posted") && (await q.textContent(`${day} .desk-actions .btn:nth-child(3)`)) === "Mark posted", `${w}: and Mark not posted takes it back`);
+    // Next.
+    await q.click("#desk-plan-next");
+    await q.waitForFunction(() => (document.querySelector("#desk-plan-days > li") || {}).dataset?.day === "2026-12-08", null, { timeout: 5000 }).catch(() => {});
+    chk(await q.evaluate(() => location.hash === "#planner=2026-12-08" && document.querySelectorAll("#desk-plan-days > li").length === 7 && !document.getElementById("desk-plan-prev").getAttribute("aria-disabled")), `${w}: Next moves a week on, and Previous comes on`);
+    await qc.close();
+  }
+  {
+    const oc = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    const o = await oc.newPage();
+    const so = standIn();
+    so.notOwner = true;
+    await o.route(`${MSG_API}/**`, so.handle);
+    await o.goto(BASE + "/desk/#planner", { waitUntil: "load" });
+    await o.waitForFunction(() => !document.getElementById("desk-other").hidden, null, { timeout: 8000 }).catch(() => {});
+    const seen = await o.evaluate(() => ({ other: !document.getElementById("desk-other").hidden, shown: document.getElementById("desk-planner-view").getClientRects().length > 0, n: document.getElementById("desk-plan-days").children.length }));
+    chk(seen.other && !seen.shown && seen.n === 0, "another account: the desk's 404 draws no Planner and no draft", JSON.stringify(seen));
     await oc.close();
   }
 

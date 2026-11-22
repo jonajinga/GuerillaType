@@ -33,11 +33,13 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 ## 0000. For the owner, by hand: everything from the night of 21 to 22 November 2026 (read this first)
 
 One deploy of the account service carries all of it. In `workers/api`:
-1. `npx wrangler d1 migrations apply guerillatype --remote` applies 0054 to 0056 (releases 92, 96 and 97) and 0058 (release 112). All four only add tables. 0057 was never used: the news line (release 108) needed no service.
-2. `npx wrangler deploy`. Until then: no Stats on the desk (release 109); duel and invite links say they are not in use; open duels have no second cursor beyond the maker's speed, no Best of three, no Rematch; link previews show the site's default card; board follows and the Starred boards reset switch wait.
+1. `npx wrangler d1 migrations apply guerillatype --remote` applies 0054 to 0056 (releases 92, 96 and 97), 0058 (release 112) and 0059 (release 126, the desk's Planner). All five only add tables. 0057 was never used: the news line (release 108) needed no service.
+2. `npx wrangler deploy`. Until then: no Stats on the desk (release 109); no Planner on the desk (release 126: a draft post a day for the community, December 1, 2026 to November 30, 2027, under Planner beside Stats); duel and invite links say they are not in use; open duels have no second cursor beyond the maker's speed, no Best of three, no Rematch; link previews show the site's default card; board follows and the Starred boards reset switch wait.
 3. Push notifications: `node scripts/push-keys.mjs`, then the three `npx wrangler secret put` commands it prints (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and VAPID_SUBJECT set to `https://guerillatype.com/`), then deploy again. The steps under "releases 91 to 99" below say what to test.
 4. On your iPhone: check that the gray strip under a fading mode is gone, and that a shared card's QR code scans.
 5. Past releases on the board (the owner's ask of 21 November 2026, built on `task/tour`): the posts are rows in the account service, so they come as a seed file. After the deploy, in `workers/api`: `npx wrangler d1 execute guerillatype --remote --file=seeds/board-past-releases.sql`. It adds a Live post for each feature a visitor can use today, one feature to a post, each linked to its What's new entry and dated by it, and moves posts 2, 4, 5, 6 and 8 to 11 (releases 91 to 94 and 99) to Live. It can be run twice, and sends no notice or push. Check post 12's title before the accounts seed below moves it to Live: release 98 named the sharer in the preview's words, and the mode and length on the card were not built. Written by `npm run board-past-releases`; `npm run board` fails while it is stale.
+
+6. The Planner's drafts are bundled into the Worker, so a change to them is `npm run build-planner` and another deploy. Your edits and the days you mark posted live in the service and survive it. Read each draft before you post it: the weekly hour drafts (the first Sunday of each month) need accounts live, and the desk says so on each.
 
 The two sections below give each release's details.
 

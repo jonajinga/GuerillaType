@@ -23,6 +23,10 @@
      #stats            Stats (release 109): the accounts in counts, new
                        accounts a day as bars, the totals, and the 50
                        newest handles, from GET /desk/insights;
+     #planner[=<day>]  Planner (release 126): the draft posts of a week,
+                       from today or from <day>, each with its theme, its
+                       title and body to edit and Save, Copy, and Mark
+                       posted, from GET /desk/planner;
      #post=<n>         a post's page in sections, with its four figures,
                        one Save at the foot, and the ⋯ sheet (Archive,
                        Merge, Take it down).
@@ -51,7 +55,7 @@ function mount() {
   };
 
   const out = $("desk-out"), other = $("desk-other"), cols = $("desk-cols");
-  const listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view");
+  const listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view"), plannerView = $("desk-planner-view");
   const threadView = $("desk-thread"), postView = $("desk-post-view"), empty = $("desk-empty");
   const itemHead = $("desk-item-head"), itemTitle = $("desk-item-title"), back = $("desk-back"), moreOpen = $("desk-more-open");
   const list = $("desk-list"), showing = $("desk-showing"), boardList = $("desk-board-list");
@@ -68,9 +72,9 @@ function mount() {
     out.hidden = which !== out;
     other.hidden = which !== other;
     cols.hidden = which !== cols;
-    if (which !== cols) listView.hidden = boardView.hidden = statsView.hidden = true;
+    if (which !== cols) listView.hidden = boardView.hidden = statsView.hidden = plannerView.hidden = true;
   };
-  /* The place (Messages, Board, Write a post or Stats), and which
+  /* The place (Messages, Board, Write a post, Stats or Planner), and which
      screen a phone shows. */
   function frame(place, screen) {
     gate(cols);
@@ -79,6 +83,7 @@ function mount() {
     listView.hidden = place !== "messages";
     boardView.hidden = place !== "board";
     statsView.hidden = place !== "stats";
+    plannerView.hidden = place !== "planner";
     for (const a of root.querySelectorAll(".desk-place")) {
       if (a.dataset.place === place) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
@@ -1014,6 +1019,225 @@ function mount() {
     }
   }
 
+  /* ---- planner (release 126) ---- */
+
+  /* A draft post for each day of the year, for the community, a week at
+     a time. The drafts come from the service (GET /desk/planner), which
+     answers the owner alone; the owner's edits and posted days are kept
+     there too. Copy puts "title, a blank line, body" on the clipboard,
+     ready to paste. */
+  const THEMES = {
+    challenge: "Challenge", tip: "Tip", text: "Text of the day", know: "Did you know",
+    new: "What's new", thread: "Community thread", hour: "Weekly hour", poll: "Poll",
+  };
+  const WEEK = 7;
+  const plan = { from: null, first: null, last: null, today: null, dirty: new Set() };
+  const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const longDay = (d) => dayText(d, { weekday: "long", month: "long", day: "numeric" });
+  const fullDay = (d) => dayText(d, { month: "long", day: "numeric", year: "numeric" });
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      /* Without the clipboard (an older browser, or a page not in focus),
+         a hidden box and the old command. */
+      const t = document.createElement("textarea");
+      t.value = text;
+      t.setAttribute("readonly", "");
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.append(t);
+      t.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      t.remove();
+      return ok;
+    }
+  }
+
+  function planDay(d) {
+    const li = el("li", "desk-plan-day");
+    li.dataset.day = d.day;
+    const id = `desk-plan-${d.day}`;
+    const head = el("h3", "desk-plan-day__head");
+    head.id = `${id}-h`;
+    head.append(el("span", "desk-plan-day__date", longDay(d.day)));
+    const tags = el("span", "desk-plan-day__tags");
+    tags.append(el("span", "desk-pill", THEMES[d.theme] || d.theme));
+    if (d.day === plan.today) tags.append(el("span", "desk-pill desk-pill--today", "Today"));
+    const postedPill = el("span", "desk-pill desk-pill--posted", "Posted");
+    postedPill.hidden = !d.posted;
+    tags.append(postedPill);
+    head.append(tags);
+    li.setAttribute("aria-labelledby", head.id);
+    li.append(head);
+    if (d.accounts) li.append(el("p", "desk-note", "This one needs accounts. Post it once accounts are live."));
+
+    const field = (labelText, ctl, hintText) => {
+      const f = el("div", "desk-field");
+      const l = el("label", null, labelText);
+      l.htmlFor = ctl.id;
+      f.append(l, ctl);
+      if (hintText) {
+        const hint = el("p", "desk-hint", hintText);
+        hint.id = `${ctl.id}-hint`;
+        ctl.setAttribute("aria-describedby", hint.id);
+        f.append(hint);
+      }
+      return f;
+    };
+    const title = el("input");
+    title.type = "text";
+    title.id = `${id}-title`;
+    title.maxLength = 300;
+    title.value = d.title;
+    const text = el("textarea");
+    text.id = `${id}-body`;
+    text.rows = 10;
+    text.maxLength = 10000;
+    text.value = d.body;
+    li.append(field("Title", title), field("Post", text, "The words, then the link, then the question."));
+
+    const status = el("p", "desk-line desk-plan-day__status");
+    status.setAttribute("role", "status");
+    const actions = el("div", "desk-actions");
+    const save = el("button", "btn btn--primary", "Save");
+    save.type = "button";
+    const copy = el("button", "btn", "Copy");
+    copy.type = "button";
+    const posted = el("button", "btn", d.posted ? "Mark not posted" : "Mark posted");
+    posted.type = "button";
+    const reset = el("button", "btn", "Put back the draft");
+    reset.type = "button";
+    actions.append(save, copy, posted, reset);
+    li.append(actions, status);
+
+    let cur = d;
+    const changed = () => title.value.trim() !== cur.title || text.value.replace(/\r\n?/g, "\n").trim() !== cur.body;
+    const sync = () => {
+      const c = changed();
+      save.disabled = !c;
+      reset.hidden = !c && !cur.edited;
+      if (c) plan.dirty.add(d.day); else plan.dirty.delete(d.day);
+    };
+    const took = (next) => {
+      cur = next;
+      title.value = next.title;
+      text.value = next.body;
+      postedPill.hidden = !next.posted;
+      posted.textContent = next.posted ? "Mark not posted" : "Mark posted";
+      sync();
+    };
+    title.addEventListener("input", sync);
+    text.addEventListener("input", sync);
+    save.addEventListener("click", async () => {
+      status.textContent = "";
+      try {
+        took((await msgs.deskPlannerSave(d.day, title.value, text.value)).draft);
+        status.textContent = "Saved.";
+      } catch (e) { status.textContent = e.message; }
+    });
+    copy.addEventListener("click", async () => {
+      const ok = await copyText(`${title.value.trim()}\n\n${text.value.trim()}`);
+      status.textContent = ok ? "Copied the title and the post." : "This browser could not copy. Select the post and copy it by hand.";
+    });
+    posted.addEventListener("click", async () => {
+      status.textContent = "";
+      try {
+        took((await msgs.deskPlannerPosted(d.day, !cur.posted)).draft);
+        status.textContent = cur.posted ? `Marked posted on ${fullDay(cur.posted.slice(0, 10))}.` : "Marked not posted.";
+      } catch (e) { status.textContent = e.message; }
+    });
+    reset.addEventListener("click", async () => {
+      status.textContent = "";
+      try {
+        took((await msgs.deskPlannerSave(d.day, cur.draft.title, cur.draft.body)).draft);
+        status.textContent = "The draft is back.";
+      } catch (e) { status.textContent = e.message; }
+    });
+    took(cur);
+    return li;
+  }
+
+  function drawPlanner(r) {
+    plan.from = r.from;
+    plan.first = r.first;
+    plan.last = r.last;
+    plan.today = r.today;
+    plan.dirty.clear();
+    const to = addDays(r.from, r.days - 1);
+    const shown = r.drafts || [];
+    $("desk-plan-range").textContent = shown.length
+      ? `${fullDay(shown[0].day)} to ${fullDay(shown[shown.length - 1].day)}.`
+      : `No drafts from ${fullDay(r.from)} to ${fullDay(to)}. The planner runs from ${fullDay(r.first)} to ${fullDay(r.last)}.`;
+    const prev = $("desk-plan-prev"), next = $("desk-plan-next");
+    const set = (a, day, on) => {
+      a.href = `#planner=${day}`;
+      if (on) a.removeAttribute("aria-disabled"); else a.setAttribute("aria-disabled", "true");
+    };
+    set(prev, addDays(r.from, -WEEK), !!r.first && r.from > r.first);
+    set(next, addDays(r.from, WEEK), !!r.last && to < r.last);
+    const ol = $("desk-plan-days");
+    ol.textContent = "";
+    for (const d of shown) ol.append(planDay(d));
+  }
+
+  async function showPlanner(day) {
+    current = null;
+    editing = null;
+    say("");
+    try {
+      item(null);
+      let r = await msgs.deskPlanner(day || new Date().toISOString().slice(0, 10), WEEK);
+      /* With no day asked for, a date outside the year opens its nearest
+         week: the first before it starts, the last after it ends. */
+      if (!day && !r.drafts.length && r.first && r.last) {
+        r = await msgs.deskPlanner(r.today < r.first ? r.first : addDays(r.last, 1 - WEEK), WEEK);
+      }
+      frame("planner", "list");
+      drawPlanner(r);
+    } catch (e) {
+      /* An account service older than release 126 answers 404 to the
+         owner too: the desk's count, which it does answer, says which. */
+      if (e.status === 404 && e.code === "not_found") {
+        try { await msgs.deskCount(); } catch { failed(e); return; }
+        frame("planner", "list");
+        plannerView.hidden = true;
+        say("The account service cannot send the planner yet. It needs its version from release 126.");
+        return;
+      }
+      if (e.status === 400) { say(e.message); return; }
+      failed(e);
+    }
+  }
+  /* Previous, Today and Next: a week that is not there does nothing, and
+     edits not saved ask first. */
+  for (const id of ["desk-plan-prev", "desk-plan-now", "desk-plan-next"]) {
+    $(id).addEventListener("click", async (e) => {
+      const a = e.currentTarget;
+      if (a.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
+      const same = a.getAttribute("href") === location.hash;
+      if (!plan.dirty.size) {
+        /* Today from today's own address: no hashchange, so draw again. */
+        if (same) { e.preventDefault(); route(); }
+        return;
+      }
+      e.preventDefault();
+      const n = plan.dirty.size;
+      const ok = await confirmModal({
+        title: "Leave without saving?",
+        message: `${n === 1 ? "One day has" : `${n} days have`} changes that are not saved. Leave them, or stay and press Save.`,
+        confirmLabel: "Leave",
+        cancelLabel: "Stay",
+      });
+      if (!ok) return;
+      plan.dirty.clear();
+      if (same) route(); else location.hash = a.getAttribute("href");
+    });
+  }
+
   /* ---- the address ---- */
 
   /* Leaving a post with changes not saved asks first. */
@@ -1033,6 +1257,7 @@ function mount() {
     let m;
     if (h === "board") showBoard();
     else if (h === "stats") showStats();
+    else if ((m = /^planner(?:=(\d{4}-\d{2}-\d{2}))?$/.exec(h))) showPlanner(m[1]);
     else if (h === "new") showNew();
     else if ((m = /^publish=([A-Za-z0-9_-]{8,40})$/.exec(h))) showPublish(m[1]);
     else if ((m = /^post=([1-9]\d{0,8})$/.exec(h))) showPost(m[1]);
@@ -1052,6 +1277,6 @@ function mount() {
     route();
   });
   window.addEventListener("hashchange", route);
-  window.addEventListener("beforeunload", (e) => { if (editing && editing.n && changes()) e.preventDefault(); });
+  window.addEventListener("beforeunload", (e) => { if ((editing && editing.n && changes()) || (!plannerView.hidden && plan.dirty.size)) e.preventDefault(); });
   route();
 }
