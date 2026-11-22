@@ -176,4 +176,26 @@ export default [
       "Words get longer every 5 words. Your missed words from tests come up too.",
     ],
   },
+  {
+    id: "golf",
+    title: "Typing Golf",
+    url: "/practice/typing-golf/",
+    icon: "flag",
+    goal: "Type nine short texts in as few strokes as you can.",
+    hook: "Nine holes, each a proverb or a quote. Par is its length, and every Backspace is a stroke over.",
+    why: "It trains you to type cleanly, since every mistake has to be taken back.",
+    modes: [
+      { id: "short", key: "golf-short", label: "Short course", line: "Nine proverbs, from a dictionary of proverbs printed in 1880." },
+      { id: "long", key: "golf-long", label: "Long course", line: "Nine quotes from the site's list, each a line or two." },
+    ],
+    aliases: {},
+    howto: [
+      "A round is nine holes, and each hole is a short text. Its par is its number of characters, spaces and punctuation included: the keys a clean typing takes.",
+      "Every right key is a stroke, and so is every <kbd>Backspace</kbd>. Type a hole without a mistake and you make par.",
+      "A wrong key is typed in red and struck through, and nothing more types until <kbd>Backspace</kbd> takes it out. So each mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again another.",
+      "A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over, and none for more. Your score is the points of the round, so 27 is a perfect card.",
+      "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes and the result.",
+      "Curly quotes and apostrophes type with their plain keys.",
+    ],
+  },
 ];

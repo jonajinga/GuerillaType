@@ -30,7 +30,7 @@
         Catch the Word and Punctuation Storm, typed while they fall,
         stays at 60 frames a second, and the game's own work in a frame
      stays under 4 ms at the 95th percentile.
-     J. The games page: seven cards, every mode's personal best computed
+     J. The games page: eight cards, every mode's personal best computed
         from the profile, and the retired games gone from it.
      L. The words' language (games/words.js): with Spanish chosen, Catch
         the Word, Typing Race and Boss Battle draw from Spanish 1k, say
@@ -74,6 +74,10 @@ const GAMES = [
   /* Release 122; its own gate is check-word-snake.mjs. Calm has no end
      but the snake's own body, so its round is ended from the pause menu. */
   { id: "snake", url: "/practice/word-snake/", modes: [["classic", "snake-classic"], ["calm", "snake-calm"]], rate: 6, quit: true, play: 12000 },
+  /* Release 123; its own gate is check-typing-golf.mjs. Nine holes take
+     longer than the other games' rounds, so it is ended from the pause
+     menu too. */
+  { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"]], quit: true },
 ].filter((g) => !ONLY.length || ONLY.includes(g.id));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -107,6 +111,7 @@ function nextText(s) {
   }
   if (s.game === "tetris") return s.block ? s.block.text.slice(s.buffer.length) : "";
   if (s.game === "snake") return s.word ? s.word.slice(s.typed) : "";
+  if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
     return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
@@ -121,6 +126,8 @@ async function typeFor(p, ms, { stopWhen } = {}) {
     if (st !== "play") { if (st === "end" || st === "ending") return typed; await p.waitForTimeout(40); continue; }
     const s = await snap(p);
     if (stopWhen && stopWhen(s)) return typed;
+    /* Typing Golf holds the cursor on a wrong key until Backspace. */
+    if (s.game === "golf" && s.error !== null) { await p.keyboard.press("Backspace"); continue; }
     const t = nextText(s);
     if (!t) { await p.waitForTimeout(60); continue; }
     await p.keyboard.type(t, { delay: 8 });
@@ -240,7 +247,8 @@ for (const view of VIEWS) {
       const s0 = await snap(p);
       await p.keyboard.press(g.id === "storm" ? "Z" : "Q");
       const s1 = await snap(p);
-      chk(s1.wrong === s0.wrong + 1 && s1.buffer === s0.buffer, `C. ${tag}: a wrong key is counted and not typed`, JSON.stringify({ w0: s0.wrong, w1: s1.wrong, b: s1.buffer }));
+      /* In Typing Golf it is typed, and held until Backspace (its own gate). */
+      chk(s1.wrong === s0.wrong + 1 && s1.buffer === s0.buffer && (g.id !== "golf" || s1.error === "Q"), `C. ${tag}: a wrong key is counted${g.id === "golf" ? ", and held until Backspace" : " and not typed"}`, JSON.stringify({ w0: s0.wrong, w1: s1.wrong, b: s1.buffer }));
       /* Then type: to the end where typing ends it, else for a while
          and then let it run out. */
       const longPlay = (g.id === "race" && mode !== "pro") || (g.id === "boss" && mode === "normal");
@@ -412,7 +420,7 @@ if (!ONLY.length) {
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "catch,race,boss,storm,stars,tetris,snake" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. seven games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "catch,race,boss,storm,stars,tetris,snake,golf" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }
@@ -424,7 +432,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + "/guide/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "word-tetris", "word-snake"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "word-tetris", "word-snake", "typing-golf"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
   await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
@@ -491,7 +499,9 @@ const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-bo
   /* Word Tetris (release 121): the falling block's letters. */
   tetris: [".gx-tet__bcell", 2],
   /* Word Snake (release 122): the letters on the grid. */
-  snake: [".gx-snake__letter", 2] };
+  snake: [".gx-snake__letter", 2],
+  /* Typing Golf (release 123): the hole's letters. */
+  golf: [".gx-golf__c:not(.is-space)", 2] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
   /* Star Shooter draws its words on a canvas, which has no elements to
      measure; check-star-shooter.mjs reads their ink from the pixels. */

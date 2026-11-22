@@ -749,7 +749,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    four newest) and All games, so with accounts on Word Tetris is one row
    more, and without them it takes Typing Race's row, which All games
    still lists. Release 122: Word Snake takes Boss Battle's row, in both
-   builds. */
+   builds; release 123: Typing Golf takes Punctuation Storm's. */
 const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 : 46 + 1 + 1 + 1 + 2 + 1;
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
@@ -783,7 +783,7 @@ const ROWS = [
   ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book", "Site totals"] : ["Today", "Shelves"]],
   /* Release 121: six links at most, so the first game, the four newest
      and All games (src/_data/navigation.js, MENU_GAMES). */
-  ["play", "Games", ["Catch the Word", "Punctuation Storm", "Star Shooter", "Word Tetris", "Word Snake", "All games"]],
+  ["play", "Games", ["Catch the Word", "Star Shooter", "Word Tetris", "Word Snake", "Typing Golf", "All games"]],
   ...(site.accounts.enabled ? [
     ["play", "Duels and races", ["Typing Race", "Open duel"]],
     ["play", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues"]],

@@ -170,6 +170,17 @@ Added at the owner's request, a new game under an old name. The review retired t
 - **Reduced motion**: the snake steps from cell to cell instead of easing.
 - **Gate**: `scripts/check-word-snake.mjs`.
 
+### Typing Golf (release 123, November 22, 2026)
+
+Added at the owner's request. Golf, played with keys: the fewest strokes wins.
+
+- **Goal**: type nine short texts in as few strokes as you can.
+- **Rules**: a hole is a short public-domain text already on the site: a proverb (short course) or a quote (long course). Its par is its number of characters. Every right key is a stroke, and so is every Backspace. Unlike every other game, a wrong key is typed: it stands in the text, struck through, and nothing more types until Backspace takes it out. So each mistake is one stroke over par, and taking back a right letter costs two (the Backspace and the letter again). There is no clock and no shortcut.
+- **Scoring**: points a hole, so that a higher score is better, as the shell's personal bests need: 3 at par, 2 one over, 1 two over, none for more. A perfect card is 27. A scorecard ends the round.
+- **Teaches**: accuracy, by making every mistake cost something visible.
+- **Phone**: the text wraps at 18 px or more; nothing moves but the cursor, so reduced motion changes nothing.
+- **Gate**: `scripts/check-typing-golf.mjs`.
+
 ## XP
 
 Games do not feed skill XP, and this branch does not change `engine/skill.js`. A skill level measures typing on a word list in a test (`notes/xp-model.md`); a game round is not that. Its pace is set by the game (waiting for a word to fall, a ghost, a bar), its text is not one word list, and a wrong key is refused rather than left in the text, so its speed and accuracy are not comparable with a test's. Feeding them in would move a level for reasons that have nothing to do with the skill it measures.

@@ -62,6 +62,7 @@ export const PAGES = [
   { slug: "star-shooter", url: "/practice/star-shooter/", builds: BOTH },
   { slug: "word-tetris", url: "/practice/word-tetris/", builds: BOTH },
   { slug: "word-snake", url: "/practice/word-snake/", builds: BOTH },
+  { slug: "typing-golf", url: "/practice/typing-golf/", builds: BOTH },
   /* Library */
   /* Today's picks, a page of their own since 14 November 2026. */
   { slug: "today", url: "/today/", builds: BOTH },

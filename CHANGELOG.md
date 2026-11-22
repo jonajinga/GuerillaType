@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 123: Typing Golf (2026-11-22)
+
+- An eighth game in the shared shell, at `/practice/typing-golf/` (`games/golf.js`, `games/golf-rules.js`, `pages/typing-golf-boot.js`). Nine holes, each a short public-domain text: the short course draws from about 90 proverbs of Preston's dictionary (18 to 48 characters), the long course from about 90 quotes (50 to 110), chosen by `src/_data/golfHoles.js` from texts any keyboard can type and carried on the page (`#gx-holes`). Literature, so no word filter.
+- Rules: par is a hole's characters. Strokes are right keys and Backspaces. A wrong key is typed (struck through, boxed in red) and holds the cursor; keys typed while it stands are counted wrong and type nothing; Backspace takes it out, one stroke over par. Backspace over a right letter is a stroke, and retyping it another; with a modifier it takes back to the word's start for one stroke. Points a hole: 3 at par, 2 one over, 1 two over, none past (27 a perfect card); the score is the points. No clock.
+- The shell gains two optional hooks: `round.backspace(word)`, given every Backspace whatever the line holds, and `summary().card`, a table under the end screen's numbers (`#gx-end-card`), here the scorecard. Keys `golf-short`, `golf-long`; `bestCount` is holes at par; the achievement `game-golf-clean` (Clean card).
+- The guide's "How the games count" says golf is the one game where a wrong key must be deleted.
+- Menus: Typing Golf takes Punctuation Storm's row in Play's Games, in both builds.
+- Gate: `scripts/check-typing-golf.mjs` (`npm run typing-golf`); `check-games` plays both courses at both sizes and ends each from the pause menu.
+
 ## Release 122: Word Snake (2026-11-22)
 
 - A seventh game in the shared shell, at `/practice/word-snake/` (`games/snake.js`, `games/snake-rules.js`, `pages/word-snake-boot.js`). The retired Word Snake (notes/games-review.md) was steered by typing direction words and crashed before a phone's keyboard was up; this one is new and shares only the name. `/practice/snake/` now redirects to it.

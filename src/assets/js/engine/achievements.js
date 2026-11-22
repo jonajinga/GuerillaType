@@ -887,6 +887,9 @@ export const ACHIEVEMENTS = [
   /* Word Snake (release 122): words eaten in one round. */
   { id: "game-snake-25", name: "Long snake", desc: "Eat 25 words in one round of Word Snake.", group: "Games",
     test: (p) => gameModes(p, /^snake-/).some(([, m]) => (Number(m.bestCount) || 0) >= 25), requires: fromGame },
+  /* Typing Golf (release 123): every hole of a round at par. */
+  { id: "game-golf-clean", name: "Clean card", desc: "Play all nine holes of Typing Golf at par.", group: "Games",
+    test: (p) => gameModes(p, /^golf-/).some(([, m]) => (Number(m.bestCount) || 0) >= 9), requires: fromGame },
 ];
 
 /* Evaluate a profile snapshot. Returns { unlocked, earned }.

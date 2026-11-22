@@ -6,13 +6,13 @@ Press **Play a random game** if you cannot choose. On a game's own page, each mo
 
 <details class="article-more"><summary>How the games count</summary>
 
-In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race).
+In every game but Typing Golf a wrong key is counted and not typed, so there is nothing to delete; in Typing Golf it stays until you delete it, and that is the game. Accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race).
 
 Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard).
 
 A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.
 
-Catch the Word, Typing Race, Boss Battle, Star Shooter, Word Tetris, and Word Snake use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
+Catch the Word, Typing Race, Boss Battle, Star Shooter, Word Tetris, and Word Snake use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments, and Typing Golf plays proverbs and quotes from the library, in English.
 
 </details>
 

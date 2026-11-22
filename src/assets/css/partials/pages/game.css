@@ -271,6 +271,34 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 @keyframes gx-snake-hit{from{box-shadow:0 0 0 4px var(--bad)}to{box-shadow:0 0 0 0 var(--bad)}}
 .gx-arena[data-compact] .gx-snake__word{font-size:var(--fs-500);min-height:1.3em}
 
+/* ── Typing Golf (games/golf.js): the hole's text set large, done
+   letters dimmed and underlined, the cursor under the next one, a wrong
+   key boxed and struck through, and a strip of the nine holes. ── */
+.gx-golf{display:flex;align-items:center;justify-content:center;overflow-y:auto}
+.gx-golf__box{width:100%;max-width:44rem;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3) var(--space-2)}
+.gx-golf__hole{margin:0;font-weight:var(--fw-semibold);color:var(--fg-0)}
+.gx-golf__par{margin-left:var(--space-2);font-weight:var(--fw-regular);color:var(--fg-1)}
+.gx-golf__text{margin:0;font-family:var(--font-typing);font-size:clamp(1.125rem,4.6vw,1.625rem);line-height:1.6;color:var(--fg-1);overflow-wrap:anywhere}
+.gx-golf__c.is-done{color:var(--fg-0)}
+.gx-golf__c.is-cur{color:var(--fg-0);box-shadow:inset 0 -3px 0 var(--fg-0)}
+.gx-golf__c.is-bad{color:var(--bad);background:var(--bg-3);box-shadow:inset 0 0 0 2px var(--bad);text-decoration:line-through;text-decoration-thickness:2px;padding:0 1px}
+.gx-golf__by{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+.gx-golf__result{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.gx-golf__result[hidden]{display:none}
+.gx-golf__card{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+.gx-golf__slot{min-height:2rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:var(--radius-sm);font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.gx-golf__slot.is-now{border:2px solid var(--fg-0)}
+.gx-golf__strokes{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.gx-arena[data-compact] .gx-golf__by,.gx-arena[data-compact] .gx-golf__card{display:none}
+/* The scorecard at the end of a round. */
+.gx-end__card{margin:0 auto var(--space-4);max-width:28rem;overflow-x:auto}
+.gx-end__card[hidden]{display:none}
+.gx-end__table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.gx-end__table caption{caption-side:top;text-align:left;font-weight:var(--fw-semibold);padding-bottom:var(--space-2)}
+.gx-end__table th,.gx-end__table td{padding:var(--space-1) var(--space-2);border-bottom:1px solid var(--rule-soft);text-align:left}
+.gx-end__table .gx-end__num{text-align:right}
+.gx-end__table tfoot th,.gx-end__table tfoot td{font-weight:var(--fw-semibold);border-bottom:0;border-top:2px solid var(--fg-0)}
+
 /* ── Reduced motion: no decoration moves. The falling and racing that
    are the game still do, smoothly. ── */
 .gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-boss__body.is-hit,.gx[data-reduced] .gx-boss.is-struck,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-tet__cell.is-new,.gx[data-reduced] .gx-tet.is-full .gx-tet__well,.gx[data-reduced] .gx-snake.is-hit .gx-snake__grid{animation:none}
