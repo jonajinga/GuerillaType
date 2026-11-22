@@ -233,7 +233,7 @@ const challenges = await imp("src/_data/challenges.js");
 /* Library's links: Today and Shelves, then fifteen collections; with
    accounts on, This season's book after Shelves (release 64), by exactly
    its row, and Site totals after it (release 76, N.1). */
-const LIBRARY_MAX = site.accounts.enabled ? 19 : 17;
+const LIBRARY_MAX = site.accounts.enabled ? 18 : 17;  // Site totals left for the footer (22 November 2026)
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -444,9 +444,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["All lessons", "Take the tour"]], ["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row", "All drills"]], ["Challenges", ["Sprint", "All challenges"]]]),
     "J. Learn: Start lessons, then Lessons, Training, Drills and Challenges; the games are Play's (release 119); Take the tour joins Lessons (release 120)", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* The whole site comes first (N.1): Today, Shelves and, with
-     accounts, This season's book and Site totals. */
+     accounts, This season's book (Site totals moved to the footer on
+     22 November 2026, the owner's word). */
   chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["The whole site", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/today/" && byId.library.page.links[1].href === "/shelves/" && (!ON || (byId.library.page.links[2].href === "/site-book/" && byId.library.page.links[3].href === "/totals/")),
-    `J. Library's groups are The whole site (Today, Shelves${ON ? ", This season's book and Site totals" : ""}), then its fifteen collections under four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+    `J. Library's groups are The whole site (Today, Shelves${ON ? " and This season's book" : ""}), then its fifteen collections under four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   /* Two presses from the bar (release 125): Library, then Books. */
   {
     const library = menuPages.find((m) => m.section.id === "library");
@@ -785,7 +786,8 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    still lists. Release 122: Word Snake takes Boss Battle's row, in both
    builds; release 123: Typing Golf takes Punctuation Storm's. */
 /* + 1: Take the tour, in Learn's Lessons (release 120). */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 : 46 + 1 + 1 + 1 + 2 + 1 + 1;
+/* - 1 with accounts: Site totals moved to the footer (22 November 2026). */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 : 46 + 1 + 1 + 1 + 2 + 1 + 1;
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists
@@ -815,7 +817,7 @@ const ROWS = [
   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Dictionary", "Your texts"]],
   ["practice", "Other ways to type", ["Endurance", "Dictation", "More modes"]],  // More modes: releases 114 to 118
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
-  ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book", "Site totals"] : ["Today", "Shelves"]],
+  ["library", "The whole site", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   /* Release 121: six links at most, so the first game, the four newest
      and All games (src/_data/navigation.js, MENU_GAMES). */
   ["play", "Games", ["Catch the Word", "Star Shooter", "Word Stack", "Word Snake", "Typing Golf", "All games"]],
@@ -847,8 +849,8 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, The whole site, 
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
     "G. Play's Games holds the first game, the newest, and All games, and Learn holds none (releases 119, 121)", gamesRows.join(", "));
 }
-chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.section === "play" && i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && !nav.sections.some((s) => s.id === "compete"),
-  "G. Group race is not a menu row (M.4), Site totals is Library's (N.1), Your rival is Play's, and there is no Compete");
+chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && !nav.sections.some((s) => s.id === "compete"),
+  "G. Group race is not a menu row (M.4), Site totals is in the footer (the owner, 22 November 2026), Your rival is Play's, and there is no Compete");
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 52 (72 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;

@@ -132,7 +132,7 @@ Asked and answered in one sitting. Where the answer differs from the recommendat
 **Home and practice page**
 
 13. **The home page is the typing test** (differs from the recommendation, which kept a short hero). `/` and `/practice/` render the same test; every `/practice/?...` link keeps working; `/` is the canonical address.
-14. **No newcomer line** under the test (differs from the recommendation). Lessons and the library are reached from the navigation.
+14. **No newcomer line** under the test (differs from the recommendation). Lessons and the library are reached from the navigation. **Changed by the owner on 22 November 2026:** Take the tour sits under the daily goal on the home page, as a button with an x that puts it away for good on that device.
 15. A one-line mode bar above the text, quiet until hovered: time, words, quote, zen, adaptive; then the lengths for that mode; then punctuation and numbers; then the word list. On phones it collapses to one button ("30 s · time") that opens a bottom sheet.
 16. Tape becomes a display option (lines or tape) for time, words and zen, not a mode. Menus stop listing tape lengths.
 17. The toolbar keeps Restart and a "..." menu holding: Pause, End test, Auto-advance, Keyboard, Fullscreen, Typing settings, How it works, Feedback. (You left the contents to me; this is all eight, since a menu holds them without clutter.) Esc still ends a test.

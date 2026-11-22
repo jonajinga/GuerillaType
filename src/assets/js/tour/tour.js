@@ -254,7 +254,7 @@ function watchFinish(s) {
    step, the tour is done and starts from the beginning next time. */
 function go(n) {
   const list = steps();
-  if (n >= list.length) { write({ on: false, step: 0 }); close(); return; }
+  if (n >= list.length) { write({ on: false, step: 0, done: true }); close(); return; }
   const to = clampStep(n);
   write({ on: true, step: to });
   if (onPage(list[to], location)) show(to);

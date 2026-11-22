@@ -215,6 +215,23 @@ if (B) {
 
   console.log("\n## H. The console");
   chk(!errors.length, "no console error on any page of the tour", errors.slice(0, 3).join(" | "));
-  await browser.close();
+  /* The offer on the home page (the owner, 22 November 2026): under the
+   daily goal, a Take the tour button with an x that puts it away for
+   good on this device, and never on another page. */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const q = await ctx.newPage();
+  await q.goto(B + "/", { waitUntil: "load" });
+  const o = await q.evaluate(() => { const e = document.getElementById("tt-tour-offer"); if (!e || e.hidden) return null; const a = e.querySelector("a"); const x = e.querySelector("[data-tour-offer-x]").getBoundingClientRect(); return { text: a.textContent.trim(), href: a.getAttribute("href"), x: [Math.round(x.width), Math.round(x.height)], name: e.querySelector("[data-tour-offer-x]").getAttribute("aria-label") }; });
+  chk(!!o && o.text === "Take the tour" && o.href === "/?tour" && o.x[0] >= 44 && o.x[1] >= 44 && /Dismiss/.test(o.name), "the home page offers Take the tour, with a 44 px x that names what it dismisses", JSON.stringify(o));
+  await q.click("[data-tour-offer-x]");
+  await q.reload({ waitUntil: "load" });
+  chk(await q.evaluate(() => { const e = document.getElementById("tt-tour-offer"); return !e || e.hidden; }), "the x puts it away, and it stays away after a reload");
+  await q.goto(B + "/practice/", { waitUntil: "load" });
+  chk(await q.evaluate(() => !document.getElementById("tt-tour-offer")), "no other page carries it");
+  await ctx.close();
+}
+
+await browser.close();
 }
 done();

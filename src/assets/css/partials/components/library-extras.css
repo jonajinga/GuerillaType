@@ -21,6 +21,16 @@
 .tt-goal[data-met] .tt-goal__text{color:var(--fg-1)}
 /* Out of sight while a test runs, and while the text is read. */
 .practice-page:has(.tt-stage[data-state="running"]) > .tt-goal{visibility:hidden}
+/* Take the tour, under the daily goal on the home page, with its x. */
+.tt-tour-offer{display:flex;align-items:center;justify-content:center;gap:var(--space-1);margin:var(--space-3) auto 0}
+.tt-tour-offer[hidden]{display:none}
+.tt-tour-offer__go{gap:.4rem;min-height:44px}
+.tt-tour-offer__go svg{width:18px;height:18px}
+.tt-tour-offer__x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);cursor:pointer}
+.tt-tour-offer__x:hover{background:var(--bg-1);color:var(--fg-0)}
+.tt-tour-offer__x:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tt-tour-offer__x svg{width:18px;height:18px}
+.practice-page:has(.tt-stage[data-state="running"]) > .tt-tour-offer{visibility:hidden}
 .practice-page:has(> #tt-results:not([hidden])) > .tt-goal,
 .practice-page[data-reading] > .tt-goal{display:none}
 .stats-goal{align-items:flex-start;text-align:left;margin:0}

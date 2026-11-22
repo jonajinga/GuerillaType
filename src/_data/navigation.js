@@ -247,14 +247,12 @@ const sections = [
            ask). */
         id: "site",
         label: "The whole site",
-        line: ACCOUNTS ? "Today's picks, shelves, this season's book, and totals" : "Today's picks and the themed shelves",
+        line: ACCOUNTS ? "Today's picks, shelves, and this season's book" : "Today's picks and the themed shelves",
         items: [
           { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
           { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
           ...(ACCOUNTS ? [
             { label: "This season's book", href: "/site-book/", keywords: "site book season book everyone together shared book chapter progress community reading" },
-            /* Site totals (release 19): what everyone typed together. */
-            { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
           ] : []),
         ],
       },
@@ -504,6 +502,9 @@ const footer = [
   { label: "What's new", href: "/changelog/", keywords: "what's new changelog changes updates recent release notes news feed rss" },
   { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
+  /* Site totals (release 19), in the footer since 22 November 2026 (the
+     owner): what everyone typed together, with accounts only. */
+  ...(ACCOUNTS ? [{ label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" }] : []),
   { label: "Site map", href: "/sitemap/", keywords: "sitemap full index pages every page one list terms of use license" },
 ];
 
