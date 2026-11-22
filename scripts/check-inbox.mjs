@@ -286,6 +286,7 @@ try {
       paras: [...li.querySelectorAll(".inbox__welcome p")].map((x) => x.textContent),
       items: [...li.querySelectorAll(".inbox__welcome li")].map((x) => x.textContent),
       ps: (li.querySelector(".inbox__welcome-ps") || {}).textContent || "",
+      psPic: !!li.querySelector(".inbox__welcome-ps .inbox__welcome-pic svg[data-owner]"),
       buttons: [...li.querySelectorAll(".inbox__welcome-acts button")].map((x) => [x.dataset.action, x.textContent, x.getBoundingClientRect().height]),
     }));
     await shot(pA, "0-welcome");
@@ -295,6 +296,7 @@ try {
       && w.paras.includes("Type well, Comrade. The keyboard is the people's instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
     chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
     chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`, "the P.S. names the owner by handle and says the two start out as friends", w.ps);
+    chk(w.psPic, "and the owner's picture, the beret, sits beside it");
     chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
       "and its one button, Send a duel, 44 px tall (no Add friend: they are friends already)", JSON.stringify(w.buttons));
     /* A new account is the owner's friend as it is made (the owner, 22

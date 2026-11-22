@@ -8,6 +8,7 @@ export { PICTURE_RE, cleanPicture } from "../social/common.js";
 import { placesFor, proofPath } from "../lb/routes.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
+import { pictureOf } from "../social/owner-picture.js";
 import type { Env } from "../env.js";
 
 /* Public profiles (M4).
@@ -309,7 +310,9 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     summary,
     verified,
     badges,
-    pic: summary.pic ?? null,
+    /* The owner's account always shows the owner's picture, the beret
+       (social/owner-picture.ts), whatever its summary holds. */
+    pic: pictureOf(env, row.id, summary.pic ?? null),
     ...(ranks ? { ranks } : {}),
     ...(placesOver ? { placesOver } : {}),
     ...(rating ? { rating } : {}),

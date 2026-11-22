@@ -37,6 +37,9 @@ async function linkWhenPublic(label, by) {
     const { getPublicProfile } = await import("../net/api.js");
     const p = await getPublicProfile(by);
     if (!p || p.handle !== by) return;
+    /* The owner's run shows the owner's picture, the beret, which only
+       the account service can name (22 November 2026), never the link. */
+    if (p.pic === "owner") fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, "owner");
     const a = document.createElement("a");
     a.href = "/u/" + encodeURIComponent(by);
     a.textContent = by;

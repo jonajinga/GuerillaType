@@ -5,7 +5,7 @@
    handle on Account (release 41b, the owner's request of 15 November). */
 
 import { fillDisc } from "../social/person.js";
-import { onMyPicture } from "../social/my-picture.js";
+import { onMyPicture, shownPicture } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
 /* Who is signed in, without loading an account module (check-account-card). */
 import { readSessionCache as readSession } from "../util/session-cache.js";
@@ -13,10 +13,14 @@ import { readSessionCache as readSession } from "../util/session-cache.js";
 const disc = document.querySelector("[data-you-picture]");
 const value = document.querySelector("[data-you-picture-value]");
 if (disc && value) {
-  onMyPicture(async (id) => {
+  /* The owner's account shows the beret (social/my-picture.js). */
+  const paint = async () => {
+    const id = shownPicture();
     const s = readSession();
     const handle = (s && s.user && s.user.handle) || "";
     fillDisc(disc, handle, id);
     value.textContent = id ? await pictureName(id) : "None";
-  });
+  };
+  onMyPicture(paint);
+  window.addEventListener("gt:account", paint);
 }

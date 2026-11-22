@@ -6,6 +6,7 @@ import { listIdentities, rerollHandle as rerollHandleFor, resolveUser } from "..
 import { nowIso, sha256Hex } from "../crypto.js";
 import { sweepUserPrefix } from "../sweep.js";
 import { dropSessionDevice, dropUserDevices, dropUserDevicesStep, ensurePushTable } from "../push/store.js";
+import { isOwnerAccount } from "../social/owner-picture.js";
 import type { Env } from "../env.js";
 
 /* Only same-origin app paths.
@@ -168,7 +169,11 @@ export async function me(request: Request, env: Env, ctx: ExecutionContext): Pro
   const { user, expiresAt } = await requireUser(request, env, ctx);
   // expiresAt is returned so the client can size its offline grace
   // window from the truth instead of assuming the default TTL.
-  return json({ user: { ...user, providers: await listIdentities(env, user.id) }, expiresAt }, request, env);
+  // `owner` (22 November 2026) only for the account in OWNER_ACCOUNT, so
+  // its own pages draw the owner's picture (social/owner-picture.ts);
+  // anyone else's answer is as before.
+  const owner = isOwnerAccount(env, user.id) ? { owner: true } : {};
+  return json({ user: { ...user, providers: await listIdentities(env, user.id), ...owner }, expiresAt }, request, env);
 }
 
 /* POST /auth/handle/reroll -- a new generated handle.

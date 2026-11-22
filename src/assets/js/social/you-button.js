@@ -79,8 +79,11 @@ function writeCache(profile, v) {
 /* What the button should show now. */
 function wanted() {
   const p = getActive();
-  const pic = p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : "";
   const s = ACCOUNTS ? readSessionCache() : null;
+  /* The owner's account shows the owner's picture, the beret (22
+     November 2026; social/my-picture.js, isOwnerSession). */
+  const owner = !!(s && s.user && s.user.owner === true);
+  const pic = owner ? "owner" : p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : "";
   const handle = (s && s.user && typeof s.user.handle === "string" && s.user.handle) || "";
   return { profile: (p && p.id) || "", pic, handle };
 }
@@ -89,9 +92,10 @@ function wanted() {
    cover as the CSS that cuts it to the disc; null when it is not one
    this build can draw. */
 async function draw(id) {
-  const { parsePicture, markSvg } = await import("../og/picture.js");
-  const p = parsePicture(id);
+  const { parseServedPicture, markSvg, ownerSvg } = await import("../og/picture.js");
+  const p = parseServedPicture(id);
   if (!p) return null;
+  if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-" }) };
   if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, size: 28, idSeed: "you-" }) };
   const { backgroundPictureCss } = await import("./person.js");
   const css = await backgroundPictureCss(p.id);

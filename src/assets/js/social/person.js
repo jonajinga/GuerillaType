@@ -17,7 +17,7 @@
    color (CLAUDE.md; components/social.css sets --pic-ink and
    --pic-paper on the disc). */
 
-import { parsePicture, markSvg } from "../og/picture.js";
+import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
 
 const tone = (handle) => {
   let h = 0;
@@ -62,8 +62,17 @@ export function fillDisc(el, handle, pic) {
   delete el.dataset.pic;
   el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
   el.dataset.tone = String(tone(handle));
-  const p = parsePicture(pic);
+  /* An id the account service sent, or one already checked by
+     parsePicture: only the service sends the owner's (22 November 2026,
+     workers/api/src/social/owner-picture.ts), and no link or profile
+     can carry it, since parsePicture refuses it. */
+  const p = parseServedPicture(pic);
   if (!p) return;
+  if (p.kind === "owner") {
+    el.dataset.pic = "mark";
+    el.innerHTML = ownerSvg({ size: 64 });
+    return;
+  }
   if (p.kind === "mark") {
     el.dataset.pic = "mark";
     el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, size: 64 });

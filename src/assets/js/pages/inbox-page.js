@@ -534,7 +534,18 @@ export function mountInbox() {
     }
     if (w.close) para(w.close);
     if (w.sign) para(w.sign, "inbox__welcome-sign");
-    if (w.ps) para(w.ps, "inbox__welcome-ps");
+    if (w.ps) {
+      const ps = para(w.ps, "inbox__welcome-ps");
+      /* The owner's picture beside the P.S. (22 November 2026): the
+         beret, which only the account service names. */
+      const boss = (Array.isArray(w.links) && w.links[0] && w.links[0].handle) || "";
+      if (w.psPic) {
+        ps.textContent = "";
+        const words = document.createElement("span");
+        words.textContent = w.ps;
+        ps.append(discNode(boss, "inbox__welcome-pic", w.psPic), words);
+      }
+    }
     const links = Array.isArray(w.links) ? w.links : [];
     if (links.length) {
       const acts = document.createElement("div");

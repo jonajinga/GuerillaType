@@ -2,6 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { cleanPicture, limitUser, readJsonObject } from "./common.js";
+import { pictureOf } from "./owner-picture.js";
 import type { Env } from "../env.js";
 
 /* The friends feed (release 39; plans/boards.md, F1 to F3).
@@ -58,7 +59,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   await limitUser(env, user.id);
   const [rows, prefs] = await Promise.all([
     env.DB.prepare(
-      `SELECT e.id, e.kind, e.data, e.at, u.handle, COALESCE(u.pic, (SELECT q.pic FROM public_profiles q WHERE q.user_id = u.id)) AS pic
+      `SELECT e.id, e.kind, e.data, e.at, e.user_id AS uid, u.handle, COALESCE(u.pic, (SELECT q.pic FROM public_profiles q WHERE q.user_id = u.id)) AS pic
          FROM feed_events e
          JOIN users u ON u.id = e.user_id
          JOIN feed_prefs p ON p.user_id = e.user_id AND p.share = 1
@@ -76,7 +77,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     try { data = JSON.parse(r.data); } catch {}
     /* Every event is a friend's, so its picture is theirs, always
        (release 41b, social/pictures.ts). */
-    return { id: r.id, from: r.handle, pic: cleanPicture(r.pic), kind: r.kind, data, at: r.at };
+    return { id: r.id, from: r.handle, pic: pictureOf(env, r.uid, cleanPicture(r.pic)), kind: r.kind, data, at: r.at };
   });
   return json({ events, prefs }, request, env);
 }

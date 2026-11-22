@@ -246,3 +246,6 @@ html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li
 .class-work__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .class-work__class,.class-work__what{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
 .class-work__go{align-self:flex-start;min-height:var(--tap-target)}
+/* The owner's picture beside the welcome's P.S. (22 November 2026). */
+.inbox__welcome-ps:has(.inbox__welcome-pic){display:flex;align-items:flex-start;gap:var(--space-2)}
+.inbox__welcome .inbox__welcome-pic{flex:none;width:2.5rem;height:2.5rem}

@@ -2,11 +2,13 @@
    "Grin, teal" for the mark (lib/og/picture.js markLabel), a background
    picture's title, or a book cover's book. */
 
-import { parsePicture, markLabel } from "../og/picture.js";
+import { parseServedPicture, markLabel } from "../og/picture.js";
 
 export async function pictureName(id) {
-  const p = parsePicture(id);
+  const p = parseServedPicture(id);
   if (!p) return "None";
+  /* The owner's own (22 November 2026, lib/og/picture.js). */
+  if (p.kind === "owner") return "The beret";
   if (p.kind === "mark") return markLabel(p);
   try {
     const B = await import("../engine/backgrounds.js");

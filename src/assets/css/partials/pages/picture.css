@@ -21,3 +21,7 @@
 .picture-tile:has(input:checked),.picture-swatch:has(input:checked){box-shadow:0 0 0 2px var(--bg-0),0 0 0 4px var(--fg-0)}
 .picture-tile:has(input:focus-visible),.picture-swatch:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:4px}
 .picture-sheet .bg-grid__scroll{max-height:60vh}
+/* The owner's account (22 November 2026): one line in place of the
+   choices, which the page hides. */
+.picture-page [data-picture-choices][hidden]{display:none}
+.picture-page__alone{margin:0;text-align:center;color:var(--fg-1)}

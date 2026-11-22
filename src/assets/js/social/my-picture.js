@@ -17,7 +17,8 @@
    accounts it is shown elsewhere only in a run you share. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { parsePicture } from "../og/picture.js";
+import { parsePicture, OWNER_PICTURE } from "../og/picture.js";
+import { readSessionCache } from "../util/session-cache.js";
 
 export const PICTURE_EVENT = "gt:picture";
 
@@ -26,6 +27,24 @@ export function myPicture(profile) {
   const p = profile || getActive();
   const id = p && p.preferences && p.preferences.picture;
   return parsePicture(id) ? id : "";
+}
+
+/* Whether the account signed in here is the owner's (22 November 2026):
+   the account service says so in /auth/me (workers/api/src/auth/routes.ts)
+   for the account in OWNER_ACCOUNT alone. Its own pages then show the
+   owner's picture, the beret (lib/og/picture.js, ownerSvg), which no
+   other account can have. A browser that changed its own copy of this
+   would show itself a beret, and nobody else: what others see comes
+   from the account service. */
+export function isOwnerSession() {
+  const s = readSessionCache();
+  return !!(s && s.user && s.user.owner === true);
+}
+
+/* The picture to draw for yourself: the owner's for the owner, else the
+   one you chose. */
+export function shownPicture(profile) {
+  return isOwnerSession() ? OWNER_PICTURE : myPicture(profile);
 }
 
 /* Save a picture id ("" for none). Returns whether it was saved. */

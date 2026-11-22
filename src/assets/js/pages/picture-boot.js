@@ -14,7 +14,7 @@
 
 import { parsePicture, pictureId, markSvg, DEFAULT_MARK } from "../og/picture.js";
 import { fillDisc } from "../social/person.js";
-import { myPicture, setMyPicture, onMyPicture } from "../social/my-picture.js";
+import { myPicture, setMyPicture, onMyPicture, isOwnerSession } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
 /* Who is signed in, without loading an account module (check-account-card). */
 import { readSessionCache as readSession } from "../util/session-cache.js";
@@ -36,8 +36,24 @@ function parts(id) {
   return p && p.kind === "mark" ? p : null;
 }
 
+/* The owner's account (22 November 2026): the beret is its picture, and
+   nobody else's, so the page shows it with one line in place of the
+   choices, which would change nothing anyone sees. */
+const alone = $("picture-alone");
+const choices = [...document.querySelectorAll("[data-picture-choices]")];
+function paintOwner() {
+  const owner = isOwnerSession();
+  if (alone) alone.hidden = !owner;
+  for (const c of choices) c.hidden = owner;
+  if (!owner) return false;
+  fillDisc(preview, handle(), "owner");
+  pictureName("owner").then((n) => { if (isOwnerSession()) nameEl.textContent = n; });
+  return true;
+}
+
 let lastBand = null;
 function paint(id) {
+  if (paintOwner()) return;
   fillDisc(preview, handle(), id);
   pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
   noneBtn.hidden = !id;
@@ -70,6 +86,7 @@ noneBtn.addEventListener("click", () => {
 });
 
 onMyPicture(paint);
+window.addEventListener("gt:account", () => paint(myPicture()));
 
 /* ---- the sheet: a background picture or a book cover ---- */
 const sheet = $("picture-sheet");

@@ -55,6 +55,10 @@ export function welcomeDispatch(handle, owner = "") {
     ],
     close: "Type well, Comrade. The keyboard is the people's instrument.",
     sign: "GuerillaType",
+    /* The owner's picture, the beret (22 November 2026), beside the
+       P.S.: the id only the account service hands out
+       (lib/og/picture.js, OWNER_PICTURE). */
+    psPic: boss ? "owner" : null,
     ps: boss ? `P.S. I am ${boss}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.` : null,
     /* The P.S.'s way on: a duel sent to the owner (social/duels.ts),
        which needs the two to be friends and the owner's Duels switch
@@ -90,6 +94,7 @@ export function ownerFriendDispatch(owner) {
     close: "",
     sign: "",
     ps: null,
+    psPic: null,
     links: boss ? [{ action: "duel", handle: boss, label: "Send a duel" }] : [],
   };
 }
