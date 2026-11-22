@@ -261,3 +261,10 @@ a.settings-back:visited{color:var(--fg-1)}
 .settings__row.glist__row > .cursor-contrast{flex:0 1 auto;margin-left:auto;color:var(--fg-2);font-size:var(--fs-200);text-align:right}
 .settings__row.glist__row > .cursor-contrast + input[type="color"]{margin-left:0}
 .settings__row--block .settings-check .toggle{margin:0}
+/* The Settings list ends on one phone screen where the bar shows, as the
+   section pages do: the footer's links are the phone menu's More rows,
+   so the footer is left out here (the tour's row at the foot of the list,
+   the owner's, 22 November 2026, needs its room). */
+@media (max-width:767.98px) and (min-height:500px){
+  body:has(#start-here) .site-footer{display:none}
+}

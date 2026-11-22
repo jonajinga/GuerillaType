@@ -470,14 +470,14 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint"]], ...(ON ? [["Together", ["Groups", "Teams", "Classes", "Families"]]] : [])]) && byId.learn.page.lead.id === "lessons",
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]], ...(ON ? [["Together", ["Groups", "Teams", "Classes", "Families"]]] : [])]) && byId.learn.page.lead.id === "lessons",
     "J. Learn: the large places, then what is left of Training, Drills and Challenges; the games are Play's (release 119); with accounts, Together last (release 125); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* Browse (The whole site until release 125) comes first (N.1):
      Today and Shelves are in the lead since the Apple way, so Browse
      holds This season's book alone, with accounts; without them the
      lead takes its anchor. */
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([...(ON ? ["Browse"] : []), "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[6].href === "/shelves/" && byId.library.page.lead.id === (ON ? "places" : "site") && (!ON || byId.library.page.links[7].href === "/site-book/"),
-    `J. Library leads with its six large places and Shelves, then ${ON ? "Browse (This season's book), " : ""}its collections under four group names (N.1, N.4)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[6].href === "/shelves/" && byId.library.page.lead.id === "places" && (!ON || byId.library.page.links[7].href === "/site-book/"),
+    `J. Library leads with its six large places, then Browse (Shelves${ON ? " and This season's book" : ""}) and its collections under four group names (N.1, N.4; Shelves in Browse since the owner's word of 22 November 2026)`, `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   chk(byId.play.page.groups.length === 1 && byId.play.page.groups[0].label === "More games" && byId.play.page.groups[0].id === "games", "J. Play's other games are More games, at Games' anchor", JSON.stringify(byId.play.page.groups.map((g) => [g.id, g.label])));
   /* Two presses from the bar (release 125): Library, then Books. */
   {
