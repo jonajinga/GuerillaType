@@ -122,9 +122,9 @@ const ACCOUNT = {
       title: "Notifications",
       sub: null,
       footnote: null,
-      guide: "notifications",
+      guide: "your-notifications",
       controls: {
-        "push-on": { label: "On this device", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-on": { label: "On this device", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
       },
     },
     {
@@ -132,17 +132,17 @@ const ACCOUNT = {
       title: "Tell me about",
       sub: null,
       footnote: "At most one every 15 minutes. More arriving sooner come together in the next.",
-      guide: "notifications",
+      guide: "your-notifications",
       controls: {
-        "push-duels": { label: "Duels and races", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
-        "push-replies": { label: "Replies to my messages", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
-        "push-asks": { label: "Asks and friend requests", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
-        "push-social": { label: "Reactions and runs", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
-        "push-board": { label: "Board news", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-duels": { label: "Duels and races", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
+        "push-replies": { label: "Replies to my messages", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
+        "push-asks": { label: "Asks and friend requests", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
+        "push-social": { label: "Reactions and runs", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
+        "push-board": { label: "Board news", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
         /* Starred leaderboards reset (release 95). */
-        "push-boards": { label: "Starred leaderboards", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-boards": { label: "Starred leaderboards", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
         /* The site owner's own (P.6 A), shown only to the owner's account. */
-        "push-owner": { label: "New messages on the desk", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
+        "push-owner": { label: "New messages on the desk", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
       },
     },
     {
@@ -150,11 +150,11 @@ const ACCOUNT = {
       title: null,
       sub: null,
       footnote: "What arrives in quiet hours waits in your inbox, with no notification later.",
-      guide: "notifications",
+      guide: "your-notifications",
       controls: {
-        "push-quiet": { label: "Quiet hours", hint: null, guide: "notifications", oldNames: [], accountsOnly: true },
-        "push-quiet-from": { label: "From", hint: null, guide: "notifications", oldNames: [], accountsOnly: true, choices: HOURS },
-        "push-quiet-to": { label: "Until", hint: null, guide: "notifications", oldNames: [], accountsOnly: true, choices: HOURS },
+        "push-quiet": { label: "Quiet hours", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
+        "push-quiet-from": { label: "From", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true, choices: HOURS },
+        "push-quiet-to": { label: "Until", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true, choices: HOURS },
       },
     },
   ],

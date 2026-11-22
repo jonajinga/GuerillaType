@@ -455,7 +455,11 @@ const backdropState = (page) => page.evaluate(() => {
   await page.selectOption("#pref-backgroundOpacity", "75");
   /* Past the picture's fade to its new opacity. */
   await page.waitForFunction(() => /--backdrop-opacity:0\.75/.test((document.getElementById("backdrop-style") || {}).textContent || ""), null, { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(700);
+  /* The fade is 0.4 s of the page's own clock, which a busy machine
+     slows: wait until the picture has no transition running (a fade
+     that kept starting again would never end, and fail here). */
+  await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return !!i && !i.getAnimations().length; }, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(100);
   bd = await backdropState(page);
   pr = (await profile(page)).preferences;
   chk(/brightness\(1\.5\)/.test(bd.filter) && /saturate\(0\)/.test(bd.filter) && /blur\(6px\)/.test(bd.filter) && bd.opacity === "0.75" && bd.dim === "0.82", "E. brightness, saturation, blur, opacity and dimming apply at once", JSON.stringify(bd));

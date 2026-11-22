@@ -44,7 +44,7 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Teams.** Learn → Together → [Teams](/teams/). Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members. Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and group races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed. Nobody sees who is on a team, or how many are. You can change team once a season, and leaving and joining again counts as that change.
 
-### Notifications
+<h3 id="your-notifications">Notifications</h3>
 
 Signed in, the site can tell this device when something arrives in your inbox, even with the site closed. It is off until you turn it on, on each device: press Turn on at the top of the inbox, or turn on On this device in Settings, under Account, then Notifications. Your browser asks for its permission then, and not before.
 

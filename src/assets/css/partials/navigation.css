@@ -249,7 +249,10 @@ html[data-you] .you-disc{
    On a page with a typing test the slot holds the test's bar below
    768 px (typing-shell.njk moves it in): the name gives it the room,
    and Search is in the Menu, and so is Settings (release 125: the
-   Settings button sits left of Menu on every other page). */
+   Settings button sits left of Menu on every other page). The two
+   pages with a test mark the slot (data-test-slot) and the header's
+   row (data-test-page), so all of this holds from the first paint,
+   before the bar moves in, even one made before the slot is parsed. */
 .site-header__slot{display:none}
 @media (max-width:767.98px){
   .site-header__inner{gap:var(--space-2)}
@@ -258,13 +261,14 @@ html[data-you] .you-disc{
   .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-search,
   .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-link,
   .site-header__slot:is(:not(:empty), [data-test-slot]) ~ .site-header__tools .header-signin-link,
-  .site-header__inner:has(> .site-header__slot:not(:empty)) .site-brand__name{display:none}
+  .site-header__inner:is([data-test-page], :has(> .site-header__slot:not(:empty))) .site-brand__name{display:none}
 }
 /* The narrowest phones give the test's bar the header's own padding
    (test-bar.css), 8 px a side: Menu hangs by that much and no more, so
    its target ends on the window's edge. */
 @media (max-width:360px){
-  html[data-bar-in-header] .header-menu{margin-right:calc(var(--space-2) * -1)}
+  html[data-bar-in-header] .header-menu,
+  .site-header__slot[data-test-slot] ~ .site-header__tools .header-menu{margin-right:calc(var(--space-2) * -1)}
 }
 
 /* ---- The bottom bar (phones in portrait) ---- */
@@ -279,6 +283,9 @@ html[data-you] .you-disc{
     background:var(--bg-1);border-top:1px solid var(--rule-soft);
   }
   /* Any reason to step aside (nav.js) hides it at once, with no slide. */
+  /* As many columns as tab-bar.njk says it has, from the first paint. */
+  .tab-bar[data-tabs="4"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
+  .tab-bar[data-tabs="5"]{grid-template-columns:repeat(5, minmax(0, 1fr))}
   .tab-bar[data-hide]:not([data-hide=""]){display:none}
   .tab-bar[data-returning]{animation:tab-bar-in var(--t-fast) var(--ease)}
   /* Room for the bar, so nothing is ever behind it, and focus is never

@@ -165,7 +165,8 @@ console.log("\n## B. The account service");
   const routes = ["/groups/:id/bracket", "/brackets/:id/leave", "/bracket-matches/:id", "/bracket-matches/:id/run", "/groups/:id/relay", "/relays/:id", "/relays/:id/run", "/relays/:id/leave"];
   chk(routes.every((r) => idx.includes(`match(pathname, "${r}")`)) && idx.indexOf('"/groups/:id/bracket"') < idx.indexOf('match(pathname, "/groups/:id")'), "the routes are there", routes.filter((r) => !idx.includes(`match(pathname, "${r}")`)).join(" "));
   const inbox = read("workers/api/src/social/inbox.ts");
-  chk(/"board", (?:"[a-z_]+", )*"bracket", "relay"\] as const/.test(inbox) && /n\.kind = 'bracket' AND EXISTS/.test(inbox) && /n\.kind = 'relay' AND EXISTS/.test(inbox), "the inbox has a bracket's and a relay's notice, while it stands");
+  const kinds = JSON.parse((inbox.match(/export const KINDS = (\[[^\]]*\]) as const/) || [, "[]"])[1]);
+  chk(kinds.includes("bracket") && kinds.includes("relay") && /n\.kind = 'bracket' AND EXISTS/.test(inbox) && /n\.kind = 'relay' AND EXISTS/.test(inbox), "the inbox has a bracket's and a relay's notice, while it stands");
   const groups = read("workers/api/src/social/groups.ts");
   chk((groups.match(/\.\.\.leaveStatements\(env, /g) || []).length === 2 && /\.\.\.closeStatements\(env, id\)/.test(groups) && /bracket: await bracketStatus\(/.test(groups) && /relay: await relayStatus\(/.test(groups),
     "leaving a group or being removed takes one out; closing it deletes both; GET /groups says where each stands");
