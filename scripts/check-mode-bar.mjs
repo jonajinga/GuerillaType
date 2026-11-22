@@ -796,7 +796,7 @@ for (const path of ["/", "/practice/"]) {
   await p.goto(B + "/settings/", { waitUntil: "load" });
   /* Settings fills in and wires its controls after the module loads;
      the changed count comes last. */
-  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#test-behaviour");
   const set = await p.evaluate(() => ({ shift: document.getElementById("pref-oppositeShift").checked, diff: document.getElementById("pref-difficulty").value }));
   chk(!set.shift && set.diff === "expert", "O. Settings shows what the dialog chose: the same profile fields", JSON.stringify(set));

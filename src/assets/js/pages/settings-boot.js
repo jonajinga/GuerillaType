@@ -53,10 +53,14 @@ const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 export async function mountSettings({ signal } = {}) {
   const gone = () => !!(signal && signal.aborted);
   Analytics.settingsViewed({});
+  /* /settings/ is the list of the groups and Find a setting
+     (release 128): no control is on it, so nothing here is wired. */
+  if (!document.getElementById("settings-main")) return { page: mountSettingsPage({ signal }), refresh() {} };
   mountThemeBuilder();
   mountModControls();
   function syncProfileSelect() {
     const sel = $("#profile-select");
+    if (!sel) return;
     const ps = getProfiles();
     const active = getActiveId();
     /* Escaped: a profile's name is text a person typed, and it can arrive
@@ -71,7 +75,7 @@ export async function mountSettings({ signal } = {}) {
      reloads the page, and a reload on "change" fired on every arrow key
      under Windows, so a keyboard user could never get past the first
      profile below the open one (WCAG 3.2.2). */
-  $("#profile-select").addEventListener("change", (e) => {
+  $("#profile-select")?.addEventListener("change", (e) => {
     const sw = $("#profile-switch");
     if (sw) sw.disabled = e.target.value === getActiveId();
   });
@@ -87,7 +91,7 @@ export async function mountSettings({ signal } = {}) {
       }
     });
   }
-  $("#profile-add").addEventListener("click", async () => {
+  $("#profile-add")?.addEventListener("click", async () => {
     const name = await promptModal({
       title: "New profile",
       label: "Profile name",
@@ -101,7 +105,7 @@ export async function mountSettings({ signal } = {}) {
     settleTheme(before);
     window.location.reload();
   });
-  $("#profile-rename").addEventListener("click", async () => {
+  $("#profile-rename")?.addEventListener("click", async () => {
     const id = getActiveId();
     const cur = getActive();
     const name = await promptModal({
@@ -114,7 +118,7 @@ export async function mountSettings({ signal } = {}) {
     renameProfile(id, name.trim());
     syncProfileSelect();
   });
-  $("#profile-delete").addEventListener("click", async () => {
+  $("#profile-delete")?.addEventListener("click", async () => {
     // A profile in an account is deleted everywhere, and the confirmation
     // has to say so before, not after.
     const synced = !!((getActive().sync || {}).mode === "account");
@@ -140,12 +144,12 @@ export async function mountSettings({ signal } = {}) {
     settleTheme(before);
     window.location.reload();
   });
-  $("#profile-export").addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); void exportJson(); });
+  $("#profile-export")?.addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); void exportJson(); });
   {
     const importButton = $("#profile-import-button");
     if (importButton) importButton.addEventListener("click", () => $("#profile-import").click());
   }
-  $("#profile-import").addEventListener("change", async (e) => {
+  $("#profile-import")?.addEventListener("change", async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try {
       /* Take the account's copy first, this device's own copy included, so
@@ -191,15 +195,15 @@ export async function mountSettings({ signal } = {}) {
     const note = sessionStorage.getItem(NOTE_KEY);
     if (note) { sessionStorage.removeItem(NOTE_KEY); toast(note); }
   } catch {}
-  $("#settings-export").addEventListener("click", () => {
+  $("#settings-export")?.addEventListener("click", () => {
     exportSettings();
     Analytics.prefToggled({ key: "settingsFile", value: "export" });
     /* Your own background picture is never in the file (profiles.js
        settingsFile, which says so in the file too). */
     if ((getActive().preferences || {}).background === "own") toast("Settings saved to a file. Your own background picture is not in it.");
   });
-  $("#settings-import-button").addEventListener("click", () => $("#settings-import").click());
-  $("#settings-import").addEventListener("change", async (e) => {
+  $("#settings-import-button")?.addEventListener("click", () => $("#settings-import").click());
+  $("#settings-import")?.addEventListener("change", async (e) => {
     const f = e.target.files[0]; if (!f) return;
     e.target.value = "";
     const before = (getActive().preferences || {}).themePreset || "";
@@ -224,6 +228,7 @@ export async function mountSettings({ signal } = {}) {
   /* Your word lists (engine/own-lists.js, made under Your texts), as a
      group of their own at the end, read from this browser. */
   function ownListGroup() {
+    if (!setLang) return;
     const lists = listWordLists();
     let g = setLang.querySelector("optgroup[data-own]");
     if (g) g.remove();
@@ -237,19 +242,24 @@ export async function mountSettings({ signal } = {}) {
   function syncSettings() {
     const p = getActive();
     ownListGroup();
-    setLang.value = p.settings.language;
-    // A list held back is not an option here; the practice page moves the
-    // profile to English 1k with a note, and this shows what it will use.
-    if (setLang.value !== p.settings.language) setLang.value = "en-1k";
-    setLayout.value = p.settings.layout;
-    setCaret.value = p.settings.caret || "line";
+    /* Each group is a page of its own (release 128): a control on
+       another group's page is not here. */
+    if (setLang) {
+      setLang.value = p.settings.language;
+      // A list held back is not an option here; the practice page moves the
+      // profile to English 1k with a note, and this shows what it will use.
+      if (setLang.value !== p.settings.language) setLang.value = "en-1k";
+    }
+    if (setLayout) setLayout.value = p.settings.layout;
+    if (setCaret) setCaret.value = p.settings.caret || "line";
     /* The same choice as Stop on error, Letter (profiles.js testConfig). */
-    setFreedom.checked = testConfig(p).stopOnError !== "letter";
-    setLiveWpm.checked = liveSpeedOn(p);
-    setSmoothCaret.checked = p.settings.smoothCaret !== false;
+    if (setFreedom) setFreedom.checked = testConfig(p).stopOnError !== "letter";
+    if (setLiveWpm) setLiveWpm.checked = liveSpeedOn(p);
+    if (setSmoothCaret) setSmoothCaret.checked = p.settings.smoothCaret !== false;
   }
   /* util/pref-write.js saves it, as the command line in Search does. */
   function bindSetting(el, key, parse = (v) => v) {
+    if (!el) return;
     el.addEventListener("change", () => {
       writeSetting(key, parse(el.type === "checkbox" ? el.checked : el.value));
     });
@@ -265,7 +275,7 @@ export async function mountSettings({ signal } = {}) {
   /* Live speed: off unless chosen (profiles.js, liveSpeedOn). Saved by
      util/pref-write.js, as Live readouts in the test's Quick settings
      saves it. */
-  setLiveWpm.addEventListener("change", () => {
+  if (setLiveWpm) setLiveWpm.addEventListener("change", () => {
     writeLiveSpeed(setLiveWpm.checked);
     /* Defined further down; runs after the page has loaded. */
     patchFirstTest();
@@ -531,7 +541,7 @@ export async function mountSettings({ signal } = {}) {
     if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   });
   /* The shape is a setting rather than a preference, with its own id. */
-  setCaret.addEventListener("change", () => setTimeout(patchFirstTest, 0));
+  if (setCaret) setCaret.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   const cursorSettings = mountCursorSettings({ signal });
   /* Settings > Reading (settings-reading.js). */
   const readingSettings = mountReadingSettings();
@@ -1141,11 +1151,11 @@ export async function mountSettings({ signal } = {}) {
   const cap = 5 * 1024 * 1024;
   const pct = Math.min(100, (used / cap) * 100);
   const usedKb = (used / 1024).toFixed(1);
-  hint.textContent = `${usedKb} KB used · ${pct.toFixed(2)}% of ~5 MB cap`;
+  if (hint) hint.textContent = `${usedKb} KB used · ${pct.toFixed(2)}% of ~5 MB cap`;
   if (fill) fill.style.width = Math.max(1.5, pct) + "%";
 
   // Danger zone
-  $("#reset-settings").addEventListener("click", async () => {
+  $("#reset-settings")?.addEventListener("click", async () => {
     const ok = await confirmModal({
       title: "Reset every setting?",
       message: "Every setting on this page goes back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags and saved themes.",
@@ -1159,7 +1169,7 @@ export async function mountSettings({ signal } = {}) {
     Analytics.prefToggled({ key: "resetSettings", value: true });
     reloadWith("Every setting is back to its default.");
   });
-  $("#reset-model").addEventListener("click", async () => {
+  $("#reset-model")?.addEventListener("click", async () => {
     const ok = await confirmModal({
       title: "Forget which keys give you trouble?",
       message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements and personal bests stay.",
@@ -1181,7 +1191,7 @@ export async function mountSettings({ signal } = {}) {
     .catch((e) => { wipeStores = null; throw e; }));
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
-  $("#reset-all").addEventListener("click", async () => {
+  $("#reset-all")?.addEventListener("click", async () => {
     const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
     /* Signed in? Only builds with accounts carry the API tag, and only a
        signed-in browser holds a session cache. Read straight from

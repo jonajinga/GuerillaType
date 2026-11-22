@@ -197,7 +197,7 @@ async function setPrefs(p, prefs) {
   }, prefs);
 }
 const profile = (p) => p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive());
-const settingsReady = (p) => p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+const settingsReady = (p) => p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
 async function openSettings(p, hash = "") {
   /* A new load every time: going to the same address with only a new
      #hash would not load the page again. */
@@ -590,13 +590,17 @@ console.log("G. Rows, defaults, search, Reset and sync");
   await page.selectOption("#pref-background", B.BACKGROUNDS[0].id);
   await page.waitForTimeout(150);
   chk(dflt.liveColor === "accent" && dflt.liveFade === 100 && dflt.showDecimals === false && dflt.graphsFromZero === true && dflt.backgroundBrightness === 100 && dflt.backgroundSaturation === 100 && dflt.backgroundOpacity === 100, "G. a new profile holds the defaults");
-  for (const [q, id] of [["timer color", "pref-liveColor"], ["timer opacity", "pref-liveFade"], ["decimal", "pref-showDecimals"], ["graph", "pref-graphsFromZero"], ["wallpaper brightness", "pref-backgroundBrightness"], ["grayscale", "pref-backgroundSaturation"], ["transparency", "pref-backgroundOpacity"], ["upload", "pref-background-open"]]) {
-    await page.fill("#settings-search", q);
-    await page.waitForTimeout(250);
-    const found = await page.evaluate((i) => { const r = document.getElementById(i).closest(".settings__row"); return !r.closest("[data-settings-hidden]"); }, id);
+  for (const [q, id] of [["timer color", "pref-liveColor"], ["timer opacity", "pref-liveFade"], ["decimal", "pref-showDecimals"], ["graph", "pref-graphsFromZero"], ["wallpaper brightness", "pref-backgroundBrightness"], ["grayscale", "pref-backgroundSaturation"], ["transparency", "pref-backgroundOpacity"], ["upload", "pref-background"]]) {
+    /* Find a setting, on /settings/ since release 128, matches every
+       word of the search among a setting's name, group and words
+       (/data/settings.json). */
+    const found = await page.evaluate(async ([query, i]) => {
+      const d = await (await fetch("/data/settings.json")).json();
+      const norm = (x) => String(x).toLowerCase();
+      return d.find.some((f) => f.id === i && norm(query).split(" ").every((w) => norm(f.name + " " + f.where + " " + f.words).includes(w)));
+    }, [q, id]);
     chk(found, `G. searching "${q}" finds it`);
   }
-  await page.fill("#settings-search", "");
   /* Reset settings puts them back. */
   await setPrefs(page, { liveColor: "faint", liveFade: 25, showDecimals: true, graphsFromZero: false, backgroundBrightness: 50, backgroundSaturation: 0, backgroundOpacity: 25 });
   await page.evaluate(async () => (await import("/assets/js/profiles.js")).resetSettings());

@@ -60,6 +60,7 @@ import {
   PINS_CAP, RECENT_CAP, cleanAddress, kindOfUrl, pinIdFor, pinsOf, cleanPin, sharedPins, addRecent, cleanRecent, recordOf, nextOrder,
 } from "../src/assets/js/engine/pins.js";
 import { toBlob, mergeRemote, mergeSnapshot, comparable } from "../src/assets/js/sync/merge.js";
+import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const B = process.env.BASE_URL || "";
@@ -242,7 +243,8 @@ if (pinnedHtml) {
   chk(accounts === /Your devices/.test(pinnedHtml), "its help names your devices only with accounts on");
   const you = built("menu/you/index.html") || "";
   chk(/href="?\/you\/pinned\/"?/.test(you), "the You page lists Pinned");
-  const st = built("settings/index.html") || "";
+  /* Settings is a page for each group since release 128: all of them. */
+  const st = settingsPagesHtml(SITE);
   chk(/id="?presets-pinned"?/.test(st) && !/id="?preset-slot"?/.test(st), "Settings has the one line and none of the old controls");
   const pr = built("practice/index.html") || "";
   chk(/id="?tt-pin"?/.test(pr) && /id="?tt-pins"?/.test(pr), "the typing page has Pin and the row");

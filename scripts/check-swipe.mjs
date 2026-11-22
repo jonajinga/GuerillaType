@@ -406,7 +406,7 @@ console.log("\nF. the setting");
   const p = await phone();
   await p.goto(`${B}/settings/`, { waitUntil: "load" });
   await p.waitForSelector("#pref-swipePages", { state: "attached", timeout: 15000 });
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(500);
   const on = await p.evaluate(() => ({ checked: document.getElementById("pref-swipePages").checked, name: document.getElementById("pref-swipePages-name").textContent, inReading: !!document.querySelector("#reading #pref-swipePages") }));
   chk(on.checked && on.name === "Swipe to turn pages" && on.inReading, "Settings, Reading has Swipe to turn pages, on at first", JSON.stringify(on));

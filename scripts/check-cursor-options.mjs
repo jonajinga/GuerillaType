@@ -39,6 +39,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { findsSetting } from "./lib/settings-pages.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 const SHOTS = process.env.CURSOR_SHOTS || "";
@@ -576,14 +577,10 @@ console.log("J. Settings");
   const mv = merged.values || merged;
   chk(mv.cursorColor === "text" && mv.cursorColorCustom === "#112233" && mv.cursorBlink === "off" && mv.cursorTrail === true, "J. the sync merge takes the newer of each cursor field", JSON.stringify(mv));
 
-  /* Search finds them by other names. */
+  /* Find a setting (on /settings/ since release 128) finds them by other names. */
   for (const [q, id] of [["caret color", "pref-cursorColor"], ["blink", "pref-cursorBlink"], ["afterimage", "pref-cursorTrail"], ["tape margin", "pref-tapeMargin"], ["pace caret style", "pref-paceCaretStyle"]]) {
-    await page.fill("#settings-search", q);
-    await page.waitForTimeout(250);
-    const found = await page.evaluate((i) => { const r = document.getElementById(i).closest(".settings__row"); return !r.closest("[data-settings-hidden]"); }, id);
-    chk(found, `J. searching "${q}" finds it`);
+    chk(await findsSetting(page, q, id), `J. searching "${q}" finds it`);
   }
-  await page.fill("#settings-search", "");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

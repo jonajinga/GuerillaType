@@ -58,7 +58,9 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
 /* ---- themes ---- */
 {
   const themes = await (async () => {
-    await page.goto(BASE + "/settings/");
+    await page.goto(BASE + "/settings/look/");
+    /* The picker's cards are drawn by its script once the page is wired. */
+    await page.waitForSelector("#theme-grid [data-theme-id]", { state: "attached", timeout: 15000 }).catch(() => {});
     return page.evaluate(() => Array.from(document.querySelectorAll("#theme-grid [data-theme-id]")).map((c) => c.dataset.themeId).filter(Boolean));
   })();
   chk(themes.length >= 180, `settings shows at least 180 themes (${themes.length})`);
@@ -262,7 +264,8 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(r.errors >= 3, `error sound choices (${r.errors})`);
   chk(r.threw === null, "sound functions do not throw before a gesture", r.threw || "");
   await setPrefs({ soundTheme: "thock", errorSound: "tick", timeWarning: 5 });
-  await page.goto(BASE + "/settings/");
+  /* Sound's own page since release 128. */
+  await page.goto(BASE + "/settings/sound/");
   /* settings-boot.js arrives by a dynamic import from main.js, which
      can settle after the load event that goto() waits for; read the
      selects too early and they still show the markup defaults. The

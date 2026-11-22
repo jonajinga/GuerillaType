@@ -58,6 +58,9 @@ console.log("\n## A. The steps");
 }
 
 if (B) {
+  /* The tour shows Settings as a visitor has it: since release 128 its
+     step is the list of groups on /settings/ (lib/gate-browser.mjs). */
+  (await import("./lib/gate-browser.mjs")).settingsAsBuilt();
   const { browser, errors, page } = await openBrowser();
   const home = await (await fetch(B + "/")).text();
   const accounts = /<meta[^>]*name="?gt-api/.test(home);

@@ -94,7 +94,7 @@ async function openPractice(url = "/practice/?mode=words&words=60") {
 }
 /* Settings has mounted its controls once the changed count is written
    (settings-boot.js); before that, typing in the box does nothing. */
-const settingsReady = () => page.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+const settingsReady = () => page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
 const LAYOUT_OFF = { textJustify: undefined, textIndent: undefined, lineHeight: undefined, paraGap: undefined, letterSpacing: undefined, readingFont: undefined, readerWidth: undefined };
 
 /* ── B. find a font ── */

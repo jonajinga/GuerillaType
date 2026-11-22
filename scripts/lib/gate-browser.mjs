@@ -117,19 +117,21 @@ export function quietThirdParty(context) {
 }
 
 /* Settings shows one group at a time since the quiet redesign
-   (plans/quiet.md, S1): the rest of its controls are in the page and
-   hidden, which is what a visitor sees, and what a gate about Settings
-   itself must see. Some fifty other gates open /settings/ only to set
-   one control and watch what it does elsewhere; for them every group is
-   laid out, one under another, as the page is with scripts off. The
-   page's own stylesheet does that whenever #settings-shell has no
-   data-ready, so nothing is added to the page: the attribute is taken
-   off as soon as the page sets it.
+   (plans/quiet.md, S1), and since release 128 each group is a page of
+   its own, /settings/<group>/ (plans/menus.md, answer 3). Some fifty
+   gates open /settings/ only to set one control and watch what it does
+   elsewhere; for them, every group's page is laid out on the one page,
+   one under another, as Settings was with scripts off before release
+   125: on /settings/ and on a group's page, the other groups' panes are
+   fetched from their own pages and put in, in the order of the list,
+   before the page's scripts run, and #settings-shell loses data-ready
+   as soon as the page sets it, so no sub-page is hidden. Nothing is
+   added to the built pages themselves.
 
    A gate that tests Settings as a visitor has it (check-settings-page,
-   check-calm, check-overlay-panels)
-   calls settingsAsBuilt() before it opens a browser; SETTINGS_AS_BUILT=1
-   in the environment does the same for a run by hand. */
+   check-settings-pages, check-calm, check-overlay-panels) calls
+   settingsAsBuilt() before it opens a browser; SETTINGS_AS_BUILT=1 in
+   the environment does the same for a run by hand. */
 let AS_BUILT = process.env.SETTINGS_AS_BUILT === "1";
 export function settingsAsBuilt() { AS_BUILT = true; }
 function everyGroup() {
@@ -138,6 +140,45 @@ function everyGroup() {
     if (s && s.hasAttribute("data-ready")) s.removeAttribute("data-ready");
   };
   new MutationObserver(strip).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-ready"] });
+  const get = (u) => { try { const x = new XMLHttpRequest(); x.open("GET", u, false); x.send(); return x.status === 200 ? x.responseText : ""; } catch { return ""; } };
+  const doc = (h) => new DOMParser().parseFromString(h, "text/html");
+  function merge() {
+    if (!/^\/settings\/([a-z-]+\/)?$/.test(location.pathname) || document.documentElement.hasAttribute("data-settings-forward")) return;
+    const main = document.getElementById("main");
+    if (!main || main.hasAttribute("data-gate-every-group")) return;
+    let groups = [];
+    try { groups = JSON.parse(get("/data/settings.json")).where.groups; } catch { return; }
+    if (!groups.length) return;
+    main.setAttribute("data-gate-every-group", "");
+    const take = (d, root) => [...root.childNodes].map((n) => document.importNode(n, true));
+    if (!document.getElementById("settings-main")) {
+      const d = doc(get(`/settings/${groups[0]}/`));
+      const m = d.getElementById("main");
+      if (!m) return;
+      for (const s of m.querySelectorAll("script:not([type='application/json'])")) s.remove();
+      main.replaceChildren(...take(d, m));
+    }
+    const settingsMain = document.getElementById("settings-main");
+    const here = settingsMain.querySelector("[data-settings-pane]");
+    const at = groups.indexOf(here.dataset.settingsPane);
+    let before = here;
+    groups.forEach((g, i) => {
+      if (i === at) { before = here.nextSibling; return; }
+      const d = doc(get(`/settings/${g}/`));
+      const pane = d.querySelector("[data-settings-pane]");
+      if (!pane) return;
+      for (const s of pane.querySelectorAll("script:not([type='application/json'])")) s.remove();
+      const node = document.importNode(pane, true);
+      node.removeAttribute("data-current");
+      if (i < at) settingsMain.insertBefore(node, here);
+      else settingsMain.insertBefore(node, before ? before : null), before = node.nextSibling;
+      /* Its information sheets. */
+      for (const sheet of d.querySelectorAll("#main [id^='settings-info-']:not([id$='-title'])")) {
+        if (!document.getElementById(sheet.id) && !sheet.parentElement.closest("[id^='settings-info-']")) main.append(document.importNode(sheet, true));
+      }
+    });
+  }
+  document.addEventListener("readystatechange", () => { if (document.readyState === "interactive") merge(); });
 }
 async function settingsLaidOut(context) {
   if (!AS_BUILT && !context.__gtSettings) {

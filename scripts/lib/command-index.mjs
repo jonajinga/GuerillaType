@@ -133,7 +133,7 @@ export function settingsIndex(html) {
   const groups = [];
   for (const n of walk(main)) {
     if (n.tag === "section" && hasClass(n, "settings-section") && n.attrs.id) {
-      const h = [...walk(n)].find((k) => k.tag === "h2");
+      const h = [...walk(n)].find((k) => k.tag === "h1" || k.tag === "h2");
       sections.push({ id: n.attrs.id, title: clean(h ? text(h) : "") });
     }
     if (hasClass(n, "settings-group") && n.attrs.id) {

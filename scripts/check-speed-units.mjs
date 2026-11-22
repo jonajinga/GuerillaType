@@ -30,6 +30,7 @@
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
+import { findsSetting } from "./lib/settings-pages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -138,7 +139,7 @@ const setUnit = (p, unit) => p.evaluate(async (u) => {
 const prof = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]").find((x) => x.id === JSON.parse(localStorage.getItem("tt:active-profile"))) || null);
 async function settingsReady(p) {
   await p.goto(B + "/settings/", { waitUntil: "load" });
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 });
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 });
 }
 async function practiceReady(p, url = "/practice/?mode=words&words=10") {
   await p.goto(B + url, { waitUntil: "load" });
@@ -177,13 +178,9 @@ console.log("\nC. Settings");
      explanation is the guide's, not a hint under the row. */
   const guideUnit = (readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../src/_includes/partials/guide/settings.md"), "utf8").match(/\*\*Speed unit:\*\*[^\n]*/) || [""])[0];
   chk(row && row.hint === "" && /a new unit changes nothing recorded/.test(guideUnit), "C. the guide says a new unit changes nothing recorded, and the row has no hint", guideUnit.slice(0, 80));
-  await p.fill("#settings-search", "characters per second");
-  await p.waitForTimeout(300);
-  chk(await p.evaluate(() => { const r = document.getElementById("pref-speedUnit").closest(".settings__row"); return !r.closest("[data-settings-hidden]") && r.getClientRects().length > 0; }), "C. a search for 'characters per second' finds it");
-  await p.fill("#settings-search", "cpm");
-  await p.waitForTimeout(300);
-  chk(await p.evaluate(() => { const r = document.getElementById("pref-speedUnit").closest(".settings__row"); return !r.closest("[data-settings-hidden]") && r.getClientRects().length > 0; }), "C. and one for 'cpm'");
-  await p.fill("#settings-search", "");
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
+  chk(await findsSetting(p, "characters per second", "pref-speedUnit"), "C. a search for 'characters per second' finds it");
+  chk(await findsSetting(p, "cpm", "pref-speedUnit"), "C. and one for 'cpm'");
   await p.selectOption("#pref-paceCaret", "custom");
   await p.selectOption("#pref-speedUnit", "cpm");
   await p.waitForTimeout(300);
@@ -215,7 +212,7 @@ console.log("\nC. Settings");
   const wps = await p.evaluate(() => ({ pace: document.getElementById("pref-paceCaretWpm").value, step: document.getElementById("pref-paceCaretWpm").step, min: document.getElementById("pref-minWpm").value }));
   chk(wps.pace === "1.2" && wps.min === "0.7" && wps.step === "0.1", "C. in wps the same speeds show as 1.2 and 0.7, by tenths", JSON.stringify(wps));
   await p.reload({ waitUntil: "load" });
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 });
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 });
   chk(await p.evaluate(() => document.getElementById("pref-speedUnit").value) === "wps", "C. the choice is there after a reload");
   const flash = await p.evaluate(() => window.__flash);
   chk(!flash.length, "E. Settings: no speed label shows wpm at any frame of the load", flash.slice(0, 3).join("; "));
@@ -267,7 +264,8 @@ let sharedQuery = "";
      November 2026). What a unit measures is said where it is chosen,
      Settings' Speed unit, and in the guide. */
   const told = await p.evaluate(async () => {
-    const doc = new DOMParser().parseFromString(await (await fetch("/settings/")).text(), "text/html");
+    /* While you type's page holds it since release 128. */
+    const doc = new DOMParser().parseFromString(await (await fetch("/settings/while-you-type/")).text(), "text/html");
     const opt = doc.querySelector('#pref-speedUnit option[value="cps"]');
     const guide = await (await fetch("/guide/")).text();
     return { option: opt ? opt.textContent.trim() : null, guide: /cps \(characters per second\)/.test(guide) };

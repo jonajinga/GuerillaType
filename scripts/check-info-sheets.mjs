@@ -277,11 +277,12 @@ if (B && pages.length) {
       await p.goto(B + url, { waitUntil: "load" });
       await p.waitForTimeout(250);
       if (url === "/settings/") {
-        const groups = await p.$$eval("#start-here [data-settings-group]", (els) => els.map((e) => e.dataset.settingsGroup));
+        /* Each group is a page of its own since release 128. */
+        const groups = await p.evaluate(async () => (await (await fetch("/data/settings.json")).json()).where.groups);
         for (const g of groups) {
-          await p.goto(B + url + "#" + g, { waitUntil: "load" });
+          await p.goto(`${B}/settings/${g}/`, { waitUntil: "load" });
           await p.waitForTimeout(250);
-          await pressAll(p, url, vw.width, "#" + g);
+          await pressAll(p, `/settings/${g}/`, vw.width);
         }
       } else if (url === "/stats/") {
         const views = await p.$$eval("[data-stats-view]", (els) => els.map((e) => e.id));

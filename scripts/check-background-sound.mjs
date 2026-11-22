@@ -608,8 +608,8 @@ console.log("\nM. music");
 console.log("\nN. Settings");
 {
   const { ctx, p } = await fresh();
-  await p.goto(B + "/settings/#background-sound", { waitUntil: "load" });
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+  await p.goto(B + "/settings/sound/#background-sound", { waitUntil: "load" });
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 10000 }).catch(() => {});
   const opts = await p.$$eval("#pref-bgSound option", (os) => os.map((o) => o.value));
   const groupsN = await p.$$eval("#pref-bgSound optgroup", (gs) => gs.map((g) => g.label));
   chk(BG_SOUNDS.every((s) => opts.includes(s.id)) && opts.length === BG_SOUNDS.length, "the picker lists every sound", `${opts.length} of ${BG_SOUNDS.length}`);
@@ -702,8 +702,8 @@ console.log("\nQ. screen readers");
   await p.keyboard.press("Enter");
   const s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing" && s.btn.pressed === "true", "Enter plays it, and the button says it is pressed", JSON.stringify(s.btn));
-  await p.goto(B + "/settings/", { waitUntil: "load" });
-  await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+  await p.goto(B + "/settings/sound/", { waitUntil: "load" });
+  await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 10000 }).catch(() => {});
   await p.waitForFunction(() => document.getElementById("pref-bgVolume").hasAttribute("aria-valuetext"), null, { timeout: 5000 }).catch(() => {});
   const names = await p.evaluate(() => ["pref-bgSound", "pref-bgVolume", "pref-bgFirstKey", "bg-play"].map((id) => {
     const el = document.getElementById(id);

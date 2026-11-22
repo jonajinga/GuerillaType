@@ -76,7 +76,7 @@ async function fresh(opts = DESK) {
 const profile = (p) => p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { settings: a.settings || {}, preferences: a.preferences || {}, speed: m.liveSpeedOn(a), tc: m.testConfig(a) }; });
 const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
 const targetText = (p) => p.evaluate(() => { const t = window.__tt.target; return Array.isArray(t) ? t.join(" ") : String(t); });
-const settingsReady = (p) => p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 20000 }).catch(() => {});
+const settingsReady = (p) => p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 20000 }).catch(() => {});
 /* Search opened as a person opens it, with the commands loaded. */
 async function openSearch(p, how = "ctrl") {
   if (how === "ctrl") await p.keyboard.press("Control+KeyK");
@@ -299,15 +299,15 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
 
   /* On the Settings page itself, the control follows at once, and its
      changed marker. */
-  const before = await p.evaluate(() => document.getElementById("settings-changed-count").textContent);
+  const before = await p.evaluate(() => document.getElementById("pref-strictSpace").closest(".settings__row").hasAttribute("data-changed"));
   await openSearch(p);
   await commandsIn(p);
   await query(p, "space inside a word");
   await p.keyboard.press("Enter");
   await p.waitForTimeout(400);
-  const here = await p.evaluate(() => ({ box: document.getElementById("pref-strictSpace").checked, count: document.getElementById("settings-changed-count").textContent }));
+  const here = await p.evaluate(() => ({ box: document.getElementById("pref-strictSpace").checked, marked: document.getElementById("pref-strictSpace").closest(".settings__row").hasAttribute("data-changed") }));
   pr = await profile(p);
-  chk(here.box && pr.preferences.strictSpace === true && here.count !== before, "on the Settings page its switch, and the count of changed settings, follow at once", JSON.stringify({ ...here, before }));
+  chk(here.box && pr.preferences.strictSpace === true && here.marked && !before, "on the Settings page its switch, and its changed mark, follow at once", JSON.stringify({ ...here, before }));
   await openSearch(p);
   await query(p, "theme midnight");
   await p.keyboard.press("Enter");
@@ -390,8 +390,9 @@ console.log("\nE. actions");
   await p.waitForTimeout(200);
   await openSearch(p);
   r = await query(p, "open text size");
-  await Promise.all([p.waitForURL(/\/settings\/#pref-fontSize/, { timeout: 10000 }).catch(() => {}), p.keyboard.press("Enter")]);
-  chk(r[0] && r[0].title === "Open Settings at text size" && /\/settings\/#pref-fontSize$/.test(p.url()), "\"open text size\" opens Settings at that setting", p.url());
+  /* The setting's own page since release 128: While you type's. */
+  await Promise.all([p.waitForURL(/\/settings\/while-you-type\/#pref-fontSize/, { timeout: 10000 }).catch(() => {}), p.keyboard.press("Enter")]);
+  chk(r[0] && r[0].title === "Open Settings at text size" && /\/settings\/while-you-type\/#pref-fontSize$/.test(p.url()), "\"open text size\" opens Settings at that setting, on its group's page", p.url());
   await ctx.close();
 }
 

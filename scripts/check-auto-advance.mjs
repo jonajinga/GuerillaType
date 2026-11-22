@@ -215,7 +215,7 @@ await page.goto(B + "/settings/", { waitUntil: "networkidle" });
 /* Until Settings has set itself up (its changed count is written), as the
    other Settings readers wait: under load the switches were read, and
    clicked, before they were filled in and wired (sixth release check). */
-await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
+await page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
 chk(await page.isChecked("#pref-autoAdvance-custom"), "B. Settings row for custom text shows on");
 chk(!(await page.isChecked("#pref-autoAdvance-lesson")), "B. Settings row for lessons shows off");
 /* The input sits under its styled track, so click the label the way

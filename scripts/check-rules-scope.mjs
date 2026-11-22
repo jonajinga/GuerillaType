@@ -373,12 +373,12 @@ await open("/practice/?mode=time&duration=30");
   await page.click("#tt-rules-customize");
   await page.waitForFunction(() => document.documentElement.getAttribute("data-panel-open") === "settings" && !!document.querySelector("dialog[open] #typing-test"), null, { timeout: 15000 }).catch(() => {});
   const over = await page.evaluate(() => ({ panel: document.documentElement.getAttribute("data-panel-open"), rules: document.getElementById("tt-rules-dialog").open, dialogs: document.querySelectorAll("dialog[open]").length, hash: location.hash, path: location.pathname }));
-  chk(over.panel === "settings" && !over.rules && over.dialogs === 1 && over.hash === "#typing-test", "Customize closes Test rules and opens Settings over the test at Typing test, one dialog open", JSON.stringify(over));
+  chk(over.panel === "settings" && !over.rules && over.dialogs === 1 && over.path === "/settings/typing-test/", "Customize closes Test rules and opens Settings over the test at Typing test's page, one dialog open", JSON.stringify(over));
 
   /* The kinds of practice: Settings alone. */
   await prefs(STRICT);
   await page.goto(B + "/settings/", { waitUntil: "load" });
-  await page.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(300);
   const tick = (value) => page.evaluate((v) => document.querySelector(`#fail-rules-also input[value="${v}"]`).click(), value);
   const row = () => page.evaluate(() => {

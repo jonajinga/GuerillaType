@@ -243,26 +243,25 @@ description: "Every page and section on GuerillaType, in one list."
     <h3>Settings</h3>
     <ul>
       <li><a href="/settings/">Settings</a>: profiles, theme, layout, JSON export.</li>
-      <li><a href="/settings/#start-here">Start here</a></li>
-      <li><a href="/settings/#typing-test">Typing test</a></li>
-      <li><a href="/settings/#modifiers">Modifiers</a></li>
-      <li><a href="/settings/#while-you-type">While you type</a></li>
-      <li><a href="/settings/#look">Look</a></li>
-      <li><a href="/settings/#reading">Reading</a></li>
-      <li><a href="/settings/#text-and-cursor">Text and cursor</a></li>
-      <li><a href="/settings/#sound">Sound</a></li>
-      <li><a href="/settings/#keyboard">Keyboard</a></li>
-      <li><a href="/settings/#after-a-run">After a run</a></li>
-      <li><a href="/settings/#accessibility">Accessibility</a></li>
-      <li><a href="/settings/#privacy">Privacy</a></li>
-      <li><a href="/settings/#profile-and-data">Profile and data</a></li>
-      {% if site.accounts.enabled %}<li><a href="/settings/#account">Account</a></li>{% endif %}
-      <li><a href="/settings/#pref-typingFont">Typing fonts</a>: {{ typingFonts.length - 1 }}, {% for g in typingFontGroups %}{{ g.label | lower }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
-      <li><a href="/settings/#own-font">Your font file</a></li>
-      <li><a href="/settings/#text-layout">Text layout</a>: justify, paragraph indent, line height, paragraph spacing and letter spacing.</li>
+            <li><a href="/settings/typing-test/">Typing test</a></li>
+      <li><a href="/settings/typing-test/#modifiers">Modifiers</a></li>
+      <li><a href="/settings/while-you-type/">While you type</a></li>
+      <li><a href="/settings/look/">Look</a></li>
+      <li><a href="/settings/reading/">Reading</a></li>
+      <li><a href="/settings/while-you-type/#text-and-cursor">Text and cursor</a></li>
+      <li><a href="/settings/sound/">Sound</a></li>
+      <li><a href="/settings/keyboard/">Keyboard</a></li>
+      <li><a href="/settings/after-a-run/">After a run</a></li>
+      <li><a href="/settings/accessibility/">Accessibility</a></li>
+      <li><a href="/settings/profile-and-data/#privacy">Privacy</a></li>
+      <li><a href="/settings/profile-and-data/">Profile and data</a></li>
+      {% if site.accounts.enabled %}<li><a href="/settings/account/">Account</a></li>{% endif %}
+      <li><a href="/settings/while-you-type/#pref-typingFont">Typing fonts</a>: {{ typingFonts.length - 1 }}, {% for g in typingFontGroups %}{{ g.label | lower }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
+      <li><a href="/settings/while-you-type/#own-font">Your font file</a></li>
+      <li><a href="/settings/while-you-type/#text-layout">Text layout</a>: justify, paragraph indent, line height, paragraph spacing and letter spacing.</li>
       {# Every keyboard layout, from src/_data/layouts.js, with the
          setting that selects it: the only page that names them all. #}
-      <li><a href="/settings/#set-layout">Keyboard layouts</a>: {{ layouts | length }}, drawn and emulated.
+      <li><a href="/settings/keyboard/#set-layout">Keyboard layouts</a>: {{ layouts | length }}, drawn and emulated.
         <span data-layout-names>{% for l in layouts %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>.</li>
     </ul>
   </details>

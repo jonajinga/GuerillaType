@@ -49,7 +49,7 @@ const MOVED = [
   [/^(account-(error|status|signed-out|signed-in|devlink|handle|email|providers|reroll|delete|offline|sync)|signin-.+|signout|signout-all|sync-(status|asks|now|profiles))$/, "/you/account/"],
 ];
 function sendOn() {
-  if (location.pathname !== "/settings/") return;
+  if (!location.pathname.startsWith("/settings/")) return;
   const params = new URLSearchParams(location.search);
   /* The account service sends a failed sign-in back to /settings/ with
      the reason; the sign-in page is the one that explains it. */

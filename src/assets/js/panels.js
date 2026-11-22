@@ -64,14 +64,17 @@ function loadKind(kind) {
   return P.load().catch(() => { tries[kind] = (tries[kind] || 0) + 1; return P.load(); })
     .catch((e) => { tries[kind] = (tries[kind] || 0) + 1; throw e; });
 }
-const kindOf = (pathname) => Object.keys(PANELS).find((k) => PANELS[k].path === pathname) || null;
+/* Settings is a page for each of its groups (release 128): the list at
+   /settings/ and /settings/<group>/, all of them in the one dialog. */
+const SETTINGS_PAGE = /^\/settings\/([a-z-]+\/)?$/;
+const kindOf = (pathname) => (SETTINGS_PAGE.test(pathname) ? "settings" : Object.keys(PANELS).find((k) => PANELS[k].path === pathname) || null);
 
 /* ---------------- what each kind needs, fetched once ---------------- */
 
-const pages = new Map();   // kind -> Promise<{ html, css }>
-function fetchPage(kind) {
-  if (pages.has(kind)) return pages.get(kind);
-  const p = fetch(PANELS[kind].path, { credentials: "same-origin" })
+const pages = new Map();   // path -> Promise<{ html, css, where }>
+function fetchPage(path) {
+  if (pages.has(path)) return pages.get(path);
+  const p = fetch(path, { credentials: "same-origin" })
     .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
     .then((text) => {
       /* A page from another build would not match this page's modules:
@@ -85,10 +88,13 @@ function fetchPage(kind) {
          the module does their work. */
       for (const s of main.querySelectorAll("script:not([type='application/json'])")) s.remove();
       const css = [...doc.querySelectorAll('link[rel="stylesheet"][href*="/assets/css/page-"]')].map((l) => l.getAttribute("href"));
-      return { html: main.innerHTML, css };
+      /* /settings/ carries where each id of Settings is now. */
+      let where = null;
+      try { const w = doc.getElementById("settings-where"); if (w) where = JSON.parse(w.textContent); } catch {}
+      return { html: main.innerHTML, css, where };
     });
-  pages.set(kind, p);
-  p.catch(() => pages.delete(kind));
+  pages.set(path, p);
+  p.catch(() => pages.delete(path));
   return p;
 }
 const sheets = new Map();  // href -> Promise
@@ -109,9 +115,9 @@ function loadCss(href) {
 }
 /* Everything for one kind, so a link that looks about to be used costs
    nothing when it is. */
-export function warm(kind) {
+export function warm(kind, path = PANELS[kind] && PANELS[kind].path) {
   if (!PANELS[kind]) return;
-  fetchPage(kind).then((d) => Promise.all(d.css.map(loadCss))).catch(() => {});
+  fetchPage(path).then((d) => Promise.all(d.css.map(loadCss))).catch(() => {});
   PANELS[kind].load().catch(() => {});
 }
 
@@ -158,9 +164,22 @@ export function openPanel(href, { opener = null, push = true } = {}) {
   const kind = kindOf(u.pathname);
   if (!kind) return false;
   build();
-  /* The dialog that is open already: go to the part the link names. */
+  /* The dialog that is open already: go to the part the link names, or
+     to another page of Settings, in its place. */
   if (current && current.kind === kind) {
-    if (u.hash) { addressHash(u.hash, main); goTo(u.hash); }
+    /* An old address of Settings (/settings/#<id>) is another page. */
+    const old = kind === "settings" && u.pathname === "/settings/" && u.hash.length > 1;
+    if (u.pathname === current.path && !old) {
+      if (u.hash) { addressHash(u.hash, main); goTo(u.hash); }
+      return true;
+    }
+    empty();
+    try { history.replaceState({ gtPanel: kind }, "", u.pathname + u.hash); } catch {}
+    scroll.scrollTop = 0;
+    current.path = u.pathname;
+    current.token = ++token;
+    current.ac = new AbortController();
+    fill(kind, u.pathname, u.hash, current.token, { moved: true });
     return true;
   }
   const address = u.pathname + u.hash;
@@ -172,17 +191,18 @@ export function openPanel(href, { opener = null, push = true } = {}) {
     empty();
     try { history.replaceState({ gtPanel: kind }, "", address); } catch {}
     current.kind = kind;
+    current.path = u.pathname;
     scroll.scrollTop = 0;
     titleEl.focus({ preventScroll: true });
   } else {
-    current = { kind, back: returnTo(opener || document.activeElement) };
+    current = { kind, path: u.pathname, back: returnTo(opener || document.activeElement) };
     if (push) { try { history.pushState({ gtPanel: kind }, "", address); } catch {} }
     show();
   }
   current.token = ++token;
   current.ac = new AbortController();
   document.documentElement.setAttribute("data-panel-open", kind);
-  fill(kind, u.hash, current.token);
+  fill(kind, u.pathname, u.hash, current.token);
   return true;
 }
 
@@ -228,22 +248,34 @@ function status(text, link, retry) {
   main.append(p);
 }
 
-async function fill(kind, hash, my) {
+async function fill(kind, path, hash, my, { moved = false } = {}) {
   const P = PANELS[kind];
   const stale = () => !current || current.token !== my;
   delete dialog.dataset.ready;
   status(`Loading ${P.title.toLowerCase()}…`);
   let page, mod;
   try {
+    /* An old address of Settings, /settings/#<id>: the group's page that
+       holds the id now, as /settings/ itself would send it on. */
+    if (kind === "settings" && path === "/settings/" && hash.length > 1) {
+      const hub = await fetchPage(path);
+      const to = settingsTarget(hub.where, hash);
+      if (to && !stale()) {
+        path = current.path = to.path;
+        hash = to.hash;
+        moved = true;
+        try { history.replaceState({ gtPanel: kind }, "", path + hash); } catch {}
+      }
+    }
     [page, mod] = await Promise.all([
-      fetchPage(kind).then(async (d) => { await Promise.all(d.css.map(loadCss)); return d; }),
+      fetchPage(path).then(async (d) => { await Promise.all(d.css.map(loadCss)); return d; }),
       loadKind(kind),
     ]);
   } catch (e) {
     if (stale()) return;
-    if (e && e.build) { location.href = P.path + hash; return; }
+    if (e && e.build) { location.href = path + hash; return; }
     console.warn("[panels]", kind, e);
-    status(`${P.title} did not load, because part of it did not arrive. Check your connection, then`, { href: P.path + hash, text: `open ${P.title} as a page.` }, () => { if (!stale()) fill(kind, hash, my); });
+    status(`${P.title} did not load, because part of it did not arrive. Check your connection, then`, { href: path + hash, text: `open ${P.title} as a page.` }, () => { if (!stale()) fill(kind, path, hash, my, { moved }); });
     dialog.dataset.failed = "true";
     return;
   }
@@ -261,7 +293,7 @@ async function fill(kind, hash, my) {
      what they say, so no group is drawn before settings-page.js has
      chosen the one to show. */
   const shell = main.querySelector("#settings-shell");
-  if (shell) { shell.setAttribute("data-ready", ""); shell.setAttribute("data-pending", ""); }
+  if (shell) shell.setAttribute("data-ready", "");
   /* The contents beside Stats: mounted here, since its own script tag
      does not run in the dialog. */
   for (const bar of main.querySelectorAll("[data-contents]")) contentsOf(bar, { signal });
@@ -275,7 +307,23 @@ async function fill(kind, hash, my) {
   dialog.dataset.ready = "true";
   /* A link to a part of the page: focus there. Settings puts it on the
      setting itself (settings-page.js); here, a section of Stats. */
-  if (hash && dialog.contains(document.activeElement) && document.activeElement === titleEl) goTo(hash, { settle: true });
+  if (hash && (moved || (dialog.contains(document.activeElement) && document.activeElement === titleEl))) goTo(hash, { settle: true });
+  else if (moved) {
+    /* Another page of Settings: focus on its title (a group's first
+       heading, or the list's h1). */
+    const h = main.querySelector(".settings-section h2") || main.querySelector("h1");
+    if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+}
+/* Where an old address of Settings leads (the map /settings/ carries). */
+function settingsTarget(where, hash) {
+  if (!where || !where.ids) return null;
+  let id = "";
+  try { id = decodeURIComponent(hash.slice(1)); } catch { return null; }
+  const ids = where.ids, aliases = where.aliases || {};
+  const to = [id, aliases[id], id.replace(/-hint$/, ""), id.replace(/-hint$/, "-name")].find((x) => x && ids[x]);
+  if (!to) return null;
+  return { path: `/settings/${ids[to]}/`, hash: (where.groups || []).includes(to) ? "" : "#" + to };
 }
 
 /* Go to the part of the dialog an address names. */

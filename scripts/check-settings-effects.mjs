@@ -126,7 +126,7 @@ async function valueAt(path) {
 /* Settings wires its controls in a few short tasks after its script
    loads; the count beside Show only changed is written once they all
    are, so nothing is read or pressed before then. */
-const settingsReady = () => page.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 });
+const settingsReady = () => page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 });
 async function openSettings() {
   await page.goto(BASE + "/settings/", { waitUntil: "domcontentloaded" });
   await settingsReady();

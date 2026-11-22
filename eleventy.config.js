@@ -25,6 +25,7 @@ import * as esbuild from "esbuild";
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
+import settingsGroupsData from "./src/_data/settingsGroups.js";
 import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine, similarIndex as boardSimilarIndex, SIZES as BOARD_SIZES } from "./src/assets/js/board/fields.js";
 import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapSub, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
@@ -328,7 +329,7 @@ const PAGE_CSS_RULES = [
   [/^\/wordlists\//, "wordlists"],
   [/^\/wikipedia\/$/, "wikipedia"],
   [/^\/stats\/$/, "stats"],
-  [/^\/settings\/$/, "settings"],
+  [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
   [/^\/custom\/$/, "custom"],
   [/^\/contact\/$/, "contact"],
@@ -801,6 +802,25 @@ export default function (eleventyConfig) {
       fs.mkdirSync(dir, { recursive: true });
       for (const [id, css] of Object.entries(themesData.themeFiles())) fs.writeFileSync(path.join(dir, `${id}.css`), css);
     } catch (e) { console.warn("[11ty:theme-css] failed:", e && e.message); }
+    /* Settings in short pages (release 125; scripts/lib/settings-pages.mjs):
+       where each id is, written into /settings/ for its old addresses,
+       and every setting's name and words, for Find a setting. */
+    try {
+      const { settingsWhere, settingsFind } = await import("./scripts/lib/settings-pages.mjs");
+      const copy = await import("./src/assets/js/util/settings-copy.js");
+      const meta = await import("./src/assets/js/util/settings-meta.js");
+      const pages = settingsGroupsData.groups.map((g) => [g.id, fs.readFileSync(path.resolve("_site", `settings/${g.id}/index.html`), "utf8")]);
+      const where = settingsWhere(pages);
+      const find = settingsFind(pages, copy, meta, { themes: themesData.map((t) => t.name) });
+      const titles = Object.fromEntries(settingsGroupsData.groups.map((g) => [g.id, copy.titleOf ? copy.titleOf(g.id) : g.id]));
+      fs.mkdirSync(path.resolve("_site/data"), { recursive: true });
+      fs.writeFileSync(path.resolve("_site/data/settings.json"), JSON.stringify({ where, titles, find }));
+      const hub = path.resolve("_site/settings/index.html");
+      const html = fs.readFileSync(hub, "utf8");
+      const empty = /(<script type="?application\/json"? id="?settings-where"?>)[^<]*(<\/script>)/;
+      if (!empty.test(html)) throw new Error("/settings/ has no settings-where script to fill");
+      fs.writeFileSync(hub, html.replace(empty, (m, a, b) => a + JSON.stringify(where).replace(/</g, "\\u003c") + b));
+    } catch (e) { throw new Error("[11ty:settings] " + (e && e.message)); }
     /* The command line's index (src/assets/js/command-line.js): every
        setting as the built Settings page shows it, with the defaults
        and search words of util/settings-meta.js, and the tests the
@@ -809,7 +829,13 @@ export default function (eleventyConfig) {
       const { settingsIndex, modeBarIndex } = await import("./scripts/lib/command-index.mjs");
       const meta = await import("./src/assets/js/util/settings-meta.js");
       const read = (p) => fs.readFileSync(path.resolve("_site", p), "utf8");
-      const s = settingsIndex(read("settings/index.html"));
+      /* Every group of Settings is a page of its own (release 125): the
+         index reads them all, and each setting keeps the page it is on. */
+      const s = { sections: [], groups: [], rows: [] };
+      for (const g of settingsGroupsData.groups) {
+        const one = settingsIndex(read(`settings/${g.id}/index.html`));
+        for (const k of ["sections", "groups", "rows"]) s[k].push(...one[k].map((x) => ({ ...x, page: g.href })));
+      }
       for (const r of s.rows) {
         const kw = meta.KEYWORDS[r.id];
         if (kw) r.keywords = kw;

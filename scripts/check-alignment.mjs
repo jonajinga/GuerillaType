@@ -246,17 +246,18 @@ const PAGES = [
     { side: "left", items: [COL, ["the head", "#summary > .page-title", "box"], ["the summary", "#summary", "box"]] },
     { side: "right", items: [["the head", "#summary > .page-title", "box"], ["the summary", "#summary", "box"], ...(pc(w) ? [] : [COL])] },
     { side: "center", items: [["the summary", "#summary", "box"], ["the first-run line", ".stats-first__line", "box"], ["the button to start", ".stats-cta", "box"]] }] },
-  /* Settings, since the quiet redesign (plans/quiet.md, S1): its title,
-     the search and the list of groups are one column at most 42rem
-     wide. On a phone and a tablet the list shows alone, centered on the
-     column's axis; from 1024 px it is a sidebar and the open group
-     stands beside it, the two together centered on the axis. Measured
-     as a visitor sees it (settingsAsBuilt), with one group open. */
-  { name: "settings", url: "/settings/", settings: true, checks: (w) => [
-    { side: "left", items: [["the head", ".settings-side__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
-    { side: "right", items: [["the head", ".settings-side__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
-    { side: "center", items: [COL, pc(w) ? ["the list and the open group", ["#settings-bar", "#settings-main"], "span"] : ["the list", "#settings-bar", "box"]] },
-    ...(pc(w) ? [{ side: "left", items: [["the open group", "#settings-main", "box"], ["its title", ".settings-pane[data-current] .settings-section__head", "box"]] }] : [])] },
+  /* Settings, since release 128 (plans/menus.md, answer 3): the list
+     of groups, its title, Find a setting and the rows, one column at
+     most 42rem wide, centered on the column's axis at every width; and
+     a group's page, the same column, its title on the group's edge.
+     Measured as a visitor sees them (settingsAsBuilt). */
+  { name: "settings", url: "/settings/", settings: true, checks: () => [
+    { side: "left", items: [["the head", ".settings-hub__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
+    { side: "right", items: [["the head", ".settings-hub__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
+    { side: "center", items: [COL, ["the list", "#start-here", "box"]] }] },
+  { name: "settings-group", url: "/settings/look/", settings: true, checks: () => [
+    { side: "center", items: [COL, ["the group", "#settings-main", "box"]] },
+    { side: "left", items: [["the group", "#settings-main", "box"], ["its title", ".settings-pane .settings-section__head", "box"]] }] },
   ...["guide"].map((n) => ({ name: n, url: `/${n}/`, checks: (w) => [
     { side: "left", items: [COL, ["the article layout", ".article-layout", "content"], pc(w) ? ["the contents", ".article-toc", "box"] : ["the article", ".article-body", "box"]] }] })),
   /* Item pages and the reader: centered on the column's axis. */
@@ -307,7 +308,7 @@ async function context(w, prefs) {
 
 async function settle(p, page) {
   if (page.practice) await p.waitForSelector('#tt-stage[data-state="ready"], #tt-stage[data-state="idle"]', { timeout: 20000 }).catch(() => {});
-  if (page.settings) await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 20000 }).catch(() => {});
+  if (page.settings) await p.waitForSelector("#start-here, #settings-shell:not([data-pending])", { timeout: 20000 }).catch(() => {});
   await p.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
   await p.waitForTimeout(page.practice ? 700 : 400);
 }

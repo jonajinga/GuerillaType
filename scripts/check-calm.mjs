@@ -63,6 +63,8 @@
            its section's page, which lists every link of the section,
            the filled button and the rows under the groups' titles. No
            group page is built or measured any more.
+           The list of Settings' groups, /settings/ (release 128), fits
+           one phone screen, 390 by 844, without scrolling.
 
    A value above its ceiling fails, and the line names the page, the
    measure, the value and the ceiling, and under it the worst few
@@ -103,7 +105,7 @@ import { get as httpGet } from "node:http";
 import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
 /* Settings is measured as a visitor has it: one group at a time. */
 settingsAsBuilt();
-import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_PRESSES } from "./lib/calm/pages.mjs";
+import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_PRESSES, ONE_SCREEN_PAGE, MAX_MENU_SCREENS } from "./lib/calm/pages.mjs";
 import { SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
 
@@ -486,6 +488,9 @@ console.log("\nF. the menus");
   const menus = tasks.filter((t) => t.m && !t.state && t.size === "390" && MENU_PAGE.test(t.url));
   const menuPages = PAGES.filter((p) => p.builds.includes(BUILD) && MENU_PAGE.test(p.url));
   if (!ONLY || menus.length) chk(menus.length === menuPages.length && menus.length > 0, `every menu page is measured at 390, and may scroll (${menus.length} measured: ${menus.map((t) => `${t.url} ${t.m.screens}`).join(", ")} screens)`, menuPages.filter((p) => !menus.some((t) => t.url === p.url)).map((p) => p.url).join(" "));
+  /* The list of Settings' groups fits one phone screen (release 128). */
+  const one = tasks.filter((t) => t.m && !t.state && t.size === "390" && ONE_SCREEN_PAGE.test(t.url));
+  if (!ONLY || one.length) chk(one.length > 0 && one.every((t) => t.m.screens <= MAX_MENU_SCREENS), `the list of Settings' groups fits one phone screen (${one.map((t) => `${t.url} ${t.m.screens}`).join(", ")})`);
   /* Two presses at most, from the data, as the build has it: the tab
      (1), then the link on the section's page (2), the filled button or
      a row under its group's title. */

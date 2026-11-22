@@ -606,7 +606,9 @@ try {
     chk(order.indexOf("reading") === order.indexOf("look") + 1, "Settings > Reading comes after Look", order.join(","));
     const rd = await q.evaluate(() => ({ size: document.getElementById("pref-readerSize").value, typing: document.getElementById("pref-highlightsWhileTyping").value, swatches: document.querySelectorAll("#hl-style-preview .hl-swatch").length, inContents: [...document.querySelectorAll(".contents a, [data-contents] a, nav a")].some((a) => /#reading$/.test(a.getAttribute("href") || "")) }));
     chk(rd.size === "3" && rd.typing === "hidden" && rd.swatches === 4, "with the reader's text size, highlights while typing and the four styles", JSON.stringify(rd));
-    chk(rd.inContents, "and it is in the page's list of sections");
+    /* Since release 128 the list of groups is /settings/ itself, with a row to Reading's page. */
+    const listed = await q.evaluate(async () => /href="?\/settings\/reading\/"?[\s>]/.test(await (await fetch("/settings/")).text()));
+    chk(listed, "and it is in the list of Settings' groups");
     await q.selectOption("#pref-highlightsWhileTyping", "underline");
     await q.waitForTimeout(200);
     await q.screenshot({ path: `${SHOTS}/settings-reading.png`, fullPage: true, clip: await q.evaluate(() => { const r = document.getElementById("reading").getBoundingClientRect(); return { x: 0, y: r.top + scrollY, width: innerWidth, height: Math.min(900, r.height) }; }) }).catch(() => {});

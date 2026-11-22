@@ -48,6 +48,7 @@
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { findsSetting } from "./lib/settings-pages.mjs";
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -306,20 +307,14 @@ console.log("\nE. The setting, Off, and confidence mode");
 {
   const { ctx, p } = await page();
   await p.goto(B + "/settings/", { waitUntil: "load" });
-  await p.waitForSelector("#settings-changed-count", { state: "attached", timeout: 20000 });
+  await p.waitForSelector("#settings-shell[data-mounted]", { state: "attached", timeout: 20000 });
   const row = await p.evaluate(() => {
     const s = document.getElementById("pref-paragraphRestart");
     return s ? { value: s.value, options: [...s.options].map((o) => o.value), label: document.querySelector("label[for=pref-paragraphRestart]").textContent } : null;
   });
   chk(row && row.value === "tab" && row.options.join() === "tab,off" && row.label === "Restart paragraph", "E. Settings has Restart paragraph, Tab by default", JSON.stringify(row));
-  const search = p.locator("#settings-search, input[type=search]").first();
-  if (await search.count()) {
-    await search.fill("skip sentence");
-    await p.waitForTimeout(400);
-    const shown = await p.evaluate(() => { const r = document.getElementById("pref-paragraphRestart").closest(".settings__row"); return !!(r && r.offsetParent); });
-    chk(shown, "E. a search for skip sentence finds it");
-    await search.fill("");
-  }
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
+  chk(await findsSetting(p, "skip sentence", "pref-paragraphRestart"), "E. a search for skip sentence finds it");
   await p.selectOption("#pref-paragraphRestart", "off");
   await p.waitForTimeout(400);
   const saved = await p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().preferences || {}).paragraphRestart);

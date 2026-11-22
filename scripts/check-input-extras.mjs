@@ -47,6 +47,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { findsSetting } from "./lib/settings-pages.mjs";
 
 const ROOT = resolve(".");
 const BASE = process.env.BASE_URL || "";
@@ -513,7 +514,7 @@ console.log("\nE. Settings");
   const sp = page;
   async function openSettings() {
     await sp.goto(BASE + "/settings/");
-    await sp.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 });
+    await sp.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 });
   }
   await openSettings();
   const defaults = await sp.evaluate(() => ({
@@ -560,12 +561,9 @@ console.log("\nE. Settings");
   chk(await sp.evaluate(() => document.getElementById("pref-highlightWord").value) === "current", "E. an old profile's switch shows as The current word");
 
   for (const [q, id] of [["opposite shift", "pref-oppositeShift"], ["capitals", "pref-oppositeShift"], ["erase", "pref-deleteOnError"], ["retype", "pref-deleteOnError"], ["british", "pref-britishSpelling"], ["colour", "pref-britishSpelling"], ["next words", "pref-highlightWord"], ["highlight", "pref-highlightWord"]]) {
-    await sp.fill("#settings-search", q);
-    await sp.waitForTimeout(250);
-    const found = await sp.evaluate((i) => { const r = document.getElementById(i).closest(".settings__row"); return r.getClientRects().length > 0; }, id);
-    chk(found, `E. searching "${q}" finds ${id.replace("pref-", "")}`);
+    /* Find a setting, on /settings/ since release 128. */
+    chk(await findsSetting(sp, q, id), `E. searching "${q}" finds ${id.replace("pref-", "")}`);
   }
-  await sp.fill("#settings-search", "");
 
   /* The settings file and a backup carry them. */
   const fileRound = await sp.evaluate(async () => {

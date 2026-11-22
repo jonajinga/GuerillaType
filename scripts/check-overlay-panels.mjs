@@ -30,8 +30,8 @@
      B. A run going on is paused, never ended: the keys typed are all
         there after the dialog closes, the test is still going, and a
         key carries on.
-     C. Links to a part: /settings/#pref-background opens at the
-        setting with focus on it; /stats/#achievements-grid at the
+     C. Links to a part: /settings/#sound opens Sound's page, and
+        /settings/#pref-background the setting, with focus on it; /stats/#achievements-grid at the
         achievements, with focus there.
      D. Close, Escape and Back each close it, with focus back on the
         control that opened it (or on the button of the menu it was
@@ -52,8 +52,8 @@
      J. Reduced motion: no animation.
      K. Nothing on the page underneath moves: the same boxes before,
         during and after, and the page keeps its scroll.
-     L. Inside: Settings is its list of groups and one group; the
-        settings search works, Stats draws its charts to the width of
+     L. Inside: Settings is its list of groups, and a group's page in
+        its place (release 128); Find a setting works, Stats draws its charts to the width of
         their boxes.
      M. A book page underneath keeps its page: the arrow keys in the
         dialog turn no page under it and put no hash on its address,
@@ -64,6 +64,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -90,7 +91,9 @@ console.log("\nS. the source");
   if (existsSync(join(site, "settings/index.html"))) {
     const ids = (html) => new Set([...html.matchAll(/\sid=("([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((m) => m[2] ?? m[3] ?? m[4]));
     const mainOf = (html) => (html.split(/<main[^>]*>/)[1] || "").split("</main>")[0];
-    const s = ids(mainOf(readFileSync(join(site, "settings/index.html"), "utf8")));
+    /* Settings is /settings/ and a page for each group since release
+       125: the ids of every one of their <main>s. */
+    const s = ids(settingsPagesHtml(site).split(/<main[^>]*>/).slice(1).map((x) => x.split("</main>")[0]).join(""));
     const t = ids(mainOf(readFileSync(join(site, "stats/index.html"), "utf8")));
     const pages = ["index.html", "practice/index.html", "library/pinocchio/index.html", "lessons/index.html", "guide/index.html", "custom/index.html", "practice/game/index.html", "quotes/index.html"];
     const clash = [];
@@ -104,7 +107,7 @@ console.log("\nS. the source");
       for (const id of [...s, ...t]) if (all.has(id)) clash.push(`${p}#${id}`);
     }
     for (const id of s) if (ids(readFileSync(join(site, "stats/index.html"), "utf8")).has(id)) clash.push(`stats#${id}`);
-    for (const id of t) if (ids(readFileSync(join(site, "settings/index.html"), "utf8")).has(id)) clash.push(`settings#${id}`);
+    for (const id of t) if (ids(settingsPagesHtml(site)).has(id)) clash.push(`settings#${id}`);
     chk(clash.length === 0, "neither page's <main> shares an id with another page it can open over", clash.slice(0, 8).join(" "));
   }
 }
@@ -282,9 +285,10 @@ console.log("\nC. links to a part open there, with focus there");
     const row = document.querySelector("#gt-panel #sound");
     const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect();
     const r = row.getBoundingClientRect();
-    return { hash: location.hash, inRow: !!(a && a.closest("#gt-panel")), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
+    return { path: location.pathname, hash: location.hash, inRow: !!(a && a.closest("#gt-panel")), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
   });
-  chk(s.hash === "#sound" && s.inRow && s.top >= -4 && s.top < s.h / 2, "You's Sound settings opens Settings at Sound, with focus in the dialog", JSON.stringify(s));
+  /* Since release 128 the group's page itself: /settings/sound/. */
+  chk(s.path === "/settings/sound/" && s.focus === "sound-title" && s.inRow && s.top >= -4 && s.top < s.h / 2, "You's Sound settings opens Settings at Sound's page, with focus on its title in the dialog", JSON.stringify(s));
   await closeWith(p, "esc");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
   chk(f === "section-button-you", "closed, focus is back on You (the panel its link was in has closed)", f);
@@ -531,24 +535,26 @@ for (const vw of [{ width: 320, height: 640 }, { width: 390, height: 844 }]) {
       };
     });
     chk(m.fills && m.overflow <= 0 && m.barHidden && m.covered, `${vw.width} px, ${kind}: fills the screen, nothing off the side, the bottom bar out of sight`, JSON.stringify(m));
-    /* Settings in the dialog is its list of groups (plans/quiet.md, S1):
-       a group opens in the list's place and the back row returns. No
-       sheet opens over the dialog, so nothing is deeper than two levels. */
+    /* Settings in the dialog is its list of groups (since release 128,
+       plans/menus.md, answer 3): a row opens its group's page in the
+       list's place, and the group's Settings link returns. No sheet
+       opens over the dialog, so nothing is deeper than two levels. */
     if (kind === "settings") {
-      const list = await p.evaluate(() => ({ view: document.getElementById("settings-shell").dataset.view, sheet: !!document.getElementById("settings-sheet"), toggle: !!document.getElementById("settings-sections-toggle"), rows: document.querySelectorAll("#gt-panel #start-here [data-settings-group]").length }));
+      const list = await p.evaluate(() => ({ list: !!document.querySelector("#gt-panel [data-settings-hub]"), sheet: !!document.getElementById("settings-sheet"), toggle: !!document.getElementById("settings-sections-toggle"), rows: document.querySelectorAll("#gt-panel #start-here [data-settings-group]").length }));
       await p.click("#gt-panel #start-here [data-settings-group='sound']");
-      await p.waitForTimeout(400);
+      await p.waitForSelector("#gt-panel[data-ready] #settings-pane-sound", { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(300);
       const g = await p.evaluate(() => ({
-        view: document.getElementById("settings-shell").dataset.view, url: location.pathname + location.hash,
+        url: location.pathname + location.hash,
         shown: [...document.querySelectorAll("#gt-panel [data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(),
         focus: document.activeElement && document.activeElement.id, dialogs: document.querySelectorAll("dialog[open]").length,
       }));
-      await p.click("#settings-back");
-      await p.waitForTimeout(300);
-      const b = await p.evaluate(() => ({ view: document.getElementById("settings-shell").dataset.view, open: document.getElementById("gt-panel").open }));
-      chk(list.view === "list" && !list.sheet && !list.toggle && list.rows >= 9, `${vw.width} px, settings: the dialog shows the list of groups, with no Sections sheet`, JSON.stringify(list));
-      chk(g.view === "group" && g.shown === "sound" && g.url === "/settings/#sound" && g.focus === "sound-title" && g.dialogs === 1, `${vw.width} px, settings: a group opens in the list's place, in the same dialog`, JSON.stringify(g));
-      chk(b.view === "list" && b.open, `${vw.width} px, settings: the back row returns to the list, and the dialog stays open`, JSON.stringify(b));
+      await p.click("#gt-panel #settings-back");
+      await p.waitForSelector("#gt-panel[data-ready] #start-here", { timeout: 8000 }).catch(() => {});
+      const b = await p.evaluate(() => ({ list: !!document.querySelector("#gt-panel [data-settings-hub]"), url: location.pathname, open: document.getElementById("gt-panel").open }));
+      chk(list.list && !list.sheet && !list.toggle && list.rows >= 9, `${vw.width} px, settings: the dialog shows the list of groups, with no Sections sheet`, JSON.stringify(list));
+      chk(g.url === "/settings/sound/" && g.shown === "sound" && g.focus === "sound-title" && g.dialogs === 1, `${vw.width} px, settings: a group's page opens in the list's place, in the same dialog`, JSON.stringify(g));
+      chk(b.list && b.url === "/settings/" && b.open, `${vw.width} px, settings: its Settings link returns to the list, and the dialog stays open`, JSON.stringify(b));
     }
     /* The Sections sheet of Stats, over the dialog. */
     const toggle = `#${kind}-sections-toggle`;
@@ -623,21 +629,20 @@ console.log("\nL. inside the dialog");
   const { ctx, p } = await open("/practice/");
   await WAYS.headerSettings(p);
   await ready(p, "settings");
-  const current = () => p.$eval('#settings-bar [data-settings-group][aria-current="true"]', (a) => a.dataset.settingsGroup);
-  const before = await current();
-  await p.click('#settings-bar [data-settings-group="keyboard"]');
-  await p.waitForTimeout(500);
-  const after = await current();
-  const side = await p.evaluate(() => { const r = document.getElementById("settings-bar").getBoundingClientRect(); const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect(); return { top: Math.round(r.top - sc.top), beside: r.right <= document.getElementById("settings-main").getBoundingClientRect().left }; });
-  chk(before === "typing-test" && after === "keyboard" && side.beside && side.top >= 0 && side.top < 80, "the list of groups is a sidebar in the dialog, and marks the group that shows", `${before} -> ${after}, ${JSON.stringify(side)}`);
-  const go = await p.evaluate(() => ({ hash: location.hash, path: location.pathname, shown: [...document.querySelectorAll("#gt-panel [data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(), top: Math.round(document.getElementById("keyboard").getBoundingClientRect().top - document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect().top) }));
-  chk(go.path === "/settings/" && go.hash === "#keyboard" && go.shown === "keyboard" && go.top >= 0 && go.top < 120, "a row of the list shows its group in the dialog, without a new history entry", JSON.stringify(go));
+  await p.click('#gt-panel #start-here [data-settings-group="keyboard"]');
+  await p.waitForSelector("#gt-panel[data-ready] #settings-pane-keyboard", { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  const go = await p.evaluate(() => ({ hash: location.hash, path: location.pathname, shown: [...document.querySelectorAll("#gt-panel [data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(), top: Math.round(document.getElementById("keyboard").getBoundingClientRect().top - document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect().top), len: history.length }));
+  chk(go.path === "/settings/keyboard/" && go.shown === "keyboard" && go.top >= 0 && go.top < 140, "a row of the list opens its group's page in the dialog, without a new history entry", JSON.stringify(go));
+  await p.click("#gt-panel #settings-back");
+  await p.waitForSelector("#gt-panel[data-ready] #settings-search", { timeout: 8000 }).catch(() => {});
+  await p.evaluate(() => document.activeElement && document.activeElement.blur());
   await p.keyboard.press("/");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
   await p.keyboard.type("colemak");
-  await p.waitForTimeout(700);
+  await p.waitForTimeout(900);
   const st = await p.$eval("#settings-search-status", (el) => el.textContent);
-  chk(f === "settings-search" && /match/.test(st), "/ goes to the settings search, and it filters", `${f} "${st}"`);
+  chk(f === "settings-search" && /match/.test(st), "/ goes to Find a setting, and it lists what matches", `${f} "${st}"`);
   await closeWith(p, "back");
   const s = await state(p);
   chk(!s.open && s.address === "/practice/", "Back closes it after moving within it", JSON.stringify(s));

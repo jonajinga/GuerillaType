@@ -40,6 +40,7 @@ import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pageSource } from "./lib/page-source.mjs";
 import { copyInPlace } from "./lib/settings-copy-source.mjs";
+import { findsSetting } from "./lib/settings-pages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -340,9 +341,8 @@ console.log("\nG. the daily goal on the page");
   await page.waitForTimeout(150);
   const saved = await page.evaluate(async () => { const p = (await import("/assets/js/profiles.js")).getActive().preferences; return [p.dailyGoal, p.dailyGoalMinutes]; });
   chk(saved[0] === "minutes" && saved[1] === 5, "G. Settings saves the kind and the amount", saved.join(" "));
-  await page.fill("#settings-search", "daily goal");
-  await page.waitForTimeout(300);
-  chk(await page.$eval("#pref-dailyGoal", (e) => !e.closest("[data-settings-hidden]") && e.offsetParent !== null), "G. Settings' search finds it");
+  /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
+  chk(await findsSetting(page, "daily goal", "pref-dailyGoal"), "G. Settings' search finds it");
   await seed(page, "p.daily = p.daily || {}; p.daily[day] = { sessions: 2, timeMs: 3 * 60000 + 5000, chars: 900 };", 0);
   /* The first paint: the line is there with no module run at all. */
   {

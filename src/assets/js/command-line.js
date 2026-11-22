@@ -318,7 +318,11 @@ function switchTitles(row, group) {
   return { on: `Turn on ${inSentence(row.name)}`, off: `Turn off ${inSentence(row.name)}` };
 }
 
-const settingsAt = (id) => `/settings/#${id}`;
+/* Each group of Settings is a page of its own (release 128): a setting's
+   address is its page's, from the index; /settings/#<id> sends any
+   other on. */
+const pageOf = new Map();
+const settingsAt = (id) => `${pageOf.get(id) || "/settings/"}#${id}`;
 function openInSettings(id) {
   const url = settingsAt(id);
   if (onSettings() && window.gtSearchGoTo && window.gtSearchGoTo(url)) return;
@@ -331,6 +335,7 @@ function* buildSettings(data) {
   const where = (row) => (section.get(row.section) || {}).title || "Settings";
   const ctx = (row) => [(group.get(row.group) || {}).title, row.keywords].filter(Boolean).join(" ");
 
+  for (const x of [...(data.sections || []), ...(data.groups || []), ...(data.rows || [])]) if (x.page) pageOf.set(x.id, x.page);
   const menuOf = new Map();
   for (const s of data.sections || []) {
     const m = { id: s.id, title: s.title, name: norm(s.title), ids: [] };
