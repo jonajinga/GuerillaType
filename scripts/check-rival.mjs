@@ -372,7 +372,10 @@ try {
   ];
   chk(tries.every((t) => t.status === 404 && t.body && t.body.error === "not_friend"), "a phrase, a duel and a suggestion are refused as not to a friend", JSON.stringify(tries));
   const inbox = await apiCall(pB, "GET", "/inbox");
-  chk(inbox.status === 200 && Array.isArray(inbox.body.notices) && inbox.body.notices.length === 0, "and B's inbox is empty", JSON.stringify(inbox.body && inbox.body.notices));
+  /* The welcome dispatch every new account gets (social/welcome.ts) is
+     the site's, not A's. */
+  const fromA = inbox.status === 200 && Array.isArray(inbox.body.notices) ? inbox.body.notices.filter((n) => n.kind !== "welcome") : null;
+  chk(!!fromA && fromA.length === 0, "and B's inbox has nothing from A", JSON.stringify(fromA));
 
   console.log("\n## E. Ending");
   await rivalPage(pA);
@@ -380,7 +383,7 @@ try {
     pA.waitForResponse((r) => r.url() === `${API}/rival/pair` && r.request().method() === "DELETE", { timeout: 10000 }),
     pA.click("#rival-end"),
   ]);
-  await pA.waitForFunction(() => document.getElementById("rival-now").hidden, null, { timeout: 10000 });
+  await pA.waitForFunction(() => document.getElementById("rival-end-group").hidden, null, { timeout: 10000 });
   chk((await pA.textContent("#rival-status")) === "The pairing ended for both of you. I look for someone new every hour.", "A's page says it ended for both", await pA.textContent("#rival-status"));
   st = await rivalPage(pB);
   chk(st.status === "The pairing ended. I look for someone new every hour." && st.on, "B's page says only that the pairing ended, and B's switch stays on", JSON.stringify(st));
