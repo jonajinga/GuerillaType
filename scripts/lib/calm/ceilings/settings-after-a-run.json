@@ -2,11 +2,11 @@
   "page": "/settings/after-a-run/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 124, "first": 21, "screens": 3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 128, "first": 22, "screens": 2.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 131, "first": 21, "screens": 3.2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 191, "first": 32, "screens": 2.8 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 130, "first": 23, "screens": 2.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 134, "first": 24, "screens": 2.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 136, "first": 23, "screens": 3.2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 207, "first": 35, "screens": 2.8 }
   }
 }

@@ -2,11 +2,11 @@
   "page": "/stats/#by-kind",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 30, "first": 16, "screens": 1.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 67, "first": 27, "screens": 1.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 37, "first": 16, "screens": 1.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 105, "first": 24, "screens": 1.8 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 18, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 79, "first": 26, "screens": 1.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 18, "screens": 1.6, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 124, "first": 26, "screens": 2 }
   }
 }

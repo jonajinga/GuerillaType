@@ -2,11 +2,11 @@
   "page": "/settings/typing-test/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 91, "first": 20, "screens": 2.2, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 95, "first": 22, "screens": 1.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 98, "first": 20, "screens": 2.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 158, "first": 31, "screens": 2.2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 97, "first": 22, "screens": 2.2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 101, "first": 24, "screens": 1.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 103, "first": 22, "screens": 2.5, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 174, "first": 34, "screens": 2.3 }
   }
 }

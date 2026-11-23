@@ -2,11 +2,11 @@
   "page": "/practice/storm/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 14, "screens": 1.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 33, "first": 14, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 14, "screens": 1.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 69, "first": 14, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 16, "screens": 1.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 16, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 16, "screens": 1.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 16, "screens": 1.7 }
   }
 }

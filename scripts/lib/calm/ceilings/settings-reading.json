@@ -2,11 +2,11 @@
   "page": "/settings/reading/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 98, "first": 17, "screens": 1.6, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 102, "first": 18, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 105, "first": 17, "screens": 1.8, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 165, "first": 27, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 104, "first": 19, "screens": 1.5, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 108, "first": 20, "screens": 1.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 110, "first": 19, "screens": 1.8, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 181, "first": 30, "screens": 1.7 }
   }
 }

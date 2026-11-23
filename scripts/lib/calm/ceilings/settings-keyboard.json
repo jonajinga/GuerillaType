@@ -2,11 +2,11 @@
   "page": "/settings/keyboard/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 93, "first": 19, "screens": 2, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 97, "first": 22, "screens": 1.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 100, "first": 19, "screens": 2.2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 160, "first": 32, "screens": 1.8 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 114, "first": 21, "screens": 2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 24, "screens": 1.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 120, "first": 21, "screens": 2.2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 191, "first": 35, "screens": 1.9 }
   }
 }

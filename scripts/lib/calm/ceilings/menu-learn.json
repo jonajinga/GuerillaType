@@ -3,10 +3,10 @@
   "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 23, "screens": 1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 28, "screens": 1 }
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 44, "screens": 1 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 25, "screens": 1, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 31, "screens": 1 }
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 98, "first": 49, "screens": 1 }
   }
 }

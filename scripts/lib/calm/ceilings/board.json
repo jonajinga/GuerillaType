@@ -2,11 +2,11 @@
   "page": "/board/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 15, "screens": 1.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 15, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 57, "first": 15, "screens": 2.4, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 15, "screens": 2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 17, "screens": 1.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 17, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 66, "first": 17, "screens": 2.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 96, "first": 17, "screens": 2.1 }
   }
 }

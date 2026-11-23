@@ -2,11 +2,11 @@
   "page": "/settings/while-you-type/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 146, "first": 20, "screens": 2.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 150, "first": 22, "screens": 2.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 153, "first": 20, "screens": 3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 213, "first": 32, "screens": 2.7 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 157, "first": 22, "screens": 2.8, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 161, "first": 24, "screens": 2.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 163, "first": 22, "screens": 3, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 234, "first": 35, "screens": 2.9 }
   }
 }
