@@ -154,20 +154,30 @@ export function guideSection(html, id) {
   return { title, text: `<p>${text}</p>` };
 }
 
+/* Lucide's x (src/assets/img/icons/x.svg), drawn as inlineSvg draws it. */
+const X = `<svg class="icon icon--x" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 /* One sheet. `id` names the dialog (its title is `${id}-title`),
    `guide` the section of the guide that More in the guide opens,
-   `title` and `body` are HTML, `chevron` the drawing at the end of the
-   row (the Lucide chevron-right, as inlineSvg writes it). `fromGuide`
+   `title` and `body` are HTML; `chevron` (the Lucide chevron-right) is
+   no longer drawn, since More in the Field Manual is a plain link (the
+   board's B1), and is taken so callers need not change. `fromGuide`
    marks the words as the guide's own, which the calm gate counts as
    content, as it does the guide's body (plans/quiet.md, section 5). */
 export function sheet({ id, guide, title, body, chevron, fromGuide = false }) {
+  /* The board's B1 (plans/boards.md, "The Apple way, family B"): the
+     grip on a phone, the title large with Close round beside it, the
+     words, and More in the Field Manual as a plain link. `chevron` is
+     kept for callers; the link is its words alone. */
+  void chevron;
   return `<dialog class="dialog info-sheet" id="${esc(id)}" data-guide="${esc(guide)}" aria-labelledby="${esc(id)}-title">`
     + `<div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>`
-    + `<div class="dialog__body info-sheet__body">`
+    + `<div class="dialog__head info-sheet__head">`
     + `<h2 class="dialog__title info-sheet__title" id="${esc(id)}-title">${title}</h2>`
+    + `<button type="button" class="dialog__close info-sheet__close" data-closes>${X}<span class="visually-hidden">Close</span></button>`
+    + `</div>`
+    + `<div class="dialog__body info-sheet__body">`
     + `<div class="info-sheet__text"${fromGuide ? " data-calm-content" : ""}>${body}</div>`
-    + `<div class="glist__rows info-sheet__more"><a class="glist__row" href="/guide/#${esc(guide)}"><span class="glist__label">More in the Field Manual</span><span class="glist__chevron" aria-hidden="true">${chevron}</span></a></div>`
-    + `<button type="button" class="btn btn--block info-sheet__close" data-closes>Close</button>`
+    + `<p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#${esc(guide)}">More in the Field Manual</a></p>`
     + `</div></dialog>`;
 }
 

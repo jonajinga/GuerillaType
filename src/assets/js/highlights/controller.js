@@ -453,7 +453,7 @@ export function mountHighlights(opts) {
   const dlg = document.createElement("dialog");
   dlg.className = "info-modal hl-note-dialog";
   dlg.setAttribute("aria-labelledby", `hl-note-title-${uid}`);
-  dlg.innerHTML = `<div class="info-modal__head"><h2 class="info-modal__title" id="hl-note-title-${uid}">Note</h2><button type="button" class="info-modal__close" aria-label="Close" data-close>×</button></div>`
+  dlg.innerHTML = `<div class="info-modal__head"><h2 class="info-modal__title" id="hl-note-title-${uid}">Note</h2><button type="button" class="info-modal__close" aria-label="Close" data-close>${icon("x")}</button></div>`
     + `<div class="info-modal__body"><blockquote class="hl-note-dialog__quote" data-quote></blockquote>`
     + `<div class="hl-note-dialog__view note-md" data-note-view hidden></div>`
     + `<div class="field" data-edit><label class="info-modal__label" for="hl-note-text-${uid}">Your note</label><textarea id="hl-note-text-${uid}" class="hl-note-dialog__text" rows="7" aria-describedby="hl-note-help-${uid}"></textarea><p class="field__hint" id="hl-note-help-${uid}">Markdown works: **bold**, *italic*, lists, &gt; quotes and links.</p></div>`

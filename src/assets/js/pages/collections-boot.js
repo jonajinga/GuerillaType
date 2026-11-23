@@ -21,7 +21,7 @@
 
 import {
   listCollections, createCollection, renameCollection, deleteCollection,
-  removeFromCollection, reorderCollection, getCollection,
+  addToCollection, removeFromCollection, reorderCollection, getCollection,
 } from "../engine/collections.js";
 import { entryKey, entryTypeHref, countLabel, shareUrl, generatedName, KIND_NAMES, sameEntry } from "../engine/collection-items.js";
 import { loadTitles } from "../util/collection-titles.js";
@@ -52,7 +52,9 @@ const shownOf = (c) => (names ? c.items.filter((e) => !names.loaded.has(e.kind) 
 function render() {
   const colls = listCollections();
   if (!colls.length) {
-    grid.innerHTML = `<p class="lib-empty">No collections yet. Make one with New collection, or press Add to collection beside Add to favorites.</p>`;
+    /* The empty state (apple.empty's part, the board's B5): one line,
+       one action. New collection stays above it. */
+    grid.innerHTML = `<div class="ap-empty ap-empty--in"><p class="ap-empty__line">No collections yet. Make one with New collection, or press Add to collection beside Add to favorites.</p><a class="btn btn--big" href="/quotes/">Browse quotes</a></div>`;
     return;
   }
   grid.innerHTML = colls.map((c) => {
@@ -123,10 +125,21 @@ grid.addEventListener("click", async (e) => {
     const moved = sel(`li[data-key="${CSS.escape(li.dataset.key)}"]`);
     if (moved) (moved.querySelector(`[data-coll="${act}"]:not([disabled])`) || moved.querySelector("[data-coll]:not([disabled])")).focus();
   } else if (act === "remove") {
-    removeFromCollection(id, entryOfKey(li.dataset.key));
+    const entry = entryOfKey(li.dataset.key);
+    const c = getCollection(id);
+    const was = c ? c.items.findIndex((x) => sameEntry(x, entry)) : -1;
+    removeFromCollection(id, entry);
     render();
     const again = sel('[data-coll="edit"]');
     if (again) again.focus();
+    /* Undo, in the toast: the text back in its place. */
+    toast("Removed from the collection.", null, { action: { label: "Undo", run: () => {
+      if (addToCollection(id, entry) !== "added") { toast("Not saved: this browser has no room left.", "bad"); return; }
+      const now = getCollection(id);
+      if (now && was >= 0) reorderCollection(id, now.items.length - 1, was);
+      render();
+      toast("Back in the collection.");
+    } } });
   } else if (act === "rename") {
     const cur = getCollection(id);
     const name = await promptModal({ title: "Rename the collection", label: "Name", initial: cur ? cur.name : "", maxLength: 80, confirmLabel: "Rename" });

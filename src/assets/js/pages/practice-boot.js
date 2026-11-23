@@ -7298,6 +7298,8 @@ if (sheet) {
   // A tap on the dimmed page around the sheet closes it.
   sheet.addEventListener("click", (e) => { if (e.target === sheet) closeModeSheet(); });
   document.getElementById("tt-mode-sheet-close")?.addEventListener("click", () => { closeModeSheet(); });
+  /* Done, at the foot (the board's B4): the same as Close. */
+  document.getElementById("tt-mode-sheet-done")?.addEventListener("click", () => { closeModeSheet(); });
   /* A swipe down from the top of the sheet. On a phone the sheet fills
      the screen and its body is what scrolls, if anything does (under
      360 px), so both must be at their top. */

@@ -1,10 +1,13 @@
-  {# The phone sheet (decision 18): the same groups as large rows; under
-     768 px it covers the screen and fits it, with nothing to scroll
-     (the owner's request of November 22, 2026; pages/practice.css). The
-     mode bar above moves in here while it is open (its Options unfolded
-     as two grouped lists, test-bar.css) and back when it
-     closes, so there is one set of controls. A choice closes it, and so
-     do Escape, a swipe down and the phone's back gesture. #}
+  {# The phone sheet (decision 18; the board's B4, plans/boards.md, "The
+     Apple way, family B"): it rises from the bottom with its grip, the
+     title large and Close round, the modes and the lengths as segmented
+     switches under their names, the options as quiet rows, and Done.
+     Under 800 px of height it covers the screen and fits it, with
+     nothing to scroll (the owner's request of November 22, 2026;
+     pages/practice.css). The mode bar above moves in here while it is
+     open and back when it closes, so there is one set of controls. A
+     choice closes it, and so do Done, Escape, a swipe down and the
+     phone's back gesture. #}
   <dialog class="mode-sheet" id="tt-mode-sheet" aria-labelledby="tt-mode-sheet-title">
     <div class="mode-sheet__grip" aria-hidden="true"></div>
     <div class="mode-sheet__top">
@@ -12,4 +15,5 @@
       <button type="button" class="mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
     </div>
     <div class="mode-sheet__body" id="tt-mode-sheet-body"></div>
+    <div class="mode-sheet__foot"><button type="button" class="btn btn--primary mode-sheet__done" id="tt-mode-sheet-done">Done</button></div>
   </dialog>

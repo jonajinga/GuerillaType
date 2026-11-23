@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The Apple way, family B (task/apple-famb, 23 November 2026)
+
+The small parts on every page, from the board's artboards B1 to B6, approved on 23 November 2026.
+
+- One frame for every sheet and dialog: the grip on a phone, the title large and bold, Close a round 44 px button beside it (dialog.css, sheet.css, the Sections sheet, the share sheet, the information sheets, the leaderboards' report).
+- The information sheet (B1): Close moved from the foot to the head row, beside the title; More in the Field Manual is a plain link.
+- Confirmations (B2): in the middle at every width, Cancel first, the action dark (util/modal.js and apple.confirm); no cross of their own.
+- Filter sheets (B3): the sort and the filters are quiet rows with the choice at the right; Clear filters and Show are two equal buttons.
+- The test's sheet on a phone (B4): it rises from the bottom from 800 px of height, the modes and lengths are segmented switches, the options rows, and Done closes it. Under 800 px of height it still covers the screen, so nothing in it scrolls, a pin included.
+- Empty states (B5): the list pages' no-match, Your collections, Pinned, the Cache and Highlights use the empty-state part, one line and one action.
+- The toast (B6): a dark bar with Lucide's circle-check or circle-alert. Undo now follows an unpin (anywhere), a removal from a collection (while filling it, or on Your collections), taking a text off the lessons page and Clear recent.
+
 ## Release 157: Compete, the Apple way (2026-11-23)
 
 The Apple way on every page, family E (the board's artboards 29 to 31, E1 to E3, approved by the owner on 23 November 2026, with the answer for the large card: your best place this week, its board named under it). Recorded in plans/boards.md, "The Apple way, family E". Compete exists only with accounts, so the build without them is unchanged.

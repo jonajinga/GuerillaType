@@ -11,19 +11,25 @@ import { htmlEscape } from "./dom.js";
 let _confirmEl = null;
 let _promptEl = null;
 
+/* The confirmation, as the board draws it (B2; plans/boards.md, "The
+   Apple way, family B"): a box in the middle at every width, its title
+   and line, then Cancel and the action as two equal buttons, Cancel
+   first and the action dark (the owner's answer of 23 November 2026).
+   It asks only where an action cannot be undone; anything that can be
+   undone goes ahead at once and offers Undo in its toast. Escape and
+   Cancel close it. */
 function ensureConfirmEl() {
   if (_confirmEl) return _confirmEl;
   const el = document.createElement("dialog");
   el.id = "confirm-modal";
   el.className = "info-modal info-modal--confirm";
-  el.setAttribute("aria-label", "Confirm");
+  el.setAttribute("role", "alertdialog");
+  el.setAttribute("aria-labelledby", "confirm-modal-title");
+  el.setAttribute("aria-describedby", "confirm-modal-message");
   el.innerHTML = `
-    <div class="info-modal__head">
-      <h2 class="info-modal__title" data-title>Confirm</h2>
-      <button type="button" class="info-modal__close" aria-label="Close" data-close>×</button>
-    </div>
     <div class="info-modal__body">
-      <p class="info-modal__message" data-message></p>
+      <h2 class="info-modal__title" id="confirm-modal-title" data-title>Confirm</h2>
+      <p class="info-modal__message" id="confirm-modal-message" data-message></p>
       <div class="field info-modal__typed" data-typed hidden>
         <label class="info-modal__label" for="confirm-modal-typed" data-typed-label></label>
         <input type="text" id="confirm-modal-typed" class="info-modal__input" data-typed-input
@@ -46,11 +52,12 @@ function ensurePromptEl() {
   const el = document.createElement("dialog");
   el.id = "prompt-modal";
   el.className = "info-modal info-modal--prompt";
-  el.setAttribute("aria-label", "Prompt");
+  el.setAttribute("aria-labelledby", "prompt-modal-title");
+  /* The same frame as every sheet: the title, and Close as Lucide's x. */
   el.innerHTML = `
     <div class="info-modal__head">
-      <h2 class="info-modal__title" data-title>Enter a value</h2>
-      <button type="button" class="info-modal__close" aria-label="Close" data-close>×</button>
+      <h2 class="info-modal__title" id="prompt-modal-title" data-title>Enter a value</h2>
+      <button type="button" class="info-modal__close" aria-label="Close" data-close><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="info-modal__body">
       <form data-form>
@@ -108,8 +115,10 @@ export function confirmModal({
   const cancelBtn = el.querySelector("[data-cancel]");
   okBtn.textContent = confirmLabel;
   cancelBtn.textContent = cancelLabel;
-  okBtn.classList.toggle("btn--danger", !!danger);
-  okBtn.classList.toggle("btn--primary", !danger);
+  /* The action is dark, a deletion too (the owner's answer of 23
+     November 2026); its words say what it does. */
+  okBtn.classList.add("btn--primary");
+  okBtn.toggleAttribute("data-danger", !!danger);
 
   const box = el.querySelector("[data-typed]");
   const input = el.querySelector("[data-typed-input]");
@@ -154,7 +163,6 @@ export function confirmModal({
   input.addEventListener("input", onInput);
   input.addEventListener("keydown", onKey);
   cancelBtn.addEventListener("click", onCancel, { once: true });
-  el.querySelector("[data-close]").addEventListener("click", onCancel, { once: true });
   // Not { once }: a click inside the dialog is not a click on its
   // backdrop, and must not use the listener up. Removed on close.
   el.addEventListener("click", onBackdrop);

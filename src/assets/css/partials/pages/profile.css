@@ -255,7 +255,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-tile__state{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);color:var(--fg-1)}
 .cache-tile__btn[aria-pressed="true"] .cache-tile__state{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .cache-tile__state svg{width:16px;height:16px}
-.cache-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);color:var(--fg-1)}
+/* The empty Cache is the Apple way's empty state (apple.empty, ap-empty--in). */
 .cache-empty[hidden],.cache-kits[hidden],.cache-filter[hidden],.cache-note[hidden]{display:none}
 .cache-kits{margin-top:var(--space-6)}
 .cache-kit{display:flex;align-items:center;gap:var(--space-2)}

@@ -120,8 +120,10 @@
 {% macro tail(lc, flat) %}
 {% if flat %}<ul class="lib-list lc-flat{% if lc.flatClass %} {{ lc.flatClass }}{% endif %}" data-lc-flat hidden></ul>{% endif %}
 <p class="lc-more" hidden><button type="button" class="btn" data-lc-more>Show more</button></p>
-<div class="lib-empty lc-empty" data-lc-empty hidden>
-  <p data-lc-empty-text>No {{ lc.many }} match.</p>
-  <button type="button" class="btn" data-lc-clear>Clear filters</button>
+{#- The empty state (apple.empty's part, the board's B5): one line, one
+    action. -#}
+<div class="ap-empty ap-empty--in lib-empty lc-empty" data-lc-empty hidden>
+  <p class="ap-empty__line" data-lc-empty-text>No {{ lc.many }} match.</p>
+  <button type="button" class="btn btn--primary btn--big" data-lc-clear>Clear filters</button>
 </div>
 {% endmacro %}

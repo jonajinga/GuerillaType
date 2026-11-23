@@ -6,13 +6,29 @@ export function htmlEscape(s) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-/* A short message at the foot of the page. `action`, when given, is a
-   button after the message, such as Undo ({ label, run }): the message
-   then stays longer, and stays while the pointer or focus is on it. */
+/* A short message at the foot of the page (components/toast.css; the
+   board's B6): a mark, the message, and `action`, when given, a button
+   after it, such as Undo ({ label, run }). With an action it stays
+   longer, and stays while the pointer or focus is on it. Wherever
+   something can be undone, its toast carries Undo; a confirmation asks
+   first only where it cannot (plans/boards.md, "The Apple way, family
+   B"). The mark is Lucide's circle-check or circle-alert, the files of
+   src/assets/img/icons/, path for path. */
+const MARKS = {
+  done: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  bad: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+};
 export function toast(msg, kind, { action } = {}) {
   const el = document.getElementById("toast");
   if (!el) return;
-  el.textContent = msg;
+  el.textContent = "";
+  const t = document.createElement("template");
+  t.innerHTML = `<svg class="icon toast__mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${MARKS[kind === "bad" ? "bad" : "done"]}</svg>`;
+  el.append(t.content.firstChild);
+  const words = document.createElement("span");
+  words.className = "toast__text";
+  words.textContent = msg;
+  el.append(words);
   el.classList.toggle("toast--bad", kind === "bad");
   el.classList.toggle("toast--action", !!action);
   const hide = () => { el.dataset.show = "false"; setTimeout(() => { if (el.dataset.show !== "true") el.hidden = true; }, 240); };

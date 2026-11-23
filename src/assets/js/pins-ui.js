@@ -20,7 +20,7 @@
 
 import { toast, htmlEscape } from "./util/dom.js";
 import { icon } from "./util/icons.js";
-import { PINS_CAP, pinsNow, pinnedAt, addPin, removePin, applyPinValues, recentShownList } from "./pins.js";
+import { PINS_CAP, pinsNow, pinnedAt, addPin, removePin, restorePin, applyPinValues, recentShownList } from "./pins.js";
 import { cleanAddress, cleanLabel } from "./engine/pins.js";
 
 const here = () => location.pathname + location.search;
@@ -28,15 +28,21 @@ const here = () => location.pathname + location.search;
 export const FULL_MESSAGE = `You have ${PINS_CAP} pins, the most there can be. Unpin one under You, then Pinned, to pin this.`;
 const NOT_SAVED = "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.";
 
-/* Pin or unpin `target` ({ url, label }). Says what happened. Returns
-   whether it is pinned now. */
-export function togglePin(target) {
+/* Pin or unpin `target` ({ url, label }). Says what happened, and an
+   unpin's toast carries Undo, which pins it back in its place; `after`
+   runs once Undo has, so the caller's button shows it pinned again.
+   Returns whether it is pinned now. */
+export function togglePin(target, { after } = {}) {
   const url = target && cleanAddress(target.url);
   if (!url) { toast("This page cannot be pinned."); return false; }
   const had = pinnedAt(url);
   if (had) {
     if (!removePin(had.id)) { toast(NOT_SAVED); return true; }
-    toast("Unpinned.");
+    toast("Unpinned.", null, { action: { label: "Undo", run: () => {
+      if (!restorePin(had)) { toast(NOT_SAVED); return; }
+      toast("Pinned again.");
+      if (after) after();
+    } } });
     return false;
   }
   const r = addPin(url, target.label);
@@ -131,7 +137,7 @@ export function mountPracticePins({ target, sheet, sheetBody }) {
       if (opener) opener.addEventListener("click", () => setTimeout(sync, 0));
     }
     item.addEventListener("click", () => {
-      togglePin(safe());
+      togglePin(safe(), { after: sync });
       sync();
     });
   }
@@ -167,7 +173,7 @@ export function wirePinHere(root = document) {
   for (const b of btns) {
     b.hidden = false;
     b.addEventListener("click", () => {
-      togglePin(pinHereTarget(b));
+      togglePin(pinHereTarget(b), { after: sync });
       sync();
     });
   }

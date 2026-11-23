@@ -358,9 +358,12 @@ pageSlug: leaderboards
 
 {# Report. Three fixed reasons and no text box: nothing anybody types
    is ever stored or shown here. #}
-<dialog class="info-modal lb-report" id="lb-report" aria-labelledby="lb-report-title">
-  <form method="dialog" class="info-modal__body">
-    <h2 class="info-modal__title" id="lb-report-title">Report this entry</h2>
+<dialog class="dialog lb-report" id="lb-report" aria-labelledby="lb-report-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="lb-report-title">Report this entry</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <form method="dialog" class="dialog__body">
     <p class="info-modal__message" id="lb-report-who"></p>
     <fieldset class="lb-report__reasons">
       <legend class="visually-hidden">Reason</legend>
@@ -369,7 +372,7 @@ pageSlug: leaderboards
       <label><input type="radio" name="reason" value="other"> Something else is wrong with it</label>
     </fieldset>
     <p class="lb-report__note">Only the site's owner sees it, marked as yours. The entry stays up until it has been looked at.</p>
-    <div class="info-modal__actions">
+    <div class="ap-pair lb-report__pair">
       <button type="submit" class="btn" value="cancel">Cancel</button>
       <button type="submit" class="btn btn--primary" value="send" id="lb-report-send">Send report</button>
     </div>

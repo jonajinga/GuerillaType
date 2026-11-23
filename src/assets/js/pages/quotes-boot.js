@@ -270,7 +270,17 @@ document.getElementById("quotes-list").addEventListener("click", (e) => {
   } else removeFromCollection(collectingFor, entry);
   btn.dataset.action = adding ? "coll-remove" : "coll-add";
   btn.textContent = adding ? "Remove" : "Add";
-  toast(adding ? `Added to "${c.name}".` : `Removed from "${c.name}".`);
+  if (adding) toast(`Added to "${c.name}".`);
+  /* A removal can be undone, in the toast: the quote goes back in. */
+  else {
+    const coll = collectingFor;
+    toast(`Removed from "${c.name}".`, null, { action: { label: "Undo", run: () => {
+      if (!addToCollection(coll, entry)) { toast("Not saved: this browser has no room left.", "bad"); return; }
+      if (collectingFor === coll) setActions();
+      syncCollectingBar();
+      toast(`Back in "${c.name}".`);
+    } } });
+  }
   syncCollectingBar();
 });
 

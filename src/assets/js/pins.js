@@ -68,6 +68,29 @@ export function removePin(id) {
   return saved;
 }
 
+/* Undo an unpin (the toast's Undo; plans/boards.md, "The Apple way,
+   family B"): the pin as it showed, written back with the time, in its
+   old place. A preset's pin comes back as a plain pin that keeps the
+   preset's values, since the preset itself was deleted with it. */
+export function restorePin(pin) {
+  if (!pin || !pin.id || !cleanAddress(pin.url)) return null;
+  if (pinsOf(getActive()).some((x) => x.id === pin.id)) return true;
+  const rec = recordOf(pin, nowIso());
+  if (!rec) return null;
+  const saved = updateActive((p) => {
+    p.pins = { ...pinMap(p), [pin.id]: rec };
+    return p;
+  });
+  if (saved && pin.kind === "board") starsChanged();
+  return saved;
+}
+
+/* Recent, put back as it was (the toast's Undo after Clear recent). */
+export function restoreRecent(list) {
+  try { localStorage.setItem(recentKey(), JSON.stringify(cleanRecent(list || []))); } catch {}
+  try { window.dispatchEvent(new CustomEvent("gt:recent-changed")); } catch {}
+}
+
 /* Move a pin one place up (-1) or down (+1): the two that swap places
    are both written, each with its new order and the time. */
 export function movePin(id, step) {
