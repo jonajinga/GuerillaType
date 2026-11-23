@@ -51,18 +51,28 @@
 .stats-first__line{margin:0;max-width:16em;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-1);text-wrap:balance}
 .stats-first .btn{min-width:min(100%, 16rem)}
 
-/* ---- The summary ---- */
-.stats-sum{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
+/* ---- The summary (the Apple way, phase 4; plans/apple-sitewide.md) ----
+   The heading large, the switch of four periods, four large numbers on
+   soft cards (two by two on a phone, one row from 900 px), the one
+   chart under its title, and the keys to work on. */
+#summary > .stats-view__head .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+.stats-sum{display:flex;flex-direction:column;gap:var(--space-5)}
 .stats-sum > *{min-width:0}
-.stats-hero{display:flex;flex-direction:column;gap:2px;margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans)}
-.stats-hero__label{font-size:var(--fs-200);color:var(--fg-2)}
-.stats-hero__value{font-size:4rem;font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--fg-0)}
-.stats-hero__unit{font-size:var(--fs-500);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
-.stats-hero__change{margin-top:var(--space-2);font-size:var(--fs-200);color:var(--fg-2)}
+.stats-sum__range > .seg__opt{min-height:var(--tap-target)}
+.stats-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+.stats-card{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.stats-card dt{font-size:var(--fs-200);color:var(--fg-2)}
+.stats-card dd{margin:0}
+.stats-card__value{margin-top:var(--space-1);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.stats-card__pair{white-space:nowrap}
+.stats-card__unit{font-size:var(--fs-300);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.stats-card dd.stats-card__sub{margin-top:var(--space-1);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.stats-card__sub .stats-delta{font-weight:var(--fw-semibold)}
 .stats-delta{display:inline-flex;align-items:center;gap:2px;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .stats-delta .icon{width:14px;height:14px}
 .stats-delta--up{color:var(--good)}
 .stats-delta--down{color:var(--bad)}
+.stats-sum__chart-title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:0;line-height:1.2}
 
 .stats-chart svg{display:block;width:100%;height:220px;overflow:visible}
 .lc .lc-grid{stroke:var(--sep);stroke-width:1}
@@ -71,14 +81,6 @@
 .lc .lc-dot{fill:var(--fg-0)}
 .lc .lc-best{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:2}
 .lc text{fill:var(--fg-2);font-family:var(--font-sans);font-size:12px;font-variant-numeric:tabular-nums}
-
-.stats-sum__side{display:flex;flex-direction:column;gap:var(--space-4)}
-.stats-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
-.stats-fig{display:flex;flex-direction:column;gap:1px;min-width:0}
-.stats-fig dt{font-size:var(--fs-200);color:var(--fg-2)}
-.stats-fig dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
-.stats-fig dd.stats-fig__sub{font-size:var(--fs-200);font-weight:var(--fw-regular);line-height:1.4;color:var(--fg-2)}
-.stats-fig__sub .stats-delta{font-weight:var(--fw-semibold)}
 
 .stats-next{border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
 .stats-next[hidden]{display:none}
@@ -93,18 +95,34 @@
 .key-cap--big{min-width:44px;height:44px;font-size:var(--fs-400)}
 
 @media (min-width:900px){
-  .stats-sum{grid-template-columns:minmax(0,1fr) 19rem;column-gap:var(--space-6)}
   /* The range stands in the title's row, before the information button. */
   .stats-sum__range{position:absolute;top:0;right:calc(var(--tap-target) + var(--space-3));width:auto}
   .stats-sum__range > .seg__opt{flex:0 0 auto;min-width:6.5rem}
-  .stats-figs{grid-template-columns:minmax(0,1fr);gap:0;border-radius:var(--radius);background:var(--bg-1);padding:0 var(--space-4)}
-  .stats-fig{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;column-gap:var(--space-2);min-height:48px;padding:var(--space-3) 0}
-  .stats-fig + .stats-fig{border-top:1px solid var(--sep)}
-  .stats-fig dt{font-size:var(--fs-300);color:var(--fg-0)}
-  .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
-  .stats-fig dd.stats-fig__sub{font-size:var(--fs-150)}
-  .stats-next{padding-bottom:var(--space-3)}
-  .stats-next__go{display:flex;margin:var(--space-1) var(--space-3) 0;width:auto;background:var(--bg-2)}
+  .stats-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats-card{padding:var(--space-4) var(--space-5)}
+  .stats-next{display:flex;align-items:center;padding-right:var(--space-3)}
+  .stats-next__row{flex:1 1 auto}
+  .stats-next__go{display:flex;flex:none;width:auto;background:var(--bg-2)}
+}
+/* On a phone the reports stand under the summary as plain words, two
+   to a row: the name in bold and its one figure in small type under it
+   (rule 4: no boxes, hairlines or chevrons). Print stats and Share my
+   progress follow in small type. From 1024 px they are the sidebar. */
+@media (max-width:1023.98px){
+  .stats-nav .glist{gap:var(--space-4)}
+  .stats-nav .glist__group{gap:var(--space-1)}
+  .stats-nav .glist .glist__group .glist__title{padding-inline:0}
+  .stats-nav .glist__rows:not(.stats-nav__summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-4);background:none;border-radius:0;overflow:visible}
+  .stats-nav .glist__row{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:var(--space-2) 0;border-radius:var(--radius)}
+  .stats-nav .glist__row::before,.stats-nav .glist__chevron{display:none}
+  .stats-nav .glist__label{flex:none;font-weight:var(--fw-semibold)}
+  .stats-nav .glist__value{flex:none;max-width:100%;margin:0;font-size:var(--fs-200);text-align:left}
+  .stats-nav .glist__value:empty{display:none}
+  .stats-nav > .glist > .glist__rows:last-child{margin-top:var(--space-2)}
+  .stats-nav > .glist > .glist__rows:last-child .glist__row{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
+  .stats-nav > .glist > .glist__rows:last-child .glist__label{font-weight:var(--fw-regular)}
+  .stats-nav > .glist > .glist__rows:last-child .glist__icon .icon{width:16px;height:16px}
+  @media (hover:hover){.stats-nav a.glist__row:hover,.stats-nav button.glist__row:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
 }
 
 /* ---- A report's sections ---- */
@@ -265,6 +283,19 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 @media (min-width:900px){
   .ach-group__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .ach-group__list .ach:nth-child(2)::before{display:none}
+}
+
+/* ---- Figures in a row (the Library report): a label over each ---- */
+.stats-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+.stats-fig{display:flex;flex-direction:column;gap:1px;min-width:0}
+.stats-fig dt{font-size:var(--fs-200);color:var(--fg-2)}
+.stats-fig dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+@media (min-width:900px){
+  .stats-figs{grid-template-columns:minmax(0,1fr);gap:0;border-radius:var(--radius);background:var(--bg-1);padding:0 var(--space-4)}
+  .stats-fig{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;column-gap:var(--space-2);min-height:48px;padding:var(--space-3) 0}
+  .stats-fig + .stats-fig{border-top:1px solid var(--sep)}
+  .stats-fig dt{font-size:var(--fs-300);color:var(--fg-0)}
+  .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
 }
 
 /* ---- The reports of release 30 (stats/reports-paint.js) ---- */

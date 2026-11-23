@@ -1,10 +1,10 @@
 ## Stats
 
-The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are the reports in three groups: Progress, Endurance, Training (from your first Training lesson), Habits{% if site.accounts.enabled %}, By kind of typing and People like you{% else %} and By kind of typing{% endif %}; Keys and fingers, Errors, and Letters and words; Runs and bests, Library, Games and Achievements.
+The [stats page](/stats/) opens on a summary: four large numbers, your average speed, your accuracy, the time you typed and your streak, then one chart of your speed and the keys to work on next. Under it are the reports in three groups: Progress, Endurance, Training (from your first Training lesson), Habits{% if site.accounts.enabled %}, By kind of typing and People like you{% else %} and By kind of typing{% endif %}; Keys and fingers, Errors, and Letters and words; Runs and bests, Library, Games and Achievements.
 
-Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
+Each report's name shows one figure from it. On a phone the names stand under the summary, two to a row; a report opens over the summary, and **Stats**, at its top, goes back. On a wide screen the reports are listed on the left, and the one you are reading is marked.
 
-The buttons above the summary choose 7 days, 30 days, 12 months or all time. The line under your speed compares it with the same length of time before. The choice changes the summary only; each report keeps its own range.
+**Week**, **Month**, **Year** and **All time**, above the numbers, choose the time they cover: a week is today and the six days before it, a month the last 30 days, and a year the last 365. The line under your speed compares it with the same length of time before. The chart draws your speed by day for a week or a month, by week for a year, and for all time by whichever fits the runs kept. Your streak is the same whichever you choose. The choice changes the summary only; a report with a choice of its own has the same four, and keeps its own.
 
 **Print stats**, under the reports, prints the summary and every report, or saves them as a PDF, with a cover page.
 
