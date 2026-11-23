@@ -2,11 +2,11 @@
   "page": "/changelog/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 13, "screens": 54.0, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 13, "screens": 37.0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 13, "screens": 55.0, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 13, "screens": 37.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 15, "screens": 86.6, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 15, "screens": 58.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 15, "screens": 87.6, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 15, "screens": 59.3 }
   }
 }

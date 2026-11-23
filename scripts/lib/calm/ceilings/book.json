@@ -2,11 +2,11 @@
   "page": "/library/pinocchio/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 124, "first": 17, "screens": 5.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 128, "first": 18, "screens": 4.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 126, "first": 17, "screens": 5.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 130, "first": 18, "screens": 4.1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 130, "first": 19, "screens": 5.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 134, "first": 20, "screens": 4.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 132, "first": 19, "screens": 5.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 136, "first": 20, "screens": 4.1 }
   }
 }
