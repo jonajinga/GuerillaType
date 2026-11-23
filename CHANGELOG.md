@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 145: A calmer home page, one rank for yourself, and the beret over any head (2026-11-23)
+
+The owner, 23 November 2026: "my profile/account has me as two different ranks. Also I'd still like to be able to customize my picture so maybe just make the hat mine. I like the home page but remove the cards we added there. Also reduce the font size of the footer items there so they all fit on one line."
+
+- The home page's three doors (release 137, the Apple way phase 2) are gone: the partial, pages/home-doors.js, their CSS and check-home-doors. The daily goal and Take the tour are back under the text, as before release 137.
+- Your own codename always takes this browser's rank (social/rank-tag.js, rankFor, and person.js), the one You shows from the level of the track used most lately. The account service's rank stands on the level a public profile last published (or the Skill board's), which can trail; for the owner it read level 14 from the published summary while You read a newer level.
+- The beret is the owner's hat, not the owner's whole picture: the account service sends "owner:" and the head the owner chose ("owner:m:head:grin:teal:chimpanzee") to anyone allowed to see that picture, and "owner" (the beret on the mark's own head) to anyone else, as before. parsePicture still refuses both, so nobody else can choose or send it. The picture page shows the owner every choice, with "The beret is yours alone. It sits on the head you choose below." Needs `npx wrangler deploy` in workers/api; until then the owner's picture is the beret on the mark's head, as before.
+- The footer's links on a phone are set in type that shrinks with the screen (clamp(.75rem, 3.5vw, the footer's size)), so the five links keep to one line from 320 px; each stays 44 px tall.
+
 ## Release 144: Missions and the field report (2026-11-23)
 
 Plans/guerrilla-theme.md, items 3 and 4 (the owner, 22 November 2026), with the details decided in the owner's absence (plans/boards.md, "Missions and the field report"). No account service change: everything is worked out in the browser from the profile, which sync already carries.

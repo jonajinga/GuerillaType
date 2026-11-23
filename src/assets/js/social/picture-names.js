@@ -8,7 +8,7 @@ export async function pictureName(id) {
   const p = parseServedPicture(id);
   if (!p) return "None";
   /* The owner's own (22 November 2026, lib/og/picture.js). */
-  if (p.kind === "owner") return "The beret";
+  if (p.kind === "owner") return p.base ? `The beret, ${markLabel(p.base).replace(/^./, (c) => c.toLowerCase())}` : "The beret";
   if (p.kind === "mark") return markLabel(p);
   try {
     const B = await import("../engine/backgrounds.js");

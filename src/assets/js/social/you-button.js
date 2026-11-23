@@ -83,7 +83,10 @@ function wanted() {
   /* The owner's account shows the owner's picture, the beret (22
      November 2026; social/my-picture.js, isOwnerSession). */
   const owner = !!(s && s.user && s.user.owner === true);
-  const pic = owner ? "owner" : p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : "";
+  const chosen = p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : "";
+  /* The beret over the head the owner chose (lib/og/picture.js,
+     ownerPictureId: "owner:" and the id, or "owner"). */
+  const pic = owner ? (chosen && /^m:head:/.test(chosen) ? `owner:${chosen}` : "owner") : chosen;
   const handle = (s && s.user && typeof s.user.handle === "string" && s.user.handle) || "";
   return { profile: (p && p.id) || "", pic, handle };
 }
@@ -95,7 +98,7 @@ async function draw(id) {
   const { parseServedPicture, markSvg, ownerSvg } = await import("../og/picture.js");
   const p = parseServedPicture(id);
   if (!p) return null;
-  if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-" }) };
+  if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
   if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };
   const { backgroundPictureCss } = await import("./person.js");
   const css = await backgroundPictureCss(p.id);

@@ -1,4 +1,4 @@
-import { OWNER_PICTURE } from "../../../../lib/og/picture.js";
+import { OWNER_PICTURE, ownerPictureId } from "../../../../lib/og/picture.js";
 import type { Env } from "../env.js";
 
 /* The owner's picture, the beret (the owner, 22 November 2026; drawn by
@@ -19,7 +19,9 @@ export { OWNER_PICTURE };
 export const isOwnerAccount = (env: Env, userId: string | null | undefined): boolean =>
   !!env.OWNER_ACCOUNT && !!userId && userId === env.OWNER_ACCOUNT;
 
-/* The picture to send for `userId`: the owner's for the owner, else
-   `pic` as it was worked out. */
+/* The picture to send for `userId`: for the owner, the beret over the
+   head the owner chose when the asker may see that picture ("owner:" and
+   its id; the owner, 23 November 2026: "make the hat mine"), else the
+   beret alone; for anyone else, `pic` as it was worked out. */
 export const pictureOf = (env: Env, userId: string | null | undefined, pic: string | null): string | null =>
-  isOwnerAccount(env, userId) ? OWNER_PICTURE : pic;
+  isOwnerAccount(env, userId) ? ownerPictureId(pic) : pic;

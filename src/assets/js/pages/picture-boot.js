@@ -14,7 +14,7 @@
    choosing one makes it your picture, and None there, or No picture
    here, goes back to the letter disc (A7). */
 
-import { parsePicture, pictureId, markSvg, DEFAULT_MARK } from "../og/picture.js";
+import { parsePicture, pictureId, markSvg, DEFAULT_MARK, ownerPictureId } from "../og/picture.js";
 import { fillDisc } from "../social/person.js";
 import { myPicture, setMyPicture, onMyPicture, isOwnerSession } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
@@ -38,27 +38,29 @@ function parts(id) {
   return p && p.kind === "mark" ? p : null;
 }
 
-/* The owner's account (22 November 2026): the beret is its picture, and
-   nobody else's, so the page shows it with one line in place of the
-   choices, which would change nothing anyone sees. */
+/* The owner's account: the beret is its hat, and nobody else's (22
+   November 2026). It sits on the head the owner chooses here, as anyone
+   chooses a picture (the owner, 23 November 2026: "I'd still like to be
+   able to customize my picture so maybe just make the hat mine"); one
+   line under the picture says so. */
 const alone = $("picture-alone");
-const choices = [...document.querySelectorAll("[data-picture-choices]")];
-function paintOwner() {
+function paintOwner(id) {
   const owner = isOwnerSession();
   if (alone) alone.hidden = !owner;
-  for (const c of choices) c.hidden = owner;
   if (!owner) return false;
-  fillDisc(preview, handle(), "owner");
-  pictureName("owner").then((n) => { if (isOwnerSession()) nameEl.textContent = n; });
+  const shown = ownerPictureId(id);
+  fillDisc(preview, handle(), shown);
+  pictureName(shown).then((n) => { if (isOwnerSession() && myPicture() === id) nameEl.textContent = n; });
   return true;
 }
 
 const cutSet = document.querySelector("[data-picture-cuts]");
 let lastTiles = "";
 function paint(id) {
-  if (paintOwner()) return;
-  fillDisc(preview, handle(), id);
-  pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
+  if (!paintOwner(id)) {
+    fillDisc(preview, handle(), id);
+    pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
+  }
   noneBtn.hidden = !id;
   const p = parts(id);
   for (const k of ["who", "cut", "face", "band"]) for (const r of radios(k)) r.checked = !!p && r.value === p[k];

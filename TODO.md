@@ -39,6 +39,7 @@ Decided in your absence under your word of November 22, 2026 (plans/guerrilla-th
 ## 0000. For the owner, by hand: ranks and codenames (22 November 2026)
 
 Your decisions of November 22, 2026 (plans/guerrilla-theme.md, items 1 and 2): twelve ranks over the skill levels, following the current level up and down, "Definitely add their ranks to their handles", and "Rename handles to codenames". Built on `task/ranks` (plans/boards.md, "Ranks and codenames"). The site takes the words, the ranks on Stats and You, and the insignia on the push; the ranks beside other people's codenames come with the account service's deploy. In `workers/api`, in this order:
+- Release 145 (the beret over the head you choose): `npx wrangler deploy` in `workers/api`, no migration. Until then your picture is the beret on the mark's own head, as before.
 1. `npx wrangler d1 migrations apply guerillatype --remote` applies `0061_rank_level`, which only adds the column `level` to `lb_skill` (a Skill track's level kept with the level's grace). Run it before the deploy: the Worker adds the column itself when it is missing, and the migration would then stop on a column that is already there (if that happens, mark 0061 applied and go on).
 2. `npx wrangler deploy`. From then on every answer that names someone carries their rank beside the codename, from the Skill they have on the boards or else the level their public page shows; without either, the codename shows alone. Until the deploy, pages show codenames without ranks, as before.
 

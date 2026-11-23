@@ -18,7 +18,7 @@
    --pic-paper on the disc). */
 
 import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
-import { patchNode } from "./rank-tag.js";
+import { patchNode, rankFor } from "./rank-tag.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -69,6 +69,7 @@ export async function backgroundPictureCss(id) {
 let stamps = 0;
 export function fillDisc(el, handle, pic, rankNo) {
   if (!el) return;
+  rankNo = rankFor(handle, rankNo);
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
   el.removeAttribute("style");
@@ -84,7 +85,7 @@ export function fillDisc(el, handle, pic, rankNo) {
   if (!p) { addPatch(el, rankNo); return; }
   if (p.kind === "owner") {
     el.dataset.pic = "mark";
-    el.innerHTML = ownerSvg({ size: 64 });
+    el.innerHTML = ownerSvg({ size: 64, base: p.base });
     addPatch(el, rankNo);
     return;
   }
