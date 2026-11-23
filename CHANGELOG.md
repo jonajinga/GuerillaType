@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## The site's own pages, the Apple way: family G (2026-11-23)
+## Release 162: The site's own pages, made simpler (2026-11-23)
 
 The Apple way on every page, family G (the board's artboards 36 to 40, G1 to G5, approved by the owner on 23 November 2026; plans/guerrilla-theme.md, item 17, for search). Recorded in plans/boards.md, "The Apple way, family G". Nothing was removed from any page.
 - The Assembly (/board/): the large title; the four boards (Everything, Ideas, Problems, To type) as the shared segmented switch under it, which sets the sheet's Board filter, so the two always agree (hidden without a script); one quiet line at the foot, "A post never shows who sent it. Add yours from the Dead Drop." A post: the large title, and its status, board and labels as one quiet line of words in place of boxed tags. The vote: the large title and a way back to the Assembly.

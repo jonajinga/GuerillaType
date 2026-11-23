@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 155 new posts, one feature each, oldest first.
+-- 156 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -967,3 +967,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-160' AND title = 'Simpler sheets, dialogs and notes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The site''s own pages, made simpler', 'Search opens on quick links under one large field, and its results sit in groups by kind, two to a row on a computer. The Assembly has a switch under its title for Everything, Ideas, Problems and To type. The Wire opens on its newest change, large, with every other change in quiet type under it. A shared run shows its speed very large and centered, with raw speed, accuracy and consistency in a row under it. Privacy, the terms, the license, the Field Manual and Why contribute have a bold title and lines at an easy length to read. The reviews and the thanks wall show each note as plain words and a name, and the page you reach at a wrong address has a bold title and one button.', 'live', '["help","look-and-sound","sharing"]', NULL, NULL, 'release-162', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-162' AND title = 'The site''s own pages, made simpler');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-162' AND title = 'The site''s own pages, made simpler' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
