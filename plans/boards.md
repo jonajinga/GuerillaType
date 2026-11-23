@@ -1948,3 +1948,5 @@ The board "The Apple Way, Site-Wide" (a private claude.ai design canvas) gained 
 5. You: two large numbers, speed and streak; accuracy stays on Stats.
 6. Confirm dialogs: the safe button first, the action second in the dark style ("Cancel", "Leave").
 7. Undo in the toast wherever something can be undone; a confirm dialog only where it cannot (delete, leave).
+
+**Releases 149 and 150, as measured (23 November 2026).** /changelog/ grows by their entries (59.1 to 59.4 and 40.6 to 40.8 without accounts; 93 to 93.8 and 63 to 63.6 with). alignment timed out loading /idioms/ while the machine's load stood near 20 (a helper's stray full build); it is not in these releases' files.
