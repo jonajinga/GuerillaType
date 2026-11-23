@@ -7,8 +7,8 @@ import { MIN_RUNS, inBand } from "../../../src/assets/js/social/rival.js";
 import { API, call, clearAll, honestSubmission, signIn } from "./social-helpers.js";
 
 /* A rival (release 60; plans/social.md, section 6, and plans/boards.md,
-   "Release 60, a rival" and "A rival for everyone"): only opted-in
-   players are paired, one rival each, nearest speed first, at once on
+   "Release 60, a rival" and "A rival for everyone"): every account is
+   in unless it turned Find me a rival off, one rival each, nearest speed first, at once on
    turning the switch on and in every hourly sweep; with nobody else to
    pair, the site's owner stands in; each sees the other's handle,
    weekly speed and day typed, and nothing else; nothing can be sent
@@ -42,9 +42,6 @@ const getRival = async (w: Who) => (await call("GET", "/rival", w.h)).json<any>(
 const getRivalO = async (w: Who) => (await callO("GET", "/rival", w.h)).json<any>();
 const turnOn = (w: Who, on = true) => call("PUT", "/rival", w.h, { on });
 const turnOnO = (w: Who, on = true) => callO("PUT", "/rival", w.h, { on });
-/* The switch on, written straight in, so only the sweep pairs. */
-const optIn = (w: Who, ms = now) => env.DB.prepare(`INSERT INTO rival_optins (user_id, at) VALUES (?, ?)`)
-  .bind(w.u.id, new Date(ms).toISOString()).run();
 
 /* `n` ranked runs at `wpm`, counted in the week of `ms`, as POST
    /lb/submit counts them while the switch is on. */
@@ -55,8 +52,6 @@ async function runs(w: Who, n: number, wpm: number, ms = now) {
 /* Two people with the switch on and runs near `wpm`, paired. */
 async function rivals(wpm = 60, ms = now) {
   const a = await signIn(), b = await signIn();
-  await optIn(a);
-  await optIn(b);
   await runs(a, MIN_RUNS, wpm, ms);
   await runs(b, MIN_RUNS, wpm + 2, ms);
   expect(await pairRivals(env, ms)).toBe(1);
@@ -83,17 +78,19 @@ describe("the band", () => {
 });
 
 describe("the switch", () => {
-  it("is off until you turn it on, and off deletes your row and your speeds", async () => {
+  it("is on until you turn it off; off deletes your row and your speeds, and stays off", async () => {
     const a = await signIn();
-    expect(await getRival(a)).toMatchObject({ on: false, rival: null });
-    const on = await (await turnOn(a)).json<any>();
-    expect(on).toMatchObject({ on: true, rival: null, min: MIN_RUNS, mine: { runs: 0 } });
+    expect(await getRival(a)).toMatchObject({ on: true, rival: null, min: MIN_RUNS, mine: { runs: 0 } });
     await runs(a, 2, 50);
     expect((await getRival(a)).mine).toMatchObject({ runs: 2, week: 50 });
     const off = await (await turnOn(a, false)).json<any>();
     expect(off).toMatchObject({ on: false, rival: null });
     expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM rival_speeds WHERE user_id = ?").bind(a.u.id).first("n")).toBe(0);
     expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM rival_optins WHERE user_id = ?").bind(a.u.id).first("n")).toBe(0);
+    await runs(a, 2, 50);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM rival_speeds WHERE user_id = ?").bind(a.u.id).first("n")).toBe(0);
+    expect(await getRival(a)).toMatchObject({ on: false, rival: null });
+    expect(await (await turnOn(a)).json<any>()).toMatchObject({ on: true });
   });
 
   it("needs a session, and on or off", async () => {
@@ -104,11 +101,8 @@ describe("the switch", () => {
 });
 
 describe("ranked runs", () => {
-  it("count toward the week's speed only while the switch is on", async () => {
+  it("count toward the week's speed unless the switch is off", async () => {
     const a = await signIn();
-    await recordRivalRun(env, a.u.id, 70);
-    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM rival_speeds").first("n")).toBe(0);
-    await turnOn(a);
     const s = await honestSubmission(a.u.id, "words-50");
     const r = await call("POST", "/lb/submit", a.h, s.body);
     expect(r.status).toBe(200);
@@ -116,30 +110,38 @@ describe("ranked runs", () => {
     const row = await env.DB.prepare("SELECT week, n, sum FROM rival_speeds WHERE user_id = ?").bind(a.u.id).first<any>();
     expect(row).toMatchObject({ week: weekOf(), n: 1 });
     expect(row.sum).toBeCloseTo(got.computed.wpm, 2);
+    await turnOn(a, false);
+    await recordRivalRun(env, a.u.id, 70);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM rival_speeds").first("n")).toBe(0);
   });
 });
 
 describe("pairing at once", () => {
-  it("turning the switch on pairs you with the person waiting, however far apart", async () => {
+  it("opening the Rival page pairs you with the person waiting, however far apart", async () => {
     const a = await signIn(), b = await signIn();
-    await turnOn(a);
     await runs(a, MIN_RUNS, 30);
-    expect((await getRival(a)).rival).toBeNull();
-    const seen = await (await turnOn(b)).json<any>();
-    expect(seen.rival).toMatchObject({ handle: a.u.handle });
-    expect(await rivalOf(a)).toBe(b.u.id);
+    await runs(b, MIN_RUNS, 120);
+    const seen = await getRival(a);
+    expect(seen.rival).toMatchObject({ handle: b.u.handle });
+    expect(await rivalOf(b)).toBe(a.u.id);
+  });
+
+  it("turning the switch back on pairs you at once", async () => {
+    const a = await signIn(), b = await signIn();
+    await turnOn(a, false);
+    expect((await getRival(b)).rival).toBeNull();
+    const seen = await (await turnOn(a)).json<any>();
+    expect(seen.rival).toMatchObject({ handle: b.u.handle });
   });
 
   it("someone near your speed comes first", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
-    await optIn(a);
-    await optIn(b);
     await runs(a, MIN_RUNS, 30);
     await runs(b, MIN_RUNS, 80);
-    // c's ranked runs on the boards stand in for a speed the switch never counted.
+    // c's ranked runs on the boards stand in for a speed never counted.
     await env.DB.prepare(`INSERT INTO lb_runs (user_id, board, week, wpm, at) VALUES (?, 'words-50', '2026-W01', 78, ?)`)
       .bind(c.u.id, new Date().toISOString()).run();
-    await turnOn(c);
+    await getRival(c);
     expect(await rivalOf(c)).toBe(b.u.id);
     expect(await rivalOf(a)).toBeNull();
   });
@@ -148,11 +150,10 @@ describe("pairing at once", () => {
 describe("the hourly pairing", () => {
   it("pairs two people far apart, and leaves one alone waiting", async () => {
     const ms = nextWeek();
-    const a = await signIn(), b = await signIn();
-    await optIn(a);
+    const a = await signIn();
     expect(await pairRivals(env, ms)).toBe(0);
     expect(await getRival(a)).toMatchObject({ on: true, rival: null });
-    await optIn(b);
+    const b = await signIn();
     await runs(a, MIN_RUNS, 20, ms);
     await runs(b, MIN_RUNS, 120, ms);
     // The same week, an hour later: pairing is no longer once a week.
@@ -163,7 +164,6 @@ describe("the hourly pairing", () => {
   it("pairs near speeds first, then the nearest of the rest, then people with no speed together", async () => {
     const ms = nextWeek();
     const [a, b, c, d, x, y] = await Promise.all([signIn(), signIn(), signIn(), signIn(), signIn(), signIn()]);
-    for (const w of [a, b, c, d, x, y]) await optIn(w);
     await runs(a, MIN_RUNS, 60, ms);
     await runs(b, MIN_RUNS, 62, ms);
     await runs(c, MIN_RUNS, 63, ms);
@@ -177,7 +177,6 @@ describe("the hourly pairing", () => {
   it("pairs by the Skill board's speed when no ranked run was counted", async () => {
     const ms = nextWeek();
     const [a, b, c, d] = await Promise.all([signIn(), signIn(), signIn(), signIn()]);
-    for (const w of [a, b, c, d]) await optIn(w);
     const skill = (w: Who, wpm: number) => env.DB.prepare(
       `INSERT INTO lb_skill (lang, layout, user_id, xp, wpm, runs, at) VALUES ('en', 'qwerty', ?, 10, ?, 5, ?)`,
     ).bind(w.u.id, wpm, new Date().toISOString()).run();
@@ -190,11 +189,10 @@ describe("the hourly pairing", () => {
     expect(await rivalOf(b)).toBe(d.u.id);
   });
 
-  it("only opted-in people", async () => {
+  it("nobody who turned it off", async () => {
     const ms = nextWeek();
     const a = await signIn(), off = await signIn();
-    await optIn(a);
-    await runs(off, MIN_RUNS, 61, ms);
+    await turnOn(off, false);
     expect(await pairRivals(env, ms)).toBe(0);
     expect(await rivalOf(off)).toBeNull();
   });
@@ -202,8 +200,6 @@ describe("the hourly pairing", () => {
   it("never pairs two when either blocked the other", async () => {
     const ms = nextWeek();
     const a = await signIn(), b = await signIn();
-    await optIn(a);
-    await optIn(b);
     await block(a, b);
     expect(await pairRivals(env, ms)).toBe(0);
     expect(await rivalOf(a)).toBeNull();
@@ -215,9 +211,7 @@ describe("the hourly pairing", () => {
 
   it("pairs two who follow each other only as the last resort", async () => {
     const ms = nextWeek();
-    const a = await signIn(), b = await signIn(), c = await signIn();
-    await optIn(a);
-    await optIn(b);
+    const a = await signIn(), b = await signIn();
     await follow(a, b);
     await follow(b, a);
     // Nobody else, and no owner to stand in: they are paired.
@@ -225,7 +219,7 @@ describe("the hourly pairing", () => {
     expect(await rivalOf(a)).toBe(b.u.id);
     await env.DB.prepare("DELETE FROM rival_pairs").run();
     // With someone else waiting, never each other.
-    await optIn(c);
+    const c = await signIn();
     expect(await pairRivals(env, ms)).toBe(1);
     expect(await rivalOf(a)).not.toBe(b.u.id);
   });
@@ -233,9 +227,8 @@ describe("the hourly pairing", () => {
   it("with the owner to stand in, two who follow each other are not paired", async () => {
     const o = await signIn();
     owner = o.u.id;
+    await turnOnO(o, false);
     const a = await signIn(), b = await signIn();
-    await optIn(a);
-    await optIn(b);
     await follow(a, b);
     expect(await pairRivals(ownerEnv(), nextWeek())).toBe(0);
     expect(await standsIn(a)).toBe(true);
@@ -259,7 +252,6 @@ describe("the hourly pairing", () => {
     expect(await rivalOf(a)).toBe(b.u.id);
     // The next week, c waits near a: the pairing ends, and a gets c.
     const ms4 = ms3 + WEEK;
-    await optIn(c, ms4);
     await runs(c, MIN_RUNS, 61, ms4);
     await runs(a, MIN_RUNS, 60, ms4);
     await runs(b, 30, 110, ms4);
@@ -271,9 +263,11 @@ describe("the hourly pairing", () => {
 
 describe("the owner stands in", () => {
   let o: Who;
+  /* The owner's switch off, so the owner only stands in. */
   beforeEach(async () => {
     o = await signIn();
     owner = o.u.id;
+    await turnOnO(o, false);
   });
 
   it("for someone alone, at once, with the owner's switch off, and the owner's speeds from the boards", async () => {
@@ -299,14 +293,15 @@ describe("the owner stands in", () => {
   });
 
   it("for any number at once, and a person who turns up takes the owner's place", async () => {
-    const x = await signIn(), y = await signIn(), z = await signIn();
+    const x = await signIn(), y = await signIn();
     await block(x, y);
     await turnOnO(x);
     await turnOnO(y);
     expect(await standsIn(x)).toBe(true);
     expect(await standsIn(y)).toBe(true);
     expect((await getRivalO(o)).standingIn).toBe(2);
-    await turnOnO(z);
+    const z = await signIn();
+    await getRivalO(z);
     expect(await rivalOf(z)).toBe(x.u.id);
     expect(await standsIn(x)).toBe(false);
     expect((await getRivalO(o)).standingIn).toBe(1);
@@ -317,11 +312,10 @@ describe("the owner stands in", () => {
 
   it("in the hourly sweep, and a person replaces the owner there too", async () => {
     const ms = nextWeek();
-    const x = await signIn(), y = await signIn();
-    await optIn(x);
+    const x = await signIn();
     expect(await pairRivals(ownerEnv(), ms)).toBe(0);
     expect(await standsIn(x)).toBe(true);
-    await optIn(y);
+    const y = await signIn();
     expect(await pairRivals(ownerEnv(), ms + 3_600_000)).toBe(1);
     expect(await rivalOf(x)).toBe(y.u.id);
     expect(await standsIn(x)).toBe(false);
@@ -344,7 +338,7 @@ describe("the owner stands in", () => {
 
   it("ends when you end it, and does not come back until you have had another rival", async () => {
     const x = await signIn();
-    await turnOnO(x);
+    await getRivalO(x);
     const r = await (await callO("DELETE", "/rival/pair", x.h)).json<any>();
     expect(r).toMatchObject({ on: true, rival: null });
     expect(await pairRivals(ownerEnv(), nextWeek())).toBe(0);
@@ -357,16 +351,26 @@ describe("the owner stands in", () => {
     expect(await standsIn(y)).toBe(false);
   });
 
-  it("the owner alone has no rival; the owner with the switch on is anyone's own rival, as a last resort", async () => {
+  it("the owner with the switch on: alone, none; a friend gets the stand-in; a person comes before the owner", async () => {
     const mine = await (await turnOnO(o)).json<any>();
     expect(mine).toMatchObject({ on: true, rival: null, standingIn: 0 });
+    // Everyone is the owner's friend, so the owner stands in for them.
     const x = await signIn();
     await follow(x, o);
     await follow(o, x);
-    await turnOnO(x);
-    expect(await rivalOf(x)).toBe(o.u.id);
+    await getRivalO(x);
+    expect(await rivalOf(x)).toBeNull();
+    expect(await standsIn(x)).toBe(true);
+    // A new person is paired with x, not with the owner.
+    const y = await signIn();
+    await getRivalO(y);
+    expect(await rivalOf(y)).toBe(x.u.id);
     expect(await standsIn(x)).toBe(false);
-    expect((await getRivalO(o)).rival).toMatchObject({ handle: x.u.handle });
+    // Someone who is not the owner's friend, with nobody else free: the owner's own rival.
+    const z = await signIn();
+    await getRivalO(z);
+    expect(await rivalOf(z)).toBe(o.u.id);
+    expect((await getRivalO(o)).rival).toMatchObject({ handle: z.u.handle });
   });
 
   it("without OWNER_ACCOUNT, nobody stands in, and the sweep clears what was", async () => {
@@ -439,7 +443,6 @@ describe("ending", () => {
   it("pairs both again at once when someone else is waiting", async () => {
     const { a, b } = await rivals(60, nextWeek());
     const c = await signIn();
-    await optIn(c);
     await call("DELETE", "/rival/pair", a.h);
     expect([await rivalOf(a), await rivalOf(b)]).toContain(c.u.id);
   });

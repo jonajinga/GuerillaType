@@ -10,14 +10,20 @@ import type { Env } from "../env.js";
 /* A rival (release 60; plans/social.md, section 6, and plans/boards.md,
    "Release 60, a rival" and "A rival for everyone").
 
-   Turn on Find me a rival, under Compete -> Your rival (PUT /rival); it
-   is off until you do. Since 23 November 2026 nobody waits for a rival
-   (the owner: "it should pair them with someone no matter what", and
-   "Even if it's just me they pair with as a fallback"):
+   Find me a rival, under Compete -> Your rival, is on for every account
+   unless it is turned off (PUT /rival; the owner, 23 November 2026:
+   "turn on all notifications and all features as default and then let
+   people turn them off as they wish"). An account that turned it off
+   has a row in rival_optouts; rival_optins keeps the rest of a person's
+   state (the last rival, the "ended" mark, the day typed), made when
+   first needed, and an account without a row is on. Since the same day
+   nobody waits for a rival (the owner: "it should pair them with
+   someone no matter what", and "Even if it's just me they pair with as
+   a fallback"):
 
-   - Turning it on pairs you at once with the best person waiting, if
-     there is one; every hourly sweep (src/sweep.ts) pairs everyone
-     still waiting.
+   - Turning it on, or opening the Rival page or Compete with no rival,
+     pairs you at once with the best person waiting, if there is one;
+     every hourly sweep (src/sweep.ts) pairs everyone still waiting.
    - The best person is someone near your speed (social/rival.js,
      inBand), nearest first; then the nearest speed outside the band;
      then someone whose speed is not known, people with no speed going
@@ -33,7 +39,9 @@ import type { Env } from "../env.js";
    - Nobody is paired with someone either of them blocked, nor with the
      one who just ended a pairing with them (until the weekly step clears
      the mark). Someone either of them follows, or the rival they had
-     last, only when one of the two cannot have the owner stand in.
+     last, only when one of the two cannot have the owner stand in, and
+     never the owner so (the owner is everyone's friend, and stands in
+     for them instead).
    - With no person to pair, the site's owner (OWNER_ACCOUNT) stands in
      (rival_standins), even with the owner's own switch off: the owner
      said yes. The owner can stand in for any number of people at once,
@@ -73,7 +81,7 @@ const MAX_WPM = 400;
 
 type Pair = { a_id: string; b_id: string; at: string };
 type Person = { id: string; prev: string | null; ended: number; speed: number | null };
-type Score = [number, number, number];
+type Score = [number, number, number, number];
 
 const weekAgo = (ms: number, n: number) => weekOf(ms - n * WEEK_MS);
 const ownerId = (env: Env) => env.OWNER_ACCOUNT || "";
@@ -83,13 +91,26 @@ let made = false;
    before the migration still answers. */
 export async function ensureRivalTables(env: Env): Promise<void> {
   if (made) return;
-  await env.DB.prepare(
-    `CREATE TABLE IF NOT EXISTS rival_standins (
-       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, at TEXT NOT NULL, day TEXT
-     )`,
-  ).run();
+  await env.DB.batch([
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS rival_standins (
+         user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, at TEXT NOT NULL, day TEXT
+       )`,
+    ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS rival_optouts (
+         user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, at TEXT NOT NULL
+       )`,
+    ),
+  ]);
   made = true;
 }
+
+/* Everyone with the switch on: every account but those that turned it
+   off. */
+const POOL = `SELECT id FROM users WHERE id NOT IN (SELECT user_id FROM rival_optouts)`;
+const isOn = async (env: Env, userId: string) =>
+  !(await env.DB.prepare(`SELECT 1 FROM rival_optouts WHERE user_id = ?`).bind(userId).first());
 
 async function pairOf(env: Env, userId: string): Promise<Pair | null> {
   return env.DB.prepare(`SELECT a_id, b_id, at FROM rival_pairs WHERE a_id = ?1 OR b_id = ?1 LIMIT 1`)
@@ -102,10 +123,15 @@ const otherOf = (p: Pair, me: string) => (p.a_id === me ? p.b_id : p.a_id);
    `by`) is told only that it ended. */
 function endStatements(env: Env, p: Pair, by: string | null) {
   const told = (side: string) => (by && side !== by ? 1 : 0);
+  const at = nowIso();
+  const remember = (me: string, them: string) => env.DB.prepare(
+    `INSERT INTO rival_optins (user_id, at, prev_id, ended) VALUES (?1, ?2, ?3, ?4)
+     ON CONFLICT (user_id) DO UPDATE SET prev_id = excluded.prev_id, day = NULL, ended = excluded.ended`,
+  ).bind(me, at, them, told(me));
   return [
     env.DB.prepare(`DELETE FROM rival_pairs WHERE a_id = ? AND b_id = ?`).bind(p.a_id, p.b_id),
-    env.DB.prepare(`UPDATE rival_optins SET prev_id = ?, day = NULL, ended = ? WHERE user_id = ?`).bind(p.b_id, told(p.a_id), p.a_id),
-    env.DB.prepare(`UPDATE rival_optins SET prev_id = ?, day = NULL, ended = ? WHERE user_id = ?`).bind(p.a_id, told(p.b_id), p.b_id),
+    remember(p.a_id, p.b_id),
+    remember(p.b_id, p.a_id),
   ];
 }
 
@@ -171,12 +197,15 @@ async function poolSpeed(env: Env, userId: string, nowMs: number): Promise<{ run
 }
 
 /* Everyone with the switch on, with the speed they are paired by (see
-   the top of this file), oldest switch first. */
+   the top of this file), oldest account first. */
 async function loadPeople(env: Env, nowMs: number): Promise<Person[]> {
   const { results: rows } = await env.DB.prepare(
-    `SELECT user_id AS id, prev_id AS prev, ended FROM rival_optins ORDER BY at LIMIT ?`,
+    `SELECT u.id, o.prev_id AS prev, COALESCE(o.ended, 0) AS ended FROM users u
+       LEFT JOIN rival_optins o ON o.user_id = u.id
+      WHERE u.id NOT IN (SELECT user_id FROM rival_optouts)
+      ORDER BY u.created_at, u.id LIMIT ?`,
   ).bind(MAX_POOL).all<{ id: string; prev: string | null; ended: number }>();
-  const IN = `user_id IN (SELECT user_id FROM rival_optins)`;
+  const IN = `user_id IN (${POOL})`;
   const firstWeek = weekAgo(nowMs, SPEED_WEEKS - 1);
   const counted = new Map<string, { n: number; s: number }>();
   for (const r of await rowsOf<{ id: string; n: number; s: number }>(env.DB.prepare(
@@ -211,7 +240,7 @@ async function linksOf(env: Env, owner: string) {
     const out = new Set<string>();
     const { results } = await env.DB.prepare(
       `SELECT user_id AS a, ${col} AS b FROM ${table}
-        WHERE user_id IN (SELECT user_id FROM rival_optins) AND ${col} IN (SELECT user_id FROM rival_optins)`,
+        WHERE user_id IN (${POOL}) AND ${col} IN (${POOL})`,
     ).all<{ a: string; b: string }>();
     for (const l of results ?? []) { out.add(`${l.a}|${l.b}`); out.add(`${l.b}|${l.a}`); }
     return out;
@@ -238,15 +267,21 @@ function rules(people: Person[], links: Awaited<ReturnType<typeof linksOf>>, own
   /* Only when one of the two cannot have the owner: a follow either
      way, or the last rival. */
   const soft = (a: Person, b: Person) => links.follows.has(`${a.id}|${b.id}`) || a.prev === b.id || b.prev === a.id;
-  const allowed = (a: Person, b: Person) => a.id !== b.id && !hard(a, b) && (!soft(a, b) || !standIn(a) || !standIn(b));
-  /* Lower is better: [soft, tier, distance]. Tiers: near (0), known
-     but apart (1), both unknown (2), one unknown (3). */
+  const allowed = (a: Person, b: Person) => a.id !== b.id && !hard(a, b)
+    && (!soft(a, b) || (a.id !== owner && b.id !== owner && (!standIn(a) || !standIn(b))));
+  /* Lower is better: [soft, owner, tier, distance]. The owner, as an
+     ordinary rival, comes after every other person. Tiers: near (0),
+     known but apart (1), both unknown (2), one unknown (3). */
   const score = (a: Person, b: Person): Score => {
     const s = soft(a, b) ? 1 : 0;
-    if (a.speed != null && b.speed != null) return [s, inBand(a.speed, b.speed) ? 0 : 1, Math.abs(a.speed - b.speed)];
-    return [s, a.speed == null && b.speed == null ? 2 : 3, 0];
+    const o = a.id === owner || b.id === owner ? 1 : 0;
+    if (a.speed != null && b.speed != null) return [s, o, inBand(a.speed, b.speed) ? 0 : 1, Math.abs(a.speed - b.speed)];
+    return [s, o, a.speed == null && b.speed == null ? 2 : 3, 0];
   };
-  const better = (x: Score, y: Score) => (x[0] !== y[0] ? x[0] < y[0] : x[1] !== y[1] ? x[1] < y[1] : x[2] < y[2]);
+  const better = (x: Score, y: Score) => {
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i]! < y[i]!;
+    return false;
+  };
   /* The best of `pool` for `a`, or null. */
   const best = (a: Person, pool: Person[]): Person | null => {
     let got: Person | null = null;
@@ -255,7 +290,7 @@ function rules(people: Person[], links: Awaited<ReturnType<typeof linksOf>>, own
       if (!allowed(a, b)) continue;
       const sc = score(a, b);
       if (!top || better(sc, top)) { got = b; top = sc; }
-      if (top[0] === 0 && top[2] === 0 && (top[1] === 0 || top[1] === 2)) break;
+      if (top[0] === 0 && top[1] === 0 && top[3] === 0 && (top[2] === 0 || top[2] === 2)) break;
     }
     return got;
   };
@@ -291,12 +326,12 @@ async function pairWaiting(env: Env, nowMs: number, focus?: string[]): Promise<n
       for (let j = i + 1; j < Math.min(known.length, i + 1 + NEAR); j++) {
         const a = known[i]!, b = known[j]!;
         if (!inBand(a.speed!, b.speed!)) break;
-        if (!R.hard(a, b) && !R.soft(a, b)) edges.push([b.speed! - a.speed!, a, b]);
+        if (!R.hard(a, b) && !R.soft(a, b) && a.id !== owner && b.id !== owner) edges.push([b.speed! - a.speed!, a, b]);
       }
     }
     edges.sort((x, y) => x[0] - y[0]);
     for (const [, a, b] of edges) if (!used.has(a.id) && !used.has(b.id)) take(a, b);
-    /* 2. Everyone left, oldest switch first, with the best of the rest. */
+    /* 2. Everyone left, oldest account first, with the best of the rest. */
     for (const a of waiting) {
       if (used.has(a.id)) continue;
       const b = R.best(a, rest(a));
@@ -331,7 +366,7 @@ async function pairWaiting(env: Env, nowMs: number, focus?: string[]): Promise<n
   }
   if (!focus) {
     writes.push(env.DB.prepare(
-      `DELETE FROM rival_standins WHERE user_id NOT IN (SELECT user_id FROM rival_optins)
+      `DELETE FROM rival_standins WHERE user_id IN (SELECT user_id FROM rival_optouts)
           OR user_id IN (SELECT a_id FROM rival_pairs UNION SELECT b_id FROM rival_pairs)`,
     ));
     if (!ownerHere) writes.push(env.DB.prepare(`DELETE FROM rival_standins`));
@@ -351,14 +386,14 @@ async function pairWaiting(env: Env, nowMs: number, focus?: string[]): Promise<n
 }
 
 /* A ranked run the server replayed and accepted (lb/routes.ts, submit):
-   counted toward the week's speed, only while the switch is on. Never
+   counted toward the week's speed, unless the switch is off. Never
    costs the run: a failure is logged and the run stands. */
 export async function recordRivalRun(env: Env, userId: string, wpm: number, nowMs = Date.now()): Promise<void> {
   if (!Number.isFinite(wpm) || wpm <= 0 || wpm > MAX_WPM) return;
   try {
     await env.DB.prepare(
       `INSERT INTO rival_speeds (user_id, week, n, sum)
-         SELECT ?1, ?2, 1, ?3 WHERE EXISTS (SELECT 1 FROM rival_optins WHERE user_id = ?1)
+         SELECT ?1, ?2, 1, ?3 WHERE NOT EXISTS (SELECT 1 FROM rival_optouts WHERE user_id = ?1)
        ON CONFLICT (user_id, week) DO UPDATE SET n = n + 1, sum = sum + excluded.sum`,
     ).bind(userId, weekOf(nowMs), wpm).run();
   } catch (e) {
@@ -382,12 +417,11 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
   const owner = ownerId(env);
   const extra = owner && owner === userId
     ? { standingIn: Number((await env.DB.prepare(
-      `SELECT COUNT(*) AS n FROM rival_standins s JOIN rival_optins o ON o.user_id = s.user_id`,
+      `SELECT COUNT(*) AS n FROM rival_standins WHERE user_id NOT IN (SELECT user_id FROM rival_optouts)`,
     ).first<{ n: number }>())?.n ?? 0) }
     : {};
-  const opt = await env.DB.prepare(`SELECT ended FROM rival_optins WHERE user_id = ?`).bind(userId).first<{ ended: number }>();
   const week = weekOf(nowMs), last = weekAgo(nowMs, 1);
-  if (!opt) return { on: false, rival: null, mine: null, min: MIN_RUNS, ended: false, ...extra };
+  if (!(await isOn(env, userId))) return { on: false, rival: null, mine: null, min: MIN_RUNS, ended: false, ...extra };
   let rival: Record<string, unknown> | null = null;
   const p = await pairOf(env, userId);
   if (p) {
@@ -396,7 +430,7 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
       await env.DB.batch(endStatements(env, p, null));
     } else {
       const r = await env.DB.prepare(
-        `SELECT u.handle, o.day FROM users u JOIN rival_optins o ON o.user_id = u.id WHERE u.id = ?`,
+        `SELECT u.handle, o.day FROM users u LEFT JOIN rival_optins o ON o.user_id = u.id WHERE u.id = ?`,
       ).bind(them).first<{ handle: string; day: string | null }>();
       if (r) {
         rival = { handle: r.handle, day: r.day, week: await weekSpeed(env, them, week), last: await weekSpeed(env, them, last), since: p.at };
@@ -419,12 +453,13 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     }
   }
   const pool = await poolSpeed(env, userId, nowMs);
+  const opt = await env.DB.prepare(`SELECT ended FROM rival_optins WHERE user_id = ?`).bind(userId).first<{ ended: number }>();
   return {
     on: true,
     rival,
     mine: { week: await weekSpeed(env, userId, week), last: await weekSpeed(env, userId, last), runs: pool.runs },
     min: MIN_RUNS,
-    ended: !rival && opt.ended === 1,
+    ended: !rival && opt?.ended === 1,
     ...extra,
   };
 }
@@ -437,17 +472,26 @@ async function pairSoon(env: Env, ids: string[]): Promise<void> {
   }
 }
 
-/* GET /rival -> view */
+/* GET /rival -> view. With the switch on and no rival yet (an account
+   new since the last sweep, say), you are paired first. */
 export async function get(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  await ensureRivalTables(env);
+  const waiting = await env.DB.prepare(
+    `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM rival_optouts WHERE user_id = ?1)
+       AND NOT EXISTS (SELECT 1 FROM rival_pairs WHERE a_id = ?1 OR b_id = ?1)
+       AND NOT EXISTS (SELECT 1 FROM rival_standins WHERE user_id = ?1)`,
+  ).bind(user.id).first();
+  if (waiting) await pairSoon(env, [user.id]);
   return json(await view(env, user.id), request, env);
 }
 
-/* PUT /rival { on } -> view. On: you are paired at once with the best
-   person waiting, or the owner stands in. Off: any pairing ends, and
-   your row, your weeks' speeds and any stand-in are deleted; the one
-   left is paired again at once if someone is waiting. */
+/* PUT /rival { on } -> view. On (as every account starts): you are
+   paired at once with the best person waiting, or the owner stands in.
+   Off: any pairing ends, your row, your weeks' speeds and any stand-in
+   are deleted, and an opt-out row keeps it off; the one left is paired
+   again at once if someone is waiting. */
 export async function put(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -456,8 +500,7 @@ export async function put(request: Request, env: Env, ctx: ExecutionContext): Pr
   if (typeof body.on !== "boolean") throw new HttpError(400, "bad_request", "Send on: true or on: false.");
   await ensureRivalTables(env);
   if (body.on) {
-    await env.DB.prepare(`INSERT INTO rival_optins (user_id, at) VALUES (?, ?) ON CONFLICT (user_id) DO NOTHING`)
-      .bind(user.id, nowIso()).run();
+    await env.DB.prepare(`DELETE FROM rival_optouts WHERE user_id = ?`).bind(user.id).run();
     await pairSoon(env, [user.id]);
   } else {
     const p = await pairOf(env, user.id);
@@ -466,6 +509,7 @@ export async function put(request: Request, env: Env, ctx: ExecutionContext): Pr
       env.DB.prepare(`DELETE FROM rival_optins WHERE user_id = ?`).bind(user.id),
       env.DB.prepare(`DELETE FROM rival_speeds WHERE user_id = ?`).bind(user.id),
       env.DB.prepare(`DELETE FROM rival_standins WHERE user_id = ?`).bind(user.id),
+      env.DB.prepare(`INSERT INTO rival_optouts (user_id, at) VALUES (?, ?) ON CONFLICT (user_id) DO NOTHING`).bind(user.id, nowIso()),
     ]);
     if (p) await pairSoon(env, [otherOf(p, user.id)]);
   }
@@ -490,7 +534,10 @@ export async function end(request: Request, env: Env, ctx: ExecutionContext): Pr
   } else if (ownerId(env)) {
     const r = await env.DB.prepare(`DELETE FROM rival_standins WHERE user_id = ?`).bind(user.id).run();
     if ((r.meta?.changes ?? 0) > 0) {
-      await env.DB.prepare(`UPDATE rival_optins SET prev_id = ?, ended = 0, day = NULL WHERE user_id = ?`).bind(ownerId(env), user.id).run();
+      await env.DB.prepare(
+        `INSERT INTO rival_optins (user_id, at, prev_id, ended) VALUES (?1, ?2, ?3, 0)
+         ON CONFLICT (user_id) DO UPDATE SET prev_id = excluded.prev_id, ended = 0, day = NULL`,
+      ).bind(user.id, nowIso(), ownerId(env)).run();
       await pairSoon(env, [user.id]);
     }
   }
@@ -505,17 +552,18 @@ export async function putDay(request: Request, env: Env, ctx: ExecutionContext):
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  await ensureRivalTables(env);
   const body = await readJsonObject(request, 256, "Too much to save.");
   const day = body.day;
   const ms = typeof day === "string" && DAY_RE.test(day) ? Date.parse(day + "T12:00:00Z") : NaN;
   if (!Number.isFinite(ms) || Math.abs(ms - Date.now()) > 1.5 * DAY_MS) throw new HttpError(400, "bad_day", "That is not today's date.");
   const r = await env.DB.prepare(
-    `UPDATE rival_optins SET day = ?1 WHERE user_id = ?2
-       AND EXISTS (SELECT 1 FROM rival_pairs WHERE a_id = ?2 OR b_id = ?2)`,
-  ).bind(day, user.id).run();
+    `INSERT INTO rival_optins (user_id, at, day) SELECT ?2, ?3, ?1
+      WHERE EXISTS (SELECT 1 FROM rival_pairs WHERE a_id = ?2 OR b_id = ?2)
+     ON CONFLICT (user_id) DO UPDATE SET day = excluded.day`,
+  ).bind(day, user.id, nowIso()).run();
   let kept = (r.meta?.changes ?? 0) > 0;
   if (ownerId(env) === user.id) {
-    await ensureRivalTables(env);
     const s = await env.DB.prepare(`UPDATE rival_standins SET day = ?`).bind(day).run();
     kept = kept || (s.meta?.changes ?? 0) > 0;
   }

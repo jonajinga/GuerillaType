@@ -20,3 +20,15 @@ CREATE TABLE IF NOT EXISTS rival_standins (
   at       TEXT NOT NULL,
   day      TEXT
 );
+
+-- On unless turned off (the owner, 23 November 2026: "turn on all
+-- notifications and all features as default and then let people turn
+-- them off as they wish"). Find me a rival is on for every account,
+-- those made before this migration included, unless the account has a
+-- row here: one for each account that turned it off. rival_optins keeps
+-- the rest of a person's state (the last rival, the "ended" mark, the
+-- day typed), made when first needed; its rows no longer mean on.
+CREATE TABLE IF NOT EXISTS rival_optouts (
+  user_id  TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  at       TEXT NOT NULL
+);

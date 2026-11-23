@@ -33,6 +33,7 @@ export async function clearAll(): Promise<void> {
     env.DB.prepare("DELETE FROM relays"),
     env.DB.prepare("DELETE FROM rival_pairs"),
     env.DB.prepare("DELETE FROM rival_standins"),
+    env.DB.prepare("DELETE FROM rival_optouts"),
     env.DB.prepare("DELETE FROM rival_optins"),
     env.DB.prepare("DELETE FROM rival_speeds"),
     env.DB.prepare("DELETE FROM rival_weeks"),
