@@ -1,6 +1,7 @@
 ---
+release: 161
 date: 2026-11-23
-order: 999
+order: 184
 title: "You and your groups, made simpler"
 labels: [profiles, friends, look-and-sound]
 ---

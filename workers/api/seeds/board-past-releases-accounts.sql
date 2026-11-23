@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 102 new posts, one feature each, oldest first.
+-- 103 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -649,3 +649,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-159' AND title = 'The Library''s lists and pieces, made simpler' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'You and your groups, made simpler', 'You opens on your picture, large, with your rank''s patch, then your codename and your rank, and two large numbers: your average speed of the last 30 days and your streak. The Cache picks which gear to show from one plain list, Show, in place of a row of buttons. Highlights and notes has the same large title as the other pages. Each group opens on its name in large type and a line that counts its people, then two equal buttons, Start a race or Group race and Reading together, then the members and the time each typed this week, most first. A friend request on Friends shows the person on one line and Decline and Accept under it, as two equal buttons. A public profile shows the picture large, then best speed and streak as two large numbers, with achievements and XP as rows under them. A badge is a plain word. A class, a family, joining one, a group race and reading together have the same large title as the other pages. Bracket and Relay on Groups now end in a chevron, as every row that opens a page does.', 'live', '["profiles","friends","look-and-sound"]', NULL, NULL, 'release-161', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-161' AND title = 'You and your groups, made simpler');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-161' AND title = 'You and your groups, made simpler' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
