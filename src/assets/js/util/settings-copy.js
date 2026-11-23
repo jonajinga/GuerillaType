@@ -1869,7 +1869,7 @@ const AFTER_A_RUN = {
         },
         "pref-teasing": {
           label: "Teasing remarks",
-          hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. On by default.",
+          hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
@@ -1901,7 +1901,7 @@ const AFTER_A_RUN = {
       controls: {
         "pref-dailyGoal": {
           label: "Daily goal",
-          hint: "A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. On by default, at 10 minutes of typing.",
+          hint: "A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. Off by default.",
           guide: "daily-goal-in-stats",
           oldNames: [],
           choices: [

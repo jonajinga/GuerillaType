@@ -150,7 +150,14 @@ export function adoptServerState(user, server) {
    refuses once the person has turned it off anywhere. Resolves to the
    server's state ({ public, off, profileId? }), or null when it could
    not be told; never throws. */
-export async function startByDefault(user, server = null) {
+let starting = null;
+export function startByDefault(user, server = null) {
+  /* One at a time: the Account card and the publisher on the same page
+     may both ask, and the page must be published once. */
+  if (!starting) starting = startOnce(user, server).finally(() => { starting = null; });
+  return starting;
+}
+async function startOnce(user, server) {
   if (!user || !user.id) return null;
   try {
     const st = server || await getMyPublic();

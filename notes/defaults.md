@@ -10,9 +10,7 @@ The rule for people who were here before: a switch they set keeps what they set;
 
 | Switch | Old default | New default | Where it is kept, and how unset is read |
 | --- | --- | --- | --- |
-| Daily goal (Settings, After a run) | Off | 10 minutes of typing a day | `preferences.dailyGoal` in the profile. A preference the person changed has a stamp in `preferencesAt` (profiles.js, stampChanges, with or without an account); one without a stamp reads as the new default (profiles.js, `ON_BY_DEFAULT` and `withNewDefaults`, applied in readProfiles). The first paint in typing-shell.njk reads the same rule. |
-| Summary in words (Stats) | Off | On | `preferences.statsSummary`, as above. |
-| Teasing remarks (results card) | Off | On | `preferences.teasing`, as above. |
+| Summary in words (Stats) | Off | On | `preferences.statsSummary` in the profile. A preference the person changed has a stamp in `preferencesAt` (profiles.js, stampChanges, with or without an account); one without a stamp reads as the new default (profiles.js, `ON_BY_DEFAULT` and `withNewDefaults`, applied in readProfiles). |
 | Count passages (Settings, Privacy; accounts build only) | Off | On | `tt:count-passages` on this device: nothing stored reads as on, "0" is the person's off (engine/popular-passages.js, switchOn). It still sends nothing while Count my visits is off, or with Do Not Track or Global Privacy Control. |
 
 ### With accounts (the account service, or the device's push switches)
@@ -43,6 +41,7 @@ The rule for people who were here before: a switch they set keeps what they set;
 | Review and thanks boxes on the contact page | Unticked | They allow a person's own words to be published; consent to publish free text is never a default (scripts/check-contact.mjs). |
 | Share without my name | Off (a shared run names you) | Already the shown-by-default side. |
 | Count my visits, ghosts on the daily text, field reports, Show my line on People like you, the gorilla and fireworks on a new best, the caps lock warning | On | Already on. |
+| Daily goal and Teasing remarks | Off | Turned on at first, then put back: each adds a line to the results card, and with them the fullest card (a quote's Repeat) no longer fits a 360 by 640 phone's first screen (scripts/check-results-card.mjs, A, B, J and K), and the goal adds a line under every test, the home page's included. The quiet standard (plans/quiet.md) is the owner's too; turning them on needs the card made shorter first. `ON_BY_DEFAULT` takes one line each when the owner wants them. |
 | Break reminder | Off | It interrupts the results card in the middle of practice; a reminder nobody chose is the nagging the site avoids. |
 | Spoken words, Buzz on a mistake, sound, background sound | Off | Sound and speech are look-and-feel and accessibility choices, and a page that speaks or plays on its own is unwelcome. |
 | On-screen keyboard, typing keyboard, ticker of your last keys, live speed and accuracy, pace cursor, text and cursor looks, the results card's extra numbers, decimals, theme and background choices | As before | Look and feel, not features that hide themselves; the quiet redesign (plans/quiet.md) keeps the page calm. |

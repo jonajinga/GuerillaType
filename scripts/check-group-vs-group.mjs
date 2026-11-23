@@ -79,7 +79,7 @@ const GUIDE = [
 ];
 const PRIVACY = [
   "nobody else sees the group at all, except by its name in the group league, which every group of 5 or more is in unless the person who made it turns that off (see The group league).",
-  "**The group league.** Every group of 5 or more is in the group league unless the person who made it turns it off, on the Group league page.",
+  "Every group of 5 or more is in the group league unless the person who made it turns it off, on the Group league page.",
   "While a group you are in is in the league, the account service keeps, for each week, the characters you typed correctly in the ranked runs it replayed and how many runs, nothing else about them.",
   "Everyone signed in sees each group in the league by its generated name, with its place and its score, its members' characters that week divided by the number of members; nobody sees who is in a group, how many are, or anyone's own typing.",
   "Until a group first enters, the person who made it can get a new generated name for it; after that, the name stays.",

@@ -45,11 +45,11 @@
     {# Summary in words: on since 23 November 2026 (profiles.js,
        ON_BY_DEFAULT). #}
     {{ row.toggle("pref-statsSummary", { checked: true }) }}
-    {# Two extras on the card (9 November 2026): a teasing remark
-       (engine/teasing.js; the owner's exception to the voice,
-       plans/copy.md), on since 23 November 2026 with every feature, and
-       the numbers in the console only, off, since it hides the card. #}
-    {% if held.teasing %}{{ row.toggle("pref-teasing", { checked: true }) }}{% endif %}
+    {# Two extras on the card (9 November 2026), both off by default: a
+       teasing remark (engine/teasing.js; the owner's exception to the
+       voice, plans/copy.md), and the numbers in the console only. Both
+       stayed off on 23 November 2026 (notes/defaults.md). #}
+    {% if held.teasing %}{{ row.toggle("pref-teasing") }}{% endif %}
     {{ row.toggle("pref-glarses") }}
     {# The gorilla beside a new personal best (release 38, A8): on, and
        off keeps the results card plain. #}
@@ -59,12 +59,12 @@
   {{ row.endgroup("results-numbers") }}
 
   {# The daily goal (engine/daily-goal.js; the owner's request of 9
-     November 2026): on, at 10 minutes, since 23 November 2026, when
-     every feature started on. pages/settings-goal.js saves both lists
-     and fills the second with the amounts for the kind chosen. #}
+     November 2026): off until chosen, and still so when every feature
+     started on (23 November 2026; notes/defaults.md). pages/settings-goal.js
+     saves both lists and fills the second with the amounts for the kind chosen. #}
   {{ row.group("daily-goal", { row: 'data-keywords="daily goal target aim minutes words runs per day today habit practice time"' }) }}
-    {{ row.select("pref-dailyGoal", { selected: "minutes" }) }}
-    {% call row.select("goal-amount") %}
+    {{ row.select("pref-dailyGoal", { selected: "off" }) }}
+    {% call row.select("goal-amount", { attrs: "disabled" }) %}
           {%- for n in [5, 10, 15, 20, 30, 45, 60, 90, 120] %}
           <option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} minutes</option>
           {%- endfor %}

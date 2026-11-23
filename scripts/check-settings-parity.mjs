@@ -66,7 +66,7 @@ const NEW = {
   backgroundFit: ["cover", "pref-backgroundFit", "cover"],
   backgroundUrl: ["", null, null],
   commandList: ["flat", "pref-commandList", "flat"],
-  teasing: [true, "pref-teasing", true],   // on since 23 November 2026, with every feature
+  teasing: [false, "pref-teasing", false],
 };
 if (!TEASE) delete NEW.teasing;
 
@@ -529,7 +529,7 @@ console.log("\nG. Settings and Search");
   await page.evaluate(() => { for (const id of ["pref-lockCorrectWords", "pref-teasing"]) { const el = document.getElementById(id); if (el) el.click(); } });
   await page.waitForTimeout(200);
   const pr = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
-  chk(pr.deleteOnError === "letterHard" && pr.indicateTypos === "both" && pr.commandList === "menus" && pr.lockCorrectWords === true && (TEASE ? pr.teasing === false : pr.teasing !== false), "G. the controls write the profile (Teasing remarks, on at first, turned off)", JSON.stringify({ d: pr.deleteOnError, t: pr.indicateTypos, c: pr.commandList, l: pr.lockCorrectWords, te: pr.teasing }));
+  chk(pr.deleteOnError === "letterHard" && pr.indicateTypos === "both" && pr.commandList === "menus" && pr.lockCorrectWords === true && (TEASE ? pr.teasing === true : pr.teasing !== true), "G. the controls write the profile", JSON.stringify({ d: pr.deleteOnError, t: pr.indicateTypos, c: pr.commandList, l: pr.lockCorrectWords, te: pr.teasing }));
   /* Find a setting, on /settings/ since release 128, looks through
      /data/settings.json: every word of "freedom mode" is among those of
      Lock words typed right, as the page's search matches them. */

@@ -102,7 +102,7 @@ export const DEFAULTS = {
   "pref-tapeBy": "letter",
   "pref-errorSoundAlone": false,
   "pref-backgroundFit": "cover",
-  "pref-teasing": true,
+  "pref-teasing": false,
   "pref-glarses": false,
   "pref-cardMascot": true,
   "pref-bestFireworks": true,
@@ -139,10 +139,10 @@ export const DEFAULTS = {
   "pref-wordEffect": "keep",
   "pref-showAllLines": false,
   /* Settings > Reading (pages/settings-reading.js). */
-  /* Settings > After a run > Daily goal (pages/settings-goal.js): 10
-     minutes, on since 23 November 2026. Its amount (#goal-amount)
-     follows the kind, and has no marker of its own. */
-  "pref-dailyGoal": "minutes",
+  /* Settings > After a run > Daily goal (pages/settings-goal.js): off.
+     Its amount (#goal-amount) follows the kind, and has no marker of
+     its own. */
+  "pref-dailyGoal": "off",
   "pref-readerSize": "3",
   "pref-readingFont": "test",
   "pref-readerWidth": "medium",

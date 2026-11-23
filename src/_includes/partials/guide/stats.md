@@ -105,7 +105,7 @@ In Progress. The month's goal and the year's three ladders, the same for everyon
 
 <h3 id="daily-goal-in-stats">Daily goal</h3>
 
-In Progress. Today's count against your daily goal, with a bar, while it is on under Settings → After a run → Daily goal, as it starts. With it off, a row opens that setting.
+In Progress. Today's count against your daily goal, with a bar, when you have set one under Settings → After a run → Daily goal. Without one, a row opens that setting.
 
 ### Daily activity grid
 

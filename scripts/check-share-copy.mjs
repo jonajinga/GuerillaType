@@ -270,7 +270,7 @@ const MUST = [
   ["/privacy/", "Signed in, your profiles, word lists and texts also go to your own account", "on"],
   /* The rating (release 37, Q10): what it keeps and who sees it. */
   ["/privacy/", "For each season the server keeps, for each text you typed, your best speed on it, the board and the time, and the rating and tier worked out from them.", "on"],
-  ["/privacy/", "While that switch is off, only you see your rating and tier", "on"],
+  ["/privacy/", "Turn it off and only you see your rating and tier", "on"],
   ["/privacy/", "If you sign in", "on"],
   ["/privacy/", "Google and GitHub also offer your name and their picture of you. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
@@ -287,12 +287,13 @@ const MUST = [
   /* Public profiles (M4): what is published, that it is off until
      turned on, and how it is withdrawn. Your public page (/you/page/)
      says the same list in its own words, behind its information button. */
-  ["/privacy/", "A public profile is off unless you turn it on, under You → Your public page. Nothing about you is public before that.", "on"],
+  ["/privacy/", "A public profile starts on: once you sign in, your browser publishes a short summary of the profile you have open", "on"],
+  ["/privacy/", "the service keeps that you turned it off, so no device of yours publishes it again until you turn it back on.", "on"],
   ["/privacy/", "Your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have.", "on"],
   /* Rank over time (release 36, the later part): what is kept, and for
      how long. */
   ["/privacy/", "The server keeps each day's places for a year, or until you turn them off.", "on"],
-  ["/privacy/", "A part you leave off is not sent at all.", "on"],
+  ["/privacy/", "A part you turn off is not sent at all.", "on"],
   ["/privacy/", "Every one of those is a number or a name from the site's own lists.", "on"],
   ["/privacy/", "It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words.", "on"],
   ["/privacy/", "The numbers from your browser are labeled as recorded there, because nothing checked them; only replayed leaderboard runs are labeled verified.", "on"],
@@ -330,7 +331,7 @@ const MUST = [
   ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
   ["/privacy/", "Your Field Post names the sender only if you are friends; anyone else shows as Someone.", "on"],
   ["/privacy/", "Race dispatches are on until you turn them off on the Field Post.", "on"],
-  ["/privacy/", "Duels, runs from friends, reactions and phrases, and suggestions from friends are off until you turn them on on the Field Post (phrases come with Reactions), and only friends can send them.", "on"],
+  ["/privacy/", "Duels, runs from friends, reactions and phrases, and suggestions from friends are on until you turn them off on the Field Post (phrases come with Reactions), and only friends can send them.", "on"],
   /* Suggest to a friend (release 57): what a suggestion keeps, and its
      own daily cap. */
   ["/privacy/", "Your Field Post names it by the site's own title for it, and shows nothing it cannot find.", "on"],
@@ -347,7 +348,7 @@ const MUST = [
      who sees it, that turning a switch off deletes, and how long each
      thing is kept. Accounts-on only: check-inbox holds that the page
      without accounts says nothing of groups or a feed. */
-  ["/privacy/", "Nothing of yours is shared until you turn on Share with friends there; it is off until you do.", "on"],
+  ["/privacy/", "Share with friends there starts on, and beneath it, a switch for each of the three kinds says which go; each starts on.", "on"],
   ["/privacy/", "your browser sends the account service the speed and the kind of test, which book of the library it was, or which of the site's achievements, and never the text you typed.", "on"],
   ["/privacy/", "Only your friends see it, and never anyone you have blocked or who has blocked you.", "on"],
   ["/privacy/", "Turning Share with friends off deletes everything you shared, and turning a kind off deletes what it shared.", "on"],
@@ -355,14 +356,14 @@ const MUST = [
   ["/privacy/", "your friends see a personal best, a book finished or an achievement only after you turn on Share with friends", "on"],
   /* Release 67: a group whose maker enters it in the group league is
      seen by name, score and place. */
-  ["/privacy/", "The people in a group see each other's codenames and time typed this week, and nobody else sees the group at all, unless the person who made it enters it in the group league (see The group league).", "on"],
+  ["/privacy/", "The people in a group see each other's codenames and time typed this week, and nobody else sees the group at all, except by its name in the group league, which every group of 5 or more is in unless the person who made it turns that off (see The group league).", "on"],
   ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
   ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */
   ["/privacy/", "A group race keeps each member's speed, which the server works out by replaying the keystrokes, and only the group sees it.", "on"],
   ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
   ["/guide/", "Each group has a Group race row:", "on"],
-  ["/you/friends/", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared.", "on"],
+  ["/you/friends/", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */
   ["/privacy/", "the last day each of you typed, as your own device dates it; your browser sends that date when you type, and only while you have a partner.", "on"],
@@ -371,7 +372,7 @@ const MUST = [
   ["/privacy/", "Only the two of you see it, on Books together and on the book's page.", "on"],
   ["/privacy/", "A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you.", "on"],
   ["/you/books/", "Either of you can leave, which deletes it for both.", "on"],
-  ["/guide/", "Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go.", "on"],
+  ["/guide/", "Yours go to your friends while Share with friends is on there, as it starts, and the switches beneath it choose which kinds go.", "on"],
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */

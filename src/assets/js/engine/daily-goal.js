@@ -1,15 +1,13 @@
 /* The daily goal (the owner's request of 9 November 2026): minutes of
    typing, words typed or runs finished in a day, chosen in Settings >
-   After a run > Daily goal. It starts on, at 10 minutes of typing (the
-   owner, 23 November 2026: every feature starts on, and each can be
-   turned off; it was off until chosen before then). A quiet line
+   After a run > Daily goal, and off until it is chosen. A quiet line
    shows how far today has come: on the practice page under the test, on
    the results card and on Stats. It never scolds and keeps no streak:
-   a day short of the goal is only a day, which is what keeps a goal
-   nobody chose from being a small failure each day.
+   a day short of the goal is only a day.
 
-   A profile made before then holds "off" without having chosen it, and
-   reads as on (profiles.js, ON_BY_DEFAULT). The profile has held `settings.dailyGoalSec` (600) since its first
+   Why off: a goal nobody chose is a small failure every day it is not
+   reached, and the site's first rule for this is no nagging. The
+   profile has held `settings.dailyGoalSec` (600) since its first
    version without anything showing it; it is left as it is, unread, and
    the goal lives in preferences of its own:
      preferences.dailyGoal          "off" | "minutes" | "words" | "runs"

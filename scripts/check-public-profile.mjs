@@ -493,7 +493,7 @@ try {
   st = await pubState();
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on again, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
   chk(/Zebra Quartz Secret/.test(st.status), "the card tells its owner (only) which profile is shown", st.status);
-  chk(apiCalls.filter((c) => c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
+  chk(apiCalls.filter((c) => c.method === "PUT" && c.path === "/me/public").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
 
   /* ---- D ---- */
   console.log("\n## D. What the API now serves");

@@ -117,12 +117,13 @@ const DEFAULT_PREFERENCES = {
      and every speed setting stay in wpm. */
   speedUnit: "wpm",
   /* The daily goal (engine/daily-goal.js, Settings > After a run > Daily
-     goal): minutes, words or runs a day, or off. It starts on, at 10
-     minutes (the owner, 23 November 2026: every feature starts on; see
-     ON_BY_DEFAULT below). How many of each is dailyGoalMinutes,
-     dailyGoalWords or dailyGoalRuns, absent until one is chosen.
-     settings.dailyGoalSec above is older and shown nowhere. */
-  dailyGoal: "minutes",
+     goal): off until chosen, then minutes, words or runs a day. How many
+     of each is dailyGoalMinutes, dailyGoalWords or dailyGoalRuns, absent
+     until one is chosen. settings.dailyGoalSec above is older and shown
+     nowhere. It stayed off when every feature started on (23 November
+     2026; notes/defaults.md): its line on the results card pushes the
+     fullest card past a phone's first screen. */
+  dailyGoal: "off",
   /* The timer and the live numbers' color and strength, the results
      card's decimals and the speed charts' axis (util/number-look.js;
      plans/parity.md, section 12, item 9): the site as it was before
@@ -226,7 +227,7 @@ const DEFAULT_PREFERENCES = {
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
   showKeyTips: true, focusWarning: false, glarses: false, cardMascot: true, bestFireworks: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
-  commandList: "flat", teasing: true,   // on since 23 November 2026 (ON_BY_DEFAULT below)
+  commandList: "flat", teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
      cursors of earlier runs of the daily text from today. On. */
   crowdGhosts: true,
@@ -290,7 +291,7 @@ export function testConfig(profile) {
 
 /* Every feature starts on (the owner, 23 November 2026: "turn on all
    notifications and all features as default and then let people turn
-   them off as they wish"). These preferences started off before then,
+   them off as they wish"). This preference started off before then,
    and a profile made before holds the old default, written in when it
    was made, not chosen. Unset means the new default: a preference the
    person never changed has no stamp in preferencesAt (stampChanges,
@@ -298,9 +299,8 @@ export function testConfig(profile) {
    account), and reads as the new default; one they changed keeps what
    they chose. Applied on every read of the stored profiles
    (readProfiles), so every reader sees the same; nothing is written
-   until the next save, which stamps nothing it did not change.
-   typing-shell.njk's first paint of the daily goal reads the same rule. */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, teasing: true, dailyGoal: "minutes" });
+   until the next save, which stamps nothing it did not change. */
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};

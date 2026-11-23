@@ -486,10 +486,10 @@
   (function(){try{
     var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null,i;
     for(i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];
-    var pr=(p&&p.preferences)||{},k=p&&p.preferencesAt&&p.preferencesAt.dailyGoal?pr.dailyGoal:"minutes";if(k!=="minutes"&&k!=="words"&&k!=="runs")return;
+    var pr=(p&&p.preferences)||{},k=pr.dailyGoal;if(k!=="minutes"&&k!=="words"&&k!=="runs")return;
     var dflt={minutes:10,words:500,runs:5},n=Number(pr[{minutes:"dailyGoalMinutes",words:"dailyGoalWords",runs:"dailyGoalRuns"}[k]]),a=n>0&&n<=100000?Math.round(n):dflt[k];
     var t=new Date(),day=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
-    var d=(p&&p.daily&&p.daily[day])||{},v=function(x){x=Number(x);return x>0?x:0;};
+    var d=(p.daily&&p.daily[day])||{},v=function(x){x=Number(x);return x>0?x:0;};
     var done=k==="minutes"?(v(d.timeMs)+v(d.gameMs))/60000:k==="words"?(v(d.chars)+v(d.gameChars))/5:v(d.sessions)+v(d.games);
     var u={minutes:["minute","minutes"],words:["word","words"],runs:["run","runs"]}[k],f=function(x){return Math.floor(x).toLocaleString("en-US");},w=function(x){return u[Math.floor(x)===1?0:1];};
     var el=document.getElementById("tt-goal"),met=done>=a;
