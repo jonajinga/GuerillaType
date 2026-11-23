@@ -103,8 +103,12 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
    its insignia and name before a codename, ink and paper the theme's and
    brass the one fixed color, and on a picture of 32 px or more its patch
    at the lower left, breaking the circle a little. */
-.rank-tag{display:inline-flex;align-items:center;gap:.3em;vertical-align:-.15em;white-space:nowrap;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
-.rank-tag svg{flex:none;display:block;width:16px;height:16px}
+/* The rank's words sit on the codename's own line (the owner, 23
+   November 2026: "The rank and code name aren't aligned"): the tag is
+   inline text, so "Scout" shares the codename's baseline, and only the
+   insignia is lifted to the middle of the letters. */
+.rank-tag{display:inline;white-space:nowrap;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.rank-tag svg{display:inline-block;width:1em;max-width:16px;height:1em;max-height:16px;margin-right:.3em;vertical-align:-.12em}
 .disc,.lb__disc{position:relative}
 .disc[data-rank-patch],.lb__disc[data-rank-patch]{overflow:visible}
 .disc__patch{position:absolute;left:-8%;bottom:-10%;width:42%;line-height:0;pointer-events:none;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}

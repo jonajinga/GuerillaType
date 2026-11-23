@@ -121,7 +121,11 @@
 .section-page .you-head__pic{border-radius:50%}
 .section-page .disc--you{width:120px;height:120px;font-size:3rem}
 .section-page .you-head__text{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
-.section-page .you-head__handle{margin-top:var(--space-2);font-size:var(--fs-600);font-weight:var(--fw-bold);letter-spacing:-.015em;line-height:1.15}
+/* The rank and codename on one line, never cut: the type scales with
+   the screen, down to a size that still holds "Field Commander
+   BrassKestrel482" at 320 px, and wraps between rank and codename only
+   if it must. */
+.section-page .you-head__handle{margin-top:var(--space-2);font-size:clamp(1.05rem, 5.4vw, var(--fs-600));font-weight:var(--fw-bold);letter-spacing:-.015em;line-height:1.2;overflow-wrap:normal;text-wrap:balance}
 .section-page .you-head .rank-own{justify-content:center;gap:var(--space-2);margin:0;text-align:left}
 .section-page .you-head .rank-own__mark svg{width:32px;height:32px}
 .section-page .you-head .rank-own__text{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2)}
