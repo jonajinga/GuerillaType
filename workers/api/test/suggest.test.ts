@@ -31,10 +31,12 @@ async function pair() {
 }
 
 describe("suggestions", () => {
-  it("start off, and reach a friend only once their switch is on", async () => {
+  it("start on, and reach a friend only while their switch is on", async () => {
     const a = await signIn(), b = await signIn();
     await friends(a, b);
-    expect((await inbox(b)).prefs.suggestions).toBe(false);
+    // On from the start (the owner, 23 November 2026).
+    expect((await inbox(b)).prefs.suggestions).toBe(true);
+    expect((await prefs(b, { suggestions: false })).status).toBe(200);
     const off = await suggest(a, b, WALDEN);
     expect(off.status).toBe(409);
     expect((await off.json<any>()).error).toBe("off");
@@ -114,7 +116,7 @@ describe("suggestions", () => {
     const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn();
     await friends(a, b);
     await friends(a, c);
-    await prefs(b, { suggestions: true });
+    await prefs(c, { suggestions: false });
     await call("POST", `/friends/${d.u.handle}`, a.h); // not mutual
     const r = await (await call("GET", "/suggest", a.h)).json<any>();
     expect(r.friends.map((f: any) => [f.handle, f.open])).toEqual([[b.u.handle, true], [c.u.handle, false]]);

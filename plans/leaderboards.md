@@ -12,7 +12,7 @@ Every idea below keeps that replay check. A board is only worth having if every 
 
 - Free, with every board open to everyone. No board, badge or rank is sold, and none is given by hand.
 - Accounts are optional and lock nothing: whatever a visitor without an account can be shown (section 5) needs no sign-in.
-- Nothing is public by default. Nothing reaches a board until the person presses Submit, and their profile stays off until they turn it on.
+- Every feature starts on, including what shows a person to others, and each can be turned off (owner, 23 November 2026). Nothing reaches a board until the person presses Submit; their profile starts on, and turns off in one step.
 - Generated handles only, and no free text from one person that another can see. Group names (section 8) are generated too.
 - No third-party scripts. Every formula is written fresh and published in the guide.
 

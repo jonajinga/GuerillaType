@@ -562,10 +562,11 @@ mounted.add(card);
   function clearPublicHint(accountId) {
     try {
       const cur = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
-      if (cur && cur.account === accountId && cur.on) {
-        localStorage.setItem(KEY_PUBLIC, JSON.stringify({ account: accountId, on: false, profileId: null, sent: null, at: Date.now() }));
-        return true;
+      const was = !!(cur && cur.account === accountId && cur.on);
+      if (!(cur && cur.account === accountId && !cur.on && cur.off)) {
+        localStorage.setItem(KEY_PUBLIC, JSON.stringify({ account: accountId, on: false, off: true, profileId: null, sent: null, at: Date.now() }));
       }
+      return was;
     } catch { /* a hint, nothing more */ }
     return false;
   }
@@ -582,16 +583,23 @@ mounted.add(card);
       if (seq !== pubSeq) return;
       pubServer = server;
       /* On: fetch the publisher, record what the server said, and keep
-         the summary current. Off: record it without fetching anything,
-         so somebody who has never turned it on never downloads the
-         publisher (the promise at the top of sync/publish.js). */
+         the summary current. Turned off: record it without fetching
+         anything. Neither, a page never published: it starts on (the
+         owner, 23 November 2026), so publish it now, as the switch
+         would, unless the person has turned it off meanwhile. */
       if (server.public) {
         const m = await loadPublisher();
         if (m) { m.adoptServerState(session.user, server); m.startPublisher(session.user); }
-      } else {
+      } else if (server.off) {
         // It was on here, so account.js has the publisher running on
         // this page already: stop it. (Loading it again costs nothing.)
         if (clearPublicHint(session.user.id)) loadPublisher().then((m) => { if (m) m.stopPublisher(); });
+      } else {
+        const m = await loadPublisher();
+        const now = m ? await m.startByDefault(session.user, server) : null;
+        if (seq !== pubSeq) return;
+        if (now) pubServer = { ...server, ...now };
+        if (m && now && now.public) m.startPublisher(session.user);
       }
     } catch (e) {
       if (seq !== pubSeq) return;

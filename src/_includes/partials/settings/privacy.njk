@@ -12,11 +12,12 @@
   {{ row.group("privacy-counting") }}
     {{ row.toggle("pref-countVisits", { checked: true }) }}
     {%- if site.accounts.enabled %}
-    {#- Count passages (release 74): this device's own answer, off until
-        turned on (74.2 A), kept in tt:count-passages
+    {#- Count passages (release 74): this device's own answer, on unless
+        turned off (the owner, 23 November 2026; it was off until turned
+        on, 74.2 A), kept in tt:count-passages
         (engine/popular-passages.js); it sends nothing while Count my
         visits is off. Only in the build with accounts (74.5 A). -#}
-    {{ row.toggle("pref-countPassages") }}
+    {{ row.toggle("pref-countPassages", { checked: true }) }}
     {%- endif %}
     {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}
   {{ row.endgroup("privacy-counting", { noteId: "privacy-kept" }) }}

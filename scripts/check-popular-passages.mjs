@@ -13,8 +13,9 @@
      B. What anyone sees: the three highest counts (74.6 A), each the
         true one, a count of one and of two included (the owner,
         22 November 2026).
-     C. The device: the switch is off until turned on, and sends nothing
-        without Count my visits too, or with Do Not Track or Global
+     C. The device: the switch is on unless turned off (the owner, 23
+        November 2026: every feature starts on; it was off until turned
+        on, 74.2 A), and sends nothing without Count my visits too, or with Do Not Track or Global
         Privacy Control (74.2 A); a passage is sent once per device
         (74.3 A), without credentials or referrer.
      D. Asking: without credentials, and nothing taken from a failed
@@ -99,8 +100,9 @@ console.log("\n## C. The device");
       fetch: (url, init) => { sent.push({ url, init }); return o.answer === "fail" ? Promise.reject(new Error("offline")) : Promise.resolve({ ok: o.answer !== 500, json: () => Promise.resolve(o.answer) }); },
     };
   };
-  const off = fake();
-  chk(!switchOn(off) && countPassages("moby-dick", 0, [1], { win: off }) === null && off.sent.length === 0, "off until turned on: nothing is sent (74.2 A)");
+  const off = fake({ store: { [SWITCH_KEY]: "0" } });
+  chk(!switchOn(off) && countPassages("moby-dick", 0, [1], { win: off }) === null && off.sent.length === 0, "turned off: nothing is sent");
+  chk(switchOn(fake()) && mayCountPassages(fake()), "nothing stored: on, as it starts (23 November 2026), with Count my visits on, it may count");
   const on = fake({ store: { [SWITCH_KEY]: "1" } });
   chk(switchOn(on) && mayCountPassages(on), "turned on, with Count my visits on, it may count");
   chk(J(countPassages("moby-dick", 0, [1], { win: on })) === '{"b":"moby-dick","c":0,"p":[1]}' && on.sent.length === 1, "a passage is sent");
@@ -148,16 +150,16 @@ console.log("\n## E. The rules in the code");
   const pp = read("src/assets/js/pages/popular-passages.js");
   chk(/new MutationObserver/.test(pp) && /attributeFilter: \["open"\]/.test(pp) && (pp.match(/topPassages\(/g) || []).length === 1 && /if \(asked\) return;/.test(pp), "asked once, the first time the details open");
   const privacy = read("src/_includes/partials/settings/privacy.njk");
-  chk(/\{%- if site\.accounts\.enabled %\}[\s\S]{0,400}\{\{ row\.toggle\("pref-countPassages"\) \}\}\s*\{%- endif %\}/.test(privacy) && !/pref-countPassages", \{ checked: true/.test(privacy), "the switch is in Settings under Privacy, with accounts only, and not on at first");
+  chk(/\{%- if site\.accounts\.enabled %\}[\s\S]{0,500}\{\{ row\.toggle\("pref-countPassages", \{ checked: true \}\) \}\}\s*\{%- endif %\}/.test(privacy), "the switch is in Settings under Privacy, with accounts only, and on at first");
   const copy = await import(new URL("../src/assets/js/util/settings-copy.js", import.meta.url));
   const meta = await import(new URL("../src/assets/js/util/settings-meta.js", import.meta.url));
   const c = copy.controls["pref-countPassages"];
   chk(c && c.label === "Count passages" && c.accountsOnly === true && c.group === "privacy-counting" && /Count my visits is off/.test(c.hint || ""), "named Count passages, accounts only, and it says it needs Count my visits", J(c));
-  chk(meta.DEFAULTS["pref-countPassages"] === false && /passages/.test(meta.KEYWORDS["pref-countPassages"] || ""), "Settings shows it off for a new device, and Search finds it");
+  chk(meta.DEFAULTS["pref-countPassages"] === true && /passages/.test(meta.KEYWORDS["pref-countPassages"] || ""), "Settings shows it on for a new device, and Search finds it");
   const parts = ["privacy.njk", "while-you-type.njk", "reading.njk", "account.njk"].filter((f) => { try { return read(`src/_includes/partials/settings/${f}`).includes("pref-countPassages"); } catch { return false; } });
   chk(J(parts) === '["privacy.njk"]', "one home", parts.join());
   const sb = read("src/assets/js/pages/settings-boot.js");
-  chk(/getElementById\("pref-countPassages"\)[\s\S]{0,200}localStorage\.getItem\("tt:count-passages"\) === "1"/.test(sb) && /setItem\("tt:count-passages", cp\.checked \? "1" : "0"\)/.test(sb), "the page reads and writes this device's answer");
+  chk(/getElementById\("pref-countPassages"\)[\s\S]{0,200}localStorage\.getItem\("tt:count-passages"\) !== "0"/.test(sb) && /setItem\("tt:count-passages", cp\.checked \? "1" : "0"\)/.test(sb), "the page reads and writes this device's answer");
   chk(/case "pref-countPassages"/.test(read("src/assets/js/command-line.js")), "the command line knows it too");
   const ctl = read("src/assets/js/highlights/controller.js");
   chk(/dispatchEvent\(new CustomEvent\("gt:highlight-made", \{ detail: \{ text, ch: surface\.meta\.ch, para: surface\.paraAt\(span\.start\) \} \}\)\)/.test(ctl), "a highlight names its text, chapter and paragraph, never its words");
@@ -177,9 +179,9 @@ console.log("\n## E. The rules in the code");
   const priv = read("src/privacy.md");
   const glance = (priv.split("## What stays on your device")[0].match(/- \{% if site\.accounts\.enabled %\}Signed out, nothing leaves[^\n]*/) || [""])[0];
   const on = glance.split("{% else %}")[0];
-  chk((on.match(/Count passages/g) || []).length === 1 && /Count passages, off until you turn it on in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end\./.test(on) && !/passage/i.test(glance.split("{% else %}")[1] || ""), "the privacy promise gains one sentence, with accounts only (74.1 A)");
-  chk(/\*\*Popular passages\.\*\* Only if you turn on Count passages/.test(priv), "the privacy page says what is sent and kept");
-  chk(/\{% if site\.accounts\.enabled %\}\n\*\*Count passages\*\*, off until you turn it on/.test(read("src/_includes/partials/guide/settings.md")), "the guide has its sentence, with accounts only");
+  chk((on.match(/Count passages/g) || []).length === 1 && /Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end\./.test(on) && !/passage/i.test(glance.split("{% else %}")[1] || ""), "the privacy promise gains one sentence, with accounts only (74.1 A)");
+  chk(/\*\*Popular passages\.\*\* Count passages, in Settings under Privacy, starts on\. While it is on/.test(priv), "the privacy page says what is sent and kept");
+  chk(/\{% if site\.accounts\.enabled %\}\n\*\*Count passages\*\*, on at first/.test(read("src/_includes/partials/guide/settings.md")), "the guide has its sentence, with accounts only");
   const nav = read("src/_data/navigation.js");
   chk(!/popular/i.test(nav) && !/Count passages/.test(nav), "no menu row");
   chk(!/passage/i.test(pageSource("src/library.njk")), "the library's list is unchanged");
@@ -248,9 +250,9 @@ if (B) {
       /* The switch lives on its group's page since Settings became short pages (release 128). */
       await p.goto(`${B}/settings/profile-and-data/`, { waitUntil: "load" });
       const sw = await p.evaluate(() => { const el = document.getElementById("pref-countPassages"); return el ? { on: el.checked, inPrivacy: !!el.closest("#privacy"), name: (document.getElementById("pref-countPassages-name") || {}).textContent } : null; });
-      chk(sw && sw.on === false && sw.inPrivacy && /Count passages/.test(sw.name || ""), "Settings, under Privacy: Count passages, off at first (74.2 A)", J(sw));
-      await p.evaluate(() => { const el = document.getElementById("pref-countPassages"); el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); });
-      chk((await p.evaluate(() => localStorage.getItem("tt:count-passages"))) === "1", "turned on, this device keeps its answer");
+      chk(sw && sw.on === true && sw.inPrivacy && /Count passages/.test(sw.name || ""), "Settings, under Privacy: Count passages, on at first (23 November 2026)", J(sw));
+      await p.evaluate(() => { const el = document.getElementById("pref-countPassages"); el.checked = false; el.dispatchEvent(new Event("change", { bubbles: true })); });
+      chk((await p.evaluate(() => localStorage.getItem("tt:count-passages"))) === "0", "turned off, this device keeps its answer");
       await ctx.close();
     }
     {
@@ -301,7 +303,7 @@ if (B) {
       chk(sent.length === 1, "one of your own texts, or a quote, sends nothing", J(sent));
       await ctx.close();
     }
-    for (const [name, init] of [["the switch off", null], ["Count my visits off", () => { try { localStorage.setItem("tt:count-passages", "1"); localStorage.setItem("tt:count-visits", "0"); } catch {} }]]) {
+    for (const [name, init] of [["the switch off", () => { try { localStorage.setItem("tt:count-passages", "0"); } catch {} }], ["Count my visits off", () => { try { localStorage.setItem("tt:count-passages", "1"); localStorage.setItem("tt:count-visits", "0"); } catch {} }]]) {
       const { ctx, p, sent } = await open({ passages: [] }, init ? { init } : {});
       await p.goto(`${B}/practice/`, { waitUntil: "load" });
       await p.waitForTimeout(500);

@@ -39,6 +39,11 @@ Your words of November 23, 2026: "it should pair them with someone no matter wha
 ## 0000. For the owner, by hand: runs post themselves (23 November 2026)
 
 Your decision of November 23, 2026: "Remove the time limit required to post runs to the leaderboard. Any qualifying run should be automatically posted." Built on `task/auto-post` (plans/boards.md, "Runs post themselves"). Nothing by hand: the account service deploys itself from main (seen 23 November 2026: each push to main is followed by a deploy under the owner's account and its migrations applied). The old table `lb_ready` stays, unread; dropping it in a migration could run before the new Worker is live, while the old one still reads it.
+## 0000. For the owner: everything on by default (23 November 2026)
+
+Your decision of November 23, 2026: "turn on all notifications and all features as default and then let people turn them off as they wish", and, asked about "Nothing is public by default", "Turn those on too". Built on `task/defaults-on`; the inventory, every old and new default and where each is kept is `notes/defaults.md`. Nothing to run by hand: the push deploys the site and the account service, and applies migration `0063_everything_on` (two new tables, `opt_outs` and `prefs_written`, additive; the Worker also makes them on first use, so the old Worker is unaffected if the migration lands first). Until the new Worker is live, no browser publishes a page by itself: it waits for a service that can keep a turn-off.
+
+One decision is yours (notes/defaults.md, "Where never touched cannot be told"): someone who withdrew their public page before today left no trace, so their page comes back the next time they sign in. If you want those people kept private, ask for the one-line migration described there.
 
 ## 0000. For the owner, by hand: characters (23 November 2026)
 

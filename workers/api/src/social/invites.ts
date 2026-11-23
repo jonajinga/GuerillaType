@@ -11,8 +11,11 @@
    nothing else. A code of someone you blocked, or who blocked you,
    answers as an unknown one.
 
-   People your friends know (Q10): off for everyone. A person appears to
-   another only when both have turned it on, and share a friend; it
+   People your friends know (Q10): on for everyone unless turned off
+   (the owner, 23 November 2026; social/defaults.ts, where a row of
+   opt_outs means off; friends_known, where a row meant on, is no longer
+   read). A person appears to another only when both have it on, and
+   share a friend; it
    shows the handle, the picture and how many friends they share, never
    which. Turning it off takes you out at once.
 
@@ -30,6 +33,7 @@ import { nowIso, isoIn, DAY_MS } from "../crypto.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject } from "./common.js";
 import { picturesFor } from "./pictures.js";
 import { ensureFriendAsks } from "./friend-asks.js";
+import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "./defaults.js";
 import { INVITE_DAYS, INVITE_USES, MAX_FOLLOWS, normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
 import type { Env } from "../env.js";
 
@@ -162,18 +166,18 @@ export async function acceptInvite(request: Request, env: Env, ctx: ExecutionCon
   return json({ handle: r.handle, friends: true }, request, env);
 }
 
-/* People your friends know: both sides opted in, a friend in common, not
+/* People your friends know: both sides have it on, a friend in common, not
    already following each other, no block either way. At most 10, most
    friends in common first. The owner's account is never the friend in
    common: since 22 November 2026 nearly every account is the owner's
-   friend (social/owner-friend.ts), so through it everyone who turned
-   this on would be suggested to everyone else who did. The owner can
+   friend (social/owner-friend.ts), so through it everyone who has
+   this on would be suggested to everyone else who has it on. The owner can
    still be suggested, and sees suggestions, as anyone. */
 export async function known(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   await ensureInvites(env);
-  const on = !!(await env.DB.prepare(`SELECT 1 FROM friends_known WHERE user_id = ?`).bind(user.id).first());
+  const on = !(await optedOut(env, user.id, "known"));
   if (!on) return json({ on: false, people: [] }, request, env, { headers: NO_STORE });
   const r = await env.DB.prepare(
     `WITH mine AS (
@@ -184,8 +188,8 @@ export async function known(request: Request, env: Env, ctx: ExecutionContext): 
      )
      SELECT u.handle, COUNT(DISTINCT t.friend) AS shared FROM theirs t
        JOIN users u ON u.id = t.who
-       JOIN friends_known k ON k.user_id = t.who
       WHERE t.who != ?1
+        AND ${notOptedOut("t.who", "known")}
         AND NOT EXISTS (SELECT 1 FROM follows f WHERE (f.user_id = ?1 AND f.follows_id = t.who) OR (f.user_id = t.who AND f.follows_id = ?1))
         AND NOT EXISTS (SELECT 1 FROM blocks bl WHERE (bl.user_id = ?1 AND bl.blocked_id = t.who) OR (bl.user_id = t.who AND bl.blocked_id = ?1))
       GROUP BY t.who ORDER BY shared DESC, u.handle LIMIT 10`,
@@ -202,7 +206,10 @@ export async function setKnown(request: Request, env: Env, ctx: ExecutionContext
   await ensureInvites(env);
   const body = await readJsonObject(request, 256, "Too much to save.");
   if (typeof body.on !== "boolean") throw new HttpError(400, "bad_known", "It is on or off.");
-  if (body.on) await env.DB.prepare(`INSERT INTO friends_known (user_id, at) VALUES (?, ?) ON CONFLICT DO NOTHING`).bind(user.id, nowIso()).run();
-  else await env.DB.prepare(`DELETE FROM friends_known WHERE user_id = ?`).bind(user.id).run();
+  await ensureDefaults(env);
+  await env.DB.batch([
+    setOptOut(env, user.id, "known", !body.on),
+    env.DB.prepare(`DELETE FROM friends_known WHERE user_id = ?`).bind(user.id),
+  ]);
   return json({ on: body.on }, request, env, { headers: NO_STORE });
 }

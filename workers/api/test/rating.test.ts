@@ -80,7 +80,7 @@ describe("the rating from submitted runs", () => {
     expect(me.points).toBe(res.rating.points);
     expect(me.texts).toBe(1);
     expect(me.full).toBe(RATING_TEXTS);
-    expect(me.public).toBe(false);
+    expect(me.public).toBe(true);
     expect(me.next.id).toBe("silver");
   });
 
@@ -141,9 +141,9 @@ describe("the rating from submitted runs", () => {
     }
     const b = await signIn();
     await submit(b.h, quoteRun());
-    await turnOn(b.h);
+    await call("PUT", "/rating/public", b.h, { on: false });
     await env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(b.u.id).run();
-    for (const t of ["rating_texts", "ratings", "rating_public"]) {
+    for (const t of ["rating_texts", "ratings", "rating_public", "opt_outs"]) {
       const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE user_id = ?`).bind(b.u.id).first<any>();
       expect(n.n).toBe(0);
     }
@@ -151,9 +151,12 @@ describe("the rating from submitted runs", () => {
 });
 
 describe("the switch on Your public page (Q10)", () => {
-  it("is off by default, and nobody sees the rating until it is on", async () => {
+  it("is on by default, and nobody sees the rating once it is off", async () => {
     const { u, h } = await signIn();
     await submit(h, quoteRun());
+    // On from the start (the owner, 23 November 2026).
+    expect((await (await call("GET", "/rating/me", h)).json<any>()).public).toBe(true);
+    await call("PUT", "/rating/public", h, { on: false });
     let board = await (await call("GET", "/rating", anonHeaders())).json<any>();
     expect(board.entries).toEqual([]);
     expect((await (await call("GET", "/rating/me", h)).json<any>()).public).toBe(false);
@@ -175,6 +178,7 @@ describe("the switch on Your public page (Q10)", () => {
     await submit(h, quoteRun());
     const put = await call("PUT", "/me/public", h, { profileId: "11111111-2222-4333-8444-555555555555", summary: {} });
     expect(put.status).toBeLessThan(300);
+    await call("PUT", "/rating/public", h, { on: false });
     let p = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
     expect(p.rating).toBeUndefined();
     await turnOn(h);
@@ -203,7 +207,7 @@ describe("GET /rating", () => {
     await putRating(b.u.id, season, 72);
     await putRating(c.u.id, season, 55, 10, "2026-11-01T10:00:00.000Z");
     await putRating(d.u.id, season, 99);
-    for (const x of [a, b, c]) await turnOn(x.h);
+    await call("PUT", "/rating/public", d.h, { on: false });
     const r = await (await call("GET", "/rating", anonHeaders())).json<any>();
     expect(r.season).toBe(season);
     expect(r.current).toBe(true);

@@ -3,6 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { nowIso } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./inbox.js";
+import { ensureDefaults, switchOnSql } from "./defaults.js";
 import { picturesFor } from "./pictures.js";
 import { WORD_LISTS } from "./word-lists.js";
 import { SUGGEST_CAP, cleanItem } from "../../../../src/assets/js/social/suggest-item.js";
@@ -52,9 +53,10 @@ async function usedToday(env: Env, userId: string): Promise<number> {
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  await ensureDefaults(env);
   const [rows, used] = await Promise.all([
     env.DB.prepare(
-      `SELECT u.handle, COALESCE(p.suggestions, 0) AS open
+      `SELECT u.handle, ${switchOnSql("p", "suggestions", "inbox")} AS open
          FROM follows f
          JOIN follows b ON b.user_id = f.follows_id AND b.follows_id = f.user_id
          JOIN users u ON u.id = f.follows_id

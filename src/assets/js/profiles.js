@@ -120,7 +120,9 @@ const DEFAULT_PREFERENCES = {
      goal): off until chosen, then minutes, words or runs a day. How many
      of each is dailyGoalMinutes, dailyGoalWords or dailyGoalRuns, absent
      until one is chosen. settings.dailyGoalSec above is older and shown
-     nowhere. */
+     nowhere. It stayed off when every feature started on (23 November
+     2026; notes/defaults.md): its line on the results card pushes the
+     fullest card past a phone's first screen. */
   dailyGoal: "off",
   /* The timer and the live numbers' color and strength, the results
      card's decimals and the speed charts' axis (util/number-look.js;
@@ -130,9 +132,10 @@ const DEFAULT_PREFERENCES = {
   liveFade: 100,              // 100 | 75 | 50 | 25 percent
   showDecimals: false,
   graphsFromZero: true,
-  /* A few sentences in plain words at the top of Stats (stats/now-view.js),
-     off until chosen (the owner's decision of 12 November 2026). */
-  statsSummary: false,
+  /* A few sentences in plain words at the top of Stats (stats/now-view.js).
+     On (the owner, 23 November 2026; it was off until chosen from 12
+     November 2026). See ON_BY_DEFAULT below. */
+  statsSummary: true,
   showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
   /* How the text looks (group 3; util/text-look.js). Every one off.
      highlightWord was a switch for the current word and is now a choice
@@ -224,7 +227,7 @@ const DEFAULT_PREFERENCES = {
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
   showKeyTips: true, focusWarning: false, glarses: false, cardMascot: true, bestFireworks: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
-  commandList: "flat", teasing: false,
+  commandList: "flat", teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
      cursors of earlier runs of the daily text from today. On. */
   crowdGhosts: true,
@@ -284,6 +287,27 @@ export function testConfig(profile) {
     punctuation: !!settings.punctuation,
     numbers: !!settings.numbers,
   };
+}
+
+/* Every feature starts on (the owner, 23 November 2026: "turn on all
+   notifications and all features as default and then let people turn
+   them off as they wish"). This preference started off before then,
+   and a profile made before holds the old default, written in when it
+   was made, not chosen. Unset means the new default: a preference the
+   person never changed has no stamp in preferencesAt (stampChanges,
+   below, stamps every change a person makes, with or without an
+   account), and reads as the new default; one they changed keeps what
+   they chose. Applied on every read of the stored profiles
+   (readProfiles), so every reader sees the same; nothing is written
+   until the next save, which stamps nothing it did not change. */
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true });
+export function withNewDefaults(p) {
+  if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
+  const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};
+  for (const [k, v] of Object.entries(ON_BY_DEFAULT)) {
+    if (!at[k] && p.preferences[k] !== v) p.preferences[k] = v;
+  }
+  return p;
 }
 
 /* A copy of the defaults, for a gate that holds them against the
@@ -452,6 +476,7 @@ function readProfiles() {
     return JSON.parse(unsavedBy.get(k));
   }
   unsavedBy.delete(storageKey());
+  for (const x of p) withNewDefaults(x);
   return p;
 }
 /* Whether this browser has stored profiles: false for a visitor who has

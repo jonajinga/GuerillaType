@@ -23,11 +23,12 @@
         into the phone menu) and the header's You button, "1 new" beside Inbox, and the notice
         from "Someone" (they are not friends); opening the inbox clears
         the dot. Once A and B are friends, B's next notice names B.
-     X. Reactions: off until B turns them on, on the Inbox page; then A
-        reacts "Nice run." and B's inbox shows it.
+     X. Reactions: on from the start, as every switch on the Inbox page
+        is (the owner, 23 November 2026); A reacts "Nice run." and B's
+        inbox shows it.
      D. A duel: Duel is in a friend's sheet on Friends, and opens the
-        new-duel sheet (release 58), the handicap off; B has Duels off,
-        and A is told; with Duels on, Send duel opens the duel at once,
+        new-duel sheet (release 58), the handicap off; B turns Duels off,
+        and A is told; with Duels on again, Send duel opens the duel at once,
         A types it, B gets the ask, types it, and both inboxes hold the
         result.
      F. Send to a friend: in a finished run's More; B has Runs from
@@ -298,7 +299,7 @@ try {
     chk(w.paras[0] === "You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free."
       && w.paras.includes("GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels and boards.")
       && w.paras.includes("Type well, Comrade. The keyboard is the people's instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
-    chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
+    chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post. Every kind starts on, and you can turn off any of them. Open your Field Post and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
     chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`, "the P.S. names the owner by handle and says the two start out as friends", w.ps);
     chk(w.psPic, "and the owner's picture, the beret, sits beside it");
     chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
@@ -407,8 +408,8 @@ try {
 
   console.log("\n## X. Reactions");
   await setSwitch(pB, "inbox-reactions", true);
-  chk(await pB.isChecked("#inbox-reactions") && await pB.isChecked("#inbox-race") && !(await pB.isChecked("#inbox-duels")) && !(await pB.isChecked("#inbox-runs")),
-    "B's switches: race notices on from the start, reactions now on, the rest off");
+  chk(await pB.isChecked("#inbox-reactions") && await pB.isChecked("#inbox-race") && await pB.isChecked("#inbox-duels") && await pB.isChecked("#inbox-runs"),
+    "B's switches: every one on from the start (23 November 2026)");
   await inboxRows(pA);
   await pA.click('#inbox-list .inbox__row [data-action="react"]');
   await pA.waitForSelector("#inbox-reply[open]");
@@ -431,6 +432,7 @@ try {
   await shot(pA, "5-friend-sheet-duel");
   /* Release 58: Duel opens the new-duel sheet, with the friend and the
      Handicap switch, off; Send duel there sends it. */
+  await setSwitch(pB, "inbox-duels", false);
   await pA.click('#friends-more [data-action="duel"]');
   await pA.waitForSelector("#duel-new[open]");
   chk((await pA.textContent("#duel-new-friend")) === b.handle && !(await pA.isChecked("#duel-new-handicap")), "Duel opens the new-duel sheet, with the friend and the handicap off");
@@ -497,7 +499,8 @@ try {
 
   console.log("\n## G. The friends feed, a study partner and books together (release 39)");
   /* F1 and F2: Friends opens on the feed, with People one row down and
-     Share with friends off; the kinds show only once it is on. */
+     Share with friends on from the start (23 November 2026), its kinds
+     shown beneath it. */
   const feedState = async (p) => {
     await p.goto(B + "/you/friends/", { waitUntil: "load" });
     await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
@@ -511,13 +514,15 @@ try {
     }));
   };
   let fa = await feedState(pA);
-  chk(fa.people === "/you/friends/people/" && !fa.share && !fa.kinds, "Friends opens on the feed, with a row to People and Share with friends off, its kinds hidden", JSON.stringify(fa));
+  chk(fa.people === "/you/friends/people/" && fa.share && fa.kinds, "Friends opens on the feed, with a row to People and Share with friends on, its kinds shown", JSON.stringify(fa));
+  /* B turns sharing off, which B's own events then stay out of. */
+  await feedState(pB);
   await Promise.all([
-    pA.waitForResponse((r) => r.url().endsWith("/feed/prefs") && r.request().method() === "PUT", { timeout: 10000 }),
-    pA.click("label:has(#feed-share)"),
+    pB.waitForResponse((r) => r.url().endsWith("/feed/prefs") && r.request().method() === "PUT", { timeout: 10000 }),
+    pB.click("label:has(#feed-share)"),
   ]);
-  await pA.waitForFunction(() => !document.getElementById("feed-kinds").hidden, null, { timeout: 10000 });
-  chk(true, "turning it on shows the three kinds beneath it");
+  await pB.waitForFunction(() => document.getElementById("feed-kinds").hidden, null, { timeout: 10000 });
+  chk(true, "turning it off hides the three kinds beneath it");
   await shot(pA, "9-friends-feed-a");
   /* A's next best goes to B's feed; the run announces it, and this
      browser knows sharing is on. A 25-word test is a setup A has not
@@ -530,7 +535,7 @@ try {
   const fb = await feedState(pB);
   chk(fb.rows.some((t) => t.startsWith(`${a.handle} set a personal best: `)), "B's feed shows A's personal best", JSON.stringify(fb.rows));
   const own = await apiCall(pB, "GET", "/feed");
-  chk(own.status === 200 && own.body.prefs.share === false, "and B, who never turned sharing on, shares nothing", JSON.stringify(own.body && own.body.prefs));
+  chk(own.status === 200 && own.body.prefs.share === false, "and B, who turned sharing off, shares nothing", JSON.stringify(own.body && own.body.prefs));
 
   /* Asks reach the inbox (15 November 2026): a group invitation, an ask
      to be study partners and an ask to type a book together each leave a

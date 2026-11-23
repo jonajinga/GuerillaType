@@ -24,13 +24,15 @@ export function movedText(moved) {
   return "";
 }
 
-/* What the leagues are, before you join: from the service's own numbers. */
+/* What the leagues are, for someone who left them, or signed out: from
+   the service's own numbers. Everyone with an account is in them unless
+   they leave (since 23 November 2026). */
 export function introText(up, down) {
   return `Each Monday I place you on a board of about ${SIZE} typists near your speed. When the week ends, the top ${up} move up a league and the bottom ${down} move down.`;
 }
 export const NOTE = "Others on your board see only your rank, your codename and your best speed of the week. Nothing can be sent to you from a board. You can leave in one step.";
 export const SIGNED_OUT = "Weekly leagues need an account.";
-export const NO_BOARD = "You have no board this week. Each Monday I place everyone who joined and posted a ranked run the week before.";
+export const NO_BOARD = "You have no board this week. Each Monday I place everyone who posted a ranked run the week before and has not left the leagues.";
 export const UNLISTED = "You are listed once you post a ranked run this week.";
 export const EMPTY = "Nobody on your board has posted a ranked run this week yet.";
 export const LEFT = "You left weekly leagues.";

@@ -121,11 +121,14 @@ describe("people your friends know", () => {
     return { a, b, c };
   }
 
-  it("is off for everyone, and shows nobody until both turn it on", async () => {
+  it("is on for everyone, and shows a person only while both have it on", async () => {
     const { a, c } = await three();
+    // On from the start (the owner, 23 November 2026).
+    await call("PUT", "/friends/known", { h: c.h, body: { on: false } });
+    expect((await call("GET", "/friends/known", { h: a.h })).body).toEqual({ on: true, people: [] });
+    await call("PUT", "/friends/known", { h: a.h, body: { on: false } });
     expect((await call("GET", "/friends/known", { h: a.h })).body).toEqual({ on: false, people: [] });
     await call("PUT", "/friends/known", { h: a.h, body: { on: true } });
-    expect((await call("GET", "/friends/known", { h: a.h })).body.people).toEqual([]);
     await call("PUT", "/friends/known", { h: c.h, body: { on: true } });
     const seen = (await call("GET", "/friends/known", { h: a.h })).body.people;
     expect(seen).toEqual([{ handle: c.u.handle, pic: null, shared: 1 }]);

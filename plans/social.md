@@ -10,7 +10,7 @@ Moderation is needed only when one person can put something of their own in fron
 
 - Free, with every feature open to everyone. Nothing is sold and nothing is given by hand.
 - Accounts are optional and lock nothing that exists today. The features between people need an account, because they need to know who your friends are.
-- Nothing is public by default. Every social feature starts off and turns off again in one step.
+- Every social feature starts on and turns off in one step (owner, 23 November 2026; it was "nothing is public by default").
 - Generated handles only. No free text from one person reaches another unless the owner has read and published it (owner, 15 November 2026; the reviews page and the thanks wall already work this way). No uploads.
 - Friends are mutual follows. Only mutual friends can reach each other. Strangers can never send anything to anyone, which matters for children who use the site.
 - No direct messages, not even preset ones in a private thread, since a run of preset phrases could still be used to harass.
@@ -68,7 +68,7 @@ Every phrase is kind and none can be read as an insult in any order. The owner a
 
 - **Daily caps** on everything one person can send another: for example 10 reactions, 5 phrases and 3 nudges a day to each friend, and duels one at a time. Caps are kept on the server.
 - **Mute** beside the existing Block: mute stops a friend's reactions, phrases and nudges without telling them. Block ends the friendship.
-- **Off by default, off in one step.** Reactions, phrases, nudges, the feed and the showcase each have their own switch.
+- **On by default, off in one step** (owner, 23 November 2026; it was off by default). Reactions, phrases, nudges, the feed and the showcase each have their own switch.
 - **Nothing kept that need not be.** A phrase or nudge shows once and is deleted; reactions are counts; the feed keeps 30 days.
 - **Deleting the account deletes all of it at once**, as today.
 - **Children.** No feature lets a stranger reach a person. Groups are joined only by a code the maker shares.

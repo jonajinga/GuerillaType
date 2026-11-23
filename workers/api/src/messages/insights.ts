@@ -2,6 +2,7 @@ import { json } from "../http.js";
 import { DAY_MS } from "../crypto.js";
 import type { Env } from "../env.js";
 import { requireOwner } from "./routes.js";
+import { ensureDefaults } from "../social/defaults.js";
 
 /* The desk's Stats (release 109): how many accounts there are, how
    many joined each day, how many were active, a few totals, and the 50
@@ -32,6 +33,7 @@ const NEWEST = 50;
 
 /* Each inbox switch, and whether it is on for an account that never
    saved its choices (social/inbox.ts, DEFAULT_PREFS). */
+/* Each switch, and whether it started on before everything did. */
 const SWITCHES: [string, boolean][] = [
   ["race", true], ["reactions", false], ["runs", false], ["duels", false],
   ["suggestions", false], ["posts", true], ["boards", false],
@@ -92,7 +94,13 @@ export async function deskInsights(request: Request, env: Env, ctx: ExecutionCon
   }
 
   const n = accounts?.n ?? 0;
-  const switchCols = SWITCHES.map(([k, on]) => (on ? `SUM(${k} = 0) AS ${k}` : `SUM(${k} = 1) AS ${k}`)).join(", ");
+  /* Every switch starts on since 23 November 2026 (social/defaults.ts):
+     one is off for an account that saved it off, where a saved off of
+     a switch that used to start off counts only in a row written since. */
+  const switchCols = SWITCHES.map(([k, on]) => (on
+    ? `SUM(${k} = 0) AS ${k}`
+    : `SUM(${k} = 0 AND EXISTS (SELECT 1 FROM prefs_written pw WHERE pw.user_id = inbox_prefs.user_id AND pw.what = 'inbox')) AS ${k}`)).join(", ");
+  await ensureDefaults(env).catch(() => {});
   const [runs, duels, openDuels, groups, invitesUsed, pushDevices, boardVotes, prefs] = await Promise.all([
     count(env, `SELECT COUNT(*) AS n FROM lb_runs`),
     count(env, `SELECT COUNT(*) AS n FROM duels WHERE created_at >= ?`, month),
@@ -113,10 +121,9 @@ export async function deskInsights(request: Request, env: Env, ctx: ExecutionCon
   put("pushDevices", pushDevices);
   put("boardVotes", boardVotes);
   if (prefs) {
-    /* A switch on by default is on for every account but those that
-       saved it off. */
+    /* Every switch is on for every account but those that saved it off. */
     const inbox: Record<string, number> = {};
-    for (const [k, on] of SWITCHES) inbox[k] = on ? Math.max(0, n - Number(prefs[k] ?? 0)) : Number(prefs[k] ?? 0);
+    for (const [k] of SWITCHES) inbox[k] = Math.max(0, n - Number(prefs[k] ?? 0));
     totals.inbox = inbox;
   }
 

@@ -9,12 +9,14 @@
    achievements it earned (engine/session-recorder.js, gt:run-recorded),
    and a book read to its end (engine/reading.js, gt:book-finished).
 
-   Nothing is sent unless this browser knows that sharing is on, and the
-   kind with it: the Friends page writes what the account service said
-   each time it opens or a switch is pressed (rememberFeedPrefs). With
-   no such record, nothing is sent, so a person who never opened Friends
-   here shares nothing from here. The account service checks the
-   switches again and drops what it should not keep. An event holds only
+   Sharing starts on (the owner, 23 November 2026: every feature starts
+   on, including what shows a person to others). Nothing is sent once
+   this browser knows that sharing, or the kind, is off: the Friends page
+   writes what the account service said each time it opens or a switch
+   is pressed (rememberFeedPrefs). With no such record, the event is
+   sent, as the switches start on. The account service checks the
+   switches again and drops what it should not keep, so a switch turned
+   off on another device holds here too. An event holds only
    a speed and the kind of test, a book's id or an achievement's id. */
 
 import { readSession } from "../auth/session.js";
@@ -37,7 +39,8 @@ function allowed(kind) {
   if (!uid) return false;
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || "null");
-    return !!(p && p.uid === uid && p.share && p[kind]);
+    if (!p || p.uid !== uid) return true;
+    return !!(p.share && p[kind]);
   } catch { return false; }
 }
 

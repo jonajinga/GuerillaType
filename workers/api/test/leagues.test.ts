@@ -114,9 +114,10 @@ describe("GET and PUT /leagues", () => {
     expect(out.resetsAt).toBe(new Date(periodEnd(THIS_WEEK())!).toISOString());
   });
 
-  it("is off until you join, starts in Bronze, and is off again in one step that deletes it all", async () => {
+  it("is on from the start, in Bronze, and off in one step that deletes it all and stays off", async () => {
     const me = await signIn();
-    expect(await view(me.h)).toMatchObject({ signedIn: true, on: false });
+    // On from the start (the owner, 23 November 2026), before any placing.
+    expect(await view(me.h)).toMatchObject({ signedIn: true, on: true, level: "bronze", moved: null, board: null });
     const joined = await (await join(me.h)).json<any>();
     expect(joined).toMatchObject({ on: true, level: "bronze", moved: null, board: null });
     await env.DB.prepare("INSERT INTO league_places (week, user_id, level, grp) VALUES (?, ?, 0, 1)").bind(THIS_WEEK(), me.u.id).run();
@@ -124,6 +125,7 @@ describe("GET and PUT /leagues", () => {
     expect(left).toMatchObject({ on: false });
     expect(await memberOf(me.u.id)).toBeNull();
     expect(await placesOf(me.u.id)).toEqual([]);
+    expect(await view(me.h)).toMatchObject({ signedIn: true, on: false });
   });
 
   it("needs a sign-in to join, and on: true or false", async () => {
@@ -144,18 +146,26 @@ describe("GET and PUT /leagues", () => {
 });
 
 describe("the weekly placing", () => {
-  it("places everyone who joined and ran last week, once a week, and nobody else", async () => {
+  it("places everyone who ran last week and has not turned the leagues off, once a week, and nobody else", async () => {
     const people = await members(12);
     const idle = await signIn();
     await join(idle.h);
-    const stranger = await signIn();
-    await putRuns(stranger.u.id, before(1), [60]);
+    // Never joined, but on by default: made a member and placed.
+    const newcomer = await signIn();
+    await putRuns(newcomer.u.id, before(1), [60]);
+    // Turned the leagues off: never placed.
+    const away = await signIn();
+    await leave(away.h);
+    await putRuns(away.u.id, before(1), [61]);
     const done = await placeLeagues(env, MONDAY());
-    expect(done).toEqual({ moved: 0, placed: 12, boards: 1 });
+    expect(done).toEqual({ moved: 0, placed: 13, boards: 1 });
     expect(await placeLeagues(env, MONDAY())).toBeNull();
     expect((await placesOf(people[0]!.u.id)).map((p: any) => p.week)).toEqual([THIS_WEEK()]);
+    expect((await placesOf(newcomer.u.id)).map((p: any) => p.week)).toEqual([THIS_WEEK()]);
+    expect(await memberOf(newcomer.u.id)).not.toBeNull();
     expect(await placesOf(idle.u.id)).toEqual([]);
-    expect(await placesOf(stranger.u.id)).toEqual([]);
+    expect(await placesOf(away.u.id)).toEqual([]);
+    expect(await memberOf(away.u.id)).toBeNull();
     expect(await view(idle.h)).toMatchObject({ on: true, board: null });
   });
 

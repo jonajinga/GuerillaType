@@ -17,6 +17,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { NO_STORE, limitUser, readJsonObject } from "../social/common.js";
 import { putNotice, prefsOf } from "../social/inbox.js";
+import { ensureDefaults, switchOnSql } from "../social/defaults.js";
 import { boardSpec } from "../../../../src/assets/js/engine/ranked.js";
 import { PINS_CAP } from "../../../../src/assets/js/engine/pins.js";
 import { nowIso } from "../crypto.js";
@@ -87,8 +88,10 @@ export async function notifyResets(env: Env, ms: number): Promise<number> {
   const opened = windowsOpened(ms);
   if (!opened.size) return 0;
   await ensureStars(env);
+  await ensureDefaults(env);
   const r = await env.DB.prepare(
-    `SELECT s.user_id, s.board FROM lb_stars s JOIN inbox_prefs p ON p.user_id = s.user_id AND p.boards = 1 ORDER BY s.user_id, s.board`,
+    `SELECT s.user_id, s.board FROM lb_stars s LEFT JOIN inbox_prefs p ON p.user_id = s.user_id
+      WHERE ${switchOnSql("p", "boards", "inbox")} ORDER BY s.user_id, s.board`,
   ).all<{ user_id: string; board: string }>();
   const by = new Map<string, string[]>();
   for (const row of r.results ?? []) {

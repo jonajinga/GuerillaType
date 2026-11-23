@@ -80,7 +80,7 @@ In Progress. Your average speed and accuracy over the runs of this month, the ti
 
 Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
 
-**Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is off at first.
+**Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is on at first.
 
 <h3 id="accuracy-in-stats">Accuracy</h3>
 

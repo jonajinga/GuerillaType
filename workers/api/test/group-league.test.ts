@@ -9,7 +9,8 @@ import { call, clearAll, honestSubmission, signIn } from "./social-helpers.js";
 
 /* Group against group (release 67; plans/social.md, section 6, 67, and
    plans/boards.md, "Release 67, group against group"). The plan's gate:
-   only groups that opted in are placed, and scores are fair to group
+   only groups that are on are placed (every group starts on since 23
+   November 2026), and scores are fair to group
    size. Also: a group needs 5 members (67.1 A), the divisor is every
    member (67.2 A), one league (67.3 A), the name may be drawn again
    only until the group first enters (67.4 A), and the league shows no
@@ -62,14 +63,17 @@ describe("the rules", () => {
 });
 
 describe("turning it on", () => {
-  it("is off until the maker turns it on, and only the maker can", async () => {
+  it("is on from the start, and only the maker can turn it off and on", async () => {
     const g = await group(5);
-    expect((await league(g.maker)).groups).toEqual([]);
-    expect((await league(g.maker)).made).toEqual([{ id: g.id, name: g.name, on: false, named: false, enough: true, place: null }]);
-    const other = await turn(g.members[1]!, g.id, true);
+    // On from the start (the owner, 23 November 2026): placed once it has 5 members.
+    expect((await league(g.maker)).groups).toEqual([{ name: g.name, score: 0, place: 1, yours: true }]);
+    expect((await league(g.maker)).made).toEqual([{ id: g.id, name: g.name, on: true, named: true, enough: true, place: 1 }]);
+    const other = await turn(g.members[1]!, g.id, false);
     expect(other.status).toBe(403);
     expect((await other.json<any>()).error).toBe("not_owner");
-    expect((await league(g.maker)).groups).toEqual([]);
+    const off = await (await turn(g.maker, g.id, false)).json<any>();
+    expect(off.groups).toEqual([]);
+    expect(off.made[0]).toMatchObject({ on: false, named: true, enough: true, place: null });
     const on = await turn(g.maker, g.id, true);
     expect(on.status).toBe(200);
     const v = await on.json<any>();
@@ -77,18 +81,21 @@ describe("turning it on", () => {
     expect(v.made[0]).toMatchObject({ on: true, named: true, enough: true, place: 1 });
   });
 
-  it("refuses a group of fewer than 5 members (67.1 A)", async () => {
+  it("places no group of fewer than 5 members (67.1 A), on or off", async () => {
     const g = await group(4);
+    expect((await league(g.maker)).made[0]).toMatchObject({ on: true, named: false, enough: false, place: null });
+    expect((await turn(g.maker, g.id, false)).status).toBe(200);
+    expect((await league(g.maker)).made[0]).toMatchObject({ on: false, named: false, enough: false });
     const r = await turn(g.maker, g.id, true);
-    expect(r.status).toBe(409);
-    expect(await r.json<any>()).toMatchObject({ error: "too_small", message: "A group needs at least 5 members to enter the group league." });
-    expect((await league(g.maker)).made[0]).toMatchObject({ on: false, enough: false });
+    expect(r.status).toBe(200);
+    const v = await r.json<any>();
+    expect(v.groups).toEqual([]);
+    expect(v.made[0]).toMatchObject({ on: true, named: false, enough: false, place: null });
   });
 
-  it("places only groups that opted in, in one league for every group (67.3 A)", async () => {
+  it("places every group that is on, in one league for every group (67.3 A)", async () => {
     const a = await group(5), b = await group(6), off = await group(7);
-    await turn(a.maker, a.id, true);
-    await turn(b.maker, b.id, true);
+    await turn(off.maker, off.id, false);
     const outsider = await signIn();
     const v = await league(outsider);
     expect(v.groups.map((g: any) => g.name).sort()).toEqual([a.name, b.name].sort());
@@ -109,10 +116,10 @@ describe("turning it on", () => {
   it("Groups says whether each group is in the league", async () => {
     const g = await group(5);
     let list = await (await call("GET", "/groups", g.members[2]!.h)).json<any>();
-    expect(list.groups[0].league).toBe(false);
-    await turn(g.maker, g.id, true);
-    list = await (await call("GET", "/groups", g.members[2]!.h)).json<any>();
     expect(list.groups[0].league).toBe(true);
+    await turn(g.maker, g.id, false);
+    list = await (await call("GET", "/groups", g.members[2]!.h)).json<any>();
+    expect(list.groups[0].league).toBe(false);
   });
 });
 
@@ -213,7 +220,7 @@ describe("the score", () => {
 
 describe("the name (67.4 A)", () => {
   it("the maker may draw a new name until the group first enters", async () => {
-    const g = await group(5);
+    const g = await group(4);
     expect((await call("POST", `/groups/${g.id}/name`, g.members[1]!.h)).status).toBe(403);
     const r = await call("POST", `/groups/${g.id}/name`, g.maker.h);
     expect(r.status).toBe(200);
@@ -221,12 +228,21 @@ describe("the name (67.4 A)", () => {
     expect(name).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
     const row = await env.DB.prepare(`SELECT name FROM friend_groups WHERE id = ?`).bind(g.id).first<{ name: string }>();
     expect(row!.name).toBe(name);
+    // Turned off and on while too small to enter: the name is not final yet.
+    await turn(g.maker, g.id, false);
     await turn(g.maker, g.id, true);
+    expect((await call("POST", `/groups/${g.id}/name`, g.maker.h)).status).toBe(200);
+    const drawn = (await league(g.maker)).made[0].name;
+    // A fifth member: the group enters by itself, and the name is final, even turned off.
+    const fifth = await signIn();
+    await env.DB.prepare(`INSERT INTO group_members (group_id, user_id, joined, at) VALUES (?, ?, 1, ?)`)
+      .bind(g.id, fifth.u.id, new Date().toISOString()).run();
+    expect((await call("POST", `/groups/${g.id}/name`, g.maker.h)).status).toBe(409);
     await turn(g.maker, g.id, false);
     const late = await call("POST", `/groups/${g.id}/name`, g.maker.h);
     expect(late.status).toBe(409);
     expect((await late.json<any>()).error).toBe("named");
-    expect((await league(g.maker)).made[0]).toMatchObject({ name, on: false, named: true });
+    expect((await league(g.maker)).made[0]).toMatchObject({ name: drawn, on: false, named: true });
   });
 });
 

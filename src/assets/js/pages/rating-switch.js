@@ -1,5 +1,6 @@
 /* Show my rating, on Your public page (src/you-page.njk; release 37,
-   plans/boards.md, Q10). Off until the person turns it on. It reads the
+   plans/boards.md, Q10). On unless the person turns it off (since 23
+   November 2026, when every feature started on). It reads the
    switch from GET /rating/me and sets it with PUT /rating/public; the
    rest of the page is pages/account-panel.js. Built only with accounts,
    as the page is. */

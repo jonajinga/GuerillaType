@@ -15,8 +15,8 @@
 ---
 {#- The inbox (release 35; plans/boards.md, R1 to R10): the first row on
     You. Notices, newest first, each a row with what to do next; then
-    the switches for what may reach you (R10: race notices on, the rest
-    off). Nothing here is anybody's words: the account service builds
+    the switches for what may reach you, every one on to begin with (the
+    owner, 23 November 2026; it was R10: race notices on, the rest off). Nothing here is anybody's words: the account service builds
     every notice from numbers and the site's own phrases
     (social/phrases.js). Built only with accounts, asked for only signed
     in, and wired by pages/inbox-page.js. -#}
@@ -27,9 +27,10 @@
   {{ you.signedOut("A Field Post belongs to an account, so the site knows whose dispatches are whose.") }}
 
   <div id="account-signed-in" class="glist" hidden>
-    {#- The offer (release 78, P.2 A, as drawn): one row at the top, shown
-        once something has arrived, while this device has notifications
-        off, the account service is ready for them, and Not now has not
+    {#- The offer (release 78, P.2 A, as drawn): one row at the top,
+        shown while this device has notifications off (since 23 November
+        2026 whether or not anything has arrived, so the one ask is easy
+        to find), the account service is ready for them, and Not now has not
         hidden it in the last 30 days on this device. Turn on asks the
         browser, and only then. On an iPhone or iPad outside the Home
         Screen app, the two steps of P.5 stand in place of Turn on.
@@ -37,7 +38,7 @@
     <section class="glist__group" id="inbox-push" aria-labelledby="inbox-push-q" hidden>
       <div class="glist__rows">
         <div class="glist__row inbox-push__row">
-          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-sub">I will tell you when a friend sends a duel or a race.</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
+          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-sub">I will tell you when a dispatch arrives. Settings chooses which.</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
           <span class="inbox-push__acts"><button type="button" class="btn btn--small" id="inbox-push-on">Turn on</button><button type="button" class="btn btn--small btn--quiet" id="inbox-push-later">Not now</button></span>
         </div>
       </div>
@@ -60,26 +61,26 @@
       <h2 class="glist__title" id="inbox-switches-h">What can reach you</h2>
       <ul class="glist__rows">
         <li><label class="glist__row"><span class="glist__label">Race dispatches</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
-        <li><label class="glist__row"><span class="glist__label">Duels</span><span class="switch"><input type="checkbox" id="inbox-duels" data-inbox-pref="duels" disabled><span class="switch__track"></span></span></label></li>
-        <li><label class="glist__row"><span class="glist__label">Runs from friends</span><span class="switch"><input type="checkbox" id="inbox-runs" data-inbox-pref="runs" disabled><span class="switch__track"></span></span></label></li>
-        <li><label class="glist__row"><span class="glist__label">Reactions</span><span class="switch"><input type="checkbox" id="inbox-reactions" data-inbox-pref="reactions" disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Duels</span><span class="switch"><input type="checkbox" id="inbox-duels" data-inbox-pref="duels" checked disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Runs from friends</span><span class="switch"><input type="checkbox" id="inbox-runs" data-inbox-pref="runs" checked disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Reactions</span><span class="switch"><input type="checkbox" id="inbox-reactions" data-inbox-pref="reactions" checked disabled><span class="switch__track"></span></span></label></li>
         {#- The field report (engine/field-report.js), on to begin with:
             written in this browser from your own runs, so the switch is
             a preference of the profile, not the account service's, and
             works at once (pages/inbox-page.js). -#}
         <li><label class="glist__row"><span class="glist__label">Field reports</span><span class="switch"><input type="checkbox" id="inbox-fieldreport" checked disabled><span class="switch__track"></span></span></label></li>
-        {#- Suggestions from friends (release 57), off to begin with. Shown
+        {#- Suggestions from friends (release 57), on to begin with. Shown
             only once the account service has answered with it, so an
             older service shows no switch that does nothing. -#}
-        <li hidden data-inbox-pref-row="suggestions"><label class="glist__row"><span class="glist__label">Suggestions from friends</span><span class="switch"><input type="checkbox" id="inbox-suggestions" data-inbox-pref="suggestions" disabled><span class="switch__track"></span></span></label></li>
+        <li hidden data-inbox-pref-row="suggestions"><label class="glist__row"><span class="glist__label">Suggestions from friends</span><span class="switch"><input type="checkbox" id="inbox-suggestions" data-inbox-pref="suggestions" checked disabled><span class="switch__track"></span></span></label></li>
         {#- Posts you follow (release 48, 48.6 A), on to begin with, since
             following is already a choice. Shown only once the account
             service has answered with it, as Suggestions is. -#}
-        <li hidden data-inbox-pref-row="posts"><label class="glist__row"><span class="glist__label">Posts you follow</span><span class="switch"><input type="checkbox" id="inbox-posts" data-inbox-pref="posts" disabled><span class="switch__track"></span></span></label></li>
-        {#- Starred boards reset (release 95), off to begin with: one notice
+        <li hidden data-inbox-pref-row="posts"><label class="glist__row"><span class="glist__label">Posts you follow</span><span class="switch"><input type="checkbox" id="inbox-posts" data-inbox-pref="posts" checked disabled><span class="switch__track"></span></span></label></li>
+        {#- Starred boards reset (release 95), on to begin with: one notice
             when leaderboards you starred reset. Shown only once the
             account service has answered with it, as Suggestions is. -#}
-        <li hidden data-inbox-pref-row="boards"><label class="glist__row"><span class="glist__label">Starred boards reset</span><span class="switch"><input type="checkbox" id="inbox-boards" data-inbox-pref="boards" disabled><span class="switch__track"></span></span></label></li>
+        <li hidden data-inbox-pref-row="boards"><label class="glist__row"><span class="glist__label">Starred boards reset</span><span class="switch"><input type="checkbox" id="inbox-boards" data-inbox-pref="boards" checked disabled><span class="switch__track"></span></span></label></li>
       </ul>
     </section>
   </div>
@@ -113,11 +114,12 @@
     ["Group races", "A race in a group you are in. Its one dispatch shows how the race stands."],
     ["Replies", "My reply to a message you sent from the Dead Drop. Open shows it beside your message."],
     ["Posts you follow", "A post on the board you vote for or follow changed its status or has an update. A post your own message asked for always tells you. Open takes you to the post."],
-    ["Starred boards reset", "Off until you turn it on. When leaderboards you starred reset, one dispatch says so, however many reset at once. While it is on, the boards you starred are kept with your account; turning it off forgets them there. Open takes you to the leaderboards."],
+    ["Starred boards reset", "When leaderboards you starred reset, one dispatch says so, however many reset at once. While it is on, the boards you starred are kept with your account; turning it off forgets them there. Open takes you to the leaderboards."],
     ["Suggestions", "A friend suggests a book, a quote, a poem, a shelf, a theme or a test from the site, never words of their own. Open takes you to it. A friend can send five a day."],
     ["Achievements together", "You and a friend earned an achievement together, from a duel they finished while you were away or a book you type together. Open takes you to it."],
     ["Field reports", "Each Monday, a briefing on the week before: the time you typed, your best run, your rank, one key to work on, and your missions. It is written in this browser from your own runs, for a week you typed in, and nobody else sees it. On to begin with."],
     ["Welcome", "One dispatch, when your account is made, in the site's own words. It comes once."],
+    ["What can reach you", "Every kind starts on. Turn off any you do not want, and nothing of that kind reaches you."],
     ["Kept", "A dispatch is deleted after 30 days. Nobody can send more than 20 a day."],
     ["Blocking", "Blocking someone deletes everything between you in the Field Post."]
   ]) }}

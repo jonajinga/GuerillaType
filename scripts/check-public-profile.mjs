@@ -3,9 +3,12 @@
 
    The promises this gate holds, in the order they matter:
 
-     - NOTHING IS PUBLIC BY DEFAULT. A signed-in person's browser sends
-       no summary until they turn "Show a public profile" on, and the
-       switch starts off.
+     - IT STARTS ON, AND OFF STAYS OFF. A public page starts on (the
+       owner, 23 November 2026: every feature starts on, including what
+       shows a person to others): a signed-in person's browser publishes
+       the open profile by itself, as its own publish (`auto`), and the
+       switch shows on. Turned off, the service refuses every such
+       publish until the person presses the switch again.
      - WHAT IS PUBLISHED IS EXACTLY THE LIST. Numbers only (and a layout
        id from the site's list): the level with its layout, its XP,
        streak, timed and word-count bests, an achievement count, sessions
@@ -42,9 +45,11 @@
    the real Worker (`wrangler dev`, local D1 and R2 in a throwaway
    directory), signs in by email with the local Worker's dev link, and
    drives the real pages against it:
-     B. Your public page: off by default, the list of what it shows,
-        nothing sent.
-     C. Turning it on: one PUT, carrying only the listed keys; the link.
+     B. Your public page: on from the start, published by the browser in
+        one PUT of its own, carrying only the listed keys; the link; the
+        list of what it shows.
+     C. Off, then on: the service refuses the browser's own publish while
+        it is off; a press of the switch publishes again, without `auto`.
      D. The API's GET /u/<handle> holds the numbers the profile has.
      E. The page, served the way production serves it: the real
         functions/u/[[handle]].js run in Node (see the HTMLRewriter note
@@ -311,8 +316,13 @@ for (let i = 0; i < 120 && !up; i++) {
 }
 if (!up) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
 
-const { buildSummary } = await mod("src/assets/js/engine/public-summary.js");
+const { buildSummary, showOf } = await mod("src/assets/js/engine/public-summary.js");
 const { localDayIso } = await mod("src/assets/js/util/format.js");
+
+/* ---- A0 ---- */
+console.log("\n## A0. Every part starts on (23 November 2026)");
+chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 7, "a profile that never chose shows every part", JSON.stringify(showOf({})));
+chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
 
 /* The profile this browser holds: known numbers, a name that must never
    be published, and things that must be left out (a quote best, a day
@@ -325,7 +335,11 @@ const SECRET_NAME = "Zebra Quartz Secret";
 function seededProfile() {
   return {
     version: 8, id: PROFILE_ID, name: SECRET_NAME, createdAt: "2026-01-01T00:00:00.000Z",
-    settings: { language: "en-1k", layout: "qwerty" }, preferences: {},
+    settings: { language: "en-1k", layout: "qwerty" },
+    /* Parts chosen before every part started on (23 November 2026): the
+       ones left off stay off. A profile that never chose shows every
+       part (engine/public-summary.js, SHOW_DEFAULT; section A0). */
+    preferences: { publicShow: { records: true, activity: true, library: false, achievements: false, favorites: false, curve: false, ranks: false } },
     lifetime: { sessions: 12, chars: 6000, correctChars: 5800, totalMs: 600000, bestTestWpm: 92.5, bestTestAcc: 99, streakDays: 3, lastDay: day(0) },
     /* A level, measured (engine/skill.js): one track with a reading. */
     skill: {
@@ -425,44 +439,61 @@ try {
   const waitEnabled = () => page.waitForFunction(() => !document.getElementById("account-public-toggle").disabled, null, { timeout: 15000 });
 
   /* ---- B ---- */
-  console.log("\n## B. The switch starts off, and nothing is sent");
+  console.log("\n## B. The page starts on: the browser publishes it by itself");
   apiCalls = [];
+  const autoPut = page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 30000 });
   await signIn("gate-pub-" + Date.now() + "@example.com");
+  const putRes = await autoPut;
   await waitEnabled();
   await page.waitForTimeout(800);
   let st = await pubState();
   const handle = st.handle;
   chk(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/.test(handle), "signed in, with a generated handle", handle);
-  chk(!st.checked && !st.linkShown, "the switch is off and there is no link", JSON.stringify(st));
-  chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
-    && /Your best speed and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first\. The books you typed in, your achievements, your favorites, your best speed for each length from 1 minute to 1 hour, and your places on the leaderboards, each off until you choose it\./.test(st.text)
-    && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what would be published");
-  chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
-  chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));
-  const pre = await fetch(`${API}/u/${handle}`);
-  await pre.text();
-  chk(pre.status === 404, "GET /u/<handle> is a 404 before it is turned on", pre.status);
-  chk(!jsSeen.includes("/assets/js/sync/publish.js"), "the publisher has not even been downloaded", jsSeen.join(" "));
-
-  /* ---- C ---- */
-  console.log("\n## C. Turning it on");
-  apiCalls = [];
-  const [putRes] = await Promise.all([
-    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
-    page.click("label:has(#account-public-toggle)"),
-  ]);
-  chk(putRes.status() === 200, "one PUT /me/public, accepted", putRes.status());
+  chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the browser asked the server whether it is on, or was turned off");
+  chk(putRes.status() === 200, "one PUT /me/public, accepted, with no press of the switch", putRes.status());
   const putBody = JSON.parse(putRes.request().postData() || "{}");
-  chk(JSON.stringify(Object.keys(putBody).sort()) === '["profileId","summary"]' && putBody.profileId === PROFILE_ID, "it carries the profile id and the summary, nothing else", Object.keys(putBody).join(","));
+  chk(JSON.stringify(Object.keys(putBody).sort()) === '["auto","profileId","summary"]' && putBody.auto === true && putBody.profileId === PROFILE_ID, "it carries the profile id, the summary and that it is the browser's own publish, nothing else", Object.keys(putBody).join(","));
   chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
+  chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
+  chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
+  chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
+    && /Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements, your favorites, your best speed for each length from 1 minute to 1 hour, and your places on the leaderboards\. Each starts on, and each has its own switch to turn it off\./.test(st.text)
+    && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
+    && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
+
+  /* ---- C ---- */
+  console.log("\n## C. Off, then on");
+  const [offRes] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "DELETE", { timeout: 15000 }),
+    page.click("label:has(#account-public-toggle)"),
+  ]);
+  chk(offRes.status() === 200 && (await offRes.json()).off === true, "turned off: one DELETE, and the service keeps that it is off", offRes.status());
+  const pre = await fetch(`${API}/u/${handle}`);
+  await pre.text();
+  chk(pre.status === 404, "GET /u/<handle> is a 404 while it is off", pre.status);
+  const refused = await page.evaluate(async ([a, id, sum]) => (await fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ profileId: id, summary: sum, auto: true }) })).json(), [API, PROFILE_ID, expected]);
+  chk(refused.public === false && refused.off === true, "a browser's own publish is refused while it is off, from any device", JSON.stringify(refused));
+  chk((await (await fetch(`${API}/u/${handle}`)).status) === 404, "and the page stays gone");
+  await openSettings();
+  await waitEnabled();
+  await page.waitForTimeout(800);
+  chk(!(await pubState()).checked, "a fresh visit shows it off, and publishes nothing by itself");
+  apiCalls = [];
+  const [onRes] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.click("label:has(#account-public-toggle)"),
+  ]);
+  chk(onRes.status() === 200, "a press of the switch: one PUT /me/public, accepted", onRes.status());
+  const onBody = JSON.parse(onRes.request().postData() || "{}");
+  chk(JSON.stringify(Object.keys(onBody).sort()) === '["profileId","summary"]' && onBody.profileId === PROFILE_ID, "a press carries the profile id and the summary, and no auto", Object.keys(onBody).join(","));
   await page.waitForTimeout(400);
   st = await pubState();
-  chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
+  chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on again, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
   chk(/Zebra Quartz Secret/.test(st.status), "the card tells its owner (only) which profile is shown", st.status);
-  chk(apiCalls.filter((c) => c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
+  chk(apiCalls.filter((c) => c.method === "PUT" && c.path === "/me/public").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
 
   /* ---- D ---- */
   console.log("\n## D. What the API now serves");
@@ -650,7 +681,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false}', "best runs and activity start on, the rest off", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -691,7 +722,7 @@ try {
   await v2.close();
 
   /* ---- G3 ---- */
-  console.log("\n## G3. The curve and the places (release 36), off until chosen");
+  console.log("\n## G3. The curve and the places (release 36), turned on here");
   const [curvePut] = await Promise.all([putNext(), page.click('label:has([data-pub-part="curve"])')]);
   const sentCurve = JSON.parse(curvePut.request().postData() || "{}").summary || {};
   chk(sentCurve.show && sentCurve.show.curve === true && sentCurve.curve && typeof sentCurve.curve === "object" && Object.values(sentCurve.curve).every((v) => typeof v === "number"), "the curve is sent once chosen, as numbers by length", JSON.stringify(sentCurve.curve));

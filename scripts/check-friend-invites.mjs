@@ -86,7 +86,7 @@ console.log("\n## C. The site's source");
   const fed = ["src/assets/js/pages/duel-run.js", "src/assets/js/pages/groups-page.js", "src/assets/js/social/run-by.js"].every((f) => /noteMet\(/.test(read(f)));
   chk(fed && !/noteMet/.test(read("src/assets/js/pages/leaderboards-boot.js")), "fed by duels, groups and raced runs, never by a leaderboard");
   const priv = read("src/privacy.md");
-  chk(/\*\*Finding friends\.\*\*/.test(priv) && /never who/.test(priv) && /kept on this device only/.test(priv) && /off until you turn it on/.test(priv), "the privacy page says what each keeps");
+  chk(/\*\*Finding friends\.\*\*/.test(priv) && /never who/.test(priv) && /kept on this device only/.test(priv) && /People your friends know starts on: while it is on/.test(priv), "the privacy page says what each keeps, and that People your friends know starts on");
   chk(/\["Invites", /.test(people) && /\["People your friends know", /.test(people), "and People's help explains them");
 }
 

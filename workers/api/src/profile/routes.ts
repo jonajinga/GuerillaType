@@ -9,6 +9,7 @@ import { placesFor, proofPath } from "../lb/routes.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { pictureOf } from "../social/owner-picture.js";
+import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import type { Env } from "../env.js";
 
 /* Public profiles (M4).
@@ -17,8 +18,11 @@ import type { Env } from "../env.js";
    profile shows is either PUBLISHED by the person's own browser on
    purpose (the summary, labelled on the page as recorded in the owner's
    browser) or VERIFIED by the server itself (leaderboard bests it
-   replayed). Nothing is public until the person turns it on, and turning
-   it off deletes the row.
+   replayed). A public page starts on (the owner, 23 November 2026;
+   social/defaults.ts): the person's browser publishes it once they are
+   signed in, unless they turned it off. Turning it off deletes the row
+   and records the choice (opt_outs, public_page), so no browser
+   publishes it again until the person turns it back on.
 
    The summary is numbers only. No free text, no profile name, no list
    names: unknown keys are dropped, numbers are clamped, and anything of
@@ -190,7 +194,12 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
   return out;
 }
 
-/* PUT /me/public { profileId, summary } -- publish, or republish. */
+/* PUT /me/public { profileId, summary, auto? } -- publish, or republish.
+   `auto` is a browser's own publish, not a press of the switch: the
+   first publish of a page that starts on, and every republish after a
+   sync. It is refused, with { public: false, off: true }, once the
+   person has turned the page off, so a device that has not heard yet
+   cannot bring it back. A press of the switch (no `auto`) turns it on. */
 export async function putPublic(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -203,28 +212,43 @@ export async function putPublic(request: Request, env: Env, ctx: ExecutionContex
   if (!isPlainObject(body.summary)) throw new HttpError(400, "bad_summary", "A summary object is required.");
   const summary = cleanSummary(body.summary);
   const ts = nowIso();
-  await env.DB.prepare(
-    `INSERT INTO public_profiles (user_id, profile_id, summary, updated_at, pic) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT (user_id) DO UPDATE SET profile_id = excluded.profile_id,
-       summary = excluded.summary, updated_at = excluded.updated_at, pic = excluded.pic`,
-  ).bind(user.id, profileId, JSON.stringify(summary), ts, summary.pic ?? null).run();
+  if (body.auto === true && (await optedOut(env, user.id, "public_page"))) {
+    return json({ public: false, off: true, handle: user.handle }, request, env);
+  }
+  await ensureDefaults(env);
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO public_profiles (user_id, profile_id, summary, updated_at, pic) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (user_id) DO UPDATE SET profile_id = excluded.profile_id,
+         summary = excluded.summary, updated_at = excluded.updated_at, pic = excluded.pic`,
+    ).bind(user.id, profileId, JSON.stringify(summary), ts, summary.pic ?? null),
+    setOptOut(env, user.id, "public_page", false),
+  ]);
   /* The record of places is kept only while they are shown. */
   if (!summary.show?.ranks) await deletePlaceDays(env, user.id);
   return json({ public: true, handle: user.handle, profileId, summary, updatedAt: ts }, request, env);
 }
 
-/* DELETE /me/public -- withdraw it. The row is deleted, not hidden. */
+/* DELETE /me/public -- withdraw it. The row is deleted, not hidden, and
+   the choice is kept, so it stays off. */
 export async function deletePublic(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
-  await env.DB.prepare(`DELETE FROM public_profiles WHERE user_id = ?`).bind(user.id).run();
+  await ensureDefaults(env);
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM public_profiles WHERE user_id = ?`).bind(user.id),
+    setOptOut(env, user.id, "public_page", true),
+  ]);
   await deletePlaceDays(env, user.id);
-  return json({ public: false }, request, env);
+  return json({ public: false, off: true }, request, env);
 }
 
-/* GET /me/public -- is mine on, and which profile is it. For the
-   Account card, so a second device shows the switch the right way. */
+/* GET /me/public -- is mine on, and which profile is it, and, when it is
+   not, whether the person turned it off (off) or it has simply not been
+   published yet. For the Account card, so a second device shows the
+   switch the right way, and for the browser that publishes a page that
+   starts on. */
 export async function getMyPublic(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -232,7 +256,7 @@ export async function getMyPublic(request: Request, env: Env, ctx: ExecutionCont
     .bind(user.id).first<{ profile_id: string; updated_at: string }>();
   return json(row
     ? { public: true, handle: user.handle, profileId: row.profile_id, updatedAt: row.updated_at }
-    : { public: false, handle: user.handle }, request, env);
+    : { public: false, off: await optedOut(env, user.id, "public_page"), handle: user.handle }, request, env);
 }
 
 /* The badges an account holds: Early adopter, worked out from the

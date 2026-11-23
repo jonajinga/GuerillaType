@@ -12,8 +12,8 @@
    has, or an achievement the site no longer lists, is left out.
 
    The switches are the account service's (feed_prefs). Share with
-   friends starts off (F2: nothing is public by default), and the three
-   kinds beneath it show only while it is on. Each is saved as it is
+   friends starts on (the owner, 23 November 2026; it started off, F2),
+   and the three kinds beneath it show only while it is on. Each is saved as it is
    pressed and put back if the save fails. What the service answers is
    also kept in this browser (social/feed-share.js), so that a run here
    sends an event only while sharing is on.

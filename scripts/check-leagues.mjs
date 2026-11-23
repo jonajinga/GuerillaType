@@ -63,7 +63,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
-  "puts you on a board of about 30 typists near your speed each week. It is off until you join, and Leave weekly leagues, on the same page, takes you out at once.",
+  "puts you on a board of about 30 typists near your speed each week. Everyone signed in is in them from the start, and Leave weekly leagues, on the same page, takes you out at once, until you join again.",
   "There are five leagues, named for the rating's tiers: Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in Bronze.",
   "A board that would have fewer than 10 typists joins the board nearest to it in speed, and when fewer than 10 are placed in all, they share one board.",
   "Your score for the week is your best ranked run of the week, as the server measured it.",
@@ -71,8 +71,8 @@ const GUIDE = [
   "in three groups: Moves up, Stays and Moves down. Nothing else about anyone is shown, and nothing can be sent to anyone from a board. The people you blocked are hidden for you.",
 ];
 const PRIVACY = [
-  "are off until you join them. While you are in them, the server keeps your league, when you joined, your last move between leagues, and which board you were placed on this week and last week.",
-  "Others on your board see your rank, your codename and your best speed of the week, and nothing else; the people you blocked are hidden for you. Leave weekly leagues deletes all of it at once, and deleting your account deletes it too.",
+  "from the start: the first Monday after a week with a ranked run you submitted, you are placed on a board. While you are in them, the server keeps your league, when you joined, your last move between leagues, and which board you were placed on this week and last week.",
+  "Others on your board see your rank, your codename and your best speed of the week, and nothing else; the people you blocked are hidden for you. Leave weekly leagues deletes all of it at once and keeps only that you left, so you are not placed again until you join; deleting your account deletes it too.",
   "A week's place on a league board is deleted within an hour of the end of the week after it, or sooner when you leave weekly leagues.",
 ];
 
@@ -279,7 +279,7 @@ if (B && built && API) {
   }
   {
     const { ctx, p, puts } = await open({ body: { ...RULES, signedIn: true, on: false } }, { signedIn: true });
-    chk(await vis(p, "#wl-join-btn") && !(await vis(p, "#wl-signed-out")), "signed in, not joined: Join weekly leagues");
+    chk(await vis(p, "#wl-join-btn") && !(await vis(p, "#wl-signed-out")), "signed in, after leaving: Join weekly leagues");
     await p.click("#wl-join-btn");
     await p.waitForFunction(() => !document.getElementById("wl-head").hidden, null, { timeout: 5000 }).catch(() => {});
     chk(JSON.stringify(puts) === '[{"on":true}]' && (await p.textContent("#wl-heading")).trim() === "Bronze league", "Join: one press, and you are in Bronze", JSON.stringify(puts));

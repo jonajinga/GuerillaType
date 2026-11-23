@@ -3,6 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { cleanPicture, limitUser, readJsonObject } from "./common.js";
 import { pictureOf } from "./owner-picture.js";
+import { ensureDefaults, markPrefsWritten, prefsWritten, switchOnSql } from "./defaults.js";
 import type { Env } from "../env.js";
 
 /* The friends feed (release 39; plans/boards.md, F1 to F3).
@@ -34,7 +35,13 @@ export const FEED_KINDS = ["best", "book", "badge"] as const;
 export type FeedKind = typeof FEED_KINDS[number];
 
 export type FeedPrefs = { share: boolean; best: boolean; book: boolean; badge: boolean };
-export const DEFAULT_FEED_PREFS: FeedPrefs = { share: false, best: true, book: true, badge: true };
+/* Every switch starts on (the owner, 23 November 2026;
+   social/defaults.ts): a person's friends see their events unless they
+   turn Share with friends, or a kind of it, off. OLD_FEED_PREFS is what
+   each started as before then: in a row written before, a switch still
+   at an old default of off was never touched, and reads as on. */
+export const DEFAULT_FEED_PREFS: FeedPrefs = { share: true, best: true, book: true, badge: true };
+export const OLD_FEED_PREFS: FeedPrefs = { share: false, best: true, book: true, badge: true };
 const PREF_KEYS = Object.keys(DEFAULT_FEED_PREFS) as (keyof FeedPrefs)[];
 
 /* The site's own ids: a book's slug, an achievement's id, a mode. */
@@ -42,10 +49,18 @@ const SITE_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const MODES = new Set(["time", "words", "quote", "book", "ranked"]);
 
 export async function feedPrefsOf(env: Env, userId: string): Promise<FeedPrefs> {
-  const r = await env.DB.prepare(`SELECT share, best, book, badge FROM feed_prefs WHERE user_id = ?`)
-    .bind(userId).first<Record<keyof FeedPrefs, number>>();
+  const [r, written] = await Promise.all([
+    env.DB.prepare(`SELECT share, best, book, badge FROM feed_prefs WHERE user_id = ?`)
+      .bind(userId).first<Record<keyof FeedPrefs, number>>(),
+    prefsWritten(env, userId, "feed"),
+  ]);
   if (!r) return { ...DEFAULT_FEED_PREFS };
-  return { share: !!r.share, best: !!r.best, book: !!r.book, badge: !!r.badge };
+  const out = { ...DEFAULT_FEED_PREFS };
+  for (const k of PREF_KEYS) {
+    const v = !!r[k];
+    out[k] = written || v !== OLD_FEED_PREFS[k] ? v : DEFAULT_FEED_PREFS[k];
+  }
+  return out;
 }
 
 const since = () => new Date(Date.now() - FEED_TTL_DAYS * DAY_MS).toISOString();
@@ -57,13 +72,14 @@ const since = () => new Date(Date.now() - FEED_TTL_DAYS * DAY_MS).toISOString();
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  await ensureDefaults(env);
   const [rows, prefs] = await Promise.all([
     env.DB.prepare(
       `SELECT e.id, e.kind, e.data, e.at, e.user_id AS uid, u.handle, COALESCE(u.pic, (SELECT q.pic FROM public_profiles q WHERE q.user_id = u.id)) AS pic
          FROM feed_events e
          JOIN users u ON u.id = e.user_id
-         JOIN feed_prefs p ON p.user_id = e.user_id AND p.share = 1
-        WHERE e.at >= ?
+         LEFT JOIN feed_prefs p ON p.user_id = e.user_id
+        WHERE e.at >= ? AND ${switchOnSql("p", "share", "feed")}
           AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ? AND f.follows_id = e.user_id)
           AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = e.user_id AND f.follows_id = ?)
           AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_id = e.user_id)
@@ -101,6 +117,7 @@ export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext
        ON CONFLICT (user_id) DO UPDATE SET share = excluded.share, best = excluded.best,
          book = excluded.book, badge = excluded.badge, at = excluded.at`,
     ).bind(user.id, +next.share, +next.best, +next.book, +next.badge, nowIso()),
+    markPrefsWritten(env, user.id, "feed"),
     ...off.map((k) => env.DB.prepare(`DELETE FROM feed_events WHERE user_id = ? AND kind = ?`).bind(user.id, k)),
   ]);
   return json({ prefs: next }, request, env);

@@ -1,0 +1,75 @@
+import { nowIso } from "../crypto.js";
+import type { Env } from "../env.js";
+
+/* Everything on by default (the owner, 23 November 2026; migration
+   0063; notes/defaults.md).
+
+   Every switch starts on, and a person turns off what they do not
+   want. Nothing stored is rewritten: a switch nobody touched reads as
+   on, and one a person set keeps what they set.
+
+   opt_outs holds the switches where a row once meant on and now a row
+   means off: the public page, Show my rating, People your friends know
+   and the weekly leagues.
+
+   prefs_written marks a person's inbox_prefs or feed_prefs row as
+   written since everything started on, so its values are all theirs.
+   A row from before holds every switch, the untouched ones at their
+   old default; one at its old default of off is read as on. */
+
+export type OptOut = "public_page" | "rating" | "known" | "leagues";
+export type PrefsTable = "inbox" | "feed";
+
+const CREATE = [
+  `CREATE TABLE IF NOT EXISTS opt_outs (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    what TEXT NOT NULL, at TEXT NOT NULL,
+    PRIMARY KEY (user_id, what)) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS prefs_written (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    what TEXT NOT NULL, at TEXT NOT NULL,
+    PRIMARY KEY (user_id, what)) WITHOUT ROWID`,
+];
+let made = false;
+/* Made on first use as well as by migration 0063. */
+export async function ensureDefaults(env: Env): Promise<void> {
+  if (made) return;
+  await env.DB.batch(CREATE.map((s) => env.DB.prepare(s)));
+  made = true;
+}
+
+export async function optedOut(env: Env, userId: string, what: OptOut): Promise<boolean> {
+  await ensureDefaults(env);
+  return !!(await env.DB.prepare(`SELECT 1 FROM opt_outs WHERE user_id = ? AND what = ?`).bind(userId, what).first());
+}
+
+/* The statements that record a switch turned on or off, to run with the
+   caller's own writes. */
+export function setOptOut(env: Env, userId: string, what: OptOut, off: boolean): D1PreparedStatement {
+  return off
+    ? env.DB.prepare(`INSERT INTO opt_outs (user_id, what, at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
+                      ON CONFLICT (user_id, what) DO UPDATE SET at = excluded.at`).bind(userId, what, nowIso())
+    : env.DB.prepare(`DELETE FROM opt_outs WHERE user_id = ? AND what = ?`).bind(userId, what);
+}
+
+/* SQL for "this person has not turned it off", with `col` the column
+   that holds their id. */
+export const notOptedOut = (col: string, what: OptOut) =>
+  `NOT EXISTS (SELECT 1 FROM opt_outs oo WHERE oo.user_id = ${col} AND oo.what = '${what}')`;
+
+export async function prefsWritten(env: Env, userId: string, what: PrefsTable): Promise<boolean> {
+  await ensureDefaults(env);
+  return !!(await env.DB.prepare(`SELECT 1 FROM prefs_written WHERE user_id = ? AND what = ?`).bind(userId, what).first());
+}
+export function markPrefsWritten(env: Env, userId: string, what: PrefsTable): D1PreparedStatement {
+  return env.DB.prepare(`INSERT INTO prefs_written (user_id, what, at) VALUES (?, ?, ?) ON CONFLICT (user_id, what) DO NOTHING`)
+    .bind(userId, what, nowIso());
+}
+
+/* SQL for a switch whose old default was off and whose new one is on,
+   read from the row aliased `p` (inbox_prefs or feed_prefs, LEFT JOINed
+   so it may be missing): on with no row, on when the row says on, and
+   on when the row was written before everything started on, since its
+   off was then the default nobody chose. */
+export const switchOnSql = (p: string, col: string, what: PrefsTable) =>
+  `(${p}.user_id IS NULL OR ${p}.${col} = 1 OR NOT EXISTS (SELECT 1 FROM prefs_written pw WHERE pw.user_id = ${p}.user_id AND pw.what = '${what}'))`;

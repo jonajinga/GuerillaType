@@ -13,8 +13,10 @@
    to offer you the tyranny of choice!"
 
    Every line was checked against the code before it shipped:
-   - a public page is off until its owner turns it on (profile/routes.ts
-     keeps a public_profiles row only then), from Settings, Account;
+   - a public page starts on, and its owner turns it off on Your public
+     page, under You (23 November 2026: every feature starts on,
+     including what shows a person to others; sync/publish.js publishes
+     it, and profile/routes.ts keeps the choice to turn it off);
    - friends can be added with an invite link (social/invites.ts), and
      there is no search for people (social/routes.ts);
    - open duels and the leaderboards are under Compete (navigation.js),
@@ -48,10 +50,10 @@ export function welcomeDispatch(handle, owner = "") {
     ],
     lead: "A few places to start:",
     list: [
-      "Your public page stays private until you choose to show it. Settings, Account.",
+      "Your public page is on, so others can see how you type. You can turn it off on Your public page, under You.",
       "Friends can be added with a link you send them. No one can find you by searching.",
       "Duels and boards are under Compete, when you want a fight.",
-      "Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you.",
+      "Dispatches like this one arrive here, at the Field Post. Every kind starts on, and you can turn off any of them. Open your Field Post and look under What can reach you.",
     ],
     close: "Type well, Comrade. The keyboard is the people's instrument.",
     sign: "GuerillaType",

@@ -2,9 +2,9 @@
 
    The server never reads sync blobs. So a public profile page cannot be
    worked out on the server from what this browser uploads for sync; it
-   is published on purpose, by this browser, as this small object, and
-   only after the person turns "Show a public profile" on (the Account
-   card; sync/publish.js sends it).
+   is published on purpose, by this browser, as this small object, while
+   "Show a public profile" is on, as it starts (the Account card;
+   sync/publish.js sends it).
 
    This file decides what is in it, and it is the list the design gives
    and nothing more:
@@ -36,16 +36,17 @@ import { defaultPicture } from "../util/default-picture.js";
 
 /* What a public page shows (release 23, plans/stats-and-profiles.md,
    section 3): the person chooses each part in Settings, under Account.
-   Best runs and Activity were all a page had before, so they start on,
-   and a page that was public stays as it was; the library, the
-   achievements and the favorites start off. A part that is off is not
-   sent at all: the summary carries only what the page shows.
-   Release 36 adds two, both off until chosen: the speed-duration curve
-   (the best speed held for each of the six lengths, from Stats,
-   Endurance) and the places on the leaderboards, which the account
-   service works out itself, so the switch is all this browser sends. */
+   Every part starts on (the owner, 23 November 2026: every feature
+   starts on, including what shows a person to others), and a part the
+   person turned off stays off. A part that is off is not sent at all:
+   the summary carries only what the page shows. Release 36 added two:
+   the speed-duration curve (the best speed held for each of the six
+   lengths, from Stats, Endurance) and the places on the leaderboards,
+   which the account service works out itself, so the switch is all
+   this browser sends. Unset means on: showOf reads a part the profile
+   does not hold as SHOW_DEFAULT says. */
 export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks"];
-export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: false, achievements: false, favorites: false, curve: false, ranks: false });
+export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true });
 export const MAX_LIBRARY = 24;
 export const MAX_PINNED = 3;
 export const MAX_FAV_MODS = 3;
