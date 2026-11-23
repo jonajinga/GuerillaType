@@ -896,7 +896,8 @@ const ROWS = [
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
      a row of You's as well as the footer's first link. */
   ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Share my progress"] : ["Stats", "Personal bests", "Achievements"]],
+  /* Missions (plans/guerrilla-theme.md, item 3) beside Stats, 23 November 2026. */
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Missions", "Personal bests", "Achievements", "Share my progress"] : ["Stats", "Missions", "Personal bests", "Achievements"]],
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],

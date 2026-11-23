@@ -1,0 +1,61 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Missions",
+  description: "Today's mission, this week's campaign, and the missions of the week, the month and the year, counted from what you type.",
+  pageSlug: "you-missions",
+  permalink: "/you/missions/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- Missions (plans/guerrilla-theme.md, item 3; plans/boards.md,
+    "Missions and the field report"): today's mission large, the week's
+    campaign as seven marks, then the week's, the month's and the year's
+    missions in small type, each a few tasks of which any one completes
+    it. In both builds: everything is worked out in this browser from
+    the open profile (engine/missions.js), so the page holds no mission
+    of its own; pages/missions-page.js writes them in. A task with a
+    place to do it is a link there. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page missions-page" data-missions>
+  {{ you.title("Missions", "You", "/menu/you/", "missions-help", "How missions work", "missions") }}
+
+  <section class="missions-today" aria-labelledby="missions-today-h">
+    <h2 class="missions-today__title" id="missions-today-h">Today</h2>
+    <p class="missions-today__state" id="missions-today-state" data-missions-state></p>
+    <ul class="missions-today__tasks" data-missions-tasks="daily" aria-labelledby="missions-today-h"></ul>
+  </section>
+
+  <section class="missions-campaign" aria-labelledby="missions-campaign-h">
+    <h2 class="missions-campaign__title" id="missions-campaign-h">This week's campaign</h2>
+    <ol class="missions-campaign__marks" data-missions-marks aria-labelledby="missions-campaign-h"></ol>
+    <p class="missions-campaign__text" data-missions-campaign></p>
+  </section>
+
+  <div class="glist missions-rest">
+    {%- for m in [["weekly", "This week"], ["monthly", "This month"], ["annual", "This year"]] %}
+    <section class="glist__group" aria-labelledby="missions-{{ m[0] }}-h">
+      <h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2>
+      <ul class="glist__rows" data-missions-tasks="{{ m[0] }}" aria-labelledby="missions-{{ m[0] }}-h"></ul>
+      <p class="glist__footnote" data-missions-note="{{ m[0] }}"></p>
+    </section>
+    {%- endfor %}
+    <p class="glist__footnote missions-won" data-missions-won hidden></p>
+  </div>
+  <noscript><p class="lib-empty">Missions need JavaScript: they are counted in your browser.</p></noscript>
+
+  {%- set missionsHelp = [
+    ["Missions", "One for each day, week, month and year. Each is two or three tasks, and doing any one of them completes the mission."],
+    ["The same for everyone", "The date chooses each mission, so everyone has the same one on the same day. The day, week and month begin at midnight by your device's clock, and a week runs from Monday to Sunday."],
+    ["Campaigns", "Finish the daily mission on all seven days of a week to complete that week's campaign. Its marks show the days done so far."],
+    ["What counts", "Everything you type that is saved: tests, lessons, drills, challenges, books, quotes, poems, your texts and the rounds of the games. A run that fails a rule is not saved and does not count."],
+    ["Your usual speed", "The middle speed of your last 20 runs before the mission began. With fewer than five runs before then, any run counts."],
+    ["Counted here", "Missions are worked out in your browser from the runs your profile keeps, the last 1,000, and each day's totals. No mission is sent anywhere."]
+  ] %}
+  {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}
+  {{ you.help("missions-help", "How missions work", missionsHelp, "missions-about", "missions") }}
+</div>
+<script type="module" src="/assets/js/pages/missions-page.js?v={{ cssVersion }}"></script>

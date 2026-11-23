@@ -508,9 +508,12 @@ const sections = [
       {
         id: "progress",
         label: "Your progress",
-        line: "Stats, personal bests, and achievements",
+        line: "Stats, missions, personal bests, and achievements",
         items: [
           { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
+          /* Missions (plans/guerrilla-theme.md, item 3), in both builds:
+             counted in the browser from the open profile. */
+          { label: "Missions", href: "/you/missions/", keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
           /* A private progress link (release 73), also reached from

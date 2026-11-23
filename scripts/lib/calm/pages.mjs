@@ -142,6 +142,9 @@ export const PAGES = [
   /* Pinned (release 43, plans/boards.md): You, then Pinned, in both
      builds, as a new visitor meets it, with nothing pinned. */
   { slug: "you-pinned", url: "/you/pinned/", builds: BOTH },
+  /* Missions (plans/guerrilla-theme.md, item 3), in both builds, as a
+     new visitor meets it: today's mission with nothing typed yet. */
+  { slug: "you-missions", url: "/you/missions/", builds: BOTH },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   /* Messages (release 46): a row on You in both builds, as a new
@@ -376,6 +379,8 @@ export const STATES = [
      sheet, its terms. */
   { slug: "open-pinned-help", name: "How pins work", url: "/you/pinned/", builds: BOTH, scope: "#pinned-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
+  { slug: "open-missions-help", name: "How missions work", url: "/you/missions/", builds: BOTH, scope: "#missions-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] } } },
   /* Add to collection (release 44): More, then its row, opens the sheet
      of your collections; a new visitor has none yet, so it shows New
      collection alone. Two levels, as the standard allows. */

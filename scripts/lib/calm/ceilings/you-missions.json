@@ -1,0 +1,12 @@
+{
+  "page": "/you/missions/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 13, "screens": 1.8, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 159, "first": 14, "screens": 1.5 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 161, "first": 15, "screens": 1.8, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 165, "first": 16, "screens": 1.5 }
+  }
+}
