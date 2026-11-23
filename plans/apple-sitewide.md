@@ -25,7 +25,7 @@ The owner, 22 November 2026: "Yes I want the apple design everywhere on the site
 1. A book and an author: cover large, title, author, the description and the author's note as prose, a thin progress line with where you stopped, Continue and Read equal; chapters as a quiet list; the author page with life dates, note, books as covers, then quotes under a clear title, each count once.
 2. Home: the test as the hero; the three doors. Built on `task/apple-2` (22 November 2026): see plans/boards.md, "The Apple way, phase 2: the home page".
 3. The results card: the speed very large, three numbers, Next test and Share equal, More about this run.
-4. Stats: four large numbers (speed, accuracy, time, streak) with a period switch (Week, Month, Year, All time), one chart, the detail pages as plain links.
+4. Stats: four large numbers (speed, accuracy, time, streak) with a period switch (Week, Month, Year, All time), one chart, the detail pages as plain links. Built on `task/apple-4` (23 November 2026): see plans/boards.md, "The Apple way, phase 4: Stats".
 5. The Library: a headline, shelves of covers scanned sideways (Continue reading first), each with See all; the other parts as large plain links.
 6. Settings on a computer: the sidebar and pane.
 7. Games: one featured game large, every game a tile with your best.

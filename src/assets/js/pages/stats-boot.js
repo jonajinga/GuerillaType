@@ -1202,6 +1202,10 @@ document.addEventListener("click", async (e) => {
    work on. The range is the summary's own; each report keeps its own. */
 let sumRange = "30";
 const sumEl = (k) => root.querySelector(`[data-sum="${k}"]`);
+/* A number's words in smaller type beside it ("2 h 14 min", "96.8%",
+   "5 days"), each number kept on one line with its word; the words read
+   the same. */
+const withUnits = (text) => htmlEscape(text).replace(/([\d.,]+)(\s?)([^\d\s.,]+)/g, '<span class="stats-card__pair">$1$2<span class="stats-card__unit">$3</span></span>');
 const delta = (d, text) => `<span class="stats-delta stats-delta--${d > 0 ? "up" : "down"}">${statsIcon(d > 0 ? "arrow-up" : "arrow-down")}<span class="visually-hidden">${d > 0 ? "Up" : "Down"} </span>${htmlEscape(text)}</span>`;
 function paintSummary() {
   const s = rangeSummary(profile, sumRange);
@@ -1212,14 +1216,28 @@ function paintSummary() {
     : s.speedChange == null ? "&nbsp;"
     : Math.abs(s.speedChange) < 0.5 ? `The same as the ${words} before`
     : `${delta(s.speedChange, sp(Math.abs(s.speedChange)))} against the ${words} before`;
-  sumEl("acc").textContent = s.acc == null ? "None yet" : `${s.acc.toFixed(1)}%`;
+  sumEl("acc").innerHTML = s.acc == null ? "None yet" : withUnits(`${s.acc.toFixed(1)}%`);
   sumEl("accChange").innerHTML = s.accChange == null || Math.abs(s.accChange) < 0.05 ? "&nbsp;" : delta(s.accChange, Math.abs(s.accChange).toFixed(1));
-  sumEl("time").textContent = timeText(s.ms);
+  sumEl("time").innerHTML = /\d/.test(timeText(s.ms)) ? withUnits(timeText(s.ms)) : htmlEscape(timeText(s.ms));
   sumEl("runs").textContent = `${s.runs.toLocaleString("en-US")} ${s.runs === 1 ? "run" : "runs"}`;
+  /* The chart's title names the points it draws: a day each for a week
+     or a month, a week each for a year, and for all time whichever fits. */
+  sumEl("chartTitle").textContent = `Speed by ${s.unit}`;
   lineChart(document.getElementById("summary-svg"), s.series.map((x) => ({ v: spv(x.wpm), label: x.label })), { fromZero, empty: "No runs in this time." });
+  countSummary();
+}
+/* The four numbers count up as they appear and at each change of
+   period (fx/count-up.js: never with reduced motion, and the true
+   number is in the page throughout). A count that cannot load leaves
+   the numbers as they are. */
+function countSummary() {
+  const els = [...root.querySelectorAll("#summary .stats-card__value")];
+  import("../fx/count-up.js" + (VQ ? "?" + VQ : "")).then((m) => m.countUp(els)).catch(() => {});
 }
 part("#summary-svg", () => {
   paintSummary();
+  const streakEl = root.querySelector('#summary [data-tile="streak"]');
+  if (streakEl && /\d/.test(streakEl.textContent)) streakEl.innerHTML = withUnits(streakEl.textContent);
   const longest = longestStreak(profile);
   sumEl("longest").textContent = `Longest: ${longest.toLocaleString("en-US")}`;
   const slow = slowestKeys(keyStats()).rows.slice(0, 3);

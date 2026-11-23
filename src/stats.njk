@@ -43,7 +43,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {#- A report's own time range (T5, S9): the summary's four choices. -#}
 {%- macro range(report, name, on) -%}
 <div class="seg seg--full stats-range" data-report-range="{{ report }}" role="group" aria-label="Time range of {{ name }}">
-  {%- for r in [["7", "7 days"], ["30", "30 days"], ["365", "12 months"], ["all", "All time"]] %}
+  {%- for r in [["7", "Week"], ["30", "Month"], ["365", "Year"], ["all", "All time"]] %}
   <button type="button" class="seg__opt" data-range="{{ r[0] }}" aria-pressed="{{ "true" if r[0] == on else "false" }}">{{ r[1] }}</button>
   {%- endfor %}
 </div>
@@ -74,6 +74,11 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     { id: "achievements", label: "Achievements" }
   ] }
 ] -%}
+{#- Before anything of Stats is drawn: somebody with no runs gets the one
+    line and the one button. It runs ahead of the markup, so a browser
+    that paints part of the page early never paints the summary first
+    (the page moved as it loaded, check-alignment). -#}
+<script>(function(){try{var main=document.getElementById("main")||document.body;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null;for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];if(!(p&&p.lifetime&&p.lifetime.sessions>0))main.classList.add("stats-empty-mode");}catch(e){}})();</script>
 <div class="stats-app" id="stats-main" data-stats data-view="summary">
 
 {# Print-only cover page. Hidden in normal layout via .print-only;
@@ -121,10 +126,14 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
 <div class="stats-views">
 
-{# ───────────── The summary (T1) ───────────── #}
+{# ───────────── The summary (T1; the Apple way, phase 4) ─────────────
+   plans/apple-sitewide.md, phase 4: the heading large, the switch of
+   four periods, four large numbers on soft cards, one chart, and the
+   keys to work on. The reports stand under it as plain links (.stats-nav,
+   on a phone), or beside it as the sidebar (from 1024 px). #}
 <section class="stats-view" id="summary" data-stats-view aria-labelledby="stats-title">
   <header class="page-title stats-view__head">
-    <h1 class="page-title__heading" id="stats-title" tabindex="-1">Stats</h1>
+    <h1 class="page-title__heading" id="stats-title" tabindex="-1">Your stats</h1>
     <div class="page-title__actions"><a class="info-btn" href="/guide/#stats" aria-label="About Stats">{% inlineSvg "info" %}</a></div>
   </header>
 
@@ -136,26 +145,26 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </div>
 
   <div class="stats-sum">
+    {#- Week is today and the six days before it, Month the last 30 days,
+        Year the last 365 (stats/summary-view.js, RANGES). -#}
     <div class="seg seg--full stats-sum__range" id="stats-range" role="group" aria-label="Time range of the summary">
-      <button type="button" class="seg__opt" data-range="7" aria-pressed="false">7 days</button>
-      <button type="button" class="seg__opt" data-range="30" aria-pressed="true">30 days</button>
-      <button type="button" class="seg__opt" data-range="365" aria-pressed="false">12 months</button>
-      <button type="button" class="seg__opt" data-range="all" aria-pressed="false">All time</button>
+      {%- for r in [["7", "Week"], ["30", "Month"], ["365", "Year"], ["all", "All time"]] %}
+      <button type="button" class="seg__opt" data-range="{{ r[0] }}" aria-pressed="{{ "true" if r[0] == "30" else "false" }}">{{ r[1] }}</button>
+      {%- endfor %}
     </div>
-    <div class="stats-sum__main">
-      <p class="stats-hero"><span class="stats-hero__label">Average speed</span><span class="stats-hero__value"><span data-sum="speed">0</span> <span class="stats-hero__unit" data-speed-unit>wpm</span></span><span class="stats-hero__change" data-sum="speedChange">&nbsp;</span></p>
+    <dl class="stats-cards">
+      <div class="stats-card"><dt>Average speed</dt><dd class="stats-card__value"><span data-sum="speed">0</span> <span class="stats-card__unit" data-speed-unit>wpm</span></dd><dd class="stats-card__sub" data-sum="speedChange">&nbsp;</dd></div>
+      <div class="stats-card"><dt>Accuracy</dt><dd class="stats-card__value" data-sum="acc">None yet</dd><dd class="stats-card__sub" data-sum="accChange">&nbsp;</dd></div>
+      <div class="stats-card"><dt>Time typed</dt><dd class="stats-card__value" data-sum="time">None yet</dd><dd class="stats-card__sub" data-sum="runs">&nbsp;</dd></div>
+      <div class="stats-card"><dt>Streak</dt><dd class="stats-card__value" data-tile="streak">0 days</dd><dd class="stats-card__sub" data-sum="longest">&nbsp;</dd></div>
+    </dl>
+    <section class="stats-sum__chart" aria-labelledby="summary-chart-title">
+      <h2 class="stats-sum__chart-title" id="summary-chart-title" data-sum="chartTitle">Speed by day</h2>
       <div class="stats-chart"><svg id="summary-svg" role="img" aria-label="Your average speed over the time chosen"></svg></div>
-    </div>
-    <div class="stats-sum__side">
-      <dl class="stats-figs">
-        <div class="stats-fig"><dt>Accuracy</dt><dd data-sum="acc">None yet</dd><dd class="stats-fig__sub" data-sum="accChange">&nbsp;</dd></div>
-        <div class="stats-fig"><dt>Time typed</dt><dd data-sum="time">None yet</dd><dd class="stats-fig__sub" data-sum="runs">&nbsp;</dd></div>
-        <div class="stats-fig"><dt>Streak</dt><dd data-tile="streak">0 days</dd><dd class="stats-fig__sub" data-sum="longest">&nbsp;</dd></div>
-      </dl>
-      <div class="stats-next">
-        <a class="stats-next__row" href="#slowest-keys"><span class="stats-next__label">Work on next</span><span class="stats-next__keys" data-sum="keys"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
-        <a class="btn btn--block stats-next__go" href="/practice/?mode=adaptive">Practice these keys</a>
-      </div>
+    </section>
+    <div class="stats-next">
+      <a class="stats-next__row" href="#slowest-keys"><span class="stats-next__label">Work on next</span><span class="stats-next__keys" data-sum="keys"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+      <a class="btn btn--block stats-next__go" href="/practice/?mode=adaptive">Practice these keys</a>
     </div>
   </div>
 </section>
@@ -614,7 +623,6 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {%- for n in ["footprints", "gauge", "crosshair", "layers", "hourglass", "chevrons-up", "flame", "graduation-cap", "sliders-horizontal", "swords", "dumbbell", "ribbon", "sparkles", "undo-2", "sun-moon", "timer", "target", "book-open", "shuffle", "clock", "coffee", "crown", "sprout", "gamepad-2", "scale", "pin", "flag", "blocks", "puzzle", "keyboard", "wand-sparkles", "trophy", "arrow-down-to-line", "car", "castle", "cloud-lightning", "rocket", "building-2", "worm", "eye-off", "chevron-down", "chevron-left", "chevron-right", "arrow-up", "arrow-down", "medal", "check"] %}{% inlineSvg n %}{% endfor -%}
 </template>
 </div>
-{# Before the first paint: somebody with no runs gets the one line and
-   the one button, and an address that names a report shows that report,
-   so nothing changes when the stats script arrives. #}
-<script>(function(){try{var app=document.getElementById("stats-main"),main=document.getElementById("main")||document.body;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null;for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];if(!(p&&p.lifetime&&p.lifetime.sessions>0))main.classList.add("stats-empty-mode");var h=decodeURIComponent(location.hash.slice(1)),el=h&&document.getElementById(h),v=el&&el.closest("[data-stats-view]");if(v&&app.contains(v)&&v.id!=="summary"){var all=app.querySelectorAll("[data-stats-view]");for(var j=0;j<all.length;j++)all[j].toggleAttribute("data-off",all[j]!==v);app.setAttribute("data-view",v.id);}}catch(e){}})();</script>
+{# Before the first paint: an address that names a report shows that
+   report, so nothing changes when the stats script arrives. #}
+<script>(function(){try{var app=document.getElementById("stats-main");var h=decodeURIComponent(location.hash.slice(1)),el=h&&document.getElementById(h),v=el&&el.closest("[data-stats-view]");if(v&&app.contains(v)&&v.id!=="summary"){var all=app.querySelectorAll("[data-stats-view]");for(var j=0;j<all.length;j++)all[j].toggleAttribute("data-off",all[j]!==v);app.setAttribute("data-view",v.id);}}catch(e){}})();</script>
