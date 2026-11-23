@@ -1,7 +1,7 @@
 ---
 date: 2026-11-23
 order: 999
-title: "Sheets, dialogs and notes, the Apple way"
+title: "Simpler sheets, dialogs and notes"
 labels: [look-and-sound, accessibility]
 ---
 - Better: Every sheet and dialog has one frame: a grip on a phone, the title large, and Close as a round button beside it.
