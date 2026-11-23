@@ -932,8 +932,10 @@ function downloadJson(data, name) {
 const KEEP_ON_RESET = {
   settings: ["layout"],
   /* Your picture (release 38) is who you are, not a setting: Reset
-     leaves it as it is, and the settings file leaves it out. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture"],
+     leaves it as it is, and the settings file leaves it out. So with
+     what it wears from the Supply Depot and the kits saved (social/
+     my-outfit.js), which name items the profile owns. */
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits"],
 };
 function resetGroup(cur, defaults, keep) {
   const now = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
@@ -966,7 +968,7 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "picture"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "picture", "outfit", "kits"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 /* A value a setting can hold: a switch, a number, null, a short string,
    or a small list or map of those (auto-advance). Anything larger is

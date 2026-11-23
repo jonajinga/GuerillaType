@@ -8,8 +8,8 @@ The owner's decisions of 22 November 2026, after the list of ideas offered in th
 2. **Codenames.** "Rename handles to codenames": every visitor-facing "handle" becomes "codename" (addresses and internal names stay). A rank and codename read together, for example "Scout BrassKestrel482".
 3. **Missions.** **Built on task/missions (23 November 2026; plans/boards.md, "Missions and the field report").** Daily goals stay exactly as they are. Missions are added beside them: daily, weekly, monthly and annual, each a short set of tasks (for example "15 minutes, or three quotes at 95%"). A week of dailies completes a campaign.
 4. **The field report.** **Built on task/missions (23 November 2026; plans/boards.md, "Missions and the field report").** A weekly dispatch in the Field Post: what you typed, your best run, your rank's progress and one key to work on, written as a briefing.
-5. **GuerillaCoin and the shop.** Coins are earned by missions, campaigns and supply drops, never bought: the site takes no payments of any kind (CLAUDE.md), so no coin is ever sold for money, and nothing that changes how the site works is behind coins; only flair: accessories for your picture, backgrounds, cursors, bandanas, banners. The shop is the **Supply Depot** (the owner, 22 November 2026). Its first catalog is in "The Supply Depot's catalog" below.
-6. **Supply drops.** Now and then after a good run, a small crate in the results, opened with anime.js: coins, a background, a word effect to try, or an unseen quote. Never with reduced motion's animation; always free.
+5. **GuerillaCoin and the shop.** **Built on task/depot (23 November 2026; plans/boards.md, "GuerillaCoin and the Supply Depot"): the coin ledger, the Supply Depot (Standard gear, holiday gear in season), the Cache with outfitting and kits. Remaining: backgrounds, cursors, nameplates, personal best effects, camp banners, Rare, Unique and Revolutionary sales, gear in the picture id with the Trading Post.** Coins are earned by missions, campaigns and supply drops, never bought: the site takes no payments of any kind (CLAUDE.md), so no coin is ever sold for money, and nothing that changes how the site works is behind coins; only flair: accessories for your picture, backgrounds, cursors, bandanas, banners. The shop is the **Supply Depot** (the owner, 22 November 2026). Its first catalog is in "The Supply Depot's catalog" below.
+6. **Supply drops.** **Built on task/depot (23 November 2026): coins only, at most one a day on the first good run; the other drops (a background, a word effect, an unseen quote) remain.** Now and then after a good run, a small crate in the results, opened with anime.js: coins, a background, a word effect to try, or an unseen quote. Never with reduced motion's animation; always free.
 7. **Camps.** Groups and teams become camps, each with a banner (the bandana in the camp's color) and quiet weekly camp totals.
 8. **The radio.** The background music player becomes the radio, with named stations and a dial.
 9. **Ciphers.** A game: a sentence arrives scrambled; typing the decoded letters reveals it.
@@ -76,6 +76,7 @@ A true live stream needs an audio server running all day, which the site does no
 
 ## Outfitting, kits and holidays (the owner, 22 November 2026)
 
+- **Built on task/depot (23 November 2026):** the Cache with outfitting (head, face, neck, back, flag, frame, bandana, and face and body), the four-piece limit, face paint on small pictures, and kits; holiday gear in its season. Remaining: the background, cursor, nameplate and effect slots, and country flags.
 - **An inventory to outfit your gorilla**, in the manner of a role-playing game: the picture large, with slots around it (head, face, neck, back, frame, bandana, flag, background, cursor, nameplate, effect).
 - **The Cache**: every item you own, in a grid with grade marks, filtered by slot.
 - **Kits**: several saved outfits per person, named, swapped with one tap.
@@ -83,6 +84,8 @@ A true live stream needs an audio server running all day, which the site does no
 - **Holiday gear**, sold only in its season: Fourth of July, Halloween, Christmas, New Year, Valentine's Day, Lunar New Year, Day of the Dead, Thanksgiving, and the site's birthday.
 
 ## Animated gear (the owner, 22 November 2026: "using anime.js to animate some items for another special effect")
+
+Not built yet: its own release, after the Depot (plans/boards.md, "GuerillaCoin and the Supply Depot", Next).
 
 - Some items move, with anime.js (already served from the site): a camp flag that waves, an antenna pennant that flutters, bandana tails that lift in a breeze, string lights that twinkle (Christmas), jack-o'-lantern eyes that flicker (Halloween), a brass frame with a glint that travels around it, embers rising from the ember cursor, the signal flare's sparks.
 - Animated items are a mark of their own on the card ("Animated") and come in the higher grades (Rare, Unique, Revolutionary).

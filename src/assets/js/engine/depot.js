@@ -1,0 +1,400 @@
+/* GuerillaCoin, the Supply Depot and the Cache (plans/guerrilla-theme.md,
+   items 5 and 6; plans/boards.md, "GuerillaCoin and the Supply Depot").
+
+   GuerillaCoin is earned, never bought. No coin is ever sold for money,
+   and the site takes no payments of any kind (CLAUDE.md). Coins buy only
+   flair: things your picture wears.
+
+   The balance is worked out from data, never kept as a number:
+
+     earned  = the reward of every mission and campaign done, each once
+               (engine/missions.js and its ids: daily:<day> 10,
+               weekly:<Monday> 50, monthly:<yyyy-mm> 200, annual:<yyyy>
+               1,000, campaign:<Monday> 100), plus each supply drop
+     spent   = the price of every item bought
+     balance = earned - spent, and never below zero
+
+   Missions are counted again from the profile's runs and days each time.
+   A profile keeps its last 1,000 runs (engine/limits.js), so a daily
+   mission counted from runs long gone could no longer be seen; every id
+   seen done is therefore kept in profile.depot.banked, a set of ids (not
+   a number), and earned is the union of the ids counted now and the ids
+   kept. Each id is checked against its shape and the calendar, and its
+   reward is always the table's, never a number from the profile.
+
+   profile.depot = {
+     bought: { <item id>: { at, price } }   what you own, bought once
+     banked: { <mission id>: 1 }            missions seen done
+     drops:  { <day>: { n, at } }           a supply drop: its coins and
+                                            the run that brought it
+   }
+   It follows the profile through sync as a union (mergeDepot), so a buy
+   or a drop on one device reaches the others and nothing is lost.
+
+   None of this is checked by a server: it is your own browser's count
+   of your own practice. A ledger the account service checks comes with
+   the Trading Post, which needs one (accounts only); until then nothing
+   here has to be tamper-proof, only fair and steady: a purchase is made
+   once however often it is asked for, a reload cannot change a drop, and
+   the balance is never below zero.
+
+   Pure: no DOM, no storage. scripts/check-depot.mjs tests it in node. */
+
+import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
+import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS } from "./missions.js";
+import { localDayIso } from "../util/format.js";
+
+export { ITEMS, SEASON_NAMES };
+
+/* ---------------------------------------------------------------- *
+ * Prices and rewards                                                 *
+ * ---------------------------------------------------------------- */
+
+/* Prices follow the grade (plans/guerrilla-theme.md, "The Trading
+   Post"). The catalog's first draft priced by rarity, common 50,
+   uncommon 150, rare 400 and legendary 1,000; the four grades take
+   those places: Standard 50, Rare 150, Unique 400. Revolutionary gear is
+   earned by feats and never sold, so it has no price. Only Standard
+   items are sold in this release. */
+export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
+export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
+export const SOLD_GRADES = Object.freeze(["standard"]);
+export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100 });
+export const DROP_MIN = 5, DROP_MAX = 25;
+
+export const SLOTS = Object.freeze([
+  { id: "head", name: "Head" },
+  { id: "face", name: "Face" },
+  { id: "neck", name: "Neck" },
+  { id: "back", name: "Back" },
+  { id: "flag", name: "Flag" },
+  { id: "frame", name: "Frame" },
+  { id: "bandana", name: "Bandana" },
+  { id: "look", name: "Face and body" },
+]);
+/* Gear: at most MAX_GEAR worn at once. The frame, the bandana and the
+   face-and-body details do not count (plans/guerrilla-theme.md). */
+export const GEAR_SLOTS = Object.freeze(["head", "face", "neck", "back", "flag"]);
+export const MAX_GEAR = 4;
+
+export const itemById = (id) => ITEMS.find((it) => it.id === id) || null;
+export const priceOf = (it) => (it && PRICES[it.grade] != null ? PRICES[it.grade] : null);
+/* The owner's beret is the owner's alone (CLAUDE.md): never in the
+   catalog, and refused here by name should one ever be added. */
+export const neverSold = (it) => !it || /beret/i.test(it.id) || /beret/i.test(it.name);
+
+/* ---------------------------------------------------------------- *
+ * Seasons (plans/guerrilla-theme.md, "Decisions made in the owner's  *
+ * absence"), by the device's own calendar                            *
+ * ---------------------------------------------------------------- */
+
+const dayOf = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, m - 1, d); };
+const md = (d) => (d.getMonth() + 1) * 100 + d.getDate();
+/* The first day of Lunar New Year, by year. */
+export const LUNAR_NEW_YEAR = Object.freeze({
+  2026: "02-17", 2027: "02-06", 2028: "01-26", 2029: "02-13", 2030: "02-03",
+  2031: "01-23", 2032: "02-11", 2033: "01-31", 2034: "02-19", 2035: "02-08",
+});
+/* The site's birthday: the first release on The Wire, November 12, 2026,
+   and the six days after it. */
+export const BIRTHDAY = "11-12";
+
+/* The Monday to Sunday week that holds the fourth Thursday of November. */
+function thanksgivingWeek(year) {
+  const first = new Date(year, 10, 1);
+  const thu = 1 + ((4 - first.getDay() + 7) % 7) + 21;
+  const mon = new Date(year, 10, thu - 3);
+  return [mon, new Date(year, 10, thu + 3)];
+}
+
+/* Is `season` on, on the day `date` (a Date or YYYY-MM-DD)? */
+export function inSeason(season, date = new Date()) {
+  const d = typeof date === "string" ? dayOf(date) : new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const v = md(d), y = d.getFullYear();
+  const within = (a, b) => (a <= b ? v >= a && v <= b : v >= a || v <= b);
+  switch (season) {
+    case "july4": return within(701, 707);
+    case "halloween": return within(1015, 1031);
+    case "dead": return within(1028, 1102);
+    case "thanks": { const [a, b] = thanksgivingWeek(y); return d >= a && d <= b; }
+    case "christmas": return within(1201, 1226);
+    case "newyear": return within(1227, 107);
+    case "valentine": return within(207, 214);
+    case "lunar": {
+      const s = LUNAR_NEW_YEAR[y];
+      if (!s) return false;
+      const start = dayOf(`${y}-${s}`), end = new Date(y, start.getMonth(), start.getDate() + 14);
+      return d >= start && d <= end;
+    }
+    case "birthday": { const [m, dd] = BIRTHDAY.split("-").map(Number); const a = new Date(y, m - 1, dd); return d >= a && d <= new Date(y, m - 1, dd + 6); }
+    default: return false;
+  }
+}
+
+/* The words for when a season comes, for a card that is out of season. */
+export const SEASON_WHEN = Object.freeze({
+  july4: "July 1 to 7", halloween: "October 15 to 31", dead: "October 28 to November 2",
+  thanks: "the week of Thanksgiving", christmas: "December 1 to 26", newyear: "December 27 to January 7",
+  valentine: "February 7 to 14", lunar: "the first fifteen days of Lunar New Year", birthday: "November 12 to 18",
+});
+
+/* Is the item sold on `date`? Standard grade, in season if it has one,
+   and never the beret. */
+export function forSale(it, date = new Date()) {
+  if (!it || neverSold(it) || !SOLD_GRADES.includes(it.grade) || priceOf(it) == null) return false;
+  return !it.season || inSeason(it.season, date);
+}
+export const catalogNow = (date = new Date()) => ITEMS.filter((it) => forSale(it, date));
+
+/* ---------------------------------------------------------------- *
+ * The profile's record                                               *
+ * ---------------------------------------------------------------- */
+
+const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function depotOf(profile) {
+  const d = obj(profile && profile.depot);
+  return { bought: { ...obj(d.bought) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) } };
+}
+
+/* A mission or campaign id, checked: its kind, its key's shape, and not
+   after today. Returns the kind, or "". */
+export function idKind(id, today) {
+  const m = /^(daily|weekly|monthly|annual|campaign):(\d{4}(?:-\d{2}(?:-\d{2})?)?)$/.exec(String(id || ""));
+  if (!m) return "";
+  const [, kind, key] = m;
+  const shape = { daily: DAY_RE, weekly: DAY_RE, campaign: DAY_RE, monthly: /^\d{4}-\d{2}$/, annual: /^\d{4}$/ }[kind];
+  if (!shape.test(key)) return "";
+  if (key > String(today).slice(0, key.length)) return "";
+  if ((kind === "weekly" || kind === "campaign") && localDayIso(weekStart(dayOf(key))) !== key) return "";
+  return kind;
+}
+
+/* Every mission and campaign done, counted from the profile as of `now`:
+   a Set of ids. Each day the profile keeps, each week, month and year
+   that holds one of them. */
+export function missionIdsDone(profile, now = new Date()) {
+  const idx = indexProfile(profile);
+  const today = localDayIso(now);
+  const days = [...idx.days.keys()].filter((d) => d <= today && idx.days.get(d).runs > 0).sort();
+  const ids = new Set();
+  if (!days.length) return ids;
+  const at = (to) => (to >= today ? now : null);
+  const weeks = new Set(), months = new Set(), years = new Set();
+  for (const d of days) {
+    weeks.add(localDayIso(weekStart(dayOf(d))));
+    months.add(d.slice(0, 7));
+    years.add(d.slice(0, 4));
+  }
+  for (const d of days) {
+    const m = progressOf(missionOf({ kind: "daily", key: d, id: `daily:${d}`, from: d, to: d }), idx, at(d));
+    if (m.done) ids.add(m.id);
+  }
+  for (const w of weeks) {
+    const end = localDayIso(new Date(dayOf(w).getFullYear(), dayOf(w).getMonth(), dayOf(w).getDate() + 6));
+    if (progressOf(missionOf({ kind: "weekly", key: w, id: `weekly:${w}`, from: w, to: end }), idx, at(end)).done) ids.add(`weekly:${w}`);
+    if (campaignOf(idx, w, end < today ? dayOf(end) : now).done) ids.add(`campaign:${w}`);
+  }
+  for (const mo of months) {
+    const [y, m] = mo.split("-").map(Number);
+    const end = localDayIso(new Date(y, m, 0));
+    if (progressOf(missionOf({ kind: "monthly", key: mo, id: `monthly:${mo}`, from: `${mo}-01`, to: end }), idx, at(end)).done) ids.add(`monthly:${mo}`);
+  }
+  for (const y of years) {
+    if (progressOf(missionOf({ kind: "annual", key: y, id: `annual:${y}`, from: `${y}-01-01`, to: `${y}-12-31` }), idx, at(`${y}-12-31`)).done) ids.add(`annual:${y}`);
+  }
+  return ids;
+}
+
+/* The ledger, as of `now`:
+     earned   [{ id, kind, coins }]  each mission and campaign, once
+     drops    [{ day, coins, at }]
+     bought   [{ id, price, at }]
+     earnedTotal, spentTotal, balance (never below zero)
+   and `fresh`, the mission ids counted now that are not banked yet. */
+export function ledgerOf(profile, now = new Date()) {
+  const dep = depotOf(profile);
+  const today = localDayIso(now);
+  const counted = missionIdsDone(profile, now);
+  const all = new Set([...counted, ...Object.keys(dep.banked)]);
+  const earned = [];
+  for (const id of all) {
+    const kind = idKind(id, today);
+    if (kind) earned.push({ id, kind, coins: REWARDS[kind] });
+  }
+  earned.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const drops = [];
+  for (const [day, d] of Object.entries(dep.drops)) {
+    const r = obj(d);
+    const n = Math.round(Number(r.n));
+    if (!DAY_RE.test(day) || day > today || !(n >= DROP_MIN && n <= DROP_MAX)) continue;
+    drops.push({ day, coins: n, at: typeof r.at === "string" ? r.at : "" });
+  }
+  drops.sort((a, b) => (a.day < b.day ? -1 : 1));
+  const bought = [];
+  for (const [id, b] of Object.entries(dep.bought)) {
+    const it = itemById(id);
+    const price = it ? priceOf(it) : null;
+    if (price == null) continue;
+    bought.push({ id, price, at: typeof obj(b).at === "string" ? b.at : "" });
+  }
+  const earnedTotal = earned.reduce((a, e) => a + e.coins, 0) + drops.reduce((a, d) => a + d.coins, 0);
+  const spentTotal = bought.reduce((a, b) => a + b.price, 0);
+  const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
+  return { earned, drops, bought, earnedTotal, spentTotal, balance: Math.max(0, earnedTotal - spentTotal), fresh };
+}
+
+export const owns = (profile, id) => Object.hasOwn(depotOf(profile).bought, id) && !!itemById(id);
+export const ownedIds = (profile) => Object.keys(depotOf(profile).bought).filter((id) => itemById(id));
+
+/* Keep every mission seen done, so the cap on runs never takes coins
+   back. Returns the profile changed, or null when there is nothing new. */
+export function bankInto(profile, now = new Date()) {
+  const l = ledgerOf(profile, now);
+  if (!l.fresh.length) return null;
+  const dep = depotOf(profile);
+  for (const id of l.fresh) dep.banked[id] = 1;
+  return { ...profile, depot: dep };
+}
+
+/* Buy an item: { ok, profile, reason } with reason "owned" (already
+   yours: nothing changes, and ok is true, so asking twice buys once),
+   "unknown", "not-sold" or "short" (not enough coins). The missions
+   counted are banked in the same write. */
+export function buy(profile, id, now = new Date()) {
+  const it = itemById(id);
+  if (!it) return { ok: false, reason: "unknown", profile };
+  if (owns(profile, id)) return { ok: true, reason: "owned", profile };
+  if (!forSale(it, now)) return { ok: false, reason: "not-sold", profile };
+  const price = priceOf(it);
+  const l = ledgerOf(profile, now);
+  if (l.balance < price) return { ok: false, reason: "short", profile, balance: l.balance, price };
+  const dep = depotOf(profile);
+  for (const f of l.fresh) dep.banked[f] = 1;
+  dep.bought[id] = { at: new Date(now).toISOString(), price };
+  return { ok: true, reason: "", profile: { ...profile, depot: dep }, balance: l.balance - price, price };
+}
+
+/* ---------------------------------------------------------------- *
+ * Supply drops (item 6)                                              *
+ * ---------------------------------------------------------------- */
+
+/* A good run, measured against your own runs: saved and not flagged, at
+   least 100 characters (twenty words), and either a new personal best
+   or at your usual speed or faster (engine/missions.js usualSpeed, the
+   middle of your last 20 runs before today) at 96% accuracy or better.
+   With fewer than five runs before today there is no usual speed yet,
+   and only a personal best counts. */
+export const DROP_ACC = 96, DROP_CHARS = 100;
+export function goodRun(profile, run, meta = {}) {
+  if (!run || run.suspect || !(Number(run.chars) >= DROP_CHARS) || typeof run.at !== "string") return false;
+  if (meta && meta.newBest) return true;
+  const day = localDayIso(new Date(run.at));
+  const usual = usualSpeed(indexProfile(profile), day);
+  return usual != null && Number(run.wpm) >= usual && Number(run.acc) >= DROP_ACC;
+}
+
+/* The coins in a run's drop, 5 to 25, from the run itself: the same run
+   always gives the same coins, so a reload changes nothing. */
+export function dropCoins(run) {
+  const key = `${run.at}|${Number(run.wpm)}|${Number(run.acc)}|${Number(run.chars)}`;
+  return DROP_MIN + (hash(key) % (DROP_MAX - DROP_MIN + 1));
+}
+
+/* The drop a run brings, or null: at most one a day, on the first good
+   run of the day. `profile` is the profile with the run saved. */
+export function dropFor(profile, run, meta = {}) {
+  if (!goodRun(profile, run, meta)) return null;
+  const day = localDayIso(new Date(run.at));
+  if (depotOf(profile).drops[day]) return null;
+  return { day, n: dropCoins(run), at: run.at };
+}
+export function withDrop(profile, drop) {
+  const dep = depotOf(profile);
+  if (!drop || dep.drops[drop.day]) return null;
+  dep.drops[drop.day] = { n: drop.n, at: drop.at };
+  return { ...profile, depot: dep };
+}
+
+/* ---------------------------------------------------------------- *
+ * Outfitting                                                         *
+ * ---------------------------------------------------------------- */
+
+/* What is worn, made whole: items you own, known to this build, one of
+   each group (a later one replaces an earlier), one frame and one
+   bandana, and at most MAX_GEAR pieces of gear. A list of ids, in a
+   fixed order. */
+export function cleanWorn(worn, owned) {
+  const have = new Set(owned || []);
+  const byGroup = new Map();
+  for (const id of Array.isArray(worn) ? worn : []) {
+    const it = itemById(id);
+    if (!it || !have.has(id)) continue;
+    const g = it.slot === "frame" || it.slot === "bandana" ? it.slot : `${it.slot}:${it.group || it.slot}`;
+    byGroup.delete(g);
+    byGroup.set(g, id);
+  }
+  let list = [...byGroup.values()];
+  const gear = list.filter((id) => GEAR_SLOTS.includes(itemById(id).slot));
+  if (gear.length > MAX_GEAR) {
+    const drop = new Set(gear.slice(0, gear.length - MAX_GEAR));
+    list = list.filter((id) => !drop.has(id));
+  }
+  const order = (id) => SLOTS.findIndex((s) => s.id === itemById(id).slot);
+  return list.sort((a, b) => order(a) - order(b) || (a < b ? -1 : 1));
+}
+export const gearCount = (worn) => (worn || []).filter((id) => { const it = itemById(id); return it && GEAR_SLOTS.includes(it.slot); }).length;
+
+/* Put an item on (or take it off): the new list, and what had to come
+   off to make room ({ worn, removed }). Wearing a fifth piece of gear is
+   refused ({ full: true }) rather than taking one off unasked. */
+export function toggleWorn(worn, id, owned) {
+  const now = cleanWorn(worn, owned);
+  if (now.includes(id)) return { worn: now.filter((x) => x !== id), removed: [] };
+  const it = itemById(id);
+  if (!it || !(owned || []).includes(id)) return { worn: now, removed: [] };
+  const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (it.slot === "frame" || it.slot === "bandana" || (o.group || o.slot) === (it.group || it.slot)); });
+  const rest = now.filter((x) => !same.includes(x));
+  if (GEAR_SLOTS.includes(it.slot) && gearCount(rest) >= MAX_GEAR) return { worn: now, removed: [], full: true };
+  return { worn: cleanWorn([...rest, id], owned), removed: same };
+}
+
+/* Kits: saved outfits, named, worn in one tap. */
+export const KITS_MAX = 6, KIT_NAME_MAX = 24;
+export function cleanKits(kits, owned) {
+  return (Array.isArray(kits) ? kits : []).slice(0, KITS_MAX).map((k) => ({
+    name: String(obj(k).name || "").replace(/\s+/g, " ").trim().slice(0, KIT_NAME_MAX),
+    worn: cleanWorn(obj(k).worn, owned),
+  })).filter((k) => k.name);
+}
+
+/* ---------------------------------------------------------------- *
+ * Sync (sync/merge.js): a union                                      *
+ * ---------------------------------------------------------------- */
+
+/* Fold two devices' depot records: every item bought on either (the
+   earlier purchase kept), every mission banked on either, and one drop a
+   day (the earlier run's). Idempotent, commutative and convergent. */
+export function mergeDepot(a, b) {
+  const A = depotOf({ depot: a }), B = depotOf({ depot: b });
+  const out = { bought: {}, banked: {}, drops: {} };
+  for (const src of [A, B]) {
+    for (const [id, r] of Object.entries(src.bought)) {
+      const cur = out.bought[id];
+      const at = typeof obj(r).at === "string" ? r.at : "";
+      if (!cur || at < cur.at || (at === cur.at && Number(r.price) < cur.price)) out.bought[id] = { at, price: Number(obj(r).price) || 0 };
+    }
+    for (const id of Object.keys(src.banked)) out.banked[id] = 1;
+    for (const [day, r] of Object.entries(src.drops)) {
+      const cur = out.drops[day];
+      const at = typeof obj(r).at === "string" ? r.at : "";
+      const n = Math.round(Number(obj(r).n)) || 0;
+      if (!cur || at < cur.at || (at === cur.at && n < cur.n)) out.drops[day] = { n, at };
+    }
+  }
+  return out;
+}
+export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Object.keys(x.bought).length && !Object.keys(x.banked).length && !Object.keys(x.drops).length; };
+
+export { KINDS };

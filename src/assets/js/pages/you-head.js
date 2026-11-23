@@ -20,6 +20,7 @@ import { currentStreak } from "../engine/public-summary.js";
 import { fillDisc } from "../social/person.js";
 import { shownPicture, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { rankOfLevel } from "../engine/rank.js";
 import { setCodename, paintOwnRank } from "../social/rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -47,7 +48,8 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
        browser's level: its patch on your picture, its name before your
        codename, and large under the head with the next one's threshold. */
     const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
-    fillDisc(disc, handle, pic, rank && rank.n);
+    /* What your picture wears from the Supply Depot (social/my-outfit.js). */
+    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p));
     const unit = speedUnit(p);
     paintOwnRank(document.querySelector("[data-rank-own]"), rank ? cur.l : 0, (w) => speedText(w, unit));
     if (handle) {
@@ -64,7 +66,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     try { localStorage.setItem("tt:you-head", head.hidden ? "0" : "1"); } catch {}
   };
   paint();
-  for (const ev of [PICTURE_EVENT, "gt:profiles-saved", "gt:synced", "gt:account"]) window.addEventListener(ev, paint);
+  for (const ev of [PICTURE_EVENT, OUTFIT_EVENT, "gt:profiles-saved", "gt:synced", "gt:account"]) window.addEventListener(ev, paint);
   window.addEventListener("storage", paint);
 }
 

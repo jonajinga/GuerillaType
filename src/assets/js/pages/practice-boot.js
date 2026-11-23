@@ -390,6 +390,8 @@ import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor
 import { wordEffectOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { doneIds as missionsDone, missionLine } from "../engine/missions.js";
+import { dropFor, withDrop } from "../engine/depot.js";
+import { crateSvg, openDrop } from "../fx/supply-drop.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
@@ -4009,6 +4011,18 @@ function handleFinish(result) {
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   try { result._missionLine = rec.profile && missionsBefore ? missionLine(missionsBefore, missionsDone(rec.profile)) : ""; } catch { result._missionLine = ""; }
+  /* A supply drop (engine/depot.js, plans/guerrilla-theme.md item 6):
+     the day's first good run brings 5 to 25 GuerillaCoin, worked out
+     from the run itself, so a reload changes nothing. Kept in the
+     profile with the run that brought it. */
+  result._drop = null;
+  try {
+    const run = rec.profile && Array.isArray(rec.profile.sessions) ? rec.profile.sessions[0] : null;
+    if (run && run.id === sessionId && !result.failed) {
+      const drop = dropFor(rec.profile, run, meta);
+      if (drop && updateActive((p) => { const w = withDrop(p, drop); if (w) p.depot = w.depot; return p; })) result._drop = drop;
+    }
+  } catch { result._drop = null; }
   /* Site totals (engine/site-totals.js): an anonymous record, without
      credentials, unless Count my visits is off or the browser asks not
      to be tracked. A run flagged as faster than a person types is not
@@ -5758,6 +5772,7 @@ function renderResults(r) {
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a></p>` : ""}
+    ${r._drop && !r.failed && !r._notSaved ? `<p class="results__note results__drop" id="tt-drop" data-coins="${Number(r._drop.n)}">${crateSvg()}<span>Supply drop: ${Number(r._drop.n)} GuerillaCoin. <a href="/you/depot/">Supply Depot</a></span></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
@@ -5920,6 +5935,9 @@ function renderResults(r) {
      the large speed, the numbers beside it and the row of measures. Not
      with reduced motion; a screen reader hears the final values. */
   countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
+  /* A supply drop's crate opens once, as the card first shows. */
+  openDrop(resultsEl.querySelector("#tt-drop"), !!r._dropShown);
+  if (r._drop) r._dropShown = true;
   setTimeout(armCardWhenQuiet, GUARD_MIN_MS);
   /* Hand the keyboard to the card. Until this line focus stayed on the
      hidden typing input, which is why none of these buttons could be

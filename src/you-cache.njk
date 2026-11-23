@@ -1,0 +1,75 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "The Cache",
+  description: "Every item you own from the Supply Depot. Wear it on your picture, and save outfits as kits.",
+  pageSlug: "you-cache",
+  permalink: "/you/cache/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- The Cache (plans/guerrilla-theme.md, "Outfitting, kits and holidays";
+    plans/boards.md, "GuerillaCoin and the Supply Depot"), in both builds:
+    your picture large with what it wears, then every item you own, by
+    slot, each a button that puts it on or takes it off, then your kits.
+    Worked out in this browser from the open profile; pages/cache-page.js
+    draws it. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page cache-page" data-cache>
+  {{ you.title("The Cache", "Play", "/menu/play/", "cache-help", "How outfitting works", "guerillacoin") }}
+
+  <figure class="cache-wear">
+    <span class="disc cache-wear__pic" data-cache-preview aria-hidden="true"></span>
+    <figcaption class="cache-wear__text">
+      <span class="cache-wear__count" data-cache-count>Gear 0 of 4</span>
+      <span class="cache-wear__list" data-cache-worn>Nothing worn.</span>
+    </figcaption>
+  </figure>
+  <p class="cache-note" data-cache-nopic hidden>Gear is worn on a character's head. <a href="/you/picture/">Choose one on Your picture</a> to see it on you.</p>
+  <p class="you-notice" id="cache-status" role="status" hidden></p>
+
+  <fieldset class="cache-filter" data-cache-filter hidden>
+    <legend class="visually-hidden">Show</legend>
+    <div class="cache-filter__chips" data-cache-chips></div>
+  </fieldset>
+  <div class="cache-items" data-cache-items></div>
+  <div class="cache-empty" data-cache-empty hidden>
+    <p>Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.</p>
+    <a class="btn btn--primary" href="/you/depot/">Supply Depot</a>
+  </div>
+
+  <section class="glist cache-kits" data-cache-kits hidden aria-labelledby="cache-kits-h">
+    <div class="glist__group">
+      <h2 class="glist__title" id="cache-kits-h">Kits</h2>
+      <ul class="glist__rows" data-cache-kit-rows></ul>
+      <form class="cache-kits__save" data-cache-kit-form>
+        <label for="cache-kit-name" class="visually-hidden">Name for this outfit</label>
+        <input type="text" id="cache-kit-name" maxlength="24" autocomplete="off" placeholder="Name this outfit">
+        <button type="submit" class="btn">Save as a kit</button>
+      </form>
+      <p class="glist__footnote" data-cache-kit-note>Save what you wear now, then wear it again with one press. Up to six kits.</p>
+    </div>
+  </section>
+  <noscript><p class="lib-empty">The Cache needs JavaScript: what you own is kept in your browser.</p></noscript>
+
+  <template id="cache-marks">
+    {%- for g in ["standard", "rare", "unique", "revolutionary"] %}
+    <span data-mark="{{ g }}">{{ depotArt.grade(g, 14) | safe }}</span>
+    {%- endfor %}
+  </template>
+
+  {%- set cacheHelp = [
+    ["The Cache", "Every item you bought in the Supply Depot. Press one to wear it on your picture, and again to take it off."],
+    ["Gear", "Hats, glasses, things at the neck and on the back, and camp flags. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
+    ["Small pictures", "Gear that breaks the circle shows on pictures of 96 pixels and up, such as Your picture and the head of You. A frame, a bandana, face paint and the face-and-body details show everywhere, even on the You button."],
+    ["Other characters", "Every item fits every character. Things on the face move to that head's eyes and mouth."],
+    ["Kits", "An outfit saved with a name, worn again with one press. Up to six."],
+    ["Who sees it", "Only you, wherever this browser draws your own picture. " + ("Friends, your public page and the runs you share" if site.accounts.enabled else "The runs you share") + " show your picture without its gear for now."]
+  ] %}
+  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."]]) %}{% endif %}
+  {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
+</div>
+<script type="module" src="/assets/js/pages/cache-page.js?v={{ cssVersion }}"></script>
