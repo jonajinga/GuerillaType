@@ -48,6 +48,7 @@ eleventyComputed:
     in, where one Sign in row stands for them (partials/you/header.njk;
     components/social.css, html[data-signed-in]). -#}
 {%- import "partials/menu/rows.njk" as rows with context -%}
+{%- import "partials/apple.njk" as apple -%}
 {%- set p = section.page -%}
 {%- macro place(i, kind) -%}
         <li class="places__item places__item--{{ kind }}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
@@ -57,9 +58,7 @@ eleventyComputed:
         </li>
 {%- endmacro -%}
 <div class="section-page{% if p.lead %} section-page--places{% endif %}" data-section-page="{{ section.id }}">
-  <header class="page-title">
-    <h1 class="page-title__heading" id="section-page-title">{{ section.label }}</h1>
-  </header>
+  {{ apple.title(section.label, { id: "section-page-title" }) }}
   {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
   {%- if p.lead %}
   <div class="places">
@@ -88,7 +87,7 @@ eleventyComputed:
     </div>
   </div>
   {%- else %}
-  <div class="glist">
+  <div class="glist ap-rows">
     {%- for g in p.groups %}
     <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}"{% if g.signedIn %} data-signed-in-only{% endif %}>
       <h2 class="glist__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>

@@ -269,7 +269,10 @@ const BOTH_BUILDS = ["ranks", "missions", "menu-subtext", "menu-coverage", "shar
   "skyline-guard",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
-  "book-page"];
+  "book-page",
+  /* The Apple way on every page (plans/apple-sitewide.md, "Every page"):
+     the build with accounts has pages of its own to hold to the parts. */
+  "apple"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

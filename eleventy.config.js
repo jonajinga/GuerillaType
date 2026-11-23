@@ -159,6 +159,10 @@ const CSS_ORDER = [
   "components/library-extras.css",
   "components/backdrop.css",
   "components/panel.css",
+  /* The Apple way's shared parts (plans/apple-sitewide.md, "Every page";
+     notes/apple-parts.md): a page partial in every bundle, ahead of the
+     others, so global.css keeps its budget and a page's own rules win. */
+  "pages/apple.css",
   /* Your texts' uploader and saved lists (release 105 moved it out of
      global.css): only /custom/ and Settings use it. */
   "pages/uploader.css",
@@ -258,55 +262,55 @@ const CSS_ORDER = [
    games index and the walls of reviews and thanks, so their bundles
    carry it. */
 const PAGE_BUNDLES = {
-  totals: ["pages/totals.css"],
+  totals: ["pages/apple.css", "pages/totals.css"],
   /* The search page (16 November 2026), out of global.css. */
-  search: ["pages/search.css"],
+  search: ["pages/apple.css", "pages/search.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
-  leaderboards: ["pages/leaderboards.css", "pages/profile.css", "pages/list-controls.css"],
+  leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/contribution-grid.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
-  picture: ["pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
-  practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
-  read: ["pages/reader.css", "pages/highlights.css"],
-  highlights: ["pages/highlights.css"],
+  picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
+  practice: ["pages/apple.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
+  read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css"],
+  highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
-  game: ["pages/game.css"],
-  games: ["pages/games.css", "pages/stats.css"],
+  game: ["pages/apple.css", "pages/game.css"],
+  games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
-  corpus: ["pages/changelog.css", "pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
-  item: ["pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
-  wordlists: ["pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
-  wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
-  stats: ["pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
-  settings: ["pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
-  custom: ["pages/uploader.css", "pages/custom.css"],
-  contact: ["pages/contact.css"],
+  corpus: ["pages/apple.css", "pages/changelog.css", "pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
+  item: ["pages/apple.css", "pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
+  wordlists: ["pages/apple.css", "pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
+  wikipedia: ["pages/apple.css", "pages/quotes.css", "pages/wikipedia.css"],
+  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
+  settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
+  custom: ["pages/apple.css", "pages/uploader.css", "pages/custom.css"],
+  contact: ["pages/apple.css", "pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
      and a thread's boxes. */
-  messages: ["pages/messages.css", "pages/profile.css"],
+  messages: ["pages/apple.css", "pages/messages.css", "pages/profile.css"],
   /* The desk (release 77): a thread's boxes and the desk's own sheet. */
-  desk: ["pages/messages.css", "pages/desk.css"],
+  desk: ["pages/apple.css", "pages/messages.css", "pages/desk.css"],
   /* The board (release 47): a list page with the shared list bar, and a
      post's page, whose response and updates are a thread's boxes. */
-  board: ["pages/quotes.css", "pages/list-controls.css", "pages/messages.css", "pages/board.css"],
-  lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
-  drills: ["pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
-  challenges: ["pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
-  walls: ["pages/stats.css"],
-  article: ["pages/article.css"],
-  notfound: ["pages/404.css"],
+  board: ["pages/apple.css", "pages/quotes.css", "pages/list-controls.css", "pages/messages.css", "pages/board.css"],
+  lessons: ["pages/apple.css", "pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
+  drills: ["pages/apple.css", "pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
+  challenges: ["pages/apple.css", "pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
+  walls: ["pages/apple.css", "pages/stats.css"],
+  article: ["pages/apple.css", "pages/article.css"],
+  notfound: ["pages/apple.css", "pages/404.css"],
   /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
-  section: ["pages/section-page.css"],
+  section: ["pages/apple.css", "pages/section-page.css"],
   /* Endurance, the long run's page and Dictation (the audit of 21
      November 2026): grouped lists of the section pages' kind, with
      their own rules in practice.css. They had the "all" bundle. */
-  tools: ["pages/practice.css", "pages/section-page.css"],
+  tools: ["pages/apple.css", "pages/practice.css", "pages/section-page.css"],
 };
 /* Every page partial is one: none stays in global.css. */
 const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));

@@ -246,7 +246,7 @@ const PAGES = [
   { name: "stats", url: "/stats/", checks: (w) => [
     { side: "left", items: [COL, ["the head", "#summary > .page-title", "box"], ["the summary", "#summary", "box"]] },
     { side: "right", items: [["the head", "#summary > .page-title", "box"], ["the summary", "#summary", "box"], ...(pc(w) ? [] : [COL])] },
-    { side: "center", items: [["the summary", "#summary", "box"], ["the first-run line", ".stats-first__line", "box"], ["the button to start", ".stats-cta", "box"]] }] },
+    { side: "center", items: [["the summary", "#summary", "box"], ["the first-run line", ".stats-first .ap-empty__line", "box"], ["the button to start", ".stats-cta", "box"]] }] },
   /* Settings, since release 128 (plans/menus.md, answer 3): the list
      of groups, its title, Find a setting and the rows, one column at
      most 42rem wide, centered on the column's axis at every width; and

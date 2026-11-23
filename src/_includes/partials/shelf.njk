@@ -1,4 +1,5 @@
-{# A shelf of covers on /library/ (plans/apple-sitewide.md, phase 5): a
+{# A shelf of covers, one of the Apple way's shared parts (pages/apple.css,
+   notes/apple-parts.md), first drawn for /library/ (plans/apple-sitewide.md, phase 5): a
    title, See all to the page that lists the whole shelf, and a row of
    covers that scrolls sideways inside itself. Imported:
      {% import "partials/shelf.njk" as shelfUi %}
@@ -13,7 +14,7 @@
    do not need them, so they are out of the tab order and hidden from
    screen readers, which reach every card as a link. #}
 {% macro row(id, title, all, extra) %}
-<section class="shelf{% if extra and extra.cls %} {{ extra.cls }}{% endif %}" id="{{ id }}" aria-labelledby="{{ id }}-title"{% if extra and extra.hidden %} hidden{% endif %}>
+<section class="shelf ap-shelf{% if extra and extra.cls %} {{ extra.cls }}{% endif %}" id="{{ id }}" aria-labelledby="{{ id }}-title"{% if extra and extra.hidden %} hidden{% endif %}>
   <div class="shelf__head">
     <h2 class="shelf__title{% if extra and extra.titleCls %} {{ extra.titleCls }}{% endif %}" id="{{ id }}-title">{{ title }}</h2>
     <div class="shelf__tools">

@@ -1208,7 +1208,7 @@ const sumEl = (k) => root.querySelector(`[data-sum="${k}"]`);
 /* A number's words in smaller type beside it ("2 h 14 min", "96.8%",
    "5 days"), each number kept on one line with its word; the words read
    the same. */
-const withUnits = (text) => htmlEscape(text).replace(/([\d.,]+)(\s?)([^\d\s.,]+)/g, '<span class="stats-card__pair">$1$2<span class="stats-card__unit">$3</span></span>');
+const withUnits = (text) => htmlEscape(text).replace(/([\d.,]+)(\s?)([^\d\s.,]+)/g, '<span class="ap-tile__pair">$1$2<span class="ap-tile__unit">$3</span></span>');
 const delta = (d, text) => `<span class="stats-delta stats-delta--${d > 0 ? "up" : "down"}">${statsIcon(d > 0 ? "arrow-up" : "arrow-down")}<span class="visually-hidden">${d > 0 ? "Up" : "Down"} </span>${htmlEscape(text)}</span>`;
 function paintSummary() {
   const s = rangeSummary(profile, sumRange);
@@ -1234,7 +1234,7 @@ function paintSummary() {
    number is in the page throughout). A count that cannot load leaves
    the numbers as they are. */
 function countSummary() {
-  const els = [...root.querySelectorAll("#summary .stats-card__value")];
+  const els = [...root.querySelectorAll("#summary .ap-tile__value")];
   import("../fx/count-up.js" + (VQ ? "?" + VQ : "")).then((m) => m.countUp(els)).catch(() => {});
 }
 part("#summary-svg", () => {

@@ -138,7 +138,7 @@ if (existsSync(page)) {
   /* The built page is minified: attribute values lose their quotes. */
   const unq = (f) => readFileSync(f, "utf8").replace(/="([^"<>\s]*)"/g, "=$1");
   const html = unq(page);
-  const head = (html.match(/<header class=book-header>[\s\S]*?<\/header>/) || [""])[0];
+  const head = (html.match(/<header class="?[^>]*\bbook-header\b[^>]*>[\s\S]*?<\/header>/) || [""])[0];
   /* A short description is shown whole, as prose in the head, with the
      credit to the edition, and no button or dialog. */
   const about = (head.match(/<div class=book-header__about>[\s\S]*?<\/div>/) || [""])[0];
