@@ -17,9 +17,11 @@
    - the row to the weekly hour (/weekly-hour/, release 63): "Opens in
      2 d 4 h" or "Open now", from the clock alone, for everyone.
    - signed in, the row to your rival (/you/rival/, release 60): with a
-     rival, "Practiced today" or "Not yet today" (GET /rival), and the
-     day this browser typed goes to the service as the Rival page sends
-     it (social/rival-day.js); with none, nothing;
+     rival, the owner standing in among them, "Practiced today" or "Not
+     yet today" (GET /rival), and the day this browser typed goes to the
+     service as the Rival page sends it (social/rival-day.js); with the
+     switch on and no rival, "Sparring rival" (23 November 2026); with
+     the switch off, nothing;
    - signed in, the row to the teams (/teams/, release 65): "Gold, 1st
      this week", or "Choose a team" (GET /teams, social/teams.js).
    The last three became real menu rows in release 76 (M.3), in place
@@ -35,7 +37,7 @@ import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from ".
 import { boardFor, boardSpec } from "../engine/ranked.js";
 import { rowText } from "./hour.js";
 import { todayIso } from "../util/format.js";
-import { practicedToday } from "../social/rival.js";
+import { SPAR_NAME, practicedToday } from "../social/rival.js";
 import { teamRowText } from "../social/teams.js";
 
 const slots = [...document.querySelectorAll("[data-compete-value]")];
@@ -75,8 +77,9 @@ function wants(slot) {
 }
 
 /* Your rival's row: whether they practiced today, by their device's
-   date against this one's, as the Rival page says it. An answer without
-   a rival, an older service or no answer leave it empty. */
+   date against this one's, as the Rival page says it; with the switch
+   on and no rival, the sparring rival the Rival page shows. The switch
+   off, an older service or no answer leave it empty. */
 async function paintRival(list, who) {
   let box = null;
   try { box = await (await import("../net/rival-api.js")).getRival(); } catch { box = null; }
@@ -85,7 +88,8 @@ async function paintRival(list, who) {
   const uid = a && a.user ? a.user.id : null;
   if (uid && box) import("../social/rival-day.js").then((m) => m.rememberRival(uid, box)).catch(() => {});
   const r = box && box.rival;
-  for (const slot of list) set(slot, r ? (practicedToday(r.day, todayIso()) ? "Practiced today" : "Not yet today") : "");
+  const text = r ? (practicedToday(r.day, todayIso()) ? "Practiced today" : "Not yet today") : box && box.on ? SPAR_NAME : "";
+  for (const slot of list) set(slot, text);
 }
 
 /* The Teams row: your team and where it stands this week. */

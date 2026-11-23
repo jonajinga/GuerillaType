@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Your rival",
-  description: "A typist near your speed, paired once a week. Neither of you can write to the other.",
+  description: "A typist to measure yourself against each week, as near your speed as I can find. Neither of you can write to the other.",
   pageSlug: "you-rival",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -19,10 +19,13 @@
     a rival: their handle, whether
     they practiced today, their speed this week, the change since last
     week and your own speed this week (60.4, as drawn), and End pairing.
-    Then the switch, Find me a rival, off until you turn it on, and
-    what it does. Nothing here can send the rival anything. Built only
-    with accounts, asked for only signed in, and wired by
-    pages/rival-page.js. -#}
+    The same rows hold the owner standing in, or the sparring rival,
+    which is plainly not a person ("A rival for everyone", 23 November
+    2026); each has its own footnote. Then the switch, Find me a rival,
+    on unless you turn it off (23 November 2026), and what it does, and for the owner alone
+    how many people the owner stands in for. Nothing here can send the
+    rival anything. Built only with accounts, asked for only signed in,
+    and wired by pages/rival-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="rival">
   {{ you.title("Your rival", "Compete", "/menu/compete/", "rival-help", "How a rival works") }}
@@ -37,33 +40,37 @@
       <ul class="glist__rows">
         <li class="glist__row"><span class="glist__label" id="rival-handle"></span></li>
         <li class="glist__row"><span class="glist__label">Practiced today</span><span class="glist__value" id="rival-today"></span></li>
-        <li class="glist__row"><span class="glist__label">Their speed this week</span><span class="glist__value" id="rival-week"></span></li>
+        <li class="glist__row"><span class="glist__label" id="rival-week-label">Their speed this week</span><span class="glist__value" id="rival-week"></span></li>
         <li class="glist__row"><span class="glist__label">Change since last week</span><span class="glist__value" id="rival-change"></span></li>
         <li class="glist__row"><span class="glist__label">Your speed this week</span><span class="glist__value" id="rival-mine"></span></li>
       </ul>
-      <p class="glist__footnote">You cannot send this rival anything. To become friends, you would both have to follow each other, as with anyone.</p>
+      <p class="glist__footnote" id="rival-note-person">You cannot send this rival anything. To become friends, you would both have to follow each other, as with anyone.</p>
+      <p class="glist__footnote" id="rival-note-owner" hidden>Nobody else can be paired with you yet, so I stand in: I run this site. When someone else can be paired with you, they take my place.</p>
+      <p class="glist__footnote" id="rival-note-spar" hidden>Your sparring rival is not a person. It types near your speed until a person turns up. Its speeds, and yours here, come from the runs on this device.</p>
     </section>
 
     <div class="glist__group" id="rival-end-group" hidden>
       <div class="glist__rows">
         <button type="button" class="glist__row" id="rival-end"><span class="glist__label">End pairing</span></button>
       </div>
-      <p class="glist__footnote">It ends now for both of you.</p>
+      <p class="glist__footnote" id="rival-end-note">It ends now for both of you.</p>
     </div>
 
     <div class="glist__group" id="rival-switch">
       <ul class="glist__rows">
         <li><label class="glist__row"><span class="glist__label">Find me a rival</span><span class="switch"><input type="checkbox" id="rival-on" disabled><span class="switch__track"></span></span></label></li>
       </ul>
-      <p class="glist__footnote">I pair you with a typist near your speed. You see their rank, their codename, their speed this week and whether they practiced today. They see the same about you. Neither of you can write to the other, and either of you can end the pairing at once. Your speed comes from your ranked runs.</p>
+      <p class="glist__footnote">On unless you turn it off. I pair you at once with another typist, as near your speed as I can find. You see their rank, their codename, their speed this week and whether they practiced today. They see the same about you. Being rivals gives neither of you a way to write to the other, and either of you can end the pairing at once. Your speed comes from your ranked runs.</p>
+      <p class="glist__footnote" id="rival-standing" hidden></p>
     </div>
   </div>
 
   {{ you.help("rival-help", "How a rival works", [
-    ["Pairing", "Turn on Find me a rival, and once a week, early each Monday (UTC), I pair you with someone who turned it on too and types near your speed. You have one rival at a time, and never someone you follow or who follows you."],
-    ["Your speed", "The average of the ranked runs you type while the switch is on, over the last four weeks. I need three of them before I can pair you."],
+    ["Pairing", "Find me a rival is on unless you turn it off. I pair you at once with someone else who has it on, as near your speed as I can find. If nobody is free, I look again every hour. You have one rival at a time, and someone you follow or who follows you only when nobody else can be paired."],
+    ["When nobody else is free", "I stand in as your rival myself: I run this site. You see my codename, my speed this week and whether I practiced today, as with anyone, and I see only how many people I stand in for. As soon as someone else can be paired with you, they take my place. Where I cannot stand in, a sparring rival does. It is not a person: it types near your own speed, worked out on this device from your runs."],
+    ["Your speed", "The average of the ranked runs you type while the switch is on, over the last four weeks. Until there are three, I go by the ranked runs already on the leaderboards, and with none I pair you all the same."],
     ["What each of you sees", "The other's rank and codename, their speed this week, the change since last week, and whether they practiced today. Nothing else."],
     ["Nothing to send", "Rivals cannot send each other anything. To become friends, you would both have to follow each other, as with anyone."],
-    ["Ending", "End pairing ends it at once, for both of you, and your rival is told only that it ended. Turning the switch off ends it too, and deletes what was kept for it. If your speeds move apart, each of you gets a new rival on Monday."]
+    ["Ending", "End pairing ends it at once, for both of you, and your rival is told only that it ended. Each of you gets someone else if anyone is free, and the two of you are not paired again that week. Turning the switch off ends it too, and deletes what was kept for it. If your speeds move apart and someone nearer is free, each of you gets a new rival on Monday."]
   ]) }}
 </div>

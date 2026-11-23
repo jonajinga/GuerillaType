@@ -453,7 +453,7 @@ const sections = [
         ],
       },
       /* This week (release 76, M.3): the weekly hour (release 63) and a
-         rival (release 60), paired a week at a time, with their values
+         rival (release 60), measured a week at a time, with their values
          written on Compete's page (lb/compete-values.js: the hour's
          countdown from the clock alone, the rival's day only signed
          in). */
@@ -463,7 +463,7 @@ const sections = [
         line: "The weekly hour and your rival",
         items: [
           { label: "Weekly hour", href: "/weekly-hour/", keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
-          { label: "Your rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous" },
+          { label: "Your rival", href: "/you/rival/", keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous sparring stand-in" },
         ],
       },
     ],
