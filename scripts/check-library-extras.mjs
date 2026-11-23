@@ -41,6 +41,7 @@ import { readFileSync } from "node:fs";
 import { pageSource } from "./lib/page-source.mjs";
 import { copyInPlace } from "./lib/settings-copy-source.mjs";
 import { findsSetting } from "./lib/settings-pages.mjs";
+import { settled } from "./lib/settled.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -322,7 +323,7 @@ console.log("\nF. the reader, poems, parables, stories and speeches");
     await page.waitForSelector("[data-lc-sheet][open]", { timeout: 3000 }).catch(() => {});
     await page.selectOption("[data-lc-sort]", "length-desc");
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(300);
+    await page.waitForFunction((cls) => { const l = [...document.querySelectorAll(`${cls}:not([hidden])`)].slice(0, 5).map((r) => Number(r.dataset.sLength)); return l.length > 1 && l.every((n, i) => i === 0 || l[i - 1] >= n); }, cls, { timeout: 5000 }).catch(() => {});
     const lens = await page.$$eval(`${cls}:not([hidden])`, (rs) => rs.slice(0, 5).map((r) => Number(r.dataset.sLength)));
     chk(lens.every((n, i) => i === 0 || lens[i - 1] >= n), `F. ${path}: Longest first sorts by length, longest at the top`, lens.join(","));
   }
@@ -348,12 +349,15 @@ console.log("\nG. the daily goal on the page");
   await page.goto(`${B}/settings/#daily-goal`, { waitUntil: "networkidle" });
   chk(await page.$eval("#goal-amount", (e) => e.disabled), "G. Settings: the amount waits for a kind");
   await page.selectOption("#pref-dailyGoal", "words");
-  await page.waitForTimeout(150);
+  /* The amounts are listed again for the kind chosen (they were read
+     150 ms on, still in minutes, on a busy machine: task/faster-gates). */
+  await page.waitForFunction(() => { const e = document.getElementById("goal-amount"); return !e.disabled && [...e.options].some((o) => / words$/.test(o.textContent)); }, null, { timeout: 5000 }).catch(() => {});
   const amt = await page.$eval("#goal-amount", (e) => [e.disabled, e.value, [...e.options].map((o) => o.textContent)]);
   chk(!amt[0] && amt[1] === "500" && amt[2].includes("1,000 words"), "G. Settings: words, 500 a day to start", JSON.stringify(amt).slice(0, 120));
   await page.selectOption("#pref-dailyGoal", "minutes");
+  await page.waitForFunction(() => [...document.getElementById("goal-amount").options].some((o) => / minutes$/.test(o.textContent)), null, { timeout: 5000 }).catch(() => {});
   await page.selectOption("#goal-amount", "5");
-  await page.waitForTimeout(150);
+  await page.waitForFunction(async () => { const p = (await import("/assets/js/profiles.js")).getActive().preferences; return p.dailyGoal === "minutes" && p.dailyGoalMinutes === 5; }, null, { timeout: 5000 }).catch(() => {});
   const saved = await page.evaluate(async () => { const p = (await import("/assets/js/profiles.js")).getActive().preferences; return [p.dailyGoal, p.dailyGoalMinutes]; });
   chk(saved[0] === "minutes" && saved[1] === 5, "G. Settings saves the kind and the amount", saved.join(" "));
   /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
@@ -422,7 +426,7 @@ console.log("\nH. a cover, larger");
   await page.keyboard.press("Tab");
   chk(await page.evaluate(() => !!document.activeElement.closest("#book-details")), "H. Tab stays inside while it is open");
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => !document.getElementById("book-details").open && document.activeElement.id === "book-details-open", null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => !document.getElementById("book-details").open && document.activeElement.id === "book-details-open"), "H. Esc closes it, and focus is back on the cover");
   chk(got.length === 0, "H. a page's own cover fetches nothing more");
   await page.goto(`${B}/library/`, { waitUntil: "networkidle" });
@@ -433,7 +437,7 @@ console.log("\nH. a cover, larger");
   const lv = await page.evaluate(() => { const d = document.querySelector("dialog.pv"); return d && d.open && d.querySelector(".pv__img").getAttribute("src"); });
   chk(/\.avif$/.test(lv || "") && got.length === 1, "H. a thumbnail opens the whole picture, fetched on the click", `${lv} ${got.length}`);
   await page.mouse.click(5, 5);
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => !document.querySelector("dialog.pv").open, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => !document.querySelector("dialog.pv").open), "H. a click outside the picture closes it");
   chk(v && v.anim !== "none", "H. it eases in with motion allowed", v && v.anim);
   chk(errors.length === 0, "H. no page errors", errors.join(" "));
@@ -464,7 +468,8 @@ console.log("\nI. 390 px");
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
   await page.click("#book-details-open");
   await page.waitForSelector("#book-details[open]", { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(300);
+  /* It rises from the bottom: measured once it has stopped, at least 300 ms. */
+  await settled(page, { boxes: "#book-details", still: 300 });
   const sheet = await page.$eval("#book-details", (e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.bottom, innerWidth, innerHeight]; });
   chk(sheet[0] >= 0 && sheet[1] <= sheet[3] + 0.5 && Math.abs(sheet[2] - sheet[4]) < 2, "I. the book's details are a sheet at the bottom of the screen", sheet.join(","));
   await page.keyboard.press("Escape");
@@ -484,7 +489,7 @@ console.log("\nI. 390 px");
     el.dispatchEvent(new TouchEvent("touchmove", { touches: [t(500)], bubbles: true }));
     el.dispatchEvent(new TouchEvent("touchend", { touches: [], changedTouches: [t(500)], bubbles: true }));
   });
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => !document.querySelector("dialog.pv").open, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => !document.querySelector("dialog.pv").open), "I. a swipe down closes it");
   await ctx.close();
 }
