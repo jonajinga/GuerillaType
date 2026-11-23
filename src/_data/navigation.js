@@ -133,7 +133,7 @@ const GAME_WORDS = {
 };
 /* Play's large places, in the board's order (the owner, 22 November
    2026; the board's "new defense game" is Skyline Guard). */
-const BIG_GAMES = { catch: 1, stars: 2, race: 3, boss: 4, skyline: 5 };
+const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
 const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
 
 const sections = [
@@ -379,11 +379,13 @@ const sections = [
     icon: "gamepad-2",
     href: "/games/",
     /* The board's own words (the owner, 22 November 2026): Games, the
-       five large (BIG_GAMES, above), then More games and All games. */
-    lead: "Games",
+       five large (BIG_GAMES, above), then More games and All games.
+       Missions lead them since 23 November 2026 (the owner: "Shouldn't
+       missions go into play?"); the page keeps its address under You. */
+    lead: "Play",
     page: {
       href: "/menu/play/",
-      description: "Every game here, in one list.",
+      description: "Missions and every game here, in one list.",
     },
     groups: [
       {
@@ -394,6 +396,9 @@ const sections = [
            game and the last. */
         line: `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
         items: [
+          /* Missions (plans/guerrilla-theme.md, item 3), in both builds:
+             counted in the browser from the open profile. */
+          { label: "Missions", href: "/you/missions/", big: 1, keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           ...GAME_ROWS,
           { label: "All games", href: "/games/", under: true, keywords: "every game mini-games play" },
         ],
@@ -508,12 +513,9 @@ const sections = [
       {
         id: "progress",
         label: "Your progress",
-        line: "Stats, missions, personal bests, and achievements",
+        line: "Stats, personal bests, and achievements",
         items: [
           { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
-          /* Missions (plans/guerrilla-theme.md, item 3), in both builds:
-             counted in the browser from the open profile. */
-          { label: "Missions", href: "/you/missions/", keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
           /* A private progress link (release 73), also reached from

@@ -258,8 +258,8 @@ const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   chk(existsSync(join(SITE, "you/missions/index.html")), "Missions is built");
-  const you = readFileSync(join(SITE, "menu/you/index.html"), "utf8");
-  chk(/href=\/you\/missions\/[^>]*>\s*<span class=glist__label>Missions<\/span>/.test(unq(you)), "You lists Missions under Your progress");
+  const play = readFileSync(join(SITE, "menu/play/index.html"), "utf8");
+  chk(/href=\/you\/missions\/[^>]*>[\s\S]{0,200}?Missions</.test(unq(play)), "Play leads with Missions (the owner, 23 November 2026)");
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");

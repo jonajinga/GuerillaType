@@ -464,7 +464,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "More modes"],
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
-      play: ["Games", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
+      play: ["Play", ["Missions", "Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
       ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel"], null] } : {}),
     };
     const got = Object.fromEntries(secPages.map((s) => [s.id, leadOf(s.id)]));
@@ -896,8 +896,9 @@ const ROWS = [
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
      a row of You's as well as the footer's first link. */
   ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
-  /* Missions (plans/guerrilla-theme.md, item 3) beside Stats, 23 November 2026. */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Missions", "Personal bests", "Achievements", "Share my progress"] : ["Stats", "Missions", "Personal bests", "Achievements"]],
+  /* Missions are Play's since 23 November 2026 (the owner: "Shouldn't
+     missions go into play?"), the first of its large places. */
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Share my progress"] : ["Stats", "Personal bests", "Achievements"]],
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],
@@ -914,8 +915,8 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   const inPlay = panelItems.filter((i) => i.section === "play").map((i) => i.href);
   const want = games;
   const gamesRows = rowsOf("play", "Games");
-  chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
-    "G. Play's Games holds every game, in games.js's order, and All games, and Learn holds none (release 125)", gamesRows.join(", "));
+  chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify(["Missions", ...want.map((g) => g.title), "All games"]) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
+    "G. Play's Games holds Missions first (the owner, 23 November 2026), every game, in games.js's order, and All games, and Learn holds none (release 125)", gamesRows.join(", "));
 }
 chk(!panelItems.some((i) => ["/groups/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && nav.sections.some((s) => s.id === "compete") === !!site.accounts.enabled,
   `G. Group race is not a menu row (M.4), Site totals is in the footer (the owner, 22 November 2026), ${site.accounts.enabled ? "Your rival is Compete's, and Compete is a section" : "and there is no Compete"}`);
