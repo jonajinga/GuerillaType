@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## The Apple way, family A: Settings on a computer, Games, and the footer (2026-11-23)
+## Release 155: Settings on a computer, Games, and the footer, the Apple way (2026-11-23)
 
 The board "The Apple Way, Site-Wide", artboards 6 to 8 and A1 to A3, approved by the owner on 23 November 2026 with the answer that the footer on a phone has its five groups as rows that open in place, the current section's open (plans/apple-sitewide.md, phases 6 to 8; plans/boards.md, "The Apple way, family A").
 - Settings on a computer: from 1024 px a group's page has a sidebar of every group with its value (partials/settings/sidebar.njk), the open group marked, and Find a setting above, which sends its words to /settings/?q= (pages/settings-find.js reads them). The build writes #settings-state into each group's page as into /settings/ (eleventy.config.js), and pages/settings-changed.js (mountSideList) paints the values and repaints them on a change. The way back shows on a computer only on a sub-page. Phones and tablets are as they were (release 130).
@@ -26,7 +26,7 @@ The board "The Apple Way, Site-Wide", artboards 6 to 8 and A1 to A3, approved by
 - Copy: the guide (Settings, Games, and the phone's menus and footer). What's new: release-apple-a.
 - Gates: `games`, `skyline-guard`, `star-shooter` and `typing-golf` read the modes as `.game-mode` links and the new page; `menu-coverage` holds the directory; `online` places the count by the closing line; `bottom-bar` reads the closing line as the footer's last.
 
-## Stats per work (2026-11-23)
+## Release 154: Stats per work (2026-11-23)
 
 The owner, 23 November 2026: "Should be able to track accuracy, wpm and other stats per book/work as well", and every kind of work, not books alone (plans/boards.md, "Stats per book").
 - Totals per work (engine/work-stats.js): `p.works` (runs, ms, characters, mistakes, speed and accuracy sums times ten, best, first and last day as 20261123) and `p.workCh` (the same per chapter of a book or an article) are additive families in sync/merge.js (`min` added for the first day), so each device uploads its own part; `p.worksPast` is the backfill, taken once from the runs kept (storage.js on load, the recorder before a run joins, makeRoom before it trims), folded by more runs. A run counted live is marked `wk: 1` so no backfill counts it again. Keys: book:<slug> (books, stories, speeches, plays; first and last lines and dialogue passages count toward their book), wiki:, song:, rhyme:, twister:, selftalk:, fact:, quote:, idiom:, poem:, parable:. Never a text of your own. Caps in limits.js: 150 books and articles, 300 short pieces, 1,000 chapters, oldest last day first.
@@ -34,7 +34,7 @@ The owner, 23 November 2026: "Should be able to track accuracy, wpm and other st
 - Your typing at the foot of a book's, story's, speech's, play's, poem's, fable's and idiom's page (partials/work/your-typing.njk, pages/work-typing.js): four large numbers and speed by chapter. Stats: By work under Records (stats/works-view.js), names read from the site's files, sorted and narrowed by kind. The bar chart moved to stats/line-chart.js.
 - Guide (Stats, Library), privacy (what sync stores), gate check-book-stats (both builds); check-sync-merge, check-stats-reports and check-contents pin the new report and the blob's families.
 
-## GuerillaCoin and the Supply Depot (2026-11-23)
+## Release 153: GuerillaCoin and the Supply Depot (2026-11-23)
 
 Plans/guerrilla-theme.md, items 5 and 6 and "Outfitting, kits and holidays" (the owner, 22 November 2026), with the details decided in the owner's absence (plans/boards.md, "GuerillaCoin and the Supply Depot"). No account service change: everything is worked out in the browser from the profile, which sync already carries.
 - GuerillaCoin (`engine/depot.js`, pure): earned, never bought; no coin is ever sold and the site takes no payments. The balance is computed, never stored: the rewards of every mission and campaign done (daily 10, weekly 50, monthly 200, annual 1,000, campaign 100), each once by its id from `engine/missions.js`, counted again from the profile's runs and days, plus supply drops, less the price of every item bought, never below zero. Mission ids seen done are kept in `profile.depot.banked` (a set of ids, rewards always from the table), so the 1,000-run cap never takes coins back. `profile.depot` (bought, banked, drops) folds across devices as a union (`sync/merge.js`, `mergeDepot`). Not tamper-proof by design: a ledger the account service checks comes with the Trading Post.
@@ -43,14 +43,14 @@ Plans/guerrilla-theme.md, items 5 and 6 and "Outfitting, kits and holidays" (the
 - The Cache (`/you/cache/`): what you own, filtered by slot, each a toggle that wears it; at most four pieces of gear plus frame, bandana and patch; face-and-body details never count. Kits: up to six saved outfits (`preferences.outfit`, `preferences.kits`).
 - Drawings: `scripts/depot-art.mjs` writes `lib/og/depot-art.js` (72 items from art/depot/draw.mjs, ink and paper as the theme's) and `src/assets/js/engine/depot-catalog.js`; `lib/og/outfit.js` draws a picture wearing them on every character. Your own picture wears its gear in the header, You's head and row, Your picture and the Cache; gear shows from 96 px, the frame, bandana, face paint and face-and-body details at every size. Gear stays local to your profile this release: no picture id carries it.
 - Guide: The Supply Depot, after Missions. Gate: `depot` (new, both builds).
-## The Apple way's shared parts (2026-11-23)
+## Release 152 (part): the Apple way's shared parts (2026-11-23)
 
 The owner, 23 November 2026: "Get this design work done ASAP." The first step of plans/apple-sitewide.md, "Every page": one set of parts for every page, so each family of pages builds from the same pieces (plans/boards.md, "The Apple way: shared parts"; notes/apple-parts.md).
 - The parts: `partials/apple.njk` (the large title, quiet rows, large-number tiles, the segmented switch, two equal buttons, plain links in titled groups, the sheet, a confirmation and the empty state), the shelf of `partials/shelf.njk`, and one stylesheet, `pages/apple.css`, in every page bundle. The rules that were Stats', the Library's and a book page's own moved there, so each has one source.
 - Stats, the Library's front, the menu pages, Missions, the You pages' titles and Authors use them. The titles of the Library, You's pages, Missions and Authors are now bold, as Stats' is; nothing else looks different.
 - `npm run apple` (scripts/check-apple.mjs, both builds) lists every kind of page against five rules (the large title, no chips, no boxed lists, the one sheet, no arrows in links), and with a browser checks sideways scroll and 44 px targets on the pages that have moved. Its list of pages still to move starts at 69 of 82 without accounts.
 
-## Everything on by default (2026-11-23)
+## Release 152: Everything on by default (2026-11-23)
 
 The owner, 23 November 2026: "turn on all notifications and all features as default and then let people turn them off as they wish", and, asked about the rule "Nothing is public by default", "Turn those on too". The inventory, each switch's old and new default and where it is kept, is `notes/defaults.md`. Unset means the new default; nothing stored is rewritten.
 - The profile: Summary in words starts on. A profile made before holds the old default without having chosen it, so `profiles.js` reads a preference with no stamp in `preferencesAt` as the new default (`ON_BY_DEFAULT`, `withNewDefaults`, in readProfiles). The daily goal and Teasing remarks stay off: each adds a line to the results card, which then no longer fits a phone's first screen (check-results-card). Count passages (accounts build) is on unless `tt:count-passages` is "0".

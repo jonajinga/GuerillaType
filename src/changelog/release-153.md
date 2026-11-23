@@ -1,6 +1,7 @@
 ---
+release: 153
 date: 2026-11-23
-order: 999
+order: 176
 title: "GuerillaCoin and the Supply Depot"
 labels: [profiles, typing-test]
 ---

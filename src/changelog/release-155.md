@@ -1,7 +1,7 @@
 ---
-release: apple-a
+release: 155
 date: 2026-11-23
-order: 999
+order: 178
 title: "Settings, the games and the footer, the Apple way"
 labels: [settings, games]
 ---
