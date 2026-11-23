@@ -578,7 +578,7 @@ try {
     pa.click("#lb-entry-race"),
   ]);
   await pa.waitForFunction(() => window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready, null, { timeout: 15000 }).catch(() => {});
-  const raced = await pa.evaluate(() => ({ race: new URL(location.href).searchParams.get("race"), ghost: !!(window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready), submit: !!document.querySelector("#tt-ranked-submit, #tt-quote-submit") }));
+  const raced = await pa.evaluate(() => ({ race: new URL(location.href).searchParams.get("race"), ghost: !!(window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready), submit: !!document.querySelector("#tt-ranked-submit, #tt-quote-submit, #tt-quote-verdict") }));
   chk(raced.race === "1" && raced.ghost, "Race opens the run's /r/ page with the race begun", JSON.stringify(raced));
   chk(!raced.submit, "and a race offers no Submit: it is practice (Q5)");
 
@@ -783,30 +783,41 @@ try {
     await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready", null, { timeout: 15000 });
     const qText = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
     chk(qText === rankedText(QID, 0), "the quote on the surface is its board's frozen text", qText);
+    /* The run posts itself when it ends (release of November 24, 2026:
+       "Any qualifying run should be automatically posted"): no Submit,
+       the card first, then the quiet line under its buttons. Fireworks
+       for first place are asked for (fx/best-fireworks.js lets them run
+       under automation only when a gate asks). */
+    await pa.evaluate(() => { window.__ttFireworks = true; });
+    const qResP = pa.waitForResponse((r) => r.url() === `${API}/lb/submit`, { timeout: 60000 }).catch(() => null);
     await pa.click("#tt-stage").catch(() => {});
     await typeHonestly(pa, qText, { seed: 41, slipAt: 3 });
     await pa.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
-    await pa.waitForSelector("#tt-quote-submit", { state: "attached", timeout: 15000 }).catch(() => {});
+    const qRes = await qResP;
     const qc = await pa.evaluate(() => {
-      const acts = document.querySelector(".results__actions");
-      /* Share stands beside the first action (the board's card,
-         plans/apple-sitewide.md, phase 3); the three are the others. */
-      const btns = acts ? [...acts.children].filter((c) => !c.classList.contains("results__more-wrap") && c.id !== "tt-share") : [];
       const see = document.querySelector("#tt-card-menu #tt-quote-board");
-      return { see: see ? see.getAttribute("href") : "", third: btns[2] ? btns[2].id : "", count: btns.length };
+      const v = document.getElementById("tt-quote-verdict");
+      const acts = document.querySelector(".results__actions");
+      return {
+        see: see ? see.getAttribute("href") : "",
+        submit: !!document.querySelector("#tt-quote-submit, #tt-quote-see"),
+        under: !!(v && acts && acts.nextElementSibling && acts.nextElementSibling.contains(v)),
+      };
     });
     chk(qc.see === `/leaderboards/?board=${QID}`, "the quote run's More offers See the board (Q1)", JSON.stringify(qc));
-    chk(qc.third === "tt-quote-submit" && qc.count === 3, "on an empty board the run would make the top ten, so Submit is third of the card's three buttons besides Share (Q3)", JSON.stringify(qc));
-    await pa.waitForTimeout(1000);
-    chk(sent === 0, "nothing was sent when the run ended (Q2)");
-    const [qRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-quote-submit")]);
-    const qSub = await qRes.json();
-    const qBody = JSON.parse(qRes.request().postData() || "{}");
-    chk(qBody.board === QID && qBody.ticket === undefined, "Submit sends the run to the quote's board, with no ticket", JSON.stringify({ board: qBody.board, ticket: qBody.ticket }));
+    chk(!qc.submit, "the card offers no Submit: the run posts itself", JSON.stringify(qc));
+    chk(qc.under, "the verdict is a line under the card's buttons", JSON.stringify(qc));
+    chk(!!qRes, "the run was sent when it ended, with no press");
+    const qSub = qRes ? await qRes.json() : {};
+    const qBody = qRes ? JSON.parse(qRes.request().postData() || "{}") : {};
+    chk(qBody.board === QID && qBody.ticket === undefined, "it goes to the quote's board, with no ticket", JSON.stringify({ board: qBody.board, ticket: qBody.ticket }));
     chk(qSub.accepted === true && qSub.rank === 1 && qSub.period === "all", "the server accepted it at rank 1, for all time", JSON.stringify(qSub).slice(0, 200));
-    await pa.waitForFunction(() => { const v = document.getElementById("tt-quote-verdict"); return v && !v.hidden && v.dataset.accepted === "1"; }, null, { timeout: 10000 }).catch(() => {});
-    chk(/rank 1/.test(await pa.evaluate(() => (document.getElementById("tt-quote-verdict") || {}).textContent || "")), "the card shows the server's verdict");
-    chk(!!(await pa.$("#tt-quote-see")) && !(await pa.$("#tt-quote-submit")), "and Submit has become See the board");
+    await pa.waitForFunction(() => { const v = document.getElementById("tt-quote-verdict"); return v && v.dataset.accepted === "1"; }, null, { timeout: 10000 }).catch(() => {});
+    const qv = await pa.evaluate(() => { const v = document.getElementById("tt-quote-verdict") || { dataset: {} }; return { text: v.textContent || "", top: v.dataset.top || "", fx: !!document.querySelector(".tt-fireworks") }; });
+    chk(qv.text === "Posted to the quote's board: 1st of all time.", "the card's line says where it went", qv.text);
+    chk(qv.top === "1", "first place sets off the fireworks", JSON.stringify(qv));
+    await pa.waitForTimeout(1500);
+    chk(sent === 1, "the run was sent once", String(sent));
     pa.off("request", onSub);
 
     await pa.goto(`${B}/leaderboards/?board=${QID}`, { waitUntil: "load" });
