@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 94 new posts, one feature each, oldest first.
+-- 95 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -601,3 +601,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-148' AND title = 'A rival for everyone' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Runs post themselves', 'A run that can go on a leaderboard now posts itself when it ends: a ranked run, and a test on the main page with a ranked board''s exact settings. There is no Submit to press. The card says where the run went, such as "Posted to the 30-second board: 12th this week," or why it was not posted. Your first ranked run can go on a board. A new account no longer waits a day, and nobody has to type for 90 minutes first. With no connection, a run waits and posts when the connection returns, while the page is open. A run is never posted twice.', 'live', '["compete","typing-test"]', NULL, NULL, 'release-149', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-149' AND title = 'Runs post themselves');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-149' AND title = 'Runs post themselves' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

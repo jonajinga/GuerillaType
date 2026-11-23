@@ -1,6 +1,7 @@
 ---
+release: 149
 date: 2026-11-23
-order: 999
+order: 172
 title: "Runs post themselves"
 labels: [compete, typing-test]
 accounts: true

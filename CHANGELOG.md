@@ -21,7 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 The owner, 23 November 2026, with a phone screenshot of a long results card: "On mobile devices next test and share should always be visible on the screen without scrolling." Below 768 px the results card's actions (the two main buttons and the quiet row under them) are position:sticky at the foot of the screen, over the tab bar where it shows (56 px and the safe area), on the card's own fill with a hairline above, so the card scrolls under them (components/results-card.css).
 
-## Runs post themselves (2026-11-23)
+## Release 149: Runs post themselves (2026-11-23)
 
 The owner, 23 November 2026: "Remove the time limit required to post runs to the leaderboard. Any qualifying run should be automatically posted." Recorded in plans/boards.md, "Runs post themselves".
 - No time limit before any board. The account service no longer asks for 90 minutes typed (release 84) or an account a day old, at the ticket or at submit; an account's first run can be placed. `lb/ninety.ts`, `engine/ninety.js`, `GET /lb/ready`, the ticket's and `GET /lb/mine`'s `wait`, and the `not_ninety` and leaderboard `account_too_new` errors are gone. Time typed counts for anyone with an entry on a board. Migration 0062 drops `lb_ready`, the mark the 90 minutes kept (apply it after the deploy). Votes keep their day-old rule, which is not about boards. The ticket, the replay, the claim checks, too_quick, the rate limits and the flags all stand.
