@@ -40,11 +40,17 @@
      a change of settings draws another, as a ranked run does.
    - Signed out, or in a build without accounts, nothing is asked, and
      nothing is loaded but this file (practice-boot.js loads it only
-     with the gt-api tag). */
+     with the gt-api tag).
+   - With Post my runs to the boards off (lb/posting.js), nothing is
+     asked either: a run that cannot be posted has no reason to be
+     typed on a board's text, so every test is the page's own, and its
+     card says nothing of a board. A ticket's answer that says posting
+     is off is remembered, and that ticket is not kept. */
 
 import { qualifyingBoard, boardExtras, boardWords } from "../lb/qualifying.js";
 import { boardSpec, rankedText, hasRankedWords, useRankedWords, isSeed, ticketTtlMs } from "../engine/ranked.js";
 import { preflight } from "../lb/boards.js";
+import { postingOn, rememberPosting, checkPosting } from "../lb/posting.js";
 
 const STORE = "gt:qualifying-tickets";
 const GAP_MS = 10000;          // between two asks
@@ -63,6 +69,7 @@ function fresh(t, board, now = Date.now()) {
 export function createQualifying() {
   let account = null;
   let handle = null;           // the signed-in account's handle, once known
+  let userId = null;           // and its id, for the posting switch's copy
   let wanted = null;           // the board a ticket is wanted for
   let asking = false;
   let lastAsk = 0;
@@ -116,7 +123,8 @@ export function createQualifying() {
          here; the account module finds that out on its own. */
       const { apiFetch } = await import("../net/api.js");
       const t = await apiFetch("/lb/ticket", { method: "POST", body: JSON.stringify({ board }), quiet: true });
-      if (t && t.board === board && fresh(t, board)) {
+      if (t && t.posting === false) rememberPosting(userId, false);
+      else if (t && t.board === board && fresh(t, board)) {
         keep(board, t);
         await loadWords(board);
       }
@@ -134,7 +142,7 @@ export function createQualifying() {
      the last ask is ten seconds old. Only the latest board wanted is
      asked for. */
   function want(board) {
-    if (!board || !handle || held(board)) return;
+    if (!board || !handle || held(board) || !postingOn(userId)) return;
     wanted = board;
     if (asking || timer) return;
     const now = Date.now();
@@ -151,12 +159,17 @@ export function createQualifying() {
       account.onAccountChange((s) => {
         const h = (s && s.user && s.user.handle) || null;
         if (h !== handle) { handle = h; current = null; }
+        userId = (s && s.user && s.user.id) || null;
         /* Signed out: this browser keeps no ticket. */
         if (!h) { try { localStorage.removeItem(STORE); } catch {} }
       });
       await account.bootAccount();
       const a = account.getAccount();
       handle = (a && a.user && a.user.handle) || null;
+      userId = (a && a.user && a.user.id) || null;
+      /* Turned off here: ask the service once, in case it was turned
+         on again on another device. */
+      if (handle && !postingOn(userId)) await checkPosting(userId);
     } catch { handle = null; }
   })();
 
@@ -165,7 +178,7 @@ export function createQualifying() {
   function take(setup) {
     current = null;
     const board = qualifyingBoard(setup);
-    if (!board || !handle) return null;
+    if (!board || !handle || !postingOn(userId)) return null;
     const t = held(board);
     if (!t) { want(board); return null; }
     if (!hasRankedWords(boardWords(board))) { loadWords(board); return null; }

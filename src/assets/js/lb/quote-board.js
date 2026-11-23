@@ -23,6 +23,8 @@ import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedT
 import { preflight, reasonText, errorText, ordinal, periodPhrase } from "./boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
+import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
+import { htmlEscape } from "../util/dom.js";
 
 const apiTagged = () => typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
 
@@ -67,13 +69,14 @@ export function revealWhenAnswered(row, id) {
   quoteBoard(id).then((data) => { if (data) row.hidden = false; }).catch(() => {});
 }
 
-/* The signed-in person's handle, or null when signed out. */
-async function signedInHandle() {
+/* The signed-in person's handle and id, or null when signed out. */
+async function signedIn() {
   try {
     const account = await import("../account.js");
     const st = await account.bootAccount();
     const a = account.getAccount() || (st && st.state === "signed-in" ? st.account || null : null);
-    return (a && a.user && a.user.handle) || (st && st.state === "signed-in" ? "" : null);
+    const handle = (a && a.user && a.user.handle) || (st && st.state === "signed-in" ? "" : null);
+    return handle === null ? null : { handle, id: (a && a.user && a.user.id) || null };
   } catch {
     return null;
   }
@@ -96,6 +99,8 @@ function whenOf(period) {
 export function outcomeOf(res) {
   if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next run can post." };
   const unit = speedUnit();
+  /* Post my runs to the boards was turned off on another device. */
+  if (!res.accepted && res.reason === "posting_off") return { state: "refused", reason: res.reason, text: OFF_TEXT };
   if (!res.accepted) return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)} Your next run can post.` };
   const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
   const list = Array.isArray(res.windows) ? res.windows : [];
@@ -160,7 +165,11 @@ function post(key, body, onWait) {
    the run went or why the server refused it. A run the browser's own
    replay finds the board would not take (stopped, a changed setting,
    under 95% accuracy) is not sent, and nothing is said of it: a quote
-   is typed anywhere, and most runs of one are practice. */
+   is typed anywhere, and most runs of one are practice.
+
+   With Post my runs to the boards off (lb/posting.js), a run the board
+   would take is not sent, and the line says so, with a link to the
+   switch. There is no press to post it anyway: off means off. */
 export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false, prefsMask = 0, isCurrent = () => true } = {}) {
   if (!resultsEl || !r || r.failed || r._notSaved) return;
   const data = await quoteBoard(quoteId);
@@ -170,10 +179,12 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   if (!menu || !actions || menu.querySelector("#tt-quote-board")) return;
   menu.insertAdjacentHTML("beforeend", menuRow("a", "trophy", "See the board", `id="tt-quote-board" href="${quoteBoardHref(quoteId)}"`));
 
-  const handle = prefsMask === 0 ? await signedInHandle() : null;
-  if (handle === null || !isCurrent()) return;
+  const me = prefsMask === 0 ? await signedIn() : null;
+  if (me === null || !isCurrent()) return;
   const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped });
   if (!check.ok) return;
+  const on = await postingNow(me.id);
+  if (!isCurrent() || actions.parentNode === null || resultsEl.querySelector("#tt-quote-verdict")) return;
 
   /* The quiet line, under the card's buttons, so nothing above it moves
      when it appears. */
@@ -184,14 +195,24 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   verdict.className = "ranked-result__verdict results__quote-verdict";
   verdict.id = "tt-quote-verdict";
   verdict.setAttribute("role", "status");
+  box.appendChild(verdict);
+  if (!on) {
+    verdict.dataset.state = "off";
+    verdict.dataset.reason = "posting_off";
+    verdict.innerHTML = offHtml(htmlEscape);
+    actions.insertAdjacentElement("afterend", box);
+    return;
+  }
   verdict.dataset.state = "posting";
   verdict.textContent = "Posting to the quote's board…";
-  box.appendChild(verdict);
   actions.insertAdjacentElement("afterend", box);
 
   const say = (o) => {
     if (!verdict.isConnected) return;
-    verdict.textContent = o.text;
+    if (o.reason === "posting_off") {
+      rememberPosting(me.id, false);
+      verdict.innerHTML = offHtml(htmlEscape);
+    } else verdict.textContent = o.text;
     verdict.dataset.state = o.state;
     if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
     if (o.reason) verdict.dataset.reason = o.reason;

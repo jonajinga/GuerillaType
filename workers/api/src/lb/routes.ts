@@ -34,6 +34,7 @@ useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { pictureOf } from "../social/owner-picture.js";
+import { postingOff } from "./posting.js";
 import type { Env } from "../env.js";
 
 /* Leaderboards (M5).
@@ -98,11 +99,19 @@ export async function ticket(request: Request, env: Env, ctx: ExecutionContext):
   const board = typeof body.board === "string" ? body.board : "";
   if (!boardSpec(board)) throw new HttpError(400, "bad_board", "No such board.");
   const now = isHourBoard(board) ? hourClock.now() : Date.now();
+  /* Post my runs to the boards (lb/posting.ts). Off, a ranked run still
+     gets its ticket, which carries its text, and the answer says the
+     run will not be posted. The weekly hour's is refused instead, before
+     its one start a week is spent. */
+  const off = await postingOff(env, user.id);
+  if (off && isHourBoard(board)) {
+    throw new HttpError(403, "posting_off", "Posting to the boards is off, so the weekly hour cannot take a run.");
+  }
   /* The weekly hour (release 63; lb/hour.ts): only inside the hour, and
      one start a week, written before the ticket so a second is refused. */
   if (isHourBoard(board)) await startHour(env, user.id, now);
   const { response } = await issueTicket(env, user.id, board, now);
-  return json(response, request, env);
+  return json({ ...response, posting: !off }, request, env);
 }
 
 /* The reason a refused run is given: the bot checks share one name, so
@@ -133,6 +142,16 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const quoteRun = body.ticket === undefined && isQuoteBoard(body.board);
   if ((!quoteRun && typeof body.ticket !== "string") || typeof body.log !== "string" || !isPlainObject(body.claimed)) {
     throw new HttpError(400, "bad_request", "A ticket, a log and the claimed numbers are required.");
+  }
+
+  /* Post my runs to the boards (lb/posting.ts): off, no run from this
+     account is taken, whichever device sends it, and the ticket is left
+     unspent. Every post is automatic, so there is no press to except. */
+  if (await postingOff(env, user.id)) {
+    return json({
+      accepted: false, reason: "posting_off", flags: [], computed: null,
+      board: typeof body.board === "string" ? body.board : null,
+    }, request, env);
   }
 
   const now = isHourBoard(body.board) ? hourClock.now() : Date.now();

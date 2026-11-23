@@ -38,6 +38,13 @@
      ticket is sent once (posts, below), and the service spends it on
      the first answer, so a run is never posted twice.
 
+   - Post my runs to the boards (lb/posting.js) turned off: the run is
+     still typed on a ticket, which carries its text, and the ticket's
+     answer says it will not be posted. Nothing is sent, and the card
+     says so in one line with a link to the switch. There is no press
+     to post it anyway: off means off. The weekly hour, whose one start
+     a week the ticket would spend, is not started at all.
+
    - Signed out, nothing is requested at all. The account module answers
      "signed out" from this browser's own storage without a request
      (account.js, promise 1), and the page says ranked runs need an
@@ -51,6 +58,7 @@ import { htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
+import { OFF_TEXT, SWITCH_HREF, offHtml, postingNow, rememberPosting } from "../lb/posting.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
@@ -106,6 +114,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   let text = "";            // rankedText(board, ticket.seed)
   let account = null;       // the account module, once loaded
   let api = null;           // net/lb-api.js, once loaded
+  let userId = null;        // the signed-in account's id, for the posting switch's copy
 
   /* The panel where the surface will be, shown only when there is no
      run to type: no accounts in this build, signed out, or a refused
@@ -161,6 +170,19 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       </p>`);
   }
 
+  /* Post my runs to the boards is off (lb/posting.js): the weekly hour
+     is not started, since its one start a week would be spent on a run
+     that cannot count. */
+  function paintPostingOff() {
+    show(`
+      <h2 class="ranked-panel__title" id="tt-ranked-title">${htmlEscape(boardName(board))}, ranked</h2>
+      <p class="ranked-panel__body ranked-panel__note" id="tt-ranked-note" data-reason="posting_off" role="alert">Posting to the boards is off, so the weekly hour cannot take your run.</p>
+      <p class="ranked-panel__actions">
+        <a class="btn btn--primary" id="tt-ranked-posting" href="${SWITCH_HREF}">Turn on posting</a>
+        <a class="btn" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">${ordinaryLabel}</a>
+      </p>`);
+  }
+
   /* A ticket the server refused (too many requests, no connection):
      why, and Try again. */
   function paintRefused(note) {
@@ -188,6 +210,8 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       try { account = await import("../account.js"); } catch { return false; }
     }
     const st = await account.bootAccount();
+    const a = account.getAccount() || (st && st.state === "signed-in" ? st.account || null : null);
+    userId = (a && a.user && a.user.id) || null;
     return !!(account.getAccount() || (st && st.state === "signed-in"));
   }
 
@@ -208,6 +232,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const who = await signedIn();
     if (who === null) { paintUnavailable(); return null; }
     if (!who) { paintSignedOut(); return null; }
+    if (spec.hour && !(await postingNow(userId))) { paintPostingOff(); return null; }
     for (let tries = 0; ; tries++) {
       if (tries) {
         const again = panel.querySelector("#tt-ranked-start");
@@ -221,6 +246,9 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         const t = await lb.getTicket(board);
         if (!t || t.board !== board) throw new Error("The server answered for another board.");
         ticket = t;
+        /* The ticket says whether the run will be posted; an older
+           service says nothing, which is on. */
+        if (typeof t.posting === "boolean") rememberPosting(userId, t.posting);
         /* A language's board, or the code board: its frozen words,
            loaded once; a quote board: the frozen quotes. */
         const words = spec.list === "code" ? `code-${spec.code}` : spec.lang;
@@ -246,6 +274,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         /* The weekly hour: shut, or its one start is spent, and Try
            again cannot help. */
         if (err && (err.code === "hour_closed" || err.code === "hour_typed")) { paintHourShut(errorText(err)); return null; }
+        if (err && err.code === "posting_off") { rememberPosting(userId, false); paintPostingOff(); return null; }
         paintRefused(errorText(err));
       }
     }
@@ -305,6 +334,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     if (!check) {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}">This run has no ticket, so it was not posted.</p>`;
+    } else if (check.ok && ticket.posting === false) {
+      /* Post my runs to the boards is off: one quiet line, and nothing
+         is sent. */
+      box.innerHTML = `${eyebrow}
+        <p class="ranked-result__verdict" id="${verdictId}" data-state="off" data-reason="posting_off">${offHtml(htmlEscape)}</p>`;
     } else if (!check.ok) {
       const why = check.reason === "ticket_expired" ? `Not posted. ${check.text}` : `Not posted: ${inUnit(check.text, speedUnit())}`;
       box.innerHTML = `${eyebrow}
@@ -354,11 +388,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       actions.insertBefore(a, actions.firstChild);
     }
 
-    if (!check || !check.ok) return;
+    if (!check || !check.ok || ticket.posting === false) return;
     const verdict = box.querySelector("#" + verdictId);
     const say = (o) => {
       if (!verdict.isConnected) return;
-      verdict.textContent = o.text;
+      if (o.reason === "posting_off") verdict.innerHTML = offHtml(htmlEscape);
+      else verdict.textContent = o.text;
       verdict.dataset.state = o.state;
       if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
       if (o.reason) verdict.dataset.reason = o.reason;
@@ -400,6 +435,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next run can post." };
     /* In the person's speed unit (util/speed-unit.js); the board keeps wpm. */
     const unit = speedUnit();
+    /* Turned off on another device since this ticket was given. */
+    if (!res.accepted && res.reason === "posting_off") {
+      rememberPosting(userId, false);
+      return { state: "refused", reason: res.reason, text: OFF_TEXT };
+    }
     if (!res.accepted) {
       return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)}${spec.hour ? "" : " Your next run can post."}` };
     }

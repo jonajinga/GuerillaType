@@ -243,9 +243,11 @@ pageSlug: leaderboards
   </section>
 </div>
 
-{# More, signed in only: Remove my entries, in the danger color. Its
-   row closes this sheet before the confirmation opens, since one dialog
-   never opens over another; the confirmation says what it removes. #}
+{# More, signed in only: Post my runs to the boards (24 November 2026;
+   pages/post-runs-switch.js, the same switch as on Account), then
+   Remove my entries, in the danger color. Its row closes this sheet
+   before the confirmation opens, since one dialog never opens over
+   another; the confirmation says what it removes. #}
 <dialog class="dialog lb-more" id="lb-more" aria-labelledby="lb-more-title">
   <div class="dialog__head">
     <h2 class="dialog__title" id="lb-more-title">More</h2>
@@ -254,8 +256,13 @@ pageSlug: leaderboards
   <div class="dialog__body">
     <div class="glist glist--inset">
       <div class="glist__rows">
+        <label class="glist__row">
+          <span class="glist__label" id="lb-post-runs-name">Post my runs to the boards</span>
+          <span class="switch"><input type="checkbox" id="lb-post-runs" data-post-runs data-post-runs-status="lb-post-runs-status" aria-labelledby="lb-post-runs-name" checked disabled><span class="switch__track"></span></span>
+        </label>
         <button type="button" class="glist__row glist__row--danger" id="lb-remove"><span class="glist__label">Remove my entries</span></button>
       </div>
+      <p class="glist__footnote" id="lb-post-runs-status" role="status" hidden></p>
     </div>
   </div>
 </dialog>
@@ -380,4 +387,5 @@ pageSlug: leaderboards
 </dialog>
 
 <script type="module" src="/assets/js/pages/leaderboards-boot.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/pages/post-runs-switch.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/pin-here.js?v={{ cssVersion }}"></script>
