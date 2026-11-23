@@ -328,10 +328,25 @@ try {
     await p.waitForTimeout(600);
     const d1 = await p.evaluate(() => ({ path: location.pathname, hash: location.hash, focus: document.activeElement && document.activeElement.id, in: document.getElementById("gt-panel").contains(document.getElementById("set-layout")) }));
     chk(d1.path === "/settings/keyboard/" && d1.hash === "#set-layout" && d1.focus === "set-layout" && d1.in, "an old address opens its group's page in the dialog, focused on the control", JSON.stringify(d1));
-    await p.click("#gt-panel #settings-back");
+    /* On a computer a group's page has every group beside it, and no way
+       back to the list (release 155, plans/apple-sitewide.md, phase 6):
+       the sidebar is the way between groups, in the dialog too. */
+    const side = await p.evaluate(() => {
+      const b = document.querySelector("#gt-panel #settings-back");
+      const s = document.querySelector("#gt-panel #settings-side");
+      return { back: !!b && b.getClientRects().length > 0, side: !!s && s.getClientRects().length > 0, rows: document.querySelectorAll("#gt-panel #settings-side [data-side-group]").length };
+    });
+    chk(!side.back && side.side && side.rows === groups.length, "on a computer the dialog's group page has every group beside it, and no way back to the list (release 155)", JSON.stringify(side));
+    await p.click("#gt-panel #settings-side [data-side-group='sound']");
+    await p.waitForSelector("#gt-panel[data-ready] #settings-pane-sound", { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const ds = await p.evaluate(() => ({ path: location.pathname, open: document.getElementById("gt-panel").open, dialogs: document.querySelectorAll("dialog[open]").length, current: (document.querySelector("#gt-panel #settings-side [aria-current='page']") || {}).dataset }));
+    chk(ds.path === "/settings/sound/" && ds.open && ds.dialogs === 1 && ds.current && ds.current.sideGroup === "sound", "a group in the sidebar opens its page in the same dialog, marked as the current one", JSON.stringify(ds));
+    /* The list itself, as a link to /settings/ opens it in the dialog. */
+    await p.evaluate(() => window.gtOpenPanel("/settings/", null));
     await p.waitForSelector("#gt-panel[data-ready] #start-here", { timeout: 8000 }).catch(() => {});
     const d2 = await p.evaluate(() => ({ path: location.pathname, open: document.getElementById("gt-panel").open, rows: document.querySelectorAll("#gt-panel #start-here a[data-settings-group]").length }));
-    chk(d2.path === "/settings/" && d2.open && d2.rows === groups.length, "its Settings link shows the list in the same dialog", JSON.stringify(d2));
+    chk(d2.path === "/settings/" && d2.open && d2.rows === groups.length, "a link to Settings shows the list in the same dialog", JSON.stringify(d2));
     await p.waitForTimeout(300);
     const dv = await p.evaluate(() => ({ subs: document.querySelectorAll("#gt-panel #start-here .glist__sub").length, layout: (document.querySelector("#gt-panel [data-start-for='set-layout']") || {}).textContent, sw: !!document.querySelector("#gt-panel #settings-changed-only") }));
     chk(dv.subs === 0 && dv.layout === "QWERTY (US)" && dv.sw, "there the list has its values, Show only changed, and nothing under a name", JSON.stringify(dv));

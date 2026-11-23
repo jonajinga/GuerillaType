@@ -49,7 +49,7 @@ a.game-feature__play:visited{
 /* The modes: plain links on one line, wrapping, each its name and its best. */
 .game-modes{display:flex;flex-wrap:wrap;gap:0 var(--space-4);margin:var(--space-1) 0 0;padding:0;list-style:none}
 .game-mode,a.game-mode:visited{
-  display:inline-flex;align-items:center;gap:.4em;min-height:var(--tap-target);
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:var(--tap-target);min-width:var(--tap-target);
   color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-decoration:none;border-radius:var(--radius-sm);
 }
 .game-mode:hover .game-mode__name{text-decoration:underline;text-underline-offset:3px}

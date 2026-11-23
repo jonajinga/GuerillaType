@@ -23,7 +23,15 @@ wireOpens();
 const root = document.querySelector("[data-depot]");
 const q = (sel) => root.querySelector(sel);
 const marks = document.getElementById("depot-marks");
-const mark = (name) => { const el = marks && marks.content.querySelector(`[data-mark="${name}"]`); return el ? el.innerHTML : ""; };
+/* A copy of a mark. A coin's gradient and clip ids are made new for
+   each copy, so the cards never put one id on the page twice. */
+let copies = 0;
+const mark = (name) => {
+  const el = marks && marks.content.querySelector(`[data-mark="${name}"]`);
+  if (!el) return "";
+  const id = `c${++copies}`;
+  return el.innerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
+};
 const n = (v) => Number(v).toLocaleString("en-US");
 const HEADS = { frame: "Frames", bandana: "Bandanas", head: "Headgear", face: "Face", neck: "At the neck", back: "On the back", flag: "Camp flags", look: "Face and body" };
 const NOTES = {

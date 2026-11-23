@@ -21,8 +21,8 @@
      S. Signed out: a book's details hold no Suggest row that shows, and
         nothing asks the account service about suggestions.
    Release 57, Suggest to a friend:
-     U. The Inbox page's switch Suggestions from friends starts off. A
-        opens a book's details, then Suggest to a friend: B is listed,
+     U. The Inbox page's switch Suggestions from friends starts on
+        (release 152); B turns it off. A opens a book's details, then Suggest to a friend: B is listed,
         greyed, Not taking suggestions, and Send cannot be pressed; the
         sheet says 5 of 5 left today. B turns the switch on; A chooses
         B and sends; the sheet closes and the page says Sent to B. B's
@@ -290,7 +290,10 @@ try {
   console.log("\n## U. Suggest a book, from its details");
   await inboxRows(pB);
   chk(await pB.isVisible("#inbox-suggestions") || await pB.isVisible("label:has(#inbox-suggestions)"), "B's Inbox page has the switch Suggestions from friends");
-  chk(!(await pB.isChecked("#inbox-suggestions")), "and it starts off");
+  /* Every switch starts on since release 152 (the owner, 23 November
+     2026, notes/defaults.md); B turns it off to see what A sees then. */
+  chk(await pB.isChecked("#inbox-suggestions"), "and it starts on (release 152)");
+  await setSwitch(pB, "inbox-suggestions", false);
   await openBookSheet(pA);
   let st = await sheetState(pA, b.handle);
   chk(!st.details, "the details close before the sheet opens");
@@ -456,6 +459,8 @@ try {
     pB.waitForResponse((r) => r.url().endsWith("/decline"), { timeout: 10000 }),
     pB.click('#inbox-list [data-kind="duel"] [data-action="decline"]'),
   ]);
+  /* The row goes once the answer is drawn, not with the response. */
+  await pB.waitForFunction(() => !document.querySelector('#inbox-list [data-kind="duel"]'), null, { timeout: 5000 }).catch(() => {});
   chk(!(await pB.$('#inbox-list [data-kind="duel"]')), "declined, the ask leaves B's inbox");
   rows = await inboxRows(pA);
   chk(rows.some((r) => r.kind === "duel_declined" && r.text === `${b.handle} declined your handicap duel.`), "A's inbox says only that B declined", JSON.stringify(rows));

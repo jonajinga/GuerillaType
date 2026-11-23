@@ -531,6 +531,13 @@ pageE.on("request", (r) => { let b = ""; try { b = r.postData() || ""; } catch {
 const runE = await typeRun(pageE);
 chk(runE.shorten === "1", "E. the run's Share button may make a short link (a words run, a public word list)", String(runE.shorten));
 const [longQ, longF] = [new URL(runE.full).search.slice(1), new URL(runE.full).hash.slice(1)];
+/* What a short link keeps of the query: its canonical form, which drops
+   a picture with no handle beside it (share/share-handle.js). Every
+   profile has a picture since release 151, the default one if it never
+   chose, so the long link signed out carries one and the short link
+   does not. */
+const keptQ = rMetaMod.canonicalQuery(longQ);
+chk(!/(^|&)pic=/.test(keptQ) && /(^|&)pic=m%3Ahead%3Aoriginal%3A[a-z]+(&|$)/.test(longQ), "E. the long link carries the default picture, and the short link's query is the long one without it (release 151)", longQ.slice(-60));
 await pageE.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 posts.length = 0;
 const markE = reqE.length;
@@ -556,7 +563,7 @@ chk(posts.length === 1, "E. one request made the link", String(posts.length));
   let b = {};
   try { b = JSON.parse(p.body); } catch {}
   chk(Object.keys(b).sort().join(",") === "f,q", "E. it sent exactly {q, f}", Object.keys(b).join(","));
-  chk(b.q === longQ && b.f === longF, "E. the long link split at its #, and nothing else", `${(b.q || "").slice(0, 30)}… / ${(b.f || "").slice(0, 30)}…`);
+  chk(b.q === keptQ && b.f === longF, "E. the long link split at its #, and nothing else, its query canonical", `${(b.q || "").slice(0, 30)}… / ${(b.f || "").slice(0, 30)}…`);
   chk(!p.headers.cookie, "E. with no cookie", p.headers.cookie || "");
   chk(/^application\/json/.test(p.headers["content-type"] || ""), "E. as JSON");
   const others = reqE.slice(markE).filter((r) => !/\/s\/?$/.test(new URL(r.url).pathname) && (r.body.includes(runE.target.slice(0, 12)) || r.url.includes("#")));
@@ -625,7 +632,7 @@ pageF.on("pageerror", (e) => fErrors.push(String(e).slice(0, 200)));
 await pageF.goto(clipE, { waitUntil: "domcontentloaded" });
 await pageF.waitForFunction(() => window.__ttReplay && window.__ttGhost, null, { timeout: 15000 }).catch(() => {});
 const landed = pageF.url();
-chk(landed === `${B}/r/?${longQ}#${longF}&s=${codeE}`, "F. it lands on /r/ with the long link's query and fragment, and the code", landed.slice(0, 90));
+chk(landed === `${B}/r/?${keptQ}#${longF}&s=${codeE}`, "F. it lands on /r/ with the long link's canonical query and fragment, and the code", landed.slice(0, 90));
 const rp = await pageF.evaluate(() => ({ ready: window.__ttReplay.ready, entries: (window.__ttReplay.entries || []).length, text: window.__ttReplay.text, ghost: window.__ttGhost.available }));
 const wantEntries = (await codec.unpackLog({ r: new URLSearchParams(longF).get("r"), ru: new URLSearchParams(longF).get("ru") })).entries.length;
 chk(rp.ready && rp.entries === wantEntries, "F. the replay is ready, with every keystroke", `${rp.entries} of ${wantEntries}`);
@@ -667,7 +674,7 @@ chk(fErrors.length === 0, "F. nothing threw", fErrors.join(" | "));
 {
   const res = await fetch(clipE, { headers: { "User-Agent": "Slackbot-LinkExpanding 1.0" }, redirect: "manual" });
   const html = await res.text();
-  const meta = rMetaMod.rMeta(longQ, { origin: B });
+  const meta = rMetaMod.rMeta(keptQ, { origin: B });
   chk(res.status === 200 && html.includes(`content="${meta.image}"`) && html.includes(meta.title.replace(/&/g, "&amp;")), "F. a crawler gets the long link's title and card", `${res.status} ${meta.image}`);
 }
 await ctxF.close();

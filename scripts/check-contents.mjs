@@ -687,7 +687,9 @@ try {
       chk(t.view === "progress" && t.top >= t.header - 2 && t.top < t.header + 140, "a later change of address goes there", JSON.stringify(t));
       await p.emulateMedia({ media: "print" });
       const printed = await p.evaluate(() => [...document.querySelectorAll("[data-stats-view]")].filter((v) => getComputedStyle(v).visibility === "visible" && v.getBoundingClientRect().height > 40).length + ":" + getComputedStyle(document.getElementById("stats-nav")).display);
-      chk(printed === "13:none", "on paper every report is printed, and the list of reports is not", printed);
+      /* The summary and thirteen reports in this build: By work joined
+         in release 154; People like you shows only with accounts. */
+      chk(printed === "14:none", "on paper the summary and every report (By work since release 154) are printed, and the list of reports is not", printed);
       await ctx.close();
     }
     {

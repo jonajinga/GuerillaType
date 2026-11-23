@@ -225,7 +225,9 @@ for (const [name, url] of [["the practice page", "/practice/"], ["the home page"
 {
   const { ctx, p } = await open("/practice/?mode=words&words=10");
   const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  await p.keyboard.type(text, { delay: 25 });
+  /* About 120 wpm: a run over 285 wpm is flagged as faster than a person
+     types, and kept out of the totals Stats counts (22 November 2026). */
+  await p.keyboard.type(text, { delay: 100 });
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   const before = (await state(p)).address;
   await p.evaluate(() => { const a = document.querySelector('#tt-results a[href="/stats/"]'); for (let d = a && a.closest("details"); d; d = d.parentElement.closest("details")) d.open = true; a && a.scrollIntoView(); });
@@ -634,7 +636,11 @@ console.log("\nL. inside the dialog");
   await p.waitForTimeout(300);
   const go = await p.evaluate(() => ({ hash: location.hash, path: location.pathname, shown: [...document.querySelectorAll("#gt-panel [data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(), top: Math.round(document.getElementById("keyboard").getBoundingClientRect().top - document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect().top), len: history.length }));
   chk(go.path === "/settings/keyboard/" && go.shown === "keyboard" && go.top >= 0 && go.top < 140, "a row of the list opens its group's page in the dialog, without a new history entry", JSON.stringify(go));
-  await p.click("#gt-panel #settings-back");
+  /* On a computer a group's page has the groups beside it and no way
+     back to the list (release 155): a link to Settings brings the list
+     into the same dialog. On a phone the way back does. */
+  if (await p.isVisible("#gt-panel #settings-back")) await p.click("#gt-panel #settings-back");
+  else await p.evaluate(() => window.gtOpenPanel("/settings/", null));
   await p.waitForSelector("#gt-panel[data-ready] #settings-search", { timeout: 8000 }).catch(() => {});
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
   await p.keyboard.press("/");

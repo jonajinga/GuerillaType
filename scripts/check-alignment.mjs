@@ -256,8 +256,16 @@ const PAGES = [
     { side: "left", items: [["the head", ".settings-hub__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
     { side: "right", items: [["the head", ".settings-hub__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
     { side: "center", items: [COL, ["the list", "#start-here", "box"]] }] },
-  { name: "settings-group", url: "/settings/look/", settings: true, checks: () => [
-    { side: "center", items: [COL, ["the group", "#settings-main", "box"]] },
+  /* From 1024 px a group's page has every group in a sidebar beside it
+     (release 155, plans/apple-sitewide.md, phase 6): the sidebar and the
+     group together are centered on the column's axis, the sidebar on
+     their left edge and the group on their right. */
+  { name: "settings-group", url: "/settings/look/", settings: true, checks: (w) => [
+    ...(pc(w) ? [
+      { side: "center", items: [COL, ["the sidebar and the group", "#settings-shell", "box"]] },
+      { side: "left", items: [["the sidebar and the group", "#settings-shell", "box"], ["the sidebar", "#settings-side", "box"]] },
+      { side: "right", items: [["the sidebar and the group", "#settings-shell", "box"], ["the group", "#settings-main", "box"]] },
+    ] : [{ side: "center", items: [COL, ["the group", "#settings-main", "box"]] }]),
     { side: "left", items: [["the group", "#settings-main", "box"], ["its title", ".settings-pane .settings-section__head", "box"]] }] },
   ...["guide"].map((n) => ({ name: n, url: `/${n}/`, checks: (w) => [
     { side: "left", items: [COL, ["the article layout", ".article-layout", "content"], pc(w) ? ["the contents", ".article-toc", "box"] : ["the article", ".article-body", "box"]] }] })),

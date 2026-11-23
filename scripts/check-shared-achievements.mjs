@@ -70,14 +70,14 @@ const squash = (s) => s.replace(/\s+/g, " ");
 const GUIDE = [
   "Four achievements are earned by two friends together, and both of you earn one at the same moment:",
   "once each of you has typed every paragraph of a chapter, or of the whole book, of a book you type together, after you both joined it.",
-  "The one who finishes a duel sees it on the result, and the other gets a notice in the inbox; for a book, both get one.",
+  "The one who finishes a duel sees it on the result, and the other gets a dispatch in the Field Post; for a book, both get one.",
   "Nothing is taken away once earned, even if you stop being friends.",
 ];
 const PRIVACY = [
   "Four achievements are earned by two friends together:",
   "The account service keeps, for each of you, which achievement, the other account and the time, and for the two of you how many duels you both typed.",
   "Nothing is taken away once earned: it stays if you stop being friends, without the codename if either of you blocks the other, and as a former friend's, with nothing to say whose, if the other deletes their account.",
-  "When you and a friend earn one (see Achievements together), a notice tells the one who was not there; for a book typed together, it tells both of you.",
+  "When you and a friend earn one (see Achievements together), a dispatch tells the one who was not there; for a book typed together, it tells both of you.",
   "With it go the time you last typed a whole chapter of the book and the time you typed all of it, as your own device dates them.",
   "An achievement earned together stays until you delete your account, and the count of duels you both typed until either of you deletes their account or blocks the other.",
 ];

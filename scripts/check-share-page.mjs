@@ -1013,8 +1013,13 @@ const byFor = await pageH.evaluate(async ({ fx, acct, handle, pic }) => {
   const keep = { profiles: localStorage.getItem("tt:profiles"), active: localStorage.getItem("tt:active-profile") };
   const out = {};
   localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile"); localStorage.removeItem("tt:share-unnamed");
-  localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p1", name: "One", preferences: {} }, { id: "p2", name: "Two", preferences: { picture: pic } }]));
+  /* A profile that never chose a picture carries the default one, like
+     a chosen picture (release 151, util/default-picture.js); p1 chose
+     None, so it carries none. */
+  localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p1", name: "One", preferences: {} }]));
   localStorage.setItem("tt:active-profile", JSON.stringify("p1"));
+  { const q = await one(); out.defaultBy = q.get("by"); out.defaultPic = q.get("pic"); }
+  localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p1", name: "One", preferences: { picture: "" } }, { id: "p2", name: "Two", preferences: { picture: pic } }]));
   out.plain = (await one()).toString();
   localStorage.setItem("tt:session.v1", session);
   const q1 = await one();
@@ -1036,11 +1041,12 @@ const byFor = await pageH.evaluate(async ({ fx, acct, handle, pic }) => {
   for (const [k, v] of [["tt:profiles", keep.profiles], ["tt:active-profile", keep.active]]) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
   return out;
 }, { fx: FIXTURES.quote, acct: ACCT, handle: HANDLE, pic: PIC });
-chk(!/(^|&)(by|pic)=/.test(byFor.plain), "H. signed out with no picture: the link names nobody and carries no picture", byFor.plain.slice(-60));
+chk(byFor.defaultBy === null && /^m:head:original:[a-z]+$/.test(byFor.defaultPic || ""), "H. signed out, a profile that never chose a picture: the link carries the default picture and no name (release 151)", String(byFor.defaultPic));
+chk(!/(^|&)(by|pic)=/.test(byFor.plain), "H. signed out with None chosen: the link names nobody and carries no picture", byFor.plain.slice(-60));
 chk(byFor.signedOut === null && byFor.signedOutPic === PIC, "H. signed out with a picture: the link carries the picture and no name", byFor.signedOutQuery.slice(-60));
 chk(canonicalQuery(byFor.signedOutQuery) === byFor.plain, "H. and the canonical query, which a short link keeps, leaves that picture out");
 if (ACCOUNTS_ON) {
-  chk(byFor.signedIn === HANDLE && byFor.signedInPic === null, "H. signed in: the link carries the handle, with no public page and no picture chosen", byFor.signedInQuery.slice(-60));
+  chk(byFor.signedIn === HANDLE && byFor.signedInPic === null, "H. signed in: the link carries the handle, with no public page and None chosen", byFor.signedInQuery.slice(-60));
   chk(byFor.otherProfile === HANDLE && byFor.otherProfilePic === PIC, "H. whichever local profile typed it, with that profile's picture", byFor.namedQuery.slice(-80));
   chk(canonicalQuery(byFor.namedQuery) === byFor.namedQuery, "H. and the query is still canonical, the handle and the picture last (a short link keeps them)", byFor.namedQuery.slice(-60));
   const hq = new URLSearchParams(byFor.namedQuery); hq.delete("by"); hq.delete("pic");

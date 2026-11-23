@@ -448,7 +448,7 @@ try {
     const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
     return {
       rank: tr.dataset.rank, wpm: tr.querySelector(".lb__wpm").textContent, acc: tr.querySelector(".lb__acc-n").textContent, mine: tr.classList.contains("is-me"),
-      medal: !!tr.querySelector(".lb__rank .lb__medal--1"), disc: tr.querySelector(".lb__disc").textContent, when: tr.querySelector(".lb__when").textContent,
+      medal: !!tr.querySelector(".lb__rank .lb__medal--1"), disc: tr.querySelector(".lb__disc").textContent, pic: tr.querySelector(".lb__disc").dataset.pic || "", when: tr.querySelector(".lb__when").textContent,
       buttons: tr.querySelectorAll("button, a").length, podium: !!document.querySelector(".lb__podium, #lb-podium"),
     };
   }, handleA);
@@ -456,7 +456,9 @@ try {
   chk(rowA.acc === `${fmt1(best50.acc)}%`, "and its accuracy", rowA.acc);
   chk(rowA.mine && rowA.buttons === 1, "marked as mine, and the row is one control", JSON.stringify(rowA));
   chk(rowA.medal && !rowA.podium, "the first place is a plain row with its number on a medal's color, and there is no podium");
-  chk(rowA.disc === handleA[0].toUpperCase(), "a disc shows the handle's first letter", rowA.disc);
+  /* Release 151: a profile that never chose a picture sends the default
+     one like a chosen one, so the disc shows it, not the handle's letter. */
+  chk(rowA.pic === "mark", "a disc shows the person's picture (the default one, release 151)", JSON.stringify(rowA));
   chk(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(rowA.when), "the date is in words, not an ISO date", rowA.when);
   const meRow = await pa.evaluate(() => { const b = document.querySelector("#lb-me .lb__me-row"); return b ? { n: b.querySelector(".lb__n").textContent, name: b.querySelector(".lb__me-name").textContent, wpm: b.querySelector(".lb__wpm").textContent, first: !!(document.getElementById("lb-me").compareDocumentPosition(document.getElementById("lb-table")) & Node.DOCUMENT_POSITION_FOLLOWING), place: b.querySelector(".lb__me-place").textContent } : null; });
   chk(meRow && meRow.n === "1" && meRow.place === "1st" && meRow.name === "You" && meRow.wpm === fmt1(best50.wpm) && meRow.first, "my own place is first, above the board, large, with my speed (the Apple way, family E)", JSON.stringify(meRow));

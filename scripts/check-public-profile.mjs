@@ -453,7 +453,10 @@ try {
   chk(putRes.status() === 200, "one PUT /me/public, accepted, with no press of the switch", putRes.status());
   const putBody = JSON.parse(putRes.request().postData() || "{}");
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["auto","profileId","summary"]' && putBody.auto === true && putBody.profileId === PROFILE_ID, "it carries the profile id, the summary and that it is the browser's own publish, nothing else", Object.keys(putBody).join(","));
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  /* A profile that never chose a picture carries the default one, like a
+     chosen picture (release 151, util/default-picture.js). */
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","pic","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23, and the default picture, release 151), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
@@ -581,6 +584,7 @@ try {
       follow: (() => { const a = q("#u-follow-signin"); return { shown: !!a && a.offsetParent !== null, text: a && a.textContent.trim(), href: a && a.getAttribute("href"), button: !q("#u-follow").hidden }; })(),
       bars: document.querySelectorAll("#u-weeks .u-weeks__bar").length, barsOn: document.querySelectorAll("#u-weeks .u-weeks__bar:not([data-empty])").length,
       disc: q("#u-disc").textContent,
+      discPic: { kind: q("#u-disc").dataset.pic || "", svg: !!q("#u-disc svg") },
       rows,
       cells: [...document.querySelectorAll("#u-activity .contrib__cell")].filter((c) => c.getAttribute("data-level") !== "0").map((c) => c.getAttribute("data-iso") + ":" + c.getAttribute("data-level")),
       sum: q("#u-activity-sum").textContent,
@@ -591,7 +595,9 @@ try {
   let v = await view();
   chk(v.handle === `Marksman ${handle}`, "the rank and the codename", v.handle);
   chk(v.level === "13" && v.xp === "7,400" && v.streak === "3" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
-  chk(v.disc === handle[0], "the disc holds the first letter of the handle (P4)", v.disc);
+  /* Release 151: a profile that never chose shows the default picture,
+     sent like a chosen one, where the handle's first letter used to be. */
+  chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, the gorilla's head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
   chk(v.follow.shown && v.follow.text === "Sign in to add friends" && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Sign in to add friends, a link to Sign in (P3; release 83)", JSON.stringify(v.follow));
   chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "89", "the page lists the verified run, and only it", JSON.stringify(v.short));
   chk(v.best === "89" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);

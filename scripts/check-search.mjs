@@ -137,7 +137,9 @@ console.log("\nA. the header's Search");
     else chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
     if (touch) {
       const order = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id));
-      chk(order.join() === "header-search,header-settings,header-menu", "on a phone the header's tools are Search, Settings, then Menu", order.join());
+      /* Since release 151 your picture, a link to You, takes Settings'
+         place on a phone (Settings stays on You and in the Menu). */
+      chk(order.join() === "header-search,header-you,header-menu", "on a phone the header's tools are Search, your picture, then Menu (release 151)", order.join());
       await q.click("#header-menu");
       await q.waitForTimeout(200);
       const row = await q.evaluate(() => { const b = document.querySelector("[data-menu-search]"); const cs = getComputedStyle(b); return { border: cs.borderTopWidth, fill: getComputedStyle(b.closest(".glist__rows")).backgroundColor, h: Math.round(b.getBoundingClientRect().height) }; });

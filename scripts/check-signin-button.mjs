@@ -49,8 +49,10 @@ if (!ON) {
   const at = html.search(/id="?section-panel-play[\s">]/);
   const tag = html.slice(html.lastIndexOf("<div", at), html.indexOf(">", at) + 1);
   const play = html.slice(at, html.indexOf("</nav>", at));
-  chk(/section-panel--1[\s"]/.test(tag) && /href="?\/games\/"?/.test(play) && !/leaderboards/.test(play),
-    "Play's panel is the games alone, one column, with no leaderboard");
+  /* Since release 153 the Supply Depot and the Cache are Play's second
+     group (the owner, 23 November 2026). */
+  chk(/section-panel--2[\s"]/.test(tag) && /href="?\/games\/"?/.test(play) && /href="?\/you\/depot\/"?/.test(play) && !/leaderboards/.test(play),
+    "Play's panel is the games and the Supply Depot, two columns, with no leaderboard (release 153)");
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
   const you = await (await fetch(B + "/menu/you/")).text();
   chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");
@@ -140,8 +142,8 @@ if (!ON) {
      large games lead, then All games, then More games. */
   const BIG = ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"];
   const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
-  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Play", "More games"]) && JSON.stringify(c.play) === JSON.stringify(["Missions", ...BIG, "All games", ...games.filter((g) => !BIG.includes(g))]),
-    "Play is in the header: Missions and the five large games (release 147), All games and the other games, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
+  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Play", "More games", "Supply"]) && JSON.stringify(c.play) === JSON.stringify(["Missions", ...BIG, "All games", ...games.filter((g) => !BIG.includes(g)), "Supply Depot", "The Cache"]),
+    "Play is in the header: Missions and the five large games (release 147), All games and the other games, the Supply Depot and the Cache (release 153), then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
   chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Weekly hour", "Your rival"]),
     "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then More boards (Rating, Most improved; the owner, 22 November 2026) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the

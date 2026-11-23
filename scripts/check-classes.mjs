@@ -68,7 +68,7 @@ const PRIVACY = [
   "A pupil joins with the class's code and needs no account, and none is sent.",
   "The service picks a name for the pupil, which only the teacher and that pupil see, and keeps it with a hash of a key this browser keeps.",
   "your lessons passed, your speed and accuracy over your last 30 runs, your minutes typed this week, your five weakest keys, and whether you have done the work set.",
-  "Nothing you typed, no run, no keystrokes, no handle and no IP address. The service keeps only the last summary, and only the teacher sees it.",
+  "Nothing you typed, no run, no keystrokes, no codename and no IP address. The service keeps only the last summary, and only the teacher sees it.",
   "Leave the class deletes your place and your summary at once, and so does the teacher taking you out.",
   "A class nobody has visited for a year is deleted within the hour.",
   "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.",
@@ -272,6 +272,9 @@ if (B && built) {
         if (init) await p.evaluate(init);
       }
       await p.goto(`${B}${url}`, { waitUntil: "load" });
+      /* The page's script can still be loading after the page's load on
+         a busy machine, and a press before it is lost. */
+      await p.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       return { ctx, p, asked };
     }
 
@@ -291,7 +294,12 @@ if (B && built) {
     }
     {
       const { ctx, p } = await open(() => null, { signedIn: false, url: "/you/account/" });
-      await p.click("#signin-age-no");
+      /* The button answers once the page's script has loaded, which on a
+         busy machine can be after the page's load: press until it has. */
+      for (let i = 0; i < 20 && !(await p.evaluate(() => document.documentElement.getAttribute("data-age13"))); i++) {
+        await p.click("#signin-age-no");
+        await p.waitForTimeout(250);
+      }
       const under = await p.evaluate(() => { const e = document.getElementById("signin-under"); return e && e.offsetParent !== null ? e.textContent.replace(/\s+/g, " ").trim() : ""; });
       chk(under.startsWith("Accounts are for people 13 or older.") && under.includes("your teacher can still add you to a class with its code") && !(await p.isVisible("#signin-google")) && !(await p.isVisible("#signin-email")),
         "No: accounts are for people 13 or older, and no way to sign in shows", under);

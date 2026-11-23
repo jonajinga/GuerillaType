@@ -329,6 +329,11 @@ console.log("B, C. Decimals on the card, and charts from zero");
   const cardNumbers = () => page.evaluate(() => ({
     wpm: document.querySelector("#tt-results .results__title-num").textContent.trim(),
     side: [...document.querySelectorAll("#tt-results .results__metric .results__value")].map((e) => e.textContent.trim()),
+    /* Each measure by its label, the first place it shows (the top row
+       before More about this run): the card's top row is accuracy, raw
+       speed and mistakes since release 140, so a place in the list no
+       longer names a measure. */
+    by: (() => { const o = {}; for (const m of document.querySelectorAll("#tt-results .results__metric")) { const k = (m.dataset.measure || (m.querySelector(".results__label") || {}).textContent || "").trim().toLowerCase(); const v = (m.querySelector(".results__value") || {}).textContent; if (k && !(k in o)) o[k] = (v || "").trim(); } return o; })(),
     chartMin: (document.querySelector("#results-speed .run-detail__chart") || {}).getAttribute?.("data-axis-min"),
     wordMin: (document.getElementById("results-wpm-chart") || { getAttribute: () => null }).getAttribute("data-axis-min"),
   }));
@@ -338,8 +343,8 @@ console.log("B, C. Decimals on the card, and charts from zero");
   let c = await cardNumbers();
   let s = await lastRun();
   const whole = (n) => String(Math.round(n));
-  /* side: accuracy, time, raw, consistency (Details, in the order drawn). */
-  const acc = c.side[0], raw = c.side.find((x, i) => i > 1 && !/%$/.test(x)), cons = c.side.filter((x) => /%$/.test(x))[1];
+  /* Each by its label (the top row, then Details). */
+  const acc = c.by.accuracy, raw = c.by.raw, cons = c.by.consistency;
   chk(c.wpm === whole(s.wpm) && acc === whole(s.acc) + "%" && raw === whole(s.raw) && cons === whole(s.cons) + "%", "B. off: speed, accuracy, raw and consistency are whole numbers, rounded from what the run saved", JSON.stringify({ c, s: { wpm: s.wpm, acc: s.acc, raw: s.raw, cons: s.cons } }));
   chk(c.chartMin === "0" && (c.wordMin === null || c.wordMin === "0"), "C. on, by default: the card's speed chart and the chart of each word start at 0", JSON.stringify(c));
   /* The stats page agrees with the card. */
@@ -364,7 +369,7 @@ console.log("B, C. Decimals on the card, and charts from zero");
   c = await cardNumbers();
   s = await lastRun();
   const one = (n) => (Math.round(n * 10) / 10).toFixed(1);
-  const acc2 = c.side[0], raw2 = c.side[2], cons2 = c.side[3];
+  const acc2 = c.by.accuracy, raw2 = c.by.raw, cons2 = c.by.consistency;
   chk(c.wpm === one(s.wpm) && acc2 === one(s.acc) + "%" && raw2 === one(s.raw) && cons2 === one(s.cons) + "%", "B. on: each of the four shows the one decimal the run was saved with", JSON.stringify({ c, s: { wpm: s.wpm, acc: s.acc, raw: s.raw, cons: s.cons } }));
   chk(Number(c.chartMin) > 0 && Number(c.chartMin) <= Math.min(s.wpm, s.raw), "C. off: the card's speed chart starts a little under its slowest speed", JSON.stringify({ min: c.chartMin, wpm: s.wpm, raw: s.raw }));
   await page.goto(BASE + "/stats/");

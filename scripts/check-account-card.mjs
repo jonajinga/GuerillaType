@@ -383,7 +383,7 @@ try {
       const vis = (e) => !!e && e.offsetParent !== null;
       const h = document.querySelector("[data-you-head]");
       return {
-        head: vis(h), disc: h ? h.querySelector("[data-you-disc]").textContent : "", handle: h ? h.querySelector("[data-you-handle]").textContent : "",
+        head: vis(h), disc: h ? h.querySelector("[data-you-disc]").textContent : "", pic: h ? h.querySelector("[data-you-disc]").dataset.pic || "" : "", handle: h ? h.querySelector("[data-you-handle]").textContent : "",
         signin: [...document.querySelectorAll(".you-head-signin a")].filter(vis).map((a) => `${a.textContent.replace(/\s+/g, " ").trim()} ${a.getAttribute("href")}`).join(),
         /* The You pages, and the Assembly at /board/ (release 47). */
         rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x === "/board/").join(),
@@ -391,7 +391,9 @@ try {
     });
   };
   let you = await youPage();
-  chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
+  /* Release 151: a profile that never chose shows the default picture
+     where the handle's first letter used to be. */
+  chk(you.head && you.pic === "mark" && you.handle === firstHandle, "signed in, the You page opens with a disc holding your picture (the default one, release 151), and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
   chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/account/", "and lists, in the groups of release 76, on its own page again since release 125, Inbox, Messages, the Assembly (Ideas and problems until 22 November 2026), Share my progress, Friends, Books together, Your public page, Pinned, Your collections, Your picture and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
 

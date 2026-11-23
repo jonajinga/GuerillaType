@@ -251,7 +251,11 @@ if (B) {
       await p.goto(`${B}/settings/profile-and-data/`, { waitUntil: "load" });
       const sw = await p.evaluate(() => { const el = document.getElementById("pref-countPassages"); return el ? { on: el.checked, inPrivacy: !!el.closest("#privacy"), name: (document.getElementById("pref-countPassages-name") || {}).textContent } : null; });
       chk(sw && sw.on === true && sw.inPrivacy && /Count passages/.test(sw.name || ""), "Settings, under Privacy: Count passages, on at first (23 November 2026)", J(sw));
+      /* The switch is wired by Settings' script, which loads after the
+         page: wait for it, then for the answer to be kept. */
+      await p.waitForLoadState("networkidle").catch(() => {});
       await p.evaluate(() => { const el = document.getElementById("pref-countPassages"); el.checked = false; el.dispatchEvent(new Event("change", { bubbles: true })); });
+      await p.waitForFunction(() => localStorage.getItem("tt:count-passages") === "0", null, { timeout: 5000 }).catch(() => {});
       chk((await p.evaluate(() => localStorage.getItem("tt:count-passages"))) === "0", "turned off, this device keeps its answer");
       await ctx.close();
     }

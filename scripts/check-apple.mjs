@@ -71,6 +71,8 @@ const STILL = {
   /* F. You and Together. */
   "you-account": "F", "you-friends": "F", "you-friends-people": "F", "you-picture": "F", "you-pinned": "F", "you-collections": "F",
   highlights: "F", "you-books": "F", "you-messages": "F", "you-passkeys": "F", "you-progress-link": "F", "you-inbox": "F", invite: "F",
+  /* The Cache (release 153): its filter's chips, which family F moves. */
+  "you-cache": "F",
   groups: "F", teams: "F", classes: "F", families: "F", "classes-class": "F", "classes-join": "F", "families-family": "F", "families-join": "F",
   "groups-race": "F", "groups-boss": "F", "groups-reading": "F", "group-league": "F", bracket: "F", relay: "F",
   /* G. The site's own pages, shared pages and search. */

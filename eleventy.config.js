@@ -152,8 +152,6 @@ const CSS_ORDER = [
   "components/toc.css",
   "components/breadcrumbs.css",
   "components/tippy.css",
-  "components/live-aids.css",
-  "components/virtual-keyboard.css",
   /* Reading and typing times, similar books, Recommended for you, the
      daily goal and the picture viewer (9 November 2026). */
   "components/library-extras.css",
@@ -173,6 +171,14 @@ const CSS_ORDER = [
   "pages/game.css",
   "pages/games.css",
   "pages/article.css",
+  /* The typing test's live keyboard, hands and ticker: only the
+     practice page draws them. Out of global.css for its budget (releases
+     151 to 157 took it past 42 KB). */
+  "pages/live-aids.css",
+  /* The typing keyboard on a phone (engine/virtual-keyboard.js): the
+     practice page and the games draw it. Out of global.css for its
+     budget too. */
+  "pages/virtual-keyboard.css",
   "pages/practice.css",
   /* The reader: the reader page, and Read on the practice page. */
   "pages/reader.css",
@@ -277,11 +283,11 @@ const PAGE_BUNDLES = {
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
-  practice: ["pages/apple.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
-  game: ["pages/apple.css", "pages/game.css"],
+  game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);

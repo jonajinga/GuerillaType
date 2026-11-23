@@ -483,7 +483,10 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
   r = await look();
   const found = LIBRARY.books.filter((b) => fold(`${b[1]} ${b[2]}`).includes("the")).length;
   chk(!r.pager && r.shown.length === Math.min(200, found) && /^[\d,]+ of 1,/.test(r.count), "M2 a search there looks through every book, without the pager", `${r.shown.length} shown; ${r.count}`);
-  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  /* To the last rows found: the footer's directory (release 155) is
+     taller than a screen's worth of rows, so the page's very bottom
+     shows few of them. */
+  await p.evaluate(() => { const rows = [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: "end" }); });
   await p.waitForTimeout(600);
   r = await look();
   const cells = new Set(r.covers.filter(Boolean)).size;

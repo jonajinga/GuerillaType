@@ -273,14 +273,16 @@ a.settings-back:visited{color:var(--fg-1)}
 
 /* From 1024 px (plans/apple-sitewide.md, phase 6; the board, artboard 6):
    a sidebar of the groups with their values at the left, the chosen
-   group at the right, in the wide column of a book's page. The sidebar
+   group at the right, in the wide column of a book's page, no wider
+   than the two together, so the pair is centered on the column's axis
+   (check-alignment, settings-group). The sidebar
    stays in view as the group scrolls. Under 1024 px it is not shown,
    and a group's page is as it was (release 130): the way back leads to
    the list. On a computer the way back shows only on a sub-page, where
    it leads to its group; the sidebar is the way to the others. */
 .settings-side{display:none}
 @media (min-width:1024px){
-  .settings-shell:has(> .settings-side){display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:var(--space-8);align-items:start;max-width:var(--col-book);margin-inline:auto}
+  .settings-shell:has(> .settings-side){display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:var(--space-8);align-items:start;max-width:min(var(--col-book), calc(17.5rem + var(--space-8) + 42rem));margin-inline:auto}
   .settings-shell > .settings-side{display:flex;flex-direction:column;gap:var(--space-3);position:sticky;top:calc(var(--header-h, 64px) + var(--space-4));padding-top:var(--space-1)}
   .settings-shell:has(> .settings-side) > .settings{max-width:42rem;margin-inline:0}
   .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-back-row{display:none}

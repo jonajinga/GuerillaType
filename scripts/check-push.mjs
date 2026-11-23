@@ -471,12 +471,17 @@ console.log("\n   Settings");
   chk(s.owner, "the owner's account has New messages on the desk");
   chk(JSON.stringify(s.q) === JSON.stringify([true, "1320", "480"]) && s.from.length === 24 && s.from[22] === "10 PM" && s.from[8] === "8 AM" && s.from[0] === "Midnight", "quiet hours, 10 PM to 8 AM, with every hour to choose (P.4 A)", JSON.stringify(s));
   await p.evaluate(() => document.getElementById("push-social").click());
-  await p.waitForTimeout(400);
-  const put = asked.filter((a) => a.method === "PUT").pop();
+  for (let i = 0; i < 50 && !asked.some((a) => a.method === "PUT" && a.path === "/push/subscription" && a.body && a.body.groups && a.body.groups.social === true); i++) await p.waitForTimeout(100);
+  /* The push subscription's own request: the account's picture (PUT
+     /me/picture, sent for the default picture since release 151) may
+     go at any moment beside it. */
+  const put = asked.filter((a) => a.method === "PUT" && /^\/push\//.test(a.path)).pop();
   chk(put && put.body.endpoint === ENDPOINT && put.body.groups.social === true && put.body.groups.asks === false && put.body.quiet.from === 1320 && typeof put.body.tz === "string",
     "a change is saved with the device, with the rest as they were", JSON.stringify(put));
   await p.evaluate(() => document.getElementById("push-on").click());
-  await p.waitForTimeout(400);
+  /* Wait for the request and the switch's answer, not a fixed time. */
+  for (let i = 0; i < 50 && !asked.some((a) => a.method === "DELETE" && a.path === "/push/subscription"); i++) await p.waitForTimeout(100);
+  await p.waitForFunction(() => document.getElementById("push-kinds").hidden && document.getElementById("push-open-value").textContent === "Off", null, { timeout: 5000 }).catch(() => {});
   chk(asked.some((a) => a.method === "DELETE" && a.path === "/push/subscription") && await p.evaluate(() => document.getElementById("push-kinds").hidden && document.getElementById("push-open-value").textContent === "Off"), "turning it off deletes this device's");
   await ctx.close();
 }

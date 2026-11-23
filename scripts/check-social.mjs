@@ -493,6 +493,7 @@ const lists = (p) => p.evaluate(() => {
     handle: li.dataset.handle, mutual: !!li.querySelector(".friends__mutual"), link: !!li.querySelector("a.friends__handle"),
     actions: [...li.querySelectorAll("button:not([data-action='more'])")].map((b) => b.textContent),
     dots: !!li.querySelector("[data-action='more']"), disc: (li.querySelector(".disc") || {}).textContent || "",
+    pic: (li.querySelector(".disc") || { dataset: {} }).dataset.pic || "",
   }));
   return { following: rows("friends-following"), followers: rows("friends-followers"), blocked: rows("friends-blocked"), status: document.getElementById("friends-status").textContent };
 });
@@ -544,6 +545,9 @@ try {
 
   res = await followByTyping(pa, userB.handle);
   chk(res && res.status() === 200, "typing B's handle exactly follows B");
+  /* The status line shows before the lists are fetched again
+     (account-panel.js redraws them after it), so wait for B's row. */
+  await pa.waitForFunction((h) => !!document.querySelector(`#friends-following [data-handle="${h}"]`), userB.handle, { timeout: 10000 }).catch(() => {});
   la = await lists(pa);
   chk(/Request sent/.test(la.status) && /You follow/.test(la.status) && /accepts it in their Field Post/.test(la.status), "Add friend by handle sends a request, and the card says a friend is a request accepted (release 83)", la.status);
   chk(la.following.length === 1 && la.following[0].handle === userB.handle && !la.following[0].mutual, "B is in A's Following, not yet a friend", JSON.stringify(la.following));
@@ -552,9 +556,13 @@ try {
   await openCard(pb);
   let lb = await lists(pb);
   chk(lb.followers.length === 1 && lb.followers[0].handle === userA.handle && lb.followers[0].actions.join() === "Follow", "B sees A under Followers, with Follow", JSON.stringify(lb.followers));
-  chk(lb.followers[0].disc === userA.handle[0] && lb.followers[0].dots, "the row has a disc with the first letter of the handle, and three dots", JSON.stringify(lb.followers[0]));
+  /* Release 151: a profile that never chose a picture shows the default
+     one, sent like a chosen one, where the handle's letter used to be. */
+  chk(lb.followers[0].pic === "mark" && lb.followers[0].dots, "the row has a disc with A's picture (the default one, release 151), and three dots", JSON.stringify(lb.followers[0]));
   await showList(pb, "followers");
-  chk(!lb.followers[0].link, "A has no public profile, so A's handle is plain text, not a link", JSON.stringify(lb.followers));
+  /* Release 152: a public page starts on, and the browser publishes it by
+     itself once signed in, so A's handle links to A's page. */
+  chk(lb.followers[0].link, "A's public page is on by default (release 152), so A's handle links to it", JSON.stringify(lb.followers));
   await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/friends/${userA.handle}` && r.request().method() === "POST"), pb.click(`#friends-followers [data-handle="${userA.handle}"] [data-action="follow-back"]`)]);
   await pb.waitForFunction((h) => !!document.querySelector(`#friends-following [data-handle="${h}"] .friends__mutual`), userA.handle, { timeout: 10000 });
   lb = await lists(pb);

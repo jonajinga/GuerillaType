@@ -295,8 +295,14 @@ try {
       panes: [...document.querySelectorAll("[data-settings-pane]")].map((x) => x.dataset.settingsPane),
       back: document.getElementById("settings-back").textContent.trim(), backH: document.getElementById("settings-back").getBoundingClientRect().height,
       top: document.getElementById("keyboard").getBoundingClientRect().top, header: document.querySelector(".site-header").getBoundingClientRect().bottom,
+      side: (() => { const s = document.getElementById("settings-side"); return !!s && s.getClientRects().length > 0; })(),
+      sideH: Math.min(...[...document.querySelectorAll("#settings-side [data-side-group]")].map((a) => a.getBoundingClientRect().height)),
     }));
-    chk(JSON.stringify(r.panes) === '["keyboard"]' && r.back === "Settings" && r.backH >= 44 && r.top >= r.header, `${vw.width} px: a row opens its group's page, with Settings, 44 px tall, at its top to go back`, JSON.stringify(r));
+    if (mobile) chk(JSON.stringify(r.panes) === '["keyboard"]' && r.back === "Settings" && r.backH >= 44 && r.top >= r.header && !r.side, `${vw.width} px: a row opens its group's page, with Settings, 44 px tall, at its top to go back`, JSON.stringify(r));
+    /* On a computer (release 155, plans/apple-sitewide.md, phase 6) every
+       group is beside the group's page, and is the way to the others: the
+       way back to the list shows only on a sub-page. */
+    else chk(JSON.stringify(r.panes) === '["keyboard"]' && r.backH === 0 && r.side && r.sideH >= 44 && r.top >= r.header, `${vw.width} px: a row opens its group's page, with every group beside it, each 44 px tall, in place of the way back (release 155)`, JSON.stringify(r));
     await ctx.close();
   }
 

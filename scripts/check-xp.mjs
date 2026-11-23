@@ -226,7 +226,10 @@ console.log("\n## E. The public summary");
     preferences: { publicShow: { records: true, activity: true, library: false, achievements: false, favorites: false, curve: false, ranks: false } },
   };
   const s = buildSummary(profile, now);
-  chk(same(Object.keys(s).sort(), ["achievements", "activity", "bests", "show", "skill", "streakDays"]), "exactly the listed keys (with the parts shown, release 23): no old xp or level", Object.keys(s).join(","));
+  /* A profile that never chose a picture carries the default one, like
+     a chosen picture (release 151, util/default-picture.js). */
+  chk(same(Object.keys(s).sort(), ["achievements", "activity", "bests", "pic", "show", "skill", "streakDays"]), "exactly the listed keys (with the parts shown, release 23, and the default picture, release 151): no old xp or level", Object.keys(s).join(","));
+  chk(/^m:head:original:[a-z]+$/.test(s.pic), "the picture is the default one: the gorilla's head in a bandana from the profile's id", s.pic);
   chk(same(s.skill, { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }), "the level, its XP, layout and kind of input, from the track used most lately", JSON.stringify(s.skill));
   const json = JSON.stringify(s);
   chk(!/secret|list name|1234/.test(json), "never the profile's name, a list name, or the old XP");
@@ -236,7 +239,7 @@ console.log("\n## E. The public summary");
     else if (v && typeof v === "object") for (const [key, x] of Object.entries(v)) walk(x, path + "." + key);
   };
   walk(s, "");
-  chk(same(strings, [".skill.layout", ".skill.input"]), "every value is a number but the layout id and the kind of input", strings.join(" "));
+  chk(same(strings, [".skill.layout", ".skill.input", ".pic"]), "every value is a number but the layout id, the kind of input and the picture's id", strings.join(" "));
   chk(s.streakDays === 7 && s.achievements === 2, "the streak as it stands, and a count of real achievement ids");
   const keys = Object.keys(s.bests);
   chk(keys.length === MAX_BESTS && keys.slice(0, 3).join() === "time:15,time:60,words:50" && keys.every((x) => /^(time|words):\d{1,4}$/.test(x)), "at most 16 bests, the standard ones first, timed and word-count only", keys.slice(0, 4).join());

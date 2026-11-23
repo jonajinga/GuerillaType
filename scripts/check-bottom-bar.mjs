@@ -443,7 +443,9 @@ console.log("\nE. pressing a tab");
   const open = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded") }));
   chk(open.open && open.expanded === "true", "Menu opens the phone menu and says it is expanded while it is open", JSON.stringify(open));
   await p.tap("[data-menu-close]");
-  await until(p, () => !document.getElementById("phone-menu").open && document.activeElement.id === "header-menu");
+  /* The dialog hands focus back as it closes, and its close event (which
+     says it is collapsed) follows a moment later: wait for both. */
+  await until(p, () => !document.getElementById("phone-menu").open && document.activeElement.id === "header-menu" && document.getElementById("header-menu").getAttribute("aria-expanded") === "false");
   const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded"), focus: document.activeElement.id }));
   chk(!closed.open && closed.expanded === "false" && closed.focus === "header-menu", "Close shuts it and focus is back on the Menu button", JSON.stringify(closed));
   await ctx.close();

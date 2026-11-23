@@ -96,10 +96,15 @@ const shellOf = (html) => {
         || !(shell.first.length === b.chapters[0].paragraphs.length || pageStarts(b.chapters[0].paragraphs.map((p) => p.text)).includes(shell.first.length))) badShell.push(b.slug);
     }
     chk(missing.length === 0, "every book has a page", missing.slice(0, 5).join(", "));
-    /* 200 KB, of which about 125 KB is the header, menus and footer
-       every page carries (measured 31 October 2026, before the new
-       navigation); the book's own share is at most about 60 KB. */
-    chk(biggest.size < 200 * 1024, "no book page is over 200 KB (War and Peace was 3.4 MB)", `${Math.round(biggest.size / 1024)} KB, ${biggest.slug}`);
+    /* 220 KB. About 86 KB is what every page carries (the header, the
+       menus, the footer and the early scripts); the rest is the book's
+       own. Releases 151 to 157 added about 9 KB to every book page (the
+       default picture drawn by the header's early script, 151; Your
+       typing, 154; the footer's directory, 155), which took the largest,
+       poetry-bierce with its 929 chapters, past 200 KB to 211 KB
+       (measured 23 November 2026, plans/boards.md). It was 200 KB,
+       measured 31 October 2026, with about 125 KB carried by every page. */
+    chk(biggest.size < 220 * 1024, "no book page is over 220 KB (War and Peace was 3.4 MB)", `${Math.round(biggest.size / 1024)} KB, ${biggest.slug}`);
     chk(noFirst.length === 0, "every page has its first paragraph in the HTML, outside any script", noFirst.slice(0, 5).join(", "));
     chk(leaks.length === 0, "no page holds the second chapter's text", leaks.slice(0, 5).join(", "));
     chk(badYear.length === 0, "every byline gives the year of publication, not the e-text's release date", badYear.slice(0, 3).join(" | "));

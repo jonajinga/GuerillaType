@@ -302,6 +302,9 @@ if (B) {
   const smallStats = await p.evaluate(() => [...document.querySelectorAll("#by-work button, #by-work select, #by-work-list a")].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 44).length);
   chk(smallStats === 0, "every target 44 px or more", String(smallStats));
   await p.evaluate(() => localStorage.clear());
+  /* The report's own address is where the page already is, and going to
+     it again only moves to its part: load the page afresh. */
+  await p.goto("about:blank");
   await p.goto(B + "/stats/#by-work", { waitUntil: "networkidle" });
   await p.waitForTimeout(500);
   const empty = await p.evaluate(() => ({ list: document.getElementById("by-work-list").hidden, pv: document.querySelector('[data-preview="by-work"]').textContent }));

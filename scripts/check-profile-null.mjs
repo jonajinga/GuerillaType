@@ -325,6 +325,13 @@ console.log("\n## G. Census: who reads the raw storage key");
        only compares the event's key with the name. */
     "src/assets/js/social/you-button.js",
     "src/assets/js/storage.js",
+    /* Since release 156: Learn's pre-paint reader marks each stage and
+       names the next lesson. It skips a null element and null-checks
+       the profile it settles on, inside a try. */
+    "src/lessons.njk",
+    /* Since release 146: the Library's pre-paint reader opens Continue
+       reading. It skips a null element and null-checks the profile. */
+    "src/library.njk",
     /* Since 31 October: a pre-paint line for somebody with no runs. */
     "src/stats.njk",
   ];
@@ -343,6 +350,11 @@ console.log("\n## G. Census: who reads the raw storage key");
   const stats = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
   chk(stats.includes("if(ps[i]&&ps[i].id===id)"), "stats.njk's pre-paint reader skips a null element itself");
   chk(stats.includes("if(!(p&&p.lifetime&&p.lifetime.sessions>0))"), "and null-checks the profile it settles on");
+  for (const f of ["src/lessons.njk", "src/library.njk"]) {
+    const src = readFileSync(join(ROOT, f), "utf8");
+    chk(src.includes("if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]"), `${f}'s pre-paint reader skips a null element itself`);
+    chk(/var b=\(p&&p\.lessonBests\)\|\|\{\}|var bp=p&&p\.bookProgress;/.test(src), "and null-checks the profile it settles on");
+  }
   const nav = readFileSync(join(ROOT, "src/assets/js/nav.js"), "utf8");
   chk(nav.includes("ps.find((x) => x && x.id === id) || ps.find((x) => x && typeof x === \"object\") || null"),
     "nav.js's reader for the line beside Stats skips a null element itself");
