@@ -24,6 +24,9 @@
    links the same entry under the same title, and a post is moved only
    while it is not Live yet. Applying them sends no notice and no push.
 
+   npm run release-check runs this before its builds, so the files are
+   always current there; commit them when it says it wrote them again.
+
    Usage: node scripts/board-past-releases.mjs           writes both files
           node scripts/board-past-releases.mjs --check   fails if either is stale
                                                           or a post breaks a rule */
@@ -234,7 +237,7 @@ const counts = `${posts.filter((p) => !p.accounts).length} posts in both builds 
 
 if (process.argv.includes("--check")) {
   const stale = [[FILE_OFF, off], [FILE_ON, on]].filter(([f, t]) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== t).map(([f]) => path.relative(ROOT, f));
-  if (stale.length) problems.push(`stale: ${stale.join(", ")} (run node scripts/board-past-releases.mjs)`);
+  if (stale.length) problems.push(`stale: ${stale.join(", ")} (npm run release-check writes them before its builds; or run node scripts/board-past-releases.mjs, and commit them)`);
   console.log(problems.length ? `  FAIL  the seed of past releases: ${problems.join("; ")}` : `  PASS  the seed of past releases is current: ${counts}`);
   process.exit(problems.length ? 1 : 0);
 }

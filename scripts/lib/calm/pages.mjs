@@ -238,7 +238,11 @@ export const PAGES = [
   /* The group pages of release 119 went in release 125: each section's
      page lists every link again, and their addresses redirect to it. */
   /* About the site */
-  { slug: "guide", url: "/guide/", builds: BOTH },
+  /* The guide and What's new grow by design with every release: a guide
+     line, an entry. Their height is held for each 1,000 words of their
+     content (grows: check-calm.mjs, "pace"), not in screens, so a new
+     entry does not fail calm and a looser layout still does. */
+  { slug: "guide", url: "/guide/", builds: BOTH, grows: true },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
   { slug: "terms", url: "/terms/", builds: BOTH },
   { slug: "license", url: "/license/", builds: BOTH },
@@ -247,7 +251,7 @@ export const PAGES = [
   /* What's new (release 42, plans/board.md): the public changelog, a
      list page with the shared list bar. Its entries are rows (.lc-row),
      so their words are content; the build with accounts lists more. */
-  { slug: "changelog", url: "/changelog/", builds: BOTH },
+  { slug: "changelog", url: "/changelog/", builds: BOTH, grows: true },
   { slug: "search", url: "/search/", builds: BOTH },
   { slug: "sitemap", url: "/sitemap/", builds: BOTH },
   { slug: "why-contribute", url: "/why-contribute/", builds: BOTH },
