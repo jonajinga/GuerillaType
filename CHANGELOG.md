@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release apple-c: The Library's lists and pieces, the Apple way (2026-11-23)
+## Release 159: The Library's lists and pieces, made simpler (2026-11-23)
 
 The Apple way on every page, family C (the board's artboards 23 to 25, C1 to C3, approved by the owner on 23 November 2026). Recorded in plans/boards.md, "The Apple way, family C". Nothing is removed from any page.
 - Every kind's list (short stories, speeches, plays, poetry, songs, rhymes, tongue twisters, quotes, idioms, parables, facts, self-talk, word lists, first and last lines, a shelf): the shared large title (`apple.title`, `lc-head ap-kind`) with the way back to the Library and a lede whose count is computed; the wide column of the Library's front from 1024 px.
