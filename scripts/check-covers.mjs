@@ -400,7 +400,11 @@ if (!BASE) {
         return { cls: window.__cls, thumbs: thumbs.length, rows: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((t) => t.offsetParent).length, bytes, page, drawn: thumbs.filter((t) => getComputedStyle(t).backgroundImage.includes("sheets/")).length };
       });
       const sheets = new Set(pics.filter((p) => p.includes("/sheets/")));
-      const perCover = pics.filter((p) => !p.includes("/sheets/"));
+      /* The shelves on the front of /library/ (plans/apple-sitewide.md,
+         phase 5) draw each cover from its own file, as a book's page and
+         an author's do, lazily; the list's thumbnails are still sheets. */
+      const shelfPics = new Set(await page.evaluate(() => [...document.querySelectorAll("#library-front .shelf img")].map((i) => new URL(i.currentSrc || i.src).pathname)));
+      const perCover = pics.filter((p) => !p.includes("/sheets/") && !shelfPics.has(p));
       /* A library page shows a hundred books a sheet: /library/ the first
          200 of every book, a page past it its own hundred. */
       const want = url.startsWith("/library/") ? Math.ceil(r.rows / 100) : Math.ceil(r.thumbs / 1);

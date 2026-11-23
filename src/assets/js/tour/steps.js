@@ -60,9 +60,11 @@ export const STEPS = Object.freeze([
   {
     id: "library",
     path: "/library/",
-    targets: ["#library-rec", "#library-list"],
+    /* The first shelf's title: the shelf itself is the column's width, with
+       no room beside or under it for the card at 1440 by 900. */
+    targets: ["#library-rec-title", "#library-list"],
     title: "The library",
-    text: "Public-domain books to type, a page at a time. Short books to start with come first.",
+    text: "Public-domain books to type, a page at a time, on shelves you scroll sideways. Every book is listed below them.",
     guide: "library",
   },
   {
