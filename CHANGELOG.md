@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release (to be numbered): Ciphers (2026-11-24)
+## Release 167: Ciphers (2026-11-24)
 
 The owner's item 9 of plans/guerrilla-theme.md: "Ciphers. A game: a sentence arrives scrambled; typing the decoded letters reveals it." Recorded in plans/boards.md, "Ciphers", and notes/games-review.md. Both builds.
 - The game: /practice/ciphers/ (games/ciphers.js, games/ciphers-rules.js) in the shared shell. A short sentence in a substitution cipher (a derangement of a to z, so no letter stands for itself), drawn as cells: the plain letter above, the cipher letter small under it. Some pairs are given; the person types the sentence's letters and spaces (punctuation is passed over), and a right key where a letter is hidden decodes it in every place it stands. A key under the sentence lists the pairs. A wrong key costs 5 points and moves nothing; Enter shows the hidden letter at the cursor for no points; "?" has the screen reader read the word at the cursor. Nothing locks.
