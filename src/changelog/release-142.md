@@ -1,6 +1,7 @@
 ---
+release: 142
 date: 2026-11-23
-order: 999
+order: 165
 title: "Characters"
 labels: [profiles, sharing]
 ---
