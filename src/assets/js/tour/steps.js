@@ -52,7 +52,7 @@ export const STEPS = Object.freeze([
   {
     id: "lessons",
     path: "/lessons/",
-    targets: [".lesson-card"],
+    targets: ["#next-lesson", ".lesson-card"],
     title: "Lessons",
     text: "The course starts with a few keys of the home row and adds a few at a time. Nothing is locked: open any lesson whenever you like.",
     guide: "lessons",

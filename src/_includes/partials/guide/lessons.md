@@ -16,6 +16,6 @@ How the curriculum runs:
 6. **Code:** more than thirty languages and tools.
 7. **Prose, poetry, speeches, historical documents, and specialized formats**, ending in a mastery stage.
 
-Open the [lessons page](/lessons/) to see the whole curriculum at once.
+The [lessons page](/lessons/) opens on your **next lesson**, the first in the course you have not passed, with Start. Under it is the course, stage by stage, each with how many of its lessons you have passed; **All {{ modeLists.lessons.groups.length }} stages** shows the stages past the first five. A stage opens its lessons in **Every lesson**, the list of all of them, where you can search them and filter them by stage, text, difficulty and progress.
 
 {% if held.handGuide %}In the lessons that teach where the keys are (the home row, the other rows, the single keys, each letter and digit, and the reach drills), two hands under the text show which finger types the next key. The **hand guide** is described under Settings, Keyboard; it can show in every test, or not at all.{% endif %}

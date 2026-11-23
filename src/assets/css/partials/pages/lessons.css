@@ -40,3 +40,4 @@ html[data-course-latin="no"] [data-learn-view="course"] > :not(.course-latin){di
 .train-map__sample--focus{border:3px solid var(--fg-0)}
 .train-map__sample--locked{color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 4px,var(--bg-2) 4px 6px)}
 @media (max-width:600px){.train-key{height:2.25rem}.train-key__pct{display:none}.train-map{min-height:calc(4 * 2.25rem + 12px)}}
+

@@ -4,7 +4,13 @@ title: "Drills"
 description: "Short drills on one part of the keyboard, on your own layout: a key, a row, a hand, a finger, numbers, symbols, code, and letter pairs and common words in many languages."
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Drills", "drills", "the drills") }}
+{#- The Apple way (the board's D2, approved on 23 November 2026): the
+    title large, one line under it, the search, and the drills as quiet
+    rows; the languages and the way to suggest a drill as plain links
+    after them. -#}
+{% call lc.head("Drills", "drills", "the drills") %}
+  <p class="page-title__lede">Short drills, from one key to whole words.</p>
+{% endcall %}
 
 {# One row per drill (the owner's request of 8 November 2026): its name,
    what it drills, its kind and keys, your best, and Start. The list
@@ -29,10 +35,4 @@ description: "Short drills on one part of the keyboard, on your own layout: a ke
 <p class="lc-note lc-note--after">The Tongue twisters drill types a few well-known twisters as one run of words. For whole tongue twisters from old books, one at a time, see the <a href="/tongue-twisters/">tongue twisters</a>.</p>
 <p class="lc-note lc-note--after">Letter pairs, groups and words by how common they are, in {{ modeLists.drillLanguages.length }} languages: {% for l in modeLists.drillLanguages %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
 
-<aside class="corpus-suggest-cta">
-  <div class="corpus-suggest-cta__copy">
-    <h2>Got a drill idea?</h2>
-    <p>Key clusters, bigrams, one finger at a time, symbol packs: send the words and why they help.</p>
-  </div>
-  <a class="btn btn--primary" href="/contact/?about=type&amp;kind=drill">Suggest a drill →</a>
-</aside>
+<p class="lc-note lc-note--after">Got a drill idea? <a href="/contact/?about=type&amp;kind=drill">Suggest a drill</a>: send the words and why they help.</p>

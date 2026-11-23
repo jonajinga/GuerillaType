@@ -48,3 +48,25 @@
 .ch-past__list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;font-size:var(--fs-300);color:var(--fg-1)}
 .ch-past__list strong{color:var(--fg-0)}
 @media (forced-colors:active){.ch-tier.is-cleared::before{background:CanvasText}}
+
+/* Today's challenge, the Apple way: the lessons page's card
+   (lessons.css, .next-card), the whole of it one target (the name's
+   link covers it). Its name keeps two lines and its state one, so the
+   script's words move nothing. This week's, the month's and the year's
+   follow as quiet rows on the page's paper (.glist--plain). */
+.ch-now .ch-daily{gap:var(--space-4)}
+.ch-today.ch-daily__item{position:relative;height:auto}
+.ch-today .ch-daily__link{display:-webkit-box;white-space:normal;text-overflow:clip;color:var(--card-ink);text-decoration:none}
+.ch-today .ch-daily__link::after{border-radius:22px}
+.ch-today:has(.ch-daily__link:focus-visible){outline:2px solid var(--focus);outline-offset:3px;border-radius:22px}
+/* The name and its state are written after the page is drawn, so
+   their room is kept: two lines for the name on a phone, one from
+   768 px, where the longest pick fits; one for the state. */
+.ch-today .next-card__title{min-height:2.3em;min-height:2lh}
+@media (min-width:768px){.ch-today .next-card__title{font-size:2rem;min-height:1.15em;min-height:1lh}}
+.ch-today .next-card__line{min-height:1.45em;min-height:1lh}
+.ch-today .ch-daily__state .icon{color:currentColor}
+@media (hover:hover){.ch-today.next-card:hover .next-card__go{background:var(--card-soft)}[data-theme="dark"] .ch-today.next-card:hover .next-card__go{background:var(--fg-1)}}
+.ch-now .glist__title{font-size:var(--fs-400);font-weight:var(--fw-bold);color:var(--fg-0)}
+.ch-now.glist--plain .glist__row{padding-inline:var(--space-1)}
+.ch-now.glist--plain .glist__title{padding-inline:var(--space-1)}
