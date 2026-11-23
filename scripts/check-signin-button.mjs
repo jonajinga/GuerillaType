@@ -11,9 +11,10 @@
         test page, where the test's controls take the room; the You page
         still opens with its Sign in row.
      B. Signed in (a stored session, as the head reads it), the same
-        button shows the handle's first letter in place of its icon
-        (release 41b; plans/boards.md, 41b.1), and the button does not
-        move.
+        button shows your picture, the default one until you choose
+        (23 November 2026; the handle's first letter only with No
+        picture chosen, which check-you-picture holds), and the button
+        does not move.
      C. Play is a section of the header holding every game and All
         games; Compete, after it, holds Duels, Leaderboards and This
         week (release 125); Together is Learn's; You does not list the
@@ -68,16 +69,16 @@ if (!ON) {
       const r = you.getBoundingClientRect();
       const disc = you.querySelector("[data-you-nav]");
       const shown = (el) => !!el && el.getClientRects().length > 0;
-      return { signin: s.width, x: Math.round(r.x), w: Math.round(r.width), plain: shown(you.querySelector(".header-signin__in svg")), check: shown(you.querySelector(".header-signin__on svg")), letter: shown(disc) ? disc.textContent : "" };
+      return { signin: s.width, x: Math.round(r.x), w: Math.round(r.width), plain: shown(you.querySelector(".header-signin__in svg")), check: shown(you.querySelector(".header-signin__on svg")), letter: shown(disc) ? disc.textContent : "", pic: shown(disc) && !!disc.querySelector("svg") };
     });
     const a = await look();
     const link = await p.evaluate(() => { const e = document.getElementById("header-signin"); return e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height) } : null; });
-    chk(a.signin > 0 && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && a.plain && !a.check && !a.letter,
-      `${w} px: signed out, a labeled Sign in, 44 px tall, that carries the page it was pressed on (release 106); You shows its plain icon`, JSON.stringify({ ...a, link }));
+    chk(a.signin > 0 && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && a.pic && !a.plain && !a.check && !a.letter,
+      `${w} px: signed out, a labeled Sign in, 44 px tall, that carries the page it was pressed on (release 106); You shows your picture, the default one at first`, JSON.stringify({ ...a, link }));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
     const b = await look();
-    chk(b.signin === 0 && !b.plain && !b.check && b.letter === "B" && b.w === a.w, `${w} px: signed in, Sign in is gone and You shows the handle's first letter`, JSON.stringify(b));
+    chk(b.signin === 0 && !b.plain && !b.check && b.pic && b.w === a.w, `${w} px: signed in, Sign in is gone and You still shows your picture, in the same box`, JSON.stringify(b));
     await ctx.close();
   }
   /* A phone's header has no sign-in button since the quiet redesign

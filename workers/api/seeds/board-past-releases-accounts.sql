@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 95 new posts, one feature each, oldest first.
+-- 96 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -607,3 +607,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-149' AND title = 'Runs post themselves' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your picture, front and center', 'Your picture is in the header. Press it to open You. On a phone it sits beside Menu, except on the typing test''s own page, where the test''s controls need the room. Everyone has a picture from the first visit: the gorilla''s head, in a bandana color picked for your profile. Choose another on Your picture, or choose No picture. After your first run on a device, the results card asks once if you want to make the picture yours. Your picture stands beside New personal best on the results card, and beside Your stats. On a phone, Settings is on You and in the menu, where the gear was. Your friends see the picture you start with, as they see one you choose.', 'live', '["profiles"]', NULL, NULL, 'release-151', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-151' AND title = 'Your picture, front and center');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-151' AND title = 'Your picture, front and center' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

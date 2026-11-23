@@ -32,6 +32,7 @@ import { localDayIso } from "../util/format.js";
 import { parseTestKey } from "./test-rules.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
 import { speedByLength } from "./endurance-analysis.js";
+import { defaultPicture } from "../util/default-picture.js";
 
 /* What a public page shows (release 23, plans/stats-and-profiles.md,
    section 3): the person chooses each part in Settings, under Account.
@@ -86,6 +87,11 @@ export function currentStreak(profile, now = new Date()) {
    fifth field for a character other than the gorilla, or
    "bg:<background or cover id>". scripts/check-pictures.mjs keeps the
    three alike. */
+/* The picture a summary carries: the one chosen, or the default. */
+function publicPicture(p, prefs) {
+  const pic = typeof prefs.picture === "string" ? prefs.picture : p && p.id ? defaultPicture(p.id) : "";
+  return PICTURE_RE.test(pic) ? pic : "";
+}
 export const PICTURE_RE = /^(?:m:[a-z]{2,12}:[a-z]{2,16}:[a-z0-9-]{2,24}(?::[a-z0-9-]{2,24})?|bg:[A-Za-z0-9_-]{1,80}(?::[A-Za-z0-9_-]{1,80})?)$/;
 
 export function buildSummary(profile, now = new Date()) {
@@ -206,7 +212,9 @@ export function buildSummary(profile, now = new Date()) {
     ...extra,
     /* Your picture (release 38, A10): an id from the site's own drawings
        and pictures, never an upload, so it shows only while this profile
-       is public. None is left out, and the person shows as the letter. */
-    ...(typeof prefs.picture === "string" && PICTURE_RE.test(prefs.picture) ? { pic: prefs.picture } : {}),
+       is public. None is left out, and the person shows as the letter. A
+       profile that never chose carries the default one (23 November
+       2026, util/default-picture.js), as it shows here. */
+    ...(publicPicture(p, prefs) ? { pic: publicPicture(p, prefs) } : {}),
   };
 }

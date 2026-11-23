@@ -1,18 +1,21 @@
 /* Your picture on You (release 41b; plans/boards.md, "Accounts keep more,
    and fewer words about privacy", and the board's 41b.1).
 
-   The You button in the computer's header ([data-you-button]) shows
-   your picture; with none, the first letter of your handle while you
-   are signed in; otherwise the plain icon it always showed. (The
-   phone's bar had a You tab until release 125, when You's links moved
-   into the phone menu.)
+   The You button in the computer's header ([data-you-button]), and on
+   a phone the picture beside Menu that opens You's page (23 November
+   2026), show your picture: the one you chose, or the default one a
+   profile has until it chooses (util/default-picture.js). With None
+   chosen, the first letter of your handle while you are signed in;
+   otherwise the plain icon. (The phone's bar had a You tab until
+   release 125, when You's links moved into the phone menu.)
    Both builds: without accounts there is no handle, so it is the picture
    or the icon.
 
    It never flashes or moves on load. partials/nav/you-early.njk draws
    it before the first paint from KEY_YOU_PICTURE, the drawing this file
-   keeps for each profile with a picture, and from the session cache for
-   the letter; this file then checks it against the profile and the session
+   keeps for each stored profile (or a mark that says None was chosen),
+   from its own copy of the default drawing when there is none kept yet,
+   and from the session cache for the letter; this file then checks it against the profile and the session
    and draws it again only when something changed. The disc is the same
    box at every state, inside a button whose size never changes.
 
@@ -29,6 +32,7 @@
 import { getActive } from "../profiles.js";
 import { KEY_YOU_PICTURE, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { defaultPicture } from "../util/default-picture.js";
 
 /* social/my-picture.js's PICTURE_EVENT, named here so this file, which
    runs on every page, loads no drawing until one is needed. */
@@ -44,9 +48,11 @@ const tone = (handle) => {
 };
 const letterOf = (handle) => ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
 
-/* The drawings kept, one for each profile with a picture, by the
-   profile's id: { "<profile id>": { id, t, v } }. A handful at most, as
-   a browser holds a handful of profiles. */
+/* The drawings kept, one for each stored profile, by the profile's id:
+   { "<profile id>": { id, t, v } }, or { id: "", t: "none", v: "" } for
+   a profile that chose None, so the early script draws no default for
+   it. A handful at most, as a browser holds a handful of profiles. A
+   browser that has stored nothing keeps nothing here either. */
 const MAX_KEPT = 8;
 function readAll() {
   try {
@@ -58,8 +64,11 @@ function readCache(profile) {
   const v = profile ? readAll()[profile] : null;
   return v && typeof v === "object" && typeof v.id === "string" && typeof v.v === "string" ? v : null;
 }
+const NONE = { id: "", t: "none", v: "" };
+const sameEntry = (a, b) => !!a && !!b && a.id === b.id && a.t === b.t && a.v === b.v;
 function writeCache(profile, v) {
   if (!profile) return;
+  if (v && sameEntry(readCache(profile), v)) return;
   const all = readAll();
   if (v) {
     delete all[profile];
@@ -83,12 +92,17 @@ function wanted() {
   /* The owner's account shows the owner's picture, the beret (22
      November 2026; social/my-picture.js, isOwnerSession). */
   const owner = !!(s && s.user && s.user.owner === true);
-  const chosen = p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : "";
-  /* The beret over the head the owner chose (lib/og/picture.js,
+  /* Stored, the browser names its open profile (profiles.js); before
+     that the Default is new on every page and nothing is kept for it. */
+  let isStored = false;
+  try { isStored = !!JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch { isStored = false; }
+  const chosen = p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : null;
+  const mine = chosen !== null ? chosen : p ? defaultPicture(isStored ? p.id : "") : "";
+  /* The owner: the beret over the head the owner chose (lib/og/picture.js,
      ownerPictureId: "owner:" and the id, or "owner"). */
-  const pic = owner ? (chosen && /^m:head:/.test(chosen) ? `owner:${chosen}` : "owner") : chosen;
+  const pic = owner ? (mine && /^m:head:/.test(mine) ? `owner:${mine}` : "owner") : mine;
   const handle = (s && s.user && typeof s.user.handle === "string" && s.user.handle) || "";
-  return { profile: (p && p.id) || "", pic, handle };
+  return { profile: (isStored && p && p.id) || "", pic, handle };
 }
 
 /* A picture id -> { t, v }: the mark as an SVG, or a background or a
@@ -117,10 +131,10 @@ export async function paintYouButton() {
     else {
       try { drawing = await draw(w.pic); } catch { drawing = null; }
       if (mine !== run) return;
-      writeCache(w.profile, drawing ? { id: w.pic, t: drawing.t, v: drawing.v } : null);
+      writeCache(w.profile, drawing ? { id: w.pic, t: drawing.t, v: drawing.v } : NONE);
     }
   } else {
-    writeCache(w.profile, null);
+    writeCache(w.profile, NONE);
   }
   const letter = letterOf(w.handle);
   const key = drawing ? `p:${w.pic}` : letter ? `l:${w.handle}` : "";

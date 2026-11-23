@@ -133,7 +133,21 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    on a phone), or beside it as the sidebar (from 1024 px). #}
 <section class="stats-view" id="summary" data-stats-view aria-labelledby="stats-title">
   <header class="page-title stats-view__head">
-    <h1 class="page-title__heading" id="stats-title" tabindex="-1">Your stats</h1>
+    {#- Your picture beside the heading (23 November 2026; plans/
+        boards.md, "Your picture, front and center"): 40 px, drawn before
+        the first paint by the header's early script, as every
+        [data-you-nav] is (partials/nav/you-early.njk), and kept by
+        social/you-button.js; your rank's patch is added by
+        stats/you-picture.js. With None chosen and no codename there is
+        nothing to show, and html[data-you] is not set, so it is not
+        drawn at all. -#}
+    <h1 class="page-title__heading stats-title" id="stats-title" tabindex="-1"><span class="stats-you" aria-hidden="true"><span class="you-disc" data-you-nav></span><span class="stats-you__patch" data-stats-you-patch></span></span>Your stats</h1>
+    {#- The early script ran before this heading was parsed: the header's
+        drawing is copied in now, before the first paint, with its own
+        clip. -#}
+    <script>{% minscript %}
+(function () { try { var d = document.querySelector("#stats-title [data-you-nav]"), h = document.querySelector("#site-header [data-you-nav]"); if (!d || !h) return; ["style", "data-pic", "data-tone"].forEach(function (a) { if (h.hasAttribute(a)) d.setAttribute(a, h.getAttribute(a)); }); d.innerHTML = h.innerHTML.replace(/pic-clip-you-[\w-]+/g, "pic-clip-you-stats"); } catch (e) {} })();
+{% endminscript %}</script>
     <div class="page-title__actions"><a class="info-btn" href="/guide/#stats" aria-label="About Stats">{% inlineSvg "info" %}</a></div>
   </header>
 

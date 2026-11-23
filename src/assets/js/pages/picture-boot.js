@@ -2,8 +2,11 @@
 
    Character, Cut, Face and Bandana are radio buttons drawn at build time
    (src/you-picture.njk, from lib/og/picture.js). Each change is saved at
-   once (social/my-picture.js): there is nothing to save. With no picture
-   yet, the first choice makes one from the mark's own for the rest.
+   once (social/my-picture.js): there is nothing to save. A profile that
+   never chose shows its default picture here, chosen (23 November 2026,
+   util/default-picture.js), and the first choice changes one part of
+   it. With None chosen, the first choice makes one from the mark's own
+   for the rest.
    The characters are redrawn with the chosen face and bandana, and the
    faces on the chosen character in the chosen bandana, so each tile
    shows the picture it would make. Only the gorilla has the whole mark:

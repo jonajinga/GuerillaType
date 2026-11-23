@@ -33,13 +33,15 @@
         in OWNER_ACCOUNT wherever it sends a picture; the picture page's
         line for the owner.
      B. In a browser, with BASE_URL:
-        - /you/picture/: no picture at first, the letter disc; a face
-          saves a picture at once, in the profile; the bandana and the cut
+        - /you/picture/: the default picture at first (23 November 2026,
+          util/default-picture.js), with nothing stored; a face saves a
+          picture at once, in the profile; the bandana and the cut
           change it; a character changes it and hides the cut, and the
-          gorilla brings the cut back; No picture goes back to none.
+          gorilla brings the cut back; No picture goes back to none,
+          kept as a choice.
         - /menu/you/: the Your picture row names the picture.
         - The 404 page and the offline page show the mascot, hidden from
-          screen readers; Settings has The gorilla on a new best, on.
+          screen readers; Settings has Your picture on a new best, on.
 
    Usage: node scripts/check-pictures.mjs   (N only)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-pictures.mjs
@@ -231,6 +233,28 @@ console.log("\nO. The owner's picture, the beret (22 November 2026)");
     "the beret is drawn over the chosen head, last, in its own red and gold");
 }
 
+console.log("\nD. The default picture (23 November 2026)");
+{
+  /* Everyone has a picture from the first visit (plans/boards.md, "Your
+     picture, front and center"): the head with the original face, in a
+     free bandana with a color picked from the profile's id. */
+  const D = await mod("src/assets/js/util/default-picture.js");
+  const free = P.bandanasFor([]).filter((b) => b.color).map((b) => b.id);
+  chk(JSON.stringify(D.DEFAULT_PICTURE_BANDS) === JSON.stringify(free), "its bandanas are the free ones with a color, in order", D.DEFAULT_PICTURE_BANDS.join(" "));
+  const ids = Array.from({ length: 400 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+  const pics = ids.map((id) => D.defaultPicture(id));
+  chk(pics.every((id) => { const x = P.parsePicture(id); return !!x && x.kind === "mark" && x.cut === "head" && x.face === "original" && x.who === "gorilla" && free.includes(x.band); }), "for a stored profile: the gorilla's head, the original face, a free bandana with a color");
+  chk(ids.every((id) => D.defaultPicture(id) === D.defaultPicture(id)) && new Set(pics).size === free.length, "the same for the same profile, and every color is used");
+  chk(D.defaultPicture("") === "m:head:original:own" && D.defaultPicture() === D.UNSTORED_PICTURE, "before anything is stored: the mark's own bandana");
+  const S = await mod("src/assets/js/engine/public-summary.js");
+  chk(S.buildSummary({ id: ids[0], preferences: {} }).pic === D.defaultPicture(ids[0]), "a public summary carries the default for a profile that never chose");
+  chk(!("pic" in S.buildSummary({ id: ids[0], preferences: { picture: "" } })), "and none for a profile that chose No picture");
+  const Y = (await mod("src/_data/pictureChoices.js")).default.youDefault;
+  chk(JSON.stringify(Y.ids) === JSON.stringify(D.DEFAULT_PICTURE_BANDS) && Y.colors.every((c, i) => c === P.bandanaById(Y.ids[i]).color), "the early script's copy has the same bandanas and colors");
+  const early = Y.svg.split(Y.band).join(Y.colors[2]);
+  chk(early.includes(Y.colors[2]) && !/#BAND|data-part/.test(early) && /fill="var\(--pic-ink/.test(early), "and draws the head in the theme's ink and the bandana's color");
+}
+
 if (BASE) {
   console.log("\nB. In a browser");
   const { chromium } = await import("./lib/gate-browser.mjs");
@@ -252,8 +276,10 @@ if (BASE) {
   chk(await page.locator('input[name="picture-band"]').count() === 9, "nine bandanas to choose");
   chk(await page.locator('input[name="picture-cut"]').count() === 2, "two cuts");
   chk(await page.locator('input[name="picture-who"]').count() === 6, "six characters to choose");
-  chk((await page.locator("#picture-name").textContent()).trim() === "None", "none at first");
-  chk(!(await pref()), "nothing stored at first");
+  await page.waitForFunction(() => document.getElementById("picture-name").textContent.trim() !== "None", null, { timeout: 5000 }).catch(() => {});
+  chk((await page.locator("#picture-name").textContent()).trim() === "Original", "the default picture at first, named", await page.locator("#picture-name").textContent());
+  chk(await page.locator("#picture-face-original").isChecked() && await page.locator("#picture-band-own").isChecked(), "and its face and bandana checked");
+  chk(await pref() === undefined, "nothing stored at first");
   await page.locator("#picture-face-grin").check();
   await page.waitForTimeout(200);
   chk(await pref() === "m:head:grin:own", "a face saves a picture at once", await pref());
@@ -279,7 +305,7 @@ if (BASE) {
   chk(await pref() === "m:head:grin:teal" && await page.locator("[data-picture-cuts]").isVisible(), "the gorilla again: the id as before, and the cut back", await pref());
   await page.locator("#picture-none").click();
   await page.waitForTimeout(200);
-  chk(!(await pref()), "No picture goes back to none");
+  chk(await pref() === "", "No picture goes back to none, kept as a choice", JSON.stringify(await pref()));
   chk(await page.locator("#picture-none").isHidden(), "and the button goes");
 
   for (const [url, face] of [["/404.html", "skeptical"], ["/offline/", "sleepy"]]) {
@@ -292,7 +318,7 @@ if (BASE) {
   /* Settings marks its switches once its module has mounted, which can
      come after the network is quiet on a busy machine. */
   await page.waitForFunction(() => { const el = document.getElementById("pref-cardMascot"); return !!el && el.checked; }, null, { timeout: 8000 }).catch(() => {});
-  chk(await sw.count() === 1 && await sw.isChecked(), "Settings: The gorilla on a new best, on");
+  chk(await sw.count() === 1 && await sw.isChecked(), "Settings: Your picture on a new best, on");
   chk(!errors.length, "no console errors", errors.join(" | "));
   await browser.close();
 } else {

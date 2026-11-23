@@ -507,7 +507,7 @@ export const KEYWORDS = {
   "pref-backgroundUrl": "background picture image address url link web",
   "pref-teasing": "sarcastic result message joke tease funny remark",
   "pref-glarses": "glarses hide results console blind",
-  "pref-cardMascot": "gorilla mascot picture personal best plain results card",
+  "pref-cardMascot": "your picture gorilla mascot personal best plain results card",
   "pref-bestFireworks": "fireworks celebrate celebration personal best new best confetti",
   "pref-commandList": "command line single list menus submenus palette",
   "pref-countVisits": "analytics umami tracking counting cookies consent privacy",

@@ -24,9 +24,11 @@
    whole, inside the window, at least 44 px each way (the mark too)
    and clear of every other, the name beside the mark is not cut
    short, and the page does not scroll sideways. On a phone (390x844
-   and 360x640, touch) it holds the mark and the name, Search, Settings
-   and Menu, each 44 px; on the test's page the test's controls take
-   the place of the name, of Search and of Settings.
+   and 360x640, touch) it holds the mark and the name, Search, your
+   picture (a link to You, in the Settings gear's place since 23
+   November 2026) and Menu, each 44 px, the name giving way under 390
+   px while Sign in shows; on the test's page the test's controls take
+   the place of the name, of Search and of the picture.
 
    Since release 125 the header holds Practice, Learn, Library, Play
    and, with accounts, Compete, then Search, Settings and You, each
@@ -191,7 +193,7 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
 }
 
 /* A phone's header (decision 5): the mark and the name, Search,
-   Settings (release 125) and Menu. On the test's page the test's bar is
+   your picture (23 November 2026) and Menu. On the test's page the test's bar is
    in the row, so the mark stands alone and Search and Settings are in
    the menu. */
 for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
@@ -200,9 +202,13 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   let r = await p.evaluate(HEADER_FIT);
-  /* Under 390 px, while Sign in shows, Settings is in the menu only. */
-  const wantIds = ACCOUNTS && size.width < 390 ? "site-brand,header-search,header-menu" : "site-brand,header-search,header-settings,header-menu";
-  chk(r.ids.join() === wantIds && r.nameWhole, `${label}: the header holds the mark and the name, Search, ${wantIds.includes("settings") ? "Settings " : ""}and Menu${ACCOUNTS ? ", with Sign in signed out" : ""}`, `${r.ids.join(" ")} name ${r.nameWhole}`);
+  /* Since 23 November 2026 your picture, a link to You, takes the
+     Settings gear's place (Settings is on You and in the menu). Under
+     390 px, while Sign in shows, the name gives way and the mark stands
+     alone. */
+  const wantIds = "site-brand,header-search,header-you,header-menu";
+  const short = ACCOUNTS && size.width < 390;
+  chk(r.ids.join() === wantIds && (short ? !r.nameShown : r.nameWhole), `${label}: the header holds the mark${short ? "" : " and the name"}, Search, your picture and Menu${ACCOUNTS ? ", with Sign in signed out" : ""}`, `${r.ids.join(" ")} name ${r.nameWhole}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}: each is at least 44 px, whole and clear of the others`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
   const wired = await p.evaluate(() => { const m = document.getElementById("header-menu"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), opener: m.hasAttribute("data-menu-open"), signin: !!document.getElementById("header-signin") }; });
   chk(wired.controls === "phone-menu" && wired.exp === "false" && wired.name === "Menu" && wired.opener && wired.signin === ACCOUNTS, `${label}: Menu is the phone menu's button${ACCOUNTS ? ", and Sign in is beside it signed out (release 106)" : ", and there is no Sign in button"}`, JSON.stringify(wired));
@@ -211,7 +217,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   await p.waitForTimeout(300);
   r = await p.evaluate(HEADER_FIT);
   const bar = await p.evaluate(() => { const s = document.getElementById("header-slot"), bar = s.querySelector(".test-bar"); if (!bar) return null; const W = document.documentElement.clientWidth; const bad = [...bar.querySelectorAll("button, a[href], select, input")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -0.5 || q.right > W + 0.5).length; return { bad }; });
-  chk(r.ids.join() === "site-brand,header-menu" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and Menu; Search and Settings are in the menu`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
+  chk(r.ids.join() === "site-brand,header-menu" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and Menu; Search, Settings and your picture are in the menu`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and Menu are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
   await ctx.close();
 }

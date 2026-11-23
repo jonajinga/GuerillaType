@@ -580,10 +580,12 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       if (repeats(hrefs).length) bad.repeat.push(`${where}: ${repeats(hrefs).join(" ")}`);
       /* No explanation: the title, the button, the groups' titles and
          the rows' labels are every word on the page of a new visitor.
-         Your picture's row says None (release 38, A7). */
+         Your picture's row names the default picture of a new visitor,
+         the gorilla's head with the original face in the mark's own
+         bandana: Original (23 November 2026; it said None before). */
       /* The Assembly's row says the short form of its line beside it
          (site.assemblyShort; the owner, 22 November 2026). */
-      const said = (r) => [r.label, ...(r.picture ? ["None"] : []), ...(r.href === "/board/" ? [site.assemblyShort] : [])].join(" ");
+      const said = (r) => [r.label, ...(r.picture ? ["Original"] : []), ...(r.href === "/board/" ? [site.assemblyShort] : [])].join(" ");
       const allowed = [m.title, ...(m.signIn ? ["Sign in Optional"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
       /* The weekly hour's row counts down from the clock alone, for
          everyone (release 76, M.3; lb/compete-values.js): its value is

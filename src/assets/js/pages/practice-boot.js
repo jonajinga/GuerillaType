@@ -398,9 +398,51 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
-import { mascotSvg } from "../og/picture.js";
-/* The run whose card showed the gorilla: once on a page (release 38). */
+import { mascotSvg, markSvg, ownerSvg, parseServedPicture } from "../og/picture.js";
+import { shownPicture, pictureChosen, isOwnerSession } from "../social/my-picture.js";
+import { shareRank } from "../share/share-handle.js";
+/* The run whose card showed the gorilla, or your picture: once on a
+   page (release 38; 23 November 2026). */
 let mascotRun = null;
+/* Your picture beside New personal best (23 November 2026; plans/
+   boards.md, "Your picture, front and center"), 32 px, with your rank's
+   patch: the picture you chose, or your default one. A background or a
+   cover is drawn by its CSS, which arrives a moment later; the card's
+   string keeps it once it has, so a card laid out again keeps it. With
+   None chosen, the site's gorilla, as before. */
+function bestPictureHtml() {
+  let p = null;
+  try { p = parseServedPicture(shownPicture()); } catch { p = null; }
+  if (!p) return "";
+  const rank = shareRank();
+  if (p.kind === "owner") return `<span class="results__you" data-pic="mark">${ownerSvg({ size: 32, rank, idSeed: "best-" })}</span>`;
+  if (p.kind === "mark") return `<span class="results__you" data-pic="mark">${markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 32, rank, idSeed: "best-" })}</span>`;
+  return `<span class="results__you" data-pic="bg" data-pic-id="${htmlEscape(p.id)}"></span>`;
+}
+function fillBestPicture(card) {
+  const el = resultsEl && resultsEl.querySelector('.results__you[data-pic="bg"][data-pic-id]:not([style])');
+  if (!el) return;
+  const id = el.getAttribute("data-pic-id");
+  import("../social/person.js").then(({ backgroundPictureCss }) => backgroundPictureCss(id)).then((css) => {
+    if (!css) return;
+    for (const d of resultsEl.querySelectorAll(`.results__you[data-pic-id="${CSS.escape(id)}"]`)) d.setAttribute("style", css);
+    if (card && typeof card.pbHtml === "string") card.pbHtml = card.pbHtml.replace(`data-pic-id="${htmlEscape(id)}">`, `data-pic-id="${htmlEscape(id)}" style="${htmlEscape(css)}">`);
+  }).catch(() => {});
+}
+/* Make it yours (23 November 2026): one line under the actions, once on
+   this device, on the card of a finished run, for a profile that has
+   never chosen a picture. The card shows only once a run is over, so
+   never during one. Kept like the Assembly's day (assemblyDue): with no
+   storage the line is left out, so it can never show twice. */
+const PICTURE_INVITE = "tt:picture-invite";
+function pictureInviteDue() {
+  try {
+    if (pictureChosen() || isOwnerSession()) return false;
+    if (localStorage.getItem(PICTURE_INVITE)) return false;
+    localStorage.setItem(PICTURE_INVITE, "1");
+    return localStorage.getItem(PICTURE_INVITE) === "1";
+  } catch { return false; }
+}
 /* Break reminders (release 40): the count, and the card's row and
    stretch screen. */
 import { countRun } from "../engine/breaks.js";
@@ -5410,15 +5452,19 @@ function renderResults(r) {
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout
      together (engine/test-rules.js). */
-  /* The gorilla (release 38, A8) takes the ribbon's place on the first
-     new best of a page, still, unless Settings keeps the card plain
-     (After a run, The gorilla on a new best). The card is drawn after
-     the run ends, never while typing. */
+  /* Your picture (23 November 2026), or with None chosen the gorilla
+     (release 38, A8), takes the ribbon's place on the first new best of
+     a page, still, unless Settings keeps the card plain (After a run,
+     Your picture on a new best). The card is drawn after the run ends,
+     never while typing. */
   const mascotOn = meta.newBest && (((getActive() || profile).preferences) || {}).cardMascot !== false
     && (mascotRun === null || mascotRun === r);
   if (mascotOn) mascotRun = r;
+  /* Your picture in the gorilla's place, kept on the run so the card
+     drawn again for it draws the same. */
+  if (mascotOn && r._bestPic === undefined) r._bestPic = bestPictureHtml();
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">${mascotOn ? `<span class="results__mascot" data-mascot="proud">${mascotSvg("proud", { size: 30 })}</span>` : ICONS.ribbon}New personal best</span>`
+    ? `<span class="results__pr results__pr--lifetime">${mascotOn ? (r._bestPic || `<span class="results__mascot" data-mascot="proud">${mascotSvg("proud", { size: 30 })}</span>`) : ICONS.ribbon}New personal best</span>`
     : "";
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -5738,7 +5784,10 @@ function renderResults(r) {
      over, so never during one. The choice is kept on the run, so the
      card drawn again for the same run keeps it; with no storage the
      line is left out, so it can never show more than once a day. */
-  if (r._assembly === undefined) r._assembly = assemblyDue();
+  /* Make it yours takes the Assembly's place on a card that would show
+     both, and leaves the Assembly's day unspent. */
+  if (r._pictureInvite === undefined) r._pictureInvite = !r.failed && !r._notSaved && pictureInviteDue();
+  if (r._assembly === undefined) r._assembly = r._pictureInvite ? false : assemblyDue();
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
   resultsEl.innerHTML = `
     <header class="results__intro">
@@ -5774,7 +5823,7 @@ function renderResults(r) {
     <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
     <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
     <div class="results__actions" data-part="actions">${row.join("")}</div>
-    ${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
+    ${r._pictureInvite ? `<p class="results__assembly results__invite" id="tt-picture-invite">Make it yours: <a href="/you/picture/">pick a character and bandana</a></p>` : r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
     ${earned.length ? `
     <details class="results__achievements" id="tt-achievements">
       <summary class="results__achievements-eyebrow">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>
@@ -5849,6 +5898,7 @@ function renderResults(r) {
     metaHtml: "",
   };
   layoutCard();
+  fillBestPicture(resultsEl._card);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
   paintPercentile(r);

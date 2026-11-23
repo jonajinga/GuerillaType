@@ -245,7 +245,7 @@ export function buildQuery(ctx) {
   if (src) p.set("src", src);
 
   /* Your handle, when you are signed in and Share without my name is
-     off, and your picture, if you chose one, with the handle or without
+     off, and your picture, unless you chose No picture, with the handle or without
      it (release 41b; share/share-handle.js). `ctx.by` and `ctx.pic` let
      a gate say who and which without a session; absent, this browser's
      own answer is used. Last, as in CANONICAL_KEYS, so a link without
