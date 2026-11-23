@@ -1936,3 +1936,15 @@ The owner, 23 November 2026: "Remove the time limit required to post runs to the
 - **Left as it was.** A quote's own board (release 37) keeps Submit: a quote run is typed anywhere on the site, on no ticket, and is not a qualifying run; posting every quote typed would make ordinary practice public by default. No per-person switch about posting to boards exists, so there was none to honor.
 - **Gates.** `ninety-minutes` is retired; `qualifying-runs` (E) holds that no time limit remains, and drives a qualifying run that posts itself once and one that waits offline. `leaderboards`, `time-skill-boards`, `typing-hour`, `leagues` and `share-copy` follow the new words.
 - **Calm.** Raised only by exactly what the accounts build measures (the build without accounts stayed under every ceiling): /changelog/ 91.1 to 91.6 screens at 390 and 61.6 to 62 at 1440 (this entry); /privacy/ 3.3 to 3.5 at 1440 (the Leaderboards paragraph says what posts itself and that a quote run still waits for Submit); /why-contribute/ 3.8 to 4 at 390 (the sentence on runs that go to a board).
+
+## The Apple way on every page: the board's 30 new artboards, approved (23 November 2026)
+
+The board "The Apple Way, Site-Wide" (a private claude.ai design canvas) gained artboards 14 to 43, one row for each family of plans/apple-sitewide.md, "Every page": A1 to A3 (a settings group, Games, the footer, on a phone), B1 to B6 (a help sheet, a confirm dialog, a filter sheet, the test's settings sheet, an empty state, a toast), C1 to C3 (a kind's list, a work's page), D1 to D3 (lessons, drills), E1 to E3 (leaderboards, a board), F1 to F4 (You, light and dark; Friends; a group), G1 to G5 (the Assembly, The Wire, search, a shared run), H1 to H3 (the test while you type, the Field Post). The owner: "All are approved with your recommendations." The seven answers:
+
+1. Lessons: one large Next lesson card and the first five stages, with "All 28 stages" for the rest.
+2. The footer on a phone: its five groups as rows that open in place, the current section's open.
+3. While you type: the timer stays faint (half strength); everything else fades.
+4. Leaderboards: the large card is your best place this week, its board named under it.
+5. You: two large numbers, speed and streak; accuracy stays on Stats.
+6. Confirm dialogs: the safe button first, the action second in the dark style ("Cancel", "Leave").
+7. Undo in the toast wherever something can be undone; a confirm dialog only where it cannot (delete, leave).
