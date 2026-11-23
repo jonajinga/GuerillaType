@@ -2,11 +2,11 @@
   "page": "/you/collections/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 10, "screens": 1.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 75, "first": 10, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 11, "screens": 1.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 77, "first": 11, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 58, "first": 12, "screens": 2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 88, "first": 12, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 13, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 90, "first": 13, "screens": 1.7 }
   }
 }
