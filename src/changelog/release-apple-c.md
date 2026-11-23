@@ -1,7 +1,7 @@
 ---
 date: 2026-11-23
 order: 999
-title: "The Library's lists and pieces, the Apple way"
+title: "The Library's lists and pieces, made simpler"
 labels: [library, look-and-sound]
 ---
 - Better: Every list in the Library opens on its name in large type, with a way back and one line on what is in it.
