@@ -37,7 +37,7 @@ Stats' **Endurance** report draws **speed by length**: your best average speed h
 
 **Training** sits above the lengths on the endurance page.
 
-- **Stamina plan:** seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes. Its row opens the next step, and its marks show the steps done. A step is done by a run of its length or longer typed to its end, so one long run counts for every shorter step. The steps have no dates, so you cannot fall behind.
+- **Stamina plan:** seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes. It comes first on the page, as a large card that opens the next step, and its marks show the steps done. A step is done by a run of its length or longer typed to its end, so one long run counts for every shorter step. The steps have no dates, so you cannot fall behind.
 - **Intervals:** 20 minutes of fast and easy blocks in turn, 2 minutes fast and 3 easy. The fast pace is your average, and the easy pace is four fifths of it.
 - **Tempo run:** 20 minutes held at your average.
 

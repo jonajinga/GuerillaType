@@ -41,14 +41,58 @@ description: "Lessons in teaching order, from the home row to numbers, symbols, 
   <p><a class="btn btn--primary" href="/practice/?mode=letters">Start training</a></p>
 </div>
 
+{#- The front, the Apple way (plans/guerrilla-theme.md, item 13; the
+    board's D1 and D3, approved on 23 November 2026): one large card for
+    the next lesson, then the course as a quiet path of its stages, the
+    first five shown and "All 28 stages" for the rest. Each stage opens
+    the list below at that stage. The build writes the first lesson and
+    each stage's size, true for a new visitor; the script under the
+    path reads this browser's passed lessons (lessonBests, as the menu's
+    Next lesson does in nav.js) and writes the next lesson and each
+    stage's progress before the page is drawn, so nothing moves. Every
+    lesson, with the search and Filters, is under "Every lesson". -#}
+{%- set L = modeLists.lessons %}
+{%- set first = L.rows[0] %}
+{%- set FRONT = 5 %}
+<div class="learn-front">
+  <section class="next-card" id="next-lesson" aria-labelledby="next-lesson-title">
+    <p class="next-card__eyebrow" id="next-lesson-label">Start here</p>
+    <h2 class="next-card__title" id="next-lesson-title">{{ first.name }}</h2>
+    <p class="next-card__line" id="next-lesson-line">Lesson 1 of {{ L.rows.length | num }}. {{ L.groups[0].label }}.</p>
+    <div class="next-card__bar" aria-hidden="true"><span class="next-card__fill" id="next-lesson-fill"></span></div>
+    <a class="btn next-card__go" id="next-lesson-go" href="{{ first.href }}">Start</a>
+  </section>
+  <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills</a> <span class="learn-front__line">Short drills, from one key to whole words.</span></p>
+  <section class="course-path" aria-labelledby="course-path-title">
+    <div class="course-path__head">
+      <h2 class="course-path__title" id="course-path-title">The course</h2>
+      <p class="course-path__count">{{ L.groups.length }} stages, {{ L.rows.length | num }} lessons</p>
+    </div>
+    {%- macro stageRow(g) %}
+      <li class="course-path__stage" data-stage="{{ g.key }}"><a class="course-path__link" href="/lessons/?stage={{ g.key }}#every-lesson"><span class="course-path__dot" aria-hidden="true"></span><span class="course-path__name">{{ g.label }}</span><span class="course-path__value" data-stage-value>{{ g.rows.length }} {{ "lesson" if g.rows.length == 1 else "lessons" }}</span></a></li>
+    {%- endmacro %}
+    <ol class="course-path__list">
+      {%- for g in L.groups %}{% if loop.index0 < FRONT %}{{ stageRow(g) }}{% endif %}{% endfor %}
+    </ol>
+    {%- if L.groups.length > FRONT %}
+    <details class="course-path__more" id="course-path-more">
+      <summary class="course-path__all"><span>All {{ L.groups.length }} stages</span>{% inlineSvg "chevron-down" %}</summary>
+      <ol class="course-path__list" start="{{ FRONT + 1 }}">
+        {%- for g in L.groups %}{% if loop.index0 >= FRONT %}{{ stageRow(g) }}{% endif %}{% endfor %}
+      </ol>
+    </details>
+    {%- endif %}
+  </section>
+</div>
+<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }};var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var b=(p&&p.lessonBests)||{},n=0,any=0,nx=null,d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};for(var s=0;s<C.length;s++){var st=C[s],ls=st[2],done=0,here=0;for(var j=0;j<ls.length;j++){n++;if(b[ls[j][0]]){done++;any=1}else if(!nx){nx={id:ls[j][0],name:ls[j][1],num:n,s:s};here=1}}st.done=done;var li=d.querySelector('.course-path__stage[data-stage="'+st[0]+'"]');if(!li)continue;li.setAttribute("data-state",done===ls.length?"done":here?"next":"todo");var v=li.querySelector("[data-stage-value]");if(done===ls.length)v.textContent="Passed";else if(done)v.textContent=done+" of "+ls.length+" passed"}if(nx&&nx.s>={{ FRONT }})g("course-path-more").open=true;if(!any)return;if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").textContent="Every lesson passed";g("next-lesson-line").textContent="You have passed all "+f(T)+" lessons. Training goes on from here.";g("next-lesson-fill").style.width="100%";var a=g("next-lesson-go");a.textContent="Start training";a.href="/practice/?mode=letters";return}var S=C[nx.s];g("next-lesson-label").textContent="Next lesson";g("next-lesson-title").textContent=nx.name;g("next-lesson-line").textContent="Lesson "+f(nx.num)+" of "+f(T)+". "+S[1]+(S.done?", "+S.done+" of "+S[2].length+" passed.":".");g("next-lesson-fill").style.width=Math.round(100*S.done/S[2].length)+"%";g("next-lesson-go").href="/practice/?lesson="+nx.id}catch(e){}})()</script>
+<h2 class="learn-all" id="every-lesson">Every lesson</h2>
+
 {# The lessons in course order, stage by stage (src/_data/lessonStages.js,
    engine/course.js), one row each: its number in the course, its name,
    its keys and difficulty, your best, and Start. The list controls
    (partials/list-controls.njk; the owner's request of 8 November 2026)
    search, filter and sort them; any sort but course order lists them
    without their stages, each row naming its stage. #}
-{% import "partials/list-controls.njk" as lc %}
-{% set L = modeLists.lessons %}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>

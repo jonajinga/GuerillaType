@@ -16,18 +16,22 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
     </div>
     <p class="page-title__lede">Short runs with a twist, each with a best of its own.</p>
   </header>
-  <div class="glist">
+  {#- The Apple way (the owner, 23 November 2026): each mode's name in
+      large type on the page's paper, its count in small type beside
+      it, and its source under it; Morse code keeps its three choices
+      and its button. -#}
+  <div class="glist glist--plain modes-list">
     <section class="glist__group" aria-labelledby="modes-proverb-title">
       <h2 class="glist__title" id="modes-proverb-title">Proverbs</h2>
       <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-proverb" href="/practice/?mode=proverb"><span class="glist__label">Type a proverb</span><span class="glist__value">{{ puzzleModes.counts.proverb | num }} proverbs</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li><a class="glist__row" id="modes-proverb" href="/practice/?mode=proverb"><span class="glist__label">Type a proverb</span><span class="glist__value">{{ puzzleModes.counts.proverb | num }} proverbs</span></a></li>
       </ul>
       <p class="glist__footnote">From Thomas Preston’s <cite class="work">A Dictionary of English Proverbs</cite> (1880).</p>
     </section>
     <section class="glist__group" aria-labelledby="modes-riddle-title">
       <h2 class="glist__title" id="modes-riddle-title">Riddles</h2>
       <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-riddle" href="/practice/?mode=riddle"><span class="glist__label">Answer a riddle</span><span class="glist__value">{{ puzzleModes.counts.riddle | num }} riddles</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li><a class="glist__row" id="modes-riddle" href="/practice/?mode=riddle"><span class="glist__label">Answer a riddle</span><span class="glist__value">{{ puzzleModes.counts.riddle | num }} riddles</span></a></li>
       </ul>
       <p class="glist__footnote">From nursery rhymes and riddle books printed before 1930.</p>
     </section>
@@ -35,7 +39,7 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
       <h2 class="glist__title" id="modes-numbers-title">Numbers and dates</h2>
       <ul class="glist__rows">
         {%- for c in [["counts", "Numbers", "1,947"], ["years", "Years", "1912"], ["dates", "Dates", "March 3, 1912"], ["mixed", "All three", "Mixed"]] %}
-        <li><a class="glist__row" id="modes-numbers-{{ c[0] }}" href="/practice/?mode=numbers&amp;numbers={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ c[2] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li><a class="glist__row" id="modes-numbers-{{ c[0] }}" href="/practice/?mode=numbers&amp;numbers={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ c[2] }}</span></a></li>
         {%- endfor %}
       </ul>
       <p class="glist__footnote">Five at a time, in figures. Type each in words.</p>
@@ -73,7 +77,7 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
     <section class="glist__group" aria-labelledby="modes-blank-title">
       <h2 class="glist__title" id="modes-blank-title">Fill in the blank</h2>
       <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-blank" href="/practice/?mode=blank"><span class="glist__label">Fill in a blank</span><span class="glist__value">{{ puzzleModes.counts.blank | num }} sentences</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li><a class="glist__row" id="modes-blank" href="/practice/?mode=blank"><span class="glist__label">Fill in a blank</span><span class="glist__value">{{ puzzleModes.counts.blank | num }} sentences</span></a></li>
       </ul>
       <p class="glist__footnote">Sentences from the <a href="/quotes/">quotes</a>, one word missing.</p>
     </section>

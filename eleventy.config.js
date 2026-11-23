@@ -175,6 +175,9 @@ const CSS_ORDER = [
   /* Highlights and notes: the reader, the practice page, Settings >
      Reading and /highlights/. */
   "pages/highlights.css",
+  /* Learn's pages, the Apple way (family D): before lessons.css and
+     challenges.css, which build on it. */
+  "pages/learn.css",
   "pages/lessons.css",
   "pages/challenges.css",
   "pages/drills.css",
@@ -285,7 +288,7 @@ const PAGE_BUNDLES = {
   wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
   stats: ["pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
   settings: ["pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
-  custom: ["pages/uploader.css", "pages/custom.css"],
+  custom: ["pages/uploader.css", "pages/learn.css", "pages/custom.css"],
   contact: ["pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
      and a thread's boxes. */
@@ -295,9 +298,9 @@ const PAGE_BUNDLES = {
   /* The board (release 47): a list page with the shared list bar, and a
      post's page, whose response and updates are a thread's boxes. */
   board: ["pages/quotes.css", "pages/list-controls.css", "pages/messages.css", "pages/board.css"],
-  lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
-  drills: ["pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
-  challenges: ["pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
+  lessons: ["pages/learn.css", "pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
+  drills: ["pages/learn.css", "pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
+  challenges: ["pages/learn.css", "pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
   walls: ["pages/stats.css"],
   article: ["pages/article.css"],
   notfound: ["pages/404.css"],
@@ -306,7 +309,7 @@ const PAGE_BUNDLES = {
   /* Endurance, the long run's page and Dictation (the audit of 21
      November 2026): grouped lists of the section pages' kind, with
      their own rules in practice.css. They had the "all" bundle. */
-  tools: ["pages/practice.css", "pages/section-page.css"],
+  tools: ["pages/practice.css", "pages/learn.css", "pages/section-page.css"],
 };
 /* Every page partial is one: none stays in global.css. */
 const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
@@ -1180,6 +1183,10 @@ export default function (eleventyConfig) {
   });
   // A count with thousands separators: "49,906 words", not "49906 words".
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
+  /* The lessons page's course, for the script that writes its next
+     lesson before the page is drawn (src/lessons.njk): each stage's key
+     and name, and its lessons' ids and names, in course order. */
+  eleventyConfig.addFilter("lessonPath", (groups) => JSON.stringify((groups || []).map((g) => [g.key, g.label, g.rows.map((r) => [r.id, r.name])])).replace(/</g, "\\u003c"));
   /* How long a text takes to read and to type (util/time-text.js), as
      the HTML says it: at DEFAULT_WPM, the speed in a span the first
      paint puts into the person's unit (base.njk), and util/time-fill.js

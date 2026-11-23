@@ -12,7 +12,9 @@ eleventyComputed:
   description: "Letter pairs, groups and the commonest words of {{ lang.name }}, a drill each, made from its 5,000 commonest words."
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Drills in " + lang.name, "drills", "the drills") }}
+{% call lc.head("Drills in " + lang.name, "drills", "the drills") %}
+  <p class="page-title__lede">Letter pairs, groups and words, from the commonest down.</p>
+{% endcall %}
 
 {# A page a language (plans/challenges-drills.md, decision 6): its 60
    commonest letter pairs, its 40 commonest groups, and its words by
