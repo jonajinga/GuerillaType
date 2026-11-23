@@ -154,9 +154,6 @@ export default [
   {
     id: "skyline",
     title: "Skyline Guard",
-    /* The newest game, large at the top of /games/ (plans/apple-sitewide.md,
-       phase 7). One game only carries it; check-games holds that. */
-    newest: true,
     url: "/practice/skyline-guard/",
     icon: "building-2",
     words: true,
@@ -174,6 +171,32 @@ export default [
       "A word that reaches the ground knocks down the city under it and breaks your combo.",
       "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
       "The words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves. Your missed words from tests come up too.",
+    ],
+  },
+  {
+    id: "ciphers",
+    title: "Ciphers",
+    /* The newest game, large at the top of /games/ (plans/apple-sitewide.md,
+       phase 7). One game only carries it; check-games holds that. Ciphers
+       took it from Skyline Guard (plans/guerrilla-theme.md, item 9). */
+    newest: true,
+    url: "/practice/ciphers/",
+    icon: "key-round",
+    goal: "Type the plain letters to decode an intercepted dispatch.",
+    hook: "A short sentence arrives in cipher. Type it, and each letter you find shows in every place it stands.",
+    why: "It trains you to keep typing while you think, and to see a word from a few of its letters.",
+    modes: [
+      { id: "classic", key: "ciphers-classic", label: "Classic", line: "Five dispatches, each a little harder than the last. Points for every right key, every letter you decode and your speed." },
+      { id: "sprint", key: "ciphers-sprint", label: "Sprint", line: "60 seconds. Decode as many dispatches as you can." },
+      { id: "daily", key: "ciphers-daily", label: "Daily", line: "One dispatch a day, the same for everyone, chosen by the date." },
+    ],
+    aliases: {},
+    howto: [
+      "A dispatch is a short sentence, a proverb or a line of the game's own, in a cipher: each letter stands for another, and the same cipher letter always stands for the same plain letter. Each cipher letter is shown small, under the place its plain letter goes.",
+      "Some letters are given at the start. Type the sentence from the start, its letters and spaces; punctuation is passed over. Type the right letter where one is still hidden and it shows in every place that cipher letter stands.",
+      "The key under the sentence lists the pairs found so far. Press <kbd>Enter</kbd> to show the hidden letter at the cursor, for no points, and <kbd>?</kbd> to hear the word at the cursor read aloud.",
+      "A wrong key costs 5 points and nothing moves. Each right key scores 10 points, and each letter you decode yourself 25 more. In Classic and Daily a dispatch also scores up to 100 points for speed, 2 fewer for each second it takes.",
+      "Daily's dispatch changes at midnight UTC. Only your first round of each day's dispatch on a device counts toward your best; play it again for practice.",
     ],
   },
 ];

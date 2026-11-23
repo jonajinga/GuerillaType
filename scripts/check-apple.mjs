@@ -67,6 +67,7 @@ const STILL = {
   /* A. Settings on a computer, Games, the footer directory. */
   settings: "A", games: "A", "practice-game": "A", "practice-boss": "A", "practice-race": "A", "practice-star-shooter": "A",
   "practice-skyline-guard": "A", "practice-storm": "A", "practice-typing-golf": "A",
+  "practice-ciphers": "A",
   /* B. The small parts on every page (sheets, dialogs, toasts, empty
      states): none left. Family B moved every sheet at once, and S now
      holds the pages below too. */

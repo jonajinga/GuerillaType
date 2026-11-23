@@ -196,6 +196,18 @@ Asked for by the owner the day Word Stack and Word Snake were retired ("Build a 
 - **Drawing**: one canvas in the theme's ink and paper. anime.js moves only decoration (the launcher's turn, the missile, the burst, the glow over a city hit); the shell's fireworks mark a new best. With reduced motion none of it is drawn, anime.js is never loaded, and the words are drawn in twelve steps down their fall rather than gliding. Screen readers hear each new word, each city hit with the cities left, each wave, a bonus city and the end.
 - **Gate**: `scripts/check-skyline-guard.mjs`, run in both builds by release-check.
 
+### Ciphers (November 24, 2026)
+
+The owner's item 9 of plans/guerrilla-theme.md: a sentence arrives scrambled, and typing the decoded letters reveals it. Written fresh.
+
+- **Goal**: type the plain letters to decode an intercepted dispatch.
+- **Rules**: a short sentence in a substitution cipher (no letter stands for itself), drawn as cells with the plain letter above and the cipher letter under it. Some pairs are given. Type the sentence's letters and spaces in order; punctuation is passed over. A right key where a letter is hidden decodes it in every place it stands. A key lists the pairs found. A wrong key costs 5 points and moves nothing; Enter shows the hidden letter at the cursor for no points.
+- **Modes**: Classic (five dispatches, fewer letters given each time), Sprint (60 seconds), Daily (one dispatch a day from the UTC date, the same for everyone; a replay the same day sets no best).
+- **Scoring**: 10 a right key, 25 a letter decoded, minus 5 a wrong key, and up to 100 for speed in Classic and Daily. The count kept for a best is the dispatches decoded.
+- **Teaches**: typing on while thinking, and reading a word from a few of its letters.
+- **Phone**: letters at 22 px or more, a word never broken across lines; nothing moves, and a revealed letter fades in by opacity alone, or simply appears with reduced motion.
+- **Gate**: `scripts/check-ciphers.mjs`, run in both builds by release-check.
+
 ## XP
 
 Games do not feed skill XP, and this branch does not change `engine/skill.js`. A skill level measures typing on a word list in a test (`notes/xp-model.md`); a game round is not that. Its pace is set by the game (waiting for a word to fall, a ghost, a bar), its text is not one word list, and a wrong key is refused rather than left in the text, so its speed and accuracy are not comparable with a test's. Feeding them in would move a level for reasons that have nothing to do with the skill it measures.

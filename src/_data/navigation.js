@@ -130,6 +130,7 @@ const GAME_WORDS = {
   stars: "star shooter asteroids ship space shoot words game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
   skyline: "skyline guard cities missiles defend falling words launcher waves game",
+  ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
 /* Play's large places, in the board's order (the owner, 22 November
    2026; the board's "new defense game" is Skyline Guard). */

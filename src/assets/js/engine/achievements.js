@@ -235,6 +235,7 @@ export const GAME_KEYS = {
   stars: ["stars-classic", "stars-sprint", "stars-survival"],
   golf: ["golf-short", "golf-long"],
   skyline: ["skyline-classic", "skyline-sprint"],
+  ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
 };
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
 /* The modes of the games that were retired (Word Stack and Word Snake,
@@ -1438,6 +1439,11 @@ export const ALL_ACHIEVEMENTS = [
   { id: "skyline-combo-30", name: "Unbroken watch", desc: "Reach a combo of 30 in Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestStreak") >= 30, requires: fromGame },
   { id: "skyline-total-1000", name: "A thousand words shot down", desc: "Shoot down 1,000 words in all in Skyline Guard.", group: "Skyline Guard", test: (p) => gameSum(p, GAME_KEYS.skyline, "totalCaught") >= 1000, requires: fromGame },
   { id: "skyline-all-modes", name: "Both watches", desc: `Finish a round in each of the ${countWord(GAME_KEYS.skyline.length)} modes of Skyline Guard.`, group: "Skyline Guard", test: (p) => playedAll(p, GAME_KEYS.skyline), requires: fromGame },
+  /* Ciphers (plans/guerrilla-theme.md, item 9): bestCount is the
+     dispatches decoded in a round, totalCaught their sum over all rounds. */
+  { id: "ciphers-sprint-4", name: "Quick decoder", desc: "Decode four dispatches in one Sprint round of Ciphers.", group: "Ciphers", test: (p) => gameMax(p, ["ciphers-sprint"], "bestCount") >= 4, requires: fromGame },
+  { id: "ciphers-total-50", name: "Fifty dispatches", desc: "Decode 50 dispatches in all in Ciphers.", group: "Ciphers", test: (p) => gameSum(p, GAME_KEYS.ciphers, "totalCaught") >= 50, requires: fromGame },
+  { id: "ciphers-all-modes", name: "Every channel", desc: `Finish a round in each of the ${countWord(GAME_KEYS.ciphers.length)} modes of Ciphers.`, group: "Ciphers", test: (p) => playedAll(p, GAME_KEYS.ciphers), requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only

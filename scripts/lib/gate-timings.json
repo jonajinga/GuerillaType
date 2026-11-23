@@ -18,6 +18,8 @@
  "caret-follow": 16,
  "caret-proportional": 4,
  "chapter-detect": 0,
+ "ciphers": 120,
+ "ciphers@accounts": 120,
  "combinations": 472,
  "contact": 14,
  "content-style": 46,
