@@ -249,17 +249,17 @@ export const DEFAULTS = {
   "pref-modLayout4": "",
   "pref-modLayoutEvery": "10",
   /* The results card's layout (util/results-layout.js): Standard, the
-     card as it was before it could be changed. */
+     board's card (plans/apple-sitewide.md, phase 3). */
   "pref-resultsCard": "standard",
   "pref-cardHead1": "speed",
   "pref-cardHead2": "accuracy",
-  "pref-cardHead3": "time",
-  "pref-cardHead4": "",
+  "pref-cardHead3": "raw",
+  "pref-cardHead4": "errors",
   "pref-cardShow-speed": true,
   "pref-cardShow-accuracy": true,
-  "pref-cardShow-raw": false,
+  "pref-cardShow-raw": true,
   "pref-cardShow-consistency": false,
-  "pref-cardShow-time": true,
+  "pref-cardShow-time": false,
   "pref-cardShow-chart": true,
   "pref-cardShow-xp": false,
   "pref-cardShow-pb": true,

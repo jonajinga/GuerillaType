@@ -9,11 +9,16 @@
                        on a phone it opens the test's sheet, where the
                        panel is always shown. It does nothing when they
                        can already be pressed.
-   openCardMore(page)  Share (#tt-share), Details (#tt-card-details) and
-                       Edit this card (#tt-card-edit) are in the results
-                       card's More menu. This opens it.
-   openDetails(page)   Opens the card's Details section, through More,
-                       unless it is open already. */
+   openCardMore(page)  Share this test (#tt-share-test), Send and Suggest
+                       to a friend, and Edit this card (#tt-card-edit) are
+                       in the results card's More menu. This opens it.
+   pressShare(page)    Share (#tt-share) is one of the card's two main
+                       buttons since the board's card (plans/apple-
+                       sitewide.md, phase 3). This presses it once the
+                       card is armed; { tap: true } taps it.
+   openDetails(page)   Opens the card's Details section by pressing More
+                       about this run, its heading, unless it is open
+                       already. */
 
 export async function openOptions(page) {
   const state = await page.evaluate(() => {
@@ -37,10 +42,16 @@ export async function openCardMore(page) {
   if (!open) await page.click("#tt-card-more");
 }
 
+export async function pressShare(page, { tap = false } = {}) {
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-share", { timeout: 15000 }).catch(() => {});
+  if (tap) await page.tap("#tt-share");
+  else await page.click("#tt-share");
+}
+
 export async function openDetails(page) {
   const open = await page.evaluate(() => { const d = document.getElementById("tt-results-details"); return !!d && d.open; });
   if (open) return;
-  await openCardMore(page);
-  await page.click("#tt-card-details");
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-results-details > summary", { timeout: 15000 }).catch(() => {});
+  await page.click("#tt-results-details > summary");
   await page.waitForFunction(() => document.getElementById("tt-results-details").open, null, { timeout: 5000 }).catch(() => {});
 }

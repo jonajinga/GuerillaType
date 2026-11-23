@@ -1570,7 +1570,7 @@ const CARD_NUMBERS = [
   { value: "accuracy", label: "Accuracy" },
   { value: "raw", label: "Raw speed" },
   { value: "consistency", label: "Consistency" },
-  { value: "errors", label: "Errors" },
+  { value: "errors", label: "Mistakes" },
   { value: "time", label: "Time" },
   { value: "xp", label: "XP" },
 ];

@@ -717,8 +717,8 @@ console.log("\n## K. The results card's layout");
   const strip = (l) => ({ parts: l.parts, head: l.head, chart: l.chart });
   chk(L.cardLayout(profiles.getActive().preferences).preset === "standard" && same(strip(L.cardLayout(profiles.getActive().preferences)), std),
     "a profile that never chose a layout has Standard");
-  chk(same(L.headMeasures(std), ["speed", "accuracy", "time"]) && L.partOn(std, "chart") && L.partOn(std, "details") && !L.partOn(std, "raw") && !L.partOn(std, "xp"),
-    "Standard is the card as it was: speed, accuracy and time, the chart, the actions and Details");
+  chk(same(L.headMeasures(std), ["speed", "accuracy", "raw", "errors"]) && L.partOn(std, "chart") && L.partOn(std, "details") && L.partOn(std, "raw") && !L.partOn(std, "time") && !L.partOn(std, "xp"),
+    "Standard is the board's card (plans/apple-sitewide.md, phase 3): the speed, then accuracy, raw speed and mistakes, the chart, the actions and Details, with the time in Details");
   const junk = L.cardLayout({ resultsCard: "custom", cardParts: ["chart:off", "nonsense", 7, "chart", "pb"], cardHead: ["errors", "bogus", "errors", null, "time"], cardChart: { raw: "yes", smooth: "max", height: "tall" } });
   chk(junk.parts.length === L.PARTS.length && junk.parts[0].id === "chart" && !junk.parts[0].on && same(junk.head, ["errors", "", "", ""]) && junk.chart.raw === true && junk.chart.smooth === "light" && junk.chart.height === "tall",
     "a value it cannot read is read tolerantly: unknown parts and measures dropped, the rest from Standard", JSON.stringify(junk));

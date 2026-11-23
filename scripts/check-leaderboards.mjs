@@ -825,12 +825,14 @@ try {
     await pa.waitForSelector("#tt-quote-submit", { state: "attached", timeout: 15000 }).catch(() => {});
     const qc = await pa.evaluate(() => {
       const acts = document.querySelector(".results__actions");
-      const btns = acts ? [...acts.children].filter((c) => !c.classList.contains("results__more-wrap")) : [];
+      /* Share stands beside the first action (the board's card,
+         plans/apple-sitewide.md, phase 3); the three are the others. */
+      const btns = acts ? [...acts.children].filter((c) => !c.classList.contains("results__more-wrap") && c.id !== "tt-share") : [];
       const see = document.querySelector("#tt-card-menu #tt-quote-board");
       return { see: see ? see.getAttribute("href") : "", third: btns[2] ? btns[2].id : "", count: btns.length };
     });
     chk(qc.see === `/leaderboards/?board=${QID}`, "the quote run's More offers See the board (Q1)", JSON.stringify(qc));
-    chk(qc.third === "tt-quote-submit" && qc.count === 3, "on an empty board the run would make the top ten, so Submit is third of the card's three buttons (Q3)", JSON.stringify(qc));
+    chk(qc.third === "tt-quote-submit" && qc.count === 3, "on an empty board the run would make the top ten, so Submit is third of the card's three buttons besides Share (Q3)", JSON.stringify(qc));
     await pa.waitForTimeout(1000);
     chk(sent === 0, "nothing was sent when the run ended (Q2)");
     const [qRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-quote-submit")]);

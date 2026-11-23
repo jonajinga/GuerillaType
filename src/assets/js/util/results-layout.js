@@ -52,15 +52,18 @@ export const HEIGHTS = ["short", "medium", "tall"];
 const DEFAULT_CHART = { speed: true, raw: true, errors: true, smooth: "light", height: "medium" };
 
 const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }));
-/* Standard is the card as it was before it could be changed: the speed
-   large with accuracy and time beside it, the personal best beside the
-   speed, the chart, the actions, and Details. Raw speed, consistency
-   and XP stay in Details, as they were. */
-const STANDARD_ORDER = ["pb", "speed", "accuracy", "time", "chart", "actions", "raw", "consistency", "xp", "missed", "details"];
+/* Standard is the board's card (plans/apple-sitewide.md, phase 3; 22
+   November 2026): what the run was and the personal best in one small
+   line, the speed very large, three numbers under it (accuracy, raw
+   speed and mistakes), the chart, the actions, and More about this run
+   (Details). The time and today's time are in Details (practice-boot.js,
+   its Time row, shown when the card itself does not show the time);
+   consistency and XP stay there, as they were. */
+const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "chart", "actions", "consistency", "xp", "missed", "details"];
 const LAYOUTS = {
   standard: {
-    parts: parts(STANDARD_ORDER, ["raw", "consistency", "xp", "missed"]),
-    head: ["speed", "accuracy", "time", ""],
+    parts: parts(STANDARD_ORDER, ["time", "consistency", "xp", "missed"]),
+    head: ["speed", "accuracy", "raw", "errors"],
     chart: { ...DEFAULT_CHART },
   },
   minimal: {
@@ -220,15 +223,18 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 export function metricHtml(id, m) {
   return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${m.sub ? `<span class="results__today">${esc(m.sub)}</span>` : ""}</div>`;
 }
-/* The top row: the first measure large, the personal best beside it
-   when it comes first among the parts, the other measures at the far
-   end, and the lines under them (data.metaHtml: what the run was). */
+/* The top row (the board's card, phase 3): a short line of what the run
+   was (data.leadHtml) with the personal best in it when the best comes
+   first among the parts; the first measure very large; the other
+   measures in a row under it; and the quiet lines under them
+   (data.metaHtml: the rank, the crowd and the like). */
 function headHtml(layout, data, pbInHead) {
   const list = headMeasures(layout).filter((id) => data.measures[id]);
   const [first, ...rest] = list;
   const f = first ? data.measures[first] : null;
-  return (f ? `<p class="results__title" data-measure="${first}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
-    + (pbInHead && data.pbHtml ? data.pbHtml : "")
+  const lead = (data.leadHtml || "") + (pbInHead && data.pbHtml ? data.pbHtml : "");
+  return (lead ? `<div class="results__lead">${lead}</div>` : "")
+    + (f ? `<p class="results__title" data-measure="${first}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, data.measures[id])).join("")}</div>` : "")
     + (data.metaHtml || "");
 }
@@ -236,7 +242,7 @@ function headHtml(layout, data, pbInHead) {
 /* Lay a drawn card out. `card` holds `.results__head` and
    `.results__parts`, whose children carry data-part (the chart, xp,
    missed, details, actions); the numbers and the personal best are made
-   here from `data` ({ measures, pbHtml, metaHtml }). A hidden part is
+   here from `data` ({ measures, pbHtml, leadHtml, metaHtml }). A hidden part is
    kept, marked data-off, so its buttons still answer (Enter presses the
    first action whether the actions show or not) and the replay and
    share keep working; it is drawn nowhere. Nodes are moved only when
@@ -302,6 +308,10 @@ export function arrangeCard(card, layout, data) {
      nothing in it: the chart goes. */
   if (CHART_LINES.every((k) => !layout.chart[k])) { const c = box.querySelector(':scope > [data-part="chart"]'); if (c) c.setAttribute("data-off", ""); }
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
+  /* The run's time, and the time typed today, have a row in Details for
+     a layout that does not show the time on the card (Standard). */
+  const timeShown = !!data.measures.time && (inHead.has("time") || partOn(layout, "time"));
+  card.querySelectorAll("[data-time-row]").forEach((el) => { el.hidden = timeShown; });
   card.dataset.layout = layout.preset;
 }
 /* What the chart is drawn with (stats/run-detail.js, mountRunDetail):

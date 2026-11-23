@@ -5391,7 +5391,6 @@ function renderResults(r) {
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
     ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
-    list: icon(`<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>`),
     /* Edit, on the card: sliders-horizontal. */
     /* Send to a friend (release 35): send. */
     send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
@@ -5441,6 +5440,9 @@ function renderResults(r) {
   /* The run's setup in words: "60 seconds · English 1k · punctuation",
      with the rules when they are not standard. */
   const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
+  /* Time typed today on this device (release 91), once the run is saved
+     and so counted in it: under the time, on the card or in Details. */
+  const todayText = r.failed || r._notSaved ? "" : typedTodayText();
   const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
   const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
 
@@ -5565,7 +5567,9 @@ function renderResults(r) {
   }
   const row = [];
   const more = [];
-  /* Share, in the card's More menu. The button is emitted bare; every data-share-* attribute on
+  /* Share, the second of the card's two main buttons (the board's card,
+     plans/apple-sitewide.md, phase 3: Next test and Share, equal). The
+     button is emitted bare; every data-share-* attribute on
      it is written by wireResultShare() in share/result-link.js after
      this card is in the DOM. That is one call, below, and it is
      deliberately the only thing this file knows about share links: the
@@ -5574,7 +5578,7 @@ function renderResults(r) {
      module, next to the validator that has to accept them. A failed
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
-  const shareBtn = r.failed ? "" : menuItem(ICONS.share, "Share", "button", `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"`);
+  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-main data-share data-share-kind="result" data-share-surface="result"` }, "Share this run: a link, and a picture of it.");
   /* Share this test (release 45, plans/boards.md): under Share, a link
      to the test as it is set up, not to the run (pages/test-link.js).
      For a test of your own text or word list it is there and says why
@@ -5682,18 +5686,21 @@ function renderResults(r) {
   if (r.failed && !row.some((b) => b.includes(`id="tt-repeat"`))) {
     row.splice(1, 0, wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
   }
-  /* More: Share, Details and Edit this card (which opens the card's
-     layout in Settings, over the card: util/results-layout.js,
-     pages/settings-card.js). It opens upward, over the chart, so it is
-     in view wherever the card ends. */
+  /* Share stands beside the first action, as large; the rest of the row
+     (Repeat, Practice my mistakes and the like, and More) is a quiet
+     row under the two (results-card.css). */
+  if (shareBtn) row.splice(1, 0, shareBtn);
+  /* More: Share this test, Send and Suggest to a friend, and Edit this
+     card (which opens the card's layout in Settings, over the card:
+     util/results-layout.js, pages/settings-card.js). Details is More
+     about this run, under the buttons. The menu opens upward, over the
+     chart, so it is in view wherever the card ends. */
   row.push(`<div class="results__more-wrap">
       <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
       <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
-        ${shareBtn}
         ${shareTestBtn}
         ${sendBtn}
         ${suggestBtn}
-        ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
         ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
       </div>
     </div>`);
@@ -5773,7 +5780,7 @@ function renderResults(r) {
     </details>` : ""}
     ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}
     <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
-      <summary class="results__details-summary"><span>Details</span>${ICONS.chevron}</summary>
+      <summary class="results__details-summary"><span>More about this run</span>${ICONS.chevron}</summary>
       <div class="results__details-body" id="results-detail">
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
@@ -5781,6 +5788,10 @@ function renderResults(r) {
             <div class="results__metric"><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
             <div class="results__metric"><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
           </div>`)}
+        ${detailRow("Time", `
+          <div class="results__metrics">
+            <div class="results__metric" data-measure="time"><span class="results__value">${htmlEscape(timeText)}</span><span class="results__label">time</span>${todayText ? `<span class="results__today">${htmlEscape(todayText)}</span>` : ""}</div>
+          </div>`, `id="results-time-row" data-time-row`)}
         ${xpHtml ? detailRow("XP", xpHtml) : ""}
         ${detailRow("Each word", `
           ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
@@ -5813,17 +5824,21 @@ function renderResults(r) {
       speed: { value: cardSpeed(r.wpm), label: unitNow },
       cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm" },
       accuracy: { value: `${cardNumber(r.accuracy)}%`, label: "accuracy" },
-      raw: { value: cardSpeed(r.raw), label: "raw" },
+      raw: { value: cardSpeed(r.raw), label: "raw speed" },
       consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
-      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "error" : "errors" },
+      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
       /* Under the time, smaller: time typed today on this device
          (release 91), once the run is saved and so counted in it. */
-      time: { value: timeText, label: "time", sub: r.failed || r._notSaved ? "" : typedTodayText() },
+      time: { value: timeText, label: "time", sub: todayText },
       xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
     },
     pbHtml: prBadge,
     xpHtml: xpHtml.replace(' id="tt-xp"', ""),
-    metaHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${segLine}`,
+    /* What the run was, in one short line over the speed, with the
+       personal best beside it (util/results-layout.js, headHtml); the
+       quiet lines under the numbers are added to metaHtml as they come. */
+    leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${segLine}`,
+    metaHtml: "",
   };
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
@@ -6049,13 +6064,13 @@ function renderResults(r) {
   }
 }
 
-/* The card's More menu (S8): Share, Send to a friend (release 35),
-   Details and Edit this card. A menu
-   button like the test bar's More: Enter, Space or a press opens it on
-   its first row, the arrows, Home and End move, Escape closes it and
-   returns to the button, Tab or a press outside closes it, and a choice
-   closes it. Details opens the Details section under the card, or
-   closes it, and the section's own heading closes it too. */
+/* The card's More menu (S8): Share this test, Send to a friend
+   (release 35), Suggest to a friend and Edit this card; Share and More
+   about this run left it for the card itself in the board's card
+   (plans/apple-sitewide.md, phase 3). A menu button like the test
+   bar's More: Enter, Space or a press opens it on its first row, the
+   arrows, Home and End move, Escape closes it and returns to the
+   button, Tab or a press outside closes it, and a choice closes it. */
 function closeCardMenu(returnFocus) {
   const menu = document.getElementById("tt-card-menu");
   const btn = document.getElementById("tt-card-more");
@@ -6097,41 +6112,11 @@ function wireCardMenu() {
     const item = e.target.closest(".more-menu__item");
     if (!item) return;
     closeCardMenu(false);
-    /* Share opens its sheet (share/share-sheet.js), which gives focus
-       back to what opened it when it closes; that row is in the closed
-       menu by then, so focus goes to More, which holds it. */
-    if (item.id === "tt-share") {
-      /* Heard as the sheet closes, however soon after it opened: a
-         close event does not bubble, but a listener in the capture
-         phase on the document hears it. (A look every 50 ms for the
-         open sheet missed one opened and closed between two looks.) */
-      const onClose = (ev) => {
-        const sheet = ev.target;
-        if (!(sheet instanceof HTMLDialogElement) || !sheet.classList.contains("share-sheet")) return;
-        document.removeEventListener("close", onClose, true);
-        setTimeout(() => {
-          const a = document.activeElement;
-          if (btn.isConnected && (!a || a === document.body || a === item)) btn.focus({ preventScroll: true });
-        }, 0);
-      };
-      document.addEventListener("close", onClose, true);
-      return;
-    }
     if (item.id === "tt-send-friend") {
       const share = document.getElementById("tt-share");
       const url = share && share.getAttribute("data-share-url");
       import("../social/send-run.js").then((m) => m.openSendRun(url, btn)).catch((err) => console.warn("[send]", err));
       return;
-    }
-    if (item.id !== "tt-card-details") return;
-    const details = document.getElementById("tt-results-details");
-    if (!details) return;
-    details.open = !details.open;
-    const to = details.open ? details.querySelector("summary") : btn;
-    if (to) to.focus({ preventScroll: true });
-    if (details.open) {
-      const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      try { details.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" }); } catch {}
     }
   });
 }
@@ -6247,10 +6232,10 @@ window.addEventListener("gt:results-card", layoutCard);
 window.ttCardPreview = () => {
   if (resultsEl.hidden || stage.dataset.state !== "done" || !resultsEl._card) return null;
   const c = resultsEl._card;
-  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, metaHtml: c.metaHtml.replace(/ id="[^"]*"/g, ""), run: c.run || null };
+  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, leadHtml: (c.leadHtml || "").replace(/ id="[^"]*"/g, ""), metaHtml: c.metaHtml.replace(/ id="[^"]*"/g, ""), run: c.run || null };
 };
 
-/* What a run was, in words, for the line under the speed on its card
+/* What a run was, in words, for the line over the speed on its card
    (engine/test-rules.js, setupWords): a test by its setup ("60 seconds
    · English 1k · punctuation · assisted"), anything else by what it
    is, with the rules when they are not standard. A list is named as
