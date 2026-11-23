@@ -31,8 +31,10 @@ describe("the account's picture", () => {
     expect(r.status).toBe(200);
     expect(await r.json<any>()).toEqual({ pic: "m:head:grin:teal" });
     expect((await env.DB.prepare("SELECT pic FROM users WHERE id = ?").bind(a.u.id).first<any>()).pic).toBe("m:head:grin:teal");
+    /* A character other than the gorilla, in a fifth field (plans/boards.md, "Characters"). */
+    expect(await (await setPic(a, "m:head:grin:teal:chimpanzee")).json<any>()).toEqual({ pic: "m:head:grin:teal:chimpanzee" });
     expect((await setPic(a, "bg:cover:moby-dick")).status).toBe(200);
-    for (const bad of ["https://evil.example/a.png", "m:head:grin", "bg:<script>", 7, { id: "x" }, ["m:head:grin:teal"]]) {
+    for (const bad of ["https://evil.example/a.png", "m:head:grin", "m:head:grin:teal:chimpanzee:x", "m:head:grin:teal:Chimp", "bg:<script>", 7, { id: "x" }, ["m:head:grin:teal"]]) {
       expect((await setPic(a, bad)).status).toBe(400);
     }
     expect((await env.DB.prepare("SELECT pic FROM users WHERE id = ?").bind(a.u.id).first<any>()).pic).toBe("bg:cover:moby-dick");

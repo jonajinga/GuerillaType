@@ -90,7 +90,7 @@ export function fillDisc(el, handle, pic, rankNo) {
   }
   if (p.kind === "mark") {
     el.dataset.pic = "mark";
-    el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, size: 64 });
+    el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 });
     addPatch(el, rankNo);
     return;
   }

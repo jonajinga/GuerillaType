@@ -82,10 +82,11 @@ export function currentStreak(profile, now = new Date()) {
 }
 
 /* The shape of a picture id (lib/og/picture.js; the Worker's
-   profile/routes.ts holds the same): "m:<cut>:<face>:<bandana>" or
+   profile/routes.ts holds the same): "m:<cut>:<face>:<bandana>", with a
+   fifth field for a character other than the gorilla, or
    "bg:<background or cover id>". scripts/check-pictures.mjs keeps the
    three alike. */
-export const PICTURE_RE = /^(?:m:[a-z]{2,12}:[a-z]{2,16}:[a-z0-9-]{2,24}|bg:[A-Za-z0-9_-]{1,80}(?::[A-Za-z0-9_-]{1,80})?)$/;
+export const PICTURE_RE = /^(?:m:[a-z]{2,12}:[a-z]{2,16}:[a-z0-9-]{2,24}(?::[a-z0-9-]{2,24})?|bg:[A-Za-z0-9_-]{1,80}(?::[A-Za-z0-9_-]{1,80})?)$/;
 
 export function buildSummary(profile, now = new Date()) {
   const p = profile && typeof profile === "object" ? profile : {};

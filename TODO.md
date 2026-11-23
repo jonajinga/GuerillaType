@@ -30,6 +30,12 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 0000. For the owner, by hand: characters (23 November 2026)
+
+Decided in your absence under your word of November 22, 2026 (plans/guerrilla-theme.md, "Characters"): the gorilla, the female gorilla (plain and with a tuft), the orangutan (with and without cheek pads, warm orange) and the chimpanzee, each free to choose on Your picture. The mandrill waits. Built on `task/characters` (plans/boards.md, "Characters"). The site takes the characters on the push, in both builds, on the picture page, You, shared runs and their cards. In `workers/api`:
+1. `npx wrangler deploy` (no migration). The account service then keeps a picture with a character (`m:head:grin:teal:chimpanzee`) and sends it to friends and on public pages. Until the deploy it refuses one: the account keeps the picture it had, friends and public pages show that one, and the browser tries again on the next page. A gorilla picture is unchanged either way.
+2. Add to CLAUDE.md under the avatar rule, if you agree: "The orangutan's warm orange hair (#B0521F) keeps its color too, as a bandana's does (plans/boards.md, Characters)."
+
 ## 0000. For the owner, by hand: ranks and codenames (22 November 2026)
 
 Your decisions of November 22, 2026 (plans/guerrilla-theme.md, items 1 and 2): twelve ranks over the skill levels, following the current level up and down, "Definitely add their ranks to their handles", and "Rename handles to codenames". Built on `task/ranks` (plans/boards.md, "Ranks and codenames"). The site takes the words, the ranks on Stats and You, and the insignia on the push; the ranks beside other people's codenames come with the account service's deploy. In `workers/api`, in this order:

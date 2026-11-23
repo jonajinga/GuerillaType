@@ -1,11 +1,13 @@
 /* The picture page, /you/picture/ (release 38, plans/boards.md, A6).
 
-   Cut, Face and Bandana are radio buttons drawn at build time
+   Character, Cut, Face and Bandana are radio buttons drawn at build time
    (src/you-picture.njk, from lib/og/picture.js). Each change is saved at
    once (social/my-picture.js): there is nothing to save. With no picture
    yet, the first choice makes one from the mark's own for the rest.
-   The faces are redrawn in the chosen bandana, so each tile shows the
-   picture it would make.
+   The characters are redrawn with the chosen face and bandana, and the
+   faces on the chosen character in the chosen bandana, so each tile
+   shows the picture it would make. Only the gorilla has the whole mark:
+   another character is the head, and the cut is hidden for it.
 
    One level down, the sheet offers every background picture and book
    cover, drawn by the same picker as Settings' (background-picker.js);
@@ -51,31 +53,41 @@ function paintOwner() {
   return true;
 }
 
-let lastBand = null;
+const cutSet = document.querySelector("[data-picture-cuts]");
+let lastTiles = "";
 function paint(id) {
   if (paintOwner()) return;
   fillDisc(preview, handle(), id);
   pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
   noneBtn.hidden = !id;
   const p = parts(id);
-  for (const k of ["cut", "face", "band"]) for (const r of radios(k)) r.checked = !!p && r.value === p[k];
-  /* The faces, in the bandana they would wear. */
-  const band = p ? p.band : DEFAULT_MARK.band;
-  if (band !== lastBand) {
-    lastBand = band;
+  for (const k of ["who", "cut", "face", "band"]) for (const r of radios(k)) r.checked = !!p && r.value === p[k];
+  const { who, face, band } = p || DEFAULT_MARK;
+  if (cutSet) cutSet.hidden = who !== "gorilla";
+  /* The characters with the face and bandana they would wear, and the
+     faces on the character, in its bandana. */
+  const key = `${who}:${face}:${band}`;
+  if (key !== lastTiles) {
+    lastTiles = key;
+    for (const tile of document.querySelectorAll(".picture-tile__pic[data-who]")) {
+      tile.innerHTML = markSvg({ who: tile.dataset.who, cut: "head", face, band, size: 56 });
+    }
     for (const tile of document.querySelectorAll(".picture-tile__pic[data-face]")) {
-      tile.innerHTML = markSvg({ cut: "head", face: tile.dataset.face, band, size: 56 });
+      tile.innerHTML = markSvg({ who, cut: "head", face: tile.dataset.face, band, size: 56 });
     }
   }
 }
 
 function choose(part, value) {
   const now = parts(myPicture()) || { kind: "mark", ...DEFAULT_MARK };
-  const id = pictureId({ ...now, kind: "mark", [part]: value });
+  const next = { ...now, kind: "mark", [part]: value };
+  /* Another character is always the head. */
+  if (next.who !== "gorilla") next.cut = "head";
+  const id = pictureId(next);
   if (id) setMyPicture(id);
 }
 
-for (const k of ["cut", "face", "band"]) {
+for (const k of ["who", "cut", "face", "band"]) {
   for (const r of radios(k)) r.addEventListener("change", () => { if (r.checked) choose(k, r.value); });
 }
 noneBtn.addEventListener("click", () => {

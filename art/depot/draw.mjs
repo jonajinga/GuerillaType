@@ -5,7 +5,7 @@
 import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MARK_HEAD, MARK_BANDANA, faceParts } from "/home/user/GuerillaType/lib/og/picture.js";
+import { MARK_HEAD, MARK_BANDANA, faceParts } from "../../lib/og/picture.js";
 import { glassesSvg } from "./glasses.mjs";
 import { RANKS, patchSvg, insigniaSvg, STYLE as RANK_STYLE } from "../ranks/draw.mjs";
 

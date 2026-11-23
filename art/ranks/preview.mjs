@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { RANKS, insigniaSvg, patchSvg, BRASS, STYLE } from "./draw.mjs";
-import { markSvg } from "/home/user/GuerillaType/lib/og/picture.js";
+import { markSvg } from "../../lib/og/picture.js";
 
 const OUT = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);

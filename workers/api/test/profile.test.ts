@@ -207,6 +207,7 @@ describe("public profile: the picture (release 38)", () => {
     expect(cleanSummary({ pic: "m:head:grin:teal" }).pic).toBe("m:head:grin:teal");
     expect(cleanSummary({ pic: "bg:twilight" }).pic).toBe("bg:twilight");
     expect(cleanSummary({ pic: "bg:cover:moby-dick" }).pic).toBe("bg:cover:moby-dick");
+    expect(cleanSummary({ pic: "m:head:calm:gold:orangutan-pads" }).pic).toBe("m:head:calm:gold:orangutan-pads");
     for (const bad of ["", "hello", "m:head:grin", "https://evil.example/a.png", "bg:<script>", "m:HEAD:grin:teal", 7, null, { id: "x" }]) {
       expect(cleanSummary({ pic: bad }).pic).toBeUndefined();
     }

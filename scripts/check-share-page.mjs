@@ -319,6 +319,10 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
        browser, held to the same rule; scripts/check-pictures.mjs checks
        its drawings. */
     "lib/og/picture.js",
+    /* The characters beside the gorilla (plans/boards.md, "Characters"):
+       picture.js draws them. Plain ESM with no imports, written by
+       scripts/character-art.mjs; scripts/check-pictures.mjs checks it. */
+    "lib/og/characters.js",
     "src/assets/js/share/codec.js",
     "src/assets/js/engine/layout-registry.js",
     /* The Wikipedia relay (functions/wikipedia-api/): no imports of its
@@ -414,7 +418,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,rank-art}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that

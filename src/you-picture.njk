@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Your picture",
-  description: "Choose your picture: the site's gorilla with a face and a bandana, or a background picture or a book cover.",
+  description: "Choose your picture: the site's gorilla or another ape, with a face and a bandana, or a background picture or a book cover.",
   pageSlug: "you-picture",
   permalink: "/you/picture/",
   noindex: true,
@@ -12,7 +12,8 @@
 }
 ---
 {#- Your picture (release 38, plans/boards.md, A5 and A6), in both
-    builds: a large preview, then Cut, Face and Bandana as choices on one
+    builds: a large preview, then Character, Cut, Face and Bandana as
+    choices on one
     page, saved as you choose (nothing to save). One level down, in a
     sheet, a background picture or a book cover may be your picture
     instead. No picture keeps the letter disc (A7).
@@ -40,6 +41,20 @@
   {%- endif %}
 
   <fieldset class="picture-page__set" data-picture-choices>
+    <legend class="glist__title">Character</legend>
+    <div class="picture-page__tiles picture-page__tiles--who">
+      {%- for c in pictureChoices.characters %}
+      <label class="picture-tile">
+        <input type="radio" name="picture-who" value="{{ c.id }}" id="picture-who-{{ c.id }}" aria-label="{{ c.name }}">
+        <span class="disc picture-tile__pic" data-pic="mark" data-who="{{ c.id }}">{{ c.svg | safe }}</span>
+      </label>
+      {%- endfor %}
+    </div>
+  </fieldset>
+
+  {#- Only the gorilla has the whole mark: for another character,
+      pages/picture-boot.js hides the cut. -#}
+  <fieldset class="picture-page__set" data-picture-choices data-picture-cuts>
     <legend class="glist__title">Cut</legend>
     <div class="seg seg--full picture-page__cuts">
       {%- for c in pictureChoices.cuts %}

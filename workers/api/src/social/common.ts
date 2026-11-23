@@ -95,10 +95,11 @@ export const isDay = (s: unknown): s is string => {
   return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === s;
 };
 
-/* The shape of a picture id: "m:<cut>:<face>:<bandana>" or
-   "bg:<background or cover id>". The site's engine/public-summary.js
+/* The shape of a picture id: "m:<cut>:<face>:<bandana>", with a fifth
+   field for a character other than the gorilla
+   ("m:head:grin:teal:chimpanzee"), or "bg:<background or cover id>". The site's engine/public-summary.js
    holds the same, and scripts/check-pictures.mjs keeps them alike. The
    site draws only the ids it knows, so an id of the right shape that it
    does not know shows as the letter disc. */
-export const PICTURE_RE = /^(?:m:[a-z]{2,12}:[a-z]{2,16}:[a-z0-9-]{2,24}|bg:[A-Za-z0-9_-]{1,80}(?::[A-Za-z0-9_-]{1,80})?)$/;
+export const PICTURE_RE = /^(?:m:[a-z]{2,12}:[a-z]{2,16}:[a-z0-9-]{2,24}(?::[a-z0-9-]{2,24})?|bg:[A-Za-z0-9_-]{1,80}(?::[A-Za-z0-9_-]{1,80})?)$/;
 export const cleanPicture = (v: unknown): string | null => (typeof v === "string" && PICTURE_RE.test(v) ? v : null);

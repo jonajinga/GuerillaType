@@ -7,7 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MARK_HEAD, MARK_BANDANA, MARK_FACE, faceParts, BANDANAS } from "/home/user/GuerillaType/lib/og/picture.js";
+import { MARK_HEAD, MARK_BANDANA, MARK_FACE, faceParts, BANDANAS } from "../../lib/og/picture.js";
 import { HEADGEAR, FRAMES, STYLE as DEPOT_STYLE } from "../depot/draw.mjs";
 import { RANKS, patchSvg } from "../ranks/draw.mjs";
 import { eyesSvg as eyeSvg, EYE_STATES } from "./eyes.mjs";

@@ -17,6 +17,16 @@
           on the shape of an id.
         - A shared run's link keeps a picture only beside a handle, and
           its card draws the mark's picture beside the handle.
+     C. Node only. The characters (plans/boards.md, "Characters"): the
+        gorilla, the female gorilla plain and with a tuft, the orangutan
+        with and without cheek pads, and the chimpanzee. lib/og/
+        characters.js is the drawings, as scripts/character-art.mjs
+        writes them from art/primates/, and the drawings are the files;
+        each takes the ten faces, the mark's bandana and the rank's
+        patch; ink, paper and the bandana are its only colors, with the
+        orangutans' fixed warm hair; an id with no fifth field is the
+        gorilla, as every id made before; a run's card draws the
+        character.
      O. Node only. The owner's picture, the beret (22 November 2026):
         an id no list, link, summary or PUT /me/picture can carry; drawn
         in ink, paper, red and gold; sent by the Worker for the account
@@ -25,7 +35,8 @@
      B. In a browser, with BASE_URL:
         - /you/picture/: no picture at first, the letter disc; a face
           saves a picture at once, in the profile; the bandana and the cut
-          change it; No picture goes back to none.
+          change it; a character changes it and hides the cut, and the
+          gorilla brings the cut back; No picture goes back to none.
         - /menu/you/: the Your picture row names the picture.
         - The 404 page and the offline page show the mascot, hidden from
           screen readers; Settings has The gorilla on a new best, on.
@@ -126,6 +137,62 @@ console.log("\nN. The drawing, the choices and the ids");
   chk(!card("v=1&wpm=80&acc=97&by=SteadyHeron208").includes("data:image/svg+xml;base64,"), "and none without one");
 }
 
+console.log("\nC. The characters");
+{
+  const A = await mod("scripts/character-art.mjs");
+  const D = await mod("art/primates/draw.mjs");
+  chk(read("lib/og/characters.js") === A.artSource(), "lib/og/characters.js is the drawings, as scripts/character-art.mjs writes them");
+  for (const [, key] of A.SITE_IDS) {
+    chk(read(`art/primates/${key}.svg`) === D.fileSvg(key), `art/primates/${key}.svg is the drawing (art/primates/draw.mjs)`);
+  }
+  chk(P.CHARACTERS.map((c) => c.id).join() === "gorilla,female,female-tuft,orangutan,orangutan-pads,chimpanzee" && P.DEFAULT_MARK.who === "gorilla",
+    "six characters, the gorilla first and the default; no mandrill yet");
+  chk(A.SITE_IDS.map(([id]) => id).join() === P.CHARACTERS.slice(1).map((c) => c.id).join(), "every character but the gorilla is drawn in lib/og/characters.js");
+  chk(A.SITE_IDS.filter(([, k]) => k.startsWith("orangutan")).every(([, k]) => k.endsWith("-warm")) && P.WARM === "#B0521F", "the orangutans are the warm drawings, #B0521F");
+  for (const c of P.CHARACTERS.slice(1)) {
+    const bad = [];
+    for (const f of P.FACES) {
+      const s = P.markSvg({ who: c.id, face: f.id, band: "teal", ink: "#000001", paper: "#fffffe" });
+      const colors = new Set([...s.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((m) => m[1]).filter((x) => x !== "none"));
+      const allowed = ["#000001", "#fffffe", "#1F8585", ...(c.id.startsWith("orangutan") ? [P.WARM] : [])];
+      if (![...colors].every((x) => allowed.includes(x))) bad.push(`${f.id}: ${[...colors].join(" ")}`);
+      if (!/data-part="band" fill="#1F8585"/.test(s) || !/data-part="mouth-at"/.test(s) || !/data-part="eye/.test(s)) bad.push(`${f.id}: parts`);
+      if (s === P.markSvg({ face: f.id, band: "teal", ink: "#000001", paper: "#fffffe" })) bad.push(`${f.id}: the gorilla`);
+    }
+    chk(!bad.length, `${c.id}: the ten faces, the bandana, and only ink, paper and the bandana${c.id.startsWith("orangutan") ? " with the warm hair" : ""}`, bad.join(" | "));
+    const w = P.markSvg({ who: c.id, cut: "whole", size: 48 });
+    chk(/viewBox="250 70 176 176"/.test(w), `${c.id}: always the head, whatever the cut`);
+    chk(/data-rank-patch/.test(P.markSvg({ who: c.id, size: 64, rank: 3 })) && !/data-rank-patch/.test(P.markSvg({ who: c.id, size: 24, rank: 3 })), `${c.id}: the rank's patch at 32 px and up, as on the gorilla`);
+    const ids = [...P.markSvg({ who: c.id, face: "grin", size: 48 }).matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+    const again = [...P.markSvg({ who: c.id, face: "grin", size: 48 }).matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+    chk(ids.every((id) => !again.includes(id)), `${c.id}: two on one page share no clip id`);
+  }
+  chk(!/data-part="band-edge"/.test(P.markSvg({ who: "chimpanzee", band: "orange" })) && /data-part="band-edge"/.test(P.markSvg({ who: "orangutan", band: "orange" })) && !/data-part="band-edge"/.test(P.markSvg({ who: "orangutan", band: "own" })),
+    "on the orangutans' warm hair a colored bandana has an ink edge, and nowhere else");
+
+  for (const id of ["m:head:grin:teal:chimpanzee", "m:head:original:own:female", "m:head:wink:red:female-tuft", "m:head:calm:gold:orangutan", "m:head:proud:pink:orangutan-pads"]) {
+    chk(P.pictureId(P.parsePicture(id)) === id, `reads and writes back: ${id}`);
+  }
+  chk(P.parsePicture("m:head:grin:teal").who === "gorilla" && P.pictureId({ kind: "mark", cut: "whole", face: "grin", band: "teal", who: "gorilla" }) === "m:whole:grin:teal",
+    "an id with no fifth field is the gorilla, and the gorilla's id is written as before");
+  for (const bad of ["m:head:grin:teal:gorilla", "m:whole:grin:teal:chimpanzee", "m:head:grin:teal:mandrill", "m:head:grin:teal:chimpanzee:x", "m:head:grin:teal:"]) {
+    chk(P.parsePicture(bad) === null, `none: ${bad}`);
+  }
+  chk(P.markLabel(P.parsePicture("m:head:grin:teal:chimpanzee")) === "Chimpanzee, grin, teal" && P.markLabel(P.parsePicture("m:head:original:own:orangutan-pads")) === "Orangutan with cheek pads, original",
+    "a character's picture is named by the character first");
+  const S = await mod("src/assets/js/engine/public-summary.js");
+  chk(["m:head:grin:teal:chimpanzee", "m:head:original:own:female-tuft"].every((id) => S.PICTURE_RE.test(id)) && !S.PICTURE_RE.test("m:head:grin:teal:chimpanzee:x"), "the Worker's shape takes a character, and one only");
+  chk(S.buildSummary({ preferences: { picture: "m:head:calm:gold:orangutan" } }).pic === "m:head:calm:gold:orangutan", "the public summary carries a character");
+  const R = await mod("lib/og/r-meta.js");
+  const V = await mod("lib/og/validate.js");
+  const C = await mod("lib/og/card.js");
+  chk(R.canonicalQuery("v=1&wpm=80&acc=97&by=SteadyHeron208&pic=m:head:grin:teal:chimpanzee").endsWith("pic=m%3Ahead%3Agrin%3Ateal%3Achimpanzee"), "a run's link keeps a character beside a handle");
+  const card = (q) => JSON.stringify(C.buildCard(V.validate(new URLSearchParams(q))));
+  const img = (q) => { const m = /data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)/.exec(card(q)); return m ? Buffer.from(m[1], "base64").toString("utf8") : ""; };
+  chk(/data-part="mouth-at"/.test(img("v=1&wpm=80&acc=97&by=SteadyHeron208&pic=m:head:grin:teal:chimpanzee")) && !/data-part="mouth-at"/.test(img("v=1&wpm=80&acc=97&by=SteadyHeron208&pic=m:head:grin:teal")),
+    "the card draws the sharer's character");
+}
+
 console.log("\nO. The owner's picture, the beret (22 November 2026)");
 {
   /* Only the account service names it, for the account in OWNER_ACCOUNT
@@ -149,8 +216,8 @@ console.log("\nO. The owner's picture, the beret (22 November 2026)");
   const uses = ["social/pictures.ts", "social/feed.ts", "social/partners.ts", "social/together.ts", "lb/routes.ts", "lb/time-skill.ts", "profile/routes.ts"].filter((f) => !/pictureOf\(env, /.test(worker(f)));
   chk(!uses.length, "the Worker sends it for the owner wherever it sends a picture", uses.join(" "));
   const page = read("src/you-picture.njk");
-  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>This picture is yours alone\.<\/p>[\s\S]*?\{%- endif %\}/.test(page) && (page.match(/data-picture-choices/g) || []).length === 4,
-    "the picture page has a line for the owner, in the build with accounts, and can hide its four choices");
+  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>This picture is yours alone\.<\/p>[\s\S]*?\{%- endif %\}/.test(page) && (page.match(/data-picture-choices/g) || []).length === 5,
+    "the picture page has a line for the owner, in the build with accounts, and can hide its five choices");
 }
 
 if (BASE) {
@@ -173,6 +240,7 @@ if (BASE) {
   chk(await page.locator('input[name="picture-face"]').count() === 10, "ten faces to choose");
   chk(await page.locator('input[name="picture-band"]').count() === 9, "nine bandanas to choose");
   chk(await page.locator('input[name="picture-cut"]').count() === 2, "two cuts");
+  chk(await page.locator('input[name="picture-who"]').count() === 6, "six characters to choose");
   chk((await page.locator("#picture-name").textContent()).trim() === "None", "none at first");
   chk(!(await pref()), "nothing stored at first");
   await page.locator("#picture-face-grin").check();
@@ -189,6 +257,15 @@ if (BASE) {
   chk((await page.locator("[data-you-picture-value]").first().textContent()).trim() === "Grin, teal, whole mark", "the Your picture row on You names the picture", await page.locator("[data-you-picture-value]").first().textContent());
   chk(await page.locator('[data-you-picture][data-pic="mark"] svg').first().count() === 1, "and draws it");
   await page.goto(BASE + "/you/picture/", { waitUntil: "networkidle" });
+  await page.locator("#picture-who-chimpanzee").check();
+  await page.waitForTimeout(200);
+  chk(await pref() === "m:head:grin:teal:chimpanzee", "a character changes it, to the head", await pref());
+  chk((await page.locator("#picture-name").textContent()).trim() === "Chimpanzee, grin, teal", "and names it", await page.locator("#picture-name").textContent());
+  chk(await page.locator("[data-picture-cuts]").isHidden(), "and hides the cut, which is the gorilla's alone");
+  chk(await page.locator('.picture-tile__pic[data-face="wink"]').evaluate((el) => el.innerHTML.includes('data-part="mouth-at"')), "the faces are shown on the chosen character");
+  await page.locator("#picture-who-gorilla").check();
+  await page.waitForTimeout(200);
+  chk(await pref() === "m:head:grin:teal" && await page.locator("[data-picture-cuts]").isVisible(), "the gorilla again: the id as before, and the cut back", await pref());
   await page.locator("#picture-none").click();
   await page.waitForTimeout(200);
   chk(!(await pref()), "No picture goes back to none");

@@ -96,7 +96,7 @@ async function draw(id) {
   const p = parseServedPicture(id);
   if (!p) return null;
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-" }) };
-  if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, size: 28, idSeed: "you-" }) };
+  if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };
   const { backgroundPictureCss } = await import("./person.js");
   const css = await backgroundPictureCss(p.id);
   return css ? { t: "css", v: css } : null;

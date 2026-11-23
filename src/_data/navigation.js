@@ -570,7 +570,7 @@ const sections = [
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           /* Your picture (release 38, A5), in both builds. On the You
              page its row shows the picture (pages/you-picture-row.js). */
-          { label: "Your picture", href: "/you/picture/", keywords: "picture avatar gorilla face bandana background picture book cover" },
+          { label: "Your picture", href: "/you/picture/", keywords: "picture avatar character gorilla orangutan chimpanzee ape face bandana background picture book cover" },
           /* Without accounts Settings ends Yours, not a group of one (the
              owner's answer to the menu review, 22 November 2026). */
           ...(ACCOUNTS ? [] : [

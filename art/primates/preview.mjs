@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { FACES } from "/home/user/GuerillaType/lib/og/picture.js";
+import { FACES } from "../../lib/og/picture.js";
 import * as D from "./draw.mjs";
 
 const OUT = dirname(fileURLToPath(import.meta.url));

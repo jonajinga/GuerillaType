@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FACES } from "/home/user/GuerillaType/lib/og/picture.js";
+import { FACES } from "../../lib/og/picture.js";
 const require = createRequire(import.meta.url);
 const OUT = dirname(fileURLToPath(import.meta.url));
 const D = await import(join(OUT, "draw.mjs") + "?" + Date.now());
