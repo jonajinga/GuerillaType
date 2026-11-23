@@ -272,6 +272,41 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-sky__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .gx-sky.is-hit{animation:gx-sky-hit .4s ease-out}
 @keyframes gx-sky-hit{from{box-shadow:inset 0 -6px 0 0 var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
+/* ── Ciphers (games/ciphers.js): the sentence as cells, the plain letter
+   above and the cipher letter small under it; a word never breaks, so a
+   line wraps between words; a newly shown letter fades in (opacity
+   only). ── */
+.gx-ciph{display:flex;align-items:center;justify-content:center;overflow-y:auto}
+.gx-ciph__box{width:100%;max-width:48rem;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3) var(--space-2)}
+.gx-ciph__head{margin:0;font-weight:var(--fw-semibold);color:var(--fg-0)}
+.gx-ciph__sub{margin-left:var(--space-2);font-weight:var(--fw-regular);color:var(--fg-1)}
+.gx-ciph__text{margin:0;display:flex;flex-wrap:wrap;row-gap:var(--space-2);font-family:var(--font-typing);font-size:clamp(1.375rem,6vw,2.25rem);line-height:1.2;color:var(--fg-0)}
+.gx-ciph__w{display:inline-flex;white-space:nowrap}
+.gx-ciph__cell{display:inline-flex;flex-direction:column;align-items:center;min-width:.72em;padding:0 .04em;border-radius:var(--radius-sm)}
+.gx-ciph__cell.is-space{min-width:.5em}
+.gx-ciph__p{display:block;min-height:1.2em;min-width:.62em;text-align:center;border-bottom:2px solid transparent}
+.gx-ciph__c{display:block;font-family:var(--font-sans);font-size:max(.75rem,.55em);line-height:1.4;letter-spacing:.02em;color:var(--fg-1)}
+.gx-ciph__cell.is-blank .gx-ciph__p{border-bottom-color:var(--fg-2)}
+.gx-ciph__cell.is-given .gx-ciph__p{color:var(--fg-1)}
+.gx-ciph__cell.is-found .gx-ciph__p{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.gx-ciph__cell.is-hint .gx-ciph__p{text-decoration:underline dotted;text-underline-offset:.15em}
+.gx-ciph__cell.is-cur{background:var(--bg-3);box-shadow:inset 0 -3px 0 var(--fg-0)}
+.gx-ciph__cell.is-cur.is-blank .gx-ciph__p{border-bottom-color:var(--fg-0)}
+.gx-ciph__cell.is-new .gx-ciph__p{animation:gx-ciph-in .4s ease-out}
+@keyframes gx-ciph-in{from{opacity:0}to{opacity:1}}
+.gx-ciph__by{margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+.gx-ciph__by[hidden],.gx-ciph__result[hidden]{display:none}
+.gx-ciph__result{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.gx-ciph__keybox{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2)}
+.gx-ciph__keyhead{margin:0;font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.gx-ciph__key{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}
+.gx-ciph__pair{display:inline-flex;align-items:baseline;gap:3px;padding:1px 6px;border:1px solid var(--rule);border-radius:var(--radius-sm);font-variant-numeric:tabular-nums}
+.gx-ciph__kc{font-size:var(--fs-200);color:var(--fg-1)}
+.gx-ciph__kp{font-family:var(--font-typing);color:var(--fg-0)}
+.gx-ciph__pair.is-found .gx-ciph__kp{font-weight:var(--fw-semibold)}
+.gx-ciph__pts{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.gx-arena[data-compact] .gx-ciph__by,.gx-arena[data-compact] .gx-ciph__keybox{display:none}
+.gx-arena[data-compact] .gx-ciph__text{font-size:clamp(1.125rem,5vw,1.75rem)}
 /* The scorecard at the end of a round. */
 .gx-end__card{margin:0 auto var(--space-4);max-width:28rem;overflow-x:auto}
 .gx-end__card[hidden]{display:none}
@@ -283,10 +318,10 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 
 /* ── Reduced motion: no decoration moves. The falling and racing that
    are the game still do, smoothly. ── */
-.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-boss__body.is-hit,.gx[data-reduced] .gx-boss.is-struck,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-sky.is-hit{animation:none}
+.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-boss__body.is-hit,.gx[data-reduced] .gx-boss.is-struck,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-sky.is-hit,.gx[data-reduced] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
 .gx[data-reduced] .gx-boss__hpfill{transition:none}
 @media (prefers-reduced-motion:reduce){
-  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-boss__body.is-hit,.gx-boss.is-struck,.gx-stars.is-hit,.gx-sky.is-hit{animation:none}
+  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-boss__body.is-hit,.gx-boss.is-struck,.gx-stars.is-hit,.gx-sky.is-hit,.gx-ciph__cell.is-new .gx-ciph__p{animation:none}
   .gx-boss__hpfill{transition:none}
   .gx-fireworks{display:none}
 }

@@ -441,6 +441,9 @@ gmax("skyline-sprint-60", "60 in one Sprint round of Skyline Guard", ["skyline-s
 gmax("skyline-combo-30", "a combo of 30 in Skyline Guard", GAME_KEYS.skyline, "bestStreak", 30, ["stars-classic"]);
 row("skyline-total-1000", "1,000 words shot down in all in Skyline Guard", ...pp(() => gsum(GAME_KEYS.skyline, "totalCaught", 1000), () => games({ ...gsum(GAME_KEYS.skyline, "totalCaught", 999).gameStats.byMode, "stars-classic": { totalCaught: 5000 } })));
 gall("skyline-all-modes", "a round in each mode of Skyline Guard", GAME_KEYS.skyline);
+gmax("ciphers-sprint-4", "four dispatches decoded in one Sprint round of Ciphers", ["ciphers-sprint"], "bestCount", 4, ["ciphers-classic"]);
+gtot("ciphers-total-50", "50 dispatches decoded in all in Ciphers", GAME_KEYS.ciphers, "totalCaught", 50);
+gall("ciphers-all-modes", "a round in each mode of Ciphers", GAME_KEYS.ciphers);
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

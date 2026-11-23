@@ -31,6 +31,8 @@ const GLYPH = {
   /* Release 127: Skyline Guard. Word Stack and Word Snake were retired
      then; their groups show only to a profile that holds one of theirs. */
   "Skyline Guard": "building-2",
+  /* Ciphers (plans/guerrilla-theme.md, item 9). */
+  Ciphers: "key-round",
 };
 const CHARS = { "first-1k-chars": 1e3, "ten-k-chars": 1e4, "fifty-k-chars": 5e4, "hundred-k-chars": 1e5, "half-million-chars": 5e5, "million-chars": 1e6, "vol-1k": 1e3, "vol-10k": 1e4, "vol-100k": 1e5, "vol-1m": 1e6, "chars-2m": 2e6, "chars-5m": 5e6, "chars-10m": 1e7, "five-million-chars": 5e6, "ten-million-chars": 1e7, "chars-25m": 2.5e7, "chars-50m": 5e7 };
 const HOURS = { "time-30min": 0.5, "time-2h": 2, "time-10h": 10, "time-50h": 50, "time-1h": 1, "time-5h": 5, "time-25h": 25, "time-100h": 100, "time-500h": 500, "hours-10": 10, "hours-50": 50, "hours-100": 100, "time-250h": 250, "time-1000h": 1000 };

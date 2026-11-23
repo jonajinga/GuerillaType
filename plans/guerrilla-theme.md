@@ -12,7 +12,7 @@ The owner's decisions of 22 November 2026, after the list of ideas offered in th
 6. **Supply drops.** **Built on task/depot (23 November 2026): coins only, at most one a day on the first good run; the other drops (a background, a word effect, an unseen quote) remain.** Now and then after a good run, a small crate in the results, opened with anime.js: coins, a background, a word effect to try, or an unseen quote. Never with reduced motion's animation; always free.
 7. **Camps.** Groups and teams become camps, each with a banner (the bandana in the camp's color) and quiet weekly camp totals.
 8. **The radio.** The background music player becomes the radio, with named stations and a dial.
-9. **Ciphers.** A game: a sentence arrives scrambled; typing the decoded letters reveals it.
+9. **Ciphers.** **Built on task/ciphers (24 November 2026; plans/boards.md, "Ciphers"): Classic, Sprint and Daily, three achievements; a leaderboard is next.** A game: a sentence arrives scrambled; typing the decoded letters reveals it.
 10. **Medals.** A few rare achievements drawn as campaign medals (a 30-day streak, a book finished, a perfect run), in the gorilla's art style.
 11. **The mascot's voice.** One short line in character on empty pages and in the welcome, in the site's plain voice.
 

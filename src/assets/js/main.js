@@ -452,6 +452,7 @@ const map = {
   "practice-star-shooter": () => import("./pages/star-shooter-boot.js" + _v),
   "practice-typing-golf": () => import("./pages/typing-golf-boot.js" + _v),
   "practice-skyline-guard": () => import("./pages/skyline-guard-boot.js" + _v),
+  "practice-ciphers": () => import("./pages/ciphers-boot.js" + _v),
   /* The home page is the typing test (plans/app.md, decision 13): the
      same partial as /practice/, booted by the same script. */
   index: () => import("./pages/practice-boot.js" + _v),

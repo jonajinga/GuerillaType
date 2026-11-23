@@ -1,0 +1,14 @@
+---
+layout: layouts/base.njk
+permalink: /practice/ciphers/
+title: "Ciphers: type the plain letters to decode a dispatch"
+description: "A short sentence arrives in cipher. Type its letters and each one you find shows in every place it stands. Five dispatches, a 60-second sprint, or one a day."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-ciphers
+gameId: ciphers
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+{#- The sentences the game puts in cipher (src/_data/cipherLines.js). -#}
+<script type="application/json" id="gx-ciphers">{{ cipherLines | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/ciphers-boot.js?v={{ cssVersion }}"></script>

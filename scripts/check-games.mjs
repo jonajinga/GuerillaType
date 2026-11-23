@@ -30,7 +30,7 @@
         Catch the Word and Punctuation Storm, typed while they fall,
         stays at 60 frames a second, and the game's own work in a frame
      stays under 4 ms at the 95th percentile.
-     J. The games page: seven cards, every mode's personal best computed
+     J. The games page: eight cards, every mode's personal best computed
         from the profile, and the retired games gone from it.
      L. The words' language (games/words.js): with Spanish chosen, Catch
         the Word, Typing Race and Boss Battle draw from Spanish 1k, say
@@ -75,6 +75,10 @@ const GAMES = [
      when six words have landed, and Sprint lasts two minutes, so game
      time runs faster here. */
   { id: "skyline", url: "/practice/skyline-guard/", modes: [["classic", "skyline-classic"], ["sprint", "skyline-sprint"]], rate: 8 },
+  /* Ciphers (plans/guerrilla-theme.md, item 9); its own gate is
+     check-ciphers.mjs. Five dispatches take a while, so Classic is ended
+     from the pause menu too; Daily is one dispatch. */
+  { id: "ciphers", url: "/practice/ciphers/", modes: [["classic", "ciphers-classic"], ["sprint", "ciphers-sprint"], ["daily", "ciphers-daily"]], quit: true },
 ].filter((g) => !ONLY.length || ONLY.includes(g.id));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -111,6 +115,8 @@ function nextText(s) {
     const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
     return w ? w.text : "";
   }
+  /* Ciphers: the keys left in the dispatch, hidden letters too. */
+  if (s.game === "ciphers") return s.between ? "" : s.rest.slice(0, 12);
   if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
@@ -243,7 +249,8 @@ for (const view of VIEWS) {
 
       /* C: play. A wrong key first. */
       const s0 = await snap(p);
-      await p.keyboard.press(g.id === "storm" ? "Z" : "Q");
+      /* A key the round cannot want next: Ciphers might want a q. */
+      await p.keyboard.press(g.id === "storm" || (g.id === "ciphers" && /^q/.test(s0.rest || "")) ? "Z" : "Q");
       const s1 = await snap(p);
       /* In Typing Golf it is typed, and held until Backspace (its own gate). */
       chk(s1.wrong === s0.wrong + 1 && s1.buffer === s0.buffer && (g.id !== "golf" || s1.error === "Q"), `C. ${tag}: a wrong key is counted${g.id === "golf" ? ", and held until Backspace" : " and not typed"}`, JSON.stringify({ w0: s0.wrong, w1: s1.wrong, b: s1.buffer }));
@@ -425,10 +432,10 @@ if (!ONLY.length) {
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "skyline,catch,race,boss,storm,stars,golf" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. seven games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "ciphers,catch,race,boss,storm,stars,golf,skyline" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, the newest first; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   const GAMES = (await import("../src/_data/games.js")).default;
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === "skyline" && j.play === "/practice/skyline-guard/" && j.tiles === 6 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64 wpm" && j.tops.boss === "Not played yet" && j.tops.skyline === "Not played yet",
+  chk(j.feature === "ciphers" && j.play === "/practice/ciphers/" && j.tiles === 7 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64 wpm" && j.tops.boss === "Not played yet" && j.tops.ciphers === "Not played yet" && j.tops.skyline === "Not played yet",
     "J. the newest game large with Play and its own best, every other a tile with its best from any mode, or Not played yet", JSON.stringify({ feature: j.feature, play: j.play, tiles: j.tiles, tops: j.tops }));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
@@ -441,7 +448,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + "/guide/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
   await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
@@ -506,7 +513,9 @@ const lumOf = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.0392
 const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1],
   /* Typing Golf (release 123): the hole's letters. */
-  golf: [".gx-golf__c:not(.is-space)", 2] };
+  golf: [".gx-golf__c:not(.is-space)", 2],
+  /* Ciphers: the cipher letters, the puzzle itself. */
+  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
   /* Star Shooter and Skyline Guard draw their words on a canvas, which
      has no elements to measure; their own gates read the ink from the

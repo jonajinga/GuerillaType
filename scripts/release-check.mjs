@@ -267,6 +267,8 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "library-shelves",
   /* Skyline Guard (release 127) is checked in both builds, as asked. */
   "skyline-guard",
+  /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
+  "ciphers",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
   "book-page",
