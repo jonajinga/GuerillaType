@@ -507,41 +507,66 @@ html:has(.phone-menu[open]){overflow:hidden}
 .phone-menu__search .glist__label{color:var(--fg-2)}
 .phone-menu__install[hidden]{display:none}
 
-/* ---- The footer: one line of five text links ----
-   Five short links fit one line from a 320 px phone (release 76, N.3),
-   centered. Each link keeps a 44 px tall target, and the side padding
-   shrinks on a phone so the five fit on one line there. */
+/* ---- The footer: the site's directory (plans/apple-sitewide.md, phase 8) ----
+   From 768 px, five columns of plain links in the page's column, each
+   under its group's name, and one closing line under them. On a phone
+   each group is a row that opens in place, the page's own section's
+   group open (partials/footer/site-footer.njk, whose script sets
+   data-rows; without it every group stays open). Every link keeps a
+   44 px tall target. */
 .site-footer{position:relative;
   margin-top:var(--space-12);
-  padding:var(--space-4) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
-  border-top:1px solid var(--rule-soft);background:transparent;color:var(--fg-2);
-  font-family:var(--font-sans);font-size:var(--fs-200);text-align:center;
+  padding:var(--space-2) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
+  border-top:1px solid var(--rule-soft);background:var(--bg-1);color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);text-align:left;
 }
-/* People online (assets/js/online.js), on the home page: under the
-   links on a phone, and from 768 px at the right of their line, which
-   stays centered. Its room is kept while it is empty, and it is only
-   made visible when a count arrives, so it never moves anything. */
-.site-footer__online{margin:var(--space-1) 0 0;max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
-.site-footer__online[data-count]{visibility:visible}
-@media (min-width:768px){
-  .site-footer__online{position:absolute;right:max(var(--gutter), env(safe-area-inset-right));top:var(--space-4);margin:0;min-height:0;height:44px;line-height:44px;white-space:nowrap}
+.site-footer__nav,.site-footer__end{max-width:calc(var(--max-width) - 2 * var(--gutter));margin-inline:auto}
+.site-footer__groups{display:flex;flex-direction:column}
+.site-footer__group{margin:0;border-bottom:1px solid var(--rule-soft)}
+.site-footer__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3;letter-spacing:0;color:var(--fg-0)}
+.site-footer__toggle{
+  display:flex;align-items:center;gap:var(--space-2);width:100%;min-height:var(--tap-row);margin:0;padding:0;
+  border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
-.site-footer__links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-1);margin:0;padding:0;list-style:none}
+.site-footer__toggle > span:first-child{flex:1 1 auto}
+.site-footer__chevron{display:flex;color:var(--fg-2);transition:transform .2s ease}
+.site-footer__chevron .icon{width:18px;height:18px}
+.site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
+.site-footer__toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius-sm)}
+.site-footer__name{display:none}
+/* Without the script, every group open and its name plain text. */
+.site-footer:not([data-rows]) .site-footer__toggle{display:none}
+.site-footer:not([data-rows]) .site-footer__name{display:flex;align-items:center;min-height:var(--tap-row)}
+.site-footer[data-rows] .site-footer__title:has(> [aria-expanded="false"]) + .site-footer__links{display:none}
+.site-footer__links{display:flex;flex-direction:column;margin:0;padding:0 0 var(--space-2);list-style:none}
 .site-footer__links a{
-  display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;
-  color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm);white-space:nowrap;
-}
-/* On a phone the links' type shrinks with the screen, so they keep to
-   one line (the owner, 23 November 2026: "reduce the font size of the
-   footer items there so they all fit on one line"); each target stays
-   44 px tall. */
-@media (max-width:479.98px){
-  .site-footer__links{gap:0}
-  .site-footer__links a{padding:0 .2rem;font-size:clamp(.75rem, 3.5vw, var(--fs-200))}
+  display:flex;align-items:center;min-height:var(--tap-target);
+  color:var(--fg-1);font-size:var(--fs-300);text-decoration:none;border-radius:var(--radius-sm);
 }
 .site-footer__links a:hover,
 .site-footer__links a:focus-visible{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
 .site-footer__links a[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.site-footer__end{display:flex;flex-direction:column;gap:var(--space-1);padding-top:var(--space-4)}
+.site-footer__line{margin:0;max-width:none;line-height:1.5;color:var(--fg-2)}
+/* People online (assets/js/online.js), on the home page: under the
+   closing line on a phone, and from 768 px at the right of its line.
+   Its room is kept while it is empty, and it is only made visible when
+   a count arrives, so it never moves anything. */
+.site-footer__online{margin:0;max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
+.site-footer__online[data-count]{visibility:visible}
+@media (min-width:768px){
+  .site-footer{padding-top:var(--space-8);padding-bottom:var(--space-6)}
+  .site-footer__groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-5)}
+  .site-footer__group{border-bottom:0}
+  .site-footer__title{font-size:var(--fs-200);margin-bottom:var(--space-1)}
+  .site-footer .site-footer__toggle{display:none}
+  .site-footer .site-footer__name{display:block;min-height:0}
+  .site-footer[data-rows] .site-footer__title:has(> [aria-expanded="false"]) + .site-footer__links{display:flex}
+  .site-footer__links{padding:0}
+  .site-footer__links a{font-size:var(--fs-200);line-height:1.3}
+  .site-footer__end{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--rule-soft)}
+  .site-footer__online{white-space:nowrap}
+}
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){

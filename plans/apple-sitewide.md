@@ -49,3 +49,6 @@ One set of Apple parts, as Nunjucks partials and one stylesheet, that every page
 - **H. While you type, and motion:** the test while you type (item 12), the Field Post as a plain mail list (item 16), small purposeful motion (item 19).
 
 The owner's desk is the owner's own and comes last.
+6. Settings on a computer: the sidebar and pane. Built on `task/apple-fama` (23 November 2026), from the board's artboards 6 and A1: see plans/boards.md, "The Apple way, family A".
+7. Games: one featured game large, every game a tile with your best. Built on `task/apple-fama` (23 November 2026), from artboards 7 and A2: see plans/boards.md, "The Apple way, family A".
+8. The footer directory. Built on `task/apple-fama` (23 November 2026), from artboards 8 and A3, with the owner's answer that on a phone the five groups are rows that open in place, the current section's open: see plans/boards.md, "The Apple way, family A".

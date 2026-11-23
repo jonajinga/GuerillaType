@@ -268,3 +268,35 @@ a.settings-back:visited{color:var(--fg-1)}
 @media (max-width:767.98px) and (min-height:500px){
   body:has(#start-here) .site-footer{display:none}
 }
+
+/* ════════ A group's page on a computer: the groups beside it ════════ */
+
+/* From 1024 px (plans/apple-sitewide.md, phase 6; the board, artboard 6):
+   a sidebar of the groups with their values at the left, the chosen
+   group at the right, in the wide column of a book's page. The sidebar
+   stays in view as the group scrolls. Under 1024 px it is not shown,
+   and a group's page is as it was (release 130): the way back leads to
+   the list. On a computer the way back shows only on a sub-page, where
+   it leads to its group; the sidebar is the way to the others. */
+.settings-side{display:none}
+@media (min-width:1024px){
+  .settings-shell:has(> .settings-side){display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:var(--space-8);align-items:start;max-width:var(--col-book);margin-inline:auto}
+  .settings-shell > .settings-side{display:flex;flex-direction:column;gap:var(--space-3);position:sticky;top:calc(var(--header-h, 64px) + var(--space-4));padding-top:var(--space-1)}
+  .settings-shell:has(> .settings-side) > .settings{max-width:42rem;margin-inline:0}
+  .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-back-row{display:none}
+  .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-pane > .settings-section:first-child > .settings-section__head{padding-top:var(--space-1)}
+}
+.settings-side .settings-search__input{width:100%;border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
+.settings-side__list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.settings-side__row,a.settings-side__row:visited{
+  display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:0 var(--space-3);
+  border-radius:var(--radius);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);text-decoration:none;
+}
+.settings-side__row:hover{background:var(--bg-1);color:var(--fg-0)}
+.settings-side__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.settings-side__label{flex:0 0 auto;white-space:nowrap}
+.settings-side__value{flex:0 1 auto;min-width:0;margin-left:auto;overflow:hidden;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-200)}
+.settings-side__value[hidden]{display:none}
+.settings-side__row[aria-current="page"],
+a.settings-side__row[aria-current="page"]:visited{background:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-medium)}
+.settings-side__row[aria-current="page"] .settings-side__value{color:color-mix(in srgb, var(--bg-0) 75%, var(--fg-0))}

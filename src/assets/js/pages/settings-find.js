@@ -176,6 +176,12 @@ export function mountFind({ signal } = {}) {
      (pages/settings-changed.js). */
   const groupList = mountGroupList({ signal });
 
+  /* Words sent from the field beside a group's page on a computer
+     (partials/settings/sidebar.njk): /settings/?q=font. */
+  if (!search.value.trim() && !search.closest("dialog")) {
+    const q = new URLSearchParams(location.search).get("q");
+    if (q && q.trim()) search.value = q.trim().slice(0, 80);
+  }
   /* Back to this page with words still in the field (the browser keeps them). */
   if (search.value.trim()) load();
   const shell = document.getElementById("settings-shell");

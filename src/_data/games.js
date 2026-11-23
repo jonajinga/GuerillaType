@@ -7,7 +7,8 @@
    game's `howto` (HTML) are How to play, in the guide (partials/guide/games.md), which
    the start screen's information button opens. `words` marks a game
    whose words come from the language of the person's word list
-   (games/words.js); `wins` one whose rounds can be won. */
+   (games/words.js); `wins` one whose rounds can be won; `newest` the
+   one game /games/ shows large, above the others. */
 export default [
   {
     id: "catch",
@@ -153,6 +154,9 @@ export default [
   {
     id: "skyline",
     title: "Skyline Guard",
+    /* The newest game, large at the top of /games/ (plans/apple-sitewide.md,
+       phase 7). One game only carries it; check-games holds that. */
+    newest: true,
     url: "/practice/skyline-guard/",
     icon: "building-2",
     words: true,

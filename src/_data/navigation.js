@@ -727,9 +727,42 @@ function parentOf(url) {
   return { label: indexPages.get(m[1]), href: m[1] };
 }
 
+/* The footer's directory (plans/apple-sitewide.md, phase 8; the board
+   "The Apple Way, Site-Wide", artboards 8 and A3, approved 23 November
+   2026): five groups, Practice, Learn, Library, Play (Play and Compete
+   with accounts) and The site, each a short list of the places most
+   people want from it. The site is the footer's own links above, every
+   one of them. The rest are links the menus already hold: each is
+   looked up here by its address, so the build stops rather than print a
+   link the menus no longer have. `label` names it where the menu's
+   words read as a menu's ("All lessons" is Lessons here). `section` is
+   the sections whose pages open the group on a phone: the current
+   section's group is the one open (the owner's answer, 23 November
+   2026); a page of no section (the guide, the legal pages) opens The
+   site, and a page of You's opens none. */
+const DIRECTORY = [
+  { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/custom/"], ["/practice/?mode=dialogue"], ["/modes/"]] },
+  { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },
+  { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
+  { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ["/you/missions/"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
+];
+const directory = [
+  ...DIRECTORY.map((g) => ({
+    id: g.id, label: g.label, section: g.section,
+    items: g.items.map(([href, label]) => {
+      const i = allItems().find((x) => x.href === href);
+      if (!i) throw new Error(`navigation: the footer's ${g.label} links ${href}, which no menu holds`);
+      return { label: label || i.label, href };
+    }),
+  })),
+  { id: "site", label: "The site", section: [null], items: footer.filter((i) => !i.menuOnly).map(({ label, href }) => ({ label, href })) },
+];
+
 export default {
   sections,
   footer,
+  /* The footer's five groups (see DIRECTORY above). */
+  directory,
   /* The links the header shows as buttons of their own (see
      headerButton above), in the order the tools show them. */
   headerButtons: allItems().filter((i) => i.headerButton).map(({ section, ...i }) => i),

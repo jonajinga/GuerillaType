@@ -190,3 +190,31 @@ export function mountGroupList({ signal } = {}) {
   if (signal) signal.addEventListener("abort", () => watch.disconnect());
   return { refresh() { paintValues(); return paintFilter(); }, ready: () => paintFilter() };
 }
+
+/* The groups beside a group's page on a computer (partials/settings/
+   sidebar.njk): each group's value, as the list shows it, painted again
+   when a control of the page changes or the theme does. A value too
+   long for its row is left out, never cut. */
+export function mountSideList({ signal } = {}) {
+  const side = document.getElementById("settings-side");
+  if (!side) return { refresh() {} };
+  const state = stateOf(side);
+  function paint() {
+    for (const v of side.querySelectorAll("[data-start-for]")) {
+      v.textContent = valueOf(v.dataset.startFor, state);
+      v.hidden = !v.textContent;
+      if (!v.hidden && v.getClientRects().length && v.scrollWidth > v.clientWidth + 1) v.hidden = true;
+    }
+  }
+  paint();
+  let t = 0;
+  const later = () => { clearTimeout(t); t = setTimeout(paint, 60); };
+  const main = document.getElementById("settings-main");
+  if (main) main.addEventListener("change", later, { signal });
+  window.addEventListener("resize", later, { signal });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  const watch = new MutationObserver(later);
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (signal) signal.addEventListener("abort", () => { watch.disconnect(); clearTimeout(t); });
+  return { refresh: paint };
+}

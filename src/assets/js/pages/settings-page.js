@@ -48,7 +48,7 @@ import { scrollerOf, addressHash } from "../util/scroller.js";
 import { speedUnit, inputValue } from "../util/speed-unit.js";
 import { DEFAULTS, AUTO, MARKUP } from "../util/settings-meta.js";
 import { mountFind, settingAddress } from "./settings-find.js";
-import { changedOnly, setChangedOnly } from "./settings-changed.js";
+import { changedOnly, setChangedOnly, mountSideList } from "./settings-changed.js";
 
 
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -118,6 +118,8 @@ export function mountSettingsPage({ signal } = {}) {
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   if (signal) signal.addEventListener("abort", () => { for (const t of timers) clearTimeout(t); timers.clear(); });
+  /* The groups beside the page, on a computer. */
+  mountSideList({ signal });
   const announcer = document.getElementById("settings-announce");
   const back = document.getElementById("settings-back");
   const backLabel = document.getElementById("settings-back-label");

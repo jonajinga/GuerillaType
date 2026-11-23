@@ -146,6 +146,7 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
     control showing the profile's values and the rows that hang on them
     shown or hidden, so nothing moves as the page fills in. -#}
 <script>(function () { var s = document.getElementById("settings-shell"); s.setAttribute("data-ready", ""); s.setAttribute("data-pending", ""); })();</script>
+{% include "partials/settings/sidebar.njk" %}
 <div class="settings" id="settings-main">
 <h1 class="visually-hidden" id="settings-group-title">{{ settingsCopy.title(entry.id) | safe }} settings</h1>
 <div class="settings-back-row">
