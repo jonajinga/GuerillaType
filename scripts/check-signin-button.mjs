@@ -111,6 +111,9 @@ if (!ON) {
     chk(a.signin && a.signin.label === "Sign in" && a.signin.href === "/you/account/" && !a.head, `${w} px: signed out, the You page opens with one Sign in row, to /you/account/`, JSON.stringify(a));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
     await p.reload({ waitUntil: "load" });
+    /* As above: you-head.js paints the head after the load event; read
+       the page once it has painted it for the stored session. */
+    await p.waitForSelector('[data-you-head][data-who="signed-in"]', { state: "attached", timeout: 10000 }).catch(() => {});
     const b = await youRows();
     chk(b.attr && !b.signin && b.head, `${w} px: signed in, the Sign in row gives way to who you are`, JSON.stringify(b));
     chk(errs.length === 0, `${w} px: no page errors`, errs.join(" | "));

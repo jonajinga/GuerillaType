@@ -82,6 +82,7 @@ import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { settled, engineReady } from "./lib/settled.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -105,6 +106,17 @@ const barState = (p) => p.evaluate(() => {
   const cs = getComputedStyle(bar);
   return { exists: true, shown: cs.display !== "none" && r.height > 0, hide: bar.dataset.hide || "", top: r.top, height: r.height };
 });
+/* Wait for the state a check is about to read, in place of a fixed
+   wait (task/faster-gates); the check still reads and judges it. A check
+   that holds that something stays as it was keeps its timer, or waits
+   for the page to stop moving (settled) at least as long as before. */
+const until = (p, fn, arg) => p.waitForFunction(fn, arg, { timeout: 8000 }).catch(() => {});
+const barIs = (p, shown, hide = null) => until(p, ([shown, hide]) => {
+  const bar = document.getElementById("tab-bar");
+  if (!bar) return false;
+  const on = getComputedStyle(bar).display !== "none" && bar.getBoundingClientRect().height > 0;
+  return on === shown && (!hide || new RegExp(hide).test(bar.dataset.hide || ""));
+}, [shown, hide]);
 const watch = (p, label) => p.on("pageerror", (e) => errors.push(`${label}: ${String(e).slice(0, 160)}`));
 
 /* ---------------------------------------------------------------- A */
@@ -250,16 +262,19 @@ console.log("\nC. when it steps aside");
   const p = await ctx.newPage(); watch(p, "C");
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
+  /* As below: the letters are drawn before the engine is up, and a key
+     typed then starts no run (the first run of 23 November 2026). */
+  await p.waitForFunction(() => window.__tt && typeof window.__tt.target === "string", null, { timeout: 15000 }).catch(() => {});
   chk((await barState(p)).shown, "before a run, the bar shows on the practice page");
   await p.focus("#tt-input");
-  await p.waitForTimeout(50);
+  await barIs(p, false, "focus");
   let st = await barState(p);
   chk(!st.shown && /focus/.test(st.hide), "the typing input takes focus: the bar goes at once", JSON.stringify(st));
   await p.keyboard.type("the", { delay: 50 });
   const running = await p.evaluate(() => document.body.hasAttribute("data-running") && document.getElementById("tt-stage").dataset.state === "running");
   chk(running, "the first key marks a run in progress on <body>");
   await p.evaluate(() => document.getElementById("tt-input").blur());
-  await p.waitForTimeout(80);
+  await until(p, () => !/focus/.test(document.getElementById("tab-bar").dataset.hide || ""));
   st = await barState(p);
   chk(!st.shown && /running/.test(st.hide) && !/focus/.test(st.hide), "with the keyboard closed mid-run, it stays away", JSON.stringify(st));
   await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
@@ -271,7 +286,8 @@ console.log("\nC. when it steps aside");
   await p.keyboard.type(target, { delay: 15 });
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
-  await p.waitForTimeout(100);
+  await until(p, () => !document.body.hasAttribute("data-running"));
+  await barIs(p, true);
   st = await barState(p);
   chk(st.shown && !(await p.evaluate(() => document.body.hasAttribute("data-running"))), "the run ends: the mark is gone and the bar is back", JSON.stringify(st));
 
@@ -283,41 +299,41 @@ console.log("\nC. when it steps aside");
     st = await barState(p);
     chk(!st.shown, "a form field on the contact page takes focus: the bar goes", JSON.stringify(st));
     await p.evaluate(() => document.activeElement.blur());
-    await p.waitForTimeout(50);
+    await barIs(p, true);
     chk((await barState(p)).shown, "and comes back when it lets go");
   } else chk(false, "the contact page has a field to focus");
 
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.evaluate(() => window.__setVV(window.innerHeight * 0.6));
-  await p.waitForTimeout(50);
+  await barIs(p, false, "keyboard");
   st = await barState(p);
   chk(!st.shown && /keyboard/.test(st.hide), "the visual viewport shrinks under 80% of the window: the bar goes", JSON.stringify(st));
   await p.evaluate(() => window.__setVV(window.innerHeight * 0.9));
-  await p.waitForTimeout(50);
+  await barIs(p, true);
   st = await barState(p);
   chk(st.shown, "at 90% it is back", JSON.stringify(st));
   const anim = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return { returning: b.hasAttribute("data-returning"), name: getComputedStyle(b).animationName }; });
   chk(anim.returning && anim.name === "tab-bar-in", "it comes back with a short slide", JSON.stringify(anim));
 
   await p.evaluate(() => document.body.classList.add("has-vkbd"));
-  await p.waitForTimeout(50);
+  await barIs(p, false, "vkbd");
   st = await barState(p);
   chk(!st.shown && /vkbd/.test(st.hide), "the tap-to-type keyboard is on: the bar goes", JSON.stringify(st));
   await p.evaluate(() => document.body.classList.remove("has-vkbd"));
-  await p.waitForTimeout(50);
+  await barIs(p, true);
 
   await p.click("#header-menu");
-  await p.waitForTimeout(100);
+  await barIs(p, false, "dialog");
   st = await barState(p);
   chk(!st.shown && /dialog/.test(st.hide), "the phone menu is open: the bar is under it", JSON.stringify(st));
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(100);
+  await barIs(p, true);
   await p.evaluate(() => window.openSearch());
-  await p.waitForTimeout(150);
+  await barIs(p, false, "dialog");
   st = await barState(p);
   chk(!st.shown && /dialog/.test(st.hide), "search is open: the bar steps aside", JSON.stringify(st));
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(150);
+  await barIs(p, true);
   chk((await barState(p)).shown, "closed again, it is back");
 
   await p.emulateMedia({ media: "print" });
@@ -413,16 +429,18 @@ console.log("\nE. pressing a tab");
   const y0 = await p.evaluate(() => window.scrollY);
   const before = p.url();
   await p.tap('#tab-bar [data-tab="library"]');
-  await p.waitForTimeout(900);
+  /* The scroll to the top is smooth, and slower on a busy machine. */
+  await until(p, () => window.scrollY < 5);
+  await settled(p, { still: 300 });
   const y = await p.evaluate(() => window.scrollY);
   chk(y0 > 20 && p.url() === before && y < 5, "on its own page it scrolls to the top instead", `${p.url()} y=${y0} -> ${y}`);
   await p.setViewportSize({ width: 390, height: 844 });
   await p.tap("#header-menu");
-  await p.waitForTimeout(200);
+  await until(p, () => document.getElementById("phone-menu").open && document.getElementById("header-menu").getAttribute("aria-expanded") === "true");
   const open = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded") }));
   chk(open.open && open.expanded === "true", "Menu opens the phone menu and says it is expanded while it is open", JSON.stringify(open));
   await p.tap("[data-menu-close]");
-  await p.waitForTimeout(200);
+  await until(p, () => !document.getElementById("phone-menu").open && document.activeElement.id === "header-menu");
   const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded"), focus: document.activeElement.id }));
   chk(!closed.open && closed.expanded === "false" && closed.focus === "header-menu", "Close shuts it and focus is back on the Menu button", JSON.stringify(closed));
   await ctx.close();
@@ -437,7 +455,9 @@ console.log("\nF. the header while typing");
   const barOp = () => p.evaluate(() => Number(getComputedStyle(document.getElementById("tt-bar")).opacity));
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
-  await p.waitForTimeout(400);
+  await engineReady(p);
+  await until(p, () => Number(getComputedStyle(document.getElementById("site-header")).opacity) === 1);
+  await settled(p, { still: 400 });
   chk(await op() === 1, "before a run the header is fully there");
   const top0 = await p.evaluate(() => Math.round(document.getElementById("tt-stage").getBoundingClientRect().top));
   await p.keyboard.type("the", { delay: 60 });
@@ -447,15 +467,16 @@ console.log("\nF. the header while typing");
   chk(await op() <= 0.1 && await barOp() <= 0.1, "from the first key the header and the bar fade while the run goes", `${await op()} ${await barOp()}`);
   await p.mouse.move(300, 300);
   await p.mouse.move(340, 320);
-  await p.waitForTimeout(300);
+  /* The fade back takes a moment, longer on a busy machine. */
+  await until(p, () => Number(getComputedStyle(document.getElementById("site-header")).opacity) === 1 && Number(getComputedStyle(document.getElementById("tt-bar")).opacity) === 1);
   chk(await op() === 1 && await barOp() === 1, "a mouse move brings both back", `${await op()} ${await barOp()}`);
   await p.keyboard.type(" a", { delay: 60 });
-  await p.waitForTimeout(300);
+  await settled(p, { still: 300 });
   const top1 = await p.evaluate(() => Math.round(document.getElementById("tt-stage").getBoundingClientRect().top));
   chk(top1 === top0, "the text has not moved", `${top0} -> ${top1}`);
   await p.focus("#tt-input");
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(500);
+  await until(p, () => !document.body.hasAttribute("data-running") && Number(getComputedStyle(document.getElementById("site-header")).opacity) === 1);
   chk(await op() === 1 && !(await p.evaluate(() => document.body.hasAttribute("data-running"))), "when the run ends it is still there", await op());
   await ctx.close();
 
@@ -463,7 +484,8 @@ console.log("\nF. the header while typing");
   const q = await ph.newPage(); watch(q, "F phone");
   await q.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await q.waitForSelector(".tt-char", { timeout: 15000 });
-  await q.waitForTimeout(300);
+  await engineReady(q);
+  await settled(q, { still: 300 });
   const where = () => q.evaluate(() => {
     const h = document.getElementById("site-header").getBoundingClientRect();
     const bar = document.getElementById("tt-bar");
@@ -474,11 +496,12 @@ console.log("\nF. the header while typing");
   const w0 = await where();
   chk(w0.barInHeader && w0.headerTop === 0, "on a phone the test bar sits in the header's row", JSON.stringify(w0));
   await q.tap("#tt-text");
-  await q.waitForTimeout(400);
+  await until(q, () => document.activeElement && document.activeElement.id === "tt-input");
+  await settled(q, { still: 400 });
   const w1 = await where();
   chk(w1.focus === "tt-input" && w1.headerTop === 0 && w1.text === w0.text && w1.scroll === w0.scroll, "tapping the text moves neither the header nor the text", JSON.stringify({ w0, w1 }));
   await q.keyboard.type("the", { delay: 60 });
-  await q.waitForTimeout(300);
+  await settled(q, { still: 300 });
   const w2 = await where();
   chk(w2.headerTop === 0 && w2.text === w0.text && w2.scroll === w0.scroll, "nor does the first key", JSON.stringify(w2));
   chk(w2.barOp === 1, "and the bar stays in view, in the header, while the run goes", JSON.stringify(w2));
@@ -487,7 +510,8 @@ console.log("\nF. the header while typing");
   chk(y2 === w0.scroll, "nothing moves once typing starts", `${w0.scroll} -> ${y2}`);
   await q.evaluate(() => document.getElementById("tt-input").blur());
   await q.evaluate(() => { const b = document.querySelector("[data-tt-stop]"); if (b) b.click(); });
-  await q.waitForTimeout(600);
+  await until(q, () => !document.body.hasAttribute("data-running"));
+  await settled(q, { still: 600 });
   const back = await q.evaluate(() => ({ running: document.body.hasAttribute("data-running"), top: Math.round(document.getElementById("site-header").getBoundingClientRect().top), pos: getComputedStyle(document.getElementById("site-header")).position }));
   chk(!back.running && back.pos === "sticky" && back.top === 0, "when the run ends the header is where it was", JSON.stringify(back));
   await ph.close();
@@ -499,16 +523,17 @@ console.log("\nG. a game shares the run mark");
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "G");
   await p.goto(B + "/practice/game/", { waitUntil: "load" });
-  await p.waitForTimeout(400);
+  await p.waitForSelector("#game-start", { state: "visible", timeout: 10000 }).catch(() => {});
+  await settled(p, { still: 400 });
   await p.tap("#game-start");
-  await p.waitForTimeout(600);
+  await until(p, () => document.body.hasAttribute("data-running") && /running/.test(document.getElementById("tab-bar").dataset.hide || ""));
   const on = await p.evaluate(() => ({ running: document.body.hasAttribute("data-running"), hide: document.getElementById("tab-bar").dataset.hide }));
   chk(on.running && /running/.test(on.hide), "starting a game marks the run and the bar steps aside", JSON.stringify(on));
   /* The games' shell: Pause, then End round. */
   await p.tap("#game-pause");
-  await p.waitForTimeout(200);
+  await p.waitForSelector("#gx-quit", { state: "visible", timeout: 5000 }).catch(() => {});
   await p.tap("#gx-quit");
-  await p.waitForTimeout(600);
+  await until(p, () => !document.body.hasAttribute("data-running"));
   const off = await p.evaluate(() => document.body.hasAttribute("data-running"));
   chk(!off, "ending it clears the mark", String(off));
   await ctx.close();

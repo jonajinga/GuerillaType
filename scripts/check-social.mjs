@@ -45,6 +45,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { engineReady } from "./lib/settled.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
 import { openDetails } from "./lib/test-bar.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
@@ -103,6 +104,7 @@ const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map(
 async function typeRun(page, url) {
   await page.goto(B + url, { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 15000 });
+  await engineReady(page);
   await page.evaluate(() => document.fonts && document.fonts.ready);
   await page.click(".tt-stage").catch(() => {});
   const t = await surfaceText(page);
@@ -323,7 +325,8 @@ try {
     await ip.goto(`${B}/read/?idiom=${idiom}`, { waitUntil: "load" });
     await ip.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 }).catch(() => {});
     await ip.click(".reader__more").catch(() => {});
-    await ip.waitForTimeout(300);
+    await ip.waitForSelector(".reader__quote-marks [data-quote-fav][aria-pressed]", { state: "visible", timeout: 5000 }).catch(() => {});
+    await ip.waitForFunction(() => document.querySelectorAll(".reader__quote-marks .quote-marks__star.is-lit").length > 0, null, { timeout: 5000 }).catch(() => {});
     const inReader = await ip.evaluate(() => { const el = document.querySelector(".reader__quote-marks"); return el ? { fav: el.querySelector("[data-quote-fav]").getAttribute("aria-pressed"), lit: el.querySelectorAll(".quote-marks__star.is-lit").length } : null; });
     chk(!!inReader && inReader.fav === "true" && inReader.lit === 3, "the idiom in the reader shows the same favourite and rating in its More", JSON.stringify(inReader));
     await ip.goto(`${B}/idioms/${idiom}/`, { waitUntil: "load" });
@@ -364,7 +367,7 @@ try {
   await page.waitForSelector("[data-lc-sheet][open]", { timeout: 3000 }).catch(() => {});
   await page.selectOption('[data-lc-filter="status"]', "fav");
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(150);
+  await page.waitForFunction((want) => JSON.stringify([...document.querySelectorAll("#quotes-list .lib-item:not([hidden])")].map((e) => e.dataset.id).sort()) === want, JSON.stringify([q1, q2].sort()), { timeout: 5000 }).catch(() => {});
   const favRows = await page.$$eval("#quotes-list .lib-item:not([hidden])", (els) => els.map((e) => e.dataset.id).sort());
   chk(JSON.stringify(favRows) === JSON.stringify([q1, q2].sort()), "the quotes page filters to favourites", JSON.stringify(favRows));
   chk(await page.isVisible("#quote-favorites") && (await page.getAttribute("#quote-favorites", "href")) === "/practice/?mode=quote&quote=favorites", "and links to typing only them");
@@ -375,6 +378,7 @@ try {
   for (let i = 0; i < 3; i++) {
     await page.goto(B + "/practice/?mode=quote&quote=favorites", { waitUntil: "networkidle" });
     await page.waitForSelector(".tt-char", { timeout: 15000 });
+    await engineReady(page);
     const t = (await surfaceText(page)).replace(/\s+/g, " ").trim();
     if (!favTexts.has(t)) { allFav = false; console.log("    typed: " + t.slice(0, 60)); }
   }
@@ -397,6 +401,7 @@ try {
   await page.click(".reader__quote-marks [data-quote-fav]");
   await page.goto(B + "/practice/?mode=quote&quote=favorites", { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 15000 });
+  await engineReady(page);
   const toastText = await page.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
   chk(/no favorite quotes yet/.test(toastText), "with none favourited, the page says why the quote is random", toastText);
 
@@ -499,12 +504,15 @@ async function openCard(p) {
 }
 async function followByTyping(p, handle) {
   await p.fill("#friends-add-handle", handle);
+  /* The status line still shows the last answer: clear it, so the wait
+     below is for this answer and not the one before (it was a fixed
+     400 ms after the old line, task/faster-gates). */
+  await p.evaluate(() => { const st = document.getElementById("friends-status"); st.hidden = true; st.textContent = ""; });
   const [res] = await Promise.all([
     p.waitForResponse((r) => r.url().startsWith(`${API}/friends/`) && r.request().method() === "POST", { timeout: 10000 }).catch(() => null),
     p.click("#friends-add"),
   ]);
-  await p.waitForFunction(() => !document.getElementById("friends-status").hidden, null, { timeout: 10000 });
-  await p.waitForTimeout(400);
+  await p.waitForFunction(() => { const st = document.getElementById("friends-status"); return !st.hidden && st.textContent.trim() !== ""; }, null, { timeout: 10000 });
   return res;
 }
 
@@ -527,7 +535,7 @@ try {
   pa.on("request", watch);
   await pa.fill("#friends-add-handle", "not a handle!");
   await pa.click("#friends-add");
-  await pa.waitForTimeout(400);
+  await pa.waitForFunction(() => /letters, digits and hyphens/.test(document.getElementById("friends-status").textContent), null, { timeout: 5000 }).catch(() => {});
   chk(/letters, digits and hyphens/.test(await pa.textContent("#friends-status")) && !sent.some((s) => s.startsWith("POST")), "a malformed handle is refused before any request", JSON.stringify(sent));
   let res = await followByTyping(pa, "NobodyHere999");
   chk(res && res.status() === 404 && /No account has that codename/.test(await pa.textContent("#friends-status")), "an unknown handle is refused by the server, and the card says so", await pa.textContent("#friends-status"));
@@ -561,7 +569,9 @@ try {
 
   await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/friends/${userB.handle}` && r.request().method() === "DELETE"), pa.click(`#friends-following [data-handle="${userB.handle}"] [data-action="unfollow"]`)]);
   await pa.waitForFunction(() => /no longer follow/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
-  await pa.waitForTimeout(400);
+  /* The lists are drawn again after the status line: wait for B to
+     leave Following and arrive in Followers. */
+  await pa.waitForFunction((h) => !document.querySelector(`#friends-following [data-handle="${h}"]`) && !!document.querySelector(`#friends-followers [data-handle="${h}"]`), userB.handle, { timeout: 10000 }).catch(() => {});
   la = await lists(pa);
   chk(la.following.length === 0 && la.followers.length === 1 && la.followers[0].handle === userB.handle, "A unfollows B: B moves to A's Followers", JSON.stringify(la));
   await openCard(pb);

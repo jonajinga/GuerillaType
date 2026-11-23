@@ -58,6 +58,14 @@ const G = await mod("src/assets/js/engine/daily-goal.js");
    release (src/_data/held.js): until then the pages must not show them. */
 const SIMILAR = (await mod("src/_data/held.js")).default.similar;
 
+/* The line naming the speed is written by the list's script after the
+   page is parsed ("Typing times at wpm." until then): wait for its
+   number (and, after runs, for the recent speed) before reading it. */
+const speedNamed = (page, also = null) => page.waitForFunction((src) => {
+  const t = (document.querySelector("[data-time-basis]") || {}).textContent || "";
+  return /\d/.test(t) && (!src || new RegExp(src).test(t));
+}, also ? also.source : null, { timeout: 10000 }).catch(() => {});
+
 /* ── A ── */
 console.log("A. reading and typing times");
 {
@@ -111,10 +119,14 @@ console.log("\nB. similar books, stories and speeches");
   chk(books.every((b) => b.wordCount > 0 && b.chapters.every((c) => Number.isInteger(c.c) && Number.isInteger(c.w))), "B. every book and chapter carries its characters and words for its times");
   const { pickSimilar, bookRule } = await mod("scripts/lib/similar.mjs");
   const fake = Array.from({ length: 1600 }, (_, i) => ({ slug: `s${i}`, title: `t${i}`, author: `a${i % 400}`, tags: ["Fiction", ["Horror", "Mystery", "Drama"][i % 3]], genre: "fiction", pubYear: 1800 + (i % 200), charCount: 1000 * (i + 1) }));
-  const t1 = Date.now();
+  /* The work it takes, as CPU time, not the clock on the wall: under a
+     release run's load the clock counted the time spent waiting for a
+     core, and the check failed at 4.4 s (task/faster-gates). */
+  const t1 = process.cpuUsage();
   pickSimilar(fake, bookRule(() => "x"));
-  const ms = Date.now() - t1;
-  chk(ms < 4000, `B. 1,600 books scored in ${ms} ms`);
+  const used = process.cpuUsage(t1);
+  const ms = Math.round((used.user + used.system) / 1000);
+  chk(ms < 4000, `B. 1,600 books scored in ${ms} ms of CPU time`);
 }
 
 /* ── C ── */
@@ -246,6 +258,7 @@ console.log("\nE. the library");
   const items = await page.$$eval("#library-rec .rec__item", (li) => li.length);
   chk(head === "Short books to start with" && items >= 4, "E. a new visitor: short books to start with", `${head}, ${items}`);
   } else chk(await page.$("#library-rec") === null, "E. Recommended for you is held back: not on the page");
+  await speedNamed(page);
   const basis = await page.textContent("[data-time-basis]");
   chk(basis === "Typing times at 40 wpm.", "E. the line above the list names the speed", basis);
   const rows = await page.$$eval("#library-list .library-row", (rs) => { const bad = rs.filter((r) => !/ · about [\d,.]+ (hours?|minutes?) to type$| · under a minute to type$/.test(r.querySelector(".lib-item__line").textContent)); return [rs.length, rs.length - bad.length, bad.slice(0, 3).map((r) => r.querySelector(".lib-item__line").textContent).join(" | ")]; });
@@ -259,6 +272,7 @@ console.log("\nE. the library");
   chk(!rec.ids.includes(BOOK), "E. what has been started is left out");
   chk(rec.why.length && rec.why.every((w) => /^Like Dracula, which you started$/.test(w)), "E. each says which book it is like", rec.why[0]);
   }
+  await speedNamed(page, /recent/);
   const basis2 = await page.textContent("[data-time-basis]");
   chk(basis2 === "Typing times at 50 wpm, your recent speed.", "E. and the times are at the recent speed", basis2);
   const left = await page.textContent(`#library-list .library-row[data-id="${BOOK}"] [data-time-type]`);
@@ -279,6 +293,7 @@ console.log("\nF. the reader, poems, parables, stories and speeches");
        of 14 November 2026, plans/boards.md). */
     const got = await page.$$eval("#corpus-list .lib-item__line", (ls) => [ls.length, ls.filter((l) => /(about [\d.,]+ (minutes?|hours?)|under a minute) to type$/.test(l.textContent)).length]);
     chk(got[0] > 10 && got[0] === got[1], `F. ${item.replace(/\//g, "")} list: every row's typing time`, got.join(" of "));
+    await speedNamed(page);
     const basis = await page.textContent("[data-time-basis]").catch(() => "");
     chk(basis === "Typing times at 40 wpm.", `F. ${item.replace(/\//g, "")} list: the line naming the speed`, basis);
     const href = await page.$eval("#corpus-list .lib-item__type", (a) => a.getAttribute("href"));

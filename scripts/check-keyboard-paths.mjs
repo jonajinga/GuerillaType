@@ -64,11 +64,16 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { settled, engineReady } from "./lib/settled.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
 
 const B = process.env.BASE_URL || "http://localhost:8765";
+/* Wait for the state a check is about to read, in place of a fixed
+   wait (task/faster-gates); the check still reads and judges it. A
+   check that holds that nothing happens keeps its timer. */
+const until = (p, fn, arg) => p.waitForFunction(fn, arg, { timeout: 8000 }).catch(() => {});
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
 process.on("unhandledRejection", (e) => {
@@ -91,7 +96,8 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
     const p = await ctx.newPage();
     await p.goto(B + path, { waitUntil: "load" });
     await p.waitForSelector(".tt-char", { timeout: 15000 });
-    await p.waitForTimeout(500);
+    await engineReady(p);
+    await until(p, () => !!document.activeElement && document.activeElement.id === "tt-input");
     const start = await active(p);
     chk(start && start.id === "tt-input", `${label}: the typing input has focus on load (desktop)`, JSON.stringify(start));
     if (how === "Escape") { await p.keyboard.press("Escape"); await p.keyboard.press("Tab"); }
@@ -124,12 +130,12 @@ console.log("\nC. the closed phone menu is out of the Tab order");
   chk(inPanel === 0, "forty Tabs from the top never land inside it", `${inPanel} did`);
   await p.focus("#header-menu");
   await p.keyboard.press("Enter");
-  await p.waitForTimeout(300);
+  await until(p, () => document.getElementById("phone-menu").open && document.activeElement.id === "phone-menu-title");
   const opened = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, focus: document.activeElement.id, modal: document.getElementById("phone-menu").matches(":modal") }));
   chk(opened.open && opened.modal, "open, it is a modal dialog", JSON.stringify(opened));
   chk(opened.focus === "phone-menu-title", "and focus starts on its heading", opened.focus);
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(300);
+  await until(p, () => !document.getElementById("phone-menu").open && document.activeElement.id === "header-menu");
   const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, back: document.activeElement.id === "header-menu" }));
   chk(!closed.open && closed.back, "Escape closes it and focus is back on the Menu tab", JSON.stringify(closed));
   await ctx.close();
@@ -148,6 +154,7 @@ console.log("\nD. arrow keys stay with the header's menus on /practice/, and the
   const p = await ctx.newPage();
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
+  await engineReady(p);
   /* No wait for the page's own engine: when it starts it takes focus
      only from the body or from the typing area (typing-engine.js,
      focusIsFree), so a panel opened before a slow load has finished
@@ -165,7 +172,9 @@ console.log("\nD. arrow keys stay with the header's menus on /practice/, and the
   /* And once the engine has started, the panel is still open and still
      has focus. */
   await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
-  await p.waitForTimeout(300);
+  /* The engine's own start can move focus a moment after it is ready:
+     still at least the old 300 ms, longer while anything moves. */
+  await settled(p, { still: 300 });
   const c = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#section-panel-learn"), hidden: document.getElementById("section-panel-learn").hidden, engine: !!window.__tt }));
   chk(c.engine && c.inPanel && !c.hidden, "the engine, starting after the panel was opened, leaves focus in the panel", JSON.stringify(c));
   await ctx.close();
@@ -182,7 +191,7 @@ console.log("\nD. arrow keys stay with the header's menus on /practice/, and the
   await s.focus('#theme-grid .theme-card__pick[tabindex="0"]');
   const before = await s.evaluate(() => document.activeElement.closest(".theme-card").dataset.themeId);
   await s.keyboard.press("ArrowRight");
-  await s.waitForTimeout(100);
+  await until(s, (b) => { const c = document.activeElement && document.activeElement.closest(".theme-card"); return !!c && c.dataset.themeId !== b; }, before);
   const after = await s.evaluate(() => ({ id: (document.activeElement.closest(".theme-card") || {}).dataset?.themeId || null, theme: document.documentElement.getAttribute("data-theme") }));
   chk(after.id && after.id !== before, "arrow keys move through the theme grid", JSON.stringify({ before, ...after }));
   await sctx.close();
@@ -312,7 +321,7 @@ console.log("\nI. shortcuts");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.keyboard.press("Shift+Slash");
-  await p.waitForTimeout(200);
+  await until(p, () => !!(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open));
   chk(await p.evaluate(() => !!(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open)), "? opens the shortcut list by default");
   await p.keyboard.press("Escape");
   await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences.singleKeyShortcutsOff = true; return q; }); });
@@ -336,7 +345,7 @@ console.log("\nI. shortcuts");
     await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
     await p.focus("#tt-input");
     await p.keyboard.press("Slash");
-    await p.waitForTimeout(200);
+    await until(p, () => !!document.getElementById("site-search")?.open && /site-search__input/.test((document.activeElement && document.activeElement.className) || ""));
     sl = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
     chk(sl.open && !sl.running && /site-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
     await p.keyboard.press("Escape");
@@ -348,6 +357,7 @@ console.log("\nI. shortcuts");
   const m = await mac.newPage();
   await m.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await m.waitForSelector(".tt-char", { timeout: 15000 });
+  await engineReady(m);
   await m.waitForTimeout(400);
   const before = m.url();
   await m.keyboard.press("Alt+KeyL");
@@ -392,10 +402,10 @@ console.log("\nK. the header's sections are disclosures");
      Apple's do (the owner, 22 November 2026); moving off it closes
      it. The keys below work as before. */
   await p.hover("#section-button-library");
-  await p.waitForTimeout(400);
+  await until(p, () => !document.getElementById("section-panel-library").hidden && document.getElementById("section-button-library").getAttribute("aria-expanded") === "true");
   chk(await p.evaluate(() => !document.getElementById("section-panel-library").hidden && document.getElementById("section-button-library").getAttribute("aria-expanded") === "true"), "resting the mouse on a section opens its panel and says so");
   await p.mouse.move(2, (p.viewportSize() || { height: 800 }).height - 2);
-  await p.waitForTimeout(600);
+  await until(p, () => document.getElementById("section-panel-library").hidden && document.getElementById("section-button-library").getAttribute("aria-expanded") === "false");
   chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden && document.getElementById("section-button-library").getAttribute("aria-expanded") === "false"), "and moving the mouse off closes it");
   await p.focus("#section-button-practice");
   await p.keyboard.press("Enter");
@@ -482,8 +492,9 @@ console.log("\nL. during a run, Escape closes an open panel first");
   await p.waitForSelector(".tt-char", { timeout: 15000 });
   /* The page's own engine, not only the early script's drawing. */
   await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
-  await p.waitForTimeout(400);
+  await until(p, () => document.activeElement && document.activeElement.id === "tt-input");
   await p.keyboard.type("the", { delay: 60 });
+  await until(p, () => document.getElementById("tt-stage").dataset.state === "running");
   const running = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
   chk(running === "running", "typing starts the run", running);
   /* The header fades while a run goes (release 80, H.3); a hand reaching
@@ -492,14 +503,14 @@ console.log("\nL. during a run, Escape closes an open panel first");
   await p.mouse.move(420, 30);
   await p.waitForTimeout(250);
   await p.click("#section-button-learn");
-  await p.waitForTimeout(150);
+  await until(p, () => !document.getElementById("section-panel-learn").hidden);
   chk(await p.evaluate(() => !document.getElementById("section-panel-learn").hidden && document.getElementById("tt-stage").dataset.state === "running"), "a panel opens by click mid-run, and the run goes on");
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(150);
+  await until(p, () => document.getElementById("section-panel-learn").hidden);
   const one = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-learn").hidden, state: document.getElementById("tt-stage").dataset.state }));
   chk(one.hidden && one.state === "running", "the first Escape closes the panel and the run goes on", JSON.stringify(one));
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(400);
+  await until(p, () => document.getElementById("tt-stage").dataset.state !== "running");
   const two = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
   chk(two !== "running", "the second Escape ends the run", two);
   await ctx.close();

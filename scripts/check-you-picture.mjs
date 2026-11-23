@@ -50,6 +50,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { engineReady } from "./lib/settled.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -116,9 +117,16 @@ const pref = (p) => p.evaluate(() => {
   const x = ps.find((q) => q.id === act) || ps[0];
   return x && x.preferences ? x.preferences.picture : undefined;
 });
+/* pages/you-head.js (release 41b) draws the head after the load event:
+   wait until it has (it sets data-who), not a fixed 500 ms. */
+const headDrawn = (p, who = null) => p.waitForSelector(who ? `[data-you-head][data-who="${who}"]` : "[data-you-head][data-who]", { state: "attached", timeout: 10000 }).catch(() => {});
 async function choosePicture(p) {
   await p.goto(B + "/you/picture/", { waitUntil: "load" });
-  await p.waitForTimeout(300);
+  /* pages/picture-boot.js comes by a dynamic import, after the load
+     event on a busy machine, and a choice made before it listens is
+     lost: wait until it has drawn the preview (fillDisc marks it), not
+     a fixed 300 ms (task/faster-gates). */
+  await p.waitForFunction(() => { const el = document.querySelector("[data-picture-preview]"); return !!el && ("tone" in el.dataset || "pic" in el.dataset); }, null, { timeout: 15000 }).catch(() => {});
   await p.locator("#picture-face-grin").check();
   await p.waitForFunction((id) => document.documentElement.getAttribute("data-you-key") === "p:" + id, PIC, { timeout: 5000 }).catch(() => {});
 }
@@ -126,7 +134,7 @@ const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map(
 async function typeRun(page, url) {
   await page.goto(B + url, { waitUntil: "load" });
   await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => !!window.__tt && typeof window.__tt.target === "string" && window.__tt.target.length > 0, null, { timeout: 20000 }).catch(() => {});
   await page.click(".tt-stage").catch(() => {});
   const t = await surfaceText(page);
   for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 40) });
@@ -193,7 +201,7 @@ console.log("\nY. The You button");
     chk(await p.evaluate(() => !!localStorage.getItem("tt:you-picture")), `${where}: and kept for the next page`);
     /* Another profile, with no picture: the icon (or, signed in, the letter). */
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.addProfile("Second"); });
-    await p.waitForTimeout(500);
+    await p.waitForFunction(() => !document.documentElement.getAttribute("data-you"), null, { timeout: 5000 }).catch(() => {});
     const e = await youState(p, sel);
     chk(!e.you && e.icon && !e.disc, `${where}: another profile opened, with no picture: the icon again`, JSON.stringify(e));
     if (ON) {
@@ -204,7 +212,7 @@ console.log("\nY. The You button");
       chk(f.you === "letter" && f.letter === "B" && !f.icon && f.box === a.box, `${where}: signed in with no picture, the handle's first letter`, JSON.stringify(f));
       chk(f.log.length === 1 && f.log[0].rs === "loading", `${where}: also drawn before the first paint`, JSON.stringify(f.log));
       await p.evaluate(() => { localStorage.removeItem("tt:session.v1"); window.dispatchEvent(new CustomEvent("gt:account")); });
-      await p.waitForTimeout(300);
+      await p.waitForFunction(() => !document.documentElement.getAttribute("data-you"), null, { timeout: 5000 }).catch(() => {});
       const g = await youState(p, sel);
       chk(!g.you && g.icon, `${where}: signed out, the icon again`, JSON.stringify(g));
     } else {
@@ -229,23 +237,23 @@ console.log("\nH. The You page's head");
     return h ? { shown: h.getClientRects().length > 0, pic: h.querySelector("[data-you-disc]").getAttribute("data-pic"), name: h.querySelector("[data-you-handle]").textContent, sub: h.querySelector("[data-you-sub]").textContent } : null;
   });
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
-  await p.waitForTimeout(500);
+  await headDrawn(p);
   const a = await head();
   chk(!!a && !a.shown, "a first visit: no head", JSON.stringify(a));
   await choosePicture(p);
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
-  await p.waitForTimeout(500);
+  await headDrawn(p);
   const b = await head();
   chk(!!b && b.shown && b.pic === "mark", "with a picture: the head shows it", JSON.stringify(b));
   await typeRun(p, "/practice/?mode=words&words=10");
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
-  await p.waitForTimeout(500);
+  await headDrawn(p);
   const c = await head();
   chk(!!c && c.shown && /^(Level \d+|\d+-day streak)$/.test(c.name) && (!c.sub || /^\d+-day streak$/.test(c.sub)), "after a run: the level, and the streak, beside the picture", JSON.stringify(c));
   if (ON) {
     await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
     await p.goto(B + "/menu/you/", { waitUntil: "load" });
-    await p.waitForTimeout(500);
+    await headDrawn(p, "signed-in");
     const d = await head();
     chk(!!d && d.shown && d.name === HANDLE && /Level|streak/.test(d.sub), "signed in: the handle, with the level and streak under it", JSON.stringify(d));
   }
@@ -409,6 +417,7 @@ if (ON) {
         await Bb.p.click("#tt-shared-more");
         await Promise.all([Bb.p.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }).catch(() => {}), Bb.p.click("#tt-duel-this")]);
         await Bb.p.waitForSelector("#tt-text .tt-char", { timeout: 20000 }).catch(() => {});
+        await engineReady(Bb.p);
         const duelText = await surfaceText(Bb.p).catch(() => "");
         chk(/\?duel=/.test(Bb.p.url()) && duelText === "Failure is impossible.", "Duel on this text opens a duel on the quote itself", `${Bb.p.url()} ${JSON.stringify(duelText)}`);
 
