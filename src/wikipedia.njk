@@ -9,9 +9,8 @@ description: "Read and type any article from English Wikipedia: search for one, 
    the HTML so nothing moves as pages/wikipedia-boot.js fills them in.
    Every request goes to this site's relay (/wikipedia-api/,
    functions/wikipedia-api/), never from the browser to Wikipedia. #}
-<header class="page-title">
-  <h1 class="page-title__heading">Wikipedia</h1>
-</header>
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Wikipedia", { cls: "wiki-head", back: "Library", backHref: "/menu/library/", lede: "Any article from English Wikipedia, to read and type." }) }}
 
 <div class="lib-tools wiki-tools">
   <form class="lib-tools__row" id="wiki-search" role="search" action="/wikipedia/" method="get">

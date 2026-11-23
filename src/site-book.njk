@@ -20,7 +20,7 @@ pageSlug: site-book
 #}
 {%- set B = siteBookOutline -%}
 <div class="totals sbook" data-site-book data-api="{{ site.accounts.api }}">
-  <header class="page-title">
+  <header class="page-title ap-title">
     <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
     <h1 class="page-title__heading"><i>{{ B.title }}</i></h1>
     <div class="page-title__actions">
@@ -34,13 +34,19 @@ pageSlug: site-book
     <p class="sbook__line" data-sb-line role="status">Loading the progress.</p>
   </div>
 
-  <div class="glist">
+  {#- Type the open chapter, and read the book in the library: two
+      buttons of one width (the Apple way, family C). -#}
+  <div class="ap-pair sbook__go">
+    <a class="btn btn--primary sbook__type" data-sb-type href="/practice/?book={{ B.slug | urlencode }}&amp;ch=0&amp;page=0">Type chapter 1</a>
+    <a class="btn" href="/read/?book={{ B.slug | urlencode }}&amp;zen=1">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+  </div>
+
+  <div class="glist ap-rows">
     <section class="glist__group" data-sb-now aria-labelledby="sb-now">
       <h2 class="glist__title" id="sb-now">Now open</h2>
       <ul class="glist__rows">
         <li><div class="glist__row"><span class="glist__label"><span data-sb-open-name>Chapter 1</span><span class="glist__sub" data-sb-open-title>{{ B.chapters[0].title | reading }}</span></span><span class="glist__value" data-sb-open-pct></span></div></li>
       </ul>
-      <p class="glist__footnote"><a class="btn btn--primary sbook__type" data-sb-type href="/practice/?book={{ B.slug | urlencode }}&amp;ch=0&amp;page=0">Type chapter 1</a></p>
     </section>
 
     <section class="glist__group" aria-labelledby="sb-chapters">

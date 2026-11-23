@@ -33,7 +33,8 @@ eleventyComputed:
 {% set shareText = poem.text | replace("\n", " ") | truncate(160) %}
 
 <article class="corpus-page corpus-page--poem" data-corpus-kind="poem" data-corpus-id="{{ poem.id }}">
-  <header class="corpus-page__head">
+  <header class="corpus-page__head ap-head">
+    <p class="corpus-page__kind">Poem</p>
     <h1 class="corpus-page__title">{{ poem.title }}</h1>
     <p class="corpus-page__byline">{{ poem.author | authorLinks | safe }}{% if poem.year %} · {{ poem.year }}{% endif %}{% if poem.source %} · {{ poem.source | workTitle | workLink(poem.source, poem.author, "poem:" + poem.id) | safe }}{% endif %}</p>
   </header>

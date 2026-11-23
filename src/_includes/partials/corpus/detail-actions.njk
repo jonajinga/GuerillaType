@@ -33,8 +33,8 @@
       book's page (the owner's request of 22 November 2026); Read opens
       the reader in Zen, the text alone, where a paragraph (a stanza) can
       still be read alone. -#}
-  <div class="corpus-page__go">
-    <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
+  <div class="corpus-page__go ap-pair">
+    <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Start typing</a>
     <a class="btn" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}&amp;zen=1" id="corpus-read-link">{% inlineSvg "book-open-text" %}<span>Read</span></a>
   </div>
   <div class="menu-anchor">
@@ -87,6 +87,11 @@
   </div>
 </div>
 
+{#- Your typing comes straight after the buttons, and the pieces either
+    side after it, quietly (the Apple way, family C; the board's
+    artboard C2). -#}
+{% include "partials/work/your-typing.njk" %}
+
 {# Previous and next, as plain links, with the marks between them as a
    quiet line: typed, and read (engine/reading.js). They are [hidden]
    until the script reads this browser's profile; they sit in a cell of
@@ -101,7 +106,6 @@
   <span class="corpus-page__next">{% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}</span>
 </nav>
 
-{% include "partials/work/your-typing.njk" %}
 
 <script type="module">
   import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";

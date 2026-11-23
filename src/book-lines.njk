@@ -12,7 +12,8 @@ eleventyComputed:
 ---
 {% set FIRST = bl.which == "first" %}
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("First and last lines", "first-lines-and-last-lines", "first and last lines") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("First and last lines", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: ("The first sentence of " if FIRST else "The last sentence of ") + (bl.rows.length | num) + " books in the library.", info: { label: "About first and last lines", guide: "first-lines-and-last-lines", tip: true } }) }}
 
 {# First and last lines (plans/content-modes.md, section 1; release 27):
    the first sentence of each book's first paragraph and the last of its

@@ -42,10 +42,9 @@ permalink: "/today/"
   ["daily", "Daily text", "/practice/?mode=words&words=50&lang=en-1k&daily=1", false]
 ] -%}
 <div class="section-page today-page" id="today">
-  <header class="page-title">
-    <h1 class="page-title__heading" id="today-title">Today</h1>
-  </header>
-  <div class="glist">
+  {% import "partials/apple.njk" as apple %}
+  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "A book, a passage, a fact and a speech, picked for the day." }) }}
+  <div class="glist ap-rows">
     <div class="glist__group">
       <ul class="glist__rows" aria-labelledby="today-title">
         {%- for r in rows %}

@@ -6,7 +6,8 @@ ogImage: "/og/self-talk.png"
 ogImageAlt: "Self-talk on GuerillaType: encouraging lines from old books to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Self-talk", "self-talk", "self-talk") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Self-talk", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (selfTalk.lines.length | num) + " lines to type, from writers of the past.", info: { label: "About self-talk", guide: "self-talk", tip: true } }) }}
 
 {# The self-talk lines (notes/self-talk.md; the owner's decisions of 8
    November 2026). No line has a page of its own: each row opens it in the

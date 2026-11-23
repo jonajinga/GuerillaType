@@ -4,7 +4,8 @@ title: "Parables"
 description: "Public-domain parables and short fables. Pick one to type, or save it to your texts."
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Parables", "quotes-idioms-parables-and-poems", "the parables") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Parables", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (parables.length | num) + " parables and fables in the public domain, to read or type.", info: { label: "About the parables", guide: "quotes-idioms-parables-and-poems", tip: true } }) }}
 
 {% set lib = { kind: "parable", search: "Search parables", label: "Search parables", random: "Random parable" } %}
 {% include "partials/corpus/list.njk" %}

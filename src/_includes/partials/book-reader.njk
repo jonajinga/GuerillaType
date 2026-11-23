@@ -49,6 +49,11 @@
 <header class="book-header ap-head">
   <button type="button" class="book-header__details{% if cv %} book-header__details--cover{% endif %}" id="book-details-open" data-opens="book-details" aria-haspopup="dialog" aria-label="Details" data-tip="Details">{% if cv %}{{ covers.small(cv) }}{% else %}<span class="book-header__blank" aria-hidden="true"><span>{{ book.title }}</span></span>{% endif %}</button>
   <div class="book-header__text">
+    {#- The kind in small type over a story's, a speech's or a play's
+        title (the board's artboard C2); a book needs no word. -#}
+    {%- if oneOrParts %}
+    <p class="book-header__kind">{{ "Short story" if book.kind == "story" else ("Speech" if book.kind == "speech" else ("Scene" if book.scene else "Play")) }}</p>
+    {%- endif %}
     <h1 class="book-header__title">{{ book.title }}</h1>
     <p class="book-header__byline">{{ byline | safe }}{% if shownYear %}<span class="book-header__year">, {{ shownYear }}</span>{% endif %}</p>
     {%- if about %}

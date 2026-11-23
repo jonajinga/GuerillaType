@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release apple-c: The Library's lists and pieces, the Apple way (2026-11-23)
+
+The Apple way on every page, family C (the board's artboards 23 to 25, C1 to C3, approved by the owner on 23 November 2026). Recorded in plans/boards.md, "The Apple way, family C". Nothing is removed from any page.
+- Every kind's list (short stories, speeches, plays, poetry, songs, rhymes, tongue twisters, quotes, idioms, parables, facts, self-talk, word lists, first and last lines, a shelf): the shared large title (`apple.title`, `lc-head ap-kind`) with the way back to the Library and a lede whose count is computed; the wide column of the Library's front from 1024 px.
+- A front under the search (partials/kind-front.njk, src/_data/kindFronts.js): a shelf of covers for short stories (under 2,500 words), plays (scenes) and parables (under 600 characters, the Aesop pictures kept whole), each with See all to the list filtered; one featured piece with Start typing and Read for speeches, poetry, songs and rhymes; then the list under its own heading. It steps aside while a search or a filter is on (pages/kind-front.js). A shelf's page shows the shelf's covers from the Library's front.
+- A poem's, an idiom's and a parable's page: `ap-head`, the kind over the title, the title in the book page's size; Type this is Start typing, beside Read as `ap-pair`; Your typing moved up under the buttons, before Previous and Next.
+- A story's, a speech's and a play's page names its kind over the title (Short story, Speech, Scene, Play).
+- Today, Shelves and Wikipedia: the large title, the way back and a lede; Today's and Shelves' rows are `ap-rows`. A word list's page: `ap-title`. This season's book (accounts): `ap-title`, Type chapter N and Read as two equal buttons.
+- Word lists: the rows' class `wordlist-card` is `wordlist-row` (check-apple, rule B; qa.mjs).
+- Gates: check-apple's STILL loses family C but the reader. What's new: "The Library's lists and pieces, the Apple way".
 ## Release 158: Fireworks for first place (2026-11-23)
 
 - The owner, 23 November 2026: "if a user gets first on the leaderboard fireworks should go off on the results screen". When a ranked or qualifying run's answer places it first on its board (the run improved the person's place and it is 1st), pages/ranked-run.js calls fx/best-fireworks.js's celebrateBest once, under its rules: never with reduced motion, never with Fireworks on a new best turned off, never under automation unless a gate asks.

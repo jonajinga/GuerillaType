@@ -27,7 +27,8 @@ eleventyComputed:
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/time.njk" as time %}
 {% import "partials/cover.njk" as covers %}
-{{ lc.head(shelf.name, "shelves", "the shelves") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title(shelf.name, { cls: "lc-head ap-kind", lede: (shelf.items.length | num) + " texts on this shelf, ready to type.", info: { label: "About the shelves", guide: "shelves", tip: true } }) }}
 {%- set many = shelf.kinds.length > 1 %}
 {%- set filters = [] %}
 {%- if many %}{% set filters = (filters.push({ key: "kind", label: "Kind", all: "Every kind", options: shelf.kinds }), filters) %}{% endif %}
@@ -41,6 +42,11 @@ eleventyComputed:
 {% call lc.bar(cfg) %}{{ time.basis() }}{% if site.accounts.enabled %}<button type="button" class="btn lc-suggest" data-signed-in-only data-suggest data-suggest-item='{"kind":"shelf","id":"{{ shelf.id }}"}' data-suggest-name="{{ shelf.name }}">{% inlineSvg "hand-heart" %}<span>Suggest to a friend</span></button>{% endif %}{% endcall %}
 {#- Which rows have a cover: a book's from the library's sheets, a
     story's from the stories' (coverSheets.at, null without one). -#}
+{#- The shelf's covers, as the Library's front shows them
+    (src/_data/libraryShelves.js); a shelf with too few has none. -#}
+{%- set ls = null %}{% for s in libraryShelves.shelves %}{% if s.id == shelf.id %}{% set ls = s %}{% endif %}{% endfor %}
+{% set kf = { key: cfg.key, filters: ["kind"] if many else [], front: { shelf: { id: shelf.id, name: "On this shelf", all: "", cards: ls.cards } } if ls else {}, all: "Every text" } %}
+{% include "partials/kind-front.njk" %}
 {%- set covered = [] %}
 {%- for it in shelf.items %}{% if (it.kind == "book" and coverSheets.at("library", it.key)) or (it.kind == "story" and coverSheets.at("stories", it.key)) %}{% set covered = (covered.push(it.id), covered) %}{% endif %}{% endfor %}
 <div class="lc-results" data-lc-results>

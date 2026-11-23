@@ -13,7 +13,9 @@ description: "Scenes from famous plays, and short plays whole, typed a page at a
    sort. #}
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/time.njk" as time %}
-{{ lc.head("Plays", "plays", "the plays") }}
+{% set nScenes = 0 %}{% for p in plays %}{% if p.scene %}{% set nScenes = nScenes + 1 %}{% endif %}{% endfor %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Plays", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (nScenes | num) + " scenes from longer plays and " + ((plays.length - nScenes) | num) + " short plays whole, typed a page at a time.", info: { label: "About the plays", guide: "plays", tip: true } }) }}
 {% set authors = [] %}
 {% for p in plays | sort(false, false, "author") %}{% if p.author not in authors %}{% set authors = (authors.push(p.author), authors) %}{% endif %}{% endfor %}
 {% set authorOpts = [] %}{% for a in authors %}{% set authorOpts = (authorOpts.push([a | slugify, a]), authorOpts) %}{% endfor %}
@@ -29,6 +31,8 @@ description: "Scenes from famous plays, and short plays whole, typed a page at a
   ],
   sorts: [["", "Oldest first", 1], ["year", "Newest first", -1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
 {% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+{% set kf = { key: cfg.key, filters: ["by", "kind", "whole", "length", "status"], front: kindFronts.plays, all: "Every play" } %}
+{% include "partials/kind-front.njk" %}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
 <ul class="lib-list" id="plays-list">
