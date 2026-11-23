@@ -2,7 +2,7 @@
 release: 158
 date: 2026-11-23
 order: 181
-title: "Small fixes"
+title: "Next run, on one line"
 labels: [compete, typing-test]
 accounts: true
 ---
