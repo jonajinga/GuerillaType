@@ -97,7 +97,7 @@ export const STEPS = Object.freeze([
   {
     id: "stats",
     path: "/stats/",
-    targets: [".stats-cards", ".stats-first"],
+    targets: [".stats-tiles", ".stats-first"],
     title: "Stats",
     text: "Stats fills in as you type: your speed over time, your accuracy, your streak and the keys to work on next. The reports go further.",
     guide: "stats",

@@ -45,29 +45,20 @@
 
 /* ---- No runs yet: one line and one button ---- */
 .stats-first{display:none}
-.stats-empty-mode .stats-first{display:flex;flex-direction:column;align-items:center;gap:var(--space-5);padding:18vh 0 12vh;text-align:center}
+/* The rest is the empty state's (.ap-empty, pages/apple.css). */
+.stats-empty-mode .stats-first{display:flex}
 .stats-empty-mode .stats-sum{display:none}
 .stats-empty-mode #summary .page-title__actions{display:none}
-.stats-first__line{margin:0;max-width:16em;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-1);text-wrap:balance}
-.stats-first .btn{min-width:min(100%, 16rem)}
 
 /* ---- The summary (the Apple way, phase 4; plans/apple-sitewide.md) ----
    The heading large, the switch of four periods, four large numbers on
    soft cards (two by two on a phone, one row from 900 px), the one
-   chart under its title, and the keys to work on. */
-#summary > .stats-view__head .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+   chart under its title, and the keys to work on. The title, the tiles
+   and the switch are the shared parts (pages/apple.css). */
 .stats-sum{display:flex;flex-direction:column;gap:var(--space-5)}
 .stats-sum > *{min-width:0}
 .stats-sum__range > .seg__opt{min-height:var(--tap-target)}
-.stats-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
-.stats-card{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
-.stats-card dt{font-size:var(--fs-200);color:var(--fg-2)}
-.stats-card dd{margin:0}
-.stats-card__value{margin-top:var(--space-1);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
-.stats-card__pair{white-space:nowrap}
-.stats-card__unit{font-size:var(--fs-300);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
-.stats-card dd.stats-card__sub{margin-top:var(--space-1);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
-.stats-card__sub .stats-delta{font-weight:var(--fw-semibold)}
+.ap-tile__sub .stats-delta{font-weight:var(--fw-semibold)}
 .stats-delta{display:inline-flex;align-items:center;gap:2px;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .stats-delta .icon{width:14px;height:14px}
 .stats-delta--up{color:var(--good)}
@@ -98,8 +89,6 @@
   /* The range stands in the title's row, before the information button. */
   .stats-sum__range{position:absolute;top:0;right:calc(var(--tap-target) + var(--space-3));width:auto}
   .stats-sum__range > .seg__opt{flex:0 0 auto;min-width:6.5rem}
-  .stats-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .stats-card{padding:var(--space-4) var(--space-5)}
   .stats-next{display:flex;align-items:center;padding-right:var(--space-3)}
   .stats-next__row{flex:1 1 auto}
   .stats-next__go{display:flex;flex:none;width:auto;background:var(--bg-2)}

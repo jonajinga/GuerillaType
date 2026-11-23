@@ -3,25 +3,16 @@
     an information button that opens a sheet of fuller help (decision
     3; release 41a), and grouped lists. -#}
 
-{#- The title block: the way back, the title, and the information button.
+{% import "partials/apple.njk" as apple %}
+{#- The title block, the Apple way's large title (partials/apple.njk): the
+    way back, the title, and the information button.
     The button is a link to the guide's part on accounts (`guide`), so it
     goes there with scripts off; with them on it opens the page's sheet,
     `infoId` (util/opens.js). `lede`, when given, is one short line
     under the heading that says what the page is (the renamed pages of
     22 November 2026: the Field Post and Dispatches). -#}
 {% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles", lede = "") %}
-<header class="page-title">
-  <a class="page-title__back" href="{{ backHref }}">{% inlineSvg "chevron-left" %}<span>{{ back }}</span></a>
-  <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
-  {%- if infoId %}
-  <div class="page-title__actions">
-    <a class="info-btn" href="/guide/#{{ guide }}" aria-label="{{ infoLabel }}" aria-haspopup="dialog" data-opens="{{ infoId }}">{% inlineSvg "info" %}</a>
-  </div>
-  {%- endif %}
-  {%- if lede %}
-  <p class="page-title__lede">{{ lede }}</p>
-  {%- endif %}
-</header>
+{{ apple.title(heading, { back: back, backHref: backHref, id: "you-title", tabindex: true, info: ({ label: infoLabel, guide: guide, opens: infoId } if infoId else null), lede: lede }) }}
 <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
 <p id="account-status" class="you-notice" role="status" hidden></p>
 {% endmacro %}

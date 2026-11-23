@@ -1,0 +1,124 @@
+/* The Apple way's shared parts (plans/apple-sitewide.md, "Every page";
+   notes/apple-parts.md; the macros are partials/apple.njk).
+
+   What phases 1 to 5 drew for one page each, named once for every page:
+   the large title's weight (Stats), the large-number tiles (Stats' four
+   cards), a shelf of covers and its cards (the Library and an author's
+   page), two equal buttons (a book's Continue and Read), plain links in
+   titled groups (the Library's other parts), and the empty state
+   (Stats with no runs). The rows, the switch, the sheet and the toast
+   are the components they already were (grouped-list.css,
+   segmented.css, dialog.css and sheet.css, toast.css).
+
+   It is a page partial, in every page bundle, so global.css keeps
+   under its budget (check-theme-grid, H). It comes before every other
+   page partial, so a page's own rules still win where a page needs
+   them. Colors and sizes are the tokens', so the dark theme and every
+   other theme follow; every target is 44 px. */
+
+/* ---- The large title (components/page-title.css, with Stats' weight) */
+.ap-title .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+
+/* ---- Large-number tiles ---- */
+.ap-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+.ap-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.ap-tile dt{font-size:var(--fs-200);color:var(--fg-2)}
+.ap-tile dd{margin:0}
+.ap-tile__value{margin-top:var(--space-1);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.ap-tile__pair{white-space:nowrap}
+.ap-tile__unit{font-size:var(--fs-300);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.ap-tile dd.ap-tile__sub{margin-top:var(--space-1);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+@media (min-width:900px){
+  .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ap-tile{padding:var(--space-4) var(--space-5)}
+}
+
+/* ---- A cover: the picture 2 by 3, the title, a quiet line (an
+   author's books, a shelf) ---- */
+.author-book{display:flex;flex-direction:column;gap:var(--space-2);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
+.author-book__cover{position:relative;display:block;aspect-ratio:2 / 3;border-radius:var(--radius);background:var(--bg-1);overflow:hidden;box-shadow:var(--shadow-1)}
+.author-book__cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.author-book__blank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-3);text-align:center;font-family:var(--font-display);font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.25;color:var(--fg-1)}
+.author-book__title{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3}
+.author-book__line{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.author-book:hover .author-book__title{text-decoration:underline;text-underline-offset:3px}
+.author-book:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:var(--radius)}
+
+/* ---- A shelf of covers (partials/shelf.njk): its title and See all on
+   one line, then a row of covers that scrolls sideways inside itself
+   and snaps to a cover. The row reaches 6 px past the column on each
+   side, so a focused cover's ring is not cut, and its first cover still
+   starts on the column's edge. Its scroll bar is hidden: on a touch
+   screen a swipe moves it, on a computer the arrows do, and the
+   keyboard brings each cover into view as it reaches it. ---- */
+.shelf[hidden]{display:none}
+.shelf{margin:0 0 var(--space-7)}
+.shelf__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);margin:0 0 var(--space-2)}
+.shelf__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
+.shelf__tools{display:flex;align-items:center;gap:var(--space-3);flex:none}
+.shelf__all{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);text-decoration:none;white-space:nowrap}
+.shelf__all:hover{color:var(--fg-0);text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+.shelf__arrows{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:768px){
+  .shelf__arrows:not([hidden]){display:inline-flex;gap:var(--space-1)}
+}
+.shelf__arrow{
+  display:inline-flex;align-items:center;justify-content:center;width:var(--tap-target);height:var(--tap-target);padding:0;
+  border:0;border-radius:999px;background:var(--bg-1);color:var(--fg-0);cursor:pointer;transition:background var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease);
+}
+.shelf__arrow:hover:not(:disabled){background:var(--bg-2)}
+.shelf__arrow:disabled{opacity:.35;cursor:default}
+.shelf__arrow svg{width:1.25rem;height:1.25rem}
+.shelf__row{
+  display:grid;grid-auto-flow:column;grid-auto-columns:8.75rem;gap:var(--space-5);
+  list-style:none;margin:0 -6px;padding:6px 6px var(--space-3);
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;scroll-padding-inline:6px;scrollbar-width:none;
+}
+.shelf__row::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:no-preference){.shelf__row{scroll-behavior:smooth}}
+.shelf__item{min-width:0;scroll-snap-align:start}
+.shelf__item:last-child{scroll-snap-align:end}
+/* The title takes two lines and the line under it one, at most, so
+   every card of a shelf is the same height and a card filled later
+   takes the room it had. */
+.shelf__card{gap:var(--space-1)}
+.shelf__card .author-book__cover{margin-bottom:var(--space-1)}
+.shelf__name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3;min-height:2.6em}
+.shelf__line{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.4}
+/* On a phone the row runs to the screen's edges, the covers smaller,
+   so the next one shows at the edge and says the row goes on. */
+@media (max-width:767.98px){
+  .shelf__title{font-size:var(--fs-500)}
+  .shelf__row{grid-auto-columns:7.25rem;gap:var(--space-4);margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
+}
+
+/* ---- Two equal buttons (a book's Continue and Read) ---- */
+.ap-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);width:100%;max-width:32.5rem;white-space:nowrap}
+.ap-pair .btn{justify-content:center;min-height:52px;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.ap-pair .btn .icon{width:18px;height:18px}
+.ap-pair .ap-pair__danger{background:var(--bad);border-color:var(--bad);color:var(--bg-0)}
+.ap-confirm__line{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
+.ap-confirm .ap-pair{max-width:none}
+
+/* ---- Plain links in titled groups (the Library's other parts): each
+   group's small title over its links, the links large and plain, no
+   boxes and no chevrons. Columns on a computer, one column on a phone. */
+.ap-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:var(--space-5) var(--space-6);margin:var(--space-2) 0 var(--space-8)}
+.ap-links__group{min-width:0}
+.ap-links__title{margin:0 0 var(--space-1);max-width:none;font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-regular);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
+.ap-links__list{list-style:none;margin:0;padding:0}
+.ap-links__link{
+  display:flex;align-items:center;min-height:var(--tap-target);padding:var(--space-1) 0;
+  font-family:var(--font-sans);font-size:1.375rem;font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.015em;
+  color:var(--fg-0);text-decoration:none;transition:color var(--t-fast) var(--ease);
+}
+.ap-links__link:hover{color:var(--fg-2)}
+@media (min-width:900px){.ap-links{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-5)}}
+@media (max-width:767.98px){.ap-links{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- The empty state: one line and one action, in the middle ---- */
+.ap-empty{display:flex;flex-direction:column;align-items:center;gap:var(--space-5);padding:18vh 0 12vh;text-align:center}
+.ap-empty[hidden]{display:none}
+.ap-empty__line{margin:0;max-width:16em;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-1);text-wrap:balance}
+.ap-empty .btn{min-width:min(100%, 16rem)}

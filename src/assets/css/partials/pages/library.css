@@ -45,9 +45,6 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-header__bar > span{display:block;width:0;height:100%;border-radius:2px;background:var(--fg-0)}
 .book-header__place{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
 /* Continue and Read: two buttons of one width, side by side. */
-.book-header__go{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);width:100%;max-width:32.5rem;white-space:nowrap}
-.book-header__go .btn{justify-content:center;min-height:52px;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
-.book-header__go .btn .icon{width:18px;height:18px}
 
 /* The cover is the button that opens the details; a text without one
    has a plain card with its title in the cover's place. */

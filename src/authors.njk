@@ -26,7 +26,8 @@ description: "Everyone whose books, stories, poems, speeches, songs, rhymes, fab
 <script>try{if(/[?&]a=[a-z0-9-]/.test(location.search))document.documentElement.setAttribute("data-author-view","")}catch(e){}</script>
 
 <p class="author-view__back"><a class="breadcrumbs__link" href="/authors/" id="author-back">Authors</a></p>
-{{ lc.head("Authors", "authors-and-sources", "authors and sources", "authors-title") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Authors", { cls: "lc-head", id: "authors-title", info: { label: "About authors and sources", guide: "authors-and-sources", tip: true } }) }}
 
 <section class="author-view" id="author-view" aria-labelledby="authors-title" hidden>
   <p class="author-view__life" id="author-life" hidden></p>

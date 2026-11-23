@@ -60,7 +60,8 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     was before; the script after Continue reading decides before the page is
     drawn, so nothing moves. -#}
 <div class="lib-page{% if pagination.pageNumber == 0 %} lib-page--front{% endif %}">
-{{ lc.head("Library", "library", "the library") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Library", { cls: "lc-head", info: { label: "About the library", guide: "library", tip: true } }) }}
 {#- Every author, with all of theirs across the site (src/authors.njk). #}
 {% call lc.bar(cfg) %}{{ time.basis() }} <a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
 {% if pagination.pageNumber == 0 %}
@@ -96,22 +97,9 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 {%- endfor %}
 {#- The other parts of the Library, as the menu groups them, each a
     large plain link; Books is this page. -#}
-<nav class="lib-parts" aria-labelledby="library-parts-title">
-  <h2 class="visually-hidden" id="library-parts-title">More in the Library</h2>
-  {%- for g in libNav.groups %}
-  {%- set links = [] %}{% for it in g.items %}{% if it.href != "/library/" %}{% set links = (links.push(it), links) %}{% endif %}{% endfor %}
-  {%- if links.length %}
-  <section class="lib-parts__group" aria-labelledby="library-parts-{{ g.id }}">
-    <h3 class="lib-parts__title" id="library-parts-{{ g.id }}">{{ g.label }}</h3>
-    <ul class="lib-parts__links">
-      {%- for it in links %}
-      <li><a class="lib-parts__link" href="{{ it.href }}">{{ it.label }}</a></li>
-      {%- endfor %}
-    </ul>
-  </section>
-  {%- endif %}
-  {%- endfor %}
-</nav>
+{%- set partGroups = [] %}
+{%- for g in libNav.groups %}{% set links = [] %}{% for it in g.items %}{% if it.href != "/library/" %}{% set links = (links.push(it), links) %}{% endif %}{% endfor %}{% set partGroups = (partGroups.push({ id: g.id, label: g.label, items: links }), partGroups) %}{% endfor %}
+{{ apple.links(partGroups, { id: "library-parts", title: "More in the Library", cls: "lib-parts" }) }}
 <h2 class="lib-front__all" id="library-all">All books</h2>
 </div>
 {% endif %}

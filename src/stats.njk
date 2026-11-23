@@ -3,6 +3,7 @@ layout: layouts/base.njk
 title: "Stats"
 description: "Your progress: your speed over time, a calendar of the days you practiced, the keys that slow you down, and your achievements."
 ---
+{% import "partials/apple.njk" as apple %}
 {#- Stats (plans/quiet.md, T1 to T7): a summary of about one phone screen,
     and six reports one level down. One page, one report shown at a time:
     the address names it (/stats/#progress), and an address that names
@@ -132,32 +133,22 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    keys to work on. The reports stand under it as plain links (.stats-nav,
    on a phone), or beside it as the sidebar (from 1024 px). #}
 <section class="stats-view" id="summary" data-stats-view aria-labelledby="stats-title">
-  <header class="page-title stats-view__head">
-    <h1 class="page-title__heading" id="stats-title" tabindex="-1">Your stats</h1>
-    <div class="page-title__actions"><a class="info-btn" href="/guide/#stats" aria-label="About Stats">{% inlineSvg "info" %}</a></div>
-  </header>
+  {{ apple.title("Your stats", { cls: "stats-view__head", id: "stats-title", tabindex: true, info: { label: "About Stats", guide: "stats" } }) }}
 
-  {# With no runs yet: one line and one button. The short script under
+  {# With no runs yet: one line and one button. The short script above
      the markup shows it before the first paint. #}
-  <div class="stats-first">
-    <p class="stats-first__line">Type your first test and your stats will appear here.</p>
-    <a class="btn btn--primary btn--big stats-cta" href="/practice/?mode=time&amp;duration=30">Start a 30-second test</a>
-  </div>
+  {{ apple.empty("Type your first test and your stats will appear here.", "Start a 30-second test", { cls: "stats-first", href: "/practice/?mode=time&duration=30", btnCls: "stats-cta" }) }}
 
   <div class="stats-sum">
     {#- Week is today and the six days before it, Month the last 30 days,
         Year the last 365 (stats/summary-view.js, RANGES). -#}
-    <div class="seg seg--full stats-sum__range" id="stats-range" role="group" aria-label="Time range of the summary">
-      {%- for r in [["7", "Week"], ["30", "Month"], ["365", "Year"], ["all", "All time"]] %}
-      <button type="button" class="seg__opt" data-range="{{ r[0] }}" aria-pressed="{{ "true" if r[0] == "30" else "false" }}">{{ r[1] }}</button>
-      {%- endfor %}
-    </div>
-    <dl class="stats-cards">
-      <div class="stats-card"><dt>Average speed</dt><dd class="stats-card__value"><span data-sum="speed">0</span> <span class="stats-card__unit" data-speed-unit>wpm</span></dd><dd class="stats-card__sub" data-sum="speedChange">&nbsp;</dd></div>
-      <div class="stats-card"><dt>Accuracy</dt><dd class="stats-card__value" data-sum="acc">None yet</dd><dd class="stats-card__sub" data-sum="accChange">&nbsp;</dd></div>
-      <div class="stats-card"><dt>Time typed</dt><dd class="stats-card__value" data-sum="time">None yet</dd><dd class="stats-card__sub" data-sum="runs">&nbsp;</dd></div>
-      <div class="stats-card"><dt>Streak</dt><dd class="stats-card__value" data-tile="streak">0 days</dd><dd class="stats-card__sub" data-sum="longest">&nbsp;</dd></div>
-    </dl>
+    {{ apple.seg("Time range of the summary", [["7", "Week"], ["30", "Month"], ["365", "Year"], ["all", "All time"]], "30", "range", { id: "stats-range", cls: "stats-sum__range" }) }}
+    {% call apple.tiles({ cls: "stats-tiles" }) %}
+      {{ apple.tile("Average speed", '<span data-sum="speed">0</span> <span class="ap-tile__unit" data-speed-unit>wpm</span>', "", '<span data-sum="speedChange">&nbsp;</span>') }}
+      {{ apple.tile("Accuracy", '<span data-sum="acc">None yet</span>', "", '<span data-sum="accChange">&nbsp;</span>') }}
+      {{ apple.tile("Time typed", '<span data-sum="time">None yet</span>', "", '<span data-sum="runs">&nbsp;</span>') }}
+      {{ apple.tile("Streak", '<span data-tile="streak">0 days</span>', "", '<span data-sum="longest">&nbsp;</span>') }}
+    {% endcall %}
     <section class="stats-sum__chart" aria-labelledby="summary-chart-title">
       <h2 class="stats-sum__chart-title" id="summary-chart-title" data-sum="chartTitle">Speed by day</h2>
       <div class="stats-chart"><svg id="summary-svg" role="img" aria-label="Your average speed over the time chosen"></svg></div>

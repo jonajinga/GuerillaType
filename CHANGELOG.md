@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The Apple way's shared parts (2026-11-23)
+
+The owner, 23 November 2026: "Get this design work done ASAP." The first step of plans/apple-sitewide.md, "Every page": one set of parts for every page, so each family of pages builds from the same pieces (plans/boards.md, "The Apple way: shared parts"; notes/apple-parts.md).
+- The parts: `partials/apple.njk` (the large title, quiet rows, large-number tiles, the segmented switch, two equal buttons, plain links in titled groups, the sheet, a confirmation and the empty state), the shelf of `partials/shelf.njk`, and one stylesheet, `pages/apple.css`, in every page bundle. The rules that were Stats', the Library's and a book page's own moved there, so each has one source.
+- Stats, the Library's front, the menu pages, Missions, the You pages' titles and Authors use them. The titles of the Library, You's pages, Missions and Authors are now bold, as Stats' is; nothing else looks different.
+- `npm run apple` (scripts/check-apple.mjs, both builds) lists every kind of page against five rules (the large title, no chips, no boxed lists, the one sheet, no arrows in links), and with a browser checks sideways scroll and 44 px targets on the pages that have moved. Its list of pages still to move starts at 69 of 82 without accounts.
+
 ## Release 148: A rival for everyone (2026-11-23)
 
 The owner, 23 November 2026: "I tried the your rival feature for two weeks and got nobody. I don't want my users to get nothing so it should pair them with someone no matter what", and then "Even if it's just me they pair with as a fallback." Production had one person with the switch on and no pairings ever (plans/boards.md, "A rival for everyone"). Later the same day: "turn on all notifications and all features as default and then let people turn them off as they wish." Accounts build only.
