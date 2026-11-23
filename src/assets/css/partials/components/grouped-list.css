@@ -97,6 +97,8 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist__hit::after{content:"";position:absolute;inset:0}
 .glist__row--danger,.glist__row--danger .glist__label{color:var(--bad)}
 .glist__footnote{margin:0;padding:2px var(--space-4) 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+/* A link that is a footnote's whole line is a 44 px target. */
+.glist__footnote-link{display:inline-flex;align-items:center;min-height:44px}
 
 /* On a surface that is already tinted (a sheet, a panel) the rows take
    the next tint down, so the list still reads as a list. */

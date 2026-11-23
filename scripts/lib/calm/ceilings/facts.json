@@ -2,11 +2,11 @@
   "page": "/facts/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 18, "screens": 26.3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 20, "screens": 19.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 18, "screens": 26.3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 21, "screens": 19.4 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 20, "screens": 26.3, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 22, "screens": 19.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 20, "screens": 26.3, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 86, "first": 23, "screens": 19.4 }
   }
 }

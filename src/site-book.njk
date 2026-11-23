@@ -56,7 +56,7 @@ pageSlug: site-book
         <li><div class="glist__row" data-sb-ch="{{ loop.index0 }}" data-title="{{ ch.title | reading }}"><span class="glist__label">Chapter {{ loop.index }}<span class="glist__sub">{{ ch.title | reading }}</span></span><span class="glist__value" data-sb-state>{{ "Open" if loop.first else "Not yet open" }}</span></div></li>
         {%- endfor %}
       </ol>
-      <p class="glist__footnote"><a href="/library/{{ B.slug }}/">The book in the library</a></p>
+      <p class="glist__footnote"><a class="glist__footnote-link" href="/library/{{ B.slug }}/">The book in the library</a></p>
     </section>
   </div>
 </div>

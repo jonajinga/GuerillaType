@@ -2,11 +2,11 @@
   "page": "/stories/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 18, "screens": 23.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 20, "screens": 17 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 18, "screens": 24.3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 86, "first": 22, "screens": 17.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 20, "screens": 23.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 22, "screens": 17 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 64, "first": 20, "screens": 24.3, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 99, "first": 24, "screens": 17.6 }
   }
 }
