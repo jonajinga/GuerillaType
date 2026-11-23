@@ -27,6 +27,16 @@ The Apple way on every page, family F (the board's artboards 32 to 35, F1 to F4,
 - The Cache (both builds): the slot filter is one quiet row, Show, holding a list (`[data-cache-slot]`), in place of a row of chips; there can be nine choices.
 - Large titles (`ap-title`) on a class, a family, joining either, the invite page (/f/), Group race, Reading together and Highlights and notes.
 - Gates: `apple` drops family F's pages from STILL, with Your public page and a public profile from G; `add-friend` reads Decline then Accept; `group-race` counts the pair's buttons with the rows; `depot` picks a slot from the list.
+
+## Release (to be numbered): Quote runs post themselves (2026-11-24)
+
+The owner, 23 November 2026: "Any qualifying run should be automatically posted." Release 149 left a quote's own board (release 37) on Submit, since posting every quote typed would have made practice public by default; release 152 made every feature start on. Recorded in plans/boards.md, "Quote runs post themselves". Accounts build only.
+- Signed in, a quote run its board would take (a quote with a board, default settings, not stopped, passing the browser's preflight) posts itself as soon as the card is drawn and the service has answered for the quote's board (lb/quote-board.js). A line under the card's buttons reads "Posting to the quote's board…", then "Posted to the quote's board: 1st of all time.", "Posted to the quote's board. Your best of all time is still faster: 85 wpm, 12th.", or "Not posted: …" with the reason. Offline, too many requests and no answer as for a ranked run. Each run is sent once per page. A run the board would not take is not sent and nothing is said. Submit, its third place on the card and its row in More are gone; See the board stays in More.
+- Checked as Submit's run was: the Worker builds the quote's text from the board id, replays the keystrokes, refuses any verifier flag and compares the claimed numbers. No ticket, so still no too_quick, no boss damage and no time typed. The Worker is unchanged.
+- First place on a quote's board sets off celebrateBest (fx/best-fireworks.js), under its rules, as release 158 does.
+- No per-person switch for posting exists, so none was added.
+- Copy: the guide (How ranking works, and a line in Quotes, idioms, parables, and poems), the privacy page (the first section's summary and Leaderboards). What's new: "Quote runs post themselves".
+- Gates: `leaderboards` (R) drives a quote run that posts itself once, with no Submit, and reads its line; `share-copy` follows the privacy page.
 ## Release 160: Simpler sheets, dialogs and notes (2026-11-23)
 
 The small parts on every page, from the board's artboards B1 to B6, approved on 23 November 2026.

@@ -6275,9 +6275,9 @@ function paintSiteBook(r) {
 }
 
 /* A quote's own board (release 37; plans/boards.md, Q1 to Q3): See the
-   board in the card's More, and Submit for a run the server would take,
-   third on the card when it would make the top ten and in More
-   otherwise (lb/quote-board.js). Only once the account service has
+   board in the card's More, and a run the server would take posts
+   itself, signed in, with a line under the card's buttons saying where
+   it went (lb/quote-board.js). Only once the account service has
    answered for the quote's board, so a build without accounts, or an
    older service, shows nothing new. */
 function paintQuoteBoard(r) {
