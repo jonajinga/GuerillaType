@@ -101,6 +101,8 @@
   <span class="corpus-page__next">{% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}</span>
 </nav>
 
+{% include "partials/work/your-typing.njk" %}
+
 <script type="module">
   import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
   import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
@@ -157,6 +159,12 @@
       document.querySelector("[data-type-this]").focus();
     });
   }
+
+  /* Your typing: this profile's totals for this {{ kindName }}
+     (pages/work-typing.js), shown once it has been typed. */
+  import("/assets/js/pages/work-typing.js?v={{ cssVersion }}")
+    .then((m) => m.mountWorkTyping(document.getElementById("work-typing"), { key: `${ITEM.kind}:${ITEM.id}`, done: !!done }))
+    .catch(() => {});
 
   /* The read mark (engine/reading.js): read in the reader to its end,
      apart from typed. "Take the read mark off" in More takes it off, and

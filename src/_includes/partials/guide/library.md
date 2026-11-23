@@ -10,6 +10,7 @@ The library opens on shelves of covers. Each shelf scrolls sideways: swipe it, u
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
 - The cover opens the details: the source, the times, **Share** and **Reset progress**. A text with no cover has a plain card with its title in its place.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
+- **Your typing**, at the foot of a book's page once you have typed in it, gives your average speed with your best, your accuracy, the time you typed it with your runs, and how much of it is typed, then your speed in each chapter you typed. A story, a speech, a play, a poem, a fable and an idiom have it on their pages too. **Reset progress** leaves it as it is: it is what you typed. [By work](#by-work-in-stats), in Stats, lists every work you typed.
 
 <details class="article-more">
 <summary>Suggest a book</summary>

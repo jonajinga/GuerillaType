@@ -272,7 +272,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "book-page",
   /* The Apple way on every page (plans/apple-sitewide.md, "Every page"):
      the build with accounts has pages of its own to hold to the parts. */
-  "apple"];
+  "apple",
+  /* Your typing on a work's page and By work in Stats (the owner, 23
+     November 2026): the totals travel by sync, so both builds. */
+  "book-stats"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

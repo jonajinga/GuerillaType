@@ -117,6 +117,9 @@ export const PAGES = [
   { slug: "stats-habits", url: "/stats/#habits", builds: BOTH },
   { slug: "stats-by-kind", url: "/stats/#by-kind", builds: BOTH },
   { slug: "stats-library", url: "/stats/#library-stats", builds: BOTH },
+  /* By work (stats per work, 23 November 2026), opened by its address: a
+     new visitor's, with nothing typed. */
+  { slug: "stats-by-work", url: "/stats/#by-work", builds: BOTH },
   /* The Endurance report of release 33 (plans/boards.md, E7), opened by
      its address. */
   { slug: "stats-endurance", url: "/stats/#endurance-report", builds: BOTH },

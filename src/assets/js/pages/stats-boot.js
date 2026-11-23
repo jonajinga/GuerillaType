@@ -82,6 +82,7 @@ const PARTS = {
   "../stats/skill-view.js": ["paintSkill"],
   "../stats/games-view.js": ["renderGames"],
   "../stats/reports-paint.js": ["mountReports"],
+  "../stats/works-view.js": ["mountWorks"],
   "../stats/endurance-view.js": ["mountEndurance"],
   "../stats/training-view.js": ["mountTraining"],
 };
@@ -133,6 +134,7 @@ const modeName = lazy("../stats/mode-names.js", "modeName");
 const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
 const renderGames = lazy("../stats/games-view.js", "renderGames");
 const mountReports = lazy("../stats/reports-paint.js", "mountReports");
+const mountWorks = lazy("../stats/works-view.js", "mountWorks");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 const mountTraining = lazy("../stats/training-view.js", "mountTraining");
 
@@ -1268,6 +1270,12 @@ part("#summary-svg", () => {
    figure on each one's row. */
 part("#error-kinds-list", () => mountReports({
   root, profile, sp, spv, fromZero, signal,
+  onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+}));
+/* By work (stats/works-view.js): every work typed, with its speed,
+   accuracy and time, sorted and narrowed by kind, and its row's count. */
+part("#by-work-list", () => mountWorks({
+  root, profile, sp, signal,
   onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
 }));
 /* Endurance (release 33; stats/endurance-view.js): the speed by

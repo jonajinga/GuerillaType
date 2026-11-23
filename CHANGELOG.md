@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Stats per work (2026-11-23)
+
+The owner, 23 November 2026: "Should be able to track accuracy, wpm and other stats per book/work as well", and every kind of work, not books alone (plans/boards.md, "Stats per book").
+- Totals per work (engine/work-stats.js): `p.works` (runs, ms, characters, mistakes, speed and accuracy sums times ten, best, first and last day as 20261123) and `p.workCh` (the same per chapter of a book or an article) are additive families in sync/merge.js (`min` added for the first day), so each device uploads its own part; `p.worksPast` is the backfill, taken once from the runs kept (storage.js on load, the recorder before a run joins, makeRoom before it trims), folded by more runs. A run counted live is marked `wk: 1` so no backfill counts it again. Keys: book:<slug> (books, stories, speeches, plays; first and last lines and dialogue passages count toward their book), wiki:, song:, rhyme:, twister:, selftalk:, fact:, quote:, idiom:, poem:, parable:. Never a text of your own. Caps in limits.js: 150 books and articles, 300 short pieces, 1,000 chapters, oldest last day first.
+- A dialogue run now records its book and chapter (`workSlug`, `workCh` in the link record).
+- Your typing at the foot of a book's, story's, speech's, play's, poem's, fable's and idiom's page (partials/work/your-typing.njk, pages/work-typing.js): four large numbers and speed by chapter. Stats: By work under Records (stats/works-view.js), names read from the site's files, sorted and narrowed by kind. The bar chart moved to stats/line-chart.js.
+- Guide (Stats, Library), privacy (what sync stores), gate check-book-stats (both builds); check-sync-merge, check-stats-reports and check-contents pin the new report and the blob's families.
+
 ## GuerillaCoin and the Supply Depot (2026-11-23)
 
 Plans/guerrilla-theme.md, items 5 and 6 and "Outfitting, kits and holidays" (the owner, 22 November 2026), with the details decided in the owner's absence (plans/boards.md, "GuerillaCoin and the Supply Depot"). No account service change: everything is worked out in the browser from the profile, which sync already carries.

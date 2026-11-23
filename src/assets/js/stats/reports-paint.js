@@ -6,7 +6,7 @@
    typed in a book, a story or a poem. */
 
 import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS } from "./reports-view.js";
-import { niceScale, lineChart } from "./line-chart.js";
+import { lineChart, barChart } from "./line-chart.js";
 import { timeText } from "./accuracy-view.js";
 import { statsIcon } from "./icons.js";
 
@@ -14,26 +14,9 @@ const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": 
 const count = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const keyName = (c) => (c === " " ? "space" : c === "" ? "nothing" : c);
 
-/* A bar chart drawn at its box's width, labels 12 px (standard 3).
-   bars: [{ v (in the person's unit, or null for none), label, on }]. */
-export function barChart(svg, bars, { height = 160, fromZero = true } = {}) {
-  if (!svg) return;
-  const W = Math.round(Math.max(260, Math.min(1200, svg.clientWidth || (svg.parentElement && svg.parentElement.clientWidth) || 640)));
-  const H = height, L = 34, R = 4, T = 8, B = 24;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.classList.add("lc", "bc");
-  const vals = bars.map((b) => b.v).filter((v) => v != null);
-  if (!vals.length) { svg.innerHTML = ""; return; }
-  const { lo, hi, ticks } = niceScale(Math.min(...vals), Math.max(...vals), fromZero);
-  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const f = (n) => n.toFixed(1);
-  const step = (W - L - R) / bars.length;
-  const bw = Math.max(2, step * 0.7);
-  const grid = ticks.map((t) => `<line class="lc-grid" x1="${L}" x2="${W - R}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="lc-tick" x="${L - 8}" y="${f(y(t) + 4)}" text-anchor="end">${t}</text>`).join("");
-  const rects = bars.map((b, i) => (b.v == null ? "" : `<rect class="bc-bar${b.on ? " bc-bar--on" : ""}" x="${f(L + i * step + (step - bw) / 2)}" y="${f(y(b.v))}" width="${f(bw)}" height="${f(Math.max(0, y(lo) - y(b.v)))}" rx="1.5"/>`)).join("");
-  const labels = bars.map((b, i) => (b.label ? `<text class="lc-tick" x="${f(L + i * step + step / 2)}" y="${H - 6}" text-anchor="middle">${esc(b.label)}</text>` : "")).join("");
-  svg.innerHTML = grid + rects + labels;
-}
+/* The bar chart is line-chart.js's, beside the line chart, so a work's
+   page draws one without the rest of Stats (pages/work-typing.js). */
+export { barChart };
 
 /* How one mistake of a kind reads: "r for e", "e left out". */
 function pairText(kind, a, b) {

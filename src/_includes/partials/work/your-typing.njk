@@ -1,0 +1,19 @@
+{#- Your typing (the owner, 23 November 2026): this profile's totals for
+    the work on this page, from engine/work-stats.js, drawn by
+    pages/work-typing.js. Hidden, and empty, until the script finds that
+    the work was typed: someone who never typed it sees nothing. At the
+    foot of the page, so showing it moves nothing above it. -#}
+<section class="work-typing" id="work-typing" aria-labelledby="work-typing-title" hidden>
+  <h2 class="work-typing__title" id="work-typing-title">Your typing</h2>
+  <dl class="work-typing__cards" data-wt-cards></dl>
+  <div class="work-typing__chart" data-wt-chart hidden>
+    <h3 class="work-typing__chart-title" data-wt-chart-title>Speed by chapter</h3>
+    <div class="work-typing__svg"><svg role="img" aria-label="Your average speed in each chapter you typed"></svg></div>
+    <p class="work-typing__note" data-wt-note></p>
+    <details class="work-typing__table">
+      <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+      <table class="work-typing__rows"><thead><tr><th scope="col" data-wt-col>Chapter</th><th scope="col">Runs</th><th scope="col">Speed</th><th scope="col">Accuracy</th></tr></thead><tbody></tbody></table>
+    </details>
+  </div>
+  <p class="work-typing__more"><a href="/stats/#by-work">All your typing by work</a></p>
+</section>

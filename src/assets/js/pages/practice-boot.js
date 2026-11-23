@@ -326,6 +326,10 @@ function linkRecordFor(result, challengeOutcome) {
     own: isOwnText(),
     kind: cm.kind || null,
     sourceId: cm.sourceId || null,
+    /* A dialogue passage's book or story, so the run counts toward it
+       (engine/work-stats.js). */
+    workSlug: cm.kind === "dialogue" ? cm.slug || null : null,
+    workCh: cm.kind === "dialogue" && Number.isInteger(cm.ch) ? cm.ch : null,
     challengeId: (activeChallenge && activeChallenge.id) || null,
     challengeOk: challengeOutcome ? !!challengeOutcome.passed : null,
     prefs: prefsMask(runPrefs),
