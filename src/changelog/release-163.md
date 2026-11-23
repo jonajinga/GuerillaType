@@ -1,6 +1,7 @@
 ---
+release: 163
 date: 2026-11-23
-order: 999
+order: 186
 title: "A quiet screen while you type"
 labels: [typing-test, look-and-sound, accessibility]
 ---
