@@ -40,7 +40,7 @@ describe("POST /lb/ticket", () => {
     expect(tb.seed).toBe(ta.seed);
   });
 
-  it("needs a session, a trusted origin, a real board and an account a day old", async () => {
+  it("needs a session, a trusted origin and a real board, and no account age", async () => {
     expect((await call("POST", "/lb/ticket", { Origin: "https://guerillatype.com" }, { board: "time-15" })).status).toBe(401);
     const { token, h } = await signIn();
     const cookieOnly = { Cookie: `__Host-gt_session=${token}`, Origin: "https://evil.example" };
@@ -48,10 +48,14 @@ describe("POST /lb/ticket", () => {
     const bad = await call("POST", "/lb/ticket", h, { board: "time-31" });
     expect(bad.status).toBe(400);
     expect((await bad.json<any>()).error).toBe("bad_board");
-    const young = await signIn(3_600_000);
+    /* Runs post themselves (23 November 2026): an account made a
+       minute ago gets a ticket, and its answer carries no wait. */
+    const young = await signIn(60_000);
     const r = await call("POST", "/lb/ticket", young.h, { board: "time-15" });
-    expect(r.status).toBe(403);
-    expect((await r.json<any>()).error).toBe("account_too_new");
+    expect(r.status).toBe(200);
+    const t = await r.json<any>();
+    expect(typeof t.ticket).toBe("string");
+    expect(t.wait).toBeUndefined();
   });
 });
 
@@ -275,13 +279,23 @@ describe("POST /lb/submit", () => {
     expect(["mismatch", "accuracy", "short"]).toContain(b.reason);
   });
 
-  it("refuses an account younger than 24 hours", async () => {
-    const { u, h } = await signIn();
+  it("places the first run of an account made a moment ago, with nothing typed before", async () => {
+    const { u, h } = await signIn(0);
     const s = await honestSubmission(u.id, "words-50");
-    await env.DB.prepare("UPDATE users SET created_at = ? WHERE id = ?").bind(new Date().toISOString(), u.id).run();
-    const r = await submit(h, s.body);
-    expect(r.status).toBe(403);
-    expect((await r.json<any>()).error).toBe("account_too_new");
+    const out = await (await submit(h, s.body)).json<any>();
+    expect(out.accepted).toBe(true);
+    expect(out.rank).toBe(1);
+    /* Sent again, the spent ticket is refused: a run is placed once. */
+    const again = await submit(h, s.body);
+    expect(again.status).toBe(409);
+    expect((await again.json<any>()).error).toBe("ticket_used");
+  });
+
+  it("has no /lb/ready any more, and /lb/mine carries no wait", async () => {
+    const { h } = await signIn(0);
+    expect((await call("GET", "/lb/ready", h)).status).toBe(404);
+    const mine = await (await call("GET", "/lb/mine", h)).json<any>();
+    expect(mine.wait).toBeUndefined();
   });
 
   it("refuses a run that took longer than its ticket has existed", async () => {
@@ -853,9 +867,9 @@ describe("a quote's own board", () => {
     expect((await submit(h, { ...quoteRun().body, board: "time-15" })).status).toBe(400);
   });
 
-  it("is closed to accounts younger than a day, and to the signed out", async () => {
+  it("is open to an account made a minute ago, and closed to the signed out", async () => {
     const young = await signIn(60_000);
-    expect((await submit(young.h, quoteRun().body)).status).toBe(403);
+    expect((await submit(young.h, quoteRun().body)).status).toBe(200);
     expect((await submit({ Origin: "https://guerillatype.com" }, quoteRun().body)).status).toBe(401);
   });
 

@@ -74,8 +74,8 @@ const GUIDE = [
   "is one hour a week when everyone types the same text. The results appear when the hour closes.",
   "It opens every Sunday at 16:00 UTC and closes at 17:00 UTC; the page shows the time in your own time zone, and Compete → This week → Weekly hour counts down to it.",
   "The text is 60 seconds of the ranked words, chosen by the server and kept secret until the hour opens, so nobody can practice it before.",
-  "With an account at least a day old, the button starts your one ranked run of the hour. There is no second, even if you do not submit the first, since everyone types the same text and a second try would be rehearsed.",
-  "Start it by two minutes before the close, and submit it before the close; a run sent after it does not count.",
+  "With an account, the button starts your one ranked run of the hour, which posts itself when it ends. There is no second, even if the first is not posted, since everyone types the same text and a second try would be rehearsed.",
+  "Start it by two minutes before the close; a run that reaches the server after the close does not count.",
   "The count and your place show however few typed it; the list of the ten fastest shows only when 10 or more did.",
 ];
 const PRIVACY = [

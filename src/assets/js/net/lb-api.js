@@ -74,12 +74,6 @@ export const getSpread = (board, period) =>
    your places on every board, in the period each opens on. Signed in. */
 export const getMine = () => apiFetch("/lb/mine", { quiet: true });
 
-/* GET /lb/ready -> { ready: true } or { ready: false, leftMs, minutes }:
-   whether this account has typed its 90 minutes, which every board
-   needs (release 84; workers/api/src/lb/ninety.ts). Signed in. An older
-   service answers 404, and the page then says nothing. */
-export const getReady = () => apiFetch("/lb/ready", { quiet: true });
-
 /* DELETE /lb/me -> { ok, removed }. Every entry and every proof. */
 export const removeMyEntries = () => apiFetch("/lb/me", { method: "DELETE" });
 

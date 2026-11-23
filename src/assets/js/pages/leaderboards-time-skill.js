@@ -30,7 +30,6 @@ import {
   TIME_BOARD, TIME_WINDOWS, TIME_WINDOW_NAMES, TIME_OPENS_ON, SKILL_MIN_RUNS, SKILL_MIN_KEYS,
   skillBoardFor, skillLangOf, timeText, xpText,
 } from "../engine/time-skill.js";
-import { waitText } from "../engine/ninety.js";
 import { speedUnit, preciseText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 
@@ -234,7 +233,6 @@ function paintMe(data, entries) {
     p.id = "lb-me-why";
     p.textContent = whyLine(data);
     el.me.appendChild(p);
-    if (kind === "time" && data.why === "ninety") askReady(p);
     return;
   }
   const above = m.rank > 1 ? entries.find((x) => x.rank === m.rank - 1) : null;
@@ -252,22 +250,12 @@ function paintMe(data, entries) {
 
 function whyLine(data) {
   if (kind === "time") {
-    if (data.why === "ninety") return "You are not on this board yet. Time typed counts once your runs go on the boards.";
     if (data.why === "no_entry") return "You are not on this board yet. Your time counts from your first run on a board.";
     return `You are not on this board yet. Ranked runs, duels and group races you type ${span === "day" ? "today" : `this ${span}`} count here.`;
   }
   const have = data.mine || { runs: 0, keys: 0 };
   const runs = Math.min(SKILL_MIN_RUNS, Number(have.runs) || 0);
   return `You are not on this board yet. You need ${SKILL_MIN_RUNS} ranked runs of 30 seconds or more in ${langName()}, timed or word tests, with ${SKILL_MIN_KEYS.toLocaleString("en-US")} keystrokes in all. You have ${runs} of ${SKILL_MIN_RUNS}.`;
-}
-
-/* Under the 90 minutes (release 84): how much is left, asked once. */
-async function askReady(p) {
-  try {
-    const lb = await import("../net/lb-api.js");
-    const r = await lb.getReady();
-    if (r && r.ready === false && Number.isFinite(r.leftMs) && p.isConnected) p.textContent = `You are not on this board yet. ${waitText(r.leftMs)}`;
-  } catch {}
 }
 
 /* Play: Time typed opens Ranked runs, where every run counts; Skill

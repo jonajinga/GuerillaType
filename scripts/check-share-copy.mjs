@@ -304,8 +304,9 @@ const MUST = [
   /* Leaderboards (M5): what a submission stores and publishes, how it
      comes down, what a signed-out visitor's browser asks for, reports
      and blocks, and board conduct. */
-  ["/privacy/", "A run reaches a leaderboard only when you press Submit on its results card; nothing is sent when a run ends.", "on"],
-  ["/privacy/", "Submitting sends the run's numbers, its keystroke log and the keyboard layout chosen in Settings.", "on"],
+  /* Runs post themselves (23 November 2026). */
+  ["/privacy/", "Signed in, a ranked run, and a test on the main page with a ranked board's exact settings, go to the leaderboard as soon as they end, if your browser finds them ones the server would take; a run of a quote reaches its quote's board only when you press Submit on its results card.", "on"],
+  ["/privacy/", "Posting a run sends its numbers, its keystroke log and the keyboard layout chosen in Settings.", "on"],
   /* Release 31: "faster than N%" compares a run with a board's spread
      in the browser; the request carries nothing about the run. */
   ["/privacy/", "your speed is not sent, and the comparison is made in your browser.", "on"],
@@ -384,20 +385,20 @@ const MUST = [
   ["/privacy/", "Add friend sends someone a friend request: it follows them, and a dispatch in their Field Post says so", "on"],
   ["/privacy/", "Decline ends it, and they are not told.", "on"],
   ["/privacy/", "Only you see those lists. Nobody is told when you block them, or when you decline their request.", "on"],
-  ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
+  ["/privacy/", "and a ranked run, or a test with a ranked board's exact settings, goes to its leaderboard as soon as it ends, if the server would take it.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
   /* The FAQ joined the guide on 8 November 2026: its answers are in the
      sections they repeated, and the rest are under Questions and answers. */
   ["/guide/", "Accounts, leaderboards and public profiles", "on"],
-  ["/guide/", "When the run ends, nothing is sent. Submit, the first button on the card, sends it", "on"],
+  ["/guide/", "Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board", "on"],
   ["/guide/", "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
   ["/guide/", "Every number on a board was measured by the server", "on"],
   // The ranked runs' rules, from the practice page's Start panel to the
   // guide, behind the Ranked runs page's information button (quiet sweep).
-  ["/guide/", "There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted.", "on"],
+  ["/guide/", "There is no pause. Esc or End test ends a ranked run, and a run ended early does not go on a board.", "on"],
   ["/guide/", "There are no leaderboards and no online scoring", "off"],
   ["/guide/", "Sign in on both devices", "on"],
   ["/guide/", "Other keystroke replays and your background picture stay on the device they were made on.", "on"],
@@ -449,7 +450,7 @@ const MUST = [
   /* Release 72 added the quiet ticker's note of a book read to its end
      or a lesson stage passed. */
   ["/guide/", "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
-  ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
+  ["/why-contribute/", "The one other way is a run that goes to a leaderboard: signed in, a ranked run posts itself when it ends", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],
   ["/guide/", "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],

@@ -112,7 +112,7 @@ console.log("\n## B. The words");
     "one line after a move (55.3 A), and none without one");
   chk(introText(5, 5) === "Each Monday I place you on a board of about 30 typists near your speed. When the week ends, the top 5 move up a league and the bottom 5 move down.", "what the leagues are, before you join", introText(5, 5));
   chk(NOTE === "Others on your board see only your rank, your codename and your best speed of the week. Nothing can be sent to you from a board. You can leave in one step.", "what others see, and that nothing can be sent", NOTE);
-  chk(SIGNED_OUT === "Weekly leagues need an account." && /^You have no board this week\./.test(NO_BOARD) && /submit a ranked run this week/.test(UNLISTED) && /^Nobody on your board/.test(EMPTY), "the lines for signed out, no board, not listed and an empty board");
+  chk(SIGNED_OUT === "Weekly leagues need an account." && /^You have no board this week\./.test(NO_BOARD) && /post a ranked run this week/.test(UNLISTED) && /^Nobody on your board/.test(EMPTY), "the lines for signed out, no board, not listed and an empty board");
   chk(GROUPS.map((g) => g[1]).join() === "Moves up,Stays,Moves down", "three groups, Moves up, Stays and Moves down (55.2 A)");
   const g = groupsOf([{ rank: 1, move: "up" }, { rank: 2, move: "stay" }, { rank: 3, move: "down" }, { rank: 4 }]);
   chk(g.up.length === 1 && g.stay.length === 2 && g.down.length === 1, "each row in its group");

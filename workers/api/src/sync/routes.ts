@@ -10,11 +10,6 @@ import type { Env } from "../env.js";
    understand the data, does not merge it, and holds no opinion about its
    schema beyond "these are bytes belonging to this device".
 
-   One reader, never a writer: since release 84, lb/ninety.ts reads each
-   copy's daily time typed while an account is under its 90 minutes
-   before any leaderboard, adds it up, and keeps nothing of it. Nothing
-   here changes for that.
-
    Each device keeps the whole profile in its own browser and uploads ONE
    object: what that device knows. A device only ever writes its own
    object, so there is nothing for two devices to collide on -- no

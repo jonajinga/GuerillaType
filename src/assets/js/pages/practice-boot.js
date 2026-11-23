@@ -1041,7 +1041,8 @@ let activeChallenge = null;
    few and each is one line: boot() asks the controller for the text
    instead of buildText(), runConfig() takes the controller's fixed
    settings, Pause and auto-advance are off, and the results card gets
-   the Submit block in place of the word-practice buttons. */
+   the board's line, which posts the run, in place of the word-practice
+   buttons. */
 /* A duel (release 35, /practice/?duel=<id>) is driven the same way by
    pages/duel-run.js: the account service's text, the default settings,
    and its own block on the results card. So is a group race (release
@@ -1076,7 +1077,7 @@ async function loadRanked() {
 
 /* A qualifying run (release 87; pages/qualifying-run.js): signed in, a
    test with a ranked board's exact settings types that board's text
-   from a ticket already in hand, and its card offers Submit. Loaded
+   from a ticket already in hand, and its card posts it. Loaded
    only in a build with accounts and never on a ranked run's own page.
    Four hooks, each one line: buildText() takes the board's text,
    prepare() asks for a ticket for the page's first test, the card is
@@ -5160,7 +5161,7 @@ document.addEventListener("keydown", (e) => {
     || (resultsEl.contains(a) && !a.closest("a[href], button, input, select, textarea, summary, [role], [contenteditable], [tabindex='0']"));
   if (!free) return;
   /* The action that carries Enter; on a ranked run's card that is
-     Another ranked run, never Submit, which is pressed on purpose. */
+     Another ranked run. */
   const primary = resultsEl.querySelector('.results__actions [aria-keyshortcuts="Enter"]') || resultsEl.querySelector(".results__actions .btn--primary");
   if (!primary) return;
   e.preventDefault();

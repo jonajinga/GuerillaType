@@ -20,20 +20,13 @@
         the Ranked runs page lists the five runs, asks for nothing, and
         says a ranked run needs an account; ranked mode says so too,
         offers Sign in and the ordinary test, and asks for nothing.
-     C. A new account opens a ranked run and is refused a ticket (under
-        24 hours old) at once, with no Start to press first, and the
-        panel says why and offers Try again. The account is then made old enough by editing
-        its row in the local D1 directly:
-          wrangler d1 execute guerillatype --local --persist-to <dir>
-            --command "UPDATE users SET created_at = '2020-01-01T00:00:00.000Z' WHERE id = '<id>'"
-        which is the only way to get a day-old account in a test that
-        runs for minutes. The Worker reads created_at at every ticket and
-        submission, so the change applies at once. It has synced no
-        typing, so the real service says its 90 minutes are all to go
-        (release 84), and it is then marked as there (lb_ready).
+     C. A new account, made a moment ago with no typing synced, opens a
+        ranked run and is given its ticket at once, with no Start to
+        press first: no time limit stands before a board (23 November
+        2026, "Runs post themselves").
      D. An honest ranked 50-word run: Pause is hidden, the text is the
-        ticket's (rankedText of its seed), nothing is sent when the run
-        ends, Submit sends it, and the server's verdict is shown.
+        ticket's (rankedText of its seed), the run posts itself when it
+        ends, with no Submit, and the card says where it went.
      E. The board shows it with the server's numbers, marked as mine: a
         plain row with its number on a medal's color and no podium, my
         own row pinned under the board, dates in words. A press on a
@@ -259,23 +252,6 @@ async function signIn(page, email) {
 }
 
 /* Make an account a day old, in the local D1 the Worker is using. */
-function ageAccount(id) {
-  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("unexpected id " + id);
-  const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir,
-    "--command", `UPDATE users SET created_at = '2020-01-01T00:00:00.000Z' WHERE id = '${id}'`]);
-  return r.status === 0 ? null : (r.stdout || "") + (r.stderr || "");
-}
-
-/* Mark an account as having typed its 90 minutes (release 84,
-   lb/ninety.ts): an account here syncs no profile, and the way there is
-   held by workers/api/test/ninety.test.ts and check-ninety-minutes. */
-function markReady(id) {
-  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("unexpected id " + id);
-  const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir,
-    "--command", `INSERT OR IGNORE INTO lb_ready (user_id) VALUES ('${id}')`]);
-  return r.status === 0 ? null : (r.stdout || "") + (r.stderr || "");
-}
-
 /* Start a ranked run: open its address, and the run asks for its ticket
    at once (no Start panel since the quiet sweep); wait for the ticket
    and the surface. Returns the ticket the page received. */
@@ -418,19 +394,12 @@ try {
     pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
     pa.goto(`${B}/practice/?ranked=words-50`, { waitUntil: "load" }),
   ]);
-  chk(newTicket.status() === 403 || newTicket.status() >= 400, "signed in, opening a ranked run asks for its ticket at once, with no Start to press", String(newTicket.status()));
-  await pa.waitForSelector("#tt-ranked-note", { timeout: 15000 });
-  const note = await pa.textContent("#tt-ranked-note");
-  chk(/24 hours after an account is created/.test(note), "a new account is refused, and the panel says why", note);
-  chk(await pa.evaluate(() => !!document.getElementById("tt-ranked-start") && document.getElementById("tt-stage").hidden), "with Try again, and no surface");
-  const aged = ageAccount(userA.id);
-  chk(aged === null, "the account was made a day old in the local D1", aged || "");
-  /* Release 84: a day old, but no typing synced, so its 90 minutes are
-     all to go, from the real service; then it is marked as there. */
-  const ready0 = await pa.evaluate(async (apiBase) => (await fetch(apiBase + "/lb/ready", { credentials: "include" })).json(), API);
-  chk(ready0 && ready0.ready === false && ready0.minutes === 90, "a day-old account with no typing synced has its 90 minutes to go", JSON.stringify(ready0));
-  const marked = markReady(userA.id);
-  chk(marked === null, "and is marked as having typed them, in the local D1", marked || "");
+  const fresh = await newTicket.json().catch(() => ({}));
+  chk(newTicket.status() === 200 && typeof fresh.ticket === "string" && fresh.wait === undefined, "a new account, with nothing typed, is given its ticket at once, with no Start to press and no time limit", `${newTicket.status()} ${JSON.stringify(fresh).slice(0, 120)}`);
+  await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && !document.getElementById("tt-stage").hidden, null, { timeout: 15000 }).catch(() => {});
+  chk(await pa.evaluate(() => !document.getElementById("tt-ranked-note") && !document.getElementById("tt-stage").hidden), "and the run is on the surface, with no refusal");
+  const readyGone = await pa.evaluate(async (apiBase) => (await fetch(apiBase + "/lb/ready", { credentials: "include" })).status, API);
+  chk(readyGone === 404, "the service has no GET /lb/ready any more", String(readyGone));
 
   /* ---- D ---- */
   console.log("\n## D. An honest ranked 50-word run");
@@ -445,35 +414,30 @@ try {
   chk(bar.pause && bar.list && bar.auto, "Pause, the word-list picker and Auto are off the bar", JSON.stringify(bar));
   const cap50 = await pa.evaluate(() => { const c = document.getElementById("tt-caption"); return c && !c.hidden ? c.textContent.trim() : ""; });
   chk(cap50 === "Ranked: 50 words", "one line under the text says the run is ranked and names its board", cap50);
-  await typeHonestly(pa, expected, { seed: 11 });
+  const [subRes] = await Promise.all([
+    pa.waitForResponse((r) => r.url() === `${API}/lb/submit`, { timeout: 60000 }),
+    typeHonestly(pa, expected, { seed: 11 }),
+  ]);
   await pa.waitForSelector("#tt-ranked-result", { timeout: 15000 });
   const card = await pa.evaluate(() => ({
     wpm: Number(document.querySelector(".results__title-num").textContent),
     submit: !!document.getElementById("tt-ranked-submit"),
-    verdict: document.getElementById("tt-ranked-verdict").textContent,
     next: (document.querySelector('.results__actions [aria-keyshortcuts="Enter"] .results__btn-label') || {}).textContent || "",
     first: (document.querySelector(".results__actions > .btn, .results__actions > a.btn") || {}).id || "",
-    primary: [...document.querySelectorAll(".results__actions .btn--primary")].map((b) => b.id).join(","),
   }));
-  chk(card.submit, "the finished run's card offers Submit to leaderboard", card.verdict);
-  chk(/Not submitted/.test(card.verdict), "and says it has not been submitted");
-  await pa.waitForTimeout(1500);
-  chk(submitSeen === 0, "nothing was submitted when the run ended");
-  chk(card.first === "tt-ranked-submit" && card.primary === "tt-ranked-submit", "Submit is the first of the card's buttons, and its one primary action (L10)", JSON.stringify(card));
-  chk(card.next === "Another ranked run", "Enter stays on Another ranked run: Submit is pressed on purpose", card.next);
-  const [subRes] = await Promise.all([
-    pa.waitForResponse((r) => r.url() === `${API}/lb/submit`),
-    pa.click("#tt-ranked-submit"),
-  ]);
+  chk(!card.submit, "the finished run's card has no Submit: the run posts itself");
+  chk(card.first === "tt-ranked-board", "See the board is the first of the card's buttons", JSON.stringify(card));
+  chk(card.next === "Another ranked run", "Enter stays on Another ranked run", card.next);
   const sub = await subRes.json();
   const subBody = JSON.parse(subRes.request().postData() || "{}");
   chk(subBody.layout === "qwerty", "the run's keyboard layout setting goes with it (L5)", String(subBody.layout));
-  chk(sub.accepted === true && sub.improved === true && sub.rank === 1, "the server accepted it at rank 1", JSON.stringify(sub).slice(0, 200));
+  chk(sub.accepted === true && sub.improved === true && sub.rank === 1, "the server accepted the first run of an account made minutes ago, at rank 1", JSON.stringify(sub).slice(0, 200));
   chk(sub.best && Math.abs(sub.best.wpm - card.wpm) <= 1, "with the numbers on the card, within a word a minute", `${sub.best && sub.best.wpm} vs ${card.wpm}`);
   await pa.waitForFunction(() => document.getElementById("tt-ranked-verdict").dataset.accepted === "1", null, { timeout: 10000 });
   const verdict = await pa.textContent("#tt-ranked-verdict");
-  chk(/rank 1/.test(verdict), "the card shows the server's verdict", verdict);
-  chk(!(await pa.$("#tt-ranked-submit")) && (await pa.evaluate(() => { const a = document.getElementById("tt-ranked-board"); return !!a && a.parentNode.firstElementChild === a && /See the board/.test(a.textContent); })), "and Submit has become See the board: the ticket is spent");
+  chk(verdict === "Posted to the 50-word board: 1st this week.", "the card says where it went", verdict);
+  await pa.waitForTimeout(1000);
+  chk(submitSeen === 1, "and it was sent once", String(submitSeen));
   const best50 = sub.best;
 
   /* ---- E ---- */
@@ -531,9 +495,7 @@ try {
   const capPl = await pa.evaluate(() => document.getElementById("tt-caption").textContent.trim());
   chk(capPl === "Ranked: Daily, Polish", "a language's daily run names its language in the line", capPl);
   chk(tpl.board === "daily-pl" && onPl === plText && plText !== rankedText("daily", tpl.seed), "the Polish daily run types the Polish daily text", onPl.slice(0, 50));
-  await typeHonestly(pa, plText, { seed: 13 });
-  await pa.waitForSelector("#tt-ranked-submit", { timeout: 15000 });
-  const [plRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-ranked-submit")]);
+  const [plRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`, { timeout: 60000 }), typeHonestly(pa, plText, { seed: 13 })]);
   const plSub = await plRes.json();
   chk(plSub.accepted === true && plSub.board === "daily-pl", "the service replays it against the same Polish words and takes it", JSON.stringify(plSub).slice(0, 160));
   await pa.goto(`${B}/leaderboards/?board=daily-pl`, { waitUntil: "load" });
@@ -619,27 +581,27 @@ try {
   chk(!raced.submit, "and a race offers no Submit: it is practice (Q5)");
 
   /* ---- G ---- */
-  console.log("\n## G. A stopped run cannot be submitted");
+  console.log("\n## G. A stopped run is not posted");
   const t2 = await startRanked(pa, "words-50");
   await typeHonestly(pa, rankedText("words-50", t2.seed).slice(0, 40), { seed: 5 });
   await pa.keyboard.press("Escape");
   await pa.waitForSelector("#tt-ranked-result", { timeout: 15000 });
+  const seenBeforeStop = submitSeen;
   const stopped = await pa.evaluate(() => ({ submit: !!document.getElementById("tt-ranked-submit"), reason: document.getElementById("tt-ranked-verdict").dataset.reason, text: document.getElementById("tt-ranked-verdict").textContent }));
-  chk(!stopped.submit && stopped.reason === "stopped", "a run ended with Esc has no Submit, and the card says it was stopped", stopped.text);
+  await pa.waitForTimeout(800);
+  chk(!stopped.submit && stopped.reason === "stopped" && stopped.text === "Not posted: it was stopped before the end." && submitSeen === seenBeforeStop, "a run ended with Esc is not sent, and the card says it was stopped", stopped.text);
 
   /* ---- H ---- */
   console.log("\n## H. A ranked 15-second run, and its trimmed proof");
   const t3 = await startRanked(pa, "time-15");
   const text15 = rankedText("time-15", t3.seed);
-  await typeHonestly(pa, text15, { seed: 23, done: () => resultsShown(pa) });
+  const [r15] = await Promise.all([
+    pa.waitForResponse((r) => r.url() === `${API}/lb/submit`, { timeout: 60000 }).catch(() => null),
+    typeHonestly(pa, text15, { seed: 23, done: () => resultsShown(pa) }),
+  ]);
   await pa.waitForSelector("#tt-ranked-result", { timeout: 20000 });
-  const can15 = await pa.evaluate(() => ({ submit: !!document.getElementById("tt-ranked-submit"), verdict: document.getElementById("tt-ranked-verdict").textContent }));
-  chk(can15.submit, "a 15-second run that reached the bell is offered for submission", can15.verdict);
-  let sub15 = null;
-  if (can15.submit) {
-    const [r15] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-ranked-submit")]);
-    sub15 = await r15.json();
-  }
+  const sub15 = r15 ? await r15.json() : null;
+  chk(!!r15, "a 15-second run that reached the bell posts itself");
   chk(sub15 && sub15.accepted === true && sub15.rank === 1, "and accepted", JSON.stringify(sub15 || {}).slice(0, 200));
   await pa.goto(`${B}/leaderboards/?board=time-15`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });

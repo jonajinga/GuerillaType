@@ -23,36 +23,39 @@
      capitalization" is a different test. The server refuses any run
      whose settings mask is not 0.
 
-   - No pause, and a stopped run is not offered for submission. The
-     server refuses both (engine/verify.js flags "paused" and
-     "stopped"), so the Pause button is hidden for the whole run and the
-     card of a run ended with Esc or Stop says why there is no Submit.
+   - No pause, and a stopped run does not go on a board. The server
+     refuses both (engine/verify.js flags "paused" and "stopped"), so
+     the Pause button is hidden for the whole run and the card of a run
+     ended with Esc or Stop says why it was not posted.
 
-   - Submission is explicit. Nothing is sent when a run ends. The card
-     runs the server's verifier in this browser first and shows "Submit
-     to leaderboard" only for a run the server would accept, then shows
-     the server's verdict in words. It never submits on its own.
-
-   - Ninety minutes before any leaderboard (release 84; engine/
-     ninety.js). Under them, the ticket says how much is left; the run
-     can be typed and counts toward them, but its card offers no Submit
-     and says so: a run typed before the 90 minutes is not placed, now
-     or later. The next run syncs first, so its ticket counts this one.
+   - A run posts itself (the owner, 23 November 2026: "Any qualifying
+     run should be automatically posted"). The card runs the server's
+     verifier in this browser first; a run the server would take is
+     sent at once, with no press, and the card says where it went or
+     why the server refused it. The card is drawn first and never waits
+     on the network. Offline, the run waits for the connection to come
+     back and is sent then, or the card says it was not posted. A
+     ticket is sent once (posts, below), and the service spends it on
+     the first answer, so a run is never posted twice.
 
    - Signed out, nothing is requested at all. The account module answers
      "signed out" from this browser's own storage without a request
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, dailySeed } from "../engine/ranked.js";
-import { boardName, dailyLanguage, preflight, reasonText, errorText, periodPhrase, RANKED_ENGINE, todayUtc } from "../lb/boards.js";
+import { boardSpec, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, dailySeed } from "../engine/ranked.js";
+import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit, speedText } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
-import { cardText } from "../engine/ninety.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
+
+/* Every run sent from this page, by its ticket: the answer, or the
+   wait for it. A card drawn again for the same run reads the answer
+   here and sends nothing. */
+const posts = new Map();
 
 /* The ordinary test closest to a board, for "take the ordinary test". A
    daily board's is the same day's words, typed as an ordinary run with
@@ -80,7 +83,8 @@ function ordinaryUrl(spec) {
                                  panel, with Try again.
         started(engine)          the run is on the surface
         decorateResults(el, r, { stopped })
-                                 the Submit block on the results card
+                                 the board's line on the results card,
+                                 which posts the run
         adopt(ticket, text)      a run typed on a ticket got elsewhere
 
    `quiet` (release 87, pages/qualifying-run.js): a test on the main
@@ -155,8 +159,8 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       </p>`);
   }
 
-  /* A ticket the server refused (an account under a day old, too many
-     requests, no connection): why, and Try again. */
+  /* A ticket the server refused (too many requests, no connection):
+     why, and Try again. */
   function paintRefused(note) {
     show(`
       <h2 class="ranked-panel__title" id="tt-ranked-title">${htmlEscape(boardName(board))}, ranked</h2>
@@ -175,7 +179,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
 
   /* Signed in, signed out, or no accounts in this build. Resolved
      afresh for every run, so signing out in another tab is noticed at
-     the next run rather than at Submit. */
+     the next run rather than when the run is sent. */
   async function signedIn() {
     if (!apiTagged()) return null;
     if (!account) {
@@ -190,19 +194,10 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     return api;
   }
 
-  /* A sync now, given at most four seconds; it never fails the run. */
-  function syncFirst() {
-    const go = import("../sync/engine.js").then((e) => e.syncNow()).catch(() => null);
-    return Promise.race([go, new Promise((resolve) => setTimeout(resolve, 4000))]);
-  }
-
   /* Ask for a ticket at once and return the text. A refused ticket
-     (account under a day old, rate limit, network) is said on the panel
-     and the person can press Try again. */
+     (rate limit, network) is said on the panel and the person can press
+     Try again. */
   async function nextText() {
-    /* Under the 90 minutes, the run just typed is sent to the account
-       now rather than in 20 seconds, so this ticket counts it. */
-    const synced = ticket && ticket.wait ? syncFirst() : null;
     ticket = null;
     text = "";
     /* No surface until the server's text is in: the words the page
@@ -211,7 +206,6 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const who = await signedIn();
     if (who === null) { paintUnavailable(); return null; }
     if (!who) { paintSignedOut(); return null; }
-    if (synced) await synced;
     for (let tries = 0; ; tries++) {
       if (tries) {
         const again = panel.querySelector("#tt-ranked-start");
@@ -247,9 +241,9 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         return text;
       } catch (err) {
         if (err && err.code === "unauthenticated") { paintSignedOut(); return null; }
-        /* The weekly hour under the 90 minutes (release 84): its one
-           start is kept, and Try again cannot help today. */
-        if (err && (err.code === "hour_closed" || err.code === "hour_typed" || err.code === "not_ninety")) { paintHourShut(errorText(err)); return null; }
+        /* The weekly hour: shut, or its one start is spent, and Try
+           again cannot help. */
+        if (err && (err.code === "hour_closed" || err.code === "hour_typed")) { paintHourShut(errorText(err)); return null; }
         paintRefused(errorText(err));
       }
     }
@@ -288,12 +282,14 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
 
   const engineConfig = () => RANKED_ENGINE;
 
-  /* The results card of a ranked run (plans/boards.md, L10): a line
-     over the figures says what kind of run it was and where it stands,
-     and Submit is the first of the card's buttons. Once the server has
-     answered, it becomes See the board. A run that cannot be submitted
-     has See the board there from the start. Enter stays on Another
-     ranked run: Submit is only ever pressed on purpose. */
+  /* The results card of a ranked run (plans/boards.md, L10; "Runs post
+     themselves", 23 November 2026): a line over the figures says what
+     kind of run it was and what became of it. A run the server would
+     take is posted at once (post, below), and the line follows it:
+     "Posting…", then where it went or why it was refused. The card is
+     drawn before anything is sent, so it never waits on the network.
+     See the board is the first of the card's buttons, and Enter stays
+     on Another ranked run. */
   function decorateResults(resultsEl, r, { stopped } = {}) {
     if (!resultsEl) return;
     const head = resultsEl.querySelector(".results__head");
@@ -302,34 +298,24 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     box.id = "tt-ranked-result";
     box.setAttribute("aria-label", "Leaderboard");
     const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
-    /* The ticket says how much of the 90 minutes is left, while some is
-       (release 84; an older service never says, and is taken as there). */
-    const waiting = ticket && ticket.wait && Number.isFinite(ticket.wait.leftMs) ? ticket.wait : null;
     const verdictId = "tt-ranked-verdict";
     const eyebrow = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>`;
     if (!check) {
       box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}">This run has no ticket, so it cannot be submitted.</p>`;
+        <p class="ranked-result__verdict" id="${verdictId}">This run has no ticket, so it was not posted.</p>`;
     } else if (!check.ok) {
-      const why = check.reason === "ticket_expired" ? check.text : `This run cannot be submitted: ${inUnit(check.text, speedUnit())}`;
+      const why = check.reason === "ticket_expired" ? `Not posted. ${check.text}` : `Not posted: ${inUnit(check.text, speedUnit())}`;
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>`;
-    } else if (waiting) {
-      /* Ninety minutes before any leaderboard (release 84): the run
-         counts toward them, and is not placed, now or later. */
-      box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}" data-reason="not_ninety">${htmlEscape(cardText(waiting.leftMs, r && r.ms))}</p>`;
     } else {
       box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}" role="status">${spec.hour
-          ? "Not submitted. This is your one ranked run of the hour: Submit puts it on the hour's board, under your codename, which is shown when the hour closes."
-          : "Not submitted. Submit puts your best on the public board, under your codename."}</p>`;
+        <p class="ranked-result__verdict" id="${verdictId}" role="status" data-state="posting">Posting to ${htmlEscape(spec.hour ? "the weekly hour" : boardPhrase(board))}…</p>`;
     }
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);
 
     /* A daily result to share (release 56; share/daily-share.js): a
-       finished Daily, submitted or not, gets its picture and Share. The
+       finished Daily, posted or not, gets its picture and Share. The
        day is the one whose text was typed, found from the ticket's seed
        (a run begun before midnight UTC ends after it), else today. */
     if (spec.daily && !stopped && r && !r.failed) {
@@ -343,7 +329,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
 
     /* The card's first action restarts the same mode; here that is a
        new ranked run with a new ticket, and it says so. It keeps Enter
-       but gives its weight to Submit. */
+       and its weight. */
     const actions = resultsEl.querySelector(".results__actions");
     const nextBtn = actions && actions.querySelector(".btn--primary");
     const next = nextBtn && nextBtn.querySelector(".results__btn-label");
@@ -352,53 +338,27 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       nextBtn.setAttribute("aria-label", "Another ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
     }
-    if (!actions) return;
-    const seeBoard = () => {
+    if (actions) {
       const a = document.createElement("a");
       a.className = "btn results__btn ranked-result__board";
       a.id = "tt-ranked-board";
       a.href = boardLink;
       a.innerHTML = `${icon("trophy")}<span class="results__btn-label">${spec.hour ? "Weekly hour" : "See the board"}</span>`;
-      return a;
-    };
-    let first;
-    if (check && check.ok && !waiting) {
-      if (nextBtn) nextBtn.classList.remove("btn--primary");
-      first = document.createElement("button");
-      first.type = "button";
-      first.className = "btn results__btn btn--primary";
-      first.id = "tt-ranked-submit";
-      first.innerHTML = `${icon("trophy")}<span class="results__btn-label">Submit</span>`;
-      first.dataset.tip = "Send this run to the leaderboard.";
-      const verdict = box.querySelector("#" + verdictId);
-      const spent = ticket;
-      first.addEventListener("click", async () => {
-        first.disabled = true;
-        first.querySelector(".results__btn-label").textContent = "Submitting…";
-        try {
-          const lb = await loadApi();
-          const res = await lb.submitRun({ ticket: spent.ticket, log: check.log, claimed: check.claimed, board, layout: r && r.layout });
-          verdict.textContent = verdictText(res);
-          verdict.dataset.accepted = res && res.accepted ? "1" : "0";
-          if (res && res.reason) verdict.dataset.reason = res.reason;
-          const shown = res && res.accepted ? shownWindow(res) : null;
-          if (shown && shown.rank) verdict.dataset.rank = String(shown.rank);
-        } catch (err) {
-          verdict.textContent = errorText(err);
-          verdict.dataset.accepted = "0";
-          if (err && err.code) verdict.dataset.reason = err.code;
-        }
-        /* The ticket is spent whatever the answer (routes.ts submit),
-           so Submit does not come back: it becomes See the board. */
-        const see = seeBoard();
-        see.classList.add("btn--primary");
-        first.replaceWith(see);
-        try { see.focus({ preventScroll: true }); } catch {}
-      });
-    } else {
-      first = seeBoard();
+      actions.insertBefore(a, actions.firstChild);
     }
-    actions.insertBefore(first, actions.firstChild);
+
+    if (!check || !check.ok) return;
+    const verdict = box.querySelector("#" + verdictId);
+    const say = (o) => {
+      if (!verdict.isConnected) return;
+      verdict.textContent = o.text;
+      verdict.dataset.state = o.state;
+      if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
+      if (o.reason) verdict.dataset.reason = o.reason;
+      if (o.rank) verdict.dataset.rank = String(o.rank);
+    };
+    post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: r && r.layout }, say)
+      .then(say);
   }
 
   /* The period a verdict speaks of: this week on a test's board (the
@@ -409,23 +369,72 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     return list.find((w) => w.window === "week") || list[0] || { period: res.period, rank: res.rank, best: res.best, improved: res.improved };
   }
 
-  function verdictText(res) {
-    if (!res) return "The server did not answer.";
+  /* "this week", "today", "this year"; a period that has closed since
+     the run began (a Daily begun before midnight UTC): "on the board of
+     November 22, 2026". */
+  const WHEN = { week: "this week", day: "today", year: "this year", month: "this month", season: "this season", all: "of all time" };
+  function whenOf(period) {
+    const win = windowOf(period);
+    if (win === "all") return WHEN.all;
+    return win && periodOf(win, Date.now()) === period ? WHEN[win] : `on ${periodPhrase(period)}`;
+  }
+
+  /* What the server said, as the card's line. */
+  function outcomeOf(res) {
+    if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next run can post." };
     /* In the person's speed unit (util/speed-unit.js); the board keeps wpm. */
     const unit = speedUnit();
-    if (!res.accepted) return `Not accepted: ${inUnit(reasonText(res.reason), unit)}`;
+    if (!res.accepted) {
+      return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)}${spec.hour ? "" : " Your next run can post."}` };
+    }
     const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
     /* The weekly hour gives no place until it closes (release 63). */
     if (spec.hour) {
       const closes = Date.parse(res.hour && res.hour.closesAt);
       const when = Number.isFinite(closes) ? ` at ${localTime(closes)}, your time` : "";
-      return `Your run is in, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.`;
+      return { state: "posted", text: `Posted to the weekly hour, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.` };
     }
     const w = shownWindow(res);
-    const where = Array.isArray(res.windows) ? periodPhrase(w.period) : spec.daily ? "today's board" : "the board";
+    const when = whenOf(w.period);
     const best = w.best || res.best || {};
-    if (w.improved) return `On ${where} at rank ${w.rank}, with ${wpm(best.wpm)}. The server's replay is what the board shows.`;
-    return `Accepted, but your entry on ${where} is still faster: ${wpm(best.wpm)}, rank ${w.rank}. A board keeps your best run only.`;
+    const place = w.rank ? ordinal(w.rank) : "";
+    if (w.improved) return { state: "posted", rank: w.rank, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
+    return { state: "posted", rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
+  }
+
+  /* Send one run, once (posts, below). `onWait` hears what the card
+     says while it waits: no connection, or too many requests. */
+  function post(body, onWait) {
+    if (posts.has(body.ticket)) return posts.get(body.ticket);
+    const online = () => new Promise((resolve) => window.addEventListener("online", resolve, { once: true }));
+    const go = (async () => {
+      let slowed = false;
+      for (;;) {
+        if (navigator.onLine === false) {
+          onWait({ state: "waiting", reason: "offline", text: "Not posted yet: there is no connection. It posts when the connection returns." });
+          await online();
+        }
+        try {
+          const lb = await loadApi();
+          return outcomeOf(await lb.submitRun(body));
+        } catch (err) {
+          const code = err && err.code;
+          /* Gone offline on the way: wait for the connection. Online
+             but unanswered, the service is down, and the card says so. */
+          if (err && err.offline && navigator.onLine === false) continue;
+          if (code === "rate_limited" && !slowed) {
+            slowed = true;
+            onWait({ state: "waiting", reason: code, text: "Not posted yet: too many requests just now. It is sent again in a minute." });
+            await new Promise((resolve) => setTimeout(resolve, 60000));
+            continue;
+          }
+          if (err && err.offline) return { state: "refused", reason: "offline", text: "Not posted: the account service could not be reached. Your next run can post." };
+          return { state: "refused", reason: code, text: `Not posted. ${errorText(err)}` };
+        }
+      }
+    })();
+    posts.set(body.ticket, go);
+    return go;
   }
 
   /* The board as the caption under the text names it: "60 seconds",
