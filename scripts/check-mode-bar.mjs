@@ -77,10 +77,12 @@
         brings it back; nothing in the bar, the line or the text moves as
         the run starts; Pause pauses and says Resume, a key goes on, End
         test shows the card, and the mode controls are back.
-     R. On a phone (under 768 px) the sheet covers the screen (the owner's
-        request of November 22, 2026), and at 390 by 844 and 360 by 640,
-        for each mode, a lesson, and with a pin, nothing in it scrolls:
-        its title and a 44 px Close at the top, the short choices in grids
+     R. On a phone (under 768 px) the sheet rises from the bottom, the
+        full width, as the board's B4 draws it (family B, 23 November
+        2026), and under 800 px of height it covers the screen (the
+        owner's request of November 22, 2026). At 390 by 844 and 360 by
+        640, for each mode, a lesson, and with a pin, nothing in it
+        scrolls: its title and a 44 px Close at its top, the short choices in grids
         of buttons of one size, in columns, every target 44 px, no label
         wrapped or cut, the current choice marked, focus on it as the
         sheet opens, and Escape closing it with focus back on the mode
@@ -850,7 +852,7 @@ for (const path of ["/", "/practice/"]) {
 
 /* ── R: the phone sheet fills the screen and fits it ─────────────── */
 {
-  console.log("\nR. on a phone the sheet covers the screen, with nothing to scroll");
+  console.log("\nR. on a phone the sheet rises from the bottom (covers the screen under 800 px of height), with nothing to scroll");
   const URLS = ["/practice/?mode=time&duration=30", "/practice/?mode=words&words=25", "/practice/?mode=quote&quote=medium", "/practice/?mode=dialogue&dialogue=medium", "/practice/?mode=dictionary&dictionary=medium", "/practice/?mode=zen", "/practice/?lesson=1"];
   const measure = (p) => p.evaluate(() => {
     const s = document.getElementById("tt-mode-sheet"), body = document.getElementById("tt-mode-sheet-body");
@@ -902,7 +904,8 @@ for (const path of ["/", "/practice/"]) {
       box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], vw: innerWidth, vh: innerHeight,
       sheet: [s.scrollHeight, s.clientHeight, s.scrollWidth, s.clientWidth], body: [body.scrollHeight, body.clientHeight, body.scrollWidth, body.clientWidth],
       small, cut, uneven, grids: grids.length, rows: rows.size, checked,
-      top: { close: [Math.round(close.top), Math.round(close.width), Math.round(close.height)], title: Math.round(title.top) },
+      /* From the sheet's own top: the grip, then the title row. */
+      top: { close: [Math.round(close.top - r.top), Math.round(close.width), Math.round(close.height)], title: Math.round(title.top - r.top) },
       pins: !document.getElementById("tt-pins").hidden,
     };
   });
@@ -931,9 +934,11 @@ for (const path of ["/", "/practice/"]) {
         await p.waitForTimeout(350);
         const m = await measure(p);
         const tag = `R. ${w} by ${h}, ${url.replace("/practice/?", "")}${pins ? ", with a pin" : ""}`;
-        chk(m.box[0] === 0 && m.box[1] === 0 && m.box[2] === m.vw && m.box[3] === m.vh && (!pins || m.pins), `${tag}: the sheet covers the screen`, JSON.stringify({ box: m.box, vw: m.vw, vh: m.vh, pins: m.pins }));
+        const covers = h < 800;
+        const placed = m.box[0] === 0 && m.box[2] === m.vw && m.box[1] + m.box[3] === m.vh && (covers ? m.box[1] === 0 : m.box[1] > 0);
+        chk(placed && (!pins || m.pins), `${tag}: the sheet ${covers ? "covers the screen" : "rises from the bottom, the full width"}`, JSON.stringify({ box: m.box, vw: m.vw, vh: m.vh, pins: m.pins }));
         chk(m.sheet[0] <= m.sheet[1] + 1 && m.body[0] <= m.body[1] + 1 && m.sheet[2] <= m.sheet[3] + 1 && m.body[2] <= m.body[3] + 1, `${tag}: nothing in it scrolls`, JSON.stringify({ sheet: m.sheet, body: m.body }));
-        chk(m.top.title <= 24 && m.top.close[0] <= 16 && m.top.close[1] >= 44 && m.top.close[2] >= 44, `${tag}: its title and a 44 px Close at the top`, JSON.stringify(m.top));
+        chk(m.top.title <= 40 && m.top.close[0] <= 32 && m.top.close[1] >= 44 && m.top.close[2] >= 44, `${tag}: its title and a 44 px Close at its top`, JSON.stringify(m.top));
         chk(m.small.length === 0, `${tag}: every target is 44 px or more`, m.small.join(", "));
         chk(m.cut.length === 0, `${tag}: no label wraps or is cut`, m.cut.join(", "));
         chk(m.uneven.length === 0 && (url.includes("lesson") || m.grids >= 2), `${tag}: each grid's buttons are one size, in columns`, JSON.stringify({ grids: m.grids, uneven: m.uneven }));

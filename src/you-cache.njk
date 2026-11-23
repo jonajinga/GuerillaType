@@ -18,6 +18,7 @@
     Worked out in this browser from the open profile; pages/cache-page.js
     draws it. -#}
 {% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
 <div class="you-page cache-page" data-cache>
   {{ you.title("The Cache", "Play", "/menu/play/", "cache-help", "How outfitting works", "guerillacoin") }}
 
@@ -36,10 +37,7 @@
     <div class="cache-filter__chips" data-cache-chips></div>
   </fieldset>
   <div class="cache-items" data-cache-items></div>
-  <div class="cache-empty" data-cache-empty hidden>
-    <p>Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.</p>
-    <a class="btn btn--primary" href="/you/depot/">Supply Depot</a>
-  </div>
+  {{ apple.empty("Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.", "Supply Depot", { href: "/you/depot/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
 
   <section class="glist cache-kits" data-cache-kits hidden aria-labelledby="cache-kits-h">
     <div class="glist__group">

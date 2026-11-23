@@ -423,9 +423,10 @@ html[data-you] .you-disc{
 }
 
 /* ---- A sheet in the bar's style ----
-   The frame of the Sections sheet (contents.njk) and of a list's Sort
-   and Filters sheet (list-controls.njk): it rises from the bottom edge
-   in the bar's own fill. The <dialog> is only the box the sheet sits
+   The frame of the Sections sheet (contents.njk): it rises from the
+   bottom edge, drawn as every sheet is (the board's one frame, family
+   B): the paper, rounded at the top, its grip, the title large and
+   Close round. The <dialog> is only the box the sheet sits
    in, so a tap on the dimmed page lands on it and closes it. No tab of
    the bar opens one (plans/quiet.md, decision 6). */
 .tab-sheet{
@@ -440,26 +441,26 @@ html:has(.tab-sheet[open]){overflow:hidden}
   max-width:40rem;margin:0 auto;
   max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
   padding:var(--space-1) max(var(--space-3), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
-  background:var(--bg-1);border-top:1px solid var(--rule-soft);
-  border-radius:var(--radius) var(--radius) 0 0;box-shadow:var(--shadow-2);
+  background:var(--bg-0);
+  border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;box-shadow:var(--shadow-2);
   touch-action:pan-y;
 }
 @media (prefers-reduced-motion:no-preference){
   .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-fast) var(--ease)}
 }
 @keyframes tab-sheet-in{from{transform:translateY(100%)}to{transform:none}}
-.tab-sheet__handle{display:block;width:36px;height:4px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule)}
+.tab-sheet__handle{display:block;width:36px;height:5px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule-soft)}
 .tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
-.tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.375rem;font-weight:var(--fw-bold);letter-spacing:-.015em}
 .tab-sheet__title:focus{outline:none}
 .tab-sheet__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
 .tab-sheet__close{
   display:inline-flex;align-items:center;justify-content:center;
-  width:44px;height:44px;border:0;border-radius:var(--radius);
-  background:transparent;color:var(--fg-1);cursor:pointer;
+  width:44px;height:44px;border:0;border-radius:999px;
+  background:var(--bg-2);color:var(--fg-0);cursor:pointer;
 }
-.tab-sheet__close .icon{width:22px;height:22px}
-.tab-sheet__close:hover{background:var(--bg-2);color:var(--fg-0)}
+.tab-sheet__close .icon{width:20px;height:20px}
+.tab-sheet__close:hover{background:var(--rule-soft)}
 @media (forced-colors:active){
   .tab-sheet__inner{border:1px solid CanvasText}
   .tab-sheet__handle{background:CanvasText}

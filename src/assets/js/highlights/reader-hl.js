@@ -243,7 +243,7 @@ export function attachReader(R) {
     }
     if (found.length) list += "</ol>";
     const all = readerHref(text, 0) ? `<a class="btn btn--small btn--ghost" href="/highlights/">All your highlights</a>` : "";
-    panel.innerHTML = `<div class="info-modal__head"><h2 class="info-modal__title" id="hl-panel-title">Highlights and notes</h2><button type="button" class="info-modal__close" aria-label="Close" data-close>×</button></div>`
+    panel.innerHTML = `<div class="info-modal__head"><h2 class="info-modal__title" id="hl-panel-title">Highlights and notes</h2><button type="button" class="info-modal__close" aria-label="Close" data-close>${icon("x")}</button></div>`
       + `<div class="info-modal__body hl-panel__body">`
       + `<section class="hl-panel__text-note" aria-labelledby="hl-panel-tn"><h3 id="hl-panel-tn" class="hl-panel__h">A note on this text</h3>${tn ? `<div class="note-md">${renderNote(tn.note)}</div>` : `<p class="hl-panel__empty">None yet. One note for the whole text, beside the notes on each highlight.</p>`}<button type="button" class="btn btn--small" data-text-note>${tn ? "Edit the note" : "Write a note"}</button></section>`
       + `<section aria-labelledby="hl-panel-hs"><h3 id="hl-panel-hs" class="hl-panel__h">${found.length === 1 ? "1 highlight" : `${found.length} highlights`}</h3>`

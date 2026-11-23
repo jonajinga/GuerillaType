@@ -73,7 +73,7 @@ export function mountTestLink({ target }) {
     if (pin) pin.setAttribute("aria-pressed", t && pinnedAt(t.url) ? "true" : "false");
   };
   if (pin) {
-    pin.addEventListener("click", () => { togglePin(safe()); sync(); });
+    pin.addEventListener("click", () => { togglePin(safe(), { after: sync }); sync(); });
     window.addEventListener("gt:profiles-saved", sync);
     sync();
   }

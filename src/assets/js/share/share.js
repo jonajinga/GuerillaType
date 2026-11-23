@@ -519,7 +519,7 @@ function ensureSheet() {
   el.innerHTML = `
     <div class="share-sheet__head">
       <h2 class="share-sheet__title" data-share-heading>Share</h2>
-      <button type="button" class="share-sheet__close" aria-label="Close" data-share-close>&times;</button>
+      <button type="button" class="share-sheet__close" aria-label="Close" data-share-close><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="share-sheet__body">
       <p class="share-sheet__status" data-share-status role="status" aria-live="polite"></p>

@@ -1,6 +1,6 @@
 ## Mobile
 
-On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as **Time · 30 s**. Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it.
+On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as **Time · 30 s**. Tap it for a sheet with the same choices; a choice, Done, a swipe down or the back gesture closes it.
 
 On a phone that button, or the way back, sits in the header beside the mark, with the sound button and the Menu, and stays there while you type, so the text starts right under the header and nothing moves when a run begins. The button shows the test's whole name; on the narrowest phones, if that does not fit, it shows the length alone, such as **120 s**. Tap the text and your keyboard opens.
 

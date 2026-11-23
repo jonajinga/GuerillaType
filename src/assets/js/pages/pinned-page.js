@@ -6,11 +6,12 @@
    list, how many of the twelve. Then Recent: Show recent, a switch,
    and Clear recent (pins.js; Recent stays in this browser). A move or
    an unpin is said in the page's live line, and the focus stays on the
-   button pressed, on the row's new place. */
+   button pressed, on the row's new place. An unpin and Clear recent
+   each show a toast with Undo, which puts back what was there. */
 
 import { htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
-import { PINS_CAP, pinsNow, movePin, movePinTo, removePin, recentList, recentShown, setRecentShown, clearRecent } from "../pins.js";
+import { PINS_CAP, pinsNow, movePin, movePinTo, removePin, restorePin, recentList, recentShown, setRecentShown, clearRecent, restoreRecent } from "../pins.js";
 import { wirePinLinks } from "../pins-ui.js";
 
 const list = document.getElementById("pinned-list");
@@ -26,7 +27,8 @@ function render(focus) {
   const pins = pinsNow();
   list.removeAttribute("aria-busy");
   if (!pins.length) {
-    list.innerHTML = `<li class="glist__row"><span class="glist__label">Nothing pinned yet. Pin, in a test's Options, keeps the test here as you set it up.</span></li>`;
+    /* The empty state (apple.empty's part): one line, one action. */
+    list.innerHTML = `<li class="ap-empty ap-empty--in pinned-empty"><p class="ap-empty__line">Nothing pinned yet. Pin, in a test's Options, keeps the test here as you set it up.</p><a class="btn btn--primary btn--big" href="/practice/">Start a test</a></li>`;
   } else {
     list.innerHTML = pins.map((p, i) => {
       const name = htmlEscape(p.label);
@@ -71,9 +73,16 @@ list.addEventListener("click", (e) => {
     const pins = pinsNow();
     const i = pins.findIndex((p) => p.id === id);
     const label = i >= 0 ? pins[i].label : "";
+    const had = i >= 0 ? pins[i] : null;
     if (!removePin(id)) { toast(NOT_SAVED); return; }
     render();
     say(`Unpinned ${label}.`);
+    /* Undo, in the toast (the board's B6): the pin back in its place. */
+    if (had) toast("Removed from Pinned.", null, { action: { label: "Undo", run: () => {
+      if (!restorePin(had)) { toast(NOT_SAVED); return; }
+      render({ id: had.id, move: "up" });
+      say(`${had.label} is pinned again.`);
+    } } });
     /* The focus goes to the next row's name, or the one before. */
     const rows = list.querySelectorAll(".pinned-row a");
     const next = rows[Math.min(i, rows.length - 1)];
@@ -125,9 +134,12 @@ showBtn.addEventListener("click", () => {
   say(on ? "Recent is shown after your pins." : "Recent is hidden.");
 });
 clearBtn.addEventListener("click", () => {
+  const was = recentList();
   clearRecent();
   render();
-  say("Recent is cleared.");
+  /* The toast says it, with Undo; the live line only when there is none. */
+  if (!was.length) say("Recent is cleared.");
+  else toast("Recent is cleared.", null, { action: { label: "Undo", run: () => { restoreRecent(was); render(); say("Recent is back."); } } });
 });
 
 window.addEventListener("gt:profiles-saved", () => { if (!list.contains(document.activeElement)) render(); });

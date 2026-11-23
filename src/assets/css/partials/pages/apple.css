@@ -97,9 +97,16 @@
 .ap-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);width:100%;max-width:32.5rem;white-space:nowrap}
 .ap-pair .btn{justify-content:center;min-height:52px;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .ap-pair .btn .icon{width:18px;height:18px}
-.ap-pair .ap-pair__danger{background:var(--bad);border-color:var(--bad);color:var(--bg-0)}
-.ap-confirm__line{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
-.ap-confirm .ap-pair{max-width:none}
+/* ---- A confirmation (apple.confirm; the board's B2): in the middle at
+   every width, a phone included, centered words, Cancel first, the
+   action dark. The same look as util/modal.js's (info-modal.css). ---- */
+.ap-confirm,.ap-confirm[open]{position:fixed;inset:0;width:min(22rem, calc(100vw - 3.5rem));height:fit-content;margin:auto;padding:0;border-radius:calc(var(--radius) * 2);text-align:center}
+.ap-confirm .dialog__body{padding:var(--space-5) var(--space-4) var(--space-4)}
+.ap-confirm__title{margin-bottom:var(--space-2)}
+.ap-confirm__line{margin:0 0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-2)}
+.ap-confirm .ap-pair{max-width:none;gap:var(--space-2)}
+.ap-confirm .ap-pair .btn{min-height:48px;border:0}
+.ap-confirm .ap-pair .btn:not(.btn--primary){background:var(--bg-1);color:var(--fg-0)}
 
 /* ---- Plain links in titled groups (the Library's other parts): each
    group's small title over its links, the links large and plain, no
@@ -122,3 +129,8 @@
 .ap-empty[hidden]{display:none}
 .ap-empty__line{margin:0;max-width:16em;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-1);text-wrap:balance}
 .ap-empty .btn{min-width:min(100%, 16rem)}
+/* One inside a page, under its title or where a list was: less room
+   above it, and the page's own styles for the old box give way. */
+.ap-empty.ap-empty--in{margin:0;padding:var(--space-8) var(--space-4) var(--space-7);list-style:none;background:none;color:inherit}
+.ap-empty--in[hidden]{display:none}
+.glist__rows:has(> .ap-empty){background:none}

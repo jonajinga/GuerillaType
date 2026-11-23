@@ -83,7 +83,8 @@ function paint() {
   if (!recs.length) {
     status.textContent = "";
     /* One sentence and one button (plans/quiet.md, section 7, stream G). */
-    list.innerHTML = `<p class="hl-page__empty">Select words of a text in the reader, and your highlights and notes will be listed here.</p><p class="hl-page__empty-cta"><a class="btn btn--primary" href="/library/">Open the library</a></p>`;
+    /* The empty state (apple.empty's part): one line, one action. */
+    list.innerHTML = `<div class="ap-empty ap-empty--in hl-page__empty"><p class="ap-empty__line">Select words of a text in the reader, and your highlights and notes will be listed here.</p><a class="btn btn--primary btn--big" href="/library/">Open the library</a></div>`;
     return;
   }
   const words = fold(search.value).split(/\s+/).filter(Boolean);

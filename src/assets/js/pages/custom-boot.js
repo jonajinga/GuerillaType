@@ -1452,8 +1452,11 @@ function render() {
   });
   list.querySelectorAll('[data-action="pin"]').forEach((b) => {
     b.addEventListener("click", () => {
-      const it = togglePinAsLesson(b.dataset.id);
-      toast(it && it.forLesson ? `Saved "${it.title}" as a lesson, on the lessons page.` : "Removed from the lessons page.");
+      const id = b.dataset.id;
+      const it = togglePinAsLesson(id);
+      if (it && it.forLesson) toast(`Saved "${it.title}" as a lesson, on the lessons page.`);
+      /* Taking it off the lessons page can be undone, in the toast. */
+      else toast("Removed from the lessons page.", null, { action: { label: "Undo", run: () => { togglePinAsLesson(id); render(); toast("Back on the lessons page."); } } });
       render();
     });
   });

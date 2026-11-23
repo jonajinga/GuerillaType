@@ -28,15 +28,20 @@
    serves .info-modal__close and .share-sheet__close. New markup uses
    .dialog.
 
+   A confirmation (util/modal.js, apple.confirm) is the one box that
+   stays in the middle on a phone too, as the board draws it: its line,
+   then Cancel and the action as two equal buttons, Cancel first, the
+   action dark (the owner's answer of 23 November 2026).
+
    The bare element rule below is the look of a <dialog> with no class
    of its own (the confirmations of util/modal.js add theirs in
    info-modal.css). */
-dialog{padding:0;border:1px solid var(--rule);border-top:3px solid var(--fg-0);border-radius:0;background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);max-width:min(640px,92vw);width:100%}
+dialog{padding:0;border:0;border-radius:calc(var(--radius) * 2);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);max-width:min(640px,92vw);width:100%}
 dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
 
 .dialog,.rules-dialog,.shortcuts-overlay{
   width:min(32rem, 92vw);max-height:min(90vh, 52rem);padding:0;
-  border:0;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
+  border:0;border-radius:calc(var(--radius) * 2);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
   overflow-y:auto;overscroll-behavior:contain;
 }
 .dialog::backdrop,.rules-dialog::backdrop,.shortcuts-overlay::backdrop,.sheet::backdrop,.mode-sheet::backdrop{background:rgba(0,0,0,.35);backdrop-filter:none}
@@ -49,16 +54,18 @@ html:has(.dialog[open]),html:has(.rules-dialog[open]),html:has(.sheet[open]),htm
   padding:var(--space-2) max(var(--space-2), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left));
   border:0;background:var(--bg-0);
 }
-.dialog__title,.sheet__title,.rules-dialog__title,.shortcuts-overlay__title,.mode-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
+/* The board's one frame (plans/boards.md, "The Apple way, family B"):
+   the title large and bold, Close a round 44 px button beside it. */
+.dialog__title,.sheet__title,.rules-dialog__title,.shortcuts-overlay__title,.mode-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.25rem;font-weight:var(--fw-bold);line-height:1.25;letter-spacing:-.015em}
 /* Close: 44 by 44 px, whatever draws the cross. */
 .dialog__close,.sheet__close,.rules-dialog__close,.shortcuts-overlay__close,.mode-sheet__close,.info-modal__close,.share-sheet__close{
   flex:none;display:inline-flex;align-items:center;justify-content:center;
   width:var(--tap-target);height:var(--tap-target);min-height:var(--tap-target);margin:0;padding:0;
-  border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer;
+  border:0;border-radius:999px;background:var(--bg-2);color:var(--fg-0);cursor:pointer;
 }
-.dialog__close:hover,.sheet__close:hover,.rules-dialog__close:hover,.shortcuts-overlay__close:hover,.mode-sheet__close:hover{background:var(--bg-1);color:var(--fg-0)}
+.dialog__close:hover,.sheet__close:hover,.rules-dialog__close:hover,.shortcuts-overlay__close:hover,.mode-sheet__close:hover{background:var(--rule-soft)}
 .dialog__close:focus-visible,.sheet__close:focus-visible,.rules-dialog__close:focus-visible,.shortcuts-overlay__close:focus-visible,.mode-sheet__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.dialog__close .icon,.sheet__close .icon,.rules-dialog__close .icon,.shortcuts-overlay__close .icon,.mode-sheet__close .icon{width:22px;height:22px}
+.dialog__close .icon,.sheet__close .icon,.rules-dialog__close .icon,.shortcuts-overlay__close .icon,.mode-sheet__close .icon{width:20px;height:20px}
 .dialog__body,.sheet__body,.rules-dialog__body,.mode-sheet__body{
   padding:0 max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left));
   font-family:var(--font-sans);font-size:var(--fs-300);

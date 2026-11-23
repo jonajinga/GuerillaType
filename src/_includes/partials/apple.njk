@@ -151,22 +151,30 @@
 </dialog>
 {% endmacro %}
 
-{#- A confirmation: one line, then the action and Cancel as two equal
-    buttons. `yes` = { label, id, danger }. -#}
+{#- A confirmation (the board's B2): a box in the middle at every width,
+    its title and one line, then Cancel and the action as two equal
+    buttons, Cancel first and the action dark (the owner's answer of 23
+    November 2026). Only where an action cannot be undone (delete,
+    leave); anything that can be undone goes ahead and offers Undo in its
+    toast. `yes` = { label, id }. Escape and Cancel close it. -#}
 {% macro confirm(id, heading, line, yes) %}
-{% call sheet(id, heading, { cls: "ap-confirm" }) %}
-    <p class="ap-confirm__line">{{ line }}</p>
+<dialog class="dialog ap-confirm" id="{{ id }}" role="alertdialog" aria-labelledby="{{ id }}-title" aria-describedby="{{ id }}-line">
+  <div class="dialog__body">
+    <h2 class="dialog__title ap-confirm__title" id="{{ id }}-title">{{ heading }}</h2>
+    <p class="ap-confirm__line" id="{{ id }}-line">{{ line }}</p>
     <div class="ap-pair">
-      <button type="button" class="btn btn--primary{% if yes.danger %} ap-pair__danger{% endif %}" id="{{ yes.id }}">{{ yes.label }}</button>
       <button type="button" class="btn" data-closes>Cancel</button>
+      <button type="button" class="btn btn--primary" id="{{ yes.id }}">{{ yes.label }}</button>
     </div>
-{% endcall %}
+  </div>
+</dialog>
 {% endmacro %}
 
-{#- The empty state: one line and one action. o = { cls, id, hidden,
-    href or button id, primary (default true) }. -#}
+{#- The empty state (the board's B5): one line and one action. o = { cls
+    (ap-empty--in for one inside a page, under its title), id, hidden,
+    attrs, href or button id, primary (default true) }. -#}
 {% macro empty(line, action, o = {}) %}
-<div class="ap-empty{% if o.cls %} {{ o.cls }}{% endif %}"{% if o.id %} id="{{ o.id }}"{% endif %}{% if o.hidden %} hidden{% endif %}>
+<div class="ap-empty{% if o.cls %} {{ o.cls }}{% endif %}"{% if o.id %} id="{{ o.id }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}{% if o.hidden %} hidden{% endif %}>
   <p class="ap-empty__line">{{ line }}</p>
   {%- if action and o.href %}
   <a class="btn{% if o.primary != false %} btn--primary{% endif %} btn--big{% if o.btnCls %} {{ o.btnCls }}{% endif %}" href="{{ o.href }}">{{ action }}</a>

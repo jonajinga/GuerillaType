@@ -15,8 +15,15 @@
      B. No boxed lists: no class that ends in -card or -cards (a list of
         boxes, such as drill-card or lesson-card). The tiles of large
         numbers are ap-tile, and a cover is author-book.
-     S. The same sheet everywhere: every <dialog> but the phone menu is
-        the site's dialog or sheet (class dialog or sheet).
+     S. The same sheet everywhere (the board's B1 to B4, family B): every
+        <dialog> but the phone menu is the site's dialog or sheet (class
+        dialog, sheet, or a name dialog.css gives the same frame: the
+        Sections sheet's tab-sheet, the test's mode-sheet, rules-dialog
+        and shortcuts-overlay); an information
+        sheet has its title and its round Close in one row at the top; a
+        confirmation (ap-confirm) puts Cancel first and the action after
+        it (the owner's answer of 23 November 2026). S holds every page,
+        those still on STILL too: family B moved every sheet at once.
      A. No arrows in words: no link or button whose text has an arrow
         character (→ › » ⟶); a row that opens a page ends in Lucide's
         chevron, drawn by the row.
@@ -30,7 +37,7 @@
         is at least 44 px tall, or 24 px for a link inside a sentence.
 
    STILL lists the pages not yet moved, each with the family that moves
-   it (A to H in the plan). They are reported and not failed; the gate
+   it (A to H in the plan). They are reported and not failed, but for S; the gate
    fails when a page that is not on the list breaks a rule, and it says
    when a page on the list already keeps every rule, so it can come off.
    Each family's helper takes its pages off the list. The last line is
@@ -59,7 +66,8 @@ const STILL = {
   settings: "A", games: "A", "practice-game": "A", "practice-boss": "A", "practice-race": "A", "practice-star-shooter": "A",
   "practice-skyline-guard": "A", "practice-storm": "A", "practice-typing-golf": "A",
   /* B. The small parts on every page (sheets, dialogs, toasts, empty
-     states): a page whose only fault is an old sheet. */
+     states): none left. Family B moved every sheet at once, and S now
+     holds the pages below too. */
   /* C. The Library's lists and items: moved on task/apple-famc (23
      November 2026), all but the reader, whose page is the text itself
      and its own bar (plans/boards.md, "The Apple way, family C"). */
@@ -69,8 +77,8 @@ const STILL = {
   /* E. Compete. */
   leaderboards: "E", ranked: "E", rating: "E", leagues: "E", "most-improved": "E", "weekly-hour": "E", "open-duel": "E", "you-rival": "E",
   /* F. You and Together. */
-  "you-account": "F", "you-friends": "F", "you-friends-people": "F", "you-picture": "F", "you-pinned": "F", "you-collections": "F",
-  highlights: "F", "you-books": "F", "you-messages": "F", "you-passkeys": "F", "you-progress-link": "F", "you-inbox": "F", invite: "F",
+  "you-account": "F", "you-friends": "F", "you-friends-people": "F",
+  highlights: "F", "you-books": "F", "you-passkeys": "F", "you-progress-link": "F", "you-inbox": "F", invite: "F",
   /* The Cache (release 153): its filter's chips, which family F moves. */
   "you-cache": "F",
   groups: "F", teams: "F", classes: "F", families: "F", "classes-class": "F", "classes-join": "F", "families-family": "F", "families-join": "F",
@@ -127,8 +135,18 @@ function rules(raw) {
   const boxes = [...cls].filter((c) => /-cards?$/.test(c));
   out.B = boxes.length ? boxes.slice(0, 3).join(" ") : "";
   const sheets = [...html.matchAll(/<dialog\b[^>]*>/g)].map((m) => m[0])
-    .filter((t) => !hasClass(t, "phone-menu") && !hasClass(t, "dialog") && !hasClass(t, "sheet"))
+    .filter((t) => !hasClass(t, "phone-menu") && !hasClass(t, "dialog") && !["sheet", "tab-sheet", "mode-sheet", "rules-dialog", "shortcuts-overlay"].some((c) => hasClass(t, c)))
     .map((t) => (attrOf(t, "class") || "(no class)").split(/\s+/)[0]);
+  /* An information sheet: its title and Close in the head row. */
+  for (const m of html.matchAll(/<dialog\b[^>]*class="[^"]*\binfo-sheet\b[^"]*"[^>]*>([\s\S]*?)<\/dialog>/g)) {
+    const head = (/<div\b[^>]*class="[^"]*\binfo-sheet__head\b[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(m[1]) || [])[1] || "";
+    if (!/info-sheet__title/.test(head) || !/info-sheet__close/.test(head)) { sheets.push("info-sheet without its head row"); break; }
+  }
+  /* A confirmation: Cancel first, then the action. */
+  for (const m of html.matchAll(/<dialog\b[^>]*class="[^"]*\bap-confirm\b[^"]*"[^>]*>([\s\S]*?)<\/dialog>/g)) {
+    const btns = [...m[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+    if (!btns.length || !/data-closes/.test(btns[0][1]) || btns[0][2].replace(/<[^>]+>/g, "").trim() !== "Cancel") { sheets.push("ap-confirm with the action before Cancel"); break; }
+  }
   out.S = sheets.length ? [...new Set(sheets)].join(" ") : "";
   const arrows = [...main.matchAll(/<(a|button)\b[^>]*>([\s\S]*?)<\/\1>/g)].filter((m) => /[→›»⟶]|&rarr;|&rsaquo;|&raquo;/.test(m[2].replace(/<[^>]+>/g, "")));
   out.A = arrows.length ? `${arrows.length} with an arrow` : "";
@@ -172,6 +190,9 @@ for (const p of moved) {
   chk(bad.length === 0, `${p.key}`, bad.join("; "));
 }
 chk(moved.length >= 8, `at least eight pages are the Apple way (${moved.length})`);
+/* S holds the pages still to move too (family B). */
+for (const p of still) if (p.faults.S) chk(false, `${p.key} (still to move, ${STILL[p.key]}) keeps the one sheet`, `S: ${p.faults.S}`);
+chk(still.every((p) => !p.faults.S), `every page still to move keeps the one sheet too (${still.length})`);
 
 console.log("\nB. The list of pages still to move");
 const ready = still.filter((p) => RULES.every((k) => !p.faults[k]));
