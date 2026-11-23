@@ -13,6 +13,34 @@
 
 import { rankByNo, rankOfLevel, nextRankText } from "../engine/rank.js";
 import { insigniaSvg, patchSvg } from "../og/rank-art.js";
+import { getActive } from "../profiles.js";
+import { mainTrack } from "../engine/skill-summary.js";
+import { readSessionCache } from "../util/session-cache.js";
+
+/* Your own rank, from this browser's level: the level of the track used
+   most lately, as You and Stats count it. */
+export function ownRankNo() {
+  try {
+    const p = getActive();
+    const tid = p && mainTrack(p);
+    const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
+    const r = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
+    return r ? r.n : null;
+  } catch { return null; }
+}
+
+/* The rank to show beside a codename. The account service's rank stands
+   on the level a profile last published, which can trail what you have
+   typed since; so your own codename always takes this browser's rank,
+   the one You shows (the owner, 23 November 2026: "my profile/account
+   has me as two different ranks"). Everyone else's comes from the
+   service. */
+export function rankFor(codename, rankNo) {
+  let me = "";
+  try { const s = readSessionCache(); me = (s && s.user && s.user.handle) || ""; } catch { /* no session */ }
+  if (me && codename && String(codename) === me) { const own = ownRankNo(); if (own) return own; }
+  return rankNo;
+}
 
 /* The rank tag: the insignia and the rank's name, or null. */
 export function rankTag(rankNo, { size = 16 } = {}) {
@@ -33,6 +61,7 @@ export function rankTag(rankNo, { size = 16 } = {}) {
    one. `el` keeps its own class and attributes; only its contents change. */
 export function setCodename(el, codename, rankNo) {
   if (!el) return el;
+  rankNo = rankFor(codename, rankNo);
   el.textContent = "";
   const tag = rankTag(rankNo);
   if (tag) el.append(tag, " ");
@@ -53,7 +82,7 @@ export function codenameNode(codename, rankNo, cls = "") {
 
 /* "Scout BrassKestrel482", in words: for a label or a message. */
 export function codenameText(codename, rankNo) {
-  const r = rankByNo(rankNo);
+  const r = rankByNo(rankFor(codename, rankNo));
   return r ? `${r.name} ${codename}` : String(codename || "");
 }
 
@@ -96,7 +125,7 @@ export function paintOwnRank(el, level, speed) {
    carries the name itself; words with the codename alone gain it. Text
    nodes only; nothing else in `root` changes. */
 export function insigniaInLine(root, codename, rankNo) {
-  const r = rankByNo(rankNo);
+  const r = rankByNo(rankFor(codename, rankNo));
   if (!root || !r || !codename) return;
   const doc = root.ownerDocument;
   for (const words of [`${r.name} ${codename}`, String(codename)]) {
@@ -118,4 +147,4 @@ export function insigniaInLine(root, codename, rankNo) {
 /* For a line of words with a codename in it: the rank and codename as a
    node when there is a rank, or the codename as plain words when there
    is none, so a row without one is just as it was. */
-export const codenameBits = (codename, rankNo) => (rankByNo(rankNo) ? codenameNode(codename, rankNo) : String(codename || ""));
+export const codenameBits = (codename, rankNo) => (rankByNo(rankFor(codename, rankNo)) ? codenameNode(codename, rankNo) : String(codename || ""));

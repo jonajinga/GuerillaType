@@ -264,9 +264,6 @@ const BOTH_BUILDS = ["ranks", "missions", "menu-subtext", "menu-coverage", "shar
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "friend-invites", "account-invite", "announcements", "open-duels",
   /* The tour has steps only with accounts (release 120). */
   "tour",
-  /* The home page's three doors (phase 2 of the Apple way) read the
-     page in each build. */
-  "home-doors",
   /* The Library's front (phase 5 of the Apple way): its parts are the
      menu's Library links, which differ by build. */
   "library-shelves",

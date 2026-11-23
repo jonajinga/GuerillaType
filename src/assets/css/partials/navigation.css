@@ -502,9 +502,13 @@ html:has(.phone-menu[open]){overflow:hidden}
   display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;
   color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm);white-space:nowrap;
 }
+/* On a phone the links' type shrinks with the screen, so they keep to
+   one line (the owner, 23 November 2026: "reduce the font size of the
+   footer items there so they all fit on one line"); each target stays
+   44 px tall. */
 @media (max-width:479.98px){
   .site-footer__links{gap:0}
-  .site-footer__links a{padding:0 .25rem}
+  .site-footer__links a{padding:0 .2rem;font-size:clamp(.75rem, 3.5vw, var(--fs-200))}
 }
 .site-footer__links a:hover,
 .site-footer__links a:focus-visible{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}

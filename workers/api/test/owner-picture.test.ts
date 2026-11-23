@@ -30,6 +30,10 @@ describe("the owner's picture", () => {
     expect(OWNER_PICTURE).toBe("owner");
     expect(parsePicture("owner")).toBeNull();
     expect(parseServedPicture("owner")).toEqual({ kind: "owner" });
+    expect(parseServedPicture("owner:m:head:grin:teal:chimpanzee")).toEqual({ kind: "owner", base: { kind: "mark", cut: "head", face: "grin", band: "teal", who: "chimpanzee" } });
+    expect(parseServedPicture("owner:m:whole:grin:teal")).toEqual({ kind: "owner" });
+    expect(parsePicture("owner:m:head:grin:teal")).toBeNull();
+    expect(cleanPicture("owner:m:head:grin:teal")).toBeNull();
     expect(cleanPicture("owner")).toBeNull();
     expect(cleanSummary({ pic: "owner" }).pic).toBeUndefined();
     const svg = ownerSvg({ size: 32 });
@@ -63,8 +67,8 @@ describe("the owner's picture", () => {
     const seen = await picturesFor(e, b.u.id, [boss.u.handle, a.u.handle]);
     expect(seen.get(boss.u.handle)).toBe("owner");
     expect(seen.get(a.u.handle)).toBeNull();
-    /* The owner sees their own as the beret too. */
-    expect((await picturesFor(e, boss.u.id, [boss.u.handle])).get(boss.u.handle)).toBe("owner");
+    /* The owner sees their own as the beret too, over the head they chose. */
+    expect((await picturesFor(e, boss.u.id, [boss.u.handle])).get(boss.u.handle)).toBe("owner:m:head:grin:teal");
     /* With no OWNER_ACCOUNT the account is an ordinary one. */
     const plain = await picturesFor({ ...env, OWNER_ACCOUNT: undefined } as any, boss.u.id, [boss.u.handle]);
     expect(plain.get(boss.u.handle)).toBe("m:head:grin:teal");

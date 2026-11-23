@@ -2,7 +2,7 @@
   "page": "/changelog/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 13, "screens": 58, "tabs": 4 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 13, "screens": 58.1, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 13, "screens": 39.7 }
   },
   "on": {

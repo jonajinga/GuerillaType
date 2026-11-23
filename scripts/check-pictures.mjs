@@ -216,8 +216,19 @@ console.log("\nO. The owner's picture, the beret (22 November 2026)");
   const uses = ["social/pictures.ts", "social/feed.ts", "social/partners.ts", "social/together.ts", "lb/routes.ts", "lb/time-skill.ts", "profile/routes.ts"].filter((f) => !/pictureOf\(env, /.test(worker(f)));
   chk(!uses.length, "the Worker sends it for the owner wherever it sends a picture", uses.join(" "));
   const page = read("src/you-picture.njk");
-  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>This picture is yours alone\.<\/p>[\s\S]*?\{%- endif %\}/.test(page) && (page.match(/data-picture-choices/g) || []).length === 5,
-    "the picture page has a line for the owner, in the build with accounts, and can hide its five choices");
+  chk(/\{%- if site.accounts.enabled %\}[\s\S]*id="picture-alone" hidden>The beret is yours alone\. It sits on the head you choose below\.<\/p>[\s\S]*?\{%- endif %\}/.test(page),
+    "the picture page has a line for the owner, in the build with accounts");
+  /* The beret is the owner's hat, over the head the owner chooses (the
+     owner, 23 November 2026: "make the hat mine"). */
+  const base = P.parseServedPicture("owner:m:head:grin:teal:chimpanzee");
+  chk(base && base.kind === "owner" && base.base && base.base.who === "chimpanzee" && base.base.band === "teal"
+    && JSON.stringify(P.parseServedPicture("owner:m:whole:grin:teal")) === '{"kind":"owner"}' && P.parsePicture("owner:m:head:grin:teal") === null,
+    "the beret over a chosen head: parseServedPicture reads it, a whole mark or other picture under it falls back to the mark's head, and parsePicture still refuses it");
+  chk(P.ownerPictureId("m:head:wink:red:female") === "owner:m:head:wink:red:female" && P.ownerPictureId("m:whole:grin:teal") === "owner" && P.ownerPictureId("") === "owner" && P.ownerPictureId("owner") === "owner",
+    "the id sent for the owner carries a head they chose, and nothing else");
+  const worn = P.ownerSvg({ size: 48, base: base.base });
+  chk(worn.includes("#B8282E") && worn.includes("#E2B227") && !/data-part="beret"[^>]*>[\s\S]*data-part="head"/.test(worn) && worn !== P.ownerSvg({ size: 48 }),
+    "the beret is drawn over the chosen head, last, in its own red and gold");
 }
 
 if (BASE) {
