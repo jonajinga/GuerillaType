@@ -45,7 +45,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
-import { openCardMore } from "./lib/test-bar.mjs";
+import { pressShare } from "./lib/test-bar.mjs";
 
 import { bandFor } from "../lib/og/labels.js";
 
@@ -901,8 +901,7 @@ await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 const pressReqs = [];
 const onPress = (r) => { let b = ""; try { b = r.postData() || ""; } catch {} pressReqs.push({ url: r.url(), method: r.method(), body: b }); };
 page.on("request", onPress);
-await openCardMore(page);
-await page.click("#tt-share");
+await pressShare(page);
 await page.waitForTimeout(400);
 /* The copy can land after those 400 ms on a busy machine: wait up to
    5 s more for the clipboard to change, still listening for requests. */

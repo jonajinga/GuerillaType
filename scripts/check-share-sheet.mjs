@@ -40,7 +40,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
-import { openCardMore } from "./lib/test-bar.mjs";
+import { pressShare } from "./lib/test-bar.mjs";
 /* The Node-side band table, imported rather than copied. lib/og/labels.js
    is what scripts/gen-og-images.mjs used to NAME the files; if the
    browser's copy in share/share.js disagrees with it, a result links to
@@ -385,8 +385,7 @@ chk(/^\d+ wpm · \d+% accuracy/.test(shareData.d.shareText), "G. the text is num
    a share text that quoted the run would contain both. */
 const first3 = wordsTarget.trim().split(/\s+/).slice(0, 3).join(" ");
 await clearEvents();
-await openCardMore(page);
-await page.click("#tt-share");
+await pressShare(page);
 await page.waitForTimeout(150);
 chk(await sheetOpen(), "G. the results Share button opens the sheet");
 const gRes = await grid();
@@ -494,8 +493,7 @@ const customShare = await page.evaluate(() => Object.assign({}, document.getElem
   chk(flags.s === null && flags.r === null, "H. and its Share button may not ask for a short link", JSON.stringify(flags));
 }
 await clearEvents();
-await openCardMore(page);
-await page.click("#tt-share");
+await pressShare(page);
 await page.waitForTimeout(150);
 const gCustom = await grid();
 const dialogText = await page.textContent("#share-sheet");
@@ -605,8 +603,7 @@ const finishedShare = await page.evaluate(() => Object.assign({}, document.getEl
     "J. and a FINISHED page shares the same kind of link", finishedShare.shareShortUrl);
 }
 await clearEvents();
-await openCardMore(page);
-await page.click("#tt-share");
+await pressShare(page);
 await page.waitForTimeout(200);
 const gChap = await grid();
 const chapRaw = [JSON.stringify(gChap), JSON.stringify(finishedShare), JSON.stringify(chapShare),
@@ -672,8 +669,7 @@ await clearEvents();
    rather than one left over from J. */
 await page.keyboard.press("Escape");
 await page.waitForTimeout(200);
-await openCardMore(page);
-await page.click("#tt-share");
+await pressShare(page);
 await page.waitForTimeout(200);
 /* A run's Share copies the link and opens the sheet small (plans/app.md,
    decision 24); the destinations, Copy link and Save the image are one

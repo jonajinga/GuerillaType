@@ -90,7 +90,7 @@ A board opens on this week. Filters chooses the test, the window, the language, 
 
 Each entry shows the keyboard layout its typist had chosen in Settings when the run was typed. The server cannot check it. Each layout has a board of its own, under Layout in Filters.
 
-Each quote typed with the plain keys, with no curly quotes or dashes, also has a board of its own, kept for all time. After you type the quote anywhere on the site, its results card offers Submit: third among the card's buttons when the run would make the top ten, and in More otherwise. Nothing is sent until you press it. See the board, in the quote's More in the reader and in the card's More, opens its board.
+Each quote typed with the plain keys, with no curly quotes or dashes, also has a board of its own, kept for all time. After you type the quote anywhere on the site, its results card offers Submit: in the row under Next quote and Share when the run would make the top ten, and in More otherwise. Nothing is sent until you press it. See the board, in the quote's More in the reader and in the card's More, opens its board.
 
 A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Race, Add friend, Report and Block. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
 

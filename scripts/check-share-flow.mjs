@@ -41,7 +41,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
-import { openCardMore } from "./lib/test-bar.mjs";
+import { pressShare } from "./lib/test-bar.mjs";
 
 const PORT = Number(process.env.PORT) || 9561;
 const ROOT = resolve("_site");
@@ -195,8 +195,7 @@ await pageA.evaluate(() => { window.__ttEvents.length = 0; });
 const reqA = [];
 const onReqA = (r) => { let b = ""; try { b = r.postData() || ""; } catch {} reqA.push({ url: r.url(), method: r.method(), body: b }); };
 pageA.on("request", onReqA);
-await openCardMore(pageA);
-await pageA.click("#tt-share");
+await pressShare(pageA);
 await pageA.waitForTimeout(400);
 pageA.off("request", onReqA);
 const clipA = await pageA.evaluate(() => navigator.clipboard.readText());
@@ -401,8 +400,7 @@ const bErrors = [];
 pageB.on("pageerror", (e) => bErrors.push(String(e).slice(0, 200)));
 const runB = await typeRun(pageB);
 await pageB.evaluate(() => navigator.clipboard.writeText("__nothing__"));
-await openCardMore(pageB);
-await pageB.tap("#tt-share");
+await pressShare(pageB, { tap: true });
 await pageB.waitForTimeout(500);
 let sB = await sheet(pageB);
 /* Release 94: the person sees the card before it goes, so the first tap
@@ -483,8 +481,7 @@ for (const [why, init, want] of [
   const dErrors = [];
   pageD.on("pageerror", (e) => dErrors.push(String(e).slice(0, 200)));
   await typeRun(pageD);
-  await openCardMore(pageD);
-  await pageD.click("#tt-share");
+  await pressShare(pageD);
   await pageD.waitForTimeout(300);
   await pageD.click("#share-sheet [data-share-more]");
   await pageD.waitForTimeout(200);

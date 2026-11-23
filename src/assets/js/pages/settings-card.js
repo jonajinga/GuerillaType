@@ -63,16 +63,16 @@ function sampleCard() {
       speed: { value: speedValue(72, unit), label: unit, tip: unitTip(unit) },
       cpm: { value: speedValue(72, "cpm"), label: "cpm" },
       accuracy: { value: "96%", label: "accuracy" },
-      raw: { value: speedValue(76, unit), label: "raw" },
+      raw: { value: speedValue(76, unit), label: "raw speed" },
       consistency: { value: "81%", label: "consistency" },
-      errors: { value: "4", label: "errors" },
+      errors: { value: "4", label: "mistakes" },
       time: { value: "30s", label: "time" },
       xp: { value: "1,240", label: "XP" },
     },
     pbHtml: `<span class="results__pr results__pr--lifetime">${ICON.ribbon}New personal best</span>`,
     xpHtml: `<p class="results__xp"><span class="results__xp-gain">XP 1,240, up 12.</span></p>`,
     missed: ["which", "their", "every", "might"],
-    metaHtml: `<p class="results__meta">30 seconds · English 1k</p>`,
+    leadHtml: `<p class="results__meta">30 seconds · English 1k</p>`,
     run: sampleRun(),
   };
 }
@@ -101,7 +101,7 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
     if (!stage) return;
     const missed = Array.isArray(data.missed) ? data.missed : [];
     stage.innerHTML = `
-      <div class="results results--preview">
+      <div class="results results--run results--preview">
         <div class="results__head"></div>
         <div class="results__parts">
           <div class="results__chart" data-part="chart"></div>
@@ -111,11 +111,12 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
             : `<p class="results__missed-none">No word had a wrong key.</p>`}</div>
           <div class="results__actions" data-part="actions">
             <span class="btn btn--primary results__btn">${ICON.next}<span class="results__btn-label">Next test</span></span>
+            <span class="btn results__btn" data-main>${ICON.share}<span class="results__btn-label">Share</span></span>
             <span class="btn results__btn">${ICON.repeat}<span class="results__btn-label">Repeat</span></span>
             <span class="btn results__btn">${ICON.target}<span class="results__btn-label">Practice my mistakes</span></span>
             <span class="results__more-wrap"><span class="btn btn--quiet results__btn">${ICON.more}<span class="results__btn-label">More</span></span></span>
           </div>
-          <div class="results__details" data-part="details"><p class="results__details-summary"><span>Details</span>${ICON.chevron}</p></div>
+          <div class="results__details" data-part="details"><p class="results__details-summary"><span>More about this run</span>${ICON.chevron}</p></div>
         </div>
       </div>`;
     drawnChart = "";

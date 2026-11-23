@@ -163,7 +163,9 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   if (third) {
     /* Third place: the button that held it moves into More, as a row
        that presses it, so it keeps what it does. */
-    const buttons = [...actions.children].filter((c) => !c.classList.contains("results__more-wrap"));
+    /* Share stands beside the first action (the board's card, phase 3)
+       and keeps its place; the third is counted among the others. */
+    const buttons = [...actions.children].filter((c) => !c.classList.contains("results__more-wrap") && c.id !== "tt-share");
     const moved = buttons[2] || null;
     submit = document.createElement("button");
     submit.type = "button";

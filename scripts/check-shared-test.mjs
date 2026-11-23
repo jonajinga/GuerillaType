@@ -171,8 +171,10 @@ chk(linkScript && disagree.length === 0, "it marks each address as the module re
 /* ---------------------------------------------------------------- F */
 console.log("\n## F. The sources");
 const boot = read("src/assets/js/pages/practice-boot.js");
-const menuAt = boot.indexOf("${shareBtn}");
-chk(menuAt > 0 && boot.indexOf("${shareTestBtn}") > menuAt && boot.indexOf("${shareTestBtn}") < boot.indexOf("${sendBtn}", menuAt), "Share this test sits under Share in the card's More menu");
+/* Share is a button of the card since the board's card (plans/apple-
+   sitewide.md, phase 3); Share this test leads the card's More menu. */
+const menuAt = boot.indexOf('id="tt-card-menu"');
+chk(menuAt > 0 && boot.indexOf("${shareTestBtn}", menuAt) > menuAt && boot.indexOf("${shareTestBtn}", menuAt) < boot.indexOf("${sendBtn}", menuAt) && boot.indexOf("${shareBtn}", menuAt) < 0 && /row\.splice\(1, 0, shareBtn\)/.test(boot), "Share this test leads the card's More menu, and Share stands beside the first action");
 chk(/menuItem\(ICONS\.link, "Share this test", "button", `id="tt-share-test" type="button"`\)/.test(boot) && /testLinkOffer\(pinTarget\(\)\)/.test(boot), "an item of the menu, offered by the test as Pin keeps it");
 chk(/function rewriteAddress\(\) \{\n  \/\*[^\n]*\*\/\n  syncTestLink\(\{ choice: true \}\);/.test(boot) && /function handleFinish\(result\) \{\n  flushStarted\(\);\n  testLinkRunEnded\(\);/.test(boot), "the line goes at a choice in the bar, or after its run");
 const shell = pageSource("src/_includes/partials/practice/typing-shell.njk").replace(/\r\n/g, "\n");
@@ -354,8 +356,9 @@ if (B) {
         await typeRun(p);
         await openCardMore(p);
         const rows = await p.evaluate(() => [...document.querySelectorAll("#tt-card-menu .more-menu__item")].filter((i) => i.getClientRects().length).map((i) => [i.id, i.textContent.trim(), Math.round(i.getBoundingClientRect().height)]));
-        const at = rows.findIndex((r) => r[0] === "tt-share");
-        chk(at >= 0 && rows[at + 1] && rows[at + 1][0] === "tt-share-test" && rows[at + 1][1] === "Share this test" && rows[at + 1][2] >= 44, "the card's More holds Share this test, under Share, 44 px", JSON.stringify(rows));
+        /* Share is a button beside Next test since the board's card
+           (plans/apple-sitewide.md, phase 3): Share this test leads More. */
+        chk(rows[0] && rows[0][0] === "tt-share-test" && rows[0][1] === "Share this test" && rows[0][2] >= 44 && await p.isVisible("#tt-results .results__actions > #tt-share"), "the card's More holds Share this test, first, 44 px, and Share is beside Next test", JSON.stringify(rows));
         await p.click("#tt-share-test");
         await p.waitForSelector("dialog.share-sheet[open]", { timeout: 5000 });
         const sheet = await p.evaluate(() => {

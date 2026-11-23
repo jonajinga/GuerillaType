@@ -298,8 +298,10 @@ console.log("\nThe computer at 1440 px");
   // H.2: the run's own Pause and End test; Suggest on the card.
   /* A run this short shares nothing (it does not count), so Share may be
      missing; where it is there, Suggest comes after it. */
-  const card = await p.evaluate(() => { const s = document.querySelector("#tt-card-menu #tt-suggest"), sh = document.querySelector("#tt-card-menu #tt-share"); return { api: !!document.querySelector('meta[name="gt-api"]'), suggest: !!s, share: !!sh, after: !sh || (!!s && !!(sh.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
-  if (card.api) chk(card.suggest && card.after, "H.2 with accounts, Suggest to a friend is in the card's More, beside Share", JSON.stringify(card));
+  /* Share is one of the card's two main buttons since the board's card
+     (plans/apple-sitewide.md, phase 3); Suggest is in More, after it. */
+  const card = await p.evaluate(() => { const s = document.querySelector("#tt-card-menu #tt-suggest"), sh = document.querySelector("#tt-results .results__actions > #tt-share"); return { api: !!document.querySelector('meta[name="gt-api"]'), suggest: !!s, share: !!sh, after: !sh || (!!s && !!(sh.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
+  if (card.api) chk(card.suggest && card.after, "H.2 with accounts, Suggest to a friend is in the card's More, after Share", JSON.stringify(card));
   else chk(!card.suggest && !(await p.evaluate(() => !!document.getElementById("tt-suggest"))), "H.2 without accounts, Suggest to a friend is nowhere", JSON.stringify(card));
   await ctx.close();
 }
