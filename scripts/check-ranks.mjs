@@ -167,8 +167,8 @@ console.log("\n## E. The words");
   chk(P.every((s) => priv.includes(s)), "the privacy page says the rank shows wherever the codename does, and comes from the skill level the runs produce", P.filter((s) => !priv.includes(s)).join(" | "));
   const where = priv.indexOf("**Your rank.**"), on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
   chk(where > on && where < end, "and only in the build with accounts");
-  const entry = existsSync(join(ROOT, "src/changelog/release-ranks.md")) ? read("src/changelog/release-ranks.md") : "";
-  chk(/order: 999/.test(entry) && /Handles are now called codenames/.test(entry) && /from Recruit to Legend/.test(entry), "What's new has the entry");
+  const entry = existsSync(join(ROOT, "src/changelog/release-141.md")) ? read("src/changelog/release-141.md") : "";
+  chk(/release: 141/.test(entry) && /Handles are now called codenames/.test(entry) && /from Recruit to Legend/.test(entry), "What's new has the entry");
 }
 
 /* ---------------------------------------------------------------- build */

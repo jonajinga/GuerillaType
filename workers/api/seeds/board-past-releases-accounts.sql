@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 89 new posts, one feature each, oldest first.
+-- 90 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -571,3 +571,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-22T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-139' AND title = 'The Assembly, and menus that make sense' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ranks, and codenames', 'Every level now has a rank, from Recruit to Legend, each with an insignia of its own. Stats and the You page show yours, large, with the speed where the next rank begins. Your rank follows your level up and down, with the level''s own grace, so one slow run does not take it away. Handles are now called codenames. Your codename is still made for you, and choosing a new one still changes your public page''s address. A rank shows before every codename, as in "Scout BrassKestrel482": on the leaderboards, in friends lists, in the Field Post, in duels and on public pages. Its patch sits at the lower left of the picture. A run you share with your name carries your rank, and its card shows it.', 'live', '["profiles","stats","compete","friends"]', NULL, NULL, 'release-141', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-141' AND title = 'Ranks, and codenames');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-141' AND title = 'Ranks, and codenames' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -136,8 +136,7 @@ async function typeRun(page, url) {
 }
 async function shareRun(page) {
   await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
-  await page.click("#tt-card-more");
-  await page.waitForSelector("#tt-card-menu:not([hidden])", { timeout: 5000 });
+  /* Share is a main button on the card since release 140. */
   await page.click("#tt-share");
   await page.waitForSelector("#share-sheet[open]", { timeout: 5000 });
   await page.waitForFunction(() => /Link copied/.test(document.querySelector("[data-share-status]").textContent), null, { timeout: 8000 }).catch(() => {});
