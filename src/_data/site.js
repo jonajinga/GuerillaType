@@ -1,4 +1,4 @@
-import { FLAG_WPM } from "../assets/js/engine/limits.js";
+import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP } from "../assets/js/engine/limits.js";
 export default {
   title: "GuerillaType",
   shortTitle: "GuerillaType",
@@ -34,6 +34,10 @@ export default {
   trendRuns: 100,
   /* The speed over which a run is flagged (engine/limits.js). */
   flagWpm: FLAG_WPM,
+  /* How many works' typing totals a profile keeps (engine/limits.js):
+     the guide names both. */
+  worksLongCap: WORKS_LONG_CAP,
+  worksShortCap: WORKS_SHORT_CAP,
   /* The owner's handle on the site (22 November 2026): a generated
      handle, never a name, which the owner asked to show. The Dead Drop
      says "Send a note to <handle>." with it, and "Send a note to me."

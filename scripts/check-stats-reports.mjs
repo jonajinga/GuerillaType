@@ -26,7 +26,7 @@
      G. The rows' findings.
    Browser (BASE_URL):
      H. A typed run keeps its halves and its kinds; the stats page lists
-        twelve reports in three groups (Endurance, release 33, after
+        thirteen reports in three groups (By work after Library) (Endurance, release 33, after
         Progress; Training, release 40, after it, its row shown from the
         first Training lesson), each new one with its finding; each
         report paints its figures, keeps its own range (Library all
@@ -246,7 +246,7 @@ if (B) {
     pv: Object.fromEntries([...document.querySelectorAll("#stats-nav [data-preview]")].map((e) => [e.dataset.preview, e.textContent.trim()])),
     accounts: !!document.querySelector('meta[name="gt-api"]'),
   }));
-  chk(nav.groups.join(" | ") === `Speed and progress: Progress, Endurance, Training, Habits, By kind of typing${nav.accounts ? ", People like you" : ""} | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, Games, Achievements`, "twelve reports in three groups, Endurance after Progress (S1; release 33) and Training after it (release 40, P8; its row shows from the first Training lesson); with accounts, People like you last in the first group (release 61)", nav.groups.join(" | "));
+  chk(nav.groups.join(" | ") === `Speed and progress: Progress, Endurance, Training, Habits, By kind of typing${nav.accounts ? ", People like you" : ""} | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, By work, Games, Achievements`, "thirteen reports in three groups, Endurance after Progress (S1; release 33) and Training after it (release 40, P8; its row shows from the first Training lesson); with accounts, People like you last in the first group (release 61); By work after Library (stats per work, 23 November 2026)", nav.groups.join(" | "));
   chk(nav.pv.errors === "Most: next key" && nav.pv.habits === "Fastest at 9 pm" && nav.pv["by-kind"] === "Fastest: quotes" && nav.pv["library-stats"] === "1 story typed", "each new row shows its finding (S2)", JSON.stringify(nav.pv));
 
   const report = async (id) => {

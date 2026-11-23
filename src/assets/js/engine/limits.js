@@ -71,3 +71,26 @@ export const TRIGRAM_CAP = 600;
    (mergeSkill), which the sync fold calls, is what trims to them, and
    skill.js imports only its own skill-summary.js. A well-used track is about
    20,000 characters. */
+
+/* Typing totals per work (engine/work-stats.js; the owner, 23 November
+   2026: "track accuracy, wpm and other stats per book/work"). Sums, never
+   lists, so they outlast the thousand runs kept above. Three caps, each
+   trimmed oldest last day first:
+
+     WORKS_LONG_CAP     books, stories, speeches, plays and Wikipedia
+                        articles: a text of chapters, typed over weeks.
+     WORKS_SHORT_CAP    quotes, poems, idioms, parables, songs, rhymes,
+                        tongue twisters, self-talk lines and facts: short
+                        pieces, often typed once each. A cap of their own,
+                        so a year of daily quotes never pushes a book out.
+     WORK_CHAPTERS_CAP  the speed-by-chapter sums of the long ones,
+                        across them all.
+
+   A work's record is about 100 characters and a chapter's about 75, so
+   the three together are at most about 120,000 characters, and the
+   totals taken once from the runs kept before them (`worksPast`) at most
+   as much again: together under a third of what the thousand runs take.
+   A typical profile holds a few dozen works and a few hundred chapters. */
+export const WORKS_LONG_CAP = 150;
+export const WORKS_SHORT_CAP = 300;
+export const WORK_CHAPTERS_CAP = 1000;

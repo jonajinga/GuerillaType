@@ -70,6 +70,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   { title: "Records", reports: [
     { id: "runs-and-bests", label: "Runs and bests" },
     { id: "library-stats", label: "Library" },
+    { id: "by-work", label: "By work" },
     { id: "games", label: "Games" },
     { id: "achievements", label: "Achievements" }
   ] }
@@ -561,6 +562,29 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <p class="stats-report__empty" data-report-empty="library-stats">Nothing typed to its end in this time.</p>
     <div class="glist"><ul class="glist__rows stats-lib__list" id="lib-finished"></ul></div>
   </section>
+</section>
+
+{# ───────────── By work (stats/works-view.js) ─────────────
+   Every work typed (the owner, 23 November 2026): a book, a story, a
+   speech, a play, an article, a poem, a song, a rhyme, a quote or any
+   other text of the site with a name, with its speed, accuracy and time,
+   each a link to its page. Its totals are kept as sums
+   (engine/work-stats.js), all time, so it has no range: a kind to narrow
+   it, and a sort. #}
+<section class="stats-view stats-category" id="by-work" data-stats-view data-off aria-labelledby="by-work-title">
+  {{ topi("by-work-title", "By work", "by-work-in-stats", "typing by work") }}
+  <p class="stats-report__empty" data-report-empty="by-work">Nothing typed from the library yet. Each book, story, poem or quote you type is listed here, with your speed, accuracy and time.</p>
+  <div class="stats-works__tools" id="by-work-tools" hidden>
+    <div class="seg seg--full" id="by-work-sort" role="group" aria-label="Sort the works by">
+      <button type="button" class="seg__opt" data-sort="recent" aria-pressed="true">Recent</button>
+      <button type="button" class="seg__opt" data-sort="speed" aria-pressed="false">Speed</button>
+      <button type="button" class="seg__opt" data-sort="accuracy" aria-pressed="false">Accuracy</button>
+      <button type="button" class="seg__opt" data-sort="time" aria-pressed="false">Time</button>
+    </div>
+    <label class="stats-works__kind" hidden><span>Kind</span><select id="by-work-kind"><option value="">Every kind</option></select></label>
+  </div>
+  <div class="glist"><ul class="glist__rows stats-works__list" id="by-work-list" hidden></ul></div>
+  <p class="stats-section__note" id="by-work-note"></p>
 </section>
 
 {# ───────────── Games (stats/games-view.js) ─────────────

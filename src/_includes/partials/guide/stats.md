@@ -1,6 +1,6 @@
 ## Stats
 
-The [stats page](/stats/) opens on a summary: four large numbers, your average speed, your accuracy, the time you typed and your streak, then one chart of your speed and the keys to work on next. Under it are the reports in three groups: Progress, Endurance, Training (from your first Training lesson), Habits{% if site.accounts.enabled %}, By kind of typing and People like you{% else %} and By kind of typing{% endif %}; Keys and fingers, Errors, and Letters and words; Runs and bests, Library, Games and Achievements.
+The [stats page](/stats/) opens on a summary: four large numbers, your average speed, your accuracy, the time you typed and your streak, then one chart of your speed and the keys to work on next. Under it are the reports in three groups: Progress, Endurance, Training (from your first Training lesson), Habits{% if site.accounts.enabled %}, By kind of typing and People like you{% else %} and By kind of typing{% endif %}; Keys and fingers, Errors, and Letters and words; Runs and bests, Library, By work, Games and Achievements.
 
 Each report's name shows one figure from it. On a phone the names stand under the summary, two to a row; a report opens over the summary, and **Stats**, at its top, goes back. On a wide screen the reports are listed on the left, and the one you are reading is marked.
 
@@ -67,6 +67,16 @@ Nothing is sent until you press **Make a link**. The link lasts 30 days; **Updat
 <details class="article-more"><summary>What the library counts</summary>
 
 Books, stories and poems you typed to the end, never those only read: the books, the pages and the paragraphs you typed (a page counts once every paragraph on it is typed), the time your book, story and poem runs took, and the longest book, then each text, newest first. A book or story counts on the day you typed its last paragraph. It opens on all time; the other reports open on 30 days.
+
+</details>
+
+<h3 id="by-work-in-stats">By work</h3>
+
+<details class="article-more"><summary>What each work keeps</summary>
+
+Every book, story, speech, play, Wikipedia article, poem, song, rhyme, tongue twister, fable, idiom, quote, self-talk line and fact you have typed, each with your average speed, your accuracy and the time you typed it, and a link to its page. **Recent**, **Speed**, **Accuracy** and **Time** sort the list, and **Kind** narrows it to one kind once you have typed two.
+
+A first or last line and a dialogue passage count toward the book they come from, and your own texts are not listed. Each work keeps its totals: the runs, the time, the characters, the mistakes, the average and best speed, the accuracy and the first and last day, and for a book the same for each chapter. They are sums, kept apart from the runs, so they last after your oldest runs are gone. Your runs from before these totals began are counted once, from the runs kept. A flagged run counts toward none. The {{ site.worksLongCap | num }} books and articles and the {{ site.worksShortCap | num }} shorter pieces typed most recently are kept.
 
 </details>
 

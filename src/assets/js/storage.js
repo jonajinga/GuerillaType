@@ -3,6 +3,7 @@
    else on the same origin. */
 
 import { upgradeCollections } from "./engine/collection-items.js";
+import { ensureWorks } from "./engine/work-stats.js";
 
 const NS = "tt:";
 export const KEY_PROFILES = NS + "profiles";
@@ -245,8 +246,33 @@ function dropRetired() {
   if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
 }
 
+/* The typing totals per work (engine/work-stats.js) are taken once from
+   the runs each profile kept before they existed, on the first load
+   that has them, so trimming the oldest runs later (the cap, or a sync
+   that brings newer ones) takes nothing from them. Only a browser with
+   a profile that has runs and no such totals pays for a parse, and it
+   writes once. No schema step: a profile that arrives later without
+   them (a backup, a copy from another device) takes them at its next
+   run, and Stats reads the runs kept until then. */
+function backfillWorks() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch { return; }
+  if (!raw || !raw.includes('"link"')) return;
+  const count = (needle) => raw.split(needle).length - 1;
+  if (count('"worksPast"') >= count('"sessions":[{')) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  let changed = false;
+  for (const p of ps) {
+    if (p && Array.isArray(p.sessions) && p.sessions.length && ensureWorks(p)) changed = true;
+  }
+  if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
+}
+
 export function migrate() {
   dropRetired();
+  backfillWorks();
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
   if (meta && from === SCHEMA_VERSION) return;

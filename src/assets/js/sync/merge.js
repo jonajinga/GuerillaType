@@ -60,6 +60,7 @@ import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
 import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
+import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 
 /* ---------------- small helpers ---------------- */
 
@@ -92,6 +93,12 @@ export const ADDITIVE = {
   hourly:        { sum: ["sessions", "timeMs", "chars"], max: [] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
+  /* Typing totals per work and per chapter of one (engine/work-stats.js):
+     runs, time, characters, mistakes and the sums of speed and accuracy
+     add; the best speed and the last day take the larger, and the first
+     day the smaller (`min`). */
+  works:         { sum: ["n", "ms", "ch", "er", "ws", "as"], max: ["b", "d1"], min: ["d0"] },
+  workCh:        { sum: ["n", "ms", "ws", "as"], max: ["d1"] },
 };
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */
@@ -147,7 +154,13 @@ function addBucket(a, b, spec) {
     // 0 means "never"; these fields are null until the first time.
     out[f] = v > 0 ? v : null;
   }
+  for (const f of spec.min || []) out[f] = minOf(a && a[f], b && b[f]);
   return dropSparseZeros(out, spec);
+}
+/* The smaller of two fields that are null until the first time. */
+function minOf(x, y) {
+  const v = [num(x), num(y)].filter((n) => n > 0);
+  return v.length ? Math.min(...v) : null;
 }
 function subBucket(a, b, spec) {
   const out = {};
@@ -155,7 +168,7 @@ function subBucket(a, b, spec) {
   // zero if the totals were edited by hand, and a negative count uploaded
   // as "mine" would subtract from everybody else.
   for (const f of spec.sum) out[f] = Math.max(0, num(a && a[f]) - num(b && b[f]));
-  for (const f of spec.max) { const v = num(a && a[f]); out[f] = v > 0 ? v : null; }
+  for (const f of [...spec.max, ...(spec.min || [])]) { const v = num(a && a[f]); out[f] = v > 0 ? v : null; }
   return dropSparseZeros(out, spec);
 }
 function maxBucket(a, b, spec) {
@@ -164,6 +177,7 @@ function maxBucket(a, b, spec) {
     const v = Math.max(num(a && a[f]), num(b && b[f]));
     out[f] = spec.max.includes(f) && v <= 0 ? null : v;
   }
+  for (const f of spec.min || []) out[f] = minOf(a && a[f], b && b[f]);
   return dropSparseZeros(out, spec);
 }
 const emptyBucket = (e, spec) => spec.sum.every((f) => num(e[f]) === 0);
@@ -475,6 +489,10 @@ export function toBlob(profile, deviceId, nowIso) {
        (wikipedia/store.js). Their text stays on the device. */
     wikipedia: obj(p.wikipedia),
     gameStats: obj(p.gameStats),
+    /* The typing totals per work taken once from the runs kept before
+       they existed (engine/work-stats.js). The live totals travel in
+       `own` above, as sums. */
+    worksPast: p.worksPast && typeof p.worksPast === "object" ? obj(p.worksPast) : null,
     /* Letter practice (engine/letters.js): per language and layout, the
        letters unlocked and each letter's recent presses. */
     letters: obj(p.letters),
@@ -648,6 +666,22 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   delete lifetime.bestAccuracy;
   Object.assign(lifetime, recomputeStreak(P.daily));
   P.lifetime = lifetime;
+
+  /* Typing totals per work (engine/work-stats.js): the sums were added
+     by the caller; here only a work's key is checked and the caps are
+     kept, the oldest by last day going first, the same on every device.
+     The backfill of each copy is not a sum: per work, the record of more
+     runs. A copy that has not taken one yet leaves it to be taken. */
+  {
+    const works = {}, workCh = {};
+    for (const [k, v] of Object.entries(obj(P.works))) if (isWorkKey(k)) works[k] = v;
+    for (const [k, v] of Object.entries(obj(P.workCh))) if (parseChapterKey(k)) workCh[k] = v;
+    const capped = capWorks(works, workCh);
+    P.works = capped.works;
+    P.workCh = capped.workCh;
+    const pasts = [L.worksPast, ...remotes.map((r) => r.worksPast)].filter((x) => x && typeof x === "object" && !Array.isArray(x));
+    if (pasts.length) P.worksPast = pasts.reduce((a, b) => mergePast(a, b), {});
+  }
   /* The old XP (removed in schema 8): a local copy that has not
      migrated, or a lifetime carried over from it, loses it here, so no
      fold can bring it back. */

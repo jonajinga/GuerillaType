@@ -659,7 +659,9 @@ test("a blob carries no bookkeeping from the device that made it", () => {
   // Totals are not in it at all; only the contribution is.
   for (const f of Object.keys(ADDITIVE)) assert.ok(!(f in blob), f);
   assert.ok(!("lifetime" in blob));
-  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger"]);
+  /* works and workCh: the typing totals per work (engine/work-stats.js),
+     sums like the days. */
+  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "workCh", "works"]);
 });
 
 test("garbage in the list is skipped, not thrown on", () => {

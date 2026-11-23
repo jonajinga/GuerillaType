@@ -271,7 +271,10 @@ const BOTH_BUILDS = ["ranks", "missions", "menu-subtext", "menu-coverage", "shar
   "skyline-guard",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
-  "book-page"];
+  "book-page",
+  /* Your typing on a work's page and By work in Stats (the owner, 23
+     November 2026): the totals travel by sync, so both builds. */
+  "book-stats"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

@@ -47,3 +47,26 @@ export function lineChart(svg, pts, { fromZero = true, height = 220, empty = "No
     : `<circle class="lc-dot" cx="${f(x(last))}" cy="${f(y(vals[last]))}" r="3.5"/>`;
   svg.innerHTML = `${grid}${area}<path class="lc-line" d="${line}"/>${marks}${labels}`;
 }
+
+const escLabel = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+/* A bar chart drawn at its box's width, labels 12 px (standard 3).
+   bars: [{ v (in the person's unit, or null for none), label, on }]. */
+export function barChart(svg, bars, { height = 160, fromZero = true } = {}) {
+  if (!svg) return;
+  const W = Math.round(Math.max(260, Math.min(1200, svg.clientWidth || (svg.parentElement && svg.parentElement.clientWidth) || 640)));
+  const H = height, L = 34, R = 4, T = 8, B = 24;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.classList.add("lc", "bc");
+  const vals = bars.map((b) => b.v).filter((v) => v != null);
+  if (!vals.length) { svg.innerHTML = ""; return; }
+  const { lo, hi, ticks } = niceScale(Math.min(...vals), Math.max(...vals), fromZero);
+  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const f = (n) => n.toFixed(1);
+  const step = (W - L - R) / bars.length;
+  const bw = Math.max(2, step * 0.7);
+  const grid = ticks.map((t) => `<line class="lc-grid" x1="${L}" x2="${W - R}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="lc-tick" x="${L - 8}" y="${f(y(t) + 4)}" text-anchor="end">${t}</text>`).join("");
+  const rects = bars.map((b, i) => (b.v == null ? "" : `<rect class="bc-bar${b.on ? " bc-bar--on" : ""}" x="${f(L + i * step + (step - bw) / 2)}" y="${f(y(b.v))}" width="${f(bw)}" height="${f(Math.max(0, y(lo) - y(b.v)))}" rx="1.5"/>`)).join("");
+  const labels = bars.map((b, i) => (b.label ? `<text class="lc-tick" x="${f(L + i * step + step / 2)}" y="${H - 6}" text-anchor="middle">${escLabel(b.label)}</text>` : "")).join("");
+  svg.innerHTML = grid + rects + labels;
+}
+

@@ -11,6 +11,7 @@ import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
+import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
 import { keyCellFor } from "./layouts.js";
@@ -72,6 +73,10 @@ function linkRecord(result, link) {
   put("customId", str(l.customId, 80));
   put("kind", str(l.kind, 40));
   put("sourceId", str(l.sourceId, 80));
+  /* The book or story a dialogue passage is from, and its chapter, so
+     the run counts toward that work (engine/work-stats.js). */
+  put("workSlug", str(l.workSlug, 120));
+  put("workCh", intOrNull(l.workCh));
   put("challengeId", str(l.challengeId, 80));
   if (l.challengeId && l.challengeOk != null) out.challengeOk = !!l.challengeOk;
   /* The seven settings that change what a keystroke MEANS, as the
@@ -324,6 +329,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       if (opts && opts.before instanceof Set) before = opts.before;
       else { try { before = achievementsPassing(p); } catch { before = null; } }
     }
+    /* The runs kept from before the totals per work existed are
+       counted toward them once, before this run joins them
+       (engine/work-stats.js). */
+    ensureWorks(p);
     p.sessions = p.sessions || [];
     p.sessions.unshift(entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
@@ -443,6 +452,11 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       }
       p.lifetime.lastDay = today;
     }
+
+    /* The work it was typed from (engine/work-stats.js): its runs, time,
+       speed and accuracy, kept as sums that outlast the runs kept. The
+       runs kept from before these totals were counted once, above. */
+    addWorkRun(p, entry, link, now);
 
     /* The model in memory was built before this run, possibly long
        before. If "Reset adaptive model" has happened since -- in
@@ -637,6 +651,9 @@ function makeRoom(list, activeIndex, step) {
   for (const p of list) {
     if (!p || typeof p !== "object") continue;
     if (Array.isArray(p.sessions) && p.sessions.length > keep) {
+      /* Their totals per work are taken first, so trimming the oldest
+         runs takes nothing from them (engine/work-stats.js). */
+      ensureWorks(p);
       p.sessions.length = keep;
       removed = true;
     }

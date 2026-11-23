@@ -270,6 +270,8 @@
   <p class="visually-hidden" id="book-para-typed">Typed. Press Enter to type it again.</p>
 </div>
 
+{% include "partials/work/your-typing.njk" %}
+
 {#- The note on the author (src/_data/authorNotes.json), as prose. An
     author with a page of their own on /authors/ has it there, at the
     head of the page their name above links to; one with no other text
@@ -850,6 +852,18 @@
       details.querySelector(".dialog__close").focus();
     });
   }
+  {#- Your typing: this profile's totals for this text, at the foot of
+     the page (pages/work-typing.js), shown once it has been typed. The
+     share typed is the head's, from the same marks. #}
+  import("/assets/js/pages/work-typing.js?v={{ cssVersion }}")
+    .then((m) => m.mountWorkTyping(document.getElementById("work-typing"), {
+      key: `book:${slug}`,
+      typed: Object.keys(prog.typed || {}).length,
+      total: CHAPTERS.reduce((n, c) => n + c.n, 0),
+      chapters: CHAPTERS.length,
+      noun: {{ ("scene" if book.kind == "play" else ("part" if oneOrParts else "chapter")) | dump | safe }},
+    }))
+    .catch(() => {});
   {%- if site.accounts.enabled %}
 
   {#- Popular passages (release 74): asked of the account service the
