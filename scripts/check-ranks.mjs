@@ -238,7 +238,13 @@ if (B && built) {
     await p.evaluate(async ({ me, signedIn, t }) => {
       if (signedIn) localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() }));
       const m = await import("/assets/js/profiles.js");
-      m.updateActive((x) => { x.skill = { tracks: t ? { "qwerty|keyboard": t } : {}, days: {}, peak: 0 }; return x; });
+      m.updateActive((x) => {
+        x.skill = { tracks: t ? { "qwerty|keyboard": t } : {}, days: {}, peak: 0 };
+        /* One run, so Stats draws its sections. */
+        if (t) x.sessions = [{ id: "s_rank1", at: new Date().toISOString(), mode: "time", wpm: t.cur.w, raw: t.cur.w + 2, acc: 98, cons: 82, chars: 250, correctChars: 245, errors: 5, ms: 60000, layout: "qwerty" }];
+        if (t) x.lifetime = { ...(x.lifetime || {}), sessions: 1, chars: 250, ms: 60000 };
+        return x;
+      });
     }, { me: ME, signedIn: !!API, t: level ? track(level, level * 5 - 2) : null });
     await p.goto(B + path, { waitUntil: "load" });
     return { ctx, p };
@@ -332,7 +338,7 @@ if (B && built) {
       if (width === 390) {
         const { ctx, p } = await open("/stats/", { width, theme, level: 9 });
         await p.waitForSelector("#level [data-rank-own]:not([hidden])", { timeout: 15000 }).catch(() => {});
-        const own = await p.evaluate(() => { const el = document.querySelector("#level [data-rank-own]"); return el ? { shown: !el.hidden, name: el.querySelector("[data-rank-own-name]").textContent, next: el.querySelector("[data-rank-own-next]").textContent, w: Math.round(el.querySelector("svg").getBoundingClientRect().width) } : null; });
+        const own = await p.evaluate(() => { const el = document.querySelector("#level [data-rank-own]"); return el ? { shown: !el.hidden, name: el.querySelector("[data-rank-own-name]").textContent, next: el.querySelector("[data-rank-own-next]").textContent, w: el.querySelector("svg") ? Math.round(el.querySelector("svg").getBoundingClientRect().width) : 0 } : null; });
         chk(own && own.shown && own.name === "Courier" && own.next === "Fighter at 50 wpm" && own.w === 48, `Stats (${at}): your rank at 48 px, and the next rank's threshold`, JSON.stringify(own));
         await ctx.close();
       }
