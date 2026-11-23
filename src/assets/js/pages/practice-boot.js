@@ -389,6 +389,7 @@ import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
+import { doneIds as missionsDone, missionLine } from "../engine/missions.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
@@ -4000,9 +4001,14 @@ function handleFinish(result) {
   if (shortKind()) result.mode = shortKind();
   /* A rhyme's and a tongue twister's likewise ("rhyme", "twister"). */
   if (isRhyme()) result.mode = rhymeKind();
+  /* Missions (engine/missions.js): what was done before this run, so
+     the card can say in one line what the run completed. */
+  let missionsBefore = null;
+  try { missionsBefore = missionsDone(getActive()); } catch {}
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore });
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
+  try { result._missionLine = rec.profile && missionsBefore ? missionLine(missionsBefore, missionsDone(rec.profile)) : ""; } catch { result._missionLine = ""; }
   /* Site totals (engine/site-totals.js): an anonymous record, without
      credentials, unless Count my visits is off or the browser asks not
      to be tracked. A run flagged as faster than a person types is not
@@ -5751,6 +5757,7 @@ function renderResults(r) {
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
+    ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}

@@ -50,7 +50,7 @@ function handicapAverage(n) {
   return own ? { avg: own, replayed: false } : null;
 }
 import { PHRASES } from "../social/phrases.js";
-import { setNoticeCount } from "../social/notice-dot.js";
+import { setNoticeCount, setLocalNotices } from "../social/notice-dot.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { discNode } from "../social/person.js";
@@ -60,6 +60,8 @@ import { STATUSES } from "../board/fields.js";
 import { placeText, untilText } from "../social/group-race.js";
 import { timeText as relayTime } from "../social/relay.js";
 import { ownerFriendDispatch, welcomeDispatch } from "../social/welcome.js";
+import { getActive, updateActive } from "../profiles.js";
+import { fieldReports, markGone, markSeen, reportOn, FIELD_REPORT_KIND } from "../engine/field-report.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/inbox-api.js"));
@@ -597,6 +599,74 @@ export function mountInbox() {
     return box;
   }
 
+  /* The field report (engine/field-report.js): written in this browser
+     from the open profile, drawn among the account service's dispatches
+     by its date. Open goes to Missions; Delete keeps it away, as a
+     preference of the profile. */
+  function reportRow(r) {
+    const li = document.createElement("li");
+    li.className = "glist__row inbox__row person";
+    li.dataset.kind = FIELD_REPORT_KIND;
+    li.dataset.id = r.id;
+    if (r.unseen) li.dataset.new = "";
+    const what = document.createElement("span");
+    what.className = "glist__label";
+    const main = document.createElement("span");
+    main.className = "inbox__line";
+    main.textContent = r.title;
+    const sub = document.createElement("span");
+    sub.className = "glist__sub";
+    sub.textContent = dayText(r.at);
+    const box = document.createElement("div");
+    box.className = "inbox__report";
+    const para = (text) => { const p = document.createElement("p"); p.textContent = text; box.append(p); return p; };
+    para(r.lead);
+    for (const t of r.body) para(t);
+    if (r.key) {
+      const p = para("One key to work on: ");
+      const k = document.createElement("kbd");
+      k.textContent = r.key.k;
+      p.append(k, `, typed right ${r.key.acc}% of the time.`);
+    }
+    if (r.missions) para(r.missions);
+    para(r.close);
+    what.append(main, sub);
+    li.append(discNode("", "", ""), what);
+    li.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
+    li.append(action("Delete", "delete", {
+      iconName: "trash-2",
+      aria: "Delete this dispatch",
+      onClick: () => {
+        const saved = updateActive((p) => markGone(p, r.week));
+        if (!saved) { say("Not deleted: this browser has no room left to save it."); return; }
+        li.remove();
+        say("Deleted.");
+        if (!list.children.length) empty();
+      },
+    }));
+    /* The briefing under its title and actions, the row's full width,
+       so a phone reads it as a page and not as a narrow column. */
+    li.append(box);
+    return li;
+  }
+
+  /* The reports to show now, each marked new until the Field Post has
+     been opened once since it came. */
+  function reportsNow() {
+    const p = getActive();
+    const seen = p && p.preferences && p.preferences.fieldReportSeen;
+    return fieldReports(p, { speed }).map((r) => ({ ...r, unseen: !(typeof seen === "string" && seen >= r.week) }));
+  }
+
+  /* The account service's notices and the reports, newest first. */
+  function draw(notices, reports) {
+    list.textContent = "";
+    const all = [...notices.map((n) => ({ at: Date.parse(n.at) || 0, n })), ...reports.map((r) => ({ at: Date.parse(r.at) || 0, r }))]
+      .sort((a, b) => b.at - a.at);
+    for (const x of all) list.append(x.n ? row(x.n) : reportRow(x.r));
+    if (!all.length) empty();
+  }
+
   function empty() {
     const li = document.createElement("li");
     li.className = "glist__row inbox__empty";
@@ -708,6 +778,26 @@ export function mountInbox() {
   let titles = null;
   let names = {};
   let seq = 0;
+  let lastNotices = [];
+
+  /* Field reports' switch, under What can reach you: a preference of the
+     profile (engine/field-report.js), on unless turned off, so it works
+     at once and follows the profile through sync. */
+  const reportSwitch = $("#inbox-fieldreport");
+  function paintReportSwitch() {
+    if (!reportSwitch) return;
+    reportSwitch.checked = reportOn(getActive());
+    reportSwitch.disabled = false;
+  }
+  if (reportSwitch) {
+    reportSwitch.addEventListener("change", () => {
+      const want = reportSwitch.checked;
+      const saved = updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.fieldReport = want; return p; });
+      if (!saved) { reportSwitch.checked = !want; say("Not saved: this browser has no room left for it."); return; }
+      say("");
+      draw(lastNotices, reportsNow());
+    });
+  }
   async function load(session) {
     const mine = ++seq;
     list.textContent = "";
@@ -737,8 +827,12 @@ export function mountInbox() {
       names = await loadNames(notices);
       if (mine !== seq) return;
     }
-    for (const n of notices) list.append(row(n));
-    if (!notices.length) empty();
+    lastNotices = notices;
+    const reports = reportsNow();
+    draw(notices, reports);
+    paintReportSwitch();
+    if (reports.some((r) => r.unseen)) updateActive((p) => markSeen(p, reports));
+    setLocalNotices(0);
     /* Busy until the rows are drawn: a book's title or a suggestion's
        name is fetched first, and until then the list was empty and not
        busy, which said "nothing here" to a screen reader and to

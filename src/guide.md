@@ -66,6 +66,7 @@ cta:
 {% include "partials/guide/reading.md" %}
 {% include "partials/guide/tags-presets-and-favorites.md" %}
 {% include "partials/guide/xp-and-levels.md" %}
+{% include "partials/guide/missions.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/accounts-leaderboards-and-public-profiles.md" %}
 {% endif %}{% include "partials/guide/stats.md" %}
 {% include "partials/guide/settings.md" %}

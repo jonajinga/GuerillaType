@@ -32,8 +32,19 @@ function write(v) {
   try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch {}
 }
 
+/* The field reports not seen yet (engine/field-report.js), which this
+   browser writes itself and the account service never counts: added to
+   the service's count wherever it shows. */
+let local = 0;
+let served = 0;
+export function setLocalNotices(n) {
+  local = Number(n) > 0 ? Math.floor(Number(n)) : 0;
+  paintNoticeCount(served);
+}
+
 export function paintNoticeCount(n) {
-  const count = Number(n) > 0 ? Math.floor(Number(n)) : 0;
+  served = Number(n) > 0 ? Math.floor(Number(n)) : 0;
+  const count = served + local;
   for (const dot of document.querySelectorAll("[data-notice-dot]")) {
     dot.hidden = !count;
     const owner = dot.closest("[data-you-button], [data-menu-button]");
@@ -70,6 +81,12 @@ export async function bootNoticeDot() {
   const s = readSession();
   const uid = s && s.user && s.user.id;
   if (!uid || !document.querySelector("[data-notice-dot], [data-notice-count]")) return;
+  /* The field reports, from the open profile, without waiting on the
+     account service. */
+  try {
+    const [{ getActive }, { unseenReports }] = await Promise.all([import("../profiles.js"), import("../engine/field-report.js")]);
+    local = unseenReports(getActive());
+  } catch { local = 0; }
   const cached = read();
   if (cached && cached.uid === uid) {
     if (cached.absent && Date.now() - cached.at < ABSENT_MS) return;
