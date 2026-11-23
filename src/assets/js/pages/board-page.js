@@ -66,10 +66,29 @@ async function start() {
   }
   root.dataset.boardLoaded = posts ? "latest" : "copy";
 
+  const boardSel = document.querySelector('[data-lc-filter="board"]');
+  const seg = document.getElementById("board-seg");
+  const pressSeg = () => {
+    if (!seg || !boardSel) return;
+    for (const b of seg.querySelectorAll("[data-board-pick]")) b.setAttribute("aria-pressed", String(b.dataset.boardPick === boardSel.value));
+  };
   mountListControls({
     root: document.querySelector('[data-lc="board"]'),
     results: document.querySelector("[data-lc-results]"),
+    onRender: pressSeg,
   });
+  /* The switch under the title (family G): it chooses the Board filter
+     of the sheet, which then draws the list, and every draw marks the
+     board chosen, whichever of the two chose it. */
+  if (seg && boardSel) {
+    seg.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-board-pick]");
+      if (!b || boardSel.value === b.dataset.boardPick) return;
+      boardSel.value = b.dataset.boardPick;
+      boardSel.dispatchEvent(new Event("change"));
+    });
+    pressSeg();
+  }
 }
 
 /* The Label filter offers the labels the posts use, in What's new's

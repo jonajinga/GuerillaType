@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The site's own pages, the Apple way: family G (2026-11-23)
+
+The Apple way on every page, family G (the board's artboards 36 to 40, G1 to G5, approved by the owner on 23 November 2026; plans/guerrilla-theme.md, item 17, for search). Recorded in plans/boards.md, "The Apple way, family G". Nothing was removed from any page.
+- The Assembly (/board/): the large title; the four boards (Everything, Ideas, Problems, To type) as the shared segmented switch under it, which sets the sheet's Board filter, so the two always agree (hidden without a script); one quiet line at the foot, "A post never shows who sent it. Add yours from the Dead Drop." A post: the large title, and its status, board and labels as one quiet line of words in place of boxed tags. The vote: the large title and a way back to the Assembly.
+- The Wire (/changelog/): the newest entry first and large, on the one tinted surface; the rest at a reading measure (42rem); New, Better and Fixed as a bold word with a colon, and the labels as a quiet line of words, in place of boxed tags. Search and Filters reach every entry, the first included.
+- Search (/search/): a larger field (56 px); quick links under it while it is empty (Start typing, Today, Lessons, The Library, Your stats, Settings) and one line that names what search finds and points to Terrain; the results grouped by kind as before, each group's small title over rows with hairlines, two groups to a row from 900 px.
+- A shared run (/r/): no tinted box; who typed it centered; the speed very large and centered; raw, accuracy and consistency in a row (the second copy of the speed among the four numbers is not drawn); the actions as two buttons of the same size.
+- Long text (privacy, terms, the license, the Field Manual, Why contribute, Terrain, the note after sending): the large title; prose at a 40rem measure; section headings in the sans, without the rule above each. The contents list stays where it was.
+- The reviews and the thanks wall: each note its words and a quiet line under it, with hairlines between notes (`wall-note`, in place of `review-card` and `thanks-card`).
+- Not found, an ended short link, Reset the stored site and Offline: the title bold, in an `ap-head`, with one larger button. The 404 numeral stays at its display size.
+- Battle Plans, the Dead Drop, Strength in Numbers (its period switch marked `ap-seg`), a shared collection and a progress link: the large title.
+- Links: the guide's four links that named a Settings path with an arrow now name the place in words, and Terrain names the drill "A → Z" as "A to Z" in its link.
+- Styles: a new page partial, `pages/site-pages.css`, in the walls, article and not-found bundles and a new `site` bundle (privacy, terms, Terrain, Why contribute and /r/, which had none).
+- Gates: check-apple's STILL list drops family G but for your public page and the public profile (item 15, which waits for its own board). check-messages reads a published review as `.wall-note`.
 ## Release 161: You and your groups, made simpler (2026-11-23)
 
 The Apple way on every page, family F (the board's artboards 32 to 35, F1 to F4, approved by the owner on 23 November 2026, with answer 5: You shows two large numbers, speed and streak; accuracy stays on Stats). Recorded in plans/boards.md, "The Apple way, family F". Nothing was removed from any page.

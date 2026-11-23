@@ -24,7 +24,8 @@
     answer is kept on this device only (71.3 A). -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="board-vote-page" data-fixed-vote data-messages-api="{{ site.accounts.api }}">
-  <header class="page-title">
+  <header class="page-title ap-title">
+    <a class="page-title__back" href="/board/">{% inlineSvg "chevron-left" %}<span>The Assembly</span></a>
     <h1 class="page-title__heading" id="vote-title" tabindex="-1">Vote</h1>
     <div class="page-title__actions"><a class="info-btn" href="/guide/#contact-and-suggestions" aria-label="How a vote works" aria-haspopup="dialog" data-opens="vote-help">{% inlineSvg "info" %}</a></div>
   </header>

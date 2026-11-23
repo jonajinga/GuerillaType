@@ -23,4 +23,4 @@ Take breaks. Every twenty minutes, look at something twenty feet away for twenty
 
 Every key you press practices something. At 88% accuracy you practice the wrong motion on about one key in eight, and it becomes a habit. So slow down until the mistakes stop, and let speed come back on its own.
 
-Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of every run; while yours is below 96%, make the next run slower. To make each mistake cost you at once, set **Stop on error** to *Letter* in [Settings → Typing test](/settings/#test-behaviour): the cursor will not move past a wrong key until you type the right one.
+Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of every run; while yours is below 96%, make the next run slower. To make each mistake cost you at once, set **Stop on error** to *Letter* in Settings, under [Typing test](/settings/#test-behaviour): the cursor will not move past a wrong key until you type the right one.

@@ -78,11 +78,8 @@ const STILL = {
   leaderboards: "E", ranked: "E", rating: "E", leagues: "E", "most-improved": "E", "weekly-hour": "E", "open-duel": "E", "you-rival": "E",
   /* F. You and Together: moved (task/apple-famf, 23 November 2026), with
      Your public page and a public profile from G. */
-  /* G. The site's own pages, shared pages and search. */
-  board: "G", "board-post": "G", "board-vote": "G", changelog: "G", roadmap: "G", guide: "G", contact: "G", "contact-thanks": "G",
-  privacy: "G", terms: "G", license: "G", "sitemap-human": "G", totals: "G", "why-contribute": "G", reviews: "G", "thanks-wall": "G",
-  404: "G", offline: "G", "sw-reset": "G", "share-result": "G", "short-link-missing": "G", "collection-shared": "G",
-  "progress-view": "G", search: "G",
+  /* G. The site's own pages, shared pages and search: moved (task/apple-famg,
+     23 November 2026). */
   /* H. While you type, and motion. */
   home: "H", practice: "H",
   /* The owner's desk is the owner's own and comes last. */

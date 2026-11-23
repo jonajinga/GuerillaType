@@ -47,7 +47,9 @@ hidePageHeader: true
   {# The card. Same classes as the results card on /practice/, so it is
      the same object, not a lookalike that drifts. #}
   <article id="tt-shared" class="results" hidden aria-labelledby="tt-shared-heading">
-    <header class="results__intro">
+    {#- The Apple way (family G; artboard G4): who typed it, then the
+        speed large and centered, as pages/site-pages.css draws it. -#}
+    <header class="results__intro ap-head">
       {#- The sharer's picture, when the link carries one and no handle
           is shown beside it (release 41b): a run shared signed out, or
           without a name, in both builds. share-boot.js shows it. -#}

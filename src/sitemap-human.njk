@@ -15,7 +15,7 @@ description: "Every page and section on GuerillaType, in one list."
 
    The page is on the base layout, not the article's: its sections are
    its own table of contents, so "On this page" would list them twice. #}
-<header class="page-title sitemap-head">
+<header class="page-title ap-title sitemap-head">
   <h1 class="page-title__heading">{{ title }}</h1>
   {#- Terrain since 22 November 2026 (the owner's rename), with one
       line to say what the page is. -#}
@@ -93,7 +93,7 @@ description: "Every page and section on GuerillaType, in one list."
     <ul>
       <li><a href="/drills/">All drills</a>: finger-row, key-cluster, and pattern drills.</li>
       {% for drill in drills %}
-      <li><a href="/practice/?drill={{ drill.id }}">{{ drill.name }}</a>{% if drill.desc %}: {{ drill.desc }}{% endif %}</li>
+      <li><a href="/practice/?drill={{ drill.id }}">{{ drill.name | replace(" → ", " to ") }}</a>{% if drill.desc %}: {{ drill.desc }}{% endif %}</li>
       {% endfor %}
     </ul>
   </details>

@@ -615,8 +615,11 @@ if (pageInput && pageOut) {
         <button type="button" class="btn search-group__more" data-search-more="${esc(kind)}">Show all ${count.toLocaleString("en-US")}</button>` : ""}
       </section>`;
   };
+  const quick = document.getElementById("search-quick");
   const renderPage = () => {
     const q = pageInput.value.trim();
+    /* The quick links show while the field is empty (family G). */
+    if (quick) quick.hidden = !!q;
     /* Nothing is listed until something is typed (the owner's answer of
        14 November 2026, plans/quiet.md section 7, stream G): the page
        opens on its field alone. The site map lists every page. */
