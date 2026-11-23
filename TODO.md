@@ -38,9 +38,7 @@ Your words of November 23, 2026: "it should pair them with someone no matter wha
 3. It needs the `OWNER_ACCOUNT` secret to name your account, as it already does for the desk and the friendships. Without it nobody stands in, and people with nobody to pair see the sparring rival instead.
 ## 0000. For the owner, by hand: runs post themselves (23 November 2026)
 
-Your decision of November 23, 2026: "Remove the time limit required to post runs to the leaderboard. Any qualifying run should be automatically posted." Built on `task/auto-post` (plans/boards.md, "Runs post themselves"). The site posts a run as soon as it ends on the push. Until the deploy the account service still refuses a new account's run, and the card then says why, in the old words. In `workers/api`, in this order:
-1. `npx wrangler deploy`. From then on no time limit stands before any board: no 90 minutes typed, no day-old account. Votes on the Assembly keep their own day-old rule.
-2. `npx wrangler d1 migrations apply guerillatype --remote` applies `0063_no_lb_ready`, which drops the table `lb_ready`, the one mark the 90 minutes kept for each account. Run it AFTER the deploy: the Worker before it reads that table at every ticket. If another branch has taken the number 0062 by then, rename this file to the next free number first.
+Your decision of November 23, 2026: "Remove the time limit required to post runs to the leaderboard. Any qualifying run should be automatically posted." Built on `task/auto-post` (plans/boards.md, "Runs post themselves"). Nothing by hand: the account service deploys itself from main (seen 23 November 2026: each push to main is followed by a deploy under the owner's account and its migrations applied). The old table `lb_ready` stays, unread; dropping it in a migration could run before the new Worker is live, while the old one still reads it.
 
 ## 0000. For the owner, by hand: characters (23 November 2026)
 
