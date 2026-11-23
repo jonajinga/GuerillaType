@@ -33,6 +33,7 @@
 
 import { STEPS, stepsFor, onPage } from "../src/assets/js/tour/steps.js";
 import { counter, openBrowser, ready } from "./lib/puzzle-gate.mjs";
+import { settled } from "./lib/settled.mjs";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 const { chk, done } = counter();
@@ -141,7 +142,12 @@ if (B) {
     for (let i = 0; i < list.length; i++) {
       const s = list[i];
       await cardOn(p, s.id).catch(() => {});
-      await p.waitForTimeout(400);
+      /* A step's target can be drawn after its page loads (Settings draws
+         its groups from a script), and the card places itself beside it:
+         wait for the target and for both to stop moving, not a fixed
+         400 ms (task/faster-gates). */
+      await p.waitForSelector(".tour-target", { state: "attached", timeout: 10000 }).catch(() => {});
+      await settled(p, { boxes: "#tour-card, .tour-target", still: 400 });
       const g = await look(p).catch((e) => ({ error: String(e) }));
       if (g.error) { bad.card.push(`${s.id}: ${g.error.slice(0, 120)}`); break; }
       const where = `${s.id} at ${at}`;
@@ -163,7 +169,8 @@ if (B) {
         const target = await p.evaluate(() => window.__tt.target);
         await p.keyboard.type(target, { delay: 25 });
         const moved = await p.waitForFunction(() => document.querySelector("#tt-results.tour-target, #tt-results .tour-target"), null, { timeout: 8000 }).then(() => true, () => false);
-        await p.waitForTimeout(200);
+        await p.waitForFunction((want) => (document.querySelector("#tour-text") || {}).textContent === want, s.thenText, { timeout: 5000 }).catch(() => {});
+        await settled(p, { boxes: "#tour-card, .tour-target", still: 200 });
         const h = await look(p);
         chk(moved && h.text === s.thenText && !overlap(h.card, h.target) && h.target.h > 0, `D. once a run ends the card moves to its results, clear of them (${at})`, JSON.stringify({ moved, card: h.card, target: h.target }));
       }

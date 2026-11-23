@@ -52,6 +52,7 @@ import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
 import { copyInPlace } from "./lib/settings-copy-source.mjs";
 import { settingsPagesHtml } from "./lib/settings-pages.mjs";
+import { engineReady } from "./lib/settled.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(resolve(ROOT, p), "utf8");
@@ -154,11 +155,21 @@ if (!B) {
     };
   });
   const settle = () => page.waitForTimeout(120);
+  /* Wait for what a check is about to read, in place of a fixed wait
+     (task/faster-gates); the check still reads and judges it. settle()
+     stays where a check holds that nothing is said. */
+  const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 8000 }).catch(() => {});
+  const liveMatches = (re) => until((src) => new RegExp(src).test((document.querySelector("#tt-stage .tt-sr-live") || {}).textContent || ""), re.source);
   const open = async (path, level) => {
     await page.goto(B + "/", { waitUntil: "load" });
     await setLevel(level);
     await page.goto(B + path, { waitUntil: "load" });
     await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    /* The early script draws the letters before the engine is up, and
+       a key typed then reaches no engine and no live region: wait for
+       the engine, as the calm gate does (task/faster-gates; the first
+       run of 23 November 2026 read the live region as missing). */
+    await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-stage .tt-sr-live"), null, { timeout: 20000 }).catch(() => {});
     await page.click("#tt-stage");
     await settle();
   };
@@ -226,7 +237,8 @@ if (!B) {
   chk(s.words.startsWith(`Type: ${words(hText)[1]}.`), "though the description still moves", JSON.stringify(s.words));
   await page.keyboard.type(hText.slice(firstSpace + 2), { delay: 110 });
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-  await page.waitForTimeout(300);
+  await liveMatches(/^Test finished: /);
+  await until(() => document.activeElement && document.activeElement.tagName === "H2");
   s = await sr();
   chk(/^Test finished: \d+ words per minute, \d+ percent accuracy\.$/.test(s.live || ""), "the end says the speed and accuracy in words", JSON.stringify(s.live));
   const focus = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, cls: a && a.className, text: a && a.textContent.trim() }; });
@@ -236,7 +248,7 @@ if (!B) {
   await open("/practice/?mode=time&duration=30", "words");
   await page.keyboard.type((await surfaceText()).slice(0, 3), { delay: 60 });
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(400);
+  await liveMatches(/^Test ended\./);
   s = await sr();
   chk(s.live === "Test ended. Too short to count, so it was not saved.", "says it was too short and not saved", JSON.stringify(s.live));
 
@@ -264,7 +276,7 @@ if (!B) {
   await open("/practice/?mode=time&duration=30", "words");
   await page.keyboard.type((await surfaceText()).slice(0, 4), { delay: 60 });
   await page.keyboard.press("Tab");
-  await page.waitForTimeout(150);
+  await until(() => /^Press Enter/.test((document.querySelector("#tt-stage .tt-restart-prompt") || {}).textContent || ""));
   const armed = await page.evaluate(() => {
     const p = document.querySelector("#tt-stage .tt-restart-prompt");
     const st = document.getElementById("tt-stage");
@@ -274,13 +286,14 @@ if (!B) {
   chk(armed.text === "Press Enter to restart, Tab to leave, or any other key to carry on." && armed.role === "status" && armed.shown, "Tab during a run shows the restart prompt as text in a status line", JSON.stringify(armed.text));
   chk(armed.pseudo.every((c) => c === "none" || c === "normal" || c === '""'), "the stage draws no prompt of its own", armed.pseudo.join(" "));
   await page.keyboard.press("x");
-  await page.waitForTimeout(150);
+  await until(() => (document.querySelector("#tt-stage .tt-restart-prompt") || {}).textContent === "");
   const disarmed = await page.evaluate(() => document.querySelector("#tt-stage .tt-restart-prompt").textContent);
   chk(disarmed === "", "another key clears it", JSON.stringify(disarmed));
   await page.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await engineReady(page);
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
-  await page.waitForTimeout(200);
+  await until(() => { const p = document.querySelector("#tt-stage .tt-focus-prompt"); return !!p && getComputedStyle(p).display !== "none" && p.textContent.trim() !== ""; });
   const unfocused = await page.evaluate(() => {
     const p = document.querySelector("#tt-stage .tt-focus-prompt");
     return p ? { visible: getComputedStyle(p).display !== "none" ? p.textContent.trim() : "" } : null;
@@ -299,19 +312,19 @@ if (!B) {
   s = await sr();
   chk(s.ids.includes(s.wordsId) && s.words === `Type: ${h1w}. Next: ${h2w}.`, "the input is described by the first word and the next", JSON.stringify(s.words));
   await page.keyboard.type(h1w + " ", { delay: 50 });
-  await settle();
+  await until((w) => (document.querySelector("#tt-stage .tt-sr-live") || {}).textContent === w, h2w);
   s = await sr();
   chk(s.live === h2w, "the second word is spoken as you reach it", JSON.stringify(s.live));
   await page.keyboard.press("Escape");
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
-  await page.waitForTimeout(600);
+  await liveMatches(/^Test (finished|ended)/);
   s = await sr();
   chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
   const again = await page.$("#tt-results .results__actions .btn--primary");
   chk(!!again, "the card has a button for the next test");
   if (again) {
     await again.click();
-    await page.waitForTimeout(400);
+    await until((old) => { const t = [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""); const w = (document.querySelector("#tt-stage .tt-sr-words") || {}).textContent || ""; return t && t !== old && w.startsWith("Type: " + t.split(" ")[0] + "."); }, homeText);
     const t2 = await surfaceText();
     s = await sr();
     chk(t2 !== homeText && s.words === `Type: ${words(t2)[0]}. Next: ${words(t2)[1]}.`, "the next test is described before its first key", JSON.stringify(s.words));
@@ -321,6 +334,7 @@ if (!B) {
   {
     await page.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
     await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    await engineReady(page);
     /* The rules are a row of Options (plans/quiet.md, S5): a button that
        says whether its panel is open, and names the word list. */
     const options = page.getByRole("button", { name: /^Options/ });

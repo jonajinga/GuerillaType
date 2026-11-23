@@ -50,6 +50,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { settled } from "./lib/settled.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -82,11 +83,14 @@ const SHOTS = process.env.INBOX_SHOTS || "";
 const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, name + ".png") }).catch(() => {}); };
 const errors = [];
 
+/* The test is drawn before its engine is up: wait for the engine to
+   hold the text, not a fixed 300 ms (task/faster-gates). */
+const engineUp = (page) => page.waitForFunction(() => !!window.__tt && typeof window.__tt.target === "string" && window.__tt.target.length > 0, null, { timeout: 20000 }).catch(() => {});
 const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 async function typeRun(page, url) {
   await page.goto(B + url, { waitUntil: "load" });
   await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
-  await page.waitForTimeout(300);
+  await engineUp(page);
   await page.click(".tt-stage").catch(() => {});
   const t = await surfaceText(page);
   for (const ch of t) await page.keyboard.type(ch, { delay: 90 + Math.floor(Math.random() * 60) });
@@ -442,7 +446,8 @@ try {
   await Promise.all([pA.waitForURL(/\/practice\/\?duel=/, { timeout: 15000 }), pA.click("#duel-new-send")]);
   chk(true, "Send duel opens the duel at once for the one who asked");
   await pA.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
-  await pA.waitForTimeout(300);
+  await engineUp(pA);
+  await pA.waitForFunction(() => /^Duel with /.test((document.querySelector(".tt-ranked-caption") || {}).textContent || ""), null, { timeout: 10000 }).catch(() => {});
   const caption = await pA.evaluate(() => (document.querySelector(".tt-ranked-caption") || {}).textContent || "");
   chk(caption === `Duel with ${b.handle}`, "the caption names the duel", caption);
   const duelText = await surfaceText(pA);
@@ -456,7 +461,8 @@ try {
   chk(ask && ask.text === `${a.handle} asked you to a duel.` && ask.actions.includes("duel"), "B's inbox has the ask, with Type it", JSON.stringify(rB));
   await Promise.all([pB.waitForURL(/\/practice\/\?duel=/), pB.click('#inbox-list [data-kind="duel"] [data-action="duel"]')]);
   await pB.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
-  await pB.waitForTimeout(300);
+  await engineUp(pB);
+  await pB.waitForFunction((want) => [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") === want, duelText, { timeout: 10000 }).catch(() => {});
   chk((await surfaceText(pB)) === duelText, "B types the same text");
   await pB.click(".tt-stage").catch(() => {});
   for (const ch of duelText) await pB.keyboard.type(ch, { delay: 120 + Math.floor(Math.random() * 60) });
@@ -516,8 +522,11 @@ try {
   /* A's next best goes to B's feed; the run announces it, and this
      browser knows sharing is on. A 25-word test is a setup A has not
      typed here, so its first run is a best. */
+  /* Wait for the best to reach the service (social/feed-share.js posts
+     it to /feed), not a fixed 1.5 s. */
+  const shared = pA.waitForResponse((r) => r.url() === `${API}/feed` && r.request().method() === "POST", { timeout: 20000 }).catch(() => null);
   await typeRun(pA, "/practice/?mode=words&words=25");
-  await pA.waitForTimeout(1500);
+  await shared;
   const fb = await feedState(pB);
   chk(fb.rows.some((t) => t.startsWith(`${a.handle} set a personal best: `)), "B's feed shows A's personal best", JSON.stringify(fb.rows));
   const own = await apiCall(pB, "GET", "/feed");
@@ -586,13 +595,13 @@ try {
   const oneColumn = (cols) => cols.every((c) => Math.abs(c[0] - cols[0][0]) <= 1 && Math.abs(c[1] - cols[0][1]) <= 1);
   const colsPhone = await columns();
   await pB.setViewportSize({ width: 1440, height: 900 });
-  await pB.waitForTimeout(200);
+  await settled(pB, { boxes: ".book-header, #book-together, .book-reader", still: 200 });
   const colsWide = await columns();
   await pB.setViewportSize({ width: 390, height: 844 });
   chk(oneColumn(colsPhone) && oneColumn(colsWide), "the line is in the column of the book's head and page, on a phone and on a computer", JSON.stringify({ colsPhone, colsWide }));
   await pB.goto(B + "/practice/?book=princess-of-mars&ch=0&page=0", { waitUntil: "load" });
   await pB.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
-  await pB.waitForTimeout(300);
+  await engineUp(pB);
   await pB.click(".tt-stage").catch(() => {});
   const part = (await surfaceText(pB)).slice(0, 60);
   const sentCh = pB.waitForResponse((r) => r.url().endsWith("/together/progress") && r.request().method() === "PUT", { timeout: 20000 });

@@ -136,6 +136,15 @@ const setUnit = (p, unit) => p.evaluate(async (u) => {
   const m = await import("/assets/js/util/pref-write.js");
   m.writePreference("speedUnit", u);
 }, unit);
+/* Wait until the open profile's preferences hold what a change should
+   have saved, in place of a fixed wait (task/faster-gates). The check
+   that follows still reads and judges them. */
+const saved = (p, want) => p.waitForFunction((want) => {
+  try {
+    const pr = JSON.parse(localStorage.getItem("tt:profiles") || "[]").find((x) => x.id === JSON.parse(localStorage.getItem("tt:active-profile")));
+    return !!pr && Object.entries(want).every(([k, v]) => (pr.preferences || {})[k] === v);
+  } catch { return false; }
+}, want, { timeout: 5000 }).catch(() => {});
 const prof = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]").find((x) => x.id === JSON.parse(localStorage.getItem("tt:active-profile"))) || null);
 async function settingsReady(p) {
   await p.goto(B + "/settings/", { waitUntil: "load" });
@@ -183,7 +192,8 @@ console.log("\nC. Settings");
   chk(await findsSetting(p, "cpm", "pref-speedUnit"), "C. and one for 'cpm'");
   await p.selectOption("#pref-paceCaret", "custom");
   await p.selectOption("#pref-speedUnit", "cpm");
-  await p.waitForTimeout(300);
+  await saved(p, { speedUnit: "cpm" });
+  await p.waitForFunction(() => /\(cpm\)$/.test(document.querySelector('label[for="pref-paceCaretWpm"]').textContent.trim()) && document.getElementById("pref-paceCaretWpm").value === "300", null, { timeout: 5000 }).catch(() => {});
   let pr = await prof(p);
   chk(pr.preferences.speedUnit === "cpm", "C. choosing cpm saves it to the profile", pr.preferences.speedUnit);
   chk(await p.evaluate(() => localStorage.getItem("tt:speed-unit")) === "cpm", "C. and to the copy the first paint reads");
@@ -203,12 +213,12 @@ console.log("\nC. Settings");
   await p.dispatchEvent("#pref-paceCaretWpm", "change");
   await p.fill("#pref-minWpm", "200");
   await p.dispatchEvent("#pref-minWpm", "change");
-  await p.waitForTimeout(200);
+  await saved(p, { paceCaretWpm: 70, minWpm: 40 });
   pr = await prof(p);
   chk(pr.preferences.paceCaretWpm === 70 && pr.preferences.minWpm === 40, "C. 350 cpm and 200 cpm typed are kept as 70 and 40 wpm", JSON.stringify([pr.preferences.paceCaretWpm, pr.preferences.minWpm]));
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
   await p.selectOption("#pref-speedUnit", "wps");
-  await p.waitForTimeout(300);
+  await p.waitForFunction(() => document.getElementById("pref-paceCaretWpm").step === "0.1" && document.getElementById("pref-paceCaretWpm").value === "1.2", null, { timeout: 5000 }).catch(() => {});
   const wps = await p.evaluate(() => ({ pace: document.getElementById("pref-paceCaretWpm").value, step: document.getElementById("pref-paceCaretWpm").step, min: document.getElementById("pref-minWpm").value }));
   chk(wps.pace === "1.2" && wps.min === "0.7" && wps.step === "0.1", "C. in wps the same speeds show as 1.2 and 0.7, by tenths", JSON.stringify(wps));
   await p.reload({ waitUntil: "load" });
@@ -218,7 +228,8 @@ console.log("\nC. Settings");
   chk(!flash.length, "E. Settings: no speed label shows wpm at any frame of the load", flash.slice(0, 3).join("; "));
   /* Reset puts it back. */
   await p.evaluate(() => { const b = document.getElementById("pref-speedUnit").closest(".settings__row").querySelector(".settings-reset"); if (b) b.click(); });
-  await p.waitForTimeout(300);
+  await saved(p, { speedUnit: "wpm" });
+  await p.waitForFunction(() => localStorage.getItem("tt:speed-unit") === null, null, { timeout: 5000 }).catch(() => {});
   pr = await prof(p);
   chk(pr.preferences.speedUnit === "wpm" && pr.preferences.paceCaretWpm === 70, "C. Reset puts the unit back to wpm, and the speeds are as kept", JSON.stringify([pr.preferences.speedUnit, pr.preferences.paceCaretWpm]));
   chk(await p.evaluate(() => localStorage.getItem("tt:speed-unit")) === null, "C. wpm stores no copy for the first paint");

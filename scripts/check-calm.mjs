@@ -25,6 +25,10 @@
                 catalog, an article's body: CONTENT in pages.mjs)
      first      controls in the first screen
      screens    the page's height, in screens
+     pace       on a page that grows by design with every release (the
+                guide and What's new: grows in pages.mjs), its height
+                for each 1,000 words of its content, held in place of
+                screens (see "Pages that grow" below)
      tabs       tabs in the phone's bar (at 390 only)
 
    and for each thing that opens over a page (a menu, a sheet, a dialog,
@@ -72,6 +76,19 @@
    ceiling can go down. One measure has a tolerance, because a line of
    text that wraps differently on another machine moves it: `screens`,
    by 0.1. Every other measure is exact.
+
+   Pages that grow. The guide gains lines and What's new an entry with
+   nearly every release, by design, so a ceiling in screens failed on
+   almost every release until someone raised it. On these two pages
+   (grows: true in pages.mjs) the height is held as pace: screens tall
+   for each 1,000 words of the page's content (CONTENT in pages.mjs),
+   so the ceiling follows the content, and a layout that spends more
+   height on the same words still fails. pace only goes down, like
+   every other ceiling. Its tolerance is the same tenth of a screen,
+   plus 2 percent, since one entry's short lines take a little more
+   height for their words than the average (plans/boards.md, "Faster
+   release checks"). Every other measure on these pages is held as on
+   any other page.
 
    The same numbers on every run. Text is set unhinted (A, above). A
    page is opened with nothing stored, on the same day (13 November
@@ -155,6 +172,7 @@ const MEASURES = [
   ["words", "words of interface", "all"],
   ["first", "controls in the first screen", "all"],
   ["screens", "screens tall", "all"],
+  ["pace", "screens tall for each 1,000 words of content", "grows"],
   ["tabs", "tabs in the bar", "phone"],
   ["depth", "levels down", "opens"],
   ["layers", "dialogs open at once", "opens"],
@@ -163,7 +181,16 @@ const MEASURES = [
    paragraph that wraps a line sooner or later moves a long page by a
    tenth of a screen. */
 const TOLERANCE = { screens: 0.1 };
-const keysFor = (task) => MEASURES.filter(([, , where]) => where === "all" || (where === "phone" && task.size === "390" && !task.state) || (where === "opens" && task.state)).map(([k]) => k);
+/* pace (a page that grows): the same tenth of a screen, in its unit,
+   and 2 percent of the ceiling for the mix of short and long lines a
+   new entry brings. */
+const toleranceOf = (task, key, ceiling) => key === "pace"
+  ? 0.1 / Math.max(task.m.contentWords / 1000, 0.001) + 0.02 * ceiling
+  : (TOLERANCE[key] || 0);
+const keysFor = (task) => MEASURES.filter(([k, , where]) =>
+  (where === "all" && !(k === "screens" && task.grows && !task.state)) ||
+  (where === "grows" && task.grows && !task.state) ||
+  (where === "phone" && task.size === "390" && !task.state) || (where === "opens" && task.state)).map(([k]) => k);
 const CALLED = Object.fromEntries(MEASURES.map(([k, w]) => [k, w]));
 
 /* ── which build is this ──────────────────────────────────────────── */
@@ -327,6 +354,22 @@ async function measure(task) {
     const m = await measureAtRest(page, { content: CONTENT, bar: BAR, scope: task.scope || null, keep: WORST });
     if (m.error) throw new Error(m.error);
     if (task.state) m.depth = depth;
+    if (task.grows) {
+      /* The words of the page's content (CONTENT in pages.mjs) that are
+         shown, each counted once, in its outermost content element. */
+      m.contentWords = await page.evaluate((content) => {
+        const sel = content.join(",");
+        let n = 0;
+        for (const el of document.querySelectorAll(sel)) {
+          if (el.parentElement && el.parentElement.closest(sel)) continue;
+          if (!el.getClientRects().length) continue;
+          n += (el.innerText.match(/\S+/g) || []).length;
+        }
+        return n;
+      }, CONTENT);
+      if (!m.contentWords) throw new Error(`${task.url} shows no words of content to hold its height against (CONTENT in pages.mjs)`);
+      m.pace = Math.round((m.screens / (m.contentWords / 1000)) * 1000) / 1000;
+    }
     return m;
   } finally { await ctx.close().catch(() => {}); }
 }
@@ -368,7 +411,7 @@ const tasks = [];
 const brief = (url) => (url.length > 44 ? `${url.slice(0, 43)}…` : url);
 for (const p of PAGES) {
   if (!p.builds.includes(BUILD) || (ONLY && !ONLY.includes(p.slug))) continue;
-  for (const size of Object.keys(SIZES)) tasks.push({ slug: p.slug, url: p.url, size, test: !!p.test, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
+  for (const size of Object.keys(SIZES)) tasks.push({ slug: p.slug, url: p.url, size, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
 }
 for (const s of STATES) {
   if (!s.builds.includes(BUILD) || (ONLY && !ONLY.includes(s.slug))) continue;
@@ -422,7 +465,7 @@ function judge(task) {
     const value = task.m[key];
     const ceiling = kept ? kept[key] : undefined;
     if (typeof ceiling !== "number") { missing.push(key); continue; }
-    if (value > ceiling + (TOLERANCE[key] || 0) + 1e-9) over.push([key, value, ceiling]);
+    if (value > ceiling + toleranceOf(task, key, ceiling) + 1e-9) over.push([key, value, ceiling]);
     else if (value < ceiling - 1e-9) under.push([key, value, ceiling]);
   }
   const want = (key, value, raised = false) => { if (!wanted.has(task.slug)) wanted.set(task.slug, []); wanted.get(task.slug).push([task.size, key, value, raised]); };
@@ -432,7 +475,7 @@ function judge(task) {
   }
   for (const [key, value, ceiling] of over) {
     if (RAISE && !(key === "depth" && value > MAX_DEPTH)) { want(key, value, true); notes.raised++; note(`${task.label}: ${CALLED[key]}: ${ceiling} RAISED to ${value} (${RAISE})`); continue; }
-    chk(false, `${task.label}: ${CALLED[key]}: ${value}, and the ceiling is ${ceiling}`, key === "depth" ? `(the standard is ${MAX_DEPTH})` : "");
+    chk(false, `${task.label}: ${CALLED[key]}: ${value}, and the ceiling is ${ceiling}`, key === "depth" ? `(the standard is ${MAX_DEPTH})` : key === "pace" ? `(${task.m.screens} screens for ${task.m.contentWords} words of content: the layout takes more height for its words than before)` : "");
     for (const line of worstLines(task, key)) console.log(`          ${line}`);
   }
   for (const [key, value, ceiling] of under) {
@@ -440,7 +483,7 @@ function judge(task) {
     else { notes.canLower++; note(`${task.label}: ${CALLED[key]}: ${value}, under its ceiling of ${ceiling}`); }
   }
   if (!over.length && !(missing.length && !WRITE)) {
-    chk(true, task.label, `${keysFor(task).map((k) => `${k} ${task.m[k]}`).join("  ")}${task.again ? "  (measured on a second try)" : ""}`);
+    chk(true, task.label, `${keysFor(task).map((k) => `${k} ${task.m[k]}`).join("  ")}${task.grows ? `  (${task.m.screens} screens, ${task.m.contentWords} words of content)` : ""}${task.again ? "  (measured on a second try)" : ""}`);
     if (ALL) for (const key of ["small", "tiny"]) for (const line of worstLines(task, key)) console.log(`          ${key}: ${line}`);
   }
 }

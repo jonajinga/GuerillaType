@@ -131,6 +131,7 @@ The exact rules are at the top of `scripts/lib/calm/measure.mjs`. In short:
 | `words` | Words of the interface: every shown word outside the page's content. |
 | `first` | Controls with at least half their box in the first screen. |
 | `screens` | The page's height, in screens. |
+| `pace` | On the guide and What's new only, in place of `screens`: the page's height in screens for each 1,000 words of its content (Pages that grow, below). |
 | `tabs` | Tabs in the phone's bar (at 390 only). |
 | `depth` | For what opens over a page: how many things were opened, one inside another, to reach it. |
 | `layers` | For what opens over a page: how many dialogs are open at once. |
@@ -163,6 +164,10 @@ Each page opens with nothing stored, on the same day (13 November 2026 at 15:23 
 The gate's browser is started with text hinting off (`BROWSER_ARGS` in `measure.mjs`). Left to itself, Chromium 147 on Linux, without a window, rounds the width of every letter to a whole pixel; Chromium 153 does not, and nor does a visitor's browser. The difference is under a pixel in a title, but a title that takes a second line is a 44 px target where it was a 22 px one, so each title near the edge of its row moved `small` by one. The first ceilings were written in one Chromium and judged in the other, and 12 measures rose above their ceilings for that reason alone, while 23 fell under theirs. Unhinted, both give the same numbers on every page. The gate holds this before it measures anything: it sets a line in the site's own Inter and checks that it is as wide as the font makes it (`TEXT` in `fixture.mjs`), and it names its Chromium in its second line.
 
 Every measure is exact but one: `screens` has a tolerance of 0.1, because a paragraph that wraps a line sooner on another machine's fonts moves a long page by a tenth of a screen.
+
+### Pages that grow
+
+The guide and What's new grow by design: nearly every release adds a guide line or an entry, so a ceiling in screens failed on almost every release until someone raised it by hand (task/faster-gates, 23 November 2026). On these two pages (`grows: true` in `pages.mjs`) the height is held as `pace` instead of `screens`: screens tall for each 1,000 words of the page's content (what counts as content, above). The ceiling follows the content, and a layout that takes more height for the same words still fails. `pace` only goes down, like every other ceiling. Its tolerance is the tenth of a screen, in its unit, plus 2 percent, for the mix of short and long lines an entry brings. Every other measure on these two pages is held as on any other page.
 
 ### Lowering a ceiling
 

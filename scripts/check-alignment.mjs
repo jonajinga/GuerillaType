@@ -32,6 +32,7 @@
           [--only name,name] [--widths 390,1220]
           (npm run alignment; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
+import { settled } from "./lib/settled.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
@@ -312,7 +313,16 @@ async function settle(p, page) {
   if (page.practice) await p.waitForSelector('#tt-stage[data-state="ready"], #tt-stage[data-state="idle"]', { timeout: 20000 }).catch(() => {});
   if (page.settings) await p.waitForSelector("#start-here, #settings-shell:not([data-pending])", { timeout: 20000 }).catch(() => {});
   await p.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
-  await p.waitForTimeout(page.practice ? 700 : 400);
+  /* Still for at least as long as the fixed wait this replaced (700 ms
+     on the practice page, 400 elsewhere), and longer while it moves. */
+  await settled(p, { still: page.practice ? 700 : 400 });
+}
+/* Every edge a check needs is drawn: some are drawn by a script after
+   the load (Settings' head, the shared card on /r/). Waited for, not
+   assumed; one still missing is reported by the check as before. */
+async function drawn(p, checks) {
+  const need = checks.flatMap((c) => c.items.filter((i) => !i[3]).map(([, sel, kind]) => [sel, kind, c.side]));
+  await p.waitForFunction((need) => need.every(([s, k, side]) => window.__alEdge(s, k, side) != null), need, { timeout: 10000 }).catch(() => {});
 }
 
 const fmt = (n) => (n == null ? "missing" : Math.round(n * 10) / 10);
@@ -334,18 +344,19 @@ for (const page of PAGES) {
       if (page.practice && w >= 768) {
         /* Before a run, without the keyboard: the prompt to start shows. */
         await p.evaluate(() => { const i = document.getElementById("tt-input"); if (i) i.blur(); document.body.focus(); });
-        await p.waitForTimeout(150);
+        await settled(p, { still: 150 });
       }
       if (page.state === "run" || page.state === "done") {
         await p.click("#tt-text", { position: { x: 5, y: 5 } }).catch(() => {});
         await p.evaluate(() => document.getElementById("tt-input").focus());
         const word = await p.evaluate(() => Array.from(document.querySelectorAll("#tt-text .tt-char")).slice(0, 12).map((c) => c.textContent).join("").replace(/ /g, " "));
         await p.keyboard.type(word, { delay: 40 });
-        await p.waitForTimeout(400);
+        await p.waitForSelector('#tt-stage[data-state="running"]', { timeout: 10000 }).catch(() => {});
+        await settled(p, { still: 400 });
         if (page.state === "done") {
           await p.keyboard.press("Escape");
           await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
-          await p.waitForTimeout(500);
+          await settled(p, { still: 500 });
         }
       }
 
@@ -361,7 +372,9 @@ for (const page of PAGES) {
       if (desk(w) && !faded) frame.push({ side: "right", items: [COL, THEME] });
       if (faded) frame.push({ side: "right", items: [COL, ["the run line's last icon", "#tt-live-sound", "icon"]] });
 
-      for (const c of [...frame, ...page.checks(w)]) {
+      const checks = [...frame, ...page.checks(w)];
+      await drawn(p, checks);
+      for (const c of checks) {
         const got = [];
         let missing = [];
         for (const [label, sel, kind, opt] of c.items) {

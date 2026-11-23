@@ -112,6 +112,9 @@ if (!ON) {
     chk(a.signin && a.signin.label === "Sign in" && a.signin.href === "/you/account/" && !a.head, `${w} px: signed out, the You page opens with one Sign in row, to /you/account/`, JSON.stringify(a));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
     await p.reload({ waitUntil: "load" });
+    /* As above: you-head.js paints the head after the load event; read
+       the page once it has painted it for the stored session. */
+    await p.waitForSelector('[data-you-head][data-who="signed-in"]', { state: "attached", timeout: 10000 }).catch(() => {});
     const b = await youRows();
     chk(b.attr && !b.signin && b.head, `${w} px: signed in, the Sign in row gives way to who you are`, JSON.stringify(b));
     chk(errs.length === 0, `${w} px: no page errors`, errs.join(" | "));
@@ -137,8 +140,8 @@ if (!ON) {
      large games lead, then All games, then More games. */
   const BIG = ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"];
   const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
-  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Games", "More games"]) && JSON.stringify(c.play) === JSON.stringify([...BIG, "All games", ...games.filter((g) => !BIG.includes(g))]),
-    "Play is in the header: the five large games, All games and the other games, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
+  chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Play", "More games"]) && JSON.stringify(c.play) === JSON.stringify(["Missions", ...BIG, "All games", ...games.filter((g) => !BIG.includes(g))]),
+    "Play is in the header: Missions and the five large games (release 147), All games and the other games, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
   chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Weekly hour", "Your rival"]),
     "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then More boards (Rating, Most improved; the owner, 22 November 2026) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the
