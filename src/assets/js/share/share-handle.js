@@ -14,7 +14,7 @@
        (KEY_SHARE_UNNAMED), leaves the handle out. The run then carries
        your picture alone, as it does signed out.
      - Signed out, and in a build without accounts, a run carries your
-       picture if you chose one, and no name.
+       picture, the default one if you never chose, and no name.
 
    A picture is one short id from the site's own drawings and pictures
    (lib/og/picture.js), the open profile's (social/my-picture.js), never
@@ -34,6 +34,7 @@ import { KEY_ACTIVE, KEY_PROFILES, KEY_SHARE_UNNAMED } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { rankOfLevel } from "../engine/rank.js";
+import { defaultPicture } from "../util/default-picture.js";
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
@@ -72,15 +73,17 @@ export function shareHandle(_profileId) {
   return signedInShareHandle();
 }
 
-/* Your picture, the open profile's, or "" for none. The caller checks
-   it against lib/og/picture.js before it goes in a link. */
+/* Your picture, the open profile's, or "" for none: the default one
+   (util/default-picture.js) for a profile that never chose. The caller
+   checks it against lib/og/picture.js before it goes in a link. */
 export function sharePicture() {
   try {
     const list = JSON.parse(localStorage.getItem(KEY_PROFILES) || "[]");
     const id = JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null");
     const p = Array.isArray(list) ? (list.find((x) => x && x.id === id) || list[0]) : null;
     const pic = p && p.preferences && p.preferences.picture;
-    return typeof pic === "string" ? pic : "";
+    if (typeof pic === "string") return pic;
+    return p && p.id ? defaultPicture(p.id) : "";
   } catch {
     return "";
   }

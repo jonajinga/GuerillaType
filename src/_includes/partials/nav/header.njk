@@ -17,10 +17,12 @@
     press works, and under each a link to its group in Settings, where
     everything the old Sound and Theme panels offered still is.
 
-    Below 768 px: the mark and the name, Search, and the Menu button at
-    the top right, which opens the phone menu (decision 5). On the pages
+    Below 768 px: the mark and the name, Search, your picture, which
+    opens You's page (23 November 2026), and the Menu button at the top
+    right, which opens the phone menu (decision 5). On the pages
     with a typing test, the test's controls take the middle of the row,
-    the name gives way to them, and Search is in the menu. With accounts on and
+    the name gives way to them, and Search and your picture are in the
+    menu (You's links). With accounts on and
     signed out, a labeled Sign in comes first among the tools (release 106).
 
     The header never scrolls away, during a run or otherwise: letting it
@@ -206,6 +208,19 @@
 {{ sectionPanel(s, page.url, true) }}
       </div>
       {%- endif %}{% endfor %}
+      {#- Your picture on a phone (the owner, 23 November 2026: "front
+          page and front of mind"; plans/boards.md, "Your picture, front
+          and center"): below 768 px, before Menu, a link to You's page
+          that shows your picture, drawn before the first paint as the
+          computer's You button is (you-early.njk, social/you-button.js).
+          The Settings gear gives it the room: on a phone Settings is on
+          You's page and in the menu. On a page with a typing test it gives
+          way to the test's controls, as Search does. Its name is You, as the computer's
+          button's is, and the inbox's dot is on it (social/notice-dot.js). -#}
+      <a class="header-button header-you" id="header-you" href="/menu/you/" aria-label="You" data-tip="You" data-you-phone{% if page.url == "/menu/you/" %} aria-current="page"{% endif %}>
+        <span class="you-icon" data-you-icon>{% if site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg "circle-user" %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg "circle-user" %}{% endif %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
+        {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}
+      </a>
       {#- The phone menu's button, below 768 px (nav.js opens the menu
           from every [data-menu-open] and says so on it). Since release
           125 the menu holds You's links, so a notice waiting in the

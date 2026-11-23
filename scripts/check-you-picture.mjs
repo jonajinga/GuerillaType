@@ -6,20 +6,25 @@
    the site was BUILT (read from the gt-api tag).
 
    Both builds:
-     Y. The You button in the computer's header (the phone's tab bar had
-        one too until release 125, when You's links moved into the phone
-        menu):
-        the plain icon at first; your picture once you choose one, at
-        once and on every page after, drawn before the first paint (the
-        early script sets it once, while the page is still loading) and
-        in the icon's own box, so nothing moves; with the drawing kept
-        for the first paint gone, it is drawn after load, still without
-        moving. Another profile with
-        no picture shows the icon again. Accounts on: signed in without a
-        picture, the first letter of the handle, also before the first
-        paint; signed out, the icon. Accounts off: a stored session
-        changes nothing.
-     H. The You page's head: hidden for a first visit; your picture, and
+     Y. Your picture in the header (release 41b; on a phone too since 23
+        November 2026, "Your picture, front and center"): at 1280, 390
+        and 320 px, the computer's You button and the phone's link to
+        You's page. A first visit: the default picture, the head in the
+        mark's own bandana, before the first paint, with nothing stored;
+        once the profile is stored, the head in the bandana its id picks,
+        with nothing written to the profile. On a phone the link is
+        named You, goes to /menu/you/, is 44 px each way, and the page
+        has no sideways scroll. A picture chosen shows at once and on
+        every page after, drawn before the first paint (the early script
+        sets it once, while the page is still loading) and in the icon's
+        own box, so nothing moves; with the drawing kept for the first
+        paint gone, it is drawn after load, still without moving.
+        Another profile that never chose shows its own default. No
+        picture, chosen, is kept and shows the plain icon from the first
+        paint. Accounts on: signed in with No picture, the first letter
+        of the handle, also before the first paint; signed out, the
+        icon. Accounts off: a stored session changes nothing.
+     H. The You page's head: hidden on a first visit, whose picture is the default; your picture, and
         after a run your level or streak, without an account; signed in,
         the handle too.
      S. A run you share, and the share sheet: signed out, the link
@@ -32,9 +37,10 @@
         switch, whatever is stored.
    Accounts on only, against a local Worker (wrangler dev) on the build's
    API origin:
-     F. Friends see your picture always: A chooses a picture, the browser
-        sends it to the account (PUT /me/picture) with A's public page
-        off, and B, A's friend, sees it on People. A shares a run of a
+     F. Friends see your picture always: before A chooses, A's browser
+        sends A's default picture (PUT /me/picture), as it would a chosen
+        one; A chooses a picture, the browser sends it to the account
+        with A's public page off, and B, A's friend, sees it on People. A shares a run of a
         quote with a board of its own; B opens it and sees A's picture,
         A's handle as text (no public page), Your friend, and in More,
         Send a phrase and Duel on this text; the phrase arrives in A's
@@ -48,7 +54,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -118,8 +124,15 @@ const pref = (p) => p.evaluate(() => {
 });
 async function choosePicture(p) {
   await p.goto(B + "/you/picture/", { waitUntil: "load" });
+  /* The page has drawn the picture as it stands, so its choices are
+     wired (pages/picture-boot.js). */
+  await p.waitForFunction(() => document.getElementById("picture-name").textContent.trim() !== "None", null, { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(300);
+  /* The default picture is the page's first choice, so the face and the
+     mark's own bandana make PIC whatever bandana the profile had. */
   await p.locator("#picture-face-grin").check();
+  await p.waitForTimeout(200);
+  await p.locator("#picture-band-own").check();
   await p.waitForFunction((id) => document.documentElement.getAttribute("data-you-key") === "p:" + id, PIC, { timeout: 5000 }).catch(() => {});
 }
 const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
@@ -158,9 +171,10 @@ async function shareRun(page) {
 const qOf = (url) => { try { return new URL(url).searchParams; } catch { return new URLSearchParams(); } };
 
 /* ================================================================ Y */
-console.log("\nY. The You button");
+console.log("\nY. Your picture in the header, on a computer and on a phone");
 {
-  for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"]]) {
+  const { defaultPicture } = await import(pathToFileURL(join(ROOT, "src/assets/js/util/default-picture.js")).href);
+  for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"], [390, 844, "[data-you-phone]", "phone header"], [320, 640, "[data-you-phone]", "320 px header"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     await ctx.addInitScript(WATCH);
     const p = await ctx.newPage();
@@ -168,11 +182,31 @@ console.log("\nY. The You button");
     await p.goto(B + "/menu/learn/", { waitUntil: "load" });
     await p.waitForTimeout(400);
     const a = await youState(p, sel);
-    chk(!a.you && a.icon && !a.disc && a.log.length === 0, `${where}: the plain icon at first`, JSON.stringify(a));
-    if (sel === "[data-you-tab]") chk(a.label === "You", "tab bar: it says You", a.label);
+    /* A first visit: the default picture, the head in the mark's own
+       bandana, drawn before the first paint, and nothing stored. */
+    chk(a.you === "pic" && a.svg && !a.icon && a.key === "p:m:head:original:own", `${where}: a first visit, the default picture in the mark's own bandana`, JSON.stringify(a));
+    chk(a.log.length === 1 && a.log[0].rs === "loading", `${where}: drawn once, before the first paint`, JSON.stringify(a.log));
+    chk(await p.evaluate(() => Object.keys(localStorage).filter((k) => /you-picture|profiles|active-profile/.test(k)).length === 0), `${where}: and the visit stores nothing`);
+    chk(a.label === "You", `${where}: its name is You`, a.label);
+    if (sel === "[data-you-phone]") {
+      const link = await p.evaluate((s) => { const el = document.querySelector(s); const r = el.getBoundingClientRect(); return { href: el.getAttribute("href"), w: r.width, h: r.height, tag: el.tagName }; }, sel);
+      chk(link.tag === "A" && link.href === "/menu/you/" && link.w >= 44 && link.h >= 44, `${where}: a link to You's page, 44 px each way`, JSON.stringify(link));
+      chk(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${where}: no sideways scroll`);
+    }
+    /* Stored (a setting changed, as a first run does): the default
+       picture's bandana is the profile's own, from its id. */
+    const stored = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.saveProfiles(m.getProfiles()); return m.getActive().id; });
+    const want = defaultPicture(stored);
+    await p.waitForTimeout(300);
+    await p.goto(B + "/menu/learn/", { waitUntil: "load" });
+    await p.waitForTimeout(600);
+    const a2 = await youState(p, sel);
+    chk(a2.you === "pic" && a2.svg && a2.key === "p:" + want && want !== "m:head:original:own", `${where}: stored, the default picture in the profile's bandana`, `${want} ${JSON.stringify(a2)}`);
+    chk(a2.log.length === 1 && a2.log[0].rs === "loading" && a2.box === a.box, `${where}: drawn before the first paint, in the same box`, JSON.stringify(a2.log));
+    chk(await pref(p) === undefined, `${where}: and nothing is written to the profile for it`, String(await pref(p)));
     await choosePicture(p);
     const b = await youState(p, sel);
-    chk(b.you === "pic" && b.pic === "mark" && b.svg && !b.icon, `${where}: a picture chosen shows at once, on the picture page itself`, JSON.stringify(b));
+    chk(b.you === "pic" && b.pic === "mark" && b.svg && !b.icon && b.key === "p:" + PIC, `${where}: a picture chosen shows at once, on the picture page itself`, JSON.stringify(b));
     chk(await pref(p) === PIC, `${where}: the picture is the profile's`, await pref(p));
     await p.goto(B + "/menu/learn/", { waitUntil: "load" });
     await p.waitForTimeout(600);
@@ -180,28 +214,37 @@ console.log("\nY. The You button");
     chk(c.you === "pic" && c.svg && !c.icon && c.disc, `${where}: on the next page, your picture in place of the icon`, JSON.stringify(c));
     chk(c.log.length === 1 && c.log[0].rs === "loading" && c.log[0].v === "p:" + PIC, `${where}: drawn once, while the page loads, before the first paint`, JSON.stringify(c.log));
     chk(c.box === a.box, `${where}: in the icon's own box, so nothing moves`, `${a.box} / ${c.box}`);
-    if (sel === "[data-you-tab]") chk(c.label === "You", "tab bar: You still under the picture", c.label);
     const ids = await p.evaluate(() => [...document.querySelectorAll("[data-you-nav] clipPath")].map((x) => x.id));
     chk(ids.length >= 1 && new Set(ids).size === ids.length, `${where}: each drawing has its own clip, so none borrows another's`, ids.join(" "));
     /* With the kept drawing gone (a picture that came by sync, say), the
        picture comes after load, in the same box. */
     await p.evaluate(() => localStorage.removeItem("tt:you-picture"));
     await p.goto(B + "/menu/learn/", { waitUntil: "load" });
-    await p.waitForFunction(() => document.documentElement.getAttribute("data-you") === "pic", null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction((id) => document.documentElement.getAttribute("data-you-key") === "p:" + id, PIC, { timeout: 5000 }).catch(() => {});
     const d = await youState(p, sel);
-    chk(d.you === "pic" && d.svg && d.box === a.box, `${where}: with nothing kept, drawn after load without moving`, JSON.stringify(d));
+    chk(d.you === "pic" && d.svg && d.box === a.box && d.key === "p:" + PIC, `${where}: with nothing kept, drawn after load without moving`, JSON.stringify(d));
     chk(await p.evaluate(() => !!localStorage.getItem("tt:you-picture")), `${where}: and kept for the next page`);
-    /* Another profile, with no picture: the icon (or, signed in, the letter). */
-    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.addProfile("Second"); });
+    /* Another profile, which never chose: its own default picture. */
+    const second = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.addProfile("Second"); return m.getActive().id; });
     await p.waitForTimeout(500);
     const e = await youState(p, sel);
-    chk(!e.you && e.icon && !e.disc, `${where}: another profile opened, with no picture: the icon again`, JSON.stringify(e));
+    chk(e.you === "pic" && e.svg && !e.icon && e.key === "p:" + defaultPicture(second), `${where}: another profile opened, which never chose: its own default picture`, JSON.stringify(e));
+    /* None, chosen: no picture, from the first paint on. */
+    await p.goto(B + "/you/picture/", { waitUntil: "load" });
+    await p.waitForTimeout(300);
+    await p.locator("#picture-none").click();
+    await p.waitForTimeout(300);
+    chk(await pref(p) === "", `${where}: No picture is kept as a choice`, JSON.stringify(await pref(p)));
+    await p.goto(B + "/menu/learn/", { waitUntil: "load" });
+    await p.waitForTimeout(600);
+    const n = await youState(p, sel);
+    chk(!n.you && n.icon && !n.disc && n.log.length === 0, `${where}: with No picture, the plain icon from the first paint`, JSON.stringify(n));
     if (ON) {
       await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
       await p.goto(B + "/menu/learn/", { waitUntil: "load" });
       await p.waitForTimeout(600);
       const f = await youState(p, sel);
-      chk(f.you === "letter" && f.letter === "B" && !f.icon && f.box === a.box, `${where}: signed in with no picture, the handle's first letter`, JSON.stringify(f));
+      chk(f.you === "letter" && f.letter === "B" && !f.icon && f.box === a.box, `${where}: signed in with No picture, the handle's first letter`, `${a.box} ${JSON.stringify(f)}`);
       chk(f.log.length === 1 && f.log[0].rs === "loading", `${where}: also drawn before the first paint`, JSON.stringify(f.log));
       await p.evaluate(() => { localStorage.removeItem("tt:session.v1"); window.dispatchEvent(new CustomEvent("gt:account")); });
       await p.waitForTimeout(300);
@@ -231,7 +274,7 @@ console.log("\nH. The You page's head");
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
   await p.waitForTimeout(500);
   const a = await head();
-  chk(!!a && !a.shown, "a first visit: no head", JSON.stringify(a));
+  chk(!!a && !a.shown, "a first visit, with only the default picture: no head", JSON.stringify(a));
   await choosePicture(p);
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
   await p.waitForTimeout(500);
@@ -357,7 +400,15 @@ if (ON) {
         await apiCall(Bb.p, "POST", `/friends/${a.handle}`);
         await apiCall(A.p, "PUT", "/inbox/prefs", { reactions: true, duels: true });
 
-        const sent = A.p.waitForRequest((r) => r.url() === `${API}/me/picture` && r.method() === "PUT", { timeout: 15000 }).catch(() => null);
+        /* Before A chooses: the default picture, sent as a chosen one is. */
+        await A.p.goto(B + "/menu/learn/", { waitUntil: "load" });
+        await A.p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); if (!m.hasStoredProfiles()) m.saveProfiles(m.getProfiles()); });
+        await A.p.waitForTimeout(1500);
+        await Bb.p.goto(B + "/you/friends/people/", { waitUntil: "load" });
+        await Bb.p.waitForSelector(`#friends-following li[data-handle="${a.handle}"] .disc[data-pic]`, { timeout: 15000 }).catch(() => {});
+        const dflt = await Bb.p.evaluate((h) => { const li = document.querySelector(`#friends-following li[data-handle="${h}"]`); const d = li && li.querySelector(".disc"); return d ? { pic: d.getAttribute("data-pic"), svg: !!d.querySelector("svg") } : null; }, a.handle);
+        chk(!!dflt && dflt.pic === "mark" && dflt.svg, "before A chooses, B sees A's default picture on People", JSON.stringify(dflt));
+        const sent = A.p.waitForRequest((r) => r.url() === `${API}/me/picture` && r.method() === "PUT" && /grin/.test(r.postData() || ""), { timeout: 15000 }).catch(() => null);
         await choosePicture(A.p);
         const req = await sent;
         chk(!!req && JSON.parse(req.postData() || "{}").pic === PIC, "A's browser sends the picture to the account when it changes", req ? req.postData() : "no request");

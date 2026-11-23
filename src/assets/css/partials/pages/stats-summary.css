@@ -14,6 +14,17 @@
 .stats-view :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
 .stats-view :is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
 .stats-view__head{margin-bottom:var(--space-4)}
+/* Your picture beside Your stats (23 November 2026): the header's own
+   disc (navigation.css, .you-disc), 40 px, drawn before the first paint,
+   so the heading never moves; the rank's patch at its lower left. */
+.stats-title{display:flex;align-items:center;gap:var(--space-3)}
+.stats-you{display:none}
+html[data-you] .stats-you{position:relative;display:inline-flex;flex:none}
+html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-400)}
+.stats-you__patch{position:absolute;left:-8%;bottom:-10%;width:42%;line-height:0;pointer-events:none;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.stats-you__patch:empty{display:none}
+.stats-you__patch .disc__patch{position:static;width:100%}
+.stats-you__patch svg{display:block;width:100%;height:auto}
 .stats-view > .stats-section:first-of-type{margin-top:0}
 
 .stats-nav{order:2;min-width:0;width:100%;max-width:58rem}

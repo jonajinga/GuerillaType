@@ -279,6 +279,9 @@ const profile = getActive();
 /* The summary or one report at a time (stats/views.js). First, so that
    moving about works even if a part below fails. */
 const views = mountViews(root, { signal });
+/* Your rank's patch on your picture beside the heading (23 November
+   2026); the picture is drawn before the first paint. */
+import("../stats/you-picture.js").then((m) => m.mountStatsPicture(root.querySelector("[data-stats-you-patch]"))).catch(() => {});
 /* The speed charts start at zero unless Settings > After a run > Charts
    start at zero is off (util/number-look.js). */
 const fromZero = graphsFromZero(profile.preferences);

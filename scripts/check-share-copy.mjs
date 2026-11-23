@@ -411,12 +411,12 @@ const MUST = [
      names you by default, with Share without my name to leave the handle
      out (release 41b, the owner's rule of 15 November 2026;
      share/share-handle.js). */
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, a version number for the link format, and a public content id", "off"],
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, your codename and rank when you share signed in, a version number for the link format, and a public content id", "on"],
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, a version number for the link format, and a public content id", "off"],
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, your codename and rank when you share signed in, a version number for the link format, and a public content id", "on"],
   ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank and your picture, and the page it opens shows them, with Add friend.", "on"],
   ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
-  ["/privacy/", "Signed out, a run carries your picture, if you chose one, and no name.", "on"],
-  ["/privacy/", "A run you share carries your picture, if you chose one, and no name, and the page it opens shows it.", "off"],
+  ["/privacy/", "Signed out, a run carries your picture, unless you chose No picture, and no name.", "on"],
+  ["/privacy/", "A run you share carries your picture, unless you chose No picture, and no name, and the page it opens shows it.", "off"],
   ["/privacy/", "Your friends see it always, wherever they see you", "on"],
   ["/guide/", "Share without my name", "on"],
   ["/privacy/", "That is everything the site puts before the #."],

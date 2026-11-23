@@ -1874,8 +1874,8 @@ const AFTER_A_RUN = {
           oldNames: [],
         },
         "pref-cardMascot": {
-          label: "The gorilla on a new best",
-          hint: "The site's gorilla shows beside New personal best on the results card, once on a page. Turn it off to keep the card plain. On by default.",
+          label: "Your picture on a new best",
+          hint: "Your picture shows beside New personal best on the results card, once on a page; with no picture, the site's gorilla does. Turn it off to keep the card plain. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

@@ -76,7 +76,16 @@
    colors, and still. */
 .results__mascot{display:inline-flex;margin:-.2rem 0 -.2rem -.2rem;--pic-ink:var(--bg-0);--pic-paper:var(--fg-0)}
 .results__mascot svg{display:block}
-.results__pr:has(.results__mascot){animation:none}
+/* Your picture in the gorilla's place (23 November 2026): 32 px, in
+   the theme's ink and paper (only the bandana keeps its color), with
+   your rank's patch breaking the circle at the lower left. It sits in
+   the line's own height (the negative margins), so a best moves
+   nothing under it. */
+.results__you{display:inline-block;flex:none;width:32px;height:32px;margin:-.5rem 0;border-radius:50%;background-color:var(--bg-2);background-repeat:no-repeat;--pic-ink:var(--fg-0);--pic-paper:var(--bg-2);--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.results__you[data-pic="bg"]{overflow:hidden}
+.results__you svg{display:block;width:100%;height:100%;overflow:visible}
+@media (forced-colors:active){.results__you{border:1px solid CanvasText}}
+.results__pr:has(.results__mascot, .results__you){animation:none}
 .results__pr[hidden]{display:none}
 .results__side{grid-column:3;grid-row:1;display:flex;gap:var(--space-5);align-items:flex-end}
 .results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}
@@ -167,8 +176,10 @@
 .results__tease{color:var(--fg-2);font-style:italic}
 /* The Assembly, once a day under the actions (the owner, 22 November
    2026): one quiet line, no box. */
-.results__assembly{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);text-align:center}
+.results__assembly{margin:var(--space-2) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);text-align:center}
 .results__assembly a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+/* Make it yours (23 November 2026): the same quiet line, once on a
+   device, in the Assembly's place on the card that would hold both. */
 /* Results in the console (Settings, off by default): the numbers, the
    chart and the parts that show them are hidden; the actions stay. */
 .results[data-glarses] .results__head,

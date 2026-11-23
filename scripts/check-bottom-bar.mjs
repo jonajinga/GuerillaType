@@ -14,8 +14,11 @@
         there at 768 px and wider (768x1024, 1024x768, 1440x900), in
         landscape (844x390, 740x360, 667x375, 568x320) or at 400% zoom
         (320x256). Below 768 px the header carries the Menu button at
-        its top right, with the bar or without it, and the Settings icon
-        button just before it (release 125); You is not in the header.
+        its top right, with the bar or without it, and just before it
+        your picture, a 44 px link to You's page named You (23 November
+        2026, "Your picture, front and center"), which took the Settings
+        icon button's place there (Settings is on You's page and in the
+        menu); the computer's You button is not shown.
         From 768 px the header holds the sections (Play and, with
         accounts, Compete among them), and Search, Settings and You are
         icon buttons at its top right, each 44 by 44 and named.
@@ -141,17 +144,15 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
      owner replaced N7's rule on 21 November 2026). */
   chk(hm.signin === ACCOUNTS, `${w}x${h}: the header has ${ACCOUNTS ? "a Sign in button, signed out" : "no Sign in button"}`, JSON.stringify(hm));
   const set = await p.evaluate(() => {
-    const e = document.getElementById("header-settings");
+    const e = document.getElementById("header-you");
+    const g = document.getElementById("header-settings");
     const m = document.getElementById("header-menu");
     const you = document.getElementById("section-button-you");
     const r = e && e.getBoundingClientRect();
     const shown = [...m.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
-    return { settings: !!r && r.width >= 44 && r.height >= 44 && e.getAttribute("aria-label") === "Settings" && e.getAttribute("href") === "/settings/" && !!e.querySelector("svg.icon"), beforeMenu: shown[shown.length - 2] === e, you: !!you && you.getClientRects().length > 0 };
+    return { picture: !!r && r.width >= 44 && r.height >= 44 && e.tagName === "A" && /^You/.test(e.getAttribute("aria-label")) && e.getAttribute("href") === "/menu/you/", beforeMenu: shown[shown.length - 2] === e, gear: !!g && g.getClientRects().length > 0, you: !!you && you.getClientRects().length > 0, wide: document.documentElement.scrollWidth > window.innerWidth };
   });
-  /* Under 390 px, while Sign in shows, Settings is in the menu only:
-     there is no room for both (release 125). */
-  if (ACCOUNTS && w < 390) chk(!set.beforeMenu && !set.you, `${w}x${h}: signed out, Sign in takes the room, Settings is in the menu only, and You is not in the header`, JSON.stringify(set));
-  else chk(set.settings && set.beforeMenu && !set.you, `${w}x${h}: a 44 px Settings icon button sits just before Menu, and You is not in the header`, JSON.stringify(set));
+  chk(set.picture && set.beforeMenu && !set.gear && !set.you && !set.wide, `${w}x${h}: your picture, a 44 px link to You named You, sits just before Menu, in the gear's place, and the page does not scroll sideways`, JSON.stringify(set));
   await ctx.close();
 }
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
@@ -163,8 +164,8 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   if (w < 768) {
     const hm = await p.evaluate(() => { const b = document.getElementById("header-menu"); return getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width >= 44; });
     chk(hm, `${w}x${h}: the header carries the Menu button`);
-    const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
-    chk((tools[0] || (ACCOUNTS && w < 390)) && !tools[1], `${w}x${h}: the header has ${ACCOUNTS && w < 390 ? "no You button (Settings gives way to Sign in under 390 px)" : "the Settings button and no You button"}`, JSON.stringify(tools));
+    const tools = await p.evaluate(() => ["header-you", "header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
+    chk(tools[0] && !tools[1] && !tools[2], `${w}x${h}: the header has your picture, and neither the Settings button nor the computer's You button`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
     chk(sections === (ACCOUNTS ? 6 : 5), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections, Play and Compete among them," : "four sections, Play among them,"} and You`, sections);

@@ -5,8 +5,9 @@
    the handle, and this browser's level and streak. Without an account
    (a build without accounts, or signed out): your picture, your level
    and your streak, the level where the handle would be. With none of
-   them, the head is hidden, so a first visit opens on the Your picture
-   row as before.
+   them, or only the default picture of a profile that never chose, the
+   head is hidden, so a first visit opens on the Your picture row as
+   before.
 
    Everything here is read from this browser: the open profile, and the
    session cache for the handle (util/session-cache.js), so no account
@@ -18,7 +19,7 @@ import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { fillDisc } from "../social/person.js";
-import { shownPicture, PICTURE_EVENT } from "../social/my-picture.js";
+import { shownPicture, pictureChosen, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { rankOfLevel } from "../engine/rank.js";
 import { setCodename, paintOwnRank } from "../social/rank-tag.js";
@@ -59,7 +60,10 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     }
     sub.hidden = !sub.textContent;
     head.dataset.who = handle ? "signed-in" : "you";
-    head.hidden = !handle && !pic && !level && !days;
+    /* The default picture alone (23 November 2026) is no reason for a
+       head: a first visit still opens on the rows, where Your picture
+       shows it. */
+    head.hidden = !handle && !level && !days && !(pic && (pictureChosen(p) || pic === "owner"));
     /* Remembered for the next first paint (partials/you/header.njk). */
     try { localStorage.setItem("tt:you-head", head.hidden ? "0" : "1"); } catch {}
   };

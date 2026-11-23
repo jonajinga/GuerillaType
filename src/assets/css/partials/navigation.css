@@ -218,6 +218,10 @@
   /* Its panel ends where the icon does, on the column's edge, not
      where the button's hanging hit area does. */
   .site-header__tools > .header-tool[data-section="you"] > .section-panel--end{right:calc((44px - 20px) / 2)}
+  /* Your picture is a 28 px disc, not a 20 px icon: it ends on the
+     column's edge in the same way, and so does the panel. */
+  html[data-you] .site-header__tools > .header-tool[data-section="you"]{margin-right:calc((28px - 44px) / 2)}
+  html[data-you] .site-header__tools > .header-tool[data-section="you"] > .section-panel--end{right:calc((44px - 28px) / 2)}
 }
 .header-button{
   display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
@@ -248,7 +252,7 @@
    release 41b the picture or the handle's letter takes the icon's place
    when signed in (below), so the check mark shows only for a session
    that names no handle. */
-.header-tool__button .header-signin__in{display:contents}
+.header-tool__button .header-signin__in,.header-you .header-signin__in{display:contents}
 .header-signin__on{display:none !important}
 html[data-signed-in] .header-signin__in{display:none !important}
 html[data-signed-in] .header-signin__on{display:contents !important}
@@ -279,11 +283,40 @@ html[data-you] .you-disc{
 .notice-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0);pointer-events:none}
 .notice-dot[hidden]{display:none}
 @media (forced-colors:active){.notice-dot{background:CanvasText;box-shadow:0 0 0 2px Canvas}}
+/* Your picture on a phone (23 November 2026; plans/boards.md, "Your
+   picture, front and center"): a link to You's page before Menu, below
+   768 px, where the computer's You button is not shown. It takes the
+   Settings gear's place there, which is on You's page and in the menu,
+   so the row is no wider than it was. On a page with a typing test it
+   gives way to the test's controls, as Search does (below), and You is
+   in the menu there. The inbox's dot is on it, so Menu's own dot is
+   drawn only where the picture is not. Its page is marked as a
+   section is, with the 2 px line under it. */
+.header-you{position:relative}
+.header-you[aria-current]::after{
+  content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;
+  border-radius:2px;background:var(--fg-0);
+}
+/* Under 390 px, while Sign in shows (accounts on, signed out), the
+   name gives way and the mark stands alone: Sign in, Search, your
+   picture and Menu need the row. */
+@media (max-width:389.98px){
+  html:not([data-signed-in]) .site-header__inner:has(.header-signin-link) .site-brand__name{display:none}
+}
+/* At 390 px the row is full to the pixel: the name keeps no spare room
+   at its right, so Menu still ends on the column's edge. */
+@media (max-width:399.98px){
+  html:not([data-signed-in]) .site-header__inner:has(.header-signin-link) .site-brand{padding-right:0}
+}
+@media (max-width:767.98px){
+  .site-header__tools > .header-link{display:none}
+  .site-header__slot:not(:is(:not(:empty):not([data-sound-only]), [data-test-slot])) ~ .site-header__tools .header-menu > .notice-dot{display:none}
+}
 @media (min-width:768px){
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}
   .header-tool{display:block}
-  .header-menu{display:none}
+  .header-menu,.header-you{display:none}
 }
 /* A tablet (768 to 1023 px) holds five sections, Sign in and three
    tools since release 125 (Play and Compete, and Settings beside You):
@@ -292,11 +325,6 @@ html[data-you] .you-disc{
 @media (min-width:768px) and (max-width:1023.98px){
   .site-header__inner{gap:var(--space-2)}
   .section-nav__button{padding:0 .5rem}
-}
-/* A narrow phone (under 390 px) has no room for Settings beside Sign
-   in: while Sign in shows, Settings is in the menu only. */
-@media (max-width:389.98px){
-  html:not([data-signed-in]) .header-signin-link ~ .header-link{display:none}
 }
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
@@ -324,6 +352,7 @@ html[data-you] .you-disc{
   .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-search,
   .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-link,
   .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-signin-link,
+  .site-header__slot:is(:not(:empty):not([data-sound-only]), [data-test-slot]) ~ .site-header__tools .header-you,
   .site-header__inner:is([data-test-page], :has(> .site-header__slot:not(:empty):not([data-sound-only]))) .site-brand__name{display:none}
 }
 /* The reader's background sound (pages/read-boot.js, soundButton): in
@@ -385,7 +414,7 @@ html[data-you] .you-disc{
 @media (forced-colors:active){
   .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
-  .header-link[aria-current]::after,.header-tool__button[aria-current]::after{background:CanvasText}
+  .header-link[aria-current]::after,.header-tool__button[aria-current]::after,.header-you[aria-current]::after{background:CanvasText}
   /* Fills are dropped in forced colors; a list keeps its shape. */
   .phone-menu .glist__rows{border:1px solid ButtonText}
 }
