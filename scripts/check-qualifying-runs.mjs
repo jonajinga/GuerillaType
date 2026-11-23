@@ -201,7 +201,10 @@ console.log("\n## E. No time limit remains");
   chk(!existsSync(join(ROOT, "workers/api/src/lb/ninety.ts")) && !existsSync(join(ROOT, "src/assets/js/engine/ninety.js")), "the 90 minutes' code is gone from the service and the site");
   chk(!/\/lb\/ready|ninety/.test(read("workers/api/src/index.ts")), "GET /lb/ready is gone");
   chk(!/lb_ready|"ninety"/.test(read("workers/api/src/lb/time-skill.ts")), "Time typed asks only for an entry on a board");
-  chk(/^DROP TABLE IF EXISTS lb_ready;$/m.test(read("workers/api/migrations/0062_no_lb_ready.sql")), "migration 0062 drops the mark the 90 minutes kept");
+  /* The table the 90 minutes kept stays, unread: the account service
+     deploys itself from main with its migrations, and a drop could land
+     before the new Worker, while the old one still reads it. */
+  chk(!/lb_ready/.test(read("workers/api/src/lb/routes.ts")), "nothing at the ticket or submit reads the mark the 90 minutes kept");
   const site = ["src/assets/js/lb/boards.js", "src/assets/js/lb/quote-board.js", "src/assets/js/net/lb-api.js", "src/assets/js/pages/ranked-run.js", "src/assets/js/pages/ranked-boot.js",
     "src/assets/js/pages/leaderboards-boot.js", "src/assets/js/pages/leaderboards-time-skill.js", "src/assets/js/pages/qualifying-run.js", "src/ranked.njk"];
   const left = site.filter((f) => /ninety|not_ninety|getReady|account_too_new|TOO_NEW_MS|90 minutes/.test(read(f)));
