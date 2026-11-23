@@ -1,7 +1,7 @@
 ---
 date: 2026-11-23
 order: 999
-title: "You and your groups, the Apple way"
+title: "You and your groups, made simpler"
 labels: [profiles, friends, look-and-sound]
 ---
 - New: You opens on your picture, large, with your rank's patch, then your codename and your rank, and two large numbers: your average speed of the last 30 days and your streak.
