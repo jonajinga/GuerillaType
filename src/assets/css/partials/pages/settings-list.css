@@ -181,6 +181,15 @@ html[data-settings-changed-wait] .settings-groups .glist__group:first-child{visi
 a.settings-back:visited{color:var(--fg-1)}
 .settings-back:hover{color:var(--fg-0)}
 .settings-back .icon{width:22px;height:22px}
+/* A group's page: the way back, then the group's name as the large
+   title (check-apple, T). The first category's own heading is the same
+   name, kept for a screen reader and as a link's landing place, so it
+   is hidden to the eye; while a sub-page is open its title is the
+   large one, and the group's steps aside. */
+.settings-group-head{row-gap:0;margin-bottom:var(--space-4)}
+.settings-group-head__title{padding-inline:var(--space-4)}
+.settings-pane > .settings-section:first-child > .settings-section__head,
+.settings-shell:has([data-sub-open]) .settings-group-head__title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* With scripts on: a sub-page shows in its category's place when a row
    opens it. */
@@ -224,8 +233,11 @@ a.settings-back:visited{color:var(--fg-1)}
 .card-part__btn{min-width:var(--tap-target);min-height:var(--tap-target)}
 
 /* Result tags, the presets and the room left. */
-#tag-picker{padding-block:6px}
-#tag-picker .tag-chip{min-height:var(--tap-target)}
+/* Result tags: a quiet row each, a check at the right when it is offered. */
+#tag-picker > .tag-row:not(:first-child)::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.tag-row__check{flex:none;display:inline-flex;margin-left:auto;color:var(--accent)}
+.tag-row__check .icon{width:20px;height:20px}
+.tag-row[aria-pressed="false"] > .tag-row__check{visibility:hidden}
 .glist__rows > .presets__list{margin:0;padding:0 var(--space-4)}
 .glist__rows > .presets__list:empty{display:none}
 .settings-note.settings-card__quota{margin:0;padding:var(--space-2) var(--space-4) var(--space-3);border:0}
@@ -286,7 +298,7 @@ a.settings-back:visited{color:var(--fg-1)}
   .settings-shell > .settings-side{display:flex;flex-direction:column;gap:var(--space-3);position:sticky;top:calc(var(--header-h, 64px) + var(--space-4));padding-top:var(--space-1)}
   .settings-shell:has(> .settings-side) > .settings{max-width:42rem;margin-inline:0}
   .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-back-row{display:none}
-  .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-pane > .settings-section:first-child > .settings-section__head{padding-top:var(--space-1)}
+  .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-group-head__title{padding-top:var(--space-1)}
 }
 .settings-side .settings-search__input{width:100%;border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
 .settings-side__list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}

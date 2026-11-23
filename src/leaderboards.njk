@@ -67,7 +67,7 @@ pageSlug: leaderboards
     /* The view, before anything is drawn: a board when the address names one. */
     try { if (new URLSearchParams(location.search).has("board")) document.getElementById("lb").dataset.view = "board"; } catch (e) {}
   {% endminscript %}</script>
-  <header class="page-title lb__title">
+  <header class="page-title ap-title lb__title">
     {#- The hub goes back to Compete; a board goes back to the hub. -#}
     <a class="page-title__back lb__back lb__back--hub" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <a class="page-title__back lb__back lb__back--board" id="lb-all" href="/leaderboards/">{% inlineSvg "chevron-left" %}<span>All leaderboards</span></a>

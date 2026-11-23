@@ -123,7 +123,7 @@ for (const g of groups) {
   const extra = [...have].filter((id) => !want.has(id));
   chk(lost.length === 0 && extra.length === 0, `/settings/${g}/ holds exactly the ${want.size} ids its group held on the one page`, `${lost.length ? "missing: " + few(lost) : ""}${extra.length ? " extra: " + few(extra) : ""}`);
   const h1 = [...inside(root)].filter((n) => n.tag === "h1");
-  chk(h1.length === 1 && h1[0].attrs.id === "settings-group-title" && /settings$/.test(h1[0].kids.join("").trim()), `/settings/${g}/ has one h1, naming the group's settings`);
+  chk(h1.length === 1 && h1[0].attrs.id === "settings-group-title" && /settings$/.test(text(h1[0]).trim()), `/settings/${g}/ has one h1, naming the group's settings`);
 }
 {
   const seen = new Map();

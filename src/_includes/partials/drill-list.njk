@@ -16,7 +16,7 @@
 {% macro rows(L, everyone = false) %}
 <ul class="lib-list lc-list">
   {%- if everyone %}
-  <li class="lib-item lc-row lc-row--start drill-card" data-id="everyone-missed" data-everyone data-f-kind="words" data-s-newest="{{ L.rows.length }}" hidden>
+  <li class="lib-item lc-row lc-row--start drill-row" data-id="everyone-missed" data-everyone data-f-kind="words" data-s-newest="{{ L.rows.length }}" hidden>
     <div class="lib-item__main">
       <span class="lib-item__title" id="d-everyone-missed">Words everyone misses</span>
       <p class="lib-item__line" data-everyone-line>The words people mistype most on this site. A new set comes every Monday.</p>
@@ -27,7 +27,7 @@
   </li>
   {%- endif %}
   {%- for r in L.rows %}
-  <li class="lib-item lc-row lc-row--start drill-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-row="{{ r.row }}" data-f-hand="{{ r.hand }}" data-f-finger="{{ r.finger }}" data-s-newest="{{ r.added }}" data-keys="{{ r.keys }}" data-chars="{{ r.chars }}"{% if r.positional %} data-positional{% endif %}{% if r.follows %} data-follows{% endif %}>
+  <li class="lib-item lc-row lc-row--start drill-row" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-row="{{ r.row }}" data-f-hand="{{ r.hand }}" data-f-finger="{{ r.finger }}" data-s-newest="{{ r.added }}" data-keys="{{ r.keys }}" data-chars="{{ r.chars }}"{% if r.positional %} data-positional{% endif %}{% if r.follows %} data-follows{% endif %}>
     <div class="lib-item__main">
       <span class="lib-item__title" id="d-{{ r.id }}">{{ r.name }}</span>
       {%- if r.line %}<p class="lib-item__line">{{ r.line }}</p>{% endif %}
@@ -35,7 +35,7 @@
         <span>{{ r.kindLabel }}</span>
         {%- if r.positional %}<span>Keys placed as on QWERTY</span>{% endif %}
         {%- if r.follows %}<span>Follows your keyboard layout</span>{% endif %}
-        {%- if r.keys %}<span><span class="lc-keys drill-card__keys" translate="no">{{ r.keys }}</span></span>{% endif %}
+        {%- if r.keys %}<span><span class="lc-keys drill-row__keys" translate="no">{{ r.keys }}</span></span>{% endif %}
       </p>
     </div>
     <span class="lc-row__progress" data-lc-progress></span>

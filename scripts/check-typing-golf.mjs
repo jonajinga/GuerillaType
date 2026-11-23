@@ -134,7 +134,7 @@ console.log("\n## 3. The page");
   chk(d.modes.join() === "short,long" && d.howto === "#typing-golf", "two courses, short and long, and How to play in the guide", JSON.stringify(d.modes));
   chk(JSON.stringify(d.holes) === JSON.stringify(pagesHoles), "the page carries the courses' holes");
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-card[data-game-id="golf"] a[href="/practice/typing-golf/"]'), rows: [...document.querySelectorAll('.game-card[data-game-id="golf"] .game-mode')].map((a) => a.getAttribute("href")) }));
+  const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-item[data-game-id="golf"] a[href="/practice/typing-golf/"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="golf"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.card && g.rows.join() === "/practice/typing-golf/,/practice/typing-golf/?mode=long", "the games page lists it, a row for each course", JSON.stringify(g));
   await p.goto(B + "/guide/", { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("typing-golf"); return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "" }; });

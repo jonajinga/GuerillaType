@@ -1,6 +1,6 @@
 /* /challenges/: one calm list (quotes.css) with the list controls
    (list-controls.css). Nothing of its own since 8 November 2026. */
-.challenge-card__goal [data-speed-wpm]{font-variant-numeric:tabular-nums}
+.challenge-row__goal [data-speed-wpm]{font-variant-numeric:tabular-nums}
 /* A ladder's tiers (plans/challenges-drills.md; plans/quiet.md, decision
    2): one level down, behind the row's "7 tiers", which opens them in
    place. Each tier is a link to that tier, 44 px tall, a cleared one
@@ -50,7 +50,7 @@
 @media (forced-colors:active){.ch-tier.is-cleared::before{background:CanvasText}}
 
 /* Today's challenge, the Apple way: the lessons page's card
-   (lessons.css, .next-card), the whole of it one target (the name's
+   (lessons.css, .next-hero), the whole of it one target (the name's
    link covers it). Its name keeps two lines and its state one, so the
    script's words move nothing. This week's, the month's and the year's
    follow as quiet rows on the page's paper (.glist--plain). */
@@ -62,11 +62,11 @@
 /* The name and its state are written after the page is drawn, so
    their room is kept: two lines for the name on a phone, one from
    768 px, where the longest pick fits; one for the state. */
-.ch-today .next-card__title{min-height:2.3em;min-height:2lh}
-@media (min-width:768px){.ch-today .next-card__title{font-size:2rem;min-height:1.15em;min-height:1lh}}
-.ch-today .next-card__line{min-height:1.45em;min-height:1lh}
+.ch-today .next-hero__title{min-height:2.3em;min-height:2lh}
+@media (min-width:768px){.ch-today .next-hero__title{font-size:2rem;min-height:1.15em;min-height:1lh}}
+.ch-today .next-hero__line{min-height:1.45em;min-height:1lh}
 .ch-today .ch-daily__state .icon{color:currentColor}
-@media (hover:hover){.ch-today.next-card:hover .next-card__go{background:var(--card-soft)}[data-theme="dark"] .ch-today.next-card:hover .next-card__go{background:var(--fg-1)}}
+@media (hover:hover){.ch-today.next-hero:hover .next-hero__go{background:var(--card-soft)}[data-theme="dark"] .ch-today.next-hero:hover .next-hero__go{background:var(--fg-1)}}
 .ch-now .glist__title{font-size:var(--fs-400);font-weight:var(--fw-bold);color:var(--fg-0)}
 .ch-now.glist--plain .glist__row{padding-inline:var(--space-1)}
 .ch-now.glist--plain .glist__title{padding-inline:var(--space-1)}

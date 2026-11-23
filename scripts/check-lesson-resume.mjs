@@ -70,9 +70,9 @@ chk(count >= 4, "the fixture really does chunk into several segments — otherwi
 
 async function cardHref() {
   await p.goto(B + "/lessons/", { waitUntil: "domcontentloaded" });
-  await p.waitForSelector("#user-lessons-grid .lesson-card", { timeout: 30000 });
+  await p.waitForSelector("#user-lessons-grid .lesson-row", { timeout: 30000 });
   return p.evaluate(() => {
-    const a = document.querySelector("#user-lessons-grid .lesson-card");
+    const a = document.querySelector("#user-lessons-grid .lesson-row");
     return { href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim() };
   });
 }

@@ -136,7 +136,7 @@ console.log("\n## 2. The page");
   chk(resp.status() === 200 && /Star Shooter/.test(d.title) && d.slug === "practice-star-shooter" && d.game === "stars", `${URL_} is Star Shooter, in the games' shell`, JSON.stringify(d));
   chk(d.modes.join() === "classic,sprint,survival" && d.howto === "#star-shooter", "three modes, Classic, Sprint and Survival, and How to play in the guide", JSON.stringify(d));
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-card[data-game-id="stars"] a[href="/practice/star-shooter/"]'), rows: [...document.querySelectorAll('.game-card[data-game-id="stars"] .game-mode')].map((a) => a.getAttribute("href")) }));
+  const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-item[data-game-id="stars"] a[href="/practice/star-shooter/"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="stars"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.card && g.rows.join() === "/practice/star-shooter/,/practice/star-shooter/?mode=sprint,/practice/star-shooter/?mode=survival", "the games page lists it, a row for each mode", JSON.stringify(g));
   await p.goto(B + "/guide/", { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("star-shooter"); return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "" }; });

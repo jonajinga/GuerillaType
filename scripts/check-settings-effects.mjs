@@ -993,11 +993,11 @@ await category("After a run", async () => {
   /* Result tags: the ones chosen here are the ones a results card offers. */
   {
     await openSettings(); await settle();
-    await page.waitForSelector("#tag-picker .tag-chip", { timeout: 8000 });
-    const on = await page.evaluate(() => document.querySelector("#tag-picker .tag-chip[aria-pressed='true']").dataset.tag);
-    const off = await page.evaluate(() => document.querySelector("#tag-picker .tag-chip[aria-pressed='false']").dataset.tag);
-    await page.click(`#tag-picker .tag-chip[data-tag="${on}"]`);
-    await page.click(`#tag-picker .tag-chip[data-tag="${off}"]`);
+    await page.waitForSelector("#tag-picker .tag-row", { timeout: 8000 });
+    const on = await page.evaluate(() => document.querySelector("#tag-picker .tag-row[aria-pressed='true']").dataset.tag);
+    const off = await page.evaluate(() => document.querySelector("#tag-picker .tag-row[aria-pressed='false']").dataset.tag);
+    await page.click(`#tag-picker .tag-row[data-tag="${on}"]`);
+    await page.click(`#tag-picker .tag-row[data-tag="${off}"]`);
     await page.waitForTimeout(120);
     const defs = (await profile()).tagDefs || {};
     chk(defs[on] && defs[on].on === false && defs[off] && defs[off].on === true, "Result tags: a tag switched on and one switched off are saved", JSON.stringify(defs));

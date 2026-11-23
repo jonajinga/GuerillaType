@@ -230,7 +230,7 @@ if (!B) {
   await page.goto(B + "/lessons/", { waitUntil: "load" });
   const lp = await page.evaluate(() => ({
     hint: [...document.querySelectorAll(".page-title__lede")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
-    card10: ((document.querySelector('.lesson-card[data-lesson="10"] .lesson-card__num') || {}).textContent || "").trim(),
+    card10: ((document.querySelector('.lesson-row[data-lesson="10"] .lesson-row__num') || {}).textContent || "").trim(),
     reading: [...document.querySelectorAll(".page-title a")].map((a) => a.getAttribute("href")),
   }));
   /* Since 31 October 2026 the page opens on its title and one line for
@@ -269,7 +269,7 @@ if (!B) {
       return {
         line: box.querySelector("p").textContent.trim(), shown: shown(box),
         buttons: [...view.querySelectorAll("a.btn, button")].filter(shown).map((b) => [b.textContent.trim(), b.getAttribute("href")]),
-        lessons: [...view.querySelectorAll(".lesson-card")].filter(shown).length,
+        lessons: [...view.querySelectorAll(".lesson-row")].filter(shown).length,
       };
     });
     chk(lp.shown && lp.line === Letters.COURSE_LATIN && lp.buttons.length === 1 && lp.buttons[0][0] === "Start training" && lp.buttons[0][1] === "/practice/?mode=letters" && lp.lessons === 0, `${lay}: the Course says its lessons are for Latin keyboards, with Start training its one button and no lessons shown`, JSON.stringify(lp));
@@ -285,7 +285,7 @@ if (!B) {
   await setProfile("p.settings.layout = 'qwerty';");
   await page.goto(B + "/lessons/", { waitUntil: "load" });
   await page.waitForTimeout(500);
-  const back = await page.evaluate(() => ({ hidden: document.getElementById("course-latin").hidden, cards: document.querySelectorAll(".lesson-card").length }));
+  const back = await page.evaluate(() => ({ hidden: document.getElementById("course-latin").hidden, cards: document.querySelectorAll(".lesson-row").length }));
   chk(back.hidden && back.cards > 400, "on QWERTY the Course lists its lessons and says nothing of it", JSON.stringify(back));
 
   chk(errors.length === 0, "no page errors", errors.join(" | "));

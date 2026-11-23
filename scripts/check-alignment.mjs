@@ -266,7 +266,7 @@ const PAGES = [
       { side: "left", items: [["the sidebar and the group", "#settings-shell", "box"], ["the sidebar", "#settings-side", "box"]] },
       { side: "right", items: [["the sidebar and the group", "#settings-shell", "box"], ["the group", "#settings-main", "box"]] },
     ] : [{ side: "center", items: [COL, ["the group", "#settings-main", "box"]] }]),
-    { side: "left", items: [["the group", "#settings-main", "box"], ["its title", ".settings-pane .settings-section__head", "box"]] }] },
+    { side: "left", items: [["the group", "#settings-main", "box"], ["its title", "#settings-group-title", "box"]] }] },
   ...["guide"].map((n) => ({ name: n, url: `/${n}/`, checks: (w) => [
     { side: "left", items: [COL, ["the article layout", ".article-layout", "content"], pc(w) ? ["the contents", ".article-toc", "box"] : ["the article", ".article-body", "box"]] }] })),
   /* Item pages and the reader: centered on the column's axis (the

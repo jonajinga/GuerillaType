@@ -25,7 +25,7 @@ pageSlug: games
 </ul>
 {%- endmacro %}
 <div class="games-page">
-  <header class="page-title">
+  <header class="page-title ap-title">
     <h1 class="page-title__heading">Games</h1>
     <div class="page-title__actions">
       <button type="button" class="btn btn--quiet games-page__random" id="games-random">{% inlineSvg "shuffle" %}Play a random game</button>
@@ -33,7 +33,7 @@ pageSlug: games
     </div>
   </header>
   {%- if feat %}
-  <section class="game-card game-feature" data-game-id="{{ feat.id }}" data-game-url="{{ feat.url }}" aria-labelledby="game-title-{{ feat.id }}">
+  <section class="game-item game-feature" data-game-id="{{ feat.id }}" data-game-url="{{ feat.url }}" aria-labelledby="game-title-{{ feat.id }}">
     <p class="game-feature__kicker">The newest game</p>
     <h2 class="game-feature__title" id="game-title-{{ feat.id }}">{{ feat.title }}</h2>
     <p class="game-feature__hook">{{ feat.hook }}</p>
@@ -44,7 +44,7 @@ pageSlug: games
   {%- endif %}
   <div class="game-grid">
     {%- for g in games %}{% if not g.newest %}
-    <section class="game-card game-tile" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
+    <section class="game-item game-tile" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
       <h2 class="game-tile__title"><a href="{{ g.url }}" id="game-title-{{ g.id }}">{{ g.title }}</a></h2>
       <p class="game-tile__best" data-game-top="{{ g.id }}">Not played yet</p>
       <p class="game-tile__hook">{{ g.hook }}</p>
@@ -76,7 +76,7 @@ document.querySelectorAll("[data-game-top]").forEach((el) => {
   const t = top[el.dataset.gameTop];
   if (t) el.textContent = `Your best: ${t.text}`;
 });
-const cards = Array.from(document.querySelectorAll(".game-card"));
+const cards = Array.from(document.querySelectorAll(".game-item"));
 const btn = document.getElementById("games-random");
 if (btn && cards.length) btn.addEventListener("click", () => { location.href = cards[Math.floor(Math.random() * cards.length)].dataset.gameUrl; });
 </script>

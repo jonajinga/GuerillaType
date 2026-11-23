@@ -52,7 +52,7 @@ export const STEPS = Object.freeze([
   {
     id: "lessons",
     path: "/lessons/",
-    targets: ["#next-lesson", ".lesson-card"],
+    targets: ["#next-lesson", ".lesson-row"],
     title: "Lessons",
     text: "The course starts with a few keys of the home row and adds a few at a time. Nothing is locked: open any lesson whenever you like.",
     guide: "lessons",
@@ -89,7 +89,7 @@ export const STEPS = Object.freeze([
   {
     id: "games",
     path: "/games/",
-    targets: [".game-card"],
+    targets: [".game-item"],
     title: "Games",
     text: "Each game is a list of its modes. Press a mode to play it; your personal best shows beside it.",
     guide: "typing-games",
