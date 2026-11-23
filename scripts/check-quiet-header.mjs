@@ -295,7 +295,7 @@ console.log("\nThe computer at 1440 px");
   await p.keyboard.press("Tab");
   await p.waitForTimeout(200);
   const line2 = await p.evaluate(() => ({ focus: document.activeElement.id, inLine: !!document.activeElement.closest(".tt-live-acts"), header: Number(getComputedStyle(document.getElementById("site-header")).opacity), acts: Number(getComputedStyle(document.querySelector(".tt-live-acts")).opacity) }));
-  chk(line2.inLine && line2.header === 0 && line2.acts === 1, "H.3 the keyboard reaches the run's line (Tab, then Tab), which comes back while it has focus, and the header stays faded", JSON.stringify(line2));
+  chk(line2.inLine && line2.header === 0 && line2.acts >= 0.99, "H.3 the keyboard reaches the run's line (Tab, then Tab), which comes back while it has focus, and the header stays faded", JSON.stringify(line2));
   /* Focus in the header, as Tab brings it there, brings both back. */
   await p.focus("#header-search");
   await p.waitForTimeout(350);

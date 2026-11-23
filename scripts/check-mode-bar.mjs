@@ -1032,6 +1032,11 @@ for (const path of ["/", "/practice/"]) {
       const pos = await p.evaluate(() => window.__tt.cursor);
       await p.keyboard.type(t.slice(6, 7));
       await p.waitForTimeout(250);
+      /* While a run goes on a computer its buttons take no clicks until
+         the pointer moves (release 163, "While you type"): move to End
+         test first, as a person's pointer does, then press it. */
+      const endBox = await p.locator("#tt-live-end").boundingBox();
+      if (endBox) { await p.mouse.move(endBox.x + endBox.width / 2, endBox.y + endBox.height / 2, { steps: 4 }); await p.waitForTimeout(400); }
       const resumed = await p.evaluate(() => ({ user: !!window.__tt._userPaused, cursor: window.__tt.cursor, name: document.getElementById("tt-live-pause").getAttribute("aria-label") }));
       chk(!resumed.user && resumed.cursor === pos + 1 && resumed.name === "Pause the test", "Q. a key typed goes on", JSON.stringify(resumed));
       await p.click("#tt-live-end");
