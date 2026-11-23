@@ -2,7 +2,11 @@
 /* check-qualifying-runs: release 87, a qualifying run is offered to its
    board (plans/boards.md, "Release 87, a qualifying run is offered to
    its board"; src/assets/js/lb/qualifying.js, the rule, and
-   src/assets/js/pages/qualifying-run.js, the ticket and the card).
+   src/assets/js/pages/qualifying-run.js, the ticket and the card), and
+   since 23 November 2026 it posts itself, with no time limit before
+   any board (plans/boards.md, "Runs post themselves"). This gate took
+   over from check-ninety-minutes, retired with the 90 minutes: E holds
+   that no time limit remains.
 
    Node, always:
      A. The rule against every board in engine/ranked.js: each board a
@@ -24,9 +28,16 @@
    Browser (BASE_URL, accounts on; the service is answered by the gate):
      D. A qualifying 15-second test from the home page: the page's first
         test is its own and a ticket is asked for; the next draws the
-        ticket's text, is typed, offers Submit, and submits. A slow
-        ticket leaves an ordinary run with nothing said. Signed out,
-        nothing is asked and nothing is said.
+        ticket's text, is typed, and posts itself once, with no Submit,
+        and the card says where it went. Offline, the next one waits,
+        says so, and posts when the connection returns. A slow ticket
+        leaves an ordinary run with nothing said. Signed out, nothing is
+        asked and nothing is said.
+   Node, always:
+     E. No time limit remains: neither the 90 minutes (release 84) nor
+        the day-old account, in the account service, the site's source,
+        the guide or the privacy page; the mark the 90 minutes kept is
+        dropped by migration 0062.
 
    Usage: node scripts/check-qualifying-runs.mjs
           BASE_URL=http://localhost:8765 node scripts/check-qualifying-runs.mjs */
@@ -34,7 +45,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BOARDS, RANKED_LANGS, CODE_LISTS, rankedText, boardSpec } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, RANKED_LANGS, CODE_LISTS, rankedText, boardSpec, periodOf } from "../src/assets/js/engine/ranked.js";
 import { RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
 import { qualifyingBoard, engineMatches, boardExtras, boardWords } from "../src/assets/js/lb/qualifying.js";
 
@@ -49,7 +60,8 @@ const chk = (ok, n, x = "") => {
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
-const GUIDE = "You do not have to start from here. Signed in, a time or word test on the main page with a board's exact settings is offered for that board";
+const GUIDE = "You do not have to start from here. Signed in, a time or word test on the main page with a board's exact settings goes on that board";
+const POSTS = "when it ends, it posts itself, as a ranked run does, and its card says where it went.";
 
 /* The setup a board's own test has on the main page. */
 function setupOf(spec) {
@@ -151,7 +163,7 @@ console.log("\n## B. The site's source");
     "the setup: a plain test, no daily or hourly text, word practice or Repeat, every modifier, the layout and the settings the run is typed under");
   const q = read("src/assets/js/pages/qualifying-run.js");
   chk(!/await/.test(q.slice(q.indexOf("function take(setup)"), q.indexOf("/* The page's first test, already drawn"))), "take() never waits");
-  chk(/const GAP_MS = 10000;/.test(q) && /const at = Math\.max\(lastAsk \+ GAP_MS, quietUntil\);/.test(q) && /code === "account_too_new" \? TOO_NEW_MS : WAIT_MS/.test(q), "asks are ten seconds apart, and a refusal waits");
+  chk(/const GAP_MS = 10000;/.test(q) && /const at = Math\.max\(lastAsk \+ GAP_MS, quietUntil\);/.test(q) && /quietUntil = Date\.now\(\) \+ WAIT_MS;/.test(q), "asks are ten seconds apart, and a refusal waits");
   chk(/localStorage\.setItem\(STORE, JSON\.stringify\(\{ handle, tickets \}\)\)/.test(q) && /if \(!s \|\| !handle \|\| s\.handle !== handle\) return null;/.test(q) && /keep\(board, null\);/.test(q), "a ticket is kept for its account until its text is drawn");
   chk(/ticketTtlMs\(board\) \/ 2, \(spec\.duration \|\| 0\) \* 1000 \+ MARGIN_MS/.test(q), "and used only while half its life and the run's length are left");
   chk(/apiFetch\("\/lb\/ticket", \{ method: "POST", body: JSON\.stringify\(\{ board \}\), quiet: true \}\)/.test(q), "the ask is quiet");
@@ -163,12 +175,40 @@ console.log("\n## B. The site's source");
   chk(/export function createRankedRun\(\{ board, stage, hintEl, quiet = false \} = \{\}\)/.test(run) && /if \(!quiet\) stage\.parentNode\.insertBefore\(panel, stage\);/.test(run) && /&& !spec\.hour && !quiet\) \{/.test(run) && /function adopt\(t, txt\) \{ ticket = t; text = txt; \}/.test(run),
     "the ranked run's card, quiet: no panel, and the next button keeps its words");
   chk(squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")).includes(GUIDE), "the guide's Ranked runs says it");
+  /* Runs post themselves (23 November 2026). */
+  const body = run.slice(run.indexOf("function decorateResults("), run.indexOf("/* The period a verdict speaks of"));
+  chk(!/tt-ranked-submit|>Submit</.test(run) && /^  function decorateResults\(/m.test(run) && !/await/.test(body),
+    "the ranked card has no Submit, and is drawn without waiting on the network");
+  chk(/post\(\{ ticket: ticket\.ticket, log: check\.log, claimed: check\.claimed, board, layout: r && r\.layout \}, say\)/.test(body) && /if \(!check \|\| !check\.ok\) return;/.test(body),
+    "a run the service would take is posted at once, and only such a run");
+  chk(/^const posts = new Map\(\);$/m.test(run) && /if \(posts\.has\(body\.ticket\)\) return posts\.get\(body\.ticket\);/.test(run) && /posts\.set\(body\.ticket, go\);/.test(run),
+    "a ticket is sent once: a card drawn again reads the answer it had");
+  chk(/navigator\.onLine === false/.test(run) && /window\.addEventListener\("online", resolve, \{ once: true \}\)/.test(run) && /Not posted yet: there is no connection\. It posts when the connection returns\./.test(run) && /Not posted: the account service could not be reached\./.test(run),
+    "offline, it waits for the connection and says so; online and unanswered, it says it was not posted");
+  chk(squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md")).includes(POSTS), "the guide says a qualifying run posts itself");
   const entry = read("src/changelog/release-87.md");
   chk(/^release: 87$/m.test(entry) && /^order: 101$/m.test(entry) && /^accounts: true$/m.test(entry), "87's entry on What's new is about accounts, order 101");
   chk(/^## Release 87: A qualifying run is offered to its board/m.test(read("CHANGELOG.md")), "CHANGELOG.md has its entry");
   const rec = read("plans/boards.md");
   const at = rec.indexOf("## Release 87, a qualifying run is offered to its board"), owner = rec.indexOf("## The owner's answers of 16 November 2026");
   chk(at > 0 && owner > at, "the record in plans/boards.md, before the owner's answers of 16 November");
+}
+
+console.log("\n## E. No time limit remains");
+{
+  const routes = read("workers/api/src/lb/routes.ts");
+  chk(!/accountAgeOk|MIN_ACCOUNT_AGE_MS|account_too_new|assertReady|readiness|waitOf|ninety/.test(routes), "the account service's leaderboards ask no account age and no 90 minutes, at the ticket or at submit");
+  chk(!existsSync(join(ROOT, "workers/api/src/lb/ninety.ts")) && !existsSync(join(ROOT, "src/assets/js/engine/ninety.js")), "the 90 minutes' code is gone from the service and the site");
+  chk(!/\/lb\/ready|ninety/.test(read("workers/api/src/index.ts")), "GET /lb/ready is gone");
+  chk(!/lb_ready|"ninety"/.test(read("workers/api/src/lb/time-skill.ts")), "Time typed asks only for an entry on a board");
+  chk(/^DROP TABLE IF EXISTS lb_ready;$/m.test(read("workers/api/migrations/0062_no_lb_ready.sql")), "migration 0062 drops the mark the 90 minutes kept");
+  const site = ["src/assets/js/lb/boards.js", "src/assets/js/lb/quote-board.js", "src/assets/js/net/lb-api.js", "src/assets/js/pages/ranked-run.js", "src/assets/js/pages/ranked-boot.js",
+    "src/assets/js/pages/leaderboards-boot.js", "src/assets/js/pages/leaderboards-time-skill.js", "src/assets/js/pages/qualifying-run.js", "src/ranked.njk"];
+  const left = site.filter((f) => /ninety|not_ninety|getReady|account_too_new|TOO_NEW_MS|90 minutes/.test(read(f)));
+  chk(!left.length, "the site's leaderboards say nothing of a time limit", left.join(", "));
+  const words = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md") + read("src/privacy.md"));
+  chk(!/90 minutes|a day old before it can play|account at least a day old, the button/.test(words) && words.includes("Your first ranked run can go on a board, however new your account is."),
+    "neither the guide nor the privacy page names one, and the guide says the first run can go on a board");
 }
 
 /* ================================================================ build */
@@ -195,6 +235,8 @@ if (!built) {
   } else {
     chk(plain("guide/index.html").includes(GUIDE), "the guide says it");
     chk(plain("changelog/index.html").includes("A test with a board's settings is offered for it"), "What's new has release 87");
+    chk(plain("guide/index.html").includes(POSTS) && !/90 minutes|a day old before it can play/.test(plain("guide/index.html")), "the guide says it posts itself, and names no time limit");
+    chk(plain("changelog/index.html").includes("A run that can go on a leaderboard now posts itself when it ends"), "What's new says runs post themselves");
   }
 }
 
@@ -238,7 +280,7 @@ if (B && built && API) {
         const body = JSON.parse(req.postData() || "{}");
         bodies.push(body);
         const best = { wpm: body.claimed && body.claimed.wpm, raw: body.claimed && body.claimed.raw, acc: body.claimed && body.claimed.acc };
-        return json(r, 200, { accepted: true, rank: 1, best, improved: true, computed: best, board: body.board, period: "all", windows: [{ window: "week", period: "2026-W47", rank: 1, best, improved: true }] });
+        return json(r, 200, { accepted: true, rank: 1, best, improved: true, computed: best, board: body.board, period: "all", windows: [{ window: "week", period: periodOf("week", Date.now()), rank: 1, best, improved: true }] });
       }
       return json(r, 404, { error: "not_found", message: "No such endpoint." });
     });
@@ -291,14 +333,31 @@ if (B && built && API) {
       next: ((document.querySelector(".results__actions .results__btn-label") || {}).textContent || ""),
       labels: [...document.querySelectorAll(".results__actions .results__btn-label")].map((x) => x.textContent.trim()),
     }));
-    chk(card.submit && /^Ranked run · /.test(card.eyebrow) && /Submit puts your best on the public board/.test(card.verdict), "its card offers Submit, as a ranked run's card does", JSON.stringify(card));
-    chk(!card.labels.includes("Another ranked run"), "and its next button keeps its own words", card.labels.join(", "));
-    await p.click("#tt-ranked-submit");
-    await p.waitForFunction(() => { const v = document.getElementById("tt-ranked-verdict"); return v && v.dataset.accepted; }, null, { timeout: 10000 }).catch(() => {});
-    const after = await p.evaluate(() => ({ accepted: (document.getElementById("tt-ranked-verdict") || { dataset: {} }).dataset.accepted, board: !!document.getElementById("tt-ranked-board") }));
-    chk(bodies.length === 1 && bodies[0].board === "time-15" && bodies[0].ticket === `t-${SEED}.sig` && bodies[0].prefs === 0 && typeof bodies[0].log === "string" && after.accepted === "1" && after.board,
-      "Submit sends the run on its ticket, and the card says it is on the board", JSON.stringify({ n: bodies.length, b: bodies[0] && bodies[0].board, t: bodies[0] && bodies[0].ticket, after }));
+    chk(!card.submit && /^Ranked run · /.test(card.eyebrow), "its card is a ranked run's card, with no Submit", JSON.stringify(card));
+    chk(!card.labels.includes("Another ranked run") && card.labels.includes("See the board"), "its next button keeps its own words, and See the board is there", card.labels.join(", "));
+    await p.waitForFunction(() => { const v = document.getElementById("tt-ranked-verdict"); return v && v.dataset.state === "posted"; }, null, { timeout: 10000 }).catch(() => {});
+    const after = await p.evaluate(() => ({ state: (document.getElementById("tt-ranked-verdict") || { dataset: {} }).dataset.state, text: ((document.getElementById("tt-ranked-verdict") || {}).textContent || "").trim() }));
+    chk(bodies.length === 1 && bodies[0].board === "time-15" && bodies[0].ticket === `t-${SEED}.sig` && bodies[0].prefs === 0 && typeof bodies[0].log === "string" && after.state === "posted",
+      "the run posts itself on its ticket, with no press", JSON.stringify({ n: bodies.length, b: bodies[0] && bodies[0].board, t: bodies[0] && bodies[0].ticket, after }));
+    chk(after.text === "Posted to the 15-second board: 1st this week.", "the card says where it went, quietly", after.text);
+    await p.waitForTimeout(800);
+    chk(bodies.length === 1, "and it is posted once");
     chk(ticketsAsked(asked) === 2, "a ticket was asked for the next test once this one's text was drawn, and no more", ticketsAsked(asked));
+
+    /* Offline: the next run waits, says so, and posts when the
+       connection returns. */
+    await restart(p);
+    const text2 = rankedText("time-15", SEED + 1);
+    chk((await targetOf(p)).startsWith(text2), "the next qualifying test types the next ticket's text");
+    await ctx.setOffline(true);
+    await typeRun(p, text2);
+    const waiting = await p.evaluate(() => { const v = document.getElementById("tt-ranked-verdict"); return { state: v && v.dataset.state, text: v ? v.textContent.trim() : "" }; });
+    chk(waiting.state === "waiting" && waiting.text === "Not posted yet: there is no connection. It posts when the connection returns." && bodies.length === 1,
+      "offline, the card says it is not posted yet, and nothing is sent", JSON.stringify({ waiting, n: bodies.length }));
+    await ctx.setOffline(false);
+    await p.waitForFunction(() => { const v = document.getElementById("tt-ranked-verdict"); return v && v.dataset.state === "posted"; }, null, { timeout: 10000 }).catch(() => {});
+    const back = await p.evaluate(() => (document.getElementById("tt-ranked-verdict") || { dataset: {} }).dataset.state);
+    chk(back === "posted" && bodies.length === 2 && bodies[1].ticket === `t-${SEED + 1}.sig`, "when the connection returns, it posts, once", JSON.stringify({ back, n: bodies.length }));
     await ctx.close();
   }
   {

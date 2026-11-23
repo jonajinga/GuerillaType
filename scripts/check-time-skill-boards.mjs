@@ -13,7 +13,8 @@
         held to what feeds Skill, and XP is weighed as skill.js weighs it.
      B. The account service: the two routes above /lb/:board, public and
         cached signed out, the runs that count and where they are
-        counted, the 90 minutes and an entry before anything is kept,
+        counted, an entry on a board before anything is kept (and no
+        time limit, since 23 November 2026),
         Remove my entries, the sweep and migration 0052.
      C. The site's source: the hub's sixth group, the boards' own script
         and Filters, the words of the guide, the privacy page and What's
@@ -57,7 +58,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 const GUIDE_TIME = "Time typed counts how long you typed in runs the server checked itself: ranked runs, duels and group races, each from its first key to its last, as the server's replay measured it. A run needs 95% accuracy or better.";
 const GUIDE_SKILL = "The server measures a whole run, not each key and word, so your XP here is close to the XP on Stats but not the same.";
-const GUIDE_WHO = "You are on these two boards only as you are on the others: once your runs go on the boards";
+const GUIDE_WHO = "You are on these two boards while you have an entry on one of the others";
 const PRIVACY = "**Time typed and skill.** While you have an entry on a board, a ranked run the server accepts, a duel's run and a group race's run also count toward Time typed.";
 const PRIVACY_LONG = "A day's, week's, month's or year's time typed is deleted within an hour of its end; the runs kept for Skill stay until Remove my entries or your account's deletion.";
 const TIME_NOTE = "Time typed counts ranked runs, duels and group races the server replayed, each from its first key to its last, at 95% accuracy or better. A run that overlaps one already counted counts nothing.";
@@ -95,7 +96,7 @@ console.log("\n## B. The account service");
   const ts = read("workers/api/src/lb/time-skill.ts");
   chk((ts.match(/boardHeaders\(!!session\)/g) || []).length === 2 && (ts.match(/if \(session\) await limitUser\(env, session\.user\.id\); else await limitClient\(env, request\);/g) || []).length === 2,
     "each board kept a minute by the browser that asked signed out (release 89), private signed in, limited as a board is");
-  chk(/EXISTS \(SELECT 1 FROM lb_ready WHERE user_id = \?1\)\s*AND EXISTS \(SELECT 1 FROM lb_entries WHERE user_id = \?1\)/.test(ts), "time is kept only past the 90 minutes and with an entry on a board");
+  chk(/SELECT \?1, \?2 WHERE EXISTS \(SELECT 1 FROM lb_entries WHERE user_id = \?1\)/.test(ts) && !/lb_ready/.test(ts), "time is kept only with an entry on a board, and no time limit before it");
   chk(/DO UPDATE SET until = excluded\.until WHERE lb_time_clock\.until <= \?3/.test(ts) && /if \(!moved\.meta\.changes\) return 0;/.test(ts), "a run that overlaps the last one counted counts nothing, decided in one statement");
   chk(/SELECT blocked_id FROM blocks WHERE user_id = \?/.test(ts) && /filter\(\(r\) => !hide\.has\(r\.user_id\)\)/.test(ts), "the people you blocked are hidden, places kept");
   chk(!/timeText|xpText|wpm: v\.wpm|claimed/.test(ts), "nothing the browser claims is read");
@@ -229,7 +230,6 @@ if (B && built && API) {
       if (u.pathname === "/lb/time-typed") return ok(timeAnswer(u.searchParams.get("period"), signedIn));
       if (u.pathname === "/lb/skill") return ok(skillAnswer(u.searchParams.get("lang") || "en", u.searchParams.get("layout"), signedIn));
       if (u.pathname === "/lb/hub") return ok(hubAnswer(u.searchParams.get("lang") || "en", signedIn));
-      if (u.pathname === "/lb/ready") return ok({ ready: true });
       return r.fulfill({ status: 404, contentType: "application/json", headers: cors, body: '{"error":"not_found"}' });
     });
     if (signedIn) {

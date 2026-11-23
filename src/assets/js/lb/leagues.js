@@ -30,9 +30,9 @@ export function introText(up, down) {
 }
 export const NOTE = "Others on your board see only your rank, your codename and your best speed of the week. Nothing can be sent to you from a board. You can leave in one step.";
 export const SIGNED_OUT = "Weekly leagues need an account.";
-export const NO_BOARD = "You have no board this week. Each Monday I place everyone who joined and submitted a ranked run the week before.";
-export const UNLISTED = "You are listed once you submit a ranked run this week.";
-export const EMPTY = "Nobody on your board has submitted a ranked run this week yet.";
+export const NO_BOARD = "You have no board this week. Each Monday I place everyone who joined and posted a ranked run the week before.";
+export const UNLISTED = "You are listed once you post a ranked run this week.";
+export const EMPTY = "Nobody on your board has posted a ranked run this week yet.";
 export const LEFT = "You left weekly leagues.";
 
 /* The three groups of a board (55.2 A), in order. */

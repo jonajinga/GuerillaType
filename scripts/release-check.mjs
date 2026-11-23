@@ -219,11 +219,6 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    lengths, no headings or footnote marks, no duplicates), and runs the
    mode in each build: it runs, credits and links its work, Next brings
    another, nothing shifts, and the menu's row is there (release 82);
-   ninety-minutes holds that a build without accounts says not a word of
-   the 90 minutes before the boards, and drives with accounts against a
-   stand-in service the Ranked runs page's line, a board's own line, a
-   ranked run's card with no Submit and the weekly hour's refusal
-   (release 84);
    add-friend holds that a build without accounts has no page with Add
    friend and no word of a friend request, and with accounts drives the
    button against a stand-in service on a profile, a leaderboard row's
@@ -261,7 +256,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    second cursor; and that a build without accounts says none of it. */
 const BOTH_BUILDS = ["ranks", "missions", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "settings-pages", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "ninety-minutes", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "friend-invites", "account-invite", "announcements", "open-duels",
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "friend-invites", "account-invite", "announcements", "open-duels",
   /* The tour has steps only with accounts (release 120). */
   "tour",
   /* The Library's front (phase 5 of the Apple way): its parts are the

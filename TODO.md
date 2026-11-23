@@ -30,12 +30,20 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+<<<<<<< HEAD
 ## 0000. For the owner, by hand: a rival for everyone (23 November 2026)
 
 Your words of November 23, 2026: "it should pair them with someone no matter what", and "Even if it's just me they pair with as a fallback." And, the same day: "turn on all notifications and all features as default and then let people turn them off as they wish." Built on `task/rival-always` (plans/boards.md, "A rival for everyone"). Find me a rival is now on for every account, those that exist included, unless it is turned off. Turning it on, or opening the Rival page or Compete without a rival, pairs at once, every hourly sweep pairs whoever is waiting, nearest speed first and then anyone, and when nobody else can be paired, your account stands in as their rival, even with your own switch off. Your Rival page says how many people you stand in for. The site takes the page and its words on the push; the pairing comes with the account service's deploy. In `workers/api`, in this order:
 1. `npx wrangler d1 migrations apply guerillatype --remote` applies `0062_rival_for_everyone`, which only adds two tables: `rival_standins` (one row for each person you stand in for) and `rival_optouts` (one row for each account that turned Find me a rival off). The Worker also makes both itself if this step is skipped, so the order is not critical, but run it first.
 2. `npx wrangler deploy`. Within the hour, the first sweep pairs every account with each other, nearest speed first; you are everyone's friend, so you stand in only for whoever is left over, and an odd one out among the others gets you as their stand-in. Until the deploy, the page's new words show beside the old weekly pairing, and the sparring rival stands in on the page.
 3. It needs the `OWNER_ACCOUNT` secret to name your account, as it already does for the desk and the friendships. Without it nobody stands in, and people with nobody to pair see the sparring rival instead.
+=======
+## 0000. For the owner, by hand: runs post themselves (23 November 2026)
+
+Your decision of November 23, 2026: "Remove the time limit required to post runs to the leaderboard. Any qualifying run should be automatically posted." Built on `task/auto-post` (plans/boards.md, "Runs post themselves"). The site posts a run as soon as it ends on the push. Until the deploy the account service still refuses a new account's run, and the card then says why, in the old words. In `workers/api`, in this order:
+1. `npx wrangler deploy`. From then on no time limit stands before any board: no 90 minutes typed, no day-old account. Votes on the Assembly keep their own day-old rule.
+2. `npx wrangler d1 migrations apply guerillatype --remote` applies `0063_no_lb_ready`, which drops the table `lb_ready`, the one mark the 90 minutes kept for each account. Run it AFTER the deploy: the Worker before it reads that table at every ticket. If another branch has taken the number 0062 by then, rename this file to the next free number first.
+>>>>>>> task/auto-post
 
 ## 0000. For the owner, by hand: characters (23 November 2026)
 

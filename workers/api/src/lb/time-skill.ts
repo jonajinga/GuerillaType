@@ -16,10 +16,11 @@ import type { Env } from "../env.js";
    with the page; this file keeps the records and answers the boards.
 
    Who is on them: the same people as on every other board. A row is
-   written only while the account has typed its 90 minutes (release 84,
-   the lb_ready mark) and holds an entry on a board, which it has only by
-   pressing Submit; Remove my entries deletes every row here with the
-   entries, and the account's deletion cascades. A row shows a generated
+   written only while the account holds an entry on a board, which it
+   has once a run of theirs has posted (since 23 November 2026 a run
+   posts itself, and no time limit stands before a board); Remove my
+   entries deletes every row here with the entries, and the account's
+   deletion cascades. A row shows a generated
    handle and a number, never words of anyone's; the people you blocked
    are hidden for you, and places stay the board's, as on the boards.
 
@@ -96,8 +97,7 @@ export async function recordTime(env: Env, userId: string, run: { board: string;
        run began after the last one counted ended. */
     const moved = await env.DB.prepare(
       `INSERT INTO lb_time_clock (user_id, until)
-         SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM lb_ready WHERE user_id = ?1)
-                         AND EXISTS (SELECT 1 FROM lb_entries WHERE user_id = ?1)
+         SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM lb_entries WHERE user_id = ?1)
        ON CONFLICT (user_id) DO UPDATE SET until = excluded.until WHERE lb_time_clock.until <= ?3`,
     ).bind(userId, nowMs, nowMs - ms + OVERLAP_SLACK_MS).run();
     if (!moved.meta.changes) return 0;
@@ -231,22 +231,16 @@ function timePeriod(url: URL, nowMs: number): string {
   return asked;
 }
 
-/* Why a signed-in person has no row: "ninety" under the 90 minutes,
-   "no_entry" with no entry on any board, else null (nothing counted in
-   this window yet). */
-async function whyNot(env: Env, me: string): Promise<"ninety" | "no_entry" | null> {
-  const [ready, entry] = await env.DB.batch<{ x: number }>([
-    env.DB.prepare(`SELECT 1 AS x FROM lb_ready WHERE user_id = ?`).bind(me),
-    env.DB.prepare(`SELECT 1 AS x FROM lb_entries WHERE user_id = ? LIMIT 1`).bind(me),
-  ]);
-  if (!ready?.results?.length) return "ninety";
-  if (!entry?.results?.length) return "no_entry";
-  return null;
+/* Why a signed-in person has no row: "no_entry" with no entry on any
+   board, else null (nothing counted in this window yet). */
+async function whyNot(env: Env, me: string): Promise<"no_entry" | null> {
+  const entry = await env.DB.prepare(`SELECT 1 AS x FROM lb_entries WHERE user_id = ? LIMIT 1`).bind(me).first();
+  return entry ? null : "no_entry";
 }
 
 /* GET /lb/time-typed?period=
    -> { board: "time-typed", period, window, entries: [{ rank, handle, ms, runs, public, pic }],
-        total, now, resetsAt, version, me?: { rank, ms, runs } | null, why?: "ninety" | "no_entry" | null } */
+        total, now, resetsAt, version, me?: { rank, ms, runs } | null, why?: "no_entry" | null } */
 export async function timeBoard(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const session = await authenticate(request, env, ctx);

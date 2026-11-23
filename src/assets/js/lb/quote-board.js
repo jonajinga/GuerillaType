@@ -5,7 +5,9 @@
    top ten of its own, whose board id is the quote's id. It opens from
    the quote's More in the reader and from the More of its results card.
    Any run of the quote can be sent to it afterwards: nothing is sent
-   until Submit is pressed. On the card, Submit takes third place only
+   until Submit is pressed. A quote run is typed anywhere on the site,
+   on no ticket, so it is not a qualifying run and does not post itself
+   (release of November 23, 2026, "Runs post themselves"). On the card, Submit takes third place only
    when the run would make the top ten; otherwise it is a row of More.
 
    Accounts-on builds only: every function here first checks the gt-api
@@ -18,7 +20,6 @@
 import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText } from "../engine/ranked.js";
 import { preflight, reasonText, errorText } from "./boards.js";
 import { icon } from "../util/icons.js";
-import { waitText } from "../engine/ninety.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
 
 const apiTagged = () => typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
@@ -76,21 +77,6 @@ async function signedInHandle() {
   }
 }
 
-/* How much of the 90 minutes is left (GET /lb/ready), or null once
-   there, from an older service, or with no answer. Once there, never
-   asked again on this page. */
-let ready = false;
-async function waitingFor() {
-  if (ready) return null;
-  try {
-    const lb = await import("../net/lb-api.js");
-    const r = await lb.getReady();
-    if (r && r.ready === false && Number.isFinite(r.leftMs)) return r;
-    ready = !!(r && r.ready);
-  } catch {}
-  return null;
-}
-
 const menuRow = (tag, ico, label, attrs = "") =>
   `<${tag} class="more-menu__item" role="menuitem" tabindex="-1" ${attrs}><span class="more-menu__icon">${icon(ico)}</span><span class="more-menu__label">${label}</span></${tag}>`;
 
@@ -131,22 +117,6 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   if (handle === null || !isCurrent()) return;
   const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped });
   if (!check.ok) return;
-
-  /* Ninety minutes before any leaderboard (release 84; engine/
-     ninety.js): under them, one line says how much is left, counting
-     this run, and there is no Submit. A run typed before them is not
-     placed, now or later. */
-  const wait = await waitingFor();
-  if (!isCurrent()) return;
-  if (wait) {
-    const line = document.createElement("p");
-    line.className = "results__meta results__quote-verdict";
-    line.id = "tt-quote-wait";
-    const after = wait.leftMs - (Number(r.ms) || 0);
-    line.textContent = after > 0 ? waitText(after) : "That makes 90 minutes, so your next run can go on the boards.";
-    actions.insertAdjacentElement("afterend", line);
-    return;
-  }
 
   /* One plain fact where the press makes something public (release 41a,
      part 2): what the server replays and keeps is on the privacy page. */

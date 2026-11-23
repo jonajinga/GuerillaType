@@ -14,8 +14,10 @@
    the test that types it is drawn, and the practice page then draws
    that board's text from the ticket's seed in place of its own. The
    run looks and is typed like any other; only its card differs, which
-   is a ranked run's card (pages/ranked-run.js, quiet), offering Submit
-   when the run is one the service would take.
+   is a ranked run's card (pages/ranked-run.js, quiet). When the run is
+   one the service would take, the card posts it at once, with no press
+   (the owner, 23 November 2026: "Any qualifying run should be
+   automatically posted"), and says where it went.
 
    The rules, and why:
 
@@ -31,8 +33,8 @@
      for that board is in hand, and it is kept (in this browser, for
      this account) until its text is drawn or it is too old to type
      a run in; then the next is asked for. Asks are at least ten
-     seconds apart, and a refusal waits before asking again (an
-     account under a day old, an hour). Unspent tickets are swept by
+     seconds apart, and a refusal waits half a minute before asking
+     again. Unspent tickets are swept by
      the account service once they expire (workers/api/src/sweep.ts).
    - A ticket's text, once drawn, is used: Restart, a change of mode or
      a change of settings draws another, as a ranked run does.
@@ -47,7 +49,6 @@ import { preflight } from "../lb/boards.js";
 const STORE = "gt:qualifying-tickets";
 const GAP_MS = 10000;          // between two asks
 const WAIT_MS = 30000;         // after a refusal
-const TOO_NEW_MS = 3600000;    // after "an account under a day old"
 const MARGIN_MS = 60000;
 
 /* Is a ticket still worth typing on: half its life left, and a minute
@@ -122,7 +123,7 @@ export function createQualifying() {
     } catch (err) {
       const code = err && err.code;
       if (code === "unauthenticated") handle = null;
-      quietUntil = Date.now() + (code === "account_too_new" ? TOO_NEW_MS : WAIT_MS);
+      quietUntil = Date.now() + WAIT_MS;
     } finally {
       asking = false;
       if (wanted) want(wanted);
@@ -196,9 +197,10 @@ export function createQualifying() {
      so its card can be read)? */
   const holds = (r, setup) => typedOn(current, r) && qualifyingBoard(setup) === current.board;
 
-  /* The results card: a ranked run's, when this run was typed on a
-     board's text with its settings unchanged and the service would
-     take it; else nothing at all. A ticket serves one card. */
+  /* The results card: a ranked run's, which posts the run, when this
+     run was typed on a board's text with its settings unchanged and the
+     service would take it; else nothing at all. A ticket serves one
+     card. */
   function decorate(resultsEl, r, { stopped = false, setup } = {}) {
     const c = current;
     current = null;

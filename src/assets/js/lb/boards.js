@@ -1,6 +1,6 @@
 /* Leaderboards, the browser's half: what a board is called, what a
    refusal means in plain words, whether a finished ranked run may be
-   offered for submission, and how a stored proof becomes a /r/ link.
+   sent to a board, and how a stored proof becomes a /r/ link.
 
    Pure on purpose: no DOM, no fetch, no account state. The practice page
    (pages/ranked-run.js) and the leaderboards page
@@ -12,14 +12,14 @@
    The numbers on a board are always the server's. This file never
    decides what goes on a board; it only decides whether it is worth
    ASKING, by running the same verifier the Worker runs
-   (engine/verify.js) before the Submit button is shown. A run that the
-   server would refuse is never sent, so a ticket is never spent on it,
-   and the person is told why on their own results card. */
+   (engine/verify.js) before a ranked run posts itself (pages/
+   ranked-run.js) or a quote run offers Submit. A run that the server
+   would refuse is never sent, so a ticket is never spent on it, and the
+   person is told why on their own results card. */
 
 import { BOARDS, boardSpec, boardFor, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
-import { waitText } from "../engine/ninety.js";
 import {
   buildFragment, decodeLog, fromBase64Url, encodeLog, toBase64Url,
   MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
@@ -130,6 +130,22 @@ export function boardName(board, form = "long") {
   return spec && spec.lang ? `${n.long}, ${boardLanguage(board)}` : n.long;
 }
 
+/* A board as a sentence names it: "the 30-second board", "the 50-word
+   board in Polish", "the daily board", "the Python board". The card of
+   a run that posted itself says "Posted to the 30-second board"
+   (pages/ranked-run.js). */
+export function boardPhrase(board) {
+  const spec = boardSpec(board);
+  if (!spec) return "the board";
+  if (spec.test === "quote") return "the quote's board";
+  const n = NAMES[spec.test];
+  if (!n) return "the board";
+  const lang = spec.lang && boardLang(board) !== "en" ? ` in ${boardLanguage(board)}` : "";
+  if (/ test$/.test(n.long)) return `the ${n.long.replace(/ test$/, "")} board${lang}`;
+  if (spec.list === "code") return `the ${CODE_LIST_NAMES[spec.code]} board`;
+  return `the ${n.short.toLowerCase()} board${lang}`;
+}
+
 /* ── Windows, in words (release 31) ────────────────────────────────
    The names in the Filters sheet, and the name of the period on
    screen: "This week" while it runs, "Week of November 2" once it has
@@ -229,30 +245,27 @@ export function reasonText(code) {
 
 /* An ApiError from net/api.js, as a sentence. Covers what every
    leaderboard route can answer (429 everywhere, the ticket errors at
-   submit, account_too_new at ticket and submit). */
+   submit). */
 export function errorText(err) {
   const code = err && err.code;
   if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
   switch (code) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "account_too_new": return "Ranked runs open 24 hours after an account is created, so nobody can make an account to post one run. Come back tomorrow.";
-    /* Ninety minutes before any leaderboard (release 84; engine/ninety.js). */
-    case "not_ninety": return err.body && Number.isFinite(err.body.leftMs) ? waitText(err.body.leftMs) : (err.message || "Your runs go on the boards once you have typed for 90 minutes in all.");
     case "ticket_expired": return "This run was started more than ten minutes ago, which is as long as a ranked run's ticket lasts. Start a new ranked run.";
-    case "ticket_used": return "This run has already been submitted.";
+    case "ticket_used": return "This run is already posted.";
     case "bad_ticket": case "wrong_ticket": case "wrong_board": return "This run's ticket was not accepted. Start a new ranked run.";
     case "unauthenticated": return "You are signed out. Sign in again to use the leaderboards.";
     case "not_found": return "That entry is no longer on the board.";
     case "self": return "That is your own entry.";
     case "no_board": case "bad_board": return "That board is not open yet.";
     /* The weekly hour (release 63; workers/api/src/lb/hour.ts). */
-    case "hour_closed": return "The weekly hour is not open now. A run may start until two minutes before it closes, and counts only if it is submitted before the close.";
+    case "hour_closed": return "The weekly hour is not open now. A run may start until two minutes before it closes, and counts only if it ends before the close.";
     case "hour_typed": return "You have already started this hour's ranked run, and each person has one. The results appear when the hour closes.";
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }
 
-/* ── Before Submit is offered ──────────────────────────────────────
+/* ── Before a run is sent ───────────────────────────────────────────
    preflight({ board, text, result, stopped, expiresAt, now })
      -> { ok: true, claimed, log, computed } or { ok: false, reason, text }
 

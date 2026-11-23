@@ -107,18 +107,19 @@ describe("counting time typed", () => {
     expect(await recordTime(env, a.u.id, run(60_000), Date.now() + 90_000)).toBe(60_000);
   });
 
-  it("counts only for someone on the boards, past their 90 minutes, at a fair accuracy", async () => {
+  it("counts only for someone on the boards, at a fair accuracy, with no time limit first", async () => {
     const off = await signIn();
     expect(await recordTime(env, off.u.id, run(60_000))).toBe(0);           // no entry on any board
-    const early = await signIn(2 * 86_400_000, { ready: false });
-    await onBoard(early);
-    expect(await recordTime(env, early.u.id, run(60_000))).toBe(0);         // under the 90 minutes
+    /* An account made a minute ago, on a board: its time counts at once. */
+    const fresh = await signIn(60_000);
+    await onBoard(fresh);
+    expect(await recordTime(env, fresh.u.id, run(60_000))).toBe(60_000);
     const a = await signIn();
     await onBoard(a);
     expect(await recordTime(env, a.u.id, run(60_000, 90))).toBe(0);         // under 95%
     expect(await recordTime(env, a.u.id, run(60_000))).toBe(60_000);
     expect(await timeRows(off)).toHaveLength(0);
-    expect(await timeRows(early)).toHaveLength(0);
+    expect(await timeRows(fresh)).not.toHaveLength(0);
   });
 
   it("a duel's run counts by the server's replay; a quote's own board and a refused run count nothing", async () => {
@@ -203,8 +204,6 @@ describe("GET /lb/time-typed", () => {
 
     const fresh = await signIn();
     expect((await getTime("", fresh.h)).out).toMatchObject({ me: null, why: "no_entry" });
-    const early = await signIn(2 * 86_400_000, { ready: false });
-    expect((await getTime("", early.h)).out).toMatchObject({ me: null, why: "ninety" });
     await onBoard(fresh);
     expect((await getTime("", fresh.h)).out).toMatchObject({ me: null, why: null });
   });
