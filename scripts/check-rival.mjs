@@ -9,7 +9,10 @@
    Node only, always:
      N. social/rival.js: the band is within a tenth of the faster speed,
         or 5 wpm; the change reads "Up 12 wpm", "Down 3 wpm", "The same"
-        or "Not known yet"; the waiting lines are the board's (60.5).
+        or "Not known yet"; the waiting lines say I look every hour ("A
+        rival for everyone", 23 November 2026); the sparring rival is
+        worked out from this device's runs alone, a few percent from
+        your own average, the same all week, and with no runs at all.
         The Worker's rival routes write no notice and send nothing to a
         person. The privacy page's sentences on a rival are as pinned
         here (a sentence a gate pins changes with the gate).
@@ -22,10 +25,15 @@
    against the real Worker started here with a throwaway local D1:
      S. Signed out: the Rival page shows the one Sign in row, and
         neither it nor Compete asks the account service about a rival.
-     T. The switch: Find me a rival starts off. A turns it on, and the
-        page says it needs a few ranked runs. B turns it on; C does not.
-     R. Paired (the weekly pairing's row written straight into the
-        local D1, with each week's ranked runs): A's Rival page shows B's
+     T. The switch: Find me a rival starts on (23 November 2026: on
+        unless turned off). A, the only account and no owner set for this
+        Worker: the page says nobody can be paired yet and shows the
+        sparring rival, named Sparring rival, with no picture, no link
+        and no End pairing, and a line that says it is not a person;
+        Compete's row says Sparring rival. B signs in, opens the page and
+        is paired with A at once. C signs in alone and turns it off.
+     R. Paired (each week's ranked runs written straight into the local
+        D1): A's Rival page shows B's
         handle, Not yet for practiced today, B's speed this week, Up 12
         wpm since last week, and A's own speed; no picture, no link to B
         and nothing to press but End pairing. Compete's Your rival row,
@@ -35,8 +43,13 @@
         suggestion are refused as not to a friend, and B's inbox stays
         empty.
      E. A ends the pairing: A's page says it ended for both; B's says
-        only that the pairing ended; Compete's row shows B no value. A
-        turns the switch off, and it stays off.
+        only that the pairing ended, and both get the sparring rival;
+        Compete's row shows B Sparring rival. A turns the switch off, and
+        it stays off, with no rival of any kind.
+     I. The owner standing in (GET /rival's answer for it, played to
+        C's page): the owner's codename, the footnote that says I stand
+        in, and End pairing with its own note; the owner's own page says
+        how many people the owner stands in for.
      W. An account service from before release 60: the Rival page says
         rivals are not ready and shows no switch; Compete's row shows no
         value.
@@ -66,13 +79,16 @@ process.on("unhandledRejection", (err) => {
 
 /* The privacy page's sentences on a rival, accounts on. */
 const PRIVACY = [
-  "Under Compete → This week → Your rival, Find me a rival is off until you turn it on.",
-  "While it is on, the account service keeps that it is on, and for each week the number of your ranked runs it replayed and the sum of their speeds, nothing else about them; once a week it pairs you with someone else who turned it on and types near your speed, never someone either of you follows or blocked.",
+  "Under Compete → This week → Your rival, Find me a rival is on unless you turn it off.",
+  "While it is on, the account service keeps for each week the number of your ranked runs it replayed and the sum of their speeds, nothing else about them, and when you turn it off it keeps only that it is off; it pairs you with someone else who has it on, as near your speed as it can, at once or within the hour, and never with someone either of you blocked.",
+  "Until it has counted three of your ranked runs, it goes by the ranked runs it already keeps for the leaderboards, only to choose your rival.",
+  "When no one else can be paired with you, your rival may be the site's owner, who stands in until someone else can be; the owner may stand in for many people at once, and sees only how many.",
+  "Where not even the owner can stand in, a sparring rival is worked out in your browser from the runs on this device, and nothing about it is sent.",
   "Your rival sees your rank, your codename, your speed this week and last week, and whether you typed today, on their Rival page and on Play, and nothing else: no picture, no link and no way to send you anything.",
   "Either of you can end the pairing, which deletes it, and the other is told only that it ended; each of you keeps the other as your last rival, so you are not paired again straight away.",
   "Turning the switch off ends it too, and deletes everything kept for it.",
-  "A rival stays until either of you ends it, turns Find me a rival off or deletes their account, or until your speeds move apart; Block deletes it, and a week's count of your ranked runs is deleted five weeks after the week began.",
-  "and a rival sees your speed this week and whether you typed today only after you turn on Find me a rival (see A rival).",
+  "A rival stays until either of you ends it, turns Find me a rival off or deletes their account, or until your speeds move apart and someone nearer is free; the owner standing in stays until someone else can be paired with you. Block deletes either, and a week's count of your ranked runs is deleted five weeks after the week began.",
+  "and a rival sees your speed this week and whether you typed today unless you turn off Find me a rival (see A rival).",
 ];
 
 /* ================================================================ node */
@@ -83,10 +99,24 @@ console.log("## N. The band, the words, and what the service can send");
   chk(r.changeText(62, 50) === "Up 12 wpm" && r.changeText(47, 50) === "Down 3 wpm" && r.changeText(50.2, 50) === "The same" && r.changeText(50, null) === "Not known yet",
     "the change since last week reads Up, Down, The same or Not known yet", [r.changeText(62, 50), r.changeText(47, 50), r.changeText(50.2, 50), r.changeText(50, null)].join(" | "));
   chk(r.weekText(null) === "No ranked runs yet" && r.weekText(61.6) === "62 wpm", "a week with no ranked run says so");
-  chk(r.waitingText({ on: true, mine: { runs: 5 }, min: 3 }) === "No rival yet. I look again on Monday.", "no rival: the board's line (60.5)");
-  chk(r.waitingText({ on: true, ended: true, mine: { runs: 5 }, min: 3 }) === "The pairing ended. I look again on Monday.", "ended by the other: only that it ended");
+  chk(r.waitingText({ on: true, mine: { runs: 5 }, min: 3 }) === "Nobody can be paired with you yet. I look every hour.", "no rival: I look every hour");
+  chk(r.waitingText({ on: true, ended: true, mine: { runs: 5 }, min: 3 }) === "The pairing ended. I look for someone new every hour.", "ended by the other: only that it ended");
   chk(r.waitingText({ on: true, rival: { handle: "AmberBeacon917" }, mine: { runs: 5 }, min: 3 }) === "", "paired: no waiting line");
-  chk(/Type a few ranked runs/.test(r.waitingText({ on: true, mine: { runs: 1 }, min: 3 })) && r.waitingText({ on: false }) === "", "too few runs asks for ranked runs; off says nothing");
+  chk(r.waitingText({ on: true, mine: { runs: 1 }, min: 3 }) === "Nobody can be paired with you yet. I look every hour." && r.waitingText({ on: false }) === "",
+    "too few runs no longer holds pairing back; off says nothing");
+  chk(r.SPAR_NAME === "Sparring rival", "the sparring rival is named Sparring rival, a name no codename can have");
+  const none = r.sparring([], new Date(2026, 10, 25, 12));
+  chk(none.week >= r.SPAR_START * 0.95 && none.week <= r.SPAR_START * 1.09 && none.mine === null, "with no runs at all, it types near 40 wpm, and your week has no run", JSON.stringify(none));
+  const mine = [
+    { wpm: 80, at: new Date(2026, 10, 18, 9).toISOString() },
+    { wpm: 82, at: new Date(2026, 10, 19, 9).toISOString() },
+    { wpm: 90, at: new Date(2026, 10, 24, 9).toISOString() },
+  ];
+  const mon = r.sparring(mine, new Date(2026, 10, 24, 12)), sun = r.sparring([...mine, { wpm: 120, at: new Date(2026, 10, 27, 9).toISOString() }], new Date(2026, 10, 29, 20));
+  const share = Math.abs(mon.week / 81 - 1);
+  chk(share >= 0.029 && share <= 0.081 && mon.mine === 90, "it types a few percent from your average going into the week", JSON.stringify(mon));
+  chk(sun.week === mon.week, "and the same all week, whatever you type in it", JSON.stringify([mon.week, sun.week]));
+  chk(typeof r.sparPracticed("2026-11-24") === "boolean" && r.sparPracticed("2026-11-24") === r.sparPracticed("2026-11-24"), "whether it practiced today is chosen by the date");
   const svc = readFileSync(join(ROOT, "workers/api/src/social/rival.ts"), "utf8");
   chk(!/putNotice|putAsk|INSERT INTO notices|spendSend/.test(svc), "the Worker's rival routes write no notice and send nothing to a person");
   const priv = readFileSync(join(ROOT, "src/privacy.md"), "utf8");
@@ -234,6 +264,13 @@ async function rivalPage(p) {
       switchShown: vis(document.getElementById("rival-switch")), on: document.getElementById("rival-on").checked,
       end: vis(document.getElementById("rival-end")),
       links: now ? now.querySelectorAll("a").length : 0, discs: now ? now.querySelectorAll(".disc, img").length : 0,
+      rank: !!document.querySelector("#rival-handle [data-rank], #rival-handle .rank-tag") || !!document.getElementById("rival-handle").dataset.rank,
+      weekLabel: t("rival-week-label"),
+      personNote: vis(document.getElementById("rival-note-person")) ? t("rival-note-person") : "",
+      ownerNote: vis(document.getElementById("rival-note-owner")) ? t("rival-note-owner") : "",
+      sparNote: vis(document.getElementById("rival-note-spar")) ? t("rival-note-spar") : "",
+      endNote: vis(document.getElementById("rival-end-note")) ? t("rival-end-note") : "",
+      standing: vis(document.getElementById("rival-standing")) ? t("rival-standing") : "",
       buttons: [...document.querySelectorAll("#account-signed-in button")].filter(vis).map((b) => b.textContent.trim()),
     };
   });
@@ -275,27 +312,35 @@ for (const [n, p] of [["A", pA], ["B", pB], ["C", pC]]) p.on("pageerror", (e) =>
 
 try {
   const a = await signIn(pA, "rival-a@example.com");
-  const b = await signIn(pB, "rival-b@example.com");
-  const c = await signIn(pC, "rival-c@example.com");
-  chk(!!(a && a.handle && b && b.handle && c && c.handle), "three accounts signed in", JSON.stringify([a, b, c]));
+  chk(!!(a && a.handle), "A signed in", JSON.stringify(a));
 
   console.log("\n## T. The switch");
   let st = await rivalPage(pA);
-  chk(st.switchShown && !st.on && !st.paired && st.status === "", "Find me a rival starts off, with no rival and no line", JSON.stringify(st));
-  await setSwitch(pA, true);
-  st = await rivalPage(pA);
-  chk(st.on && /^No rival yet\. Type a few ranked runs/.test(st.status), "on, with no ranked runs, the page asks for a few", JSON.stringify(st));
-  await setSwitch(pB, true);
+  chk(st.switchShown && st.on, "Find me a rival starts on", JSON.stringify(st));
+  chk(st.on && st.status === "Nobody can be paired with you yet. I look every hour.", "on, with nobody else waiting, the page says I look every hour", JSON.stringify(st));
+  chk(st.paired && st.handle === "Sparring rival" && st.weekLabel === "Its speed this week" && /\d wpm$/.test(st.week) && st.mine === "No runs yet",
+    "and shows the sparring rival, near your speed, with no run of yours this week", JSON.stringify(st));
+  chk(st.sparNote === "Your sparring rival is not a person. It types near your speed until a person turns up. Its speeds, and yours here, come from the runs on this device." && !st.personNote && !st.ownerNote,
+    "with a line that says it is not a person", JSON.stringify(st));
+  chk(st.links === 0 && st.discs === 0 && !st.rank && st.buttons.length === 0, "no picture, no rank, no link and no End pairing", JSON.stringify(st));
+  let row0 = await competeRow(pA);
+  chk(row0 && row0.value === "Sparring rival", "Compete's Your rival row says Sparring rival", JSON.stringify(row0));
+  const b = await signIn(pB, "rival-b@example.com");
+  st = await rivalPage(pB);
+  chk(st.on && st.paired && st.handle === a.handle && !!st.personNote && !st.sparNote, "B opens the page and is paired with A at once", JSON.stringify(st));
+  const c = await signIn(pC, "rival-c@example.com");
+  chk(!!(b && b.handle && c && c.handle), "B and C signed in", JSON.stringify([b, c]));
+  await setSwitch(pC, false);
   st = await rivalPage(pC);
-  chk(!st.on, "C leaves it off");
+  chk(!st.on && !st.paired && st.status === "", "C turns it off, and it stays off, with no rival of any kind", JSON.stringify(st));
 
   console.log("\n## R. Paired");
   const now = Date.now();
   const [A, Bid, C] = [safeId(a.id), safeId(b.id), safeId(c.id)];
   const seeded = sql(
     `INSERT INTO rival_speeds (user_id, week, n, sum) VALUES ('${A}', '${weekOf(now)}', 3, 180), ('${Bid}', '${weekOf(now)}', 3, 186), ('${Bid}', '${weekOf(now - 7 * 86400000)}', 2, 100);` +
-    ` INSERT INTO rival_pairs (a_id, b_id, at) VALUES ('${A}', '${Bid}', '${new Date(now).toISOString()}');`);
-  chk(seeded === null, "the week's runs and the pairing are in the local database", seeded);
+    "");
+  chk(seeded === null, "the week's runs are in the local database", seeded);
   void C;
   st = await rivalPage(pA);
   chk(st.paired && st.handle === b.handle, "A's Rival page names B", JSON.stringify(st));
@@ -327,7 +372,10 @@ try {
   ];
   chk(tries.every((t) => t.status === 404 && t.body && t.body.error === "not_friend"), "a phrase, a duel and a suggestion are refused as not to a friend", JSON.stringify(tries));
   const inbox = await apiCall(pB, "GET", "/inbox");
-  chk(inbox.status === 200 && Array.isArray(inbox.body.notices) && inbox.body.notices.length === 0, "and B's inbox is empty", JSON.stringify(inbox.body && inbox.body.notices));
+  /* The welcome dispatch every new account gets (social/welcome.ts) is
+     the site's, not A's. */
+  const fromA = inbox.status === 200 && Array.isArray(inbox.body.notices) ? inbox.body.notices.filter((n) => n.kind !== "welcome") : null;
+  chk(!!fromA && fromA.length === 0, "and B's inbox has nothing from A", JSON.stringify(fromA));
 
   console.log("\n## E. Ending");
   await rivalPage(pA);
@@ -335,16 +383,39 @@ try {
     pA.waitForResponse((r) => r.url() === `${API}/rival/pair` && r.request().method() === "DELETE", { timeout: 10000 }),
     pA.click("#rival-end"),
   ]);
-  await pA.waitForFunction(() => document.getElementById("rival-now").hidden, null, { timeout: 10000 });
-  chk((await pA.textContent("#rival-status")) === "The pairing ended for both of you. I look again on Monday.", "A's page says it ended for both", await pA.textContent("#rival-status"));
+  await pA.waitForFunction(() => document.getElementById("rival-end-group").hidden, null, { timeout: 10000 });
+  chk((await pA.textContent("#rival-status")) === "The pairing ended for both of you. I look for someone new every hour.", "A's page says it ended for both", await pA.textContent("#rival-status"));
   st = await rivalPage(pB);
-  chk(!st.paired && st.status === "The pairing ended. I look again on Monday." && st.on, "B's page says only that the pairing ended, and B's switch stays on", JSON.stringify(st));
+  chk(st.status === "The pairing ended. I look for someone new every hour." && st.on, "B's page says only that the pairing ended, and B's switch stays on", JSON.stringify(st));
+  chk(st.paired && st.handle === "Sparring rival" && !!st.sparNote, "and B has the sparring rival meanwhile", JSON.stringify(st));
   row = await competeRow(pB);
-  chk(row && row.value === "", "Compete shows B no rival beside Your rival", JSON.stringify(row));
+  chk(row && row.value === "Sparring rival", "Compete shows B Sparring rival beside Your rival", JSON.stringify(row));
   await setSwitch(pA, false);
   chk((await pA.textContent("#rival-status")) === "Find me a rival is off. What was kept for it is deleted.", "A turns the switch off, and the page says what that did");
   st = await rivalPage(pA);
-  chk(!st.on && st.status === "", "and it stays off", JSON.stringify(st));
+  chk(!st.on && st.status === "" && !st.paired, "and it stays off, with no rival of any kind", JSON.stringify(st));
+  row = await competeRow(pA);
+  chk(row && row.value === "", "and Compete shows A no value", JSON.stringify(row));
+
+  console.log("\n## I. The owner standing in");
+  const standIn = (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+    on: true, rival: { handle: b.handle, day: null, week: 71, last: null, since: new Date().toISOString(), standIn: true },
+    mine: { week: null, last: null, runs: 0 }, min: 3, ended: false }) });
+  await pC.route(`${API}/rival`, standIn);
+  st = await rivalPage(pC);
+  chk(st.paired && st.handle === b.handle && st.week === "71 wpm" && st.weekLabel === "Their speed this week", "C's page names the owner standing in, with the owner's speed", JSON.stringify(st));
+  chk(st.ownerNote === "Nobody else can be paired with you yet, so I stand in: I run this site. When someone else can be paired with you, they take my place." && !st.personNote && !st.sparNote,
+    "with the line that says I stand in", JSON.stringify(st));
+  chk(st.end && st.endNote === "I stop standing in for you until you have had another rival.", "and End pairing says what it does", JSON.stringify(st));
+  row = await competeRow(pC);
+  chk(row && row.value === "Not yet today", "Compete's row reads as for any rival", JSON.stringify(row));
+  await pC.unroute(`${API}/rival`);
+  const owner = (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+    on: false, rival: null, mine: null, min: 3, ended: false, standingIn: 3 }) });
+  await pC.route(`${API}/rival`, owner);
+  st = await rivalPage(pC);
+  chk(st.standing === "You are the stand-in rival for 3 people." && !st.paired && !st.on, "the owner's page says how many people the owner stands in for", JSON.stringify(st));
+  await pC.unroute(`${API}/rival`);
 
   console.log("\n## W. An account service from before release 60");
   const old = (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found", message: "No such endpoint." }) });

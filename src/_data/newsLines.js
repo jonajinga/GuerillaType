@@ -61,7 +61,7 @@ const LIST = [
   { id: "a-2027-07-26-songs", start: "2027-07-26", end: "2027-08-01", text: "Old songs and nursery rhymes to type, all in the public domain.", href: "/songs/", label: "Songs" },
   { id: "a-2027-08-02-whats-new", start: "2027-08-02", end: "2027-08-08", text: "Every change to the site is listed on The Wire.", href: "/changelog/", label: "The Wire" },
   { id: "a-2027-08-09-back-to-school", start: "2027-08-09", end: "2027-08-22", text: "Back to school: the lessons start at the home row and build from there.", href: "/lessons/", label: "Lessons" },
-  { id: "a-2027-08-23-rival", start: "2027-08-23", end: "2027-08-29", text: "Your rival is a typist near your speed. Beat them this week.", href: "/rival/", label: "Your rival", accounts: true },
+  { id: "a-2027-08-23-rival", start: "2027-08-23", end: "2027-08-29", text: "Your rival is on Compete. Beat them this week.", href: "/rival/", label: "Your rival", accounts: true },
   { id: "a-2027-08-30-challenges", start: "2027-08-30", end: "2027-09-05", text: "Set yourself a challenge, and earn its badge.", href: "/challenges/", label: "Challenges" },
   { id: "a-2027-09-06-stories", start: "2027-09-06", end: "2027-09-12", text: "Short stories for a short break, from Chekhov to O. Henry.", href: "/stories/", label: "Stories" },
   { id: "a-2027-09-13-wikipedia", start: "2027-09-13", end: "2027-09-19", text: "Type a Wikipedia article and learn something as you go.", href: "/wikipedia/", label: "Wikipedia" },

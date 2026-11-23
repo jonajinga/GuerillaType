@@ -30,13 +30,16 @@ function setMark(v) {
 }
 
 /* What the account service said, for `uid`: a rival or not. With one,
-   and a run typed today, the day goes now. */
+   and a run typed today, the day goes now. The site's owner, standing
+   in as the rival of others (standingIn, "A rival for everyone"),
+   sends the day as anyone with a rival does. */
 export function rememberRival(uid, box) {
   if (!uid) return;
   const prev = mark();
-  setMark(box && box.rival ? { uid, on: true, sent: prev && prev.uid === uid ? prev.sent : null } : null);
+  const has = !!(box && (box.rival || Number(box.standingIn) > 0));
+  setMark(has ? { uid, on: true, sent: prev && prev.uid === uid ? prev.sent : null } : null);
   const p = getActive();
-  if (box && box.rival && p && p.daily && p.daily[todayIso()]) sendRivalDay(uid);
+  if (has && p && p.daily && p.daily[todayIso()]) sendRivalDay(uid);
 }
 
 /* Tell the account service this device typed today, once a day, and

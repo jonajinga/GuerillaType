@@ -6,6 +6,7 @@ import { picturesFor } from "./pictures.js";
 import { leaveStatements } from "./group-games.js";
 import { blockStatement as friendAskBlock, ensureFriendAsks } from "./friend-asks.js";
 import { ensureSeries } from "./duel-series.js";
+import { ensureRivalTables } from "./rival.js";
 import type { Env } from "../env.js";
 
 /* Social-lite (M9): follows and blocks. Server side only; everything
@@ -121,6 +122,7 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
   if (!exists && (n?.n ?? 0) >= MAX_BLOCKS) throw new HttpError(409, "too_many", `You can block up to ${MAX_BLOCKS} people.`);
   await ensureFriendAsks(env);
   await ensureSeries(env);
+  await ensureRivalTables(env);
   await env.DB.batch([
     /* Friend requests (release 83): every one between the two, both
        ways, with the 30 days they kept. The block refuses new ones. */
@@ -181,6 +183,11 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
        block stands (social/rival.ts). */
     env.DB.prepare(`DELETE FROM rival_pairs WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
       .bind(user.id, target, target, user.id),
+    /* A rival for everyone (23 November 2026): a block between someone
+       and the site's owner takes away the owner's stand-in for them, and
+       the owner never stands in for them while it lasts. */
+    env.DB.prepare(`DELETE FROM rival_standins WHERE (user_id = ?1 AND ?2 = ?3) OR (user_id = ?2 AND ?1 = ?3)`)
+      .bind(user.id, target, env.OWNER_ACCOUNT || ""),
     /* Shared achievements (release 62): the count of duels the two
        finished goes. What they earned together stays with each (62.4),
        shown without the other's handle while the block stands. */
