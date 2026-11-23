@@ -77,7 +77,7 @@ const STILL = {
   board: "G", "board-post": "G", "board-vote": "G", changelog: "G", roadmap: "G", guide: "G", contact: "G", "contact-thanks": "G",
   privacy: "G", terms: "G", license: "G", "sitemap-human": "G", totals: "G", "why-contribute": "G", reviews: "G", "thanks-wall": "G",
   404: "G", offline: "G", "sw-reset": "G", "share-result": "G", "short-link-missing": "G", "collection-shared": "G", "you-page": "G",
-  "progress-view": "G", search: "G",
+  "progress-view": "G", "public-profile": "G", search: "G",
   /* H. While you type, and motion. */
   home: "H", practice: "H",
   /* The owner's desk is the owner's own and comes last. */
