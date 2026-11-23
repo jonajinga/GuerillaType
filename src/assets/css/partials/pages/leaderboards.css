@@ -214,3 +214,85 @@
    than cutting it off. */
 .lb__table td.lb__who:has(.rank-tag){white-space:normal;text-overflow:clip}
 .lb__who .codename{overflow-wrap:anywhere}
+
+/* ── The Apple way, family E (plans/boards.md, "The Apple way, family
+   E"; the board's artboards E1 to E3) ───────────────────────────
+   The hub: the title, bold; your best place this week first and large
+   (signed in), the reset tiles and the language beside it on a
+   computer; then the boards as quiet rows on the page's own paper,
+   with hairlines and no tint, in three columns on a computer. A board:
+   its name is the large title, your place is first above the list, in
+   a card of its own, and the list follows. */
+.lb .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+.lb-hub__top{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+/* Your card: only for a browser that holds a session, decided before
+   the first paint (base.njk), so the rows never move for it. */
+.cp-hero.lb-you{display:none}
+html[data-signed-in] .lb-you:not([hidden]){display:flex}
+.lb-you__who{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.lb-you__disc{flex:none}
+.lb-you__names{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lb-you__name{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3;overflow-wrap:anywhere}
+.lb-you .cp-hero__big{margin-top:var(--space-3);min-height:1em}
+.lb-you__ph{display:inline-block;width:6rem;height:.6em;border-radius:999px;background:var(--bg-3);vertical-align:middle}
+.lb-you .cp-hero__line{min-height:1.45em;font-weight:var(--fw-medium)}
+/* The reset tiles, quiet: the cards' soft fill, no border. */
+.lb-reset{border:0;border-radius:calc(var(--radius) * 1.5)}
+/* The boards: rows on the page's own paper. */
+.lb-hub__groups .glist__rows,.lb-hub__mine .glist__rows{background:none;border-radius:0;overflow:visible}
+.lb-hub__groups .glist__rows > li:first-child > .glist__row::before,.lb-hub__mine .glist__rows > li:first-child > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.lb-hub__groups .glist__row,.lb-hub__mine .glist__row{border-radius:var(--radius)}
+.lb-hub__groups .glist__title{padding-bottom:2px}
+@media (min-width:1024px){
+  /* Signed in: your card at the right, the language and the tiles at
+     the left. Signed out the top is as it was: the language, then the
+     tiles. */
+  html[data-signed-in] .lb-hub__top:not(:has(> .lb-you[hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:var(--space-4) var(--space-6)}
+  html[data-signed-in] .lb-hub__top:not(:has(> .lb-you[hidden])) > .lb-hub__lang{grid-column:1;grid-row:1;max-width:none}
+  html[data-signed-in] .lb-hub__top:not(:has(> .lb-you[hidden])) > .lb-hub__resets{grid-column:1;grid-row:2}
+  html[data-signed-in] .lb-hub__top > .lb-you{grid-column:2;grid-row:1 / span 2}
+}
+
+/* A board: its name is the page's large title. The page's own h1
+   (Leaderboards) stays for screen readers, out of sight, under All
+   leaderboards. */
+.lb[data-view="board"] .lb__title{margin-bottom:0}
+.lb[data-view="board"] .lb__title > .page-title__heading{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lb[data-view="board"] .lb__heading{font-family:var(--font-display);font-size:var(--fs-800);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.lb[data-view="board"] .lb__head{margin-top:0;row-gap:var(--space-3)}
+.lb[data-view="board"] .lb__sub{margin-top:var(--space-1);font-size:var(--fs-200)}
+
+/* Your place, first above the list: a card with your picture, the
+   place large, the way to the next place, and your speed. */
+.lb__me:has(> .lb__me-row){position:relative;bottom:auto;z-index:auto;padding:0;margin:var(--space-2) 0 var(--space-4)}
+.lb__me .lb__me-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--space-4);min-height:0;padding:var(--space-4) var(--space-5);border-radius:calc(var(--radius) * 2.25);background:var(--bg-1)}
+@media (hover:hover){.lb__me button.lb__me-row:hover{background:var(--bg-2)}}
+.lb__me button.lb__me-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lb__disc--me{width:3.25rem;height:3.25rem;margin:0;font-size:var(--fs-500)}
+.lb__me-row .lb__disc--me{background:var(--fg-0);color:var(--bg-0)}
+.lb__me-row .lb__disc--me[data-pic]{background-color:var(--bg-2)}
+.lb__me-name{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+.lb__me-place{font-size:2.25rem;font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.03em;color:var(--fg-0)}
+.lb__me-row .lb__me-place .lb__n{min-width:0;color:inherit;font-weight:inherit;text-align:left;vertical-align:baseline}
+.lb__me-sub{font-size:var(--fs-200)}
+.lb__me-speed{display:flex;align-items:baseline;justify-content:flex-end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb__me-row .lb__me-speed .lb__wpm{font-size:1.75rem;font-weight:var(--fw-bold);letter-spacing:-.02em}
+.lb__me-unit{margin-left:.25em;font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+@media (max-width:767.98px){.lb__me:has(> .lb__me-row){bottom:auto}}
+.lb__me-none{padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+
+/* The other Compete pages: the bold title, and the large card first. */
+.ranked .page-title__heading,.rating .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+.cp-stack{display:flex;flex-direction:column;gap:var(--space-5)}
+/* Today's text: only for a browser that holds a session, decided before
+   the first paint, as the hub's card is; signed out the list's footnote
+   says a ranked run needs an account. */
+.cp-hero.ranked-hero{display:none}
+html[data-signed-in] .cp-hero.ranked-hero{display:flex}
+.hour-card.cp-hero{margin:var(--space-2) 0 var(--space-5)}
+.hour-card.cp-hero .hour-card__big{font-size:clamp(2.5rem, 1.9rem + 2.6vw, 4rem);font-weight:var(--fw-bold);letter-spacing:-.03em;line-height:1.05}
+.hour-card.cp-hero .hour-card__action{margin-top:var(--space-3)}
+.wl-hero{margin-bottom:var(--space-4)}
+.wl-hero .lb__reset::before{content:"\00B7";margin:0 .4em}
+.mi-hero{margin-bottom:var(--space-2)}
+.mi-hero .glist__rows{background:var(--bg-2)}

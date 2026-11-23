@@ -15,7 +15,7 @@
    The rules are in engine/leagues.js, shared with the account service;
    every number here is the service's own. */
 
-import { resetText } from "../lb/boards.js";
+import { resetText, ordinal } from "../lb/boards.js";
 import { codenameBits } from "../social/rank-tag.js";
 import {
   EMPTY, GROUPS, LEFT, NOTE, NO_BOARD, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText, saveFailText,
@@ -26,6 +26,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   head: $("wl-head"),
   heading: $("wl-heading"),
+  place: $("wl-place"),
   reset: $("wl-reset"),
   status: $("wl-status"),
   join: $("wl-join"),
@@ -115,6 +116,10 @@ function render(data) {
   set(el.moved, moved);
   show(el.moved, !!moved);
   const board = data.board;
+  /* Your place in it, from the board's own rows (the Apple way, family E). */
+  const meRow = board && (board.entries || []).find((e) => e.me);
+  set(el.place, meRow ? `You are ${ordinal(meRow.rank)}, at ${speed(meRow.speed)}.` : "");
+  show(el.place, !!meRow);
   if (!board) {
     set(el.noneText, NO_BOARD);
     show(el.none, true);

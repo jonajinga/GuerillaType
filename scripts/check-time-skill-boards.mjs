@@ -310,7 +310,7 @@ if (B && built && API) {
     await shown(p);
     await p.waitForTimeout(300);
     const s = await state(p);
-    chk(s.me === `6 | You | ${timeText(TIME[4].ms - TIME[5].ms)} to 5th | ${timeText(TIME[5].ms)}` && s.play === "Play /ranked/", "signed in: your own row, the time to the next place, and Play", JSON.stringify([s.me, s.play]));
+    chk(s.me === `You | 6 | ${timeText(TIME[4].ms - TIME[5].ms)} to 5th | ${timeText(TIME[5].ms)}` && s.play === "Play /ranked/", "signed in: your own row, the time to the next place, and Play", JSON.stringify([s.me, s.play]));
     chk(asked.some((a) => a.path === "/lb/time-typed"), "signed in, the board is asked for");
     await p.goto(`${B}/leaderboards/?board=skill`, { waitUntil: "load" });
     await shown(p);

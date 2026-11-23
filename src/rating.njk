@@ -16,7 +16,7 @@ pageSlug: rating
   the information button.
 #}
 <div class="rating" data-rating>
-  <header class="page-title">
+  <header class="page-title cp-title">
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading" id="rating-title">Rating</h1>
     <div class="page-title__actions">
@@ -24,11 +24,15 @@ pageSlug: rating
     </div>
   </header>
   <div class="glist">
+    {#- The Apple way (family E): your rating first and large, its tier
+        under it, the rest as rows. -#}
     <div class="glist__group" id="rating-mine" hidden>
-      <h2 class="glist__title" id="rating-mine-h">Your rating</h2>
-      <ul class="glist__rows" aria-labelledby="rating-mine-h">
-        <li><div class="glist__row"><span class="glist__label">This season</span><span class="glist__value" id="rating-points"></span></div></li>
-        <li><div class="glist__row"><span class="glist__label">Tier</span><span class="glist__value" id="rating-tier"></span></div></li>
+      <section class="cp-hero rating-hero" aria-labelledby="rating-mine-h">
+        <h2 class="cp-hero__label" id="rating-mine-h">Your rating this season</h2>
+        <p class="cp-hero__big" id="rating-points"></p>
+        <p class="cp-hero__line">Tier: <span id="rating-tier"></span></p>
+      </section>
+      <ul class="glist__rows" aria-label="More about your rating">
         <li><div class="glist__row"><span class="glist__label">Texts</span><span class="glist__value" id="rating-texts"></span></div></li>
         <li id="rating-next-row" hidden><div class="glist__row"><span class="glist__label">Next tier</span><span class="glist__value" id="rating-next"></span></div></li>
         <li>

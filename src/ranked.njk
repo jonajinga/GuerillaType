@@ -19,13 +19,25 @@ pageSlug: ranked
   information button.
 #}
 <div class="ranked" data-ranked>
-  <header class="page-title">
+  <header class="page-title cp-title">
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading" id="ranked-title">Ranked runs</h1>
     <div class="page-title__actions">
       <a class="info-btn" href="/guide/#ranked-runs" aria-label="How ranked runs work">{% inlineSvg "info" %}</a>
     </div>
   </header>
+  {#- The Apple way (family E): the main thing first, large. Today's
+      text is the one run everyone types the same each day; the card
+      starts it, says when it resets, and, signed in, your best on it
+      today. Its row stays in Texts. -#}
+  <div class="cp-stack">
+  <section class="cp-hero ranked-hero" aria-labelledby="ranked-hero-name">
+    <p class="cp-hero__label">Today's text, the same for everyone</p>
+    <h2 class="cp-hero__big cp-hero__big--name" id="ranked-hero-name">Daily 50 words</h2>
+    <p class="cp-hero__line" id="ranked-hero-reset" hidden></p>
+    <p class="cp-hero__line" id="ranked-hero-mine" hidden></p>
+    <p class="cp-hero__action"><a class="btn btn--primary" id="ranked-hero-go" href="/practice/?ranked=daily">Type today's text</a></p>
+  </section>
   <div class="glist">
     {%- for g in rankedTests %}
     <div class="glist__group">
@@ -45,6 +57,7 @@ pageSlug: ranked
     {#- Signed out, a tap still opens the run, which says the same and
         offers Sign in; this line saves the tap. -#}
     <p class="glist__footnote" id="ranked-signed-out" hidden>A ranked run needs an account. <a href="/you/account/">Sign in</a></p>
+  </div>
   </div>
 </div>
 
