@@ -826,6 +826,15 @@ export default function (eleventyConfig) {
         html = html.replace(empty, (m, a, b) => a + JSON.stringify(data).replace(/</g, "\\u003c") + b);
       }
       fs.writeFileSync(hub, html);
+      /* And into each group's page, for the groups beside it on a
+         computer (partials/settings/sidebar.njk). */
+      const stateEmpty = /(<script type="?application\/json"? id="?settings-state"?>)[^<]*(<\/script>)/;
+      for (const g of settingsGroupsData.groups) {
+        const file = path.resolve("_site", `settings/${g.id}/index.html`);
+        const page = fs.readFileSync(file, "utf8");
+        if (!stateEmpty.test(page)) throw new Error(`/settings/${g.id}/ has no settings-state script to fill`);
+        fs.writeFileSync(file, page.replace(stateEmpty, (m, a, b) => a + JSON.stringify(state).replace(/</g, "\\u003c") + b));
+      }
     } catch (e) { throw new Error("[11ty:settings] " + (e && e.message)); }
     /* The command line's index (src/assets/js/command-line.js): every
        setting as the built Settings page shows it, with the defaults

@@ -27,6 +27,6 @@ The owner, 22 November 2026: "Yes I want the apple design everywhere on the site
 3. The results card: the speed very large, three numbers, Next test and Share equal, More about this run.
 4. Stats: four large numbers (speed, accuracy, time, streak) with a period switch (Week, Month, Year, All time), one chart, the detail pages as plain links. Built on `task/apple-4` (23 November 2026): see plans/boards.md, "The Apple way, phase 4: Stats".
 5. The Library: a headline, shelves of covers scanned sideways (Continue reading first), each with See all; the other parts as large plain links. Built on `task/apple-5` (23 November 2026): see plans/boards.md, "The Apple way, phase 5: the Library".
-6. Settings on a computer: the sidebar and pane.
-7. Games: one featured game large, every game a tile with your best.
-8. The footer directory.
+6. Settings on a computer: the sidebar and pane. Built on `task/apple-fama` (23 November 2026), from the board's artboards 6 and A1: see plans/boards.md, "The Apple way, family A".
+7. Games: one featured game large, every game a tile with your best. Built on `task/apple-fama` (23 November 2026), from artboards 7 and A2: see plans/boards.md, "The Apple way, family A".
+8. The footer directory. Built on `task/apple-fama` (23 November 2026), from artboards 8 and A3, with the owner's answer that on a phone the five groups are rows that open in place, the current section's open: see plans/boards.md, "The Apple way, family A".

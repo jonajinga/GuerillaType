@@ -411,6 +411,12 @@ if (!ONLY.length) {
   await p.waitForTimeout(300);
   const j = await p.evaluate(() => ({
     cards: [...document.querySelectorAll(".game-card")].map((c) => c.dataset.gameId),
+    /* The Apple way (plans/apple-sitewide.md, phase 7): the newest game
+       large at the top, every other a tile with its best from any mode. */
+    feature: (document.querySelector(".game-feature") || {}).dataset?.gameId || "",
+    play: (document.querySelector(".game-feature .game-feature__play") || {}).getAttribute?.("href") || "",
+    tops: Object.fromEntries([...document.querySelectorAll("[data-game-top]")].map((e) => [e.dataset.gameTop, e.textContent])),
+    tiles: document.querySelectorAll(".game-grid > .game-tile").length,
     sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
     race: document.querySelector('[data-game-best="race-medium"]').textContent,
     none: document.querySelector('[data-game-best="boss-normal"]').textContent,
@@ -419,7 +425,11 @@ if (!ONLY.length) {
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "catch,race,boss,storm,stars,golf,skyline" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. seven games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "skyline,catch,race,boss,storm,stars,golf" && j.sprint === "Best 1,234" && j.race === "Best 64 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. seven games; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  const GAMES = (await import("../src/_data/games.js")).default;
+  chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
+  chk(j.feature === "skyline" && j.play === "/practice/skyline-guard/" && j.tiles === 6 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64 wpm" && j.tops.boss === "Not played yet" && j.tops.skyline === "Not played yet",
+    "J. the newest game large with Play and its own best, every other a tile with its best from any mode, or Not played yet", JSON.stringify({ feature: j.feature, play: j.play, tiles: j.tiles, tops: j.tops }));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }

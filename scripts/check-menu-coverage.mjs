@@ -936,7 +936,18 @@ chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.lengt
    people actually use it"); it is a row of You's too. */
 const FOOTER = [["The Assembly", "/board/"], ["The Wire", "/changelog/"], ["Dead Drop", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Strength in Numbers", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
-chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === footShown.length
+/* The footer is a directory since the Apple way (plans/apple-sitewide.md,
+   phase 8): five groups, the last of them The site, which is the
+   footer's own links; the page shows every link of the five. */
+const dir = nav.directory || [];
+const siteGroup = dir.find((g) => g.id === "site");
+chk(JSON.stringify(dir.map((g) => g.label)) === JSON.stringify(["Practice", "Learn", "Library", site.accounts.enabled ? "Play and Compete" : "Play", "The site"])
+  && siteGroup && JSON.stringify(siteGroup.items.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
+  && JSON.stringify(desk.footer) === JSON.stringify(dir.flatMap((g) => g.items.map((i) => i.href))),
+  `G. the footer is a directory of five groups, Practice, Learn, Library, ${site.accounts.enabled ? "Play and Compete" : "Play"} and The site, every link of each on the page`, desk.footer.join(" "));
+chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x) => x.href === i.href))),
+  "G. every link of the footer's directory but The site's is a link the menus hold", "");
+chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
   `G. the footer is The Assembly, The Wire, Dead Drop, Privacy${site.accounts.enabled ? ", Strength in Numbers" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the Field Manual in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
