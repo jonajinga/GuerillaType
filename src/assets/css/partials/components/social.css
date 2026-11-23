@@ -92,6 +92,13 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .disc{--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .disc[data-pic]{background-color:var(--bg-2);overflow:hidden;background-repeat:no-repeat}
 .disc[data-pic] > svg{display:block;width:100%;height:100%}
+/* Your own picture wearing Supply Depot items (social/my-outfit.js,
+   lib/og/outfit.js): the drawing holds its own disc, and from 96 px up
+   its box is wider than the circle (268 to 176 units), so it is set
+   larger than the disc and centered on it, and gear may break the circle. */
+.disc[data-pic="outfit"]{background:none;overflow:visible}
+.disc[data-pic="outfit"] > svg[data-outfit="wide"]{position:absolute;left:-26.14%;top:-26.14%;width:152.27%;height:152.27%;max-width:none}
+.disc[data-pic="outfit"] > svg[data-outfit="ring"]{position:absolute;left:-9.09%;top:-9.09%;width:118.18%;height:118.18%;max-width:none}
 /* A rank (plans/guerrilla-theme.md, items 1 and 2; social/rank-tag.js):
    its insignia and name before a codename, ink and paper the theme's and
    brass the one fixed color, and on a picture of 32 px or more its patch

@@ -24,6 +24,7 @@ import { pictureName } from "../social/picture-names.js";
 /* Who is signed in, without loading an account module (check-account-card). */
 import { readSessionCache as readSession } from "../util/session-cache.js";
 import { wireOpens } from "../util/opens.js";
+import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 
 wireOpens();
 
@@ -61,7 +62,7 @@ const cutSet = document.querySelector("[data-picture-cuts]");
 let lastTiles = "";
 function paint(id) {
   if (!paintOwner(id)) {
-    fillDisc(preview, handle(), id);
+    fillDisc(preview, handle(), id, 0, myWorn());
     pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
   }
   noneBtn.hidden = !id;
@@ -104,6 +105,7 @@ noneBtn.addEventListener("click", () => {
 
 onMyPicture(paint);
 window.addEventListener("gt:account", () => paint(myPicture()));
+window.addEventListener(OUTFIT_EVENT, () => paint(myPicture()));
 
 /* ---- the sheet: a background picture or a book cover ---- */
 const sheet = $("picture-sheet");

@@ -1,0 +1,83 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Supply Depot",
+  description: "Spend the GuerillaCoin you earn from missions, campaigns and supply drops on gear for your picture. Coins are earned, never bought.",
+  pageSlug: "you-depot",
+  permalink: "/you/depot/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- The Supply Depot (plans/guerrilla-theme.md, items 5 and 6; plans/
+    boards.md, "GuerillaCoin and the Supply Depot"), in both builds: your
+    GuerillaCoin large, then the gear on sale, by slot. Everything is
+    worked out in this browser from the open profile (engine/depot.js),
+    so the cards are drawn by pages/depot-page.js, on your own character
+    when your picture is one. Coins are earned, never bought; the site
+    takes no payments of any kind. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page depot-page" data-depot>
+  {{ you.title("Supply Depot", "Play", "/menu/play/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
+
+  <section class="depot-purse" aria-labelledby="depot-purse-h">
+    <h2 class="visually-hidden" id="depot-purse-h">Your GuerillaCoin</h2>
+    <p class="depot-purse__count">{{ depotArt.coin(36) | safe }}<span class="depot-purse__num" data-depot-balance>0</span><span class="depot-purse__unit">GuerillaCoin</span></p>
+    <p class="depot-purse__line" data-depot-earned>Earned by missions, campaigns and supply drops.</p>
+  </section>
+
+  <div class="glist">
+    <div class="glist__rows">
+      <a class="glist__row" href="/you/missions/">
+        <span class="glist__label">Missions</span>
+        <span class="glist__value">Earn coins</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </a>
+      <a class="glist__row" href="/you/cache/">
+        <span class="glist__label">The Cache</span>
+        <span class="glist__value" data-depot-owned>Nothing yet</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </a>
+    </div>
+  </div>
+
+  <p class="you-notice" id="depot-status" role="status" hidden></p>
+  <div class="depot-catalog" data-depot-catalog></div>
+  <p class="glist__footnote depot-later">Gear of the rarer grades, backgrounds, cursors, nameplates and personal best effects come later.</p>
+  <noscript><p class="lib-empty">The Supply Depot needs JavaScript: your coins are counted in your browser.</p></noscript>
+
+  {#- The marks each card copies (pages/depot-page.js). -#}
+  <template id="depot-marks">
+    <span data-mark="coin">{{ depotArt.coin(16) | safe }}</span>
+    <span data-mark="standard">{{ depotArt.grade("standard") | safe }}</span>
+  </template>
+
+  {#- Buy, confirmed. -#}
+  <dialog class="dialog depot-confirm" id="depot-confirm" aria-labelledby="depot-confirm-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="depot-confirm-title" tabindex="-1">Buy this?</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-depot-cancel>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="depot-confirm__art" data-depot-confirm-art aria-hidden="true"></div>
+      <p class="depot-confirm__text" id="depot-confirm-text"></p>
+      <div class="depot-confirm__actions">
+        <button type="button" class="btn btn--primary" id="depot-confirm-buy">Buy</button>
+        <button type="button" class="btn" data-depot-cancel>Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  {%- set depotHelp = [
+    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy only gear for your picture, and nothing they buy changes how the site works."],
+    ["Earning", "A daily mission 10, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once."],
+    ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
+    ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and it is yours to wear in the Cache."],
+    ["Counted here", "Your coins are worked out in your browser from your missions and the runs your profile keeps."]
+  ] %}
+  {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices with your profile. Nobody else sees them."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
+  {{ you.help("depot-help", "How GuerillaCoin works", depotHelp, "depot-about", "guerillacoin") }}
+</div>
+<script type="module" src="/assets/js/pages/depot-page.js?v={{ cssVersion }}"></script>

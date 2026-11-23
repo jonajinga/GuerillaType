@@ -2,11 +2,11 @@
   "page": "/menu/play/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 26, "first": 17, "screens": 1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 22, "screens": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 30, "first": 18, "screens": 1, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 23, "screens": 1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 19, "screens": 1, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 25, "screens": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 33, "first": 20, "screens": 1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 26, "screens": 1 }
   }
 }

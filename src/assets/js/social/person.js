@@ -67,7 +67,11 @@ export async function backgroundPictureCss(id) {
    or nothing for the letter. `rankNo`, from the account service beside
    the codename (social/rank-tag.js), adds the rank's patch. */
 let stamps = 0;
-export function fillDisc(el, handle, pic, rankNo) {
+/* `worn`, for your own picture only: the Supply Depot items it wears
+   (social/my-outfit.js), drawn over the mark's head by lib/og/outfit.js,
+   which is loaded only when something is worn. The disc's size decides
+   what shows: gear that breaks the circle only from 96 px up. */
+export function fillDisc(el, handle, pic, rankNo, worn) {
   if (!el) return;
   rankNo = rankFor(handle, rankNo);
   const stamp = String(++stamps);
@@ -93,6 +97,7 @@ export function fillDisc(el, handle, pic, rankNo) {
     el.dataset.pic = "mark";
     el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 });
     addPatch(el, rankNo);
+    if (Array.isArray(worn) && worn.length && p.cut !== "whole") dress(el, p, worn, stamp, rankNo);
     return;
   }
   addPatch(el, rankNo);
@@ -105,6 +110,19 @@ export function fillDisc(el, handle, pic, rankNo) {
     el.setAttribute("style", css);
     addPatch(el, rankNo);
   });
+}
+
+async function dress(el, p, worn, stamp, rankNo) {
+  try {
+    const { outfitSvg } = await import("../og/outfit.js");
+    if (el.dataset.picStamp !== stamp) return;
+    const px = Math.round(el.getBoundingClientRect().width) || 64;
+    const svg = outfitSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
+    if (!/data-outfit/.test(svg)) return;
+    el.innerHTML = svg;
+    el.dataset.pic = "outfit";
+    addPatch(el, rankNo);
+  } catch { /* the plain picture stays */ }
 }
 
 /* A new disc. It says nothing to a screen reader: the handle beside it does. */

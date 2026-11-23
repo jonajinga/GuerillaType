@@ -102,16 +102,27 @@ function wanted() {
      ownerPictureId: "owner:" and the id, or "owner"). */
   const pic = owner ? (mine && /^m:head:/.test(mine) ? `owner:${mine}` : "owner") : mine;
   const handle = (s && s.user && typeof s.user.handle === "string" && s.user.handle) || "";
-  return { profile: (isStored && p && p.id) || "", pic, handle };
+  /* What the picture wears from the Supply Depot (social/my-outfit.js):
+     only items the profile bought; lib/og/outfit.js skips any it does
+     not know and, at this size, all but what shows small. Read here by
+     hand, so this file loads no catalog until something is worn. */
+  const prefs = (p && p.preferences) || {};
+  const bought = p && p.depot && p.depot.bought && typeof p.depot.bought === "object" ? p.depot.bought : {};
+  const worn = owner ? [] : (Array.isArray(prefs.outfit) ? prefs.outfit : []).filter((id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(bought, id));
+  return { profile: (isStored && p && p.id) || "", pic, handle, worn };
 }
 
 /* A picture id -> { t, v }: the mark as an SVG, or a background or a
    cover as the CSS that cuts it to the disc; null when it is not one
    this build can draw. */
-async function draw(id) {
+async function draw(id, worn = []) {
   const { parseServedPicture, markSvg, ownerSvg } = await import("../og/picture.js");
   const p = parseServedPicture(id);
   if (!p) return null;
+  if (p.kind === "mark" && worn.length) {
+    const { outfitSvg } = await import("../og/outfit.js");
+    return { t: "svg", v: outfitSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
+  }
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
   if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };
   const { backgroundPictureCss } = await import("./person.js");
@@ -127,17 +138,18 @@ export async function paintYouButton() {
   let drawing = null;
   if (w.pic) {
     const c = readCache(w.profile);
-    if (c && c.id === w.pic && (c.t === "svg" || c.t === "css")) drawing = c;
+    const cid = w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic;
+    if (c && c.id === cid && (c.t === "svg" || c.t === "css")) drawing = c;
     else {
-      try { drawing = await draw(w.pic); } catch { drawing = null; }
+      try { drawing = await draw(w.pic, w.worn); } catch { drawing = null; }
       if (mine !== run) return;
-      writeCache(w.profile, drawing ? { id: w.pic, t: drawing.t, v: drawing.v } : NONE);
+      writeCache(w.profile, drawing ? { id: cid, t: drawing.t, v: drawing.v } : NONE);
     }
   } else {
     writeCache(w.profile, NONE);
   }
   const letter = letterOf(w.handle);
-  const key = drawing ? `p:${w.pic}` : letter ? `l:${w.handle}` : "";
+  const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}` : letter ? `l:${w.handle}` : "";
   /* Drawn already, by the early script or a paint before: nothing moves. */
   if ((root.getAttribute("data-you-key") || "") === key) return;
   const discs = document.querySelectorAll("[data-you-nav]");
@@ -147,7 +159,7 @@ export async function paintYouButton() {
     el.removeAttribute("data-tone");
     el.textContent = "";
     if (drawing && drawing.t === "svg") {
-      el.innerHTML = drawing.v.replace(/pic-clip-you-\d+/g, `pic-clip-you-m${i}`);
+      el.innerHTML = drawing.v.replace(/pic-clip-you-\d+/g, `pic-clip-you-m${i}`).replace(/youo\d+/g, `youom${i}`);
       el.setAttribute("data-pic", "mark");
     } else if (drawing) {
       el.setAttribute("style", drawing.v);
@@ -172,7 +184,7 @@ export function bootYouButton() {
   booted = true;
   const again = () => { paintYouButton().catch(() => {}); };
   again();
-  for (const ev of [PICTURE_EVENT, "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
+  for (const ev of [PICTURE_EVENT, "gt:outfit", "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
   window.addEventListener("storage", (e) => {
     if (e.key === null || e.key === KEY_PROFILES || e.key === KEY_ACTIVE || e.key === "tt:session.v1") again();
   });

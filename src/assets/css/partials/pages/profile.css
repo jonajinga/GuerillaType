@@ -200,3 +200,65 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__report p:last-child{margin-bottom:0}
 .inbox__report kbd{font-family:var(--font-mono)}
 @media (min-width:600px){.inbox__report{padding-left:calc(36px + var(--space-3))}}
+
+/* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5 and
+   6; pages/depot-page.js, pages/cache-page.js): your GuerillaCoin large,
+   then cards of gear drawn on your character, a grade mark and a price
+   on each. The coin is brass in both themes; everything else is the
+   theme's ink and paper. */
+.depot-purse{margin:0 0 var(--space-5)}
+.depot-purse__count{display:flex;align-items:center;gap:var(--space-2);margin:0;font-family:var(--font-sans)}
+.depot-purse__count .coin{flex:none;width:36px;height:36px}
+.depot-purse__num{font-size:var(--fs-800, 2.5rem);font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.depot-purse__unit{font-size:var(--fs-300);color:var(--fg-1);align-self:flex-end;padding-bottom:.4em}
+.depot-purse__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
+.depot-catalog{display:flex;flex-direction:column;gap:var(--space-5);margin-top:var(--space-5)}
+.depot-group .glist__title,.cache-group .glist__title{margin:0 0 var(--space-2)}
+.depot-grid,.cache-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-3)}
+.depot-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1);text-align:center;font-family:var(--font-sans);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-card__art,.cache-tile__art{display:block;width:112px;height:112px;line-height:0}
+.depot-card__art svg,.cache-tile__art svg{width:100%;height:100%}
+.depot-card__name{font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.3}
+.depot-card__season{font-size:var(--fs-100);color:var(--fg-1)}
+.depot-card__meta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1) var(--space-3);font-size:var(--fs-200);color:var(--fg-1)}
+.depot-grade,.depot-price,.cache-tile__grade{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.depot-grade svg,.depot-price svg,.cache-tile__grade svg{flex:none}
+.cache-tile__grade{white-space:normal;justify-content:center}
+.depot-price{color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
+.depot-card__owned{display:inline-flex;align-items:center;gap:4px;margin-top:auto;min-height:44px;color:var(--fg-1);text-decoration:none}
+.depot-card__owned svg{width:16px;height:16px}
+.depot-later{margin-top:var(--space-4)}
+.depot-confirm__art{display:flex;justify-content:center;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
+.depot-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.cache-wear{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin:calc(var(--space-5) + 2.5rem) 0 var(--space-6)}
+.cache-page .cache-wear__pic{width:9rem;height:9rem;font-size:3.5rem}
+.cache-wear__text{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-family:var(--font-sans);margin-top:var(--space-4)}
+.cache-wear__count{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.cache-wear__list{color:var(--fg-1);max-width:36ch}
+.cache-note{text-align:center;color:var(--fg-1)}
+.cache-filter{margin:0 0 var(--space-4);padding:0;border:0;min-width:0}
+.cache-filter__chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.cache-chip{position:relative;display:inline-flex;align-items:center;min-height:36px;padding:0 var(--space-3);border-radius:var(--radius-pill);background:var(--bg-1);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);cursor:pointer}
+.cache-chip input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.cache-chip:has(input:checked){background:var(--fg-0);color:var(--bg-0)}
+.cache-chip:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.cache-items{display:flex;flex-direction:column;gap:var(--space-5)}
+.cache-tile{display:flex}
+.cache-tile__btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border:2px solid transparent;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:center;cursor:pointer;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.cache-tile__btn[aria-pressed="true"]{border-color:var(--fg-0)}
+.cache-tile__btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cache-tile__art{width:96px;height:96px}
+.cache-tile__name{font-weight:var(--fw-medium);line-height:1.3}
+.cache-tile__grade{font-size:var(--fs-100);color:var(--fg-1)}
+.cache-tile__state{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);color:var(--fg-1)}
+.cache-tile__btn[aria-pressed="true"] .cache-tile__state{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.cache-tile__state svg{width:16px;height:16px}
+.cache-empty{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);color:var(--fg-1)}
+.cache-empty[hidden],.cache-kits[hidden],.cache-filter[hidden],.cache-note[hidden]{display:none}
+.cache-kits{margin-top:var(--space-6)}
+.cache-kit{display:flex;align-items:center;gap:var(--space-2)}
+.cache-kit__wear{flex:1}
+.cache-kits__save{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
+.cache-kits__save input{flex:1 1 12rem;min-height:44px;padding:0 var(--space-3);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}

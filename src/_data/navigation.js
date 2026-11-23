@@ -385,7 +385,7 @@ const sections = [
     lead: "Play",
     page: {
       href: "/menu/play/",
-      description: "Missions and every game here, in one list.",
+      description: "Missions, every game here and the Supply Depot, in one list.",
     },
     groups: [
       {
@@ -401,6 +401,20 @@ const sections = [
           { label: "Missions", href: "/you/missions/", big: 1, keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           ...GAME_ROWS,
           { label: "All games", href: "/games/", under: true, keywords: "every game mini-games play" },
+        ],
+      },
+      /* GuerillaCoin (plans/guerrilla-theme.md, items 5 and 6), in both
+         builds, in Play beside Missions (the owner, 23 November 2026):
+         the Supply Depot sells gear for the coins missions and supply
+         drops earn, and the Cache holds what you own and puts it on your
+         picture. Worked out in the browser from the profile. */
+      {
+        id: "supply",
+        label: "Supply",
+        line: "GuerillaCoin, the Supply Depot, and the Cache",
+        items: [
+          { label: "Supply Depot", href: "/you/depot/", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
+          { label: "The Cache", href: "/you/cache/", keywords: "cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
         ],
       },
     ],

@@ -60,6 +60,7 @@ import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
 import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
+import { mergeDepot, emptyDepot } from "../engine/depot.js";
 
 /* ---------------- small helpers ---------------- */
 
@@ -478,6 +479,9 @@ export function toBlob(profile, deviceId, nowIso) {
     /* Letter practice (engine/letters.js): per language and layout, the
        letters unlocked and each letter's recent presses. */
     letters: obj(p.letters),
+    /* GuerillaCoin (engine/depot.js): the items bought, the missions
+       seen done and the supply drops, folded as a union. */
+    depot: obj(p.depot),
 
     collections: arr(p.collections),
     collectionsAt: p.collectionsAt || null,
@@ -804,6 +808,13 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     let letters = mergeLetters(obj(L.letters), {}, resets);
     for (const r of remotes) letters = mergeLetters(letters, obj(r.letters), resets);
     if (Object.keys(letters).length) P.letters = letters; else delete P.letters;
+  }
+  /* GuerillaCoin (engine/depot.js, mergeDepot): a union of what each
+     device bought, banked and found in a drop. Optional, like `letters`. */
+  {
+    let depot = mergeDepot(obj(L.depot), {});
+    for (const r of remotes) depot = mergeDepot(depot, obj(r.depot));
+    if (!emptyDepot(depot)) P.depot = depot; else delete P.depot;
   }
   P.gameStats = games;
   // The account is as old as its oldest device.

@@ -1,0 +1,12 @@
+{
+  "page": "/you/depot/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 268, "first": 13, "screens": 6.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 272, "first": 13, "screens": 4.9 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 274, "first": 15, "screens": 6.6, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 278, "first": 15, "screens": 4.9 }
+  }
+}

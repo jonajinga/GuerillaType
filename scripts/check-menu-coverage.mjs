@@ -412,7 +412,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && !rules.has("/menu/play") && !rules.has("/menu/play/"), "J. /menu/play/ and /menu/compete/ are pages, and no rule sends one to the other", "");
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
-    const NOW = { practice: OLD.practice, learn: OLD.learn, library: OLD.library, play: ["games"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together"] };
+    const NOW = { practice: OLD.practice, learn: OLD.learn, library: OLD.library, play: ["games", "supply"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together"] };
     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
   }
@@ -487,7 +487,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under four group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
   if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
     "J. Compete's other boards are More boards, at Leaderboards' anchor, as Play's other games are More games (the owner, 22 November 2026)", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
-  chk(byId.play.page.groups.length === 1 && byId.play.page.groups[0].label === "More games" && byId.play.page.groups[0].id === "games", "J. Play's other games are More games, at Games' anchor", JSON.stringify(byId.play.page.groups.map((g) => [g.id, g.label])));
+  /* Then Supply, the Supply Depot and the Cache (plans/guerrilla-theme.md,
+     items 5 and 6; the owner, 23 November 2026), a new group with no old
+     address to redirect. */
+  chk(byId.play.page.groups.length === 2 && byId.play.page.groups[0].label === "More games" && byId.play.page.groups[0].id === "games" && byId.play.page.groups[1].id === "supply", "J. Play's other games are More games, at Games' anchor, then Supply", JSON.stringify(byId.play.page.groups.map((g) => [g.id, g.label])));
   /* Two presses from the bar (release 125): Library, then Books. */
   {
     const library = menuPages.find((m) => m.section.id === "library");
@@ -849,7 +852,9 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 const GAME_COUNT = (await imp("src/_data/games.js")).length;
 /* + 4: Distance, Accuracy, Stamina and No fixing in Learn's
    Challenges (the owner, 22 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + (GAME_COUNT - 5);
+/* + 2: the Supply Depot and the Cache in Play (plans/guerrilla-theme.md,
+   items 5 and 6; the owner, 23 November 2026), in both builds. */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5);
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists
@@ -876,7 +881,7 @@ const GROUPS = {
   practice: ["Type a test", "Other ways to type"],
   learn: ["Lessons", "Training", "Drills", "Challenges"],
   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
-  play: ["Games"],
+  play: ["Games", "Supply"],
   ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week"] } : {}),
   you: site.accounts.enabled ? ["Dispatches", "Your progress", "People", "Together", "Yours", "Account"] : ["Dispatches", "Your progress", "Yours"],
 };
@@ -904,6 +909,9 @@ const ROWS = [
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],
+  /* GuerillaCoin (plans/guerrilla-theme.md, items 5 and 6) in Play, beside
+     Missions (the owner, 23 November 2026). */
+  ["play", "Supply", ["Supply Depot", "The Cache"]],
   ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
