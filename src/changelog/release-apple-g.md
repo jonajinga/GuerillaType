@@ -1,7 +1,7 @@
 ---
 date: 2026-11-23
 order: 999
-title: "The site's own pages, the Apple way"
+title: "The site's own pages, made simpler"
 labels: [help, look-and-sound, sharing]
 ---
 - New: Search opens on quick links under one large field, and its results sit in groups by kind, two to a row on a computer.
