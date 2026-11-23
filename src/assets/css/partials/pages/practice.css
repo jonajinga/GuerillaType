@@ -283,3 +283,39 @@ html[data-puzzle-hide] #tt-read-btn{display:none}
   .mode-sheet .mode-bar__cluster[data-for="words"]{grid-template-columns:repeat(3, minmax(0, 1fr))}
   .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__rows{grid-template-columns:minmax(0, 1fr)}
 }
+
+/* ---- While you type (release 80, H.3 and H.4; the Apple way, family H,
+   artboards H1 to H3, and the owner's answer of 23 November 2026: "the
+   timer stays faint (half strength); everything else fades") ----
+   From the first key until the run ends or is paused, only the text is
+   at full strength. The timer and the live numbers are at half strength
+   (unless Settings > While you type > Live numbers sets a strength of
+   its own); everything else fades: the header, the mode bar, the run's
+   own line of buttons, the line of the text's own buttons, the caption,
+   the key hints, the announcement and the footer (the goal line and the
+   tour's offer step aside in library-extras.css, the phone's bottom bar
+   in navigation.css). Only opacity changes, so nothing on the page moves.
+
+   From 768 px they fade out (200 ms, at once with reduced motion) and
+   take no clicks. A mouse move brings them all back until the next key
+   (nav.js marks the header awake), as does focus in the header or the
+   bar; a faded control that takes focus comes back by itself (Tab from
+   the text reaches the run's line first). Below 768 px a phone has no
+   mouse to bring them back, so the header (with the bar and the run's
+   buttons in its row) goes faint, as the board draws it, and every
+   button in it still takes a press; a press on it brings it back. The
+   run's end, Pause and Esc bring everything back. */
+:is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:opacity 200ms var(--ease)}
+body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt-live,.tt-progress){opacity:.5}
+@media (min-width:768px){
+  body[data-running]:not([data-paused]):has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake], .test-bar:focus-within)) :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer):not(:focus-within){opacity:0;pointer-events:none}
+}
+@media (max-width:767.98px){
+  body[data-running]:not([data-paused]):has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake])) :is(.site-header,.tt-mode-row,.tt-caption,.tt-test-link,.announce,.site-footer):not(:focus-within){opacity:.12}
+}
+@media (prefers-reduced-motion:reduce){
+  :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:none}
+}
+@media (forced-colors:active){
+  body[data-running]:has(#tt-bar) :is(#tt-live,.tt-progress){opacity:1}
+}

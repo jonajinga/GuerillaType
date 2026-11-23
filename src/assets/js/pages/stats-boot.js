@@ -401,7 +401,7 @@ function openDay(iso) {
   if (!sessions.length) {
     if (detailSum) detailSum.textContent = "";
     detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">No runs that day.</li>`;
-    detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    detailPanel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
     return;
   }
   const rows = new Map(buildRows(sessions).map((r) => [r.id, r]));
@@ -423,7 +423,7 @@ function openDay(iso) {
     d.addEventListener("toggle", () => { if (d.open) mountDayRun(d.closest(".day-run")); });
   });
   wireRowShare(detailSessions);
-  detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  detailPanel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
 }
 
 function dayRunHtml(s, r) {

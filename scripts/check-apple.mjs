@@ -80,11 +80,21 @@ const STILL = {
      Your public page and a public profile from G. */
   /* G. The site's own pages, shared pages and search: moved (task/apple-famg,
      23 November 2026). */
-  /* H. While you type, and motion. */
+  /* H. While you type, and motion: built on task/apple-famh (23 November
+     2026). The test itself needs no large title (NO_TITLE, below), but
+     the two pages stay until the modifiers that are on stop being chips
+     (mods-picker.njk) and the mode sheet and Test rules use the one
+     sheet's classes. */
   home: "H", practice: "H",
   /* The owner's desk is the owner's own and comes last. */
   desk: "last",
 };
+
+/* The typing test (the home page and /practice/) has no large title by
+   the board's H1 and H3 (family H, 23 November 2026): the text is the
+   page, and its h1, which names the test, is for a screen reader. Every
+   other rule holds for it. */
+const NO_TITLE = new Set(["home", "practice"]);
 
 if (!existsSync(join(SITE, "index.html"))) { console.log(`check-apple: no built site at ${relative(ROOT, SITE) || SITE}; run npm run build first`); process.exit(1); }
 
@@ -155,6 +165,7 @@ for (const f of files) {
   const url = "/" + relative(SITE, f).replace(/\\/g, "/").replace(/index\.html$/, "");
   const key = (body && attrOf(body[0], "data-page")) || `path:${url.replace(/[^/]*\.html$/, "")}`;
   const r = rules(raw);
+  if (NO_TITLE.has(key)) r.T = "";
   const p = pages.get(key) || { key, n: 0, url, faults: {} };
   p.n++;
   for (const [k, v] of Object.entries(r)) if (v && !p.faults[k]) p.faults[k] = `${v} (${url})`;

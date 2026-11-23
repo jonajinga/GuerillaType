@@ -18,14 +18,14 @@ The owner's decisions of 22 November 2026, after the list of ideas offered in th
 
 ## The Apple way, further (after the eight phases of plans/apple-sitewide.md)
 
-12. The typing test while you type: everything but the text fades; it returns when you stop.
+12. The typing test while you type: everything but the text fades; it returns when you stop. **Built on task/apple-famh (23 November 2026; plans/boards.md, "The Apple way, family H").**
 13. The lessons page: one large "Next lesson" card, the course below as a quiet path of stages.
 14. Leaderboards and Compete: your own place first, large.
 15. Your profile: picture, rank insignia, speed and streak large, then sections.
-16. The Field Post as a plain mail list.
+16. The Field Post as a plain mail list. **Built on task/apple-famh (23 November 2026; plans/boards.md, "The Apple way, family H").**
 17. Search: one large field, quick links, results grouped by kind.
 18. Sheets on a phone for the test's choices.
-19. Small, purposeful motion, none with reduced motion.
+19. Small, purposeful motion, none with reduced motion. **Built on task/apple-famh (23 November 2026; plans/boards.md, "The Apple way, family H").**
 
 ## Logged for later
 

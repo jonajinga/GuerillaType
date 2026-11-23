@@ -8,7 +8,7 @@ Press **Rules** to change the rules in **Test rules**. On a phone one button nam
 
 The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in Options to keep that choice. Your last mode and length are kept for your next visit.
 
-While you type on a computer, the site's header and the bar fade, and nothing on the page moves. One quiet line stays above the text: the time or the words left, then **Restart**, **Pause**, **End test** and the sound button. Move the mouse, press Tab to reach them, or end the run, and the header and the bar come back.
+While you type on a computer, everything but the text fades: the site's header, the bar, the footer, and **Restart**, **Pause**, **End test** and the sound button in the line above the text. The time or the words left stays in that line at half strength, and nothing on the page moves. Move the mouse, press Tab to reach the buttons, pause, or end the run, and everything comes back.
 
 Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Options, Restart and the sound button.
 

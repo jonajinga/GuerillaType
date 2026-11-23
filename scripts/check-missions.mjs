@@ -489,6 +489,7 @@ if (B && built) {
           chk(off.rows === 0 && off.pref === false, "turned off, the reports go, and the choice is the profile's", JSON.stringify(off));
           await p.click('label:has(#inbox-fieldreport)');
           await p.waitForTimeout(300);
+          await p.click('.inbox__row[data-kind="field_report"] .inbox__head');
           await p.click('.inbox__row[data-kind="field_report"] [data-action="delete"]');
           await p.waitForTimeout(300);
           const del = await p.evaluate(async () => ({ rows: [...document.querySelectorAll('.inbox__row[data-kind="field_report"]')].map((x) => x.dataset.id), gone: (await import("/assets/js/profiles.js")).getActive().preferences.fieldReportsGone }));

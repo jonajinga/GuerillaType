@@ -343,6 +343,7 @@ if (B && built && API) {
       return li && { line: li.querySelector(".inbox__line").textContent, acts: [...li.querySelectorAll("[data-action]")].map((b) => b.dataset.action), aria: li.querySelector('[data-action="accept"]').getAttribute("aria-label") };
     });
     chk(row && row.line === "BraveFinch asks to be your friend." && row.acts.join() === "accept,decline,delete" && row.aria === "Accept BraveFinch's friend request", "the inbox: who asks, with Accept and Decline", JSON.stringify(row));
+    await p.click('#inbox-list [data-kind="friend_ask"] .inbox__head');
     await p.click('#inbox-list [data-kind="friend_ask"] [data-action="decline"]');
     await p.waitForFunction(() => !document.querySelector('#inbox-list [data-kind="friend_ask"]'), null, { timeout: 5000 }).catch(() => {});
     chk(asked.filter((a) => a.startsWith("POST /friends/")).join() === "POST /friends/BraveFinch/decline" && await p.evaluate(() => document.getElementById("inbox-status").textContent) === "Declined. BraveFinch is not told.",

@@ -655,21 +655,23 @@
     window.location.href = `/practice/?book=${encodeURIComponent(slug)}&ch=${chapterIx}&page=${pageIx}`;
   }
 
+  /* Back to the top of the page: a glide, at once with reduced motion. */
+  const glide = () => (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
   function nextPage() {
     const ch = CHAPTERS[chapterIx];
-    if (pageIx < pagesIn(ch) - 1) { pageIx++; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (pageIx < pagesIn(ch) - 1) { pageIx++; paint(); window.scrollTo({ top: 0, behavior: glide() }); return; }
     if (chapterIx < CHAPTERS.length - 1) {
       chapterIx++; pageIx = 0; chSel.value = String(chapterIx);
-      paint(); window.scrollTo({ top: 0, behavior: "smooth" });
+      paint(); window.scrollTo({ top: 0, behavior: glide() });
     }
   }
   function prevPage() {
-    if (pageIx > 0) { pageIx--; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (pageIx > 0) { pageIx--; paint(); window.scrollTo({ top: 0, behavior: glide() }); return; }
     if (chapterIx > 0) {
       chapterIx--;
       pageIx = pagesIn(CHAPTERS[chapterIx]) - 1;
       chSel.value = String(chapterIx);
-      paint(); window.scrollTo({ top: 0, behavior: "smooth" });
+      paint(); window.scrollTo({ top: 0, behavior: glide() });
     }
   }
 
@@ -677,7 +679,7 @@
     chapterIx = parseInt(chSel.value, 10) || 0;
     pageIx = 0;
     paint();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: glide() });
   });
   nextBtn.addEventListener("click", nextPage);
   chSel.addEventListener("focus", () => warm());
