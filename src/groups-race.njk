@@ -27,14 +27,7 @@
     pages/group-race-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-race">
-  <header class="page-title">
-    <h1 class="page-title__heading" id="you-title" tabindex="-1">Group race</h1>
-    <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#accounts-leaderboards-and-public-profiles" aria-label="How a group race works" aria-haspopup="dialog" data-opens="race-help">{% inlineSvg "info" %}</a>
-    </div>
-  </header>
-  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
-  <p id="account-status" class="you-notice" role="status" hidden></p>
+  {{ you.itemTitle("Group race", "race-help", "How a group race works") }}
 
   {{ you.signedOut("A group race is between accounts, so the site knows who typed what.") }}
 

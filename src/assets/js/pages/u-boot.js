@@ -135,7 +135,7 @@ function paint(data) {
   for (const b of badges) {
     const li = document.createElement("span");
     li.setAttribute("role", "listitem");
-    li.className = "u-chip";
+    li.className = "u-badge-word";
     li.textContent = BADGE_NAMES[b.id];
     li.dataset.badge = b.id;
     ul.append(li);

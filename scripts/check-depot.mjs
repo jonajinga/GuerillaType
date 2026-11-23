@@ -378,12 +378,12 @@ if (B && built) {
       const g2 = await p.evaluate(() => ({ count: document.querySelector("[data-cache-count]").textContent, grass: document.querySelector('[data-wear="face-grass"]').getAttribute("aria-pressed"), status: document.getElementById("cache-status").textContent, focus: document.activeElement && document.activeElement.dataset.wear }));
       chk(g2.count === "Gear 4 of 4" && g2.grass === "false" && /^Four pieces of gear are worn already\. Take one off/.test(g2.status) && g2.focus === "face-grass", "a fifth piece is refused with a line that says what to do, and focus stays", JSON.stringify(g2));
       /* Filter by slot. */
-      await p.check('input[name="cache-slot"][value="neck"]');
+      await p.selectOption("[data-cache-slot]", "neck");
       await p.waitForTimeout(100);
       const shown = await p.$$eval(".cache-tile__btn", (bs) => bs.map((b) => b.dataset.wear));
       chk(shown.length === 2 && shown.every((id) => id.startsWith("neck-")), "filtered by slot", JSON.stringify(shown));
       /* A kit, saved and worn again. */
-      await p.check('input[name="cache-slot"][value="all"]');
+      await p.selectOption("[data-cache-slot]", "all");
       await p.fill("#cache-kit-name", "Field day");
       await p.click(".cache-kits__save button");
       await p.focus('[data-wear="head-cap"]'); await p.keyboard.press("Enter"); await p.waitForTimeout(100);

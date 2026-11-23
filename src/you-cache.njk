@@ -31,10 +31,14 @@
   <p class="cache-note" data-cache-nopic hidden>Gear is worn on a character's head. <a href="/you/picture/">Choose one on Your picture</a> to see it on you.</p>
   <p class="you-notice" id="cache-status" role="status" hidden></p>
 
-  <fieldset class="cache-filter" data-cache-filter hidden>
-    <legend class="visually-hidden">Show</legend>
-    <div class="cache-filter__chips" data-cache-chips></div>
-  </fieldset>
+  {#- Which slot to show (the Apple way, family F, 23 November 2026): a
+      quiet row holding one list, in place of a row of chips, since
+      there can be nine choices (All and eight slots). -#}
+  <div class="glist cache-filter" data-cache-filter hidden>
+    <div class="glist__rows">
+      <label class="glist__row"><span class="glist__label">Show</span><select id="cache-slot" name="cache-slot" data-cache-slot></select></label>
+    </div>
+  </div>
   <div class="cache-items" data-cache-items></div>
   <div class="cache-empty" data-cache-empty hidden>
     <p>Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.</p>

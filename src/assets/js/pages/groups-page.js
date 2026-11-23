@@ -246,28 +246,77 @@ export function mountGroups() {
     pick.showModal();
   }
 
+  /* A group, the Apple way (family F, 23 November 2026; the board's F4):
+     its name large, one line that counts its people, two equal
+     buttons (Start a race for its maker, Group race for everyone else,
+     and Reading together), the members under This week, time typed
+     most first, then the rest as quiet rows. */
   function drawGroup(g, friends = new Set(), states = null) {
     const sec = document.createElement("section");
-    sec.className = "glist__group";
+    sec.className = "glist__group grp";
     const h = document.createElement("h2");
-    h.className = "glist__title";
+    h.className = "glist__title grp__name";
     h.id = `group-${g.id}-h`;
     h.textContent = g.name;
     sec.setAttribute("aria-labelledby", h.id);
-    const ul = document.createElement("ul");
-    ul.className = "glist__rows";
-    for (const p of g.members || []) {
+    const members = (g.members || []).slice().sort((a, b) => (Number(b.secs) || 0) - (Number(a.secs) || 0));
+    const line = document.createElement("p");
+    line.className = "grp__line";
+    line.textContent = `${members.length.toLocaleString()} ${members.length === 1 ? "person" : "people"}. Time typed this week, most first.`;
+    /* The two buttons. */
+    const pair = document.createElement("div");
+    pair.className = "ap-pair grp__pair";
+    const btnText = (el, text) => { const t = document.createElement("span"); t.textContent = text; el.append(t); return t; };
+    if (g.mine) {
+      /* Start a race (release 41e), the maker's, as on Group race. */
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn--primary";
+      b.dataset.groupAction = "race";
+      btnText(b, "Start a race");
+      b.addEventListener("click", (ev) => startRace(g, ev.currentTarget));
+      pair.append(b);
+    } else {
+      const a = document.createElement("a");
+      a.className = "btn btn--primary";
+      a.href = `/groups/race/#race-${encodeURIComponent(g.id)}-h`;
+      a.dataset.groupAction = "race-page";
+      btnText(a, "Group race");
+      pair.append(a);
+    }
+    /* Reading together (release 66): the group's book, one chapter a
+       week, on its own page, for every member. */
+    const ra = document.createElement("a");
+    ra.className = "btn";
+    ra.href = `/groups/reading/#reading-${encodeURIComponent(g.id)}`;
+    ra.dataset.groupAction = "reading";
+    const rl = document.createElement("span");
+    rl.textContent = "Reading together";
+    ra.append(rl);
+    pair.append(ra);
+    /* This week: the members, then anyone invited. */
+    const week = document.createElement("div");
+    week.className = "glist__group grp__week";
+    const wh = document.createElement("h3");
+    wh.className = "glist__title";
+    wh.textContent = "This week";
+    const wul = document.createElement("ul");
+    wul.className = "glist__rows";
+    for (const p of members) {
       const li = row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs), p);
       /* Add friend (release 83), beside each member but you: Friends,
          Request sent, Accept request or Add friend. */
       const add = p.me ? null : friendButton(p.handle, states, say);
       if (!p.me) noteMet(p.handle, "group");
       if (add) li.append(add);
-      ul.append(li);
+      wul.append(li);
     }
-    for (const handle of g.invited || []) ul.append(row(handle, "Invited", { handle }));
+    for (const handle of g.invited || []) wul.append(row(handle, "Invited", { handle }));
+    week.append(wh, wul);
+    const ul = document.createElement("ul");
+    ul.className = "glist__rows";
     /* What you can do here with a member who is your friend. */
-    const here = (g.members || []).filter((p) => !p.me && friends.has(p.handle)).map((p) => p.handle);
+    const here = members.filter((p) => !p.me && friends.has(p.handle)).map((p) => p.handle);
     if (here.length) {
       for (const [label, kind] of [["Duel", "duel"], ["Type a book together", "together"]]) {
         const li = document.createElement("li");
@@ -277,21 +326,9 @@ export function mountGroups() {
         ul.append(li);
       }
     }
-    /* Reading together (release 66): the group's book, one chapter a
-       week, on its own page, for every member. */
-    const reading = document.createElement("li");
-    const ra = document.createElement("a");
-    ra.className = "glist__row";
-    ra.href = `/groups/reading/#reading-${encodeURIComponent(g.id)}`;
-    ra.dataset.groupAction = "reading";
-    const rl = document.createElement("span");
-    rl.className = "glist__label";
-    rl.textContent = "Reading together";
-    ra.append(rl);
-    reading.append(ra);
-    ul.append(reading);
     /* Group race (release 41e): its row moved here from Compete's menu
-       in release 76 (M.4), to the group's part of the Group race page. */
+       in release 76 (M.4), to the group's part of the Group race page.
+       A row for the group's maker, whose first button is Start a race. */
     const raceRow = document.createElement("li");
     const rc = document.createElement("a");
     rc.className = "glist__row";
@@ -302,7 +339,8 @@ export function mountGroups() {
     rcl.textContent = "Group race";
     rc.append(rcl, chevron());
     raceRow.append(rc);
-    ul.append(raceRow);
+    /* Everyone else has it as the first of the two buttons. */
+    if (g.mine) ul.append(raceRow);
     /* The group league (release 67): whether the group is in it, to the
        Group league page, where its maker turns it on. An account service
        from before release 67 sends no `league`, and there is no row. */
@@ -341,7 +379,7 @@ export function mountGroups() {
       const v = document.createElement("span");
       v.className = "glist__value";
       v.textContent = gameText(g[kind]);
-      a.append(l, v);
+      a.append(l, v, chevron());
       li.append(a);
       ul.append(li);
     }
@@ -374,11 +412,6 @@ export function mountGroups() {
     }
     const li = document.createElement("li");
     if (g.mine) {
-      /* Start a race (release 41e), the maker's, as on Group race. */
-      const race = document.createElement("li");
-      race.append(button("Start a race", (ev) => startRace(g, ev.currentTarget)));
-      race.firstChild.dataset.groupAction = "race";
-      ul.append(race);
       li.append(button("Invite a friend", () => openInvite(g)));
       li.firstChild.dataset.groupAction = "invite";
       li.firstChild.setAttribute("aria-haspopup", "dialog");
@@ -390,7 +423,7 @@ export function mountGroups() {
       li.append(button("Leave", () => act((m) => m.leaveGroup(g.id), `You left ${g.name}.`)));
       ul.append(li);
     }
-    sec.append(h, ul);
+    sec.append(h, line, pair, week, ul);
     return sec;
   }
 

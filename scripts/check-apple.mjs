@@ -68,16 +68,13 @@ const STILL = {
   lessons: "D", drills: "D", challenges: "D", modes: "D", custom: "D", dictation: "D", endurance: "D", "long-run": "D",
   /* E. Compete. */
   leaderboards: "E", ranked: "E", rating: "E", leagues: "E", "most-improved": "E", "weekly-hour": "E", "open-duel": "E", "you-rival": "E",
-  /* F. You and Together. */
-  "you-account": "F", "you-friends": "F", "you-friends-people": "F", "you-picture": "F", "you-pinned": "F", "you-collections": "F",
-  highlights: "F", "you-books": "F", "you-messages": "F", "you-passkeys": "F", "you-progress-link": "F", "you-inbox": "F", invite: "F",
-  groups: "F", teams: "F", classes: "F", families: "F", "classes-class": "F", "classes-join": "F", "families-family": "F", "families-join": "F",
-  "groups-race": "F", "groups-boss": "F", "groups-reading": "F", "group-league": "F", bracket: "F", relay: "F",
+  /* F. You and Together: moved (task/apple-famf, 23 November 2026), with
+     Your public page and a public profile from G. */
   /* G. The site's own pages, shared pages and search. */
   board: "G", "board-post": "G", "board-vote": "G", changelog: "G", roadmap: "G", guide: "G", contact: "G", "contact-thanks": "G",
   privacy: "G", terms: "G", license: "G", "sitemap-human": "G", totals: "G", "why-contribute": "G", reviews: "G", "thanks-wall": "G",
-  404: "G", offline: "G", "sw-reset": "G", "share-result": "G", "short-link-missing": "G", "collection-shared": "G", "you-page": "G",
-  "progress-view": "G", "public-profile": "G", search: "G",
+  404: "G", offline: "G", "sw-reset": "G", "share-result": "G", "short-link-missing": "G", "collection-shared": "G",
+  "progress-view": "G", search: "G",
   /* H. While you type, and motion. */
   home: "H", practice: "H",
   /* The owner's desk is the owner's own and comes last. */
