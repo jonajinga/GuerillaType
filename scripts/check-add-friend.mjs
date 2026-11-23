@@ -359,7 +359,7 @@ if (B && built && API) {
       const feed = document.getElementById("friends-feed");
       return { shown: !s.hidden, title: s.querySelector("h2").textContent, rows: [...s.querySelectorAll("li")].map((li) => `${li.dataset.handle}:${[...li.querySelectorAll("button")].map((b) => b.textContent).join("/")}`), above: s.getBoundingClientRect().top < feed.getBoundingClientRect().top, link: s.querySelector("a.glist__label") && s.querySelector("a.glist__label").getAttribute("href") };
     });
-    chk(box.shown && box.title === "Friend requests" && box.rows.join() === "CalmHeron:Accept/Decline" && box.above && box.link === "/u/CalmHeron", "Friends: Friend requests above the feed, each with Accept and Decline", JSON.stringify(box));
+    chk(box.shown && box.title === "Friend requests" && box.rows.join() === "CalmHeron:Decline/Accept" && box.above && box.link === "/u/CalmHeron", "Friends: Friend requests above the feed, each with Decline and Accept, the safe one first (family F)", JSON.stringify(box));
     await p.click('#friend-requests [data-action="accept"]');
     await p.waitForFunction(() => document.getElementById("friend-requests").hidden || !document.querySelector("#friend-requests li"), null, { timeout: 5000 }).catch(() => {});
     chk(asked.includes("POST /friends/CalmHeron/ask") && await p.evaluate(() => document.getElementById("friend-requests-status").textContent) === "You and CalmHeron are friends.", "Accept sends one request and says you are friends", asked.join(", "));

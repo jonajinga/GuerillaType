@@ -79,8 +79,12 @@
     <p class="article-lede">The server could not be reached. Try again in a minute.</p>
   </div>
 
-  <article id="u-card" class="u-card" hidden aria-labelledby="u-handle">
-    <header class="u-head">
+  <article id="u-card" class="u-whole" hidden aria-labelledby="u-handle">
+    {#- The Apple way (family F, 23 November 2026; plans/guerrilla-theme.md,
+        item 15): the picture large with its rank's patch, the codename,
+        then speed and streak as two large numbers; achievements and XP
+        follow as quiet rows. -#}
+    <header class="u-head ap-head">
       <span class="disc disc--huge" id="u-disc" aria-hidden="true"></span>
       <h1 id="u-handle" class="u-head__handle"></h1>
       <p class="u-head__sub" data-u="level-line"><span data-u="level-word">Level </span><span data-u="level">1</span> <span data-u="into"></span></p>
@@ -95,12 +99,16 @@
         <button type="button" class="btn btn--icon" id="u-more-btn" aria-label="More" aria-haspopup="dialog" data-opens="u-more" hidden>{% inlineSvg "ellipsis" %}</button>
       </div>
       <p class="u-head__note" id="u-follow-note" role="status" hidden></p>
-      <dl class="u-figs">
-        <div class="u-fig"><dd><span data-u="best">0</span> <small data-speed-unit>wpm</small></dd><dt>Best speed <span class="u-fig__check" data-u="best-verified" hidden>{% inlineSvg "check" %}<span class="visually-hidden">verified</span></span></dt></div>
-        <div class="u-fig"><dd><span data-u="streak">0</span> <small data-u="streak-unit">days</small></dd><dt>Streak</dt></div>
-        <div class="u-fig"><dd data-u="achievements">0</dd><dt>Achievements</dt></div>
-        <div class="u-fig"><dd data-u="xp">0</dd><dt>XP</dt></div>
+      <dl class="ap-tiles u-tiles">
+        <div class="ap-tile u-fig"><dt>Best speed <span class="u-fig__check" data-u="best-verified" hidden>{% inlineSvg "check" %}<span class="visually-hidden">verified</span></span></dt><dd class="ap-tile__value"><span class="ap-tile__pair"><span data-u="best">0</span> <span class="ap-tile__unit" data-speed-unit>wpm</span></span></dd></div>
+        <div class="ap-tile"><dt>Streak</dt><dd class="ap-tile__value"><span class="ap-tile__pair"><span data-u="streak">0</span> <span class="ap-tile__unit" data-u="streak-unit">days</span></span></dd></div>
       </dl>
+      <div class="glist u-figs">
+        <dl class="glist__rows u-fav">
+          <div class="glist__row"><dt class="glist__label">Achievements</dt><dd class="glist__value" data-u="achievements">0</dd></div>
+          <div class="glist__row"><dt class="glist__label">XP</dt><dd class="glist__value" data-u="xp">0</dd></div>
+        </dl>
+      </div>
     </header>
 
     <div class="u-body glist">

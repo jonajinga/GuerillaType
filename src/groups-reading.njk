@@ -29,14 +29,7 @@
     pages/group-reading-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-reading">
-  <header class="page-title">
-    <h1 class="page-title__heading" id="you-title" tabindex="-1">Reading together</h1>
-    <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#accounts-leaderboards-and-public-profiles" aria-label="How reading together works" aria-haspopup="dialog" data-opens="reading-help">{% inlineSvg "info" %}</a>
-    </div>
-  </header>
-  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
-  <p id="account-status" class="you-notice" role="status" hidden></p>
+  {{ you.itemTitle("Reading together", "reading-help", "How reading together works") }}
 
   {{ you.signedOut("A group is made of accounts, so the site knows who is in it.") }}
 

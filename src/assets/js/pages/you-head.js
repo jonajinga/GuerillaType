@@ -13,7 +13,15 @@
    session cache for the handle (util/session-cache.js), so no account
    module is loaded and nothing is asked of the account service. It
    follows a change of picture, another profile opened, a sync, and
-   signing in or out (account.js sends gt:account). */
+   signing in or out (account.js sends gt:account).
+
+   The Apple way (family F, 23 November 2026): under the head, two large
+   numbers, the average speed of the last 30 days and the streak, once
+   the profile has a run. The speed is counted as Stats' first tile
+   counts it (stats/summary-view.js, rangeSummary): the mean of the
+   counted runs kept, a flagged run left out, from 30 days before the
+   end of today. It is worked out here, so this page does not load the
+   catalog that module brings. */
 
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
@@ -24,9 +32,21 @@ import { readSessionCache } from "../util/session-cache.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { rankOfLevel } from "../engine/rank.js";
 import { setCodename, paintOwnRank } from "../social/rank-tag.js";
-import { speedText, speedUnit } from "../util/speed-unit.js";
+import { speedText, speedUnit, speedValue, speedUnitOf } from "../util/speed-unit.js";
 
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
+
+const DAY = 86400000;
+/* The mean speed of the counted runs of the last 30 days, or null. */
+export function speedLast30(p, now = new Date()) {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  const from = end - 30 * DAY;
+  const w = (Array.isArray(p && p.sessions) ? p.sessions : [])
+    .filter((s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at)
+    .filter((s) => { const t = new Date(s.at).getTime(); return t >= from && t < end; })
+    .map((s) => Number(s.wpm));
+  return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null;
+}
 
 export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   if (!head) return;
@@ -66,8 +86,21 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
        head: a first visit still opens on the rows, where Your picture
        shows it. */
     head.hidden = !handle && !level && !days && !(pic && (pictureChosen(p) || pic === "owner"));
-    /* Remembered for the next first paint (partials/you/header.njk). */
-    try { localStorage.setItem("tt:you-head", head.hidden ? "0" : "1"); } catch {}
+    /* The two large numbers, once there is a run. */
+    const runs = !!(p && p.lifetime && Number(p.lifetime.sessions) > 0);
+    const tiles = head.querySelector(".you-tiles");
+    if (tiles) {
+      const sp = runs ? speedLast30(p) : null;
+      const val = head.querySelector("[data-you-speed]"), u = head.querySelector("[data-you-speed-unit]");
+      if (sp == null) { val.textContent = "None yet"; u.textContent = ""; }
+      else { val.textContent = String(speedValue(sp, unit)); u.textContent = speedUnitOf(unit); }
+      head.querySelector("[data-you-streak]").textContent = streak.toLocaleString();
+      head.querySelector("[data-you-streak-unit]").textContent = streak === 1 ? "day" : "days";
+    }
+    if (runs) head.setAttribute("data-runs", ""); else head.removeAttribute("data-runs");
+    /* Remembered for the next first paint (partials/you/header.njk):
+       "2" a head with its numbers, "1" a head, "0" none. */
+    try { localStorage.setItem("tt:you-head", head.hidden ? "0" : runs ? "2" : "1"); } catch {}
   };
   paint();
   for (const ev of [PICTURE_EVENT, OUTFIT_EVENT, "gt:profiles-saved", "gt:synced", "gt:account"]) window.addEventListener(ev, paint);

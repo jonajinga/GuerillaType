@@ -11,9 +11,8 @@ permalink: /highlights/
     count, the groups and the filters' choices all come from the records
     themselves. -#}
 <div class="hl-page">
-  <header class="page-title">
-    <h1 class="page-title__heading">Highlights and notes</h1>
-  </header>
+  {%- import "partials/apple.njk" as apple %}
+  {{ apple.title("Highlights and notes") }}
 
   <div class="hl-page__tools" role="search" id="hl-tools" hidden>
     <div class="hl-page__search">

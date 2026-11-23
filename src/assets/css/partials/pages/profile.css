@@ -40,26 +40,31 @@
 .u-profile{--btn-small-h:34px;width:100%;max-width:34rem;margin-inline:auto;font-family:var(--font-sans)}
 .u-profile__missing{text-align:center;padding:var(--space-7) 0}
 .u-head{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);margin:0 0 var(--space-5);text-align:center}
-.u-head__handle{margin:var(--space-2) 0 0;max-width:100%;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+/* The Apple way (family F, 23 November 2026; plans/guerrilla-theme.md,
+   item 15): the picture 120 px, the codename bold, speed and streak as
+   two large-number tiles (pages/apple.css), achievements and XP as
+   quiet rows. A badge is a word, not a chip. */
+.u-head .disc--huge{width:120px;height:120px;font-size:3rem}
+.u-head__handle{margin:var(--space-3) 0 0;max-width:100%;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere}
 .u-head__sub,.u-head__meta{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
 .u-head__meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-1) var(--space-2)}
-.u-head__badges{display:inline-flex;flex-wrap:wrap;gap:var(--space-1)}
+.u-head__badges{display:inline-flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2)}
 .u-head__badges[hidden]{display:none}
-.u-chip{padding:2px var(--space-2);border-radius:var(--radius-pill);background:var(--bg-2);color:var(--fg-1);font-size:var(--fs-100);line-height:1.5}
+.u-badge-word{color:var(--fg-1);font-weight:var(--fw-semibold)}
 .u-head__acts{display:flex;align-items:center;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
 .u-head__follow{min-width:9rem}
 .u-head__follow[aria-pressed="true"]{background:var(--bg-2);color:var(--fg-0)}
 .u-head__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
-/* The figures: Inter with tabular figures (P6), the unit small beside. */
-.u-figs{display:flex;justify-content:center;gap:var(--space-2) var(--space-5);width:100%;margin:var(--space-4) 0 0}
-.u-fig{display:flex;flex-direction:column;align-items:center;min-width:0}
+.u-tiles{width:100%;margin:var(--space-4) 0 0;text-align:left}
+.u-head .ap-tiles.u-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .u-fig[hidden]{display:none}
-.u-fig dd{order:0;margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
-.u-fig dd small,.u-run__speed small{font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2)}
-.u-fig dt{order:1;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-100);color:var(--fg-2);white-space:nowrap}
+.u-fig dt{white-space:nowrap}
+.u-fig dt .u-fig__check{vertical-align:-2px;margin-left:2px}
+.u-run__speed small{font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2)}
 .u-fig__check .icon,.u-title__note .icon{width:14px;height:14px}
 .u-fig__check{display:inline-flex}
 .u-fig__check[hidden]{display:none}
+.u-figs{width:100%;margin:var(--space-3) 0 0}
 
 /* A group's title with a note at its right. */
 .u-title{display:flex;align-items:center;gap:var(--space-2);min-height:20px}
@@ -100,9 +105,8 @@
    beside it, as the board draws it. */
 @media (min-width:1024px){
   .u-profile{max-width:60rem}
-  .u-card{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--space-7);align-items:start}
+  .u-whole{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--space-7);align-items:start}
   .u-head{position:sticky;top:calc(var(--header-h, 4rem) + var(--space-4));margin:0}
-  .u-figs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--sep)}
 }
 /* A name inside a row is a shade heavier than the row, not bold. */
 .you-page .glist__label strong{font-weight:var(--fw-medium)}
@@ -238,12 +242,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-wear__count{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .cache-wear__list{color:var(--fg-1);max-width:36ch}
 .cache-note{text-align:center;color:var(--fg-1)}
-.cache-filter{margin:0 0 var(--space-4);padding:0;border:0;min-width:0}
-.cache-filter__chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.cache-chip{position:relative;display:inline-flex;align-items:center;min-height:36px;padding:0 var(--space-3);border-radius:var(--radius-pill);background:var(--bg-1);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);cursor:pointer}
-.cache-chip input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-.cache-chip:has(input:checked){background:var(--fg-0);color:var(--bg-0)}
-.cache-chip:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.cache-filter{margin:0 0 var(--space-4)}
 .cache-items{display:flex;flex-direction:column;gap:var(--space-5)}
 .cache-tile{display:flex}
 .cache-tile__btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border:2px solid transparent;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:center;cursor:pointer;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
@@ -302,3 +301,20 @@ html[data-age13="no"] .signin-under{display:flex}
    took it as quiet rows. */
 .od-page .invite__actions{width:100%;max-width:24rem}
 .od-page .invite__actions .btn{flex:1 1 0;min-width:9rem}
+
+/* Groups, the Apple way (family F, 23 November 2026; the board's F4;
+   pages/groups-page.js): each group's name large, one line counting its
+   people, two equal buttons, the members under This week, then the
+   rest as quiet rows. */
+#groups-list{display:flex;flex-direction:column;gap:var(--space-7)}
+.glist__group.grp{gap:var(--space-3)}
+.grp .grp__name{padding:0;font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.015em;color:var(--fg-0)}
+.grp__line{margin:-4px 0 0;font-size:var(--fs-300);color:var(--fg-2)}
+.grp .ap-pair{max-width:none;margin-bottom:var(--space-2)}
+.grp__week{margin-bottom:var(--space-2)}
+/* A friend request (pages/feed-page.js; the board's F3): the person on
+   one line, then Decline and Accept as two equal buttons. */
+.glist__row.friend-req{flex-wrap:wrap;row-gap:var(--space-3);padding-block:var(--space-3)}
+.friend-req .glist__label{flex:1 1 0}
+.friend-req__pair.ap-pair{flex:1 0 100%;max-width:none}
+.friend-req__pair .btn{min-height:44px}

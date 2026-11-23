@@ -206,8 +206,12 @@ export function mountFeed() {
     if (mine !== reqSeq) return;
     for (const p of asks) {
       if (!p || typeof p.handle !== "string") continue;
+      /* The Apple way (family F, 23 November 2026; the board's F3): the
+         person on one line, their picture and codename, and under it
+         Decline and Accept as two equal buttons, the safe one first
+         (the owner's answer 6). */
       const li = document.createElement("li");
-      li.className = "glist__row person";
+      li.className = "glist__row person friend-req";
       li.dataset.handle = p.handle;
       li.append(discNode(p.handle, "", p.pic, p.rankNo));
       const label = document.createElement(p.public ? "a" : "span");
@@ -215,6 +219,9 @@ export function mountFeed() {
       if (p.public) label.href = `/u/${encodeURIComponent(p.handle)}`;
       setCodename(label, p.handle, p.rankNo);
       li.append(label);
+      const pair = document.createElement("div");
+      pair.className = "ap-pair friend-req__pair";
+      li.append(pair);
       const answer = (accept) => async (ev) => {
         const b = ev.currentTarget;
         for (const x of li.querySelectorAll("button")) x.disabled = true;
@@ -232,15 +239,15 @@ export function mountFeed() {
           reqSay((await import("../social/add-friend.js")).explain(e));
         }
       };
-      for (const [text, name, accept] of [["Accept", "accept", true], ["Decline", "decline", false]]) {
+      for (const [text, name, accept] of [["Decline", "decline", false], ["Accept", "accept", true]]) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = accept ? "btn btn--small btn--primary" : "btn btn--small";
+        b.className = accept ? "btn btn--primary" : "btn";
         b.dataset.action = name;
         b.textContent = text;
         b.setAttribute("aria-label", `${text} ${p.handle}'s friend request`);
         b.addEventListener("click", answer(accept));
-        li.append(b);
+        pair.append(b);
       }
       reqList.append(li);
     }

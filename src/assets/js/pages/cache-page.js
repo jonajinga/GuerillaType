@@ -2,7 +2,8 @@
    "Outfitting, kits and holidays"). Both builds.
 
    Your picture large, wearing what you chose, with the gear counted
-   ("Gear 2 of 4"); then every item you own, filtered by slot, each a
+   ("Gear 2 of 4"); then every item you own, filtered by slot (a quiet
+   row with one list, since family F), each a
    toggle button (aria-pressed) that puts it on or takes it off; then
    your kits. A fifth piece of gear is refused with a line that says
    what to do, rather than taking one off unasked. Saved at once
@@ -57,11 +58,10 @@ function paint() {
   if (slot !== "all" && !slots.some((x) => x.id === slot)) slot = "all";
   const filter = q("[data-cache-filter]");
   filter.hidden = slots.length < 2;
-  const chips = [{ id: "all", name: "All" }, ...slots];
-  const chipsEl = q("[data-cache-chips]");
-  const had = document.activeElement && chipsEl.contains(document.activeElement);
-  chipsEl.innerHTML = chips.map((c) => `<label class="cache-chip"><input type="radio" name="cache-slot" value="${c.id}"${c.id === slot ? " checked" : ""}><span>${htmlEscape(c.name)}</span></label>`).join("");
-  if (had) { const r = chipsEl.querySelector("input:checked"); if (r) r.focus(); }
+  const choices = [{ id: "all", name: "All" }, ...slots];
+  const pick = q("[data-cache-slot]");
+  pick.innerHTML = choices.map((c) => `<option value="${c.id}"${c.id === slot ? " selected" : ""}>${htmlEscape(c.name)}</option>`).join("");
+  pick.value = slot;
 
   /* The items. */
   const w = wearer() || { who: "gorilla", face: "original", band: "own" };
@@ -105,7 +105,7 @@ function paint() {
 }
 
 root.addEventListener("change", (e) => {
-  const r = e.target.closest('input[name="cache-slot"]');
+  const r = e.target.closest("[data-cache-slot]");
   if (!r) return;
   slot = r.value;
   try { sessionStorage.setItem(KEY, slot); } catch {}

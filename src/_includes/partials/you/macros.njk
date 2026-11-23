@@ -19,9 +19,10 @@
 
 {#- The same for an item page, whose way back is the layout's breadcrumb
     to its collection (menu-coverage, I): no back link of its own
-    (release 75, a class and joining one, items of Classes). -#}
+    (release 75, a class and joining one, items of Classes). The large
+    title all the same (ap-title; family F, 23 November 2026). -#}
 {% macro itemTitle(heading, infoId, infoLabel, guide = "accounts-leaderboards-and-public-profiles") %}
-<header class="page-title">
+<header class="page-title ap-title">
   <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
   {%- if infoId %}
   <div class="page-title__actions">
