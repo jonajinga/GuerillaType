@@ -60,7 +60,9 @@
 
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
-import { signedInShareHandle, shareUnnamed, setShareUnnamed, HANDLE_RE } from "./share-handle.js";
+import { signedInShareHandle, shareUnnamed, setShareUnnamed, shareRank, HANDLE_RE } from "./share-handle.js";
+import { rankByNo } from "../engine/rank.js";
+const rankName = (n) => (rankByNo(Number(n)) || { name: "" }).name;
 
 const MASTODON_KEY = "tt:mastodon-instance";
 const enc = encodeURIComponent;
@@ -281,12 +283,13 @@ function runCardFor(c, size) {
     series: r.series, rawSeries: r.rawSeries, unit: r.unit, text: r.text, speed: r.speed, raw: r.raw,
     handle: c.named ? c.handle : "",
     pic: c.named ? linkPicture(c) : "",
+    rank: c.named ? shareRank() : null,
     url: (c.short && c.short.url) || c.shortUrl || "",
     size: size || c.size || "wide",
     theme: themeNow(),
   };
 }
-const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic, r.url, r.text, r.unit, r.speed, r.raw, r.series.join(","), r.rawSeries.join(",")].join("\n") : "");
+const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic, r.rank, r.url, r.text, r.unit, r.speed, r.raw, r.series.join(","), r.rawSeries.join(",")].join("\n") : "");
 
 /* The card's picture in the sheet, at the size chosen, with words for a
    screen reader. Drawn when the sheet opens and again when the size or
@@ -296,7 +299,10 @@ function cardAlt(c) {
   const q = new URLSearchParams(renameQuery(c.runCard.stats, c.handle, c.named));
   const bits = [`${c.runCard.speed || Math.round(Number(q.get("wpm")) || 0)} ${c.runCard.unit}`];
   if (q.get("acc")) bits.push(`${q.get("acc")}% accuracy`);
-  if (c.named && c.handle) bits.push(`typed by ${c.handle}`);
+  if (c.named && c.handle) {
+    const rk = new URLSearchParams(renameQuery(c.runCard.stats, c.handle, c.named)).get("rk");
+    bits.push(`typed by ${rk ? `${rankName(rk)} ` : ""}${c.handle}`);
+  }
   return `The card: ${bits.join(", ")}.`;
 }
 function paintCard() {
@@ -635,8 +641,12 @@ function renameQuery(qs, handle, named) {
   const pic = q.get("pic");
   q.delete("by");
   q.delete("pic");
+  q.delete("rk");
   if (named && handle && HANDLE_RE.test(handle)) q.set("by", handle);
   if (pic) q.set("pic", pic);
+  /* Your rank, beside your codename only (lib/og/validate.js, rk). */
+  const rk = named && handle && HANDLE_RE.test(handle) ? shareRank() : null;
+  if (rk) q.set("rk", String(rk));
   return q.toString();
 }
 function renameUrl(url, handle, named) {
@@ -675,11 +685,14 @@ function paintWho() {
   box.hidden = !show;
   if (!show) return;
   const pic = linkPicture(c);
-  sheetEl.querySelector("[data-share-who-handle]").textContent = c.handle;
+  const whoName = sheetEl.querySelector("[data-share-who-handle]");
+  whoName.textContent = c.handle;
+  const rk = shareRank();
+  import("../social/rank-tag.js").then((m) => { if (ctx === c) m.setCodename(whoName, c.handle, rk); }).catch(() => {});
   sheetEl.querySelector("[data-share-who-sub]").textContent = c.named ? "Shown with the run" : pic ? "Your picture only" : "Not shown";
   sheetEl.querySelector("[data-share-unnamed]").setAttribute("aria-checked", c.named ? "false" : "true");
   const disc = sheetEl.querySelector("[data-share-who-disc]");
-  import("../social/person.js").then((m) => { if (ctx === c) m.fillDisc(disc, c.handle, pic); }).catch(() => {});
+  import("../social/person.js").then((m) => { if (ctx === c) m.fillDisc(disc, c.handle, pic, rk); }).catch(() => {});
 }
 function onUnnamed() {
   const c = ctx;

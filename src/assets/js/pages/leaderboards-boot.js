@@ -39,6 +39,7 @@
    not answer for, so Play is never a dead button. */
 
 import { fillDisc } from "../social/person.js";
+import { setCodename } from "../social/rank-tag.js";
 import { myPicture } from "../social/my-picture.js";
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, periodName, periodPhrase } from "../lb/boards.js";
 import { resetSecondsText, whenText, tick } from "../lb/countdown.js";
@@ -454,7 +455,7 @@ function focusMine() {
    the first letter of the handle. Your own row shows the picture you
    chose, on your own screen, whether or not your profile is public. */
 const picOf = (e) => (e && myHandle() && e.handle === myHandle() ? myPicture() : (e && e.pic) || "");
-const paintDisc = (node, e) => fillDisc(node, e && e.handle, picOf(e));
+const paintDisc = (node, e) => fillDisc(node, e && e.handle, picOf(e), e && e.rankNo);
 
 function cell(text, cls) {
   const td = document.createElement("td");
@@ -496,7 +497,9 @@ function row(e, me) {
   open.type = "button";
   open.className = "lb__open";
   open.setAttribute("aria-haspopup", "dialog");
-  open.textContent = e.handle;
+  /* The rank before the codename (social/rank-tag.js), when the
+     service knows it. */
+  setCodename(open, e.handle, e.rankNo);
   open.addEventListener("click", () => openEntry(e));
   who.appendChild(open);
   if (mine) who.appendChild(span("lb__you", " (you)"));
@@ -568,7 +571,8 @@ function openEntry(e, total) {
   const mine = e.handle === myHandle();
   const n = Number(total) || Number(current.total) || 0;
   paintDisc(sheet.disc, e);
-  sheet.title.textContent = mine ? `${e.handle} (you)` : e.handle;
+  setCodename(sheet.title, e.handle, e.rankNo);
+  if (mine) sheet.title.append(" (you)");
   sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${periodPhrase(current.period, now())}`;
   sheet.speed.textContent = preciseValue(e.wpm, UNIT);
   sheet.acc.textContent = `${fmt1(e.acc)}%`;

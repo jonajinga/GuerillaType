@@ -49,6 +49,7 @@ import * as progress from "./progress/routes.js";
 import * as classes from "./social/classes.js";
 import * as families from "./social/families.js";
 import * as push from "./push/routes.js";
+import { withRanks } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -508,7 +509,10 @@ export default {
       // for local use must not serve a real hostname at all (http.ts).
       assertDevIsLocal(request, env);
       if (request.method === "OPTIONS") return preflight(request, env);
-      return await route(request, env, ctx);
+      const response = await route(request, env, ctx);
+      /* Every person this service names carries their rank beside the
+         codename (src/social/ranks.ts). */
+      return request.method === "GET" || request.method === "POST" ? await withRanks(response, env) : response;
     } catch (error) {
       // Single funnel: no handler ever builds an error response or has to
       // remember to attach CORS headers.

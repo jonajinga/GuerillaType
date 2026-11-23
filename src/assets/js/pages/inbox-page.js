@@ -54,6 +54,7 @@ import { setNoticeCount } from "../social/notice-dot.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { discNode } from "../social/person.js";
+import { codenameText, insigniaInLine } from "../social/rank-tag.js";
 import { $ } from "../util/dom.js";
 import { STATUSES } from "../board/fields.js";
 import { placeText, untilText } from "../social/group-race.js";
@@ -110,7 +111,7 @@ async function loadNames(notices) {
 /* A suggestion in words: [line, the part in italics or ""], or null for
    a thing the site cannot find. `names` is loadNames' answer. */
 export function suggestion(n, names = {}) {
-  const who = n.from || "Someone";
+  const who = sender(n) || "Someone";
   const d = n.data || {};
   const get = (k) => (names[LIST_OF[d.kind]] && names[LIST_OF[d.kind]].get(d.id)) || "";
   switch (d.kind) {
@@ -133,8 +134,13 @@ export const ASK_PAGES = {
 
 /* What a notice says: [line, sub]. The sub ends with the day. `titles`
    maps a library book's id to its title. */
+/* Who sent a dispatch, rank and codename ("Scout BrassKestrel482"), or
+   "" for nobody named. The rank is the account service's (fromRankNo). */
+const sender = (n) => (n && n.from ? codenameText(n.from, n.fromRankNo) : "");
+
 export function noticeText(n, titles, names) {
-  const who = n.from || "Someone";
+  const who = sender(n) || "Someone";
+  const from = sender(n);
   const d = n.data || {};
   const day = dayText(n.at);
   const said = n.reply != null && PHRASES[n.reply] ? `You said: ${PHRASES[n.reply]}` : "";
@@ -171,20 +177,20 @@ export function noticeText(n, titles, names) {
       return [`${who} declined your handicap duel.`, day];
     case "duel_result": {
       const mine = Number(d.mine && d.mine.wpm) || 0, theirs = Number(d.theirs && d.theirs.wpm) || 0;
-      const them = n.from || "they";
+      const them = from || "they";
       /* A handicap duel's result: each share over its own average, and
          who won by it (release 58, 58.1: the line alone). */
       const h = d.handicap;
       if (h && h.mine && h.theirs) {
-        const other = n.from || "your friend";
+        const other = from || "your friend";
         const line = sharesLine(h.mine.share, h.theirs.share, other);
         return [`Handicap duel: ${line.charAt(0).toLowerCase()}${line.slice(1)} ${verdictLine(h.mine.share, h.theirs.share, other)}`,
           sub(replayNote(h.mine.replayed, h.theirs.replayed, other), said, day)];
       }
       const gap = Math.abs(mine - theirs);
-      const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${n.from || "They"} won by ${speed(gap)}.`;
+      const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${from || "They"} won by ${speed(gap)}.`;
       /* A round of a best of three: the score so far, or who won it. */
-      if (d.series) return [`Round ${Number(d.series.round) || 1}: you ${speed(mine)}, ${them} ${speed(theirs)}. ${seriesLine(d.series, n.from || "your friend")}`, sub(said, day)];
+      if (d.series) return [`Round ${Number(d.series.round) || 1}: you ${speed(mine)}, ${them} ${speed(theirs)}. ${seriesLine(d.series, from || "your friend")}`, sub(said, day)];
       return [`Duel: you ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`, sub(said, day)];
     }
     case "group_invite":
@@ -204,7 +210,7 @@ export function noticeText(n, titles, names) {
         ? (n.typed ? `The race ended. You were ${placeText(n.place, n.of)}.` : "The race ended.")
         : n.typed ? `You typed it: ${placeText(n.place, n.of)} so far.`
         : `Open until ${untilText(n.endsAt)}`;
-      return [`${n.from ? `${n.from} started` : "Someone started"} a race in ${d.name || "your group"}.`, sub(state, day)];
+      return [`${from ? `${from} started` : "Someone started"} a race in ${d.name || "your group"}.`, sub(state, day)];
     }
     case "bracket": {
       /* One notice for the whole bracket (release 68), as it is now; it
@@ -267,7 +273,7 @@ export function noticeText(n, titles, names) {
     case "shared":
       /* A shared achievement (release 62): earned with this friend, from
          a duel they finished while you were away, or a book together. */
-      return [earnedLine([d.ach], n.from) || `You and ${n.from || "a friend"} earned an achievement together.`, day];
+      return [earnedLine([d.ach], n.from) || `You and ${from || "a friend"} earned an achievement together.`, day];
     default:
       return ["", day];
   }
@@ -340,6 +346,8 @@ export function mountInbox() {
       const [before, after] = line.split(title);
       main.append(before, i, after);
     } else main.textContent = line;
+    /* The sender's insignia before their rank and codename. */
+    insigniaInLine(main, n.from, n.fromRankNo);
     what.append(main);
     if (subText) {
       const sub = document.createElement("span");
@@ -351,7 +359,7 @@ export function mountInbox() {
     if (n.kind === "owner_friend") what.append(welcomeBody(n.ownerFriend || ownerFriendDispatch(n.from || "")));
     /* Who sent it: a friend's picture or letter, always (release 41b);
        Someone, an empty disc. */
-    li.append(discNode(n.from || "", "", n.from ? n.pic : ""), what);
+    li.append(discNode(n.from || "", "", n.from ? n.pic : "", n.from ? n.fromRankNo : undefined), what);
     if (n.kind === "run" && n.data && n.data.q) {
       li.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
     } else if (n.kind === "duel" && n.open && n.handicap && !n.handicap.accepted) {

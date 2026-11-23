@@ -40,6 +40,7 @@ import { icon } from "../util/icons.js";
 import { roundName } from "../social/bracket.js";
 import { partsOf, timeText } from "../social/relay.js";
 import { seriesLine, roundLine } from "../social/best-of.js";
+import { codenameText, setCodename } from "../social/rank-tag.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -79,8 +80,9 @@ const DUEL = {
     : d.mine
     ? ["You have typed this duel", d.theirs ? duelResult(d) : `Its result reaches your Field Post once ${d.with || "your friend"} has typed it.`]
     : ["This duel has ended", "A duel stays open for 24 hours."]),
-  name: (d) => (d && d.series ? `Round ${d.series.round} of a best of three${d.with ? ` with ${d.with}` : ""}`
-    : `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${d.with}` : ""}`),
+  /* The friend by rank and codename (social/rank-tag.js). */
+  name: (d) => (d && d.series ? `Round ${d.series.round} of a best of three${d.with ? ` with ${codenameText(d.with, d.withRankNo)}` : ""}`
+    : `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${codenameText(d.with, d.withRankNo)}` : ""}`),
   sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}${d.series ? ` ${seriesLine(d.series, d.with || "your friend")}` : ""}` : `Sent. Its result reaches your Field Post once ${d.with || "your friend"} has typed it.`),
   /* A handicap duel the one asked has not accepted yet (release 58): it
      is accepted in the inbox, and only then typed. */
@@ -190,7 +192,7 @@ async function addFriendTo(box, d) {
   const row = document.createElement("p");
   row.className = "ranked-result__friend";
   const who = document.createElement("span");
-  who.textContent = them;
+  setCodename(who, them, d.withRankNo);
   row.append(who, b);
   box.append(row, note);
 }

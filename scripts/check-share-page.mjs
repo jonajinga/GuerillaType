@@ -309,6 +309,11 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
        (functions/d/ and functions/f/): importing only s-meta and r-meta,
        checked by scripts/check-short-links.mjs. */
     "lib/og/link-meta.js",
+    /* The rank insignia (plans/guerrilla-theme.md): r-meta, u-meta and
+       picture.js read a rank's name and patch from it. Plain ESM with no
+       imports, written by scripts/rank-art.mjs; scripts/check-ranks.mjs
+       checks it. */
+    "lib/og/rank-art.js",
     /* The picture (release 38): validate.js reads a run link's pic with
        its parsePicture. Plain ESM with no imports and nothing of the
        browser, held to the same rule; scripts/check-pictures.mjs checks
@@ -409,7 +414,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,rank-art}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that

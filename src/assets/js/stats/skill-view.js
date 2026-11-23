@@ -27,6 +27,11 @@ import { trackLabel, bandWords, toNext, levelMeterHtml, effSpeed, languageName }
 import { speedText, speedValue, speedUnit } from "../util/speed-unit.js";
 import { partFailed } from "./part-error.js";
 
+/* Your rank, large (social/rank-tag.js). Loaded with the page, not with
+   this file, which the simulator also reads in Node. */
+const paintOwnRank = (el, level, speed) =>
+  import("../social/rank-tag.js").then((m) => m.paintOwnRank(el, level, speed)).catch(() => {});
+
 export { languageName };
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
@@ -182,7 +187,9 @@ export async function paintSkill(root, profile, now = Date.now()) {
   const detail = q("detail");
   detail.textContent = "";
   const first = skillLines(profile, { now });
+  const ownRank = root.querySelector("[data-rank-own]");
   if (!first) {
+    paintOwnRank(ownRank, 0);
     q("level").textContent = "None yet";
     q("line").textContent = "Your level shows after a few runs of 30 seconds or more. Each one measures how fast and how accurately you press each key.";
     q("meter").innerHTML = "";
@@ -192,6 +199,9 @@ export async function paintSkill(root, profile, now = Date.now()) {
   }
   const tracks = profile.skill.tracks;
   const t = tracks[first.track];
+  /* Your rank, over the level (engine/rank.js). */
+  const unit = speedUnit(profile);
+  paintOwnRank(ownRank, first.level, (w) => speedText(w, unit));
   q("level").textContent = fmt(first.level);
   q("line").textContent = first.line;
   q("meter").innerHTML = levelMeterHtml(first.level, first.wpm);

@@ -21,6 +21,7 @@
      says the board is not ready yet, and shows nothing else. */
 
 import { fillDisc } from "../social/person.js";
+import { codenameNode } from "../social/rank-tag.js";
 import { myPicture } from "../social/my-picture.js";
 import { ordinal, errorText, resetText } from "../lb/boards.js";
 import { boardFor, layoutName, isRankedLayout, periodOf, windowOf } from "../engine/ranked.js";
@@ -179,11 +180,11 @@ function row(e, me) {
   rank.appendChild(span_(e.rank <= 3 ? `lb__n lb__medal lb__medal--${e.rank}` : "lb__n", String(e.rank)));
   const disc = span_("lb__disc", "");
   disc.setAttribute("aria-hidden", "true");
-  fillDisc(disc, e.handle, picOf(e));
+  fillDisc(disc, e.handle, picOf(e), e.rankNo);
   rank.appendChild(disc);
   tr.appendChild(rank);
   const who = cell("lb__who");
-  who.appendChild(span_("lb-ts__name", e.handle));
+  who.appendChild(codenameNode(e.handle, e.rankNo, "lb-ts__name"));
   if (mine) who.appendChild(span_("lb__you", " (you)"));
   tr.appendChild(who);
   tr.appendChild(cell("lb__num lb__wpm", valueOf(e)));

@@ -29,6 +29,7 @@
      time typed or the skill XP. */
 
 import { RANKED_LANGS } from "../engine/ranked.js";
+import { codenameNode } from "../social/rank-tag.js";
 import { ordinal, noRunsText, hubBoardFor } from "../lb/boards.js";
 import { timeText, xpText } from "../engine/time-skill.js";
 import { getActive } from "../profiles.js";
@@ -147,7 +148,7 @@ function fill(data) {
       const rank = Number(l.rank) || 1;
       const mark = span(rank <= 3 ? `lb__medal lb__medal--${rank}` : "lb-hub__place", String(rank));
       mark.setAttribute("aria-hidden", "true");
-      r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), span("lb-hub__who", l.handle), document.createTextNode(", "), span("lb-hub__speed", figure(l)));
+      r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), codenameNode(l.handle, l.rankNo, "lb-hub__who"), document.createTextNode(", "), span("lb-hub__speed", figure(l)));
     } else {
       r.lead.replaceChildren(document.createTextNode(noRunsText(r.test)));
     }

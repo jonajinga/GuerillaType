@@ -634,7 +634,7 @@ export async function report(request: Request, env: Env, ctx: ExecutionContext):
   if (typeof b !== "string" || !boardSpec(b) || isHourBoard(b)) throw new HttpError(400, "bad_board", "No such board.");
   if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
   if (typeof reason !== "string" || !REPORT_REASONS.includes(reason)) throw new HttpError(400, "bad_reason", "Reason must be bot, impossible or other.");
-  if (typeof handle !== "string") throw new HttpError(400, "bad_handle", "A handle is required.");
+  if (typeof handle !== "string") throw new HttpError(400, "bad_handle", "A codename is required.");
   const target = await userIdByHandle(env, handle);
   if (!target) throw new HttpError(404, "not_found", "No such entry.");
   if (target === user.id) throw new HttpError(400, "self", "You cannot report your own entry.");

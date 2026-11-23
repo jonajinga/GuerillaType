@@ -7,6 +7,7 @@ import {
   OVERLAP_SLACK_MS, SKILL_KEEP_RUNS, TIME_BOARD, TIME_OPENS_ON, TIME_WINDOWS,
   countedMs, effectiveWpm, isSkillLang, isSkillRun, skillBoardFor, skillOf,
 } from "../../../../src/assets/js/engine/time-skill.js";
+import { levelFor } from "../../../../src/assets/js/engine/skill.js";
 import { pictureOf } from "../social/owner-picture.js";
 import type { Env } from "../env.js";
 
@@ -58,7 +59,8 @@ const CREATE = [
   `CREATE INDEX IF NOT EXISTS idx_lb_skill_runs_track ON lb_skill_runs(user_id, lang, layout, at)`,
   `CREATE TABLE IF NOT EXISTS lb_skill (
     lang TEXT NOT NULL, layout TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    xp INTEGER NOT NULL, wpm REAL NOT NULL, runs INTEGER NOT NULL, at TEXT NOT NULL, PRIMARY KEY (lang, layout, user_id)
+    xp INTEGER NOT NULL, wpm REAL NOT NULL, runs INTEGER NOT NULL, at TEXT NOT NULL, level INTEGER,
+    PRIMARY KEY (lang, layout, user_id)
   ) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS idx_lb_skill_user ON lb_skill(user_id)`,
 ];
@@ -69,6 +71,13 @@ let made = false;
 export async function ensureTables(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch(CREATE.map((s) => env.DB.prepare(s)));
+  /* The level with its grace (ranks, migration 0061), added here too for
+     a database made before that migration. */
+  try {
+    await env.DB.prepare(`SELECT level FROM lb_skill LIMIT 0`).all();
+  } catch {
+    await env.DB.prepare(`ALTER TABLE lb_skill ADD COLUMN level INTEGER`).run().catch(() => {});
+  }
   made = true;
 }
 
@@ -133,11 +142,18 @@ export async function recordSkill(
     ).bind(userId, lang, layout).all<{ wpm: number; cons: number; keys: number }>();
     const s = skillOf(results ?? []);
     if (!s) return true;
+    /* The track's level keeps the level's own grace (engine/skill.js,
+       levelFor): it holds while the speed is within 2 wpm or 3% of its
+       floor, so a rank does not flicker between two runs. */
+    const prev = await env.DB.prepare(`SELECT level, wpm FROM lb_skill WHERE ${track}`)
+      .bind(userId, lang, layout).first<{ level: number | null; wpm: number }>();
+    const before = prev ? (prev.level ?? 1 + Math.floor(Math.max(0, prev.wpm) / 5)) : 0;
+    const level = levelFor(s.wpm, before);
     await env.DB.prepare(
-      `INSERT INTO lb_skill (lang, layout, user_id, xp, wpm, runs, at)
-         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?3)
-       ON CONFLICT (lang, layout, user_id) DO UPDATE SET xp = excluded.xp, wpm = excluded.wpm, runs = excluded.runs, at = excluded.at`,
-    ).bind(lang, layout, userId, s.xp, s.wpm, s.runs, at).run();
+      `INSERT INTO lb_skill (lang, layout, user_id, xp, wpm, runs, at, level)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?3)
+       ON CONFLICT (lang, layout, user_id) DO UPDATE SET xp = excluded.xp, wpm = excluded.wpm, runs = excluded.runs, at = excluded.at, level = excluded.level`,
+    ).bind(lang, layout, userId, s.xp, s.wpm, s.runs, at, level).run();
     return true;
   } catch (e) {
     console.error("[guerillatype-api] keeping a run for Skill failed", e);
@@ -170,7 +186,7 @@ export async function sweepTimeSkill(env: Env, nowMs = Date.now()): Promise<void
 
 interface Placed { user_id: string; handle: string; place: number; n: number; pub: number; pic: string | null }
 interface TimeRow extends Placed { ms: number; runs: number }
-interface SkillRow extends Placed { xp: number; wpm: number; layout: string; runs: number }
+interface SkillRow extends Placed { xp: number; wpm: number; layout: string; runs: number; level: number | null }
 
 /* Each board's rows, numbered as a place is counted, with how many are
    on it. `from` names the rows; `order` how they are placed. */
@@ -188,11 +204,11 @@ const timePlaced = placedSql(timeFrom, "x.ms, x.runs, x.at", "x.ms DESC, x.at AS
 /* One language's skill rows: a layout's, or, for every layout, each
    person's best track. */
 const skillFrom = (layout: boolean) => layout
-  ? `SELECT user_id, layout, xp, wpm, runs, at FROM lb_skill WHERE lang = ?1 AND layout = ?2`
-  : `SELECT user_id, layout, xp, wpm, runs, at FROM (
+  ? `SELECT user_id, layout, xp, wpm, runs, at, level FROM lb_skill WHERE lang = ?1 AND layout = ?2`
+  : `SELECT user_id, layout, xp, wpm, runs, at, level FROM (
        SELECT s.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY xp DESC, at ASC) AS k FROM lb_skill s WHERE lang = ?1
      ) WHERE k = 1`;
-const skillPlaced = (layout: boolean) => placedSql(skillFrom(layout), "x.layout, x.xp, x.wpm, x.runs, x.at", "x.xp DESC, x.at ASC");
+const skillPlaced = (layout: boolean) => placedSql(skillFrom(layout), "x.layout, x.xp, x.wpm, x.runs, x.at, x.level", "x.xp DESC, x.at ASC");
 
 async function blockedBy(env: Env, me: string | undefined): Promise<Set<string>> {
   if (!me) return new Set();
@@ -285,14 +301,16 @@ export async function skillBoard(request: Request, env: Env, ctx: ExecutionConte
   ]);
   const rows = (top?.results ?? []).filter((r) => !hide.has(r.user_id)).slice(0, BOARD_SIZE);
   const mine = own?.results?.[0] ?? null;
-  const level = (wpm: number) => 1 + Math.floor(Math.max(0, wpm) / 5);
+  /* The level kept with its grace (recordSkill), or, for a row written
+     before it was kept, the level its speed stands for. */
+  const level = (r: { wpm: number; level?: number | null }) => r.level ?? 1 + Math.floor(Math.max(0, r.wpm) / 5);
   const out: Record<string, unknown> = {
     board: skillBoardFor(lang), lang, layout: layout || null,
-    entries: rows.map((r) => ({ ...who(env, r), xp: r.xp, wpm: r.wpm, level: level(r.wpm), layout: r.layout })),
+    entries: rows.map((r) => ({ ...who(env, r), xp: r.xp, wpm: r.wpm, level: level(r), layout: r.layout })),
     total: top?.results?.[0]?.n ?? mine?.n ?? 0, now: iso(Date.now()), version: 1,
   };
   if (session) {
-    out.me = mine ? { rank: mine.place, xp: mine.xp, wpm: mine.wpm, level: level(mine.wpm), layout: mine.layout } : null;
+    out.me = mine ? { rank: mine.place, xp: mine.xp, wpm: mine.wpm, level: level(mine), layout: mine.layout } : null;
     if (!mine) {
       /* How far the track with the most runs has come, for the line that
          says what is missing. */

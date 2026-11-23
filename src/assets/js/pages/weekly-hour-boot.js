@@ -17,6 +17,7 @@
    every result here is the service's own. */
 
 import { ordinal } from "../lb/boards.js";
+import { codenameBits } from "../social/rank-tag.js";
 import { cardView, closedLine, countLine, failText, startedText, RANKED_URL, UNRANKED_URL } from "../lb/hour.js";
 import { speedUnit, preciseText } from "../util/speed-unit.js";
 
@@ -62,7 +63,8 @@ function row(label, value) {
   r.className = "glist__row";
   const l = document.createElement("span");
   l.className = "glist__label";
-  l.textContent = label;
+  /* A label is words, or words and a codename with its rank. */
+  if (Array.isArray(label)) l.append(...label); else l.textContent = label;
   const v = document.createElement("span");
   v.className = "glist__value";
   v.textContent = value;
@@ -100,7 +102,7 @@ function paintResults(data) {
   set(el.closed, closedLine(res));
   set(el.count, countLine(res));
   const entries = Array.isArray(res.entries) ? res.entries : [];
-  el.entries.replaceChildren(...entries.map((e) => row(`${ordinal(e.rank)} ${e.handle}`, speed(e.wpm))));
+  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], speed(e.wpm))));
   el.entries.hidden = !entries.length;
   const mine = signedIn() && data.me ? data.me.result : null;
   if (mine) {

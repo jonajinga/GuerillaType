@@ -26,9 +26,11 @@
 
 import { noteMet } from "./met.js";
 import { fillDisc } from "./person.js";
+import { setCodename } from "./rank-tag.js";
 import { friendStates, mountAddFriend, signedInHandle } from "./add-friend.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
+const rankOf = (label) => Number(label.dataset.rk) || null;
 
 /* Link the handle to the public page once the account service says the
    page is public. Any other answer, or none, leaves it as text. */
@@ -42,8 +44,11 @@ async function linkWhenPublic(label, by) {
     if (p.pic === "owner") fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, "owner");
     const a = document.createElement("a");
     a.href = "/u/" + encodeURIComponent(by);
-    a.textContent = by;
+    /* The rank the account service knows, over the one the link carries. */
+    const rk = Number.isInteger(p.rankNo) ? p.rankNo : rankOf(label);
+    setCodename(a, by, rk);
     label.replaceChildren(a);
+    if (rk) fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, p.pic === "owner" ? "owner" : (label.dataset.pic || ""), rk);
   } catch { /* no page, or no answer: the handle stays as text */ }
 }
 
@@ -51,12 +56,16 @@ export async function mountRunBy(by, pic, model) {
   const box = document.getElementById("tt-shared-by");
   if (!box || !HANDLE_RE.test(String(by || ""))) return;
   const label = box.querySelector("[data-person-handle]");
-  const name = document.createElement("span");
-  name.textContent = by;
+  /* Their rank, as the link carries it beside the codename (rk), until
+     the account service says otherwise (linkWhenPublic). */
+  const rk = model && Number.isInteger(model.rk) ? model.rk : null;
+  const name = setCodename(document.createElement("span"), by, rk);
   label.replaceChildren(name);
+  label.dataset.rk = rk ? String(rk) : "";
+  label.dataset.pic = pic || "";
   /* Their picture, when the link carries one: it goes only where the
      handle goes. One the site cannot draw keeps the letter. */
-  fillDisc(box.querySelector("[data-person-disc]"), by, pic);
+  fillDisc(box.querySelector("[data-person-disc]"), by, pic, rk);
   box.hidden = false;
   linkWhenPublic(label, by);
   const follow = box.querySelector("[data-follow]");

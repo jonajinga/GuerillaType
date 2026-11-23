@@ -66,7 +66,7 @@ function chk(ok, label, detail = "") {
 const PRIVACY = [
   "Share my progress, in Stats, is off until you make a link.",
   "Make a link sends the account service a few of your stats from the profile you have open: your speed and accuracy over your last 30 runs, the days you practiced, and your five weakest keys, each with its accuracy and speed.",
-  "Nothing you typed, none of your own texts, no keystrokes, no name and no handle.",
+  "Nothing you typed, none of your own texts, no keystrokes, no name and no codename.",
   "Nothing kept with them says who made the link: no account, no IP address.",
   "A link lasts 30 days.",
   "Update with my latest stats replaces the numbers and starts the 30 days again, and Withdraw deletes them at once.",

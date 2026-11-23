@@ -79,7 +79,7 @@ export function countLine(results) {
   const n = Number(results.total);
   if (n === 0) return "Nobody typed it.";
   const who = n === 1 ? "1 person typed it." : `${n.toLocaleString("en-US")} people typed it.`;
-  return showsList(n) ? who : `${who} The list of handles shows only when ${LIST_MIN} or more type it.`;
+  return showsList(n) ? who : `${who} The list of codenames shows only when ${LIST_MIN} or more type it.`;
 }
 
 /* The one line when the board cannot be shown. A service from before

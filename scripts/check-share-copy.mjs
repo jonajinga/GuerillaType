@@ -355,7 +355,7 @@ const MUST = [
   ["/privacy/", "your friends see a personal best, a book finished or an achievement only after you turn on Share with friends", "on"],
   /* Release 67: a group whose maker enters it in the group league is
      seen by name, score and place. */
-  ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all, unless the person who made it enters it in the group league (see The group league).", "on"],
+  ["/privacy/", "The people in a group see each other's codenames and time typed this week, and nobody else sees the group at all, unless the person who made it enters it in the group league (see The group league).", "on"],
   ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
   ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */
@@ -366,7 +366,7 @@ const MUST = [
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */
   ["/privacy/", "the last day each of you typed, as your own device dates it; your browser sends that date when you type, and only while you have a partner.", "on"],
-  ["/privacy/", "Your partner sees your handle and whether you typed today, at the top of You, and nothing else.", "on"],
+  ["/privacy/", "Your partner sees your rank, your codename and whether you typed today, at the top of You, and nothing else.", "on"],
   ["/privacy/", "the chapter each of you has reached, which your browser sends when you type in that book or open Books together or the book's page.", "on"],
   ["/privacy/", "Only the two of you see it, on Books together and on the book's page.", "on"],
   ["/privacy/", "A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you.", "on"],
@@ -380,7 +380,7 @@ const MUST = [
      say so rather than claim the profile holds no words at all. */
   ["/privacy/", "These do: the name of the profile, the names you give to saved history filters, the names of your collections, your notes, your word lists, and your texts and their titles.", "on"],
   /* Add friend (release 83): a request, which tells the person asked. */
-  ["/privacy/", "and you can type their handle exactly under People: there is no search and no list of anyone's handles to browse.", "on"],
+  ["/privacy/", "and you can type their codename exactly under People: there is no search and no list of anyone's codenames to browse.", "on"],
   ["/privacy/", "Add friend sends someone a friend request: it follows them, and a dispatch in their Field Post says so", "on"],
   ["/privacy/", "Decline ends it, and they are not told.", "on"],
   ["/privacy/", "Only you see those lists. Nobody is told when you block them, or when you decline their request.", "on"],
@@ -412,8 +412,8 @@ const MUST = [
      out (release 41b, the owner's rule of 15 November 2026;
      share/share-handle.js). */
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, a version number for the link format, and a public content id", "off"],
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, your handle when you share signed in, a version number for the link format, and a public content id", "on"],
-  ["/privacy/", "Signed in, a run you share names you by default: its link carries your handle and your picture, and the page it opens shows them, with Add friend.", "on"],
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, your codename and rank when you share signed in, a version number for the link format, and a public content id", "on"],
+  ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank and your picture, and the page it opens shows them, with Add friend.", "on"],
   ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
   ["/privacy/", "Signed out, a run carries your picture, if you chose one, and no name.", "on"],
   ["/privacy/", "A run you share carries your picture, if you chose one, and no name, and the page it opens shows it.", "off"],
@@ -525,7 +525,9 @@ const VALIDATOR_KEYS = {
   /* The sharer's handle, carried only with accounts, signed in, unless
      Share without my name is on (share/share-handle.js), so only that
      build's page owes it. */
-  by: "your handle",
+  by: "your codename",
+  /* Their rank (plans/guerrilla-theme.md), carried only beside by. */
+  rk: "rank when you share",
   /* The sharer's picture, in both builds since release 41b: beside the
      handle, or alone. */
   pic: "your picture",
@@ -566,7 +568,7 @@ chk(shareSection.length > 800, "the sharing section is a real section, not a hea
 chk(shareSection.includes("after #") || shareSection.includes("fragment"), "the sharing section explains the part after # / the fragment");
 chk(shareSection.includes("after #") && shareSection.includes("fragment"), "the sharing section uses both 'after #' and 'fragment'");
 
-const missingFromCopy = [...new Set(accepted.filter((k) => k !== "by" || ACCOUNTS).map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
+const missingFromCopy = [...new Set(accepted.filter((k) => (k !== "by" && k !== "rk") || ACCOUNTS).map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
   .filter((phrase) => !shareSection.toLowerCase().includes(phrase.toLowerCase()));
 chk(missingFromCopy.length === 0,
   "the sharing section names every field validate.js lets into a link", missingFromCopy.join(", "));

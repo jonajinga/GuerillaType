@@ -128,7 +128,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const handicap = body.handicap === true;
   const best = bestOf(body.best, handicap, board);
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
-  if (target === user.id) throw new HttpError(400, "self", "That is your own handle.");
+  if (target === user.id) throw new HttpError(400, "self", "That is your own codename.");
   const out = await askDuel(env, user.id, target, { board, handicap, avg: body.avg, best });
   return json(out, request, env);
 }

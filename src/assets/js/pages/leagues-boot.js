@@ -16,6 +16,7 @@
    every number here is the service's own. */
 
 import { resetText } from "../lb/boards.js";
+import { codenameBits } from "../social/rank-tag.js";
 import {
   EMPTY, GROUPS, LEFT, NOTE, NO_BOARD, UNLISTED, entryLabel, failText, groupsOf, introText, leagueName, movedText, saveFailText,
 } from "../lb/leagues.js";
@@ -81,7 +82,9 @@ function row(e) {
   if (e.me) r.setAttribute("aria-current", "true");
   const l = document.createElement("span");
   l.className = "glist__label";
-  l.textContent = entryLabel(e);
+  /* Your own row says You; anyone else's, their rank and codename. */
+  if (e.me) l.textContent = entryLabel(e);
+  else l.append(entryLabel({ ...e, handle: "" }), codenameBits(e.handle, e.rankNo));
   const v = document.createElement("span");
   v.className = "glist__value";
   v.textContent = speed(e.speed);

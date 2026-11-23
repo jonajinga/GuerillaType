@@ -24,7 +24,7 @@ import type { Env } from "../env.js";
 const MAX_FOLLOWS = 100;
 const MAX_BLOCKS = 1000;
 
-const notFound = () => new HttpError(404, "not_found", "No account has that handle.");
+const notFound = () => new HttpError(404, "not_found", "No account has that codename.");
 
 async function blockedEitherWay(env: Env, a: string, b: string): Promise<boolean> {
   const r = await env.DB.prepare(

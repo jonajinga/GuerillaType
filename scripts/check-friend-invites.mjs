@@ -95,7 +95,7 @@ console.log("\n## E. The link preview of /f/<code>");
   const { checkPreviews } = await import("./lib/link-previews.mjs");
   await checkPreviews(chk, "f");
   const priv = read("src/privacy.md");
-  chk(/a preview of the link, where you post it, shows your handle alone/.test(priv), "the privacy page says what a preview of the link shows");
+  chk(/a preview of the link, where you post it, shows your codename alone/.test(priv), "the privacy page says what a preview of the link shows");
 }
 
 const SITE = join(ROOT, "_site");

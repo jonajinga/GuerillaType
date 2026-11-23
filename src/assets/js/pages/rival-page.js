@@ -17,6 +17,7 @@
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $ } from "../util/dom.js";
+import { setCodename } from "../social/rank-tag.js";
 import { todayIso } from "../util/format.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { changeText, practicedToday, waitingText, weekText } from "../social/rival.js";
@@ -44,7 +45,7 @@ export function mountRival() {
     now.hidden = !r;
     endGroup.hidden = !r;
     if (r) {
-      $("#rival-handle").textContent = r.handle;
+      setCodename($("#rival-handle"), r.handle, r.rankNo);
       $("#rival-today").textContent = practicedToday(r.day, todayIso()) ? "Yes" : "Not yet";
       $("#rival-week").textContent = weekText(r.week, fmt);
       $("#rival-change").textContent = changeText(r.week, r.last, fmt);

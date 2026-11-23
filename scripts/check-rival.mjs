@@ -68,7 +68,7 @@ process.on("unhandledRejection", (err) => {
 const PRIVACY = [
   "Under Compete → This week → Your rival, Find me a rival is off until you turn it on.",
   "While it is on, the account service keeps that it is on, and for each week the number of your ranked runs it replayed and the sum of their speeds, nothing else about them; once a week it pairs you with someone else who turned it on and types near your speed, never someone either of you follows or blocked.",
-  "Your rival sees your handle, your speed this week and last week, and whether you typed today, on their Rival page and on Play, and nothing else: no picture, no link and no way to send you anything.",
+  "Your rival sees your rank, your codename, your speed this week and last week, and whether you typed today, on their Rival page and on Play, and nothing else: no picture, no link and no way to send you anything.",
   "Either of you can end the pairing, which deletes it, and the other is told only that it ended; each of you keeps the other as your last rival, so you are not paired again straight away.",
   "Turning the switch off ends it too, and deletes everything kept for it.",
   "A rival stays until either of you ends it, turns Find me a rival off or deletes their account, or until your speeds move apart; Block deletes it, and a week's count of your ranked runs is deleted five weeks after the week began.",

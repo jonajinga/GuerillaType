@@ -36,8 +36,10 @@ describe("public profile: opt-in", () => {
     expect(r.status).toBe(200);
     expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
     const p = await r.json<any>();
-    expect(Object.keys(p).sort()).toEqual(["badges", "handle", "pic", "since", "summary", "updatedAt", "verified"]);
+    /* rankNo: the rank of the level the page publishes (src/social/ranks.ts). */
+    expect(Object.keys(p).sort()).toEqual(["badges", "handle", "pic", "rankNo", "since", "summary", "updatedAt", "verified"]);
     expect(p.pic).toBeNull();
+    expect(p.rankNo).toBe(6); // level 13: Marksman
     expect(p.handle).toBe(u.handle);
     expect(p.since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(p.summary.skill).toEqual({ level: 13, xp: 7400, layout: "qwerty", input: "keyboard" });

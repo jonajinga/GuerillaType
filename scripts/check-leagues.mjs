@@ -72,7 +72,7 @@ const GUIDE = [
 ];
 const PRIVACY = [
   "are off until you join them. While you are in them, the server keeps your league, when you joined, your last move between leagues, and which board you were placed on this week and last week.",
-  "Others on your board see your handle and your best speed of the week, and nothing else; the people you blocked are hidden for you. Leave weekly leagues deletes all of it at once, and deleting your account deletes it too.",
+  "Others on your board see your rank, your codename and your best speed of the week, and nothing else; the people you blocked are hidden for you. Leave weekly leagues deletes all of it at once, and deleting your account deletes it too.",
   "A week's place on a league board is deleted within an hour of the end of the week after it, or sooner when you leave weekly leagues.",
 ];
 
@@ -111,7 +111,7 @@ console.log("\n## B. The words");
   chk(movedText({ dir: "up", from: "bronze" }) === "Last week you moved up from Bronze." && movedText({ dir: "down", from: "gold" }) === "Last week you moved down from Gold." && movedText(null) === "",
     "one line after a move (55.3 A), and none without one");
   chk(introText(5, 5) === "Each Monday I place you on a board of about 30 typists near your speed. When the week ends, the top 5 move up a league and the bottom 5 move down.", "what the leagues are, before you join", introText(5, 5));
-  chk(NOTE === "Others on your board see only your handle and your best speed of the week. Nothing can be sent to you from a board. You can leave in one step.", "what others see, and that nothing can be sent", NOTE);
+  chk(NOTE === "Others on your board see only your rank, your codename and your best speed of the week. Nothing can be sent to you from a board. You can leave in one step.", "what others see, and that nothing can be sent", NOTE);
   chk(SIGNED_OUT === "Weekly leagues need an account." && /^You have no board this week\./.test(NO_BOARD) && /submit a ranked run this week/.test(UNLISTED) && /^Nobody on your board/.test(EMPTY), "the lines for signed out, no board, not listed and an empty board");
   chk(GROUPS.map((g) => g[1]).join() === "Moves up,Stays,Moves down", "three groups, Moves up, Stays and Moves down (55.2 A)");
   const g = groupsOf([{ rank: 1, move: "up" }, { rank: 2, move: "stay" }, { rank: 3, move: "down" }, { rank: 4 }]);

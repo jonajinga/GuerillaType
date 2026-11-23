@@ -17,6 +17,7 @@
    every number here is the service's own. */
 
 import { boardName, isBoard, ordinal, resetText } from "../lb/boards.js";
+import { codenameBits } from "../social/rank-tag.js";
 import { gainText, mineView, failText } from "../lb/improved.js";
 import { boardFor, boardLang, boardTest, testHasLanguages } from "../engine/ranked.js";
 import { isImprovedBoard } from "../engine/improved.js";
@@ -104,7 +105,8 @@ function row(label, value) {
   r.className = "glist__row";
   const l = document.createElement("span");
   l.className = "glist__label";
-  l.textContent = label;
+  /* A label is words, or words and a codename with its rank. */
+  if (Array.isArray(label)) l.append(...label); else l.textContent = label;
   const v = document.createElement("span");
   v.className = "glist__value";
   v.textContent = value;
@@ -115,7 +117,7 @@ function row(label, value) {
 
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  el.entries.replaceChildren(...entries.map((e) => row(`${ordinal(e.rank)} ${e.handle}`, gainText(e.gain))));
+  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], gainText(e.gain))));
   el.empty.hidden = entries.length > 0;
   el.board.hidden = false;
   if (data.me && signedIn()) {

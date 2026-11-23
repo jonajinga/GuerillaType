@@ -29,6 +29,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { readSession } from "../auth/session.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { discNode } from "../social/person.js";
+import { setCodename, insigniaInLine } from "../social/rank-tag.js";
 import { rememberFeedPrefs } from "../social/feed-share.js";
 import { $ } from "../util/dom.js";
 
@@ -89,7 +90,7 @@ export function mountFeed() {
     li.className = "glist__row feed__row person";
     li.dataset.kind = e.kind;
     /* A friend's picture, always (release 41b). */
-    li.append(discNode(e.from, "", e.pic));
+    li.append(discNode(e.from, "", e.pic, e.fromRankNo));
     const what = document.createElement(e.kind === "book" ? "a" : "span");
     what.className = "glist__label";
     if (e.kind === "book") what.href = `/library/${encodeURIComponent(e.data.id)}/`;
@@ -99,6 +100,8 @@ export function mountFeed() {
       if (typeof p === "string") main.append(p);
       else { const i = document.createElement("i"); i.textContent = p.title; main.append(i); }
     }
+    /* The friend's rank before their codename. */
+    insigniaInLine(main, e.from, e.fromRankNo);
     what.append(main);
     const day = dayText(e.at);
     if (day) {
@@ -206,11 +209,11 @@ export function mountFeed() {
       const li = document.createElement("li");
       li.className = "glist__row person";
       li.dataset.handle = p.handle;
-      li.append(discNode(p.handle, "", p.pic));
+      li.append(discNode(p.handle, "", p.pic, p.rankNo));
       const label = document.createElement(p.public ? "a" : "span");
       label.className = "glist__label";
       if (p.public) label.href = `/u/${encodeURIComponent(p.handle)}`;
-      label.textContent = p.handle;
+      setCodename(label, p.handle, p.rankNo);
       li.append(label);
       const answer = (accept) => async (ev) => {
         const b = ev.currentTarget;

@@ -1,0 +1,12 @@
+-- Ranks beside codenames (plans/guerrilla-theme.md, items 1 and 2;
+-- src/social/ranks.ts and src/assets/js/engine/rank.js).
+--
+-- lb_skill.level: a Skill track's level with the level's own grace
+-- (src/assets/js/engine/skill.js, levelFor): kept while the speed is
+-- within 2 wpm or 3% of the level's floor, so the rank shown beside a
+-- codename does not flicker from run to run. Written by recordSkill
+-- (src/lb/time-skill.ts) whenever a run is added to the track; a row
+-- written before this migration has none, and the level its speed
+-- stands for is used until its next run. Additive only, and the Worker
+-- adds the column itself on first use if this has not run yet.
+ALTER TABLE lb_skill ADD COLUMN level INTEGER;

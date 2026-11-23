@@ -20,6 +20,9 @@ import { currentStreak } from "../engine/public-summary.js";
 import { fillDisc } from "../social/person.js";
 import { shownPicture, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { rankOfLevel } from "../engine/rank.js";
+import { setCodename, paintOwnRank } from "../social/rank-tag.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
 
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
 
@@ -40,9 +43,15 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     const streak = p ? currentStreak(p) : 0;
     const level = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString()}` : "";
     const days = streak > 0 ? `${streak.toLocaleString()}-day streak` : "";
-    fillDisc(disc, handle, pic);
+    /* Your rank (plans/guerrilla-theme.md, items 1 and 2), from this
+       browser's level: its patch on your picture, its name before your
+       codename, and large under the head with the next one's threshold. */
+    const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
+    fillDisc(disc, handle, pic, rank && rank.n);
+    const unit = speedUnit(p);
+    paintOwnRank(document.querySelector("[data-rank-own]"), rank ? cur.l : 0, (w) => speedText(w, unit));
     if (handle) {
-      name.textContent = handle;
+      setCodename(name, handle, rank && rank.n);
       sub.textContent = [level, days].filter(Boolean).join(" · ");
     } else {
       name.textContent = level || days;
