@@ -114,3 +114,8 @@ export function insigniaInLine(root, codename, rankNo) {
     }
   }
 }
+
+/* For a line of words with a codename in it: the rank and codename as a
+   node when there is a rank, or the codename as plain words when there
+   is none, so a row without one is just as it was. */
+export const codenameBits = (codename, rankNo) => (rankByNo(rankNo) ? codenameNode(codename, rankNo) : String(codename || ""));

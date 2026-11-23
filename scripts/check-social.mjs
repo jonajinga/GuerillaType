@@ -530,14 +530,14 @@ try {
   await pa.waitForTimeout(400);
   chk(/letters, digits and hyphens/.test(await pa.textContent("#friends-status")) && !sent.some((s) => s.startsWith("POST")), "a malformed handle is refused before any request", JSON.stringify(sent));
   let res = await followByTyping(pa, "NobodyHere999");
-  chk(res && res.status() === 404 && /No account has that handle/.test(await pa.textContent("#friends-status")), "an unknown handle is refused by the server, and the card says so", await pa.textContent("#friends-status"));
+  chk(res && res.status() === 404 && /No account has that codename/.test(await pa.textContent("#friends-status")), "an unknown handle is refused by the server, and the card says so", await pa.textContent("#friends-status"));
   res = await followByTyping(pa, userB.handle.toLowerCase());
   chk(res && res.status() === 404, "handles are matched exactly, capitals included");
 
   res = await followByTyping(pa, userB.handle);
   chk(res && res.status() === 200, "typing B's handle exactly follows B");
   la = await lists(pa);
-  chk(/Request sent/.test(la.status) && /You follow/.test(la.status) && /accepts it in their inbox/.test(la.status), "Add friend by handle sends a request, and the card says a friend is a request accepted (release 83)", la.status);
+  chk(/Request sent/.test(la.status) && /You follow/.test(la.status) && /accepts it in their Field Post/.test(la.status), "Add friend by handle sends a request, and the card says a friend is a request accepted (release 83)", la.status);
   chk(la.following.length === 1 && la.following[0].handle === userB.handle && !la.following[0].mutual, "B is in A's Following, not yet a friend", JSON.stringify(la.following));
   chk(await pa.$eval("#friends-add-handle", (i) => i.value) === "", "the box is cleared");
 
@@ -586,7 +586,7 @@ try {
   la = await lists(pa);
   chk(la.followers.length === 0 && la.following.length === 0, "the follow is gone for A too");
   res = await followByTyping(pa, userB.handle);
-  chk(res && res.status() === 404 && /No account has that handle/.test(la.status + (await pa.textContent("#friends-status"))), "and while blocked, A cannot follow B: to A, B looks like no account at all");
+  chk(res && res.status() === 404 && /No account has that codename/.test(la.status + (await pa.textContent("#friends-status"))), "and while blocked, A cannot follow B: to A, B looks like no account at all");
 
   await showList(pb, "blocked");
   chk(!lb.blocked[0].dots, "a blocked person's row has no three dots");

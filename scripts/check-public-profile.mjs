@@ -503,8 +503,9 @@ try {
   console.log("\n## E. The page, as production serves it, to a visitor with no session");
   const fnOut = await runFunction(`/u/${handle}`);
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
-  chk(titleOf(fnOut.html) === `${handle} on GuerillaType`, "the title is rewritten to the handle", titleOf(fnOut.html));
-  chk(metaContent(fnOut.html, "property", "og:title") === `${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 89 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
+  /* Level 13 published: Marksman, before the codename (ranks). */
+  chk(titleOf(fnOut.html) === `Marksman ${handle} on GuerillaType`, "the title is rewritten to the rank and codename", titleOf(fnOut.html));
+  chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 89 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
   chk(metaContent(fnOut.html, "property", "og:url") === `${B}/u/${handle}`, "og:url is the profile's address", metaContent(fnOut.html, "property", "og:url"));
   chk(/noindex/.test(fnOut.headers.get("x-robots-tag") || "") && /max-age=60/.test(fnOut.headers.get("cache-control") || ""), "noindex, and a minute of cache", `${fnOut.headers.get("x-robots-tag")} ${fnOut.headers.get("cache-control")}`);
@@ -557,7 +558,7 @@ try {
     };
   });
   let v = await view();
-  chk(v.handle === handle, "the handle", v.handle);
+  chk(v.handle === `Marksman ${handle}`, "the rank and the codename", v.handle);
   chk(v.level === "13" && v.xp === "7,400" && v.streak === "3" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
   chk(v.disc === handle[0], "the disc holds the first letter of the handle (P4)", v.disc);
   chk(v.follow.shown && v.follow.text === "Sign in to add friends" && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Sign in to add friends, a link to Sign in (P3; release 83)", JSON.stringify(v.follow));

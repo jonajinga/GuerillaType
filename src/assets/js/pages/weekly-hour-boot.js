@@ -17,7 +17,7 @@
    every result here is the service's own. */
 
 import { ordinal } from "../lb/boards.js";
-import { codenameNode } from "../social/rank-tag.js";
+import { codenameBits } from "../social/rank-tag.js";
 import { cardView, closedLine, countLine, failText, startedText, RANKED_URL, UNRANKED_URL } from "../lb/hour.js";
 import { speedUnit, preciseText } from "../util/speed-unit.js";
 
@@ -102,7 +102,7 @@ function paintResults(data) {
   set(el.closed, closedLine(res));
   set(el.count, countLine(res));
   const entries = Array.isArray(res.entries) ? res.entries : [];
-  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameNode(e.handle, e.rankNo)], speed(e.wpm))));
+  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], speed(e.wpm))));
   el.entries.hidden = !entries.length;
   const mine = signedIn() && data.me ? data.me.result : null;
   if (mine) {

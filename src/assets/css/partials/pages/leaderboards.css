@@ -209,3 +209,8 @@
 .wl-line{margin:0;padding:0 var(--space-4);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
 .wl-actions{margin:var(--space-2) 0 0}
 .wl-leave{margin-top:var(--space-6)}
+/* A rank before the codename (plans/guerrilla-theme.md): a long one,
+   such as Field Commander, wraps the codename to the next line rather
+   than cutting it off. */
+.lb__table td.lb__who:has(.rank-tag){white-space:normal;text-overflow:clip}
+.lb__who .codename{overflow-wrap:anywhere}

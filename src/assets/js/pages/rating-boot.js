@@ -13,7 +13,7 @@
    every number here is the service's own. */
 
 import { ordinal } from "../lb/boards.js";
-import { codenameNode } from "../social/rank-tag.js";
+import { codenameBits } from "../social/rank-tag.js";
 
 const $ = (id) => document.getElementById(id);
 const mine = $("rating-mine");
@@ -63,7 +63,7 @@ async function paintBoard(lb) {
     row.className = "glist__row";
     const label = document.createElement("span");
     label.className = "glist__label";
-    label.append(`${ordinal(e.rank)} `, codenameNode(e.handle, e.rankNo));
+    label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo));
     const value = document.createElement("span");
     value.className = "glist__value";
     value.textContent = `${points(e.points)}, ${e.tier ? e.tier.name : ""}`.replace(/, $/, "");
