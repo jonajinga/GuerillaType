@@ -427,7 +427,7 @@ try {
   }));
   chk(!card.submit, "the finished run's card has no Submit: the run posts itself");
   chk(card.first === "tt-ranked-board", "See the board is the first of the card's buttons", JSON.stringify(card));
-  chk(card.next === "Another ranked run", "Enter stays on Another ranked run", card.next);
+  chk(card.next === "Next run", "Enter stays on Next run, a ranked run's one-line first button (the owner, 23 November 2026)", card.next);
   const sub = await subRes.json();
   const subBody = JSON.parse(subRes.request().postData() || "{}");
   chk(subBody.layout === "qwerty", "the run's keyboard layout setting goes with it (L5)", String(subBody.layout));

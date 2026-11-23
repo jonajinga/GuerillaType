@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 158: Fireworks for first place (2026-11-23)
+
+- The owner, 23 November 2026: "if a user gets first on the leaderboard fireworks should go off on the results screen". When a ranked or qualifying run's answer places it first on its board (the run improved the person's place and it is 1st), pages/ranked-run.js calls fx/best-fireworks.js's celebrateBest once, under its rules: never with reduced motion, never with Fireworks on a new best turned off, never under automation unless a gate asks.
+
+- The owner's phone: "Another ranked run" ran out of its half of the results card's row. It now reads "Next run" at every width (its name for a screen reader, "Next run, a new ranked run", starts with the words it shows), every main button's label ends in an ellipsis before it would overflow, and the ranked lines over the card (its eyebrow and verdict) are centered on the card's line: the owner's screenshot showed them left of center on a computer (components/results-card.css).
 ## Releases 151 to 157, merged: what the release run found (2026-11-23)
 
 - Privacy: the first section held the "Signed out, nothing leaves your device" promise twice, once as it stood before release 152 and once after, each missing the other's change. One sentence now, with a ranked run posted as soon as it ends (release 149) and Count passages on unless turned off (release 152).
