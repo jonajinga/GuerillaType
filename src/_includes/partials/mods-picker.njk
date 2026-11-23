@@ -16,7 +16,8 @@
     row, so the changed marker, Reset and the search of Settings reach
     it. "test" gives each a form name, which the dialog reads.
 
-    A search field, the modifiers that are on as chips, six groups that
+    A search field, the modifiers that are on as quiet rows, each with
+    Turn off, six groups that
     open in place (closed by the script, so that with scripts off every
     group stands open, and a row in a closed group is still on the page
     for the changed markers of Settings), and names only: a modifier's one line (engine/
@@ -36,8 +37,15 @@
 {%- endmacro -%}
 <div class="mods" data-mods="{{ modsWhere }}">
   <label class="mods__search">{% inlineSvg "search" %}<input type="search" id="{{ p }}-search" data-mods-search placeholder="Search modifiers" aria-label="Search modifiers" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
-  <div class="mods__chips" data-mods-chips role="group" aria-label="Modifiers that are on" hidden></div>
-  <template data-mods-x>{% inlineSvg "x" %}</template>
+  {#- The modifiers that are on, as quiet rows (notes/apple-parts.md):
+      each its name and Turn off, one press that turns it off. Drawn by
+      the script; with none on, the group is gone. -#}
+  <section class="glist mods__on" data-mods-on aria-labelledby="{{ p }}-on-title" hidden>
+    <div class="glist__group">
+      <{{ hx }} class="glist__title" id="{{ p }}-on-title">On</{{ hx }}>
+      <ul class="glist__rows" data-mods-on-rows></ul>
+    </div>
+  </section>
   <p class="mods__now" id="{{ "settings-mods-note" if st else "tt-mods-now" }}" data-mods-now role="status">No modifiers are on.</p>
   <div class="mods__groups">
     {%- for g in modifiers.groups %}

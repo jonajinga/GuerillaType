@@ -7,8 +7,10 @@
 
    Node only, on the source and the built site (_site):
      A. The shape (D.1 A): the places (Messages, Board, Write a post), the
-        list and the open item; the lists' filters and sort are chips on
-        one line (.seg, role="group").
+        list and the open item, the places as quiet rows; the lists'
+        filters and sort are segmented switches on one line (.seg,
+        role="group"); the figures of Stats and of a post are tiles
+        (ap-tiles), and the title is the large title (ap-title).
      B. A post's page (D.2 A to D.5 A): the sections The post, Your
         response, Priorities, Linked messages and History, in that order;
         one submit button, Save, in a bar at the foot, with Discard and
@@ -63,13 +65,13 @@
      T. The post's ⋯ sheet: Archive, Merge, then Take it down last and in
         red; Take it down asks for the typed word delete, stays off for a
         near miss, and takes the post down once typed.
-     S. The board: chips to sort; sorted by Votes each row leads with its
+     S. The board: a switch to sort; sorted by Votes each row leads with its
         votes, 3 as 3, and a post past its estimate is
-        marked Late; Archive on a post moves it to the Archived chip and
+        marked Late; Archive on a post moves it to Archived and
         nothing is sent to the public board.
      W. Write a post shows the board's card for it as it is typed.
      M. On a phone (390 x 844): one screen at a time, the list then the
-        item with a way back; every chip row is one line (each chip's top
+        item with a way back; every switch is one line (each option's top
         the same) and scrolls inside itself, and the page never scrolls
         sideways; rows are at least 44 px and the text 16 px.
      R. With accounts on, signed in: /inbox/count with `desk` draws a
@@ -152,16 +154,26 @@ console.log("## A. The shape (D.1 A)");
   chk(places === "Messages Board Write a post Stats Planner", "the places are Messages, Board, Write a post, Stats (109) and Planner (126)", places);
   for (const id of ["desk-status-chips", "desk-board-sort", "desk-board-show"]) {
     const t = byId(id);
-    chk(hasClass(t, "seg") && t.attrs.role === "group", `${id} is a row of chips (.seg, one line that scrolls)`);
+    chk(hasClass(t, "seg") && hasClass(t, "ap-seg") && t.attrs.role === "group", `${id} is a segmented switch (.seg, ap-seg, one line)`);
   }
   const status = within(byId("desk-status-chips")).filter((t) => t.attrs["data-status"]).map((t) => t.attrs["data-status"]);
-  chk(status.join() === "open,answered,closed,archived", "the messages' chips: Open, Answered, Closed and Archived", status.join());
+  chk(status.join() === "open,answered,closed,archived", "the messages' switch: Open, Answered, Closed and Archived", status.join());
   const sorts = within(byId("desk-board-sort")).filter((t) => t.attrs["data-sort"]).map((t) => t.attrs["data-sort"]);
-  chk(sorts.join() === "new,votes,asks,age,size", "the board's sort chips: Newest, Votes, Asks, Age and Size", sorts.join());
+  chk(sorts.join() === "new,votes,asks,age,size", "the board's sort: Newest, Votes, Asks, Age and Size", sorts.join());
   chk(!TAGS.some((t) => t.name === "select" && t.attrs.id === "desk-board-sort"), "and no Sort by menu");
+  /* The Apple way, last of all (24 November 2026). */
+  const head = TAGS.find((t) => !t.close && t.name === "header" && hasClass(t, "ap-title"));
+  chk(!!head && within(head).some((t) => t.name === "h1" && t.attrs.id === "desk-title"), "the large title holds Desk (ap-title)");
+  const placeRows = within(pl).filter((t) => hasClass(t, "desk-place"));
+  chk(hasClass(pl, "glist") && placeRows.length === 5 && placeRows.every((t) => hasClass(t, "glist__row")), "the places are quiet rows (glist)", placeRows.length);
+  for (const id of ["desk-figures", "desk-stats-figures"]) {
+    const t = byId(id);
+    const tiles = within(t).filter((x) => hasClass(x, "ap-tile"));
+    chk(!!t && hasClass(t, "ap-tiles") && tiles.length === 4, `${id}: four tiles (ap-tiles)`, tiles.length);
+  }
   const css = src("src/assets/css/partials/pages/desk.css");
   chk(/@media \(min-width:64rem\)\{[\s\S]*grid-template-columns:var\(--desk-places\) var\(--desk-list\)/.test(css), "three columns from 64rem");
-  chk(/\.desk-chips\{[^}]*grid-auto-flow:column[^}]*grid-auto-columns:minmax\(0,1fr\)/.test(css) && !/text-overflow:ellipsis/.test(css), "a choice is one line in equal parts across the list, and nothing on the desk ends in an ellipsis (owner, 16 November 2026)");
+  chk(/\.desk-seg\{[^}]*grid-auto-flow:column[^}]*grid-auto-columns:minmax\(0,1fr\)/.test(css) && !/text-overflow:ellipsis/.test(css), "a choice is one line in equal parts across the list, and nothing on the desk ends in an ellipsis (owner, 16 November 2026)");
 }
 
 /* ================================================================ B */
@@ -553,13 +565,13 @@ try {
   chk(s.sent.includes("DELETE /desk/board/14") && new URL(p.url()).hash === "#board", "the word typed, the post is taken down");
 
   /* ---------------------------------------------------------------- S */
-  console.log("\n## S. The board: chips, the figure first, Late, the archive");
+  console.log("\n## S. The board: the sort, the figure first, Late, the archive");
   await p.waitForFunction(() => document.querySelectorAll("#desk-board-list a.desk-row").length === 2, null, { timeout: 8000 }).catch(() => {});
   await p.click('#desk-board-sort [data-sort="votes"]');
   const rowsV = await p.$$eval("#desk-board-list a.desk-row", (as) => as.map((a) => ({ lead: a.querySelector(".desk-row__lead").firstChild.textContent, late: !!a.querySelector(".desk-pill--late"), t: a.querySelector(".desk-row__title").textContent })));
   chk(rowsV.length === 2 && rowsV[0].lead === "21" && rowsV[1].lead === "3", "sorted by Votes, each row leads with its votes, 3 as 3", JSON.stringify(rowsV));
   chk(rowsV[0].late && !rowsV[1].late, "a post past its estimate is marked Late");
-  chk((await p.getAttribute('#desk-board-sort [data-sort="votes"]', "aria-pressed")) === "true", "the chip pressed says which sort");
+  chk((await p.getAttribute('#desk-board-sort [data-sort="votes"]', "aria-pressed")) === "true", "the option pressed says which sort");
   await p.click('#desk-board-list a.desk-row[href="#post=16"]');
   await p.waitForFunction(() => document.getElementById("desk-post-view").dataset.n === "16", null, { timeout: 8000 });
   await p.click("#desk-more-open");
@@ -583,7 +595,7 @@ try {
   await ctx.close();
 
   /* ---------------------------------------------------------------- M */
-  console.log("\n## M. On a phone: one screen at a time, chips on one line");
+  console.log("\n## M. On a phone: one screen at a time, switches on one line");
   const pc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true });
   const q = await pc.newPage();
   q.on("pageerror", (e) => errors.push(`phone: ${String(e).slice(0, 200)}`));
@@ -598,7 +610,7 @@ try {
      its own under it. */
   const fits = (sel) => q.$eval(sel, (g) => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); const opts = [...g.children]; return { fill: Math.abs(r.width - p.width) < 2, whole: opts.every((o) => o.scrollWidth <= o.clientWidth + 1), scroll: g.scrollWidth <= g.clientWidth + 1 }; });
   const st = await fits("#desk-status-chips");
-  chk((await lineOf("#desk-status-chips")) === 1 && st.fill && st.whole && st.scroll, "the status chips are one line across the list, every label whole", JSON.stringify(st));
+  chk((await lineOf("#desk-status-chips")) === 1 && st.fill && st.whole && st.scroll, "the status switch is one line across the list, every label whole", JSON.stringify(st));
   const kindBelow = await q.evaluate(() => document.getElementById("desk-kind-open").getBoundingClientRect().top >= document.getElementById("desk-status-chips").getBoundingClientRect().bottom);
   chk(kindBelow, "and Kind is a row of its own under them");
   if (process.env.SHOTS) await q.screenshot({ path: process.env.SHOTS + "/desk-list-390.png" });
@@ -616,7 +628,7 @@ try {
   await q.goto(BASE + "/desk/#board", { waitUntil: "load" });
   await q.waitForFunction(() => !document.getElementById("desk-board-sort-row").hidden, null, { timeout: 8000 });
   const so = await fits("#desk-board-sort");
-  chk((await lineOf("#desk-board-sort")) === 1 && so.fill && so.whole && so.scroll, "the board's five sort chips are one line across the list at 390 px, every label whole, nothing to scroll", JSON.stringify(so));
+  chk((await lineOf("#desk-board-sort")) === 1 && so.fill && so.whole && so.scroll, "the board's five sorts are one line across the list at 390 px, every label whole, nothing to scroll", JSON.stringify(so));
   if (process.env.SHOTS) await q.screenshot({ path: process.env.SHOTS + "/desk-board-390.png" });
   const wide2 = await q.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   chk(wide2, "the page still never scrolls sideways");

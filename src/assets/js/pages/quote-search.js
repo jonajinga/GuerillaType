@@ -84,13 +84,13 @@ function hay(r) {
 
 function build() {
   dialog = document.createElement("dialog");
-  dialog.className = "rules-dialog quote-search";
+  dialog.className = "dialog rules-dialog quote-search";
   dialog.id = "tt-quote-search";
   dialog.setAttribute("aria-labelledby", "tt-qs-title");
   dialog.innerHTML = `
-    <div class="rules-dialog__top">
-      <h2 class="rules-dialog__title" id="tt-qs-title">Search quotes</h2>
-      <button type="button" class="rules-dialog__close" data-qs-close aria-label="Close">${icon("x")}</button>
+    <div class="dialog__head rules-dialog__top">
+      <h2 class="dialog__title rules-dialog__title" id="tt-qs-title">Search quotes</h2>
+      <button type="button" class="dialog__close rules-dialog__close" data-qs-close aria-label="Close">${icon("x")}</button>
     </div>
     <div class="quote-search__body">
       <label class="quote-search__label" for="tt-qs-q">Words, an author, a work or a year</label>

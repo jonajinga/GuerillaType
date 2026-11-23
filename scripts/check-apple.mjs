@@ -18,8 +18,10 @@
      S. The same sheet everywhere (the board's B1 to B4, family B): every
         <dialog> but the phone menu is the site's dialog or sheet (class
         dialog, sheet, or a name dialog.css gives the same frame: the
-        Sections sheet's tab-sheet, the test's mode-sheet, rules-dialog
-        and shortcuts-overlay); an information
+        Sections sheet's tab-sheet and shortcuts-overlay). The test's
+        mode sheet, Test rules and Modifiers carry the shared classes
+        themselves since the last pages moved (24 November 2026); an
+        information
         sheet has its title and its round Close in one row at the top; a
         confirmation (ap-confirm) puts Cancel first and the action after
         it (the owner's answer of 23 November 2026). S holds every page,
@@ -81,13 +83,13 @@ const STILL = {
   /* G. The site's own pages, shared pages and search: moved (task/apple-famg,
      23 November 2026). */
   /* H. While you type, and motion: built on task/apple-famh (23 November
-     2026). The test itself needs no large title (NO_TITLE, below), but
-     the two pages stay until the modifiers that are on stop being chips
-     (mods-picker.njk) and the mode sheet and Test rules use the one
-     sheet's classes. */
-  home: "H", practice: "H",
-  /* The owner's desk is the owner's own and comes last. */
-  desk: "last",
+     2026), and the test's last two rules on task/last (24 November
+     2026): the modifiers that are on are quiet rows, and the mode sheet,
+     Test rules and Modifiers use the shared sheet's classes. The test
+     needs no large title (NO_TITLE, below). */
+  /* The owner's desk came last (task/last, 24 November 2026): the large
+     title, quiet rows for its places, tiles for its numbers, segmented
+     switches for its filters, and the shared sheet. */
 };
 
 /* The typing test (the home page and /practice/) has no large title by
@@ -137,7 +139,7 @@ function rules(raw) {
   const boxes = [...cls].filter((c) => /-cards?$/.test(c));
   out.B = boxes.length ? boxes.slice(0, 3).join(" ") : "";
   const sheets = [...html.matchAll(/<dialog\b[^>]*>/g)].map((m) => m[0])
-    .filter((t) => !hasClass(t, "phone-menu") && !hasClass(t, "dialog") && !["sheet", "tab-sheet", "mode-sheet", "rules-dialog", "shortcuts-overlay"].some((c) => hasClass(t, c)))
+    .filter((t) => !hasClass(t, "phone-menu") && !hasClass(t, "dialog") && !["sheet", "tab-sheet", "shortcuts-overlay"].some((c) => hasClass(t, c)))
     .map((t) => (attrOf(t, "class") || "(no class)").split(/\s+/)[0]);
   /* An information sheet: its title and Close in the head row. */
   for (const m of html.matchAll(/<dialog\b[^>]*class="[^"]*\binfo-sheet\b[^"]*"[^>]*>([\s\S]*?)<\/dialog>/g)) {

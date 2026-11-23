@@ -151,7 +151,7 @@
 /* ---- The picker (partials/mods-picker.njk, pages/mods-picker.js) ----
    One picker, in the Modifiers dialog beside a test and in Settings
    under Typing test (plans/quiet.md, S6): a search field, the modifiers
-   that are on as chips, and six groups that open in place, names only.
+   that are on as quiet rows, and six groups that open in place, names only.
    The look is the grouped list's (grouped-list.css): a tinted, rounded
    surface, 44 px rows (48 on a touch screen), a hairline between them.
    One column at every width: a group opens where it stands. */
@@ -161,13 +161,9 @@
 .mods__search input{box-sizing:border-box;width:100%;height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 2.6rem;border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit}
 .mods__search input::placeholder{color:var(--fg-2)}
 .mods__search input:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.mods__chips{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-2)}
-.mods__chips[hidden]{display:none}
-/* A chip looks 32 px tall; its target is 44 px, by the pseudo-element. */
-.mods__chip{position:relative;display:inline-flex;align-items:center;gap:.3rem;min-width:var(--tap-target);height:32px;margin:6px 0;padding:0 .55rem 0 .8rem;border:0;border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);font:inherit;font-size:var(--fs-200);font-weight:var(--fw-medium);cursor:pointer}
-.mods__chip::after{content:"";position:absolute;inset:-6px 0}
-.mods__chip .icon{width:14px;height:14px;flex:none}
-.mods__chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* The modifiers that are on: quiet rows (grouped-list.css), each its
+   name and Turn off, on the same tinted surface as the groups. */
+.mods__on[hidden]{display:none}
 .mods__now,.mods__empty,.mods__note,.mods__footnote{margin:0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
 .mods__now,.mods__empty,.mods__note{padding:0 var(--space-4)}
 .mods__empty[hidden]{display:none}

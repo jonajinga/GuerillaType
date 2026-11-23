@@ -7,13 +7,17 @@
      pages/practice.css). The mode bar above moves in here while it is
      open and back when it closes, so there is one set of controls. A
      choice closes it, and so do Done, Escape, a swipe down and the
-     phone's back gesture. #}
-  <dialog class="mode-sheet" id="tt-mode-sheet" aria-labelledby="tt-mode-sheet-title">
-    <div class="mode-sheet__grip" aria-hidden="true"></div>
-    <div class="mode-sheet__top">
-      <h2 class="mode-sheet__title" id="tt-mode-sheet-title">Test</h2>
-      <button type="button" class="mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
+     phone's back gesture. It is the shared sheet (components/sheet.css,
+     dialog.css): the classes sheet, sheet__grip, sheet__head,
+     sheet__title, sheet__close and sheet__body draw it; the mode-sheet
+     names stay beside them for the scripts, the gates and the phone's
+     full-screen rules of pages/practice.css. #}
+  <dialog class="sheet mode-sheet" id="tt-mode-sheet" aria-labelledby="tt-mode-sheet-title">
+    <div class="sheet__grip mode-sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head mode-sheet__top">
+      <h2 class="sheet__title mode-sheet__title" id="tt-mode-sheet-title">Test</h2>
+      <button type="button" class="sheet__close mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
     </div>
-    <div class="mode-sheet__body" id="tt-mode-sheet-body"></div>
+    <div class="sheet__body mode-sheet__body" id="tt-mode-sheet-body"></div>
     <div class="mode-sheet__foot"><button type="button" class="btn btn--primary mode-sheet__done" id="tt-mode-sheet-done">Done</button></div>
   </dialog>

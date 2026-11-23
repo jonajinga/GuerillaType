@@ -38,7 +38,8 @@
      P2. The picker (plans/quiet.md, S6), which the dialog and Settings
         both hold: six groups that open in place, closed at rest, names only, a
         modifier's one line on a press of its name, the search, and the
-        chips that turn one off.
+        modifiers that are on as quiet rows, each a button that turns it
+        off (Turn off).
      Q. Settings: the switches show the profile, save, and Reset.
      R. A screen reader hears the modifiers before the run, and the
         words line still names the word to type.
@@ -580,13 +581,15 @@ try {
         open: [...f.querySelectorAll(".mods__toggle[aria-expanded='true']")].length,
         rows: [...f.querySelectorAll("[data-mod-row]")].filter(shown).length,
         lines: [...f.querySelectorAll(".mods__desc")].filter(shown).length,
-        chips: [...f.querySelectorAll(".mods__chip")].map((c) => c.textContent.trim()),
+        chips: [...f.querySelectorAll("[data-mods-on-rows] .glist__row .glist__label")].map((c) => c.textContent.trim()),
+        named: [...f.querySelectorAll("[data-mods-on-rows] button.glist__row")].map((c) => c.getAttribute("aria-label")),
+        titled: (f.querySelector("[data-mods-on] .glist__title") || {}).textContent,
         counts: [...f.querySelectorAll("[data-mods-count]")].map((c) => c.textContent),
-        small: [...f.querySelectorAll(".mods__toggle, .mods__chip, .mods__search input, .mods__switch")].filter(shown).filter((e) => { const r = e.getBoundingClientRect(); const after = e.matches(".mods__chip") ? 12 : 0; return r.width < 44 || r.height + after < 44; }).length,
+        small: [...f.querySelectorAll(".mods__toggle, [data-mods-on-rows] .glist__row, .mods__search input, .mods__switch")].filter(shown).filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length,
       };
     });
     chk(rest.groups === 6 && rest.open === 0 && rest.lines === 0 && rest.rows === 0, `${name}: six groups at rest, all closed, and no description shown`, JSON.stringify(rest));
-    chk(rest.chips.join() === "Backward,Mirrored" && rest.counts[0] === `1 of ${M.MODIFIERS.filter((m) => m.kind === "words").length}` && rest.counts[1] === `1 of ${M.MODIFIERS.filter((m) => m.kind === "view").length}` && rest.counts[2] === String(M.MODIFIERS.filter((m) => m.kind === "motion").length), `${name}: the modifiers that are on are chips, and each group says how many of its own are on`, JSON.stringify([rest.chips, rest.counts]));
+    chk(rest.chips.join() === "Backward,Mirrored" && rest.named.join() === "Turn off Backward,Turn off Mirrored" && rest.titled === "On" && rest.counts[0] === `1 of ${M.MODIFIERS.filter((m) => m.kind === "words").length}` && rest.counts[1] === `1 of ${M.MODIFIERS.filter((m) => m.kind === "view").length}` && rest.counts[2] === String(M.MODIFIERS.filter((m) => m.kind === "motion").length), `${name}: the modifiers that are on are quiet rows under On, each named Turn off and its name, and each group says how many of its own are on`, JSON.stringify([rest.chips, rest.named, rest.titled, rest.counts]));
     chk(rest.small === 0, `${name}: every target in it is 44 px`, rest.small);
     await p.click('#tt-mods-form [data-mods-group="view"] .mods__toggle');
     await p.click('#tt-mods-form [data-mod-row="readAhead"] .mods__name');
@@ -598,10 +601,10 @@ try {
     await p.fill("#tt-mods-form [data-mods-search]", "zzzz");
     chk(await p.evaluate(() => !document.querySelector("#tt-mods-form [data-mods-empty]").hidden), `${name}: a search that finds nothing says so`);
     await p.fill("#tt-mods-form [data-mods-search]", "");
-    await p.click('#tt-mods-form .mods__chip[data-mod-off="mirror"]');
+    await p.click('#tt-mods-form [data-mods-on-rows] [data-mod-off="mirror"]');
     await p.waitForTimeout(100);
-    const off = await p.evaluate(async () => ({ map: (await import("/assets/js/profiles.js")).getActive().preferences.modifiers, chips: [...document.querySelectorAll("#tt-mods-form .mods__chip")].map((c) => c.textContent.trim()), box: document.querySelector("#tt-mods-form input[name='mirror']").checked }));
-    chk(off.map.mirror === false && off.map.backward === true && off.chips.join() === "Backward" && !off.box, `${name}: a chip turns its modifier off, and saves`, JSON.stringify(off));
+    const off = await p.evaluate(async () => ({ map: (await import("/assets/js/profiles.js")).getActive().preferences.modifiers, chips: [...document.querySelectorAll("#tt-mods-form [data-mods-on-rows] .glist__label")].map((c) => c.textContent.trim()), focus: document.activeElement && document.activeElement.dataset.modOff, box: document.querySelector("#tt-mods-form input[name='mirror']").checked }));
+    chk(off.map.mirror === false && off.map.backward === true && off.chips.join() === "Backward" && !off.box && off.focus === "backward", `${name}: Turn off turns its modifier off, saves, and the focus goes to the row now in its place`, JSON.stringify(off));
     await p.keyboard.press("Escape");
     await ctx.close();
   }

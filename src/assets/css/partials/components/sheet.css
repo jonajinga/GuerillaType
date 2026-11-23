@@ -25,7 +25,8 @@
 
    The older classes are the same component and keep their names:
    .mode-sheet (the test's setup, which covers the whole screen under
-   768 px: pages/practice.css) and, under 640 px, .rules-dialog and
+   768 px: pages/practice.css; it carries .sheet and its parts beside its
+   own names since 24 November 2026) and, under 640 px, .rules-dialog and
    .shortcuts-overlay. The tab bar's .tab-sheet (navigation.css) goes in
    phase 3. New markup uses .sheet. */
 .sheet,.mode-sheet{

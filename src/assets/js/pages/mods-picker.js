@@ -3,8 +3,8 @@
    test and in Settings, under Typing test, and worked by this one
    script in both.
 
-   What it shows: a search field; the modifiers that are on, as chips
-   that turn one off; six groups that open in place, each a list of
+   What it shows: a search field; the modifiers that are on, as quiet
+   rows, each a button that turns it off (Turn off); six groups that open in place, each a list of
    names with a switch; a modifier's one line when its name is pressed,
    or when a keyboard reaches its row; and the choices a modifier takes,
    under it while it is on. At rest every group is closed, so the picker
@@ -21,7 +21,7 @@
                 the page ("A quote keeps its own words."), or "". Left
                 out in Settings, where there is no test.
    Returns { refresh(), say(text), reset() }:
-     refresh()  read the switches again: the chips, the counts, the
+     refresh()  read the switches again: the rows of those on, the counts, the
                 choices that show, the line that names what is on;
      say(text)  put a sentence in that line, for a screen reader and
                 for the eye (a clash that turned another modifier off);
@@ -33,7 +33,8 @@ export function mountModsPicker(root, { idle = null } = {}) {
   if (!root || root.dataset.modsReady === "true") return { refresh() {}, say() {}, reset() {} };
   root.dataset.modsReady = "true";   // modifiers.css closes the groups from here on
   const search = root.querySelector("[data-mods-search]");
-  const chips = root.querySelector("[data-mods-chips]");
+  const onBox = root.querySelector("[data-mods-on]");
+  const onRows = root.querySelector("[data-mods-on-rows]");
   const now = root.querySelector("[data-mods-now]");
   const empty = root.querySelector("[data-mods-empty]");
   const groups = [...root.querySelectorAll("[data-mods-group]")];
@@ -128,29 +129,40 @@ export function mountModsPicker(root, { idle = null } = {}) {
   }
   function paint() {
     const on = rows.filter((row) => boxOf(row) && boxOf(row).checked);
-    /* The chips: one for each modifier that is on. */
-    if (chips) {
+    /* The rows of those on: one for each, a button that turns it off. */
+    if (onRows) {
       const want = on.map((row) => row.dataset.modRow).join(" ");
-      if (chips.dataset.on !== want) {
-        const had = document.activeElement && chips.contains(document.activeElement);
-        chips.dataset.on = want;
-        chips.textContent = "";
+      if (onRows.dataset.on !== want) {
+        const had = document.activeElement && onRows.contains(document.activeElement);
+        const at = had ? [...onRows.querySelectorAll("button")].indexOf(document.activeElement) : -1;
+        onRows.dataset.on = want;
+        onRows.textContent = "";
         for (const row of on) {
+          const li = document.createElement("li");
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "mods__chip";
+          b.className = "glist__row mods__on-row";
           b.dataset.modOff = row.dataset.modRow;
           b.setAttribute("aria-label", `Turn off ${nameOf(row)}`);
           const t = document.createElement("span");
+          t.className = "glist__label";
           t.textContent = nameOf(row);
-          b.append(t);
-          const x = root.querySelector("template[data-mods-x]");
-          if (x) b.append(x.content.cloneNode(true));
-          chips.append(b);
+          const v = document.createElement("span");
+          v.className = "glist__value";
+          v.setAttribute("aria-hidden", "true");
+          v.textContent = "Turn off";
+          b.append(t, v);
+          li.append(b);
+          onRows.append(li);
         }
-        chips.hidden = !on.length;
-        /* A chip pressed is gone: focus goes to the next, or the search. */
-        if (had) { const next = chips.querySelector("button") || search; if (next) next.focus({ preventScroll: true }); }
+        if (onBox) onBox.hidden = !on.length;
+        /* A row pressed is gone: focus goes to the one now in its place,
+           the one before it, or the search. */
+        if (had) {
+          const left = [...onRows.querySelectorAll("button")];
+          const next = left[Math.min(Math.max(at, 0), left.length - 1)] || search;
+          if (next) next.focus({ preventScroll: true });
+        }
       }
     }
     /* Each group's count: "1 of 28" with some on, "28" with none. */
@@ -170,7 +182,7 @@ export function mountModsPicker(root, { idle = null } = {}) {
       el.hidden = !why;
     }
     paintOptions();
-    /* The line that names what is on. With chips to show them, the
+    /* The line that names what is on. With rows to show them, the
        eye needs it only when none is on, or when it has news. */
     if (now) {
       const names = on.map((row) => nameOf(row).toLowerCase());
@@ -180,7 +192,7 @@ export function mountModsPicker(root, { idle = null } = {}) {
       now.classList.toggle("visually-hidden", !!names.length && !said);
     }
   }
-  if (chips) chips.addEventListener("click", (e) => {
+  if (onRows) onRows.addEventListener("click", (e) => {
     const b = e.target.closest("[data-mod-off]");
     if (!b) return;
     const row = rows.find((r) => r.dataset.modRow === b.dataset.modOff);

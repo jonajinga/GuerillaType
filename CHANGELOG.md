@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The last pages the Apple way: the test's modifiers and the owner's desk (2026-11-24)
+
+The end of plans/apple-sitewide.md, "Every page": the typing test's last two rules and the owner's desk, which came last. Recorded in plans/boards.md, "The Apple way, the last pages".
+- The modifiers that are on (the Modifiers dialog and Settings' Modifiers, partials/mods-picker.njk, pages/mods-picker.js): quiet rows under "On", each the name and Turn off, a 44 px button named "Turn off <name>"; a press turns it off and saves, and the focus goes to the row in its place, the one before, or the search. The chips and their CSS are gone.
+- The mode sheet, Test rules, Modifiers and Search quotes carry the shared sheet's classes (sheet and its parts; dialog and its parts) beside their old names, which scripts and gates select. Nothing moves on screen.
+- The owner's desk, accounts only and never public: the large title, the places as quiet rows (a sidebar on a computer), the filters as segmented switches, the figures of Stats and of a post as tiles, statuses as plain words, section titles in the grouped list's style. No public line, since the desk is not public.
+- Copy: the guide's Modifiers section (Turn off, in place of "press a chip"); What's new, "The modifiers that are on, as a list".
+- Gates: `apple` takes home, practice and desk off STILL and no longer accepts the mode-sheet and rules-dialog names alone; `modifiers` P2 reads the rows; `desk` A holds the title, rows, switches and tiles.
+
 ## Release 165: Post my runs to the boards (2026-11-24)
 
 The owner, 23 November 2026: every feature starts on, including what shows a person to others, and each can be turned off. Since release 149 ranked and qualifying runs post themselves, and quote runs since "Quote runs post themselves", but there was no switch to stop it, only Remove my entries afterward, and the privacy page's "each part has its own switch" was untrue for the boards. Recorded in plans/boards.md, "Post my runs to the boards". Accounts build only.

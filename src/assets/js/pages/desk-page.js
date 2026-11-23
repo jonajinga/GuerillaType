@@ -11,12 +11,12 @@
    The shape (D.1 A): three columns on a computer, the places, the list
    and the open item; on a phone one screen at a time, which the root's
    data-screen says ("list" or "item"), and the CSS shows. By the address:
-     (none)            the messages, by status chip and Kind;
+     (none)            the messages, by status and Kind;
      #<id>             a message's thread: read, reply, Publish to board,
                        publish a review or a note, Archive, and the ⋯
                        sheet (Close, Archive, Mark as about security or
                        privacy, Delete);
-     #board            the posts, Current or Archived, sorted by a chip;
+     #board            the posts, Current or Archived, sorted by a switch;
      #publish=<id>     a post from that message, in my words or the
                        sender's when they ticked the box;
      #new              Write a post, with the board's card as it is typed;
@@ -417,7 +417,7 @@ function mount() {
     const showRow = $("desk-board-show");
     for (const b of showRow.querySelectorAll("[data-show]")) b.setAttribute("aria-pressed", String(b.dataset.show === show));
     showRow.querySelector("[data-n]").textContent = archivedCount ? String(archivedCount) : "";
-    showRow.closest(".desk-chiprow").hidden = !boardPosts.some((p) => "archived" in p);
+    showRow.closest(".desk-filters").hidden = !boardPosts.some((p) => "archived" in p);
     const shown = boardPosts.filter((p) => !!p.archived === (show === "archived"));
     $("desk-count-board").textContent = String(boardPosts.filter((p) => !p.archived).length);
     boardList.textContent = "";

@@ -10,13 +10,16 @@
      the test again, with the same words when it had not begun. Every
      control is a native one, so the arrow keys move among the levels
      and Escape closes. The levels are engine/test-rules.js's own
-     (src/_data/ruleLevels.js). #}
-  <dialog class="rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
-    <div class="rules-dialog__top">
-      <h2 class="rules-dialog__title" id="tt-rules-title">Test rules</h2>
-      <button type="button" class="rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
+     (src/_data/ruleLevels.js). It is the shared dialog (components/
+     dialog.css, a sheet under 640 px): dialog, dialog__head,
+     dialog__title, dialog__close and dialog__body; the rules-dialog
+     names stay beside them for the scripts and the gates. #}
+  <dialog class="dialog rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
+    <div class="dialog__head rules-dialog__top">
+      <h2 class="dialog__title rules-dialog__title" id="tt-rules-title">Test rules</h2>
+      <button type="button" class="dialog__close rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
     </div>
-    <form class="rules-dialog__body glist" id="tt-rules-form" method="dialog" novalidate>
+    <form class="dialog__body rules-dialog__body glist" id="tt-rules-form" method="dialog" novalidate>
       <fieldset class="glist__group rules-levels">
         <legend class="visually-hidden">Level</legend>
         <div class="glist__rows">

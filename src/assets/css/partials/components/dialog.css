@@ -24,9 +24,11 @@
    The older classes are the same component and keep their names, because
    scripts and gates select them: .rules-dialog (Test rules, Modifiers,
    Search quotes) and .shortcuts-overlay, each with its __top or __head,
-   __title, __close, __body and __foot. The Close button's size also
-   serves .info-modal__close and .share-sheet__close. New markup uses
-   .dialog.
+   __title, __close, __body and __foot. Test rules, Modifiers and Search
+   quotes carry .dialog and its parts beside their old names since 24
+   November 2026 (the last pages the Apple way). The Close button's size
+   also serves .info-modal__close and .share-sheet__close. New markup
+   uses .dialog.
 
    A confirmation (util/modal.js, apple.confirm) is the one box that
    stays in the middle on a phone too, as the board draws it: its line,

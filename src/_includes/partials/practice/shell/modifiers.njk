@@ -8,13 +8,14 @@
      new words when the words change. The word list and layout choices
      are filled in by the script when the dialog first opens, from the
      word list picker above and the layout registry, so the page does
-     not carry four more copies of each list. #}
-  <dialog class="rules-dialog mods-dialog" id="tt-mods-dialog" aria-labelledby="tt-mods-title" aria-describedby="tt-mods-now">
-    <div class="rules-dialog__top">
-      <h2 class="rules-dialog__title" id="tt-mods-title">Modifiers</h2>
-      <button type="button" class="rules-dialog__close" id="tt-mods-close" aria-label="Close">{% inlineSvg "x" %}</button>
+     not carry four more copies of each list. The shared dialog's
+     classes draw it, as Test rules. #}
+  <dialog class="dialog rules-dialog mods-dialog" id="tt-mods-dialog" aria-labelledby="tt-mods-title" aria-describedby="tt-mods-now">
+    <div class="dialog__head rules-dialog__top">
+      <h2 class="dialog__title rules-dialog__title" id="tt-mods-title">Modifiers</h2>
+      <button type="button" class="dialog__close rules-dialog__close" id="tt-mods-close" aria-label="Close">{% inlineSvg "x" %}</button>
     </div>
-    <form class="rules-dialog__body" id="tt-mods-form" method="dialog" novalidate>
+    <form class="dialog__body rules-dialog__body" id="tt-mods-form" method="dialog" novalidate>
       {%- set modsWhere = "test" %}
       {% include "partials/mods-picker.njk" %}
     </form>

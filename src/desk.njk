@@ -27,21 +27,28 @@
     release 109 Stats and release 126 Planner, each of which fills the
     list's and the item's columns), the list,
     and the open item; on a phone, one screen at a time
-    (data-screen="list" or "item"), with the places as a row at the top
-    of a list, since the site's own tab bar holds the foot. The lists'
-    filters and sorts are chips on one line that scroll sideways inside
-    themselves, never wrapping (.seg). A post's page is in titled
+    (data-screen="list" or "item"), with the places at the top of a
+    list, since the site's own tab bar holds the foot. The lists'
+    filters and sorts are segmented switches on one line, never wrapping
+    and never scrolling (.seg). A post's page is in titled
     sections, The post, Your response, Priorities, Linked messages and
     History, with four figures at its top and one Save in a bar at the
     foot that says how many changes are unsaved. Each field's hint is on
     its own line under it, tied by aria-describedby, and turns into the
     error in place. Take it down is last in the post's ⋯ sheet, in red,
     and asks for a typed word. Messages and posts can be archived.
-    Wired by pages/desk-page.js. -#}
+    Wired by pages/desk-page.js.
+
+    The Apple way, last of all (task/last, 24 November 2026; plans/
+    boards.md, "The Apple way, the last pages"): the large title
+    (apple.title), the places as quiet rows (a tinted group on a phone,
+    the plain sidebar on a computer), each list's filters and sort as
+    segmented switches (.seg, ap-seg), the figures of Stats and of a post
+    as tiles (ap-tiles), status words as plain words, and the shared
+    sheet (dialog) for Kind, More and Merge. -#}
+{% import "partials/apple.njk" as apple %}
 <div class="desk-page" data-desk data-screen="list" data-place="messages" data-messages-api="{{ site.accounts.api }}">
-  <header class="page-title desk-head">
-    <h1 class="page-title__heading" id="desk-title" tabindex="-1">Desk</h1>
-  </header>
+  {{ apple.title("Desk", { id: "desk-title", tabindex: true, cls: "desk-head" }) }}
 
   {#- Signed out: the account service's sign-in, back here after. -#}
   <section class="desk-section desk-gate" id="desk-out" hidden>
@@ -60,22 +67,24 @@
 
   <div class="desk-cols" id="desk-cols" hidden>
     {#- D.1 A: the places. A column on a computer, a row on a phone. -#}
-    <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
-      <a class="desk-place" href="#" data-place="messages"><span>Messages</span><span class="desk-place__n" id="desk-count-messages"></span></a>
-      <a class="desk-place" href="#board" data-place="board"><span>Board</span><span class="desk-place__n" id="desk-count-board"></span></a>
-      <a class="desk-place" href="#new" data-place="new"><span>Write a post</span></a>
-      <a class="desk-place" href="#stats" data-place="stats"><span>Stats</span></a>
-      <a class="desk-place" href="#planner" data-place="planner"><span>Planner</span></a>
+    <nav class="desk-places glist ap-rows" id="desk-places" aria-label="Places on the desk">
+      <ul class="glist__rows">
+        <li><a class="glist__row desk-place" href="#" data-place="messages"><span class="glist__label">Messages</span><span class="glist__value desk-place__n" id="desk-count-messages"></span></a></li>
+        <li><a class="glist__row desk-place" href="#board" data-place="board"><span class="glist__label">Board</span><span class="glist__value desk-place__n" id="desk-count-board"></span></a></li>
+        <li><a class="glist__row desk-place" href="#new" data-place="new"><span class="glist__label">Write a post</span></a></li>
+        <li><a class="glist__row desk-place" href="#stats" data-place="stats"><span class="glist__label">Stats</span></a></li>
+        <li><a class="glist__row desk-place" href="#planner" data-place="planner"><span class="glist__label">Planner</span></a></li>
+      </ul>
     </nav>
 
     <div class="desk-list-pane" id="desk-list-pane">
-      {#- The messages: chips for the status, then Kind. -#}
+      {#- The messages: a switch for the status, then Kind. -#}
       <section class="desk-section" id="desk-list-view" aria-labelledby="desk-list-title" hidden>
         <h2 class="desk-pane-title" id="desk-list-title">Messages</h2>
-        <div class="desk-chiprow">
-          <div class="seg desk-chips" id="desk-status-chips" role="group" aria-label="Status">
+        <div class="desk-filters">
+          <div class="seg ap-seg desk-seg" id="desk-status-chips" role="group" aria-label="Status">
             {%- for s in [["open", "Open"], ["answered", "Answered"], ["closed", "Closed"], ["archived", "Archived"]] %}
-            <button type="button" class="seg__opt" data-status="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>{{ s[1] }}</span><span class="desk-chip__n" data-n></span></button>
+            <button type="button" class="seg__opt" data-status="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>{{ s[1] }}</span><span class="desk-seg__n" data-n></span></button>
             {%- endfor %}
           </div>
           <button type="button" class="btn desk-kind" id="desk-kind-open" aria-haspopup="dialog" data-opens="desk-filter">{% inlineSvg "sliders-horizontal" %}<span id="desk-kind-name">Every kind</span></button>
@@ -87,16 +96,16 @@
       {#- The board: which posts, then the sort (D.6 A). -#}
       <section class="desk-section" id="desk-board-view" aria-labelledby="desk-board-title" hidden>
         <h2 class="desk-pane-title" id="desk-board-title">Board <a class="desk-pane-title__link" href="/board/">Open the board</a></h2>
-        <div class="desk-chiprow">
-          <div class="seg desk-chips" id="desk-board-show" role="group" aria-label="Which posts">
+        <div class="desk-filters">
+          <div class="seg ap-seg desk-seg" id="desk-board-show" role="group" aria-label="Which posts">
             <button type="button" class="seg__opt" data-show="current" aria-pressed="true">Current</button>
-            <button type="button" class="seg__opt" data-show="archived" aria-pressed="false"><span>Archived</span><span class="desk-chip__n" data-n></span></button>
+            <button type="button" class="seg__opt" data-show="archived" aria-pressed="false"><span>Archived</span><span class="desk-seg__n" data-n></span></button>
           </div>
         </div>
         {#- Shown only when the account service sends the counts, so an
             older one shows none. -#}
-        <div class="desk-chiprow" id="desk-board-sort-row" hidden>
-          <div class="seg desk-chips" id="desk-board-sort" role="group" aria-label="Sort by">
+        <div class="desk-filters" id="desk-board-sort-row" hidden>
+          <div class="seg ap-seg desk-seg" id="desk-board-sort" role="group" aria-label="Sort by">
             {%- for s in [["new", "Newest"], ["votes", "Votes"], ["asks", "Asks"], ["age", "Age"], ["size", "Size"]] %}
             <button type="button" class="seg__opt" data-sort="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s[1] }}</button>
             {%- endfor %}
@@ -112,11 +121,11 @@
     <section class="desk-section desk-stats" id="desk-stats-view" aria-labelledby="desk-stats-title" hidden>
       <h2 class="desk-pane-title" id="desk-stats-title">Stats</h2>
       <p class="desk-line" id="desk-stats-at"></p>
-      <dl class="desk-figures" id="desk-stats-figures">
-        <div><dt>Accounts</dt><dd id="desk-ins-accounts"></dd></div>
-        <div><dt>Active in 24 hours</dt><dd id="desk-ins-day"></dd></div>
-        <div><dt>Active in 7 days</dt><dd id="desk-ins-week"></dd></div>
-        <div><dt>Active in 30 days</dt><dd id="desk-ins-month"></dd></div>
+      <dl class="ap-tiles desk-tiles" id="desk-stats-figures">
+        <div class="ap-tile"><dt>Accounts</dt><dd class="ap-tile__value" id="desk-ins-accounts"></dd></div>
+        <div class="ap-tile"><dt>Active in 24 hours</dt><dd class="ap-tile__value" id="desk-ins-day"></dd></div>
+        <div class="ap-tile"><dt>Active in 7 days</dt><dd class="ap-tile__value" id="desk-ins-week"></dd></div>
+        <div class="ap-tile"><dt>Active in 30 days</dt><dd class="ap-tile__value" id="desk-ins-month"></dd></div>
       </dl>
       <p class="desk-note">An account is active when someone uses it signed in, it syncs, or it sends a ranked run.</p>
       <section class="desk-block" aria-labelledby="desk-h-joined">
@@ -184,12 +193,12 @@
       {#- A post: published from a message, my own, or one to edit. -#}
       <section class="desk-section desk-post" id="desk-post-view" aria-labelledby="desk-item-title" hidden>
         <p class="desk-post-sub"><a id="desk-post-open" href="/board/" hidden>Open on the board</a> <span id="desk-post-from"></span></p>
-        {#- D.4 A: four figures (shown when the service sends the counts). -#}
-        <dl class="desk-figures" id="desk-figures" hidden>
-          <div><dt>Votes</dt><dd id="desk-fig-votes"></dd></div>
-          <div><dt>Asks</dt><dd id="desk-fig-asks"></dd></div>
-          <div><dt>Age</dt><dd id="desk-fig-age"></dd></div>
-          <div><dt>Estimate</dt><dd id="desk-fig-estimate"></dd></div>
+        {#- D.4 A: four figures, as tiles (shown when the service sends the counts). -#}
+        <dl class="ap-tiles desk-tiles" id="desk-figures" hidden>
+          <div class="ap-tile"><dt>Votes</dt><dd class="ap-tile__value" id="desk-fig-votes"></dd></div>
+          <div class="ap-tile"><dt>Asks</dt><dd class="ap-tile__value" id="desk-fig-asks"></dd></div>
+          <div class="ap-tile"><dt>Age</dt><dd class="ap-tile__value" id="desk-fig-age"></dd></div>
+          <div class="ap-tile"><dt>Estimate</dt><dd class="ap-tile__value" id="desk-fig-estimate"></dd></div>
         </dl>
         <form class="desk-post-form" id="desk-post-form" novalidate>
           <section class="desk-block" aria-labelledby="desk-h-post">
@@ -290,7 +299,7 @@
           {#- Write a post (D.7 A): the board's card for it, as it is typed. -#}
           <section class="desk-block" id="desk-preview" aria-labelledby="desk-h-preview" hidden>
             <h3 class="desk-block__title" id="desk-h-preview">How it shows on the board</h3>
-            <div class="glist desk-card">
+            <div class="glist desk-preview-row">
               <div class="glist__group">
                 <div class="glist__rows">
                   <div class="glist__row" id="desk-card">
