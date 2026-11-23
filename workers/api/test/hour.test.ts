@@ -129,11 +129,11 @@ describe("runs count only inside the hour", () => {
     expect((await again.json<any>()).error).toBe("hour_typed");
   });
 
-  it("needs an account a day old", async () => {
+  it("needs an account, of any age (runs post themselves, 23 November 2026)", async () => {
     const young = await signIn();
     /* A minute old by the hour's clock. */
     await env.DB.prepare("UPDATE users SET created_at = ? WHERE id = ?").bind(new Date(at - 60_000).toISOString(), young.u.id).run();
-    expect((await ticket(young.h)).status).toBe(403);
+    expect((await ticket(young.h)).status).toBe(200);
     expect((await ticket(anonHeaders())).status).toBe(401);
   });
 
