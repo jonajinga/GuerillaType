@@ -216,7 +216,10 @@ if (B) {
             if (!b.width || !b.height || getComputedStyle(el).visibility === "hidden") continue;
             if (el.closest("[aria-hidden='true']")) continue;
             const inText = el.tagName === "A" && el.parentElement && /^(P|LI|DD|SPAN)$/.test(el.parentElement.tagName) && el.parentElement.textContent.trim() !== el.textContent.trim();
-            if (b.height < (inText ? 24 : 44) - 0.5) small.push(`${(el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 24)} ${Math.round(b.height)} px`);
+            /* A link inside a sentence is exempt, as WCAG 2.5.8 exempts
+               inline targets: its size is the text's. */
+            if (inText) continue;
+            if (b.height < 44 - 0.5) small.push(`${(el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 24)} ${Math.round(b.height)} px`);
           }
           return { wide, small };
         });

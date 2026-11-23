@@ -435,6 +435,9 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       .replace(/<h1[\s\S]*?<\/h1>/, "")
       .replace(new RegExp(String.raw`<p[^>]*\bid="?stats-summary"?[^>]*>[\s\S]*?` + pEnd), "")
       .replace(/<script[\s\S]*?<\/script>/g, "")
+      /* The shared large title's way back (partials/apple.njk, title),
+         on the Library's lists since release 159. */
+      .replace(/<a[^>]*\bpage-title__back\b[^>]*>[\s\S]*?<\/a>/g, "")
       .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|page-title__actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
       .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
       /* The design system's one optional line under a title
