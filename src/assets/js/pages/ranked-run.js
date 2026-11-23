@@ -335,6 +335,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const next = nextBtn && nextBtn.querySelector(".results__btn-label");
     if (next && /Next test/.test(next.textContent) && !spec.hour && !quiet) {
       next.textContent = "Another ranked run";
+      /* On a phone the button is half the card's width: it reads "Next
+         run" there (results-card.css), the card's lead already saying
+         Ranked run (the owner, 23 November 2026: "It needs to stay one
+         line only"). Its name stays whole for a screen reader. */
+      next.dataset.short = "Next run";
       nextBtn.setAttribute("aria-label", "Another ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
     }
