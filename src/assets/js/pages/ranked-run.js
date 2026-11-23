@@ -48,6 +48,8 @@ import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit, speedText } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
+import { getActive } from "../profiles.js";
+import { celebrateBest } from "../fx/best-fireworks.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
@@ -361,6 +363,15 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
       if (o.reason) verdict.dataset.reason = o.reason;
       if (o.rank) verdict.dataset.rank = String(o.rank);
+      /* First on the board with this run: fireworks over the card (the
+         owner, 23 November 2026: "if a user gets first on the
+         leaderboard fireworks should go off on the results screen"),
+         under the same rules as a new best's (fx/best-fireworks.js):
+         never with less motion, never if turned off in Settings. */
+      if (o.top && !verdict.dataset.top) {
+        verdict.dataset.top = "1";
+        celebrateBest({ prefs: ((getActive() || {}).preferences) || null }).catch(() => {});
+      }
     };
     post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: r && r.layout }, say)
       .then(say);
@@ -403,7 +414,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const when = whenOf(w.period);
     const best = w.best || res.best || {};
     const place = w.rank ? ordinal(w.rank) : "";
-    if (w.improved) return { state: "posted", rank: w.rank, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
+    if (w.improved) return { state: "posted", rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
     return { state: "posted", rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
   }
 
