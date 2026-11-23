@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## The last pages the Apple way: the test's modifiers and the owner's desk (2026-11-24)
+## Release 166: The modifiers that are on, as a list; the test's sheets and the owner's desk in the shared frame (2026-11-24)
 
 The end of plans/apple-sitewide.md, "Every page": the typing test's last two rules and the owner's desk, which came last. Recorded in plans/boards.md, "The Apple way, the last pages".
 - The modifiers that are on (the Modifiers dialog and Settings' Modifiers, partials/mods-picker.njk, pages/mods-picker.js): quiet rows under "On", each the name and Turn off, a 44 px button named "Turn off <name>"; a press turns it off and saves, and the focus goes to the row in its place, the one before, or the search. The chips and their CSS are gone.
