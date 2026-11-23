@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 100 new posts, one feature each, oldest first.
+-- 102 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -637,3 +637,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-157' AND title = 'Compete, made simpler' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Fireworks for first place', 'Take first place on a board, and fireworks go off over your results. They follow the same switch in Settings as the fireworks for a new best. The card after a ranked run says Next run, so its first button stays on one line beside Share. The lines over the card after a ranked run, a duel or a race sit on the card''s center line, the friend and score lines included. After a round of a best of three, the score shows once, not twice.', 'live', '["compete","typing-test"]', NULL, NULL, 'release-158', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-158' AND title = 'Fireworks for first place');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-158' AND title = 'Fireworks for first place' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Library''s lists and pieces, made simpler', 'Every list in the Library opens on its name in large type, with a way back and one line on what is in it. Short stories, plays and parables open on a row of covers or pictures to scroll through, with See all. Speeches, poetry, songs and rhymes open on one well-known piece to start with, with Start typing and Read side by side. A poem''s and a fable''s page sets its title large. On a poem''s, an idiom''s and a fable''s page, Start typing and Read are two buttons of one width, with your typing straight under them. A story''s, a speech''s and a play''s page names its kind over the title. Today, Shelves, a shelf, Wikipedia, word lists, facts, tongue twisters, self-talk, and first and last lines have the same large title. This season''s book has Type chapter and Read side by side, under the progress.', 'live', '["library","look-and-sound"]', NULL, NULL, 'release-159', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-159' AND title = 'The Library''s lists and pieces, made simpler');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-159' AND title = 'The Library''s lists and pieces, made simpler' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
