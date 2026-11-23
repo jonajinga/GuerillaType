@@ -66,7 +66,9 @@ import type { Env } from "./env.js";
      owner's alert counts after a week (messages/routes.ts);
    - a rival's weekly speeds, five weeks after the week began, and the
      record that a week's pairing ran, after eight (social/rival.ts),
-     which also pairs rivals in the first run of each UTC week;
+     which also pairs everyone waiting for a rival in every run, with
+     the owner standing in where nobody else can be paired, and once a
+     week ends pairings whose speeds moved apart;
    - the group league's weekly typing (release 67), once its week has
      ended, and anyone's who is in no group in the league
      (social/group-league.ts);
@@ -320,15 +322,15 @@ export async function runSweep(env: Env): Promise<void> {
   const nowMs = Date.now();
 
   /* A rival (release 60): a week's speeds five weeks after it began,
-     and, in the first sweep of each UTC week, the weekly pairing
-     (social/rival.ts). A failure must not stop what follows; the
-     pairing is claimed for the week only as it starts, so a failure
-     after that waits a week, and the pairings that stand are kept. */
+     and the pairing of everyone waiting, every hour since 23 November
+     2026 (social/rival.ts); the weekly step runs in the first sweep of
+     each UTC week. A failure must not stop what follows; the next hour
+     pairs again, and the pairings that stand are kept. */
   try {
     await sweepRivals(env, nowMs);
     await pairRivals(env, nowMs);
   } catch (e) {
-    console.error("[guerillatype-api] the weekly pairing of rivals failed", e);
+    console.error("[guerillatype-api] the pairing of rivals failed", e);
   }
   /* Group against group (release 67): a week's typing once the week
      has ended, and the typing of anyone in no group in the league
