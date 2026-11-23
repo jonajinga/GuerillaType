@@ -15,7 +15,7 @@
      place and the people you blocked.
    - A row is a place, a generated handle and a number. It has nothing
      to press, as on Most improved: there is no run to watch. Your own
-     row is pinned at the bottom, or one line says why you are not on
+     row is first above the list, large, or one line says why you are not on
      the board yet.
    - An account service from before release 88 answers 404: the page
      says the board is not ready yet, and shows nothing else. */
@@ -238,8 +238,9 @@ function paintMe(data, entries) {
   const above = m.rank > 1 ? entries.find((x) => x.rank === m.rank - 1) : null;
   const b = document.createElement("div");
   b.className = "lb__me-row lb__me-row--still";
-  b.innerHTML = `<span class="lb__rank"><span class="lb__n"></span><span class="lb__disc" aria-hidden="true"></span></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-sub"></span></span><span class="lb__num lb__wpm"></span>`;
+  b.innerHTML = `<span class="lb__disc lb__disc--me" aria-hidden="true"></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-place"><span class="lb__n"></span><span class="lb__me-th"></span></span><span class="lb__me-sub"></span></span><span class="lb__me-speed"><span class="lb__num lb__wpm"></span></span>`;
   b.querySelector(".lb__n").textContent = String(m.rank);
+  b.querySelector(".lb__me-th").textContent = ordinal(m.rank).slice(String(m.rank).length);
   fillDisc(b.querySelector(".lb__disc"), myHandle(), myPicture());
   const gap = above ? (kind === "time" ? timeText(Math.max(0, above.ms - m.ms)) : xpText(Math.max(0, above.xp - m.xp))) : "";
   b.querySelector(".lb__me-sub").textContent = above ? `${gap} to ${ordinal(m.rank - 1)}` : `${ordinal(m.rank)} of ${(Number(data.total) || 1).toLocaleString("en-US")}`;

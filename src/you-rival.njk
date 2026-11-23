@@ -35,14 +35,21 @@
   <div id="account-signed-in" class="glist" hidden aria-busy="true">
     <p class="glist__footnote" id="rival-status" role="status" hidden></p>
 
+    {#- The Apple way (family E): the rival first and large, their
+        codename, then the two speeds of the week side by side; the
+        rest as rows. -#}
     <section class="glist__group" id="rival-now" aria-labelledby="rival-now-h" hidden>
-      <h2 class="glist__title" id="rival-now-h">Your rival</h2>
+      <div class="cp-hero rival-hero">
+        <h2 class="cp-hero__label" id="rival-now-h">This week</h2>
+        <p class="rival-hero__who" id="rival-handle"></p>
+        <dl class="rival-hero__nums">
+          <div><dt id="rival-week-label">Their speed this week</dt><dd id="rival-week"></dd></div>
+          <div><dt>Your speed this week</dt><dd id="rival-mine"></dd></div>
+        </dl>
+      </div>
       <ul class="glist__rows">
-        <li class="glist__row"><span class="glist__label" id="rival-handle"></span></li>
         <li class="glist__row"><span class="glist__label">Practiced today</span><span class="glist__value" id="rival-today"></span></li>
-        <li class="glist__row"><span class="glist__label" id="rival-week-label">Their speed this week</span><span class="glist__value" id="rival-week"></span></li>
         <li class="glist__row"><span class="glist__label">Change since last week</span><span class="glist__value" id="rival-change"></span></li>
-        <li class="glist__row"><span class="glist__label">Your speed this week</span><span class="glist__value" id="rival-mine"></span></li>
       </ul>
       <p class="glist__footnote" id="rival-note-person">You cannot send this rival anything. To become friends, you would both have to follow each other, as with anyone.</p>
       <p class="glist__footnote" id="rival-note-owner" hidden>Nobody else can be paired with you yet, so I stand in: I run this site. When someone else can be paired with you, they take my place.</p>

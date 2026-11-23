@@ -30,7 +30,9 @@
 
 import { RANKED_LANGS } from "../engine/ranked.js";
 import { codenameNode } from "../social/rank-tag.js";
-import { ordinal, noRunsText, hubBoardFor } from "../lb/boards.js";
+import { ordinal, noRunsText, hubBoardFor, hubName } from "../lb/boards.js";
+import { fillDisc } from "../social/person.js";
+import { myPicture } from "../social/my-picture.js";
 import { timeText, xpText } from "../engine/time-skill.js";
 import { getActive } from "../profiles.js";
 import { hubLines, tick, clockText, nextReset } from "../lb/countdown.js";
@@ -161,6 +163,54 @@ function fill(data) {
   }
 }
 
+/* Your best place this week (the Apple way, family E; the owner's
+   answer of 23 November 2026): of the speed boards open on this week,
+   the one where your place is highest, its board named under it. The
+   room is held from the first paint whenever this browser holds a
+   session (html[data-signed-in]); an answer without `me`, as signed
+   out, closes it. With no place this week, it says so and offers a
+   ranked run, which posts itself (release 149). */
+const you = {
+  box: $("lb-you"), disc: $("lb-you-disc"), name: $("lb-you-name"),
+  place: $("lb-you-place"), line: $("lb-you-line"), go: $("lb-you-go"),
+};
+const WEEK_RE = /-W\d{2}$/;
+function paintYou(data) {
+  if (!you.box) return;
+  const boards = (data && data.boards) || [];
+  const signed = signedIn() && boards.some((b) => "me" in b);
+  you.box.hidden = !signed;
+  if (!signed) return;
+  const user = account.getAccount().user;
+  fillDisc(you.disc, user.handle, myPicture(), user.rankNo);
+  you.name.replaceChildren(codenameNode(user.handle, user.rankNo));
+  const by = new Map(boards.map((b) => [b.board, b]));
+  let best = null;
+  for (const r of rows) {
+    const b = by.get(hubBoardFor(r.test, lang));
+    const m = b && b.me;
+    if (!m || !(m.rank > 0) || !Number.isFinite(m.wpm) || !WEEK_RE.test(String(b.period || ""))) continue;
+    if (!best || m.rank < best.m.rank || (m.rank === best.m.rank && m.wpm > best.m.wpm)) best = { r, b, m };
+  }
+  if (best) {
+    you.place.textContent = ordinal(best.m.rank);
+    you.line.textContent = `${hubName(best.r.test)}, at ${preciseText(best.m.wpm, UNIT)}`;
+    you.go.textContent = "Open the board";
+    you.go.href = best.r.a.getAttribute("href");
+  } else {
+    you.place.textContent = "None yet";
+    you.line.textContent = "A ranked run puts you on its board this week.";
+    you.go.textContent = "Start a ranked run";
+    you.go.href = "/ranked/";
+  }
+  you.go.hidden = false;
+}
+/* No answer to show (an older service, or none reached): the card
+   steps aside rather than claim anything. */
+function youUnknown() {
+  if (you.box) you.box.hidden = true;
+}
+
 /* When the boards reset (release 93), by the service's clock once the
    hub has answered. A reset that passes loads the figures again. */
 let skew = 0;
@@ -239,14 +289,16 @@ async function load() {
     const lb = await import("../net/lb-api.js");
     const data = await lb.getHub(lang, { anonymous: !signedIn() });
     if (mine !== seq) return;
-    if (!data || !Array.isArray(data.boards)) { namesOnly(); return; }
+    if (!data || !Array.isArray(data.boards)) { namesOnly(); youUnknown(); return; }
     const t = Date.parse(data.now);
     if (Number.isFinite(t)) skew = t - Date.now();
     fill(data);
+    paintYou(data);
     drawMine(data);
   } catch (err) {
     if (mine !== seq) return;
     namesOnly();
+    youUnknown();
     /* An older service does not know the hub: the names are the page. */
     if (err && (err.status === 404 || err.code === "no_board")) return;
     say(err && err.offline

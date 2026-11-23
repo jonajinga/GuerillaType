@@ -37,7 +37,16 @@ async function paintMine(lb) {
   if (!who) return;
   let d;
   try { d = await lb.getMyRating(); } catch { return; }
-  set($("rating-points"), points(d.points));
+  /* The figure large, its unit small (the Apple way, family E). */
+  const big = $("rating-points");
+  if (big) {
+    const n = document.createElement("span");
+    n.textContent = Number(d.points).toFixed(1).replace(/\.0$/, "");
+    const u = document.createElement("span");
+    u.className = "cp-hero__unit";
+    u.textContent = " points";
+    big.replaceChildren(n, u);
+  }
   set($("rating-tier"), d.tier ? d.tier.name : "None yet");
   set($("rating-texts"), `${d.texts} of ${d.full}`);
   const nextRow = $("rating-next-row");

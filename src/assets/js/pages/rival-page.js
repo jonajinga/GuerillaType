@@ -84,6 +84,20 @@ export function mountRival() {
       $("#rival-change").textContent = changeText(s.week, s.last, fmt);
       $("#rival-mine").textContent = weekText(s.mine, fmt, "No runs yet");
     }
+    /* A speed is large; words in its place ("No ranked runs yet") are
+       set smaller, so they read as a line. */
+    for (const id of ["#rival-week", "#rival-mine"]) {
+      const n = $(id);
+      if (!n) continue;
+      n.classList.toggle("is-words", !/\d/.test(n.textContent));
+      const m = n.textContent.match(/^([\d.,]+) (\S+)$/);
+      if (m) {
+        const u = document.createElement("span");
+        u.className = "cp-hero__unit";
+        u.textContent = ` ${m[2]}`;
+        n.replaceChildren(m[1], u);
+      }
+    }
     const standing = $("#rival-standing");
     standing.textContent = standingText(Number(box && box.standingIn) || 0);
     standing.hidden = !standing.textContent;

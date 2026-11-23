@@ -23,7 +23,7 @@
    The quiet redesign (plans/quiet.md, P4 to P6): one table for both
    sizes, the first three as plain rows with their number on a medal's
    color, a disc with the handle's first letter, the person's own row
-   pinned at the bottom, and one sheet for a row, which holds the run's
+   first above the list, and one sheet for a row, which holds the run's
    details and Watch, Add friend, Report and Block. The sheet never opens
    another: Report and Block close it first.
 
@@ -46,7 +46,7 @@ import { resetSecondsText, whenText, tick } from "../lb/countdown.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
-import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
+import { speedUnit, speedUnitOf, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 
 const $ = (id) => document.getElementById(id);
@@ -392,10 +392,10 @@ function paintPlay() {
   el.play.hidden = false;
 }
 
-/* Your own row, pinned at the bottom: your place, the way to the next
-   one, and your speed. A press opens near me (L6). Not on the board,
-   one plain line says so. In near me it is not needed: your row is in
-   the list. */
+/* Your own row, first and large above the list (the Apple way, family
+   E): your picture, your place, the way to the next one, and your
+   speed. A press opens near me (L6). Not on the board, one plain line
+   says so. In near me it is not needed: your row is in the list. */
 function paintMe(data, entries, total, closed) {
   el.me.textContent = "";
   el.me.hidden = !signedIn() || near;
@@ -412,8 +412,10 @@ function paintMe(data, entries, total, closed) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "lb__me-row";
-  b.innerHTML = `<span class="lb__rank"><span class="lb__n"></span><span class="lb__disc" aria-hidden="true"></span></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-sub"></span></span><span class="lb__num lb__wpm"></span>`;
+  b.innerHTML = `<span class="lb__disc lb__disc--me" aria-hidden="true"></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-place"><span class="lb__n"></span><span class="lb__me-th"></span></span><span class="lb__me-sub"></span></span><span class="lb__me-speed"><span class="lb__num lb__wpm"></span><span class="lb__me-unit"></span></span>`;
   b.querySelector(".lb__n").textContent = String(m.rank);
+  b.querySelector(".lb__me-th").textContent = ordinal(m.rank).slice(String(m.rank).length);
+  b.querySelector(".lb__me-unit").textContent = ` ${speedUnitOf(UNIT)}`;
   paintDisc(b.querySelector(".lb__disc"), m);
   b.querySelector(".lb__me-sub").textContent = above
     ? `${preciseText(Math.max(0, above.wpm - m.wpm), UNIT)} to ${ordinal(m.rank - 1)}`

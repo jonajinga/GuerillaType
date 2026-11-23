@@ -36,12 +36,13 @@ pageSlug: leagues
     </div>
   </header>
 
-  <div class="lb__head" id="wl-head" hidden>
-    <div class="lb__head-main">
-      <h2 class="lb__heading" id="wl-heading" tabindex="-1"></h2>
-      <p class="lb__sub"><span>This week</span><span class="lb__reset" id="wl-reset" hidden></span></p>
-    </div>
-  </div>
+  {#- The Apple way (family E): your league first and large, the week
+      and its reset over it, your place in it under it. -#}
+  <section class="cp-hero wl-hero" id="wl-head" aria-labelledby="wl-heading" hidden>
+    <p class="cp-hero__label"><span>This week</span><span class="lb__reset" id="wl-reset" hidden></span></p>
+    <h2 class="cp-hero__big cp-hero__big--name" id="wl-heading" tabindex="-1"></h2>
+    <p class="cp-hero__line" id="wl-place" hidden></p>
+  </section>
 
   <p class="lb__status" id="wl-status" role="status">Loading the leagues…</p>
 

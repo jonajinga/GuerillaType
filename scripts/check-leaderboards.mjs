@@ -29,7 +29,7 @@
         ends, with no Submit, and the card says where it went.
      E. The board shows it with the server's numbers, marked as mine: a
         plain row with its number on a medal's color and no podium, my
-        own row pinned under the board, dates in words. A press on a
+        own place first above the board, dates in words. A press on a
         row opens its one sheet, with the run's details.
      F. Watch, in the sheet, opens its proof on /r/, with the numbers,
         the text and the keystrokes the server stored.
@@ -458,20 +458,20 @@ try {
   chk(rowA.medal && !rowA.podium, "the first place is a plain row with its number on a medal's color, and there is no podium");
   chk(rowA.disc === handleA[0].toUpperCase(), "a disc shows the handle's first letter", rowA.disc);
   chk(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(rowA.when), "the date is in words, not an ISO date", rowA.when);
-  const meRow = await pa.evaluate(() => { const b = document.querySelector("#lb-me .lb__me-row"); return b ? { n: b.querySelector(".lb__n").textContent, name: b.querySelector(".lb__me-name").textContent, wpm: b.querySelector(".lb__wpm").textContent, sticky: getComputedStyle(document.getElementById("lb-me")).position } : null; });
-  chk(meRow && meRow.n === "1" && meRow.name === "You" && meRow.wpm === fmt1(best50.wpm) && meRow.sticky === "sticky", "my own row is pinned under the board, with my place and speed", JSON.stringify(meRow));
+  const meRow = await pa.evaluate(() => { const b = document.querySelector("#lb-me .lb__me-row"); return b ? { n: b.querySelector(".lb__n").textContent, name: b.querySelector(".lb__me-name").textContent, wpm: b.querySelector(".lb__wpm").textContent, first: !!(document.getElementById("lb-me").compareDocumentPosition(document.getElementById("lb-table")) & Node.DOCUMENT_POSITION_FOLLOWING), place: b.querySelector(".lb__me-place").textContent } : null; });
+  chk(meRow && meRow.n === "1" && meRow.place === "1st" && meRow.name === "You" && meRow.wpm === fmt1(best50.wpm) && meRow.first, "my own place is first, above the board, large, with my speed (the Apple way, family E)", JSON.stringify(meRow));
   chk((await pa.textContent("#lb-summary")).trim() === "1 person", "one line says how many are on the board", await pa.textContent("#lb-summary"));
   const sheetA = await openRow(pa, handleA);
   chk(sheetA.watch && !sheetA.follow && !sheetA.report && !sheetA.block, "my row's sheet has Watch, and no Follow, Report or Block", JSON.stringify(sheetA));
   chk(sheetA.speed === fmt1(best50.wpm) && sheetA.acc === `${fmt1(best50.acc)}%` && /^\d+%$/.test(sheetA.con) && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(sheetA.date) && sheetA.place === "1st on this week's board", "the sheet has the run's details: speed, accuracy, consistency, date and place", JSON.stringify(sheetA));
   await closeRow(pa);
-  /* Near me (L6): my pinned row opens the places around mine. */
+  /* Near me (L6): my own place opens the places around mine. */
   const [nearRes] = await Promise.all([
     pa.waitForResponse((r) => r.url().startsWith(`${API}/lb/words-50?`) && /near=1/.test(r.url()), { timeout: 10000 }),
     pa.click("#lb-me .lb__me-row"),
   ]);
   await pa.waitForSelector("#lb-near:not([hidden])", { timeout: 5000 }).catch(() => {});
-  chk((await nearRes.json()).near === true && (await pa.evaluate(() => !document.getElementById("lb-near").hidden && document.getElementById("lb-me").hidden)), "pressing my pinned row opens near me, with a way back to the top");
+  chk((await nearRes.json()).near === true && (await pa.evaluate(() => !document.getElementById("lb-near").hidden && document.getElementById("lb-me").hidden)), "pressing my own place opens near me, with a way back to the top");
   await pa.click("#lb-top");
   await pa.waitForSelector("#lb-me:not([hidden])", { timeout: 5000 }).catch(() => {});
   /* On a phone nothing is lost: accuracy is under the handle, and the

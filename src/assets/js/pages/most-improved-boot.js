@@ -125,6 +125,12 @@ function render(data) {
     set(el.missing, v.note);
     el.missing.hidden = !v.note;
     el.mineRows.replaceChildren(...v.rows.map(([l, x]) => row(l, x)));
+    /* The gain large, your place under it, once you are on the board. */
+    const listed = !!(data.me.listed && data.me.rank) && Number(data.me.gain) >= 1;
+    const big = $("mi-big"), line = $("mi-big-line");
+    set(big, listed ? gainText(data.me.gain) : "");
+    set(line, listed ? `${ordinal(data.me.rank)} this week` : "");
+    big.hidden = line.hidden = !listed;
     el.mine.hidden = false;
   } else {
     el.mine.hidden = true;

@@ -25,7 +25,7 @@
      E. Signed out: one request, without credentials, and every row
         filled from it without moving; an empty board says so; 44 px
         rows, no sideways scroll, nothing cut short; two columns on a
-        computer. The language: chosen, remembered, and before any
+        computer. Signed in, your best place this week first and large. The language: chosen, remembered, and before any
         choice the word list setting's. Signed in: your place. An older
         service: the names, and nothing said. A press: the board, with
         All leaderboards as its first link and Filters working. An old
@@ -306,6 +306,7 @@ if (B && built && API) {
       const cut = [...hub.querySelectorAll("*")].filter((e) => getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1).length;
       return { minH: Math.min(...targets.map((t) => t[1])), minW: Math.min(...targets.map((t) => t[0])), small, cut, wide: document.documentElement.scrollWidth - innerWidth };
     });
+    chk(await p.evaluate(() => document.getElementById("lb-you").getClientRects().length === 0), "signed out, there is no card for your place");
     chk(look.minH >= 44 && look.minW >= 44 && look.small === 0 && look.cut === 0 && look.wide <= 0, "at 390 px: every target 44 px or more, no text under 12 px, nothing cut short, no sideways scroll", JSON.stringify(look));
 
     /* The language: chosen here, remembered, and the rows follow it. */
@@ -353,6 +354,18 @@ if (B && built && API) {
     await filled(p);
     const t15 = await rowOf(p, "time-15"), t30 = await rowOf(p, "time-30");
     chk((await rowOf(p, "time-typed")).me === "You: 4th", "signed in, your place on Time typed", (await rowOf(p, "time-typed")).me);
+    /* The Apple way, family E: your best place this week first and
+       large, its board named under it; Time typed, which is not a
+       speed, never stands for it. */
+    const you = await p.evaluate(() => {
+      const box = document.getElementById("lb-you");
+      const shown = !!box && box.getClientRects().length > 0;
+      const go = document.getElementById("lb-you-go");
+      const first = [...document.querySelectorAll("#lb-hub .cp-hero, #lb-hub .glist__group")].find((e) => e.getClientRects().length);
+      return { shown, first: first === box, label: document.getElementById("lb-you-label").textContent, place: document.getElementById("lb-you-place").textContent, line: document.getElementById("lb-you-line").textContent, go: go.hidden ? "" : `${go.textContent} ${go.getAttribute("href")}`, fs: parseFloat(getComputedStyle(document.getElementById("lb-you-place")).fontSize), name: document.getElementById("lb-you-name").textContent };
+    });
+    chk(you.shown && you.first && you.label === "Your best place this week" && you.place === "3rd" && you.line === "15 seconds, at 88.2 wpm" && you.go === "Open the board /leaderboards/?board=time-15" && you.fs >= 44 && /QuietOtter$/.test(you.name),
+      "signed in, your best place this week comes first and large, with its board under it and a way to it", JSON.stringify(you));
     chk(t15.me === "You: 3rd" && t30.me === "" && asked.filter((x) => x.path.startsWith("/lb/hub")).length === 1, "signed in, your place on the boards you are on", JSON.stringify([t15.me, t30.me]));
     await ctx.close();
   }

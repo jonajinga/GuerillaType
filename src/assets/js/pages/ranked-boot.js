@@ -62,6 +62,29 @@ function paintReset() {
     const row = rows.get(id);
     if (row) set(row.querySelector("[data-ranked-reset]"), resetText(periodEnd(periodOf(win, now)) - now));
   }
+  paintHero();
+}
+
+/* The large card (the Apple way, family E): today's text, from the
+   Daily's own row, so the two always agree: its run in the language
+   chosen, when it resets and, signed in, your best on it today. */
+const hero = {
+  name: document.getElementById("ranked-hero-name"),
+  reset: document.getElementById("ranked-hero-reset"),
+  mine: document.getElementById("ranked-hero-mine"),
+  go: document.getElementById("ranked-hero-go"),
+};
+function paintHero() {
+  const row = rows.get("daily");
+  if (!row || !hero.go) return;
+  const b = resolve("daily");
+  hero.go.setAttribute("href", row.getAttribute("href"));
+  if (hero.name) hero.name.textContent = b === "daily" ? "Daily 50 words" : `Daily 50 words, ${boardLanguage(b)}`;
+  const reset = row.querySelector("[data-ranked-reset]");
+  set(hero.reset, reset ? reset.textContent : "");
+  const value = row.querySelector("[data-ranked-value]");
+  const v = value && !value.hidden ? value.textContent : "";
+  set(hero.mine, !v ? "" : v === "Not entered" ? "You have not typed it today." : `Your best today: ${v}.`);
 }
 
 const handle = () => {
@@ -95,6 +118,7 @@ async function paintPlaces() {
   const who = handle();
   if (signedOutLine) signedOutLine.hidden = !!who;
   for (const r of rows.values()) set(r.querySelector("[data-ranked-value]"), "");
+  paintHero();
   if (!who) return;
   let res;
   try { res = await places(); } catch { return; }

@@ -83,6 +83,25 @@ pageSlug: leaderboards
       footnote says the figures' periods, and with another language
       than English, which boards stay English. -#}
   <section class="lb-hub" id="lb-hub" aria-label="Every leaderboard">
+    {#- The Apple way (family E; plans/boards.md, "The Apple way, family
+        E"): your best place this week first and large, its board named
+        under it (the owner's answer of 23 November 2026). Signed in
+        only: its room is held before the first paint (base.njk sets
+        data-signed-in), and the hub's one answer fills it. With no
+        place this week it says so and offers a ranked run. -#}
+    <div class="lb-hub__top">
+    <section class="cp-hero lb-you" id="lb-you" aria-labelledby="lb-you-label">
+      <div class="lb-you__who">
+        <span class="disc disc--big lb-you__disc" id="lb-you-disc" aria-hidden="true"></span>
+        <span class="lb-you__names">
+          <span class="lb-you__name" id="lb-you-name"></span>
+          <span class="cp-hero__label" id="lb-you-label">Your best place this week</span>
+        </span>
+      </div>
+      <p class="cp-hero__big" id="lb-you-place"><span class="lb-you__ph" aria-hidden="true"></span></p>
+      <p class="cp-hero__line" id="lb-you-line"></p>
+      <p class="cp-hero__action"><a class="btn btn--primary" id="lb-you-go" href="/ranked/" hidden>Start a ranked run</a></p>
+    </section>
     <div class="glist lb-hub__lang">
       <div class="glist__group">
         <div class="glist__rows">
@@ -110,6 +129,7 @@ pageSlug: leaderboards
         <span class="visually-hidden" data-said></span>
       </div>
       {%- endfor %}
+    </div>
     </div>
     {#- Your boards (release 95): the leaderboards you starred with each
         board's Pin, first, with each one's reset and your place. Drawn
@@ -179,6 +199,10 @@ pageSlug: leaderboards
       <p class="lb__period" id="lb-period"></p>
       <button type="button" class="btn btn--quiet btn--icon" id="lb-next" aria-label="The one after">{% inlineSvg "chevron-right" %}</button>
     </div>
+    {#- Your own place, first and large, above the list (the Apple way,
+        family E: "a board puts your row at the top"); a press opens
+        near me. Not on the board, it is one plain line. -#}
+    <div class="lb__me" id="lb-me" hidden></div>
     {#- Near me (L6): the five places above yours and the five below. -#}
     <p class="lb__near" id="lb-near" hidden><button type="button" class="btn btn--quiet btn--small" id="lb-top">Back to the top</button></p>
 
@@ -215,9 +239,6 @@ pageSlug: leaderboards
     </table>
     {#- An empty board shows the mascot (release 38, A8), still. -#}
     <div class="lb__empty" id="lb-empty" hidden>{% mascot "calm", 96 %}<p class="lb__empty-text" id="lb-empty-text"></p></div>
-    {#- Your own row, pinned to the bottom of the window; a press opens
-        near me. Not on the board, it is one plain line. -#}
-    <div class="lb__me" id="lb-me" hidden></div>
     <p class="lb-ts__note" id="lb-ts-note" hidden></p>
   </section>
 </div>

@@ -43,12 +43,16 @@ pageSlug: most-improved
 
   <div class="glist">
     {#- Signed in: your own gain, or what is missing (54.4 A). -#}
-    <div class="glist__group" id="mi-mine" hidden>
-      <h2 class="glist__title" id="mi-mine-h">Your gain</h2>
-      <p class="glist__footnote" id="mi-missing" hidden></p>
+    {#- The Apple way (family E): your gain first and large, in a card,
+        with your place under it; then what makes it up, as rows. -#}
+    <section class="glist__group cp-hero mi-hero" id="mi-mine" aria-labelledby="mi-mine-h" hidden>
+      <h2 class="cp-hero__label" id="mi-mine-h">Your gain</h2>
+      <p class="cp-hero__big" id="mi-big" hidden></p>
+      <p class="cp-hero__line" id="mi-big-line" hidden></p>
+      <p class="cp-hero__line" id="mi-missing" hidden></p>
       <ul class="glist__rows" id="mi-mine-rows" aria-labelledby="mi-mine-h"></ul>
-      <p class="glist__footnote"><a class="btn btn--primary" id="mi-play" href="/ranked/">Start a ranked run</a></p>
-    </div>
+      <p class="cp-hero__action"><a class="btn btn--primary" id="mi-play" href="/ranked/">Start a ranked run</a></p>
+    </section>
 
     <div class="glist__group" id="mi-board" hidden>
       <h2 class="glist__title" id="mi-board-h">Top 20 this week</h2>
