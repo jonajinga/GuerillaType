@@ -22,6 +22,7 @@ import { icon } from "../util/icons.js";
 import { mountListControls } from "../util/list-controls.js";
 import { typeTime, DEFAULT_WPM } from "../util/time-text.js";
 import { fillTimes } from "../util/time-fill.js";
+import { mountShelves } from "./library-shelves.js";
 
 const root = document.querySelector('[data-lc="library"]');
 const results = document.querySelector("[data-lc-results]");
@@ -36,8 +37,12 @@ function start() {
   const search = root.querySelector("[data-lc-q]");
   const own = new Map([...list.querySelectorAll(".lc-row")].map((el) => [el.dataset.id, el]));
   const got = window.__libraryList || fetch("/data/library-list.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+  /* The front of the first page: its shelves, and Continue reading
+     once the list says which books there are (pages/library-shelves.js). */
+  const frontEl = document.getElementById("library-front");
   got.then(mount).catch((e) => {
     console.warn("[library] list", e);
+    if (frontEl) { mountShelves(frontEl, null).busy(false); }
     /* The page's own hundred and its pager stay; the controls, which
        need every book, go. */
     results.removeAttribute("data-lc-wait");
@@ -48,6 +53,9 @@ function start() {
 
   function mount(data) {
     const typed = search.value;
+    const front = mountShelves(frontEl, data);
+    const sortSel = root.querySelector("[data-lc-sort]");
+    const filterSels = [...root.querySelectorAll("[data-lc-filter]")];
     const GENRE = data.genres || {};
     const [cw, ch] = data.shown || [32, 48];
     const esc = (s) => String(s == null ? "" : s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
@@ -115,6 +123,9 @@ function start() {
       idleCount: pageCount,
       onRender(matched, shown, { idle }) {
         if (pager) pager.hidden = !(idle && FROM > 0);
+        /* With a search, a filter or a sort on, the list is the page:
+           the front steps aside, and is back when they are cleared. */
+        front.busy(!!(search.value.trim() || (sortSel && sortSel.value) || filterSels.some((el) => el.value)));
       },
       /* How far you are in each book, from the active profile's
          bookProgress, and the read mark when the book has been read to
@@ -170,7 +181,7 @@ function start() {
     /* Recommended for you, from what this profile has typed and read
        (pages/library-rec.js). */
     const rec = document.getElementById("library-rec");
-    if (rec) import("./library-rec.js").then((m) => m.mountRecommended(rec, data)).catch((e) => console.warn("[library] recommended", e));
+    if (rec) import("./library-rec.js").then((m) => m.mountRecommended(rec, data, front.refresh)).catch((e) => console.warn("[library] recommended", e));
     /* Letters typed into the search before the list arrived. */
     if (typed && !search.value) { search.value = typed; search.dispatchEvent(new Event("input")); }
   }

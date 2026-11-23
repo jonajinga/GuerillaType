@@ -1,6 +1,7 @@
 /* Recommended for you, on /library/ (src/library.njk; the owner's
-   request of 9 November 2026). The HTML offers six short, well-known
-   books, true for anyone. Once this browser's profile has typed part of
+   request of 9 November 2026), a shelf of covers since the Apple way
+   (plans/apple-sitewide.md, phase 5). The HTML offers six short,
+   well-known books, true for anyone. Once this browser's profile has typed part of
    a book, or read one to its end in the reader, this puts in their
    place the books most like those: each book's similar books
    (scripts/lib/similar.mjs, /data/library-similar.json, the same file
@@ -11,8 +12,7 @@
 
 import { getActive } from "../profiles.js";
 import { readIds } from "../engine/reading.js";
-import { typeTime, DEFAULT_WPM } from "../util/time-text.js";
-import { fillTimes } from "../util/time-fill.js";
+import { coverFiles, cardHtml } from "./library-shelves.js";
 
 export const SHOWN = 6;
 const SEEDS = 8;
@@ -56,7 +56,7 @@ export function pick(seeds, similar, skip) {
   return [...score.entries()].sort((a, b) => (b[1].pts - a[1].pts) || (a[0] - b[0])).slice(0, SHOWN).map(([i, v]) => ({ i, from: v.from }));
 }
 
-export async function mountRecommended(section, list) {
+export async function mountRecommended(section, list, onDrawn) {
   const books = (list && list.books) || [];
   const at = new Map(books.map((b, i) => [b[0], i]));
   const profile = getActive() || {};
@@ -81,14 +81,18 @@ export async function mountRecommended(section, list) {
   /* How the person knows the book a pick came from: typed to its end,
      started, or read in the reader. */
   const how = new Map(seeds.map((s) => [s.i, s.how === "read" ? "read" : s.n >= (Number(books[s.i][6]) || Infinity) ? "typed" : "started"]));
+  const coverOf = await coverFiles();
   const ul = section.querySelector(".rec__list");
+  /* Cards as the build writes the starting books (partials/shelf.njk):
+     the cover, the title, the author and why. */
   ul.innerHTML = picks.map(({ i, from }) => {
-    const [slug, title, author, , , chars] = books[i];
+    const [slug, title, author] = books[i];
     const src = books[from];
     const why = src ? `Like ${src[1]}, which you ${how.get(from)}` : "";
-    return `<li class="rec__item" data-id="${esc(slug)}"><a class="rec__link" href="/library/${encodeURIComponent(slug)}/">${esc(title)}</a><span class="rec__line">${esc(author)} · <span class="time-est__type" data-time-type data-time-chars="${Number(chars) || 0}">${typeTime(chars, DEFAULT_WPM)}</span></span>${why ? `<span class="rec__why">${esc(why)}</span>` : ""}</li>`;
+    return cardHtml({ slug, title, cover: coverOf(slug), line: esc(author), why, cls: "rec__item" });
   }).join("");
+  ul.scrollLeft = 0;
   section.querySelector(".rec__title").textContent = "Recommended for you";
   section.dataset.personal = "true";
-  fillTimes(ul);
+  if (onDrawn) onDrawn(section);
 }

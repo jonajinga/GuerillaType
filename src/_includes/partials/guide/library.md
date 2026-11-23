@@ -2,6 +2,8 @@
 
 The [library](/library/) holds {{ books.length | num }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
+The library opens on shelves of covers. Each shelf scrolls sideways: swipe it, use `Tab` to move from cover to cover, or on a computer with a mouse press the arrows beside **See all**, which opens the whole shelf. **Continue reading** comes first while you have a book started and not finished, with how much of each you have typed. The themed shelves follow, and under them the rest of the library as large links, grouped as the Library menu groups them. Every book is listed below those, with the search and **Filters** at the top of the page; while a search or a filter is on, the page shows the list alone.
+
 - **Continue** goes on from the very character where you stopped typing, or from the first paragraph you have not typed yet; **Read** opens the reader in Zen, the text alone. Where you stopped part way into a paragraph, the page shows the part you typed in a quieter ink, with a short line at the spot.
 - A book's page opens on the book: the cover, the title, the author and the year, its description from its Standard Ebooks edition where it has one (a long one shows its first paragraph, and **More** shows the rest), a thin line of how much you have typed with the page where you stopped, and **Continue** and **Read**. On a phone it is one column, with the description last.
 - Under it, the chapters are a list. The one you are reading says Reading, and choosing one opens it on the page below; **Show all** lists every chapter of a long book.
@@ -39,7 +41,7 @@ Under a book's page, **Similar books** lists up to six others like it: by the sa
 
 Each row says the reason that counted most. They are worked out when the site is built, from the books alone, so they are the same for everyone. Stories and speeches have the same list of stories and speeches.
 
-At the top of the [library](/library/), **Recommended for you** starts with a few short, well-known books. Once you have typed part of a book or read one to its end in the reader, it lists books like those instead, the most recent counting most, and leaves out any you have started or read. Your browser works this out from your profile; nothing about what you read or type is sent anywhere.
+On the [library](/library/)'s shelves, **Recommended for you** starts with a few short, well-known books. Once you have typed part of a book or read one to its end in the reader, it lists books like those instead, the most recent counting most, and leaves out any you have started or read. Your browser works this out from your profile; nothing about what you read or type is sent anywhere.
 
 {% endif %}
 

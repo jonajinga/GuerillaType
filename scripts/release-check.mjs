@@ -267,6 +267,9 @@ const BOTH_BUILDS = ["ranks", "missions", "menu-subtext", "menu-coverage", "shar
   /* The home page's three doors (phase 2 of the Apple way) read the
      page in each build. */
   "home-doors",
+  /* The Library's front (phase 5 of the Apple way): its parts are the
+     menu's Library links, which differ by build. */
+  "library-shelves",
   /* Skyline Guard (release 127) is checked in both builds, as asked. */
   "skyline-guard",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,

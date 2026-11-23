@@ -1,0 +1,8 @@
+---
+permalink: /data/library-covers.json
+eleventyExcludeFromCollections: true
+---
+{#- Each book's cover, for the shelves /library/ fills in the browser
+    (Continue reading, Recommended for you): src/_data/libraryShelves.js,
+    files. Asked for only when one of those shelves has a book to draw. -#}
+{{ libraryShelves.files | dump | safe }}

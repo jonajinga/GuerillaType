@@ -11,7 +11,6 @@ eleventyComputed:
 description: "Public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time. Your place in each book is kept."
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Library", "library", "the library") }}
 
 {# A calm list (the owner's request of 1 November 2026): one row per
    book, the title linked to the book, a quiet line with the author,
@@ -47,26 +46,75 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
-{# Recommended for you (pages/library-rec.js), on the first page only:
-   in the HTML, six short, well-known books (src/_data/libraryStarters.js),
-   true for anyone; once this browser's profile has typed or read a book,
-   the books most like those, worked out here in the browser from each
-   book's similar books (/data/library-similar.json). Nothing is sent.
-   The guide says how it works (Similar books and recommendations); the
-   page's information button opens the guide. #}
-{% if held.similar and pagination.pageNumber == 0 %}
-{%- set starters = [] %}{% for b in books %}{% if b.slug in libraryStarters %}{% set starters = (starters.push(b), starters) %}{% endif %}{% endfor %}
-<section class="rec" id="library-rec" aria-labelledby="library-rec-title">
-  <h2 class="rec__title" id="library-rec-title">Short books to start with</h2>
-  <ul class="rec__list" id="library-rec-list">
-    {%- for b in starters %}
-    <li class="rec__item" data-id="{{ b.slug }}"><a class="rec__link" href="{{ b.permalink }}">{{ b.title }}</a><span class="rec__line">{{ b.author }} · {{ time.type(b.charCount) }}</span></li>
-    {%- endfor %}
-  </ul>
-</section>
-{% endif %}
+{#- The front of the Library, the Apple way (plans/apple-sitewide.md,
+    phase 5), on the first page only: under the title and the search,
+    shelves of covers that scroll sideways, each with See all; then the
+    Library's other parts as large plain links, grouped as the menu
+    groups them (src/_data/navigation.js); then every book, the list
+    below. Continue reading, first, is drawn in this browser from its
+    own progress (pages/library-shelves.js) and is absent until there is
+    a book to continue; Recommended for you is the starting books until
+    then (pages/library-rec.js); the rest are the themed shelves
+    (src/_data/libraryShelves.js). While a search, a filter or a sort is
+    on, the front steps aside and the list is under the search, as it
+    was before; the script after Continue reading decides before the page is
+    drawn, so nothing moves. -#}
+<div class="lib-page{% if pagination.pageNumber == 0 %} lib-page--front{% endif %}">
+{{ lc.head("Library", "library", "the library") }}
 {#- Every author, with all of theirs across the site (src/authors.njk). #}
 {% call lc.bar(cfg) %}{{ time.basis() }} <a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
+{% if pagination.pageNumber == 0 %}
+{% import "partials/shelf.njk" as shelfUi %}
+{%- set libNavs = [] %}{% for sec in navigation.sections %}{% if sec.id == "library" %}{% set libNavs = (libNavs.push(sec), libNavs) %}{% endif %}{% endfor %}{% set libNav = libNavs[0] %}
+<div class="lib-front" id="library-front">
+{#- Continue reading: the books this browser has started and not typed
+    to the end, the latest first; See all is the list chosen by Started,
+    not finished. The script under it opens its room when this browser has
+    typed in a book, so the shelf fills without moving the page. -#}
+{% call shelfUi.row("library-reading", "Continue reading", "/library/?status=started", { hidden: true, cls: "shelf--reading", listId: "library-reading-list" }) %}{% endcall %}
+<script>(function(f){try{var k=/[?&](q|sort{% for fl in cfg.filters %}|{{ fl.key }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:library"))f.hidden=true;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var bp=p&&p.bookProgress;if(bp)for(var s in bp)if(bp[s]&&bp[s].typed&&Object.keys(bp[s].typed).length){document.getElementById("library-reading").hidden=false;break}}catch(e){}})(document.currentScript.parentNode)</script>
+{%- if held.similar %}
+{#- Recommended for you (pages/library-rec.js): in the HTML, six short,
+    well-known books (src/_data/libraryStarters.js), true for anyone;
+    once this browser's profile has typed or read a book, the books most
+    like those, worked out here in the browser from each book's similar
+    books (/data/library-similar.json). Nothing is sent. The guide says
+    how it works (Similar books and recommendations). It has no See all:
+    the six are the whole of it. -#}
+{% call shelfUi.row("library-rec", "Short books to start with", "", { cls: "rec", titleCls: "rec__title", listCls: "rec__list" }) %}
+  {%- for c in libraryShelves.starters %}
+  {{ shelfUi.card(c, c.by, "rec__item") }}
+  {%- endfor %}
+{% endcall %}
+{%- endif %}
+{%- for sh in libraryShelves.shelves %}
+{% call shelfUi.row("library-shelf-" + sh.id, sh.name, sh.href) %}
+  {%- for c in sh.cards %}
+  {{ shelfUi.card(c) }}
+  {%- endfor %}
+{% endcall %}
+{%- endfor %}
+{#- The other parts of the Library, as the menu groups them, each a
+    large plain link; Books is this page. -#}
+<nav class="lib-parts" aria-labelledby="library-parts-title">
+  <h2 class="visually-hidden" id="library-parts-title">More in the Library</h2>
+  {%- for g in libNav.groups %}
+  {%- set links = [] %}{% for it in g.items %}{% if it.href != "/library/" %}{% set links = (links.push(it), links) %}{% endif %}{% endfor %}
+  {%- if links.length %}
+  <section class="lib-parts__group" aria-labelledby="library-parts-{{ g.id }}">
+    <h3 class="lib-parts__title" id="library-parts-{{ g.id }}">{{ g.label }}</h3>
+    <ul class="lib-parts__links">
+      {%- for it in links %}
+      <li><a class="lib-parts__link" href="{{ it.href }}">{{ it.label }}</a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+</nav>
+<h2 class="lib-front__all" id="library-all">All books</h2>
+</div>
+{% endif %}
 {% import "partials/cover.njk" as covers %}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
@@ -83,6 +131,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   {% endfor %}
 </ul>
 {{ lc.tail(cfg) }}
+</div>
 </div>
 
 {% if pagination.pages.length > 1 %}
