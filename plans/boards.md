@@ -1888,3 +1888,5 @@ The owner, 22 November 2026 (plans/guerrilla-theme.md, items 3 and 4): "Daily go
 - **Not built.** Mission achievements (optional in the brief): the achievements are evaluated on every save and listed in many places, and missions already celebrate themselves on the card; left for the medals (item 10).
 
 **Release 144's merge, as measured (23 November 2026).** /guide/ and /changelog/ grow by the Missions section and entry on top of releases 142 and 143 (guide 118.5 to 118.8 at 390 without accounts, 134.4 to 134.6 with; changelog 57.3 to 57.8 and 39.2 to 39.6 without, 90.4 to 91.1 and 61.2 to 61.6 with).
+
+**Release 145, as measured (23 November 2026).** The home page loses the doors' words and controls (its ceilings may come down). /guide/ and /changelog/ grow by release 145's lines on top of 144's (guide 118.5 to 118.7 at 390 without accounts, 134.4 to 134.6 with; changelog 57.3 to 58.1 without, 90.4 to 91.5 and 61.2 to 61.9 with).
