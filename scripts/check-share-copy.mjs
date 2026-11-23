@@ -306,7 +306,11 @@ const MUST = [
      comes down, what a signed-out visitor's browser asks for, reports
      and blocks, and board conduct. */
   /* Runs post themselves (23 November 2026). */
-  ["/privacy/", "Signed in, a ranked run, and a test on the main page with a ranked board's exact settings, go to the leaderboard as soon as they end, if your browser finds them ones the server would take; a run of a quote reaches its quote's board only when you press Submit on its results card.", "on"],
+  ["/privacy/", "Signed in, a ranked run, a test on the main page with a ranked board's exact settings, and a run of a quote that has a board of its own go to the leaderboard as soon as they end, if your browser finds them ones the server would take and Post my runs to the boards is on.", "on"],
+  /* Post my runs to the boards (24 November 2026): the boards' own
+     switch, which the service holds for every device. */
+  ["/privacy/", "Turn it off and no run of yours reaches a board, from any device: the server keeps that you turned it off, and the time, and refuses every run you send until you turn it back on.", "on"],
+  ["/privacy/", "your runs on the leaderboards, your public page, your rating", "on"],
   ["/privacy/", "Posting a run sends its numbers, its keystroke log and the keyboard layout chosen in Settings.", "on"],
   /* Release 31: "faster than N%" compares a run with a board's spread
      in the browser; the request carries nothing about the run. */
@@ -386,7 +390,7 @@ const MUST = [
   ["/privacy/", "Add friend sends someone a friend request: it follows them, and a dispatch in their Field Post says so", "on"],
   ["/privacy/", "Decline ends it, and they are not told.", "on"],
   ["/privacy/", "Only you see those lists. Nobody is told when you block them, or when you decline their request.", "on"],
-  ["/privacy/", "and a ranked run, or a test with a ranked board's exact settings, goes to its leaderboard as soon as it ends, if the server would take it.", "on"],
+  ["/privacy/", "and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],

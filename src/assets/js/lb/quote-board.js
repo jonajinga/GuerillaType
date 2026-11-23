@@ -4,11 +4,13 @@
    (engine/ranked-quotes.js: the quotes typed with the plain keys) has a
    top ten of its own, whose board id is the quote's id. It opens from
    the quote's More in the reader and from the More of its results card.
-   Any run of the quote can be sent to it afterwards: nothing is sent
-   until Submit is pressed. A quote run is typed anywhere on the site,
-   on no ticket, so it is not a qualifying run and does not post itself
-   (release of November 23, 2026, "Runs post themselves"). On the card, Submit takes third place only
-   when the run would make the top ten; otherwise it is a row of More.
+   A run of the quote is checked as a ranked run is: the account service
+   builds the text again (the quote itself, fixed for good, so no ticket
+   is needed to choose it), replays the keystrokes and compares its own
+   numbers with the card's. A run the board would take posts itself
+   when it ends, with no press (release of November 24, 2026; the owner,
+   23 November 2026: "Any qualifying run should be automatically
+   posted"), and the card says where it went.
 
    Accounts-on builds only: every function here first checks the gt-api
    tag, so a build without accounts offers nothing and loads none of the
@@ -17,10 +19,12 @@
    before release 37 (it answers "no such board"), the site shows no
    quote board at all, as release 31's Play button waits for its board. */
 
-import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText } from "../engine/ranked.js";
-import { preflight, reasonText, errorText } from "./boards.js";
+import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText, windowOf, periodOf } from "../engine/ranked.js";
+import { preflight, reasonText, errorText, ordinal, periodPhrase } from "./boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
+import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
+import { htmlEscape } from "../util/dom.js";
 
 const apiTagged = () => typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
 
@@ -65,13 +69,14 @@ export function revealWhenAnswered(row, id) {
   quoteBoard(id).then((data) => { if (data) row.hidden = false; }).catch(() => {});
 }
 
-/* The signed-in person's handle, or null when signed out. */
-async function signedInHandle() {
+/* The signed-in person's handle and id, or null when signed out. */
+async function signedIn() {
   try {
     const account = await import("../account.js");
     const st = await account.bootAccount();
     const a = account.getAccount() || (st && st.state === "signed-in" ? st.account || null : null);
-    return (a && a.user && a.user.handle) || (st && st.state === "signed-in" ? "" : null);
+    const handle = (a && a.user && a.user.handle) || (st && st.state === "signed-in" ? "" : null);
+    return handle === null ? null : { handle, id: (a && a.user && a.user.id) || null };
   } catch {
     return null;
   }
@@ -80,30 +85,91 @@ async function signedInHandle() {
 const menuRow = (tag, ico, label, attrs = "") =>
   `<${tag} class="more-menu__item" role="menuitem" tabindex="-1" ${attrs}><span class="more-menu__icon">${icon(ico)}</span><span class="more-menu__label">${label}</span></${tag}>`;
 
-function verdictText(res) {
-  if (!res) return "The server did not answer.";
-  const unit = speedUnit();
-  if (!res.accepted) return `Not accepted: ${inUnit(reasonText(res.reason), unit)}`;
-  const speed = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
-  const best = res.best || {};
-  if (res.improved) return `On the quote's board at rank ${res.rank}, with ${speed(best.wpm)}. The server's replay is what the board shows.`;
-  return `Accepted, but your entry on the quote's board is still faster: ${speed(best.wpm)}, rank ${res.rank}. A board keeps your best run only.`;
+/* "of all time" (a quote's board keeps all time only); any other
+   period, by its name, in case a board ever keeps one. */
+const WHEN = { week: "this week", day: "today", year: "this year", month: "this month", season: "this season", all: "of all time" };
+function whenOf(period) {
+  const win = windowOf(period);
+  if (win === "all") return WHEN.all;
+  return win && periodOf(win, Date.now()) === period ? WHEN[win] : `on ${periodPhrase(period)}`;
 }
 
-/* Would a run at `wpm` make the top ten? Not when the person's own
-   entry (found by `handle`, as the board was asked for without a
-   cookie) is already as fast: a board keeps their best run only. */
-export function makesTopTen(data, wpm, handle = null) {
-  const list = (data && data.entries) || [];
-  const own = handle ? list.find((e) => e && e.handle === handle) : null;
-  if (own && Number(own.wpm) >= wpm) return false;
-  return list.length < 10 || wpm > Number(list[9].wpm);
+/* What the server said, as the card's line: the words a ranked run's
+   card uses (pages/ranked-run.js, outcomeOf). */
+export function outcomeOf(res) {
+  if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next run can post." };
+  const unit = speedUnit();
+  /* Post my runs to the boards was turned off on another device. */
+  if (!res.accepted && res.reason === "posting_off") return { state: "refused", reason: res.reason, text: OFF_TEXT };
+  if (!res.accepted) return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)} Your next run can post.` };
+  const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
+  const list = Array.isArray(res.windows) ? res.windows : [];
+  const w = list.find((x) => x.window === "all") || list[0] || { period: res.period, rank: res.rank, best: res.best, improved: res.improved };
+  const when = whenOf(w.period);
+  const best = w.best || res.best || {};
+  const place = w.rank ? ordinal(w.rank) : "";
+  if (w.improved) return { state: "posted", rank: w.rank, top: w.rank === 1, text: `Posted to the quote's board: ${place} ${when}.` };
+  return { state: "posted", rank: w.rank, text: `Posted to the quote's board. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
+}
+
+/* Every quote run sent from this page, by its keystroke record: the
+   answer, or the wait for it. A card drawn again for the same run reads
+   the answer here and sends nothing, so a run is posted once. */
+const posts = new Map();
+
+/* Send one run, once. `onWait` hears what the card says while it
+   waits: no connection, or too many requests. The same rules as a
+   ranked run's (pages/ranked-run.js, post). */
+function post(key, body, onWait) {
+  if (posts.has(key)) return posts.get(key);
+  const online = () => new Promise((resolve) => window.addEventListener("online", resolve, { once: true }));
+  const go = (async () => {
+    let slowed = false;
+    for (;;) {
+      if (navigator.onLine === false) {
+        onWait({ state: "waiting", reason: "offline", text: "Not posted yet: there is no connection. It posts when the connection returns." });
+        await online();
+      }
+      try {
+        const lb = await import("../net/lb-api.js");
+        const res = await lb.submitRun(body);
+        asked.delete(body.board);
+        return outcomeOf(res);
+      } catch (err) {
+        const code = err && err.code;
+        if (err && err.offline && navigator.onLine === false) continue;
+        if (code === "rate_limited" && !slowed) {
+          slowed = true;
+          onWait({ state: "waiting", reason: code, text: "Not posted yet: too many requests just now. It is sent again in a minute." });
+          await new Promise((resolve) => setTimeout(resolve, 60000));
+          continue;
+        }
+        if (err && err.offline) return { state: "refused", reason: "offline", text: "Not posted: the account service could not be reached. Your next run can post." };
+        return { state: "refused", reason: code, text: `Not posted. ${errorText(err)}` };
+      }
+    }
+  })();
+  posts.set(key, go);
+  return go;
 }
 
 /* The results card of a quote run. `isCurrent()` says the card on
    screen is still this run's when the service answers. `prefsMask` is
    the run's settings mask: a run typed with a setting that changes what
-   a key means is a different test, and the server refuses it. */
+   a key means is a different test, and the server refuses it.
+
+   A run the quote's board would take posts itself, with no press (the
+   owner, 23 November 2026: "Any qualifying run should be automatically
+   posted"), as a ranked run does: the card is drawn first, then a line
+   under its buttons says "Posting to the quote's board…" and then where
+   the run went or why the server refused it. A run the browser's own
+   replay finds the board would not take (stopped, a changed setting,
+   under 95% accuracy) is not sent, and nothing is said of it: a quote
+   is typed anywhere, and most runs of one are practice.
+
+   With Post my runs to the boards off (lb/posting.js), a run the board
+   would take is not sent, and the line says so, with a link to the
+   switch. There is no press to post it anyway: off means off. */
 export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false, prefsMask = 0, isCurrent = () => true } = {}) {
   if (!resultsEl || !r || r.failed || r._notSaved) return;
   const data = await quoteBoard(quoteId);
@@ -113,87 +179,56 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   if (!menu || !actions || menu.querySelector("#tt-quote-board")) return;
   menu.insertAdjacentHTML("beforeend", menuRow("a", "trophy", "See the board", `id="tt-quote-board" href="${quoteBoardHref(quoteId)}"`));
 
-  const handle = prefsMask === 0 ? await signedInHandle() : null;
-  if (handle === null || !isCurrent()) return;
+  const me = prefsMask === 0 ? await signedIn() : null;
+  if (me === null || !isCurrent()) return;
   const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped });
   if (!check.ok) return;
+  const on = await postingNow(me.id);
+  if (!isCurrent() || actions.parentNode === null || resultsEl.querySelector("#tt-quote-verdict")) return;
 
-  /* One plain fact where the press makes something public (release 41a,
-     part 2): what the server replays and keeps is on the privacy page. */
-  const tip = "Send your best to the quote's public board, under your codename.";
+  /* The quiet line, under the card's buttons, so nothing above it moves
+     when it appears. */
+  const box = document.createElement("section");
+  box.className = "ranked-result results__quote-result";
+  box.setAttribute("aria-label", "Leaderboard");
   const verdict = document.createElement("p");
-  verdict.className = "results__meta results__quote-verdict";
+  verdict.className = "ranked-result__verdict results__quote-verdict";
   verdict.id = "tt-quote-verdict";
   verdict.setAttribute("role", "status");
-  verdict.hidden = true;
-  actions.insertAdjacentElement("afterend", verdict);
-
-  let submit;
-  const third = makesTopTen(data, Number(check.computed.wpm) || 0, handle);
-  if (third) {
-    /* Third place: the button that held it moves into More, as a row
-       that presses it, so it keeps what it does. */
-    /* Share stands beside the first action (the board's card, phase 3)
-       and keeps its place; the third is counted among the others. */
-    const buttons = [...actions.children].filter((c) => !c.classList.contains("results__more-wrap") && c.id !== "tt-share");
-    const moved = buttons[2] || null;
-    submit = document.createElement("button");
-    submit.type = "button";
-    submit.className = "btn results__btn";
-    submit.id = "tt-quote-submit";
-    submit.dataset.tip = tip;
-    submit.innerHTML = `${icon("trophy")}<span class="results__btn-label">Submit</span>`;
-    const wrap = actions.querySelector(".results__more-wrap");
-    if (moved) {
-      const label = (moved.querySelector(".results__btn-label") || moved).textContent.trim();
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "more-menu__item";
-      row.setAttribute("role", "menuitem");
-      row.tabIndex = -1;
-      row.innerHTML = `<span class="more-menu__icon">${(moved.querySelector("svg") || { outerHTML: "" }).outerHTML}</span><span class="more-menu__label">${label}</span>`;
-      row.addEventListener("click", () => moved.click());
-      menu.insertBefore(row, menu.firstChild);
-      moved.replaceWith(submit);
-    } else if (wrap) {
-      actions.insertBefore(submit, wrap);
-    } else {
-      actions.appendChild(submit);
-    }
-  } else {
-    menu.insertAdjacentHTML("beforeend", menuRow("button", "trophy", "Submit to the board", `id="tt-quote-submit" type="button" title="${tip}"`));
-    submit = menu.querySelector("#tt-quote-submit");
+  box.appendChild(verdict);
+  if (!on) {
+    verdict.dataset.state = "off";
+    verdict.dataset.reason = "posting_off";
+    verdict.innerHTML = offHtml(htmlEscape);
+    actions.insertAdjacentElement("afterend", box);
+    return;
   }
+  verdict.dataset.state = "posting";
+  verdict.textContent = "Posting to the quote's board…";
+  actions.insertAdjacentElement("afterend", box);
 
-  submit.addEventListener("click", async () => {
-    submit.disabled = true;
-    try {
-      const lb = await import("../net/lb-api.js");
-      const res = await lb.submitRun({ log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout });
-      asked.delete(quoteId);
-      verdict.textContent = verdictText(res);
-      verdict.dataset.accepted = res && res.accepted ? "1" : "0";
-      if (res && res.reason) verdict.dataset.reason = res.reason;
-      if (res && res.accepted && res.rank) verdict.dataset.rank = String(res.rank);
-    } catch (err) {
-      verdict.textContent = errorText(err);
-      verdict.dataset.accepted = "0";
-      if (err && err.code) verdict.dataset.reason = err.code;
+  const say = (o) => {
+    if (!verdict.isConnected) return;
+    if (o.reason === "posting_off") {
+      rememberPosting(me.id, false);
+      verdict.innerHTML = offHtml(htmlEscape);
+    } else verdict.textContent = o.text;
+    verdict.dataset.state = o.state;
+    if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
+    if (o.reason) verdict.dataset.reason = o.reason;
+    if (o.rank) verdict.dataset.rank = String(o.rank);
+    /* First on the quote's board with this run: fireworks over the
+       card, as for a ranked run (release 158), under the rules of a new
+       best's (fx/best-fireworks.js): never with less motion, never if
+       turned off in Settings. */
+    if (o.top && !verdict.dataset.top) {
+      verdict.dataset.top = "1";
+      Promise.all([import("../fx/best-fireworks.js"), import("../profiles.js")])
+        .then(([fx, profiles]) => fx.celebrateBest({ prefs: ((profiles.getActive() || {}).preferences) || null }))
+        .catch(() => {});
     }
-    verdict.hidden = false;
-    /* Sent once: Submit becomes See the board where it stood. */
-    if (third) {
-      const see = document.createElement("a");
-      see.className = "btn results__btn";
-      see.id = "tt-quote-see";
-      see.href = quoteBoardHref(quoteId);
-      see.innerHTML = `${icon("trophy")}<span class="results__btn-label">See the board</span>`;
-      submit.replaceWith(see);
-      try { see.focus({ preventScroll: true }); } catch {}
-    } else {
-      submit.remove();
-    }
-  });
+  };
+  post(`${quoteId}:${check.log}`, { log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout }, say).then(say);
 }
 
-export default { quoteBoard, quoteBoardHref, decorateQuoteCard, revealWhenAnswered, makesTopTen, loadQuoteBoards };
+export default { quoteBoard, quoteBoardHref, decorateQuoteCard, revealWhenAnswered, loadQuoteBoards, outcomeOf };

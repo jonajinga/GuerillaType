@@ -60,7 +60,8 @@ const chk = (ok, n, x = "") => {
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
-const GUIDE = "You do not have to start from here. Signed in, a time or word test on the main page with a board's exact settings goes on that board";
+/* Post my runs to the boards (24 November 2026): only while it is on. */
+const GUIDE = "You do not have to start from here. Signed in, with Post my runs to the boards on, a time or word test on the main page with a board's exact settings goes on that board";
 const POSTS = "when it ends, it posts itself, as a ranked run does, and its card says where it went.";
 
 /* The setup a board's own test has on the main page. */
@@ -179,8 +180,14 @@ console.log("\n## B. The site's source");
   const body = run.slice(run.indexOf("function decorateResults("), run.indexOf("/* The period a verdict speaks of"));
   chk(!/tt-ranked-submit|>Submit</.test(run) && /^  function decorateResults\(/m.test(run) && !/await/.test(body),
     "the ranked card has no Submit, and is drawn without waiting on the network");
-  chk(/post\(\{ ticket: ticket\.ticket, log: check\.log, claimed: check\.claimed, board, layout: r && r\.layout \}, say\)/.test(body) && /if \(!check \|\| !check\.ok\) return;/.test(body),
-    "a run the service would take is posted at once, and only such a run");
+  chk(/post\(\{ ticket: ticket\.ticket, log: check\.log, claimed: check\.claimed, board, layout: r && r\.layout \}, say\)/.test(body) && /if \(!check \|\| !check\.ok \|\| ticket\.posting === false\) return;/.test(body),
+    "a run the service would take is posted at once, and only such a run, while posting is on");
+  /* Post my runs to the boards (24 November 2026; lb/posting.js): off,
+     no ticket is asked for a qualifying run, and a ranked run's card
+     says it was not posted, with the switch's link. */
+  chk(/if \(!board \|\| !handle \|\| !postingOn\(userId\)\) return null;/.test(q) && /held\(board\) \|\| !postingOn\(userId\)\) return;/.test(q),
+    "with posting off, a qualifying run asks no ticket and types the page's own words");
+  chk(/ticket\.posting === false\) \{[\s\S]{0,500}offHtml\(htmlEscape\)/.test(body), "with posting off, the ranked card says so in one line, and sends nothing");
   chk(/^const posts = new Map\(\);$/m.test(run) && /if \(posts\.has\(body\.ticket\)\) return posts\.get\(body\.ticket\);/.test(run) && /posts\.set\(body\.ticket, go\);/.test(run),
     "a ticket is sent once: a card drawn again reads the answer it had");
   chk(/navigator\.onLine === false/.test(run) && /window\.addEventListener\("online", resolve, \{ once: true \}\)/.test(run) && /Not posted yet: there is no connection\. It posts when the connection returns\./.test(run) && /Not posted: the account service could not be reached\./.test(run),

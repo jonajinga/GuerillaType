@@ -141,6 +141,23 @@
       <ul class="glist__rows" id="sync-profiles"></ul>
     </section>
 
+    {#- Post my runs to the boards (24 November 2026; plans/boards.md):
+        on unless turned off, kept by the account service, so it holds
+        on every device. Wired by pages/post-runs-switch.js; the card of
+        a run that was not posted links here. -#}
+    <div class="glist__group" id="post-runs">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="post-runs-toggle-name">Post my runs to the boards</span>
+            <span class="switch"><input type="checkbox" id="post-runs-toggle" data-post-runs data-post-runs-status="post-runs-status" aria-labelledby="post-runs-toggle-name" aria-describedby="post-runs-note" checked disabled><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="post-runs-note">Ranked runs and quote runs post themselves. Off, none is sent, so none counts toward the rating, the leagues or time typed either. Entries already on a board stay until you remove them.</p>
+      <p class="glist__footnote" id="post-runs-status" role="status" hidden></p>
+    </div>
+
     <div class="glist__group">
       <div class="glist__rows">
         <button type="button" class="glist__row" id="signout"><span class="glist__label">Sign out</span></button>
@@ -159,7 +176,9 @@
     ["Optional", "Everything on this site works signed out."],
     ["No password", "There is no password to choose or forget."],
     ["Your codename", "Generated, never typed. A new codename changes the address of your public page."],
-    ["Sync", "Your profiles, word lists and texts stay up to date on every device you sign in on. Switch a profile off to keep it on this device only."]
+    ["Sync", "Your profiles, word lists and texts stay up to date on every device you sign in on. Switch a profile off to keep it on this device only."],
+    ["Boards", "A ranked run or a quote run the boards would take posts itself. Turn off Post my runs to the boards to keep every run off them, on every device."]
   ]) }}
+  <script type="module" src="/assets/js/pages/post-runs-switch.js?v={{ cssVersion }}"></script>
   <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>
 </div>

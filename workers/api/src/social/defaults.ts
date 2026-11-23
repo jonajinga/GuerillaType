@@ -10,14 +10,15 @@ import type { Env } from "../env.js";
 
    opt_outs holds the switches where a row once meant on and now a row
    means off: the public page, Show my rating, People your friends know
-   and the weekly leagues.
+   and the weekly leagues; and Post my runs to the boards (`boards`,
+   lb/posting.ts), a switch that never had a table of its own.
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as
    written since everything started on, so its values are all theirs.
    A row from before holds every switch, the untouched ones at their
    old default; one at its old default of off is read as on. */
 
-export type OptOut = "public_page" | "rating" | "known" | "leagues";
+export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards";
 export type PrefsTable = "inbox" | "feed";
 
 const CREATE = [

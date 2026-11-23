@@ -13,9 +13,9 @@
    decides what goes on a board; it only decides whether it is worth
    ASKING, by running the same verifier the Worker runs
    (engine/verify.js) before a ranked run posts itself (pages/
-   ranked-run.js) or a quote run offers Submit. A run that the server
-   would refuse is never sent, so a ticket is never spent on it, and the
-   person is told why on their own results card. */
+   ranked-run.js) or a quote run posts itself (lb/quote-board.js). A
+   run that the server would refuse is never sent, so a ticket is never
+   spent on it, and a ranked run's card says why. */
 
 import { BOARDS, boardSpec, boardFor, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
@@ -237,6 +237,8 @@ const REASONS = {
   empty: "nothing was typed.",
   too_long: "its keystroke record is longer than any real run of this board.",
   board: "the board it was typed for does not exist.",
+  /* Post my runs to the boards is off (lb/posting.js). */
+  posting_off: "posting to the boards is off.",
 };
 
 export function reasonText(code) {
@@ -261,6 +263,8 @@ export function errorText(err) {
     /* The weekly hour (release 63; workers/api/src/lb/hour.ts). */
     case "hour_closed": return "The weekly hour is not open now. A run may start until two minutes before it closes, and counts only if it ends before the close.";
     case "hour_typed": return "You have already started this hour's ranked run, and each person has one. The results appear when the hour closes.";
+    /* Post my runs to the boards is off (lb/posting.js). */
+    case "posting_off": return "Posting to the boards is off, so the weekly hour cannot take your run. Turn it on under Account.";
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }

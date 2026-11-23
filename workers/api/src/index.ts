@@ -15,6 +15,7 @@ import * as rating from "./lb/rating.js";
 import * as improved from "./lb/improved.js";
 import * as hour from "./lb/hour.js";
 import * as leagues from "./lb/leagues.js";
+import * as lbPosting from "./lb/posting.js";
 import * as timeSkill from "./lb/time-skill.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
@@ -141,6 +142,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/lb/report") return lb.report(request, env, ctx);
   if (m === "DELETE" && pathname === "/lb/me") return lb.deleteMine(request, env, ctx);
   if (m === "GET" && pathname === "/lb/mine") return lb.mine(request, env, ctx);
+  // Post my runs to the boards (24 November 2026). See src/lb/posting.ts.
+  if (m === "GET" && pathname === "/lb/posting") return lbPosting.get(request, env, ctx);
+  if (m === "PUT" && pathname === "/lb/posting") return lbPosting.put(request, env, ctx);
   // The leaderboards hub (release 81): every board's leader in one request. See src/lb/hub.ts.
   if (m === "GET" && pathname === "/lb/hub") return lbHub.hub(request, env, ctx);
   // Starred leaderboards (release 95). See src/lb/stars.ts.
