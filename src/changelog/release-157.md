@@ -1,6 +1,7 @@
 ---
+release: 157
 date: 2026-11-23
-order: 999
+order: 180
 title: "Compete, the Apple way"
 labels: [compete, look-and-sound]
 accounts: true
