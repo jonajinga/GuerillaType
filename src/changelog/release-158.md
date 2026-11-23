@@ -6,4 +6,5 @@ title: "Next run, on one line"
 labels: [compete, typing-test]
 accounts: true
 ---
-- Fixed: On a phone, the card after a ranked run says Next run, so the button's words stay on one line.
+- Fixed: The card after a ranked run says Next run, so its first button stays on one line beside Share.
+- Fixed: The lines over a ranked run's card sit on the card's center line.

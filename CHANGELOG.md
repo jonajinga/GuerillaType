@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 158: Next run, on one line (2026-11-23)
 
-- The owner's phone: "Another ranked run" ran out of its half of the results card's row. On a phone it reads "Next run" (data-short on the label, drawn by ::after; the aria-label stays whole), and every main button's label now ends in an ellipsis before it would overflow (components/results-card.css).
+- The owner's phone: "Another ranked run" ran out of its half of the results card's row. It now reads "Next run" at every width (its name for a screen reader, "Next run, a new ranked run", starts with the words it shows), every main button's label ends in an ellipsis before it would overflow, and the ranked lines over the card (its eyebrow and verdict) are centered on the card's line: the owner's screenshot showed them left of center on a computer (components/results-card.css).
 
 ## Release 157: Compete, the Apple way (2026-11-23)
 

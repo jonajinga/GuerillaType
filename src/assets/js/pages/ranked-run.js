@@ -334,13 +334,13 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const nextBtn = actions && actions.querySelector(".btn--primary");
     const next = nextBtn && nextBtn.querySelector(".results__btn-label");
     if (next && /Next test/.test(next.textContent) && !spec.hour && !quiet) {
-      next.textContent = "Another ranked run";
-      /* On a phone the button is half the card's width: it reads "Next
-         run" there (results-card.css), the card's lead already saying
-         Ranked run (the owner, 23 November 2026: "It needs to stay one
-         line only"). Its name stays whole for a screen reader. */
-      next.dataset.short = "Next run";
-      nextBtn.setAttribute("aria-label", "Another ranked run");
+      /* "Next run", at every width: the card's lead already says Ranked
+         run, and the longer "Another ranked run" broke onto two lines
+         beside Share (the owner, 23 November 2026: "It needs to stay one
+         line only"; "poor alignment here"). Its name for a screen reader
+         starts with the words it shows. */
+      next.textContent = "Next run";
+      nextBtn.setAttribute("aria-label", "Next run, a new ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
     }
     if (actions) {
