@@ -250,6 +250,10 @@ console.log("\nE. nothing behind the scenes");
     }
   }
   chk(hits.length === 0, "no entry speaks of a step by hand, a secret, a service's settings, a deploy, the gates or the machinery", some(hits));
+  /* The design's working name stays off the site (the owner, 23 November
+     2026: "in what's new don't ever mention Apple"). */
+  const named = entries.filter((e) => [e.fm.title, ...e.lines.map((l) => l.text)].some((t) => /\bapple\b/i.test(String(t || "")))).map((e) => e.file);
+  chk(named.length === 0, "no entry names Apple", named.join(", "));
 }
 
 console.log("\nF. the rest of the release");

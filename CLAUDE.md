@@ -30,6 +30,7 @@ These are the owner's standing decisions.
 - Accounts are optional and lock nothing. Handles are generated, never typed.
 - Every feature and notification starts on, including what shows a person to others; each can be turned off, and the privacy page says how (owner, 23 November 2026). Until then the rule was "Nothing is public by default."
 - Never copy code from other typing sites or from any GPL or AGPL source; learn from ideas, write every line fresh.
+- What's new never names Apple: the design's working name stays in the plans (owner, 23 November 2026).
 - The roadmap and the changelog are public pages. Internal stats, the owner's desk and the owner's notes stay off the public site (owner, 15 November 2026).
 - Every sentence on the site must be true in both builds, with accounts on (`GT_ACCOUNTS=1`) and off.
 - A sentence that a gate pins changes in the same commit as the gate.
