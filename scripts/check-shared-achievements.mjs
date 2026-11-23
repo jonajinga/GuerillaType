@@ -157,7 +157,7 @@ console.log("\n## D. The site");
   const run = read("src/assets/js/pages/duel-run.js");
   chk(/earned: \(d\) => earnedLine\(d && d\.shared, d && d\.with\)/.test(run) && /ranked-result__earned/.test(run), "the duel's result says what finishing it earned");
   const inbox = read("src/assets/js/pages/inbox-page.js");
-  chk(/case "shared":[\s\S]{0,300}earnedLine\(\[d\.ach\], n\.from\)/.test(inbox) && /n\.kind === "shared"\) \{\s*li\.append\(action\("Open", "open", \{ href: "\/stats\/#achievements-together"/.test(inbox),
+  chk(/case "shared":[\s\S]{0,300}earnedLine\(\[d\.ach\], n\.from\)/.test(inbox) && /n\.kind === "shared"\) \{\s*(?:li|box)\.append\(action\("Open", "open", \{ href: "\/stats\/#achievements-together"/.test(inbox),
     "the inbox names it, with Open to the section");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
   const gMissing = GUIDE.filter((s) => !guide.includes(s));

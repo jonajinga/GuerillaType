@@ -378,7 +378,9 @@ for (const page of PAGES) {
       const faded = page.state === "run" && desk(w);
       if (!(page.practice && w <= 360) && !page.prefs?.hideUI && !faded) frame.push({ side: "left", items: [COL, MARK] });
       if (desk(w) && !faded) frame.push({ side: "right", items: [COL, THEME] });
-      if (faded) frame.push({ side: "right", items: [COL, ["the run line's last icon", "#tt-live-sound", "icon"]] });
+      /* Since release 163 the run's own buttons fade with the header on a
+         computer while you type (pages/practice.css, "While you type"),
+         so nothing at the right edge is drawn to measure then. */
 
       const checks = [...frame, ...page.checks(w)];
       await drawn(p, checks);
