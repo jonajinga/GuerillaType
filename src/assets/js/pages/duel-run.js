@@ -83,7 +83,10 @@ const DUEL = {
   /* The friend by rank and codename (social/rank-tag.js). */
   name: (d) => (d && d.series ? `Round ${d.series.round} of a best of three${d.with ? ` with ${codenameText(d.with, d.withRankNo)}` : ""}`
     : `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${codenameText(d.with, d.withRankNo)}` : ""}`),
-  sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}${d.series ? ` ${seriesLine(d.series, d.with || "your friend")}` : ""}` : `Sent. Its result reaches your Field Post once ${d.with || "your friend"} has typed it.`),
+  /* The score of a best of three is the series block's own first line
+     (seriesHtml, below), so the sentence leaves it out: it showed twice
+     (the owner's screenshot, 23 November 2026). */
+  sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}` : `Sent. Its result reaches your Field Post once ${d.with || "your friend"} has typed it.`),
   /* A handicap duel the one asked has not accepted yet (release 58): it
      is accepted in the inbox, and only then typed. */
   blocked: (d) => (d.handicap && d.handicap.asked && !d.handicap.accepted
