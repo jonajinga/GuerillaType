@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 154 new posts, one feature each, oldest first.
+-- 155 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -961,3 +961,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-156' AND title = 'Lessons opens on your next lesson' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Simpler sheets, dialogs and notes', 'Every sheet and dialog has one frame: a grip on a phone, the title large, and Close as a round button beside it. A question before something that cannot be undone sits in the middle of the screen, a phone included, with Cancel first and the action dark beside it. The test''s setup on a phone shows the modes and the lengths as switches and the options as rows. On a taller phone it rises from the bottom, with Done at its foot. Filters on a list are quiet rows, each with its choice at the right, over Clear filters and Show. The note at the foot of the window is a dark bar with a mark beside its words. Unpinning, taking a text out of a collection, taking a text off the lessons page and clearing Recent each offer Undo in that note. An empty list says one thing and offers one way on, in the middle of the page.', 'live', '["look-and-sound","accessibility"]', NULL, NULL, 'release-160', 0, NULL, NULL, '2026-11-23T12:00:00.000Z', '2026-11-23T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-160' AND title = 'Simpler sheets, dialogs and notes');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-23T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-160' AND title = 'Simpler sheets, dialogs and notes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
