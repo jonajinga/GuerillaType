@@ -1,6 +1,7 @@
 ---
+release: 156
 date: 2026-11-23
-order: 999
+order: 179
 title: "Lessons opens on your next lesson"
 labels: [lessons]
 ---
