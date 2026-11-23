@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release (to be numbered): Post my runs to the boards (2026-11-24)
+## Release 165: Post my runs to the boards (2026-11-24)
 
 The owner, 23 November 2026: every feature starts on, including what shows a person to others, and each can be turned off. Since release 149 ranked and qualifying runs post themselves, and quote runs since "Quote runs post themselves", but there was no switch to stop it, only Remove my entries afterward, and the privacy page's "each part has its own switch" was untrue for the boards. Recorded in plans/boards.md, "Post my runs to the boards". Accounts build only.
 - The switch: Post my runs to the boards, on You → Account (`#post-runs`) and in the leaderboards page's More, above Remove my entries (pages/post-runs-switch.js). On by default. The account service keeps a turn-off in `opt_outs` (what = `boards`, migration 0063's table), so there is no migration. GET and PUT /lb/posting { on } (workers/api/src/lb/posting.ts).
@@ -28,6 +28,15 @@ The owner, 23 November 2026: every feature starts on, including what shows a per
 - Copy: the privacy page (the first section's summary and its list of switches, Leaderboards, Turn off what others see), the guide (Ranked runs, How ranking works, the weekly hour, and Quotes), Account's help sheet. What's new: "A switch for posting to the boards".
 - Gates: `share-copy` follows the privacy page. Worker tests: test/lb-posting.test.ts.
 
+## Release 164: Quote runs post themselves (2026-11-24)
+
+The owner, 23 November 2026: "Any qualifying run should be automatically posted." Release 149 left a quote's own board (release 37) on Submit, since posting every quote typed would have made practice public by default; release 152 made every feature start on. Recorded in plans/boards.md, "Quote runs post themselves". Accounts build only.
+- Signed in, a quote run its board would take (a quote with a board, default settings, not stopped, passing the browser's preflight) posts itself as soon as the card is drawn and the service has answered for the quote's board (lb/quote-board.js). A line under the card's buttons reads "Posting to the quote's board…", then "Posted to the quote's board: 1st of all time.", "Posted to the quote's board. Your best of all time is still faster: 85 wpm, 12th.", or "Not posted: …" with the reason. Offline, too many requests and no answer as for a ranked run. Each run is sent once per page. A run the board would not take is not sent and nothing is said. Submit, its third place on the card and its row in More are gone; See the board stays in More.
+- Checked as Submit's run was: the Worker builds the quote's text from the board id, replays the keystrokes, refuses any verifier flag and compares the claimed numbers. No ticket, so still no too_quick, no boss damage and no time typed. The Worker is unchanged.
+- First place on a quote's board sets off celebrateBest (fx/best-fireworks.js), under its rules, as release 158 does.
+- No per-person switch for posting exists, so none was added.
+- Copy: the guide (How ranking works, and a line in Quotes, idioms, parables, and poems), the privacy page (the first section's summary and Leaderboards). What's new: "Quote runs post themselves".
+- Gates: `leaderboards` (R) drives a quote run that posts itself once, with no Submit, and reads its line; `share-copy` follows the privacy page.
 ## Release 163: A quiet screen while you type, and the Field Post as a mail list (2026-11-23)
 
 The Apple way on every page, family H (the board's artboards 41 to 43, H1 to H3, approved by the owner on 23 November 2026, with the answer for while you type: the timer stays faint, at half strength, and everything else fades). Recorded in plans/boards.md, "The Apple way, family H".
@@ -61,15 +70,6 @@ The Apple way on every page, family F (the board's artboards 32 to 35, F1 to F4,
 - Large titles (`ap-title`) on a class, a family, joining either, the invite page (/f/), Group race, Reading together and Highlights and notes.
 - Gates: `apple` drops family F's pages from STILL, with Your public page and a public profile from G; `add-friend` reads Decline then Accept; `group-race` counts the pair's buttons with the rows; `depot` picks a slot from the list.
 
-## Release (to be numbered): Quote runs post themselves (2026-11-24)
-
-The owner, 23 November 2026: "Any qualifying run should be automatically posted." Release 149 left a quote's own board (release 37) on Submit, since posting every quote typed would have made practice public by default; release 152 made every feature start on. Recorded in plans/boards.md, "Quote runs post themselves". Accounts build only.
-- Signed in, a quote run its board would take (a quote with a board, default settings, not stopped, passing the browser's preflight) posts itself as soon as the card is drawn and the service has answered for the quote's board (lb/quote-board.js). A line under the card's buttons reads "Posting to the quote's board…", then "Posted to the quote's board: 1st of all time.", "Posted to the quote's board. Your best of all time is still faster: 85 wpm, 12th.", or "Not posted: …" with the reason. Offline, too many requests and no answer as for a ranked run. Each run is sent once per page. A run the board would not take is not sent and nothing is said. Submit, its third place on the card and its row in More are gone; See the board stays in More.
-- Checked as Submit's run was: the Worker builds the quote's text from the board id, replays the keystrokes, refuses any verifier flag and compares the claimed numbers. No ticket, so still no too_quick, no boss damage and no time typed. The Worker is unchanged.
-- First place on a quote's board sets off celebrateBest (fx/best-fireworks.js), under its rules, as release 158 does.
-- No per-person switch for posting exists, so none was added.
-- Copy: the guide (How ranking works, and a line in Quotes, idioms, parables, and poems), the privacy page (the first section's summary and Leaderboards). What's new: "Quote runs post themselves".
-- Gates: `leaderboards` (R) drives a quote run that posts itself once, with no Submit, and reads its line; `share-copy` follows the privacy page.
 ## Release 160: Simpler sheets, dialogs and notes (2026-11-23)
 
 The small parts on every page, from the board's artboards B1 to B6, approved on 23 November 2026.

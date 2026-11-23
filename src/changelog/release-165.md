@@ -1,6 +1,7 @@
 ---
+release: 165
 date: 2026-11-24
-order: 1000
+order: 188
 title: "A switch for posting to the boards"
 labels: [compete, settings]
 accounts: true

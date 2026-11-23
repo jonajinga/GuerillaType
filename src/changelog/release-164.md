@@ -1,6 +1,7 @@
 ---
+release: 164
 date: 2026-11-24
-order: 999
+order: 187
 title: "Quote runs post themselves"
 labels: [compete, typing-test]
 accounts: true
