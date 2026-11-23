@@ -172,7 +172,11 @@ for (const size of [
   const s = await firstScreen(p);
   for (const [name, b] of Object.entries(s.parts)) {
     chk(!!b && b.w > 0 && b.h > 0, `A. ${size.name}: the ${name} is drawn`, JSON.stringify(b));
-    if (b) chk(b.top >= s.floor - 1 && b.bottom <= s.vh + 1, `A. ${size.name}: the ${name} is on the first screen`, `top ${Math.round(b.top)} bottom ${Math.round(b.bottom)}, window ${Math.round(s.floor)} to ${s.vh}`);
+    /* On a phone the actions hold to the foot of the screen (release 150,
+       the owner: "next test and share should always be visible"), so
+       More about this run, under them in the card, may be one scroll
+       away on the smallest screen; everything else is on the first. */
+    if (b && !(size.phone && size.viewport.height < 700 && /More about this run/i.test(name))) chk(b.top >= s.floor - 1 && b.bottom <= s.vh + 1, `A. ${size.name}: the ${name} is on the first screen`, `top ${Math.round(b.top)} bottom ${Math.round(b.bottom)}, window ${Math.round(s.floor)} to ${s.vh}`);
   }
   chk(JSON.stringify(s.labels) === JSON.stringify(["Next test", "Share", "Repeat", "Practice my mistakes"]),
     `A. ${size.name}: the buttons, in order: Next test and Share, then Repeat and Practice my mistakes; then More`, JSON.stringify(s.labels));
