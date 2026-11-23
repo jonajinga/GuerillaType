@@ -25,19 +25,20 @@ function dateText(iso) {
 }
 
 function card(topic, n) {
+  /* One note, the Apple way (family G): its words and a quiet line
+     under them, the same for a review and a note of thanks. */
   const a = document.createElement("article");
-  a.className = topic === "review" ? "review-card" : "thanks-card";
+  a.className = "wall-note";
   const words = document.createElement("p");
-  if (topic === "review") words.className = "review-card__quote";
+  words.className = "wall-note__words";
   words.textContent = n.body;
   const by = document.createElement("p");
-  by.className = topic === "review" ? "review-card__byline" : "thanks-card__byline";
+  by.className = "wall-note__by";
   const name = document.createElement("strong");
   name.textContent = n.name || "Anonymous";
   const when = document.createElement("span");
   when.textContent = dateText(n.at);
-  if (topic === "review") by.append(name, document.createElement("br"), when);
-  else by.append(name, " · ", when);
+  by.append(name, ", ", when);
   a.append(words, by);
   return a;
 }

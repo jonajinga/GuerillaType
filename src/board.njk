@@ -27,10 +27,11 @@
     be loaded, the line above the list says so, and the copy stays. No
     row names who sent anything: a post never holds it. -#}
 {% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
 {% set posts = boardPosts.posts %}
 {% set labelOpts = posts | boardLabelOptions %}
 <div class="board-page" data-board data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ boardPosts.at }}">
-<header class="page-title lc-head">
+<header class="page-title ap-title lc-head">
   <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
   <h1 class="page-title__heading" id="board-title">The Assembly</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/#contact-and-suggestions" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
@@ -62,6 +63,13 @@
   </section>
 </div>
 {%- endif %}
+{#- The Apple way (family G; the board's artboard G1, 23 November 2026):
+    the four boards as a segmented switch under the title, the one
+    choice a visitor makes most. It sets the Board filter of the sheet,
+    which stays, so both say the same; pages/board-page.js wires it and
+    shows it, and without a script it is not drawn. -#}
+<noscript><style>.board-seg{display:none !important}</style></noscript>
+{{ apple.seg("Board", [["", "Everything"], ["ideas", "Ideas"], ["problems", "Problems"], ["type", "To type"]], "", "board-pick", { id: "board-seg", cls: "board-seg" }) }}
 {{ lc.bar(cfg) }}
 <p class="board-line" id="board-state" role="status">{% if not posts.length %}{% if boardPosts.at %}Nothing is on the board yet.{% else %}No posts to show.{% endif %}{% endif %}</p>
 <div class="lc-results" data-lc-results>
@@ -79,6 +87,7 @@
 </div>
 {{ lc.tail(cfg) }}
 </div>
+<p class="board-foot">A post never shows who sent it. <a href="/contact/">Add yours from the Dead Drop</a>.</p>
 
 <script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
 

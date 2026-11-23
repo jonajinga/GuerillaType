@@ -66,3 +66,20 @@
 .roadmap__empty{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 
 .roadmap-row__entry{display:flex;align-items:center;min-height:var(--tap-target);padding:0 var(--space-3);font-size:var(--fs-200)}
+
+/* The Apple way (family G, 23 November 2026; artboard G1): the four
+   boards as the segmented switch under the title, one quiet line at
+   the foot, and a post's status, board and labels as one quiet line
+   of words, not boxed tags. */
+.board-seg{margin:0 0 var(--space-4)}
+/* Four names in one row down to 320 px: the type scales with the screen
+   (owner, 23 November 2026: text is never cut off). */
+.board-seg .seg__opt{padding-inline:2px;font-size:clamp(.75rem, 3.8vw, .9375rem)}
+.board-foot{margin:var(--space-5) 0 0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.5}
+.board-foot a{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.board-post__tags{gap:0;color:var(--fg-2);font-size:var(--fs-200)}
+.board-tag,.board-tag + .board-tag{border:0;padding:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+.board-tag:first-child{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.board-tag + .board-tag::before{content:"\00b7";margin:0 .45em;color:var(--fg-2)}
+.board-post__h{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.board-post__text,.board-updates__text{max-width:38rem;line-height:1.6}

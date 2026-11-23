@@ -35,7 +35,7 @@ pageSlug: totals
 {%- set ROWS = [["done", "Runs finished"], ["early", "Runs ended early"], ["restarts", "Restarts"], ["chars", "Characters typed"], ["keys", "Keystrokes"], ["secs", "Time typed"]] -%}
 {%- set PERIODS = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "Year"], ["all", "All time"]] -%}
 <div class="totals" data-totals data-api="{{ site.accounts.api }}" data-period="all">
-  <header class="page-title">
+  <header class="page-title ap-title">
     <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
     <h1 class="page-title__heading">Strength in Numbers</h1>
     <div class="page-title__actions">
@@ -51,7 +51,7 @@ pageSlug: totals
       nothing to say. No timer, no switch and no motion. #}
   <p class="totals__ticker" data-ticker hidden></p>
 
-  <div class="seg seg--full totals__range" role="group" aria-label="Period">
+  <div class="seg seg--full ap-seg totals__range" role="group" aria-label="Period">
     {%- for c in PERIODS %}
     <button type="button" class="seg__opt" data-period-pick="{{ c[0] }}" aria-pressed="{{ 'true' if c[0] == 'all' else 'false' }}">{{ c[1] }}</button>
     {%- endfor %}

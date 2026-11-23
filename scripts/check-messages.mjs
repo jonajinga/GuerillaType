@@ -454,8 +454,8 @@ try {
   await pO.click("#desk-publish");
   await pO.waitForFunction(() => /Take it off the page/.test(document.getElementById("desk-publish").textContent), null, { timeout: 10000 }).catch(() => {});
   await pQ.goto(BASE + "/reviews/", { waitUntil: "load" });
-  await pQ.waitForFunction(() => document.querySelectorAll("[data-published] .review-card").length > 0, null, { timeout: 10000 }).catch(() => {});
-  const cards = await pQ.$$eval("[data-published] .review-card", (as) => as.map((a) => a.textContent.replace(/\s+/g, " ").trim()));
+  await pQ.waitForFunction(() => document.querySelectorAll("[data-published] .wall-note").length > 0, null, { timeout: 10000 }).catch(() => {});
+  const cards = await pQ.$$eval("[data-published] .wall-note", (as) => as.map((a) => a.textContent.replace(/\s+/g, " ").trim()));
   chk(cards.length === 1 && cards[0].includes("The book pages, and Continue.") && cards[0].includes("Robin") && !cards[0].includes("short stories"),
     "the reviews page shows its words and name, and nothing else", JSON.stringify(cards));
 

@@ -233,6 +233,9 @@ const CSS_ORDER = [
   "pages/profile.css",
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
   "pages/section-page.css",
+  /* The site's own pages, the Apple way (family G, 23 November 2026):
+     long text, the walls, the small pages and a shared run. */
+  "pages/site-pages.css",
   "components/social.css",
   "print.css",
 ];
@@ -305,9 +308,13 @@ const PAGE_BUNDLES = {
   lessons: ["pages/apple.css", "pages/learn.css", "pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
   drills: ["pages/apple.css", "pages/learn.css", "pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
   challenges: ["pages/apple.css", "pages/learn.css", "pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
-  walls: ["pages/apple.css", "pages/stats.css"],
-  article: ["pages/apple.css", "pages/article.css"],
-  notfound: ["pages/apple.css", "pages/404.css"],
+  walls: ["pages/apple.css", "pages/stats.css", "pages/site-pages.css"],
+  article: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
+  notfound: ["pages/apple.css", "pages/404.css", "pages/site-pages.css"],
+  /* The site's own pages that had no page partial (family G): privacy,
+     terms, Terrain, Why contribute and a shared run. Offline keeps none,
+     since the service worker keeps no page stylesheet for it. */
+  site: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
   /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
   section: ["pages/apple.css", "pages/section-page.css"],
   /* Endurance, the long run's page and Dictation (the audit of 21
@@ -397,7 +404,8 @@ const PAGE_CSS_RULES = [
   [/^\/shelves\/[^/]+\/$/, "corpus"],
   // What's new (release 42): a list page with the shared list bar.
   [/^\/changelog\/$/, "corpus"],
-  [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r)\/$/, ""],
+  [/^\/(privacy|terms|sitemap|why-contribute|r)\/$/, "site"],
+  [/^\/(search|offline)\/$/, ""],
 ];
 export function pageCssFor(url) {
   const u = String(url || "");

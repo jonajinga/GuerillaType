@@ -73,11 +73,10 @@ const STILL = {
   highlights: "F", "you-books": "F", "you-messages": "F", "you-passkeys": "F", "you-progress-link": "F", "you-inbox": "F", invite: "F",
   groups: "F", teams: "F", classes: "F", families: "F", "classes-class": "F", "classes-join": "F", "families-family": "F", "families-join": "F",
   "groups-race": "F", "groups-boss": "F", "groups-reading": "F", "group-league": "F", bracket: "F", relay: "F",
-  /* G. The site's own pages, shared pages and search. */
-  board: "G", "board-post": "G", "board-vote": "G", changelog: "G", roadmap: "G", guide: "G", contact: "G", "contact-thanks": "G",
-  privacy: "G", terms: "G", license: "G", "sitemap-human": "G", totals: "G", "why-contribute": "G", reviews: "G", "thanks-wall": "G",
-  404: "G", offline: "G", "sw-reset": "G", "share-result": "G", "short-link-missing": "G", "collection-shared": "G", "you-page": "G",
-  "progress-view": "G", "public-profile": "G", search: "G",
+  /* G. The site's own pages, shared pages and search: moved by family G
+     (23 November 2026) but for these two, item 15's public profile and
+     your own public page, which wait for their own board. */
+  "you-page": "G", "public-profile": "G",
   /* H. While you type, and motion. */
   home: "H", practice: "H",
   /* The owner's desk is the owner's own and comes last. */

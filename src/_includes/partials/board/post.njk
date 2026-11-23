@@ -10,7 +10,7 @@
     pages/board-post.js asks the account service for the latest and draws
     it into the same parts (board/view.js, drawPost). -#}
 <div class="board-post" data-board-post data-messages-api="{{ site.accounts.api }}"{% if post %} data-n="{{ post.n }}"{% endif %}>
-  <header class="page-title">
+  <header class="page-title ap-title">
     <a class="page-title__back" href="/board/">{% inlineSvg "chevron-left" %}<span>The Assembly</span></a>
     <h1 class="page-title__heading" id="board-post-title" tabindex="-1">{{ post.title if post else "The Assembly" }}</h1>
   </header>

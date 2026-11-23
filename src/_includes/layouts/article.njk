@@ -11,8 +11,11 @@ layout: layouts/base.njk
   <article class="article-body">
     {# Title only (the owner's decision of 31 October 2026: pages keep
        just their titles, and how the site works is told in the guide). #}
-    <header class="article-head">
-      <h1>{{ title }}</h1>
+    {#- The large title of the Apple way (family G, 23 November 2026;
+        partials/apple.njk): the title bold and large, the prose under
+        it at a reading measure (pages/site-pages.css). -#}
+    <header class="page-title ap-title article-head">
+      <h1 class="page-title__heading">{{ title }}</h1>
     </header>
     {{ content | safe }}
   </article>
