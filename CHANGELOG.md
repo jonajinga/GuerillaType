@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 150: Next test, always in reach (2026-11-23)
+
+The owner, 23 November 2026, with a phone screenshot of a long results card: "On mobile devices next test and share should always be visible on the screen without scrolling." Below 768 px the results card's actions (the two main buttons and the quiet row under them) are position:sticky at the foot of the screen, over the tab bar where it shows (56 px and the safe area), on the card's own fill with a hairline above, so the card scrolls under them (components/results-card.css).
+
 ## Release 148: A rival for everyone (2026-11-23)
 
 The owner, 23 November 2026: "I tried the your rival feature for two weeks and got nobody. I don't want my users to get nothing so it should pair them with someone no matter what", and then "Even if it's just me they pair with as a fallback." Production had one person with the switch on and no pairings ever (plans/boards.md, "A rival for everyone"). Later the same day: "turn on all notifications and all features as default and then let people turn them off as they wish." Accounts build only.
