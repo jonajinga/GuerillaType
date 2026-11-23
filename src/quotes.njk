@@ -13,7 +13,8 @@ ogImage: "/og/quotes.png"
 ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Quotes", "quotes-idioms-parables-and-poems", "the quotes") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Quotes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (quotes.length | num) + " quotes from books, poems, plays and speeches published before 1931.", info: { label: "About the quotes", guide: "quotes-idioms-parables-and-poems", tip: true } }) }}
 
 {# The quotes (notes/quotes.md; the owner's decisions of 8 November
    2026, and plans/quiet.md, section 7, answer 4). No quote has a page of

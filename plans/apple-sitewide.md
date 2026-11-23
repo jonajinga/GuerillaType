@@ -52,3 +52,4 @@ The owner's desk is the owner's own and comes last.
 6. Settings on a computer: the sidebar and pane. Built on `task/apple-fama` (23 November 2026), from the board's artboards 6 and A1: see plans/boards.md, "The Apple way, family A".
 7. Games: one featured game large, every game a tile with your best. Built on `task/apple-fama` (23 November 2026), from artboards 7 and A2: see plans/boards.md, "The Apple way, family A".
 8. The footer directory. Built on `task/apple-fama` (23 November 2026), from artboards 8 and A3, with the owner's answer that on a phone the five groups are rows that open in place, the current section's open: see plans/boards.md, "The Apple way, family A".
+- C. The Library's lists and items: built on `task/apple-famc` (23 November 2026), from artboards C1 to C3, all but the reader (/read/): see plans/boards.md, "The Apple way, family C".

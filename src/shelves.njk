@@ -13,11 +13,9 @@ permalink: "/shelves/"
     row opens the shelf's list (src/shelf.njk). How the shelves are made
     is in the guide, behind the information button. -#}
 <div class="section-page shelves-page" id="shelves">
-  <header class="page-title">
-    <h1 class="page-title__heading" id="shelves-title">Shelves</h1>
-    <div class="page-title__actions"><a class="info-btn" href="/guide/#shelves" aria-label="About the shelves" data-tip="About the shelves">{% inlineSvg "info" %}</a></div>
-  </header>
-  <div class="glist">
+  {% import "partials/apple.njk" as apple %}
+  {{ apple.title("Shelves", { id: "shelves-title", back: "Library", backHref: "/menu/library/", lede: (shelves.all.length | num) + " shelves of texts, gathered by theme, by length and by period.", info: { label: "About the shelves", guide: "shelves", tip: true } }) }}
+  <div class="glist ap-rows">
     {%- for g in shelves.groups %}
     <section class="glist__group" aria-labelledby="shelves-group-{{ g.id }}">
       <h2 class="glist__title" id="shelves-group-{{ g.id }}">{{ g.label }}</h2>

@@ -6,7 +6,8 @@ ogImage: "/og/tongue-twisters.png"
 ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Tongue twisters", "rhymes-and-tongue-twisters", "the tongue twisters") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Tongue twisters", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (twisters.length | num) + " tongue twisters, all printed before 1931.", info: { label: "About the tongue twisters", guide: "rhymes-and-tongue-twisters", tip: true } }) }}
 
 {# The tongue twisters (notes/rhymes.md; the owner's decisions of 8
    November 2026), listed as the songs are (songs.njk): each row opens

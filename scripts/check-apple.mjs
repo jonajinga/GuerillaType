@@ -60,10 +60,10 @@ const STILL = {
   "practice-skyline-guard": "A", "practice-storm": "A", "practice-typing-golf": "A",
   /* B. The small parts on every page (sheets, dialogs, toasts, empty
      states): a page whose only fault is an old sheet. */
-  /* C. The Library's lists and items. */
-  stories: "C", speeches: "C", plays: "C", poetry: "C", songs: "C", rhymes: "C", "tongue-twisters": "C", quotes: "C", idioms: "C",
-  parables: "C", wordlists: "C", facts: "C", wikipedia: "C", "book-lines": "C", today: "C", shelves: "C", shelf: "C", read: "C",
-  "idiom-detail": "C", "parable-detail": "C", "poem-detail": "C", "wordlist-detail": "C", "self-talk": "C", "site-book": "C",
+  /* C. The Library's lists and items: moved on task/apple-famc (23
+     November 2026), all but the reader, whose page is the text itself
+     and its own bar (plans/boards.md, "The Apple way, family C"). */
+  read: "C",
   /* D. Learn. */
   lessons: "D", drills: "D", challenges: "D", modes: "D", custom: "D", dictation: "D", endurance: "D", "long-run": "D",
   /* E. Compete. */

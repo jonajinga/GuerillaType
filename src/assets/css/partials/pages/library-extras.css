@@ -81,3 +81,29 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 #lines-list .lib-item__line cite{font-style:italic}
 /* A line is shown whole: the list's three-line cut would end it early. */
 #lines-list .lib-item__title{display:block;-webkit-line-clamp:unset;overflow:visible}
+
+/* ── A kind's list, the Apple way (plans/apple-sitewide.md, "Every
+   page", family C; partials/kind-front.njk) ─────────────────────────
+   The large title (ap-kind), the search, a shelf of covers or one
+   featured piece, then the list under its own heading, in the wide
+   column of the Library's front from 1024 px. */
+@media (min-width:1024px){.site-main:has(.ap-kind){--col-list:var(--col-book)}}
+.kind-front{max-width:var(--col-list);margin:var(--space-5) auto 0}
+.kind-front[hidden]{display:none}
+.kind-front__all{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
+@media (max-width:767.98px){.kind-front__all{font-size:var(--fs-500)}}
+/* A shelf of pictures (the fables'): the picture kept whole, square. */
+.shelf--art .author-book__cover{aspect-ratio:1 / 1;background:var(--bg-1)}
+.shelf--art .author-book__cover img{object-fit:contain}
+/* One featured piece where a kind has no pictures: a small label, its
+   title large, who and when, its opening as the reader sees it, and
+   Start typing and Read, two buttons of one width. No box. */
+.kind-feature{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);margin:0 0 var(--space-7);font-family:var(--font-sans)}
+.kind-feature > p,.kind-feature__title{margin:0;max-width:none}
+.kind-feature__label{font-size:var(--fs-200);color:var(--fg-2)}
+.kind-feature__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.kind-feature__title a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0);text-decoration:none}
+.kind-feature__title a:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:4px}
+.kind-feature__by{font-size:var(--fs-400);color:var(--fg-2)}
+.kind-feature__line{max-width:40rem !important;white-space:pre-line;font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
+.kind-feature__go{margin-top:var(--space-3)}

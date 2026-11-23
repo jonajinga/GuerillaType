@@ -6,7 +6,8 @@ ogImage: "/og/facts.png"
 ogImageAlt: "Facts on GuerillaType: short checked facts to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Facts", "facts", "the facts") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Facts", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (facts.list.length | num) + " short facts, each checked against a named source.", info: { label: "About the facts", guide: "facts", tip: true } }) }}
 
 {# The facts (notes/facts.md; the owner's decisions of 8 November 2026).
    No fact has a page of its own: each row opens it in the reader

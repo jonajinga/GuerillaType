@@ -179,7 +179,7 @@ check("search page: results grouped by kind", resultGroups >= 1, `groups=${resul
 
 console.log("\n## 9. Word lists — index + detail\n");
 await visit("/wordlists/");
-const wordCards = await page.$$eval(".wordlist-card", (els) => els.length);
+const wordCards = await page.$$eval(".wordlist-row", (els) => els.length);
 check("wordlists index: at least 9 cards", wordCards >= 9, `got ${wordCards}`);
 await visit("/wordlists/en-1k/");
 const wordItems = await page.$$eval(".wordlist-detail__word", (els) => els.length);

@@ -4,7 +4,8 @@ title: "Poetry"
 description: "Public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others. Type any one, or save it for later."
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Poetry", "quotes-idioms-parables-and-poems", "the poems") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Poetry", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (poems.length | num) + " poems in the public domain, to read or type.", info: { label: "About the poems", guide: "quotes-idioms-parables-and-poems", tip: true } }) }}
 
 {% set lib = { kind: "poem", search: "Search titles and poets", label: "Search poetry", random: "Random poem" } %}
 {% include "partials/corpus/list.njk" %}

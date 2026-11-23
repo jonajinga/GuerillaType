@@ -35,6 +35,11 @@
   filters: filters, sorts: [["", "Default order", 1], ["name", "Name, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
   random: { id: "corpus-random", label: lib.random, tip: "Type one picked at random from the ones shown" } } %}
 {% call lc.bar(cfg) %}{% if lib.kind != "idiom" %}{{ time.basis() }}{% endif %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
+{#- A shelf of the fables' pictures, or one poem to start with; the
+    idioms go straight to their list (src/_data/kindFronts.js). -#}
+{%- set kfFilters = [] %}{% for fl in filters %}{% set kfFilters = (kfFilters.push(fl.key), kfFilters) %}{% endfor %}
+{% set kf = { key: cfg.key, filters: kfFilters, front: kindFronts[dir], all: "Every " + one } %}
+{% include "partials/kind-front.njk" %}
 
 <div class="lib-list-host lc-results" data-corpus-kind="{{ lib.kind }}" id="corpus-root" data-lc-results>
   {{ lc.wait(cfg) }}

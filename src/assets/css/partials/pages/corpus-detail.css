@@ -184,3 +184,21 @@
   .work-typing__cards{grid-template-columns:repeat(4,minmax(0,1fr))}
   .work-typing__card{padding:var(--space-4) var(--space-5)}
 }
+
+/* A piece's page, the Apple way (plans/apple-sitewide.md, "Every page",
+   family C; the board's artboard C2), as a book's page is (library.css):
+   the kind in small type, the title large and bold, who and when, the
+   piece itself, Start typing and Read as two buttons of one width, Your
+   typing, then the pieces either side, quietly. */
+.corpus-page__kind{max-width:none;margin:0 auto var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.ap-head .corpus-page__title:not(.corpus-page__title--text){
+  font-family:var(--font-display);font-size:clamp(2.25rem,1.2rem + 2.6vw,3.5rem);font-weight:var(--fw-bold);
+  line-height:1.05;letter-spacing:-.02em;text-wrap:balance;
+}
+.corpus-page__go.ap-pair{max-width:28rem}
+@media (max-width:600px){
+  .ap-head .corpus-page__title:not(.corpus-page__title--text){font-size:var(--fs-700);line-height:1.1}
+  .corpus-page__actions{flex-wrap:nowrap}
+}
+/* The poet's name and the source are controls of their own: a full 44 px. */
+.ap-head .corpus-page__byline a{display:inline-flex;align-items:center;min-height:var(--tap-target)}

@@ -4,7 +4,8 @@ title: "Idioms"
 description: "Common English idioms, each with its meaning. Pick one and type it."
 ---
 {% import "partials/list-controls.njk" as lc %}
-{{ lc.head("Idioms", "quotes-idioms-parables-and-poems", "the idioms") }}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Idioms", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (idioms.length | num) + " English idioms, each with its meaning.", info: { label: "About the idioms", guide: "quotes-idioms-parables-and-poems", tip: true } }) }}
 
 {% set lib = { kind: "idiom", search: "Search idioms and meanings", label: "Search idioms", random: "Random idiom" } %}
 {% include "partials/corpus/list.njk" %}
