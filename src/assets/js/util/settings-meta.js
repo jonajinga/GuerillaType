@@ -48,7 +48,7 @@ export const DEFAULTS = {
   "pref-liveFade": "100",
   "pref-showDecimals": false,
   "pref-graphsFromZero": true,
-  "pref-statsSummary": false,
+  "pref-statsSummary": true,   // on since 23 November 2026 (profiles.js, ON_BY_DEFAULT)
   "set-smooth-caret": true,
   "pref-caretSmoothSpeed": "medium",
   "pref-cursorColor": "accent",
@@ -102,13 +102,13 @@ export const DEFAULTS = {
   "pref-tapeBy": "letter",
   "pref-errorSoundAlone": false,
   "pref-backgroundFit": "cover",
-  "pref-teasing": false,
+  "pref-teasing": true,
   "pref-glarses": false,
   "pref-cardMascot": true,
   "pref-bestFireworks": true,
   "pref-commandList": "flat",
   "pref-countVisits": true,
-  "pref-countPassages": false,
+  "pref-countPassages": true,
   "pref-backgroundUrl": "",
   "pref-quickRestart": "off",
   "pref-paragraphRestart": "tab",
@@ -139,10 +139,10 @@ export const DEFAULTS = {
   "pref-wordEffect": "keep",
   "pref-showAllLines": false,
   /* Settings > Reading (pages/settings-reading.js). */
-  /* Settings > After a run > Daily goal (pages/settings-goal.js): off.
-     Its amount (#goal-amount) follows the kind, and has no marker of
-     its own. */
-  "pref-dailyGoal": "off",
+  /* Settings > After a run > Daily goal (pages/settings-goal.js): 10
+     minutes, on since 23 November 2026. Its amount (#goal-amount)
+     follows the kind, and has no marker of its own. */
+  "pref-dailyGoal": "minutes",
   "pref-readerSize": "3",
   "pref-readingFont": "test",
   "pref-readerWidth": "medium",

@@ -7,7 +7,7 @@ Written 15 November 2026 from the owner's release order (TODO.md, section 00, ti
 - The contact form stays the only way to reach the owner. No email address appears on the site.
 - Every name is a generated handle. No uploads. No free text from one person reaches another unless the owner has read and published it.
 - No feature lets a stranger reach a person. Strangers may appear only as a generated handle or as "Someone," and can send nothing.
-- Nothing is public by default. Each feature that shows a person to others is off until that person turns it on, and off again in one step.
+- Each feature that shows a person to others starts on, and turns off in one step (owner, 23 November 2026; it was "nothing is public by default").
 - A count shown to visitors is computed from the data. Counts about people are never shown under 10. The one exception is a post's votes and follows, shown from 1 (owner, 21 November 2026, release 92), since a vote on an idea says nothing about a person; the asks through the contact form stay at 10.
 - Nothing about a person's own texts ever leaves the device.
 - Every sentence is true with accounts on and off. A feature that needs an account says so, and the rest of the page still works without one.

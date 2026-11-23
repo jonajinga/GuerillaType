@@ -273,7 +273,7 @@ function writerFor(row) {
     /* Count passages (release 74) is this device's own answer too, off
        until turned on (engine/popular-passages.js). */
     case "pref-countPassages": {
-      const on = () => { try { return localStorage.getItem("tt:count-passages") === "1"; } catch { return false; } };
+      const on = () => { try { return localStorage.getItem("tt:count-passages") !== "0"; } catch { return false; } };
       const put = (v) => { try { localStorage.setItem("tt:count-passages", v ? "1" : "0"); return true; } catch { return false; } };
       return { get: on, set: (v) => { const had = on(); return { key: "countPassages", ok: put(v), undo: () => put(had) }; } };
     }

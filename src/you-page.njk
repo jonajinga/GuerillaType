@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Your public page",
-  description: "Turn your public page on or off, and choose what it shows. It is off until you turn it on.",
+  description: "Turn your public page on or off, and choose what it shows. It starts on, and you can turn it off at any time.",
   pageSlug: "you-page",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -14,8 +14,9 @@
 }
 ---
 {#- Editing your public page (M4 and release 23; plans/quiet.md, the
-    profiles board): one page of switches. Off until the person turns
-    it on. The information button holds the whole list of what the page
+    profiles board): one page of switches. On from the start, unless the
+    person turns it off (the owner, 23 November 2026: every feature
+    starts on, including what shows a person to others). The information button holds the whole list of what the page
     shows; it is the same list the account service accepts (anything
     else is dropped there), so this page cannot promise less than is
     sent. The pins and the favorites are rows that open a picker. Wired
@@ -24,7 +25,7 @@
 <div class="you-page" data-account-root data-you-page="page">
   {{ you.title("Your public page", "You", "/menu/you/", "page-help", "What your page shows") }}
 
-  {{ you.signedOut("A public page belongs to an account. It stays off until its owner turns it on.") }}
+  {{ you.signedOut("A public page belongs to an account. It starts on when you sign in, and you can turn it off here.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div class="glist__group" id="account-public">
@@ -54,8 +55,8 @@
       <p class="glist__footnote" id="account-public-status" role="status" hidden></p>
     </div>
 
-    {#- The rating's own switch (release 37; plans/boards.md, Q10): off
-        until turned on, and apart from the page's switch, because it
+    {#- The rating's own switch (release 37; plans/boards.md, Q10): on
+        from the start since 23 November 2026, and apart from the page's switch, because it
         also puts you on the Rating page's list. Wired by
         pages/rating-switch.js (PUT /rating/public). -#}
     <div class="glist__group" id="account-rating">
@@ -63,7 +64,7 @@
         <li>
           <label class="glist__row">
             <span class="glist__label" id="account-rating-toggle-name">Show my rating</span>
-            <span class="switch"><input type="checkbox" id="account-rating-toggle" aria-labelledby="account-rating-toggle-name" aria-describedby="account-rating-note" disabled><span class="switch__track"></span></span>
+            <span class="switch"><input type="checkbox" id="account-rating-toggle" aria-labelledby="account-rating-toggle-name" aria-describedby="account-rating-note" checked disabled><span class="switch__track"></span></span>
           </label>
         </li>
       </ul>
@@ -78,7 +79,8 @@
       <ul class="glist__rows">
         <li><label class="glist__row"><span class="glist__label">Show my best runs</span><span class="switch"><input type="checkbox" data-pub-part="records"><span class="switch__track"></span></span></label></li>
         {#- Release 36: the speed-duration curve (Stats, Endurance) and
-            the places on the leaderboards, both off until chosen. -#}
+            the places on the leaderboards. Every part starts on (23
+            November 2026; engine/public-summary.js, SHOW_DEFAULT). -#}
         <li><label class="glist__row"><span class="glist__label">Show my endurance</span><span class="switch"><input type="checkbox" data-pub-part="curve"><span class="switch__track"></span></span></label></li>
         <li><label class="glist__row"><span class="glist__label">Show my leaderboard places</span><span class="switch"><input type="checkbox" data-pub-part="ranks"><span class="switch__track"></span></span></label></li>
         <li><label class="glist__row"><span class="glist__label">Show my activity</span><span class="switch"><input type="checkbox" data-pub-part="activity"><span class="switch__track"></span></span></label></li>
@@ -153,8 +155,9 @@
 
   {{ you.help("page-help", "What your page shows", [
     ["Always", "Your codename, the date your account was made, any badges, your picture if you chose one, your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself."],
-    ["Your choice", "Your best speed and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first. The books you typed in, your achievements, your favorites, your best speed for each length from 1 minute to 1 hour, and your places on the leaderboards, each off until you choose it."],
-    ["Rating", "Your rating and tier for the season, only while Show my rating is on. It is off until you turn it on."],
+    ["Your choice", "Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements, your favorites, your best speed for each length from 1 minute to 1 hour, and your places on the leaderboards. Each starts on, and each has its own switch to turn it off."],
+    ["Rating", "Your rating and tier for the season, while Show my rating is on. It starts on."],
+    ["Starts on", "Your page starts on when you sign in, with every part on. Turn off Public page to delete it; it stays off, on every device, until you turn it on again."],
     ["Never", "A profile name, an email address, or text you typed."],
     ["Labeled", "The numbers from this browser are labeled as recorded here, not verified."],
     ["Off", "Turning the page off deletes it at once."]

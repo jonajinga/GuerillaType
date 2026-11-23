@@ -37,7 +37,7 @@ describe("the welcome dispatch", () => {
     expect(w[0].welcome.close).toBe("Type well, Comrade. The keyboard is the people's instrument.");
     /* The switches are on the Field Post, under What can reach you, not
        in Settings (the owner's plain words of 22 November 2026). */
-    expect(w[0].welcome.list[3]).toBe("Dispatches like this one arrive here, at the Field Post. You can choose which dispatches reach you. Open your Field Post and look under What can reach you.");
+    expect(w[0].welcome.list[3]).toBe("Dispatches like this one arrive here, at the Field Post. Every kind starts on, and you can turn off any of them. Open your Field Post and look under What can reach you.");
     expect(JSON.stringify(w[0].welcome)).not.toContain("in Settings");
     expect(w[0].welcome.sign).toBe("GuerillaType");
   });

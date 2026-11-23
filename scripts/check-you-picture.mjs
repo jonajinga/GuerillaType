@@ -362,8 +362,11 @@ if (ON) {
         const req = await sent;
         chk(!!req && JSON.parse(req.postData() || "{}").pic === PIC, "A's browser sends the picture to the account when it changes", req ? req.postData() : "no request");
         await A.p.waitForTimeout(800);
+        /* A public page starts on (23 November 2026); A turns it off, so
+           what follows is what others see of someone whose page is off. */
+        await apiCall(A.p, "DELETE", "/me/public");
         const pub = await apiCall(A.p, "GET", "/me/public");
-        chk(pub.body && pub.body.public === false, "with A's public page off", JSON.stringify(pub.body));
+        chk(pub.body && pub.body.public === false && pub.body.off === true, "with A's public page turned off", JSON.stringify(pub.body));
 
         await Bb.p.goto(B + "/you/friends/people/", { waitUntil: "load" });
         await Bb.p.waitForSelector(`#friends-following li[data-handle="${a.handle}"]`, { timeout: 15000 }).catch(() => {});

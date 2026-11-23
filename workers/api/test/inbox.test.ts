@@ -46,7 +46,8 @@ describe("race notices", () => {
     expect((await tell(friend, sharer)).status).toBe(200);
     const box = await inbox(sharer);
     expect(box.unseen).toBe(2);
-    expect(box.prefs).toEqual({ race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false });
+    // Every switch starts on (the owner, 23 November 2026).
+    expect(box.prefs).toEqual({ race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true });
     const [fromFriend, fromStranger] = box.notices;
     expect(fromFriend).toMatchObject({ kind: "race", from: friend.u.handle, data: { wpm: 72.5, acc: 98, theirs: 68 }, canReply: true });
     expect(fromStranger).toMatchObject({ kind: "race", from: null, canReply: false });
@@ -135,7 +136,8 @@ describe("phrases sent back", () => {
     const [n] = (await inbox(sharer)).notices;
     expect((await call("POST", `/inbox/${n.id}/reply`, sharer.h, { phrase: 99 })).status).toBe(400);
     expect((await call("POST", `/inbox/${n.id}/reply`, sharer.h, { phrase: "Nice run!" })).status).toBe(400);
-    // The racer has reactions off: the phrase is kept as answered, and nothing arrives.
+    // The racer turned reactions off: the phrase is kept as answered, and nothing arrives.
+    await prefs(racer, { reactions: false });
     expect((await call("POST", `/inbox/${n.id}/reply`, sharer.h, { phrase: 0 })).status).toBe(200);
     expect((await inbox(racer)).notices).toEqual([]);
     expect((await call("POST", `/inbox/${n.id}/reply`, sharer.h, { phrase: 1 })).status).toBe(409);
@@ -173,9 +175,21 @@ describe("the inbox", () => {
 
   it("keeps the switches, refusing anything that is not on or off", async () => {
     const a = await signIn();
-    expect((await prefs(a, { duels: true })).status).toBe(200);
+    expect((await prefs(a, { duels: false })).status).toBe(200);
     expect((await prefs(a, { runs: "yes" } as any)).status).toBe(400);
-    expect((await inbox(a)).prefs).toEqual({ race: true, reactions: false, runs: false, duels: true, suggestions: false, posts: true, boards: false });
+    expect((await inbox(a)).prefs).toEqual({ race: true, reactions: true, runs: true, duels: false, suggestions: true, posts: true, boards: true });
+  });
+
+  it("reads a switch saved before everything started on as on, unless the person set it", async () => {
+    const a = await signIn();
+    // A row from before: race and posts turned off by the person, the rest at their old defaults.
+    await env.DB.prepare(
+      `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, boards, at) VALUES (?, 0, 0, 1, 0, 0, 0, 0, ?)`,
+    ).bind(a.u.id, "2026-11-20T00:00:00.000Z").run();
+    expect((await inbox(a)).prefs).toEqual({ race: false, reactions: true, runs: true, duels: true, suggestions: true, posts: false, boards: true });
+    // A switch turned off now stays off, and the row is the person's from then on.
+    await prefs(a, { reactions: false });
+    expect((await inbox(a)).prefs).toEqual({ race: false, reactions: false, runs: true, duels: true, suggestions: true, posts: false, boards: true });
   });
 
   it("blocking deletes every notice and duel between the two", async () => {
@@ -195,6 +209,7 @@ describe("runs sent to a friend", () => {
   it("arrive only from a friend, with the switch on, and only for a public text", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     await friends(a, b);
+    await prefs(b, { runs: false });
     expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...quoteLink() })).status).toBe(409);
     await prefs(b, { runs: true });
     expect((await call("POST", "/inbox/run", c.h, { to: b.u.handle, ...quoteLink() })).status).toBe(404);
@@ -228,6 +243,7 @@ describe("duels", () => {
   it("need a friend with duels turned on, and one at a time", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     await friends(a, b);
+    await prefs(b, { duels: false });
     expect((await call("POST", "/duels", a.h, { to: b.u.handle })).status).toBe(409);
     expect((await call("POST", "/duels", a.h, { to: c.u.handle })).status).toBe(404);
     await prefs(b, { duels: true });

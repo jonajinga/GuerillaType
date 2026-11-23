@@ -6,7 +6,9 @@
      B. "Suggest something to type" shows the fields of the kind chosen,
         and the public-domain box only for texts (not idioms or drills).
      C. The review and thanks boxes that allow publishing start unticked:
-        nothing is public by default.
+        a person's own words are published only with their consent,
+        which everything starting on (owner, 23 November 2026) does not
+        change, since those words are free text, never a switch.
      D. What reaches the account service (a stand-in here): the topic,
         only the chosen group's fields, no name or email, and the page
         says Sent in place; with the service unreachable, the page says
@@ -119,7 +121,7 @@ console.log("\nB. the kinds of suggestion");
   await ctx.close();
 }
 
-console.log("\nC. nothing is public by default");
+console.log("\nC. a person's words are published only with the box ticked");
 {
   const { ctx, page } = await fresh();
   for (const c of ["review", "thanks"]) {

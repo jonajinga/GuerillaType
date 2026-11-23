@@ -16,7 +16,8 @@
         a place; a placed group carries its id, name, score and place,
         nothing of its size. The words: a score, a place, the week, the
         maker's line.
-     B. The account service: only groups that are on, with 5 members,
+     B. The account service: only groups that are on (every group starts
+        on, 23 November 2026; a row with on_now = 0 is its maker's off), with 5 members,
         are read for the league, and every joined member is the divisor;
         a ranked run counts only after every refusal, by the replay's own
         characters, and only for someone in a group in the league; GET
@@ -68,17 +69,17 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the page, the guide and the privacy page hold. */
-const PAGE_NOTE = "A group's score is the characters its members typed correctly in ranked runs this week, divided by its size. Only groups whose maker turned this on are placed. No member is named.";
+const PAGE_NOTE = "A group's score is the characters its members typed correctly in ranked runs this week, divided by its size. Every group of 5 or more is placed unless its maker turned this off. No member is named.";
 const GUIDE = [
   "Each group on Groups has a Group league row, which opens the Group league.",
-  "The person who made a group of 5 or more turns on Enter the group league there; it is off until they do.",
+  "Every group of 5 or more is in it unless the person who made the group turns off Enter the group league there.",
   "Each week a group's score is the characters its members typed correctly in ranked runs, divided by the number of members, whether they typed or not, so a bigger group has no edge.",
   "Everyone signed in sees each group's name, place and score, and nobody sees who is in a group or how many.",
   "Until a group first enters, the person who made it can get a new name for it; after that, the name stays.",
 ];
 const PRIVACY = [
-  "nobody else sees the group at all, unless the person who made it enters it in the group league (see The group league).",
-  "On the Group league page, the person who made a group of 5 or more can enter it in the group league; it is off until they do.",
+  "nobody else sees the group at all, except by its name in the group league, which every group of 5 or more is in unless the person who made it turns that off (see The group league).",
+  "**The group league.** Every group of 5 or more is in the group league unless the person who made it turns it off, on the Group league page.",
   "While a group you are in is in the league, the account service keeps, for each week, the characters you typed correctly in the ranked runs it replayed and how many runs, nothing else about them.",
   "Everyone signed in sees each group in the league by its generated name, with its place and its score, its members' characters that week divided by the number of members; nobody sees who is in a group, how many are, or anyone's own typing.",
   "Until a group first enters, the person who made it can get a new generated name for it; after that, the name stays.",
@@ -111,8 +112,8 @@ console.log("\n## B. The account service");
   const svc = read("workers/api/src/social/group-league.ts");
   const routes = read("workers/api/src/lb/routes.ts");
   const stand = svc.slice(svc.indexOf("async function standings"), svc.indexOf("/* What GET /groups/league answers"));
-  chk(/WHERE l\.on_now = 1/.test(stand) && /HAVING COUNT\(m\.user_id\) >= \?2/.test(stand) && /\.bind\(week, MIN_MEMBERS, MAX_POOL\)/.test(stand),
-    "only groups that are on, with 5 members, are read for the league (the plan's gate)");
+  chk(/LEFT JOIN group_league l ON l\.group_id = g\.id/.test(stand) && /WHERE COALESCE\(l\.on_now, 1\) = 1/.test(stand) && /HAVING COUNT\(m\.user_id\) >= \?2/.test(stand) && /\.bind\(week, MIN_MEMBERS, MAX_POOL\)/.test(stand),
+    "only groups that are on, as every group starts, with 5 members, are read for the league (the plan's gate)");
   chk(/JOIN group_members m ON m\.group_id = g\.id AND m\.joined = 1/.test(stand) && /LEFT JOIN group_league_typing t/.test(stand) && !/t\.chars > 0|chars > 0/.test(stand) && /return rankGroups\(/.test(stand),
     "every joined member is the divisor, typing or not, and scores go out only through rankGroups (fair to size, 67.2 A)");
   const sub = routes.slice(routes.indexOf("export async function submit"), routes.indexOf("async function rankOf"));
@@ -120,7 +121,7 @@ console.log("\n## B. The account service");
   chk(at > sub.indexOf('return refuse("too_quick"') && at > sub.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(sub),
     "a ranked run counts only after every refusal, by the replay's own characters");
   chk(!/recordGroupLeagueRun\([^)]*claimed/.test(routes), "never by a number the browser claims");
-  chk(/SELECT \?1, \?2, \?3, 1 WHERE EXISTS \(\$\{IN_LEAGUE\}\)/.test(svc) && /m\.joined = 1 AND l\.on_now = 1/.test(svc), "a run counts only for someone in a group in the league");
+  chk(/SELECT \?1, \?2, \?3, 1 WHERE EXISTS \(\$\{IN_LEAGUE\}\)/.test(svc) && /m\.joined = 1 AND COALESCE\(l\.on_now, 1\) = 1/.test(svc), "a run counts only for someone in a group in the league");
   const view = svc.slice(svc.indexOf("async function view"), svc.indexOf("/* GET /groups/league"));
   chk(/\.map\(\(g\) => \(\{ name: g\.name, score: g\.score, place: g\.place, \.\.\.\(mine\.has\(g\.id\) \? \{ yours: true \} : \{\}\) \}\)\)/.test(view),
     "each group in the league goes out as its name, score and place, and yours");
@@ -128,7 +129,7 @@ console.log("\n## B. The account service");
   chk(/export async function get[\s\S]*?requireUser/.test(svc), "only signed in");
   chk(/async function ownGroup[\s\S]*?if \(g\.owner_id !== me\) throw notOwner\(\)/.test(svc) && /export async function put[\s\S]*?await ownGroup\(/.test(svc) && /export async function rename[\s\S]*?await ownGroup\(/.test(svc),
     "only the group's maker turns it on or draws a name");
-  chk(/throw new HttpError\(409, "too_small"/.test(svc) && /throw new HttpError\(409, "named"/.test(svc), "a group under 5 is refused, and a name is drawn only before the first entry (67.4 A)");
+  chk(/HAVING COUNT\(m\.user_id\) >= \?2/.test(stand) && /throw new HttpError\(409, "named"/.test(svc), "a group under 5 is not placed, and a name is drawn only before the first entry (67.4 A)");
   chk(!/putNotice|putAsk|INSERT INTO notices|spendSend/.test(svc), "the group league's routes send nothing to anyone");
   const idx = read("workers/api/src/index.ts");
   chk(/m === "GET" && pathname === "\/groups\/league"\) return groupLeague\.get/.test(idx) && /match\(pathname, "\/groups\/:id\/league"\)/.test(idx) && /match\(pathname, "\/groups\/:id\/name"\)/.test(idx)
@@ -291,7 +292,7 @@ if (B && built && API) {
     chk((await p.$$("#league-table [aria-current]")).length === 1 && !(await p.$("#league-table a, #league-table button")), "only your group is marked, and a row has nothing to press");
     chk(!/QuietOtter|u-1/.test(await txt(p, "#account-signed-in")), "no handle on the page");
     chk((await txt(p, '[data-league-group="g-1"] h2')) === "Amber Fox" && !(await p.isChecked("[data-league-on]")) && await vis(p, "[data-league-name]"),
-      "a group you made: its name, Enter the group league off, and Get a new name");
+      "a group you made, whose maker turned it off before it entered: its name, Enter the group league off, and Get a new name");
     await p.click("[data-league-name]");
     await p.waitForTimeout(400);
     chk(asked.includes("POST /groups/g-1/name") && (await txt(p, "#league-status")) === "The group is now Quiet Heron." && (await txt(p, '[data-league-group="g-1"] h2')) === "Quiet Heron",

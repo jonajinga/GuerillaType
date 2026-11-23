@@ -209,14 +209,15 @@ describe("this device", () => {
     expect(g0.body.key).toBe(VAPID.publicKey);
     expect(g0.body.device).toBeNull();
     expect(g0.body.owner).toBe(false);
-    expect(g0.body.defaults.groups).toEqual({ duels: true, replies: true, asks: true, social: false, board: false, boards: true, owner: true });
+    // Every group starts on (the owner, 23 November 2026).
+    expect(g0.body.defaults.groups).toEqual({ duels: true, replies: true, asks: true, social: true, board: true, boards: true, owner: true });
     expect(g0.body.defaults.quiet).toEqual({ on: true, from: 1320, to: 480 });
 
     const b = await browserKeys();
     const ep = endpoint();
-    const p = await call("PUT", "/push/subscription", a.h, { endpoint: ep, keys: { p256dh: b.p256dh, auth: b.auth }, tz: "Europe/London", offset: 0, groups: { social: true, nonsense: true } });
+    const p = await call("PUT", "/push/subscription", a.h, { endpoint: ep, keys: { p256dh: b.p256dh, auth: b.auth }, tz: "Europe/London", offset: 0, groups: { social: false, nonsense: true } });
     expect(p.status).toBe(200);
-    expect(p.body.device.groups).toEqual({ duels: true, replies: true, asks: true, social: true, board: false, boards: true, owner: true });
+    expect(p.body.device.groups).toEqual({ duels: true, replies: true, asks: true, social: false, board: true, boards: true, owner: true });
     expect(p.body.device.quiet).toEqual({ on: true, from: 1320, to: 480 });
     expect(p.body.device.tz).toBe("Europe/London");
     const g1 = await call("GET", "/push/subscription", a.h);
@@ -314,7 +315,7 @@ describe("a notice on the device", () => {
   it("sends nothing for a group that is off, or a kind in no group", async () => {
     const a = await signIn(), f = await signIn();
     await friends(a.u.id, f.u.id);
-    await subscribe(a.h, { groups: { duels: false } });
+    await subscribe(a.h, { groups: { duels: false, social: false } });
     await putNotice(envNow(), a.u.id, f.u.id, "duel", {}, "d");
     await putNotice(envNow(), a.u.id, f.u.id, "reaction", { phrase: 1 });
     await putNotice(envNow(), a.u.id, f.u.id, "nonsense" as any, {});

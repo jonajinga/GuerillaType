@@ -110,11 +110,12 @@ function followWithSync(opts) {
 }
 
 /* The public profile publisher follows sign-in state the same way, with
-   one more condition: it is fetched only when this browser last knew
-   the person's "Show a public profile" switch to be ON (a hint kept in
+   one more condition: it is fetched unless this browser knows the
+   person turned "Show a public profile" off (a hint kept in
    localStorage under KEY_PUBLIC; the Account card corrects it from the
-   server). Somebody who never turned it on downloads none of it and
-   sends none of its requests. See sync/publish.js. */
+   server). The page starts on (the owner, 23 November 2026), so a
+   signed-in person this browser has no word on gets it published. See
+   sync/publish.js. */
 let publisher = null;
 export function loadPublisher() {
   if (!publisher) publisher = import("./sync/publish.js").catch(() => { publisher = null; return null; });
@@ -123,7 +124,8 @@ export function loadPublisher() {
 function publicHintOn(userId) {
   try {
     const v = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
-    return !!(v && v.account === userId && v.on);
+    if (!v || v.account !== userId) return true;
+    return !!v.on || !v.off;
   } catch { return false; }
 }
 function followWithPublisher() {
@@ -131,7 +133,7 @@ function followWithPublisher() {
   if (session && publicHintOn(session.user.id)) {
     loadPublisher().then((m) => { if (m && current === session) m.startPublisher(session.user); });
   } else if (publisher) {
-    // Signed out, or somebody else signed in whose switch is not on:
+    // Signed out, or somebody else signed in who turned it off:
     // either way the publisher stops, so it can never send one
     // account's choice with another account's session.
     publisher.then((m) => { if (m && (!current || !publicHintOn(current.user.id))) m.stopPublisher(); });

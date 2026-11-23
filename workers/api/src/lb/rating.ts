@@ -4,6 +4,7 @@ import { boardHeaders, cacheHeaders, limitClient, limitUser, readJsonObject } fr
 import {
   RATING_TEXTS, TIERS, isRatedBoard, isSeason, nextTier, ratingOf, runPoints, seasonOf, textKey, tierOf,
 } from "../../../../src/assets/js/engine/rating.js";
+import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "../social/defaults.js";
 import type { Env } from "../env.js";
 
 /* The rating, seasons and tiers (release 37; plans/boards.md, Q6 to Q10).
@@ -77,8 +78,11 @@ function seasonParam(url: URL, nowMs: number): string {
   return asked;
 }
 
+/* Show my rating starts on (the owner, 23 November 2026;
+   social/defaults.ts): a rating is shown unless its person turned the
+   switch off. rating_public, where a row meant on, is no longer read. */
 async function isPublic(env: Env, userId: string): Promise<boolean> {
-  return !!(await env.DB.prepare(`SELECT 1 FROM rating_public WHERE user_id = ?`).bind(userId).first());
+  return !(await optedOut(env, userId, "rating"));
 }
 
 /* GET /rating/me?season= -> { season, current, points, texts, full, tier, next, public, tiers, best } */
@@ -103,28 +107,27 @@ export async function setPublic(request: Request, env: Env, ctx: ExecutionContex
   await limitUser(env, user.id);
   const body = await readJsonObject(request, 256, "Request too large.");
   if (typeof body.on !== "boolean") throw new HttpError(400, "bad_request", "Send on: true or on: false.");
-  if (body.on) {
-    await env.DB.prepare(
-      `INSERT INTO rating_public (user_id, at) VALUES (?, ?) ON CONFLICT (user_id) DO NOTHING`,
-    ).bind(user.id, new Date().toISOString()).run();
-  } else {
-    await env.DB.prepare(`DELETE FROM rating_public WHERE user_id = ?`).bind(user.id).run();
-  }
+  await ensureDefaults(env);
+  await env.DB.batch([
+    setOptOut(env, user.id, "rating", !body.on),
+    env.DB.prepare(`DELETE FROM rating_public WHERE user_id = ?`).bind(user.id),
+  ]);
   return json({ public: body.on }, request, env);
 }
 
 /* GET /rating?season= -> { season, current, entries: [{ rank, handle, points, texts, tier }], tiers }
-   Only people whose switch is on are listed, and only they are counted
+   Only people whose switch is on (it starts on) are listed, and only they are counted
    for a place. Higher first; the earlier rating first on a tie. */
 export async function board(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const session = await authenticate(request, env, ctx);
   if (!session) await limitClient(env, request);
   const nowMs = Date.now();
   const season = seasonParam(new URL(request.url), nowMs);
+  await ensureDefaults(env);
   const rows = await env.DB.prepare(
     `SELECT u.handle, r.points, r.texts
-       FROM ratings r JOIN users u ON u.id = r.user_id JOIN rating_public p ON p.user_id = r.user_id
-      WHERE r.season = ? ORDER BY r.points DESC, r.at LIMIT ?`,
+       FROM ratings r JOIN users u ON u.id = r.user_id
+      WHERE r.season = ? AND ${notOptedOut("r.user_id", "rating")} ORDER BY r.points DESC, r.at LIMIT ?`,
   ).bind(season, BOARD_SIZE).all<{ handle: string; points: number; texts: number }>();
   const entries = (rows.results ?? []).map((r, i) => ({
     rank: i + 1, handle: r.handle, points: r.points, texts: r.texts, tier: tierView(tierOf(r.points, r.texts)),
@@ -134,12 +137,15 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext): 
   }, request, env, { headers: boardHeaders(!!session) });
 }
 
-/* A person's rating and tier for their public profile: null unless the
-   switch is on. */
+/* A person's rating and tier for their public profile: null while the
+   switch is off, and null with no rated text this season, since the
+   switch starts on for everyone and a page should not say "no rating"
+   for someone who never typed one. */
 export async function publicRating(env: Env, userId: string, nowMs = Date.now()) {
   if (!(await isPublic(env, userId))) return null;
   const season = seasonOf(nowMs) as string;
   const { points, texts } = await seasonRating(env, userId, season);
+  if (!texts) return null;
   return { season, points, texts, tier: tierView(tierOf(points, texts)) };
 }
 

@@ -1863,13 +1863,13 @@ const AFTER_A_RUN = {
         },
         "pref-statsSummary": {
           label: "Summary in words",
-          hint: "A few plain sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often. Off by default.",
+          hint: "A few plain sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-teasing": {
           label: "Teasing remarks",
-          hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.",
+          hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
@@ -1901,7 +1901,7 @@ const AFTER_A_RUN = {
       controls: {
         "pref-dailyGoal": {
           label: "Daily goal",
-          hint: "A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. Off by default.",
+          hint: "A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. On by default, at 10 minutes of typing.",
           guide: "daily-goal-in-stats",
           oldNames: [],
           choices: [
@@ -2060,7 +2060,7 @@ const PRIVACY = {
         /* Popular passages (release 74; engine/popular-passages.js). */
         "pref-countPassages": {
           label: "Count passages",
-          hint: "On, this device counts a passage of a book on this site once when you highlight it or type it to the end, for the popular passages in a book's details. It sends the book and the passage's number, never a name, an account or any text. It sends nothing while Count my visits is off. Off until you turn it on, and kept on this device only.",
+          hint: "On, this device counts a passage of a book on this site once when you highlight it or type it to the end, for the popular passages in a book's details. It sends the book and the passage's number, never a name, an account or any text. It sends nothing while Count my visits is off. On by default, and kept on this device only.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

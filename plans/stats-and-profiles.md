@@ -11,7 +11,7 @@ Written 12 November 2026, at the owner's request: the Stats page, public profile
 ## The rules this plan keeps
 
 - Nothing needs moderating: every number and picture comes from the site's own data or choices it provides. No free text, no uploads, generated handles.
-- Nothing is public by default. A profile shows only what its owner turned on, section by section.
+- Every part of a profile starts on, and its owner turns off any section they do not want to show (owner, 23 November 2026; it was "nothing is public by default").
 - The site's totals never show a person, a handle or anything that could point to one.
 - A count shown is computed from the data or left out. The words of `plans/copy.md`: "stats", never "dashboard" or "insights".
 

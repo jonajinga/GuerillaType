@@ -570,11 +570,11 @@ export async function mountSettings({ signal } = {}) {
       });
     }
     /* Count passages (release 74), with accounts only: this device's own
-       answer too, off until turned on, in tt:count-passages
-       (engine/popular-passages.js). */
+       answer too, on unless turned off (since 23 November 2026), in
+       tt:count-passages (engine/popular-passages.js). */
     const cp = document.getElementById("pref-countPassages");
     if (cp) {
-      try { cp.checked = localStorage.getItem("tt:count-passages") === "1"; } catch { cp.checked = false; }
+      try { cp.checked = localStorage.getItem("tt:count-passages") !== "0"; } catch { cp.checked = false; }
       cp.addEventListener("change", () => {
         try { localStorage.setItem("tt:count-passages", cp.checked ? "1" : "0"); } catch {}
       });

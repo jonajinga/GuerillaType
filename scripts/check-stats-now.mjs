@@ -13,8 +13,8 @@
      D. The timeline: each new best in order, a practice run or a flagged
         one never a best, and achievements by their dates, newest first.
    Browser (BASE_URL):
-     E. Stats shows a seeded profile's month; the summary is off until
-        Settings turns it on; the progress table and its Day, Week and
+     E. Stats shows a seeded profile's month; the summary is on until
+        Settings turns it off (the owner, 23 November 2026); the progress table and its Day, Week and
         Month buttons; the timeline lists the bests and achievements.
 
    Usage: node scripts/check-stats-now.mjs
@@ -126,7 +126,7 @@ if (B) {
     toc: document.querySelector("#now-title") && document.querySelector("#now-title").textContent,
   }));
   chk(got.wpm === "58 wpm", "this month's average speed", got.wpm);
-  chk(!got.words, "the summary in words is off at first");
+  chk(!got.words, "the summary in words, on at first, says nothing with three runs this month");
   chk(got.pressed === "Week" && got.rows.length === 1 && /New best|Yes$/.test(got.rows[0]), "progress is by week at first, with its best marked", got.rows.join(" | "));
   chk(got.records.length === 4 && /New best, 30 seconds.*: 61 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best/.test(got.records[2]), "the timeline lists each best, newest first, and the achievement", got.records.join(" | "));
   chk(got.records.some((r) => /Achievement: First keystroke/.test(r)), "the achievement by name", got.records.join(" | "));
@@ -139,6 +139,12 @@ if (B) {
   await seed({ statsSummary: true }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
   chk(got.shown && got.text === "This month your runs average 56 wpm at 96.0% accuracy.", "with five runs it says their average", got.text);
+  await seed({}, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
+  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden }));
+  chk(got.shown, "a profile that never touched the switch has it on (23 November 2026)");
+  await seed({ statsSummary: false }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
+  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden }));
+  chk(!got.shown, "and one turned off stays off");
   chk(!errors.length, "no page errors", errors.join(" | "));
   await b.close();
 } else {

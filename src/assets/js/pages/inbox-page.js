@@ -724,12 +724,14 @@ export function mountInbox() {
   }
   window.addEventListener("hashchange", opened);
 
-  /* The offer at the top (release 78, P.2 A): see src/you-inbox.njk. */
+  /* The offer at the top (release 78, P.2 A): see src/you-inbox.njk.
+     Shown whether or not anything has arrived (23 November 2026), so the
+     one ask is easy to find; the browser asks only when Turn on is
+     pressed, and Not now hides it for 30 days. */
   const pushBox = $("#inbox-push");
   async function offer(notices, mine) {
     if (!pushBox) return;
     pushBox.hidden = true;
-    if (!notices.length) return;
     const pd = await import("../social/push-device.js");
     if (mine !== seq || pd.offerHidden()) return;
     const steps = pd.needsHomeScreen();

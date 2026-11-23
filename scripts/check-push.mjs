@@ -37,8 +37,9 @@
         handler in the service worker, and no word of notifications on
         the privacy page or in the guide.
      A. Accounts on, the service stood in by this script (page.route):
-        the inbox's offer once something has arrived, as drawn, and not
-        for an empty inbox or a service that is not ready; the browser's
+        the inbox's offer, as drawn, even before anything has arrived
+        (23 November 2026, so the one ask is easy to find), and not for
+        a service that is not ready; the browser's
         permission is not asked until Turn on is pressed; Not now hides
         it for 30 days on this device, and after 30 days it comes back;
         on an iPhone in Safari, the two steps in place of Turn on; a
@@ -65,11 +66,12 @@ function chk(ok, label, detail = "") {
 
 /* The privacy page's sentences on notifications, accounts on. */
 const PRIVACY = [
-  "**Notifications on your devices.** Notifications are off until you turn them on, on each device: in Settings, under Account, then Notifications, or at the top of the Field Post once something has arrived there.",
-  "Your browser asks for its permission only after you press Turn on.",
+  "**Notifications on your devices.** Notifications need your browser's permission, on each device: in Settings, under Account, then Notifications, or at the top of the Field Post.",
+  "Your browser asks for it only after you press Turn on.",
+  "Once they are on, every kind starts on, and Settings turns off any you do not want.",
   "For each device that turns them on, the account service keeps the address your browser's push service gave it, the device's own keys, the kinds you chose, your quiet hours with your time zone, and when it last told the device and how many dispatches wait for the next notification.",
   "A notification is carried to your device by your browser maker's push service (Google's for Chrome, Mozilla's for Firefox, Apple's for Safari, Microsoft's for Edge), encrypted for that one device, so that service cannot read it; it sees only that something was sent, and when.",
-  "A notification says who and what, such as \"BraveFinch sent you a duel.\", and never a message's words or a run's: only a handle, a group's name, a message's reference or a post's status.",
+  "A notification says who and what, such as \"BraveFinch sent you a duel.\", and never a message's words or a run's: only a codename, a group's name, a message's reference or a post's status.",
   "At most one comes every 15 minutes, and none in your quiet hours.",
   "Turning notifications off on a device deletes what is kept for it at once, and so do signing out of that device, Sign out everywhere and deleting your account; so does a push service that says the device is gone.",
   "What is kept for a device's notifications goes when that device's sign-in ends, or sooner when you turn them off there.",
@@ -83,11 +85,11 @@ console.log("## G. The groups (P.1, P.6)");
 {
   chk(JSON.stringify(R.GROUPS.map((g) => [g.id, g.label, g.on])) === JSON.stringify([
     ["duels", "Duels and races", true], ["replies", "Replies to my messages", true], ["asks", "Asks and friend requests", true],
-    ["social", "Reactions and runs", false], ["board", "Board news", false],
+    ["social", "Reactions and runs", true], ["board", "Board news", true],
     ["boards", "Starred leaderboards", true],
-  ]), "six groups, as drawn: four on once notifications are on, two off (P.1 A; Starred leaderboards, release 95)", JSON.stringify(R.GROUPS));
+  ]), "six groups, every one on once notifications are on (the owner, 23 November 2026; it was four on and two off, P.1 A)", JSON.stringify(R.GROUPS));
   chk(R.OWNER_GROUP.id === "owner" && R.OWNER_GROUP.on === true && R.OWNER_GROUP.label === "New messages on the desk", "the owner's own group, on by default (P.6 A)");
-  chk(JSON.stringify(R.defaultGroups()) === JSON.stringify({ duels: true, replies: true, asks: true, social: false, board: false, boards: true, owner: true }), "a device starts with each group's default");
+  chk(JSON.stringify(R.defaultGroups()) === JSON.stringify({ duels: true, replies: true, asks: true, social: true, board: true, boards: true, owner: true }), "a device starts with each group's default: every one on");
   const kinds = (/export const KINDS = \[([^\]]+)\]/.exec(read("workers/api/src/social/inbox.ts")) || [])[1] || "";
   const all = [...kinds.matchAll(/"(\w+)"/g)].map((m) => m[1]);
   /* A kind the inbox adds later joins a group with one line in
@@ -99,7 +101,7 @@ console.log("## G. The groups (P.1, P.6)");
   const others = all.filter((k) => !ownerKinds.includes(k));
   chk(ownerKinds.length <= 1 && others.every((k) => R.GROUPS.some((g) => g.id === R.groupOf(k))), `every other kind is in one of the six; the owner's group holds at most the desk's own kind (${ownerKinds.join(", ") || "none yet: release 77 adds it"})`);
   chk(R.groupOf("nonsense") === null && R.groupOf("__proto__") === null && R.groupOf("toString") === null, "a kind in no group never notifies");
-  chk(JSON.stringify(R.cleanGroups({ social: true, duels: "yes", other: true })) === JSON.stringify({ duels: true, replies: true, asks: true, social: true, board: false, boards: true, owner: true }), "a device's switches are kept whole: a wrong value takes the default, anything else is dropped");
+  chk(JSON.stringify(R.cleanGroups({ social: false, duels: "yes", other: true })) === JSON.stringify({ duels: true, replies: true, asks: true, social: false, board: true, boards: true, owner: true }), "a device's switches are kept whole: a wrong value takes the default, anything else is dropped");
   const words = Object.fromEntries(Object.entries(COPY.controls).filter(([id]) => id.startsWith("push-")).map(([id, c]) => [id, c.label]));
   const same = R.GROUPS.every((g) => words[`push-${g.id}`] === g.label) && words["push-owner"] === R.OWNER_GROUP.label;
   chk(same && words["push-on"] === "On this device" && words["push-quiet"] === "Quiet hours", "Settings names the groups in the same words, with On this device and Quiet hours (settings-copy.js)", JSON.stringify(words));
@@ -325,7 +327,7 @@ async function open(path, { notices = [NOTICE], push = "ready", owner = false, d
     if (u.pathname === "/push/subscription") {
       if (push === "old") return send(404, { error: "not_found", message: "No such endpoint." });
       if (push === "not-ready") return send(503, { error: "push_not_ready", message: "Notifications are not ready yet. Try again later." });
-      if (req.method() === "GET") return send(200, { key: KEY, owner, device, defaults: { groups: { duels: true, replies: true, asks: true, social: false, board: false, boards: true, owner: true }, quiet: { on: true, from: 1320, to: 480 } } });
+      if (req.method() === "GET") return send(200, { key: KEY, owner, device, defaults: { groups: { duels: true, replies: true, asks: true, social: true, board: true, boards: true, owner: true }, quiet: { on: true, from: 1320, to: 480 } } });
       if (req.method() === "PUT") return send(200, { device: { endpoint: body.endpoint, groups: body.groups, quiet: body.quiet, tz: body.tz } });
       if (req.method() === "DELETE") return send(200, { ok: true });
     }
@@ -364,8 +366,8 @@ console.log("\n## A. Accounts on, the service stood in by this script");
 {
   const { ctx, p } = await open("/you/inbox/");
   const o = await offerOf(p);
-  chk(o.shown && o.first && o.q === "Get these on this device?" && o.sub === "I will tell you when a friend sends a duel or a race." && o.on === "Turn on" && o.later === "Not now",
-    "once something has arrived, the offer at the top of the inbox, as drawn (P.2 A)", JSON.stringify(o));
+  chk(o.shown && o.first && o.q === "Get these on this device?" && o.sub === "I will tell you when a dispatch arrives. Settings chooses which." && o.on === "Turn on" && o.later === "Not now",
+    "the offer at the top of the inbox, as drawn (P.2 A)", JSON.stringify(o));
   chk(o.asked === 0, "the browser has not been asked for its permission");
   await p.click("#inbox-push-on");
   await p.waitForTimeout(400);
@@ -393,7 +395,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
 }
 {
   const none = await open("/you/inbox/", { notices: [] });
-  chk(!(await offerOf(none.p)).shown, "an empty inbox offers nothing");
+  chk((await offerOf(none.p)).shown, "an empty inbox offers it too, so the one ask is easy to find (23 November 2026)");
   await none.ctx.close();
   for (const push of ["not-ready", "old"]) {
     const nr = await open("/you/inbox/", { push });

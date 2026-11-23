@@ -24,11 +24,13 @@ const best = (a: Who, wpm = 92) => call("POST", "/feed", a.h, { kind: "best", wp
 const groups = async (a: Who) => (await call("GET", "/groups", a.h)).json<any>();
 
 describe("the friends feed", () => {
-  it("shares nothing until the one switch is on, then the kinds beneath it", async () => {
+  it("shares from the start, until the one switch is off, then the kinds beneath it", async () => {
     const a = await signIn(), b = await signIn();
     await friends(a, b);
     const first = await feed(a);
-    expect(first.prefs).toEqual({ share: false, best: true, book: true, badge: true });
+    // Every switch starts on (the owner, 23 November 2026).
+    expect(first.prefs).toEqual({ share: true, best: true, book: true, badge: true });
+    await share(a, { share: false });
     expect((await best(a)).status).toBe(200);
     expect((await feed(b)).events).toEqual([]);
 
@@ -51,6 +53,20 @@ describe("the friends feed", () => {
     expect((await feed(c)).events).toHaveLength(0);
     await call("POST", `/blocks/${a.u.handle}`, b.h);
     expect((await feed(b)).events).toHaveLength(0);
+  });
+
+  it("reads Share with friends saved off before everything started on as on, unless set since", async () => {
+    const a = await signIn(), b = await signIn();
+    await friends(a, b);
+    await env.DB.prepare(`INSERT INTO feed_prefs (user_id, share, best, book, badge, at) VALUES (?, 0, 0, 1, 1, ?)`)
+      .bind(a.u.id, "2026-11-20T00:00:00.000Z").run();
+    // best was turned off by the person (its old default was on); share was never touched.
+    expect((await feed(a)).prefs).toEqual({ share: true, best: false, book: true, badge: true });
+    await call("POST", "/feed", a.h, { kind: "badge", id: "first-run" });
+    expect((await feed(b)).events.map((e: any) => e.kind)).toEqual(["badge"]);
+    await share(a, { share: false });
+    expect((await feed(a)).prefs.share).toBe(false);
+    expect((await feed(b)).events).toEqual([]);
   });
 
   it("deletes one's events when the switch or a kind goes off", async () => {
@@ -113,6 +129,7 @@ describe("phrases from a friend's sheet", () => {
   it("sends a phrase to a friend with reactions on, and to nobody else", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     await friends(a, b);
+    await call("PUT", "/inbox/prefs", b.h, { reactions: false });
     expect((await call("POST", "/inbox/phrase", a.h, { to: b.u.handle, phrase: 6 })).status).toBe(409);
     await call("PUT", "/inbox/prefs", b.h, { reactions: true });
     expect((await call("POST", "/inbox/phrase", a.h, { to: b.u.handle, phrase: 99 })).status).toBe(400);

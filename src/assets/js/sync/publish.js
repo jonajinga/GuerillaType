@@ -5,12 +5,19 @@
    what sync uploads; what it shows is exactly what this file sends to
    PUT /me/public, built by engine/public-summary.js, and nothing else.
 
-   When it runs. Only for somebody who is signed in AND has turned "Show
-   a public profile" on. account.js imports this module in that case and
-   no other, so a signed-out visitor, and a signed-in one who never
-   turned it on, download none of it and send none of these requests.
+   When it runs. For somebody who is signed in and has not turned "Show
+   a public profile" off. It starts on (the owner, 23 November 2026:
+   every feature starts on, including what shows a person to others), so
+   account.js imports this module for every signed-in person except one
+   this browser knows turned it off; a signed-out visitor downloads none
+   of it and sends none of these requests.
 
    What it does:
+     - startByDefault(user): for a person whose page has never been
+       published and was never turned off, publish the open profile, as
+       the switch would. The account service refuses it once the person
+       has turned the page off, from any device (`auto`, and `off` in its
+       answer), and this browser then remembers it is off.
      - turnOn(user, profileId): publish the open profile now and remember
        that it is on (the Account card's switch).
      - turnOff(user): DELETE /me/public, and remember that it is off.
@@ -29,8 +36,8 @@
    publishes nothing; whichever device does hold it keeps it current.
 
    What it remembers, in localStorage (KEY_PUBLIC, storage.js): the
-   account, whether the switch is on, the profile id, and the summary
-   last sent. That is a hint so this module knows whether to run; the
+   account, whether the switch is on, whether the person turned it off
+   (`off`), the profile id, and the summary last sent. That is a hint so this module knows whether to run; the
    Account card asks the server (GET /me/public) whenever it is opened
    and corrects the hint, so a switch turned off on the phone is off on
    the laptop the next time either looks. Nothing here is written into
@@ -38,8 +45,8 @@
    exactly what they were. */
 
 import { KEY_PUBLIC } from "../storage.js";
-import { getProfiles } from "../profiles.js";
-import { putMyPublic, deleteMyPublic } from "../net/api.js";
+import { getProfiles, getActiveId } from "../profiles.js";
+import { getMyPublic, putMyPublic, deleteMyPublic } from "../net/api.js";
 import { buildSummary } from "../engine/public-summary.js";
 import { readSession } from "../auth/session.js";
 
@@ -84,9 +91,17 @@ export async function publishIfChanged(user, { force = false } = {}) {
   // One request at a time per tab; a second call waits for the first and
   // then compares against what it sent.
   if (sending) { await sending.catch(() => {}); return publishIfChanged(user, { force }); }
-  sending = putMyPublic(st.profileId, summary);
+  /* A republish is the browser's own (auto): the service refuses it once
+     the person has turned the page off on another device, and this
+     browser learns that it is off. */
+  sending = putMyPublic(st.profileId, summary, { auto: true });
   try {
-    await sending;
+    const res = await sending;
+    if (res && res.off) {
+      writePublic({ account: user.id, on: false, off: true, profileId: null, sent: null, at: Date.now() });
+      stopPublisher();
+      return "off";
+    }
     const now = readPublic(user.id);
     // Turned off (or switched profile) while the request was out: the
     // newer decision stands and is not overwritten with this one.
@@ -113,18 +128,50 @@ export async function turnOn(user, profileId) {
 }
 export async function turnOff(user) {
   const res = await deleteMyPublic();
-  writePublic({ account: user.id, on: false, profileId: null, sent: null, at: Date.now() });
+  writePublic({ account: user.id, on: false, off: true, profileId: null, sent: null, at: Date.now() });
   return res;
 }
 
-/* What the server said (GET /me/public), taken as the truth. */
+/* What the server said (GET /me/public), taken as the truth: on, off
+   (turned off by the person), or neither (never published yet). */
 export function adoptServerState(user, server) {
   const cur = readPublic(user.id);
   if (server && server.public) {
     const same = cur && cur.on && cur.profileId === server.profileId;
     writePublic({ account: user.id, on: true, profileId: server.profileId, sent: same ? cur.sent : null, at: Date.now() });
   } else {
-    writePublic({ account: user.id, on: false, profileId: null, sent: null, at: Date.now() });
+    writePublic({ account: user.id, on: false, off: !!(server && server.off), profileId: null, sent: null, at: Date.now() });
+  }
+}
+
+/* The page starts on. For a person whose page was never published and
+   never turned off, publish the open profile now, as a press of the
+   switch would, but as the browser's own publish, which the service
+   refuses once the person has turned it off anywhere. Resolves to the
+   server's state ({ public, off, profileId? }), or null when it could
+   not be told; never throws. */
+export async function startByDefault(user, server = null) {
+  if (!user || !user.id) return null;
+  try {
+    const st = server || await getMyPublic();
+    /* An account service from before 23 November 2026 answers without
+       `off`, and cannot keep a person's turn-off from another device:
+       nothing is published by default until it can. */
+    if (!st || st.public || st.off || typeof st.off !== "boolean") { if (st) adoptServerState(user, st); return st; }
+    const profileId = getActiveId();
+    const summary = profileId ? summaryFor(profileId) : null;
+    if (!summary) return st;
+    const s = readSession();
+    if (!s || !s.user || s.user.id !== user.id) return null;
+    const res = await putMyPublic(profileId, summary, { auto: true });
+    if (res && res.off) {
+      adoptServerState(user, { public: false, off: true });
+      return { public: false, off: true };
+    }
+    writePublic({ account: user.id, on: true, profileId, sent: JSON.stringify(summary), at: Date.now() });
+    return { public: true, handle: res && res.handle, profileId };
+  } catch {
+    return null;
   }
 }
 
@@ -144,8 +191,11 @@ export function startPublisher(user) {
   current = user;
   if (first && typeof window !== "undefined") window.addEventListener("gt:synced", onSynced);
   // Catch up once now: a run recorded while no page was open to publish
-  // it (or before this module was loaded) is noticed here.
-  publishIfChanged(user);
+  // it (or before this module was loaded) is noticed here. A person this
+  // browser has no word on yet gets the page that starts on.
+  const st = readPublic(user.id);
+  if (!st || (!st.on && !st.off)) startByDefault(user).then((r) => { if (r && r.public && current === user) publishIfChanged(user); });
+  else publishIfChanged(user);
 }
 export function stopPublisher() {
   current = null;

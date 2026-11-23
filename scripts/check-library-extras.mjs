@@ -122,7 +122,14 @@ console.log("\nC. the daily goal");
 {
   const prefs = (await mod("src/assets/js/profiles.js"));
   const fresh = prefs.newProfile("x");
-  chk( (fresh.preferences.dailyGoal === "off" && G.goalOf(fresh) === null), "C. off for a new profile", fresh && fresh.preferences.dailyGoal);
+  /* On for everyone since 23 November 2026, at 10 minutes; a profile
+     made before holds "off" unchosen, and reads as on until the person
+     sets it (profiles.js, ON_BY_DEFAULT). */
+  const g0 = G.goalOf(fresh);
+  chk(fresh.preferences.dailyGoal === "minutes" && g0 && g0.kind === "minutes" && g0.amount === 10, "C. on for a new profile: 10 minutes", fresh && fresh.preferences.dailyGoal);
+  const older = prefs.withNewDefaults({ preferences: { dailyGoal: "off" }, preferencesAt: {} });
+  const chose = prefs.withNewDefaults({ preferences: { dailyGoal: "off" }, preferencesAt: { dailyGoal: "2026-11-20T00:00:00.000Z" } });
+  chk(older.preferences.dailyGoal === "minutes" && chose.preferences.dailyGoal === "off", "C. an older profile's unchosen off reads as on; an off the person chose stays off");
   const { todayIso } = await mod("src/assets/js/util/format.js");
   const day = todayIso();
   const p = (kind, amount, d) => ({ preferences: { dailyGoal: kind, [G.AMOUNT_KEY[kind] || "x"]: amount }, daily: { [day]: d } });
@@ -144,9 +151,10 @@ console.log("\nC. the daily goal");
      macro's, its choices from util/settings-copy.js. */
   const { controls: copyControls } = await import(pathToFileURL(resolve(dirname(fileURLToPath(import.meta.url)), "../src/assets/js/util/settings-copy.js")).href);
   const goalChoices = ((copyControls["pref-dailyGoal"] || {}).choices || []).map((c) => c.value).join(",");
-  chk(goalChoices === "off,minutes,words,runs" && /row\.select\("pref-dailyGoal", \{ selected: "off" \}\)|<select id="pref-dailyGoal"[\s\S]*?<option value="off" selected>/.test(settings), "C. Settings offers off, minutes, words and runs, off first", goalChoices);
+  chk(goalChoices === "off,minutes,words,runs" && /row\.select\("pref-dailyGoal", \{ selected: "minutes" \}\)|<select id="pref-dailyGoal"[\s\S]*?<option value="minutes" selected>/.test(settings), "C. Settings offers off, minutes, words and runs, minutes chosen", goalChoices);
   const meta = read("src/assets/js/util/settings-meta.js");
-  chk(/"pref-dailyGoal": "off"/.test(meta) && /"pref-dailyGoal": "daily goal/.test(meta), "C. its default and search words are in settings-meta");
+  chk(/"pref-dailyGoal": "minutes"/.test(meta) && /"pref-dailyGoal": "daily goal/.test(meta), "C. its default and search words are in settings-meta");
+  chk(/k=p&&p\.preferencesAt&&p\.preferencesAt\.dailyGoal\?pr\.dailyGoal:"minutes"/.test(pageSource("src/_includes/partials/practice/typing-shell.njk")), "C. the first paint reads an unchosen goal as on, as the profile does");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   const d = (shell.match(/dflt=\{minutes:(\d+),words:(\d+),runs:(\d+)\}/) || []).slice(1).map(Number);
   chk(/minutes:"dailyGoalMinutes",words:"dailyGoalWords",runs:"dailyGoalRuns"/.test(shell) && JSON.stringify(G.AMOUNT_KEY) === JSON.stringify({ minutes: "dailyGoalMinutes", words: "dailyGoalWords", runs: "dailyGoalRuns" }), "C. the first paint reads the amounts where the module keeps them");
@@ -324,7 +332,14 @@ console.log("\nG. the daily goal on the page");
 {
   const { ctx, page, errors } = await fresh();
   await page.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
-  chk(await page.$eval("#tt-goal", (e) => e.hidden), "G. no goal: nothing under the test");
+  const fresh0 = await page.$eval("#tt-goal", (e) => !e.hidden && e.textContent);
+  chk(fresh0 === "Daily goal: 0 of 10 minutes today.", "G. a new visitor: the goal is on, at 10 minutes (23 November 2026)", fresh0);
+  await page.goto(`${B}/settings/#daily-goal`, { waitUntil: "networkidle" });
+  chk(await page.$eval("#pref-dailyGoal", (e) => e.value) === "minutes" && !(await page.$eval("#goal-amount", (e) => e.disabled)), "G. Settings shows it on, with its amount");
+  await page.selectOption("#pref-dailyGoal", "off");
+  await page.waitForTimeout(150);
+  await page.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
+  chk(await page.$eval("#tt-goal", (e) => e.hidden), "G. turned off: nothing under the test");
   await page.goto(`${B}/stats/`, { waitUntil: "networkidle" });
   /* Since the quiet Stats (14 November 2026) a row, not a sentence:
      "Set a daily goal", its value None, leading to Settings. */

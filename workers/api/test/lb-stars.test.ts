@@ -42,9 +42,11 @@ const TUESDAY_0017 = Date.parse("2026-11-24T00:17:00Z");
 const TUESDAY_0517 = Date.parse("2026-11-24T05:17:00Z");
 
 describe("starred leaderboards", () => {
-  it("the switch starts off, and with it off nothing is kept", async () => {
+  it("the switch starts on, and with it off nothing is kept", async () => {
     const a = await signIn();
-    expect((await call("GET", "/inbox", { h: a.h })).body.prefs.boards).toBe(false);
+    // On from the start (the owner, 23 November 2026).
+    expect((await call("GET", "/inbox", { h: a.h })).body.prefs.boards).toBe(true);
+    await call("PUT", "/inbox/prefs", { h: a.h, body: { boards: false } });
     const put = await call("PUT", "/lb/stars", { h: a.h, body: { boards: ["daily", "time-15"] } });
     expect(put.status).toBe(200);
     expect(put.body.boards).toEqual([]);
@@ -84,7 +86,8 @@ describe("starred leaderboards", () => {
     const b = await signIn();
     await call("PUT", "/inbox/prefs", { h: a.h, body: { boards: true } });
     await call("PUT", "/lb/stars", { h: a.h, body: { boards: ["daily", "time-15"] } });
-    /* b starred nothing the service keeps: the switch is off. */
+    /* b starred nothing the service keeps: b turned the switch off. */
+    await call("PUT", "/inbox/prefs", { h: b.h, body: { boards: false } });
     await call("PUT", "/lb/stars", { h: b.h, body: { boards: ["daily"] } });
 
     expect(await notifyResets(env as any, TUESDAY_0517)).toBe(0);

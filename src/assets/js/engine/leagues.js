@@ -7,12 +7,14 @@
    Pure: no DOM, no fetch, no Date unless passed in.
 
    The rules, as the tier 8 board answered them (every recommendation):
-   - Off until you join, and off again in one step.
+   - On for everyone with an account (the owner, 23 November 2026: every
+     feature starts on), and off in one step; Join weekly leagues puts a
+     person who left back in.
    - The leagues are the rating's tiers (release 37, engine/rating.js):
      Bronze, Silver, Gold, Platinum and Diamond. Everyone starts in
      Bronze.
    - Each Monday (the first hourly sweep of the UTC week) everyone who
-     joined and has a ranked run in the week before is placed: each
+     has not left and has a ranked run in the week before is placed: each
      league's typists sorted by the average speed of last week's runs
      and cut into boards of about 30 (SIZE).
    - A board would have fewer than 10 (55.5 A): it joins the board

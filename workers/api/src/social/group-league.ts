@@ -11,9 +11,11 @@ import type { Env } from "../env.js";
    plans/boards.md, "Release 67, group against group").
 
    The league of release 55 with groups in place of people, in one
-   league for every group (67.3 A). A group's maker turns it on (PUT
-   /groups/:id/league); it is off until they do, and only groups that
-   are on, with at least MIN_MEMBERS members (67.1 A), are placed.
+   league for every group (67.3 A). A group is in it unless its maker
+   turns it off (PUT /groups/:id/league; the owner, 23 November 2026,
+   social/defaults.ts): a group with no group_league row is on, and a
+   row with on_now = 0 is one its maker turned off. Only groups that are
+   on, with at least MIN_MEMBERS members (67.1 A), are placed.
 
    A group's score for the week is the characters its members typed
    correctly in ranked runs this Worker replayed and accepted (POST
@@ -30,7 +32,8 @@ import type { Env } from "../env.js";
    A group's name is generated (release 39). Until the group first
    enters the league, its maker may draw a new one (POST
    /groups/:id/name, 67.4 A); from then on it is final, even if the
-   league is turned off. No route here sends anything to anyone. */
+   league is turned off. A group enters when its maker turns it on, or
+   by itself once it reaches MIN_MEMBERS members while on. No route here sends anything to anyone. */
 
 /* At most this many groups are read for one week's league; bounded, as
    every read is. */
@@ -38,8 +41,11 @@ const MAX_POOL = 5000;
 const NAME_TRIES = 5;
 
 /* A member of a group that is in the league. */
-const IN_LEAGUE = `SELECT 1 FROM group_members m JOIN group_league l ON l.group_id = m.group_id
-                    WHERE m.user_id = ?1 AND m.joined = 1 AND l.on_now = 1`;
+const IN_LEAGUE = `SELECT 1 FROM group_members m LEFT JOIN group_league l ON l.group_id = m.group_id
+                    WHERE m.user_id = ?1 AND m.joined = 1 AND COALESCE(l.on_now, 1) = 1`;
+/* Everyone in a group that is on, for the deletes below. */
+const ALL_IN_LEAGUE = `SELECT m.user_id FROM group_members m LEFT JOIN group_league l ON l.group_id = m.group_id
+                        WHERE m.joined = 1 AND COALESCE(l.on_now, 1) = 1`;
 
 /* A ranked run the server replayed and accepted (lb/routes.ts, submit):
    its characters typed correctly count toward this week, only for
@@ -67,14 +73,14 @@ type Placed = { id: string; name: string; score: number; place: number };
 async function standings(env: Env, week: string): Promise<Placed[]> {
   const { results } = await env.DB.prepare(
     `SELECT g.id, g.name, COUNT(m.user_id) AS size, COALESCE(SUM(t.chars), 0) AS chars
-       FROM group_league l
-       JOIN friend_groups g ON g.id = l.group_id
+       FROM friend_groups g
+       LEFT JOIN group_league l ON l.group_id = g.id
        JOIN group_members m ON m.group_id = g.id AND m.joined = 1
        LEFT JOIN group_league_typing t ON t.user_id = m.user_id AND t.week = ?1
-      WHERE l.on_now = 1
+      WHERE COALESCE(l.on_now, 1) = 1
       GROUP BY g.id
      HAVING COUNT(m.user_id) >= ?2
-      ORDER BY l.first_at
+      ORDER BY COALESCE(NULLIF(l.first_at, ''), g.created_at)
       LIMIT ?3`,
   ).bind(week, MIN_MEMBERS, MAX_POOL).all<{ id: string; name: string; size: number; chars: number }>();
   return rankGroups(results ?? []) as Placed[];
@@ -99,16 +105,20 @@ async function view(env: Env, me: string, nowMs = Date.now()) {
     .filter((g, i) => i < MAX_LISTED || mine.has(g.id))
     .map((g) => ({ name: g.name, score: g.score, place: g.place, ...(mine.has(g.id) ? { yours: true } : {}) }));
   const { results: madeRows } = await env.DB.prepare(
-    `SELECT g.id, g.name, l.on_now, l.group_id IS NOT NULL AS named,
+    `SELECT g.id, g.name, l.on_now, COALESCE(l.first_at, '') != '' AS entered,
             (SELECT COUNT(*) FROM group_members m WHERE m.group_id = g.id AND m.joined = 1) AS size
        FROM friend_groups g LEFT JOIN group_league l ON l.group_id = g.id
       WHERE g.owner_id = ?
       ORDER BY g.created_at`,
-  ).bind(me).all<{ id: string; name: string; on_now: number | null; named: number; size: number }>();
+  ).bind(me).all<{ id: string; name: string; on_now: number | null; entered: number; size: number }>();
   const placeOf = new Map(placed.map((g) => [g.id, g.place]));
-  const made = (madeRows ?? []).map((g) => ({
-    id: g.id, name: g.name, on: g.on_now === 1, named: !!g.named, enough: g.size >= MIN_MEMBERS, place: placeOf.get(g.id) ?? null,
-  }));
+  const made = (madeRows ?? []).map((g) => {
+    const on = g.on_now !== 0;
+    return {
+      id: g.id, name: g.name, on, named: !!g.entered || (on && g.size >= MIN_MEMBERS),
+      enough: g.size >= MIN_MEMBERS, place: placeOf.get(g.id) ?? null,
+    };
+  });
   return { week, resetsAt, min: MIN_MEMBERS, groups, made, version: 1 };
 }
 
@@ -128,10 +138,13 @@ async function ownGroup(env: Env, id: string, me: string) {
 }
 
 /* PUT /groups/:id/league { on } -> view. The maker only. On: the group
-   is placed from now on, once it has MIN_MEMBERS members; a smaller
-   group is refused. The first time, the group's name becomes final.
+   is placed from now on, once it has MIN_MEMBERS members. The first
+   time it is on with that many, the group's name becomes final.
    Off: the group is not placed, and the week's typing of its members in
-   no other group in the league is deleted at once. */
+   no other group in the league is deleted at once.
+
+   A row's first_at is when the group entered; "" for a group turned off
+   before it ever had enough members to enter, whose name is not final. */
 export async function put(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -144,20 +157,29 @@ export async function put(request: Request, env: Env, ctx: ExecutionContext, id:
     const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM group_members WHERE group_id = ? AND joined = 1`)
       .bind(id).first<{ n: number }>();
     if ((n?.n ?? 0) < MIN_MEMBERS) {
-      throw new HttpError(409, "too_small", `A group needs at least ${MIN_MEMBERS} members to enter the group league.`);
+      /* On, as it starts: placed once it has enough members. */
+      await env.DB.prepare(`UPDATE group_league SET on_now = 1, at = ? WHERE group_id = ?`).bind(at, id).run();
+    } else {
+      await env.DB.prepare(
+        `INSERT INTO group_league (group_id, on_now, first_at, at) VALUES (?1, 1, ?2, ?2)
+         ON CONFLICT (group_id) DO UPDATE SET on_now = 1, at = excluded.at,
+           first_at = CASE WHEN group_league.first_at = '' THEN excluded.first_at ELSE group_league.first_at END`,
+      ).bind(id, at).run();
     }
-    await env.DB.prepare(
-      `INSERT INTO group_league (group_id, on_now, first_at, at) VALUES (?1, 1, ?2, ?2)
-       ON CONFLICT (group_id) DO UPDATE SET on_now = 1, at = excluded.at`,
-    ).bind(id, at).run();
   } else {
     await env.DB.batch([
-      env.DB.prepare(`UPDATE group_league SET on_now = 0, at = ? WHERE group_id = ?`).bind(at, id),
+      /* A group that was on without a row (on by default) gets one now,
+         off; its name is final if it had entered by its size. */
+      env.DB.prepare(
+        `INSERT INTO group_league (group_id, on_now, first_at, at)
+           VALUES (?1, 0, CASE WHEN (SELECT COUNT(*) FROM group_members WHERE group_id = ?1 AND joined = 1) >= ?3 THEN ?2 ELSE '' END, ?2)
+         ON CONFLICT (group_id) DO UPDATE SET on_now = 0, at = excluded.at,
+           first_at = CASE WHEN group_league.first_at = '' AND group_league.on_now = 1 THEN excluded.first_at ELSE group_league.first_at END`,
+      ).bind(id, at, MIN_MEMBERS),
       env.DB.prepare(
         `DELETE FROM group_league_typing
           WHERE user_id IN (SELECT user_id FROM group_members WHERE group_id = ?1)
-            AND user_id NOT IN (SELECT m.user_id FROM group_members m JOIN group_league l ON l.group_id = m.group_id
-                                 WHERE m.joined = 1 AND l.on_now = 1)`,
+            AND user_id NOT IN (${ALL_IN_LEAGUE})`,
       ).bind(id),
     ]);
   }
@@ -171,13 +193,18 @@ export async function rename(request: Request, env: Env, ctx: ExecutionContext, 
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const g = await ownGroup(env, id, user.id);
-  const entered = await env.DB.prepare(`SELECT 1 FROM group_league WHERE group_id = ?`).bind(id).first();
+  /* Entered: by its maker (a row), or by itself, on by default and big
+     enough to be placed. */
+  const ENTERED = `EXISTS (SELECT 1 FROM group_league WHERE group_id = ?1 AND first_at != '')
+    OR (NOT EXISTS (SELECT 1 FROM group_league WHERE group_id = ?1 AND on_now = 0)
+        AND (SELECT COUNT(*) FROM group_members WHERE group_id = ?1 AND joined = 1) >= ${MIN_MEMBERS})`;
+  const entered = await env.DB.prepare(`SELECT 1 WHERE ${ENTERED}`).bind(id).first();
   if (entered) throw new HttpError(409, "named", "The name is final once the group has entered the group league.");
   let name = generateGroupName();
   for (let i = 1; i < NAME_TRIES && name === g.name; i++) name = generateGroupName();
   await env.DB.prepare(
-    `UPDATE friend_groups SET name = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM group_league WHERE group_id = ?)`,
-  ).bind(name, id, id).run();
+    `UPDATE friend_groups SET name = ?2 WHERE id = ?1 AND NOT (${ENTERED})`,
+  ).bind(id, name).run();
   return json(await view(env, user.id), request, env);
 }
 
@@ -187,8 +214,8 @@ export async function rename(request: Request, env: Env, ctx: ExecutionContext, 
 export async function leagueOn(env: Env, userId: string): Promise<Set<string> | null> {
   try {
     const { results } = await env.DB.prepare(
-      `SELECT l.group_id FROM group_league l JOIN group_members m ON m.group_id = l.group_id
-        WHERE m.user_id = ? AND m.joined = 1 AND l.on_now = 1`,
+      `SELECT m.group_id FROM group_members m LEFT JOIN group_league l ON l.group_id = m.group_id
+        WHERE m.user_id = ? AND m.joined = 1 AND COALESCE(l.on_now, 1) = 1`,
     ).bind(userId).all<{ group_id: string }>();
     return new Set((results ?? []).map((r) => r.group_id));
   } catch {
@@ -203,7 +230,6 @@ export async function sweepGroupLeague(env: Env, nowMs = Date.now()): Promise<vo
   await env.DB.prepare(
     `DELETE FROM group_league_typing
       WHERE week < ?
-         OR user_id NOT IN (SELECT m.user_id FROM group_members m JOIN group_league l ON l.group_id = m.group_id
-                             WHERE m.joined = 1 AND l.on_now = 1)`,
+         OR user_id NOT IN (${ALL_IN_LEAGUE})`,
   ).bind(weekOf(nowMs)).run();
 }

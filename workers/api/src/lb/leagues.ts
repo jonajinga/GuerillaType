@@ -7,14 +7,18 @@ import { periodEnd, periodStart, shiftPeriod } from "../../../../src/assets/js/e
 import {
   DOWN, MIN_BOARD, SIZE, UP, buildBoards, lastWeekOf, levelAt, movedLevel, rankBoard, weekOf,
 } from "../../../../src/assets/js/engine/leagues.js";
+import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "../social/defaults.js";
 import type { Env } from "../env.js";
 
 /* Weekly leagues (release 55; plans/boards.md, "Release 55").
 
-   Off until a person joins (PUT /leagues { on: true }), and off again
-   in one step ({ on: false }), which deletes everything kept for them
-   here. A member is in a league, one of the rating's tiers (Bronze to
-   Diamond, engine/leagues.js), and starts in Bronze.
+   On for everyone with an account unless they turn it off (the owner,
+   23 November 2026; social/defaults.ts): a person with a ranked run is
+   made a member at the next placing, and PUT /leagues { on: false }
+   leaves in one step, deleting everything kept for them here and
+   recording the choice (opt_outs, leagues); { on: true } joins again. A
+   member is in a league, one of the rating's tiers (Bronze to Diamond,
+   engine/leagues.js), and starts in Bronze.
 
    Once a week, in the first hourly sweep of the UTC week (src/sweep.ts,
    placeLeagues), the Worker claims the week (league_weeks), moves the
@@ -65,6 +69,7 @@ let made = false;
 async function ensureTables(env: Env): Promise<void> {
   if (made) return;
   await ensureRuns(env);
+  await ensureDefaults(env);
   await env.DB.batch(CREATE.map((s) => env.DB.prepare(s)));
   made = true;
 }
@@ -102,7 +107,13 @@ async function view(env: Env, me: string | null, nowMs = Date.now()) {
   if (!me) return { ...base, signedIn: false, on: false };
   const m = await env.DB.prepare(`SELECT level, moved_week, moved_from FROM league_members WHERE user_id = ?`)
     .bind(me).first<{ level: number; moved_week: string | null; moved_from: number | null }>();
-  if (!m) return { ...base, signedIn: true, on: false };
+  /* Not a member yet: on, in Bronze from the next placing, unless the
+     person turned the leagues off. */
+  if (!m) {
+    return (await optedOut(env, me, "leagues"))
+      ? { ...base, signedIn: true, on: false }
+      : { ...base, signedIn: true, on: true, level: levelAt(0)!.id, moved: null, board: null };
+  }
   const level = levelAt(m.level) ?? levelAt(0)!;
   const from = m.moved_from == null ? null : levelAt(m.moved_from);
   const moved = m.moved_week === week && from && m.moved_from !== m.level
@@ -145,14 +156,18 @@ export async function put(request: Request, env: Env, ctx: ExecutionContext): Pr
   if (typeof body.on !== "boolean") throw new HttpError(400, "bad_request", "Send on: true or on: false.");
   await ensureTables(env);
   if (body.on) {
-    await env.DB.prepare(
-      `INSERT INTO league_members (user_id, level, joined_at) SELECT ?1, 0, ?2 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
-       ON CONFLICT (user_id) DO NOTHING`,
-    ).bind(user.id, new Date().toISOString()).run();
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO league_members (user_id, level, joined_at) SELECT ?1, 0, ?2 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
+         ON CONFLICT (user_id) DO NOTHING`,
+      ).bind(user.id, new Date().toISOString()),
+      setOptOut(env, user.id, "leagues", false),
+    ]);
   } else {
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM league_places WHERE user_id = ?`).bind(user.id),
       env.DB.prepare(`DELETE FROM league_members WHERE user_id = ?`).bind(user.id),
+      setOptOut(env, user.id, "leagues", true),
     ]);
   }
   return json(await view(env, user.id), request, env, { headers: cacheHeaders(true) });
@@ -211,7 +226,14 @@ export async function placeLeagues(env: Env, nowMs = Date.now()): Promise<{ move
   }
   for (let k = 0; k < writes.length; k += 50) await env.DB.batch(writes.slice(k, k + 50));
 
-  /* 2. This week's boards. */
+  /* 2. This week's boards. Everyone with a ranked run last week who
+     has not turned the leagues off is a member from now, in Bronze. */
+  await env.DB.prepare(
+    `INSERT INTO league_members (user_id, level, joined_at)
+       SELECT DISTINCT r.user_id, 0, ?2 FROM lb_runs r
+        WHERE r.week = ?1 AND ${notOptedOut("r.user_id", "leagues")}
+     ON CONFLICT (user_id) DO NOTHING`,
+  ).bind(last, new Date(nowMs).toISOString()).run();
   const { results: pool } = await env.DB.prepare(
     `SELECT m.user_id AS id, m.level, AVG(r.wpm) AS speed
        FROM league_members m JOIN lb_runs r ON r.user_id = m.user_id AND r.week = ?

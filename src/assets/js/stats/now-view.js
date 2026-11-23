@@ -11,9 +11,9 @@
    buckets (engine/periodic.js).
 
    SUMMARY. Up to three sentences in plain words from the same numbers
-   and the key missed most often. Off until the person turns it on
-   (Settings, After a run, Summary in words; the owner's decision 4 of
-   12 November 2026).
+   and the key missed most often. On unless the person turns it off
+   (Settings, After a run, Summary in words; the owner's decision of 23
+   November 2026, after decision 4 of 12 November 2026 had it off).
 
    PROGRESS. The average speed and accuracy of the runs of each day,
    week (from Monday) or month, oldest first, from the runs the profile

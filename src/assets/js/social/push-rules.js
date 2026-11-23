@@ -8,9 +8,10 @@
    Settings page, the inbox's offer and scripts/check-push.mjs all read
    the same file.
 
-   P.1: five groups, each a switch on each device. The three that need
-   an answer start on once a device turns notifications on; the other
-   two start off. A sixth, `owner`, is the site owner's own (P.6): a new
+   P.1: five groups, each a switch on each device. Every one starts on
+   once a device turns notifications on (the owner, 23 November 2026:
+   "turn on all notifications and all features as default"), and each
+   can be turned off. A sixth, `owner`, is the site owner's own (P.6): a new
    message on the desk, on by default, and shown in Settings only to the
    owner's account. A notice kind joins a group with one line in
    KIND_GROUP; a kind with no line never notifies.
@@ -26,15 +27,14 @@ import { STATUSES } from "../board/fields.js";
 import { TOPICS } from "../messages/fields.js";
 
 /* The groups, in the order Settings shows them, with their names there
-   and whether each starts on (P.1 A). */
+   and whether each starts on: all of them, since 23 November 2026. */
 export const GROUPS = Object.freeze([
   { id: "duels", label: "Duels and races", on: true },
   { id: "replies", label: "Replies to my messages", on: true },
   { id: "asks", label: "Asks and friend requests", on: true },
-  { id: "social", label: "Reactions and runs", on: false },
-  { id: "board", label: "Board news", on: false },
-  /* Starred leaderboards reset (release 95): on, since the notice itself
-     comes only to someone who turned it on in the inbox. */
+  { id: "social", label: "Reactions and runs", on: true },
+  { id: "board", label: "Board news", on: true },
+  /* Starred leaderboards reset (release 95): on, as every group is. */
   { id: "boards", label: "Starred leaderboards", on: true },
 ]);
 /* The owner's own group (P.6 A): on by default, for the owner alone,

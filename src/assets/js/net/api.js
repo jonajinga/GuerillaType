@@ -101,8 +101,10 @@ export const deleteAccount = () => apiFetch("/auth/account", { method: "DELETE" 
    on quietly: the publisher runs in the background on every page, and
    a background job must not be what signs somebody out. */
 export const getMyPublic = () => apiFetch("/me/public", { quiet: true });
-export const putMyPublic = (profileId, summary) =>
-  apiFetch("/me/public", { method: "PUT", quiet: true, body: JSON.stringify({ profileId, summary }) });
+/* `auto`: the browser's own publish, not a press of the switch, which
+   the service refuses once the person has turned the page off. */
+export const putMyPublic = (profileId, summary, { auto = false } = {}) =>
+  apiFetch("/me/public", { method: "PUT", quiet: true, body: JSON.stringify(auto ? { profileId, summary, auto: true } : { profileId, summary }) });
 export const deleteMyPublic = () => apiFetch("/me/public", { method: "DELETE", quiet: true });
 export const getMyBadges = () => apiFetch("/me/badges", { quiet: true });
 /* The account's picture (release 41b; workers/api/src/social/pictures.ts):

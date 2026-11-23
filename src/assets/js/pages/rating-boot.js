@@ -5,7 +5,7 @@
      this season (GET /rating/me), seen by you alone, and whether Show my
      rating is on; its row opens Your public page, where the switch is.
    - For everyone, the season's list (GET /rating): only the people who
-     turned on Show my rating, ranked by rating.
+     have Show my rating on (it starts on), ranked by rating.
    - Signed out, nothing personal is asked for, and one line says a
      rating needs an account.
 

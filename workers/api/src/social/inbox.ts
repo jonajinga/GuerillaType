@@ -15,6 +15,7 @@ import { relayNotice } from "./relay.js";
 import { isOwner, unreadCount } from "../messages/routes.js";
 import { clearHeld, pushNotice } from "../push/send.js";
 import { welcomeFor } from "./welcome.js";
+import { markPrefsWritten, prefsWritten } from "./defaults.js";
 import { ownerFriendDispatch } from "../../../../src/assets/js/social/welcome.js";
 import type { Env } from "../env.js";
 
@@ -160,19 +161,30 @@ export async function putAsk(env: Env, to: string, from: string, kind: typeof AS
 }
 
 export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean; posts: boolean; boards: boolean };
-/* Posts you follow starts on (48.6 A), since following a post is already
-   a choice, and it brings nothing from another person. */
-/* Starred boards reset (release 95) starts off: nothing reaches a person
-   unasked. */
-export const DEFAULT_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false };
+/* Every switch starts on (the owner, 23 November 2026: "turn on all
+   notifications and all features as default"; social/defaults.ts). A
+   person turns off what they do not want. */
+export const DEFAULT_PREFS: Prefs = { race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true };
+/* What each switch started as before then. A row written before then
+   holds every switch; one still at an old default of off was never
+   touched, and reads as on. */
+export const OLD_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false };
 const PREF_KEYS = Object.keys(DEFAULT_PREFS) as (keyof Prefs)[];
 
 export async function prefsOf(env: Env, userId: string): Promise<Prefs> {
   await ensureStars(env);
-  const r = await env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts, boards FROM inbox_prefs WHERE user_id = ?`)
-    .bind(userId).first<Record<keyof Prefs, number>>();
+  const [r, written] = await Promise.all([
+    env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts, boards FROM inbox_prefs WHERE user_id = ?`)
+      .bind(userId).first<Record<keyof Prefs, number>>(),
+    prefsWritten(env, userId, "inbox"),
+  ]);
   if (!r) return { ...DEFAULT_PREFS };
-  return { race: !!r.race, reactions: !!r.reactions, runs: !!r.runs, duels: !!r.duels, suggestions: !!r.suggestions, posts: !!r.posts, boards: !!r.boards };
+  const out = { ...DEFAULT_PREFS };
+  for (const k of PREF_KEYS) {
+    const v = !!r[k];
+    out[k] = written || v !== OLD_PREFS[k] ? v : DEFAULT_PREFS[k];
+  }
+  return out;
 }
 
 export async function blockedEitherWay(env: Env, a: string, b: string): Promise<boolean> {
@@ -386,6 +398,9 @@ export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext
      ON CONFLICT (user_id) DO UPDATE SET race = excluded.race, reactions = excluded.reactions,
        runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, posts = excluded.posts, boards = excluded.boards, at = excluded.at`,
   ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, +next.posts, +next.boards, nowIso()).run();
+  /* Every value in the row is now the person's own: the ones they did
+     not send were written as they read, on unless turned off. */
+  await markPrefsWritten(env, user.id, "inbox").run();
   /* The switch off: the service forgets the starred boards it kept for
      it (release 95). */
   if (!next.boards) await env.DB.prepare(`DELETE FROM lb_stars WHERE user_id = ?`).bind(user.id).run();

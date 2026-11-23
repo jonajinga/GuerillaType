@@ -129,10 +129,12 @@ export const passageHref = (slug, c, p) => `/practice/?book=${encodeURIComponent
 /* ── The device ── */
 
 const storeOf = (w) => { try { return w && w.localStorage ? w.localStorage : null; } catch { return null; } };
-/* Is the switch on? Off until turned on (74.2 A). */
+/* Is the switch on? On unless turned off (the owner, 23 November 2026:
+   every feature starts on; it was off until turned on, 74.2 A): no
+   answer stored means on, "0" means the person turned it off. */
 export function switchOn(w) {
   const s = storeOf(w || (typeof window !== "undefined" ? window : null));
-  try { return !!s && s.getItem(SWITCH_KEY) === "1"; } catch { return false; }
+  try { return !!s && s.getItem(SWITCH_KEY) !== "0"; } catch { return false; }
 }
 export function setSwitch(on, w) {
   const s = storeOf(w || (typeof window !== "undefined" ? window : null));

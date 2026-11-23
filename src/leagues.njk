@@ -11,8 +11,9 @@ pageSlug: leagues
   assets/js/pages/leagues-boot.js from the account service (GET and PUT
   /leagues), with the rules of engine/leagues.js.
 
-  - Before you join (signed in or out): what the leagues are, and Join
-    weekly leagues, or that they need an account.
+  - Signed out, or after leaving (everyone with an account is in them
+    unless they leave, since 23 November 2026): what the leagues are,
+    and Join weekly leagues, or that they need an account.
   - A member: the league's name, last week's move in one line (55.3 A),
     and this week's board in three groups, Moves up, Stays and Moves
     down (55.2 A), handles and best speeds of the week; or that there
@@ -45,7 +46,7 @@ pageSlug: leagues
   <p class="lb__status" id="wl-status" role="status">Loading the leagues…</p>
 
   <div class="glist">
-    {#- Before you join. -#}
+    {#- Signed out, or after leaving. -#}
     <div class="glist__group" id="wl-join" hidden>
       <p class="glist__footnote" id="wl-intro"></p>
       <p class="glist__footnote" id="wl-note"></p>

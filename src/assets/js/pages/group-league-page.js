@@ -8,8 +8,9 @@
    Signed in: GET /groups/league. This week: every group in the league,
    highest score first, as "<place>. <name>" and its score, with "Your
    group" under your own (social/group-league.js says each). Then one
-   group of rows for each group you made: Enter the group league, which
-   reads and writes PUT /groups/:id/league, and Get a new name until
+   group of rows for each group you made: Enter the group league, on
+   from the start (23 November 2026), which reads and writes PUT
+   /groups/:id/league, and Get a new name until
    the group first enters (POST /groups/:id/name, 67.4 A). No member and
    no size is ever shown: the account service sends neither. An account
    service from before release 67: the page says the league is not
@@ -109,7 +110,7 @@ export function mountGroupLeague() {
     }
     const where = madeText(g);
     const note = el("p", "glist__footnote",
-      `${where ? where + " " : ""}Off: the group is not placed, and no one outside it sees it. On: it is placed each week by its score. A group needs at least ${MIN_MEMBERS} members to enter, and its size is never shown.${g.named ? " Its name stays now that it has entered." : ""}`);
+      `${where ? where + " " : ""}On, as every group starts: it is placed each week by its score. Off: the group is not placed, and no one outside it sees it. A group needs at least ${MIN_MEMBERS} members to enter, and its size is never shown.${g.named ? " Its name stays now that it has entered." : ""}`);
     sec.append(h, ul, note);
     return sec;
   }

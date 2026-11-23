@@ -11,10 +11,11 @@ const PROFILE = "11111111-2222-4333-8444-555555555555";
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
 describe("public profile: opt-in", () => {
-  it("is off by default: GET /me/public says so and GET /u/:handle is 404", async () => {
+  it("is not there until the browser publishes it: GET /me/public says so, not off, and GET /u/:handle is 404", async () => {
     const { u, h } = await signIn();
     const mine = await (await call("GET", "/me/public", h)).json<any>();
-    expect(mine).toEqual({ public: false, handle: u.handle });
+    // It starts on (the owner, 23 November 2026): not published yet, and not turned off.
+    expect(mine).toEqual({ public: false, off: false, handle: u.handle });
     const r = await call("GET", `/u/${u.handle}`, anonHeaders());
     expect(r.status).toBe(404);
     // Unknown handles look exactly the same.
@@ -55,6 +56,21 @@ describe("public profile: opt-in", () => {
     expect(del.status).toBe(200);
     expect((await call("GET", `/u/${u.handle}`, anonHeaders())).status).toBe(404);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM public_profiles").first<any>()).n).toBe(0);
+    expect(await (await call("GET", "/me/public", h)).json<any>()).toEqual({ public: false, off: true, handle: u.handle });
+  });
+
+  it("stays off once turned off: a browser's own publish is refused until the switch is pressed", async () => {
+    const { u, h } = await signIn();
+    // A browser publishes a page that starts on by itself.
+    expect((await (await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {}, auto: true })).json<any>()).public).toBe(true);
+    await call("DELETE", "/me/public", h);
+    const again = await (await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {}, auto: true })).json<any>();
+    expect(again).toEqual({ public: false, off: true, handle: u.handle });
+    expect((await call("GET", `/u/${u.handle}`, anonHeaders())).status).toBe(404);
+    // A press of the switch turns it back on, and the browser's own publishes follow.
+    expect((await (await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {} })).json<any>()).public).toBe(true);
+    expect((await (await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {}, auto: true })).json<any>()).public).toBe(true);
+    expect((await call("GET", `/u/${u.handle}`, anonHeaders())).status).toBe(200);
   });
 
   it("follows a handle reroll: the old handle 404s at once", async () => {

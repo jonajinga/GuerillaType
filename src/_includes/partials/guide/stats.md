@@ -80,7 +80,7 @@ In Progress. Your average speed and accuracy over the runs of this month, the ti
 
 Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
 
-**Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is off at first.
+**Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is on at first.
 
 <h3 id="accuracy-in-stats">Accuracy</h3>
 
@@ -105,7 +105,7 @@ In Progress. The month's goal and the year's three ladders, the same for everyon
 
 <h3 id="daily-goal-in-stats">Daily goal</h3>
 
-In Progress. Today's count against your daily goal, with a bar, when you have set one under Settings → After a run → Daily goal. Without one, a row opens that setting.
+In Progress. Today's count against your daily goal, with a bar, while it is on under Settings → After a run → Daily goal, as it starts. With it off, a row opens that setting.
 
 ### Daily activity grid
 

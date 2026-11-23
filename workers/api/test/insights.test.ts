@@ -84,7 +84,8 @@ describe("GET /desk/insights", () => {
       env.DB.prepare("INSERT INTO board_posts (id, board, title, summary, status, created_at, updated_at) VALUES (1, 'ideas', 'Dvorak', 'Lessons.', 'planned', ?, ?)").bind(ago(DAY), ago(DAY)),
       env.DB.prepare("INSERT INTO board_votes (post_id, user_id, at) VALUES (1, ?, ?)").bind(owner, ago(DAY)),
       env.DB.prepare("INSERT INTO board_votes (post_id, user_id, at) VALUES (1, ?, ?)").bind(b.u.id, ago(DAY)),
-      // b saved its inbox: Race off, Reactions on. Everyone else has the defaults.
+      // b saved its inbox before everything started on: Race off, Reactions on. Its other
+      // switches held their old default of off, untouched, so they read as on now.
       env.DB.prepare("INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, at) VALUES (?, 0, 1, 0, 0, ?)").bind(b.u.id, ago(DAY)),
     ]);
     const sid = (await env.DB.prepare("SELECT id FROM sessions WHERE user_id = ?").bind(owner).first<{ id: string }>())!.id;
@@ -105,7 +106,7 @@ describe("GET /desk/insights", () => {
     expect(x.active).toEqual({ day: 1, week: 2, month: 3 });
     expect(x.totals).toEqual({
       runs: 2, duels: 1, openDuels: 1, groups: 1, invitesUsed: 5, pushDevices: 1, boardVotes: 2,
-      inbox: { race: 3, reactions: 1, runs: 0, duels: 0, suggestions: 0, posts: 4, boards: 0 },
+      inbox: { race: 3, reactions: 4, runs: 4, duels: 4, suggestions: 4, posts: 4, boards: 4 },
     });
     // Newest first: the owner, b, c, d, each with the day it joined and its last sync.
     expect(x.newest.map((n: any) => n.handle)).toEqual([ownerHandle, b.u.handle, c.u.handle, d.u.handle]);

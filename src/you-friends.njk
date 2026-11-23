@@ -18,8 +18,10 @@
     feed, then one row down to People, the three lists (Following,
     Followers and Blocked) and Add by handle, which this page held until
     release 39 (src/you-friends-people.njk). Then what you share: one
-    switch, off until turned on, since nothing is public by default
-    (F2), and the three kinds beneath it, shown only while it is on.
+    switch, on from the start (the owner, 23 November 2026: every
+    feature starts on, including what shows a person to others; it was
+    off until turned on, F2), and the three kinds beneath it, shown only
+    while it is on.
 
     An event is a personal best, a book finished or an achievement
     earned, sent by a friend's own browser and kept 14 days (F3). It
@@ -59,7 +61,7 @@
     <section class="glist__group" id="feed-switches" aria-labelledby="feed-switches-h" hidden>
       <h2 class="glist__title" id="feed-switches-h">What your friends see</h2>
       <ul class="glist__rows">
-        <li><label class="glist__row"><span class="glist__label">Share with friends</span><span class="switch"><input type="checkbox" id="feed-share" data-feed-pref="share" disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Share with friends</span><span class="switch"><input type="checkbox" id="feed-share" data-feed-pref="share" checked disabled><span class="switch__track"></span></span></label></li>
       </ul>
       <ul class="glist__rows" id="feed-kinds" aria-label="What is shared" hidden>
         <li><label class="glist__row"><span class="glist__label">Personal bests</span><span class="switch"><input type="checkbox" id="feed-best" data-feed-pref="best" disabled><span class="switch__track"></span></span></label></li>
@@ -73,7 +75,7 @@
     ["Friends", "People you follow who follow you back. People lists them, with the people who follow you and the people you have blocked."],
     ["Friend requests", "Add friend, on a profile, a leaderboard, a run or a group, sends a request. A request to you waits here and in your Field Post until you accept or decline it. Whoever asked is not told if you decline."],
     ["The list", "What your friends did in the last 14 days: a personal best, a book finished, or an achievement earned."],
-    ["Share with friends", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared."],
+    ["Share with friends", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared."],
     ["Kept", "Each item is deleted after 14 days."]
   ]) }}
 </div>

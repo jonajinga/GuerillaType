@@ -114,7 +114,7 @@ Workers Paid ($5 a month) is needed only if the daily limits are reached.
 
 - **Sync.** A profile added to an account is the same on every device signed in: runs, bests, settings, reading places, typed marks, highlights and notes on library texts and Wikipedia, and Wikipedia reading places. A person's own texts, and their highlights, never leave the device.
 - **Ranked runs and leaderboards.** A ranked run uses the default settings, has no pause, and is measured by the server, which replays the keystrokes against the text it chose. Each person's fastest run on each board is kept, with a replay anyone can watch. An account must be a day old to rank. There is a daily ranked run, the same for everyone.
-- **A public profile, only if the person turns it on.** Nothing is public by default. It shows a generated handle (never a typed name), the chosen profile's level and layout, and its bests. Turning it off deletes the page.
+- **A public profile, on unless the person turns it off** (owner, 23 November 2026; it was off until turned on). It shows a generated handle (never a typed name), the chosen profile's level and layout, and its bests. Turning it off deletes the page.
 - **Friends.** Follow someone by their handle; a follow back makes a friend. Blocking is built in.
 - **Badges** such as Early adopter.
 - **Sign-in without a password:** Google, GitHub or an emailed link. Only the email address and the provider's id are kept; no name and no picture.
