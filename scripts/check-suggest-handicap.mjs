@@ -214,6 +214,8 @@ async function inboxRows(p) {
   await p.goto(B + "/you/inbox/", { waitUntil: "load" });
   await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
   await p.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
+  /* Each row opened, as a press opens it (the Apple way, family H). */
+  await p.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((b) => b.click()));
   /* The welcome dispatch (22 November 2026) is check-inbox's, W. */
   return p.$$eval('#inbox-list .inbox__row:not([data-kind="welcome"])', (els) => els.map((li) => ({
     kind: li.dataset.kind, text: li.querySelector(".inbox__line").textContent,

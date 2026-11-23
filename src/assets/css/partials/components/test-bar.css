@@ -91,19 +91,9 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
   .test-bar[data-plain="true"] .tt-back-link{margin-right:var(--space-1)}
 }
 
-/* While a run is going (release 80, H.3 and H.4): from 768 px the
-   site's header and the bar fade out together over 200 ms, at once
-   with reduced motion. Only their opacity changes, so nothing on the
-   page moves. They come back together on a mouse move (nav.js marks
-   the header awake), when focus moves into either (Shift+Tab from the
-   text, or Tab), and when the run ends; Esc ends a run, so it brings
-   them back too. They stay in the Tab order. Below 768 px the bar is
-   in the header, which stays (see below). */
-.site-header,.test-bar{transition:opacity 200ms var(--ease)}
-@media (min-width:768px){
-  body[data-running]:has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake], .test-bar:focus-within)) :is(.site-header, .test-bar){opacity:0;pointer-events:none}
-}
-
+/* While a run is going, everything but the text fades: the rules are
+   in pages/practice.css, "While you type" (release 80, H.3 and H.4,
+   and the Apple way, family H). */
 /* ---- On a phone, in the header's row ----
    typing-shell.njk moves the bar into the header below 768 px (the
    owner's request of 1 November 2026): the mark, then the way back or

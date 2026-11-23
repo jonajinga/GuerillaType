@@ -317,6 +317,7 @@ try {
 
   /* Back to the inbox, where Type it is. */
   await inboxRows(pB);
+  await pB.click('#inbox-list [data-kind="group_race"] .inbox__head[aria-expanded="false"]').catch(() => {});
   await Promise.all([pB.waitForURL(/\/practice\/\?grouprace=/), pB.click('#inbox-list [data-kind="group_race"] [data-action="grouprace"]')]);
   const textB = await typeIt(pB);
   chk(textB === textA, "B types the same text");

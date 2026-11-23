@@ -10,7 +10,10 @@
          the Menu, never an ellipsis, and no Restart. At the first key
          the label fades (200 ms) and Restart, Pause and End test take
          the room it leaves, between the mark and sound; when the run
-         ends the label is back and they are gone.
+         ends the label is back and they are gone. While the run goes
+         the header goes faint (0.12, the board's H1, the Apple way,
+         family H), every button in it still pressable, and the timer is
+         at half strength; when the run ends both are whole again.
      H.2 No More menu anywhere on the test. Options (on a computer) and
          the sheet the label opens (on a phone) hold Modifiers, Rules,
          Auto-advance, Tape and Pin; a lesson has Options too. Pause
@@ -18,14 +21,17 @@
          the guide are in the main menu. With accounts, Suggest to a
          friend is in the results card's More, after Share; without
          them it is nowhere.
-     H.3 A computer, during a run: at the first key the site's header
-         and the mode bar fade out over 200 ms, at once with reduced
-         motion; one line stays above the text, with the time left,
-         Restart, Pause, End test and sound, in the muted grey; nothing
-         on the page moves (no layout shift, the text and the line in
-         place).
-     H.4 A mouse move brings the header and the bar back, a key fades
-         them again, focus moving into the header brings them back, and
+     H.3 A computer, during a run: at the first key the site's header,
+         the mode bar, the run's own buttons (Restart, Pause, End test
+         and sound, in the muted grey, in the line above the text), the
+         key hints and the footer fade out over 200 ms, at once with
+         reduced motion; the time left stays in that line at half
+         strength (the owner's answer of 23 November 2026 to the board's
+         H3); nothing on the page moves (no layout shift, the text and
+         the line in place). A run's buttons that take focus come back
+         by themselves; Pause brings everything back.
+     H.4 A mouse move brings the header, the bar and the run's buttons
+         back, a key fades them again, focus moving into the header brings them back, and
          the run's end (Esc) brings them back, with no layout shift.
          (Tab, then Tab, from the text reaches the run's line first.)
      H.5 Sound is in reach: in the phone's header before and during a
@@ -149,12 +155,16 @@ for (const w of [320, 390]) {
       chk(/opacity/.test(faded.will) && faded.bg === "rgba(0, 0, 0, 0)" && faded.vis === "hidden" && flat === 0, `H.1 ${w} px: the faded label leaves nothing behind at its left edge: its own layer, no background, and the header's color there`, JSON.stringify({ faded, flat }));
       chk(same(before["tt-sound"], during["tt-sound"]) && same(before["header-menu"], during["header-menu"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: sound, the Menu, the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
       chk(during["tt-sound"].shown && !during["tt-live-restart"].shown, `H.5 ${w} px: sound stays in the header during the run (and the computer's run line is not drawn)`, JSON.stringify(during["tt-sound"]));
+      const faint = await p.evaluate(() => ({ header: Number(getComputedStyle(document.getElementById("site-header")).opacity), timer: Number(getComputedStyle(document.getElementById("tt-live")).opacity), text: Number(getComputedStyle(document.getElementById("tt-text")).opacity), events: getComputedStyle(document.getElementById("tt-bar-pause")).pointerEvents }));
+      chk(Math.abs(faint.header - 0.12) < 0.01 && Math.abs(faint.timer - 0.5) < 0.01 && faint.text === 1 && faint.events !== "none", `H.1 ${w} px: while the run goes the header is faint and still pressable, the timer at half strength, the text whole`, JSON.stringify(faint));
       // H.2: the sheet holds what sets up a test.
       await p.evaluate(() => window.ttFinish && window.ttFinish());
       await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(400);
       const after = await look(p, ["tt-mode-summary", "tt-restart", "tt-bar-pause", "tt-bar-stop"]);
       chk(after["tt-mode-summary"].shown && !after["tt-restart"].shown && !after["tt-bar-pause"].shown && !after["tt-bar-stop"].shown && (await shift(p)) - s0 === 0, `H.1 ${w} px: when the run ends the label is back, Restart, Pause and End test are gone, and nothing shifted`, JSON.stringify(after));
+      const whole = await p.evaluate(() => Number(getComputedStyle(document.getElementById("site-header")).opacity));
+      chk(whole === 1, `H.1 ${w} px: and the header is whole again`, String(whole));
       await p.goto(B + url, { waitUntil: "load" });
       await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 30000 });
       await p.tap("#tt-mode-summary");
@@ -251,6 +261,8 @@ console.log("\nThe computer at 1440 px");
   await p.waitForFunction(() => Number(getComputedStyle(document.getElementById("site-header")).opacity) === 0 && Number(getComputedStyle(document.getElementById("tt-bar")).opacity) === 0, null, { timeout: 2000 }).catch(() => {});
   const during = await look(p, ids);
   chk(fades.every((f) => /0\.2s/.test(f)) && during["site-header"].op === 0 && during["tt-bar"].op === 0, "H.3 at the first key the header and the mode bar fade out over 200 ms", JSON.stringify({ fades, header: during["site-header"].op, bar: during["tt-bar"].op }));
+  const rest = await p.evaluate(() => { const o = (s) => { const e = document.querySelector(s); return e ? Number(getComputedStyle(e).opacity) : null; }; return { acts: o(".tt-live-acts"), keys: o(".practice-page__bottom"), footer: o(".site-footer"), timer: o("#tt-live"), text: o("#tt-text"), stage: o("#tt-stage") }; });
+  chk(rest.acts === 0 && rest.keys === 0 && rest.footer === 0 && rest.timer === 0.5 && rest.text === 1 && rest.stage === 1, "H.3 the run's buttons, the key hints and the footer fade too; the timer stays at half strength, the text whole", JSON.stringify(rest));
   const line = await p.evaluate(() => {
     const probe = document.createElement("span"); probe.style.color = "var(--fg-2)"; document.body.appendChild(probe);
     const muted = getComputedStyle(probe).color; probe.remove();
@@ -260,7 +272,7 @@ console.log("\nThe computer at 1440 px");
       time: time.textContent.replace(/\s+/g, " ").trim(), timeIn: tr.top >= row.top - 2 && tr.bottom <= row.bottom + 2 };
   });
   const acts = ["tt-live-restart", "tt-live-pause", "tt-live-end", "tt-live-sound"].map((id) => during[id]);
-  chk(acts.every((b) => b.shown && b.t >= row0[0] - 3 && b.b <= row0[1] + 3) && line.timeIn && /left/.test(line.time), "H.3 one line stays above the text: the time left, Restart, Pause, End test and sound", JSON.stringify({ acts, row0, time: line.time }));
+  chk(acts.every((b) => b.shown && b.t >= row0[0] - 3 && b.b <= row0[1] + 3) && line.timeIn && /left/.test(line.time), "H.3 one line stays above the text: the time left, and Restart, Pause, End test and sound in their places, faded", JSON.stringify({ acts, row0, time: line.time }));
   chk(line.colors.every((c) => c === line.muted), "H.3 its controls are in the muted grey", JSON.stringify(line));
   const same = (a, b) => a && b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
   chk(same(before["tt-text"], during["tt-text"]) && same(before["tt-bar"], during["tt-bar"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, "H.3 nothing on the page moves as they fade: no layout shift", `${(await shift(p)) - s0} ${await shiftBy(p)}`);
@@ -271,7 +283,8 @@ console.log("\nThe computer at 1440 px");
   await p.mouse.move(520, 420);
   await p.waitForTimeout(350);
   const awake = await look(p, ["site-header", "tt-bar", "tt-text"]);
-  chk(awake["site-header"].op === 1 && awake["tt-bar"].op === 1, "H.4 a mouse move brings the header and the bar back", JSON.stringify(awake));
+  const actsAwake = await p.evaluate(() => Number(getComputedStyle(document.querySelector(".tt-live-acts")).opacity));
+  chk(awake["site-header"].op === 1 && awake["tt-bar"].op === 1 && actsAwake === 1, "H.4 a mouse move brings the header, the bar and the run's buttons back", JSON.stringify({ awake, actsAwake }));
   const t = await target(p);
   await p.keyboard.type(t.slice(3, 4));
   await p.waitForTimeout(350);
@@ -281,8 +294,8 @@ console.log("\nThe computer at 1440 px");
   await p.keyboard.press("Tab");
   await p.keyboard.press("Tab");
   await p.waitForTimeout(200);
-  const line2 = await p.evaluate(() => ({ focus: document.activeElement.id, inLine: !!document.activeElement.closest(".tt-live-acts"), header: Number(getComputedStyle(document.getElementById("site-header")).opacity) }));
-  chk(line2.inLine && line2.header === 0, "H.3 the keyboard reaches the run's line (Tab, then Tab), and the header stays faded", JSON.stringify(line2));
+  const line2 = await p.evaluate(() => ({ focus: document.activeElement.id, inLine: !!document.activeElement.closest(".tt-live-acts"), header: Number(getComputedStyle(document.getElementById("site-header")).opacity), acts: Number(getComputedStyle(document.querySelector(".tt-live-acts")).opacity) }));
+  chk(line2.inLine && line2.header === 0 && line2.acts === 1, "H.3 the keyboard reaches the run's line (Tab, then Tab), which comes back while it has focus, and the header stays faded", JSON.stringify(line2));
   /* Focus in the header, as Tab brings it there, brings both back. */
   await p.focus("#header-search");
   await p.waitForTimeout(350);
@@ -312,6 +325,18 @@ console.log("\nThe computer at 1440 px");
   await p.waitForTimeout(30);
   const r = await p.evaluate(() => ({ dur: getComputedStyle(document.getElementById("site-header")).transitionDuration, header: Number(getComputedStyle(document.getElementById("site-header")).opacity), bar: Number(getComputedStyle(document.getElementById("tt-bar")).opacity) }));
   chk(parseFloat(r.dur) < 0.01 && r.header === 0 && r.bar === 0, "H.3 with reduced motion they go at once", JSON.stringify(r));
+  await ctx.close();
+}
+{
+  /* Pause brings everything back, the timer whole (the Apple way,
+     family H: "everything returns when you stop or pause"). */
+  const { ctx, p } = await open(DESK(), "/practice/?mode=time&duration=60");
+  await startRun(p, false);
+  await p.waitForTimeout(600);
+  await p.evaluate(() => window.ttPause && window.ttPause());
+  await p.waitForTimeout(350);
+  const r = await p.evaluate(() => ({ paused: document.body.hasAttribute("data-paused"), header: Number(getComputedStyle(document.getElementById("site-header")).opacity), bar: Number(getComputedStyle(document.getElementById("tt-bar")).opacity), acts: Number(getComputedStyle(document.querySelector(".tt-live-acts")).opacity), timer: Number(getComputedStyle(document.getElementById("tt-live")).opacity) }));
+  chk(r.paused && r.header === 1 && r.bar === 1 && r.acts === 1 && r.timer === 1, "H.4 Pause brings the header, the bar, the run's buttons and the whole timer back", JSON.stringify(r));
   await ctx.close();
 }
 {

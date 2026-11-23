@@ -4,8 +4,11 @@
    pages/you-boot.js. Signed out, pages/account-panel.js shows the one
    Sign in row and nothing here asks anything.
 
-   Signed in: GET /inbox, then one row for each notice, newest first,
-   built with DOM calls (a handle is generated and safe, but the page
+   Signed in: GET /inbox, then one row for each notice, newest first, a
+   plain mail list since the Apple way's family H (mailHead, below): who
+   it is from, the subject and a quiet time, and the dispatch itself,
+   with what to do next, opened under its row by a press. Built with DOM
+   calls (a handle is generated and safe, but the page
    should not have to rely on that). Opening the page marks every notice
    seen, which clears the dot on You (social/notice-dot.js). The four
    switches are the account service's (inbox_prefs); each is saved as it
@@ -75,6 +78,119 @@ function dayText(iso) {
   if (d.toDateString() === today.toDateString()) return "Today";
   return d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
 }
+/* The quiet time at the right of a row (the Apple way, family H): the
+   time today, Yesterday, the day of the week within the week, then the
+   date. */
+export function whenText(iso, now = new Date()) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.ceil((midnight - d) / 86400000);
+  if (days <= 1) return "Yesterday";
+  if (days < 7) return d.toLocaleDateString("en-US", { weekday: "long" });
+  return d.toLocaleDateString("en-US", d.getFullYear() === now.getFullYear() ? { month: "long", day: "numeric" } : { month: "long", day: "numeric", year: "numeric" });
+}
+
+/* A dispatch as one row of a plain mail list (the Apple way, family H;
+   the board's H2): who it is from, the time at the right, the subject
+   under them, and an unread dot, with the unread row's sender in bold,
+   so it is marked by weight and not by the dot alone. The row is a
+   button; pressing it opens the dispatch under it (`body`): its picture,
+   its words, and what to do next.
+
+   The sender and the subject are the dispatch's own line: "Scout
+   BrassKestrel482 asks to be your friend." is drawn as the sender, then
+   "Asks to be your friend." (the first letter raised by CSS), and the
+   line's words stay whole in .inbox__line for a screen reader. A line
+   that does not begin with its sender (a duel's result, the welcome)
+   keeps its words, with the sender, or GuerillaType, drawn above it. */
+const SITE_NAME = "GuerillaType";
+export function mailHead(line, { prefix = "", from = "", title = "", when = "", unread = false } = {}) {
+  const head = document.createElement("button");
+  head.type = "button";
+  head.className = "inbox__head";
+  head.setAttribute("aria-expanded", "false");
+  const mark = document.createElement("span");
+  mark.className = "inbox__mark";
+  mark.setAttribute("aria-hidden", "true");
+  head.append(mark);
+  const main = document.createElement("span");
+  main.className = "inbox__line";
+  let rest = line;
+  if (prefix && line.startsWith(prefix)) {
+    const f = document.createElement("span");
+    f.className = "inbox__from";
+    f.textContent = prefix;
+    main.append(f);
+    rest = line.slice(prefix.length);
+    const gap = /^[\s:,]*/.exec(rest)[0];
+    if (gap) {
+      const sep = document.createElement("span");
+      sep.className = "inbox__sep";
+      sep.textContent = gap;
+      main.append(sep);
+      rest = rest.slice(gap.length);
+    }
+  } else {
+    const f = document.createElement("span");
+    f.className = "inbox__from";
+    f.textContent = from || SITE_NAME;
+    head.append(f);
+  }
+  const subject = document.createElement("span");
+  subject.className = "inbox__subject";
+  if (title && rest.includes(title)) {
+    /* A book's title in italics, as everywhere on the site. */
+    const i = document.createElement("i");
+    i.textContent = title;
+    const at = rest.indexOf(title);
+    subject.append(rest.slice(0, at), i, rest.slice(at + title.length));
+  } else subject.textContent = rest;
+  main.append(subject);
+  head.append(main);
+  const w = document.createElement("span");
+  w.className = "inbox__when";
+  w.textContent = when;
+  head.append(w);
+  if (unread) {
+    const u = document.createElement("span");
+    u.className = "sr-only inbox__unread";
+    u.textContent = ", unread";
+    head.append(u);
+  }
+  return head;
+}
+
+/* Opens or closes a row's dispatch. */
+function setOpen(li, open) {
+  const head = li.querySelector(":scope > .inbox__head");
+  const body = li.querySelector(":scope > .inbox__body");
+  if (!head || !body) return;
+  head.setAttribute("aria-expanded", String(open));
+  body.hidden = !open;
+  /* Opened, it is read: the weight goes (the Field Post was marked seen
+     when it opened). */
+  if (open && li.hasAttribute("data-new")) {
+    li.removeAttribute("data-new");
+    const u = head.querySelector(".inbox__unread");
+    if (u) u.remove();
+  }
+}
+
+/* A row: the head, then the dispatch, closed. */
+function mailRow(li, head, parts, open) {
+  const body = document.createElement("div");
+  body.className = "inbox__body";
+  body.id = `inbox-body-${String(li.dataset.id || "").replace(/[^A-Za-z0-9_-]/g, "")}`;
+  head.setAttribute("aria-controls", body.id);
+  body.append(...parts);
+  head.addEventListener("click", () => setOpen(li, head.getAttribute("aria-expanded") !== "true"));
+  li.append(head, body);
+  setOpen(li, !!open);
+  return body;
+}
+
 function timeText(iso) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
@@ -308,7 +424,7 @@ export function mountInbox() {
         await m.replyTo(target.n.id, i);
         target.n.reply = i;
         target.n.canReply = false;
-        target.li.replaceWith(row(target.n));
+        target.li.replaceWith(row(target.n, true));
         say(target.n.from ? `Sent to ${target.n.from}.` : "Sent.");
       } catch (e) {
         say((await loadApi()).inboxErrorText(e));
@@ -328,29 +444,27 @@ export function mountInbox() {
     return el;
   }
 
-  function row(n) {
+  function row(n, open = false) {
     const li = document.createElement("li");
-    li.className = "glist__row inbox__row person";
+    li.className = "inbox__row person";
     li.dataset.kind = n.kind;
     li.dataset.id = n.id;
     if (!n.seen) li.dataset.new = "";
     const [line, subText] = noticeText(n, titles, names);
     const sug = n.kind === "suggest" ? suggestion(n, names) : null;
+    const who = sender(n);
+    const title = (n.kind === "book_ask" && titles && titles.get(n.data && n.data.book)) || (sug && sug[1]) || "";
+    const head = mailHead(line, {
+      prefix: who && line.startsWith(who) ? who : !who && line.startsWith("Someone") ? "Someone" : "",
+      from: who, title, when: whenText(n.at), unread: !n.seen,
+    });
+    /* The sender's insignia before their rank and codename, in the line
+       and, where the sender is drawn above it, there too. */
+    insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo);
+    const above = head.querySelector(":scope > .inbox__from");
+    if (above && who) insigniaInLine(above, n.from, n.fromRankNo);
     const what = document.createElement("span");
     what.className = "glist__label";
-    const main = document.createElement("span");
-    main.className = "inbox__line";
-    const title = (n.kind === "book_ask" && titles && titles.get(n.data && n.data.book)) || (sug && sug[1]);
-    if (title) {
-      /* A book's title in italics, as everywhere on the site. */
-      const i = document.createElement("i");
-      i.textContent = title;
-      const [before, after] = line.split(title);
-      main.append(before, i, after);
-    } else main.textContent = line;
-    /* The sender's insignia before their rank and codename. */
-    insigniaInLine(main, n.from, n.fromRankNo);
-    what.append(main);
     if (subText) {
       const sub = document.createElement("span");
       sub.className = "glist__sub";
@@ -361,9 +475,9 @@ export function mountInbox() {
     if (n.kind === "owner_friend") what.append(welcomeBody(n.ownerFriend || ownerFriendDispatch(n.from || "")));
     /* Who sent it: a friend's picture or letter, always (release 41b);
        Someone, an empty disc. */
-    li.append(discNode(n.from || "", "", n.from ? n.pic : "", n.from ? n.fromRankNo : undefined), what);
+    const box = mailRow(li, head, [discNode(n.from || "", "", n.from ? n.pic : "", n.from ? n.fromRankNo : undefined), what], open);
     if (n.kind === "run" && n.data && n.data.q) {
-      li.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
+      box.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
     } else if (n.kind === "duel" && n.open && n.handicap && !n.handicap.accepted) {
       /* A handicap duel (release 58): Accept handicap, which sends your
          average if the service has none of its own, or Decline, which
@@ -377,7 +491,7 @@ export function mountInbox() {
             const avg = handicapAverage(n);
             await m.acceptDuel(n.duel, avg && !avg.replayed ? avg.avg : undefined);
             n.handicap = { ...n.handicap, accepted: true };
-            li.replaceWith(row(n));
+            li.replaceWith(row(n, true));
             say("Accepted. Type it when you are ready.");
           } else {
             await m.declineDuel(n.duel);
@@ -391,7 +505,7 @@ export function mountInbox() {
           say((await loadApi()).inboxErrorText(e));
         }
       };
-      li.append(action("Accept handicap", "accept", { onClick: answer(true) }), action("Decline", "decline", { onClick: answer(false) }));
+      box.append(action("Accept handicap", "accept", { onClick: answer(true) }), action("Decline", "decline", { onClick: answer(false) }));
     } else if (n.kind === "friend_ask" && n.from) {
       /* A friend request (release 83): Accept makes you friends; Decline
          ends the request, and the one who asked is not told. Either way
@@ -413,14 +527,14 @@ export function mountInbox() {
           say(explain(e));
         }
       };
-      li.append(action("Accept", "accept", { onClick: answer(true), aria: `Accept ${n.from}'s friend request` }),
+      box.append(action("Accept", "accept", { onClick: answer(true), aria: `Accept ${n.from}'s friend request` }),
         action("Decline", "decline", { onClick: answer(false), aria: `Decline ${n.from}'s friend request` }));
     } else if (n.kind === "duel" && n.open) {
-      li.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
+      box.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
     } else if (n.kind === "duel_result" && n.from && n.duel && !(n.data && n.data.series && !n.data.series.done)) {
       /* Rematch (open duels, part two): one press asks for a new duel of
          the same kind on a fresh text, which opens to be typed first. */
-      li.append(action("Rematch", "rematch", {
+      box.append(action("Rematch", "rematch", {
         aria: `Rematch ${n.from}`,
         onClick: async (ev) => {
           const b = ev.currentTarget;
@@ -437,32 +551,32 @@ export function mountInbox() {
         },
       }));
     } else if (n.kind === "group_race" && n.open) {
-      li.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
+      box.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
     } else if (n.kind === "group_race") {
-      li.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
+      box.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
     } else if (n.kind === "bracket" && n.match) {
-      li.append(action("Type it", "bracket", { href: `/practice/?bracket=${encodeURIComponent(n.match)}` }));
+      box.append(action("Type it", "bracket", { href: `/practice/?bracket=${encodeURIComponent(n.match)}` }));
     } else if (n.kind === "relay" && n.turn) {
-      li.append(action("Type it", "relay", { href: `/practice/?relay=${encodeURIComponent(n.relay)}` }));
+      box.append(action("Type it", "relay", { href: `/practice/?relay=${encodeURIComponent(n.relay)}` }));
     } else if ((n.kind === "bracket" || n.kind === "relay") && n.group) {
-      li.append(action("Open", "open", { href: `/${n.kind}/?g=${encodeURIComponent(n.group)}`, aria: n.kind === "bracket" ? "Open the bracket" : "Open the relay" }));
+      box.append(action("Open", "open", { href: `/${n.kind}/?g=${encodeURIComponent(n.group)}`, aria: n.kind === "bracket" ? "Open the bracket" : "Open the relay" }));
     } else if (n.kind === "desk" && n.desk) {
-      li.append(action("Open", "open", { href: `/desk/#${encodeURIComponent(n.desk)}`, aria: "Open the message" }));
+      box.append(action("Open", "open", { href: `/desk/#${encodeURIComponent(n.desk)}`, aria: "Open the message" }));
     } else if (n.kind === "message" && n.message) {
-      li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
+      box.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
-      li.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+      box.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
     } else if (n.kind === "open_duel" && typeof n.openDuel === "string") {
-      li.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.openDuel)}`, aria: "Open the duel" }));
+      box.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.openDuel)}`, aria: "Open the duel" }));
     } else if (n.kind === "lb_reset") {
-      li.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
+      box.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {
-      li.append(action("Open", "open", { href: "/stats/#achievements-together", aria: "Open your achievements together" }));
+      box.append(action("Open", "open", { href: "/stats/#achievements-together", aria: "Open your achievements together" }));
     } else if (ASK_PAGES[n.kind]) {
-      li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
+      box.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
     } else if (sug && n.data.kind === "theme") {
       /* A theme has no page: Use it puts it on, as Settings does. */
-      li.append(action("Use it", "theme", {
+      box.append(action("Use it", "theme", {
         onClick: async (ev) => {
           const b = ev.currentTarget;
           b.disabled = true;
@@ -479,16 +593,16 @@ export function mountInbox() {
         },
       }));
     } else if (sug && itemHref(n.data)) {
-      li.append(action("Open", "open", { href: itemHref(n.data) }));
+      box.append(action("Open", "open", { href: itemHref(n.data) }));
     } else if (n.canReply) {
-      li.append(action("React", "react", {
+      box.append(action("React", "react", {
         onClick: () => {
           replyFor = { n, li };
           replyBox.showModal();
         },
       }));
     }
-    li.append(action("Delete", "delete", {
+    box.append(action("Delete", "delete", {
       iconName: "trash-2",
       aria: "Delete this dispatch",
       onClick: async (ev) => {
@@ -605,18 +719,19 @@ export function mountInbox() {
      preference of the profile. */
   function reportRow(r) {
     const li = document.createElement("li");
-    li.className = "glist__row inbox__row person";
+    li.className = "inbox__row person";
     li.dataset.kind = FIELD_REPORT_KIND;
     li.dataset.id = r.id;
     if (r.unseen) li.dataset.new = "";
+    /* "Field report: the week of November 16" as the sender, Field
+       report, and the subject, the week. */
+    const head = mailHead(r.title, { prefix: "Field report", when: whenText(r.at), unread: !!r.unseen });
     const what = document.createElement("span");
     what.className = "glist__label";
-    const main = document.createElement("span");
-    main.className = "inbox__line";
-    main.textContent = r.title;
     const sub = document.createElement("span");
     sub.className = "glist__sub";
     sub.textContent = dayText(r.at);
+    what.append(sub);
     const box = document.createElement("div");
     box.className = "inbox__report";
     const para = (text) => { const p = document.createElement("p"); p.textContent = text; box.append(p); return p; };
@@ -630,10 +745,9 @@ export function mountInbox() {
     }
     if (r.missions) para(r.missions);
     para(r.close);
-    what.append(main, sub);
-    li.append(discNode("", "", ""), what);
-    li.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
-    li.append(action("Delete", "delete", {
+    const body = mailRow(li, head, [discNode("", "", ""), what], false);
+    body.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
+    body.append(action("Delete", "delete", {
       iconName: "trash-2",
       aria: "Delete this dispatch",
       onClick: () => {
@@ -644,9 +758,9 @@ export function mountInbox() {
         if (!list.children.length) empty();
       },
     }));
-    /* The briefing under its title and actions, the row's full width,
+    /* The briefing under its title and actions, the body's full width,
        so a phone reads it as a page and not as a narrow column. */
-    li.append(box);
+    body.append(box);
     return li;
   }
 
@@ -669,7 +783,7 @@ export function mountInbox() {
 
   function empty() {
     const li = document.createElement("li");
-    li.className = "glist__row inbox__empty";
+    li.className = "inbox__empty";
     li.textContent = "Nothing yet.";
     list.append(li);
   }
@@ -718,8 +832,9 @@ export function mountInbox() {
     const li = [...list.querySelectorAll("li[data-id]")].find((x) => x.dataset.id === m[1]);
     if (!li) return;
     li.setAttribute("data-opened", "");
+    setOpen(li, true);
     li.scrollIntoView({ block: "center" });
-    const first = li.querySelector("a, button");
+    const first = li.querySelector(".inbox__body a, .inbox__body button");
     if (first) first.focus({ preventScroll: true });
   }
   window.addEventListener("hashchange", opened);

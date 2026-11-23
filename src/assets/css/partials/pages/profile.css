@@ -193,13 +193,42 @@ html[data-age13="no"] .signin-under{display:flex}
 
 /* The field report in the Field Post (engine/field-report.js): a
    briefing, as the welcome's words are drawn. */
-.inbox__row[data-kind="field_report"]{flex-wrap:wrap}
-.inbox__row[data-kind="field_report"] > .glist__label{flex:1 1 0}
+/* The Field Post as a plain mail list (the Apple way, family H; the
+   board's H2; pages/inbox-page.js, mailHead). On the page's own paper,
+   one hairline under each row: the unread dot, who it is from in bold
+   while unread, the quiet time at the right, and the subject under
+   them, whole (never cut off). Pressing the row opens the dispatch
+   under it: the picture, the words, and what to do next. */
+.inbox__list{background:none;border-radius:0;overflow:visible;border-top:1px solid var(--sep)}
+.inbox__list > .inbox__row{position:relative;display:block;margin:0;padding:0;border-bottom:1px solid var(--sep)}
+.inbox__head{
+  display:grid;grid-template-columns:10px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:baseline;
+  width:100%;min-height:64px;margin:0;padding:12px var(--space-3) 12px 6px;border:0;border-radius:0;background:none;
+  color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;cursor:pointer;
+}
+@media (hover:hover){.inbox__head:hover{background:var(--bg-1)}}
+.inbox__head:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.inbox__mark{grid-column:1;grid-row:1;align-self:start;margin-top:6px;width:10px;height:10px;border-radius:50%;background:transparent}
+.inbox__row[data-new] .inbox__mark{background:var(--fg-0)}
+.inbox__line{display:contents}
+.inbox__from{grid-column:2;grid-row:1;min-width:0;font-size:var(--fs-300);font-weight:var(--fw-regular);line-height:1.3;overflow-wrap:anywhere}
+.inbox__row[data-new] .inbox__from{font-weight:var(--fw-semibold)}
+.inbox__sep{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.inbox__when{grid-column:3;grid-row:1;font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
+.inbox__subject{grid-column:2 / 4;grid-row:2;min-width:0;font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);overflow-wrap:anywhere}
+.inbox__subject::first-letter{text-transform:uppercase}
+.inbox__head[aria-expanded="true"] .inbox__subject{color:var(--fg-1)}
+.inbox__body{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-2) var(--space-3);padding:0 var(--space-3) var(--space-4) 26px}
+.inbox__body[hidden]{display:none}
+.inbox__body > .glist__label{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;gap:2px;align-self:center}
+.inbox__body > .btn{flex:none;min-height:44px}
+.inbox__body > .inbox__icon{margin-right:0}
+.inbox__empty{padding:var(--space-4) 6px;color:var(--fg-2)}
 .inbox__report{flex:1 0 100%;margin:0 0 var(--space-2);padding-left:0;font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
 .inbox__report p{margin:0 0 var(--space-2)}
 .inbox__report p:last-child{margin-bottom:0}
 .inbox__report kbd{font-family:var(--font-mono)}
-@media (min-width:600px){.inbox__report{padding-left:calc(36px + var(--space-3))}}
+
 
 /* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5 and
    6; pages/depot-page.js, pages/cache-page.js): your GuerillaCoin large,

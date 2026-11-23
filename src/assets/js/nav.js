@@ -587,9 +587,14 @@ if (bar) {
    and the page moved with it. From 768 px it fades with the test bar
    while a run goes (release 80, H.3 and H.4), by opacity alone, so
    nothing moves; a mouse move marks it awake, which brings both back
-   until the next key, as does focus inside either (test-bar.css). */
+   until the next key, as does focus inside either. Below 768 px it goes
+   faint instead, and a press on it brings it back, the button pressed
+   still working (pages/practice.css, "While you type"). */
 if (header) {
   doc.addEventListener("mousemove", () => {
+    if (body.hasAttribute("data-running") && !header.hasAttribute("data-awake")) header.setAttribute("data-awake", "");
+  }, { passive: true });
+  header.addEventListener("pointerdown", () => {
     if (body.hasAttribute("data-running") && !header.hasAttribute("data-awake")) header.setAttribute("data-awake", "");
   }, { passive: true });
   doc.addEventListener("keydown", (e) => {

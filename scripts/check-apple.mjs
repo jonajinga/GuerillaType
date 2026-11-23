@@ -70,7 +70,7 @@ const STILL = {
   leaderboards: "E", ranked: "E", rating: "E", leagues: "E", "most-improved": "E", "weekly-hour": "E", "open-duel": "E", "you-rival": "E",
   /* F. You and Together. */
   "you-account": "F", "you-friends": "F", "you-friends-people": "F", "you-picture": "F", "you-pinned": "F", "you-collections": "F",
-  highlights: "F", "you-books": "F", "you-messages": "F", "you-passkeys": "F", "you-progress-link": "F", "you-inbox": "F", invite: "F",
+  highlights: "F", "you-books": "F", "you-messages": "F", "you-passkeys": "F", "you-progress-link": "F", invite: "F",
   groups: "F", teams: "F", classes: "F", families: "F", "classes-class": "F", "classes-join": "F", "families-family": "F", "families-join": "F",
   "groups-race": "F", "groups-boss": "F", "groups-reading": "F", "group-league": "F", bracket: "F", relay: "F",
   /* G. The site's own pages, shared pages and search. */
@@ -78,11 +78,21 @@ const STILL = {
   privacy: "G", terms: "G", license: "G", "sitemap-human": "G", totals: "G", "why-contribute": "G", reviews: "G", "thanks-wall": "G",
   404: "G", offline: "G", "sw-reset": "G", "share-result": "G", "short-link-missing": "G", "collection-shared": "G", "you-page": "G",
   "progress-view": "G", "public-profile": "G", search: "G",
-  /* H. While you type, and motion. */
+  /* H. While you type, and motion: built on task/apple-famh (23 November
+     2026). The test itself needs no large title (NO_TITLE, below), but
+     the two pages stay until the modifiers that are on stop being chips
+     (mods-picker.njk) and the mode sheet and Test rules use the one
+     sheet's classes. */
   home: "H", practice: "H",
   /* The owner's desk is the owner's own and comes last. */
   desk: "last",
 };
+
+/* The typing test (the home page and /practice/) has no large title by
+   the board's H1 and H3 (family H, 23 November 2026): the text is the
+   page, and its h1, which names the test, is for a screen reader. Every
+   other rule holds for it. */
+const NO_TITLE = new Set(["home", "practice"]);
 
 if (!existsSync(join(SITE, "index.html"))) { console.log(`check-apple: no built site at ${relative(ROOT, SITE) || SITE}; run npm run build first`); process.exit(1); }
 
@@ -143,6 +153,7 @@ for (const f of files) {
   const url = "/" + relative(SITE, f).replace(/\\/g, "/").replace(/index\.html$/, "");
   const key = (body && attrOf(body[0], "data-page")) || `path:${url.replace(/[^/]*\.html$/, "")}`;
   const r = rules(raw);
+  if (NO_TITLE.has(key)) r.T = "";
   const p = pages.get(key) || { key, n: 0, url, faults: {} };
   p.n++;
   for (const [k, v] of Object.entries(r)) if (v && !p.faults[k]) p.faults[k] = `${v} (${url})`;

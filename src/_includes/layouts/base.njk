@@ -369,7 +369,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 
 {% include "partials/footer/site-footer.njk" %}
 
-<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})">↑</button>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

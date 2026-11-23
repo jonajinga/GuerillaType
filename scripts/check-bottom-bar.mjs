@@ -56,7 +56,9 @@
         opacity alone at the first key and come back together on a
         mouse move and when the run ends, and the text never moves. On a 390x844 phone the test bar is in the
         header's row; tapping the text and typing moves neither the
-        header nor the text, and the bar stays in view.
+        header nor the text, and the bar stays in its place, in the
+        header, which goes faint while the run goes (the Apple way,
+        family H) and is whole again when it ends.
      G. The run mark is shared: a game sets body[data-running] while it
         runs, which hides the bar, and clears it when it ends.
      H. No tab opens a sheet (decision 6). The page holds no sheet for a
@@ -494,7 +496,7 @@ console.log("\nF. the header while typing");
     const bar = document.getElementById("tt-bar");
     const text = document.getElementById("tt-stage").getBoundingClientRect();
     return { headerTop: Math.round(h.top), headerBottom: Math.round(h.bottom), text: Math.round(text.top), scroll: Math.round(scrollY),
-      barInHeader: !!document.querySelector(".site-header #tt-bar"), barOp: Number(getComputedStyle(bar).opacity), focus: document.activeElement.id };
+      barInHeader: !!document.querySelector(".site-header #tt-bar"), barOp: Number(getComputedStyle(bar).opacity), headerOp: Number(getComputedStyle(document.getElementById("site-header")).opacity), focus: document.activeElement.id };
   });
   const w0 = await where();
   chk(w0.barInHeader && w0.headerTop === 0, "on a phone the test bar sits in the header's row", JSON.stringify(w0));
@@ -507,7 +509,7 @@ console.log("\nF. the header while typing");
   await settled(q, { still: 300 });
   const w2 = await where();
   chk(w2.headerTop === 0 && w2.text === w0.text && w2.scroll === w0.scroll, "nor does the first key", JSON.stringify(w2));
-  chk(w2.barOp === 1, "and the bar stays in view, in the header, while the run goes", JSON.stringify(w2));
+  chk(w2.barInHeader && w2.barOp === 1 && Math.abs(w2.headerOp - 0.12) < 0.01, "and the bar stays in its place, in the header, which goes faint while the run goes", JSON.stringify(w2));
   await q.keyboard.type(" of", { delay: 60 });
   const y2 = await q.evaluate(() => window.scrollY);
   chk(y2 === w0.scroll, "nothing moves once typing starts", `${w0.scroll} -> ${y2}`);

@@ -42,6 +42,11 @@
         together offers every book of the library, the ones typed in
         first.
      B. B blocks A: nothing from A is left in B's inbox.
+     M. The Field Post is a plain mail list (the Apple way, family H):
+        each dispatch a row, who it is from, the subject and a quiet
+        time at the right, unread marked by weight; a press opens the
+        dispatch and its actions under the row. Every row is opened
+        before its actions are pressed.
 
    Usage: BASE_URL=http://localhost:8940 node scripts/check-inbox.mjs
    (with accounts on, use localhost, not 127.0.0.1, so cookies stick). */
@@ -246,6 +251,7 @@ async function inboxRows(p) {
   await p.goto(B + "/you/inbox/", { waitUntil: "load" });
   await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
   await p.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
+  await p.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((b) => b.click()));
   return p.$$eval('#inbox-list .inbox__row:not([data-kind="welcome"])', (els) => els.map((li) => ({
     kind: li.dataset.kind, text: li.querySelector(".inbox__line").textContent,
     actions: [...li.querySelectorAll("[data-action]")].map((b) => b.dataset.action),
@@ -285,6 +291,19 @@ try {
     chk(fresh === "1 new", "a new account has one dispatch waiting, the welcome", fresh);
     await pA.goto(B + "/you/inbox/", { waitUntil: "load" });
     await pA.waitForSelector('#inbox-list [data-kind="welcome"]', { timeout: 15000 });
+    /* M: the row as a plain mail list's, before it is opened. */
+    const mail = await pA.$eval('#inbox-list [data-kind="welcome"]', (li) => {
+      const head = li.querySelector(".inbox__head"), body = li.querySelector(".inbox__body");
+      const r = head.getBoundingClientRect(), when = li.querySelector(".inbox__when"), from = li.querySelector(".inbox__from");
+      return { expanded: head.getAttribute("aria-expanded"), closed: !!body && body.hidden, from: from && from.textContent, when: when && when.textContent, right: when && Math.round(when.getBoundingClientRect().right) >= Math.round(r.right) - 24,
+        unread: li.hasAttribute("data-new"), weight: from && Number(getComputedStyle(from).fontWeight), h: Math.round(r.height) };
+    });
+    chk(mail.expanded === "false" && mail.closed && mail.from === "GuerillaType" && /\d|Yesterday|day|[A-Z][a-z]+ \d/.test(mail.when || "") && mail.right && mail.h >= 44,
+      "M. a dispatch is one row of a mail list: who it is from, and a quiet time at the right; the dispatch is closed", JSON.stringify(mail));
+    chk(mail.unread && mail.weight >= 600, "M. unread, its sender is in bold, marked by weight and not by color alone", JSON.stringify(mail));
+    await pA.click('#inbox-list [data-kind="welcome"] .inbox__head');
+    const opened = await pA.$eval('#inbox-list [data-kind="welcome"]', (li) => ({ expanded: li.querySelector(".inbox__head").getAttribute("aria-expanded"), shown: !li.querySelector(".inbox__body").hidden, weight: Number(getComputedStyle(li.querySelector(".inbox__from")).fontWeight) }));
+    chk(opened.expanded === "true" && opened.shown && opened.weight < 600, "M. a press opens the dispatch under its row, and it is read", JSON.stringify(opened));
     const w = await pA.$eval('#inbox-list [data-kind="welcome"]', (li) => ({
       n: document.querySelectorAll('#inbox-list [data-kind="welcome"]').length,
       title: li.querySelector(".inbox__line").textContent,
