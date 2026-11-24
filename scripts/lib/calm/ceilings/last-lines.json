@@ -2,8 +2,8 @@
   "page": "/last-lines/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 18, "screens": 32.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 22, "screens": 19.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 66, "first": 18, "screens": 32.4, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 93, "first": 22, "screens": 19.3 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 20, "screens": 32.4, "tabs": 5 },

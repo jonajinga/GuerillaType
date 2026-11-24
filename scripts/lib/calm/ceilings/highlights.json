@@ -2,8 +2,8 @@
   "page": "/highlights/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 9, "screens": 1.6, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 9, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 54, "first": 9, "screens": 1.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 87, "first": 9, "screens": 1.6 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 11, "screens": 1.6, "tabs": 5 },

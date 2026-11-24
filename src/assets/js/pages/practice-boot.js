@@ -399,7 +399,7 @@ import { crateSvg, openDrop } from "../fx/supply-drop.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
-import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
+import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, graphsFromZero, axisFloor } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
@@ -5899,7 +5899,7 @@ function renderResults(r) {
     measures: {
       speed: { value: cardSpeed(r.wpm), label: unitNow },
       cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm" },
-      accuracy: { value: `${cardNumber(r.accuracy)}%`, label: "accuracy" },
+      accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
       raw: { value: cardSpeed(r.raw), label: "raw speed" },
       consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes" },
@@ -5968,7 +5968,7 @@ function renderResults(r) {
     try {
       console.log("[GuerillaType] Results", {
         speed: `${speedValue(r.wpm, unitNow)} ${unitNow}`, raw: `${speedValue(r.raw, unitNow)} ${unitNow}`,
-        accuracy: `${Math.round(Number(r.accuracy) || 0)}%`, consistency: `${Math.round(Number(r.consistency) || 0)}%`,
+        accuracy: `${shownAccuracy(r.accuracy, false)}%`, consistency: `${Math.round(Number(r.consistency) || 0)}%`,
         time: timeText, test: testLine, failed: r.failed ? r.failed.reason : null,
       });
     } catch {}

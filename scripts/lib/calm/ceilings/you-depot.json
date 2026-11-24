@@ -2,8 +2,8 @@
   "page": "/you/depot/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 283, "first": 13, "screens": 7.1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 308, "first": 13, "screens": 5.2 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 294, "first": 13, "screens": 7.1, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 319, "first": 13, "screens": 5.2 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 291, "first": 15, "screens": 7.1, "tabs": 5 },

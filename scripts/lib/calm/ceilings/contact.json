@@ -2,8 +2,8 @@
   "page": "/contact/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 10, "screens": 1.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 72, "first": 10, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 58, "first": 10, "screens": 1.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 10, "screens": 1.6 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 12, "screens": 2, "tabs": 5 },

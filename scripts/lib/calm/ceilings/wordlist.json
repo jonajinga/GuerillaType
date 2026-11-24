@@ -2,8 +2,8 @@
   "page": "/wordlists/en-1k/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 12, "screens": 19.3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 69, "first": 12, "screens": 5.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 12, "screens": 19.3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 12, "screens": 5.3 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 14, "screens": 19.3, "tabs": 5 },

@@ -2,8 +2,8 @@
   "page": "/sitemap/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 20, "screens": 2.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 23, "screens": 2.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 20, "screens": 2.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 70, "first": 23, "screens": 2.1 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 42, "first": 22, "screens": 2.9, "tabs": 5 },

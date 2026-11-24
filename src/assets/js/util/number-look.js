@@ -64,6 +64,16 @@ export function shownNumber(n, decimals) {
   return decimals ? kept.toFixed(1) : String(Math.round(kept));
 }
 
+/* Accuracy as the card shows it: rounded down, never up, so the card
+   never shows more than was typed. A ranked run needs 95%, and 94.6%
+   shown as "95%" beside "accuracy was under 95%" read as a contradiction
+   (the owner, 24 November 2026). Whole, 94.6 shows as 94; with decimals,
+   94.96 shows as 94.9. The tiny allowance keeps 95 from reading as 94.99. */
+export function shownAccuracy(n, decimals) {
+  const v = Number(n) || 0;
+  return decimals ? (Math.floor(v * 10 + 1e-6) / 10).toFixed(1) : String(Math.floor(v + 1e-6));
+}
+
 /* ---- the speed charts ---- */
 
 export const graphsFromZero = (prefs) => !(prefs && prefs.graphsFromZero === false);

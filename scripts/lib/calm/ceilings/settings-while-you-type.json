@@ -2,8 +2,8 @@
   "page": "/settings/while-you-type/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 153, "first": 20, "screens": 3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 213, "first": 31, "screens": 2.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 164, "first": 20, "screens": 3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 224, "first": 31, "screens": 2.7 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 163, "first": 22, "screens": 3, "tabs": 5 },

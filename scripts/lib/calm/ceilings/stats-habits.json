@@ -2,8 +2,8 @@
   "page": "/stats/#habits",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 32, "first": 14, "screens": 1.6, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 100, "first": 24, "screens": 1.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 43, "first": 14, "screens": 1.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 111, "first": 24, "screens": 1.8 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 37, "first": 16, "screens": 1.6, "tabs": 5 },

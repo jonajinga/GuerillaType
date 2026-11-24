@@ -2,11 +2,11 @@
   "page": "/read/?poem=p-blake-tyger",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 44, "first": 12, "screens": 2.4, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 69, "first": 12, "screens": 2 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 12, "screens": 2.4, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 12, "screens": 2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 14, "screens": 2.4, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 14, "screens": 2.4, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 14, "screens": 2.1 }
   }
 }

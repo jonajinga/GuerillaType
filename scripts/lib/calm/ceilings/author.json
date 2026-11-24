@@ -2,8 +2,8 @@
   "page": "/authors/?a=charles-dickens",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 44, "first": 15, "screens": 4.3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 71, "first": 21, "screens": 3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 15, "screens": 4.3, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 21, "screens": 3 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 17, "screens": 4.3, "tabs": 5 },

@@ -2,8 +2,8 @@
   "page": "/settings/profile-and-data/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 92, "first": 22, "screens": 2.2, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 152, "first": 34, "screens": 2 }
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 103, "first": 22, "screens": 2.2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 163, "first": 34, "screens": 2 }
   },
   "on": {
     "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 99, "first": 24, "screens": 2.3, "tabs": 5 },

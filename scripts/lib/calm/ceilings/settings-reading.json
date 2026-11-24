@@ -2,8 +2,8 @@
   "page": "/settings/reading/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 105, "first": 17, "screens": 1.8, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 165, "first": 27, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 116, "first": 17, "screens": 1.8, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 176, "first": 27, "screens": 1.6 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 110, "first": 19, "screens": 1.8, "tabs": 5 },

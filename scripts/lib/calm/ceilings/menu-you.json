@@ -2,8 +2,8 @@
   "page": "/menu/you/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 18, "screens": 1.5, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 78, "first": 18, "screens": 1.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 56, "first": 18, "screens": 1.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 89, "first": 18, "screens": 1.4 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 62, "first": 21, "screens": 2, "tabs": 5 },

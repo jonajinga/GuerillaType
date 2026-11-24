@@ -2,8 +2,8 @@
   "page": "/stats/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 9, "screens": 1.6, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 69, "first": 9, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 9, "screens": 1.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 9, "screens": 1.6 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 11, "screens": 1.6, "tabs": 5 },

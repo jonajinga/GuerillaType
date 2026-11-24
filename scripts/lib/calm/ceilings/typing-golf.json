@@ -2,11 +2,11 @@
   "page": "/practice/typing-golf/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 13, "screens": 1.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 71, "first": 13, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 13, "screens": 1.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 13, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 15, "screens": 1.9, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 61, "first": 15, "screens": 1.9, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 84, "first": 15, "screens": 1.7 }
   }
 }

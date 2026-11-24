@@ -2,11 +2,11 @@
   "page": "/lessons/?view=training",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 158, "first": 12, "screens": 2, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 193, "first": 13, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 169, "first": 12, "screens": 2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 204, "first": 13, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 163, "first": 14, "screens": 2, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 174, "first": 14, "screens": 2, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 206, "first": 15, "screens": 1.7 }
   }
 }

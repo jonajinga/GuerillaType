@@ -20,6 +20,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 172: Clear corners in Zen, and a new footer line (2026-11-24)
 
 - The footer's line is the owner's own: "GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!"
+- Accuracy on the results card rounds down (util/number-look.js, shownAccuracy): the card showed 95% for 94.6% beside "accuracy was under 95%", which the owner read as a contradiction. Speeds still round to nearest.
+- A ranked run's eyebrow and the daily run's picture are centered on the card's line; both had a max width and no auto margins.
+- The longer footer line adds 11 words of interface to every page; calm's word ceilings rose by exactly that.
 - Zen reading on a phone keeps a band at the top of the screen as tall as the corner buttons (sound and close), so the text never runs under them.
 - The owner bought gear on a phone and the computer showed neither the item nor the new count. Once the Trading Post has started, the account service holds the coins, but each browser showed only its own last copy of the count, refreshed only on opening the Trading Post, and the item came across only by profile sync. The Depot and the Cache now ask the service on opening and on coming back into view, report this browser's new credits, and take the items it sold into the profile.
 ## Release 171: A switch for the Trading Post (2026-11-24)
