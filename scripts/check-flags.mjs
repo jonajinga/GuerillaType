@@ -285,7 +285,11 @@ if (B && built) {
       chk(await p.isChecked("#cache-flag-toggle") && await p.isVisible("#cache-flag-toggle").catch(() => true), "Show my flag beside my codename is there, and on");
       const line = await p.evaluate(async (me) => {
         const r = await import("/assets/js/social/rank-tag.js");
-        const n = await import("/assets/js/social/name-flags.js");
+        /* The same copy of the module rank-tag.js uses: the build gives
+           imports a version in their address, and another address is
+           another copy, with its own list of flags. */
+        const nUrl = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/name-flags\.js/.test(u)) || "/assets/js/social/name-flags.js";
+        const n = await import(nUrl);
         n.noteFlags({ rows: [{ handle: "OtherPerson12", flagCc: "ke" }] });
         const a = r.codenameNode(me, 3), b = r.codenameNode("OtherPerson12", 3);
         document.body.append(a, document.createElement("br"), b);
