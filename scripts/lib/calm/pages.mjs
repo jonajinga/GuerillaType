@@ -49,9 +49,10 @@ export const PAGES = [
   /* The quiz modes (release quizzes): one template, four pages; Capitals
      opens on its choices and Start. */
   { slug: "modes-quiz", url: "/modes/capitals/", builds: BOTH },
-  /* Endless runs (plans/boards.md, "Endless runs"): the list, and a run. */
-  { slug: "endless", url: "/endless/", builds: BOTH },
-  { slug: "endless-run", url: "/endless/?seq=pi", builds: BOTH },
+  /* Endless runs (plans/boards.md, "Endless runs"), in the typing test
+     since release 182 (art/more-modes/plan.md): a pi run. /endless/ is
+     only a page that forwards, so it is not measured. */
+  { slug: "practice-pi", url: "/practice/?mode=pi", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },

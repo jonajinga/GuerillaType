@@ -35,6 +35,7 @@
     </button>
     <div class="test-bar__modes" id="tt-mode-slot">
       <div class="mode-bar" id="tt-mode-bar" data-mode="time">
+{% include "partials/practice/shell/mode-pick.njk" %}
         <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-mode" data-group="mode">
           <span class="mode-bar__label" id="tt-mb-mode">Mode</span>
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-mode="time">Time</button>
@@ -114,6 +115,19 @@
           </div>
         </div>
 
+        {#- An endless run's one choice (release 182): pi, e, the golden
+            ratio, the square root of 2 and the primes shown or from
+            memory; the alphabet and the phonetic alphabet forward or
+            backward. practice-boot.js names the two and hides the group
+            for a run with no choice. -#}
+        <div class="mode-bar__cluster" data-for="seq" id="tt-seq-choice">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-variant" data-group="variant">
+            <span class="mode-bar__label" id="tt-mb-variant">Shown or from memory</span>
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-variant="0">Shown</button>
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-variant="1">From memory</button>
+          </div>
+        </div>
+
         {# Options (S5): one button, which names the word list, and what
            it holds: punctuation and numbers (two switches, for time and
            words tests only; stored in profile.settings, as they always
@@ -130,8 +144,8 @@
            a group of their own. For a test with no modes to choose
            (data-mode is empty) the bar holds Options alone, with the
            rules, the modifiers and those three. #}
-        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters">
-          <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span></button>
+        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters seq">
+          <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span><span class="mode-bar__options-value" id="tt-options-rule" data-for="seq">Stop on error</span></button>
           <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
             {#- Pinned (release 43, plans/boards.md): one row, the pins
                 and then Recent, the last five things started, with a
@@ -163,6 +177,11 @@
                   </select>
                 </label>
                 <button type="button" class="glist__row mode-bar__rules" id="tt-rules" data-group="rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard"><span class="glist__label">Rules</span><span class="glist__value mode-bar__rules-word" id="tt-rules-word">standard</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+                {#- Ghost of your best (release 182): an endless run's
+                    pace cursor, where your best was at this moment of
+                    its run (pages/endless-mode.js). Under the rules, as
+                    decision 12 has it; on unless turned off. -#}
+                <button type="button" class="glist__row" id="tt-seq-ghost" role="switch" aria-checked="true" data-for="seq"><span class="glist__label">Ghost of your best</span><span class="switch__track" aria-hidden="true"></span></button>
                 <button type="button" class="glist__row mode-bar__mods" id="tt-mods" data-group="mods" data-for="time words quote dialogue dictionary zen adaptive" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none"><span class="glist__label">Modifiers</span><span class="mode-bar__mods-count" id="tt-mods-count" hidden></span><span class="glist__value mode-bar__mods-word" id="tt-mods-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
               </div>
             </div>

@@ -1,0 +1,26 @@
+        {#- The mode, by name (release 182; art/more-modes/plan.md,
+            decision 5, board C): for a mode from More modes, the bar's
+            first button names it and opens the panel of every mode,
+            each row one press to its mode in the typing test
+            (src/_data/modePanel.js). Then come the mode's own choices.
+            In the phone's sheet it is the sheet's first row, Mode, and
+            the panel opens under it. practice-boot.js (the mode bar
+            section) names the mode and opens and closes the panel. -#}
+        <div class="mode-bar__group mode-pick" data-group="pick" data-for="seq">
+          <button type="button" class="mode-bar__opt mode-pick__btn" id="tt-mode-pick" aria-expanded="false" aria-controls="tt-mode-panel"><span class="mode-pick__label">Mode</span><span class="mode-pick__name" id="tt-mode-pick-name">Pi</span>{% inlineSvg "chevron-down" %}</button>
+          <div class="mode-pick__panel" id="tt-mode-panel" role="group" aria-label="Every mode" hidden>
+            <div class="mode-pick__groups">
+              {%- for g in modePanel.groups %}
+              <section class="mode-pick__group" aria-labelledby="tt-mode-panel-{{ g.id }}">
+                <h3 class="mode-pick__title" id="tt-mode-panel-{{ g.id }}">{{ g.title }}</h3>
+                <ul class="mode-pick__rows">
+                  {%- for r in g.rows %}
+                  <li><a class="mode-pick__row" href="{{ r.href }}" data-mode-row="{{ r.id }}">{{ r.name }}</a></li>
+                  {%- endfor %}
+                </ul>
+              </section>
+              {%- endfor %}
+            </div>
+            <p class="mode-pick__foot"><span>Each opens here, in the test. Its choices then sit in this bar.</span> <a href="/modes/">Every mode, as a list</a></p>
+          </div>
+        </div>

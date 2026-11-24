@@ -17,6 +17,7 @@ import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../e
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
+import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { setPaused } from "../util/run-state.js";
@@ -990,6 +991,28 @@ let dictation = null;
 /* The modes on /modes/ (pages/puzzle-run.js; release 114 on): a
    proverb, and the modes that hide their text behind a prompt. */
 let puzzle = null;
+/* The endless runs (release 182; pages/endless-mode.js, sequences/
+   seq-modes.js): /practice/?mode=pi and the rest. Their runs are not
+   the engine's: while one is chosen, the typing area is that module's,
+   loaded when it is first needed, and the engine is set aside. The
+   choice is the mode and its address (memory=1, back=1, rule=death). */
+let seqChoice = seqChoicesFromParams(params);
+let endlessRun = null;
+let endlessLoading = null;
+const SEQ_RULE_WORDS = { stop: "Stop on error", death: "Sudden death" };
+/* Is the page typing an endless run? Not inside a lesson, a book, a
+   challenge or a ranked run, which have no modes to choose. */
+function seqTest() {
+  if (!seqChoice || !isSeqMode(state.mode)) return false;
+  if (ranked || rankedParam || activeChallenge || challengeId) return false;
+  return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
+}
+/* The typing area's keys go to the run, when one is on the page. */
+function seqFocus() {
+  if (!endlessRun || !endlessRun.active) return false;
+  if (!isMobileLike()) endlessRun.focus();
+  return true;
+}
 const hintKey = (ch) => ((dictation && dictation.hiding) || (puzzle && puzzle.hiding) ? null : ch);
 /* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
    a test of its own: one line of words that slides past a still cursor.
@@ -4371,7 +4394,7 @@ window.ttToggleAutoAdvance = () => {
   const what = key === "book" && (isStory() || isSpeech() || isPlay()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
-  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
 };
 
 /* Resolve what "next" means for the run that just ended. Returns a
@@ -5016,6 +5039,7 @@ function testLabelPlain() {
   if (state.mode === "poem") return "A poem";
   if (state.mode === "parable") return "A parable";
   if (puzzle && puzzle.owns(state.mode)) return puzzle.label;
+  if (seqTest()) return seqPill();
   return "Practice";
 }
 
@@ -7062,9 +7086,13 @@ function syncModeBar() {
   syncWordlistPicker();
   if (!modeBar || !testBar) return;
   const plain = plainTest();
-  testBar.dataset.plain = plain ? "true" : "false";
+  /* An endless run (release 182) has a bar of its own: its name, its
+     choice and Options (syncSeqBar). */
+  const own = seqTest();
+  testBar.dataset.plain = plain || own ? "true" : "false";
   const m = barMode();
-  modeBar.dataset.mode = plain ? m : "";
+  modeBar.dataset.mode = plain ? m : own ? "seq" : "";
+  if (own) syncSeqBar();
   const check = (attr, val) => {
     const opts = modeBar.querySelectorAll(`[role="radio"][${attr}]`);
     let hit = null;
@@ -7102,15 +7130,160 @@ function syncModeBar() {
      sliders. */
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) {
-    const full = plain ? summaryLabel() : "Options";
+    const full = plain ? summaryLabel() : own ? seqPill() : "Options";
     sum.dataset.full = full;
-    sum.dataset.short = plain ? summaryShort() : full;
+    sum.dataset.short = plain ? summaryShort() : own ? seqModeName() : full;
     if (window.ttFitSummary) window.ttFitSummary(); else sum.textContent = full;
   }
   /* A ranked run uses the default settings whatever these say. */
   const mods = document.getElementById("tt-mods");
   if (mods) mods.hidden = !!(ranked || rankedParam);
 }
+
+/* ── An endless run in the bar (release 182; art/more-modes/plan.md,
+   decisions 5, 8, 12 and 14) ───────────────────────────────────────
+   The bar's first button names the run and opens the panel of every
+   mode (shell/mode-pick.njk); then its one choice, where it has one
+   (shown or from memory, forward or backward); then Options, which
+   names its rule (Stop on error or Sudden death, in Test rules) and
+   holds Ghost of your best. Each choice rewrites the address in place
+   and starts the run again. */
+var modePickBtn = document.getElementById("tt-mode-pick");
+var modePanel = document.getElementById("tt-mode-panel");
+/* The mode's name, as the panel of every mode has it: "Pi". */
+function seqModeName() {
+  const row = modePanel && modePanel.querySelector(`[data-mode-row="${state.mode}"]`);
+  return row ? row.textContent.trim() : state.mode;
+}
+/* "Pi · Shown", "Pi · Memory", "Count up". */
+function seqPill() { return seqChoice ? pillText(seqChoice.seq, seqModeName()) : seqModeName(); }
+function seqGhostOn() { return (((getActive() || profile).preferences) || {}).seqGhost !== false; }
+function syncSeqBar() {
+  const name = document.getElementById("tt-mode-pick-name");
+  if (name) name.textContent = seqModeName();
+  if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${seqModeName()}. Every mode`);
+  if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+    if (a.dataset.modeRow === state.mode) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+  const words = variantWords(state.mode);
+  const box = document.getElementById("tt-seq-choice");
+  if (box) box.hidden = !words;
+  if (words && box) {
+    const m = modeOfSeq(seqChoice.seq) || {};
+    const on = !!(m.memory || m.back);
+    const lab = document.getElementById("tt-mb-variant");
+    if (lab) lab.textContent = words.label;
+    for (const b of box.querySelectorAll("[data-variant]")) {
+      const mine = (b.dataset.variant === "1") === on;
+      b.textContent = b.dataset.variant === "1" ? words.on : words.off;
+      b.setAttribute("aria-checked", mine ? "true" : "false");
+      b.tabIndex = mine ? 0 : -1;
+    }
+  }
+  const ruleWord = SEQ_RULE_WORDS[seqChoice.rule] || SEQ_RULE_WORDS.stop;
+  const rv = document.getElementById("tt-options-rule");
+  if (rv) rv.textContent = ruleWord;
+  const ghost = document.getElementById("tt-seq-ghost");
+  if (ghost) ghost.setAttribute("aria-checked", seqGhostOn() ? "true" : "false");
+}
+/* A choice: the variant, the rule, or another endless mode. */
+async function chooseSeq(change, { viaKeyboard = false } = {}) {
+  flushStarted();
+  const keep = viaKeyboard ? document.activeElement : null;
+  const mode = change.mode || state.mode;
+  const was = seqChoice ? modeOfSeq(seqChoice.seq) || {} : {};
+  const v = change.variant != null ? change.variant : change.mode ? false : !!(was.memory || was.back);
+  const kind = variantOf(mode);
+  const seq = seqOfMode(mode, { memory: v && kind === "memory", back: v && kind === "back" });
+  if (!seq) return;
+  const rule = change.rule || (seqChoice && seqChoice.rule) || "stop";
+  activeChallenge = null;
+  challengeId = null;
+  state.lessonId = null;
+  state.drillId = null;
+  state.bookSlug = null;
+  state.customId = null;
+  state.mode = mode;
+  seqChoice = { mode, seq, rule };
+  Analytics.modeSelected({ mode });
+  closeModePanel(false);
+  await closeModeSheet();
+  syncTestLink({ choice: true });
+  [...params.keys()].forEach((k) => params.delete(k));
+  try { history.replaceState(history.state, "", `${location.pathname}${seqAddress(seq, rule).slice("/practice/".length)}${location.hash}`); } catch {}
+  new URLSearchParams(location.search).forEach((val, k) => params.set(k, val));
+  syncModeBar();
+  await boot();
+  if (keep && keep.isConnected && document.contains(keep)) keep.focus({ preventScroll: true });
+}
+async function bootEndless() {
+  /* The engine is set aside, and the first paint's words with it. */
+  window.__ttBooted = true;
+  if (typeof window.__ttEarlyStop === "function") { try { window.__ttEarlyStop(); } catch {} }
+  window.__ttEarlyStop = null;
+  if (engine) engine.destroy();
+  dropResultsReplay();
+  resultsEl.hidden = true;
+  resultsEl.innerHTML = "";
+  if (!endlessRun) {
+    endlessLoading = endlessLoading || import("./endless-mode.js").then((m) => m.createEndless({ resultsEl, stage }));
+    try { endlessRun = await endlessLoading; } catch (err) {
+      console.error(err);
+      endlessLoading = null;
+      hintEl.textContent = "This run did not load. Check your connection and reload the page.";
+      return;
+    }
+  }
+  if (!seqTest()) return;
+  stage.dataset.mode = "seq";
+  const heading = document.getElementById("tt-heading");
+  if (heading) heading.textContent = seqPill();
+  if (document.body.dataset.page !== "home") document.title = `${seqPill()} | GuerillaType`;
+  endlessRun.start({ seq: seqChoice.seq, rule: seqChoice.rule, ghost: seqGhostOn() });
+  renderBackLink();
+}
+function openModePanel() {
+  if (!modePanel || !modePickBtn || !modePanel.hidden) return;
+  closeOptions(false);
+  modePanel.hidden = false;
+  modePickBtn.setAttribute("aria-expanded", "true");
+  const here = modePanel.querySelector('[aria-current="true"]') || modePanel.querySelector("a");
+  if (here) here.focus({ preventScroll: true });
+}
+function closeModePanel(returnFocus) {
+  if (!modePanel || modePanel.hidden) return;
+  modePanel.hidden = true;
+  if (modePickBtn) modePickBtn.setAttribute("aria-expanded", "false");
+  if (returnFocus && modePickBtn) modePickBtn.focus({ preventScroll: true });
+}
+if (modePickBtn && modePanel) {
+  modePickBtn.addEventListener("click", () => { if (modePanel.hidden) openModePanel(); else closeModePanel(false); });
+  const group = modePickBtn.parentNode;
+  group.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || modePanel.hidden) return;
+    e.preventDefault(); e.stopPropagation();
+    closeModePanel(true);
+  });
+  group.addEventListener("focusout", (e) => { if (e.relatedTarget && !group.contains(e.relatedTarget)) closeModePanel(false); });
+  document.addEventListener("pointerdown", (e) => { if (!modePanel.hidden && !group.contains(e.target)) closeModePanel(false); });
+  /* A row of a mode this page types (a test, or an endless run) starts
+     it here at once; any other row opens its address. A press with a
+     modifier key opens it as a link does. */
+  modePanel.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-mode-row]");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = a.dataset.modeRow;
+    const viaKeyboard = e.detail === 0;
+    if (isSeqMode(id)) { e.preventDefault(); chooseSeq({ mode: id }, { viaKeyboard }); return; }
+    if (PLAIN_MODES.has(id)) { e.preventDefault(); closeModePanel(false); applyChoice({ mode: id }, { viaKeyboard }); }
+  });
+}
+document.getElementById("tt-seq-ghost")?.addEventListener("click", () => {
+  const on = !seqGhostOn();
+  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.seqGhost = on; return p; });
+  syncSeqBar();
+  if (endlessRun && endlessRun.active && !endlessRun.running) { closeOptions(false); boot(); }
+});
 
 /* A choice from the bar or the sheet. `change` holds what changed:
    mode, duration, words, quote or language. */
@@ -7182,6 +7355,8 @@ function moveInGroup(e) {
 
 function chooseOption(btn, viaKeyboard) {
   const d = btn.dataset;
+  /* An endless run's choice (release 182). */
+  if (d.variant != null) { chooseSeq({ variant: d.variant === "1" }, { viaKeyboard }); return; }
   if (d.mode) { if (d.mode !== barMode() || !plainTest()) applyChoice({ mode: d.mode }, { viaKeyboard }); return; }
   if (d.duration) { applyChoice({ duration: parseInt(d.duration, 10) }, { viaKeyboard }); return; }
   if (d.words) { applyChoice({ words: parseInt(d.words, 10) }, { viaKeyboard }); return; }
@@ -7580,7 +7755,8 @@ function ruleNow(scope) {
   return ruleWord({ ...run, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
 }
 function syncRulesButton() {
-  const word = ruleNow();
+  /* An endless run's rule (release 182): Stop on error or Sudden death. */
+  const word = seqTest() ? SEQ_RULE_WORDS[seqChoice.rule].toLowerCase() : ruleNow();
   if (rulesBtn) {
     const w = document.getElementById("tt-rules-word");
     if (w && w.textContent !== word) w.textContent = word;
@@ -7613,11 +7789,31 @@ function fillRules() {
       : row ? row.note : "";
     if (note.textContent !== text) note.textContent = text;
   }
+  /* An endless run (release 182): its two rules in place of the five
+     levels, and nothing to customize. */
+  const seqOn = seqTest();
+  const levels = rulesForm.querySelector(".rules-levels:not(.rules-endless)");
+  const endless = document.getElementById("tt-rules-endless");
+  const custom = document.getElementById("tt-rules-custom");
+  if (levels) levels.hidden = seqOn;
+  if (custom) custom.hidden = seqOn;
+  if (endless) {
+    endless.hidden = !seqOn;
+    if (seqOn) for (const r of endless.querySelectorAll('input[name="endless-rule"]')) r.checked = r.value === (seqRulePending || seqChoice.rule);
+  }
   syncRulesButton();
 }
+/* An endless run's rule, chosen in the dialog and put in force when
+   it closes. */
+let seqRulePending = null;
 /* A level chosen: the rules behind it into the profile, as Settings
    writes each of them. */
 function saveLevel(el) {
+  if (el && el.name === "endless-rule" && el.checked) {
+    seqRulePending = el.value === "death" ? "death" : "stop";
+    rulesChanged = seqRulePending !== seqChoice.rule;
+    return;
+  }
   if (!el || el.name !== "level" || !el.checked) return;
   const want = levelRules(el.value);
   if (!want || ruleNow("test") === el.value) return;
@@ -7638,10 +7834,11 @@ async function openRules(opener, viaKeyboard = false) {
   rulesOpener = opener || null;
   rulesByKeyboard = !!viaKeyboard;
   rulesChanged = false;
+  seqRulePending = null;
   fillRules();
   rulesDialog.showModal();
   if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "true");
-  const first = rulesForm && (rulesForm.querySelector('input[name="level"]:checked') || rulesForm.querySelector("input:not(:disabled)"));
+  const first = rulesForm && (seqTest() ? rulesForm.querySelector('input[name="endless-rule"]:checked') : rulesForm.querySelector('input[name="level"]:checked') || rulesForm.querySelector("input:not(:disabled)"));
   if (first) first.focus({ preventScroll: true });
 }
 if (rulesDialog && rulesForm) {
@@ -7668,7 +7865,10 @@ if (rulesDialog && rulesForm) {
     rulesChanged = false;
     syncRulesButton();
     const back = rulesOpener && rulesOpener.isConnected && rulesOpener.offsetParent ? rulesOpener : null;
-    if (changed) {
+    const seqRule = seqRulePending;
+    seqRulePending = null;
+    if (changed && seqRule && seqTest()) await chooseSeq({ rule: seqRule });
+    else if (changed) {
       refreshAssists();
       /* The words of a run not yet begun stay; a run under way, or a
          finished one, makes way for a new test. */
@@ -7678,7 +7878,7 @@ if (rulesDialog && rulesForm) {
     }
     if (document.documentElement.hasAttribute("data-panel-open")) return;
     if (rulesByKeyboard && back) back.focus({ preventScroll: true });
-    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
   });
 }
 
@@ -7706,7 +7906,7 @@ const modsUi = mountModsDialog({
       await boot();
     }
     if (back) back.focus({ preventScroll: true });
-    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
   },
 });
 async function openMods(opener, viaKeyboard = false) {
@@ -7738,6 +7938,10 @@ async function boot() {
      inline script in typing-shell.njk), and anything else arrives in
      a box of the same height. */
   hintEl.textContent = "";
+  /* An endless run (release 182) types in its own lines; any other
+     test takes the typing area back. */
+  if (seqTest()) { await bootEndless(); return; }
+  if (endlessRun && endlessRun.active) endlessRun.stop();
   try {
     /* A ranked run waits for its Start button and a ticket; until
        then the previous run must not keep typing on a hidden surface. */
@@ -8190,7 +8394,7 @@ function syncHighlights() {
       const r = engine && engine.renderer;
       return r && hlBeforeFits(r) ? 0 : state._resumeFrom || 0;
     },
-    focusInput: () => { if (engine && engine.capture) engine.capture.focus(); },
+    focusInput: () => { if (!seqFocus() && engine && engine.capture) engine.capture.focus(); },
   };
   (hlModule ? Promise.resolve(hlModule) : import("../highlights/practice-hl.js").then((m) => (hlModule = m)))
     .then((m) => m.setText(next, host))
@@ -8271,7 +8475,7 @@ function closeRead({ focus } = {}) {
   if (focus) focusText();
 }
 function focusText() {
-  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
   else if (readBtn && readBtn.offsetParent) readBtn.focus({ preventScroll: true });
 }
 if (readBtn) {

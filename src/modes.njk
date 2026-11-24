@@ -155,16 +155,16 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
         <li><a class="glist__row" id="modes-chain" href="/modes/word-chain/"><span class="glist__label">Start a chain</span><span class="glist__value">{{ puzzleModes.counts.chain | num }} words</span></a></li>
       </ul>
       <p class="glist__footnote">Each word starts with the last letter of the word before.{% if site.accounts.enabled %} The longest chains go on a <a href="/leaderboards/games/?board=chain">board</a>.{% endif %}</p>
-    {#- Endless runs (plans/boards.md, "Endless runs"; src/endless.njk):
-        pi first, as the owner asked for it first, then the page of all
-        of them. -#}
+    {#- Endless runs (plans/boards.md, "Endless runs"; release 182, in the
+        typing test, pages/endless-mode.js): pi and counting first; the
+        test bar's mode button opens every run. -#}
     <section class="glist__group" aria-labelledby="modes-endless-title">
       <h2 class="glist__title" id="modes-endless-title">Endless runs</h2>
       <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-endless-pi" href="/endless/?seq=pi"><span class="glist__label">Type pi</span><span class="glist__value">{{ endless.digits | num }} digits</span></a></li>
-        <li><a class="glist__row" id="modes-endless" href="/endless/"><span class="glist__label">Every endless run</span><span class="glist__value">{{ endless.count }} runs</span></a></li>
+        <li><a class="glist__row" id="modes-endless-pi" href="/practice/?mode=pi"><span class="glist__label">Type pi</span><span class="glist__value">{{ endless.digits | num }} digits</span></a></li>
+        <li><a class="glist__row" id="modes-endless-count" href="/practice/?mode=count"><span class="glist__label">Count up</span><span class="glist__value">1, 2, 3</span></a></li>
       </ul>
-      <p class="glist__footnote">Numbers that never end, counting, and sprints. A wrong key stops you until you put it right.</p>
+      <p class="glist__footnote">Numbers that never end, counting, and sprints. A wrong key stops you until you put it right. In the test, the run’s name opens every other run.</p>
     </section>
   </div>
 </div>

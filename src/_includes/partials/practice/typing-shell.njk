@@ -197,6 +197,25 @@
         };
         window.addEventListener("resize", fit);
         try { document.fonts.ready.then(fit); } catch (e4) {}
+        /* An endless run (release 182; sequences/seq-modes.js): its name
+           first, as practice-boot.js (syncSeqBar) will draw it, so the
+           bar is its true width from the first paint. */
+        if (fromUrl && /^({{ endless.modeIds }})$/.test(mode)) {
+          bar.setAttribute("data-plain", "true");
+          mb.setAttribute("data-mode", "seq");
+          var row = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), nm = d.getElementById("tt-mode-pick-name");
+          var name = row ? row.textContent : mode;
+          if (nm) nm.textContent = name;
+          var two = /^(pi|e|phi|sqrt2|primes)$/.test(mode) ? ["Shown", "Memory"] : /^(alphabet|phonetic)$/.test(mode) ? ["Forward", "Backward"] : null;
+          var sc = d.getElementById("tt-seq-choice");
+          if (sc && !two) sc.hidden = true;
+          var on = q.get("memory") === "1" || q.get("back") === "1";
+          if (sc && two) { var vs = sc.querySelectorAll("[data-variant]"); for (var v = 0; v < vs.length; v++) { var mine = (vs[v].getAttribute("data-variant") === "1") === on; vs[v].setAttribute("aria-checked", mine ? "true" : "false"); vs[v].tabIndex = mine ? 0 : -1; } }
+          var rv = d.getElementById("tt-options-rule");
+          if (rv && q.get("rule") === "death") rv.textContent = "Sudden death";
+          setLabel(two ? name + " · " + two[on ? 1 : 0] : name, name);
+          return;
+        }
         /* A test with no modes to choose: Options alone, in the bar and
            behind the sliders on a phone (release 80, H.2). */
         if (!shown) { bar.setAttribute("data-plain", "false"); mb.setAttribute("data-mode", ""); setLabel("Options", "Options"); return; }
@@ -398,6 +417,7 @@
       </div>
       <p class="tt-puzzle__status" id="tt-puzzle-status" role="status"></p>
     </div>
+{% include "partials/practice/shell/endless.njk" %}
     <div id="tt-text" class="tt-text" aria-live="off"></div>
     {# The caption: what passing takes (a lesson, a challenge), where the
        text is from (a book, a quote, a poem), or how far through it you

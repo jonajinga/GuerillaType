@@ -3,7 +3,7 @@
    pi, e, the golden ratio and the square root of 2, each to DIGITS
    places after the point, written in chunks of CHUNK to
    src/data/digits/<id>-<n>.json, which the run page loads one at a time
-   as a person nears the end of what it has (pages/endless-run.js), and
+   as a person nears the end of what it has (pages/endless-mode.js), and
    which the account service imports to check a run against the same
    digits (workers/api/src/lb/sequence-digits.ts, written here too).
 

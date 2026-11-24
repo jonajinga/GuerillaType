@@ -10,6 +10,7 @@ import { SEQUENCES, sequenceOf, seqBoard, boardOf, boardName } from "../sequence
 import { codenameBits } from "../social/rank-tag.js";
 import { ordinal } from "../lb/game-post.js";
 import { bestText } from "../sequences/seq-text.js";
+import { seqAddress } from "../sequences/seq-modes.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -50,7 +51,7 @@ function paintControls() {
   }
   el.heading.textContent = boardName(board, b.piDay ? String(year) : "");
   el.sub.textContent = b.piDay ? `March 14, ${year}` : win === "all" ? "All time" : "This week";
-  el.play.href = `/endless/?seq=${b.seq}${b.rule === "death" ? "&rule=death" : ""}`;
+  el.play.href = seqAddress(b.seq, b.rule);
   try { history.replaceState(history.state, "", `${location.pathname}?board=${encodeURIComponent(board)}${b.piDay ? `&year=${year}` : win === "all" ? "&window=all" : ""}`); } catch {}
 }
 

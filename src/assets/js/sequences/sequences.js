@@ -1,7 +1,7 @@
 /* Endless runs (plans/boards.md, "Endless runs"; the owner, 24 November
    2026): a sequence typed for as long as you can keep it right. This
    module is what each run is and its rules, with no page in it, so the
-   run page (pages/endless-run.js), the account service
+   typing test (pages/endless-mode.js), the account service
    (workers/api/src/lb/sequences.ts, through seq-check.js), the gate
    (scripts/check-sequences.mjs) and the Worker's tests all read one
    copy.

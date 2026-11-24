@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* check-sequences: the endless runs (plans/boards.md, "Endless runs";
-   sequences/sequences.js, sequences/seq-check.js, pages/endless-run.js,
+   sequences/sequences.js, sequences/seq-check.js, pages/endless-mode.js,
    the Worker's src/lb/sequences.ts and migration 0068). The service's
    own handling (tickets, the replay's verdicts, Pi Day, the record near
    the end of the digits, posting off, Remove my entries) is tested in
@@ -25,15 +25,21 @@
      D. The account service: migration 0068 is additive, its tables go
         with their account, and the routes, Remove my entries and the
         sweep reach them.
-     E. The site's source: the page in both builds, the board page only
-        with accounts, More modes' rows, the guide's section with its
-        board part only with accounts, What's new's entry with its board
-        line only with accounts, Pi Day's line on the home page, and no
-        dash or Apple in the words.
-   The build (when _site is there): F. the pages in each build.
-   Browser (BASE_URL): G. a Pi run holds a wrong digit, takes the right
-   one, ends with End and shows its card; sudden death ends on a wrong
-   key; Pi from memory shows nothing ahead; the list has every run.
+     E. The modes of the typing test (release 182): every run and rule
+        has one address on the practice page, naming only what differs
+        from the mode's start; the periodic table is mode=periodic.
+     F. The site's source: /endless/ as a page that forwards, with its
+        plain link; the typing area's lines, the bar's mode button and
+        the run's choice, Test rules' two rules, the panel of every
+        mode; the run reusing the pace cursor and the board's post;
+        More modes, the guide, What's new and Pi Day's line.
+   The build (when _site is there): G. the pages in each build.
+   Browser (BASE_URL): H. /practice/?mode=pi draws the digits in groups
+   of ten, holds a wrong digit, scrolls a line at a time with the
+   cursor's line second, ends with End on the test's card, and starts
+   again on Enter; sudden death ends on a wrong key; from memory shows
+   nothing ahead; a choice rewrites the address; Test rules offers the
+   two rules; every old /endless/ address lands on its new one.
 
    Usage: node scripts/check-sequences.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-sequences.mjs */
@@ -44,6 +50,8 @@ import { fileURLToPath } from "node:url";
 import * as S from "../src/assets/js/sequences/sequences.js";
 import { checkSeqRun } from "../src/assets/js/sequences/seq-check.js";
 import { LAYOUTS } from "../src/assets/js/engine/layouts.js";
+import * as M from "../src/assets/js/sequences/seq-modes.js";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -188,33 +196,75 @@ console.log("\n## D. The account service");
   chk(/deleteSeqEntries\(env, user\.id\)/.test(read("workers/api/src/lb/routes.ts")) && /sweepSeqBoards\(env/.test(read("workers/api/src/sweep.ts")), "Remove my entries takes the runs, and the hourly sweep the old tickets");
 }
 
-console.log("\n## E. The site's source");
+console.log("\n## E. The modes of the typing test (release 182)");
+{
+  const all = new Set();
+  for (const id of S.SEQUENCE_IDS) {
+    for (const rule of ["stop", "death"]) {
+      const url = M.seqAddress(id, rule);
+      const q = new URL(url, "https://x").searchParams;
+      const back = M.choicesFromParams(q);
+      if (!back || back.seq !== id || back.rule !== rule || !url.startsWith("/practice/?mode=")) { chk(false, `${id}, ${rule}: its address names it again`, url); }
+      all.add(url);
+    }
+  }
+  chk(all.size === S.SEQUENCE_IDS.length * 2, `every run and rule has its own address on the practice page (${all.size})`);
+  chk(M.seqAddress("pi") === "/practice/?mode=pi" && M.seqAddress("pi-memory", "death") === "/practice/?mode=pi&memory=1&rule=death" && M.seqAddress("alphabet-back") === "/practice/?mode=alphabet&back=1",
+    "the address names only the choices that differ from the mode's start: memory=1, back=1, rule=death");
+  chk(M.seqAddress("elements") === "/practice/?mode=periodic" && !M.isSeqMode("elements"), "the periodic table is mode=periodic, so mode=elements stays the Element symbols quiz");
+  chk(M.SEQ_MODE_IDS.length === 17 && ["pi", "e", "phi", "sqrt2", "primes"].every((m) => M.variantOf(m) === "memory") && ["alphabet", "phonetic"].every((m) => M.variantOf(m) === "back"),
+    "17 modes; from memory and backward are choices, not modes");
+  chk(M.SEQ_MODE_IDS.every((m) => !["time", "words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters", "proverb", "riddle", "numbers", "morse", "blank", "math", "capitals", "spelling", "chain"].includes(m)), "no endless mode takes the name of another mode");
+  chk(M.pillText("pi-memory", "Pi") === "Pi · Memory" && M.pillText("pi", "Pi") === "Pi · Shown" && M.pillText("count", "Count up") === "Count up", "the phone's pill says Pi · Memory where From memory would not fit");
+}
+
+console.log("\n## F. The site's source");
 {
   const page = read("src/endless.njk");
-  chk(!/permalink/.test(page.split("---")[1]) && !existsSync(join(ROOT, "src/endless.11tydata.js")), "/endless/ is built in both builds");
+  const front = page.split("---")[1];
+  chk(!/permalink/.test(front) && /^noindex: true$/m.test(front) && !existsSync(join(ROOT, "src/endless.11tydata.js")), "/endless/ is built in both builds, as a page that forwards, out of the sitemap");
+  chk(/endless\.forward \| dump \| safe/.test(page) && /location\.replace\(u\)/.test(page) && /u\+="&rule=death"/.test(page) && /id="endless-forward-link" href="\/modes\/"/.test(page) && !/endless-run\.js/.test(page),
+    "/endless/?seq=<id> forwards to the run's new address with its rule, with a plain link where scripts are off");
+  chk(!existsSync(join(ROOT, "src/assets/js/pages/endless-run.js")), "the old run page's script is gone");
   chk(/permalink: on \? "\/leaderboards\/endless\/" : false/.test(read("src/leaderboards-endless.11tydata.js")), "the boards' page only with accounts");
+  chk(/href="\/practice\/\?mode=pi">Start<\/a>/.test(read("src/leaderboards-endless.njk")) && /seqAddress\(b\.seq, b\.rule\)/.test(read("src/assets/js/pages/endless-boards-page.js")), "the boards' Start opens the run in the typing test");
+  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
+  chk(/id="tt-endless-lines"/.test(shell) && /id="tt-endless-input"/.test(shell) && /endless\.modeIds/.test(shell) && /setAttribute\("data-endless",""\)/.test(shell), "the typing area has the run's lines, its box, and html[data-endless] from the first paint");
+  chk(/id="tt-mode-pick"/.test(shell) && /modePanel\.groups/.test(shell) && /id="tt-seq-choice"/.test(shell) && /id="tt-seq-ghost"/.test(shell) && /id="tt-options-rule" data-for="seq"/.test(shell), "the bar names the mode and opens every mode, then the run's choice; Options names the rule and holds Ghost of your best");
+  chk(/name="endless-rule" value="stop" checked/.test(shell) && /name="endless-rule" value="death"/.test(shell) && />Stop on error</.test(shell) && />Sudden death</.test(shell), "Test rules offers an endless run Stop on error and Sudden death");
+  const { default: panel } = await import("../src/_data/modePanel.js");
+  const rows = panel.groups.flatMap((g) => g.rows.map((r) => r.href));
+  chk(M.SEQ_MODE_IDS.every((m) => rows.includes(`/practice/?mode=${m}`)), "the panel of every mode opens each endless run in the typing test");
+  const run = read("src/assets/js/pages/endless-mode.js");
+  chk(/new PaceCaret\(/.test(run) && /import\("\.\.\/lb\/seq-post\.js"\)/.test(run) && /seqBestKey\(seq\.id, rule, layoutId\(\)\)/.test(run) && /replaySeq\(/.test(run) && /const GROUP = 10;/.test(run),
+    "the run reuses the pace cursor for its ghost, posts to its board as before, keeps its best under its key, counts by the replay, and groups digits by ten");
+  const boot = read("src/assets/js/pages/practice-boot.js");
+  chk(/if \(seqTest\(\)\) \{ await bootEndless\(\); return; \}/.test(boot) && /import\("\.\/endless-mode\.js"\)/.test(boot), "the practice page hands the typing area to the run, and loads it only when one is chosen");
   const modes = read("src/modes.njk");
-  chk(/id="modes-endless-pi" href="\/endless\/\?seq=pi"/.test(modes) && /id="modes-endless" href="\/endless\/"/.test(modes) && />Endless runs</.test(modes), "More modes has an Endless runs group: Type pi, and every run");
+  chk(/id="modes-endless-pi" href="\/practice\/\?mode=pi"/.test(modes) && />Endless runs</.test(modes), "More modes opens pi in the typing test");
   const guide = read("src/_includes/partials/guide/endless-runs.md");
   const pub = guide.slice(0, guide.indexOf("{% if site.accounts.enabled %}\n<h3"));
-  chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide), "the guide has the section, with the rules, sudden death and the ghost");
+  chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide) && /groups of ten/.test(guide) && /\(\/practice\/\?mode=pi\)/.test(guide), "the guide has the section: the run in the typing test, the groups of ten, the rules, sudden death and the ghost");
   chk(!/\b(leader)?boards?\b|\bserver\b|signed in/i.test(pub.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide speaks of boards only with accounts");
   const news = read("src/changelog/release-178.md");
   const open = news.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "");
   chk(/^date: 2026-11-24$/m.test(news) && !/\b(leader)?boards?\b|\bserver\b/i.test(open) && /\{% if site\.accounts\.enabled -%\}\n- New: Every endless run and its sudden death has a leaderboard/.test(news), "What's new: the boards' line only with accounts");
-  chk(/id="pi-day-line" hidden/.test(read("src/index.njk")) && /getMonth\(\)===2&&d\.getDate\(\)===14/.test(read("src/index.njk")), "the home page's Pi Day line shows on March 14 alone");
-  const words = [guide, news, page, read("src/leaderboards-endless.njk"), modes].join("\n").replace(/\{#[\s\S]*?#\}/g, "");
+  const now = read("src/changelog/release-182.md");
+  chk(/^date: 2026-11-24$/m.test(now) && !/\b(leader)?boards?\b|\bserver\b/i.test(now.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "")), "What's new of release 182: no board outside the accounts build");
+  chk(/id="pi-day-line" hidden/.test(read("src/index.njk")) && /<a href="\/practice\/\?mode=pi">Type pi<\/a>/.test(read("src/index.njk")) && /getMonth\(\)===2&&d\.getDate\(\)===14/.test(read("src/index.njk")), "the home page's Pi Day line shows on March 14 alone, and links to the new address");
+  const words = [guide, news, now, page, read("src/leaderboards-endless.njk"), modes, read("src/_includes/partials/practice/shell/endless.njk"), read("src/_includes/partials/practice/shell/mode-pick.njk")].join("\n").replace(/\{#[\s\S]*?#\}/g, "");
   chk(!DASH.test(words) && !/\bApple\b/.test(words), "no dash, and no Apple, in their words");
 }
 
 /* ================================================================ build */
 const built = existsSync(join(SITE, "index.html"));
 const accountsOn = built && /<meta\b[^>]*\bname=["']?gt-api/i.test(readFileSync(join(SITE, "index.html"), "utf8"));
-if (!built) console.log("\n(no _site: the build checks F and the browser checks G are skipped)");
+if (!built) console.log("\n(no _site: the build checks G and the browser checks H are skipped)");
 else {
-  console.log(`\n## F. The build, with accounts ${accountsOn ? "on" : "off"}`);
+  console.log(`\n## G. The build, with accounts ${accountsOn ? "on" : "off"}`);
   const text = (p) => squash(readFileSync(join(SITE, p), "utf8").replace(/<[^>]+>/g, " "));
-  chk(existsSync(join(SITE, "endless/index.html")) && existsSync(join(SITE, "data/digits/pi-00.json")), "the page and the digits are built");
+  chk(existsSync(join(SITE, "endless/index.html")) && existsSync(join(SITE, "data/digits/pi-00.json")), "the forwarding page and the digits are built");
+  chk(!/\/endless\/</.test(existsSync(join(SITE, "sitemap.xml")) ? readFileSync(join(SITE, "sitemap.xml"), "utf8") : ""), "/endless/ is out of the sitemap");
   chk(existsSync(join(SITE, "leaderboards/endless/index.html")) === accountsOn, `the boards' page ${accountsOn ? "is" : "is not"} built`);
   const g = text("guide/index.html");
   chk(/Endless runs/.test(g) && /Endless boards/.test(g) === accountsOn, `the guide's boards part ${accountsOn ? "is" : "is not"} there`);
@@ -222,40 +272,74 @@ else {
 
 /* ================================================================ browser */
 if (B && built) {
-  console.log("\n## G. In a browser");
+  console.log("\n## H. In a browser");
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e)));
-  await p.goto(`${B}/endless/`);
-  chk(await p.locator("a[id^='endless-row-']").count() === S.SEQUENCE_IDS.length, `the list has every run (${S.SEQUENCE_IDS.length})`);
-  await p.goto(`${B}/endless/?seq=pi`);
-  await p.waitForFunction(() => document.getElementById("endless-ahead").textContent.length > 10, null, { timeout: 10000 }).catch(() => {});
-  await p.focus("#endless-input");
-  await p.keyboard.type("3.1", { delay: 120 });
-  await p.keyboard.type("9", { delay: 120 });
-  const held = await p.evaluate(() => ({ wrong: document.getElementById("endless-cursor").classList.contains("is-wrong"), c: document.getElementById("endless-cursor").textContent, items: document.getElementById("endless-live-items").textContent }));
-  await p.keyboard.type("4", { delay: 120 });
-  const after = await p.evaluate(() => ({ wrong: document.getElementById("endless-cursor").classList.contains("is-wrong"), items: document.getElementById("endless-live-items").textContent }));
-  chk(held.wrong && held.c === "9" && held.items === "1" && !after.wrong && after.items === "2", "a wrong digit is held in the cursor's place, and the right one goes on", JSON.stringify({ held, after }));
+  const ready = () => p.waitForFunction(() => {
+    const l = document.getElementById("tt-endless-lines");
+    return l && l.querySelector(".tt-endless__cur") && document.activeElement && document.activeElement.id === "tt-endless-input";
+  }, null, { timeout: 15000 }).catch(() => {});
+  await p.goto(`${B}/practice/?mode=pi`);
+  await ready();
+  await p.waitForFunction(() => document.querySelectorAll("#tt-endless-lines .tt-endless__group").length > 3, null, { timeout: 10000 }).catch(() => {});
+  const bar = await p.evaluate(() => ({
+    mode: document.getElementById("tt-mode-bar").dataset.mode, name: document.getElementById("tt-mode-pick-name").textContent,
+    rows: document.querySelectorAll("#tt-mode-panel a[data-mode-row]").length, text: getComputedStyle(document.getElementById("tt-text")).display,
+    groups: [...document.querySelectorAll("#tt-endless-lines .tt-endless__line")].map((l) => [...l.querySelectorAll(".tt-endless__group")].map((g) => g.textContent)),
+  }));
+  chk(bar.mode === "seq" && bar.name === "Pi" && bar.rows >= M.SEQ_MODE_IDS.length && bar.text === "none", "/practice/?mode=pi: the bar names Pi, its panel holds every mode, and the run takes the test's place", JSON.stringify({ ...bar, groups: undefined }));
+  const later = bar.groups.flat().slice(1);
+  chk(bar.groups.length >= 2 && bar.groups[0][0].startsWith("3.") && bar.groups[0][0].length === 12 && later.length > 2 && later.every((g) => /^\d{1,10}$/.test(g)) && later.slice(0, -1).every((g) => g.length === 10),
+    "the digits are drawn in groups of ten, with no space in the text", JSON.stringify(bar.groups.slice(0, 2)));
+  await p.keyboard.type("3.1", { delay: 60 });
+  await p.keyboard.type("9", { delay: 60 });
+  const held = await p.evaluate(() => { const c = document.getElementById("tt-endless-cursor"); return { wrong: c.classList.contains("is-wrong"), c: c.textContent, items: document.getElementById("tt-endless-items").textContent }; });
+  await p.keyboard.type("4", { delay: 60 });
+  const after = await p.evaluate(() => ({ wrong: document.getElementById("tt-endless-cursor").classList.contains("is-wrong"), items: document.getElementById("tt-endless-items").textContent }));
+  chk(held.wrong && held.c === "9" && held.items === "1" && !after.wrong && after.items === "2", "a wrong digit is held in the cursor's place under Stop on error, and the right one goes on", JSON.stringify({ held, after }));
+  await p.keyboard.type(DIGITS.pi.slice(2, 160), { delay: 4 });
+  const lines = await p.evaluate(() => { const ls = [...document.querySelectorAll("#tt-endless-lines .tt-endless__line")]; return { n: ls.length, at: ls.findIndex((l) => l.querySelector("#tt-endless-cursor")), typed: ls[0] && ls[0].classList.contains("is-typed") }; });
+  chk(lines.at === 1 && lines.typed && lines.n === 3, "the text scrolls a line at a time: the cursor's line is the second, the line above it typed, the line below to come", JSON.stringify(lines));
   await p.keyboard.press("End");
-  const card = await p.evaluate(() => ({ shown: !document.getElementById("endless-card").hidden, figs: document.getElementById("endless-figs").textContent }));
-  chk(card.shown && /Reached\s*2 digits/.test(card.figs) && /Corrections\s*1/.test(card.figs), "End ends the run, and the card counts it", JSON.stringify(card));
-  await p.goto(`${B}/endless/?seq=count&rule=death`);
-  await p.focus("#endless-input");
-  await p.keyboard.type("1 2 4", { delay: 120 });
-  const death = await p.evaluate(() => ({ shown: !document.getElementById("endless-card").hidden, title: document.getElementById("endless-card-title").textContent }));
-  chk(death.shown && /^Sudden death/.test(death.title), "sudden death ends on a wrong key", JSON.stringify(death));
-  await p.goto(`${B}/endless/?seq=pi-memory`);
-  await p.waitForTimeout(800);
-  chk(await p.evaluate(() => document.getElementById("endless-ahead").textContent === "" && document.getElementById("endless-cursor").textContent === ""), "Pi from memory shows nothing ahead");
-  await p.goto(`${B}/modes/`);
-  chk(await p.locator("#modes-endless-pi").count() === 1, "More modes opens pi");
+  const card = await p.evaluate(() => ({ shown: !document.getElementById("tt-results").hidden, items: (document.getElementById("tt-seq-items") || {}).textContent, errs: (document.querySelector('#tt-seq-card [data-measure="errors"] .results__value') || {}).textContent, area: document.getElementById("tt-endless").hidden }));
+  chk(card.shown && card.items === "160" && card.errs === "1" && card.area, "End ends the run, and the test's card has its digits as the headline and its corrections", JSON.stringify(card));
+  await p.keyboard.press("Enter");
+  await ready();
+  chk(await p.evaluate(() => document.getElementById("tt-results").hidden && document.getElementById("tt-endless-items").textContent === "0"), "Next test, on Enter, starts the run again");
+
+  await p.goto(`${B}/practice/?mode=count&rule=death`);
+  await ready();
+  const opts = await p.evaluate(() => document.getElementById("tt-options-rule").textContent);
+  await p.keyboard.type("1 2 4", { delay: 60 });
+  const death = await p.evaluate(() => ({ shown: !document.getElementById("tt-results").hidden, ended: (document.getElementById("tt-seq-ended") || {}).textContent || "" }));
+  chk(opts === "Sudden death" && death.shown && /^Sudden death/.test(death.ended), "rule=death: Options names Sudden death, and a wrong key ends the run", JSON.stringify({ opts, death }));
+  await p.goto(`${B}/practice/?mode=pi&memory=1`);
+  await ready();
+  await p.waitForTimeout(600);
+  const mem = await p.evaluate(() => ({ ahead: [...document.querySelectorAll("#tt-endless-lines .tt-endless__ahead")].map((x) => x.textContent).join(""), cur: document.getElementById("tt-endless-cursor").textContent, on: document.querySelector('#tt-seq-choice [data-variant="1"]').getAttribute("aria-checked") }));
+  chk(mem.ahead === "" && mem.cur === "" && mem.on === "true", "from memory shows nothing ahead of the cursor, and the bar shows From memory chosen", JSON.stringify(mem));
+  await p.click('#tt-seq-choice [data-variant="0"]');
+  await p.waitForFunction(() => !/memory=1/.test(location.search), null, { timeout: 5000 }).catch(() => {});
+  chk(await p.evaluate(() => location.search === "?mode=pi"), "a choice rewrites the address in place");
+  await p.click("#tt-options");
+  await p.click("#tt-rules");
+  const rules = await p.evaluate(() => ({ endless: !document.getElementById("tt-rules-endless").hidden, levels: [...document.querySelectorAll('#tt-rules-form input[name="level"]')].some((i) => i.offsetParent) }));
+  chk(rules.endless && !rules.levels, "an endless run's Test rules offer Stop on error and Sudden death, and not the levels", JSON.stringify(rules));
+  await p.keyboard.press("Escape");
+
+  for (const [old, want] of [["/endless/?seq=pi-memory&rule=death", "/practice/?mode=pi&memory=1&rule=death"], ["/endless/?seq=elements", "/practice/?mode=periodic"], ["/endless/?seq=alphabet-back", "/practice/?mode=alphabet&back=1"], ["/endless/", "/modes/"]]) {
+    await p.goto(`${B}${old}`);
+    await p.waitForURL((u) => !u.pathname.startsWith("/endless/"), { timeout: 8000 }).catch(() => {});
+    const at = await p.evaluate(() => location.pathname + location.search);
+    chk(at === want, `${old} lands on ${want}`, at);
+  }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
-} else if (built) console.log("\n(BASE_URL not set: the browser checks G are skipped)");
+} else if (built) console.log("\n(BASE_URL not set: the browser checks H are skipped)");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
