@@ -775,6 +775,14 @@ console.log("\nM. one paragraph alone");
      request of 22 November 2026). */
   const below = await p.evaluate(() => { const para = document.querySelector(".reader__para.is-current").getBoundingClientRect(); const prev = document.querySelector(".reader__single-prev").getBoundingClientRect(), next = document.querySelector(".reader__single-next").getBoundingClientRect(); return { para: Math.round(para.bottom), prev: Math.round(prev.top), next: Math.round(next.top) }; });
   chk(below.prev >= below.para && below.next >= below.para, "Previous and Next paragraph sit under the paragraph", JSON.stringify(below));
+  /* The bar holds to the foot of the screen: the next paragraph, of
+     another length, leaves it where it was (the owner, 24 November 2026). */
+  const barAt = () => p.evaluate(() => { const r = document.querySelector(".reader__single").getBoundingClientRect(); const c = document.querySelector(".reader__para.is-current").getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), paraH: Math.round(c.height), fixed: getComputedStyle(document.querySelector(".reader__single")).position }; });
+  const bar1 = await barAt();
+  await p.keyboard.press("ArrowRight"); await settle();
+  const bar2 = await barAt();
+  await p.keyboard.press("ArrowLeft"); await settle();
+  chk(bar1.fixed === "fixed" && bar1.top === bar2.top && bar1.left === bar2.left && bar1.w === bar2.w, "the bar stays put at the foot of the screen as the paragraph changes", JSON.stringify([bar1, bar2]));
   /* Escape: back to the whole chapter, at that paragraph. */
   await p.keyboard.press("Escape");
   await settle();

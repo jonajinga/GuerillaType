@@ -181,6 +181,29 @@ html[data-text-indent="on"] .reader:not(:is([data-kind="poem"], [data-kind="song
 @media (prefers-reduced-motion:no-preference){.reader__single-fill{transition:width var(--t-fast, .15s) ease}}
 .reader__single-all{margin-left:var(--space-1)}
 @media (pointer:coarse){.reader__single .btn--icon{width:44px;height:44px}}
+/* The bar holds to the foot of the screen, so Previous, the line, Next
+   and the way back to the whole text stay in one place as the
+   paragraphs change, whatever their length (the owner, 24 November
+   2026: "they don't shift on every page or paragraph change"). As wide
+   as the text's column, above the tab bar where a phone shows one, and
+   the text keeps room under its last line so the bar never covers it. */
+.reader[data-view="paragraph"]{padding-bottom:calc(44px + var(--space-8))}
+.reader[data-view="paragraph"] .reader__single{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:var(--z-sticky);
+  bottom:calc(var(--space-3) + env(safe-area-inset-bottom));
+  width:min(calc(100% - 2 * var(--space-4)), max(calc(var(--reader-cols, 26) * var(--reader-fs)), 38rem));
+  box-sizing:border-box;margin:0;padding:var(--space-1) var(--space-2);
+  background:var(--bg-0);border:1px solid var(--rule-soft, var(--rule));border-radius:var(--radius-pill, 999px);
+}
+@media (max-width:767.98px) and (min-height:500px){
+  html:not([data-zen]) .reader[data-view="paragraph"] .reader__single{bottom:calc(58px + env(safe-area-inset-bottom) + var(--space-2))}
+}
+/* The note "Swipe to turn the page" rises above the bar, not over it. */
+body:has(.reader[data-view="paragraph"]) .swipe-hint{bottom:calc(var(--space-3) + env(safe-area-inset-bottom) + 64px)}
+@media (max-width:767.98px) and (min-height:500px){
+  html:not([data-zen]) body:has(.reader[data-view="paragraph"]) .swipe-hint{bottom:calc(58px + env(safe-area-inset-bottom) + var(--space-2) + 64px)}
+}
+@media print{.reader[data-view="paragraph"] .reader__single{position:static;transform:none}}
 
 /* ── Zen reading: only the text ──
    The site's chrome goes, and the reader's tools; the theme, the size

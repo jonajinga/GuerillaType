@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 181: The paragraph bar stays put (2026-11-24)
+
+- In the reader's one-paragraph view, the bar (Previous, the progress line, Next and the way back to the whole text) is fixed to the foot of the screen, as wide as the text's column and above a phone's tab bar, so it no longer moves with each paragraph's length (the owner's request). The text keeps room under its last line; the swipe note rises above the bar. check-read-mode checks the bar holds its place across a paragraph change.
+
 ## Release 180: Face gear on every character (2026-11-24)
 
 The owner found heart glasses on the second Depot board sitting below and beside the chimpanzee's eyes, and asked for every error like it to be found (24 November 2026: "check for errors like this where the glasses aren't even on the eyes").
