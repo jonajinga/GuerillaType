@@ -10,4 +10,21 @@ Missions, campaigns and supply drops earn **GuerillaCoin**. Coins are earned, ne
 
 **The Cache.** [The Cache](/you/cache/) holds everything you own. Press an item to wear it on your picture, and again to take it off. You can wear four pieces of gear at once, such as a hat, face paint, dog tags and a pack strap, plus a frame, a bandana and your rank's patch. Beards, mustaches, scars and tattoos are part of your look and never count toward the four. Every item fits every character. Gear that breaks the circle shows on large pictures; a frame, a bandana, face paint and the face-and-body details show even on the small picture in the header. Save what you wear as a kit to put it on again with one press.
 
-**Who sees it.** Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins and your gear reach your other devices with your profile. Friends, your public page and the runs you share show your picture without its gear for now.{% else %} The runs you share show your picture without its gear for now.{% endif %}
+**Who sees it.** Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins and your gear reach your other devices with your profile. Friends, your public page and the runs you share show your picture without its gear for now. An item you list at the Trading Post is seen by those you list it for.{% else %} The runs you share show your picture without its gear for now.{% endif %}
+{% if site.accounts.enabled %}
+## Trading Post
+
+The [Trading Post](/you/trading-post/), in Play beside the Supply Depot and the Cache, is where you trade gear with other people: an item for another item, or an item for GuerillaCoin. Coins are earned, never bought, and nothing at the Trading Post is ever sold for money. It needs an account, since gear changes hands between accounts.
+
+**Your gear, counted by the service.** The first time you open the Trading Post, the gear and coins your browser counted come with you, once. From then on the account service keeps what you own and how many coins you have, and checks every purchase in the Supply Depot, every mission and supply drop that earns coins, and every trade, so nothing can be copied or counted twice. Each finished trade comes back to your Cache and your coins on every device you sign in on.
+
+**Listing an item.** Press List an item, choose one of your items, what you want for it (another item, or an amount of coins), and who sees it: everyone, or friends only. Everyone is the choice to start with. A listing shows the item, its grade, what you want, and your codename and rank. You can have 5 listings open at once. An item you just received, from a trade or the Supply Depot, can be listed or offered 24 hours after it arrived.
+
+**Offers.** Open offers lists what others have listed, filtered by slot and grade. Press one, then Take it to trade on its terms at once, or Offer something else: an item of yours, or coins. The trader takes your offer, counters it once with an item or an amount of coins, or declines, and you take a counter or decline it. There is no chat. A dispatch in your Field Post tells you of an offer on your listing, a counter to your offer, and a finished trade.
+
+**The trade.** Both sides confirm: the trader by listing or countering, and you by pressing Trade. The account service then swaps the items and coins at once, all together or not at all, after checking that each side still owns what it gives.
+
+**Grades.** Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Only Standard gear is sold in the Supply Depot for now, so most gear traded is Standard. A Unique item will show its number in its run, such as 14 of 250, once numbered runs come. My beret is never traded.
+
+**Turning it off.** Nothing of yours is listed until you list it, and Withdraw the listing takes it down at once. The privacy page says what the account service keeps.
+{% endif %}

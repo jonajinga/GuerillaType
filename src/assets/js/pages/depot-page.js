@@ -11,7 +11,7 @@
 
 import { getActive } from "../profiles.js";
 import { catalogNow, SLOTS, priceOf, owns, ownedIds, SEASON_NAMES, GRADE_NAMES } from "../engine/depot.js";
-import { myLedger, buyItem } from "../social/my-outfit.js";
+import { myLedger, buyItem, recordBought } from "../social/my-outfit.js";
 import { parsePicture } from "../og/picture.js";
 import { outfitSvg } from "../og/outfit.js";
 import { htmlEscape } from "../util/dom.js";
@@ -19,6 +19,17 @@ import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 
 wireOpens();
+
+/* With accounts, once the Trading Post has started for this account,
+   its coins are the account service's and a purchase goes through it
+   (social/trade-sync.js). Without accounts, or before, all is counted
+   here as it always was. */
+const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
+let sync = null;
+const loadSync = () => (sync ||= import("../social/trade-sync.js"));
+let purse = null;
+if (ACCOUNTS) loadSync().then((m) => { purse = m.keptPurse(); if (purse) paint(); }).catch(() => {});
+const balanceNow = () => (purse ? purse.coins : (myLedger() || { balance: 0 }).balance);
 
 const root = document.querySelector("[data-depot]");
 const q = (sel) => root.querySelector(sel);
@@ -52,6 +63,7 @@ function paint() {
   const p = getActive();
   const l = myLedger();
   if (!l) return;
+  if (purse) l.balance = purse.coins;
   q("[data-depot-balance]").textContent = n(l.balance);
   const parts = [];
   if (l.earned.length) parts.push(`${n(l.earned.length)} ${l.earned.length === 1 ? "mission" : "missions"} done`);
@@ -107,7 +119,7 @@ function say(text) { status.textContent = text; status.hidden = !text; }
 function ask(id) {
   const it = catalogNow(new Date()).find((x) => x.id === id);
   if (!it) return;
-  const l = myLedger();
+  const l = { ...myLedger(), balance: balanceNow() };
   const price = priceOf(it);
   pending = it;
   const short = l.balance < price;
@@ -130,15 +142,30 @@ dlg.addEventListener("close", () => {
   pending = null;
 });
 for (const b of dlg.querySelectorAll("[data-depot-cancel]")) b.addEventListener("click", close);
-document.getElementById("depot-confirm-buy").addEventListener("click", () => {
+document.getElementById("depot-confirm-buy").addEventListener("click", async () => {
   if (!pending || busy) return;
   busy = true;
   const it = pending;
-  const r = buyItem(it.id);
+  let r;
+  if (purse) {
+    /* The service checks the purchase; this browser keeps the item. */
+    try {
+      const api = await import("../net/trade-api.js");
+      try {
+        const v = await api.buyTrade(it.id);
+        (await loadSync()).fold(v);
+        purse = (await loadSync()).keptPurse();
+        r = { ok: recordBought(it.id, priceOf(it)) || true, balance: v.coins };
+      } catch (e) {
+        r = { ok: false, reason: e && e.code === "short" ? "short" : e && e.code === "not_sold" ? "not-sold" : "service", text: api.tradeErrorText(e) };
+      }
+    } catch { r = { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
+  } else r = buyItem(it.id);
   busy = false;
   if (r.ok) say(`Bought: ${it.name}. ${n(r.balance != null ? r.balance : myLedger().balance)} GuerillaCoin left. It is in the Cache, ready to wear.`);
   else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
   else if (r.reason === "not-sold") say(`${it.name} is not on sale today.`);
+  else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
   else say("This browser could not save that, so nothing was spent. Try again.");
   close();
   paint();

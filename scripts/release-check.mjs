@@ -269,6 +269,10 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "skyline-guard",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
+  /* The Trading Post (plans/guerrilla-theme.md), as teams and open
+     duels are: with accounts against a stand-in service, and without
+     them that nothing of it is built or said. */
+  "trading-post",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
   "book-page",

@@ -102,6 +102,7 @@ const ALLOWED = [
   // An analytics visit, in Umami's own words, on the privacy page.
   "Umami uses anonymous hash-based session keys",
   // Proper names and real file names, spelled as their owners spell them.
+  "Revolutionary",                            // a grade of gear, the owner's own name for it (plans/guerrilla-theme.md)
   "Ubuntu Font Licence",                      // the license's own title
   "O Pioneers!",                              // Willa Cather's novel, a lesson title
   "Kipling: If—",                             // Kipling's poem is titled "If—", a lesson title

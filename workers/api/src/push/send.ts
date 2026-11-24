@@ -52,8 +52,9 @@ function kindsOf(d: DeviceRow): Record<string, boolean> {
 
 /* The kinds whose notice names its sender whether or not you are
    friends, as the inbox does: the people in a group see each other, and
-   a friend request (release 83) names who asks. */
-const GROUP_KINDS = new Set(["group_race", "bracket", "relay", "friend_ask"]);
+   a friend request (release 83) names who asks, and a trade's dispatch
+   (the Trading Post) the other trader, whose codename its listing shows. */
+const GROUP_KINDS = new Set(["group_race", "bracket", "relay", "friend_ask", "trade"]);
 
 /* The sender's handle where the inbox would name them, else null. */
 async function whoFor(env: Env, n: PushNotice): Promise<string | null> {

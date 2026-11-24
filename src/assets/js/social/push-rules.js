@@ -78,6 +78,8 @@ export const KIND_GROUP = Object.freeze({
      is written straight to the Field Post, never through putNotice, so
      no device is sent it; it is in a group for completeness only. */
   owner_friend: "replies",
+  /* The Trading Post: an offer on your listing, a counter, a trade done. */
+  trade: "asks",
 });
 
 export const groupOf = (kind) => (Object.prototype.hasOwnProperty.call(KIND_GROUP, kind) ? KIND_GROUP[kind] : null);
@@ -236,6 +238,12 @@ export function lineFor(n, who) {
     case "board": return d.status && Object.prototype.hasOwnProperty.call(STATUSES, d.status) ? `A post you follow is now ${STATUSES[d.status]}.` : "A post you follow has an update.";
     case "suggest": return `${by} suggests something for you to type.`;
     case "shared": return `You and ${by === "Someone" ? "a friend" : by} earned an achievement together.`;
+    /* The Trading Post: who and what, never the item or the coins. */
+    case "trade":
+      if (d.what === "offer") return `${by} made an offer on your listing.`;
+      if (d.what === "counter") return `${by} countered your offer.`;
+      if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
+      return "Something new at the Trading Post.";
     case "open_duel": {
       const t = Number(d.takers) || 0;
       return t ? `Your open duel has closed: ${t} ${t === 1 ? "person" : "people"} took it.` : "Your open duel has closed.";

@@ -1,0 +1,556 @@
+import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { requireUser } from "../auth/session.js";
+import { randomToken } from "../crypto.js";
+import { limitUser, readJsonObject } from "./common.js";
+import { blockedEitherWay, putNotice } from "./inbox.js";
+import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
+import {
+  AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, DEFAULT_AUDIENCE, LISTING_CAP, OFFER_CAP,
+  cleanTerms, creditOf, importPlan, readyAt, sameTerms, sinceImport, tradable,
+} from "../../../../src/assets/js/engine/trading-post.js";
+import type { Env } from "../env.js";
+
+/* The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
+   plans/boards.md, "The Trading Post"; migration 0065).
+
+   Gear changes hands between accounts here, so this service keeps who
+   owns what and how many GuerillaCoin each account has, and the browser
+   only asks. GuerillaCoin is earned, never bought, and is never money;
+   nothing here is ever sold for money.
+
+   The one import. An account's holdings start the first time it opens
+   the Trading Post (POST /trade/start), from that browser's own count
+   (engine/depot.js, release 153): the items bought in the Depot, and the
+   missions, campaigns and supply drops its ledger counts. That is the
+   one time this service trusts the browser, and trade_purses records it
+   (imported_at, imported_coins, imported_items). Even then it takes
+   nothing the catalog and the calendar rule out (engine/trading-post.js,
+   importPlan): only Standard items, never the beret, each mission's
+   reward from the table, each id once, nothing after tomorrow. A second
+   start changes nothing.
+
+   After it, every coin and item that reaches the service is checked
+   here: a credit (POST /trade/earn) by its id's shape and calendar, at
+   the table's reward, once, and only for a period still running the day
+   before the import, since the import counted the rest; a purchase
+   (POST /trade/buy) by the Depot's own rule of what is on sale, its
+   price and the coins held; a listing and an offer by what each side
+   owns now and the cooldown; and a trade by all of these again, inside
+   the batch that makes it (runSwap). The service cannot see a person's
+   runs (sync stores bytes it does not read), so a credit is believed as
+   to whether the mission was done, as the browser's own count is; what
+   it can no longer be is copied, counted twice, or larger than the
+   calendar allows.
+
+   Listings are seen by everyone signed in unless their trader chooses
+   friends only (the owner, 23 November 2026: every feature starts on).
+   A listing shows the item, its grade, what is wanted, and the trader's
+   codename, with their rank beside it (social/ranks.ts). Nobody sees
+   what anyone owns beyond what they list. Offers are fixed, with no
+   chat: take it as listed, or offer something else; the trader takes
+   it, counters once with an item or a coin amount, or declines; a
+   counter is taken or declined. Both sides confirm (the listing is its
+   trader's), and the swap is one D1 batch: everything or nothing.
+
+   With accounts off none of this exists: the Depot, the Cache and
+   wearing gear stay in the browser. */
+
+const NOT_READY = () => new HttpError(503, "not_ready", "The Trading Post is not ready yet. Try again later.");
+const isMissingTable = (e: unknown) => /no such table/i.test(String((e as Error)?.message ?? e));
+
+async function guarded<T>(f: () => Promise<T>): Promise<T> {
+  try {
+    return await f();
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+    if (isMissingTable(e)) throw NOT_READY();
+    throw e;
+  }
+}
+
+const iso = (ms: number) => new Date(ms).toISOString();
+type Terms = { item: string } | { coins: number };
+const termsOf = (item: string | null, coins: number | null): Terms | null => (item ? { item } : coins ? { coins } : null);
+
+type Purse = { coins: number; imported_at: string; imported_coins: number; imported_items: number };
+async function purseOf(env: Env, userId: string): Promise<Purse | null> {
+  return env.DB.prepare(`SELECT coins, imported_at, imported_coins, imported_items FROM trade_purses WHERE user_id = ?`)
+    .bind(userId).first<Purse>();
+}
+async function needPurse(env: Env, userId: string): Promise<Purse> {
+  const p = await purseOf(env, userId);
+  if (!p) throw new HttpError(409, "not_started", "Open the Trading Post first, so it can count what you own.");
+  return p;
+}
+
+type Holding = { item: string; serial: number | null; got_at: string; how: string };
+async function holdingOf(env: Env, userId: string, item: string): Promise<Holding | null> {
+  return env.DB.prepare(`SELECT item, serial, got_at, how FROM trade_holdings WHERE user_id = ? AND item = ?`).bind(userId, item).first<Holding>();
+}
+
+/* A listing `viewer` may see: open, not their own, for everyone or for
+   friends when the two are friends, and neither has blocked the other. */
+const VISIBLE = `l.closed_at IS NULL AND l.user_id <> ?1
+  AND (l.audience = 'everyone' OR (SELECT COUNT(*) FROM follows f
+        WHERE (f.user_id = l.user_id AND f.follows_id = ?1) OR (f.user_id = ?1 AND f.follows_id = l.user_id)) = 2)
+  AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = l.user_id AND b.blocked_id = ?1) OR (b.user_id = ?1 AND b.blocked_id = l.user_id))`;
+
+type Listing = { id: string; user_id: string; item: string; want_item: string | null; want_coins: number | null; audience: string; created_at: string; closed_at: string | null };
+async function listingOf(env: Env, id: string): Promise<Listing | null> {
+  return env.DB.prepare(`SELECT id, user_id, item, want_item, want_coins, audience, created_at, closed_at FROM trade_listings WHERE id = ?`).bind(id).first<Listing>();
+}
+const noListing = () => new HttpError(404, "no_listing", "That listing is no longer open.");
+async function visibleListing(env: Env, viewer: string, id: string): Promise<Listing> {
+  const l = await env.DB.prepare(`SELECT l.id, l.user_id, l.item, l.want_item, l.want_coins, l.audience, l.created_at, l.closed_at
+      FROM trade_listings l WHERE l.id = ?2 AND ${VISIBLE}`).bind(viewer, id).first<Listing>();
+  if (!l) throw noListing();
+  return l;
+}
+
+type Offer = { id: string; listing_id: string; from_id: string; give_item: string | null; give_coins: number | null; counter_item: string | null; counter_coins: number | null; state: string };
+async function offerOf(env: Env, id: string): Promise<Offer | null> {
+  return env.DB.prepare(`SELECT id, listing_id, from_id, give_item, give_coins, counter_item, counter_coins, state FROM trade_offers WHERE id = ?`).bind(id).first<Offer>();
+}
+const noOffer = () => new HttpError(404, "no_offer", "That offer is no longer open.");
+
+/* Can `who` give `t` now? An item they hold, past its cooldown; coins
+   they have. Throws a refusal that says what to do. */
+async function canGive(env: Env, who: string, t: Terms, nowMs: number, mine: boolean): Promise<void> {
+  if ("item" in t) {
+    const h = await holdingOf(env, who, t.item);
+    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your Cache can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
+    if (Date.parse(h.got_at) + COOLDOWN_MS > nowMs) {
+      throw mine ? new HttpError(409, "cooldown", `That item just came to you. It can be traded ${COOLDOWN_HOURS} hours after it arrived.`, { readyAt: readyAt(h.got_at) })
+        : new HttpError(409, "cooldown_theirs", "They received that item too recently to trade it.");
+    }
+  } else {
+    const p = await needPurse(env, who);
+    if (p.coins < t.coins) throw mine ? new HttpError(409, "short", `You have ${p.coins.toLocaleString("en-US")} GuerillaCoin, not enough for that.`) : new HttpError(409, "short_theirs", "They do not have that many coins.");
+  }
+}
+async function mustNotHold(env: Env, who: string, t: Terms, mine: boolean): Promise<void> {
+  if ("item" in t && (await holdingOf(env, who, t.item))) {
+    throw mine ? new HttpError(409, "have_it", "You already have that item.") : new HttpError(409, "they_have_it", "They already have that item.");
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ * The swap                                                            *
+ * ---------------------------------------------------------------- */
+
+/* One trade, in one D1 batch. The lister `a` gives item `x`; the other
+   side `b` gives item `y` or `n` coins. The first statement writes the
+   trade's row, whose `ok` is the product of every check made again
+   here, inside the batch: if anything changed since the routes looked,
+   its CHECK (ok = 1) fails and D1 rolls the whole batch back, so the
+   items and coins are as they were and nothing is half done. Then the
+   items move (a row each, so nothing is copied), the coins move (each
+   purse is CHECK (coins >= 0)), the offer is done, other offers that
+   counted on either item are void, the listing closes, and any listing
+   of the item that left `b` closes too. Returns the trade's id. */
+export type Swap = { listingId: string; offerId: string | null; expect: "open" | "countered" | null; a: string; x: string; b: string; y: string | null; n: number | null };
+export async function runSwap(env: Env, s: Swap, nowMs = Date.now()): Promise<string> {
+  const id = randomToken(12), now = iso(nowMs), cutoff = iso(nowMs - COOLDOWN_MS);
+  const db = env.DB;
+  const stmts: D1PreparedStatement[] = [
+    db.prepare(
+      `INSERT INTO trade_log (id, listing_id, offer_id, a_id, a_item, b_id, b_item, b_coins, at, ok)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, (
+         (SELECT COUNT(*) FROM trade_listings WHERE id = ?2 AND user_id = ?4 AND item = ?5 AND closed_at IS NULL)
+         * (SELECT COUNT(*) FROM trade_holdings WHERE user_id = ?4 AND item = ?5)
+         * (1 - (SELECT COUNT(*) FROM trade_holdings WHERE user_id = ?6 AND item = ?5))
+         * (SELECT COUNT(*) FROM trade_purses WHERE user_id = ?4)
+         * (SELECT COUNT(*) FROM trade_purses WHERE user_id = ?6 AND coins >= COALESCE(?8, 0))
+         * (CASE WHEN ?7 IS NULL THEN 1 ELSE
+              (SELECT COUNT(*) FROM trade_holdings WHERE user_id = ?6 AND item = ?7 AND got_at <= ?10)
+              * (1 - (SELECT COUNT(*) FROM trade_holdings WHERE user_id = ?4 AND item = ?7)) END)
+         * (CASE WHEN ?3 IS NULL THEN 1 ELSE
+              (SELECT COUNT(*) FROM trade_offers WHERE id = ?3 AND listing_id = ?2 AND from_id = ?6 AND state = ?11) END)
+         * (CASE WHEN ?4 = ?6 THEN 0 ELSE 1 END)
+         * (CASE WHEN (?7 IS NULL) = (?8 IS NULL) THEN 0 ELSE 1 END)
+       ))`,
+    ).bind(id, s.listingId, s.offerId, s.a, s.x, s.b, s.y, s.n, now, cutoff, s.expect ?? "open"),
+    db.prepare(`UPDATE trade_holdings SET user_id = ?, got_at = ?, how = 'trade' WHERE user_id = ? AND item = ?`).bind(s.b, now, s.a, s.x),
+  ];
+  if (s.y) stmts.push(db.prepare(`UPDATE trade_holdings SET user_id = ?, got_at = ?, how = 'trade' WHERE user_id = ? AND item = ?`).bind(s.a, now, s.b, s.y));
+  if (s.n) {
+    stmts.push(db.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(s.n, now, s.b));
+    stmts.push(db.prepare(`UPDATE trade_purses SET coins = coins + ?, updated_at = ? WHERE user_id = ?`).bind(s.n, now, s.a));
+  }
+  if (s.offerId) stmts.push(db.prepare(`UPDATE trade_offers SET state = 'done', updated_at = ? WHERE id = ?`).bind(now, s.offerId));
+  stmts.push(db.prepare(
+    `UPDATE trade_offers SET state = 'void', updated_at = ?1
+      WHERE state IN ('open', 'countered') AND (
+        listing_id = ?2
+        OR listing_id IN (SELECT id FROM trade_listings WHERE closed_at IS NULL AND user_id = ?5 AND item = ?6)
+        OR (from_id = ?3 AND (give_item = ?4 OR counter_item = ?4))
+        OR (from_id = ?5 AND ?6 IS NOT NULL AND (give_item = ?6 OR counter_item = ?6)))`,
+  ).bind(now, s.listingId, s.a, s.x, s.b, s.y));
+  stmts.push(db.prepare(`UPDATE trade_listings SET closed_at = ?, closed_how = 'traded' WHERE id = ?`).bind(now, s.listingId));
+  if (s.y) stmts.push(db.prepare(`UPDATE trade_listings SET closed_at = ?, closed_how = 'gone' WHERE closed_at IS NULL AND user_id = ? AND item = ?`).bind(now, s.b, s.y));
+  try {
+    await db.batch(stmts);
+  } catch (e) {
+    if (isMissingTable(e)) throw NOT_READY();
+    if (/CHECK constraint|UNIQUE constraint|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) {
+      throw new HttpError(409, "changed", "Something changed since you looked, so nothing was traded. Look again and try once more.");
+    }
+    throw e;
+  }
+  return id;
+}
+
+/* ---------------------------------------------------------------- *
+ * What a person sees                                                  *
+ * ---------------------------------------------------------------- */
+
+const MAX_LISTINGS_SHOWN = 200;
+const DONE_DAYS = 7;
+
+async function view(env: Env, userId: string, nowMs = Date.now()) {
+  const purse = await purseOf(env, userId);
+  const base = { cap: LISTING_CAP, offerCap: OFFER_CAP, cooldownHours: COOLDOWN_HOURS, audiences: AUDIENCES, version: 1 };
+  if (!purse) return { started: false, ...base };
+  const since = iso(nowMs - DONE_DAYS * 86_400_000);
+  const [items, listings, mine, toMe, mineOut, trades] = await env.DB.batch<any>([
+    env.DB.prepare(`SELECT h.item, h.serial, h.got_at, h.how,
+        (SELECT id FROM trade_listings l WHERE l.user_id = h.user_id AND l.item = h.item AND l.closed_at IS NULL) AS listed
+        FROM trade_holdings h WHERE h.user_id = ? ORDER BY h.got_at DESC`).bind(userId),
+    env.DB.prepare(`SELECT l.id, l.item, l.want_item, l.want_coins, l.audience, l.created_at, u.handle,
+        (SELECT h.serial FROM trade_holdings h WHERE h.user_id = l.user_id AND h.item = l.item) AS serial,
+        (SELECT o.id FROM trade_offers o WHERE o.listing_id = l.id AND o.from_id = ?1 AND o.state IN ('open', 'countered')) AS offered
+        FROM trade_listings l JOIN users u ON u.id = l.user_id
+       WHERE ${VISIBLE} ORDER BY l.created_at DESC LIMIT ${MAX_LISTINGS_SHOWN}`).bind(userId),
+    env.DB.prepare(`SELECT l.id, l.item, l.want_item, l.want_coins, l.audience, l.created_at,
+        (SELECT COUNT(*) FROM trade_offers o WHERE o.listing_id = l.id AND o.state = 'open') AS offers
+        FROM trade_listings l WHERE l.user_id = ? AND l.closed_at IS NULL ORDER BY l.created_at DESC`).bind(userId),
+    /* Offers to you: open offers on your listings, and the counters you
+       made that wait for an answer. */
+    env.DB.prepare(`SELECT o.id, o.listing_id, o.give_item, o.give_coins, o.counter_item, o.counter_coins, o.state, o.updated_at,
+        l.item, l.want_item, l.want_coins, u.handle
+        FROM trade_offers o JOIN trade_listings l ON l.id = o.listing_id JOIN users u ON u.id = o.from_id
+       WHERE l.user_id = ? AND o.state IN ('open', 'countered') AND l.closed_at IS NULL
+       ORDER BY o.updated_at DESC LIMIT 100`).bind(userId),
+    /* Your offers: those waiting, and those that ended this week. */
+    env.DB.prepare(`SELECT o.id, o.listing_id, o.give_item, o.give_coins, o.counter_item, o.counter_coins, o.state, o.updated_at,
+        l.item, l.want_item, l.want_coins, u.handle
+        FROM trade_offers o JOIN trade_listings l ON l.id = o.listing_id JOIN users u ON u.id = l.user_id
+       WHERE o.from_id = ? AND (o.state IN ('open', 'countered') OR o.updated_at >= ?)
+       ORDER BY o.updated_at DESC LIMIT 100`).bind(userId, since),
+    env.DB.prepare(`SELECT t.id, t.a_id, t.a_item, t.b_id, t.b_item, t.b_coins, t.at, ua.handle AS a_handle, ub.handle AS b_handle
+        FROM trade_log t JOIN users ua ON ua.id = t.a_id JOIN users ub ON ub.id = t.b_id
+       WHERE t.a_id = ?1 OR t.b_id = ?1 ORDER BY t.at DESC LIMIT 100`).bind(userId),
+  ]);
+  const offerRow = (r: any) => ({
+    id: r.id, listing: r.listing_id, item: r.item, want: termsOf(r.want_item, r.want_coins),
+    give: termsOf(r.give_item, r.give_coins), counter: termsOf(r.counter_item, r.counter_coins),
+    state: r.state, at: r.updated_at, handle: r.handle,
+  });
+  return {
+    started: true,
+    ...base,
+    coins: purse.coins,
+    importedAt: purse.imported_at,
+    items: (items!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
+      id: r.item, serial: r.serial ?? null, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
+    })),
+    listings: (listings!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
+      id: r.id, item: r.item, serial: r.serial ?? null, want: termsOf(r.want_item, r.want_coins), audience: r.audience, at: r.created_at, handle: r.handle, offered: r.offered ?? null,
+    })),
+    mine: (mine!.results ?? []).map((r: any) => ({ id: r.id, item: r.item, want: termsOf(r.want_item, r.want_coins), audience: r.audience, at: r.created_at, offers: r.offers })),
+    offersToMe: (toMe!.results ?? []).map(offerRow),
+    myOffers: (mineOut!.results ?? []).map(offerRow),
+    /* Each finished trade from your side: what came in, what went out,
+       and the coins (received above zero, paid below). The site keeps
+       these in the profile (engine/depot.js, trades). */
+    trades: (trades!.results ?? []).map((r: any) => {
+      const a = r.a_id === userId;
+      const theirs = r.b_item ? [r.b_item] : [];
+      return {
+        id: r.id, at: r.at, handle: a ? r.b_handle : r.a_handle,
+        in: a ? theirs : [r.a_item], out: a ? [r.a_item] : theirs,
+        coins: r.b_coins ? (a ? r.b_coins : -r.b_coins) : 0,
+      };
+    }),
+  };
+}
+
+/* ---------------------------------------------------------------- *
+ * Routes                                                              *
+ * ---------------------------------------------------------------- */
+
+async function signedIn(request: Request, env: Env, ctx: ExecutionContext, write: boolean) {
+  if (write) assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  return user;
+}
+
+/* GET /trade -> the view: your coins and items, the open listings you
+   may see, your listings, offers to you, your offers, and your trades. */
+export async function get(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, false);
+  return guarded(async () => json(await view(env, user.id), request, env));
+}
+
+/* POST /trade/start { bought, earned, drops } -> the view. The one
+   import, the first time; afterwards the body is not read. */
+export async function start(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    if (await purseOf(env, user.id)) return json(await view(env, user.id), request, env);
+    const body = await readJsonObject(request, 256 * 1024, "Too much to import.");
+    const nowMs = Date.now(), now = iso(nowMs);
+    const plan = importPlan(body, nowMs);
+    const stmts: D1PreparedStatement[] = [
+      env.DB.prepare(`INSERT INTO trade_purses (user_id, coins, imported_at, imported_coins, imported_items, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
+        .bind(user.id, plan.coins, now, plan.coins, plan.items.length, now),
+    ];
+    for (const it of plan.items) {
+      stmts.push(env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'import')`).bind(user.id, it.id, it.at));
+    }
+    for (const c of plan.credits) {
+      stmts.push(env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, c.ref, c.coins, now));
+    }
+    try {
+      await env.DB.batch(stmts);
+    } catch (e) {
+      /* Two tabs at once: the other made the purse first. */
+      if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;
+    }
+    return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/earn { earned: [mission ids], drops: { <day>: { n } } }
+   -> { coins, credited }. Each new credit, checked (creditOf). */
+export async function earn(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    const purse = await needPurse(env, user.id);
+    const body = await readJsonObject(request, 128 * 1024, "Too much to count.");
+    const nowMs = Date.now(), now = iso(nowMs);
+    const from = sinceImport(purse.imported_at);
+    const asked = new Map<string, { ref: string; coins: number }>();
+    for (const id of (Array.isArray(body.earned) ? body.earned : []).slice(0, 2000)) {
+      const c = creditOf("mission", id, { from, nowMs });
+      if (c) asked.set(c.ref, c);
+    }
+    const drops = body.drops && typeof body.drops === "object" && !Array.isArray(body.drops) ? body.drops as Record<string, any> : {};
+    for (const [day, d] of Object.entries(drops).slice(0, 400)) {
+      const c = creditOf("drop", day, { from, nowMs, coins: d && d.n });
+      if (c) asked.set(c.ref, c);
+    }
+    let credited = 0;
+    if (asked.size) {
+      const { results } = await env.DB.prepare(`SELECT ref FROM trade_credits WHERE user_id = ?`).bind(user.id).all<{ ref: string }>();
+      const have = new Set((results ?? []).map((r) => r.ref));
+      const fresh = [...asked.values()].filter((c) => !have.has(c.ref)).slice(0, 400);
+      if (fresh.length) {
+        const total = fresh.reduce((a, c) => a + c.coins, 0);
+        try {
+          await env.DB.batch([
+            ...fresh.map((c) => env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'earned')`).bind(user.id, c.ref, c.coins, now)),
+            env.DB.prepare(`UPDATE trade_purses SET coins = coins + ?, updated_at = ? WHERE user_id = ?`).bind(total, now, user.id),
+          ]);
+          credited = total;
+        } catch (e) {
+          /* Another tab credited the same just now: nothing is counted twice. */
+          if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;
+        }
+      }
+    }
+    const p = await needPurse(env, user.id);
+    return json({ coins: p.coins, credited }, request, env);
+  });
+}
+
+/* POST /trade/buy { item } -> the view. The Depot's purchase, checked:
+   on sale today, not already yours, and the coins there. */
+export async function buy(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    await needPurse(env, user.id);
+    const body = await readJsonObject(request, 1024, "Too much to buy.");
+    const id = typeof body.item === "string" ? body.item : "";
+    const it = itemById(id);
+    const nowMs = Date.now(), now = iso(nowMs);
+    if (!it || !tradable(id) || !forSale(it, new Date(nowMs))) throw new HttpError(409, "not_sold", "That item is not on sale today.");
+    if (await holdingOf(env, user.id, id)) return json(await view(env, user.id, nowMs), request, env);
+    const price = priceOf(it) as number;
+    try {
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(price, now, user.id),
+        env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'buy')`).bind(user.id, id, now),
+      ]);
+    } catch (e) {
+      const m = String((e as Error)?.message ?? e);
+      if (/CHECK constraint/i.test(m)) throw new HttpError(409, "short", "Not enough GuerillaCoin for that yet. Missions and supply drops earn more.");
+      if (/UNIQUE|PRIMARY KEY/i.test(m)) return json(await view(env, user.id, nowMs), request, env);
+      throw e;
+    }
+    return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/listings { item, want: { item } | { coins }, audience }
+   -> the view. */
+export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    await needPurse(env, user.id);
+    const body = await readJsonObject(request, 1024, "Too much to list.");
+    const item = typeof body.item === "string" ? body.item : "";
+    const nowMs = Date.now();
+    if (!tradable(item)) throw new HttpError(400, "not_tradable", "That item cannot be traded.");
+    const want = cleanTerms(body.want) as Terms | null;
+    if (!want || ("item" in want && want.item === item)) throw new HttpError(400, "bad_want", "Choose another item, or an amount of GuerillaCoin from 1 to 10,000.");
+    const audience = body.audience === undefined ? DEFAULT_AUDIENCE : body.audience;
+    if (!(AUDIENCES as readonly unknown[]).includes(audience)) throw new HttpError(400, "bad_audience", "Choose everyone or friends only.");
+    await canGive(env, user.id, { item }, nowMs, true);
+    const open = await env.DB.prepare(`SELECT COUNT(*) AS n, SUM(item = ?) AS same FROM trade_listings WHERE user_id = ? AND closed_at IS NULL`)
+      .bind(item, user.id).first<{ n: number; same: number | null }>();
+    if ((open?.same ?? 0) > 0) throw new HttpError(409, "listed", "That item is listed already.");
+    if ((open?.n ?? 0) >= LISTING_CAP) throw new HttpError(409, "cap", `You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`);
+    try {
+      await env.DB.prepare(`INSERT INTO trade_listings (id, user_id, item, want_item, want_coins, audience, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+        .bind(randomToken(12), user.id, item, "item" in want ? want.item : null, "coins" in want ? want.coins : null, audience, iso(nowMs)).run();
+    } catch (e) {
+      if (/UNIQUE/i.test(String((e as Error)?.message ?? e))) throw new HttpError(409, "listed", "That item is listed already.");
+      throw e;
+    }
+    return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/listings/:id/withdraw -> the view. Its offers end. */
+export async function withdraw(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    const l = await listingOf(env, id);
+    if (!l || l.user_id !== user.id || l.closed_at) throw noListing();
+    const now = iso(Date.now());
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE trade_offers SET state = 'void', updated_at = ? WHERE listing_id = ? AND state IN ('open', 'countered')`).bind(now, id),
+      env.DB.prepare(`UPDATE trade_listings SET closed_at = ?, closed_how = 'withdrawn' WHERE id = ? AND closed_at IS NULL`).bind(now, id),
+    ]);
+    return json(await view(env, user.id), request, env);
+  });
+}
+
+/* POST /trade/listings/:id/offer { give: { item } | { coins } } -> the
+   view, with `traded` (the trade's id) when the offer was what the
+   listing wants: taken as listed, the trade is made at once, since the
+   trader confirmed those terms by listing them. Otherwise the offer
+   waits for the trader, who is sent a dispatch. */
+export async function offer(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    await needPurse(env, user.id);
+    const l = await visibleListing(env, user.id, id);
+    const body = await readJsonObject(request, 1024, "Too much to offer.");
+    const give = cleanTerms(body.give) as Terms | null;
+    if (!give || ("item" in give && give.item === l.item)) throw new HttpError(400, "bad_give", "Offer another item, or an amount of GuerillaCoin from 1 to 10,000.");
+    const nowMs = Date.now(), now = iso(nowMs);
+    if (await blockedEitherWay(env, user.id, l.user_id)) throw noListing();
+    if (!(await purseOf(env, l.user_id))) throw noListing();
+    await mustNotHold(env, user.id, { item: l.item }, true);
+    await canGive(env, user.id, give, nowMs, true);
+    await mustNotHold(env, l.user_id, give, false);
+    const want = termsOf(l.want_item, l.want_coins);
+    if (sameTerms(give, want)) {
+      const traded = await runSwap(env, {
+        listingId: l.id, offerId: null, expect: null, a: l.user_id, x: l.item, b: user.id,
+        y: "item" in give ? give.item : null, n: "coins" in give ? give.coins : null,
+      }, nowMs);
+      await putNotice(env, l.user_id, user.id, "trade", { what: "done", item: l.item }, l.id);
+      return json({ ...(await view(env, user.id, nowMs)), traded }, request, env);
+    }
+    const live = await env.DB.prepare(`SELECT COUNT(*) AS n, SUM(listing_id = ?) AS here FROM trade_offers WHERE from_id = ? AND state IN ('open', 'countered')`)
+      .bind(l.id, user.id).first<{ n: number; here: number | null }>();
+    if ((live?.here ?? 0) > 0) throw new HttpError(409, "offered", "You have an offer on this listing already. Wait for an answer, or withdraw it.");
+    if ((live?.n ?? 0) >= OFFER_CAP) throw new HttpError(409, "offer_cap", `You have ${OFFER_CAP} offers waiting, the most at once. Wait for an answer, or withdraw one.`);
+    const offerId = randomToken(12);
+    await env.DB.prepare(`INSERT INTO trade_offers (id, listing_id, from_id, give_item, give_coins, state, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'open', ?, ?)`)
+      .bind(offerId, l.id, user.id, "item" in give ? give.item : null, "coins" in give ? give.coins : null, now, now).run();
+    await putNotice(env, l.user_id, user.id, "trade", { what: "offer", item: l.item }, offerId);
+    return json({ ...(await view(env, user.id, nowMs)), offered: offerId }, request, env);
+  });
+}
+
+/* The offer and its listing, for its two sides. */
+async function bothSides(env: Env, id: string) {
+  const o = await offerOf(env, id);
+  if (!o) throw noOffer();
+  const l = await listingOf(env, o.listing_id);
+  if (!l || l.closed_at) throw noOffer();
+  return { o, l };
+}
+
+/* POST /trade/offers/:id/accept -> the view, with `traded`. The trader
+   takes an open offer, or the offerer takes the trader's counter. */
+export async function accept(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    const { o, l } = await bothSides(env, id);
+    const nowMs = Date.now();
+    let terms: Terms | null;
+    let expect: "open" | "countered";
+    if (o.state === "open" && l.user_id === user.id) { terms = termsOf(o.give_item, o.give_coins); expect = "open"; }
+    else if (o.state === "countered" && o.from_id === user.id) { terms = termsOf(o.counter_item, o.counter_coins); expect = "countered"; }
+    else throw noOffer();
+    if (!terms) throw noOffer();
+    if (await blockedEitherWay(env, l.user_id, o.from_id)) throw noOffer();
+    const traded = await runSwap(env, {
+      listingId: l.id, offerId: o.id, expect, a: l.user_id, x: l.item, b: o.from_id,
+      y: "item" in terms ? terms.item : null, n: "coins" in terms ? terms.coins : null,
+    }, nowMs);
+    const other = user.id === l.user_id ? o.from_id : l.user_id;
+    await putNotice(env, other, user.id, "trade", { what: "done", item: l.item }, o.id);
+    return json({ ...(await view(env, user.id, nowMs)), traded }, request, env);
+  });
+}
+
+/* POST /trade/offers/:id/counter { ask: { item } | { coins } } -> the
+   view. The trader's one counter to an open offer: another item the
+   offerer holds, or an amount of coins. The offerer is sent a dispatch. */
+export async function counter(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    const { o, l } = await bothSides(env, id);
+    if (l.user_id !== user.id) throw noOffer();
+    if (o.state === "countered") throw new HttpError(409, "countered", "You have countered this offer once already. Each offer takes one counter.");
+    if (o.state !== "open") throw noOffer();
+    const body = await readJsonObject(request, 1024, "Too much to counter.");
+    const ask = cleanTerms(body.ask) as Terms | null;
+    const give = termsOf(o.give_item, o.give_coins);
+    if (!ask || ("item" in ask && ask.item === l.item)) throw new HttpError(400, "bad_ask", "Ask for another item, or an amount of GuerillaCoin from 1 to 10,000.");
+    if (sameTerms(ask, give)) throw new HttpError(400, "same", "That is what they offered already. Take the offer instead.");
+    const nowMs = Date.now();
+    await mustNotHold(env, user.id, ask, true);
+    if ("item" in ask) await canGive(env, o.from_id, ask, nowMs, false);
+    await env.DB.prepare(`UPDATE trade_offers SET counter_item = ?, counter_coins = ?, state = 'countered', updated_at = ? WHERE id = ? AND state = 'open'`)
+      .bind("item" in ask ? ask.item : null, "coins" in ask ? ask.coins : null, iso(nowMs), o.id).run();
+    await putNotice(env, o.from_id, user.id, "trade", { what: "counter", item: l.item }, o.id);
+    return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/offers/:id/decline -> the view. The trader declines an
+   open offer, the offerer declines a counter, or withdraws an offer of
+   their own. No dispatch: a no is said once, on the page. */
+export async function decline(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    const o = await offerOf(env, id);
+    if (!o || (o.state !== "open" && o.state !== "countered")) throw noOffer();
+    const l = await listingOf(env, o.listing_id);
+    if (!l) throw noOffer();
+    let state: string;
+    if (o.from_id === user.id) state = o.state === "open" ? "withdrawn" : "declined";
+    else if (l.user_id === user.id && o.state === "open") state = "declined";
+    else throw noOffer();
+    await env.DB.prepare(`UPDATE trade_offers SET state = ?, updated_at = ? WHERE id = ? AND state = ?`).bind(state, iso(Date.now()), o.id, o.state).run();
+    return json(await view(env, user.id), request, env);
+  });
+}

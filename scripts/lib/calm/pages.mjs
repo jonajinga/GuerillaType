@@ -154,6 +154,9 @@ export const PAGES = [
      the gear on sale today, and nothing in the Cache. */
   { slug: "you-depot", url: "/you/depot/", builds: BOTH },
   { slug: "you-cache", url: "/you/cache/", builds: BOTH },
+  /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
+     signed out, the Sign in row, as each account page meets a visitor. */
+  { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   /* Messages (release 46): a row on You in both builds, as a new
