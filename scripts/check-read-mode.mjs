@@ -497,6 +497,18 @@ chk(btnInfo.tag === "BUTTON" && btnInfo.pressed === "false" && !btnInfo.hidden, 
 }
 await p.click("#tt-read-btn");
 await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+/* More sits on the line of the text's title, and takes a press (the
+   owner, 24 November 2026: "align the ... with the chapter name"). */
+{
+  const more = await p.evaluate(() => {
+    const t = document.querySelector(".tt-head__title"), m = document.querySelector("#tt-read .reader__more-wrap button");
+    if (!t || !m || !t.getClientRects().length || getComputedStyle(t.closest(".tt-head")).visibility === "hidden") return { skip: true };
+    const tr = t.getBoundingClientRect(), mr = m.getBoundingClientRect();
+    const hit = document.elementFromPoint(mr.left + mr.width / 2, mr.top + mr.height / 2);
+    return { title: Math.round(tr.top + tr.height / 2), more: Math.round(mr.top + mr.height / 2), pressable: !!hit && m.contains(hit) };
+  });
+  chk(more.skip || (Math.abs(more.title - more.more) <= 2 && more.pressable), "Read: More sits on the title's line, and a press reaches it", JSON.stringify(more));
+}
 let st = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), stage: getComputedStyle(document.getElementById("tt-stage")).display, para: !!document.querySelector('#tt-read .reader__para[data-para="0"].is-here'), mark: !!document.querySelector("#tt-read .reader__here"), focus: document.activeElement && document.activeElement.classList.contains("is-here") }));
 chk(st.pressed === "true" && st.stage === "none" && st.para && !st.mark && st.focus, "before a run: pressed, the text gone, focus on the first stanza, and no place marked at the very start (it looked like a cursor)", JSON.stringify(st));
 await p.click("#tt-read-btn");
