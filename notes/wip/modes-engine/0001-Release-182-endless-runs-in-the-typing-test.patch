@@ -1,0 +1,2296 @@
+From 83fe015ed3017df002e6d0c57e000b86a193efb4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 13:00:46 +0000
+Subject: [PATCH 1/2] Release 182: endless runs in the typing test
+
+The owner approved the More modes plan on 24 November 2026: every mode
+"as close as possible to the container that is found on the home
+page", with no page of its own. This is its first release.
+
+The endless runs open at /practice/?mode=<id> (sequences/seq-modes.js,
+decision 14) and are drawn in the typing area by pages/endless-mode.js:
+three lines at most, the cursor's line second, digits in groups of ten
+whose gaps are drawn and never typed, the next digits loaded as before.
+The rules, the replay that counts the card, the bests under their keys,
+the ghost (engine/pace-caret.js) and the board's post (lb/seq-post.js,
+Worker unchanged) are the old page's, so nothing kept or posted moves.
+practice-boot.js loads the run only when such a mode is chosen and sets
+the engine aside, so the keystroke path of every other test is the same.
+
+The test bar's new first button names the run and opens the panel of
+every mode; the run's choice (shown or from memory, forward or
+backward) follows it, and Test rules offers Stop on error and Sudden
+death in place of the levels. The card is the test's card with the
+run's own headline. /endless/ becomes a small page that forwards with
+the choice kept (decision 15). check-sequences checks the addresses,
+the source and the run in the browser; calm measures the run on the
+practice page in place of the two old pages.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yQxDGLFyWmZR6SvFoov
+---
+ CHANGELOG.md                                  |  11 +
+ scripts/build-digits.mjs                      |   2 +-
+ scripts/check-sequences.mjs                   | 172 +++++--
+ scripts/lib/calm/ceilings/endless-run.json    |  12 -
+ scripts/lib/calm/ceilings/endless.json        |  12 -
+ scripts/lib/calm/pages.mjs                    |   7 +-
+ src/_data/endless.js                          |  10 +
+ src/_data/modePanel.js                        |  32 ++
+ src/_includes/partials/guide/endless-runs.md  |  14 +-
+ .../partials/practice/shell/endless.njk       |  18 +
+ .../partials/practice/shell/mode-pick.njk     |  26 ++
+ .../partials/practice/shell/test-bar.njk      |  23 +-
+ .../partials/practice/shell/test-rules.njk    |  15 +-
+ .../partials/practice/typing-shell.njk        |  20 +
+ .../css/partials/components/test-bar.css      |  31 ++
+ src/assets/css/partials/pages/practice.css    |  77 +--
+ src/assets/js/pages/endless-boards-page.js    |   3 +-
+ src/assets/js/pages/endless-mode.js           | 438 ++++++++++++++++++
+ src/assets/js/pages/endless-run.js            | 283 -----------
+ src/assets/js/pages/practice-boot.js          | 228 ++++++++-
+ src/assets/js/profiles.js                     |   2 +-
+ src/assets/js/sequences/seq-modes.js          | 109 +++++
+ src/assets/js/sequences/sequences.js          |   2 +-
+ src/changelog/release-182.md                  |  14 +
+ src/endless.njk                               | 122 +----
+ src/index.njk                                 |   2 +-
+ src/leaderboards-endless.njk                  |   2 +-
+ src/modes.njk                                 |  12 +-
+ src/privacy.md                                |   2 +-
+ src/sitemap-human.njk                         |   2 +-
+ 30 files changed, 1174 insertions(+), 529 deletions(-)
+ delete mode 100644 scripts/lib/calm/ceilings/endless-run.json
+ delete mode 100644 scripts/lib/calm/ceilings/endless.json
+ create mode 100644 src/_data/modePanel.js
+ create mode 100644 src/_includes/partials/practice/shell/endless.njk
+ create mode 100644 src/_includes/partials/practice/shell/mode-pick.njk
+ create mode 100644 src/assets/js/pages/endless-mode.js
+ delete mode 100644 src/assets/js/pages/endless-run.js
+ create mode 100644 src/assets/js/sequences/seq-modes.js
+ create mode 100644 src/changelog/release-182.md
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 34c36af5..d26869ea 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
+ - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
+ - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
+ 
++## Release 182: Endless runs in the typing test (2026-11-24)
++
++The first of the More modes plan's releases (art/more-modes/plan.md on task/more-modes-board, approved by the owner on 24 November 2026: every mode "as close as possible to the container that is found on the home page").
++
++- Endless runs are typed in the practice page's typing area, at /practice/?mode=<id> (sequences/seq-modes.js): pi, e, phi, sqrt2, count, primes, powers, fibonacci, roman, binary, hex, alphabet, phonetic, rows, pangram, periodic and countries, with `memory=1`, `back=1` and `rule=death` only where they differ from the start (decision 14). The periodic table is mode=periodic, so mode=elements stays the Element symbols quiz. The sequences, their boards and their bests keep their ids, so nothing posted or kept changes.
++- pages/endless-mode.js draws the run in at most three lines of the typing font, the cursor's line second, the line above typed and the line below to come (nothing ahead from memory); digits in groups of ten, the gaps drawn as margins, never typed; only those lines in the page, so the 100,000 digits never weigh on it; the next chunk of digits loaded LOAD_AHEAD before the end, as before. The live numbers are how far and the time ("15 of 26" for a sprint). The rules, the replay that counts the card, the best under seqBestKey, the ghost (engine/pace-caret.js, told each character's place in the lines) and the board's post (lb/seq-post.js, Worker unchanged) are the old page's. practice-boot.js loads it only when such a mode is chosen and sets the engine aside meanwhile, so the engine's keystroke path is untouched.
++- The bar: a new first button (shell/mode-pick.njk) names the run and opens the panel of every mode (src/_data/modePanel.js: the tests, then More modes' groups), each row one press; the run's one choice (Shown or From memory, Forward or Backward) follows; Options names the rule and holds Ghost of your best. Test rules (shell/test-rules.njk) shows an endless run Stop on error and Sudden death in place of the five levels. Every choice rewrites the address in place. The phone's pill says "Pi · Memory".
++- The results card is the test's card: the reach (or a finished sprint's seconds) as the headline, then time, speed and corrections, the best line, the board's line with accounts, and Next test on Enter.
++- /endless/ and /endless/?seq=<id> are a small noindex page that forwards to the new address with the rule kept, with a plain link where scripts are off (decision 15); /endless/ alone goes to More modes. pages/endless-run.js is gone. The Pi Day line, the boards' Start, the human sitemap, the privacy page's link and More modes' pi row point at the new addresses.
++- Gates: check-sequences checks the addresses (E), the source (F) and, in a browser, the run on the practice page and every old address landing on its new one (H). calm measures /practice/?mode=pi in place of the two /endless/ pages; its ceiling is written with CALM_WRITE=1.
++
+ ## Release 181: Steadier reading (2026-11-24)
+ 
+ - In the reader's one-paragraph view, the bar (Previous, the progress line, Next and the way back to the whole text) is fixed to the foot of the screen, as wide as the text's column and above a phone's tab bar, so it no longer moves with each paragraph's length (the owner's request). The text keeps room under its last line; the swipe note rises above the bar. check-read-mode checks the bar holds its place across a paragraph change.
+diff --git a/scripts/build-digits.mjs b/scripts/build-digits.mjs
+index 36340c0c..8259e261 100644
+--- a/scripts/build-digits.mjs
++++ b/scripts/build-digits.mjs
+@@ -3,7 +3,7 @@
+    pi, e, the golden ratio and the square root of 2, each to DIGITS
+    places after the point, written in chunks of CHUNK to
+    src/data/digits/<id>-<n>.json, which the run page loads one at a time
+-   as a person nears the end of what it has (pages/endless-run.js), and
++   as a person nears the end of what it has (pages/endless-mode.js), and
+    which the account service imports to check a run against the same
+    digits (workers/api/src/lb/sequence-digits.ts, written here too).
+ 
+diff --git a/scripts/check-sequences.mjs b/scripts/check-sequences.mjs
+index 9fb8370c..f122a46c 100644
+--- a/scripts/check-sequences.mjs
++++ b/scripts/check-sequences.mjs
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ /* check-sequences: the endless runs (plans/boards.md, "Endless runs";
+-   sequences/sequences.js, sequences/seq-check.js, pages/endless-run.js,
++   sequences/sequences.js, sequences/seq-check.js, pages/endless-mode.js,
+    the Worker's src/lb/sequences.ts and migration 0068). The service's
+    own handling (tickets, the replay's verdicts, Pi Day, the record near
+    the end of the digits, posting off, Remove my entries) is tested in
+@@ -25,15 +25,21 @@
+      D. The account service: migration 0068 is additive, its tables go
+         with their account, and the routes, Remove my entries and the
+         sweep reach them.
+-     E. The site's source: the page in both builds, the board page only
+-        with accounts, More modes' rows, the guide's section with its
+-        board part only with accounts, What's new's entry with its board
+-        line only with accounts, Pi Day's line on the home page, and no
+-        dash or Apple in the words.
+-   The build (when _site is there): F. the pages in each build.
+-   Browser (BASE_URL): G. a Pi run holds a wrong digit, takes the right
+-   one, ends with End and shows its card; sudden death ends on a wrong
+-   key; Pi from memory shows nothing ahead; the list has every run.
++     E. The modes of the typing test (release 182): every run and rule
++        has one address on the practice page, naming only what differs
++        from the mode's start; the periodic table is mode=periodic.
++     F. The site's source: /endless/ as a page that forwards, with its
++        plain link; the typing area's lines, the bar's mode button and
++        the run's choice, Test rules' two rules, the panel of every
++        mode; the run reusing the pace cursor and the board's post;
++        More modes, the guide, What's new and Pi Day's line.
++   The build (when _site is there): G. the pages in each build.
++   Browser (BASE_URL): H. /practice/?mode=pi draws the digits in groups
++   of ten, holds a wrong digit, scrolls a line at a time with the
++   cursor's line second, ends with End on the test's card, and starts
++   again on Enter; sudden death ends on a wrong key; from memory shows
++   nothing ahead; a choice rewrites the address; Test rules offers the
++   two rules; every old /endless/ address lands on its new one.
+ 
+    Usage: node scripts/check-sequences.mjs
+           BASE_URL=http://127.0.0.1:8765 node scripts/check-sequences.mjs */
+@@ -44,6 +50,8 @@ import { fileURLToPath } from "node:url";
+ import * as S from "../src/assets/js/sequences/sequences.js";
+ import { checkSeqRun } from "../src/assets/js/sequences/seq-check.js";
+ import { LAYOUTS } from "../src/assets/js/engine/layouts.js";
++import * as M from "../src/assets/js/sequences/seq-modes.js";
++import { pageSource } from "./lib/page-source.mjs";
+ 
+ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+ const SITE = join(ROOT, "_site");
+@@ -188,33 +196,75 @@ console.log("\n## D. The account service");
+   chk(/deleteSeqEntries\(env, user\.id\)/.test(read("workers/api/src/lb/routes.ts")) && /sweepSeqBoards\(env/.test(read("workers/api/src/sweep.ts")), "Remove my entries takes the runs, and the hourly sweep the old tickets");
+ }
+ 
+-console.log("\n## E. The site's source");
++console.log("\n## E. The modes of the typing test (release 182)");
++{
++  const all = new Set();
++  for (const id of S.SEQUENCE_IDS) {
++    for (const rule of ["stop", "death"]) {
++      const url = M.seqAddress(id, rule);
++      const q = new URL(url, "https://x").searchParams;
++      const back = M.choicesFromParams(q);
++      if (!back || back.seq !== id || back.rule !== rule || !url.startsWith("/practice/?mode=")) { chk(false, `${id}, ${rule}: its address names it again`, url); }
++      all.add(url);
++    }
++  }
++  chk(all.size === S.SEQUENCE_IDS.length * 2, `every run and rule has its own address on the practice page (${all.size})`);
++  chk(M.seqAddress("pi") === "/practice/?mode=pi" && M.seqAddress("pi-memory", "death") === "/practice/?mode=pi&memory=1&rule=death" && M.seqAddress("alphabet-back") === "/practice/?mode=alphabet&back=1",
++    "the address names only the choices that differ from the mode's start: memory=1, back=1, rule=death");
++  chk(M.seqAddress("elements") === "/practice/?mode=periodic" && !M.isSeqMode("elements"), "the periodic table is mode=periodic, so mode=elements stays the Element symbols quiz");
++  chk(M.SEQ_MODE_IDS.length === 17 && ["pi", "e", "phi", "sqrt2", "primes"].every((m) => M.variantOf(m) === "memory") && ["alphabet", "phonetic"].every((m) => M.variantOf(m) === "back"),
++    "17 modes; from memory and backward are choices, not modes");
++  chk(M.SEQ_MODE_IDS.every((m) => !["time", "words", "quote", "dialogue", "dictionary", "zen", "adaptive", "letters", "proverb", "riddle", "numbers", "morse", "blank", "math", "capitals", "spelling", "chain"].includes(m)), "no endless mode takes the name of another mode");
++  chk(M.pillText("pi-memory", "Pi") === "Pi · Memory" && M.pillText("pi", "Pi") === "Pi · Shown" && M.pillText("count", "Count up") === "Count up", "the phone's pill says Pi · Memory where From memory would not fit");
++}
++
++console.log("\n## F. The site's source");
+ {
+   const page = read("src/endless.njk");
+-  chk(!/permalink/.test(page.split("---")[1]) && !existsSync(join(ROOT, "src/endless.11tydata.js")), "/endless/ is built in both builds");
++  const front = page.split("---")[1];
++  chk(!/permalink/.test(front) && /^noindex: true$/m.test(front) && !existsSync(join(ROOT, "src/endless.11tydata.js")), "/endless/ is built in both builds, as a page that forwards, out of the sitemap");
++  chk(/endless\.forward \| dump \| safe/.test(page) && /location\.replace\(u\)/.test(page) && /u\+="&rule=death"/.test(page) && /id="endless-forward-link" href="\/modes\/"/.test(page) && !/endless-run\.js/.test(page),
++    "/endless/?seq=<id> forwards to the run's new address with its rule, with a plain link where scripts are off");
++  chk(!existsSync(join(ROOT, "src/assets/js/pages/endless-run.js")), "the old run page's script is gone");
+   chk(/permalink: on \? "\/leaderboards\/endless\/" : false/.test(read("src/leaderboards-endless.11tydata.js")), "the boards' page only with accounts");
++  chk(/href="\/practice\/\?mode=pi">Start<\/a>/.test(read("src/leaderboards-endless.njk")) && /seqAddress\(b\.seq, b\.rule\)/.test(read("src/assets/js/pages/endless-boards-page.js")), "the boards' Start opens the run in the typing test");
++  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
++  chk(/id="tt-endless-lines"/.test(shell) && /id="tt-endless-input"/.test(shell) && /endless\.modeIds/.test(shell) && /setAttribute\("data-endless",""\)/.test(shell), "the typing area has the run's lines, its box, and html[data-endless] from the first paint");
++  chk(/id="tt-mode-pick"/.test(shell) && /modePanel\.groups/.test(shell) && /id="tt-seq-choice"/.test(shell) && /id="tt-seq-ghost"/.test(shell) && /id="tt-options-rule" data-for="seq"/.test(shell), "the bar names the mode and opens every mode, then the run's choice; Options names the rule and holds Ghost of your best");
++  chk(/name="endless-rule" value="stop" checked/.test(shell) && /name="endless-rule" value="death"/.test(shell) && />Stop on error</.test(shell) && />Sudden death</.test(shell), "Test rules offers an endless run Stop on error and Sudden death");
++  const { default: panel } = await import("../src/_data/modePanel.js");
++  const rows = panel.groups.flatMap((g) => g.rows.map((r) => r.href));
++  chk(M.SEQ_MODE_IDS.every((m) => rows.includes(`/practice/?mode=${m}`)), "the panel of every mode opens each endless run in the typing test");
++  const run = read("src/assets/js/pages/endless-mode.js");
++  chk(/new PaceCaret\(/.test(run) && /import\("\.\.\/lb\/seq-post\.js"\)/.test(run) && /seqBestKey\(seq\.id, rule, layoutId\(\)\)/.test(run) && /replaySeq\(/.test(run) && /const GROUP = 10;/.test(run),
++    "the run reuses the pace cursor for its ghost, posts to its board as before, keeps its best under its key, counts by the replay, and groups digits by ten");
++  const boot = read("src/assets/js/pages/practice-boot.js");
++  chk(/if \(seqTest\(\)\) \{ await bootEndless\(\); return; \}/.test(boot) && /import\("\.\/endless-mode\.js"\)/.test(boot), "the practice page hands the typing area to the run, and loads it only when one is chosen");
+   const modes = read("src/modes.njk");
+-  chk(/id="modes-endless-pi" href="\/endless\/\?seq=pi"/.test(modes) && /id="modes-endless" href="\/endless\/"/.test(modes) && />Endless runs</.test(modes), "More modes has an Endless runs group: Type pi, and every run");
++  chk(/id="modes-endless-pi" href="\/practice\/\?mode=pi"/.test(modes) && />Endless runs</.test(modes), "More modes opens pi in the typing test");
+   const guide = read("src/_includes/partials/guide/endless-runs.md");
+   const pub = guide.slice(0, guide.indexOf("{% if site.accounts.enabled %}\n<h3"));
+-  chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide), "the guide has the section, with the rules, sudden death and the ghost");
++  chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide) && /groups of ten/.test(guide) && /\(\/practice\/\?mode=pi\)/.test(guide), "the guide has the section: the run in the typing test, the groups of ten, the rules, sudden death and the ghost");
+   chk(!/\b(leader)?boards?\b|\bserver\b|signed in/i.test(pub.replace(/\{% if site\.accounts\.enabled %\}[\s\S]*?\{% endif %\}/g, "")), "the guide speaks of boards only with accounts");
+   const news = read("src/changelog/release-178.md");
+   const open = news.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "");
+   chk(/^date: 2026-11-24$/m.test(news) && !/\b(leader)?boards?\b|\bserver\b/i.test(open) && /\{% if site\.accounts\.enabled -%\}\n- New: Every endless run and its sudden death has a leaderboard/.test(news), "What's new: the boards' line only with accounts");
+-  chk(/id="pi-day-line" hidden/.test(read("src/index.njk")) && /getMonth\(\)===2&&d\.getDate\(\)===14/.test(read("src/index.njk")), "the home page's Pi Day line shows on March 14 alone");
+-  const words = [guide, news, page, read("src/leaderboards-endless.njk"), modes].join("\n").replace(/\{#[\s\S]*?#\}/g, "");
++  const now = read("src/changelog/release-182.md");
++  chk(/^date: 2026-11-24$/m.test(now) && !/\b(leader)?boards?\b|\bserver\b/i.test(now.replace(/\{% if site\.accounts\.enabled -%\}[\s\S]*?\{% endif -%\}/g, "")), "What's new of release 182: no board outside the accounts build");
++  chk(/id="pi-day-line" hidden/.test(read("src/index.njk")) && /<a href="\/practice\/\?mode=pi">Type pi<\/a>/.test(read("src/index.njk")) && /getMonth\(\)===2&&d\.getDate\(\)===14/.test(read("src/index.njk")), "the home page's Pi Day line shows on March 14 alone, and links to the new address");
++  const words = [guide, news, now, page, read("src/leaderboards-endless.njk"), modes, read("src/_includes/partials/practice/shell/endless.njk"), read("src/_includes/partials/practice/shell/mode-pick.njk")].join("\n").replace(/\{#[\s\S]*?#\}/g, "");
+   chk(!DASH.test(words) && !/\bApple\b/.test(words), "no dash, and no Apple, in their words");
+ }
+ 
+ /* ================================================================ build */
+ const built = existsSync(join(SITE, "index.html"));
+ const accountsOn = built && /<meta\b[^>]*\bname=["']?gt-api/i.test(readFileSync(join(SITE, "index.html"), "utf8"));
+-if (!built) console.log("\n(no _site: the build checks F and the browser checks G are skipped)");
++if (!built) console.log("\n(no _site: the build checks G and the browser checks H are skipped)");
+ else {
+-  console.log(`\n## F. The build, with accounts ${accountsOn ? "on" : "off"}`);
++  console.log(`\n## G. The build, with accounts ${accountsOn ? "on" : "off"}`);
+   const text = (p) => squash(readFileSync(join(SITE, p), "utf8").replace(/<[^>]+>/g, " "));
+-  chk(existsSync(join(SITE, "endless/index.html")) && existsSync(join(SITE, "data/digits/pi-00.json")), "the page and the digits are built");
++  chk(existsSync(join(SITE, "endless/index.html")) && existsSync(join(SITE, "data/digits/pi-00.json")), "the forwarding page and the digits are built");
++  chk(!/\/endless\/</.test(existsSync(join(SITE, "sitemap.xml")) ? readFileSync(join(SITE, "sitemap.xml"), "utf8") : ""), "/endless/ is out of the sitemap");
+   chk(existsSync(join(SITE, "leaderboards/endless/index.html")) === accountsOn, `the boards' page ${accountsOn ? "is" : "is not"} built`);
+   const g = text("guide/index.html");
+   chk(/Endless runs/.test(g) && /Endless boards/.test(g) === accountsOn, `the guide's boards part ${accountsOn ? "is" : "is not"} there`);
+@@ -222,40 +272,74 @@ else {
+ 
+ /* ================================================================ browser */
+ if (B && built) {
+-  console.log("\n## G. In a browser");
++  console.log("\n## H. In a browser");
+   const { chromium } = await import("./lib/gate-browser.mjs");
+   const browser = await chromium.launch();
+   const errors = [];
+   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+   const p = await ctx.newPage();
+   p.on("pageerror", (e) => errors.push(String(e)));
+-  await p.goto(`${B}/endless/`);
+-  chk(await p.locator("a[id^='endless-row-']").count() === S.SEQUENCE_IDS.length, `the list has every run (${S.SEQUENCE_IDS.length})`);
+-  await p.goto(`${B}/endless/?seq=pi`);
+-  await p.waitForFunction(() => document.getElementById("endless-ahead").textContent.length > 10, null, { timeout: 10000 }).catch(() => {});
+-  await p.focus("#endless-input");
+-  await p.keyboard.type("3.1", { delay: 120 });
+-  await p.keyboard.type("9", { delay: 120 });
+-  const held = await p.evaluate(() => ({ wrong: document.getElementById("endless-cursor").classList.contains("is-wrong"), c: document.getElementById("endless-cursor").textContent, items: document.getElementById("endless-live-items").textContent }));
+-  await p.keyboard.type("4", { delay: 120 });
+-  const after = await p.evaluate(() => ({ wrong: document.getElementById("endless-cursor").classList.contains("is-wrong"), items: document.getElementById("endless-live-items").textContent }));
+-  chk(held.wrong && held.c === "9" && held.items === "1" && !after.wrong && after.items === "2", "a wrong digit is held in the cursor's place, and the right one goes on", JSON.stringify({ held, after }));
++  const ready = () => p.waitForFunction(() => {
++    const l = document.getElementById("tt-endless-lines");
++    return l && l.querySelector(".tt-endless__cur") && document.activeElement && document.activeElement.id === "tt-endless-input";
++  }, null, { timeout: 15000 }).catch(() => {});
++  await p.goto(`${B}/practice/?mode=pi`);
++  await ready();
++  await p.waitForFunction(() => document.querySelectorAll("#tt-endless-lines .tt-endless__group").length > 3, null, { timeout: 10000 }).catch(() => {});
++  const bar = await p.evaluate(() => ({
++    mode: document.getElementById("tt-mode-bar").dataset.mode, name: document.getElementById("tt-mode-pick-name").textContent,
++    rows: document.querySelectorAll("#tt-mode-panel a[data-mode-row]").length, text: getComputedStyle(document.getElementById("tt-text")).display,
++    groups: [...document.querySelectorAll("#tt-endless-lines .tt-endless__line")].map((l) => [...l.querySelectorAll(".tt-endless__group")].map((g) => g.textContent)),
++  }));
++  chk(bar.mode === "seq" && bar.name === "Pi" && bar.rows >= M.SEQ_MODE_IDS.length && bar.text === "none", "/practice/?mode=pi: the bar names Pi, its panel holds every mode, and the run takes the test's place", JSON.stringify({ ...bar, groups: undefined }));
++  const later = bar.groups.flat().slice(1);
++  chk(bar.groups.length >= 2 && bar.groups[0][0].startsWith("3.") && bar.groups[0][0].length === 12 && later.length > 2 && later.every((g) => /^\d{1,10}$/.test(g)) && later.slice(0, -1).every((g) => g.length === 10),
++    "the digits are drawn in groups of ten, with no space in the text", JSON.stringify(bar.groups.slice(0, 2)));
++  await p.keyboard.type("3.1", { delay: 60 });
++  await p.keyboard.type("9", { delay: 60 });
++  const held = await p.evaluate(() => { const c = document.getElementById("tt-endless-cursor"); return { wrong: c.classList.contains("is-wrong"), c: c.textContent, items: document.getElementById("tt-endless-items").textContent }; });
++  await p.keyboard.type("4", { delay: 60 });
++  const after = await p.evaluate(() => ({ wrong: document.getElementById("tt-endless-cursor").classList.contains("is-wrong"), items: document.getElementById("tt-endless-items").textContent }));
++  chk(held.wrong && held.c === "9" && held.items === "1" && !after.wrong && after.items === "2", "a wrong digit is held in the cursor's place under Stop on error, and the right one goes on", JSON.stringify({ held, after }));
++  await p.keyboard.type(DIGITS.pi.slice(2, 160), { delay: 4 });
++  const lines = await p.evaluate(() => { const ls = [...document.querySelectorAll("#tt-endless-lines .tt-endless__line")]; return { n: ls.length, at: ls.findIndex((l) => l.querySelector("#tt-endless-cursor")), typed: ls[0] && ls[0].classList.contains("is-typed") }; });
++  chk(lines.at === 1 && lines.typed && lines.n === 3, "the text scrolls a line at a time: the cursor's line is the second, the line above it typed, the line below to come", JSON.stringify(lines));
+   await p.keyboard.press("End");
+-  const card = await p.evaluate(() => ({ shown: !document.getElementById("endless-card").hidden, figs: document.getElementById("endless-figs").textContent }));
+-  chk(card.shown && /Reached\s*2 digits/.test(card.figs) && /Corrections\s*1/.test(card.figs), "End ends the run, and the card counts it", JSON.stringify(card));
+-  await p.goto(`${B}/endless/?seq=count&rule=death`);
+-  await p.focus("#endless-input");
+-  await p.keyboard.type("1 2 4", { delay: 120 });
+-  const death = await p.evaluate(() => ({ shown: !document.getElementById("endless-card").hidden, title: document.getElementById("endless-card-title").textContent }));
+-  chk(death.shown && /^Sudden death/.test(death.title), "sudden death ends on a wrong key", JSON.stringify(death));
+-  await p.goto(`${B}/endless/?seq=pi-memory`);
+-  await p.waitForTimeout(800);
+-  chk(await p.evaluate(() => document.getElementById("endless-ahead").textContent === "" && document.getElementById("endless-cursor").textContent === ""), "Pi from memory shows nothing ahead");
+-  await p.goto(`${B}/modes/`);
+-  chk(await p.locator("#modes-endless-pi").count() === 1, "More modes opens pi");
++  const card = await p.evaluate(() => ({ shown: !document.getElementById("tt-results").hidden, items: (document.getElementById("tt-seq-items") || {}).textContent, errs: (document.querySelector('#tt-seq-card [data-measure="errors"] .results__value') || {}).textContent, area: document.getElementById("tt-endless").hidden }));
++  chk(card.shown && card.items === "160" && card.errs === "1" && card.area, "End ends the run, and the test's card has its digits as the headline and its corrections", JSON.stringify(card));
++  await p.keyboard.press("Enter");
++  await ready();
++  chk(await p.evaluate(() => document.getElementById("tt-results").hidden && document.getElementById("tt-endless-items").textContent === "0"), "Next test, on Enter, starts the run again");
++
++  await p.goto(`${B}/practice/?mode=count&rule=death`);
++  await ready();
++  const opts = await p.evaluate(() => document.getElementById("tt-options-rule").textContent);
++  await p.keyboard.type("1 2 4", { delay: 60 });
++  const death = await p.evaluate(() => ({ shown: !document.getElementById("tt-results").hidden, ended: (document.getElementById("tt-seq-ended") || {}).textContent || "" }));
++  chk(opts === "Sudden death" && death.shown && /^Sudden death/.test(death.ended), "rule=death: Options names Sudden death, and a wrong key ends the run", JSON.stringify({ opts, death }));
++  await p.goto(`${B}/practice/?mode=pi&memory=1`);
++  await ready();
++  await p.waitForTimeout(600);
++  const mem = await p.evaluate(() => ({ ahead: [...document.querySelectorAll("#tt-endless-lines .tt-endless__ahead")].map((x) => x.textContent).join(""), cur: document.getElementById("tt-endless-cursor").textContent, on: document.querySelector('#tt-seq-choice [data-variant="1"]').getAttribute("aria-checked") }));
++  chk(mem.ahead === "" && mem.cur === "" && mem.on === "true", "from memory shows nothing ahead of the cursor, and the bar shows From memory chosen", JSON.stringify(mem));
++  await p.click('#tt-seq-choice [data-variant="0"]');
++  await p.waitForFunction(() => !/memory=1/.test(location.search), null, { timeout: 5000 }).catch(() => {});
++  chk(await p.evaluate(() => location.search === "?mode=pi"), "a choice rewrites the address in place");
++  await p.click("#tt-options");
++  await p.click("#tt-rules");
++  const rules = await p.evaluate(() => ({ endless: !document.getElementById("tt-rules-endless").hidden, levels: [...document.querySelectorAll('#tt-rules-form input[name="level"]')].some((i) => i.offsetParent) }));
++  chk(rules.endless && !rules.levels, "an endless run's Test rules offer Stop on error and Sudden death, and not the levels", JSON.stringify(rules));
++  await p.keyboard.press("Escape");
++
++  for (const [old, want] of [["/endless/?seq=pi-memory&rule=death", "/practice/?mode=pi&memory=1&rule=death"], ["/endless/?seq=elements", "/practice/?mode=periodic"], ["/endless/?seq=alphabet-back", "/practice/?mode=alphabet&back=1"], ["/endless/", "/modes/"]]) {
++    await p.goto(`${B}${old}`);
++    await p.waitForURL((u) => !u.pathname.startsWith("/endless/"), { timeout: 8000 }).catch(() => {});
++    const at = await p.evaluate(() => location.pathname + location.search);
++    chk(at === want, `${old} lands on ${want}`, at);
++  }
+   chk(!errors.length, "no page errors", errors.join(" | "));
+   await browser.close();
+-} else if (built) console.log("\n(BASE_URL not set: the browser checks G are skipped)");
++} else if (built) console.log("\n(BASE_URL not set: the browser checks H are skipped)");
+ 
+ console.log(`\n${pass} passed, ${fail} failed`);
+ process.exit(fail ? 1 : 0);
+diff --git a/scripts/lib/calm/ceilings/endless-run.json b/scripts/lib/calm/ceilings/endless-run.json
+deleted file mode 100644
+index fe77bb99..00000000
+--- a/scripts/lib/calm/ceilings/endless-run.json
++++ /dev/null
+@@ -1,12 +0,0 @@
+-{
+-  "page": "/endless/?seq=pi",
+-  "final": false,
+-  "off": {
+-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 69, "first": 9, "screens": 2, "tabs": 4 },
+-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 98, "first": 13, "screens": 1.6 }
+-  },
+-  "on": {
+-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 10, "screens": 2, "tabs": 5 },
+-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 111, "first": 15, "screens": 1.7 }
+-  }
+-}
+diff --git a/scripts/lib/calm/ceilings/endless.json b/scripts/lib/calm/ceilings/endless.json
+deleted file mode 100644
+index aff6146e..00000000
+--- a/scripts/lib/calm/ceilings/endless.json
++++ /dev/null
+@@ -1,12 +0,0 @@
+-{
+-  "page": "/endless/",
+-  "final": false,
+-  "off": {
+-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 147, "first": 21, "screens": 2.8, "tabs": 4 },
+-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 172, "first": 23, "screens": 2.3 }
+-  },
+-  "on": {
+-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 23, "screens": 2.9, "tabs": 5 },
+-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 185, "first": 25, "screens": 2.3 }
+-  }
+-}
+diff --git a/scripts/lib/calm/pages.mjs b/scripts/lib/calm/pages.mjs
+index 8967853e..ca5d40ce 100644
+--- a/scripts/lib/calm/pages.mjs
++++ b/scripts/lib/calm/pages.mjs
+@@ -49,9 +49,10 @@ export const PAGES = [
+   /* The quiz modes (release quizzes): one template, four pages; Capitals
+      opens on its choices and Start. */
+   { slug: "modes-quiz", url: "/modes/capitals/", builds: BOTH },
+-  /* Endless runs (plans/boards.md, "Endless runs"): the list, and a run. */
+-  { slug: "endless", url: "/endless/", builds: BOTH },
+-  { slug: "endless-run", url: "/endless/?seq=pi", builds: BOTH },
++  /* Endless runs (plans/boards.md, "Endless runs"), in the typing test
++     since release 182 (art/more-modes/plan.md): a pi run. /endless/ is
++     only a page that forwards, so it is not measured. */
++  { slug: "practice-pi", url: "/practice/?mode=pi", builds: BOTH },
+   { slug: "custom", url: "/custom/", builds: BOTH },
+   /* Learn */
+   { slug: "lessons", url: "/lessons/", builds: BOTH },
+diff --git a/src/_data/endless.js b/src/_data/endless.js
+index 2022bcc1..f5fc870e 100644
+--- a/src/_data/endless.js
++++ b/src/_data/endless.js
+@@ -5,6 +5,7 @@
+    from their lists). A default export only (see src/_data/quotes.js). */
+ import fs from "node:fs";
+ import { GROUPS, SEQUENCES, SEQUENCE_IDS, createStream } from "../assets/js/sequences/sequences.js";
++import { SEQ_MODES, seqAddress } from "../assets/js/sequences/seq-modes.js";
+ 
+ const chunk = (() => { try { return JSON.parse(fs.readFileSync("src/data/digits/pi-00.json", "utf8")); } catch { return null; } })();
+ const list = SEQUENCE_IDS.map((id) => SEQUENCES[id]);
+@@ -13,6 +14,15 @@ const length = (id) => createStream(id).itemCount();
+ export default {
+   groups: GROUPS.map(([id, title]) => ({ id, title, list: list.filter((s) => s.group === id).map((s) => ({ id: s.id, name: s.name, shown: s.shown, sprint: !!s.sprint })) })),
+   count: list.length,
++  /* The runs as modes of the typing test (release 182; sequences/
++     seq-modes.js): each with its name, its group and its address on
++     the practice page, and their ids joined for the first paint's
++     pattern. */
++  modes: SEQ_MODES.map((m) => ({ id: m.mode, name: SEQUENCES[m.seq].name, group: SEQUENCES[m.seq].group, href: `/practice/?mode=${m.mode}` })),
++  modeIds: SEQ_MODES.map((m) => m.mode).join("|"),
++  /* Each run's address on the practice page, for the old /endless/
++     page, which forwards to it (src/endless.njk). */
++  forward: Object.fromEntries(SEQUENCE_IDS.map((id) => [id, seqAddress(id)])),
+   digits: chunk ? chunk.total : 0,
+   elements: length("elements"),
+   countries: length("countries"),
+diff --git a/src/_data/modePanel.js b/src/_data/modePanel.js
+new file mode 100644
+index 00000000..a9bf4aae
+--- /dev/null
++++ b/src/_data/modePanel.js
+@@ -0,0 +1,32 @@
++/* The panel of every mode (release 182; art/more-modes/plan.md,
++   decision 5, board C): the test bar's first button names the mode the
++   test is typing and opens this panel, each row one press to its mode
++   in the typing test. The tests first, then the groups of More modes;
++   the names come from the modes' own modules. A default export only
++   (see src/_data/quotes.js). */
++import { KINDS } from "../assets/js/puzzles/kinds.js";
++import endless from "./endless.js";
++import quizPages from "./quizPages.js";
++
++const row = (id, name, href) => ({ id, name, href });
++const kind = (id) => row(id, KINDS[id].name, `/practice/?mode=${id}`);
++const runs = (group) => endless.modes.filter((m) => m.group === group).map((m) => row(m.id, m.name, m.href));
++/* The quizzes have pages of their own until they join the test. */
++const quiz = (q) => row(q.id, q.title, `/modes/${q.slug}/`);
++
++export default {
++  groups: [
++    { id: "tests", title: "Tests", rows: [
++      row("time", "Time", "/practice/?mode=time"), row("words", "Words", "/practice/?mode=words"),
++      row("quote", "Quote", "/practice/?mode=quote"), row("dialogue", "Dialogue", "/practice/?mode=dialogue"),
++      row("dictionary", "Dictionary", "/practice/?mode=dictionary"), row("zen", "Zen", "/practice/?mode=zen"),
++      row("adaptive", "Adaptive", "/practice/?mode=adaptive"), row("letters", "Letters", "/practice/?mode=letters"),
++    ] },
++    { id: "sayings", title: "Words and sayings", rows: ["proverb", "riddle", "blank", "morse"].map(kind) },
++    { id: "numbers", title: "Numbers", rows: ["numbers", "math"].map(kind) },
++    { id: "quizzes", title: "Quizzes", rows: quizPages.map(quiz) },
++    { id: "constants", title: "Endless runs", rows: runs("constants") },
++    { id: "counting", title: "Counting", rows: runs("counting") },
++    { id: "sprints", title: "Sprints", rows: runs("sprints") },
++  ],
++};
+diff --git a/src/_includes/partials/guide/endless-runs.md b/src/_includes/partials/guide/endless-runs.md
+index 272144cc..d877c496 100644
+--- a/src/_includes/partials/guide/endless-runs.md
++++ b/src/_includes/partials/guide/endless-runs.md
+@@ -1,24 +1,24 @@
+ ## Endless runs
+ 
+-[Endless runs](/endless/), on the More modes page, are sequences you type for as long as you can keep them right. Press a row to start one.
++Endless runs are sequences you type for as long as you can keep them right, in the typing test, as any test is typed. [Pi](/practice/?mode=pi) is one; the button at the start of the test bar names the run and opens every mode, and a row starts it at once. The text sits in the typing area, the cursor's line second, and scrolls a line at a time as you go.
+ 
+-- **Numbers that never end**: pi, e, the golden ratio, and the square root of 2, from the first digit, as in `3.14159`. Each comes shown, with the digits ahead of the cursor, or from memory, with nothing ahead but what you type. The site holds {{ endless.digits | num }} digits of each after the point, and loads them as you go. Digits are counted after the point.
++- **Numbers that never end**: pi, e, the golden ratio, and the square root of 2, from the first digit, as in `3.14159`. The digits are drawn in groups of ten; the gaps are only drawn, and you type no space. Each comes shown, with the digits ahead of the cursor, or from memory, with nothing ahead but what you type: choose **Shown** or **From memory** in the test bar. The site holds {{ endless.digits | num }} digits of each after the point, and loads them as you go. Digits are counted after the point.
+ - **Counting**: count up from 1; Roman numerals from I to MMMCMXCIX, which is 3,999, where they end; count in binary from 0, and in hexadecimal from 0, with capitals for A to F; the primes, shown or from memory; the powers of two; and the Fibonacci numbers. A space goes between numbers.
+-- **Sprints**: the alphabet, forward and backward; the phonetic alphabet, `Alfa Bravo Charlie` to `Zulu` as the international aviation list spells it, forward and backward; the keyboard's rows, each row of letters on your own keyboard layout left to right and then right to left; the pangram, "The quick brown fox jumps over the lazy dog."; the periodic table, the {{ endless.elements | num }} elements from hydrogen to oganesson; and Countries A to Z, the {{ endless.countries | num }} countries and territories of the international standard list, ISO 3166-1, in their common English names. A sprint has a finish, and its best is the fastest finish. The periodic table and the countries are long, so a run that stops short counts the elements or countries reached.
++- **Sprints**: the alphabet, forward and backward; the phonetic alphabet, `Alfa Bravo Charlie` to `Zulu` as the international aviation list spells it, forward and backward (choose **Forward** or **Backward** in the test bar); the keyboard's rows, each row of letters on your own keyboard layout left to right and then right to left; the pangram, "The quick brown fox jumps over the lazy dog."; the periodic table, the {{ endless.elements | num }} elements from hydrogen to oganesson; and Countries A to Z, the {{ endless.countries | num }} countries and territories of the international standard list, ISO 3166-1, in their common English names. A sprint has a finish, and its best is the fastest finish. The periodic table and the countries are long, so a run that stops short counts the elements or countries reached.
+ 
+ <h3 id="endless-rules">The rules</h3>
+ 
+ A wrong key shows as wrong in the cursor's place, and the cursor does not move. Nothing further goes in until you put it right: type the right key, or press <kbd>Backspace</kbd> and then the right key. A right key is never taken back. Capitals and accents do not count, so `aland islands` types *Åland Islands*.
+ 
+-The run has no time limit and no length. Press <kbd>End</kbd> or <kbd>Esc</kbd>, or **End the run**, when you want to stop; a minute with no key ends it too, and so does a sprint's last item. The run keeps what you typed right, so it never ends on a mistake.
++The run has no time limit and no length. Press <kbd>End</kbd> or <kbd>Esc</kbd> when you want to stop, or **End the run** on a phone; <kbd>Tab</kbd> starts the run again. A minute with no key ends it too, and so does a sprint's last item; the run keeps what you typed right, so it never ends on a mistake.
+ 
+-Choose **Sudden death** under Rules for the same run where one wrong key ends it at once. The run keeps what was right before that key. Each run and its sudden death keep their own best.
++The live numbers above the text are how far you have come and the time. Under **Options**, **Test rules** offers an endless run two rules in place of the levels of a test: **Stop on error**, the rule above, and **Sudden death**, where one wrong key ends the run at once. The run keeps what was right before that key. Each run and its sudden death keep their own best.
+ 
+ <h3 id="endless-card">The card and your best</h3>
+ 
+-The card says how far you came, in digits, numbers, letters, words, elements or countries; the time, from your first key to your last right one; your speed, in your speed unit, and for digits how many digits a minute; and how many corrections you made. Your best of each run is the farthest, and the faster of two that came as far; a sprint's is its fastest finish. The keyboard's rows keep a best for each layout. Your bests are kept on this device, and sync with an account.
++The results card is the test's card, and its large number says how far you came, in digits, numbers, letters, words, elements or countries, or for a finished sprint its time in seconds. Under it are the time, from your first key to your last right one; your speed, in your speed unit; and how many corrections you made. Your best of each run is the farthest, and the faster of two that came as far; a sprint's is its fastest finish. The keyboard's rows keep a best for each layout. Your bests are kept on this device, and sync with an account.
+ 
+-**Ghost of your best** shows a faint second cursor where your best run was at the same moment, so you can race it. It is on until you turn it off on the run's page, and it shows once you have a best.
++**Ghost of your best** shows a faint second cursor where your best run was at the same moment, so you can race it. It is on until you turn it off under **Options**, and it shows once you have a best.
+ 
+ <h3 id="pi-day">Pi Day</h3>
+ 
+diff --git a/src/_includes/partials/practice/shell/endless.njk b/src/_includes/partials/practice/shell/endless.njk
+new file mode 100644
+index 00000000..167f3f8e
+--- /dev/null
++++ b/src/_includes/partials/practice/shell/endless.njk
+@@ -0,0 +1,18 @@
++    {#- The endless runs in the typing area (release 182; pages/
++        endless-mode.js; art/more-modes/plan.md, decisions 7 to 9): the
++        live numbers (how far, and the time), then the run's lines, the
++        cursor's line second, and a status line a screen reader hears
++        once. The keys come through one text box, so a phone's keyboard
++        opens for it. html[data-endless] is set from the address before
++        the first paint, so the test's words never show in its place. -#}
++    <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^({{ endless.modeIds }})$/.test(m||""))document.documentElement.setAttribute("data-endless","")})()</script>
++    <div class="tt-endless" id="tt-endless" hidden>
++      <p class="tt-endless__live" id="tt-endless-live" aria-hidden="true"><span class="tt-endless__num" id="tt-endless-items">0</span> <span class="tt-endless__unit" id="tt-endless-noun"></span><span class="tt-endless__num tt-endless__time" id="tt-endless-time">0:00</span></p>
++      <div class="tt-endless__box" id="tt-endless-box">
++        <label class="sr-only" for="tt-endless-input" id="tt-endless-input-label">Type the run</label>
++        <input class="tt-endless__input" id="tt-endless-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="tt-endless-status" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
++        <div class="tt-endless__lines" id="tt-endless-lines" aria-hidden="true"></div>
++      </div>
++      <p class="tt-endless__status" id="tt-endless-status" role="status"></p>
++      <p class="tt-endless__keys"><span class="tt-endless__keys-words"><kbd>Esc</kbd> ends the run. <kbd>Tab</kbd> starts it again.</span> <button type="button" class="btn btn--small tt-endless__end" id="tt-endless-end">End the run</button></p>
++    </div>
+diff --git a/src/_includes/partials/practice/shell/mode-pick.njk b/src/_includes/partials/practice/shell/mode-pick.njk
+new file mode 100644
+index 00000000..80c00d4f
+--- /dev/null
++++ b/src/_includes/partials/practice/shell/mode-pick.njk
+@@ -0,0 +1,26 @@
++        {#- The mode, by name (release 182; art/more-modes/plan.md,
++            decision 5, board C): for a mode from More modes, the bar's
++            first button names it and opens the panel of every mode,
++            each row one press to its mode in the typing test
++            (src/_data/modePanel.js). Then come the mode's own choices.
++            In the phone's sheet it is the sheet's first row, Mode, and
++            the panel opens under it. practice-boot.js (the mode bar
++            section) names the mode and opens and closes the panel. -#}
++        <div class="mode-bar__group mode-pick" data-group="pick" data-for="seq">
++          <button type="button" class="mode-bar__opt mode-pick__btn" id="tt-mode-pick" aria-expanded="false" aria-controls="tt-mode-panel"><span class="mode-pick__label">Mode</span><span class="mode-pick__name" id="tt-mode-pick-name">Pi</span>{% inlineSvg "chevron-down" %}</button>
++          <div class="mode-pick__panel" id="tt-mode-panel" role="group" aria-label="Every mode" hidden>
++            <div class="mode-pick__groups">
++              {%- for g in modePanel.groups %}
++              <section class="mode-pick__group" aria-labelledby="tt-mode-panel-{{ g.id }}">
++                <h3 class="mode-pick__title" id="tt-mode-panel-{{ g.id }}">{{ g.title }}</h3>
++                <ul class="mode-pick__rows">
++                  {%- for r in g.rows %}
++                  <li><a class="mode-pick__row" href="{{ r.href }}" data-mode-row="{{ r.id }}">{{ r.name }}</a></li>
++                  {%- endfor %}
++                </ul>
++              </section>
++              {%- endfor %}
++            </div>
++            <p class="mode-pick__foot"><span>Each opens here, in the test. Its choices then sit in this bar.</span> <a href="/modes/">Every mode, as a list</a></p>
++          </div>
++        </div>
+diff --git a/src/_includes/partials/practice/shell/test-bar.njk b/src/_includes/partials/practice/shell/test-bar.njk
+index 1b2dd4e3..fc6405d5 100644
+--- a/src/_includes/partials/practice/shell/test-bar.njk
++++ b/src/_includes/partials/practice/shell/test-bar.njk
+@@ -35,6 +35,7 @@
+     </button>
+     <div class="test-bar__modes" id="tt-mode-slot">
+       <div class="mode-bar" id="tt-mode-bar" data-mode="time">
++{% include "partials/practice/shell/mode-pick.njk" %}
+         <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-mode" data-group="mode">
+           <span class="mode-bar__label" id="tt-mb-mode">Mode</span>
+           <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-mode="time">Time</button>
+@@ -114,6 +115,19 @@
+           </div>
+         </div>
+ 
++        {#- An endless run's one choice (release 182): pi, e, the golden
++            ratio, the square root of 2 and the primes shown or from
++            memory; the alphabet and the phonetic alphabet forward or
++            backward. practice-boot.js names the two and hides the group
++            for a run with no choice. -#}
++        <div class="mode-bar__cluster" data-for="seq" id="tt-seq-choice">
++          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-variant" data-group="variant">
++            <span class="mode-bar__label" id="tt-mb-variant">Shown or from memory</span>
++            <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-variant="0">Shown</button>
++            <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-variant="1">From memory</button>
++          </div>
++        </div>
++
+         {# Options (S5): one button, which names the word list, and what
+            it holds: punctuation and numbers (two switches, for time and
+            words tests only; stored in profile.settings, as they always
+@@ -130,8 +144,8 @@
+            a group of their own. For a test with no modes to choose
+            (data-mode is empty) the bar holds Options alone, with the
+            rules, the modifiers and those three. #}
+-        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters">
+-          <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span></button>
++        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters seq">
++          <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span><span class="mode-bar__options-value" id="tt-options-rule" data-for="seq">Stop on error</span></button>
+           <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
+             {#- Pinned (release 43, plans/boards.md): one row, the pins
+                 and then Recent, the last five things started, with a
+@@ -163,6 +177,11 @@
+                   </select>
+                 </label>
+                 <button type="button" class="glist__row mode-bar__rules" id="tt-rules" data-group="rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard"><span class="glist__label">Rules</span><span class="glist__value mode-bar__rules-word" id="tt-rules-word">standard</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
++                {#- Ghost of your best (release 182): an endless run's
++                    pace cursor, where your best was at this moment of
++                    its run (pages/endless-mode.js). Under the rules, as
++                    decision 12 has it; on unless turned off. -#}
++                <button type="button" class="glist__row" id="tt-seq-ghost" role="switch" aria-checked="true" data-for="seq"><span class="glist__label">Ghost of your best</span><span class="switch__track" aria-hidden="true"></span></button>
+                 <button type="button" class="glist__row mode-bar__mods" id="tt-mods" data-group="mods" data-for="time words quote dialogue dictionary zen adaptive" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none"><span class="glist__label">Modifiers</span><span class="mode-bar__mods-count" id="tt-mods-count" hidden></span><span class="glist__value mode-bar__mods-word" id="tt-mods-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+               </div>
+             </div>
+diff --git a/src/_includes/partials/practice/shell/test-rules.njk b/src/_includes/partials/practice/shell/test-rules.njk
+index 5bcf1daa..1d0bb5e3 100644
+--- a/src/_includes/partials/practice/shell/test-rules.njk
++++ b/src/_includes/partials/practice/shell/test-rules.njk
+@@ -29,7 +29,20 @@
+         </div>
+         <p class="glist__footnote" id="tt-rules-now" aria-live="polite"><span data-rules-note>{{ ruleLevels[0].note }}</span> Each level keeps its own personal bests.</p>
+       </fieldset>
+-      <div class="glist__group">
++      {#- An endless run's rules (release 182; art/more-modes/plan.md,
++          decision 12): in place of the five levels, which are for a
++          test with a length, its two, named as its boards are named.
++          practice-boot.js shows one fieldset or the other, and puts a
++          change in the address (rule=death). -#}
++      <fieldset class="glist__group rules-levels rules-endless" id="tt-rules-endless" hidden>
++        <legend class="visually-hidden">Rules of an endless run</legend>
++        <div class="glist__rows">
++          <label class="glist__row rules-level"><span class="glist__label">Stop on error<span class="glist__sub">A wrong key holds the cursor until you type the right one.</span></span><input type="radio" name="endless-rule" value="stop" checked></label>
++          <label class="glist__row rules-level"><span class="glist__label">Sudden death<span class="glist__sub">The first wrong key ends the run.</span></span><input type="radio" name="endless-rule" value="death"></label>
++        </div>
++        <p class="glist__footnote">Each keeps its own personal bests.</p>
++      </fieldset>
++      <div class="glist__group" id="tt-rules-custom">
+         <div class="glist__rows">
+           <a class="glist__row" id="tt-rules-customize" href="/settings/#typing-test"><span class="glist__label">Customize</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+         </div>
+diff --git a/src/_includes/partials/practice/typing-shell.njk b/src/_includes/partials/practice/typing-shell.njk
+index d255ffd1..077cffb5 100644
+--- a/src/_includes/partials/practice/typing-shell.njk
++++ b/src/_includes/partials/practice/typing-shell.njk
+@@ -197,6 +197,25 @@
+         };
+         window.addEventListener("resize", fit);
+         try { document.fonts.ready.then(fit); } catch (e4) {}
++        /* An endless run (release 182; sequences/seq-modes.js): its name
++           first, as practice-boot.js (syncSeqBar) will draw it, so the
++           bar is its true width from the first paint. */
++        if (fromUrl && /^({{ endless.modeIds }})$/.test(mode)) {
++          bar.setAttribute("data-plain", "true");
++          mb.setAttribute("data-mode", "seq");
++          var row = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), nm = d.getElementById("tt-mode-pick-name");
++          var name = row ? row.textContent : mode;
++          if (nm) nm.textContent = name;
++          var two = /^(pi|e|phi|sqrt2|primes)$/.test(mode) ? ["Shown", "Memory"] : /^(alphabet|phonetic)$/.test(mode) ? ["Forward", "Backward"] : null;
++          var sc = d.getElementById("tt-seq-choice");
++          if (sc && !two) sc.hidden = true;
++          var on = q.get("memory") === "1" || q.get("back") === "1";
++          if (sc && two) { var vs = sc.querySelectorAll("[data-variant]"); for (var v = 0; v < vs.length; v++) { var mine = (vs[v].getAttribute("data-variant") === "1") === on; vs[v].setAttribute("aria-checked", mine ? "true" : "false"); vs[v].tabIndex = mine ? 0 : -1; } }
++          var rv = d.getElementById("tt-options-rule");
++          if (rv && q.get("rule") === "death") rv.textContent = "Sudden death";
++          setLabel(two ? name + " · " + two[on ? 1 : 0] : name, name);
++          return;
++        }
+         /* A test with no modes to choose: Options alone, in the bar and
+            behind the sliders on a phone (release 80, H.2). */
+         if (!shown) { bar.setAttribute("data-plain", "false"); mb.setAttribute("data-mode", ""); setLabel("Options", "Options"); return; }
+@@ -398,6 +417,7 @@
+       </div>
+       <p class="tt-puzzle__status" id="tt-puzzle-status" role="status"></p>
+     </div>
++{% include "partials/practice/shell/endless.njk" %}
+     <div id="tt-text" class="tt-text" aria-live="off"></div>
+     {# The caption: what passing takes (a lesson, a challenge), where the
+        text is from (a book, a quote, a poem), or how far through it you
+diff --git a/src/assets/css/partials/components/test-bar.css b/src/assets/css/partials/components/test-bar.css
+index 8b72da57..aa335961 100644
+--- a/src/assets/css/partials/components/test-bar.css
++++ b/src/assets/css/partials/components/test-bar.css
+@@ -186,7 +186,38 @@ html[data-bg-sound] .test-bar__sound{display:none}
+ .mode-bar[data-mode="zen"] [data-for]:not([data-for~="zen"]),
+ .mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
+ .mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
++.mode-bar[data-mode="seq"] [data-for]:not([data-for~="seq"]),
++.mode-bar[data-mode="seq"] :is([data-group="mode"],[data-group="setup"]),
++#tt-mode-bar[data-mode=""] [data-for="seq"],
+ .mode-bar [hidden]{display:none}
++
++/* ---- The mode, by name (release 182; shell/mode-pick.njk) ----
++   For a mode from More modes the bar starts with its name, which opens
++   the panel of every mode: the tests, then More modes' groups, in
++   columns on a computer and one list in the phone's sheet. */
++.mode-pick{position:relative}
++.mode-pick__btn{color:var(--fg-0);background-color:var(--bg-1)}
++.mode-pick__btn .icon{flex:none;width:14px;height:14px;color:var(--fg-2)}
++.mode-pick__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
++.mode-pick__panel{
++  position:absolute;left:0;top:calc(100% + 4px);z-index:var(--z-popover);
++  box-sizing:border-box;width:min(52rem, calc(100vw - 2 * var(--space-4)));max-height:min(70vh, 40rem);overflow:auto;
++  padding:var(--space-3) var(--space-4);background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2);
++  white-space:normal;
++}
++.mode-pick__groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--space-3) var(--space-4)}
++.mode-pick__title{margin:0 0 var(--space-1);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2)}
++.mode-pick__rows{margin:0;padding:0;list-style:none}
++.mode-pick__row{display:flex;align-items:center;min-height:var(--tap-target);padding:0 .4rem;border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none;font-size:var(--fs-200)}
++.mode-pick__row:hover{background:var(--bg-1)}
++.mode-pick__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
++.mode-pick__row[aria-current="true"]{background:var(--bg-2);color:var(--accent)}
++.mode-pick__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft);font-size:var(--fs-150);color:var(--fg-2)}
++/* In the phone's sheet: one row, Mode and the name, and the panel under it. */
++.mode-sheet .mode-pick{display:block;width:100%}
++.mode-sheet .mode-pick__btn{display:flex;width:100%;justify-content:space-between}
++.mode-sheet .mode-pick__label{position:static;width:auto;height:auto;margin:0 auto 0 0;overflow:visible;clip:auto}
++.mode-sheet .mode-pick__panel{position:static;width:100%;max-height:none;box-shadow:none;padding:var(--space-2) 0}
+ /* A group's name is for a screen reader in the bar, and shown in the sheet. */
+ .mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ 
+diff --git a/src/assets/css/partials/pages/practice.css b/src/assets/css/partials/pages/practice.css
+index 9a7a7035..c4e43fab 100644
+--- a/src/assets/css/partials/pages/practice.css
++++ b/src/assets/css/partials/pages/practice.css
+@@ -323,41 +323,48 @@ body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt
+   body[data-running]:has(#tt-bar) :is(#tt-live,.tt-progress){opacity:1}
+ }
+ 
+-/* Endless runs (src/endless.njk, pages/endless-run.js; plans/boards.md,
+-   "Endless runs"). Two views of one page: the list, and one run. The
+-   run is one line of large monospace text that moves under a cursor
+-   fixed at its middle: what you typed fades to the left, what comes
+-   next is to the right (nothing from memory). A held wrong key fills
+-   the cursor in the error color and is underlined, so it is not told
+-   by color alone. The ghost is the practice page's pace cursor. */
+-.endless[data-view="pick"] .endless__run,.endless[data-view="run"] .endless__pick,.endless [hidden]{display:none!important}
+-/* The line of text is as wide as the page, never wider: its digits run
+-   on past both edges, clipped. */
+-.endless,.endless__run,.endless__box,.endless__tape{min-width:0;max-width:100%}
+-.endless__tape{contain:inline-size}
+-.endless__live{display:flex;gap:var(--space-5);margin:var(--space-4) 0 var(--space-2);font-variant-numeric:tabular-nums}
+-.endless__live div{display:flex;flex-direction:column}
+-.endless__live dt{font-size:var(--fs-150);color:var(--fg-2)}
+-.endless__live dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+-.endless__box{position:relative;margin:var(--space-2) 0;padding:var(--space-5) 0;border-block:1px solid var(--border);cursor:text}
+-.endless__input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;caret-color:transparent}
+-.endless__tape{position:relative;display:flex;align-items:baseline;overflow:hidden;white-space:pre;font-family:var(--font-mono);font-size:var(--fs-700);line-height:1.4;pointer-events:none}
+-.endless__done{flex:1 1 50%;min-width:0;display:flex;justify-content:flex-end;overflow:hidden;color:var(--fg-2)}
+-.endless__cursor{flex:none;min-width:1ch;text-align:center;border-left:2px solid var(--fg);color:var(--fg)}
+-.endless__cursor.is-wrong{color:var(--bg);background:var(--bad);border-left-color:var(--bad);text-decoration:underline;text-underline-offset:.2em}
+-.endless__ahead{flex:1 1 50%;min-width:0;overflow:hidden;color:var(--fg)}
+-.endless__tape .tt-pace-caret{height:1.2em}
+-.endless__status{min-height:1.5em;margin:var(--space-3) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+-.endless__actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin:var(--space-3) 0}
+-.endless__keys{font-size:var(--fs-200);color:var(--fg-2)}
+-.endless__card{margin:var(--space-5) 0;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-lg, 12px);background:var(--bg-2)}
+-.endless__card-title{margin:0 0 var(--space-4);font-size:var(--fs-600)}
+-.endless__card-title:focus{outline:none}
+-.endless__figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:var(--space-4);margin:0 0 var(--space-4)}
+-.endless__figs dt{font-size:var(--fs-150);color:var(--fg-2)}
+-.endless__figs dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+-.endless__card-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-4)}
+-@media (max-width:600px){.endless__tape{font-size:var(--fs-600)}.endless__live{gap:var(--space-4)}}
++/* Endless runs in the typing area (release 182; shell/endless.njk,
++   pages/endless-mode.js; art/more-modes/plan.md, board D). While one is
++   chosen (html[data-endless], set before the first paint) the test's
++   words, its line above them and its caption give way to the run: its
++   live numbers, then at most three lines of the typing font, the
++   cursor's line second, the line above it typed and quieter, the line
++   below it to come. Digits sit in groups of ten; the gaps are margins,
++   drawn and never typed. A held wrong key fills the cursor in the
++   error color and is underlined, so it is not told by color alone.
++   The ghost is the test's pace cursor. */
++html[data-endless] :is(#tt-text,.tt-live-row,#tt-caption,#tt-hint,.tt-progress,.tt-puzzle,.tt-dictation,.tt-endurance-note,.tt-restart-prompt,#tt-last-run){display:none!important}
++.tt-endless[hidden]{display:none}
++html[data-endless] .tt-endless[hidden]{display:block;visibility:hidden}
++.tt-endless{max-width:var(--typing-max-width, 52rem);margin-inline:auto;min-width:0}
++.tt-endless__live{display:flex;align-items:baseline;gap:.35rem;margin:0 0 var(--space-2);min-height:1.6em;font-variant-numeric:tabular-nums;color:var(--fg-2)}
++.tt-endless__num{font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0)}
++.tt-endless__unit{font-size:var(--fs-200)}
++.tt-endless__time{margin-left:var(--space-4)}
++.tt-endless__box{position:relative;min-width:0;cursor:text}
++.tt-endless__input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;caret-color:transparent}
++.tt-endless__lines{
++  position:relative;overflow:hidden;min-height:calc(3 * var(--text-lh, 1.55) * 1em);
++  font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-typing);line-height:var(--text-lh, 1.55);
++  white-space:pre;color:var(--fg-0);pointer-events:none;font-variant-numeric:tabular-nums;
++}
++.tt-endless__line{min-height:calc(var(--text-lh, 1.55) * 1em)}
++.tt-endless__group{display:inline-block;margin-right:1ch}
++.tt-endless__group:last-child{margin-right:0}
++.tt-endless__done{color:var(--fg-0)}
++.tt-endless__line.is-typed{color:var(--fg-2)}
++.tt-endless__line.is-typed .tt-endless__done{color:var(--fg-1)}
++.tt-endless__ahead{color:var(--fg-2)}
++.tt-endless__cur{position:relative;color:var(--fg-2);box-shadow:inset 2px 0 0 var(--tt-cursor-c, var(--accent))}
++.tt-endless__cur.is-empty{display:inline-block;width:2px;height:1.2em;vertical-align:text-bottom;box-shadow:none;background:var(--tt-cursor-c, var(--accent))}
++.tt-endless__cur.is-wrong{color:var(--bg-0);background:var(--bad);box-shadow:none;text-decoration:underline;text-underline-offset:.2em}
++.tt-endless__lines .tt-pace-caret{height:1.2em}
++.tt-endless__status{min-height:1.5em;margin:var(--space-3) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
++.tt-endless__keys{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-3);margin:var(--space-3) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
++/* A phone has no Esc key: the button ends the run there, and the words
++   about the keys are for a keyboard. */
++html[data-touch="true"] .tt-endless__keys-words{display:none}
++html:not([data-touch="true"]) .tt-endless__end{display:none}
+ /* Pi Day (March 14, the person's own date): one quiet line under the
+    home page's test, shown by the line of script beside it. */
+ .pi-day-line{margin:var(--space-4) auto 0;max-width:var(--content-max, 72rem);padding:0 var(--space-4);text-align:center;font-size:var(--fs-200);color:var(--fg-2)}
+diff --git a/src/assets/js/pages/endless-boards-page.js b/src/assets/js/pages/endless-boards-page.js
+index 585d1e56..9979d68a 100644
+--- a/src/assets/js/pages/endless-boards-page.js
++++ b/src/assets/js/pages/endless-boards-page.js
+@@ -10,6 +10,7 @@ import { SEQUENCES, sequenceOf, seqBoard, boardOf, boardName } from "../sequence
+ import { codenameBits } from "../social/rank-tag.js";
+ import { ordinal } from "../lb/game-post.js";
+ import { bestText } from "../sequences/seq-text.js";
++import { seqAddress } from "../sequences/seq-modes.js";
+ 
+ const $ = (id) => document.getElementById(id);
+ const el = {
+@@ -50,7 +51,7 @@ function paintControls() {
+   }
+   el.heading.textContent = boardName(board, b.piDay ? String(year) : "");
+   el.sub.textContent = b.piDay ? `March 14, ${year}` : win === "all" ? "All time" : "This week";
+-  el.play.href = `/endless/?seq=${b.seq}${b.rule === "death" ? "&rule=death" : ""}`;
++  el.play.href = seqAddress(b.seq, b.rule);
+   try { history.replaceState(history.state, "", `${location.pathname}?board=${encodeURIComponent(board)}${b.piDay ? `&year=${year}` : win === "all" ? "&window=all" : ""}`); } catch {}
+ }
+ 
+diff --git a/src/assets/js/pages/endless-mode.js b/src/assets/js/pages/endless-mode.js
+new file mode 100644
+index 00000000..5a23ecd2
+--- /dev/null
++++ b/src/assets/js/pages/endless-mode.js
+@@ -0,0 +1,438 @@
++/* The endless runs in the typing test (release 182; art/more-modes/
++   plan.md, decisions 1, 7 to 9, 12 and 13): /practice/?mode=pi and the
++   rest (sequences/seq-modes.js). pages/practice-boot.js hands the
++   typing area to this file while such a mode is chosen, and takes it
++   back for any other; the engine's keystroke path never sees these
++   runs. What each run is and its rules are sequences/sequences.js's,
++   the same copy the account service replays.
++
++   THE AREA  The text in the typing area's lines (shell/endless.njk),
++             three at most: the line above the cursor's, typed; the
++             cursor's, second; the line below it, to come. From memory
++             shows only what was typed and the cursor. Digits are drawn
++             in groups of ten; the gaps are drawn, not typed. Only these
++             lines are in the page, so 100,000 digits never weigh on it.
++   THE TEXT  Built as the cursor goes: a digit run loads its next
++             10,000 places from /data/digits/ when the cursor is within
++             LOAD_AHEAD of the end of what is loaded; a counting run
++             builds its numbers as it goes.
++   THE RULES Stop on error (a wrong key shows in the cursor's place and
++             holds it until the right key or Backspace) or Sudden death
++             (the first wrong key ends the run), from the test's rules.
++             No length: Esc or End ends a run, as does a minute with no
++             key, a wrong key under sudden death, and a sprint's finish.
++             Tab starts it again.
++   THE CARD  The test's results card, with the run's own headline:
++             digits (or numbers, or a sprint's seconds), then the time,
++             the speed and the corrections. The card's figures are the
++             log played again on the rules (replaySeq), the very count
++             the account service makes, so the card and the board agree.
++   BEST      profile.sequenceBests, by seqBestKey, as before: more items,
++             then the faster. A best keeps its ghost (paceOf).
++   GHOST     Ghost of your best (preferences.seqGhost, on unless turned
++             off in Options): the pace cursor of the test (engine/
++             pace-caret.js), told where each character sits in these
++             lines and where the best was at this moment of its run.
++   BOARD     Accounts builds, signed in: the run's board (lb/seq-post.js),
++             unchanged. */
++
++import {
++  sequenceOf, createStream, createRun, replaySeq, readSeqLog, IDLE_MS, LOAD_AHEAD,
++  boardOf, seqBestKey, bestRank, speedOf, paceOf, paceCharsAt,
++} from "../sequences/sequences.js";
++import { pillText, modeOfSeq, baseSeqOf } from "../sequences/seq-modes.js";
++import { LAYOUTS } from "../engine/layouts.js";
++import { PaceCaret } from "../engine/pace-caret.js";
++import { getActive, updateActive } from "../profiles.js";
++import { speedUnit, speedValue } from "../util/speed-unit.js";
++import { timeText, bestText, nounOf } from "../sequences/seq-text.js";
++import { htmlEscape as esc } from "../util/dom.js";
++
++const $ = (id) => document.getElementById(id);
++const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
++const profile = () => getActive() || {};
++const bests = () => { const b = profile().sequenceBests; return b && typeof b === "object" ? b : {}; };
++const layoutId = () => { const l = (profile().settings || {}).layout || profile().layout; return LAYOUTS[l] ? l : "qwerty"; };
++const accounts = () => !!document.querySelector('meta[name="gt-api"]');
++/* "2:41", "0:07": the live clock. */
++const clockOf = (ms) => { const s = Math.floor(Math.max(0, ms) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
++const GROUP = 10;
++
++export function createEndless({ resultsEl, stage, onCardShown }) {
++  const root = document.documentElement;
++  const el = {
++    area: $("tt-endless"), items: $("tt-endless-items"), noun: $("tt-endless-noun"), time: $("tt-endless-time"),
++    box: $("tt-endless-box"), input: $("tt-endless-input"), label: $("tt-endless-input-label"),
++    lines: $("tt-endless-lines"), status: $("tt-endless-status"),
++  };
++  let seq = null, rule = "stop", ghostOn = true;
++  let stream = null, run = null, log = null, first = null, prevT = 0, times = [];
++  let idle = null, tick = null, ghost = null, ticket = null, loading = null, ended = false, active = false;
++  let token = 0;
++  const chunks = new Map();
++  /* The layout of the lines: the character's width and the line's
++     height, the characters (or groups of ten) a line holds, and for a
++     run of items, where each line starts. */
++  let ch = 10, lineH = 24, per = 40, starts = [0], wrapped = 0;
++
++  function loadChunk(constant, n) {
++    const name = `${constant}-${String(n).padStart(2, "0")}`;
++    if (!chunks.has(name)) {
++      const p = fetch(`/data/digits/${name}.json`, { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
++      p.catch(() => chunks.delete(name));
++      chunks.set(name, p);
++    }
++    return chunks.get(name);
++  }
++  function more() {
++    if (!seq.digits || loading || stream.complete) return;
++    if (stream.loaded - run.state.pos > LOAD_AHEAD) return;
++    const n = Math.round(stream.loaded / 10000);
++    const mine = token;
++    loading = loadChunk(seq.digits, n).then((c) => { if (mine === token && c && c.from === stream.loaded) stream.more(c.digits); })
++      .catch(() => { say("The next digits did not load. Check your connection; the run waits for them."); })
++      .finally(() => { loading = null; if (mine === token) paint(); });
++  }
++  function say(t) { if (el.status.textContent !== t) el.status.textContent = t; }
++
++  /* ── the layout ── */
++  function measure() {
++    const probe = document.createElement("span");
++    probe.textContent = "0000000000";
++    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
++    el.lines.append(probe);
++    const r = probe.getBoundingClientRect();
++    probe.remove();
++    ch = r.width > 0 ? r.width / 10 : 10;
++    lineH = parseFloat(getComputedStyle(el.lines).lineHeight) || r.height * 1.5 || 24;
++    const w = el.lines.clientWidth || 600;
++    if (seq && seq.digits) per = GROUP * Math.max(1, Math.floor((w - seq.lead.length * ch + ch) / ((GROUP + 1) * ch)));
++    else per = Math.max(8, Math.floor(w / ch));
++    starts = [0]; wrapped = 0;
++  }
++  /* Lines of a run of items, wrapped at the items as far as is built:
++     an item longer than a line is broken where the line ends. */
++  function wrapTo(n) {
++    if (!stream || seq.digits) return;
++    stream.ensure(n);
++    const ends = stream.ends, sep = seq.sep.length;
++    for (; wrapped < ends.length; wrapped++) {
++      const b = wrapped ? ends[wrapped - 1] + sep : 0, e = ends[wrapped];
++      let s = starts[starts.length - 1];
++      while (e - s > per) { s = b > s ? b : s + per; starts.push(s); }
++    }
++  }
++  function lineOf(i) {
++    if (seq.digits) { const lead = seq.lead.length; return i < lead + per ? 0 : Math.floor((i - lead) / per); }
++    wrapTo(i + per * 2);
++    let lo = 0, hi = starts.length - 1;
++    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (starts[m] <= i) lo = m; else hi = m - 1; }
++    return lo;
++  }
++  function lineStart(k) {
++    if (seq.digits) return k === 0 ? 0 : seq.lead.length + k * per;
++    wrapTo((k + 2) * per);
++    return starts[k] != null ? starts[k] : stream.text.length;
++  }
++  /* The gaps drawn before a character on its line (digits only). */
++  function gapsBefore(i, k) {
++    if (!seq.digits) return 0;
++    const from = k === 0 ? seq.lead.length : lineStart(k);
++    return i < from + GROUP ? 0 : Math.floor((i - from) / GROUP);
++  }
++  let shownFrom = 0;
++  function xyOf(i) {
++    const k = lineOf(i);
++    return { x: (i - lineStart(k) + gapsBefore(i, k)) * ch, y: (k - shownFrom) * lineH, k };
++  }
++
++  /* ── the lines ── */
++  function lineHtml(k, pos, cursorLine, held) {
++    const a = lineStart(k), b = lineStart(k + 1);
++    const text = stream.text;
++    const shown = seq.shown || ended;
++    const end = shown ? Math.min(b, text.length) : Math.min(b, pos);
++    /* The pieces of the line: groups of ten for digits, the whole line
++       otherwise. */
++    const cuts = [a];
++    if (seq.digits) { const from = k === 0 ? seq.lead.length + GROUP : a + GROUP; for (let c = from; c < b; c += GROUP) cuts.push(c); }
++    cuts.push(b);
++    let out = "";
++    for (let g = 0; g + 1 < cuts.length; g++) {
++      const s = cuts[g], e = Math.min(cuts[g + 1], end);
++      const hasCursor = cursorLine && pos >= cuts[g] && pos < cuts[g + 1];
++      if (s >= e && !hasCursor) continue;
++      let inner = "";
++      if (hasCursor) {
++        const next = text[pos] || "";
++        const c = held !== null ? (held === " " ? "␣" : held) : shown ? next : "";
++        inner = `<span class="tt-endless__done">${esc(text.slice(s, pos))}</span><span class="tt-endless__cur${held !== null ? " is-wrong" : ""}${c ? "" : " is-empty"}" id="tt-endless-cursor">${esc(c === " " ? " " : c)}</span>${shown ? `<span class="tt-endless__ahead">${esc(text.slice(pos + 1, e))}</span>` : ""}`;
++      } else if (e <= pos) inner = `<span class="tt-endless__done">${esc(text.slice(s, e))}</span>`;
++      else if (s >= pos) inner = `<span class="tt-endless__ahead">${esc(text.slice(s, e))}</span>`;
++      else inner = `<span class="tt-endless__done">${esc(text.slice(s, pos))}</span><span class="tt-endless__ahead">${esc(text.slice(pos, e))}</span>`;
++      out += `<span class="tt-endless__group">${inner}</span>`;
++    }
++    return `<div class="tt-endless__line${k < lineOf(pos) ? " is-typed" : ""}">${out}</div>`;
++  }
++  function paint() {
++    if (!run) return;
++    const st = run.state;
++    const pos = st.pos;
++    const cur = lineOf(pos);
++    shownFrom = Math.max(0, cur - 1);
++    const last = seq.shown || ended ? shownFrom + 2 : cur;
++    let html = "";
++    for (let k = shownFrom; k <= last; k++) {
++      if (k > cur && lineStart(k) >= stream.text.length) break;
++      html += lineHtml(k, pos, k === cur, st.held);
++    }
++    const keep = ghost && ghost.el && ghost.el.parentNode === el.lines ? ghost.el : null;
++    el.lines.innerHTML = html;
++    if (keep) el.lines.append(keep);
++    const r = run.result();
++    el.items.textContent = seq.sprint ? `${num(r.items)} of ${num(stream.itemCount())}` : num(r.items);
++    el.noun.textContent = seq.sprint ? "" : nounOf(seq, r.items);
++  }
++  function clock() {
++    if (first === null || ended) return;
++    el.time.textContent = clockOf(performance.now() - first);
++  }
++
++  /* The ghost: the test's pace cursor, told where each character sits
++     in these lines (it reads a renderer's cache of positions). */
++  function ghostFor(best) {
++    if (!best || !best.pace || !ghostOn) return null;
++    const engine = { running: false, startTs: 0, finished: false, fpsLimit: 0, _pauseAt: 0, now: () => performance.now(), renderer: null };
++    const pos = new Proxy({}, {
++      get(_, key) {
++        const n = Number(key);
++        if (!Number.isInteger(n)) return undefined;
++        const i = Math.floor(n / 4), part = n % 4;
++        if (part === 2) return ch;
++        if (part === 3) return lineH;
++        const p = xyOf(Math.min(i, Math.max(0, stream.text.length - 1)));
++        const off = p.k < shownFrom || p.k > shownFrom + 2;
++        if (part === 0) return off ? -9999 : p.x;
++        return off ? -9999 : p.y;
++      },
++    });
++    engine.renderer = { container: el.lines, chars: { length: 1e9 }, _pos: pos, _posCount: 1e9, _dirty: false, scrollPx: 0 };
++    const g = new PaceCaret(engine, 40, "line", (ms) => paceCharsAt(best.pace, ms));
++    g.begin = (t) => { engine.startTs = t; engine.running = true; };
++    g.stop = () => { engine.finished = true; };
++    return g;
++  }
++
++  function arm() {
++    token++;
++    ended = false;
++    const rows = LAYOUTS[layoutId()] || LAYOUTS.qwerty;
++    stream = createStream(seq, { rows, total: Infinity });
++    run = createRun(stream, { death: rule === "death" });
++    log = { t: [], k: "" };
++    first = null; prevT = 0; times = [];
++    clearTimeout(idle); clearInterval(tick);
++    if (ghost) ghost.destroy();
++    ghost = null;
++    resultsEl.hidden = true;
++    stage.dataset.state = "idle";
++    el.area.hidden = false;
++    measure();
++    ghost = ghostFor(bests()[seqBestKey(seq.id, rule, layoutId())]);
++    el.time.textContent = "0:00";
++    el.input.value = "";
++    el.label.textContent = `Type ${seq.name.replace(/^The /, "the ")}`;
++    el.input.setAttribute("inputmode", seq.digits ? "decimal" : "text");
++    say(seq.shown ? "" : "Nothing ahead of the cursor is shown.");
++    if (seq.digits) {
++      const mine = token;
++      loading = loadChunk(seq.digits, 0).then((c) => {
++        if (mine !== token) return;
++        stream = createStream(seq, { digits: c.digits, total: c.total, rows });
++        run = createRun(stream, { death: rule === "death" });
++      }).catch(() => say("The digits did not load. Check your connection and reload the page.")).finally(() => { loading = null; if (mine === token) paint(); });
++    }
++    const board = boardOf(seq.id, rule, layoutId());
++    ticket = accounts() && board ? import("../lb/seq-post.js").then((m) => m.startSeqRun(board)).catch(() => null) : null;
++    paint();
++    focus();
++  }
++  function focus() { if (active && !el.area.hidden) el.input.focus({ preventScroll: true }); }
++
++  function key(k) {
++    if (ended || !run || (seq.digits && !stream.loaded)) return;
++    const now = performance.now();
++    if (first === null) {
++      first = now;
++      if (ghost) ghost.begin(now);
++      tick = setInterval(clock, 250);
++    }
++    const t = Math.round(now - first);
++    const res = run.key(k, t);
++    if (res.blocked) return;
++    log.t.push(t - prevT); log.k += k; prevT = t;
++    if (res.right) times.push(t);
++    clearTimeout(idle);
++    idle = setTimeout(() => finish("idle"), IDLE_MS);
++    if (res.wrong && !res.done) say(seq.shown ? `Wrong key. Type ${stream.charAt(run.state.pos) === " " ? "a space" : stream.charAt(run.state.pos)}, or press Backspace.` : "Wrong key. Type the right one, or press Backspace.");
++    else if (res.cleared) say("Cleared. Type the next one.");
++    else if (res.right && el.status.textContent) say("");
++    paint();
++    more();
++    if (res.done) finish(run.state.endedBy);
++  }
++
++  function finish(why) {
++    if (ended || !run) return;
++    if (first === null) return;
++    run.end(why);
++    ended = true;
++    clearTimeout(idle); clearInterval(tick);
++    if (ghost) ghost.stop();
++    const digits = seq.digits ? stream.text.slice(seq.lead.length) : "";
++    const r = replaySeq({ seq: seq.id, rule, events: readSeqLog(log), digits, rows: LAYOUTS[layoutId()] || LAYOUTS.qwerty });
++    card(r, run.state);
++  }
++
++  /* ── the card ── */
++  function metric(id, value, label) {
++    return `<div class="results__metric" data-measure="${id}"><span class="results__value">${esc(value)}</span><span class="results__label">${esc(label)}</span></div>`;
++  }
++  function card(r, st) {
++    const sp = speedOf(r);
++    const unit = speedUnit();
++    const must = seq.sprint && !seq.partial;
++    const key = seqBestKey(seq.id, rule, layoutId());
++    const counts = r.chars > 0 && (!must || r.finished);
++    let best = null;
++    const prev = bests()[key] || null;
++    if (counts && (!prev || bestRank(r.items, r.ms) > (Number(prev.rank) || -Infinity))) {
++      best = { items: r.items, ms: r.ms, chars: r.chars, errors: r.errors, finished: r.finished, rank: bestRank(r.items, r.ms), pace: paceOf(times), at: new Date().toISOString() };
++      updateActive((p) => { p.sequenceBests = p.sequenceBests && typeof p.sequenceBests === "object" ? p.sequenceBests : {}; p.sequenceBests[key] = best; return p; });
++    }
++    const name = rule === "death" ? `${seq.name}, sudden death` : seq.name;
++    const bestLine = best ? (prev ? `A new best for ${name}: ${bestText(seq, best)}, past ${bestText(seq, prev)}.` : `Your first best for ${name}: ${bestText(seq, best)}.`)
++      : must && !r.finished ? "Finish it to set a best." : prev ? `Your best is ${bestText(seq, prev)}.` : "";
++    const why = r.endedBy === "wrong"
++      ? `Sudden death: ${st.wrongKey === " " ? "a space" : `"${st.wrongKey}"`} where ${stream.charAt(st.pos) === " " ? "a space" : `"${stream.charAt(st.pos)}"`} was next.`
++      : r.endedBy === "idle" ? "A minute with no key ended the run." : "";
++    /* The headline: a finished sprint by its seconds; any other run by
++       how far it reached. */
++    const head = must && r.finished
++      ? { value: (r.ms / 1000).toFixed(1), unit: "seconds" }
++      : { value: num(r.items), unit: seq.sprint ? `of ${num(stream.itemCount())} ${seq.noun[1]}` : nounOf(seq, r.items) };
++    const side = [metric("time", timeText(r.ms).replace(" seconds", " s"), "time"), metric("speed", r.ms > 0 ? speedValue(sp.wpm, unit) : "0", unit), metric("errors", num(rule === "death" ? 0 : r.errors), r.errors === 1 && rule !== "death" ? "correction" : "corrections")];
++    if (must && r.finished) side.unshift(metric("items", num(r.items), seq.noun[1]));
++    const setup = [pillText(seq.id, sequenceOf(baseSeqOf(modeOfSeq(seq.id).mode)).name), rule === "death" ? "Sudden death" : "Stop on error"].join(" · ");
++    resultsEl.innerHTML = `
++      <header class="results__intro">
++        <h2 class="results__heading sr-only" id="tt-seq-title" tabindex="-1">Here's how you did</h2>
++        ${why ? `<p class="results__sub" id="tt-seq-ended">${esc(why)}</p>` : ""}
++      </header>
++      <div class="results__head results__head--seq" id="tt-seq-card" data-seq="${esc(seq.id)}" data-rule="${esc(rule)}">
++        <div class="results__lead"><p class="results__meta" id="tt-setup-line">${esc(setup)}</p></div>
++        <p class="results__title" data-measure="items"><span class="results__title-num" id="tt-seq-items">${esc(head.value)}</span> <small class="results__title-unit">${esc(head.unit)}</small></p>
++        <div class="results__side">${side.join("")}</div>
++      </div>
++      ${bestLine ? `<p class="results__note" id="tt-seq-best">${esc(bestLine)}</p>` : ""}
++      <p class="results__note" id="tt-seq-board" role="status" hidden></p>
++      <div class="results__parts">
++        <div class="results__actions" data-part="actions">
++          <button type="button" class="btn results__btn btn--primary" id="tt-seq-next" aria-label="Next test" aria-keyshortcuts="Enter"><span class="results__btn-label">Next test</span><kbd class="results__key" aria-hidden="true">Enter</kbd></button>
++        </div>
++      </div>`;
++    el.area.hidden = true;
++    resultsEl.hidden = false;
++    stage.dataset.state = "done";
++    resultsEl.querySelector("#tt-seq-next").addEventListener("click", () => arm());
++    const h = resultsEl.querySelector("#tt-seq-title");
++    if (h) h.focus({ preventScroll: true });
++    if (best && prev) import("../fx/best-fireworks.js").then((fx) => fx.celebrateBest({ prefs: profile().preferences || null })).catch(() => {});
++    const board = boardOf(seq.id, rule, layoutId());
++    const line = resultsEl.querySelector("#tt-seq-board");
++    if (ticket && board && line) {
++      import("../lb/seq-post.js").then((m) => m.postSeqRun(line, ticket, {
++        board, log, claimed: { items: r.items, ms: r.ms }, counts: counts && r.chars >= 10,
++        notCounted: must && !r.finished ? "Not posted: only a finished run goes on this board." : "Not posted: a run needs 10 right keys or more.",
++      }, profile().preferences || null)).catch(() => {});
++    }
++    if (onCardShown) onCardShown({ seq: seq.id, rule, result: r, best });
++  }
++
++  /* ── keys ── */
++  el.input.addEventListener("keydown", (e) => {
++    if (!active) return;
++    if (e.key === "End" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish("end"); return; }
++    if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); arm(); return; }
++    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
++    if (e.key === "Backspace") { e.preventDefault(); key("\b"); return; }
++    if (Array.from(e.key).length === 1) { e.preventDefault(); key(e.key); }
++  });
++  /* A phone's keyboard sends its keys here. */
++  el.input.addEventListener("beforeinput", (e) => {
++    if (!active) return;
++    if (e.inputType === "deleteContentBackward") key("\b");
++    else if (typeof e.data === "string") for (const c of Array.from(e.data)) key(c);
++    e.preventDefault();
++  });
++  el.box.addEventListener("pointerdown", () => setTimeout(focus, 0));
++  /* End the run, for a phone, which has no Esc key. */
++  const endBtn = $("tt-endless-end");
++  if (endBtn) {
++    endBtn.addEventListener("pointerdown", (e) => e.preventDefault());
++    endBtn.addEventListener("click", () => { if (active && !ended && first !== null) finish("end"); else focus(); });
++  }
++  /* A key pressed while nothing on the page has the keyboard types into
++     the run, as it does in a test. */
++  document.addEventListener("keydown", (e) => {
++    if (!active || ended || el.area.hidden || e.defaultPrevented) return;
++    const a = document.activeElement;
++    if (a && a !== document.body) return;
++    if (e.ctrlKey || e.metaKey || e.altKey || Array.from(e.key).length !== 1) return;
++    e.preventDefault();
++    focus();
++    key(e.key);
++  });
++  let resizeT = null;
++  window.addEventListener("resize", () => {
++    if (!active || !run) return;
++    clearTimeout(resizeT);
++    resizeT = setTimeout(() => { measure(); paint(); }, 100);
++  });
++
++  return {
++    get active() { return active; },
++    get seq() { return seq; },
++    get rule() { return rule; },
++    /* Start a run: { seq, rule, ghost }. */
++    start(opts) {
++      const s = sequenceOf(opts && opts.seq);
++      if (!s) return false;
++      seq = s;
++      rule = opts.rule === "death" ? "death" : "stop";
++      ghostOn = opts.ghost !== false;
++      active = true;
++      root.setAttribute("data-endless", "");
++      arm();
++      return true;
++    },
++    /* Start again with the same choices (Restart, Tab, Next test). */
++    restart() { if (active) arm(); },
++    /* End the run where it stands (End test). */
++    end() { if (active && !ended) finish("end"); },
++    get running() { return active && !ended && first !== null; },
++    focus,
++    /* The typing area goes back to the test. */
++    stop() {
++      if (!active) return;
++      active = false;
++      token++;
++      clearTimeout(idle); clearInterval(tick);
++      if (ghost) ghost.destroy();
++      ghost = null; run = null; ended = true;
++      el.area.hidden = true;
++      el.lines.innerHTML = "";
++      root.removeAttribute("data-endless");
++    },
++  };
++}
+diff --git a/src/assets/js/pages/endless-run.js b/src/assets/js/pages/endless-run.js
+deleted file mode 100644
+index 5826048e..00000000
+--- a/src/assets/js/pages/endless-run.js
++++ /dev/null
+@@ -1,283 +0,0 @@
+-/* /endless/: the endless runs (src/endless.njk; plans/boards.md,
+-   "Endless runs"; sequences/sequences.js holds what each run is and its
+-   rules).
+-
+-   PICK   /endless/ lists every run; each row shows your best on this
+-          device, under stop on error.
+-   RUN    /endless/?seq=pi (and &rule=death for sudden death). The text
+-          is typed in one line that moves under a fixed cursor. Keys come
+-          through one text box, so a phone's keyboard opens for it. Each
+-          key goes to the rules (createRun) and into the run's log; a
+-          wrong one shows in the cursor's place until the right key or
+-          Backspace clears it. The digits load in chunks from
+-          /data/digits/, the next as the cursor nears the end of what is
+-          loaded.
+-   END    End, Escape or End the run; a minute with no key; or the last
+-          item of a sprint. The card's figures are the log played again
+-          on the rules (replaySeq), the very count the account service
+-          makes, so the card and the board agree.
+-   BEST   profile.sequenceBests, by seqBestKey: more items, then the
+-          faster; a sprint that must finish counts once finished. A best
+-          keeps its ghost: when it had typed each stretch of characters
+-          (paceOf).
+-   GHOST  Ghost of your best, on unless turned off here (preferences.
+-          seqGhost): the pace cursor (engine/pace-caret.js), fed where
+-          your best was at this moment of its run (paceCharsAt).
+-   BOARD  Accounts builds, signed in: the run's board (lb/seq-post.js). */
+-
+-import {
+-  SEQUENCES, sequenceOf, createStream, createRun, replaySeq, readSeqLog, IDLE_MS, LOAD_AHEAD,
+-  ruleOf, boardOf, seqBestKey, bestRank, speedOf, paceOf, paceCharsAt,
+-} from "../sequences/sequences.js";
+-import { LAYOUTS } from "../engine/layouts.js";
+-import { PaceCaret } from "../engine/pace-caret.js";
+-import { getActive, updateActive } from "../profiles.js";
+-import { speedUnit, speedText } from "../util/speed-unit.js";
+-import { timeText, bestText, nounOf } from "../sequences/seq-text.js";
+-
+-const $ = (id) => document.getElementById(id);
+-const root = $("endless");
+-const params = new URLSearchParams(location.search);
+-const seq = sequenceOf(params.get("seq"));
+-const profile = () => getActive() || {};
+-const bests = () => { const b = profile().sequenceBests; return b && typeof b === "object" ? b : {}; };
+-const layoutId = () => { const l = profile().layout; return LAYOUTS[l] ? l : "qwerty"; };
+-const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
+-
+-/* ------------------------------------------------------------ PICK */
+-function pick() {
+-  root.dataset.view = "pick";
+-  for (const el of document.querySelectorAll("[data-endless-best]")) {
+-    const s = sequenceOf(el.dataset.endlessBest);
+-    if (s) el.textContent = bestText(s, bests()[seqBestKey(s.id, "stop", layoutId())]);
+-  }
+-}
+-
+-/* ------------------------------------------------------------- RUN */
+-const el = {
+-  title: $("endless-run-title"), rule: $("endless-rule"), ghost: $("endless-ghost"), input: $("endless-input"),
+-  tape: $("endless-tape"), done: $("endless-done"), cursor: $("endless-cursor"), ahead: $("endless-ahead"),
+-  status: $("endless-status"), noun: $("endless-live-noun"), items: $("endless-live-items"), time: $("endless-live-time"),
+-  errors: $("endless-live-errors"), end: $("endless-end"), card: $("endless-card"), cardTitle: $("endless-card-title"),
+-  figs: $("endless-figs"), best: $("endless-best"), board: $("endless-board"), again: $("endless-again"),
+-  box: $("endless-box"), actions: $("endless-actions"), live: $("endless-live"), setup: $("endless-setup"),
+-};
+-const SHOW = 32;
+-const accounts = () => !!document.querySelector('meta[name="gt-api"]');
+-
+-let rule = ruleOf(params.get("rule"));
+-let stream = null, run = null, log = null, first = null, prevT = 0, times = [];
+-let idle = null, tick = null, ghost = null, ticket = null, loading = null, ended = false;
+-const chunks = new Map();
+-
+-function loadChunk(constant, n) {
+-  const name = `${constant}-${String(n).padStart(2, "0")}`;
+-  if (!chunks.has(name)) {
+-    const p = fetch(`/data/digits/${name}.json`, { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+-    p.catch(() => chunks.delete(name));
+-    chunks.set(name, p);
+-  }
+-  return chunks.get(name);
+-}
+-/* The next chunk, once the cursor is near the end of what is loaded. */
+-function more() {
+-  if (!seq.digits || loading || stream.complete) return;
+-  if (stream.loaded - run.state.pos > LOAD_AHEAD) return;
+-  const n = Math.round(stream.loaded / 10000);
+-  loading = loadChunk(seq.digits, n).then((c) => { if (c && c.from === stream.loaded) stream.more(c.digits); })
+-    .catch(() => { say("The next digits did not load. Check your connection; the run waits for them."); })
+-    .finally(() => { loading = null; paint(); });
+-}
+-
+-function say(t) { if (el.status.textContent !== t) el.status.textContent = t; }
+-
+-function paint() {
+-  const st = run.state;
+-  const text = stream.text;
+-  el.done.textContent = text.slice(Math.max(0, st.pos - SHOW), st.pos);
+-  const next = stream.charAt(st.pos);
+-  el.cursor.classList.toggle("is-wrong", st.held !== null);
+-  el.cursor.textContent = st.held !== null ? (st.held === " " ? "␣" : st.held) : seq.shown || ended ? next : "";
+-  el.ahead.textContent = seq.shown ? text.slice(st.pos + 1, st.pos + 1 + SHOW) : "";
+-  const r = run.result();
+-  el.items.textContent = num(r.items);
+-  el.errors.textContent = num(st.errors);
+-}
+-function clock() {
+-  if (first === null || ended) return;
+-  el.time.textContent = timeText(performance.now() - first).replace(" seconds", " s");
+-}
+-
+-/* The ghost: the pace cursor of the practice page, told where each
+-   character sits on this one line (it reads a renderer's cache of
+-   positions), and where the best was at this moment. */
+-function ghostFor(best) {
+-  if (!best || !best.pace || !el.ghost.checked) return null;
+-  const engine = { running: false, startTs: 0, finished: false, fpsLimit: 0, _pauseAt: 0, now: () => performance.now(), renderer: null };
+-  const cell = () => {
+-    const w = el.cursor.getBoundingClientRect().width || 10;
+-    return { x: el.cursor.offsetLeft, y: el.cursor.offsetTop, w };
+-  };
+-  let c = cell();
+-  const pos = new Proxy({}, {
+-    get(_, k) {
+-      const n = Number(k);
+-      if (!Number.isInteger(n)) return undefined;
+-      const i = Math.floor(n / 4), part = n % 4;
+-      return part === 0 ? c.x + (i - run.state.pos) * c.w : part === 1 ? c.y : part === 2 ? c.w : 0;
+-    },
+-  });
+-  engine.renderer = { container: el.tape, chars: { length: 1e9 }, _pos: pos, _posCount: 1e9, _dirty: false, scrollPx: 0 };
+-  const g = new PaceCaret(engine, 40, "line", (ms) => paceCharsAt(best.pace, ms));
+-  g.begin = (t) => { c = cell(); engine.startTs = t; engine.running = true; };
+-  g.measure = () => { c = cell(); };
+-  g.stop = () => { engine.finished = true; };
+-  return g;
+-}
+-
+-function arm() {
+-  ended = false;
+-  const rows = LAYOUTS[layoutId()] || LAYOUTS.qwerty;
+-  stream = createStream(seq, { rows, total: Infinity });
+-  run = createRun(stream, { death: rule === "death" });
+-  log = { t: [], k: "" };
+-  first = null; prevT = 0; times = [];
+-  clearTimeout(idle); clearInterval(tick);
+-  if (ghost) ghost.destroy();
+-  ghost = ghostFor(bests()[seqBestKey(seq.id, rule, layoutId())]);
+-  el.card.hidden = true;
+-  el.box.hidden = el.actions.hidden = el.live.hidden = el.setup.hidden = false;
+-  el.time.textContent = "0.0 s";
+-  el.noun.textContent = seq.noun[1][0].toUpperCase() + seq.noun[1].slice(1);
+-  el.input.value = "";
+-  say(seq.shown ? "Start typing when you are ready." : "Start typing when you are ready. Nothing ahead is shown.");
+-  if (seq.digits) {
+-    stream.ensure();
+-    loading = loadChunk(seq.digits, 0).then((c) => {
+-      stream = createStream(seq, { digits: c.digits, total: c.total, rows });
+-      run = createRun(stream, { death: rule === "death" });
+-    }).catch(() => say("The digits did not load. Check your connection and reload the page.")).finally(() => { loading = null; paint(); });
+-  }
+-  const board = boardOf(seq.id, rule, layoutId());
+-  ticket = accounts() && board ? import("../lb/seq-post.js").then((m) => m.startSeqRun(board)).catch(() => null) : null;
+-  paint();
+-  el.input.focus({ preventScroll: true });
+-}
+-
+-function key(k) {
+-  if (ended || !run || (seq.digits && !stream.loaded)) return;
+-  const now = performance.now();
+-  if (first === null) {
+-    first = now;
+-    if (ghost) ghost.begin(now);
+-    tick = setInterval(clock, 250);
+-  }
+-  const t = Math.round(now - first);
+-  const res = run.key(k, t);
+-  if (res.blocked) return;
+-  log.t.push(t - prevT); log.k += k; prevT = t;
+-  if (res.right) times.push(t);
+-  clearTimeout(idle);
+-  idle = setTimeout(() => finish("idle"), IDLE_MS);
+-  if (res.wrong && !res.done) say(seq.shown ? `Wrong key. Type ${stream.charAt(run.state.pos) === " " ? "a space" : stream.charAt(run.state.pos)}, or press Backspace.` : "Wrong key. Type the right one, or press Backspace.");
+-  else if (res.cleared) say("Cleared. Type the next one.");
+-  else if (res.right) say("");
+-  paint();
+-  more();
+-  if (res.done) finish(run.state.endedBy);
+-}
+-
+-function finish(why) {
+-  if (ended || !run) return;
+-  if (first === null) { if (why !== "idle") arm(); return; }
+-  run.end(why);
+-  ended = true;
+-  clearTimeout(idle); clearInterval(tick);
+-  if (ghost) ghost.stop();
+-  paint();
+-  const digits = seq.digits ? stream.text.slice(seq.lead.length) : "";
+-  const r = replaySeq({ seq: seq.id, rule, events: readSeqLog(log), digits, rows: LAYOUTS[layoutId()] || LAYOUTS.qwerty });
+-  card(r, run.state);
+-}
+-
+-function card(r, st) {
+-  const sp = speedOf(r);
+-  const unit = speedUnit();
+-  const must = seq.sprint && !seq.partial;
+-  const figs = [];
+-  if (must && r.finished) figs.push(["Finished", `all ${num(r.items)} ${nounOf(seq, r.items)}`]);
+-  else figs.push(["Reached", `${num(r.items)} ${nounOf(seq, r.items)}${seq.sprint ? ` of ${num(stream.itemCount())}` : ""}`]);
+-  figs.push(["Time", timeText(r.ms)]);
+-  figs.push(["Speed", r.ms > 0 ? speedText(sp.wpm, unit) : "None yet"]);
+-  if (seq.digits && r.ms > 0) figs.push(["Digits a minute", num(sp.ipm)]);
+-  figs.push(["Corrections", num(rule === "death" ? 0 : r.errors)]);
+-  el.figs.replaceChildren(...figs.map(([k, v]) => { const d = document.createElement("div"); const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; d.append(dt, dd); return d; }));
+-  el.cardTitle.textContent = r.endedBy === "wrong"
+-    ? `Sudden death: ${st.wrongKey === " " ? "a space" : `"${st.wrongKey}"`} where ${stream.charAt(st.pos) === " " ? "a space" : `"${stream.charAt(st.pos)}"`} was next`
+-    : r.endedBy === "idle" ? "A minute with no key ended the run" : r.finished ? "Finished" : "The run";
+-
+-  /* The best. */
+-  const key = seqBestKey(seq.id, rule, layoutId());
+-  const counts = r.chars > 0 && (!must || r.finished);
+-  let best = null, prev = bests()[key] || null;
+-  if (counts && (!prev || bestRank(r.items, r.ms) > (Number(prev.rank) || -Infinity))) {
+-    best = { items: r.items, ms: r.ms, chars: r.chars, errors: r.errors, finished: r.finished, rank: bestRank(r.items, r.ms), pace: paceOf(times), at: new Date().toISOString() };
+-    updateActive((p) => { p.sequenceBests = p.sequenceBests && typeof p.sequenceBests === "object" ? p.sequenceBests : {}; p.sequenceBests[key] = best; return p; });
+-  }
+-  const name = rule === "death" ? `${seq.name}, sudden death` : seq.name;
+-  el.best.textContent = best ? (prev ? `A new best for ${name}: ${bestText(seq, best)}, past ${bestText(seq, prev)}.` : `Your first best for ${name}: ${bestText(seq, best)}.`)
+-    : must && !r.finished ? `Finish it to set a best.` : prev ? `Your best for ${name}: ${bestText(seq, prev)}.` : "";
+-  if (best && prev) import("../fx/best-fireworks.js").then((fx) => fx.celebrateBest({ prefs: profile().preferences || null })).catch(() => {});
+-
+-  el.box.hidden = el.actions.hidden = el.setup.hidden = el.live.hidden = true;
+-  el.card.hidden = false;
+-  el.cardTitle.focus({ preventScroll: true });
+-  const board = boardOf(seq.id, rule, layoutId());
+-  if (ticket && board) {
+-    import("../lb/seq-post.js").then((m) => m.postSeqRun(el.board, ticket, {
+-      board, log, claimed: { items: r.items, ms: r.ms }, counts: counts && r.chars >= 10,
+-      notCounted: must && !r.finished ? "Not posted: only a finished run goes on this board." : "Not posted: a run needs 10 right keys or more.",
+-    }, profile().preferences || null)).catch(() => {});
+-  } else el.board.hidden = true;
+-}
+-
+-function boot() {
+-  if (!seq) { pick(); return; }
+-  root.dataset.view = "run";
+-  document.title = `${seq.name}: Endless runs | GuerillaType`;
+-  el.title.textContent = seq.name;
+-  el.rule.value = rule;
+-  el.ghost.checked = (profile().preferences || {}).seqGhost !== false;
+-  el.input.setAttribute("inputmode", seq.digits ? "decimal" : "text");
+-  el.rule.addEventListener("change", () => {
+-    rule = ruleOf(el.rule.value);
+-    const q = new URLSearchParams(location.search);
+-    if (rule === "death") q.set("rule", "death"); else q.delete("rule");
+-    try { history.replaceState(history.state, "", `${location.pathname}?${q}`); } catch {}
+-    arm();
+-  });
+-  el.ghost.addEventListener("change", () => {
+-    const on = el.ghost.checked;
+-    updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.seqGhost = on; return p; });
+-    if (first === null) arm();
+-  });
+-  el.input.addEventListener("keydown", (e) => {
+-    if (e.key === "End" || e.key === "Escape") { e.preventDefault(); finish("end"); return; }
+-    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+-    if (e.key === "Backspace") { e.preventDefault(); key("\b"); return; }
+-    if (Array.from(e.key).length === 1) { e.preventDefault(); key(e.key); }
+-  });
+-  /* A phone's keyboard sends its keys here. */
+-  el.input.addEventListener("beforeinput", (e) => {
+-    if (e.inputType === "deleteContentBackward") key("\b");
+-    else if (typeof e.data === "string") for (const ch of Array.from(e.data)) key(ch);
+-    e.preventDefault();
+-  });
+-  el.box.addEventListener("pointerdown", () => setTimeout(() => el.input.focus({ preventScroll: true }), 0));
+-  el.end.addEventListener("click", () => finish("end"));
+-  el.again.addEventListener("click", () => arm());
+-  window.addEventListener("resize", () => { if (ghost) ghost.measure(); });
+-  arm();
+-}
+-
+-boot();
+diff --git a/src/assets/js/pages/practice-boot.js b/src/assets/js/pages/practice-boot.js
+index 82714d11..c40d96c0 100644
+--- a/src/assets/js/pages/practice-boot.js
++++ b/src/assets/js/pages/practice-boot.js
+@@ -17,6 +17,7 @@ import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../e
+ import { createEndurance } from "./endurance-run.js";
+ import { createDictation } from "./dictation-run.js";
+ import { createPuzzle } from "./puzzle-run.js";
++import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
+ import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
+ import { AdaptiveModel } from "../engine/adaptive.js";
+ import { setPaused } from "../util/run-state.js";
+@@ -990,6 +991,28 @@ let dictation = null;
+ /* The modes on /modes/ (pages/puzzle-run.js; release 114 on): a
+    proverb, and the modes that hide their text behind a prompt. */
+ let puzzle = null;
++/* The endless runs (release 182; pages/endless-mode.js, sequences/
++   seq-modes.js): /practice/?mode=pi and the rest. Their runs are not
++   the engine's: while one is chosen, the typing area is that module's,
++   loaded when it is first needed, and the engine is set aside. The
++   choice is the mode and its address (memory=1, back=1, rule=death). */
++let seqChoice = seqChoicesFromParams(params);
++let endlessRun = null;
++let endlessLoading = null;
++const SEQ_RULE_WORDS = { stop: "Stop on error", death: "Sudden death" };
++/* Is the page typing an endless run? Not inside a lesson, a book, a
++   challenge or a ranked run, which have no modes to choose. */
++function seqTest() {
++  if (!seqChoice || !isSeqMode(state.mode)) return false;
++  if (ranked || rankedParam || activeChallenge || challengeId) return false;
++  return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
++}
++/* The typing area's keys go to the run, when one is on the page. */
++function seqFocus() {
++  if (!endlessRun || !endlessRun.active) return false;
++  if (!isMobileLike()) endlessRun.focus();
++  return true;
++}
+ const hintKey = (ch) => ((dictation && dictation.hiding) || (puzzle && puzzle.hiding) ? null : ch);
+ /* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
+    a test of its own: one line of words that slides past a still cursor.
+@@ -4371,7 +4394,7 @@ window.ttToggleAutoAdvance = () => {
+   const what = key === "book" && (isStory() || isSpeech() || isPlay()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
+   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
+   // Keep the keyboard on the typing surface; the click just took it.
+-  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
++  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+ };
+ 
+ /* Resolve what "next" means for the run that just ended. Returns a
+@@ -5016,6 +5039,7 @@ function testLabelPlain() {
+   if (state.mode === "poem") return "A poem";
+   if (state.mode === "parable") return "A parable";
+   if (puzzle && puzzle.owns(state.mode)) return puzzle.label;
++  if (seqTest()) return seqPill();
+   return "Practice";
+ }
+ 
+@@ -7062,9 +7086,13 @@ function syncModeBar() {
+   syncWordlistPicker();
+   if (!modeBar || !testBar) return;
+   const plain = plainTest();
+-  testBar.dataset.plain = plain ? "true" : "false";
++  /* An endless run (release 182) has a bar of its own: its name, its
++     choice and Options (syncSeqBar). */
++  const own = seqTest();
++  testBar.dataset.plain = plain || own ? "true" : "false";
+   const m = barMode();
+-  modeBar.dataset.mode = plain ? m : "";
++  modeBar.dataset.mode = plain ? m : own ? "seq" : "";
++  if (own) syncSeqBar();
+   const check = (attr, val) => {
+     const opts = modeBar.querySelectorAll(`[role="radio"][${attr}]`);
+     let hit = null;
+@@ -7102,9 +7130,9 @@ function syncModeBar() {
+      sliders. */
+   const sum = document.getElementById("tt-mode-summary-text");
+   if (sum) {
+-    const full = plain ? summaryLabel() : "Options";
++    const full = plain ? summaryLabel() : own ? seqPill() : "Options";
+     sum.dataset.full = full;
+-    sum.dataset.short = plain ? summaryShort() : full;
++    sum.dataset.short = plain ? summaryShort() : own ? seqModeName() : full;
+     if (window.ttFitSummary) window.ttFitSummary(); else sum.textContent = full;
+   }
+   /* A ranked run uses the default settings whatever these say. */
+@@ -7112,6 +7140,151 @@ function syncModeBar() {
+   if (mods) mods.hidden = !!(ranked || rankedParam);
+ }
+ 
++/* ── An endless run in the bar (release 182; art/more-modes/plan.md,
++   decisions 5, 8, 12 and 14) ───────────────────────────────────────
++   The bar's first button names the run and opens the panel of every
++   mode (shell/mode-pick.njk); then its one choice, where it has one
++   (shown or from memory, forward or backward); then Options, which
++   names its rule (Stop on error or Sudden death, in Test rules) and
++   holds Ghost of your best. Each choice rewrites the address in place
++   and starts the run again. */
++var modePickBtn = document.getElementById("tt-mode-pick");
++var modePanel = document.getElementById("tt-mode-panel");
++/* The mode's name, as the panel of every mode has it: "Pi". */
++function seqModeName() {
++  const row = modePanel && modePanel.querySelector(`[data-mode-row="${state.mode}"]`);
++  return row ? row.textContent.trim() : state.mode;
++}
++/* "Pi · Shown", "Pi · Memory", "Count up". */
++function seqPill() { return seqChoice ? pillText(seqChoice.seq, seqModeName()) : seqModeName(); }
++function seqGhostOn() { return (((getActive() || profile).preferences) || {}).seqGhost !== false; }
++function syncSeqBar() {
++  const name = document.getElementById("tt-mode-pick-name");
++  if (name) name.textContent = seqModeName();
++  if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${seqModeName()}. Every mode`);
++  if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
++    if (a.dataset.modeRow === state.mode) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
++  }
++  const words = variantWords(state.mode);
++  const box = document.getElementById("tt-seq-choice");
++  if (box) box.hidden = !words;
++  if (words && box) {
++    const m = modeOfSeq(seqChoice.seq) || {};
++    const on = !!(m.memory || m.back);
++    const lab = document.getElementById("tt-mb-variant");
++    if (lab) lab.textContent = words.label;
++    for (const b of box.querySelectorAll("[data-variant]")) {
++      const mine = (b.dataset.variant === "1") === on;
++      b.textContent = b.dataset.variant === "1" ? words.on : words.off;
++      b.setAttribute("aria-checked", mine ? "true" : "false");
++      b.tabIndex = mine ? 0 : -1;
++    }
++  }
++  const ruleWord = SEQ_RULE_WORDS[seqChoice.rule] || SEQ_RULE_WORDS.stop;
++  const rv = document.getElementById("tt-options-rule");
++  if (rv) rv.textContent = ruleWord;
++  const ghost = document.getElementById("tt-seq-ghost");
++  if (ghost) ghost.setAttribute("aria-checked", seqGhostOn() ? "true" : "false");
++}
++/* A choice: the variant, the rule, or another endless mode. */
++async function chooseSeq(change, { viaKeyboard = false } = {}) {
++  flushStarted();
++  const keep = viaKeyboard ? document.activeElement : null;
++  const mode = change.mode || state.mode;
++  const was = seqChoice ? modeOfSeq(seqChoice.seq) || {} : {};
++  const v = change.variant != null ? change.variant : change.mode ? false : !!(was.memory || was.back);
++  const kind = variantOf(mode);
++  const seq = seqOfMode(mode, { memory: v && kind === "memory", back: v && kind === "back" });
++  if (!seq) return;
++  const rule = change.rule || (seqChoice && seqChoice.rule) || "stop";
++  activeChallenge = null;
++  challengeId = null;
++  state.lessonId = null;
++  state.drillId = null;
++  state.bookSlug = null;
++  state.customId = null;
++  state.mode = mode;
++  seqChoice = { mode, seq, rule };
++  Analytics.modeSelected({ mode });
++  closeModePanel(false);
++  await closeModeSheet();
++  syncTestLink({ choice: true });
++  [...params.keys()].forEach((k) => params.delete(k));
++  try { history.replaceState(history.state, "", `${location.pathname}${seqAddress(seq, rule).slice("/practice/".length)}${location.hash}`); } catch {}
++  new URLSearchParams(location.search).forEach((val, k) => params.set(k, val));
++  syncModeBar();
++  await boot();
++  if (keep && keep.isConnected && document.contains(keep)) keep.focus({ preventScroll: true });
++}
++async function bootEndless() {
++  /* The engine is set aside, and the first paint's words with it. */
++  window.__ttBooted = true;
++  if (typeof window.__ttEarlyStop === "function") { try { window.__ttEarlyStop(); } catch {} }
++  window.__ttEarlyStop = null;
++  if (engine) engine.destroy();
++  dropResultsReplay();
++  resultsEl.hidden = true;
++  resultsEl.innerHTML = "";
++  if (!endlessRun) {
++    endlessLoading = endlessLoading || import("./endless-mode.js").then((m) => m.createEndless({ resultsEl, stage }));
++    try { endlessRun = await endlessLoading; } catch (err) {
++      console.error(err);
++      endlessLoading = null;
++      hintEl.textContent = "This run did not load. Check your connection and reload the page.";
++      return;
++    }
++  }
++  if (!seqTest()) return;
++  stage.dataset.mode = "seq";
++  const heading = document.getElementById("tt-heading");
++  if (heading) heading.textContent = seqPill();
++  if (document.body.dataset.page !== "home") document.title = `${seqPill()} | GuerillaType`;
++  endlessRun.start({ seq: seqChoice.seq, rule: seqChoice.rule, ghost: seqGhostOn() });
++  renderBackLink();
++}
++function openModePanel() {
++  if (!modePanel || !modePickBtn || !modePanel.hidden) return;
++  closeOptions(false);
++  modePanel.hidden = false;
++  modePickBtn.setAttribute("aria-expanded", "true");
++  const here = modePanel.querySelector('[aria-current="true"]') || modePanel.querySelector("a");
++  if (here) here.focus({ preventScroll: true });
++}
++function closeModePanel(returnFocus) {
++  if (!modePanel || modePanel.hidden) return;
++  modePanel.hidden = true;
++  if (modePickBtn) modePickBtn.setAttribute("aria-expanded", "false");
++  if (returnFocus && modePickBtn) modePickBtn.focus({ preventScroll: true });
++}
++if (modePickBtn && modePanel) {
++  modePickBtn.addEventListener("click", () => { if (modePanel.hidden) openModePanel(); else closeModePanel(false); });
++  const group = modePickBtn.parentNode;
++  group.addEventListener("keydown", (e) => {
++    if (e.key !== "Escape" || modePanel.hidden) return;
++    e.preventDefault(); e.stopPropagation();
++    closeModePanel(true);
++  });
++  group.addEventListener("focusout", (e) => { if (e.relatedTarget && !group.contains(e.relatedTarget)) closeModePanel(false); });
++  document.addEventListener("pointerdown", (e) => { if (!modePanel.hidden && !group.contains(e.target)) closeModePanel(false); });
++  /* A row of a mode this page types (a test, or an endless run) starts
++     it here at once; any other row opens its address. A press with a
++     modifier key opens it as a link does. */
++  modePanel.addEventListener("click", (e) => {
++    const a = e.target.closest("a[data-mode-row]");
++    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
++    const id = a.dataset.modeRow;
++    const viaKeyboard = e.detail === 0;
++    if (isSeqMode(id)) { e.preventDefault(); chooseSeq({ mode: id }, { viaKeyboard }); return; }
++    if (PLAIN_MODES.has(id)) { e.preventDefault(); closeModePanel(false); applyChoice({ mode: id }, { viaKeyboard }); }
++  });
++}
++document.getElementById("tt-seq-ghost")?.addEventListener("click", () => {
++  const on = !seqGhostOn();
++  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.seqGhost = on; return p; });
++  syncSeqBar();
++  if (endlessRun && endlessRun.active && !endlessRun.running) { closeOptions(false); boot(); }
++});
++
+ /* A choice from the bar or the sheet. `change` holds what changed:
+    mode, duration, words, quote or language. */
+ async function applyChoice(change, { viaKeyboard = false } = {}) {
+@@ -7182,6 +7355,8 @@ function moveInGroup(e) {
+ 
+ function chooseOption(btn, viaKeyboard) {
+   const d = btn.dataset;
++  /* An endless run's choice (release 182). */
++  if (d.variant != null) { chooseSeq({ variant: d.variant === "1" }, { viaKeyboard }); return; }
+   if (d.mode) { if (d.mode !== barMode() || !plainTest()) applyChoice({ mode: d.mode }, { viaKeyboard }); return; }
+   if (d.duration) { applyChoice({ duration: parseInt(d.duration, 10) }, { viaKeyboard }); return; }
+   if (d.words) { applyChoice({ words: parseInt(d.words, 10) }, { viaKeyboard }); return; }
+@@ -7580,7 +7755,8 @@ function ruleNow(scope) {
+   return ruleWord({ ...run, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
+ }
+ function syncRulesButton() {
+-  const word = ruleNow();
++  /* An endless run's rule (release 182): Stop on error or Sudden death. */
++  const word = seqTest() ? SEQ_RULE_WORDS[seqChoice.rule].toLowerCase() : ruleNow();
+   if (rulesBtn) {
+     const w = document.getElementById("tt-rules-word");
+     if (w && w.textContent !== word) w.textContent = word;
+@@ -7613,11 +7789,31 @@ function fillRules() {
+       : row ? row.note : "";
+     if (note.textContent !== text) note.textContent = text;
+   }
++  /* An endless run (release 182): its two rules in place of the five
++     levels, and nothing to customize. */
++  const seqOn = seqTest();
++  const levels = rulesForm.querySelector(".rules-levels:not(.rules-endless)");
++  const endless = document.getElementById("tt-rules-endless");
++  const custom = document.getElementById("tt-rules-custom");
++  if (levels) levels.hidden = seqOn;
++  if (custom) custom.hidden = seqOn;
++  if (endless) {
++    endless.hidden = !seqOn;
++    if (seqOn) for (const r of endless.querySelectorAll('input[name="endless-rule"]')) r.checked = r.value === (seqRulePending || seqChoice.rule);
++  }
+   syncRulesButton();
+ }
++/* An endless run's rule, chosen in the dialog and put in force when
++   it closes. */
++let seqRulePending = null;
+ /* A level chosen: the rules behind it into the profile, as Settings
+    writes each of them. */
+ function saveLevel(el) {
++  if (el && el.name === "endless-rule" && el.checked) {
++    seqRulePending = el.value === "death" ? "death" : "stop";
++    rulesChanged = seqRulePending !== seqChoice.rule;
++    return;
++  }
+   if (!el || el.name !== "level" || !el.checked) return;
+   const want = levelRules(el.value);
+   if (!want || ruleNow("test") === el.value) return;
+@@ -7638,10 +7834,11 @@ async function openRules(opener, viaKeyboard = false) {
+   rulesOpener = opener || null;
+   rulesByKeyboard = !!viaKeyboard;
+   rulesChanged = false;
++  seqRulePending = null;
+   fillRules();
+   rulesDialog.showModal();
+   if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "true");
+-  const first = rulesForm && (rulesForm.querySelector('input[name="level"]:checked') || rulesForm.querySelector("input:not(:disabled)"));
++  const first = rulesForm && (seqTest() ? rulesForm.querySelector('input[name="endless-rule"]:checked') : rulesForm.querySelector('input[name="level"]:checked') || rulesForm.querySelector("input:not(:disabled)"));
+   if (first) first.focus({ preventScroll: true });
+ }
+ if (rulesDialog && rulesForm) {
+@@ -7668,7 +7865,10 @@ if (rulesDialog && rulesForm) {
+     rulesChanged = false;
+     syncRulesButton();
+     const back = rulesOpener && rulesOpener.isConnected && rulesOpener.offsetParent ? rulesOpener : null;
+-    if (changed) {
++    const seqRule = seqRulePending;
++    seqRulePending = null;
++    if (changed && seqRule && seqTest()) await chooseSeq({ rule: seqRule });
++    else if (changed) {
+       refreshAssists();
+       /* The words of a run not yet begun stay; a run under way, or a
+          finished one, makes way for a new test. */
+@@ -7678,7 +7878,7 @@ if (rulesDialog && rulesForm) {
+     }
+     if (document.documentElement.hasAttribute("data-panel-open")) return;
+     if (rulesByKeyboard && back) back.focus({ preventScroll: true });
+-    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
++    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+   });
+ }
+ 
+@@ -7706,7 +7906,7 @@ const modsUi = mountModsDialog({
+       await boot();
+     }
+     if (back) back.focus({ preventScroll: true });
+-    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
++    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+   },
+ });
+ async function openMods(opener, viaKeyboard = false) {
+@@ -7738,6 +7938,10 @@ async function boot() {
+      inline script in typing-shell.njk), and anything else arrives in
+      a box of the same height. */
+   hintEl.textContent = "";
++  /* An endless run (release 182) types in its own lines; any other
++     test takes the typing area back. */
++  if (seqTest()) { await bootEndless(); return; }
++  if (endlessRun && endlessRun.active) endlessRun.stop();
+   try {
+     /* A ranked run waits for its Start button and a ticket; until
+        then the previous run must not keep typing on a hidden surface. */
+@@ -8190,7 +8394,7 @@ function syncHighlights() {
+       const r = engine && engine.renderer;
+       return r && hlBeforeFits(r) ? 0 : state._resumeFrom || 0;
+     },
+-    focusInput: () => { if (engine && engine.capture) engine.capture.focus(); },
++    focusInput: () => { if (!seqFocus() && engine && engine.capture) engine.capture.focus(); },
+   };
+   (hlModule ? Promise.resolve(hlModule) : import("../highlights/practice-hl.js").then((m) => (hlModule = m)))
+     .then((m) => m.setText(next, host))
+@@ -8271,7 +8475,7 @@ function closeRead({ focus } = {}) {
+   if (focus) focusText();
+ }
+ function focusText() {
+-  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
++  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+   else if (readBtn && readBtn.offsetParent) readBtn.focus({ preventScroll: true });
+ }
+ if (readBtn) {
+diff --git a/src/assets/js/profiles.js b/src/assets/js/profiles.js
+index 10dc132f..49f21712 100644
+--- a/src/assets/js/profiles.js
++++ b/src/assets/js/profiles.js
+@@ -375,7 +375,7 @@ export function newProfile(name = "Default") {
+     puzzleBests: {},
+     /* The bests of the endless runs (plans/boards.md, "Endless runs"):
+        { "pi:stop": { items, ms, chars, errors, rank, pace, at } }
+-       (pages/endless-run.js; sequences/sequences.js seqBestKey). */
++       (pages/endless-mode.js; sequences/sequences.js seqBestKey). */
+     sequenceBests: {},
+     lessonResults: [],
+     sessionsByLesson: {},
+diff --git a/src/assets/js/sequences/seq-modes.js b/src/assets/js/sequences/seq-modes.js
+new file mode 100644
+index 00000000..687a176f
+--- /dev/null
++++ b/src/assets/js/sequences/seq-modes.js
+@@ -0,0 +1,109 @@
++/* The endless runs as modes of the typing test (release 182; art/
++   more-modes/plan.md, decisions 1, 3 and 14): each run opens on the
++   practice page at /practice/?mode=<id>, its variants are choices, not
++   modes of their own, and the address names only the choices that
++   differ from the mode's start.
++
++     /practice/?mode=pi                 Pi, shown, stop on error
++     /practice/?mode=pi&memory=1        Pi from memory
++     /practice/?mode=alphabet&back=1    The alphabet backward
++     /practice/?mode=count&rule=death   Count up, sudden death
++     /practice/?mode=periodic           The periodic table (mode=elements
++                                        is the Element symbols quiz)
++
++   The sequences, their boards and their bests keep the ids they have
++   (sequences.js: pi-memory, alphabet-back, elements), so no best and no
++   board changes. Pure: no page in it, so the gate reads it too. */
++
++/* As sequences.js ruleOf has it; this module imports nothing, so the
++   practice page can know these modes without loading the runs. */
++const ruleOf = (v) => (v === "death" || v === "sd" || v === "1" ? "death" : "stop");
++
++/* Each mode: the sequence it types, and its variant, if it has one:
++   `memory` (from memory: nothing ahead shows) or `back` (backward). */
++const M = (mode, seq, variant = null) => Object.freeze({ mode, seq, variant });
++export const SEQ_MODES = Object.freeze([
++  M("pi", "pi", { memory: "pi-memory" }),
++  M("e", "e", { memory: "e-memory" }),
++  M("phi", "phi", { memory: "phi-memory" }),
++  M("sqrt2", "sqrt2", { memory: "sqrt2-memory" }),
++  M("count", "count"),
++  M("primes", "primes", { memory: "primes-memory" }),
++  M("powers", "powers"),
++  M("fibonacci", "fibonacci"),
++  M("roman", "roman"),
++  M("binary", "binary"),
++  M("hex", "hex"),
++  M("alphabet", "alphabet", { back: "alphabet-back" }),
++  M("phonetic", "phonetic", { back: "phonetic-back" }),
++  M("rows", "rows"),
++  M("pangram", "pangram"),
++  M("periodic", "elements"),
++  M("countries", "countries"),
++]);
++const BY_MODE = new Map(SEQ_MODES.map((m) => [m.mode, m]));
++const BY_SEQ = new Map();
++for (const m of SEQ_MODES) {
++  BY_SEQ.set(m.seq, { mode: m.mode, memory: false, back: false });
++  if (m.variant && m.variant.memory) BY_SEQ.set(m.variant.memory, { mode: m.mode, memory: true, back: false });
++  if (m.variant && m.variant.back) BY_SEQ.set(m.variant.back, { mode: m.mode, memory: false, back: true });
++}
++
++export const SEQ_MODE_IDS = Object.freeze(SEQ_MODES.map((m) => m.mode));
++export const isSeqMode = (mode) => typeof mode === "string" && BY_MODE.has(mode);
++export const seqModeOf = (mode) => BY_MODE.get(mode) || null;
++/* The mode's variant: "memory", "back" or "". */
++export const variantOf = (mode) => { const m = BY_MODE.get(mode); return m && m.variant ? Object.keys(m.variant)[0] : ""; };
++
++/* The sequence a mode and its choices type, or null. */
++export function seqOfMode(mode, { memory = false, back = false } = {}) {
++  const m = BY_MODE.get(mode);
++  if (!m) return null;
++  if (memory && m.variant && m.variant.memory) return m.variant.memory;
++  if (back && m.variant && m.variant.back) return m.variant.back;
++  return m.seq;
++}
++/* The mode and choices of a sequence's id, or null. */
++export const modeOfSeq = (seq) => BY_SEQ.get(seq) || null;
++
++/* The choices an address names: its sequence and its rule. */
++export function choicesFromParams(params) {
++  const mode = params.get("mode");
++  const on = (k) => params.get(k) === "1";
++  const seq = seqOfMode(mode, { memory: on("memory"), back: on("back") });
++  return seq ? { mode, seq, rule: ruleOf(params.get("rule")) } : null;
++}
++
++/* The practice page's address for a sequence and a rule, with only the
++   choices that differ from the mode's start. */
++export function seqAddress(seq, rule = "stop") {
++  const m = modeOfSeq(seq);
++  if (!m) return "/practice/";
++  const q = new URLSearchParams();
++  q.set("mode", m.mode);
++  if (m.memory) q.set("memory", "1");
++  if (m.back) q.set("back", "1");
++  if (ruleOf(rule) === "death") q.set("rule", "death");
++  return `/practice/?${q}`;
++}
++
++/* The sequence a mode types first, whose name is the mode's: "Pi",
++   "The alphabet". */
++export const baseSeqOf = (mode) => { const m = BY_MODE.get(mode); return m ? m.seq : ""; };
++/* What its choice is called, for the bar and the phone's pill. */
++export function variantWords(mode) {
++  const v = variantOf(mode);
++  if (v === "memory") return { label: "Shown or from memory", off: "Shown", on: "From memory", short: "Memory" };
++  if (v === "back") return { label: "Direction", off: "Forward", on: "Backward", short: "Backward" };
++  return null;
++}
++/* "Pi · Shown", "Pi · Memory", "Count up", from the mode's name. */
++export function pillText(seq, name) {
++  const m = modeOfSeq(seq);
++  if (!m) return "";
++  const w = variantWords(m.mode);
++  if (!w) return name;
++  return `${name} · ${m.memory || m.back ? w.short : w.off}`;
++}
++
++export default { SEQ_MODES, SEQ_MODE_IDS, isSeqMode, seqOfMode, modeOfSeq, seqAddress, choicesFromParams };
+diff --git a/src/assets/js/sequences/sequences.js b/src/assets/js/sequences/sequences.js
+index 5c8ff7a8..af7b46d9 100644
+--- a/src/assets/js/sequences/sequences.js
++++ b/src/assets/js/sequences/sequences.js
+@@ -1,7 +1,7 @@
+ /* Endless runs (plans/boards.md, "Endless runs"; the owner, 24 November
+    2026): a sequence typed for as long as you can keep it right. This
+    module is what each run is and its rules, with no page in it, so the
+-   run page (pages/endless-run.js), the account service
++   typing test (pages/endless-mode.js), the account service
+    (workers/api/src/lb/sequences.ts, through seq-check.js), the gate
+    (scripts/check-sequences.mjs) and the Worker's tests all read one
+    copy.
+diff --git a/src/changelog/release-182.md b/src/changelog/release-182.md
+new file mode 100644
+index 00000000..0a081f56
+--- /dev/null
++++ b/src/changelog/release-182.md
+@@ -0,0 +1,14 @@
++---
++release: 182
++date: 2026-11-24
++order: 205
++title: "Endless runs in the typing test"
++labels: [typing-test]
++---
++- Better: Endless runs are typed in the typing test, in the same place and the same type as every test, so a run no longer needs a page of its own.
++- New: The first button in the test bar names the run and opens every mode, so the next run, or a test, is one press away.
++- Better: The digits of pi, e, the golden ratio, and the square root of 2 sit in groups of ten. The gaps are only drawn, so you type no space.
++- Better: The text scrolls a line at a time as you go, with the cursor's line second, and the next digits load before you need them.
++- Better: Shown or from memory, and forward or backward, are choices in the test bar. Stop on error and Sudden death are in Test rules, and Ghost of your best is under Options.
++- Better: The results card is the test's card, with how far you came as its large number, or a sprint's time in seconds.
++- Better: Your bests stay as they were, and an old link to a run still opens it.
+diff --git a/src/endless.njk b/src/endless.njk
+index 77b62992..5bc0ebec 100644
+--- a/src/endless.njk
++++ b/src/endless.njk
+@@ -1,109 +1,23 @@
+ ---
+ layout: layouts/base.njk
+ title: "Endless runs"
+-description: "Type pi, e, the primes or the alphabet for as long as you can keep it right. A wrong key stops you until you put it right, and sudden death ends the run on the first."
++description: "The endless runs are typed in the typing test now. This address sends you to the run you asked for."
++noindex: true
+ ---
+-{# Endless runs (plans/boards.md, "Endless runs"; the owner, 24 November
+-   2026), opened from More modes. Two views of one page, as the
+-   leaderboards are: /endless/ lists every run, in three groups, each
+-   row its name and, on this device, your best; /endless/?seq=<id> is
+-   one run (pages/endless-run.js), with ?rule=death for its sudden
+-   death. The line of script under the opening tag picks the view
+-   before anything is drawn.
+-
+-   The run is typed in one line that moves under a fixed cursor: what
+-   you typed to its left, and to its right what comes next, or nothing
+-   from memory. A wrong key shows in the cursor's place, and nothing
+-   further goes in until it is put right. The card after it says how
+-   far, how long, how fast and how many corrections; with accounts, a
+-   signed-in run posts itself to its board. #}
+-<div class="section-page endless" id="endless" data-view="pick">
+-<script>if(/[?&]seq=/.test(location.search))document.getElementById("endless").dataset.view="run";</script>
+-  <section class="endless__pick" id="endless-pick" aria-labelledby="endless-title">
+-    <header class="page-title ap-title">
+-      <a class="page-title__back" href="/modes/">{% inlineSvg "chevron-left" %}<span>More modes</span></a>
+-      <h1 class="page-title__heading" id="endless-title">Endless runs</h1>
+-      <div class="page-title__actions">
+-        <a class="info-btn" href="/guide/#endless-runs" aria-label="About endless runs">{% inlineSvg "info" %}</a>
+-      </div>
+-      <p class="page-title__lede">Keep it right for as long as you can.</p>
+-    </header>
+-    <div class="glist">
+-      {%- for g in endless.groups %}
+-      <section class="glist__group" id="endless-{{ g.id }}" aria-labelledby="endless-{{ g.id }}-title">
+-        <h2 class="glist__title" id="endless-{{ g.id }}-title">{{ g.title }}</h2>
+-        <ul class="glist__rows">
+-          {%- for s in g.list %}
+-          <li><a class="glist__row" id="endless-row-{{ s.id }}" href="/endless/?seq={{ s.id }}"><span class="glist__label">{{ s.name }}</span><span class="glist__value" data-endless-best="{{ s.id }}"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+-          {%- endfor %}
+-        </ul>
+-        {%- if g.id == "constants" %}
+-        <p class="glist__footnote">{{ endless.digits | num }} digits of each, after the point.</p>
+-        {%- elif g.id == "sprints" %}
+-        <p class="glist__footnote">Each has a finish, and the fastest finish is the best.</p>
+-        {%- endif %}
+-      </section>
+-      {%- endfor %}
+-    </div>
+-  </section>
+-
+-  <section class="endless__run" id="endless-run" aria-labelledby="endless-run-title">
+-    <header class="page-title ap-title">
+-      <a class="page-title__back" href="/endless/">{% inlineSvg "chevron-left" %}<span>Endless runs</span></a>
+-      <h1 class="page-title__heading" id="endless-run-title">Pi</h1>
+-      <div class="page-title__actions">
+-        <a class="info-btn" href="/guide/#endless-runs" aria-label="About endless runs">{% inlineSvg "info" %}</a>
+-      </div>
+-    </header>
+-
+-    <div class="glist endless__setup" id="endless-setup">
+-      <div class="glist__group">
+-        <div class="glist__rows">
+-          <label class="glist__row">
+-            <span class="glist__label">Rules</span>
+-            <select id="endless-rule">
+-              <option value="stop" selected>Stop on error</option>
+-              <option value="death">Sudden death</option>
+-            </select>
+-          </label>
+-          <label class="glist__row">
+-            <span class="glist__label">Ghost of your best</span>
+-            <span class="switch"><input type="checkbox" id="endless-ghost" checked><span class="switch__track"></span></span>
+-          </label>
+-        </div>
+-      </div>
+-    </div>
+-
+-    <dl class="endless__live" id="endless-live" aria-hidden="true">
+-      <div><dt id="endless-live-noun">Digits</dt><dd id="endless-live-items">0</dd></div>
+-      <div><dt>Time</dt><dd id="endless-live-time">0:00</dd></div>
+-      <div><dt>Corrections</dt><dd id="endless-live-errors">0</dd></div>
+-    </dl>
+-
+-    <div class="endless__box" id="endless-box">
+-      <label class="sr-only" for="endless-input" id="endless-input-label">Type the sequence</label>
+-      <input class="endless__input" id="endless-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="endless-status">
+-      <div class="endless__tape" id="endless-tape" aria-hidden="true">
+-        <span class="endless__done" id="endless-done"></span><span class="endless__cursor" id="endless-cursor"></span><span class="endless__ahead" id="endless-ahead"></span>
+-      </div>
+-      <p class="endless__status" id="endless-status" role="status">Start typing when you are ready.</p>
+-    </div>
+-
+-    <div class="endless__actions" id="endless-actions">
+-      <button type="button" class="btn" id="endless-end">End the run</button>
+-      <span class="endless__keys">End or <kbd>Esc</kbd> ends it.</span>
+-    </div>
+-
+-    <section class="endless__card" id="endless-card" aria-labelledby="endless-card-title" hidden>
+-      <h2 class="endless__card-title" id="endless-card-title" tabindex="-1">The run</h2>
+-      <dl class="endless__figs" id="endless-figs"></dl>
+-      <p class="results__note" id="endless-best"></p>
+-      <p class="results__note endless__board" id="endless-board" role="status" hidden></p>
+-      <div class="endless__card-actions">
+-        <button type="button" class="btn btn--primary" id="endless-again">Again</button>
+-        <a class="btn" href="/endless/">Choose another</a>
+-      </div>
+-    </section>
+-  </section>
++{# Endless runs moved into the typing test in release 182 (art/
++   more-modes/plan.md, decision 15): /endless/?seq=pi&rule=death is now
++   /practice/?mode=pi&rule=death, and the rest as sequences/seq-modes.js
++   writes them. This small page keeps the old addresses working: the
++   line of script sends the browser to the run's new address, with its
++   rule, and the link does the same where scripts are off. A rule in
++   _redirects cannot read the part after "?", so it is a page. With no
++   run named, it sends you to More modes. Out of the sitemap
++   (noindex). #}
++<div class="section-page endless-forward" id="endless-forward">
++  <header class="page-title ap-title">
++    <h1 class="page-title__heading">Endless runs</h1>
++    <p class="page-title__lede">Endless runs are typed in the typing test now.</p>
++  </header>
++  <p><a id="endless-forward-link" href="/modes/">Go to More modes</a></p>
+ </div>
+-<script type="module" src="/assets/js/pages/endless-run.js?v={{ cssVersion }}"></script>
++<script>(function(){try{var to={{ endless.forward | dump | safe }};var q=new URLSearchParams(location.search),s=q.get("seq");var u=s&&Object.prototype.hasOwnProperty.call(to,s)?to[s]:"/modes/";if(s&&u!=="/modes/"&&/^(death|sd|1)$/.test(q.get("rule")||""))u+="&rule=death";var a=document.getElementById("endless-forward-link");if(a){a.href=u;a.textContent=u==="/modes/"?"Go to More modes":"Go to the run";}location.replace(u);}catch(e){}})();</script>
+diff --git a/src/index.njk b/src/index.njk
+index 9872ab5d..9b063624 100644
+--- a/src/index.njk
++++ b/src/index.njk
+@@ -24,7 +24,7 @@ headScript: "partials/practice/early-data.njk"
+     2026): on March 14 by the visitor's own calendar, and no other day,
+     one quiet line under the test links to a pi run. Hidden in the page,
+     so no other day draws it. -#}
+-<p class="pi-day-line" id="pi-day-line" hidden>March 14 is Pi Day. <a href="/endless/?seq=pi">Type pi</a> for as long as you can keep it right.</p>
++<p class="pi-day-line" id="pi-day-line" hidden>March 14 is Pi Day. <a href="/practice/?mode=pi">Type pi</a> for as long as you can keep it right.</p>
+ <script>(function(){var d=new Date();if(d.getMonth()===2&&d.getDate()===14){var p=document.getElementById("pi-day-line");if(p)p.hidden=false;}})();</script>
+ 
+ <script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>
+diff --git a/src/leaderboards-endless.njk b/src/leaderboards-endless.njk
+index c6b38ff3..4c58fb34 100644
+--- a/src/leaderboards-endless.njk
++++ b/src/leaderboards-endless.njk
+@@ -31,7 +31,7 @@ pageSlug: endless-boards
+       <p class="lb__sub" id="lbs-sub">This week</p>
+     </div>
+     <div class="lb__head-actions">
+-      <a class="btn btn--primary" id="lbs-play" href="/endless/?seq=pi">Start</a>
++      <a class="btn btn--primary" id="lbs-play" href="/practice/?mode=pi">Start</a>
+     </div>
+   </div>
+ 
+diff --git a/src/modes.njk b/src/modes.njk
+index 1fa33ad4..d97d9041 100644
+--- a/src/modes.njk
++++ b/src/modes.njk
+@@ -155,16 +155,16 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
+         <li><a class="glist__row" id="modes-chain" href="/modes/word-chain/"><span class="glist__label">Start a chain</span><span class="glist__value">{{ puzzleModes.counts.chain | num }} words</span></a></li>
+       </ul>
+       <p class="glist__footnote">Each word starts with the last letter of the word before.{% if site.accounts.enabled %} The longest chains go on a <a href="/leaderboards/games/?board=chain">board</a>.{% endif %}</p>
+-    {#- Endless runs (plans/boards.md, "Endless runs"; src/endless.njk):
+-        pi first, as the owner asked for it first, then the page of all
+-        of them. -#}
++    {#- Endless runs (plans/boards.md, "Endless runs"; release 182, in the
++        typing test, pages/endless-mode.js): pi and counting first; the
++        test bar's mode button opens every run. -#}
+     <section class="glist__group" aria-labelledby="modes-endless-title">
+       <h2 class="glist__title" id="modes-endless-title">Endless runs</h2>
+       <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-endless-pi" href="/endless/?seq=pi"><span class="glist__label">Type pi</span><span class="glist__value">{{ endless.digits | num }} digits</span></a></li>
+-        <li><a class="glist__row" id="modes-endless" href="/endless/"><span class="glist__label">Every endless run</span><span class="glist__value">{{ endless.count }} runs</span></a></li>
++        <li><a class="glist__row" id="modes-endless-pi" href="/practice/?mode=pi"><span class="glist__label">Type pi</span><span class="glist__value">{{ endless.digits | num }} digits</span></a></li>
++        <li><a class="glist__row" id="modes-endless-count" href="/practice/?mode=count"><span class="glist__label">Count up</span><span class="glist__value">1, 2, 3</span></a></li>
+       </ul>
+-      <p class="glist__footnote">Numbers that never end, counting, and sprints. A wrong key stops you until you put it right.</p>
++      <p class="glist__footnote">Numbers that never end, counting, and sprints. A wrong key stops you until you put it right. In the test, the run’s name opens every other run.</p>
+     </section>
+   </div>
+ </div>
+diff --git a/src/privacy.md b/src/privacy.md
+index 44eac365..78b561af 100644
+--- a/src/privacy.md
++++ b/src/privacy.md
+@@ -252,7 +252,7 @@ A public profile starts on: once you sign in, your browser publishes a short sum
+ 
+ **Game boards.** Signed in, a round of a game, or a run of Word chain, asks the account service for a ticket as it begins, and goes to the [game's board](/leaderboards/games/) as soon as it ends, if Post my runs to the boards is on. The ticket records your account, the board and the time, and is deleted once used or within four hours. For Ciphers' Daily the server also keeps the day it gave you the dispatch, for three days, so each account has one round of it a day. Posting a round sends its score, its time, and a record of its keys: each key, Backspace and Enter, with its time in the round and whether the game took it, and for Typing Golf's long course its nine holes. The server checks the round with them and keeps none of them. Wherever the round is your best (this week, or today for the Daily, and all time), it keeps your codename, the score, the round's time, your accuracy and when. That is public: anyone can see the entry. Remove my entries deletes every game entry of yours with the rest, and deleting your account does the same.
+ 
+-**Endless boards.** Signed in, an [endless run](/endless/) asks the account service for a ticket as it begins, and goes to its [board](/leaderboards/endless/) as soon as it ends, if Post my runs to the boards is on. The ticket records your account, the board and the time, and is deleted once used or within a day and an hour. Posting a run sends how far it came, its time, and a record of its keys: each key and Backspace, with its time in the run. The server plays the keys again to count the run and keeps none of them. Wherever the run is your best (this week and all time, and for a pi run begun on March 14 by UTC that year's Pi Day), it keeps your codename, how far, the time, the count of corrections and when. That is public: anyone can see the entry. When a run comes within a tenth of the digits the site holds, the server notes how far it came and when, with nothing about who typed it, so I know to add more. Remove my entries deletes every endless entry of yours with the rest, and deleting your account does the same.
++**Endless boards.** Signed in, an [endless run](/guide/#endless-runs) asks the account service for a ticket as it begins, and goes to its [board](/leaderboards/endless/) as soon as it ends, if Post my runs to the boards is on. The ticket records your account, the board and the time, and is deleted once used or within a day and an hour. Posting a run sends how far it came, its time, and a record of its keys: each key and Backspace, with its time in the run. The server plays the keys again to count the run and keeps none of them. Wherever the run is your best (this week and all time, and for a pi run begun on March 14 by UTC that year's Pi Day), it keeps your codename, how far, the time, the count of corrections and when. That is public: anyone can see the entry. When a run comes within a tenth of the digits the site holds, the server notes how far it came and when, with nothing about who typed it, so I know to add more. Remove my entries deletes every endless entry of yours with the rest, and deleting your account does the same.
+ 
+ **Time typed and skill.** While you have an entry on a board, a ranked run the server accepts, a duel's run and a camp race's run also count toward Time typed. For today, this week, this month and this year the server keeps how long your counted runs took, by its own replay, and how many there were, and it keeps when your last counted run ended, so that two runs at once are not both counted. An accepted ranked run of a timed or word test of 30 seconds or more, sent with your keyboard layout, also counts toward Skill: for each language and layout the server keeps the speed, consistency and keystroke count of your last 20 such runs, and the skill XP worked out from them. Both boards show your codename and your time or your XP, and Skill also your level, speed and layout, only while you have an entry on a board; the people you blocked are hidden for you. Remove my entries deletes all of it with your entries, and deleting your account deletes it too.
+ 
+diff --git a/src/sitemap-human.njk b/src/sitemap-human.njk
+index 36902d12..892b8f64 100644
+--- a/src/sitemap-human.njk
++++ b/src/sitemap-human.njk
+@@ -72,7 +72,7 @@ description: "Every page and section on GuerillaType, in one list."
+       <li><a href="/practice/?mode=letters">Letters mode</a>: start with six letters and unlock the next as they get fast.</li>
+       <li><a href="/custom/">Your texts</a>: upload, paste or save a text to type.</li>
+       <li><a href="/modes/">More modes</a>: short runs with a twist, each with a best of its own.</li>
+-      <li><a href="/endless/">Endless runs</a>: pi, counting, and sprints, typed for as long as you can keep them right.</li>
++      <li><a href="/practice/?mode=pi">Endless runs</a>: pi, counting, and sprints, typed for as long as you can keep them right.</li>
+       {%- for k in puzzleModes.list %}
+       <li><a href="/practice/?mode={{ k.id }}">{{ k.name }}</a>: {{ k.blurb }}</li>
+       {%- endfor %}
+-- 
+2.43.0
+

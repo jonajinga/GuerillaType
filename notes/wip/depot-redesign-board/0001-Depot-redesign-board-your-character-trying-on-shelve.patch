@@ -1,0 +1,112 @@
+From 8dd390a192e3048a9669421ec929b288e109e637 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 09:43:49 +0000
+Subject: [PATCH] Depot redesign board: your character, trying on, shelves,
+ selling back
+
+The owner asked for a Depot that shows your character, lets you try an
+item on before buying, closes sections by itself and scrolls them like
+the Library's shelves, and lets you sell an item back for less. This
+board draws it at 390 and 1440 px, light and dark, from mocks built on
+the site's own CSS and header and the real outfit drawing code, so the
+owner can approve or change its 24 numbered decisions one by one before
+anything is built. It also names the record change selling needs:
+today one purchase entry per item, folded to the earliest across
+devices, would let buy, sell, buy, sell mint coins.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yQxDGLFyWmZR6SvFoov
+---
+ art/README.md                        |   1 +
+ art/depot/depot-redesign-board-a.png | Bin 0 -> 1536534 bytes
+ art/depot/depot-redesign-board-b.png | Bin 0 -> 714568 bytes
+ art/depot/depot-redesign-board-c.png | Bin 0 -> 1366280 bytes
+ art/depot/depot-redesign-board-d.png | Bin 0 -> 2189803 bytes
+ art/depot/depot-redesign-board.md    |  46 +++++++++++++++++++++++++++
+ 6 files changed, 47 insertions(+)
+ create mode 100644 art/depot/depot-redesign-board-a.png
+ create mode 100644 art/depot/depot-redesign-board-b.png
+ create mode 100644 art/depot/depot-redesign-board-c.png
+ create mode 100644 art/depot/depot-redesign-board-d.png
+ create mode 100644 art/depot/depot-redesign-board.md
+
+diff --git a/art/README.md b/art/README.md
+index 5a85e0f7..99df0ada 100644
+--- a/art/README.md
++++ b/art/README.md
+@@ -10,3 +10,4 @@ Approved drawings, kept here so the builds that wire them into the site have the
+ - `mental-math-board.png`: the design board of mental math (release math): its form, a problem in progress and its card, at 390 and 1280 px, light and dark, drawn from a mock with the site's CSS.
+ 
+ All drawn fresh for the site; the site's own work is dedicated to the public domain.
++- `depot/depot-redesign-board-a.png` to `-d.png`, with `depot/depot-redesign-board.md`: the design board of the Supply Depot redesign (the owner's request of 24 November 2026): your character at the top, trying an item on, sections as shelves that close by a rule, and selling back, at 390 and 1440 px, light and dark, drawn from mocks with the site's CSS and lib/og/outfit.js. Its 24 numbered decisions wait for the owner.
+diff --git a/art/depot/depot-redesign-board-a.png b/art/depot/depot-redesign-board-a.png
+new file mode 100644
+index 00000000..2bc121a7
+Binary files /dev/null and b/art/depot/depot-redesign-board-a.png differ
+diff --git a/art/depot/depot-redesign-board-b.png b/art/depot/depot-redesign-board-b.png
+new file mode 100644
+index 00000000..290e659c
+Binary files /dev/null and b/art/depot/depot-redesign-board-b.png differ
+diff --git a/art/depot/depot-redesign-board-c.png b/art/depot/depot-redesign-board-c.png
+new file mode 100644
+index 00000000..b06296ac
+Binary files /dev/null and b/art/depot/depot-redesign-board-c.png differ
+diff --git a/art/depot/depot-redesign-board-d.png b/art/depot/depot-redesign-board-d.png
+new file mode 100644
+index 00000000..0e49408a
+Binary files /dev/null and b/art/depot/depot-redesign-board-d.png differ
+diff --git a/art/depot/depot-redesign-board.md b/art/depot/depot-redesign-board.md
+new file mode 100644
+index 00000000..cf7782c5
+--- /dev/null
++++ b/art/depot/depot-redesign-board.md
+@@ -0,0 +1,46 @@
++# Supply Depot redesign board
++
++The owner's request, November 24, 2026: "Build a design board that redesigns the Supply Depot so that it shows the user's current character, allows them to preview what an item looks like on their character, and also smartly collapses item sections and scrolls left/right like our library. Oh, and users should be able to sell back an item (for less) if they'd like to return an item."
++
++The board is `depot-redesign-board-a.png` to `-d.png` beside this file: the Depot at 390 px and 1440 px, light and dark, drawn from standalone mocks with the site's own CSS and header and the real drawing code (lib/og/outfit.js). It shows November 24, 2026, when Thanksgiving gear is on sale, for a profile that owns eight items and has 140 GuerillaCoin. Nothing here is built; each decision waits for the owner's yes or change.
++
++- a: your character and the sections, phone, light and dark (decisions 1 to 10)
++- b: the computer, light and dark
++- c: trying on, before and after, phone and computer (11 to 16)
++- d: See all, and selling back in the Cache (17 to 24)
++
++## Your character
++
++1. The Depot opens on your picture, large (176 px on a phone, 240 px on a computer), wearing what you wear now, with your GuerillaCoin under it and one line: “Gear 3 of 4 worn. Press an item to try it on.” If your picture is not a character, the gorilla stands in, as it does today.
++2. Under it, two rows: Missions (Earn coins) and The Cache (how many items you own). The Country flags row moves into the Flags section.
++3. On a computer the page is two columns, as Settings is: your character stays in the left column while the sections scroll on the right. On a phone it scrolls away with the page.
++
++## Sections
++
++4. One section per slot, always in this order: Frames, Bandanas, Hats, Face, Neck, Back, Flags, Looks, then Backgrounds, Cursors, Nameplates and Effects. The headings Headgear, At the neck, On the back, Camp flags and Face and body become Hats, Neck, Back, Flags and Looks. A closed section keeps its place, so nothing jumps.
++5. An open section is a shelf, the Library's shared part (partials/shelf.njk): the title with “9 on sale” and See all on one line, then a row of cards that scrolls sideways and snaps. On a phone the row runs to the screen's edges, so the next card shows; on a computer with a mouse it has the two arrows.
++6. A card shows the item on your character, its whole name (it wraps, never cut off), a holiday line (“Thanksgiving only”), and the price with the coin, or Owned, or Wearing. The whole card is one button, which tries the item on; a card has no Buy button. What you do not own comes first, what you own last.
++7. The rule: a section starts closed, as one line, when you own everything in it that is on sale today, or when nothing in it is on sale today. The line says which: “All owned”, “Nothing on sale today” or “Coming later”. Every other section starts open. The section of the item you are trying on is always open. A section you open or close yourself stays that way in this browser, until something new goes on sale in it.
++8. See all turns the shelf into the whole grid in place (three across on a phone), with Show less to go back. Under the grid, “Not on sale today”: the slot's other items, dimmed, each saying when (“Sold July 1 to 7”, “Rare: sold later”). In place, not a new page or a sheet, so trying on from the grid is still only one sheet deep (the quiet standard, rule 6).
++9. Flags: the shelf starts with “Find a flag”, which opens the Country flags sheet and its search, then the flags A to Z. See all opens the same sheet.
++10. The four coming slots are closed lines saying “Coming later”. Opened, they show their drawings marked “Not on sale yet”, with no price and no trying on, until they are sold.
++
++## Trying on
++
++11. Pressing a card puts the item on your character: on a phone in a sheet titled “Trying on”, your character at 200 px; on a computer in the left column, in place. The preview is marked by the “Trying on” label and a dashed ring around the picture, and the card shows “Trying on” in place of its price.
++12. Under the picture: the name, the grade and season, what it takes the place of (“In place of your dog tags.”), the price, and “You have 140, and would have 90 left.” Then two equal buttons, Buy and Not now.
++13. Trying on follows the wearing rules: the item takes the place of what you wear from its group. If it would be a fifth piece of gear, it takes the place of the piece put on last, and the line names it.
++14. Leaving puts your character back exactly as it was: Not now, the close button, Escape, a press outside the sheet, or on a computer another card, which is tried on instead. Nothing is saved while you try on. The phone sheet says so: “Only a preview: your picture is as it was until you choose to wear it.”
++15. The preview is the confirmation: Buy buys at once, and the separate “Buy this?” dialog goes. Then “Bought. You have 90 GuerillaCoin left.” with Wear it and Done. Short of coins, Buy becomes Missions: “The Flannel scarf costs 50 GuerillaCoin, and you have 30. Missions and supply drops earn more.”
++16. Pressing an item you own (a card in the Depot, or More on a tile in the Cache) opens the same sheet, titled “In your Cache”: the date and price you paid, Take off (or Wear) and Not now, and a plain link, “Sell back for 25 GuerillaCoin”. In the Cache a tile's own press still wears it; the More button (Lucide ellipsis, 44 px) is new.
++
++## Sell back
++
++17. The share: half of what you paid, rounded down. Standard 50 gives 25, Rare 150 gives 75, Unique 400 gives 200. An item that came in a trade gives half of its grade's Depot price.
++18. Never sold back: the owner's beret (it is never an item in anyone's Cache); anything earned and never sold in the Depot (Revolutionary gear); an item received in a trade, until its 24-hour cooldown has passed; an item listed at the Trading Post or in an open offer. In each case the sheet says why in place of the link.
++19. The confirmation takes the sheet's place, so no second layer opens: the title “Sell it back?”, the line “Sell back the Rope frame for 25 GuerillaCoin? It leaves your Cache and your picture.”, then “You will have 165. Buying it again costs 50.” (for holiday gear out of season: “It is sold again from December 1.”), and two buttons, Sell back and Keep it. On a computer it is the shared confirmation in the middle of the screen.
++20. After it: “Sold back the Rope frame. 25 GuerillaCoin added: you have 165.” The item leaves your picture and every kit (each kit keeps the rest). There is no undo: buying it again is a new purchase at the full price, while it is on sale.
++21. Without accounts, and with accounts before the Trading Post has started, it is the browser's own count. A sale is a record in the profile (depot.sold: the purchase it ends, its time and its coins), synced as a union as trades are. The balance becomes earned, minus spent, plus traded, plus sold back.
++22. With accounts, once the Trading Post has started, the account service makes the sale (a new POST /trade/sell) in one batch: it checks that you hold the item, its cooldown, and that it is not listed or offered, then removes it, adds the coins and writes the sale in the ledger. The browser asks and folds the answer in, as it does a purchase. A sale cannot be undone and made again for coins.
++23. Rules so that selling and buying back never make coins: (a) every purchase is its own record: today depot.bought keeps one entry per item and two devices fold to the earliest, so buy, sell, buy, sell would count one price and two refunds; (b) a sale names the purchase it ends, and each purchase is sold back at most once, for half of what that purchase paid, not today's price; (c) an item's latest event (bought, traded in, traded out, sold back) decides whether you hold it, so another device's older record cannot bring a sold item back; (d) the Trading Post's one import counts sales: a sold item is not imported, and a refund counts only against a purchase the import counts; (e) a traded item is sold back once per copy, after its cooldown. Every refund is less than what was paid for that copy, so every loop loses coins.
++24. The Depot's help sheet gains one line, “Selling back: sell back an item you own for half of what you paid, rounded down. It leaves your Cache and your picture, and buying it again costs the full price.” The sentences about cooldowns, listings and offers show only in the build with accounts.
+-- 
+2.43.0
+

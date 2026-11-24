@@ -1,0 +1,1236 @@
+From 4ba682242135517efa00ec19051c6b5dcca30a61 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 10:39:55 +0000
+Subject: [PATCH 2/2] Draw the second quarters board: kinds, furnishings,
+ motion, celebrations
+
+The owner asked for many more quarters options, more kinds of quarters
+than the five field steps, and anime.js and fireworks.js wherever they
+fit. This board answers all three before any code is written, so each
+choice can be approved or changed on its own (decisions 49 to 79 in
+art/quarters/quarters-board-2.md).
+
+Twelve new kinds each get five steps drawn cumulatively, so a step adds
+to the last; changing kind keeps every step built, because one path of
+practice should never be paid for twice. 62 furnishings across eleven
+places, wallpapers, floorings, twelve window views, twelve styles of the
+field steps and nine seasonal sets follow the Depot's grades and prices.
+Motion is drawn as four frames and the still that replaces it with less
+motion; fireworks play behind the words, never while typing, under one
+switch, Celebrations, that replaces Fireworks on a new best.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yQxDGLFyWmZR6SvFoov
+---
+ art/quarters/board.mjs             |   7 +-
+ art/quarters/fx.mjs                |  68 +++++++
+ art/quarters/items.mjs             | 241 ++++++++++++++++++++++
+ art/quarters/kinds.mjs             | 313 +++++++++++++++++++++++++++++
+ art/quarters/qt.css                |  30 +++
+ art/quarters/quarters-board-2.md   |  82 ++++++++
+ art/quarters/quarters-board-2a.png | Bin 0 -> 2055528 bytes
+ art/quarters/quarters-board-2b.png | Bin 0 -> 1192313 bytes
+ art/quarters/quarters-board-2c.png | Bin 0 -> 932669 bytes
+ art/quarters/quarters-board-2d.png | Bin 0 -> 789571 bytes
+ art/quarters/quarters-board-2e.png | Bin 0 -> 831180 bytes
+ art/quarters/quarters-board-2f.png | Bin 0 -> 963217 bytes
+ art/quarters/quarters-board-2g.png | Bin 0 -> 783651 bytes
+ art/quarters/quarters-board-2h.png | Bin 0 -> 749423 bytes
+ art/quarters/quarters-board-2i.png | Bin 0 -> 836616 bytes
+ art/quarters/quarters-board-2j.png | Bin 0 -> 910709 bytes
+ art/quarters/quarters-board-2k.png | Bin 0 -> 863500 bytes
+ art/quarters/quarters-board-2l.png | Bin 0 -> 834707 bytes
+ art/quarters/quarters-board-2m.png | Bin 0 -> 973532 bytes
+ art/quarters/quarters-board-2n.png | Bin 0 -> 815426 bytes
+ art/quarters/quarters-board-2o.png | Bin 0 -> 1149161 bytes
+ art/quarters/quarters-board-2p.png | Bin 0 -> 1211724 bytes
+ art/quarters/quarters-board-2q.png | Bin 0 -> 1411321 bytes
+ art/quarters/quarters-board-2r.png | Bin 0 -> 1727642 bytes
+ art/quarters/quarters-board-2s.png | Bin 0 -> 1607983 bytes
+ art/quarters/quarters-board-2t.png | Bin 0 -> 904168 bytes
+ art/quarters/quarters-board-2u.png | Bin 0 -> 1521158 bytes
+ art/quarters/sheets-2.mjs          | 267 ++++++++++++++++++++++++
+ 28 files changed, 1006 insertions(+), 2 deletions(-)
+ create mode 100644 art/quarters/fx.mjs
+ create mode 100644 art/quarters/items.mjs
+ create mode 100644 art/quarters/kinds.mjs
+ create mode 100644 art/quarters/quarters-board-2.md
+ create mode 100644 art/quarters/quarters-board-2a.png
+ create mode 100644 art/quarters/quarters-board-2b.png
+ create mode 100644 art/quarters/quarters-board-2c.png
+ create mode 100644 art/quarters/quarters-board-2d.png
+ create mode 100644 art/quarters/quarters-board-2e.png
+ create mode 100644 art/quarters/quarters-board-2f.png
+ create mode 100644 art/quarters/quarters-board-2g.png
+ create mode 100644 art/quarters/quarters-board-2h.png
+ create mode 100644 art/quarters/quarters-board-2i.png
+ create mode 100644 art/quarters/quarters-board-2j.png
+ create mode 100644 art/quarters/quarters-board-2k.png
+ create mode 100644 art/quarters/quarters-board-2l.png
+ create mode 100644 art/quarters/quarters-board-2m.png
+ create mode 100644 art/quarters/quarters-board-2n.png
+ create mode 100644 art/quarters/quarters-board-2o.png
+ create mode 100644 art/quarters/quarters-board-2p.png
+ create mode 100644 art/quarters/quarters-board-2q.png
+ create mode 100644 art/quarters/quarters-board-2r.png
+ create mode 100644 art/quarters/quarters-board-2s.png
+ create mode 100644 art/quarters/quarters-board-2t.png
+ create mode 100644 art/quarters/quarters-board-2u.png
+ create mode 100644 art/quarters/sheets-2.mjs
+
+diff --git a/art/quarters/board.mjs b/art/quarters/board.mjs
+index e2548766..3291d774 100644
+--- a/art/quarters/board.mjs
++++ b/art/quarters/board.mjs
+@@ -1,5 +1,6 @@
+ // Builds the Quarters board as sheets and shoots each at deviceScaleFactor 2.
+-// node art/quarters/board.mjs [sheet-letter]
++// node art/quarters/board.mjs [sheet-letter]  (a to f for the first board;
++// 2a and on for the second, art/quarters/quarters-board-2.md; "2" for all of it)
+ // Needs a built site somewhere for its two stylesheets (the build's
+ // global.css and page-all.css; GT_SITE, default ../../_site of the main
+ // checkout): the mocks use the site's own CSS, and qt.css adds only the
+@@ -14,6 +15,8 @@ import { markSvg } from "../../lib/og/picture.js";
+ import { COIN_SVG } from "../../lib/og/depot-art.js";
+ import * as Q from "./draw.mjs";
+ import { SHEETS } from "./sheets.mjs";
++import { SHEETS2 } from "./sheets-2.mjs";
++Object.assign(SHEETS, SHEETS2);
+ 
+ const HERE = dirname(fileURLToPath(import.meta.url));
+ const ROOT = resolve(HERE, "../..");
+@@ -137,7 +140,7 @@ async function main() {
+   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2 });
+   const page = await ctx.newPage();
+   for (const [letter, build] of Object.entries(SHEETS)) {
+-    if (only && letter !== only) continue;
++    if (only && letter !== only && !(only === "2" && letter.startsWith("2"))) continue;
+     PAGES.clear();
+     PAGES.set("sheet.html", build({ Q, frame, sheet, title, rows, row, sw, pair, seg, meter, coin, pic, mascot, icon, esc }));
+     await page.goto(`${base}/page/sheet.html`, { waitUntil: "load" });
+diff --git a/art/quarters/fx.mjs b/art/quarters/fx.mjs
+new file mode 100644
+index 00000000..d63663ba
+--- /dev/null
++++ b/art/quarters/fx.mjs
+@@ -0,0 +1,68 @@
++// The second quarters board's motion (anime.js) and celebrations
++// (fireworks-js), drawn as still frames: each motion is four frames of
++// one loop and the still picture shown when the device asks for less
++// motion. Every frame is an 80 by 80 drawing on the theme's ink and paper.
++import { C, BRASS, svg, cup, openBook } from "./draw.mjs";
++import { INK, PAPER, s, K } from "./kinds.mjs";
++import { itemById } from "./items.mjs";
++
++const flame = (h, lean) => `<path d="M40,66 C${28 + lean},${60 - h * 0.3} ${32 + lean},${60 - h * 0.7} ${40 + lean},${66 - h} C${46 + lean},${60 - h * 0.6} ${54 + lean},${60 - h * 0.3} 40,66 Z" fill="${C.fire}" ${s(1.4)}/>`
++  + `<path d="M40,64 C${36 + lean / 2},${60 - h * 0.25} ${37 + lean / 2},${62 - h * 0.5} ${40 + lean / 2},${64 - h * 0.62} C${43 + lean / 2},${62 - h * 0.45} ${45 + lean / 2},${60 - h * 0.25} 40,64 Z" fill="${C.flame}"/>`;
++const logs = `<path d="M22,72 L58,64 M22,64 L58,72" stroke="${C.woodDark}" stroke-width="5" stroke-linecap="round"/>`;
++const glow = (o) => `<ellipse cx="40" cy="70" rx="30" ry="8" fill="${C.fire}" fill-opacity="${o}"/>`;
++const flagAt = (ph) => { const a = 5 * Math.sin(ph), b = 5 * Math.sin(ph + 1.6), c = 5 * Math.sin(ph + 3.2); return `<path d="M18,76 V8" ${s(2.6)}/><circle cx="18" cy="7" r="3" fill="${BRASS}"/><path d="M19,12 C30,${12 + a} 42,${12 + b} 62,${12 + c} L62,${38 + c} C42,${38 + b} 30,${38 + a} 19,38 Z" fill="${C.teal}" ${s(1.8)}/>`; };
++const lamp = (lit) => `<rect x="6" y="70" width="68" height="6" fill="${C.wood}" ${s(1.6)}/><path d="M28,70 V44 L38,36" ${s(2.2)} fill="none"/><path d="M32,30 L52,30 L48,42 L38,42 Z" fill="${BRASS}" ${s(1.8)}/>`
++  + (lit > 0 ? `<path d="M38,42 L20,70 H66 L48,42 Z" fill="${C.flame}" fill-opacity="${0.4 * lit}"/><circle cx="43" cy="43" r="${3 + lit * 2}" fill="${C.flame}" fill-opacity="${lit}"/>` : `<circle cx="43" cy="43" r="3" fill="${PAPER}" ${s(1)}/>`);
++const sway = (deg) => `<path d="M0,2 H80" stroke="${C.woodDark}" stroke-width="3"/><g transform="rotate(${deg} 40 2)">${itemById("light-lantern").d.replace('<path d="M40,0 V12"', '<path d="M40,2 V12"')}</g>`;
++const steam = (t) => `<path d="M24,46 H52 V72 C52,75 50,76 48,76 H28 C26,76 24,75 24,72 Z" fill="${C.olive}" ${s(2)}/><path d="M52,52 C62,52 62,66 52,66" ${s(2)} fill="none"/><ellipse cx="38" cy="46" rx="14" ry="3" fill="#5C3A1E" ${s(1.4)}/>`
++  + [0, 1].map((k) => { const p = (t + k * 0.5) % 1; return `<path d="M${32 + k * 10},${42 - p * 26} c-4,-5 4,-7 0,-12" stroke="${INK}" stroke-opacity="${(0.5 * (1 - p)).toFixed(2)}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`; }).join("");
++const rain = (t) => `<rect x="8" y="8" width="64" height="64" fill="#B9C6CC" ${s(2)}/><path d="M40,8 V72 M8,40 H72" ${s(1.6)}/>`
++  + Array.from({ length: 10 }, (_, i) => { const x = 12 + (i * 23) % 56, y = 10 + ((i * 17 + t * 64) % 56); return `<path d="M${x},${y} l-2,6" stroke="#2F4F6F" stroke-width="1.4" stroke-opacity=".7"/>`; }).join("")
++  + [[20, 30], [54, 56]].map(([x, y], i) => `<path d="M${x},${y + ((t * 30 + i * 12) % 14)} v6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-opacity=".8"/>`).join("");
++const page = (k) => { // k: 1 = flat right, 0 = upright, -1 = flat left
++  const x = 40 + 30 * k, lift = 18 * (1 - Math.abs(k));
++  return openBook(10, 36, 60) + `<path d="M40,38 Q${(40 + x) / 2},${38 - lift - 6} ${x},${38 - lift} V${60 - lift} Q${(40 + x) / 2},${60 - lift - 6} 40,61 Z" fill="#F6F1E4" ${s(1.4)}/>`;
++};
++const shine = (p) => `<clipPath id="sh${Math.round(p * 100)}"><path d="M14,16 H46 C46,40 40,54 30,58 C20,54 14,40 14,16 Z" transform="translate(10 0)"/></clipPath><g transform="translate(10 0)">${cup()}</g>`
++  + (p >= 0 ? `<g clip-path="url(#sh${Math.round(p * 100)})"><path d="M${p * 70 - 6},10 L${p * 70 + 6},10 L${p * 70 - 14},62 L${p * 70 - 26},62 Z" fill="#FFFFFF" fill-opacity=".75"/></g>` : "")
++  + (p > 0.3 && p < 0.9 ? `<path d="M62,14 v8 M58,18 h8" stroke="${C.flame}" stroke-width="2" stroke-linecap="round"/>` : "");
++
++/* name, what it does, the anime.js call in words, four frames, the still */
++export const MOTIONS = [
++  { id: "fire", name: "Camp fire", where: "The camp ground and the fire ring", how: "animate(flames, { scaleY: [1, 1.18, 0.92, 1], skewX: [0, 4, -3, 0], duration: 900, loop: true, ease: \"inOutSine\" }); the glow's opacity follows at half the pace.",
++    frames: [0, 1, 2, 3].map((i) => logs + glow([0.18, 0.28, 0.14, 0.22][i]) + flame([30, 36, 26, 33][i], [0, 3, -2, 1][i])), still: logs + glow(0.2) + flame(31, 0) },
++  { id: "flag", name: "Flag in the wind", where: "The camp's banner and your flag pole", how: "animate(flagPath, { d: four drawn shapes in turn, duration: 1600, loop: true, ease: \"inOutSine\" }) with anime.js's svg.morphTo.",
++    frames: [0, 1, 2, 3].map((i) => flagAt(i * Math.PI / 2)), still: flagAt(0.4) },
++  { id: "lamp", name: "The lamp lights", where: "The desk, on a day you typed", how: "Once, when the page opens on a day you typed: animate(glow, { opacity: [0, 1], scale: [0.6, 1], duration: 700, ease: \"outQuad\" }). Then it stays lit, still.",
++    frames: [0, 0.35, 0.7, 1].map(lamp), still: lamp(1), note: "Dark on a day you did not type." },
++  { id: "sway", name: "Hanging things sway", where: "Lanterns, ferns, chimes and the bird feeder", how: "animate(hanging, { rotate: [-3, 3], duration: 2400, alternate: true, loop: true, ease: \"inOutSine\", delay: stagger(300) }), so no two move together.",
++    frames: [-3, 0, 3, 0].map(sway), still: sway(0) },
++  { id: "steam", name: "Steam from the mug", where: "The tin mug on the desk", how: "animate(wisps, { translateY: [0, -26], opacity: [0.5, 0], duration: 2200, loop: true, ease: \"outSine\", delay: stagger(1100) }).",
++    frames: [0, 0.25, 0.5, 0.75].map(steam), still: steam(0.15) },
++  { id: "rain", name: "Rain on the window", where: "The Rain view in your window", how: "animate(drops, { translateY: [0, 56], duration: 1200, loop: true, ease: \"linear\", delay: stagger(120) }); two runnels slide down the glass at a quarter of the pace.",
++    frames: [0, 0.25, 0.5, 0.75].map(rain), still: rain(0.4) },
++  { id: "page", name: "A page turns", where: "The open book on the desk, after you type in it", how: "Once, when the page opens after you typed in the book: animate(leaf, { rotateY: [0, -180], duration: 900, ease: \"inOutQuad\" }), then the ribbon settles at your place.",
++    frames: [1, 0.4, -0.4, -1].map(page), still: page(-1) },
++  { id: "shine", name: "A new trophy shines", where: "The trophy shelf, the first time you see a new trophy", how: "Twice, then never again for that trophy: animate(shine, { translateX: [-40, 80], duration: 1100, delay: 400, loop: 1, ease: \"inOutSine\" }).",
++    frames: [-1, 0.25, 0.55, 0.85].map(shine), still: shine(-1), note: "The still shows New under the name instead." },
++];
++export const motionSvg = (body, o = {}) => svg("0 0 80 80", body, o);
++
++/* ---- a firework burst, drawn still (what fireworks-js would draw) ------- */
++const FW = ["#E4C35A", "#C8372D", "#1F8585", "#2F6FD0", "#C94C78", "#E88A2E"];
++export function burst(cx, cy, r, color, n = 14, o = 1) {
++  let p = "";
++  for (let i = 0; i < n; i++) {
++    const a = (i / n) * Math.PI * 2 + 0.2, x0 = cx + Math.cos(a) * r * 0.35, y0 = cy + Math.sin(a) * r * 0.35, x1 = cx + Math.cos(a) * r, y1 = cy + Math.sin(a) * r + r * 0.08;
++    p += `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-opacity="${o}"/><circle cx="${x1.toFixed(1)}" cy="${(y1 + 3).toFixed(1)}" r="1.6" fill="${color}" fill-opacity="${o}"/>`;
++  }
++  return p;
++}
++export const trail = (x0, y0, x1, y1, color) => `<path d="M${x0},${y0} Q${(x0 + x1) / 2 + 10},${(y0 + y1) / 2} ${x1},${y1}" stroke="${color}" stroke-width="1.6" stroke-dasharray="2 4" fill="none"/>`;
++/* A layer of bursts for a w by h box; seed picks the places. */
++export function fireworks(w, h, seed = 1, k = 1) {
++  const spots = [[0.18, 0.28, 0.16], [0.52, 0.16, 0.2], [0.82, 0.3, 0.15], [0.34, 0.5, 0.12], [0.7, 0.55, 0.12]];
++  return spots.map(([x, y, r], i) => burst(w * x, h * y, Math.min(w, h) * r * 1.6 * k, FW[(i + seed) % FW.length], 12 + ((i + seed) % 3) * 2, i > 2 ? 0.6 : 1)
++    + trail(w * x + 6, h, w * x, h * y + Math.min(w, h) * r * 0.4, FW[(i + seed) % FW.length])).join("");
++}
++export const FW_COLORS = FW;
+diff --git a/art/quarters/items.mjs b/art/quarters/items.mjs
+new file mode 100644
+index 00000000..eb2ac094
+--- /dev/null
++++ b/art/quarters/items.mjs
+@@ -0,0 +1,241 @@
++// The second quarters board's furnishings and finishes: each in an 80 by 80
++// box (standing things stand on y 74), with its name, place and grade; the
++// price follows the grade, as the Supply Depot's does (engine/depot.js
++// PRICES: Standard 50, Rare 150, Unique 400; Revolutionary is earned by a
++// feat and never sold). Then wallpapers, floors and window views as
++// patterns, the seasonal sets, and the room drawn with any of them.
++import { C, BRASS, bandColor, svg, cup, medal, plaque, openBook } from "./draw.mjs";
++import { INK, PAPER, s, K, pine, palm, cloud } from "./kinds.mjs";
++
++export const PRICE = { standard: 50, rare: 150, unique: 400, revolutionary: null };
++export const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
++export const PLACES = {
++  shelf: "Trophy shelf", library: "Library shelf", desk: "Desk", wall: "Wall", window: "Window", floor: "Floor",
++  door: "Door", roof: "Roof", yard: "Yard", light: "Lighting", pet: "Pet's bed",
++};
++const G = (d) => d;
++const leaf = C.leaf;
++
++/* ---- the furnishings ---------------------------------------------------- */
++export const ITEMS = [
++  // Trophy shelf: what the trophies stand on.
++  { id: "shelf-bamboo", place: "shelf", name: "Bamboo shelf", grade: "standard", d: `<path d="M6,50 H74 M6,56 H74" stroke="${C.straw}" stroke-width="5" stroke-linecap="round"/><path d="M6,50 H74 M6,56 H74" ${s(1.2)} fill="none" stroke-opacity=".5"/><path d="M20,47 v12 M44,47 v12 M64,47 v12" ${s(1.2)}/><path d="M12,58 L16,70 M68,58 L64,70" ${s(1.6)}/><g transform="translate(26 18) scale(.4)">${cup()}</g>` },
++  { id: "shelf-crate", place: "shelf", name: "Crate shelf", grade: "standard", d: `<rect x="8" y="34" width="64" height="40" fill="${C.woodLight}" ${s(2)}/><path d="M8,54 H72 M40,34 V74" ${s(1.4)}/><path d="M12,40 l20,10 M48,58 l20,10" ${s(1)} stroke-opacity=".4"/><g transform="translate(14 22) scale(.36)">${medal([C.red, BRASS])}</g><g transform="translate(46 42) scale(.36)">${plaque()}</g>` },
++  { id: "shelf-brass", place: "shelf", name: "Brass rail shelf", grade: "rare", d: `<rect x="6" y="54" width="68" height="6" fill="${C.woodDark}" ${s(1.6)}/><path d="M6,46 H74 M10,46 V54 M40,46 V54 M70,46 V54" stroke="${BRASS}" stroke-width="2.4"/><g transform="translate(16 22) scale(.4)">${cup(true)}</g><g transform="translate(42 22) scale(.4)">${cup()}</g>` },
++  { id: "shelf-glass", place: "shelf", name: "Glass case", grade: "unique", d: `<rect x="14" y="10" width="52" height="64" fill="${K.water}" fill-opacity=".14" ${s(2)}/><path d="M14,40 H66" ${s(1.4)}/><path d="M20,16 L28,30 M22,46 l8,14" stroke="${PAPER}" stroke-width="2" stroke-opacity=".8"/><g transform="translate(29 11) scale(.36)">${medal([C.teal, PAPER], true)}</g><g transform="translate(29 43) scale(.36)">${cup()}</g><rect x="10" y="72" width="60" height="4" fill="${C.woodDark}" ${s(1.2)}/>` },
++  // Library shelf.
++  { id: "lib-crate", place: "library", name: "Crate bookcase", grade: "standard", d: `<rect x="10" y="12" width="60" height="62" fill="${C.woodLight}" ${s(2)}/><path d="M10,43 H70" ${s(1.6)}/>` + [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${14 + i * 8}" y="${20 + (i % 3)}" width="7" height="${22 - (i % 3)}" fill="${["#6E2F2A", "#2F4F6F", "#55602F", "#7A5C08", "#4B3A5E", "#1F5F5F"][i]}" ${s(1)}/><rect x="${16 + i * 8}" y="${51 + (i % 2) * 2}" width="7" height="${22 - (i % 2) * 2}" fill="${["#8A3B2E", "#3D3D3D", "#2F4F6F", "#55602F", "#6E2F2A", "#7A5C08"][i]}" ${s(1)}/>`).join("") },
++  { id: "lib-bookends", place: "library", name: "Stone bookends", grade: "standard", d: `<path d="M8,74 V44 L22,34 V74 Z M72,74 V44 L58,34 V74 Z" fill="${C.stone}" ${s(1.8)}/>` + [0, 1, 2, 3].map((i) => `<rect x="${24 + i * 8}" y="${38 + (i % 2) * 4}" width="7" height="${36 - (i % 2) * 4}" fill="${["#2F4F6F", "#6E2F2A", "#55602F", "#4B3A5E"][i]}" ${s(1)}/>`).join("") + `<path d="M56,74 L52,42 L58,40" fill="${"#7A5C08"}" ${s(1)}/>` },
++  { id: "lib-ladder", place: "library", name: "Library ladder", grade: "rare", d: `<path d="M24,6 L40,74 M40,6 L56,74" ${s(2.2)}/>` + [0, 1, 2, 3, 4].map((i) => `<path d="M${27 + i * 3},${18 + i * 12} H${43 + i * 3}" ${s(1.8)}/>`).join("") + `<path d="M18,6 H62" stroke="${BRASS}" stroke-width="3"/><circle cx="40" cy="76" r="0"/>` },
++  { id: "lib-globe", place: "library", name: "Globe on a stand", grade: "rare", d: `<circle cx="40" cy="32" r="22" fill="${K.water}" fill-opacity=".45" ${s(2)}/><path d="M28,22 c6,-4 12,0 10,6 c-2,6 6,8 4,14 M46,40 c6,0 8,6 4,10" stroke="${leaf}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14,30 A26,26 0 0 0 62,46" stroke="${BRASS}" stroke-width="2.4" fill="none"/><path d="M40,56 V68 M28,74 H52 L46,68 H34 Z" fill="${C.woodDark}" ${s(1.8)}/>` },
++  // Desk.
++  { id: "desk-mug", place: "desk", name: "Tin mug", grade: "standard", d: `<path d="M24,40 H52 V70 C52,73 50,74 48,74 H28 C26,74 24,73 24,70 Z" fill="${C.olive}" ${s(2)}/><path d="M52,46 C62,46 62,62 52,62" ${s(2)} fill="none"/><ellipse cx="38" cy="40" rx="14" ry="3" fill="#5C3A1E" ${s(1.4)}/><path d="M32,32 c-4,-6 4,-8 0,-16 M42,30 c-4,-6 4,-8 0,-14" stroke="${INK}" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>` },
++  { id: "desk-typewriter", place: "desk", name: "Typewriter", grade: "rare", d: `<path d="M10,74 L16,48 H64 L70,74 Z" fill="${C.oliveDark}" ${s(2)}/><rect x="18" y="30" width="44" height="12" rx="3" fill="${K.iron}" ${s(1.6)}/><rect x="26" y="18" width="28" height="18" fill="#F6F1E4" ${s(1.4)}/><path d="M30,24 h18 M30,29 h12" stroke="#111" stroke-width="1" stroke-opacity=".5"/>` + [0, 1, 2].map((r) => Array.from({ length: 7 - r }, (_, i) => `<circle cx="${22 + r * 3 + i * 6}" cy="${56 + r * 6}" r="2.2" fill="${PAPER}" ${s(1)}/>`).join("")).join("") },
++  { id: "desk-hourglass", place: "desk", name: "Hourglass", grade: "standard", d: `<path d="M22,10 H58 M22,74 H58" stroke="${C.woodDark}" stroke-width="5" stroke-linecap="round"/><path d="M26,12 V20 C26,32 38,38 38,42 C38,46 26,52 26,64 V72 H54 V64 C54,52 42,46 42,42 C42,38 54,32 54,20 V12 Z" fill="${K.water}" fill-opacity=".15" ${s(1.8)}/><path d="M30,26 H50 L40,40 Z M28,72 C30,62 50,62 52,72 Z" fill="${K.sand}"/><path d="M40,40 V64" stroke="${K.sandDark}" stroke-width="1.2"/>` },
++  { id: "desk-pencils", place: "desk", name: "Pencil cup", grade: "standard", d: `<rect x="26" y="44" width="28" height="30" rx="3" fill="${C.cork}" ${s(2)}/><path d="M32,44 L28,18 M40,44 V14 M48,44 L54,20" stroke="${C.flame}" stroke-width="4.5"/><path d="M28,18 l-1,-5 3,2 Z M40,14 l0,-5 2,5 Z M54,20 l1,-5 1,5 Z" fill="${K.iron}" ${s(.8)}/>` },
++  { id: "desk-phone", place: "desk", name: "Field telephone", grade: "rare", d: `<rect x="14" y="42" width="52" height="32" rx="3" fill="${C.olive}" ${s(2)}/><path d="M16,30 C16,22 64,22 64,30 L58,36 H22 Z" fill="${K.iron}" ${s(1.6)}/><circle cx="30" cy="58" r="8" fill="${PAPER}" ${s(1.4)}/><path d="M66,52 h6 l2,-6" ${s(1.8)} fill="none"/><circle cx="52" cy="56" r="3" fill="${BRASS}"/><circle cx="52" cy="66" r="3" fill="${BRASS}"/>` },
++  { id: "desk-compass", place: "desk", name: "Brass compass", grade: "standard", d: `<ellipse cx="40" cy="62" rx="26" ry="12" fill="${BRASS}" ${s(2)}/><ellipse cx="40" cy="58" rx="22" ry="9" fill="#F6F1E4" ${s(1.4)}/><path d="M40,51 L44,58 L40,65 L36,58 Z" fill="${C.red}"/><path d="M40,58 L44,58 L40,65 Z" fill="${K.iron}" ${s(.8)}/><path d="M20,34 L40,26 L60,34 L40,42 Z" fill="${BRASS}" fill-opacity=".6" ${s(1.4)}/>` },
++  { id: "desk-bonsai", place: "desk", name: "Bonsai", grade: "rare", d: `<path d="M18,62 H62 L56,74 H24 Z" fill="${C.brick || "#B5653F"}" ${s(1.8)}/><path d="M40,62 C40,50 32,46 36,36 C40,28 50,30 52,22" stroke="${C.woodDark}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18,38 c-4,-8 8,-14 16,-8 c4,-8 16,-6 14,4 c-6,6 -26,8 -30,4 Z M42,24 c0,-10 18,-12 22,-4 c6,2 2,12 -6,10 c-6,2 -16,0 -16,-6 Z" fill="${leaf}" fill-opacity=".8" ${s(1.4)}/>` },
++  { id: "desk-quill", place: "desk", name: "Inkwell and quill", grade: "standard", d: `<path d="M22,74 V58 C22,50 30,48 34,48 H46 C50,48 58,50 58,58 V74 Z" fill="${K.iron}" ${s(1.8)}/><rect x="32" y="40" width="16" height="8" fill="${K.iron}" ${s(1.4)}/><path d="M44,44 C50,28 58,14 70,6 C66,20 58,34 46,46 Z" fill="${PAPER}" ${s(1.6)}/><path d="M44,46 L66,10" ${s(1)}/>` },
++  { id: "desk-fan", place: "desk", name: "Desk fan", grade: "standard", d: `<circle cx="40" cy="32" r="22" fill="none" ${s(2)}/><path d="M40,32 c-4,-14 6,-18 8,-8 Z M40,32 c12,-4 16,6 6,8 Z M40,32 c-8,10 -18,4 -10,-4 Z" fill="${C.steel}" ${s(1.2)}/><path d="M18,32 H62 M40,10 V54" ${s(.8)} stroke-opacity=".4"/><path d="M40,54 V66 M26,74 H54 L50,66 H30 Z" fill="${C.steel}" ${s(1.8)}/>` },
++  // Wall.
++  { id: "wall-clock", place: "wall", name: "Wall clock", grade: "standard", d: `<circle cx="40" cy="40" r="28" fill="${PAPER}" stroke="${C.woodDark}" stroke-width="6"/><circle cx="40" cy="40" r="28" fill="none" ${s(1.6)}/>` + Array.from({ length: 12 }, (_, i) => `<path d="M${40 + 22 * Math.cos(i * Math.PI / 6)},${40 + 22 * Math.sin(i * Math.PI / 6)} L${40 + 19 * Math.cos(i * Math.PI / 6)},${40 + 19 * Math.sin(i * Math.PI / 6)}" ${s(1.4)}/>`).join("") + `<path d="M40,40 V24 M40,40 L52,46" ${s(2.4)}/>` },
++  { id: "wall-barometer", place: "wall", name: "Barometer", grade: "rare", d: `<rect x="26" y="6" width="28" height="70" rx="14" fill="${C.wood}" ${s(2)}/><circle cx="40" cy="26" r="11" fill="#F6F1E4" ${s(1.4)}/><path d="M40,26 L46,20" stroke="${C.red}" stroke-width="2"/><rect x="37" y="42" width="6" height="28" rx="3" fill="#F6F1E4" ${s(1.2)}/><rect x="38.5" y="54" width="3" height="14" fill="${C.red}"/>` },
++  { id: "wall-pennants", place: "wall", name: "Pennant string", grade: "standard", d: `<path d="M4,20 Q40,40 76,20" ${s(1.4)} fill="none"/>` + [0, 1, 2, 3, 4].map((i) => { const x = 10 + i * 15, y = 20 + 4 * 20 * ((x - 4) / 72) * (1 - (x - 4) / 72) * 0.5 * 2 * 0.5; return `<path d="M${x - 5},${y} L${x + 5},${y} L${x},${y + 16} Z" fill="${[C.red, C.flame, C.teal, C.olive, "#8350C8"][i]}" ${s(1.1)}/>`; }).join("") },
++  { id: "wall-stars", place: "wall", name: "Star chart", grade: "rare", d: `<rect x="8" y="10" width="64" height="58" fill="${K.night}" ${s(2)}/>` + [[20, 22], [34, 30], [46, 20], [58, 36], [28, 50], [50, 54], [62, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#F3DC8C"/>`).join("") + `<path d="M20,22 L34,30 L46,20 M34,30 L58,36 M28,50 L50,54 L62,58" stroke="#F3DC8C" stroke-width=".8" stroke-opacity=".7"/><rect x="4" y="6" width="72" height="4" fill="${C.woodDark}"/><rect x="4" y="68" width="72" height="4" fill="${C.woodDark}"/>` },
++  { id: "wall-fern", place: "wall", name: "Hanging fern", grade: "standard", hangs: true, d: `<path d="M40,0 V22 M40,22 L28,34 M40,22 L52,34" ${s(1.2)}/><path d="M26,34 H54 L50,48 H30 Z" fill="#B5653F" ${s(1.6)}/><path d="M34,46 c-10,6 -16,16 -18,28 M40,48 c0,10 -2,18 -4,26 M46,46 c8,6 14,14 16,26 M30,42 c-10,0 -18,6 -22,14 M50,42 c10,0 18,6 22,14" stroke="${leaf}" stroke-width="3" fill="none" stroke-linecap="round"/>` },
++  { id: "wall-wheel", place: "wall", name: "Ship's wheel", grade: "unique", d: `<circle cx="40" cy="40" r="22" fill="none" stroke="${C.wood}" stroke-width="5"/><circle cx="40" cy="40" r="22" fill="none" ${s(1.2)}/><circle cx="40" cy="40" r="6" fill="${BRASS}" ${s(1.4)}/>` + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${40 + 6 * Math.cos(a)},${40 + 6 * Math.sin(a)} L${40 + 34 * Math.cos(a)},${40 + 34 * Math.sin(a)}" stroke="${C.woodDark}" stroke-width="3.4" stroke-linecap="round"/>`; }).join("") },
++  { id: "wall-keycap", place: "wall", name: "Framed key cap", grade: "rare", d: `<rect x="12" y="12" width="56" height="56" fill="${C.woodDark}" ${s(1.8)}/><rect x="18" y="18" width="44" height="44" fill="#F6F1E4"/><rect x="26" y="26" width="28" height="26" rx="4" fill="${PAPER}" ${s(1.8)}/><rect x="30" y="29" width="20" height="16" rx="2" fill="${C.steel}" fill-opacity=".4" ${s(1)}/><path d="M36,40 L40,32 L44,40 M37.5,37 H42.5" ${s(1.2)} fill="none"/>` },
++  { id: "wall-calendar", place: "wall", name: "Wall calendar", grade: "standard", d: `<rect x="14" y="10" width="52" height="60" fill="#F6F1E4" ${s(1.8)}/><rect x="14" y="10" width="52" height="12" fill="${C.red}" ${s(1.8)}/><circle cx="40" cy="8" r="2" fill="${K.iron}"/>` + Array.from({ length: 20 }, (_, i) => `<rect x="${18 + (i % 5) * 9.5}" y="${26 + Math.floor(i / 5) * 10}" width="7" height="7" fill="${i < 13 ? "#111" : "none"}" fill-opacity=".7" stroke="#111" stroke-width=".8"/>`).join("") },
++  // Window: what hangs on or by it.
++  { id: "win-curtains", place: "window", name: "Curtains", grade: "standard", d: `<path d="M6,8 H74" stroke="${C.woodDark}" stroke-width="3"/><path d="M8,8 C14,30 10,56 18,74 H30 C24,52 28,28 26,8 Z M72,8 C66,30 70,56 62,74 H50 C56,52 52,28 54,8 Z" fill="${C.red}" fill-opacity=".8" ${s(1.6)}/><path d="M14,14 V60 M66,14 V60" ${s(1)} stroke-opacity=".3"/>` },
++  { id: "win-shutters", place: "window", name: "Shutters", grade: "standard", d: `<rect x="4" y="10" width="20" height="60" fill="${C.olive}" ${s(1.8)}/><rect x="56" y="10" width="20" height="60" fill="${C.olive}" ${s(1.8)}/>` + Array.from({ length: 9 }, (_, i) => `<path d="M7,${16 + i * 6} h14 M59,${16 + i * 6} h14" ${s(1)}/>`).join("") + `<rect x="26" y="10" width="28" height="60" fill="${K.water}" fill-opacity=".2" ${s(1.4)}/>` },
++  { id: "win-flowerbox", place: "window", name: "Window box", grade: "standard", d: `<rect x="8" y="56" width="64" height="16" fill="${C.wood}" ${s(1.8)}/>` + [16, 28, 40, 52, 64].map((x, i) => `<path d="M${x},56 V${42 - (i % 2) * 6}" stroke="${leaf}" stroke-width="2"/><circle cx="${x}" cy="${40 - (i % 2) * 6}" r="5" fill="${["#C94C78", "#E4C35A", "#8350C8", "#C8372D", "#E4C35A"][i]}" ${s(1.1)}/>`).join("") },
++  { id: "win-chime", place: "window", name: "Wind chime", grade: "standard", hangs: true, d: `<path d="M40,0 V12" ${s(1.2)}/><ellipse cx="40" cy="14" rx="18" ry="4" fill="${C.wood}" ${s(1.4)}/>` + [26, 34, 42, 50].map((x, i) => `<path d="M${x},16 V${24 + i * 2}" ${s(.8)}/><rect x="${x - 2}" y="${24 + i * 2}" width="4" height="${26 + (i % 2) * 8}" rx="2" fill="${C.steel}" ${s(1)}/>`).join("") + `<path d="M40,18 V58" ${s(.8)}/><path d="M34,58 h12 l-6,12 z" fill="${C.wood}" ${s(1)}/>` },
++  { id: "win-feeder", place: "window", name: "Bird feeder", grade: "rare", hangs: true, d: `<path d="M40,0 V16" ${s(1.2)}/><path d="M22,30 L40,16 L58,30 Z" fill="${C.red}" fill-opacity=".8" ${s(1.6)}/><rect x="28" y="30" width="24" height="22" fill="${K.water}" fill-opacity=".15" ${s(1.6)}/><path d="M28,44 H52" stroke="${K.sandDark}" stroke-width="10" stroke-opacity=".6"/><path d="M22,54 H58" stroke="${C.woodDark}" stroke-width="3"/><path d="M56,50 c4,-6 12,-6 14,0 c-2,2 -6,4 -10,4 l-4,2 z" fill="${K.water}" ${s(1.2)}/><circle cx="66" cy="49" r="1" fill="${K.iron}"/>` },
++  // Floor.
++  { id: "floor-mat", place: "floor", name: "Woven mat", grade: "standard", d: `<path d="M4,62 L16,48 H64 L76,62 Z" fill="${C.straw}" ${s(1.8)}/>` + Array.from({ length: 6 }, (_, i) => `<path d="M${18 + i * 9},48 L${10 + i * 12},62" stroke="${C.strawDark}" stroke-width="2"/>`).join("") + `<path d="M10,55 H70" stroke="${C.red}" stroke-width="2.4"/>` },
++  { id: "floor-locker", place: "floor", name: "Footlocker", grade: "standard", d: `<rect x="8" y="40" width="64" height="34" fill="${C.oliveDark}" ${s(2)}/><path d="M8,48 H72" ${s(1.6)}/><path d="M18,40 V74 M62,40 V74" stroke="${BRASS}" stroke-width="3"/><rect x="34" y="46" width="12" height="8" fill="${BRASS}" ${s(1.2)}/><rect x="26" y="58" width="28" height="8" fill="#F6F1E4" ${s(1)}/>` },
++  { id: "floor-hammock", place: "floor", name: "Hammock", grade: "rare", d: `<path d="M4,30 V74 M76,30 V74" stroke="${C.woodDark}" stroke-width="4"/><path d="M4,34 L14,40 M76,34 L66,40" ${s(1.2)}/><path d="M14,40 Q40,70 66,40 Q40,58 14,40 Z" fill="${C.red}" fill-opacity=".7" ${s(1.6)}/><path d="M22,48 Q40,62 58,48" ${s(1)} stroke-opacity=".4" fill="none"/>` },
++  { id: "floor-stove", place: "floor", name: "Wood stove", grade: "rare", d: `<path d="M44,4 V30" stroke="${K.iron}" stroke-width="7"/><rect x="18" y="30" width="44" height="38" rx="4" fill="${K.iron}" ${s(1.8)}/><rect x="26" y="40" width="28" height="18" rx="2" fill="${C.fire}" ${s(1.4)}/><path d="M34,56 c-2,-6 4,-8 2,-12 c6,4 6,10 4,12 Z" fill="${C.flame}"/><path d="M22,68 V74 M58,68 V74" stroke="${K.iron}" stroke-width="4"/>` },
++  { id: "floor-palm", place: "floor", name: "Potted palm", grade: "standard", d: `<path d="M26,56 H54 L50,74 H30 Z" fill="#B5653F" ${s(1.8)}/><path d="M40,56 V30" stroke="${C.woodDark}" stroke-width="3"/><path d="M40,30 c-12,-8 -24,-2 -28,6 M40,30 c10,-10 24,-8 30,0 M40,30 c-2,-12 4,-20 12,-22 M40,30 c-10,-4 -14,-14 -12,-20" stroke="${leaf}" stroke-width="4.4" fill="none" stroke-linecap="round"/>` },
++  { id: "floor-cushion", place: "floor", name: "Floor cushion", grade: "standard", d: `<ellipse cx="40" cy="62" rx="32" ry="12" fill="${C.teal}" ${s(2)}/><ellipse cx="40" cy="58" rx="28" ry="9" fill="${C.teal}" ${s(1.4)}/><circle cx="40" cy="58" r="2.6" fill="${BRASS}"/><path d="M14,56 l-4,-4 M66,56 l4,-4" ${s(1.4)}/>` },
++  // Door.
++  { id: "door-plank", place: "door", name: "Plank door", grade: "standard", d: `<rect x="20" y="8" width="40" height="66" fill="${C.wood}" ${s(2)}/><path d="M30,8 V74 M40,8 V74 M50,8 V74" ${s(1)} stroke-opacity=".4"/><path d="M20,22 H60 M20,60 H60 M20,22 L60,60" stroke="${C.woodDark}" stroke-width="3"/><circle cx="54" cy="42" r="2.4" fill="${BRASS}"/>` },
++  { id: "door-arch", place: "door", name: "Arched door", grade: "rare", d: `<path d="M18,74 V32 A22,22 0 0 1 62,32 V74 Z" fill="${C.olive}" ${s(2)}/><path d="M40,10 V74 M24,40 H56" ${s(1)} stroke-opacity=".4"/><circle cx="34" cy="30" r="6" fill="${C.glass}" ${s(1.2)}/><circle cx="46" cy="30" r="6" fill="${C.glass}" ${s(1.2)}/><circle cx="54" cy="50" r="2.4" fill="${BRASS}"/>` },
++  { id: "door-beads", place: "door", name: "Bead curtain", grade: "standard", d: `<path d="M16,8 H64" stroke="${C.woodDark}" stroke-width="3"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${20 + i * 5},10 V72" ${s(.8)} stroke-opacity=".5"/>` + Array.from({ length: 8 }, (_, j) => `<circle cx="${20 + i * 5}" cy="${14 + j * 8}" r="1.8" fill="${[C.red, C.flame, C.teal, C.olive][(i + j) % 4]}"/>`).join("")).join("") },
++  { id: "door-bell", place: "door", name: "Ship's bell", grade: "standard", d: `<path d="M12,14 H56 M20,14 V22" stroke="${C.woodDark}" stroke-width="4" stroke-linecap="round"/><path d="M8,8 V24" ${s(2)}/><path d="M22,22 C10,22 12,48 6,56 H38 C32,48 34,22 22,22 Z" fill="${BRASS}" ${s(1.8)}/><circle cx="22" cy="60" r="3" fill="${BRASS}" ${s(1)}/><path d="M22,62 V74" ${s(1)}/>` },
++  // Roof.
++  { id: "roof-vane", place: "roof", name: "Arrow weather vane", grade: "standard", d: `<path d="M40,74 V20" ${s(2)}/><path d="M14,30 H62 L56,24 M62,30 L56,36 M14,30 L8,24 M14,30 L8,36" stroke="${K.iron}" stroke-width="2.6" fill="none"/><path d="M28,52 H52 M40,44 V60" ${s(1.4)}/><text x="22" y="56" font-size="8" font-family="sans-serif" fill="${INK}">W</text><text x="53" y="56" font-size="8" font-family="sans-serif" fill="${INK}">E</text><circle cx="40" cy="20" r="2.6" fill="${BRASS}"/>` },
++  { id: "roof-gorilla", place: "roof", name: "Gorilla weather vane", grade: "unique", d: `<path d="M40,74 V40" ${s(2)}/><path d="M28,62 H52" ${s(1.4)}/><path d="M18,40 H62" stroke="${K.iron}" stroke-width="2.4"/><path d="M28,38 C24,30 28,18 38,16 C44,10 54,14 54,22 C58,24 58,30 54,32 L56,38 H48 L46,32 H38 L36,38 Z" fill="${K.iron}" ${s(.8)}/><circle cx="50" cy="22" r="1.6" fill="${BRASS}"/><path d="M62,40 l-6,-5 v10 z" fill="${K.iron}"/>` },
++  { id: "roof-solar", place: "roof", name: "Solar panel", grade: "standard", d: `<path d="M8,60 L22,30 H72 L58,60 Z" fill="#2F4F6F" ${s(1.8)}/><path d="M13,50 H63 M18,40 H68 M38,30 L24,60 M55,30 L41,60" stroke="${PAPER}" stroke-width="1" stroke-opacity=".6"/><path d="M30,60 V72 M54,60 V72" ${s(2)}/>` },
++  { id: "roof-dish", place: "roof", name: "Satellite dish", grade: "rare", d: `<path d="M14,22 Q24,62 64,52 Z" fill="${C.steel}" ${s(1.8)}/><path d="M38,44 L52,28" ${s(1.6)}/><circle cx="53" cy="27" r="3" fill="${C.red}"/><path d="M38,46 V74 M28,74 H48" ${s(2.2)}/>` },
++  { id: "roof-birdhouse", place: "roof", name: "Birdhouse", grade: "standard", d: `<path d="M40,74 V54" ${s(2.4)}/><rect x="26" y="28" width="28" height="26" fill="${C.woodLight}" ${s(1.8)}/><path d="M20,30 L40,12 L60,30 Z" fill="${C.red}" fill-opacity=".8" ${s(1.8)}/><circle cx="40" cy="38" r="5" fill="${K.iron}"/><path d="M40,48 v4" ${s(1.6)}/>` },
++  // Yard.
++  { id: "yard-firering", place: "yard", name: "Fire ring", grade: "standard", d: `<ellipse cx="40" cy="64" rx="30" ry="10" fill="${C.stone}" fill-opacity=".5" ${s(1.8)}/>` + [12, 22, 34, 46, 58, 68].map((x, i) => `<ellipse cx="${x}" cy="${64 + (i % 2 ? 6 : 4)}" rx="5" ry="3.5" fill="${C.stone}" ${s(1)}/>`).join("") + `<path d="M28,64 L52,58 M28,58 L52,64" stroke="${C.woodDark}" stroke-width="4" stroke-linecap="round"/><path d="M40,60 C30,52 36,40 40,30 C46,40 52,50 40,60 Z" fill="${C.fire}" ${s(1.4)}/><path d="M40,58 C36,52 38,46 40,42 C43,47 44,52 40,58 Z" fill="${C.flame}"/>` },
++  { id: "yard-mailbox", place: "yard", name: "Mailbox", grade: "standard", d: `<path d="M40,74 V42" stroke="${C.woodDark}" stroke-width="4"/><path d="M18,42 V26 C18,16 26,12 36,12 H50 C58,12 62,18 62,26 V42 Z" fill="${C.oliveDark}" ${s(1.8)}/><path d="M50,12 C42,12 38,18 38,26 V42" ${s(1.2)} fill="none"/><path d="M62,22 V8 H72 V16 H62" fill="${C.red}" ${s(1.4)}/>` },
++  { id: "yard-bike", place: "yard", name: "Bicycle", grade: "rare", d: `<circle cx="18" cy="56" r="14" fill="none" ${s(2)}/><circle cx="62" cy="56" r="14" fill="none" ${s(2)}/><path d="M18,56 L32,34 H54 L62,56 M32,34 L40,56 L54,34 M40,56 H18 M28,28 H38 M54,34 L52,24 H60" stroke="${C.teal}" stroke-width="2.6" fill="none" stroke-linejoin="round"/><rect x="50" y="12" width="14" height="10" fill="${C.straw}" ${s(1.2)}/>` },
++  { id: "yard-garden", place: "yard", name: "Vegetable patch", grade: "standard", d: `<path d="M4,74 L12,58 H68 L76,74 Z" fill="#6B4A2E" fill-opacity=".6" ${s(1.6)}/>` + [16, 30, 44, 58].map((x, i) => `<path d="M${x},62 c-6,-6 -6,-14 0,-18 c6,4 6,12 0,18 Z" fill="${leaf}" ${s(1)}/>` + (i % 2 ? `<circle cx="${x + 5}" cy="66" r="4" fill="${C.red}" ${s(1)}/>` : `<path d="M${x + 3},64 l6,8 l2,-10 z" fill="${C.fire}" ${s(1)}/>`)).join("") },
++  { id: "yard-barrel", place: "yard", name: "Rain barrel", grade: "standard", d: `<path d="M22,26 H58 C62,40 62,60 58,74 H22 C18,60 18,40 22,26 Z" fill="${C.wood}" ${s(2)}/><path d="M20,38 H60 M20,62 H60" stroke="${K.iron}" stroke-width="3"/><ellipse cx="40" cy="26" rx="18" ry="4" fill="${K.water}" ${s(1.4)}/><path d="M58,52 h8 v6" ${s(2)} fill="none"/>` },
++  { id: "yard-swing", place: "yard", name: "Tire swing", grade: "standard", d: `<path d="M4,6 H76" stroke="${C.woodDark}" stroke-width="5" stroke-linecap="round"/><path d="M40,6 V40" ${s(1.6)}/><ellipse cx="40" cy="54" rx="14" ry="16" fill="none" stroke="${K.iron}" stroke-width="7"/><ellipse cx="40" cy="54" rx="17.5" ry="19.5" fill="none" ${s(1)}/><ellipse cx="40" cy="54" rx="10.5" ry="12.5" fill="none" ${s(1)}/>` },
++  { id: "yard-sign", place: "yard", name: "Signpost", grade: "rare", d: `<path d="M40,74 V10" stroke="${C.woodDark}" stroke-width="4"/><path d="M42,14 H70 L76,20 L70,26 H42 Z M38,30 H12 L6,36 L12,42 H38 Z M42,46 H66 L72,52 L66,58 H42 Z" fill="${C.woodLight}" ${s(1.6)}/><path d="M48,20 h16 M16,36 h16 M48,52 h12" ${s(1.2)} stroke-opacity=".5"/>` },
++  // Lighting.
++  { id: "light-lantern", place: "light", name: "Hurricane lantern", grade: "standard", hangs: true, d: `<path d="M40,0 V12" ${s(1.2)}/><path d="M30,20 C30,10 50,10 50,20" ${s(1.8)} fill="none"/><rect x="30" y="20" width="20" height="5" fill="${C.red}" ${s(1.4)}/><path d="M30,25 C24,36 24,48 30,56 H50 C56,48 56,36 50,25 Z" fill="${C.flame}" fill-opacity=".35" ${s(1.8)}/><path d="M40,48 C36,44 38,38 40,34 C42,38 44,44 40,48 Z" fill="${C.fire}"/><rect x="28" y="56" width="24" height="8" fill="${C.red}" ${s(1.4)}/>` },
++  { id: "light-string", place: "light", name: "String lights", grade: "standard", hangs: true, d: `<path d="M2,12 Q20,30 40,14 Q60,30 78,12" ${s(1.2)} fill="none"/>` + [[8, 18], [16, 22], [26, 22], [34, 17], [46, 17], [54, 22], [64, 22], [72, 18]].map(([x, y]) => `<circle cx="${x}" cy="${y + 4}" r="3" fill="${C.flame}" ${s(.9)}/>`).join("") },
++  { id: "light-oil", place: "light", name: "Oil lamp", grade: "standard", d: `<ellipse cx="40" cy="62" rx="20" ry="10" fill="${BRASS}" ${s(1.8)}/><path d="M28,58 C28,30 52,30 52,58" fill="${C.glass}" fill-opacity=".35" ${s(1.6)}/><path d="M40,50 C36,46 38,40 40,36 C42,40 44,46 40,50 Z" fill="${C.fire}"/><path d="M56,62 C66,62 66,52 58,52" ${s(1.8)} fill="none"/><path d="M26,72 H54" ${s(2)}/>` },
++  { id: "light-candles", place: "light", name: "Candles", grade: "standard", d: `<rect x="18" y="40" width="12" height="34" fill="#F6F1E4" ${s(1.6)}/><rect x="34" y="28" width="12" height="46" fill="#F6F1E4" ${s(1.6)}/><rect x="50" y="48" width="12" height="26" fill="#F6F1E4" ${s(1.6)}/>` + [[24, 40], [40, 28], [56, 48]].map(([x, y]) => `<path d="M${x},${y - 2} C${x - 4},${y - 6} ${x - 1},${y - 12} ${x},${y - 14} C${x + 2},${y - 10} ${x + 4},${y - 6} ${x},${y - 2} Z" fill="${C.fire}"/>`).join("") },
++  { id: "light-fireflies", place: "light", name: "Firefly jar", grade: "rare", d: `<rect x="24" y="22" width="32" height="52" rx="8" fill="${K.water}" fill-opacity=".12" ${s(2)}/><rect x="26" y="14" width="28" height="8" fill="${C.wood}" ${s(1.6)}/>` + [[34, 36], [46, 44], [38, 58], [48, 62], [32, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${C.flame}" fill-opacity=".4"/><circle cx="${x}" cy="${y}" r="1.6" fill="${C.flame}"/>`).join("") },
++  { id: "light-paper", place: "light", name: "Paper lantern", grade: "standard", hangs: true, d: `<path d="M40,0 V14" ${s(1.2)}/><rect x="30" y="14" width="20" height="4" fill="${K.iron}"/><ellipse cx="40" cy="38" rx="20" ry="20" fill="${C.red}" fill-opacity=".8" ${s(1.8)}/><path d="M22,30 H58 M20,38 H60 M22,46 H58" ${s(1)} stroke-opacity=".4"/><rect x="30" y="58" width="20" height="4" fill="${K.iron}"/><path d="M40,62 V74" stroke="${C.flame}" stroke-width="2"/>` },
++  // Pet's bed: the bed, and who sleeps in it.
++  { id: "pet-dog", place: "pet", name: "Dog bed", grade: "standard", d: `<ellipse cx="40" cy="62" rx="34" ry="12" fill="${C.olive}" ${s(2)}/><ellipse cx="40" cy="58" rx="26" ry="8" fill="${K.canvas}" ${s(1.4)}/><path d="M20,58 C20,44 40,42 52,46 C60,44 66,50 62,56 C56,60 30,62 20,58 Z" fill="#B08A55" ${s(1.6)}/><path d="M58,46 l4,-6 2,8" fill="#8A6A3E" ${s(1.2)}/><path d="M56,52 h3" ${s(1.6)}/>` },
++  { id: "pet-cat", place: "pet", name: "Cat basket", grade: "standard", d: `<path d="M8,48 H72 L66,72 H14 Z" fill="${C.straw}" ${s(2)}/>` + Array.from({ length: 6 }, (_, i) => `<path d="M${16 + i * 10},50 L${18 + i * 9},70" stroke="${C.strawDark}" stroke-width="1.6"/>`).join("") + `<path d="M18,48 C18,30 54,28 60,40 C62,44 60,48 58,48 Z" fill="#5C5C5C" ${s(1.6)}/><path d="M50,32 l2,-8 4,6 M56,34 l6,-6 0,8" fill="#5C5C5C" ${s(1.2)}/><path d="M50,40 q3,2 6,0" ${s(1.2)} fill="none"/><path d="M20,46 c-6,-2 -10,-8 -6,-12" ${s(2.4)} fill="none"/>` },
++  { id: "pet-parrot", place: "pet", name: "Parrot perch", grade: "rare", d: `<path d="M40,74 V30 M24,74 H56 M18,30 H62" stroke="${C.woodDark}" stroke-width="3.4" stroke-linecap="round"/><path d="M36,30 C30,22 30,10 40,8 C48,6 52,12 50,18 C54,22 52,30 46,30 Z" fill="${C.red}" ${s(1.6)}/><path d="M50,14 l6,3 -6,3 z" fill="${K.iron}"/><circle cx="45" cy="13" r="1.4" fill="${K.iron}"/><path d="M36,30 L30,48 L40,32" fill="${C.teal}" ${s(1.2)}/><path d="M40,22 c4,2 6,6 6,8" stroke="${C.flame}" stroke-width="3" fill="none"/>` },
++  { id: "pet-bowl", place: "pet", name: "Fish bowl", grade: "standard", d: `<path d="M22,22 H58 C70,32 70,62 56,72 H24 C10,62 10,32 22,22 Z" fill="${K.water}" fill-opacity=".35" ${s(2)}/><path d="M18,36 H62" ${s(1)} stroke-opacity=".5"/><path d="M34,52 c4,-8 16,-8 18,0 c-2,6 -14,8 -18,0 Z M34,52 l-6,-5 v10 z" fill="${C.fire}" ${s(1.2)}/><circle cx="48" cy="51" r="1.2" fill="${K.iron}"/><path d="M24,68 c2,-8 -2,-12 2,-18" stroke="${leaf}" stroke-width="2.4" fill="none"/>` },
++];
++
++/* ---- wallpapers and floors: a pattern for a rectangle ------------------ */
++let pid = 0;
++export const WALLS = [
++  { id: "wall-whitewash", name: "Whitewash", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="${INK}" fill-opacity=".03"/>` + Array.from({ length: 14 }, (_, i) => `<path d="M${(i * 53) % w},${(i * 37) % h} q8,-2 16,0" ${s(1)} stroke-opacity=".12" fill="none"/>`).join("") },
++  { id: "wall-bamboo", name: "Bamboo slats", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="${C.straw}" fill-opacity=".22"/>` + Array.from({ length: Math.ceil(w / 14) }, (_, i) => `<path d="M${i * 14 + 7},0 V${h}" ${s(1)} stroke-opacity=".22"/>` + Array.from({ length: Math.ceil(h / 40) }, (_, j) => `<path d="M${i * 14 + 1},${j * 40 + (i % 2) * 20 + 10} h12" ${s(1)} stroke-opacity=".22"/>`).join("")).join("") },
++  { id: "wall-palms", name: "Palm leaf paper", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="${leaf}" fill-opacity=".08"/>` + Array.from({ length: Math.ceil(w / 40) * Math.ceil(h / 40) }, (_, i) => { const x = (i % Math.ceil(w / 40)) * 40 + (Math.floor(i / Math.ceil(w / 40)) % 2) * 20, y = Math.floor(i / Math.ceil(w / 40)) * 40 + 10; return `<path d="M${x},${y + 14} c-2,-10 4,-16 12,-14 c-2,8 -6,12 -12,14 Z" fill="${leaf}" fill-opacity=".3"/>`; }).join("") },
++  { id: "wall-maps", name: "Map paper", grade: "rare", d: (w, h) => `<rect width="${w}" height="${h}" fill="${C.straw}" fill-opacity=".16"/>` + Array.from({ length: 7 }, (_, i) => `<path d="M0,${i * 26 + 10} C${w * 0.2},${i * 26} ${w * 0.4},${i * 26 + 22} ${w * 0.6},${i * 26 + 8} S${w * 0.9},${i * 26 + 16} ${w},${i * 26 + 6}" ${s(1)} stroke-opacity=".16" fill="none"/>`).join("") + `<path d="M${w * 0.2},${h * 0.7} l30,-20 30,10 40,-30" ${s(1.4)} stroke-opacity=".22" stroke-dasharray="4 3" fill="none"/>` },
++  { id: "wall-ticking", name: "Ticking stripes", grade: "standard", d: (w, h) => Array.from({ length: Math.ceil(w / 18) }, (_, i) => `<rect x="${i * 18}" y="0" width="6" height="${h}" fill="${C.teal}" fill-opacity=".14"/>`).join("") },
++  { id: "wall-camo", name: "Camouflage", grade: "rare", d: (w, h) => `<rect width="${w}" height="${h}" fill="${C.olive}" fill-opacity=".14"/>` + Array.from({ length: 26 }, (_, i) => `<path d="M${(i * 71) % w},${(i * 43) % h} c10,-8 24,-4 26,4 c4,8 -10,14 -20,10 c-8,4 -14,-6 -6,-14 Z" fill="${[C.oliveDark, C.woodDark, C.leaf][i % 3]}" fill-opacity=".18"/>`).join("") },
++  { id: "wall-planks", name: "Painted planks", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="${C.teal}" fill-opacity=".12"/>` + Array.from({ length: Math.ceil(w / 24) }, (_, i) => `<path d="M${i * 24},0 V${h}" ${s(1)} stroke-opacity=".2"/>`).join("") },
++  { id: "wall-stone", name: "Stone blocks", grade: "rare", d: (w, h) => `<rect width="${w}" height="${h}" fill="${K.stone}" fill-opacity=".22"/>` + Array.from({ length: Math.ceil(h / 20) }, (_, r) => `<path d="M0,${r * 20} H${w}" ${s(1)} stroke-opacity=".2"/>` + Array.from({ length: Math.ceil(w / 40) + 1 }, (_, c) => `<path d="M${c * 40 + (r % 2) * 20},${r * 20} v20" ${s(1)} stroke-opacity=".2"/>`).join("")).join("") },
++];
++export const FLOORS = [
++  { id: "floor-plank", name: "Wide planks", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="${C.wood}" fill-opacity=".3"/>` + Array.from({ length: 4 }, (_, i) => `<path d="M0,${(i + 1) * h / 4} H${w}" ${s(1)} stroke-opacity=".2"/>`).join("") },
++  { id: "floor-reed", name: "Reed matting", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="${C.straw}" fill-opacity=".35"/>` + Array.from({ length: Math.ceil(w / 8) }, (_, i) => `<path d="M${i * 8},0 l-6,${h}" stroke="${C.strawDark}" stroke-width="1" stroke-opacity=".5"/>`).join("") },
++  { id: "floor-tile", name: "Terracotta tile", grade: "rare", d: (w, h) => `<rect width="${w}" height="${h}" fill="#B5653F" fill-opacity=".35"/>` + Array.from({ length: Math.ceil(w / 22) }, (_, i) => `<path d="M${i * 22},0 L${i * 22 - 14},${h}" ${s(1)} stroke-opacity=".25"/>`).join("") + `<path d="M0,${h / 2} H${w}" ${s(1)} stroke-opacity=".25"/>` },
++  { id: "floor-check", name: "Checkerboard", grade: "rare", d: (w, h) => Array.from({ length: Math.ceil(w / 20) * Math.ceil(h / 13) }, (_, i) => { const c = i % Math.ceil(w / 20), r = Math.floor(i / Math.ceil(w / 20)); return (c + r) % 2 ? `<rect x="${c * 20}" y="${r * 13}" width="20" height="13" fill="${INK}" fill-opacity=".22"/>` : ""; }).join("") },
++  { id: "floor-flag", name: "Flagstones", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="${K.stone}" fill-opacity=".3"/>` + Array.from({ length: Math.ceil(w / 34) }, (_, i) => `<path d="M${i * 34 + 6},0 l-4,${h * 0.5} l6,${h * 0.5} M${i * 34},${h * 0.5} h34" ${s(1)} stroke-opacity=".25" fill="none"/>`).join("") },
++  { id: "floor-herring", name: "Herringbone", grade: "unique", d: (w, h) => `<rect width="${w}" height="${h}" fill="${C.woodLight}" fill-opacity=".35"/>` + Array.from({ length: Math.ceil(w / 12) }, (_, i) => Array.from({ length: Math.ceil(h / 12) }, (_, j) => `<path d="M${i * 12},${j * 12} l6,6 ${i % 2 ? "l6,-6" : "l-6,6"}" ${s(.8)} stroke-opacity=".25" fill="none"/>`).join("")).join("") },
++];
++
++/* ---- window views: drawn into a box of w by h -------------------------- */
++export const VIEWS = [
++  { id: "view-jungle", name: "Jungle canopy", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="#CFE3C0"/><path d="M0,${h * 0.6} C${w * 0.2},${h * 0.4} ${w * 0.4},${h * 0.55} ${w * 0.6},${h * 0.4} S${w},${h * 0.45} ${w},${h * 0.4} V${h} H0 Z" fill="${leaf}" fill-opacity=".7"/><path d="M${w * 0.1},${h} C${w * 0.2},${h * 0.7} ${w * 0.15},${h * 0.5} ${w * 0.25},${h * 0.3}" stroke="${C.woodDark}" stroke-width="2" fill="none"/>` },
++  { id: "view-river", name: "River bend", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="#DCEBF2"/><path d="M0,${h * 0.45} H${w} V${h} H0 Z" fill="${leaf}" fill-opacity=".45"/><path d="M${w * 0.3},${h * 0.45} C${w * 0.5},${h * 0.6} ${w * 0.1},${h * 0.8} ${w * 0.4},${h} H${w * 0.8} C${w * 0.5},${h * 0.8} ${w * 0.8},${h * 0.6} ${w * 0.5},${h * 0.45} Z" fill="${K.water}" fill-opacity=".8"/>` },
++  { id: "view-mountains", name: "Mountains", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="#DCEBF2"/><path d="M0,${h * 0.8} L${w * 0.3},${h * 0.25} L${w * 0.5},${h * 0.55} L${w * 0.7},${h * 0.2} L${w},${h * 0.7} V${h} H0 Z" fill="${K.stone}" fill-opacity=".8"/><path d="M${w * 0.3},${h * 0.25} l-${w * 0.07},${h * 0.13} h${w * 0.14} Z M${w * 0.7},${h * 0.2} l-${w * 0.08},${h * 0.14} h${w * 0.16} Z" fill="${K.snow}"/>` },
++  { id: "view-city", name: "City at night", grade: "rare", d: (w, h) => `<rect width="${w}" height="${h}" fill="${K.night}"/>` + [[0.05, 0.5, 0.16], [0.24, 0.3, 0.14], [0.42, 0.55, 0.16], [0.62, 0.2, 0.14], [0.8, 0.45, 0.18]].map(([x, y, bw]) => `<rect x="${w * x}" y="${h * y}" width="${w * bw}" height="${h}" fill="#0F1630"/>` + Array.from({ length: 6 }, (_, i) => `<rect x="${w * x + 2 + (i % 2) * (w * bw / 2)}" y="${h * y + 4 + Math.floor(i / 2) * 8}" width="3" height="3" fill="#F3DC8C" fill-opacity="${i % 3 ? .9 : .3}"/>`).join("")).join("") + `<circle cx="${w * 0.85}" cy="${h * 0.16}" r="4" fill="#F3DC8C"/>` },
++  { id: "view-rain", name: "Rain", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="#B9C6CC"/><path d="M0,${h * 0.7} C${w * 0.3},${h * 0.6} ${w * 0.6},${h * 0.75} ${w},${h * 0.65} V${h} H0 Z" fill="${leaf}" fill-opacity=".4"/>` + Array.from({ length: 16 }, (_, i) => `<path d="M${(i * 23) % w},${(i * 17) % (h - 10)} l-3,8" stroke="#2F4F6F" stroke-width="1.2" stroke-opacity=".6"/>`).join("") },
++  { id: "view-snow", name: "Snowfall", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="#D7E2E8"/><path d="M0,${h * 0.75} C${w * 0.3},${h * 0.65} ${w * 0.6},${h * 0.8} ${w},${h * 0.7} V${h} H0 Z" fill="${K.snow}"/>` + pine(w * 0.25, h * 0.8, h / 90, true) + Array.from({ length: 16 }, (_, i) => `<circle cx="${(i * 29) % w}" cy="${(i * 19) % (h - 8)}" r="1.6" fill="#FFFFFF"/>`).join("") },
++  { id: "view-desert", name: "Dunes", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="#F2E3C2"/><circle cx="${w * 0.75}" cy="${h * 0.25}" r="${h * 0.1}" fill="${C.flame}"/><path d="M0,${h * 0.7} C${w * 0.3},${h * 0.45} ${w * 0.5},${h * 0.75} ${w},${h * 0.55} V${h} H0 Z" fill="${K.sand}"/>` },
++  { id: "view-sea", name: "Open sea", grade: "standard", d: (w, h) => `<rect width="${w}" height="${h}" fill="#DCEBF2"/><rect y="${h * 0.55}" width="${w}" height="${h * 0.45}" fill="${K.water}" fill-opacity=".8"/><path d="M${w * 0.6},${h * 0.55} l8,-14 l0,14 Z" fill="#FFFFFF" stroke="#111" stroke-width=".8"/>` },
++  { id: "view-clouds", name: "Above the clouds", grade: "rare", kind: "airship", d: (w, h) => `<rect width="${w}" height="${h}" fill="#CFE0F0"/><path d="M0,${h * 0.7} c10,-10 20,-6 26,0 c6,-8 18,-8 22,0 c8,-6 18,-4 22,2 c6,-6 14,-4 16,2 V${h} H0 Z" fill="#FFFFFF"/>` },
++  { id: "view-deep", name: "The deep", grade: "rare", kind: "sub", d: (w, h) => `<rect width="${w}" height="${h}" fill="#1F4F6F"/><path d="M${w * 0.3},${h * 0.5} c6,-6 16,-6 18,0 c-2,5 -12,6 -18,0 l-5,-4 v8 Z" fill="${C.flame}"/><path d="M${w * 0.7},${h} c-4,-10 4,-16 0,-26" stroke="${leaf}" stroke-width="2" fill="none"/><circle cx="${w * 0.2}" cy="${h * 0.3}" r="2" fill="none" stroke="#FFFFFF" stroke-opacity=".6"/>` },
++  { id: "view-stars", name: "Night sky", grade: "rare", kind: "observatory", d: (w, h) => `<rect width="${w}" height="${h}" fill="${K.night}"/>` + Array.from({ length: 18 }, (_, i) => `<circle cx="${(i * 37) % w}" cy="${(i * 23) % h}" r="${i % 4 ? 1 : 1.8}" fill="#F3DC8C"/>`).join("") },
++  { id: "view-falls", name: "Behind the falls", grade: "rare", kind: "cave", d: (w, h) => `<rect width="${w}" height="${h}" fill="${K.water}" fill-opacity=".8"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${i * w / 8},0 V${h}" stroke="#FFFFFF" stroke-width="2" stroke-opacity=".6"/>`).join("") },
++];
++
++/* ---- seasonal sets: three pieces each, drawn together ------------------ */
++const pumpkin = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-12,0 c-8,0 -10,-14 -2,-18 c4,-2 8,-2 14,0 c6,-2 10,-2 14,0 c8,4 6,18 -2,18 Z" fill="${C.fire}" ${s(1.6)}/><path d="M0,-18 v-6" stroke="${C.leaf}" stroke-width="3"/><path d="M-6,-10 l2,-3 2,3 Z M4,-10 l2,-3 2,3 Z M-6,-5 q6,4 12,0" fill="${K.iron}" ${s(.8)}/></g>`;
++const heart = (x, y, k = 1, c = C.red) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0,6 C-10,-2 -8,-10 -3,-10 C-1,-10 0,-8 0,-6 C0,-8 1,-10 3,-10 C8,-10 10,-2 0,6 Z" fill="${c}" ${s(1.2)}/>`;
++const star = (x, y, r = 6, c = C.flame) => `<path d="M${x},${y - r} L${x + r * 0.3},${y - r * 0.3} L${x + r},${y - r * 0.2} L${x + r * 0.45},${y + r * 0.25} L${x + r * 0.6},${y + r} L${x},${y + r * 0.6} L${x - r * 0.6},${y + r} L${x - r * 0.45},${y + r * 0.25} L${x - r},${y - r * 0.2} L${x - r * 0.3},${y - r * 0.3} Z" fill="${c}" ${s(1)}/>`;
++const bunting = (x0, x1, y, colors) => `<path d="M${x0},${y} Q${(x0 + x1) / 2},${y + 10} ${x1},${y}" ${s(1)} fill="none"/>` + Array.from({ length: 6 }, (_, i) => { const t = (i + 0.5) / 6, x = x0 + (x1 - x0) * t, yy = y + 10 * 4 * t * (1 - t) * 0.5; return `<path d="M${x - 5},${yy} H${x + 5} L${x},${yy + 10} Z" fill="${colors[i % colors.length]}" ${s(.9)}/>`; }).join("");
++export const SEASONS = [
++  { id: "july4", pieces: ["Star bunting", "Flag on the porch", "Sparkler jar"], d: () => bunting(6, 154, 12, [C.red, "#FFFFFF", "#2F6FD0"]) + `<path d="M30,100 V44" ${s(2)}/><rect x="31" y="46" width="34" height="22" fill="#FFFFFF" ${s(1.4)}/>` + [0, 1, 2, 3].map((i) => `<rect x="31" y="${48 + i * 5}" width="34" height="2.5" fill="${C.red}"/>`).join("") + `<rect x="31" y="46" width="14" height="11" fill="#2F6FD0"/><rect x="100" y="76" width="22" height="26" rx="4" fill="${K.water}" fill-opacity=".2" ${s(1.6)}/>` + [104, 111, 118].map((x, i) => `<path d="M${x},76 L${x + (i - 1) * 4},56" ${s(1.2)}/>${star(x + (i - 1) * 4, 54, 5)}`).join("") },
++  { id: "halloween", pieces: ["Carved pumpkin", "Bat garland", "A tall candle"], d: () => `<path d="M6,14 Q80,30 154,14" ${s(1)} fill="none"/>` + [24, 54, 84, 114, 140].map((x, i) => `<path d="M${x},${20 + (i % 2) * 4} c-4,-4 -10,-2 -12,2 c4,0 6,2 6,4 c2,-2 4,-2 6,0 c2,-2 4,-2 6,0 c0,-2 2,-4 6,-4 c-2,-4 -8,-6 -12,-2 Z" fill="${K.iron}" ${s(.8)}/>`).join("") + pumpkin(50, 100, 1.6) + `<rect x="104" y="74" width="12" height="28" fill="#F6F1E4" ${s(1.6)}/><path d="M110,72 C106,68 108,62 110,58 C112,62 114,68 110,72 Z" fill="${C.fire}"/>` },
++  { id: "dead", pieces: ["Marigold garland", "Papel picado banner", "Sugar skull candle"], d: () => `<path d="M6,16 Q80,34 154,16" ${s(1)} fill="none"/>` + Array.from({ length: 12 }, (_, i) => `<circle cx="${12 + i * 12.5}" cy="${16 + 18 * ((12 + i * 12.5 - 6) / 148) * (1 - (12 + i * 12.5 - 6) / 148) * 2}" r="4.5" fill="${C.fire}" ${s(1)}/>`).join("") + bunting(20, 140, 42, ["#C94C78", "#8350C8", "#1F8585", "#E4C35A"]) + `<path d="M64,100 c-10,0 -12,-20 0,-26 h12 c12,6 10,26 0,26 Z" fill="#F6F1E4" ${s(1.6)}/><circle cx="66" cy="86" r="3" fill="#C94C78"/><circle cx="76" cy="86" r="3" fill="#C94C78"/><path d="M66,96 h10" ${s(1.2)}/>` },
++  { id: "thanks", pieces: ["Autumn leaf garland", "Harvest basket", "Corn by the door"], d: () => `<path d="M6,14 Q80,30 154,14" ${s(1)} fill="none"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${14 + i * 15},${18 + (i % 3) * 2} c-4,-6 4,-10 6,-4 c4,-4 8,2 4,6 Z" fill="${[C.fire, C.red, C.flame][i % 3]}" ${s(.9)}/>`).join("") + `<path d="M40,80 H96 L90,102 H46 Z" fill="${C.straw}" ${s(1.8)}/>` + pumpkin(56, 80, .8) + `<circle cx="78" cy="74" r="7" fill="${C.red}" ${s(1.2)}/><path d="M118,100 C114,84 116,66 124,56 C130,66 130,84 126,100 Z" fill="${C.flame}" ${s(1.4)}/><path d="M124,56 c6,-8 12,-6 14,-4 M124,58 c-6,-8 -12,-6 -12,-2" stroke="${C.strawDark}" stroke-width="2" fill="none"/>` },
++  { id: "christmas", pieces: ["String lights", "Wreath on the door", "Little tree"], d: () => `<path d="M6,12 Q40,28 80,12 Q120,28 154,12" ${s(1)} fill="none"/>` + Array.from({ length: 12 }, (_, i) => `<circle cx="${12 + i * 12.5}" cy="${15 + (i % 2) * 5}" r="3" fill="${[C.red, C.flame, "#3E8E4F", "#2F6FD0"][i % 4]}"/>`).join("") + `<circle cx="44" cy="76" r="18" fill="none" stroke="#3E8E4F" stroke-width="9"/><circle cx="44" cy="76" r="18" fill="none" ${s(1)} stroke-opacity=".4"/><path d="M40,92 l4,-6 4,6" fill="${C.red}" ${s(1)}/>` + [[32, 66], [56, 70], [44, 60], [34, 86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${C.red}"/>`).join("") + pine(118, 104, 1.5) + star(118, 34, 6) },
++  { id: "newyear", pieces: ["Gold garland", "Party lights", "Clock at midnight"], d: () => `<path d="M6,14 Q80,34 154,14" stroke="${BRASS}" stroke-width="3" fill="none"/>` + [[20, 30], [50, 40], [90, 36], [130, 28]].map(([x, y]) => star(x, y, 5, "#F3DC8C")).join("") + `<circle cx="80" cy="80" r="22" fill="${PAPER}" stroke="${BRASS}" stroke-width="4"/><path d="M80,80 V62 M80,80 V64" ${s(2.4)}/><circle cx="80" cy="80" r="2" fill="${K.iron}"/>` },
++  { id: "valentine", pieces: ["Heart garland", "Roses in a jar", "Card on the desk"], d: () => `<path d="M6,14 Q80,30 154,14" ${s(1)} fill="none"/>` + [18, 44, 70, 96, 122, 146].map((x, i) => heart(x, 24 + (i % 2) * 3, 0.9, [C.red, "#C94C78"][i % 2])).join("") + `<rect x="36" y="76" width="22" height="28" rx="4" fill="${K.water}" fill-opacity=".2" ${s(1.6)}/>` + [[40, 60], [50, 56], [56, 64]].map(([x, y]) => `<path d="M${x},${y} L47,78" stroke="${C.leaf}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${C.red}" ${s(1)}/>`).join("") + `<path d="M96,100 L104,74 L134,80 L126,106 Z" fill="#F6F1E4" ${s(1.4)}/>` + heart(116, 92, .8) },
++  { id: "lunar", pieces: ["Red lanterns", "Lucky knot", "Orange tree"], d: () => [30, 80, 130].map((x) => `<path d="M${x},0 V14" ${s(1)}/><ellipse cx="${x}" cy="28" rx="13" ry="14" fill="${C.red}" ${s(1.6)}/><rect x="${x - 6}" y="12" width="12" height="3" fill="${BRASS}"/><rect x="${x - 6}" y="41" width="12" height="3" fill="${BRASS}"/><path d="M${x},44 V54" stroke="${BRASS}" stroke-width="2"/>`).join("") + `<path d="M44,70 l8,8 -8,8 -8,-8 Z" fill="${C.red}" ${s(1.4)}/><path d="M44,86 V102 M40,102 l4,-6 4,6" stroke="${C.red}" stroke-width="2" fill="none"/><path d="M106,104 H130 L126,90 H110 Z" fill="#B5653F" ${s(1.4)}/><circle cx="118" cy="76" r="16" fill="${C.leaf}" fill-opacity=".75" ${s(1.4)}/>` + [[110, 72], [124, 70], [118, 82], [128, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${C.fire}"/>`).join("") },
++  { id: "birthday", pieces: ["Balloons", "Bunting", "A cake with one candle"], d: () => bunting(6, 154, 10, [C.red, C.flame, C.teal, "#8350C8"]) + [[24, 50, C.red], [40, 42, C.teal], [32, 60, C.flame]].map(([x, y, c]) => `<path d="M${x},${y + 12} Q${x + 4},${y + 30} ${x},${y + 52}" ${s(1)} fill="none"/><ellipse cx="${x}" cy="${y}" rx="10" ry="12" fill="${c}" ${s(1.4)}/>`).join("") + `<rect x="96" y="80" width="44" height="22" rx="3" fill="#F6F1E4" ${s(1.8)}/><path d="M96,88 c8,6 14,-6 22,0 s14,6 22,0" stroke="#C94C78" stroke-width="3" fill="none"/><rect x="116" y="66" width="4" height="14" fill="${C.teal}"/><path d="M118,64 C115,60 117,56 118,52 C120,56 121,60 118,64 Z" fill="${C.fire}"/>` },
++];
++
++const SEASON_COLORS = { july4: [C.red, "#FFFFFF", "#2F6FD0"], halloween: [C.fire, K.iron], dead: [C.fire, "#C94C78", "#8350C8"], thanks: [C.fire, C.red, C.flame], christmas: [C.red, C.flame, "#3E8E4F", "#2F6FD0"], newyear: [BRASS, "#F3DC8C"], valentine: [C.red, "#C94C78"], lunar: [C.red, BRASS], birthday: [C.red, C.flame, C.teal, "#8350C8"] };
++/* What a season hangs along the top of the room. */
++export function seasonTop(id, W = 360) {
++  const cs = SEASON_COLORS[id];
++  if (id === "christmas" || id === "newyear") return `<path d="M0,8 Q${W / 4},24 ${W / 2},8 Q${W * 0.75},24 ${W},8" ${s(1.2)} fill="none"/>` + Array.from({ length: 18 }, (_, i) => { const x = 10 + i * (W - 20) / 17, t = (x % (W / 2)) / (W / 2); return `<circle cx="${x}" cy="${10 + 16 * t * (1 - t) * 2}" r="3.2" fill="${cs[i % cs.length]}" ${s(.8)}/>`; }).join("");
++  if (id === "lunar") return [60, 180, 300].map((x) => `<path d="M${x},0 V8" ${s(1)}/><ellipse cx="${x}" cy="18" rx="9" ry="10" fill="${C.red}" ${s(1.4)}/><rect x="${x - 4}" y="6" width="8" height="2" fill="${BRASS}"/>`).join("");
++  if (id === "valentine") return `<path d="M0,6 Q${W / 2},26 ${W},6" ${s(1)} fill="none"/>` + Array.from({ length: 9 }, (_, i) => { const x = 20 + i * 40, t = x / W; return heart(x, 12 + 20 * t * (1 - t) * 2, 0.8, cs[i % 2]); }).join("");
++  if (id === "halloween") return `<path d="M0,6 Q${W / 2},26 ${W},6" ${s(1)} fill="none"/>` + Array.from({ length: 7 }, (_, i) => { const x = 30 + i * 50, t = x / W, y = 14 + 20 * t * (1 - t) * 2; return `<path d="M${x},${y} c-4,-4 -10,-2 -12,2 c4,0 6,2 6,4 c2,-2 4,-2 6,0 c2,-2 4,-2 6,0 c0,-2 2,-4 6,-4 c-2,-4 -8,-6 -12,-2 Z" fill="${K.iron}" ${s(.8)}/>`; }).join("") + pumpkin(320, 166, 1.2);
++  return bunting(0, W / 2, 6, cs) + bunting(W / 2, W, 6, cs);
++}
++
++/* ---- a room dressed with any of the above ------------------------------ */
++const SPINES = ["#6E2F2A", "#2F4F6F", "#55602F", "#7A5C08", "#4B3A5E", "#1F5F5F", "#8A3B2E", "#3D3D3D"];
++const bookRow = (x, y, n, h = 30) => { let out = "", cx = x; for (let i = 0; i < n; i++) { const w = 6 + (i * 7) % 5, hh = h - (i * 5) % 9; out += `<rect x="${cx}" y="${y - hh}" width="${w}" height="${hh}" fill="${SPINES[i % SPINES.length]}" ${s(1.1)}/><path d="M${cx + 1.5},${y - hh + 4} h${w - 3}" stroke="#E4C35A" stroke-width="1"/>`; cx += w + 0.6; } return out; };
++export const itemById = (id) => ITEMS.find((i) => i.id === id);
++export const put = (id, x, y, k = 0.5) => { const it = itemById(id); return it ? `<g transform="translate(${x - 40 * k} ${y - 74 * k}) scale(${k})">${it.d}</g>` : ""; };
++const KIND_ROOM = {
++  field: { wall: "wall-planks", floor: "floor-plank", view: "view-jungle", win: "rect" },
++  tree: { wall: "wall-bamboo", floor: "floor-reed", view: "view-jungle", win: "rect" },
++  boat: { wall: "wall-planks", floor: "floor-plank", view: "view-river", win: "round" },
++  cave: { wall: "wall-stone", floor: "floor-flag", view: "view-falls", win: "arch" },
++  mountain: { wall: "wall-planks", floor: "floor-plank", view: "view-mountains", win: "rect" },
++  desert: { wall: "wall-whitewash", floor: "floor-tile", view: "view-desert", win: "arch" },
++  lighthouse: { wall: "wall-whitewash", floor: "floor-check", view: "view-sea", win: "round" },
++  train: { wall: "wall-ticking", floor: "floor-herring", view: "view-mountains", win: "long" },
++  airship: { wall: "wall-maps", floor: "floor-plank", view: "view-clouds", win: "long" },
++  sub: { wall: "wall-stone", floor: "floor-check", view: "view-deep", win: "round" },
++  castle: { wall: "wall-stone", floor: "floor-flag", view: "view-mountains", win: "arch" },
++  observatory: { wall: "wall-maps", floor: "floor-herring", view: "view-stars", win: "arch" },
++  ruin: { wall: "wall-stone", floor: "floor-flag", view: "view-jungle", win: "arch" },
++};
++/* o: kind, wall, floor, view, shelf, desk, wallA, wallB, floorItem, light, pet, winItem, rug (bandana id), season, lit, trophies (n), books (n) */
++export function room2(o = {}) {
++  const k = KIND_ROOM[o.kind || "field"];
++  const W = 360, H = 220, fy = 168;
++  const wall = WALLS.find((w) => w.id === (o.wall || k.wall)), floor = FLOORS.find((f) => f.id === (o.floor || k.floor)), view = VIEWS.find((v) => v.id === (o.view || k.view));
++  const n = ++pid;
++  let out = `<rect width="${W}" height="${fy}" fill="${PAPER}"/>${wall.d(W, fy)}<g transform="translate(0 ${fy})">${floor.d(W, H - fy)}</g><path d="M0,${fy} H${W}" ${s(2.4)}/>`;
++  if (o.kind === "sub") out += Array.from({ length: 12 }, (_, i) => `<circle cx="${i * 30 + 15}" cy="6" r="2" fill="${INK}" fill-opacity=".35"/><circle cx="${i * 30 + 15}" cy="${fy - 6}" r="2" fill="${INK}" fill-opacity=".35"/>`).join("");
++  if (o.kind === "airship" || o.kind === "observatory") out += Array.from({ length: 7 }, (_, i) => `<path d="M${i * 60},0 Q${i * 60 + 30},20 ${i * 60 + 60},0" ${s(1.4)} stroke-opacity=".3" fill="none"/>`).join("");
++  if (o.kind === "ruin" || o.kind === "cave") out += `<path d="M30,0 c-4,20 6,30 0,50 M330,0 c4,24 -6,34 2,56" stroke="${leaf}" stroke-width="3" fill="none"/><circle cx="28" cy="24" r="3" fill="${leaf}"/><circle cx="334" cy="30" r="3" fill="${leaf}"/>`;
++  // the window
++  const shape = o.win || k.win;
++  const box = shape === "long" ? [14, 30, 84, 46] : shape === "round" ? [27, 27, 56, 56] : [22, 28, 66, 54];
++  const [wx, wy, ww, wh] = box;
++  const clip = shape === "round" ? `<circle cx="${wx + ww / 2}" cy="${wy + wh / 2}" r="${ww / 2}"/>` : shape === "arch" ? `<path d="M${wx},${wy + wh} V${wy + ww / 2} A${ww / 2},${ww / 2} 0 0 1 ${wx + ww},${wy + ww / 2} V${wy + wh} Z"/>` : `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}"/>`;
++  out += `<clipPath id="qv${n}">${clip}</clipPath><g clip-path="url(#qv${n})"><g transform="translate(${wx} ${wy})">${view.d(ww, wh)}</g></g>`
++    + clip.replace("/>", ` fill="none" stroke="${shape === "round" ? BRASS : INK}" stroke-width="${shape === "round" ? 5 : 2.2}"/>`).replace("<path", "<path").replace("<rect", "<rect").replace("<circle", "<circle")
++    + (shape === "rect" || shape === "long" ? `<path d="M${wx + ww / 2},${wy} V${wy + wh} M${wx},${wy + wh / 2} H${wx + ww}" ${s(1.4)}/><rect x="${wx - 4}" y="${wy + wh}" width="${ww + 8}" height="5" fill="${C.wood}" ${s(1.4)}/>` : "")
++    + (shape === "round" ? Array.from({ length: 8 }, (_, i) => `<circle cx="${wx + ww / 2 + (ww / 2 + 1) * Math.cos(i * Math.PI / 4)}" cy="${wy + wh / 2 + (ww / 2 + 1) * Math.sin(i * Math.PI / 4)}" r="1.4" fill="${K.iron}"/>`).join("") : "");
++  if (o.winItem) out += put(o.winItem, wx + ww / 2, wy + wh + 6, ww / 80 * 1.08);
++  // the trophy shelf
++  const sx = 118, sw = 112, nT = o.trophies ?? 6;
++  const shelfId = o.shelf || "plain";
++  if (shelfId === "shelf-glass") out += `<rect x="${sx}" y="14" width="${sw}" height="44" fill="${K.water}" fill-opacity=".12" ${s(1.6)}/>`;
++  out += shelfId === "shelf-bamboo" ? `<path d="M${sx},54 H${sx + sw}" stroke="${C.straw}" stroke-width="5" stroke-linecap="round"/>`
++    : shelfId === "shelf-brass" ? `<rect x="${sx}" y="54" width="${sw}" height="5" fill="${C.woodDark}" ${s(1.4)}/><path d="M${sx},48 H${sx + sw}" stroke="${BRASS}" stroke-width="2"/>`
++    : shelfId === "shelf-crate" ? `<rect x="${sx}" y="54" width="${sw}" height="8" fill="${C.woodLight}" ${s(1.4)}/>`
++    : `<rect x="${sx}" y="54" width="${sw}" height="5" fill="${C.woodDark}" ${s(1.6)}/>`;
++  const kinds = ["medal", "cup", "plaque", "medal", "cup", "medal", "plaque", "cup"], ribbons = [[C.red, BRASS], [], [], [C.teal, PAPER], [], ["#2F6FD0", PAPER]];
++  const gap = sw / Math.max(1, nT);
++  for (let i = 0; i < nT; i++) { const kk = 0.34, x = sx + i * gap + gap / 2 - 30 * kk; const t = kinds[i]; out += `<g transform="translate(${x} ${54 - 80 * kk}) scale(${kk})">${t === "cup" ? cup(i === 1) : t === "plaque" ? plaque() : medal(ribbons[i] && ribbons[i].length ? ribbons[i] : [C.red, PAPER], i === 0)}</g>`; }
++  // the library shelf
++  const bx = 248, bw = 96, nB = o.books ?? 22;
++  if (o.library === "lib-crate") out += `<rect x="${bx - 4}" y="22" width="${bw + 8}" height="128" fill="${C.woodLight}" fill-opacity=".5" ${s(1.6)}/>`;
++  else out += `<rect x="${bx - 4}" y="22" width="${bw + 8}" height="128" fill="${C.woodDark}" fill-opacity=".25" ${s(1.6)}/>`;
++  let left = nB;
++  for (let r = 0; r < 3; r++) { const y = 60 + r * 42; const c = Math.min(left, Math.ceil(nB / 3)); left -= c; out += bookRow(bx, y, c, 32) + `<rect x="${bx - 4}" y="${y}" width="${bw + 8}" height="4" fill="${C.woodDark}" ${s(1.4)}/>`; }
++  if (o.library === "lib-ladder") out += `<path d="M272,10 L286,168 M288,10 L302,168" ${s(2)}/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${273 + i * 1.4},${26 + i * 17} H${289 + i * 1.4}" ${s(1.6)}/>`).join("");
++  if (o.library === "lib-globe") out += put("lib-globe", 330, 168, 0.5);
++  // the wall's two places
++  if (o.wallA) out += put(o.wallA, 40, 140, 0.62);
++  if (o.wallB) out += put(o.wallB, 92, 138, 0.5);
++  // the desk
++  out += `<rect x="120" y="128" width="130" height="7" fill="${C.wood}" ${s(2)}/><path d="M128,135 V168 M242,135 V168" ${s(3)}/>` + openBook(150, 108, 68);
++  if (o.desk) out += put(o.desk, 230, 128, 0.36);
++  if (o.deskB) out += put(o.deskB, 136, 128, 0.32);
++  // lighting
++  if (o.light) { const it = itemById(o.light); out += it.hangs ? (o.light === "light-string" ? `<path d="M0,6 Q90,22 180,6 Q270,22 360,6" ${s(1.1)} fill="none"/>` + Array.from({ length: 16 }, (_, i) => { const x = 12 + i * 22.4, u = (x % 180) / 180; return `<circle cx="${x.toFixed(1)}" cy="${(9 + 16 * u * (1 - u) * 2).toFixed(1)}" r="2.8" fill="${C.flame}" ${s(.8)}/>`; }).join("") : put(o.light, 104, 46, 0.5)) : put(o.light, 136, 128, 0.32); }
++  // the floor
++  if (o.rug !== false) out += `<ellipse cx="185" cy="196" rx="70" ry="14" fill="${bandColor(o.rug || "teal")}" fill-opacity=".85" ${s(1.6)}/><ellipse cx="185" cy="196" rx="54" ry="9" fill="none" stroke="${PAPER}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
++  if (o.floorItem) out += put(o.floorItem, 300, 204, 0.56);
++  if (o.pet) out += put(o.pet, 60, 210, 0.6);
++  // the season
++  if (o.season) out += seasonTop(o.season, W);
++  if (o.lit === false) out += `<rect width="${W}" height="${H}" fill="${K.night}" fill-opacity=".18"/>`;
++  return out;
++}
++export const roomSvg2 = (o = {}) => svg("0 0 360 220", room2(o), { label: o.label, cls: o.cls || "" });
++export const itemSvg = (it, o = {}) => svg("0 0 80 80", it.d, { w: o.w, h: o.h, label: o.label });
++export const swatch = (p, o = {}) => svg("0 0 120 80", `<rect width="120" height="80" fill="${PAPER}"/>${p.d(120, 80)}<rect width="120" height="80" fill="none" ${s(1.6)}/>`, o);
++export const seasonSvg = (se, o = {}) => svg("0 0 160 110", se.d(), o);
+diff --git a/art/quarters/kinds.mjs b/art/quarters/kinds.mjs
+new file mode 100644
+index 00000000..09f0eabe
+--- /dev/null
++++ b/art/quarters/kinds.mjs
+@@ -0,0 +1,313 @@
++// The second quarters board (art/quarters/quarters-board-2.md): twelve
++// kinds of quarters, each drawn in five steps, and the alternate styles of
++// the first board's five steps. Plain functions that return SVG strings, in
++// the first board's 200 by 140 box with the ground at 118. Ink and paper
++// follow the theme through --ink-c and --paper-c; every other color is the
++// thing's own and fixed (wood, straw, stone, water, sand, snow, brass, glass,
++// fire) and a pennant or flag flies the owner's bandana color.
++import { C, BRASS, bandColor, svg } from "./draw.mjs";
++
++export const INK = "var(--ink-c)";
++export const PAPER = "var(--paper-c)";
++export const s = (w = 2.4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
++export const K = {
++  ...C, water: "#5FA8D3", waterDark: "#2F6F99", sand: "#D9B97A", sandDark: "#B8945A", snow: "#EEF3F5",
++  rust: "#8A3B2E", iron: "#2E2B28", canvas: "#D8CBA4", brick: "#B5653F", night: "#1E2C55", plaster: "#E2C9A0", moss: "#7A9A3A",
++};
++
++/* ---- shared parts --------------------------------------------------- */
++export const ground = (x0 = 8, x1 = 192) => `<path d="M${x0},118 H${x1}" ${s(2.4)}/>`
++  + `<path d="M${x0 + 10},124 H${x0 + 46} M${x1 - 60},124 H${x1 - 18}" ${s(1.4)} stroke-opacity=".35"/>`;
++export const grass = (x, y = 118) => `<path d="M${x},${y} l-3,-7 M${x},${y} l0,-9 M${x},${y} l3,-7" stroke="${C.leaf}" stroke-width="1.8" stroke-linecap="round" fill="none"/>`;
++export const pennant = (x, y, color, h = 16) => `<path d="M${x},${y + h} V${y}" ${s(1.8)}/><path d="M${x},${y} L${x + 14},${y + 4} L${x},${y + 8} Z" fill="${color}" ${s(1.4)}/>`;
++export const flag = (x, y, color, h = 40) => `<path d="M${x},${y + h} V${y}" ${s(2.2)}/><circle cx="${x}" cy="${y - 2}" r="2.4" fill="${BRASS}"/>`
++  + `<path d="M${x + 1},${y + 3} C${x + 9},${y + 1} ${x + 14},${y + 6} ${x + 22},${y + 4} V${y + 17} C${x + 14},${y + 19} ${x + 9},${y + 14} ${x + 1},${y + 16} Z" fill="${color}" ${s(1.4)}/>`;
++export const win = (x, y, w, h, lit = true) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${lit ? C.glass : PAPER}" ${s(1.8)}/>`
++  + `<path d="M${x + w / 2},${y} V${y + h} M${x},${y + h / 2} H${x + w}" ${s(1.2)}/>`;
++export const port = (x, y, r = 5, lit = true) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${lit ? C.glass : PAPER}" ${s(1.8)}/>`;
++export const waves = (y = 116, x0 = 0, x1 = 200) => `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${140 - y}" fill="${K.water}" fill-opacity=".35"/>`
++  + `<path d="M${x0},${y} ${Array.from({ length: Math.ceil((x1 - x0) / 20) }, (_, i) => `q5,-3 10,0 q5,3 10,0`).join(" ")}" ${s(1.6)} fill="none"/>`
++  + `<path d="M${x0 + 20},${y + 10} q5,-2 10,0 M${x1 - 50},${y + 14} q5,-2 10,0" ${s(1.1)} stroke-opacity=".45" fill="none"/>`;
++export const pine = (x, y, k = 1, snow = false) => `<path d="M${x},${y} V${y - 10 * k}" stroke="${C.woodDark}" stroke-width="${2.6 * k}"/>`
++  + `<path d="M${x},${y - 46 * k} L${x - 12 * k},${y - 22 * k} H${x + 12 * k} Z M${x},${y - 34 * k} L${x - 15 * k},${y - 8 * k} H${x + 15 * k} Z" fill="${C.leaf}" fill-opacity=".75" ${s(1.3)}/>`
++  + (snow ? `<path d="M${x},${y - 46 * k} L${x - 5 * k},${y - 36 * k} H${x + 5 * k} Z" fill="${K.snow}"/>` : "");
++export const palm = (x, y, h = 50, flip = 1) => `<path d="M${x},${y} C${x + 2 * flip},${y - h * 0.5} ${x - 2 * flip},${y - h * 0.8} ${x - 6 * flip},${y - h}" stroke="${C.woodDark}" stroke-width="3" fill="none"/>`
++  + `<path d="M${x - 6 * flip},${y - h} c-12,-6 -22,0 -26,8 M${x - 6 * flip},${y - h} c10,-8 22,-6 28,2 M${x - 6 * flip},${y - h} c-4,-10 2,-18 10,-20 M${x - 6 * flip},${y - h} c-10,-2 -16,-12 -14,-18" stroke="${C.leaf}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
++export const bush = (x, y, k = 1) => `<path d="M${x - 14 * k},${y} c-2,-10 8,-14 12,-8 c2,-8 14,-8 14,0 c8,-4 12,6 6,8 Z" fill="${C.leaf}" fill-opacity=".6" ${s(1.2)}/>`;
++export const cloud = (x, y, k = 1) => `<path d="M${x},${y} h${34 * k} c6,0 6,-9 0,-9 c0,-8 -11,-10 -14,-4 c-3,-7 -16,-6 -16,3 c-6,0 -7,10 0,10 z" fill="${PAPER}" ${s(1.3)} stroke-opacity=".6"/>`;
++const fire = (x, y, k = 1) => `<path d="M${x - 8 * k},${y} L${x + 8 * k},${y - 4 * k} M${x - 8 * k},${y - 4 * k} L${x + 8 * k},${y}" stroke="${C.woodDark}" stroke-width="${3 * k}" stroke-linecap="round"/>`
++  + `<path d="M${x},${y - 2 * k} C${x - 6 * k},${y - 8 * k} ${x - 2 * k},${y - 14 * k} ${x},${y - 18 * k} C${x + 4 * k},${y - 12 * k} ${x + 6 * k},${y - 7 * k} ${x},${y - 2 * k} Z" fill="${C.fire}" ${s(1.1)}/>`;
++const thatch = (x0, x1, yTop, yBase) => { let o = ""; for (let x = x0 + 6; x < x1 - 4; x += 9) o += `<path d="M${x},${yBase - 2} l-3,-${Math.min(9, (yBase - yTop) * 0.4)}" stroke="${C.strawDark}" stroke-width="1.3"/>`; return o; };
++const logs = (x, y, w, n, h = 7) => Array.from({ length: n }, (_, i) => `<rect x="${x}" y="${y + i * h}" width="${w}" height="${h}" rx="${h / 2}" fill="${i % 2 ? C.wood : C.woodLight}" ${s(1.3)}/>`).join("");
++const stones = (x, y, w, h, rows = 3) => {
++  let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${K.stone}" fill-opacity=".55" ${s(2)}/>`;
++  const rh = h / rows;
++  for (let r = 1; r < rows; r++) o += `<path d="M${x},${y + r * rh} H${x + w}" ${s(1)} stroke-opacity=".4"/>`;
++  for (let r = 0; r < rows; r++) for (let c = (r % 2 ? 6 : 12); c < w; c += 14) o += `<path d="M${x + c},${y + r * rh} v${rh}" ${s(1)} stroke-opacity=".4"/>`;
++  return o;
++};
++const crenels = (x, y, w, n = 4) => { const cw = w / (n * 2 - 1); let o = ""; for (let i = 0; i < n; i++) o += `<rect x="${x + i * 2 * cw}" y="${y - 7}" width="${cw}" height="7" fill="${K.stone}" fill-opacity=".55" ${s(1.6)}/>`; return o; };
++const ladder = (x, y0, y1) => `<path d="M${x},${y0} V${y1} M${x + 8},${y0} V${y1}" ${s(1.4)}/>` + Array.from({ length: Math.floor((y1 - y0) / 7) }, (_, i) => `<path d="M${x},${y0 + 5 + i * 7} h8" ${s(1.1)}/>`).join("");
++const door = (x, y, w = 14, h = 22, c = C.woodDark) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${s(1.8)}/><circle cx="${x + w - 4}" cy="${y + h / 2}" r="1.3" fill="${BRASS}"/>`;
++const archDoor = (x, y, w, h, c = C.woodDark) => `<path d="M${x},${y + h} V${y + w / 2} A${w / 2},${w / 2} 0 0 1 ${x + w},${y + w / 2} V${y + h} Z" fill="${c}" ${s(1.8)}/>`;
++const smoke = (x, y) => `<path d="M${x},${y} c-6,-6 4,-10 -2,-16 M${x + 5},${y - 2} c-4,-5 4,-8 0,-13" stroke="${INK}" stroke-opacity=".3" stroke-width="2" fill="none" stroke-linecap="round"/>`;
++const bridge = (x0, x1, y, sag = 10) => `<path d="M${x0},${y} Q${(x0 + x1) / 2},${y + sag} ${x1},${y}" ${s(1.6)} fill="none"/><path d="M${x0},${y - 8} Q${(x0 + x1) / 2},${y + sag - 8} ${x1},${y - 8}" ${s(1)} fill="none"/>`
++  + Array.from({ length: 6 }, (_, i) => { const t = (i + 1) / 7, xx = x0 + (x1 - x0) * t, yy = y + sag * 4 * t * (1 - t) * 0.5 * 2; return `<path d="M${xx},${yy} v-8" ${s(1)}/>`; }).join("");
++const lanterns = (x0, x1, y, n = 5) => `<path d="M${x0},${y} Q${(x0 + x1) / 2},${y + 10} ${x1},${y}" ${s(1)} fill="none"/>`
++  + Array.from({ length: n }, (_, i) => { const t = (i + 1) / (n + 1); return `<circle cx="${x0 + (x1 - x0) * t}" cy="${y + 20 * t * (1 - t) + 3}" r="2.6" fill="${C.flame}" ${s(0.9)}/>`; }).join("");
++
++/* ---------------------------------------------------------------------- *
++ * The twelve kinds. Each takes the step (1 to 5) and the bandana, and    *
++ * draws everything up to that step, so a step adds to the last.         *
++ * ---------------------------------------------------------------------- */
++const tree = (x, k = 1) => `<path d="M${x - 7 * k},118 C${x - 4 * k},90 ${x - 6 * k},60 ${x - 5 * k},34 H${x + 5 * k} C${x + 6 * k},60 ${x + 4 * k},90 ${x + 7 * k},118 Z" fill="${C.wood}" ${s(1.8)}/>`;
++const canopy = (x, y, k = 1) => `<path d="M${x - 34 * k},${y} c-10,-14 6,-30 20,-24 c4,-14 28,-14 32,0 c14,-6 28,10 18,24 c6,10 -6,18 -16,12 c-10,8 -28,8 -36,0 c-10,6 -24,-2 -18,-12 z" fill="${C.leaf}" fill-opacity=".55" ${s(1.4)}/>`;
++const treeHut = (x, y, w, band, n) => `<rect x="${x - w / 2 - 6}" y="${y}" width="${w + 12}" height="5" fill="${C.woodLight}" ${s(1.6)}/>`
++  + (n ? `<rect x="${x - w / 2}" y="${y - 18}" width="${w}" height="18" fill="${PAPER}" ${s(1.8)}/>${win(x - w / 2 + 4, y - 14, 9, 8, n > 1)}<path d="M${x - w / 2 - 6},${y - 16} L${x},${y - 32} L${x + w / 2 + 6},${y - 16} Z" fill="${C.straw}" ${s(1.8)}/>` + thatch(x - w / 2 - 4, x + w / 2 + 4, y - 32, y - 16) : "");
++
++export const KINDS = [
++  { id: "field", name: "Field quarters", steps: ["Tent", "Hut", "Bungalow", "Lodge", "Field headquarters"], grade: "standard", free: true,
++    blurb: "The first board's five steps; everyone's from the first run." },
++  { id: "tree", name: "Treehouse village", steps: ["Platform", "Tree hut", "Treehouse", "Two trees", "Treetop village"], grade: "rare",
++    blurb: "Up in the canopy, joined by rope bridges.",
++    draw: (n, band) => ground() + grass(14) + grass(186)
++      + (n >= 5 ? canopy(36, 46, 0.75) + tree(36, 0.8) : "") + (n >= 4 ? canopy(164, 46, 0.75) + tree(164, 0.8) : "")
++      + canopy(100, 40) + tree(100)
++      + (n === 1 ? `<rect x="74" y="78" width="52" height="5" fill="${C.woodLight}" ${s(1.6)}/>` + ladder(80, 83, 118) : treeHut(100, 78, n >= 3 ? 40 : 28, band, n >= 3 ? 2 : 1) + ladder(70, 83, 118))
++      + (n >= 3 ? `<path d="M70,78 V70 M130,78 V70 M70,72 H130" ${s(1.2)}/>` + pennant(100, 26, bandColor(band), 18) : "")
++      + (n >= 4 ? treeHut(164, 86, 22, band, 2) + bridge(126, 152, 80, 8) : "")
++      + (n >= 5 ? treeHut(36, 86, 22, band, 2) + bridge(48, 74, 80, 8) + lanterns(40, 160, 54, 7) : "") },
++  { id: "boat", name: "Houseboat", steps: ["Raft", "Shanty raft", "Riverboat", "Houseboat", "Paddle steamer"], grade: "rare",
++    blurb: "On a slow river, a little bigger at each step.",
++    draw: (n, band) => {
++      let o = `<path d="M0,96 C40,88 70,98 110,92 C150,86 180,94 200,90" ${s(1)} stroke-opacity=".3" fill="none"/>` + bush(14, 96) + bush(188, 92, .8);
++      if (n <= 2) {
++        o += Array.from({ length: 8 }, (_, i) => `<rect x="${48 + i * 13}" y="106" width="13" height="10" rx="5" fill="${i % 2 ? C.wood : C.woodLight}" ${s(1.3)}/>`).join("");
++        o += n === 1 ? `<path d="M70,106 L90,80 L110,106" fill="${K.canvas}" ${s(1.8)}/><path d="M90,80 V106" ${s(1.2)}/>` + pennant(90, 64, bandColor(band))
++          : `<rect x="66" y="78" width="48" height="28" fill="${PAPER}" ${s(1.8)}/><path d="M60,80 L90,64 L120,80 Z" fill="${C.wood}" ${s(1.8)}/>` + win(74, 86, 12, 10) + door(94, 84, 12, 22) + pennant(132, 80, bandColor(band), 26);
++      } else {
++        const L = n === 3 ? 44 : n === 4 ? 28 : 18, R = 200 - L;
++        o += `<path d="M${L},104 H${R} L${R - 12},118 H${L + 8} Z" fill="${n === 5 ? K.rust : C.oliveDark}" ${s(2)}/><path d="M${L + 4},110 H${R - 6}" stroke="${PAPER}" stroke-width="1.4"/>`;
++        o += `<rect x="${L + 14}" y="80" width="${R - L - 34}" height="24" fill="${PAPER}" ${s(1.8)}/>`
++          + Array.from({ length: Math.floor((R - L - 46) / 18) }, (_, i) => win(L + 22 + i * 18, 86, 10, 9)).join("")
++          + `<path d="M${L + 8},80 H${R - 14}" ${s(2.4)}/>`;
++        if (n >= 4) o += `<rect x="${L + 30}" y="62" width="${R - L - 70}" height="18" fill="${PAPER}" ${s(1.8)}/>` + Array.from({ length: Math.floor((R - L - 80) / 18) }, (_, i) => win(L + 36 + i * 18, 66, 9, 8)).join("")
++          + `<path d="M${L + 24},62 H${R - 34}" ${s(2.2)}/>` + `<rect x="${R - 54}" y="44" width="6" height="18" fill="${C.stone}" ${s(1.4)}/>` + smoke(R - 51, 42);
++        if (n >= 5) o += `<rect x="${L + 46}" y="36" width="7" height="26" fill="${K.iron}"/><rect x="${L + 58}" y="36" width="7" height="26" fill="${K.iron}"/>` + smoke(L + 50, 34)
++          + `<circle cx="${R - 10}" cy="100" r="16" fill="${C.wood}" fill-opacity=".5" ${s(1.8)}/>` + Array.from({ length: 6 }, (_, i) => `<path d="M${R - 10},100 l${(16 * Math.cos(i * Math.PI / 3)).toFixed(1)},${(16 * Math.sin(i * Math.PI / 3)).toFixed(1)}" ${s(1.4)}/>`).join("");
++        o += flag(L + 14, n >= 4 ? 40 : 56, bandColor(band), n >= 4 ? 40 : 24);
++      }
++      return o + waves(114);
++    } },
++  { id: "cave", name: "Cave by a waterfall", steps: ["Rock shelter", "Cave", "Cave with a door", "Waterfall cave", "Hidden headquarters"], grade: "unique",
++    blurb: "A rock face that hides more at each step, then a waterfall in front.",
++    draw: (n, band) => {
++      let o = ground() + `<path d="M8,118 C14,70 30,40 70,30 C110,22 150,30 176,60 C188,76 192,100 192,118 Z" fill="${K.stone}" fill-opacity=".5" ${s(2.2)}/>`
++        + `<path d="M40,60 l10,6 M140,48 l12,8 M160,90 l10,-4 M30,96 l12,2" ${s(1.2)} stroke-opacity=".45"/>` + `<path d="M60,32 c10,-6 30,-8 40,-4" stroke="${C.leaf}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
++      if (n === 1) o += `<path d="M70,118 V96 Q100,78 136,96 V118" fill="${K.iron}" fill-opacity=".18" ${s(1.8)}/>` + fire(104, 116);
++      if (n >= 2) o += `<path d="M78,118 V90 Q104,60 130,90 V118 Z" fill="${K.iron}" fill-opacity="${n >= 3 ? .1 : .7}" ${s(2)}/>`;
++      if (n === 2) o += fire(104, 116);
++      if (n >= 3) o += archDoor(92, 88, 24, 30) + `<path d="M80,90 V118 M128,90 V118 M82,88 H126" stroke="${C.wood}" stroke-width="4"/>` + win(134, 92, 12, 10) + pennant(104, 50, bandColor(band), 22);
++      if (n >= 4) o += `<rect x="150" y="40" width="22" height="78" fill="${K.water}" fill-opacity=".7"/><path d="M154,40 V118 M160,44 V118 M166,40 V118" stroke="${PAPER}" stroke-width="1.4" stroke-opacity=".8"/><ellipse cx="161" cy="120" rx="26" ry="5" fill="${K.water}" fill-opacity=".5" ${s(1.4)}/>`;
++      if (n >= 5) o += win(50, 80, 12, 10) + win(60, 56, 12, 10) + `<rect x="66" y="34" width="0" height="0"/>` + flag(120, 6, bandColor(band), 28)
++        + `<rect x="94" y="40" width="20" height="50" fill="${K.water}" fill-opacity=".55"/><path d="M98,40 V88 M104,42 V88 M110,40 V88" stroke="${PAPER}" stroke-width="1.2" stroke-opacity=".8"/>`;
++      return o;
++    } },
++  { id: "mountain", name: "Mountain cabin", steps: ["Lean-to", "Trapper's hut", "Log cabin", "Chalet", "Summit station"], grade: "rare",
++    blurb: "High in the pines, with snow on the peaks behind.",
++    draw: (n, band) => {
++      let o = `<path d="M0,96 L46,36 L76,70 L116,20 L170,80 L200,62 V118 H0 Z" fill="${K.stone}" fill-opacity=".35" ${s(1.4)}/>`
++        + `<path d="M116,20 L104,36 L112,34 L120,40 L126,32 Z M46,36 L38,46 L48,44 L54,46 Z" fill="${K.snow}" ${s(1.1)}/>` + ground() + pine(16, 118, 1.1, true) + pine(184, 118, 1.2, true);
++      if (n === 1) o += `<path d="M66,118 L86,82 H130 L130,118" fill="none" ${s(2)}/><path d="M86,82 L66,118 H130 L130,82 Z" fill="${C.oliveDark}" fill-opacity=".7" ${s(2)}/><path d="M86,82 V118" ${s(1.4)}/>` + fire(146, 118) + pennant(130, 64, bandColor(band));
++      if (n >= 2) {
++        const w = n === 2 ? 60 : 80, x = 100 - w / 2, top = n >= 4 ? 62 : 82;
++        o += logs(x, top, w, Math.round((118 - top) / 7)) + door(94, 96, 14, 22);
++        if (n >= 3) o += win(x + 8, 92, 14, 12) + win(x + w - 22, 92, 14, 12) + `<rect x="${x + w - 18}" y="${top - 30}" width="10" height="20" fill="${C.stone}" ${s(1.4)}/>` + smoke(x + w - 13, top - 32);
++        if (n >= 4) o += win(x + 20, 68, 12, 10) + win(x + w - 32, 68, 12, 10) + `<path d="M${x - 6},88 H${x + w + 6}" stroke="${C.woodDark}" stroke-width="3"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${x - 4 + i * 11},88 v-8" ${s(1.2)}/>`).join("") + `<path d="M${x - 6},80 H${x + w + 6}" ${s(1.2)}/>`;
++        o += `<path d="M${x - 10},${top + 2} L100,${top - 34} L${x + w + 10},${top + 2} Z" fill="${C.woodDark}" ${s(2)}/><path d="M${x - 6},${top - 2} L100,${top - 30} L${x + w + 6},${top - 2}" stroke="${K.snow}" stroke-width="3" fill="none"/>`;
++        o += pennant(100, top - 52, bandColor(band), 18);
++      }
++      if (n >= 5) o += `<rect x="146" y="92" width="26" height="26" fill="${PAPER}" ${s(1.8)}/>${win(152, 98, 12, 10)}<path d="M142,94 L159,80 L176,94 Z" fill="${C.woodDark}" ${s(1.6)}/>`
++        + `<path d="M160,80 L196,30" ${s(1.2)}/><rect x="176" y="48" width="12" height="9" fill="${C.red}" ${s(1.2)}/><path d="M182,44 V48" ${s(1)}/>`;
++      return o;
++    } },
++  { id: "desert", name: "Desert outpost", steps: ["Desert tent", "Mud hut", "Adobe house", "Courtyard house", "Oasis fort"], grade: "rare",
++    blurb: "Sand, palms and thick cool walls.",
++    draw: (n, band) => {
++      let o = `<path d="M0,118 C40,104 80,112 120,106 C150,102 180,110 200,104 V140 H0 Z" fill="${K.sand}" fill-opacity=".6"/>` + ground() + `<circle cx="168" cy="24" r="9" fill="${C.flame}" fill-opacity=".7"/>`;
++      if (n === 1) o += `<path d="M48,118 L60,84 L100,76 L140,84 L152,118 Z" fill="${K.canvas}" ${s(2)}/>` + [0, 1, 2, 3].map((i) => `<path d="M${66 + i * 22},82 L${62 + i * 24},118" stroke="${K.rust}" stroke-width="5" stroke-opacity=".6"/>`).join("") + `<path d="M84,118 L92,96 H110 L116,118" fill="${K.iron}" fill-opacity=".6" ${s(1.4)}/>` + pennant(100, 58, bandColor(band));
++      if (n === 2) o += `<path d="M64,118 V90 Q100,52 136,90 V118 Z" fill="${K.plaster}" ${s(2)}/>` + archDoor(92, 94, 16, 24) + `<circle cx="78" cy="96" r="4" fill="${K.iron}" fill-opacity=".7" ${s(1.2)}/>` + pennant(100, 52, bandColor(band));
++      if (n >= 3) {
++        const x = n >= 4 ? 70 : 60, w = n >= 4 ? 60 : 80;
++        o += `<rect x="${x}" y="76" width="${w}" height="42" fill="${K.plaster}" ${s(2)}/>` + Array.from({ length: 4 }, (_, i) => `<path d="M${x + 8 + i * (w - 16) / 3},82 h0" ${s(1)}/><rect x="${x + 6 + i * (w - 16) / 3}" y="80" width="6" height="3" fill="${C.woodDark}"/>`).join("")
++          + `<path d="M${x - 4},76 H${x + w + 4}" ${s(2.4)}/>` + archDoor(x + w / 2 - 8, 96, 16, 22) + win(x + 8, 90, 10, 10) + win(x + w - 18, 90, 10, 10) + pennant(x + w - 10, 58, bandColor(band));
++      }
++      if (n >= 4) o += `<path d="M18,118 V96 H70 M130,96 H182 V118" stroke="${INK}" stroke-width="2.2" fill="none"/><rect x="18" y="96" width="52" height="22" fill="${K.plaster}" fill-opacity=".6"/><rect x="130" y="96" width="52" height="22" fill="${K.plaster}" fill-opacity=".6"/><path d="M18,96 H70 V118 M130,118 V96 H182" ${s(2)} fill="none"/>` + palm(40, 96, 40, -1);
++      if (n >= 5) o += `<rect x="6" y="66" width="22" height="52" fill="${K.plaster}" ${s(2)}/><rect x="172" y="66" width="22" height="52" fill="${K.plaster}" ${s(2)}/>` + crenels(6, 66, 22, 3).replaceAll(K.stone, K.plaster) + crenels(172, 66, 22, 3).replaceAll(K.stone, K.plaster)
++          + win(12, 78, 10, 10) + win(178, 78, 10, 10) + flag(183, 24, bandColor(band), 42) + `<ellipse cx="156" cy="128" rx="24" ry="5" fill="${K.water}" fill-opacity=".6" ${s(1.2)}/>` + palm(150, 118, 46, 1);
++      return o;
++    } },
++  { id: "lighthouse", name: "Lighthouse", steps: ["Beacon fire", "Day mark", "Harbor light", "Lighthouse", "Light station"], grade: "unique",
++    blurb: "On the rocks by the sea, a light that grows taller.",
++    draw: (n, band) => {
++      let o = waves(110) + `<path d="M40,118 C46,100 60,92 80,94 C100,84 140,86 156,98 C168,100 176,110 178,118 Z" fill="${K.stone}" fill-opacity=".6" ${s(2)}/>`;
++      const tower = (h, w0, w1, stripes) => {
++        const y = 98 - h; const L = 110 - w0 / 2, R = 110 + w0 / 2, l = 110 - w1 / 2, r = 110 + w1 / 2;
++        let t = `<path d="M${L},98 L${l},${y} H${r} L${R},98 Z" fill="${PAPER}" ${s(2)}/>`;
++        if (stripes) for (let i = 0; i < stripes; i++) { const a = 98 - h * (i * 2 + 1) / (stripes * 2 + 1), b = 98 - h * (i * 2 + 2) / (stripes * 2 + 1); const xa = (k) => 110 + (k * (w0 / 2 + (w1 / 2 - w0 / 2) * (98 - a) / h)); const xb = (k) => 110 + (k * (w0 / 2 + (w1 / 2 - w0 / 2) * (98 - b) / h)); t += `<path d="M${xa(-1)},${a} L${xb(-1)},${b} H${xb(1)} L${xa(1)},${a} Z" fill="${C.red}" ${s(1.4)}/>`; }
++        return t + `<rect x="${l - 3}" y="${y - 3}" width="${w1 + 6}" height="4" fill="${K.iron}"/><rect x="${l + 2}" y="${y - 15}" width="${w1 - 4}" height="12" fill="${C.glass}" ${s(1.6)}/><path d="M${l - 1},${y - 15} L110,${y - 25} L${r + 1},${y - 15} Z" fill="${K.iron}"/>`;
++      };
++      if (n === 1) o += `<path d="M100,98 L104,84 H116 L120,98" fill="${C.stone}" ${s(1.6)}/>` + fire(110, 84) + pennant(130, 72, bandColor(band), 22);
++      if (n === 2) o += tower(28, 22, 16, 0) + pennant(130, 64, bandColor(band), 30);
++      if (n === 3) o += tower(48, 26, 18, 1) + door(105, 84, 10, 14);
++      if (n >= 4) o += `<rect x="134" y="80" width="34" height="18" fill="${PAPER}" ${s(1.8)}/>${win(140, 84, 10, 9)}${door(154, 82, 10, 16)}<path d="M130,82 L151,68 L172,82 Z" fill="${C.red}" ${s(1.6)}/>`;
++      if (n === 4) o += tower(64, 28, 18, 1);
++      if (n >= 5) o += `<path d="M118,8 L196,0 V22 Z M102,8 L24,0 V22 Z" fill="${C.flame}" fill-opacity=".28"/>` + tower(84, 30, 18, 2) + `<path d="M40,112 H72 M46,112 V122 M66,112 V122" stroke="${C.woodDark}" stroke-width="3"/>` + flag(40, 72, bandColor(band), 40);
++      return o;
++    } },
++  { id: "train", name: "Train car", steps: ["Handcar", "Caboose", "Sleeper car", "Two cars", "Field train"], grade: "unique",
++    blurb: "A railway that grows one car at a time.",
++    draw: (n, band) => {
++      let o = `<path d="M0,118 H200" ${s(2.4)}/><path d="M0,124 H200" ${s(1.6)}/>` + Array.from({ length: 14 }, (_, i) => `<rect x="${i * 15 + 2}" y="116" width="8" height="10" fill="${C.woodDark}" fill-opacity=".6"/>`).join("") + bush(10, 112, .8) + bush(194, 112, .8);
++      const wheels = (x, w) => `<circle cx="${x + 10}" cy="114" r="5" fill="${K.iron}"/><circle cx="${x + w - 10}" cy="114" r="5" fill="${K.iron}"/>`;
++      const car = (x, w, c, band, windows = 2) => `<rect x="${x}" y="80" width="${w}" height="30" rx="2" fill="${c}" ${s(2)}/><path d="M${x - 3},80 Q${x + w / 2},70 ${x + w + 3},80 Z" fill="${K.iron}"/>`
++        + Array.from({ length: windows }, (_, i) => win(x + 6 + i * (w - 12) / windows, 86, (w - 12) / windows - 4, 10)).join("") + `<path d="M${x},104 H${x + w}" ${s(1)} stroke-opacity=".5"/>` + wheels(x, w);
++      if (n === 1) o += `<rect x="70" y="104" width="60" height="6" fill="${C.woodLight}" ${s(1.8)}/>` + wheels(70, 60) + `<path d="M100,104 V84 M84,80 L116,88" ${s(2.4)}/>` + `<path d="M80,104 L84,94 H96 L98,104" fill="${K.canvas}" ${s(1.4)}/>` + pennant(124, 86, bandColor(band));
++      if (n === 2) o += car(70, 60, K.rust, band, 2) + `<rect x="88" y="62" width="24" height="12" fill="${K.rust}" ${s(1.6)}/>${win(92, 64, 16, 7)}` + pennant(124, 54, bandColor(band));
++      if (n === 3) o += car(46, 108, C.oliveDark, band, 4) + pennant(150, 56, bandColor(band), 22);
++      if (n === 4) o += car(10, 86, C.oliveDark, band, 3) + car(104, 72, K.rust, band, 2) + `<path d="M96,106 H104" ${s(2.6)}/>` + pennant(170, 56, bandColor(band), 22);
++      if (n >= 5) o += car(4, 70, C.oliveDark, band, 2) + car(80, 50, K.rust, band, 1)
++        + `<rect x="136" y="84" width="46" height="26" fill="${K.iron}"/><rect x="138" y="70" width="22" height="16" fill="${C.oliveDark}" ${s(1.6)}/>${win(142, 73, 14, 9)}<rect x="168" y="66" width="8" height="18" fill="${K.iron}"/><path d="M182,110 L194,116 V102 L182,98 Z" fill="${K.iron}"/><circle cx="148" cy="112" r="7" fill="${K.iron}"/><circle cx="170" cy="112" r="7" fill="${K.iron}"/><circle cx="148" cy="112" r="3" fill="${C.red}"/><circle cx="170" cy="112" r="3" fill="${C.red}"/><circle cx="186" cy="94" r="3" fill="${C.glass}" ${s(1)}/>`
++        + `<path d="M74,106 H80 M130,106 H136" ${s(2.6)}/>` + `<path d="M172,62 c-8,-8 4,-14 -4,-22 c8,-4 16,-2 20,-10" stroke="${INK}" stroke-opacity=".3" stroke-width="4" fill="none" stroke-linecap="round"/>` + flag(10, 40, bandColor(band), 40);
++      return o;
++    } },
++  { id: "airship", name: "Airship", steps: ["Kite balloon", "Basket balloon", "Blimp", "Airship", "Sky station"], grade: "revolutionary",
++    blurb: "Moored over the hills, rising at each step.",
++    draw: (n, band) => {
++      let o = `<path d="M0,118 C40,108 70,114 100,110 C140,104 170,114 200,108" ${s(2)} fill="none"/>` + cloud(14, 30) + cloud(150, 18, .8) + grass(20) + grass(180);
++      const env = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${K.canvas}" ${s(2)}/><path d="M${cx - rx * 0.8},${cy} H${cx + rx * 0.8} M${cx - rx * 0.4},${cy - ry * 0.92} Q${cx - rx * 0.5},${cy} ${cx - rx * 0.4},${cy + ry * 0.92} M${cx + rx * 0.4},${cy - ry * 0.92} Q${cx + rx * 0.5},${cy} ${cx + rx * 0.4},${cy + ry * 0.92}" ${s(1)} stroke-opacity=".5" fill="none"/>`;
++      if (n === 1) o += `<path d="M100,118 Q96,90 104,66" ${s(1)} fill="none"/>` + `<circle cx="104" cy="50" r="16" fill="${K.canvas}" ${s(2)}/><path d="M92,40 Q104,46 116,40" ${s(1)} fill="none" stroke-opacity=".5"/>` + pennant(104, 20, bandColor(band));
++      if (n === 2) o += `<path d="M76,48 C76,14 124,14 124,48 C124,64 110,72 106,80 H94 C90,72 76,64 76,48 Z" fill="${K.canvas}" ${s(2)}/>` + [0, 1, 2].map((i) => `<path d="M${88 + i * 12},22 Q${86 + i * 14},50 ${96 + i * 4},80" ${s(1)} fill="none" stroke-opacity=".5"/>`).join("") + `<path d="M94,80 L92,90 M106,80 L108,90" ${s(1.2)}/><rect x="90" y="90" width="20" height="12" fill="${C.wood}" ${s(1.6)}/>` + pennant(100, 4, bandColor(band), 12) + `<path d="M100,102 Q96,112 98,118" ${s(1)} fill="none"/>`;
++      if (n === 3) o += env(100, 50, 50, 18) + `<path d="M146,42 L160,32 V68 L146,58" fill="${C.oliveDark}" ${s(1.6)}/><rect x="88" y="70" width="26" height="10" rx="3" fill="${C.oliveDark}" ${s(1.6)}/>${win(92, 72, 8, 6)}${win(102, 72, 8, 6)}` + pennant(100, 18, bandColor(band), 14);
++      if (n >= 4) {
++        const k = n === 5 ? 1.1 : 1;
++        o += env(96, 44, 70 * k, 22 * k) + `<path d="M${96 + 66 * k},34 L${96 + 84 * k},22 V66 L${96 + 66 * k},54" fill="${C.oliveDark}" ${s(1.6)}/>`
++          + `<rect x="70" y="${44 + 22 * k}" width="50" height="14" rx="4" fill="${C.oliveDark}" ${s(1.6)}/>` + [0, 1, 2, 3].map((i) => win(74 + i * 11, 47 + 22 * k, 8, 7)).join("")
++          + `<circle cx="64" cy="${52 + 22 * k}" r="5" fill="none" ${s(1.2)}/><path d="M64,${47 + 22 * k} V${57 + 22 * k}" ${s(1.2)}/>` + flag(124, 40 + 22 * k, bandColor(band), 22);
++      }
++      if (n >= 5) o += `<rect x="150" y="80" width="10" height="38" fill="none" ${s(1.6)}/><path d="M150,80 L160,90 M160,80 L150,90 M150,92 L160,102 M160,92 L150,102 M150,104 L160,114" ${s(1)}/><path d="M144,80 H166" ${s(2.4)}/><path d="M160,82 L174,66" ${s(1.2)}/>`
++        + `<rect x="30" y="86" width="30" height="14" rx="4" fill="${C.oliveDark}" ${s(1.6)}/>${win(36, 89, 8, 7)}${win(46, 89, 8, 7)}<path d="M40,72 L36,86 M52,72 L54,86" ${s(1)}/>`;
++      return o;
++    } },
++  { id: "sub", name: "Submarine", steps: ["Diving bell", "Little sub", "Submarine", "Deep-sea sub", "Sea base"], grade: "revolutionary",
++    blurb: "Under the sea, lit portholes among the weeds.",
++    draw: (n, band) => {
++      let o = `<rect width="200" height="140" fill="${K.water}" fill-opacity=".22"/><path d="M0,10 ${Array.from({ length: 10 }, () => "q5,-3 10,0 q5,3 10,0").join(" ")}" ${s(1.4)} fill="none"/>`
++        + `<path d="M0,118 C40,112 80,120 120,114 C160,110 180,118 200,114 V140 H0 Z" fill="${K.sand}" fill-opacity=".5" ${s(2)}/>`
++        + `<path d="M18,118 c-6,-12 6,-18 0,-30 c-6,-10 4,-16 2,-24 M180,116 c6,-10 -4,-16 2,-26" stroke="${C.leaf}" stroke-width="3" fill="none" stroke-linecap="round"/>`
++        + [[40, 40], [44, 30], [160, 50], [156, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="none" ${s(1)} stroke-opacity=".5"/>`).join("");
++      const hull = (x, w, h, y) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${n >= 4 ? C.oliveDark : C.olive}" ${s(2)}/>`;
++      if (n === 1) o += `<path d="M100,10 V52" ${s(1.4)} stroke-dasharray="3 2"/><path d="M78,96 V70 C78,50 122,50 122,70 V96 Z" fill="${BRASS}" ${s(2)}/>` + port(100, 74, 8) + `<path d="M76,96 H124" ${s(2.6)}/>` + pennant(100, 34, bandColor(band), 14);
++      if (n === 2) o += hull(70, 60, 30, 70) + `<rect x="92" y="56" width="16" height="14" fill="${C.olive}" ${s(1.6)}/>` + port(86, 85, 6) + port(110, 85, 4) + `<path d="M130,80 l8,-6 v18 z" fill="${K.iron}"/>` + pennant(100, 40, bandColor(band), 16);
++      if (n >= 3 && n <= 4) {
++        const w = n === 3 ? 120 : 150, x = 100 - w / 2;
++        o += hull(x, w, 32, 70) + `<rect x="${x + w * 0.38}" y="52" width="28" height="18" rx="3" fill="${n >= 4 ? C.oliveDark : C.olive}" ${s(1.8)}/>`
++          + Array.from({ length: n === 3 ? 4 : 6 }, (_, i) => port(x + 22 + i * 22, 86, 5)).join("") + `<path d="M${x + w - 2},86 l12,-10 v20 z" fill="${K.iron}"/>`
++          + pennant(x + w * 0.38 + 14, 34, bandColor(band), 18);
++        if (n === 4) o += `<path d="M${x},84 L${x - 30},70 V100 Z" fill="${C.flame}" fill-opacity=".3"/>`;
++      }
++      if (n >= 5) o += `<path d="M110,118 V84 A40,40 0 0 1 190,84 V118 Z" fill="${C.glass}" fill-opacity=".35" ${s(2)}/><path d="M150,44 V118 M110,84 H190 M118,64 Q150,74 182,64" ${s(1.2)} fill="none"/>`
++        + `<rect x="122" y="96" width="14" height="12" fill="${PAPER}" ${s(1.2)}/><rect x="160" y="96" width="14" height="12" fill="${PAPER}" ${s(1.2)}/><path d="M60,106 H110" stroke="${C.steel}" stroke-width="8"/><path d="M60,102 H110 M60,110 H110" ${s(1.4)}/>`
++        + hull(6, 80, 26, 54) + `<rect x="34" y="40" width="20" height="14" rx="3" fill="${C.oliveDark}" ${s(1.6)}/>` + [0, 1, 2].map((i) => port(22 + i * 20, 67, 4)).join("") + flag(150, 10, bandColor(band), 34);
++      return o;
++    } },
++  { id: "castle", name: "Castle keep", steps: ["Palisade", "Watchtower", "Keep", "Walled keep", "Castle"], grade: "unique",
++    blurb: "From a ring of stakes to towers and walls.",
++    draw: (n, band) => {
++      let o = ground() + grass(10) + grass(190) + `<path d="M0,118 C30,112 60,116 70,118" ${s(1)} stroke-opacity=".3"/>`;
++      const stakes = (x0, x1, h) => Array.from({ length: Math.floor((x1 - x0) / 8) }, (_, i) => `<path d="M${x0 + i * 8},118 V${118 - h} l4,-6 4,6 V118 Z" fill="${C.wood}" ${s(1.4)}/>`).join("");
++      if (n === 1) o += stakes(40, 160, 22) + `<path d="M86,118 L100,90 L114,118" fill="${C.olive}" ${s(1.8)}/>` + pennant(100, 70, bandColor(band));
++      if (n === 2) o += stakes(30, 170, 18) + `<path d="M84,118 L88,66 M116,118 L112,66 M86,96 L114,96 M86,96 L112,70 M114,96 L88,70" stroke="${C.woodDark}" stroke-width="3" fill="none"/><rect x="82" y="54" width="36" height="14" fill="${C.wood}" ${s(1.8)}/><path d="M80,54 L100,38 L120,54 Z" fill="${C.straw}" ${s(1.8)}/>` + pennant(100, 20, bandColor(band));
++      if (n >= 3) {
++        const tw = n >= 4 ? 52 : 60, tx = 100 - tw / 2;
++        o += stones(tx, 44, tw, 74, 6) + crenels(tx, 44, tw, 4) + archDoor(92, 96, 16, 22) + win(tx + 10, 58, 10, 12) + win(tx + tw - 20, 58, 10, 12) + win(95, 70, 10, 12);
++        o += n >= 5 ? flag(100, 4, bandColor(band), 34) : pennant(100, 18, bandColor(band), 18);
++      }
++      if (n >= 4) o += stones(14, 88, 60, 30, 2) + crenels(14, 88, 60, 5) + stones(126, 88, 60, 30, 2) + crenels(126, 88, 60, 5);
++      if (n >= 5) o += stones(2, 60, 24, 58, 5) + crenels(2, 60, 24, 3) + stones(174, 60, 24, 58, 5) + crenels(174, 60, 24, 3) + win(9, 72, 10, 10) + win(181, 72, 10, 10)
++        + `<path d="M14,50 V36 M186,50 V36" ${s(1.4)}/><path d="M14,36 L26,40 L14,44 Z M186,36 L198,40 L186,44 Z" fill="${bandColor(band)}" ${s(1)}/>`;
++      return o;
++    } },
++  { id: "observatory", name: "Observatory", steps: ["Telescope", "Star hut", "Dome", "Twin domes", "Observatory"], grade: "unique",
++    blurb: "On a dark hill, a telescope that gets a home.",
++    draw: (n, band) => {
++      let o = `<path d="M0,118 C40,96 80,92 120,96 C160,100 180,108 200,112 V118 Z" fill="${C.leaf}" fill-opacity=".2"/>` + ground()
++        + [[20, 20], [44, 12], [70, 28], [150, 16], [178, 30], [190, 10]].map(([x, y]) => `<path d="M${x},${y - 4} V${y + 4} M${x - 4},${y} H${x + 4}" ${s(1.2)} stroke-opacity=".6"/>`).join("")
++        + `<path d="M168,48 A10,10 0 1 0 178,60 A7.5,7.5 0 1 1 168,48 Z" fill="${C.flame}" fill-opacity=".7"/>`;
++      const dome = (cx, w, h, open) => `<rect x="${cx - w / 2}" y="${118 - h}" width="${w}" height="${h}" fill="${PAPER}" ${s(2)}/><path d="M${cx - w / 2 - 3},${118 - h} A${w / 2 + 3},${w / 2 + 3} 0 0 1 ${cx + w / 2 + 3},${118 - h} Z" fill="${C.steel}" ${s(2)}/>`
++        + (open ? `<path d="M${cx - 4},${118 - h - w / 2 - 2} V${118 - h} H${cx + 4} V${118 - h - w / 2 - 2} Z" fill="${K.iron}"/><path d="M${cx},${118 - h - 8} L${cx + w / 2},${118 - h - w / 2 - 16}" stroke="${INK}" stroke-width="5"/>` : "");
++      if (n === 1) o += `<path d="M100,118 L100,96 M90,118 L100,96 L110,118" ${s(2)}/><path d="M88,94 L124,74" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M122,75 L128,72" stroke="${BRASS}" stroke-width="8"/>` + pennant(70, 96, bandColor(band), 22);
++      if (n === 2) o += `<rect x="70" y="88" width="60" height="30" fill="${PAPER}" ${s(2)}/>${door(76, 98, 12, 20)}<path d="M66,88 H134" ${s(2.6)}/><path d="M106,88 L134,60" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>` + pennant(80, 66, bandColor(band), 22);
++      if (n === 3) o += dome(100, 56, 34, true) + door(93, 96, 14, 22) + pennant(70, 56, bandColor(band), 28);
++      if (n === 4) o += dome(70, 48, 30, true) + dome(136, 40, 26, false) + `<rect x="94" y="102" width="20" height="16" fill="${PAPER}" ${s(1.6)}/>` + door(64, 98, 12, 20) + pennant(160, 70, bandColor(band), 22);
++      if (n >= 5) o += dome(92, 70, 40, true) + dome(156, 34, 24, false) + door(85, 94, 14, 24) + win(64, 90, 10, 10) + win(110, 90, 10, 10)
++        + `<path d="M28,118 V96" ${s(2)}/><path d="M12,82 Q28,104 44,82 Z" fill="${C.steel}" ${s(1.8)}/><path d="M28,90 L34,80" ${s(1.4)}/>` + flag(186, 52, bandColor(band), 66);
++      return o;
++    } },
++  { id: "ruin", name: "Jungle ruin", steps: ["Fallen stones", "Stone stair", "Old shrine", "Vine-clad ruin", "Ruin headquarters"], grade: "unique",
++    blurb: "Old stones in the jungle, cleared and made a home.",
++    draw: (n, band) => {
++      let o = ground() + palm(12, 118, 60, -1) + palm(190, 118, 54, 1);
++      const tier = (y, w, h = 14) => stones(100 - w / 2, y, w, h, 1);
++      const vines = (x, y, l) => `<path d="M${x},${y} c-4,${l / 3} 4,${l / 2} 0,${l}" stroke="${C.leaf}" stroke-width="2.4" fill="none"/><circle cx="${x - 2}" cy="${y + l / 3}" r="2" fill="${C.leaf}"/><circle cx="${x + 2}" cy="${y + l * 0.7}" r="2" fill="${C.leaf}"/>`;
++      if (n === 1) o += stones(56, 100, 30, 18, 2) + `<g transform="rotate(-14 120 110)">${stones(104, 98, 34, 14, 1)}</g>` + stones(142, 108, 18, 10, 1) + vines(70, 100, 14) + pennant(100, 70, bandColor(band), 30);
++      if (n >= 2) o += tier(104, n >= 3 ? 150 : 110) + tier(90, n >= 3 ? 118 : 80) + (n >= 3 ? tier(76, 88) : "") + (n >= 4 ? tier(62, 60) : "") + (n >= 5 ? tier(48, 40) : "")
++        + `<path d="M92,118 V${n >= 5 ? 48 : n >= 4 ? 62 : n >= 3 ? 76 : 90} H108 V118" fill="${K.stone}" fill-opacity=".4" ${s(1.4)}/>` + Array.from({ length: n >= 5 ? 9 : n >= 4 ? 7 : n >= 3 ? 5 : 3 }, (_, i) => `<path d="M92,${114 - i * 8} H108" ${s(1)}/>`).join("");
++      if (n === 2) o += pennant(140, 68, bandColor(band), 22);
++      if (n >= 3) { const top = n >= 5 ? 48 : n >= 4 ? 62 : 76; o += `<rect x="86" y="${top - 18}" width="28" height="18" fill="${K.stone}" fill-opacity=".55" ${s(1.8)}/>` + archDoor(94, top - 14, 12, 14, K.iron) + pennant(100, top - 40, bandColor(band), 22); }
++      if (n >= 4) o += vines(40, 104, 12) + vines(58, 76, 26) + vines(146, 90, 18) + vines(128, 62, 26) + `<rect x="150" y="104" width="30" height="14" fill="${C.straw}" fill-opacity=".5" ${s(1.4)}/><path d="M146,106 L165,94 L184,106 Z" fill="${C.straw}" ${s(1.6)}/>`;
++      if (n >= 5) o += `<path d="M80,30 V48 M120,30 V48" ${s(2)}/>` + fire(80, 30, 0.6) + fire(120, 30, 0.6) + flag(40, 50, bandColor(band), 54).replace("", "");
++      return o;
++    } },
++];
++export const kindById = (id) => KINDS.find((k) => k.id === id);
++import { BUILDINGS } from "./draw.mjs";
++const FIELD = ["tent", "hut", "bungalow", "lodge", "hq"];
++export const kindStep = (id, n, band = "teal", o = {}) => svg("0 0 200 140", id === "field" ? BUILDINGS[FIELD[n - 1]](band) : kindById(id).draw(n, band), o);
++
++/* ---------------------------------------------------------------------- *
++ * Alternate styles of the field quarters' five steps.                   *
++ * ---------------------------------------------------------------------- */
++export const STYLES = [
++  { id: "tent-jungle", step: 1, name: "Jungle hammock tent", grade: "standard", draw: (band) => ground() + palm(30, 118, 70, -1) + palm(170, 118, 66, 1)
++    + `<path d="M34,66 Q100,96 166,66" ${s(1.4)} fill="none"/><path d="M44,70 Q100,104 156,70 Q100,92 44,70 Z" fill="${C.olive}" ${s(1.8)}/>`
++    + `<path d="M34,52 L100,40 L166,52 L150,74 Q100,64 50,74 Z" fill="${C.oliveDark}" fill-opacity=".85" ${s(1.8)}/><path d="M100,40 V118" ${s(1)} stroke-opacity=".3"/>` + pennant(100, 22, bandColor(band), 18) + bush(70, 118) + bush(140, 118) },
++  { id: "tent-desert", step: 1, name: "Desert tent", grade: "standard", draw: (band) => `<path d="M0,118 C40,108 80,114 120,108 C160,104 180,112 200,108 V140 H0 Z" fill="${K.sand}" fill-opacity=".6"/>` + ground()
++    + `<path d="M30,118 L44,80 L100,66 L156,80 L170,118 Z" fill="${K.canvas}" ${s(2)}/>` + [0, 1, 2, 3, 4].map((i) => `<path d="M${52 + i * 22},76 L${44 + i * 26},118" stroke="${K.rust}" stroke-width="6" stroke-opacity=".55"/>`).join("")
++    + `<path d="M30,118 L44,80 L100,66 L156,80 L170,118 Z" fill="none" ${s(2)}/><path d="M84,118 L90,92 H112 L118,118" fill="${K.iron}" fill-opacity=".65" ${s(1.4)}/><path d="M44,80 V118 M156,80 V118 M100,66 V48" ${s(1.6)}/>` + pennant(100, 46, bandColor(band), 4) },
++  { id: "tent-snow", step: 1, name: "Snow tent", grade: "standard", draw: (band) => `<path d="M0,118 C40,108 70,112 100,110 C140,106 170,112 200,108 V140 H0 Z" fill="${K.snow}"/>` + ground() + pine(20, 118, 1.2, true) + pine(182, 118, 1, true)
++    + `<path d="M46,118 C46,62 154,62 154,118 Z" fill="${C.red}" fill-opacity=".85" ${s(2)}/><path d="M60,118 C66,74 134,74 140,118 M100,66 V118" ${s(1.2)} fill="none"/><path d="M86,118 C86,94 114,94 114,118 Z" fill="${PAPER}" ${s(1.6)}/>`
++    + `<path d="M50,92 C70,80 130,80 150,92" stroke="${K.snow}" stroke-width="3" fill="none"/>` + pennant(100, 46, bandColor(band), 20) },
++  { id: "hut-stilt", step: 2, name: "Stilt hut", grade: "standard", draw: (band) => waves(108) + `<path d="M64,118 V86 M84,118 V86 M116,118 V86 M136,118 V86" stroke="${C.woodDark}" stroke-width="3.4"/>`
++    + `<rect x="56" y="82" width="88" height="5" fill="${C.wood}" ${s(1.8)}/><rect x="64" y="58" width="72" height="24" fill="${PAPER}" ${s(2)}/>` + door(94, 62, 12, 20, C.wood) + win(72, 64, 12, 10, false) + win(116, 64, 12, 10, false)
++    + `<path d="M48,62 L100,26 L152,62 Z" fill="${C.straw}" ${s(2)}/>` + thatch(52, 148, 26, 62) + ladder(140, 86, 112) + pennant(100, 8, bandColor(band), 18) },
++  { id: "hut-tree", step: 2, name: "Treehouse hut", grade: "standard", draw: (band) => ground() + canopy(100, 44) + tree(100) + treeHut(100, 78, 36, band, 1) + ladder(70, 83, 118) + pennant(100, 26, bandColor(band), 18) },
++  { id: "bung-beach", step: 3, name: "Beach bungalow", grade: "rare", draw: (band) => waves(112, 120, 200) + `<path d="M0,118 H130 C126,112 120,110 120,112 Z" fill="${K.sand}" fill-opacity=".6"/><rect x="0" y="112" width="122" height="28" fill="${K.sand}" fill-opacity=".5"/>` + `<path d="M0,118 H124" ${s(2)}/>`
++    + `<path d="M24,118 V96 M100,118 V96" ${s(3)}/><rect x="16" y="92" width="96" height="5" fill="${C.wood}" ${s(1.8)}/><rect x="22" y="60" width="84" height="32" fill="${PAPER}" ${s(2)}/>` + win(30, 66, 18, 14) + door(58, 66, 14, 26, C.wood) + win(82, 66, 18, 14)
++    + `<path d="M10,64 Q64,22 118,64 Q64,52 10,64 Z" fill="${C.straw}" ${s(2)}/>` + palm(150, 112, 70, -1) + `<path d="M128,98 L138,72 L148,98 Z" fill="${C.red}" fill-opacity=".7" ${s(1.4)}/><path d="M138,72 V118" ${s(1.4)}/>` + pennant(64, 22, bandColor(band), 18) },
++  { id: "bung-garden", step: 3, name: "Garden bungalow", grade: "rare", draw: (band) => ground() + `<rect x="40" y="66" width="120" height="52" fill="${PAPER}" ${s(2)}/><path d="M28,68 L100,38 L172,68 Z" fill="${C.red}" fill-opacity=".75" ${s(2)}/>` + win(52, 78, 20, 16) + win(128, 78, 20, 16) + door(92, 86, 16, 32, C.olive)
++    + `<path d="M12,118 V100 H34 V118 M166,118 V100 H190 V118" ${s(1.4)} fill="none"/>` + [16, 22, 28, 170, 178, 186].map((x, i) => `<circle cx="${x}" cy="${96 - (i % 2) * 3}" r="3.4" fill="${["#C94C78", "#E4C35A", "#8350C8"][i % 3]}" ${s(1)}/>`).join("") + bush(58, 118) + bush(150, 118) + pennant(100, 20, bandColor(band), 18) },
++  { id: "lodge-mountain", step: 4, name: "Mountain lodge", grade: "rare", draw: (band) => `<path d="M0,98 L50,40 L90,74 L130,26 L200,90 V118 H0 Z" fill="${K.stone}" fill-opacity=".3" ${s(1.2)}/><path d="M130,26 L118,40 L134,42 Z M50,40 L42,50 L56,50 Z" fill="${K.snow}" ${s(1)}/>` + ground() + pine(14, 118, 1.2, true) + pine(188, 118, 1.1, true)
++    + stones(46, 98, 108, 20, 2) + `<path d="M40,100 L100,30 L160,100 Z" fill="${C.wood}" ${s(2)}/><path d="M56,100 L100,48 L144,100" fill="${C.glass}" fill-opacity=".8" ${s(1.6)}/><path d="M100,48 V100 M76,76 H124" ${s(1.2)}/><path d="M36,102 L100,26 L164,102" stroke="${K.snow}" stroke-width="4" fill="none"/>` + door(93, 100, 14, 18) + pennant(100, 8, bandColor(band), 18) },
++  { id: "lodge-long", step: 4, name: "Longhouse", grade: "rare", draw: (band) => ground() + palm(14, 118, 56, -1) + `<path d="M24,118 V92 M176,118 V92" stroke="${C.woodDark}" stroke-width="3"/><rect x="20" y="88" width="160" height="5" fill="${C.wood}" ${s(1.8)}/>`
++    + `<rect x="28" y="64" width="144" height="24" fill="${PAPER}" ${s(2)}/>` + [0, 1, 2, 3, 4].map((i) => win(36 + i * 28, 70, 14, 10)).join("") + `<path d="M12,68 Q100,10 188,68 Z" fill="${C.straw}" ${s(2)}/>` + thatch(20, 180, 20, 68) + ladder(96, 93, 118) + pennant(100, 6, bandColor(band), 22) },
++  { id: "hq-bunker", step: 5, name: "Bunker headquarters", grade: "unique", draw: (band) => ground(4, 196) + `<path d="M20,118 C30,70 170,70 180,118 Z" fill="${C.leaf}" fill-opacity=".45" ${s(2)}/>`
++    + `<path d="M30,96 c6,-8 14,-8 20,0 M140,90 c6,-8 14,-8 20,0 M80,80 c6,-6 14,-6 20,0" stroke="${C.oliveDark}" stroke-width="3" fill="none"/>` + stones(70, 92, 60, 26, 2) + `<rect x="88" y="98" width="24" height="20" fill="${K.iron}"/><rect x="76" y="98" width="8" height="5" fill="${C.glass}" ${s(1)}/><rect x="116" y="98" width="8" height="5" fill="${C.glass}" ${s(1)}/>`
++    + `<path d="M150,80 V58 H160" ${s(2.4)} fill="none"/><path d="M50,84 V40" ${s(2)}/><path d="M42,40 L58,40 M46,48 L54,48" ${s(1.4)}/>` + Array.from({ length: 6 }, (_, i) => `<rect x="${130 + i * 10}" y="108" width="11" height="10" rx="4" fill="${C.straw}" ${s(1.2)}/>`).join("") + flag(100, 46, bandColor(band), 34) },
++  { id: "hq-lighthouse", step: 5, name: "Lighthouse headquarters", grade: "revolutionary", earned: "Year of practice", draw: (band) => kindById("lighthouse").draw(5, band) },
++  { id: "hq-fort", step: 5, name: "Stockade fort", grade: "unique", draw: (band) => ground(4, 196) + grass(8) + grass(192)
++    + Array.from({ length: 17 }, (_, i) => `<path d="M${26 + i * 9},118 V86 l4.5,-6 4.5,6 V118 Z" fill="${C.wood}" ${s(1.3)}/>`).join("")
++    + [14, 162].map((x) => `<path d="M${x + 4},118 V60 M${x + 20},118 V60" stroke="${C.woodDark}" stroke-width="3.4"/><rect x="${x}" y="50" width="28" height="14" fill="${C.wood}" ${s(1.8)}/><path d="M${x - 2},50 L${x + 14},36 L${x + 30},50 Z" fill="${C.straw}" ${s(1.8)}/><rect x="${x + 8}" y="54" width="12" height="6" fill="${K.iron}"/>`).join("")
++    + `<path d="M84,118 V92 Q100,80 116,92 V118 Z" fill="${C.woodDark}" ${s(2)}/><path d="M100,86 V118" ${s(1.2)}/><path d="M80,84 H120" stroke="${C.woodDark}" stroke-width="5"/>` + smoke(130, 76) + flag(100, 30, bandColor(band), 52) },
++];
++export const style = (st, band = "teal", o = {}) => svg("0 0 200 140", st.draw(band), o);
+diff --git a/art/quarters/qt.css b/art/quarters/qt.css
+index 37a5094d..f0e7c8aa 100644
+--- a/art/quarters/qt.css
++++ b/art/quarters/qt.css
+@@ -106,3 +106,33 @@ body{min-height:0;background:var(--bg-0);color:var(--fg-0);font-family:var(--fon
+ 
+ html,body{height:auto!important;min-height:0!important}
+ .tr-shelf+.lib-wood+.glist,.glist+.glist{margin-top:var(--space-5)}
++
++/* ---- the second board (quarters-board-2.md) ---- */
++.q2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:0;padding:0;list-style:none}
++@media (min-width:1024px){.q2-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
++.q2-card{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:var(--space-2);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-size:var(--fs-150);line-height:1.3;text-decoration:none}
++.q2-card>svg{width:100%;height:auto}
++.q2-card b{font-size:var(--fs-200);font-weight:var(--fw-semibold)}
++.q2-card span{color:var(--fg-2)}
++.q2-card[aria-pressed="true"],.q2-card[aria-current]{outline:2px solid var(--fg-0);outline-offset:-2px}
++.q2-kinds{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none}
++.q2-kind{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:var(--space-3);align-items:center;min-height:44px;padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
++.q2-kind>svg{width:96px;height:auto}
++.q2-kind .v svg{width:18px;height:18px;vertical-align:-3px}
++.q2-kind b{display:block;font-size:var(--fs-300)}
++.q2-kind span{font-size:var(--fs-200);color:var(--fg-2)}
++.q2-kind .v{max-width:6.5rem;font-size:var(--fs-200);color:var(--fg-1);text-align:right}
++.q2-kind[aria-current]{outline:2px solid var(--fg-0);outline-offset:-2px}
++.q2-stage{position:relative;isolation:isolate}
++.q2-stage .q2-fw{position:absolute;inset:0;z-index:1;pointer-events:none}
++.q2-stage .q2-fw svg{width:100%;height:100%;display:block}
++.q2-stage>.q2-over{position:relative;z-index:2}
++.q2-news{margin:var(--space-4) 0 0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-0);border:1px solid var(--rule-soft)}
++.q2-news h2{margin:0;font-size:var(--fs-500);line-height:1.2}
++.q2-news p{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-300)}
++.q2-quiet{display:flex;gap:var(--space-2);align-items:center;margin:var(--space-3) 0 0;font-size:var(--fs-300);color:var(--fg-1)}
++.q2-quiet svg{width:18px;height:18px;flex:none}
++.q2-card-res{position:relative;z-index:2;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-0);box-shadow:0 0 0 1px var(--rule-soft)}
++.q2-card-res .big{font-size:2.5rem;font-weight:var(--fw-bold);line-height:1}
++.q2-card-res .row{display:flex;gap:var(--space-3);align-items:center;margin-top:var(--space-3)}
++.q2-card-res .row svg{width:44px;height:auto;flex:none}
+diff --git a/art/quarters/quarters-board-2.md b/art/quarters/quarters-board-2.md
+new file mode 100644
+index 00000000..65686453
+--- /dev/null
++++ b/art/quarters/quarters-board-2.md
+@@ -0,0 +1,82 @@
++# Quarters, the second board: more kinds, more things, motion and celebrations
++
++The owner, 24 November 2026: "I love all of these design boards. I'd want many more quarters options and definitely want to integrate anime.js and fireworks.js where we can. The additional ideas are good to go as well." And later the same day: "I'd also like additional quarters types besides just the five available now."
++
++This board follows the first (`quarters-board.md`, decisions 1 to 48), and its decisions go on from 49. The sheets are shot at twice the size from the same standalone mocks, on the site's own stylesheets and drawing code. Every name, count and date in a mock is an example.
++
++- `quarters-board-2a.png`: More kinds of quarters: all thirteen kinds at step 5, light and dark, and choosing a kind on a phone.
++- `quarters-board-2b.png`: Twelve styles for the field quarters' five steps, light and dark, and the Outside sheet.
++- `quarters-board-2c.png` to `quarters-board-2n.png`: one sheet for each new kind, in this order: Treehouse village, Houseboat, Cave by a waterfall, Mountain cabin, Desert outpost, Lighthouse, Train car, Airship, Submarine, Castle keep, Observatory, Jungle ruin. Each shows its five steps, light and dark, and its rooms at steps 3, 4 and 5, light and dark.
++- `quarters-board-2o.png`: Furnishings (1 of 2): the six places of the first board.
++- `quarters-board-2p.png`: Furnishings (2 of 2): five new places, and three buildings dressed outside.
++- `quarters-board-2q.png`: Wallpapers, floors and window views, and the Supply Depot's Quarters group on a phone.
++- `quarters-board-2r.png`: Seasonal sets, and rooms in season.
++- `quarters-board-2s.png`: Rooms dressed six ways, and a dressed room on the Quarters page.
++- `quarters-board-2t.png`: Motion with anime.js: eight motions as four frames and a still each.
++- `quarters-board-2u.png`: Celebrations with fireworks.js: how long, where, the quiet line, and the switch.
++
++Drawn by `art/quarters/kinds.mjs` (the kinds and styles), `art/quarters/items.mjs` (furnishings, finishes, seasons and the dressed room), `art/quarters/fx.mjs` (motion frames and fireworks) and `art/quarters/sheets-2.mjs` (the sheets), shot by `node art/quarters/board.mjs 2` (or one sheet, `2a` and on). Ink and paper follow the theme in every drawing; the only fixed colors are the things' own (wood, straw, stone, water, sand, snow, brass, glass, fire, iron, a book's cloth, a view's sky) and the bandana colors of lib/og/picture.js for your pennant and rug. No color emoji; the only icon added is Lucide's sparkles, on the quiet line.
++
++Each decision below can be approved or changed on its own.
++
++## 1. Kinds of quarters
++
++49. **What a kind is.** Twelve new kinds join the field quarters of the first board: Treehouse village, Houseboat, Cave by a waterfall, Mountain cabin, Desert outpost, Lighthouse, Train car, Airship, Submarine, Castle keep, Observatory and Jungle ruin. A kind is how your quarters look; the step is how far you have built. You live in one kind at a time.
++50. **Changing kind keeps every step.** There is one path of five steps, not one for each kind. Change kind and your quarters stand in the new kind at the step you have reached, with the same shelves, desk and furnishings in their places. Nothing is built twice and no step is ever lost (decision 3 stands). Building each kind separately would make a person pay twice for the same practice, and would punish trying a kind on.
++51. **The same rules for every kind.** Each step asks what the first board's step asks (decision 2): the first step from the first run; then 250 GuerillaCoin and Ten days of practice; 1,000 and Thirty days and Five hours; 3,000 and A hundred days and Twenty-five hours in all; 8,000 and 250 days and One hundred hours. The coins are spent once, when you build the step, and never again when you change kind. Each step holds what decision 4 says (1, 3, 4, 6 and 8 trophies; 3, 8, 14, 22 and 30 books), in every kind, so the shelves work the same everywhere.
++52. **Five steps each.** Every kind has five steps of its own, each adding to the last, so the path under the room reads the same in every kind:
++    - Treehouse village: Platform, Tree hut, Treehouse, Two trees, Treetop village.
++    - Houseboat: Raft, Shanty raft, Riverboat, Houseboat, Paddle steamer.
++    - Cave by a waterfall: Rock shelter, Cave, Cave with a door, Waterfall cave, Hidden headquarters.
++    - Mountain cabin: Lean-to, Trapper's hut, Log cabin, Chalet, Summit station.
++    - Desert outpost: Desert tent, Mud hut, Adobe house, Courtyard house, Oasis fort.
++    - Lighthouse: Beacon fire, Day mark, Harbor light, Lighthouse, Light station.
++    - Train car: Handcar, Caboose, Sleeper car, Two cars, Field train.
++    - Airship: Kite balloon, Basket balloon, Blimp, Airship, Sky station.
++    - Submarine: Diving bell, Little sub, Submarine, Deep-sea sub, Sea base.
++    - Castle keep: Palisade, Watchtower, Keep, Walled keep, Castle.
++    - Observatory: Telescope, Star hut, Dome, Twin domes, Observatory.
++    - Jungle ruin: Fallen stones, Stone stair, Old shrine, Vine-clad ruin, Ruin headquarters.
++    No kind needs a shorter path: each has a small first step that suits a newcomer and a large last one worth 250 days.
++53. **How a kind is had.** The field quarters are everyone's. A kind is had once and covers all five steps, at the Supply Depot's grades and prices: Treehouse village, Houseboat, Mountain cabin and Desert outpost are Rare (150 GuerillaCoin); Cave by a waterfall, Lighthouse, Train car, Castle keep, Observatory and Jungle ruin are Unique (400). Airship and Submarine are Revolutionary: earned with the achievements 100 wpm and Year of practice, and never sold.
++54. **Where you choose.** The Quarters page gains two rows under the path: Kind, which opens a sheet of every kind drawn at your own step with its price, Yours, or the feat that earns it; and Outside, which opens the styles of the step you are at (decision 57). One press changes kind; another changes it back.
++55. **Each kind's room.** A kind brings its own wallpaper, floor, window shape and view, free: bamboo and a square pane for the treehouse, a porthole on the river for the houseboat, a rock arch behind the falls for the cave, a long carriage window for the train, a gondola window above the clouds for the airship, a porthole on the deep for the submarine, an arch on the night sky for the observatory, and so on (each kind's sheet names them). Any of them can be changed with the finishes of decision 62.
++56. **Public, and storage.** Visitors see your kind at your step, outside, under the figures, as decision 10 says, and Show my quarters (decision 11) hides it as before. Browser: `profile.quarters` gains `kind` (an id), `owned` (the ids of kinds, styles, furnishings, finishes and sets you have) and `style` (`{ <step>: <style id> }`), all optional and folded by sync like the depot's. Account service, additive only: the public summary's `quarters` part gains `kind`, the style id and the ids in Roof and Yard (decision 60).
++
++## 2. Styles of the field quarters' steps
++
++57. **Twelve styles.** Each step of the field quarters gets other looks outside: Jungle hammock tent, Desert tent and Snow tent (Standard); Stilt hut and Treehouse hut (Standard); Beach bungalow and Garden bungalow (Rare); Mountain lodge and Longhouse (Rare); Bunker headquarters and Stockade fort (Unique), and Lighthouse headquarters (Revolutionary, with 250 days of practice, so it comes with the step itself).
++58. **What a style changes.** Only the outside. The room, the shelves and what the step holds stay. A style is had once for its step and kept; the look that came with the step stays free to go back to. A style is for the field quarters; each new kind is its own look.
++
++## 3. Furnishings and finishes
++
++59. **Sixty-two furnishings,** each drawn, named and placed: Trophy shelf 4 (Bamboo shelf, Crate shelf, Brass rail shelf, Glass case), Library shelf 4 (Crate bookcase, Stone bookends, Library ladder, Globe on a stand), Desk 9 (Tin mug, Typewriter, Hourglass, Pencil cup, Field telephone, Brass compass, Bonsai, Inkwell and quill, Desk fan), Wall 8 (Wall clock, Barometer, Pennant string, Star chart, Hanging fern, Ship's wheel, Framed key cap, Wall calendar), Window 5 (Curtains, Shutters, Window box, Wind chime, Bird feeder), Floor 6 (Woven mat, Footlocker, Hammock, Wood stove, Potted palm, Floor cushion), and the new places of decision 60.
++60. **Five new places,** each a row on the Quarters page that opens its own sheet, as the first six do (decision 6): Door 4 (Plank door, Arched door, Bead curtain, Ship's bell), Roof 5 (Arrow weather vane, Gorilla weather vane, Solar panel, Satellite dish, Birdhouse), Yard 7 (Fire ring, Mailbox, Bicycle, Vegetable patch, Rain barrel, Tire swing, Signpost), Lighting 6 (Hurricane lantern, String lights, Oil lamp, Candles, Firefly jar, Paper lantern), and Pet's bed 4 (Dog bed, Cat basket, Parrot perch, Fish bowl). The pet sleeps in its bed and never needs feeding: it is a picture, not a chore, and nothing reminds you of it. Roof, Yard and Door show outside, so visitors see them with your quarters.
++61. **Grades and prices follow the Depot.** Standard 50 GuerillaCoin, Rare 150, Unique 400; Revolutionary is earned by a feat and never sold (engine/depot.js PRICES). Today the Depot sells Standard only (SOLD_GRADES); the Quarters group would sell Standard, Rare and Unique, while gear keeps its own rule. This is the owner's call: the alternative is to make every quarters thing Standard. Coins are earned by practice only, as ever.
++62. **Wallpaper and Flooring,** two more places for the room's finishes: eight wallpapers (Whitewash, Bamboo slats, Palm leaf paper, Map paper, Ticking stripes, Camouflage, Painted planks, Stone blocks) and six floorings (Wide planks, Reed matting, Terracotta tile, Checkerboard, Flagstones, Herringbone). Their patterns are drawn in the theme's ink over the thing's own color, so they sit quietly in light and dark alike.
++63. **Twelve window views:** Jungle canopy, River bend, Mountains, City at night, Rain, Snowfall, Dunes, Open sea, and four that come with a kind and are sold for any other (Above the clouds, The deep, Night sky, Behind the falls). A view shows through whatever window the kind has. A view keeps its own colors in both themes, as a picture does.
++64. **Seasonal sets.** Three pieces for each of the site's nine seasons (SEASON_NAMES in engine/depot-catalog.js): Fourth of July (Star bunting, Flag on the porch, Sparkler jar), Halloween (Carved pumpkin, Bat garland, A tall candle), Day of the Dead (Marigold garland, Papel picado banner, Sugar skull candle), Thanksgiving (Autumn leaf garland, Harvest basket, Corn by the door), Christmas (String lights, Wreath on the door, Little tree), New Year (Gold garland, Party lights, Clock at midnight), Valentine's Day (Heart garland, Roses in a jar, Card on the desk), Lunar New Year (Red lanterns, Lucky knot, Orange tree), and GuerillaType's birthday (Balloons, Bunting, A cake with one candle). A set is sold only on its season's dates, as seasonal gear is (SEASON_WHEN), Standard or Rare by the set; once yours it comes out each year on those dates. The free garland of decision 41 stays, and Decorate for the seasons hides both.
++65. **A room never crowds.** Each place holds one thing, every furnishing fits every kind, and every room is drawn by the same code. Without accounts all of this works in the browser, kept in the profile and backed up with it, as coins are.
++66. **How much there is.** 12 kinds, 12 styles, 62 furnishings, 8 wallpapers, 6 floorings, 12 views and 9 sets of three. Every furnishing, finish and style together costs 10,250 GuerillaCoin, about ten months of most days' practice, and none of it is needed to build a step.
++
++## 4. Motion with anime.js
++
++67. **Eight motions:** the camp fire flickers (a 0.9 second loop); the camp's banner and your flag move in the wind (1.6 seconds); the desk lamp lights once when the page opens on a day you typed (0.7 seconds, then still and lit; dark on a day you did not, decision 45); hanging things sway, each a little out of step (2.4 seconds); steam rises from the tin mug (2.2 seconds); rain runs down the Rain view (1.2 seconds); a page of the open book turns once after you typed in it (0.9 seconds); and a new trophy shines twice the first time you see it, then never again.
++68. **Less motion is a still picture.** When the device asks for less motion, or the new switch Moving pictures is off, each motion is its still frame (the Still column of sheet 2t); the shine's still is the word New under the trophy's name. Moving pictures sits in Settings under Motion, on by default, with the hint drawn on sheet 2u. The device's setting always wins.
++69. **Motion stays quiet.** It pauses when the page is hidden or the drawing scrolls out of view, never runs on a page where you type, moves no text, and nothing flashes more than once a second. The single plays (the lamp, the page, the shine) play once each and remember it.
++70. **The library.** anime.js is already served from the site (src/assets/vendor/animejs-4.5.0, MIT, in THIRD-PARTY-NOTICES.md). Its bundle in scripts/vendor-libs.mjs grows from `animate` to `animate`, `stagger` and `svg` (for the flag's shapes); the Quarters page and the camp page load it only when a motion is due, and Star Shooter is unchanged. The notice's line widens to name quarters and camps.
++
++## 5. Celebrations with fireworks.js
++
++71. **Four new moments,** with the two of today: a new step of your quarters (4 seconds), a rare trophy (2.5 seconds), your camp's good week (3 seconds, once for each member, the first time they open the camp after the week closes), and, as today, a new personal best and a first place on a board (3.2 seconds).
++72. **Behind the words.** The burst plays inside the moment's own box: over the room or the camp ground, beneath the name and lines under it, or behind the results card, whose paper stays solid. Today's layer covers the whole page at half opacity; it moves behind the card. The layer is hidden from screen readers and takes no clicks.
++73. **Never while typing.** A moment reached during a run waits for the results. A key press, Next test or leaving the page stops the burst at once. Two moments at once make one burst, the longer one. A moment plays once and is not replayed on reload. Sound stays off.
++74. **The quiet line.** With less motion asked for, or Celebrations off, nothing moves, and the news shows as a quiet line with Lucide's sparkles icon ("Built today, November 24, 2026."; "A rare trophy for your shelf."). The news is always in words, so nothing is lost without the fireworks.
++75. **The switch, Celebrations,** on by default, in Settings under After a run. It replaces Fireworks on a new best: the old setting carries over (`bestFireworks: false` becomes `celebrations: false`), and the Settings id `pref-bestFireworks` stays as an alias so `npm run anchors` holds. Its hint: "A few seconds of fireworks on a new best, a first place, a rare trophy, a new step of your quarters and your camp's good week. Never while you type, and never when your device asks for less motion. On by default." Any gate that pins the old sentence changes in the same commit.
++76. **The code.** fx/best-fireworks.js becomes fx/celebrate.js, `celebrate(moment, { host })`, with `celebrateBest` kept as a wrapper so today's callers stay. fireworks-js is already vendored (src/assets/vendor/fireworks-2.10.8, MIT, in THIRD-PARTY-NOTICES.md); its line widens to name the new moments.
++
++## Every build, the voice, and the order
++
++77. Every sentence in the mocks is true in both builds. Without accounts the kinds, styles, furnishings, finishes, seasons, motion, and the celebrations for a step, a rare trophy and a best all work in the browser; the public view, the camp's good week and first places on a board are there only with accounts.
++78. The words follow plans/copy.md: GuerillaCoin in full on first use on a page and "coins" after; dates as "November 24, 2026"; no exclamation marks; What's new never names the design's working name. Each release's What's new lines start New:, Better: or Fixed:, for example "New: Twelve more kinds of quarters, from a treehouse village to a submarine. Changing kind keeps every step you have built."
++79. Order of releases, if approved: first Celebrations (the switch and the four moments, since the fireworks code exists); then the kinds and styles with the Quarters release of decision 48; then the furnishings, finishes and the five new places; then motion; and each season's set in time for its dates.
+diff --git a/art/quarters/quarters-board-2a.png b/art/quarters/quarters-board-2a.png
+new file mode 100644
+index 00000000..c4fa7c26
+Binary files /dev/null and b/art/quarters/quarters-board-2a.png differ
+diff --git a/art/quarters/quarters-board-2b.png b/art/quarters/quarters-board-2b.png
+new file mode 100644
+index 00000000..26a14bd1
+Binary files /dev/null and b/art/quarters/quarters-board-2b.png differ
+diff --git a/art/quarters/quarters-board-2c.png b/art/quarters/quarters-board-2c.png
+new file mode 100644
+index 00000000..7190c864
+Binary files /dev/null and b/art/quarters/quarters-board-2c.png differ
+diff --git a/art/quarters/quarters-board-2d.png b/art/quarters/quarters-board-2d.png
+new file mode 100644
+index 00000000..ce564b5b
+Binary files /dev/null and b/art/quarters/quarters-board-2d.png differ
+diff --git a/art/quarters/quarters-board-2e.png b/art/quarters/quarters-board-2e.png
+new file mode 100644
+index 00000000..cd0c276a
+Binary files /dev/null and b/art/quarters/quarters-board-2e.png differ
+diff --git a/art/quarters/quarters-board-2f.png b/art/quarters/quarters-board-2f.png
+new file mode 100644
+index 00000000..0144068a
+Binary files /dev/null and b/art/quarters/quarters-board-2f.png differ
+diff --git a/art/quarters/quarters-board-2g.png b/art/quarters/quarters-board-2g.png
+new file mode 100644
+index 00000000..a0ce9a21
+Binary files /dev/null and b/art/quarters/quarters-board-2g.png differ
+diff --git a/art/quarters/quarters-board-2h.png b/art/quarters/quarters-board-2h.png
+new file mode 100644
+index 00000000..cf102fc7
+Binary files /dev/null and b/art/quarters/quarters-board-2h.png differ
+diff --git a/art/quarters/quarters-board-2i.png b/art/quarters/quarters-board-2i.png
+new file mode 100644
+index 00000000..93cb311b
+Binary files /dev/null and b/art/quarters/quarters-board-2i.png differ
+diff --git a/art/quarters/quarters-board-2j.png b/art/quarters/quarters-board-2j.png
+new file mode 100644
+index 00000000..f4ec1d35
+Binary files /dev/null and b/art/quarters/quarters-board-2j.png differ
+diff --git a/art/quarters/quarters-board-2k.png b/art/quarters/quarters-board-2k.png
+new file mode 100644
+index 00000000..4ef84196
+Binary files /dev/null and b/art/quarters/quarters-board-2k.png differ
+diff --git a/art/quarters/quarters-board-2l.png b/art/quarters/quarters-board-2l.png
+new file mode 100644
+index 00000000..386e5322
+Binary files /dev/null and b/art/quarters/quarters-board-2l.png differ
+diff --git a/art/quarters/quarters-board-2m.png b/art/quarters/quarters-board-2m.png
+new file mode 100644
+index 00000000..78a16aa7
+Binary files /dev/null and b/art/quarters/quarters-board-2m.png differ
+diff --git a/art/quarters/quarters-board-2n.png b/art/quarters/quarters-board-2n.png
+new file mode 100644
+index 00000000..1492d713
+Binary files /dev/null and b/art/quarters/quarters-board-2n.png differ
+diff --git a/art/quarters/quarters-board-2o.png b/art/quarters/quarters-board-2o.png
+new file mode 100644
+index 00000000..60d79330
+Binary files /dev/null and b/art/quarters/quarters-board-2o.png differ
+diff --git a/art/quarters/quarters-board-2p.png b/art/quarters/quarters-board-2p.png
+new file mode 100644
+index 00000000..5a69c8fc
+Binary files /dev/null and b/art/quarters/quarters-board-2p.png differ
+diff --git a/art/quarters/quarters-board-2q.png b/art/quarters/quarters-board-2q.png
+new file mode 100644
+index 00000000..8f1784eb
+Binary files /dev/null and b/art/quarters/quarters-board-2q.png differ
+diff --git a/art/quarters/quarters-board-2r.png b/art/quarters/quarters-board-2r.png
+new file mode 100644
+index 00000000..db97e786
+Binary files /dev/null and b/art/quarters/quarters-board-2r.png differ
+diff --git a/art/quarters/quarters-board-2s.png b/art/quarters/quarters-board-2s.png
+new file mode 100644
+index 00000000..0fe294d2
+Binary files /dev/null and b/art/quarters/quarters-board-2s.png differ
+diff --git a/art/quarters/quarters-board-2t.png b/art/quarters/quarters-board-2t.png
+new file mode 100644
+index 00000000..5337e4e0
+Binary files /dev/null and b/art/quarters/quarters-board-2t.png differ
+diff --git a/art/quarters/quarters-board-2u.png b/art/quarters/quarters-board-2u.png
+new file mode 100644
+index 00000000..441ecddf
+Binary files /dev/null and b/art/quarters/quarters-board-2u.png differ
+diff --git a/art/quarters/sheets-2.mjs b/art/quarters/sheets-2.mjs
+new file mode 100644
+index 00000000..119ae0bc
+--- /dev/null
++++ b/art/quarters/sheets-2.mjs
+@@ -0,0 +1,267 @@
++// The second quarters board's sheets (art/quarters/quarters-board-2.md),
++// shot by board.mjs as quarters-board-2a.png and on. Each gets the helpers
++// of board.mjs and returns the sheet's HTML. Every name, count and date in
++// a mock is an example.
++import { KINDS, kindStep, STYLES, style } from "./kinds.mjs";
++import { ITEMS, WALLS, FLOORS, VIEWS, SEASONS, PLACES, PRICE, GRADE, itemSvg, swatch, seasonSvg, roomSvg2 } from "./items.mjs";
++import { MOTIONS, motionSvg, fireworks } from "./fx.mjs";
++import { svg } from "./draw.mjs";
++import { building } from "./draw.mjs";
++
++const SEASON_NAMES = { july4: "Fourth of July", halloween: "Halloween", christmas: "Christmas", newyear: "New Year", valentine: "Valentine's Day", lunar: "Lunar New Year", dead: "Day of the Dead", thanks: "Thanksgiving", birthday: "GuerillaType's birthday" };
++const SEASON_WHEN = { july4: "July 1 to 7", halloween: "October 15 to 31", dead: "October 28 to November 2", thanks: "the week of Thanksgiving", christmas: "December 1 to 26", newyear: "December 27 to January 7", valentine: "February 7 to 14", lunar: "the first fifteen days of Lunar New Year", birthday: "November 12 to 18" };
++const SEASON_GRADE = { july4: "standard", halloween: "rare", dead: "rare", thanks: "standard", christmas: "rare", newyear: "standard", valentine: "standard", lunar: "rare", birthday: "standard" };
++const FEAT = { airship: "100 wpm", sub: "Year of practice", "hq-lighthouse": "250 days of practice" };
++const HOLDS = ["A crate for a desk, one trophy, three books.", "3 trophies, 8 books, a window.", "A desk, 4 trophies, 14 books, a notice board.", "6 trophies, a bookcase, two places on the wall.", "8 trophies, the whole bookcase, a place outside."];
++const NEEDS = ["Yours from your first run.", "250 GuerillaCoin and Ten days of practice.", "1,000 GuerillaCoin, Thirty days of practice, and Five hours.", "3,000 GuerillaCoin, A hundred days of practice, and Twenty-five hours in all.", "8,000 GuerillaCoin, 250 days of practice, and One hundred hours."];
++
++const CSS = `<style>
++  .cg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 14px}
++  .cg.c6{grid-template-columns:repeat(6,minmax(0,1fr))} .cg.c5{grid-template-columns:repeat(5,minmax(0,1fr))} .cg.c4{grid-template-columns:repeat(4,minmax(0,1fr))} .cg.c3{grid-template-columns:repeat(3,minmax(0,1fr))} .cg.c7{grid-template-columns:repeat(7,minmax(0,1fr))}
++  .cg figure{margin:0;font-size:12px;line-height:1.35}
++  .cg svg{width:100%;height:auto;display:block}
++  .cg b{display:block;font-size:13px;margin-top:4px}
++  .cg .pr{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
++  .qt-coin{display:inline-flex;align-items:center;gap:3px} .qt-coin svg{width:13px;height:13px}
++  .grp{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 10px} .grp:first-child{margin-top:0}
++  .frames{display:grid;grid-template-columns:200px repeat(4,90px) 24px 90px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid #8883}
++  .frames:first-child{border-top:0}
++  .frames svg{width:90px;height:90px;display:block}
++  .frames .lab{font-size:11px;text-align:center;margin-top:2px}
++  .frames .t b{display:block;font-size:14px} .frames .t span{font-size:12px}
++  .frames code{font-size:11px;line-height:1.45;display:block;white-space:normal}
++  .tl{display:grid;grid-template-columns:240px minmax(0,1fr) 260px;gap:10px 16px;align-items:center;font-size:13px}
++  .tl .bar{height:14px;border-radius:7px;background:#E88A2E}
++  .tl .ax{display:flex;justify-content:space-between;font-size:11px}
++  .kv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
++</style>`;
++const price = (h, grade, id) => grade === "revolutionary" ? `<span class="muted">Revolutionary. Earned with ${FEAT[id] || "a feat"}; never sold.</span>`
++  : `<span class="pr muted">${GRADE[grade]}, ${h.coin(PRICE[grade].toLocaleString("en-US"), 13)}</span>`;
++const card = (h, art, name, grade, id, extra = "") => `<figure>${art}<b>${name}</b>${extra}${price(h, grade, id)}</figure>`;
++const panel = (dark, inner) => `<div class="panel${dark ? " dark" : ""}">${inner}</div>`;
++const both = (fn) => panel(false, fn(false)) + `<div style="height:16px"></div>` + panel(true, fn(true));
++
++/* ---- phone pages ------------------------------------------------------ */
++function quartersKindPage(h, kindId = "lighthouse", stepN = 4, roomOpts = {}) {
++  const { title, rows, meter, coin } = h;
++  const k = KINDS.find((x) => x.id === kindId);
++  const scene = `<figure class="qt-scene">${roomSvg2({ kind: kindId, wallA: "wall-wheel", wallB: "wall-barometer", desk: "desk-compass", light: "light-lantern", floorItem: "floor-locker", pet: "pet-parrot", winItem: null, label: `Your ${k.steps[stepN - 1].toLowerCase()}, inside`, ...roomOpts })}<figcaption><b>${k.steps[stepN - 1]}</b><span>${k.name}, step ${stepN} of 5</span></figcaption></figure>`;
++  const path = `<ol class="qt-path" aria-label="The five steps">${k.steps.map((n, i) => `<li${i === stepN - 1 ? ' aria-current="step"' : ""}${i >= stepN ? " data-locked" : ""}>${kindStep(kindId, i + 1, "teal")}<span>${n}</span></li>`).join("")}</ol>`;
++  return `<div class="qt-page">${title("Quarters", { back: "You", info: "How quarters work" })}${scene}${path}`
++    + rows("", [{ label: "Kind", value: k.name, href: true }, { label: "Outside", value: k.steps[stepN - 1], href: true }])
++    + rows(`Next: ${k.steps[stepN]}`, [
++      { label: `GuerillaCoin${meter(3240, 8000)}`, value: `${coin("3,240")}&nbsp;of 8,000` },
++      { label: `Days of practice${meter(141, 250)}`, value: "141 of 250" },
++      { label: `Hours typed${meter(62, 100)}`, value: "62 of 100" },
++    ], "The same three for every kind. Changing kind keeps every step you have built.") + `</div>`;
++}
++function kindSheet(h, stepN = 4) {
++  const { icon, coin } = h;
++  const list = KINDS.map((k) => {
++    const v = k.free ? "Yours" : k.grade === "revolutionary" ? `Earned with ${FEAT[k.id]}` : k.id === "lighthouse" || k.id === "tree" ? "Yours" : `${coin(PRICE[k.grade].toLocaleString("en-US"))}`;
++    return `<li class="q2-kind"${k.id === "lighthouse" ? " aria-current" : ""}>${kindStep(k.id, stepN, "teal")}<div><b>${k.name}</b><span>${k.steps[stepN - 1]} at your step</span></div><span class="v">${k.id === "lighthouse" ? icon("check") : v}</span></li>`;
++  }).join("");
++  return `<div class="mock-dim" style="padding-top:40px"><div class="mock-sheet"><div class="grab"></div><div class="dialog__head"><h2 class="dialog__title">Kind of quarters</h2><button class="dialog__close" aria-label="Close">${icon("x")}</button></div>`
++    + `<p class="lib-note" style="margin-bottom:var(--space-3)">Each is drawn at the step you have built. Change whenever you like; your steps, shelves and furnishings come with you.</p><ul class="q2-kinds">${list}</ul></div></div>`;
++}
++function styleSheet(h) {
++  const { icon } = h;
++  const opts = [{ name: "Log lodge", art: building("lodge", "teal"), v: "Yours" }, ...STYLES.filter((s) => s.step === 4).map((s) => ({ name: s.name, art: style(s, "teal"), v: s.id === "lodge-long" ? "Yours" : h.coin("150") }))];
++  return `<div class="mock-dim"><div class="mock-sheet"><div class="grab"></div><div class="dialog__head"><h2 class="dialog__title">Outside: Lodge</h2><button class="dialog__close" aria-label="Close">${icon("x")}</button></div>`
++    + `<p class="lib-note" style="margin-bottom:var(--space-3)">How your lodge looks from outside. Inside stays as you dressed it.</p><ul class="q2-kinds">`
++    + opts.map((o, i) => `<li class="q2-kind"${i === 2 ? " aria-current" : ""}>${o.art}<div><b>${o.name}</b><span>Field quarters, step 4</span></div><span class="v">${i === 2 ? icon("check") : o.v}</span></li>`).join("") + `</ul></div></div>`;
++}
++function depotGroup(h, place = "window") {
++  const { title, seg } = h;
++  const list = place === "window" ? VIEWS.filter((v) => !v.kind).map((v) => ({ art: swatch(v), name: v.name, grade: v.grade, id: v.id }))
++    : ITEMS.filter((i) => i.place === place).map((i) => ({ art: itemSvg(i), name: i.name, grade: i.grade, id: i.id }));
++  const head = title("Supply Depot", { back: "You", lede: `Quarters: ${PLACES[place] || "Window views"}` });
++  return `<div class="qt-page">${head}<div style="margin-bottom:var(--space-3)">${seg(["Gear", "Quarters"], "Quarters")}</div>`
++    + `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-3);font-size:var(--fs-200)">${["Window", "Wall", "Desk", "Floor", "Lighting", "Yard", "More"].map((t, i) => `<span style="padding:6px 10px;border-radius:999px;background:var(--bg-${i === 0 ? 3 : 1})">${t}</span>`).join("")}</div>`
++    + `<ul class="q2-grid">${list.map((x, i) => `<li><a class="q2-card" href="#"${i === 2 ? ' aria-current="true"' : ""}>${x.art}<b>${x.name}</b><span>${i === 2 ? "In your window" : i === 0 ? "Yours" : `${GRADE[x.grade]}, ${h.coin(PRICE[x.grade])}`}</span></a></li>`).join("")}</ul>`
++    + `<p class="lib-note">Coins are earned by practice, never bought. Rare and Unique furnishings are sold here, as Standard ones are.</p></div>`;
++}
++
++/* ---- the twelve kind sheets ----------------------------------------- */
++const ROOM_DRESS = {
++  tree: { wallA: "wall-fern", wallB: "wall-pennants", desk: "desk-bonsai", light: "light-string", floorItem: "floor-hammock", pet: "pet-parrot", winItem: "win-chime", rug: "green" },
++  boat: { wallA: "wall-wheel", wallB: "wall-barometer", desk: "desk-compass", light: "light-lantern", floorItem: "floor-locker", pet: "pet-bowl", rug: "blue" },
++  cave: { wallA: "wall-stars", wallB: "wall-keycap", desk: "desk-quill", light: "light-candles", floorItem: "floor-stove", pet: "pet-dog", rug: "red", shelf: "shelf-crate" },
++  mountain: { wallA: "wall-clock", wallB: "wall-calendar", desk: "desk-mug", light: "light-oil", floorItem: "floor-stove", pet: "pet-dog", winItem: "win-curtains", rug: "orange", season: "christmas" },
++  desert: { wallA: "wall-calendar", wallB: "wall-keycap", desk: "desk-hourglass", light: "light-paper", floorItem: "floor-palm", pet: "pet-cat", winItem: "win-flowerbox", rug: "gold", floor: "floor-tile" },
++  lighthouse: { wallA: "wall-wheel", wallB: "wall-barometer", desk: "desk-compass", light: "light-lantern", floorItem: "floor-locker", pet: "pet-parrot", rug: "red", shelf: "shelf-brass" },
++  train: { wallA: "wall-clock", wallB: "wall-pennants", desk: "desk-typewriter", light: "light-oil", floorItem: "floor-cushion", pet: "pet-cat", winItem: "win-shutters", rug: "purple" },
++  airship: { wallA: "wall-stars", wallB: "wall-barometer", desk: "desk-compass", light: "light-lantern", floorItem: "floor-hammock", pet: "pet-parrot", rug: "teal", library: "lib-globe" },
++  sub: { wallA: "wall-wheel", wallB: "wall-clock", desk: "desk-phone", light: "light-fireflies", floorItem: "floor-locker", pet: "pet-bowl", rug: "blue", shelf: "shelf-glass" },
++  castle: { wallA: "wall-pennants", wallB: "wall-keycap", desk: "desk-quill", light: "light-candles", floorItem: "floor-stove", pet: "pet-dog", winItem: "win-curtains", rug: "red", library: "lib-ladder" },
++  observatory: { wallA: "wall-stars", wallB: "wall-clock", desk: "desk-hourglass", light: "light-fireflies", floorItem: "floor-cushion", pet: "pet-cat", rug: "purple", library: "lib-globe", lit: false },
++  ruin: { wallA: "wall-fern", wallB: "wall-keycap", desk: "desk-bonsai", light: "light-candles", floorItem: "floor-palm", pet: "pet-parrot", rug: "green", shelf: "shelf-bamboo" },
++};
++function kindPage(h, k) {
++  const steps = (dark) => `<div class="steps">${k.steps.map((n, i) => `<div class="step">${kindStep(k.id, i + 1, "teal", { label: `${k.name}, step ${i + 1}: ${n}` })}<span class="n muted">Step ${i + 1}</span><b>${n}</b><p>${NEEDS[i]}</p><p class="muted">${HOLDS[i]}</p></div>`).join("")}</div>`;
++  const rooms = (dark) => `<div class="cg c3">${[3, 4, 5].map((n) => `<figure>${roomSvg2({ kind: k.id, ...ROOM_DRESS[k.id], trophies: [1, 3, 4, 6, 8][n - 1], books: [3, 8, 14, 22, 30][n - 1], label: `Inside the ${k.steps[n - 1].toLowerCase()}` })}<b>Inside: ${k.steps[n - 1]}</b><span class="muted">${n === 5 ? "Dressed as in the list below." : `Step ${n}: room for ${[1, 3, 4, 6, 8][n - 1]} trophies and ${[3, 8, 14, 22, 30][n - 1]} books.`}</span></figure>`).join("")}</div>`;
++  const dress = ROOM_DRESS[k.id];
++  const dressNames = ["wallA", "wallB", "desk", "light", "floorItem", "pet", "winItem", "shelf", "library"].filter((x) => dress[x]).map((x) => (ITEMS.find((i) => i.id === dress[x]) || {}).name).filter(Boolean).join(", ");
++  const how = k.grade === "revolutionary" ? `Revolutionary: earned with the achievement ${FEAT[k.id]}, never sold.` : `${GRADE[k.grade]}: ${PRICE[k.grade].toLocaleString("en-US")} GuerillaCoin once, for every step.`;
++  return h.sheet(`${k.name}`, `${k.blurb} One of twelve new kinds of quarters, chosen instead of the field quarters at any time. Its five steps need the same coins and practice as the field quarters' steps (decision 51), and each holds the same trophies and books, so the shelves work the same in every kind. ${how}`,
++    CSS + `<h2>The five steps, light and dark</h2>${both(steps)}`
++    + `<h2>Inside, light and dark</h2>${both(rooms)}<p class="note">Its own walls, floor and window come with the kind: ${(WALLS.find((w) => w.id === roomWall(k.id)) || {}).name}, ${(FLOORS.find((f) => f.id === roomFloor(k.id)) || {}).name}, and ${viewName(k.id)} through ${roomWin(k.id)}. The last room is dressed with ${dressNames}${dress.season ? ", and the Christmas set while it is in season" : ""}${dress.lit === false ? "; drawn on a day not typed yet, the lamp dark" : ""}. Every furnishing fits every kind.</p>`);
++}
++const KR = { tree: ["wall-bamboo", "floor-reed", "view-jungle", "a square window"], boat: ["wall-planks", "floor-plank", "view-river", "a porthole"], cave: ["wall-stone", "floor-flag", "view-falls", "an arch"], mountain: ["wall-planks", "floor-plank", "view-mountains", "a square window"], desert: ["wall-whitewash", "floor-tile", "view-desert", "an arch"], lighthouse: ["wall-whitewash", "floor-check", "view-sea", "a porthole"], train: ["wall-ticking", "floor-herring", "view-mountains", "a long carriage window"], airship: ["wall-maps", "floor-plank", "view-clouds", "a long gondola window"], sub: ["wall-stone", "floor-check", "view-deep", "a porthole"], castle: ["wall-stone", "floor-flag", "view-mountains", "an arch"], observatory: ["wall-maps", "floor-herring", "view-stars", "an arch"], ruin: ["wall-stone", "floor-flag", "view-jungle", "an arch"] };
++const roomWall = (id) => KR[id][0], roomFloor = (id) => KR[id][1], roomWin = (id) => KR[id][3];
++const viewName = (id) => (VIEWS.find((v) => v.id === KR[id][2]) || {}).name;
++
++/* ---- celebration mocks ------------------------------------------------ */
++function builtPage(h, quiet = false) {
++  const { title, rows, icon } = h;
++  const room = roomSvg2({ kind: "field", wallA: "wall-clock", wallB: "wall-keycap", desk: "desk-mug", light: "light-lantern", floorItem: "floor-palm", pet: "pet-cat", winItem: "win-curtains", trophies: 4, books: 14, label: "Your new bungalow, inside" });
++  const fw = quiet ? "" : `<div class="q2-fw">${svg("0 0 360 220", fireworks(360, 220, 0), { cls: "" })}</div>`;
++  return `<div class="qt-page">${title("Quarters", { back: "You" })}<figure class="qt-scene q2-stage">${room}${fw}<figcaption class="q2-over"><b>Bungalow</b><span>Step 3 of 5</span></figcaption></figure>`
++    + `<div class="q2-news"><h2>Your bungalow is built</h2>${quiet ? `<p class="q2-quiet">${icon("sparkles")}<span>Built today, November 24, 2026.</span></p>` : `<p>Built today, November 24, 2026.</p>`}<p>It holds a desk, four trophies and fourteen books, and a notice board on the wall.</p></div>`
++    + rows("", [{ label: "Dress the new room", href: true }]) + `</div>`;
++}
++function resultsPage(h, quiet = false) {
++  const { Q, icon, pair } = h;
++  const fw = quiet ? "" : `<div class="q2-fw">${svg("0 0 390 560", fireworks(390, 380, 2, 1.1))}</div>`;
++  return `<div class="q2-stage" style="padding:150px var(--gutter) var(--space-5)">${fw}<div class="q2-card-res"><p class="lib-note" style="margin:0">Results</p><div class="big">86 <span style="font-size:var(--fs-400);font-weight:var(--fw-regular)">wpm</span></div><p class="lib-note">99% accuracy, 1 minute</p>`
++    + `<div class="row">${Q.trophy("medal", { rare: true, ribbon: ["#1F8585", "#F6F1E4"] })}<div><b>Perfect run</b><br><span class="lib-note" style="margin:0">Rare. New on your trophy shelf.</span></div></div>`
++    + (quiet ? `<p class="q2-quiet">${icon("sparkles")}<span>A rare trophy for your shelf.</span></p>` : "")
++    + `<div style="margin-top:var(--space-4)">${pair("Next test", "See your shelf")}</div></div></div>`;
++}
++function campWeek(h, quiet = false) {
++  const { Q, title, rows, icon } = h;
++  const fw = quiet ? "" : `<div class="q2-fw">${svg("0 0 400 230", fireworks(400, 230, 4, 0.9))}</div>`;
++  return `<div class="qt-page">${title("Camp Lantern", { back: "Groups" })}<figure class="qt-scene q2-stage">${Q.campSvg({ band: "teal", emblem: "lantern", level: 3, label: "The camp ground" })}${fw}<figcaption class="q2-over"><b>A good week</b><span>November 17 to 23, 2026</span></figcaption></figure>`
++    + `<div class="q2-news"><h2>A good week for the camp</h2>${quiet ? `<p class="q2-quiet">${icon("sparkles")}<span>Six hours and forty minutes typed together.</span></p>` : `<p>Six hours and forty minutes typed together.</p>`}<p>Four good weeks in a row. The lookout tower needs four more.</p></div>`
++    + rows("", [{ label: "This week", value: "1 h 10 min so far", href: true }]) + `</div>`;
++}
++function settingsPage(h) {
++  const { title, rows } = h;
++  return `<div class="qt-page">${title("Settings", { back: "You" })}`
++    + rows("After a run", [
++      { label: "Your picture on a new best", sw: true },
++      { label: "Celebrations", sw: true, sub: "A few seconds of fireworks on a new best, a first place, a rare trophy, a new step of your quarters and your camp's good week. Never while you type, and never when your device asks for less motion. On by default." },
++      { label: "Results in the console", sw: false },
++    ])
++    + rows("Motion", [
++      { label: "Moving pictures", sw: true, sub: "Fire, flags, steam, rain and the rest move gently in your quarters and on the camp ground. Turn it off for still pictures. Never when your device asks for less motion. On by default." },
++      { label: "Smooth cursor motion", sw: true },
++    ]) + `</div>`;
++}
++
++/* ---- the sheets ------------------------------------------------------ */
++const KIND_LETTERS = "cdefghijklmn".split("");
++export const SHEETS2 = {
++  "2a"(h) {
++    const { frame, sheet } = h;
++    const grid = (dark) => `<div class="cg c7">${KINDS.map((k) => `<figure>${kindStep(k.id, 5, "teal")}<b>${k.name}</b><span class="muted">${k.steps.join(", ")}</span><br>${k.free ? `<span class="muted">Everyone's, from the first run.</span>` : price(h, k.grade, k.id)}</figure>`).join("")}</div>`;
++    return sheet("More kinds of quarters (overview)", "The owner, 24 November 2026: \"I'd also like additional quarters types besides just the five available now.\" Twelve new kinds, each with five steps of its own, drawn at their last step below and one sheet each after this one. A kind is how your quarters look; the step is how far you have built. Your steps carry to every kind, so changing kind never costs a step, and every kind's steps ask the same coins and practice.",
++      CSS + `<h2>Thirteen kinds at step 5, light and dark</h2>${both(grid)}`
++      + `<p class="note">Field quarters stay everyone's. Treehouse village, Houseboat, Mountain cabin and Desert outpost are Rare (150 GuerillaCoin, once); the cave, the lighthouse, the train car, the castle keep, the observatory and the jungle ruin are Unique (400); the airship and the submarine are Revolutionary, earned with 100 wpm and Year of practice and never sold.</p>`
++      + `<h2>Choosing a kind, on a phone</h2><div class="row">`
++      + frame(quartersKindPage(h), { theme: "light", caption: "Quarters in the Lighthouse kind at step 4: the room inside it, its own path of five, then Kind and Outside as rows, and the next step's three needs, the same as the field quarters'." })
++      + frame(quartersKindPage(h), { theme: "dark", caption: "The same, dark." })
++      + frame(kindSheet(h), { theme: "light", caption: "Kind of quarters: each drawn at your step, with what it costs, Yours, or the feat that earns it. One choice; no step is lost." })
++      + frame(kindSheet(h), { theme: "dark", caption: "The same sheet, dark." })
++      + `</div>`);
++  },
++  "2b"(h) {
++    const { frame, sheet } = h;
++    const grid = (dark) => [1, 2, 3, 4, 5].map((n) => `<div class="grp muted">Step ${n}: ${["Tent", "Hut", "Bungalow", "Lodge", "Field headquarters"][n - 1]}</div><div class="cg c6"><figure>${building(["tent", "hut", "bungalow", "lodge", "hq"][n - 1], "teal")}<b>${["Field tent", "Thatched hut", "Bungalow", "Log lodge", "Field headquarters"][n - 1]}</b><span class="muted">Comes with the step.</span></figure>${STYLES.filter((s) => s.step === n).map((s) => card(h, style(s, "teal"), s.name, s.grade, s.id)).join("")}</div>`).join("");
++    return sheet("Styles for the field quarters' five steps", "Each step of the field quarters gets other looks: three tents, two huts, two bungalows, two lodges and three headquarters. A style changes only the outside; the room, the shelves and what each step holds stay. A style is bought once for its step and kept; you can go back to the first look at any time.",
++      CSS + `<h2>Twelve styles, light and dark</h2>${both(grid)}`
++      + `<h2>Choosing a style, on a phone</h2><div class="row">`
++      + frame(styleSheet(h), { theme: "light", caption: "Outside: Lodge. The look that came with the step, and the two styles, one of them yours and chosen." })
++      + frame(styleSheet(h), { theme: "dark", caption: "The same sheet, dark." })
++      + `</div>`);
++  },
++  ...Object.fromEntries(KINDS.slice(1).map((k, i) => [`2${KIND_LETTERS[i]}`, (h) => kindPage(h, k)])),
++  "2o"(h) {
++    const { sheet } = h;
++    const grid = (places) => (dark) => places.map((p) => `<div class="grp muted">${PLACES[p]}</div><div class="cg">${ITEMS.filter((i) => i.place === p).map((i) => card(h, itemSvg(i), i.name, i.grade, i.id)).join("")}</div>`).join("");
++    return sheet("Furnishings (1 of 2): the six places", "New things for the six places of the first board. Each has a place, a grade and a price; the price follows the grade, as the Supply Depot's gear does (Standard 50 GuerillaCoin, Rare 150, Unique 400). Coins are earned by practice only. Everything fits every kind of quarters.",
++      CSS + `<h2>Trophy shelf, Library shelf, Desk, Wall, Window and Floor, light and dark</h2>${both(grid(["shelf", "library", "desk", "wall", "window", "floor"]))}`);
++  },
++  "2p"(h) {
++    const { sheet, Q } = h;
++    const grid = (places) => (dark) => places.map((p) => `<div class="grp muted">${PLACES[p]}</div><div class="cg">${ITEMS.filter((i) => i.place === p).map((i) => card(h, itemSvg(i), i.name, i.grade, i.id)).join("")}</div>`).join("");
++    const outside = (dark) => `<div class="cg c3">${[
++      ["lodge", ["roof-gorilla", "yard-firering", "yard-mailbox", "yard-bike"], "A lodge with the Gorilla weather vane, a fire ring, a mailbox and a bicycle."],
++      ["bungalow", ["roof-solar", "yard-garden", "yard-barrel", "door-bell"], "A bungalow with a solar panel, a vegetable patch, a rain barrel and a ship's bell."],
++      ["hq", ["roof-dish", "yard-sign", "yard-swing", "door-plank"], "A field headquarters with a satellite dish, a signpost and a tire swing."],
++    ].map(([b, its, cap]) => {
++      const pos = [[100, 36, 0.4], [40, 132, 0.42], [168, 132, 0.36], [160, 132, 0.42]];
++      const body = Q.BUILDINGS[b]("teal").replace(/<path d="M8,118 H192"[^>]*>/, "") + `<path d="M0,132 H200" stroke="var(--ink-c)" stroke-width="2.4"/>`
++        + its.map((id, i) => { const it = ITEMS.find((x) => x.id === id); const [x, y, k] = id.startsWith("roof") ? (b === "lodge" ? [64, 56, 0.42] : b === "hq" ? [150, 50, 0.4] : [140, 44, 0.4]) : i === 1 ? [26, 132, 0.5] : i === 2 ? [180, 132, 0.46] : [60, 132, 0.44]; return `<g transform="translate(${x - 40 * k} ${y - 74 * k}) scale(${k})">${it.d}</g>`; }).join("");
++      return `<figure>${svg("0 0 200 140", body)}<span class="muted">${cap}</span></figure>`;
++    }).join("")}</div>`;
++    return sheet("Furnishings (2 of 2): five new places", "Five new places, each a row on the Quarters page that opens its own sheet, as the first six do: Door, Roof, Yard, Lighting, and a Pet's bed (the pet sleeps in it and never needs feeding: it is a picture, not a chore). Roof and Yard show outside, so they show on your public page with your quarters.",
++      CSS + `<h2>Door, Roof, Yard, Lighting and Pet's bed, light and dark</h2>${both(grid(["door", "roof", "yard", "light", "pet"]))}`
++      + `<h2>Outside, dressed, light and dark</h2>${both(outside)}`);
++  },
++  "2q"(h) {
++    const { frame, sheet } = h;
++    const grid = (list, cols) => (dark) => `<div class="cg ${cols}">${list.map((p) => card(h, swatch(p), p.name, p.grade, p.id, p.kind ? `<span class="muted">Comes with the ${KINDS.find((k) => k.id === p.kind).name.toLowerCase()}; sold for any kind.</span><br>` : "")).join("")}</div>`;
++    return sheet("Wallpapers, floors and window views", "The walls and the floor are places too, with their own rows. A window view shows through whatever window your kind has: a square pane, an arch, a porthole or a long carriage window. Four views come with a kind and are also sold for any other.",
++      CSS + `<h2>Eight wallpapers, light and dark</h2>${both(grid(WALLS, "c8"))}<h2>Six floors, light and dark</h2>${both(grid(FLOORS, "c6"))}<h2>Twelve window views</h2>${both(grid(VIEWS, "c6"))}`
++      + `<p class="note">The views keep their own colors in both themes, as a picture does: a sky is a sky. Rain and snow move gently with motion on (sheet 2t) and are still pictures with it off.</p>`
++      + `<h2>The Supply Depot's Quarters group, on a phone</h2><div class="row">`
++      + frame(depotGroup(h, "window"), { theme: "light", caption: "The Depot, Quarters, Window: a grid of views, each with its grade and price or Yours; the one in your window is outlined." })
++      + frame(depotGroup(h, "window"), { theme: "dark", caption: "The same, dark." })
++      + frame(depotGroup(h, "desk"), { theme: "light", caption: "The Desk group." })
++      + frame(depotGroup(h, "desk"), { theme: "dark", caption: "Dark." })
++      + `</div>`);
++  },
++  "2r"(h) {
++    const { sheet } = h;
++    const grid = (dark) => `<div class="cg c5">${SEASONS.map((se) => `<figure>${seasonSvg(se)}<b>${SEASON_NAMES[se.id]}</b><span class="muted">${se.pieces.join(", ")}. Sold ${SEASON_WHEN[se.id]}.</span><br>${price(h, SEASON_GRADE[se.id], se.id)}</figure>`).join("")}</div>`;
++    const rooms = (dark) => `<div class="cg c3">${[["mountain", "christmas"], ["field", "halloween"], ["desert", "dead"], ["tree", "lunar"], ["boat", "july4"], ["castle", "valentine"]].map(([k, se]) => `<figure>${roomSvg2({ kind: k, ...ROOM_DRESS[k === "field" ? "cave" : k], kind: k, season: se, label: `A room dressed for ${SEASON_NAMES[se]}` })}<b>${KINDS.find((x) => x.id === k).name}, ${SEASON_NAMES[se]}</b></figure>`).join("")}</div>`;
++    return sheet("Seasonal sets", "One set of three pieces for each of the site's nine seasons (engine/depot-catalog.js SEASON_NAMES), on the same dates as holiday gear. The free dressing of decision 41 stays: the room hangs the season's garland by itself. A set adds its three pieces, and is sold only in its season, as seasonal gear is; once yours it stays, and it comes out each year on its dates.",
++      CSS + `<h2>Nine sets, light and dark</h2>${both(grid)}<h2>Rooms in season, light and dark</h2>${both(rooms)}`);
++  },
++  "2s"(h) {
++    const { frame, sheet } = h;
++    const DRESSED = [
++      { kind: "field", wall: "wall-palms", floor: "floor-reed", view: "view-jungle", wallA: "wall-pennants", wallB: "wall-keycap", desk: "desk-typewriter", deskB: null, light: "light-string", floorItem: "floor-hammock", pet: "pet-parrot", winItem: "win-chime", rug: "green", shelf: "shelf-bamboo", cap: "Jungle: palm leaf paper, reed matting, string lights, a hammock and a parrot." },
++      { kind: "field", wall: "wall-camo", floor: "floor-plank", view: "view-rain", wallA: "wall-calendar", wallB: "wall-barometer", desk: "desk-phone", light: "light-lantern", floorItem: "floor-locker", pet: "pet-dog", winItem: "win-shutters", rug: "green", shelf: "shelf-crate", cap: "Field post: camouflage, rain in the window, a field telephone, a footlocker and a dog." },
++      { kind: "field", wall: "wall-ticking", floor: "floor-check", view: "view-city", wallA: "wall-clock", wallB: "wall-stars", desk: "desk-fan", light: "light-paper", floorItem: "floor-cushion", pet: "pet-cat", winItem: "win-curtains", rug: "purple", shelf: "shelf-glass", lit: false, cap: "City at night: ticking stripes, checkerboard, a paper lantern and a cat; the lamp dark on a day not typed yet." },
++      { kind: "field", wall: "wall-stone", floor: "floor-flag", view: "view-snow", wallA: "wall-wheel", wallB: "wall-clock", desk: "desk-mug", light: "light-candles", floorItem: "floor-stove", pet: "pet-dog", winItem: "win-flowerbox", rug: "red", shelf: "shelf-brass", season: "newyear", cap: "Winter: stone blocks, snow, a wood stove and the New Year set." },
++      { kind: "field", wall: "wall-maps", floor: "floor-herring", view: "view-mountains", wallA: "wall-stars", wallB: "wall-barometer", desk: "desk-compass", light: "light-oil", floorItem: "floor-palm", pet: "pet-bowl", winItem: "win-feeder", rug: "gold", library: "lib-ladder", cap: "Map room: map paper, herringbone, a library ladder and a fish bowl." },
++      { kind: "field", wall: "wall-whitewash", floor: "floor-tile", view: "view-desert", wallA: "wall-fern", wallB: "wall-calendar", desk: "desk-hourglass", light: "light-fireflies", floorItem: "floor-palm", pet: "pet-cat", winItem: "win-curtains", rug: "orange", library: "lib-crate", cap: "Desert: whitewash, terracotta, a firefly jar and a crate bookcase." },
++    ];
++    const grid = (dark) => `<div class="cg c3">${DRESSED.map((d) => `<figure>${roomSvg2({ ...d, label: d.cap })}<span class="muted">${d.cap}</span></figure>`).join("")}</div>`;
++    return sheet("Rooms dressed six ways", "The same field lodge, dressed six ways from the new furnishings, wallpapers, floors and views. Each place holds one thing, so a room never crowds, and every combination is drawn by the same code on the theme's ink and paper.",
++      CSS + `<h2>Six rooms, light and dark</h2>${both(grid)}`
++      + `<h2>A dressed room on the Quarters page</h2><div class="row">`
++      + frame(quartersKindPage(h, "field", 4, { wall: "wall-palms", floor: "floor-reed", view: "view-jungle", wallA: "wall-pennants", wallB: "wall-keycap", desk: "desk-typewriter", light: "light-string", floorItem: "floor-hammock", pet: "pet-parrot", winItem: "win-chime", rug: "green", shelf: "shelf-bamboo" }), { theme: "light", caption: "Field quarters at the lodge, dressed for the jungle." })
++      + frame(quartersKindPage(h, "field", 4, { wall: "wall-palms", floor: "floor-reed", view: "view-jungle", wallA: "wall-pennants", wallB: "wall-keycap", desk: "desk-typewriter", light: "light-string", floorItem: "floor-hammock", pet: "pet-parrot", winItem: "win-chime", rug: "green", shelf: "shelf-bamboo" }), { theme: "dark", caption: "Dark." })
++      + `</div>`);
++  },
++  "2t"(h) {
++    const { sheet } = h;
++    const rowsHtml = (dark) => MOTIONS.map((m) => `<div class="frames"><div class="t"><b>${m.name}</b><span class="muted">${m.where}</span></div>${m.frames.map((f, i) => `<div>${motionSvg(f)}<div class="lab muted">${["Frame 1", "2", "3", "4"][i]}</div></div>`).join("")}<div class="muted" style="text-align:center">|</div><div>${motionSvg(m.still)}<div class="lab muted">Still</div></div><div><code>${m.how}</code>${m.note ? `<span class="muted" style="font-size:12px">${m.note}</span>` : ""}</div></div>`).join("");
++    return sheet("Motion with anime.js", "Eight small motions, each a loop of a few seconds or a single play, drawn here as four frames of one loop and the still picture that replaces it when the device asks for less motion or Moving pictures is off. anime.js is already served from the site (src/assets/vendor/animejs-4.5.0); its bundle grows from animate alone to animate, stagger and svg, and loads only on a page that moves. Motion pauses when the page is hidden or the drawing scrolls out of view, and never runs on a page where you type.",
++      CSS + `<h2>Eight motions, light and dark</h2>${both(rowsHtml)}`);
++  },
++  "2u"(h) {
++    const { frame, sheet } = h;
++    const tl = `<div class="panel"><div class="tl"><b>Moment</b><div class="ax muted"><span>0 s</span><span>1</span><span>2</span><span>3</span><span>4 s</span></div><b>Where it plays</b>`
++      + [["A new step of your quarters", 4, "Over the room, behind its name"], ["First place on a board, or a new best", 3.2, "Behind the results card, as today"], ["Your camp's good week", 3, "Over the camp ground, once per member"], ["A rare trophy", 2.5, "Behind the results card"]]
++        .map(([n, t, w]) => `<span>${n}</span><div><div class="bar" style="width:${t / 4 * 100}%"></div></div><span class="muted">${w}; ${t} seconds</span>`).join("") + `</div></div>`;
++    return sheet("Celebrations with fireworks.js", "fireworks-js is already served from the site (src/assets/vendor/fireworks-2.10.8) and already celebrates a new best and a first place (fx/best-fireworks.js). Four moments join them. The burst plays behind the words: over the room or the camp ground, or behind the results card, whose paper stays solid, so every word stays readable. It never plays while you type, and pressing a key stops it at once. With less motion asked for, or with Celebrations off, the same news shows as a quiet line with a sparkles icon and nothing moves.",
++      CSS + `<h2>How long each plays</h2>${tl}`
++      + `<h2>A new step of your quarters, on a phone</h2><div class="row">`
++      + frame(builtPage(h), { theme: "light", caption: "Bungalow built: the burst over the room only; the heading and lines below sit on solid paper." })
++      + frame(builtPage(h), { theme: "dark", caption: "Dark: the same colors on the dark room." })
++      + frame(builtPage(h, true), { theme: "light", caption: "With less motion asked for, or Celebrations off: no fireworks, and a quiet line with the sparkles icon." })
++      + `</div><h2>A rare trophy, and a camp's good week</h2><div class="row">`
++      + frame(resultsPage(h), { theme: "light", caption: "After a run, a rare trophy: the burst behind the card, the card's paper solid. Next test stops it." })
++      + frame(resultsPage(h), { theme: "dark", caption: "Dark." })
++      + frame(resultsPage(h, true), { theme: "dark", caption: "Less motion: the quiet line." })
++      + frame(campWeek(h), { theme: "light", caption: "A camp's good week, the first time each member opens the camp after the week closes; never again for that week." })
++      + `</div><h2>The switch</h2><div class="row">`
++      + frame(settingsPage(h), { theme: "light", caption: "Settings: Fireworks on a new best becomes Celebrations, on by default, with its old setting carried over. Moving pictures, new and on by default, sits under Motion." })
++      + frame(settingsPage(h), { theme: "dark", caption: "Dark." })
++      + `</div>`);
++  },
++};
+-- 
+2.43.0
+

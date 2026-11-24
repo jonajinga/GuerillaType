@@ -1,0 +1,552 @@
+From f05e682c64df9373e2870591b4849eb55c832d33 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 09:58:15 +0000
+Subject: [PATCH 2/2] Depot board 2: glasses on the eyes on every head, and a
+ check for it
+
+The owner found the heart glasses below and beside the chimpanzee's eyes.
+An item at the eye moves by one offset per head, which matches the far
+eye, but the orangutan's and the chimpanzee's eyes sit about 17 units
+apart where the mark's sit 36, so the near lens landed on the fur. The
+board's glasses, paint, freckles and ink smudge are now drawn for those
+heads from their own eyes (byWho), smaller to fit; the gorilla heads
+keep the anchor.
+
+scripts/check-depot-fit.mjs (npm run depot-fit) measures every eyes and
+ear item on every head it fits against the eyes and ear read from the
+picture code. It finds the catalog's aviators, round field glasses and
+glowing eyes off the near eye on the orangutans and the chimpanzee; the
+live catalog is not changed here, so it reports them and fails until
+they are drawn per head the same way.
+
+items-board-2-fit.png shows every face item, old and new, on every head.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yQxDGLFyWmZR6SvFoov
+---
+ art/depot/board2.mjs            |  36 ++++---
+ art/depot/items-board-2-fit.png | Bin 0 -> 2076234 bytes
+ art/depot/items-board-2a.png    | Bin 848280 -> 845248 bytes
+ art/depot/items-board-2c.png    | Bin 820279 -> 819670 bytes
+ art/depot/items2.mjs            | 128 +++++++++++++++-------
+ art/depot/outfit2.mjs           |  34 ++++++
+ package.json                    |   1 +
+ scripts/check-depot-fit.mjs     | 186 ++++++++++++++++++++++++++++++++
+ 8 files changed, 332 insertions(+), 53 deletions(-)
+ create mode 100644 art/depot/items-board-2-fit.png
+ create mode 100644 art/depot/outfit2.mjs
+ create mode 100644 scripts/check-depot-fit.mjs
+
+diff --git a/art/depot/board2.mjs b/art/depot/board2.mjs
+index ac324393..996ccbf9 100644
+--- a/art/depot/board2.mjs
++++ b/art/depot/board2.mjs
+@@ -12,6 +12,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
+ import { createRequire } from "node:module";
+ import { tmpdir } from "node:os";
+ import * as N from "./items2.mjs";
++import { loadOutfit } from "./outfit2.mjs";
++import { ITEMS as CATALOG } from "../../src/assets/js/engine/depot-catalog.js";
+ import { GRADES, gradeSvg, coinSvg, STYLE } from "./draw.mjs";
+ 
+ const OUT = dirname(fileURLToPath(import.meta.url));
+@@ -19,19 +21,8 @@ const ROOT = join(OUT, "..", "..");
+ const require = createRequire(import.meta.url);
+ const FONT = pathToFileURL(join(ROOT, "src/assets/fonts/iosevka-latin.woff2")).href;
+ 
+-/* outfitSvg reads a frozen DEPOT_ART; give it one with the new items too.
+-   A copy of outfit.js in a scratch folder imports a module that merges them. */
+-const tmp = join(tmpdir(), `gt-board2-${process.pid}`);
+-mkdirSync(tmp, { recursive: true });
+-const og = pathToFileURL(join(ROOT, "lib/og")).href;
+-writeFileSync(join(tmp, "art.mjs"), `import * as A from "${og}/depot-art.js";\nimport { ART } from "${pathToFileURL(join(OUT, "items2.mjs")).href}";\nexport const SEED = A.SEED, ANCHORS = A.ANCHORS;\nexport const DEPOT_ART = { ...A.DEPOT_ART, ...ART };\n`);
+-const src = readFileSync(join(ROOT, "lib/og/outfit.js"), "utf8")
+-  .replace(`from "./depot-art.js"`, `from "./art.mjs"`)
+-  .replace(/from "\.\/(picture|flags)\.js"/g, (_, m) => `from "${og}/${m}.js"`);
+-writeFileSync(join(tmp, "outfit.mjs"), src);
+-const { outfitSvg } = await import(pathToFileURL(join(tmp, "outfit.mjs")).href);
+-rmSync(tmp, { recursive: true, force: true });
+-
++/* The site's outfitSvg, able to draw board 2's items (outfit2.mjs). */
++const { outfitSvg } = await loadOutfit();
+ const THEMES = {
+   light: { paper: "#FFFFFF", ink: "#111111", muted: "#5C5C5C", panel: "#F4F4F3", line: "#E4E4E2", wash: "#EDEDEC" },
+   dark: { paper: "#111111", ink: "#EDEDED", muted: "#9B9B9B", panel: "#1C1C1C", line: "#2C2C2C", wash: "#181818" },
+@@ -199,7 +190,24 @@ async function shoot(html, file) {
+   return h;
+ }
+ 
+-if (process.argv[2] === "preview") {
++/* Every face item, old and new, on every character it fits: the sheet
++   the owner checks glasses, paint and the ear against. */
++const ALL_CHARS = ["gorilla", "female", "female-tuft", "orangutan", "orangutan-pads", "chimpanzee"];
++function fitSheet(filter = "") {
++  const old = CATALOG.filter((it) => (it.slot === "face" || it.slot === "look") && !it.country).map((it) => ({ ...it, old: true }));
++  const list = [...old, ...N.ITEMS.filter((it) => it.slot === "face" || it.slot === "look")].filter((it) => !filter || filter.split(",").includes(it.id));
++  const head = `<div class="fr fh"><div class="fn"></div>${ALL_CHARS.map((w) => `<div class="fc">${CHAR_NAMES[w]}</div>`).join("")}</div>`;
++  const rows = list.map((it) => `<div class="fr"><div class="fn"><b>${esc(it.name)}</b><span>${it.old ? "In the catalog" : "Board 2"}${it.group ? `, ${it.group}` : ""}</span></div>`
++    + ALL_CHARS.map((w) => `<div class="fc">${!it.fits || it.fits.includes(w) ? wear(it.id, w, 150, { face: "original" }) : `<span class="nf">Not worn on this head</span>`}</div>`).join("") + `</div>`).join("");
++  return `<h1>Face items on every character<span>${list.length} items, from the catalog and board 2. Glasses on both eyes, paint and marks on the face, ear pieces on the ear.</span></h1>${themed("light", head + rows, "fit")}`;
++}
++const FIT_CSS = `.fit{padding:6px} .fr{display:grid;grid-template-columns:150px repeat(6,150px);align-items:center;border-bottom:1px solid var(--line)} .fh{font-size:12px;color:var(--muted)} .fn{display:flex;flex-direction:column;gap:3px;font-size:13px;padding-right:8px} .fn span{font-size:11px;color:var(--muted)} .fc{display:flex;justify-content:center;text-align:center} .fc svg{width:140px;height:140px} .nf{font-size:11px;color:var(--muted)}`;
++
++if (process.argv[2] === "fit") {
++  const out = process.argv[4] || join(OUT, "items-board-2-fit.png");
++  await shoot(page("Face items", `<style>${FIT_CSS}</style>` + fitSheet(process.argv[3] || "")), out);
++  console.log(out);
++} else if (process.argv[2] === "preview") {
+   const ids = (process.argv[3] || "").split(",").filter(Boolean);
+   const big = (t) => themed(t, ids.map((id) => CHARS.map((who) => wear(id, who, 150)).join("")).join(""), "pics");
+   const html = page("preview", `<div class="pv">${big("light")}${big("dark")}</div><div class="pv">${ids.map((id) => `<div class="art" style="width:160px;height:160px">${solo(N.ITEMS.find((i) => i.id === id))}</div>`).join("")}</div>`);
+diff --git a/art/depot/items-board-2-fit.png b/art/depot/items-board-2-fit.png
+new file mode 100644
+index 00000000..efd6efe3
+Binary files /dev/null and b/art/depot/items-board-2-fit.png differ
+diff --git a/art/depot/items-board-2a.png b/art/depot/items-board-2a.png
+index b5affc3d..8d4e8997 100644
+Binary files a/art/depot/items-board-2a.png and b/art/depot/items-board-2a.png differ
+diff --git a/art/depot/items-board-2c.png b/art/depot/items-board-2c.png
+index 5a2fba23..8f222999 100644
+Binary files a/art/depot/items-board-2c.png and b/art/depot/items-board-2c.png differ
+diff --git a/art/depot/items2.mjs b/art/depot/items2.mjs
+index aadb2ec9..df8d065b 100644
+--- a/art/depot/items2.mjs
++++ b/art/depot/items2.mjs
+@@ -14,6 +14,8 @@
+ // Nothing here is sold for money: every item is earned with GuerillaCoin.
+ // No beret in the owner's red and gold, and none with a star.
+ 
++import { CHARACTER_ART } from "../../lib/og/characters.js";
++
+ const f = (n) => +(+n).toFixed(2);
+ const rad = (d) => (d * Math.PI) / 180;
+ const pol = (cx, cy, r, deg) => [f(cx + r * Math.cos(rad(deg))), f(cy + r * Math.sin(rad(deg)))];
+@@ -173,18 +175,48 @@ const HATS = {
+  * (the mark's ear, so gorilla heads only), glasses (at the eye) and *
+  * things in the mouth (at the mouth).                               *
+  * ================================================================ */
++/* Where the eyes are on each head, from the picture code. The mark's two
++   eyes are where its approved glasses put the lenses (art/depot/glasses.mjs:
++   the near eye shaded under the brow, the far eye the mark's eye part);
++   the female gorilla's move with its eyeAt. The orangutan's and the
++   chimpanzee's are their own eyes (lib/og/characters.js, eyes): closer
++   together and the near one larger, so the lenses there are smaller (ns,
++   fs; the far lens is foreshortened). ear: where a glasses arm ends.
++   cheek: where paint sits, under the near eye. An item marked per is
++   drawn for each head from this, in place, and needs no anchor there. */
++export const MARK_EYES = { nx: 355.5, ny: 157, ns: 1, fx: 391.5, fy: 156.4, fs: 0.86, ear: [311, 140.6], cheek: [350, 166], cheekScale: 1 };
++const eyesOf = (who, ear, cheekDy) => {
++  const [n, fa] = CHARACTER_ART[who].eyes;
++  return { nx: n.cx, ny: n.cy, ns: f(Math.min(0.85, n.w / 21)), fx: fa.cx, fy: fa.cy, fs: f(Math.max(0.42, fa.w / 18)), ear, cheek: [f(n.cx - 4), f(n.cy + cheekDy)], cheekScale: 0.78 };
++};
++const femaleEyes = { ...MARK_EYES, ny: f(157 + CHARACTER_ART.female.eyeAt[1]), fy: f(156.4 + CHARACTER_ART.female.eyeAt[1]) };
++export const EYES = {
++  gorilla: MARK_EYES,
++  female: femaleEyes,
++  "female-tuft": femaleEyes,
++  orangutan: eyesOf("orangutan", [318, 142], 18),
++  "orangutan-pads": eyesOf("orangutan-pads", [318, 142], 18),
++  chimpanzee: eyesOf("chimpanzee", [312, 150], 17),
++};
++/* The mark's paint is drawn about its cheek (350, 166); on another head
++   it moves to that head's cheek, under the near eye, a little smaller. */
++function onCheek(E, inner) {
++  if (E === MARK_EYES) return inner;
++  const [cx, cy] = E.cheek, k = E.cheekScale;
++  return `<g transform="translate(${cx} ${cy}) scale(${k}) translate(-350 -166)">${inner}</g>`;
++}
+ const FACE = {
+   "face-paint-tiger": {
+-    layer: "body", at: "cheek",
+-    draw: () => ["M334,158 L352,153 L364,156 L350,158.6 Z", "M336,168 L356,161 L368,163.5 L352,167 Z", "M340,177.5 L358,171 L366,173 L353,177 Z"]
+-      .map((d, k) => `<path fill="${k === 1 ? "#B98A2C" : "#4F8A2A"}" d="${d}"/>`).join(""),
++    layer: "body", at: "cheek", per: true,
++    draw: (E = MARK_EYES) => onCheek(E, ["M334,158 L352,153 L364,156 L350,158.6 Z", "M336,168 L356,161 L368,163.5 L352,167 Z", "M340,177.5 L358,171 L366,173 L353,177 Z"]
++      .map((d, k) => `<path fill="${k === 1 ? "#B98A2C" : "#4F8A2A"}" d="${d}"/>`).join("")),
+   },
+   "face-paint-leaf": {
+-    layer: "body", at: "cheek",
+-    draw: () => fillP(blob([[334, 160], [344, 154], [352, 157], [346, 163], [337, 165]]), "#4F8A2A")
++    layer: "body", at: "cheek", per: true,
++    draw: (E = MARK_EYES) => onCheek(E, fillP(blob([[334, 160], [344, 154], [352, 157], [346, 163], [337, 165]]), "#4F8A2A")
+       + fillP(blob([[352, 160], [362, 156], [368, 160], [360, 166], [352, 165]]), "#8A6A2C")
+       + fillP(blob([[338, 170], [350, 166], [358, 170], [350, 176], [340, 176]]), "#2F6A3A")
+-      + fillP(blob([[356, 169], [364, 167], [366, 173], [358, 175]]), "#4F8A2A"),
++      + fillP(blob([[356, 169], [364, 167], [366, 173], [358, 175]]), "#4F8A2A")),
+   },
+   "face-quill": {
+     layer: "face", fits: ["gorilla", "female", "female-tuft"],
+@@ -203,40 +235,52 @@ const FACE = {
+       + `<path d="M298,176 H306" stroke="#E6F3F0" stroke-width="1.8" stroke-linecap="round"/>`,
+   },
+   "face-halfmoon": {
+-    layer: "face", at: "eye",
+-    draw: () => {
+-      const lens = (cx, cy, sx) => `M${f(cx - 11 * sx)},${cy} H${f(cx + 11 * sx)} C${f(cx + 11 * sx)},${cy + 7} ${f(cx + 6 * sx)},${cy + 11} ${cx},${cy + 11} C${f(cx - 6 * sx)},${cy + 11} ${f(cx - 11 * sx)},${cy + 7} ${f(cx - 11 * sx)},${cy} Z`;
+-      const near = lens(356, 160, 1), far = lens(391, 159.4, 0.86);
+-      const chain = "M345,163 C340,190 336,214 330,232";
++    layer: "face", at: "eye", per: true,
++    draw: (E = MARK_EYES) => {
++      const lens = (cx, cy, sx) => { cy = f(cy); const h = 11 * Math.min(1, sx + 0.1); return `M${f(cx - 11 * sx)},${cy} H${f(cx + 11 * sx)} C${f(cx + 11 * sx)},${f(cy + h * 0.64)} ${f(cx + 6 * sx)},${f(cy + h)} ${cx},${f(cy + h)} C${f(cx - 6 * sx)},${f(cy + h)} ${f(cx - 11 * sx)},${f(cy + h * 0.64)} ${f(cx - 11 * sx)},${cy} Z`; };
++      const nl = f(E.nx - 11 * E.ns), nr = f(E.nx + 11 * E.ns), fl = f(E.fx - 11 * E.fs);
++      // half-moon lenses: the flat top edge crosses each eye a little above its middle
++      const near = lens(E.nx, E.ny - 3, E.ns), far = lens(E.fx, E.fy - 3, E.fs);
++      const chain = `M${f(nl + 1)},${f(E.ny - 1)} C${f(nl - 4)},${f(E.ny + 30)} ${f(nl - 8)},${f(E.ny + 54)} ${f(nl - 14)},${f(E.ny + 72)}`;
++      const arm = `M${nl},${f(E.ny - 3)} L${E.ear[0]},${E.ear[1]}`;
++      const bridge = `M${f(nr - 0.5)},${f(E.ny - 3)} C${f(nr + (fl - nr) * 0.3)},${f(E.ny - 6.4)} ${f(nr + (fl - nr) * 0.7)},${f(E.fy - 6.4)} ${f(fl + 0.5)},${f(E.fy - 3.5)}`;
+       return `<path d="${chain}" fill="none" style="stroke:var(--paper-c)" stroke-width="5" stroke-linecap="round"/><path d="${chain}" fill="none" stroke="${BRASS}" stroke-width="1.8" stroke-dasharray="0.1 3.6" stroke-linecap="round"/>`
+-        + `<path d="M345,161 L311,140.6" stroke="var(--paper-c)" stroke-width="6" stroke-linecap="round"/>`
++        + `<path d="${arm}" stroke="var(--paper-c)" stroke-width="6" stroke-linecap="round"/>`
+         + [far, near].map((d) => halo(d, 6) + `<path d="${d}" fill="#D8EAE6" fill-opacity=".45"/><path d="${d}" fill="none" stroke="${BRASS}" stroke-width="2.2" stroke-linejoin="round"/>`).join("")
+-        + `<path d="M367,160.6 C371,157 377,157 381,160" fill="none" style="stroke:var(--paper-c)" stroke-width="5" stroke-linecap="round"/><path d="M367,160.6 C371,157 377,157 381,160" fill="none" stroke="${BRASS}" stroke-width="2" stroke-linecap="round"/>`
+-        + `<path d="M345,161 L311,140.6" stroke="${BRASS}" stroke-width="2.2" stroke-linecap="round"/>`
+-        + `<path d="M350,164 C352,167 356,168 359,167" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>`;
++        + `<path d="${bridge}" fill="none" style="stroke:var(--paper-c)" stroke-width="5" stroke-linecap="round"/><path d="${bridge}" fill="none" stroke="${BRASS}" stroke-width="2" stroke-linecap="round"/>`
++        + `<path d="${arm}" stroke="${BRASS}" stroke-width="2.2" stroke-linecap="round"/>`
++        + `<path d="M${f(E.nx - 6 * E.ns)},${f(E.ny + 2)} C${f(E.nx - 4 * E.ns)},${f(E.ny + 5)} ${E.nx},${f(E.ny + 6)} ${f(E.nx + 3 * E.ns)},${f(E.ny + 5)}" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>`;
+     },
+   },
+   "face-hearts": {
+-    layer: "face", at: "eye",
+-    draw: () => {
+-      const near = heartD(355.5, 155, 9.6), far = `<g transform="translate(391.5 155) scale(-0.86 1) translate(-391.5 -155)">`;
++    layer: "face", at: "eye", per: true,
++    draw: (E = MARK_EYES) => {
++      const R = 9.6, nr = f(E.nx + R * 1.15 * E.ns), fl = f(E.fx - R * 1.15 * E.fs);
+       const lens = (d) => halo(d, 6) + `<path d="${d}" fill="#E2508A" fill-opacity=".9"/><path d="${d}" fill="none" stroke="#B0204A" stroke-width="2.2" stroke-linejoin="round"/>`;
+-      return `<path d="M344,149 L311,140.6" stroke="var(--paper-c)" stroke-width="7" stroke-linecap="round"/>`
+-        + far + lens(heartD(391.5, 155, 9.6)) + `</g>` + lens(near)
+-        + `<path d="M366.4,150 C371,146 377,146 381.6,150" fill="none" style="stroke:var(--paper-c)" stroke-width="5.5" stroke-linecap="round"/><path d="M366.4,150 C371,146 377,146 381.6,150" fill="none" stroke="#B0204A" stroke-width="2.4" stroke-linecap="round"/>`
+-        + `<path d="M344,149 L311,140.6" stroke="#B0204A" stroke-width="2.6" stroke-linecap="round"/>`
+-        + `<path d="M348.6,151 C349.6,148 352,146.6 354.6,147" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
++      // heartD(x, y, R) is centered about (x, y - R * 0.2); each lens is scaled about its own eye
++      const at = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${f(sx)} ${f(sy)}) translate(${-x} ${-y})">${lens(heartD(x, f(y + R * 0.2), R))}</g>`;
++      const sy = Math.min(1, E.ns + 0.1);
++      const arm = `M${f(E.nx - R * 1.1 * E.ns)},${f(E.ny - 3)} L${E.ear[0]},${E.ear[1]}`;
++      const bridge = `M${f(nr - 1)},${f(E.ny - 3)} C${f(nr + (fl - nr) * 0.3)},${f(E.ny - 7)} ${f(nr + (fl - nr) * 0.7)},${f(E.fy - 7)} ${f(fl + 1)},${f(E.fy - 3)}`;
++      return `<path d="${arm}" stroke="var(--paper-c)" stroke-width="7" stroke-linecap="round"/>`
++        + at(E.fx, E.fy, -E.fs, sy) + at(E.nx, E.ny, E.ns, sy)
++        + `<path d="${bridge}" fill="none" style="stroke:var(--paper-c)" stroke-width="5.5" stroke-linecap="round"/><path d="${bridge}" fill="none" stroke="#B0204A" stroke-width="2.4" stroke-linecap="round"/>`
++        + `<path d="${arm}" stroke="#B0204A" stroke-width="2.6" stroke-linecap="round"/>`
++        + `<path d="M${f(E.nx - 6.9 * E.ns)},${f(E.ny - 2)} C${f(E.nx - 5.9 * E.ns)},${f(E.ny - 5)} ${f(E.nx - 3.5 * E.ns)},${f(E.ny - 6.4)} ${f(E.nx - 0.9 * E.ns)},${f(E.ny - 6)}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
+     },
+   },
+   "face-calavera": {
+-    layer: "body", at: "eye",
+-    draw: () => {
+-      // a ring of marigold petals round the far eye, dots under it, a flower on the cheek
++    layer: "body", at: "eye", per: true,
++    draw: (E = MARK_EYES) => {
++      // a ring of marigold petals round the far eye; dots and a flower on the cheek, under the near eye
+       let s = "";
+-      for (let k = 0; k < 10; k++) { const a = -90 + k * 36, [x, y] = pol(391.5, 156.4, 14, a); s += `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.4" transform="rotate(${a} ${x} ${y})" fill="${k % 2 ? "#F2A02E" : "#E0662A"}"/>`; }
+-      s += [[350, 170], [356, 173], [362, 175]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#C94C78"/>`).join("");
+-      for (let k = 0; k < 6; k++) { const [x, y] = pol(344, 160, 4.6, k * 60); s += `<circle cx="${x}" cy="${y}" r="3" fill="#C94C78"/>`; }
+-      return s + `<circle cx="344" cy="160" r="2.6" fill="#F2C94C"/>`;
++      const small = E !== MARK_EYES, r = small ? 9.5 : 14, pr = small ? 0.72 : 1;
++      for (let k = 0; k < 10; k++) { const a = -90 + k * 36, [x, y] = pol(E.fx, E.fy, r, a); s += `<ellipse cx="${x}" cy="${y}" rx="${f(4 * pr)}" ry="${f(2.4 * pr)}" transform="rotate(${a} ${x} ${y})" fill="${k % 2 ? "#F2A02E" : "#E0662A"}"/>`; }
++      const [cx, cy] = E.cheek, k = E.cheekScale;
++      s += [[0, 4], [6, 7], [12, 9]].map(([dx, dy]) => `<circle cx="${f(cx + dx * k)}" cy="${f(cy + dy * k)}" r="${f(1.9 * k)}" fill="#C94C78"/>`).join("");
++      const [fx, fy] = [f(cx - 6 * k), f(cy - 6 * k)];
++      for (let j = 0; j < 6; j++) { const [x, y] = pol(fx, fy, 4.6 * k, j * 60); s += `<circle cx="${x}" cy="${y}" r="${f(3 * k)}" fill="#C94C78"/>`; }
++      return s + `<circle cx="${fx}" cy="${fy}" r="${f(2.6 * k)}" fill="#F2C94C"/>`;
+     },
+   },
+   "face-horn": {
+@@ -552,26 +596,32 @@ const BANDS = {
+  * ================================================================ */
+ const tat = (inner) => `<g transform="rotate(-12 306 214)">${inner}</g>`;
+ const LOOKS = {
+-  "look-freckles": { at: "cheek",
+-    draw: () => [[352, 168, 1.5], [358, 166, 1.3], [364, 168.5, 1.5], [355, 173, 1.2], [361, 172, 1.4], [348, 172, 1.2], [367, 173, 1.1]]
+-      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 0.9}" style="fill:var(--paper-c)" fill-opacity=".9"/><circle cx="${x}" cy="${y}" r="${r}" fill="#A0602E"/>`).join("") },
++  "look-freckles": { at: "cheek", per: true,
++    draw: (E = MARK_EYES) => onCheek(E, [[352, 168, 1.5], [358, 166, 1.3], [364, 168.5, 1.5], [355, 173, 1.2], [361, 172, 1.4], [348, 172, 1.2], [367, 173, 1.1]]
++      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 0.9}" style="fill:var(--paper-c)" fill-opacity=".9"/><circle cx="${x}" cy="${y}" r="${r}" fill="#A0602E"/>`).join("")) },
+   "look-tattoo-quill": { at: "body",
+     draw: () => tat(`<path d="M300,232 C298,218 304,202 318,194 C318,208 312,222 300,232 Z" fill="#7D4A9A" style="stroke:var(--paper-c)" stroke-width="2.2" stroke-linejoin="round"/><path d="M296,238 L316,198" style="stroke:var(--paper-c)" stroke-width="1.8" stroke-linecap="round"/><path d="M303,214 L309,215 M306,207 L312,208" style="stroke:var(--paper-c)" stroke-width="1.4" stroke-linecap="round"/><circle cx="294" cy="240" r="2.4" fill="#7D4A9A" style="stroke:var(--paper-c)" stroke-width="1.4"/>`) },
+   "look-tattoo-compass": { at: "body",
+     draw: () => tat(`<circle cx="306" cy="214" r="15" fill="none" style="stroke:var(--paper-c)" stroke-width="2"/><path d="M306,197 L310,210 L323,214 L310,218 L306,231 L302,218 L289,214 L302,210 Z" fill="#1F8585" style="stroke:var(--paper-c)" stroke-width="1.8" stroke-linejoin="round"/><path d="M306,197 L310,210 L306,214 L302,210 Z" fill="#C8372D"/><circle cx="306" cy="214" r="2.2" style="fill:var(--paper-c)"/>`) },
+-  "look-ink-smudge": { at: "cheek",
+-    draw: () => {
++  "look-ink-smudge": { at: "cheek", per: true,
++    draw: (E = MARK_EYES) => {
+       const d = "M336,162 C340,156 350,154 358,156 C364,158 368,162 366,166 C362,168 356,166 350,167 C344,168 338,168 336,162 Z";
+-      return `<path d="${d}" style="fill:var(--paper-c);stroke:var(--paper-c)" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}" fill="#2B3A8C" fill-opacity=".85"/>`
++      return onCheek(E, `<path d="${d}" style="fill:var(--paper-c);stroke:var(--paper-c)" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}" fill="#2B3A8C" fill-opacity=".85"/>`
+         + `<path d="M342,161 C346,158 354,158 360,161 M345,164 C349,162 354,162 358,164" fill="none" stroke="#8FA0E0" stroke-width="1" stroke-linecap="round"/>`
+-        + `<circle cx="370" cy="168" r="1.8" fill="#2B3A8C"/>`;
++        + `<circle cx="370" cy="168" r="1.8" fill="#2B3A8C"/>`);
+     } },
+ };
+ 
+ /* ================================================================ *
+  * The wearable entries, in depot-art.js's own form.                 *
+  * ================================================================ */
+-const entry = (kind, o) => ({ kind, layer: o.layer || null, at: o.at || null, under: "", defs: o.defs || "", draw: o.draw(), ...(o.fits ? { fits: o.fits } : {}) });
++/* byWho: for an item drawn per head (per: true), its drawing for each
++   head that is not a gorilla's, already in place; the gorilla heads take
++   draw with the anchor, as every item in depot-art.js does. outfitSvg
++   needs one line to read it (see board2.mjs, and the report on board 2). */
++const PER_HEADS = ["orangutan", "orangutan-pads", "chimpanzee"];
++const entry = (kind, o) => ({ kind, layer: o.layer || null, at: o.at || null, under: "", defs: o.defs || "", draw: o.draw(),
++  ...(o.per ? { byWho: Object.fromEntries(PER_HEADS.map((w) => [w, o.draw(EYES[w])])) } : {}), ...(o.fits ? { fits: o.fits } : {}) });
+ export const ART = {
+   ...Object.fromEntries(Object.entries(HATS).map(([k, o]) => [k, entry("gear", { ...o, layer: "hat" })])),
+   ...Object.fromEntries(Object.entries(FACE).map(([k, o]) => [k, entry("gear", o)])),
+@@ -580,7 +630,7 @@ export const ART = {
+   ...Object.fromEntries(Object.entries(FLAGS).map(([k, o]) => [k, entry("gear", { ...o, layer: "behind" })])),
+   ...Object.fromEntries(Object.entries(FRAMES).map(([k, o]) => [k, { kind: "frame", defs: o.defs || "", draw: o.draw() }])),
+   ...Object.fromEntries(Object.entries(BANDS).map(([k, o]) => [k, { kind: "band", fill: o.fill, line: o.line, defs: o.defs || "" }])),
+-  ...Object.fromEntries(Object.entries(LOOKS).map(([k, o]) => [k, { kind: "look", at: o.at, defs: "", draw: o.draw() }])),
++  ...Object.fromEntries(Object.entries(LOOKS).map(([k, o]) => [k, { kind: "look", at: o.at, defs: "", draw: o.draw(), ...(o.per ? { byWho: Object.fromEntries(PER_HEADS.map((w) => [w, o.draw(EYES[w])])) } : {}) }])),
+ };
+ for (const id of Object.keys(ART)) if (ART[id].kind === "gear" && ART[id].layer === "body" && ART[id].at) ART[id].small = true;
+ for (const id of Object.keys(ART)) if (ART[id].kind === "look") ART[id].small = true;
+diff --git a/art/depot/outfit2.mjs b/art/depot/outfit2.mjs
+new file mode 100644
+index 00000000..5e10638f
+--- /dev/null
++++ b/art/depot/outfit2.mjs
+@@ -0,0 +1,34 @@
++// The site's own outfitSvg (lib/og/outfit.js), able to draw the second
++// board's items (items2.mjs) beside the catalog's. outfitSvg reads a
++// frozen DEPOT_ART, so a copy of outfit.js is written to a scratch folder,
++// importing a module that merges the two, and imported from there.
++//
++// The copy also takes the two lines the catalog will need for board 2:
++// an item drawn for each head (byWho, items2.mjs) is used as it is on that
++// head, in place of the anchor's move. Nothing in lib/og changes.
++import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
++import { dirname, join } from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++import { tmpdir } from "node:os";
++
++const HERE = dirname(fileURLToPath(import.meta.url));
++const ROOT = join(HERE, "..", "..");
++
++export async function loadOutfit() {
++  const tmp = join(tmpdir(), `gt-outfit2-${process.pid}-${Date.now()}`);
++  mkdirSync(tmp, { recursive: true });
++  const og = pathToFileURL(join(ROOT, "lib/og")).href;
++  writeFileSync(join(tmp, "art.mjs"), `import * as A from "${og}/depot-art.js";\nimport { ART } from "${pathToFileURL(join(HERE, "items2.mjs")).href}";\nexport const SEED = A.SEED, ANCHORS = A.ANCHORS;\nexport const DEPOT_ART = { ...A.DEPOT_ART, ...ART };\n`);
++  const src = readFileSync(join(ROOT, "lib/og/outfit.js"), "utf8")
++    .replace(`from "./depot-art.js"`, `from "./art.mjs"`)
++    .replace(/from "\.\/(picture|flags)\.js"/g, (_, m) => `from "${og}/${m}.js"`)
++    .replace("const body = sub(g.draw);", "if (g.byWho && g.byWho[who]) return sub(g.byWho[who]);\n    const body = sub(g.draw);")
++    .replace("const d = art(id); return `<g data-look", "const d = art(id); if (d.byWho && d.byWho[who]) return `<g data-look=\"${id}\">${sub(d.byWho[who])}</g>`; return `<g data-look");
++  if (!src.includes("g.byWho[who]") || !src.includes("d.byWho[who]")) throw new Error("lib/og/outfit.js changed: the byWho lines did not apply");
++  writeFileSync(join(tmp, "outfit.mjs"), src);
++  try {
++    return await import(pathToFileURL(join(tmp, "outfit.mjs")).href);
++  } finally {
++    rmSync(tmp, { recursive: true, force: true });
++  }
++}
+diff --git a/package.json b/package.json
+index 258fca9a..c6a8e5d6 100644
+--- a/package.json
++++ b/package.json
+@@ -101,6 +101,7 @@
+     "ranks": "node scripts/check-ranks.mjs",
+     "missions": "node scripts/check-missions.mjs",
+     "depot": "node scripts/check-depot.mjs",
++    "depot-fit": "node scripts/check-depot-fit.mjs",
+     "flags": "node scripts/check-flags.mjs",
+     "you-picture": "node scripts/check-you-picture.mjs",
+     "inbox": "node scripts/check-inbox.mjs",
+diff --git a/scripts/check-depot-fit.mjs b/scripts/check-depot-fit.mjs
+new file mode 100644
+index 00000000..b5a3fe90
+--- /dev/null
++++ b/scripts/check-depot-fit.mjs
+@@ -0,0 +1,186 @@
++#!/usr/bin/env node
++/* Checks that glasses sit on the eyes and ear pieces on the ear, on every
++   head an item is worn on (plans/guerrilla-theme.md, "Outfitting"; the
++   owner, 24 November 2026: "check for errors like this where the glasses
++   aren't even on the eyes").
++
++   For every item in the Supply Depot's catalog (engine/depot-catalog.js,
++   drawn in lib/og/depot-art.js) and on the second board (art/depot/
++   items2.mjs) whose group is "eyes" or "ear", and for every character it
++   fits, the item is placed as lib/og/outfit.js places it: moved by the
++   head's anchor (ANCHORS), or, for an item drawn for each head, its own
++   drawing for that head (byWho). Chromium then measures its colored
++   shapes (not the paper halo, the ink, or strokes), groups those that
++   touch, and compares them with the head's eyes or ear:
++
++     eyes  The largest one or two groups are the lenses (or glows). With
++           two, the left one must be centered within TOL units of the near
++           eye and the right one of the far eye; with one, of either eye.
++     ear   The item's colored shapes must reach the ear's box (within
++           EAR_PAD units). A head with no ear (the orangutans) fails.
++
++   The eyes come from the picture code, not from the items: a gorilla
++   head's far eye is the center of its eye part (lib/og/picture.js, as
++   markSvg draws it for that head) and its near eye is the shaded one under
++   the brow, the same distance from it as in the approved glasses
++   (art/depot/glasses.mjs, NEAR and FAR); the orangutans' and the
++   chimpanzee's are their own eyes (lib/og/characters.js). The ear is the
++   box of the head's ear parts.
++
++   Needs no built site: node only, with Chromium through Playwright.
++   Run: npm run depot-fit   (or node scripts/check-depot-fit.mjs --verbose) */
++
++import { readFileSync } from "node:fs";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { createRequire } from "node:module";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const require = createRequire(import.meta.url);
++const verbose = process.argv.includes("--verbose");
++const TOL = 6;
++const EAR_PAD = 4;
++
++const { DEPOT_ART, ANCHORS, SEED } = await import(join(ROOT, "lib/og/depot-art.js"));
++const { ITEMS: CATALOG } = await import(join(ROOT, "src/assets/js/engine/depot-catalog.js"));
++const { CHARACTER_ART } = await import(join(ROOT, "lib/og/characters.js"));
++const { markSvg } = await import(join(ROOT, "lib/og/picture.js"));
++const board2 = await import(join(ROOT, "art/depot/items2.mjs"));
++
++/* Where outfit.js anchors each kind of piece on the mark, read from it. */
++const outfitSrc = readFileSync(join(ROOT, "lib/og/outfit.js"), "utf8");
++const at0Text = /const AT0 = (\{[^}]+\})/.exec(outfitSrc);
++if (!at0Text) throw new Error("lib/og/outfit.js: AT0 not found");
++const AT0 = Function(`return ${at0Text[1]}`)();
++/* The approved glasses' near and far lens centers, read from glasses.mjs. */
++const glSrc = readFileSync(join(ROOT, "art/depot/glasses.mjs"), "utf8");
++const glm = /const NEAR = \[([\d.]+), ([\d.]+)\], FAR = \[([\d.]+), ([\d.]+)\]/.exec(glSrc);
++if (!glm) throw new Error("art/depot/glasses.mjs: NEAR and FAR not found");
++const NEAR0 = [+glm[1], +glm[2]], FAR0 = [+glm[3], +glm[4]];
++
++const r2 = (x) => Math.round(x * 100) / 100;
++const moveTo = ([x0, y0], [dx, dy, k]) => `translate(${r2(x0 + dx)} ${r2(y0 + dy)}) scale(${k}) translate(${-x0} ${-y0})`;
++const WHO = Object.keys(ANCHORS);
++
++/* The items to check: every eyes or ear piece, with its drawing. */
++const items = [];
++for (const it of CATALOG) if (DEPOT_ART[it.id] && ["eyes", "ear"].includes(it.group)) items.push({ ...it, art: DEPOT_ART[it.id], from: "catalog" });
++for (const it of board2.ITEMS) if (board2.ART[it.id] && ["eyes", "ear"].includes(it.group)) items.push({ ...it, art: board2.ART[it.id], from: "board 2" });
++
++const placed = (a, who, seed) => {
++  const sub = (s) => (s || "").split(SEED).join(seed);
++  const defs = a.defs ? `<defs>${sub(a.defs)}</defs>` : "";
++  if (a.byWho && a.byWho[who]) return defs + sub(a.byWho[who]);
++  const A = ANCHORS[who];
++  return defs + (a.at && A[a.at] ? `<g transform="${moveTo(AT0[a.at], A[a.at])}">${sub(a.draw)}</g>` : sub(a.draw));
++};
++
++const { chromium } = require("playwright");
++const browser = await chromium.launch();
++const page = await browser.newPage();
++const INK = "rgb(1, 2, 3)", PAPER = "rgb(254, 253, 252)";
++await page.setContent(`<!doctype html><style>svg{--ink-c:${INK};--paper-c:${PAPER};--pic-ink:${INK};--pic-paper:${PAPER}}</style><body></body>`);
++
++/* Boxes of the colored shapes in an SVG fragment, in the mark's units.
++   strokes: count a colored line too (an earring's ring, a quill's nib). */
++async function boxes(fragment, { parts, strokes } = {}) {
++  return page.evaluate(({ fragment, INK, PAPER, parts, strokes }) => {
++    document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><g id="it">${fragment}</g></svg>`;
++    const svg = document.querySelector("svg");
++    const out = [];
++    const sel = parts ? parts.map((p) => `[data-part="${p}"]`).join(",") : "path,circle,ellipse,rect,polygon";
++    for (const el of svg.querySelectorAll(sel)) {
++      if (el.closest("defs,clipPath,pattern,mask,linearGradient,radialGradient")) continue;
++      if (!parts) {
++        const cs = getComputedStyle(el);
++        const colored = (c) => c && c !== "none" && c !== "rgb(0, 0, 0)" && c !== INK && c !== PAPER;
++        const filled = colored(cs.fill) && Number(cs.fillOpacity) * Number(cs.opacity) >= 0.15;
++        const stroked = strokes && colored(cs.stroke) && Number(cs.strokeOpacity) * Number(cs.opacity) >= 0.15;
++        if (!filled && !stroked) continue;
++      }
++      const b = el.getBBox();
++      if (b.width * b.height < 1 && !(strokes && b.width + b.height >= 1)) continue;
++      const m = el.getCTM();
++      const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
++      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
++      out.push({ x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) });
++    }
++    return out;
++  }, { fragment, INK, PAPER, parts, strokes });
++}
++/* Boxes that overlap (within half a unit) make one group. */
++function groups(list) {
++  const g = list.map((b) => ({ ...b }));
++  let merged = true;
++  while (merged) {
++    merged = false;
++    for (let i = 0; i < g.length && !merged; i++) for (let j = i + 1; j < g.length; j++) {
++      const a = g[i], b = g[j];
++      if (a.x0 - 0.5 <= b.x1 && b.x0 - 0.5 <= a.x1 && a.y0 - 0.5 <= b.y1 && b.y0 - 0.5 <= a.y1) {
++        g[i] = { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) };
++        g.splice(j, 1); merged = true; break;
++      }
++    }
++  }
++  return g.map((b) => ({ ...b, cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, area: (b.x1 - b.x0) * (b.y1 - b.y0) }));
++}
++const union = (list) => list.length ? list.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) })) : null;
++const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++
++/* Each head's eyes and ear, from the picture code. */
++const heads = {};
++for (const who of WHO) {
++  const svg = markSvg({ who, size: 512, cut: "head" }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
++  const art = CHARACTER_ART[who];
++  let near, far;
++  if (art && art.eyes) {
++    [near, far] = art.eyes.map((e) => [e.cx, e.cy]);
++  } else {
++    const [eye] = await boxes(svg, { parts: ["eye"] });
++    if (!eye) throw new Error(`${who}: no eye part to measure`);
++    far = [(eye.x0 + eye.x1) / 2, (eye.y0 + eye.y1) / 2];
++    near = [far[0] + NEAR0[0] - FAR0[0], far[1] + NEAR0[1] - FAR0[1]];
++  }
++  const ear = union(await boxes(svg, { parts: ["ear", "ear-inner"] }));
++  heads[who] = { near, far, ear };
++}
++
++const fails = [];
++let checked = 0;
++for (const it of items) {
++  for (const who of WHO) {
++    if (it.fits && !it.fits.includes(who)) continue;
++    checked++;
++    const h = heads[who];
++    const shapes = await boxes(placed(it.art, who, "c"), { strokes: it.group === "ear" });
++    const tag = `${it.id} (${it.from}) on ${who}`;
++    if (it.group === "eyes") {
++      const g = groups(shapes).sort((a, b) => b.area - a.area).slice(0, 2).sort((a, b) => a.cx - b.cx);
++      let msg = "";
++      if (!g.length) msg = "nothing drawn";
++      else if (g.length === 2) {
++        const dn = dist([g[0].cx, g[0].cy], h.near), df = dist([g[1].cx, g[1].cy], h.far);
++        if (dn > TOL || df > TOL) msg = `near lens at (${r2(g[0].cx)}, ${r2(g[0].cy)}), ${r2(dn)} from the near eye (${h.near.map(r2).join(", ")}); far lens at (${r2(g[1].cx)}, ${r2(g[1].cy)}), ${r2(df)} from the far eye (${h.far.map(r2).join(", ")})`;
++      } else {
++        const d = Math.min(dist([g[0].cx, g[0].cy], h.near), dist([g[0].cx, g[0].cy], h.far));
++        if (d > TOL) msg = `centered at (${r2(g[0].cx)}, ${r2(g[0].cy)}), ${r2(d)} from the nearest eye`;
++      }
++      if (msg) fails.push(`${tag}: ${msg}`); else if (verbose) console.log(`ok  ${tag}`);
++    } else {
++      const u = union(shapes);
++      let msg = "";
++      if (!h.ear) msg = "this head has no ear to wear it on; leave it out of fits";
++      else if (!u) msg = "nothing drawn";
++      else if (!(u.x0 <= h.ear.x1 + EAR_PAD && h.ear.x0 - EAR_PAD <= u.x1 && u.y0 <= h.ear.y1 + EAR_PAD && h.ear.y0 - EAR_PAD <= u.y1)) msg = `drawn at (${r2(u.x0)}, ${r2(u.y0)}) to (${r2(u.x1)}, ${r2(u.y1)}), off the ear (${r2(h.ear.x0)}, ${r2(h.ear.y0)}) to (${r2(h.ear.x1)}, ${r2(h.ear.y1)})`;
++      if (msg) fails.push(`${tag}: ${msg}`); else if (verbose) console.log(`ok  ${tag}`);
++    }
++  }
++}
++await browser.close();
++
++if (fails.length) {
++  console.log(`depot-fit: ${fails.length} of ${checked} placements are off the eyes or the ear:\n  ` + fails.join("\n  "));
++  console.log("Draw the item for that head (byWho, as art/depot/items2.mjs does), or leave the head out of its fits.");
++  process.exit(1);
++}
++console.log(`depot-fit: ${checked} placements of ${items.length} eye and ear items, every one on the eyes or the ear.`);
+-- 
+2.43.0
+

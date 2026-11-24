@@ -1,0 +1,1742 @@
+From a4beeddf2a705c9ecbf3a83624654afa82b241e2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 12:55:11 +0000
+Subject: [PATCH] Release 185: More modes as one grouped list, and the Practice
+ menu brought forward
+
+The owner called the More modes page terrible and asked for the Practice
+menu to grow (24 November 2026), and approved the plan and boards A and B
+on task/more-modes-board the same day. /modes/ was a stack of separate
+containers with two forms on it; a mode's choices belong beside the test,
+so the list now only lists: seven groups, a row a mode (icon, name, one
+line, a count from the data or your best on this device), each opening
+/practice/?mode=<id> at once, in two columns on a computer. From memory
+and backward are choices, not rows, and the periodic table is `periodic`
+so `elements` stays the quiz (decision 14), matching task/modes-engine.
+
+Practice now has six groups and 23 links, More modes renamed Every mode,
+so the modes are one press from the menu. The gates that pinned the old
+menu and the old /modes/ markup change with it: menu-coverage's groups,
+rows and PANEL_MAX (+16 in both builds), signin-button's sectionOf rows,
+menu-subtext and search for the new links, keyboard-paths' last panel
+link, and the More modes gates (one row a mode, no form, new addresses).
+The calm raise the owner allowed for /menu/practice/ (decision 18) is
+recorded in plans/boards.md, to be written by a measured run.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yQxDGLFyWmZR6SvFoov
+---
+ CHANGELOG.md                               |  10 ++
+ plans/boards.md                            |  11 ++
+ scripts/check-keyboard-paths.mjs           |  12 +-
+ scripts/check-mental-math.mjs              |  52 ++----
+ scripts/check-menu-coverage.mjs            |  33 +++-
+ scripts/check-menu-subtext.mjs             |  11 ++
+ scripts/check-morse.mjs                    |  24 ++-
+ scripts/check-numbers.mjs                  |  10 +-
+ scripts/check-quizzes.mjs                  |  18 +-
+ scripts/check-search.mjs                   |  17 ++
+ scripts/check-sequences.mjs                |  17 +-
+ scripts/check-signin-button.mjs            |   2 +
+ src/_data/modeGroups.js                    |  97 +++++++++++
+ src/_data/navigation.js                    |  59 ++++++-
+ src/_includes/partials/guide/more-modes.md |  10 +-
+ src/assets/css/partials/pages/learn.css    |  26 +--
+ src/assets/img/icons/atom.svg              |  17 ++
+ src/assets/img/icons/binary.svg            |  20 +++
+ src/assets/img/icons/calculator.svg        |  24 +++
+ src/assets/img/icons/case-lower.svg        |  18 ++
+ src/assets/img/icons/circle-help.svg       |  17 ++
+ src/assets/img/icons/diamond.svg           |  15 ++
+ src/assets/img/icons/ear.svg               |  16 ++
+ src/assets/img/icons/flask-conical.svg     |  17 ++
+ src/assets/img/icons/globe.svg             |  17 ++
+ src/assets/img/icons/hash.svg              |  18 ++
+ src/assets/img/icons/hexagon.svg           |  15 ++
+ src/assets/img/icons/landmark.svg          |  20 +++
+ src/assets/img/icons/link.svg              |  16 ++
+ src/assets/img/icons/list-ordered.svg      |  20 +++
+ src/assets/img/icons/mic.svg               |  17 ++
+ src/assets/img/icons/milestone.svg         |  17 ++
+ src/assets/img/icons/pi.svg                |  17 ++
+ src/assets/img/icons/radio.svg             |  19 ++
+ src/assets/img/icons/ratio.svg             |  16 ++
+ src/assets/img/icons/shell.svg             |  15 ++
+ src/assets/img/icons/sigma.svg             |  15 ++
+ src/assets/img/icons/square-radical.svg    |  16 ++
+ src/assets/img/icons/text-cursor-input.svg |  19 ++
+ src/assets/img/icons/type.svg              |  17 ++
+ src/assets/js/nav-current.js               |   7 +-
+ src/assets/js/pages/modes-list.js          |  21 +++
+ src/assets/js/pages/modes-math.js          |  48 -----
+ src/assets/js/search.js                    |   5 +-
+ src/changelog/release-185.md               |  12 ++
+ src/modes.njk                              | 194 ++++-----------------
+ 46 files changed, 817 insertions(+), 297 deletions(-)
+ create mode 100644 src/_data/modeGroups.js
+ create mode 100644 src/assets/img/icons/atom.svg
+ create mode 100644 src/assets/img/icons/binary.svg
+ create mode 100644 src/assets/img/icons/calculator.svg
+ create mode 100644 src/assets/img/icons/case-lower.svg
+ create mode 100644 src/assets/img/icons/circle-help.svg
+ create mode 100644 src/assets/img/icons/diamond.svg
+ create mode 100644 src/assets/img/icons/ear.svg
+ create mode 100644 src/assets/img/icons/flask-conical.svg
+ create mode 100644 src/assets/img/icons/globe.svg
+ create mode 100644 src/assets/img/icons/hash.svg
+ create mode 100644 src/assets/img/icons/hexagon.svg
+ create mode 100644 src/assets/img/icons/landmark.svg
+ create mode 100644 src/assets/img/icons/link.svg
+ create mode 100644 src/assets/img/icons/list-ordered.svg
+ create mode 100644 src/assets/img/icons/mic.svg
+ create mode 100644 src/assets/img/icons/milestone.svg
+ create mode 100644 src/assets/img/icons/pi.svg
+ create mode 100644 src/assets/img/icons/radio.svg
+ create mode 100644 src/assets/img/icons/ratio.svg
+ create mode 100644 src/assets/img/icons/shell.svg
+ create mode 100644 src/assets/img/icons/sigma.svg
+ create mode 100644 src/assets/img/icons/square-radical.svg
+ create mode 100644 src/assets/img/icons/text-cursor-input.svg
+ create mode 100644 src/assets/img/icons/type.svg
+ create mode 100644 src/assets/js/pages/modes-list.js
+ delete mode 100644 src/assets/js/pages/modes-math.js
+ create mode 100644 src/changelog/release-185.md
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 34c36af5..172e682f 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
+ - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
+ - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
+ 
++## Release 185: Every mode, one list (2026-11-24)
++
++The owner (24 November 2026): "The More modes page is terrible", and of the Practice menu, "we can definitely expand this menu here." The plan and boards A and B on task/more-modes-board (art/more-modes/plan.md, decisions 2 to 4, 14, 16 to 18 and 20) were approved the same day.
++
++- /modes/ is one grouped list (src/_data/modeGroups.js, src/modes.njk): seven groups, each row a Lucide icon, the mode's name, one line, and at the right a count from the data (proverbs, riddles, sentences, countries, elements) or, for an endless run, counting or a sprint, your best on this device (pages/modes-list.js, by seqBestKey under Stop on error). Two columns from 1024 px. Every row opens /practice/?mode=<id>, the plan's addresses (the periodic table is `periodic`, so `elements` stays the quiz); from memory and backward are choices beside the test, not rows. The Morse code and mental math forms left the page, and pages/modes-math.js with them; the choices are the practice page's to offer and keep (task/modes-engine).
++- The Practice menu has six groups and 23 links (src/_data/navigation.js): Type a test with Every mode (More modes, renamed) under it, Other ways to type, and new Endless runs, Numbers, Quizzes, and Words and sayings, each link opening its mode in the typing test, each group with its line and each link with search words. /modes/ is Practice's in nav-current.js.
++- Twenty-four Lucide icons added from lucide-static 1.57.0 (ISC, already credited in THIRD-PARTY-NOTICES.md).
++- Gates: check-menu-coverage (Practice's six groups, their rows, the lead's Every mode, PANEL_MAX up by exactly 16 in both builds, the new group ids known), check-signin-button (mode addresses and /modes/ are Practice's), check-menu-subtext (the panel's 23 links, 16 of them modes, label alone), check-search (each mode found by name under Practice), check-keyboard-paths (the panel now ends at Morse code), and the More modes gates that read /modes/ (check-numbers, check-morse, check-mental-math, check-quizzes, check-sequences: one row a mode, no form, the new addresses).
++- The guide's More modes section says how the list works, and that the Morse code and mental math choices are beside the test; its ids are kept.
++
+ ## Release 181: Steadier reading (2026-11-24)
+ 
+ - In the reader's one-paragraph view, the bar (Previous, the progress line, Next and the way back to the whole text) is fixed to the foot of the screen, as wide as the text's column and above a phone's tab bar, so it no longer moves with each paragraph's length (the owner's request). The text keeps room under its last line; the swipe note rises above the bar. check-read-mode checks the bar holds its place across a paragraph change.
+diff --git a/plans/boards.md b/plans/boards.md
+index 40d53aef..05773864 100644
+--- a/plans/boards.md
++++ b/plans/boards.md
+@@ -2363,3 +2363,14 @@ Open for the owner:
+ - The calm ceilings of /modes/ and /leaderboards/ rise with the new group on each (a few words and rows); /endless/ and /leaderboards/endless/ need ceilings written (scripts/lib/calm/pages.mjs names them). Raising the first two needs your word (CALM_RAISE).
+ - Endless boards has no row in Compete's menu; it is reached from the leaderboards hub's Endless runs group. Say if you want a menu row.
+ - The ICAO list spells X-ray with a hyphen, which is typed.
++
++## Every mode, one list (task/modes-list, release 185, 24 November 2026)
++
++The owner approved the plan and boards on task/more-modes-board (art/more-modes/plan.md; boards A and B) on 24 November 2026: "The More modes page is terrible. It needs an Apple design overhaul," and of the Practice menu, "we can definitely expand this menu here."
++
++- **More modes as one grouped list** (decisions 2 to 4, 14 and 20). Seven groups in src/_data/modeGroups.js: Words and sayings, Numbers, Quizzes, Endless runs (pi first), Counting, Sprints, and Games of words. A row is a Lucide icon, the name, one line and, at the right, a count from the data or your best on this device (pages/modes-list.js). Two columns from 1024 px. Every row opens /practice/?mode=<id> at once, the plan's address; no form and no sheet on the list. The Morse code and mental math forms, and pages/modes-math.js, went: their choices are the practice page's (task/modes-engine).
++- **The Practice menu brought forward** (decisions 16 and 17). Six groups, 23 links: Type a test with Every mode under it (More modes, renamed), Other ways to type, Endless runs, Numbers, Quizzes, and Words and sayings, each mode link opening its mode in the typing test.
++- **The calm ceilings of the Practice menu rise once** (decision 18). The owner allowed it on 24 November 2026: the ceilings of /menu/practice/ (and the header's Practice panel, which calm does not measure on its own) may rise once, by exactly what release 185 adds (its four groups, their titles and 16 links, and Every mode's new name), and by nothing else. They are written by a measured run on both builds, `CALM_WRITE=1 CALM_RAISE="owner, 24 November 2026, plan decision 18" npm run calm -- --only=menu-practice`, never by hand.
++
++Open for the owner:
++- /modes/ is not covered by decision 18. Board A puts nearly every row in the first screen at 1440 px and gives each a line, so its first-screen controls at 1440 px, and likely its words, will measure above today's ceilings (19 and 332 without accounts). Raising them needs your word.
+diff --git a/scripts/check-keyboard-paths.mjs b/scripts/check-keyboard-paths.mjs
+index 00add8dc..726fb2a9 100644
+--- a/scripts/check-keyboard-paths.mjs
++++ b/scripts/check-keyboard-paths.mjs
+@@ -421,11 +421,13 @@ console.log("\nK. the header's sections are disclosures");
+   const home = await p.evaluate(() => document.activeElement.textContent.trim());
+   await p.keyboard.press("ArrowDown");
+   const second = await p.evaluate(() => document.activeElement.textContent.trim());
+-  /* The Practice panel ends at Dictation: its large places (Type a
+-     test), More modes under them, then Other ways to type (the Apple
+-     way, the owner's decision of 22 November 2026). Its labels are set
+-     with curly quotes by the build (the style review's curly-copy). */
+-  chk(last === "Dictation" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
++  /* The Practice panel ends at Morse code: its large places (Type a
++     test), Every mode under them, then Other ways to type (the Apple
++     way, the owner's decision of 22 November 2026), and since release
++     185 the modes brought forward, Words and sayings last (art/more-
++     modes/plan.md, decision 16). Its labels are set with curly quotes
++     by the build (the style review's curly-copy). */
++  chk(last === "Morse code" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+   await p.keyboard.press("Escape");
+   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
+   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));
+diff --git a/scripts/check-mental-math.mjs b/scripts/check-mental-math.mjs
+index 52dfe1c8..c8a69700 100644
+--- a/scripts/check-mental-math.mjs
++++ b/scripts/check-mental-math.mjs
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env node
+ /* check-mental-math: mental math (puzzles/math.js, pages/puzzle-run.js,
+-   the form on /modes/ and pages/modes-math.js).
++   and its row on /modes/; the form there and pages/modes-math.js went
++   in release 185).
+ 
+    Node:
+      A. Every operation's answers are right, worked out again here from
+@@ -11,9 +12,9 @@
+         back to the defaults; a run is scored as the card scores it; two
+         devices' bests merge by problems a minute.
+    Browser (BASE_URL):
+-     B. The form starts at the defaults, opens the run it asks for,
+-        refuses a run with no operation, and keeps the choices of the
+-        last run in the profile's preferences, which set it next time.
++     B. More modes has no form: its row opens the mode in the typing
++        test (release 185; the choices live beside the test), and the
++        guide tells how the mode works.
+      C. A run of problems: one problem shown at a time, its numbers and
+         "×" labeled in words for a screen reader, the answers hidden;
+         typed, the card counts every problem right, and the best is kept
+@@ -116,39 +117,20 @@ console.log("\n## A. The problems");
+ if (B) {
+   const { browser, errors, page } = await openBrowser();
+ 
+-  console.log("\n## B. The form, and the choices kept");
++  /* Release 185 (art/more-modes/plan.md, decisions 4 and 6): the form
++     left /modes/. Its row opens mental math in the typing test at once,
++     and the choices (the operations and the seconds in the test bar,
++     the rest in Options) are the practice page's to offer and keep, so
++     check-mental-math's bar checks (plan, "What each gate must check")
++     come with them. An address with the choices still opens them, as C
++     to F show. */
++  console.log("\n## B. The row on More modes");
+   {
+     const { ctx, p } = await page();
+     await p.goto(B + "/modes/", { waitUntil: "load" });
+-    const start = await p.evaluate(() => {
+-      const f = document.getElementById("modes-math");
+-      return { ops: [...f.querySelectorAll('input[name="ops"]:checked')].map((x) => x.value), size: f.elements.size.value, neg: f.elements.neg.checked, len: f.elements.len.value };
+-    });
+-    chk(start.ops.join() === "add,sub" && start.size === "2" && !start.neg && start.len === "t60", "the form starts at addition and subtraction, two digits, no negatives, 60 seconds", JSON.stringify(start));
+-    /* A switch is pressed as a person presses it, on its row: the
+-       checkbox itself sits under the drawn track. */
+-    const turn = async (sel, on) => { if ((await p.isChecked(sel)) !== on) await p.click(`label:has(${sel})`); };
+-    for (const k of ["add", "sub"]) await turn(`#modes-math-${k}`, false);
+-    await p.click("#modes-math button[type=submit]");
+-    await p.waitForTimeout(200);
+-    chk(new URL(p.url()).pathname === "/modes/" && /at least one operation/.test(await p.textContent("#modes-math-note")), "with no operation chosen, the run does not start and the form says why");
+-    await turn("#modes-math-mul", true);
+-    await turn("#modes-math-div", true);
+-    await p.selectOption("#modes-math-size", "1");
+-    await turn("#modes-math-neg", true);
+-    await p.selectOption("#modes-math-len", "n20");
+-    await Promise.all([p.waitForURL(/\/practice\//), p.click("#modes-math button[type=submit]")]);
+-    chk(new URL(p.url()).search === "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20", "the form opens multiplication and division, one digit, with negatives, 20 problems", p.url());
+-    await ready(p);
+-    const kept = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).mentalMath || null; });
+-    chk(kept && kept.ops.join() === "mul,div" && kept.size === 1 && kept.neg === true && kept.len === "n20", "the choices are kept in the profile's preferences", JSON.stringify(kept));
+-    await p.goto(B + "/modes/", { waitUntil: "load" });
+-    await p.waitForTimeout(300);
+-    const again = await p.evaluate(() => {
+-      const f = document.getElementById("modes-math");
+-      return { ops: [...f.querySelectorAll('input[name="ops"]:checked')].map((x) => x.value), size: f.elements.size.value, neg: f.elements.neg.checked, len: f.elements.len.value };
+-    });
+-    chk(again.ops.join() === "mul,div" && again.size === "1" && again.neg && again.len === "n20", "and set the form the next time", JSON.stringify(again));
++    chk((await p.locator("main form, main input, main select").count()) === 0 && (await p.getAttribute("a#modes-math", "href")) === "/practice/?mode=math", "More modes has no form, and its Mental math row opens the mode in the typing test");
++    await Promise.all([p.waitForURL(/\/practice\//), p.click("a#modes-math")]);
++    chk(new URL(p.url()).search === "?mode=math", "a press on the row opens it", p.url());
+     const guide = await (await p.goto(B + "/guide/")).text();
+     chk(/id="?math-mode/.test(guide) && /17 times 6/.test(guide) && /problems right a minute/.test(guide), "the guide's section tells how the mode works");
+     await ctx.close();
+@@ -246,7 +228,7 @@ if (B) {
+     chk(!o2.scroll && !o2.wide.length, "and so does the card", JSON.stringify(o2));
+     await p.goto(B + "/modes/", { waitUntil: "load" });
+     const o3 = await overflow(p);
+-    chk(!o3.scroll && !o3.wide.length, "and the form", JSON.stringify(o3));
++    chk(!o3.scroll && !o3.wide.length, "and More modes", JSON.stringify(o3));
+     await ctx.close();
+   }
+ 
+diff --git a/scripts/check-menu-coverage.mjs b/scripts/check-menu-coverage.mjs
+index d33d1df6..216f4fff 100644
+--- a/scripts/check-menu-coverage.mjs
++++ b/scripts/check-menu-coverage.mjs
+@@ -100,6 +100,13 @@
+         Storm and Star Shooter in both builds, and Open duel with
+         accounts on, and More modes (releases 114 to 118), so 72 with accounts
+         on and 52 without.
++        Release 185 (art/more-modes/plan.md, decisions 16 and 17, the
++        owner's word of 24 November 2026) brings the modes forward:
++        Practice holds six groups, the most the rule allows, and 23
++        links: Type a test with Every mode (More modes, renamed) under
++        it, Other ways to type, Endless runs, Numbers, Quizzes, and Words
++        and sayings. The total grows by exactly the 16 new links, in both
++        builds.
+      H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
+         are the section pages, one for each, and nothing else; the phone
+         menu holds what the tabs do not, Settings and the footer's
+@@ -412,7 +419,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
+     chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
+     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && !rules.has("/menu/play") && !rules.has("/menu/play/"), "J. /menu/play/ and /menu/compete/ are pages, and no rule sends one to the other", "");
+     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
+-    const NOW = { practice: OLD.practice, learn: OLD.learn, library: OLD.library, play: ["games", "supply"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together"] };
++    /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
++       Words and sayings: new groups, with no old page to redirect. */
++    const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: OLD.library, play: ["games", "supply"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together"] };
+     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
+     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
+   }
+@@ -461,7 +470,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
+   {
+     const leadOf = (id) => { const l = byId[id] && byId[id].page.lead; return l ? [l.label, l.items.map((i) => i.label), l.under ? l.under.label : null] : null; };
+     const WANT = {
+-      practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "More modes"],
++      practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
+       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
+       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
+       play: ["Play", ["Missions", "Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
+@@ -857,7 +866,14 @@ const GAME_COUNT = (await imp("src/_data/games.js")).length;
+ /* + 1 with accounts: Game boards in Compete's Leaderboards
+    (plans/boards.md, "Game boards"), and + 1 more: the Trading Post in
+    Play's Supply group. */
+-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + 1 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5);
++/* + 16: release 185 brings the modes forward in Practice (art/more-modes/
++   plan.md, decisions 16 and 17, the owner, 24 November 2026): Pi, Count
++   up, Primes, Roman numerals, The alphabet and The periodic table in
++   Endless runs; Mental math and Numbers and dates in Numbers; Capitals,
++   Element symbols, Spelling bee and Word chain in Quizzes; Proverbs,
++   Riddles, Fill in the blank and Morse code in Words and sayings. More
++   modes is renamed Every mode, its row unchanged. In both builds. */
++const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + 1 + (GAME_COUNT - 6) + 16 : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5) + 16;
+ /* Release 119 (plans/menus.md, answer 1): at most six groups in a
+    section, each with a title and a line saying what it holds, and at
+    most six links in a group; since release 125 a section's page lists
+@@ -881,7 +897,8 @@ chk(badLines.length === 0, "G. no group's line holds a number, ends in a stop, o
+    Settings into Yours without accounts, and named Compete's leftover
+    boards More boards (a `rest` title: the data's label stays). */
+ const GROUPS = {
+-  practice: ["Type a test", "Other ways to type"],
++  /* Release 185: the modes brought forward, six groups (decision 16). */
++  practice: ["Type a test", "Other ways to type", "Endless runs", "Numbers", "Quizzes", "Words and sayings"],
+   learn: ["Lessons", "Training", "Drills", "Challenges"],
+   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
+   play: ["Games", "Supply"],
+@@ -893,7 +910,13 @@ chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's gro
+ const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
+ const ROWS = [
+   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Your texts"]],
+-  ["practice", "Other ways to type", ["Endurance", "Dictation", "More modes"]],  // More modes: releases 114 to 118
++  ["practice", "Other ways to type", ["Endurance", "Dictation", "Every mode"]],  // More modes, releases 114 to 118; Every mode since release 185
++  /* Release 185 (art/more-modes/plan.md, decision 16, board B): each
++     link opens its mode in the typing test. */
++  ["practice", "Endless runs", ["Pi", "Count up", "Primes", "Roman numerals", "The alphabet", "The periodic table"]],
++  ["practice", "Numbers", ["Mental math", "Numbers and dates"]],
++  ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain"]],
++  ["practice", "Words and sayings", ["Proverbs", "Riddles", "Fill in the blank", "Morse code"]],
+   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
+   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
+   ...(site.accounts.enabled ? [
+diff --git a/scripts/check-menu-subtext.mjs b/scripts/check-menu-subtext.mjs
+index 5051a7e2..769b49ae 100644
+--- a/scripts/check-menu-subtext.mjs
++++ b/scripts/check-menu-subtext.mjs
+@@ -210,6 +210,17 @@ chk(geom.every((g) => (g.big ? g.h >= 44 && g.h <= 52 && g.px >= 22 : g.h >= 44
+   "C. the panel's four large places come first (Dictionary went to the Library, 22 November 2026), each a 44 px target at 22 px or more; every other link is one too, in small type", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
+ chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
+ chk(geom.every((g) => g.icons === 0 && g.kids === 0), "C. no panel link carries an icon or a second element");
++/* Release 185 (art/more-modes/plan.md, decision 16): the modes brought
++   forward are links like the rest, each its label alone, opening its
++   mode in the typing test. */
++{
++  const practice = nav.sections.find((s) => s.id === "practice");
++  const want = practice.page.panel.lead.items.concat(practice.page.panel.lead.under ? [practice.page.panel.lead.under] : [], practice.page.panel.groups.flatMap((g) => g.items)).map((i) => [i.label, i.href]);
++  const got = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.filter((a) => a.offsetParent !== null).map((a) => [a.textContent, a.getAttribute("href")]));
++  const modes = got.filter(([, h]) => /^\/practice\/\?mode=[a-z0-9]+$/.test(h) && !/mode=(quote|dialogue)\b/.test(h));
++  chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 23 && modes.length === 16,
++    "C. the Practice panel holds its 23 links, 16 of them modes, each its label alone, opening the mode in the typing test (release 185)", `${got.length} links, ${modes.length} modes`);
++}
+ await page.close();
+ 
+ // D. the phone menu at 375 px and on a landscape phone
+diff --git a/scripts/check-morse.mjs b/scripts/check-morse.mjs
+index 49496457..18045bc6 100644
+--- a/scripts/check-morse.mjs
++++ b/scripts/check-morse.mjs
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ /* check-morse: Morse code (release 117; puzzles/morse.js,
+-   pages/puzzle-run.js, the Morse form on /modes/).
++   pages/puzzle-run.js, its row on /modes/).
+ 
+    Node:
+      A. The code is the International Morse Code's letters and digits,
+@@ -10,7 +10,8 @@
+         place in the typed text, the same for the same seed.
+    Browser (BASE_URL; Web Audio is replaced by a stand-in that records
+    each tone, since a gate hears nothing):
+-     B. The form on /modes/ opens the run it asks for, and the guide says
++     B. /modes/ has no form: its row opens the mode, an address with the
++        choices opens them (release 185), and the guide says
+         how the mode works.
+      C. Shown: the code is drawn as dots and dashes, labeled for a screen
+         reader, over the hidden letters; typed, the card lists each word
+@@ -66,15 +67,20 @@ if (B) {
+   };
+   const { browser, errors, page } = await openBrowser();
+ 
+-  console.log("\n## B. The form and the guide");
++  console.log("\n## B. The row and the guide");
+   {
+     const { ctx, p } = await page();
++    /* Release 185 (art/more-modes/plan.md, decision 4): the form left
++       /modes/; its row opens Morse code in the typing test at once, and
++       the choices live beside the test. An address with the choices
++       still opens them. */
+     await p.goto(B + "/modes/", { waitUntil: "load" });
+-    await p.selectOption("#modes-morse-what", "letters");
+-    await p.selectOption("#modes-morse-how", "both");
+-    await p.selectOption("#modes-morse-speed", "15");
+-    await Promise.all([p.waitForURL(/\/practice\//), p.click("#modes-morse button[type=submit]")]);
+-    chk(new URL(p.url()).search === "?mode=morse&morse=letters&how=both&speed=15", "the form opens eight letters, shown and played at 15 words a minute", p.url());
++    chk((await p.locator("main form, main select").count()) === 0 && (await p.getAttribute("a#modes-morse", "href")) === "/practice/?mode=morse", "More modes has no form, and its Morse code row opens the mode in the typing test");
++    await Promise.all([p.waitForURL(/\/practice\//), p.click("a#modes-morse")]);
++    chk(new URL(p.url()).search === "?mode=morse", "a press on the row opens it", p.url());
++    await p.goto(B + "/practice/?mode=morse&morse=letters&how=both&speed=15", { waitUntil: "load" });
++    await ready(p);
++    chk(await p.evaluate(() => document.querySelectorAll("#tt-puzzle-prompt .tt-puzzle__item").length) === MORSE_LETTERS, "an address with the choices opens eight letters");
+     const guide = await (await p.goto(B + "/guide/")).text();
+     chk(/id="?morse-mode/.test(guide) && /PARIS/.test(guide) && /assisted/.test(guide), "the guide's section tells how the mode works");
+     await ctx.close();
+@@ -157,7 +163,7 @@ if (B) {
+     chk(!o2.scroll && !o2.wide.length, "and so does its card", JSON.stringify(o2));
+     await p.goto(B + "/modes/", { waitUntil: "load" });
+     const o3 = await overflow(p);
+-    chk(!o3.scroll && !o3.wide.length, "and the Morse form", JSON.stringify(o3));
++    chk(!o3.scroll && !o3.wide.length, "and More modes", JSON.stringify(o3));
+     await ctx.close();
+   }
+ 
+diff --git a/scripts/check-numbers.mjs b/scripts/check-numbers.mjs
+index a75c75fe..76421400 100644
+--- a/scripts/check-numbers.mjs
++++ b/scripts/check-numbers.mjs
+@@ -12,7 +12,8 @@
+         each item's place in the typed text, counts shown with commas,
+         years without, and every item drawn of the kind chosen.
+    Browser (BASE_URL):
+-     C. /modes/ opens each kind, and the guide states the house rule.
++     C. /modes/ opens the mode from one row (release 185: the kinds are
++        a choice beside the test), and the guide states the house rule.
+      D. A round by its seed: the five shown in figures over the hidden
+         words, the first marked, the input described by them; typed in
+         words, the next is marked as the cursor reaches it, and the card
+@@ -78,8 +79,11 @@ if (B) {
+   {
+     const { ctx, p } = await page();
+     await p.goto(B + "/modes/", { waitUntil: "load" });
+-    const rows = await p.evaluate(() => [...document.querySelectorAll('a[id^="modes-numbers-"]')].map((a) => a.getAttribute("href")));
+-    chk(JSON.stringify(rows) === JSON.stringify(NUMBER_CHOICES.map((c) => `/practice/?mode=numbers&numbers=${c}`)), "More modes opens each kind", JSON.stringify(rows));
++    /* Release 185 (art/more-modes/plan.md, decisions 3 and 4): the list
++       has one row for the mode, which opens it in the typing test; the
++       kinds are a choice beside the test, not rows. */
++    const rows = await p.evaluate(() => [...document.querySelectorAll('a[id^="modes-numbers"]')].map((a) => a.getAttribute("href")));
++    chk(JSON.stringify(rows) === JSON.stringify(["/practice/?mode=numbers"]) && NUMBER_CHOICES.length === 4 && (await p.locator("main form").count()) === 0, "More modes has one row for Numbers and dates, opening it in the typing test, and no form", JSON.stringify(rows));
+     const guide = await (await p.goto(B + "/guide/")).text();
+     chk(/id="?numbers-mode/.test(guide) && /nineteen oh five/.test(guide) && /March third, nineteen twelve/.test(guide) && /A number has no/.test(guide), "the guide states the house rule");
+     await ctx.close();
+diff --git a/scripts/check-quizzes.mjs b/scripts/check-quizzes.mjs
+index b0df63bb..a87e9ee8 100644
+--- a/scripts/check-quizzes.mjs
++++ b/scripts/check-quizzes.mjs
+@@ -27,7 +27,7 @@
+         page and the hub, scored in words; the Worker imports the same
+         word file. The migration: none is needed (0064's tables hold the
+         board), and any 0069_quizzes.sql is additive.
+-     F. The site's source: the four groups on /modes/, the pages, the
++     F. The site's source: the four rows on /modes/ (release 185), the pages, the
+         guide's sections, What's new and CHANGELOG.md, the board's words
+         only with accounts, and no dash in the site's own words.
+    The build (when _site is there), in whichever mode it was made:
+@@ -207,10 +207,18 @@ console.log("\n## E. The board, and the migration");
+ 
+ console.log("\n## F. The site's source");
+ {
++  /* Release 185 (art/more-modes/plan.md, decisions 2, 4 and 14): More
++     modes is one grouped list. Capitals and Element symbols are rows of
++     Quizzes, Spelling bee and Word chain rows of Games of words, each
++     opening its mode in the typing test at its new address; the choice
++     of direction or words is made beside the test. */
+   const modes = read("src/modes.njk");
+-  const rows = ["/modes/capitals/?pick=capital", "/modes/capitals/?pick=country", "/modes/elements/?pick=name", "/modes/elements/?pick=symbol", "/modes/spelling-bee/?pick={{ c[0] }}", "/modes/word-chain/"];
+-  chk(rows.every((r) => modes.includes(`href="${r}"`)) && ["modes-capitals-title", "modes-elements-title", "modes-spelling-title", "modes-chain-title"].every((id) => modes.includes(`id="${id}"`)), "/modes/ has a group for each, its rows opening the page with the choice made");
+-  chk(/\{% if site\.accounts\.enabled %\} The longest chains go on a <a href="\/leaderboards\/games\/\?board=chain">board<\/a>\.\{% endif %\}/.test(modes), "and names the board only with accounts");
++  const groups = (await import("../src/_data/modeGroups.js")).default;
++  const rowsOf = (id) => ((groups.find((g) => g.id === id) || {}).rows || []).map((r) => [r.id, r.name, r.href]);
++  chk(JSON.stringify(rowsOf("quizzes")) === JSON.stringify([["capitals", "Capitals", "/practice/?mode=capitals"], ["elements", "Element symbols", "/practice/?mode=elements"]])
++    && JSON.stringify(rowsOf("games-of-words")) === JSON.stringify([["spelling", "Spelling bee", "/practice/?mode=spelling"], ["chain", "Word chain", "/practice/?mode=chain"]])
++    && /id="modes-\{\{ r\.id \}\}" href="\{\{ r\.href \}\}"/.test(modes), "/modes/ has a row for each, in Quizzes and Games of words, opening it in the typing test");
++  chk(!/\b(leader)?boards?\b/i.test(modes.replace(/\{#[\s\S]*?#\}/g, "")) && !groups.some((g) => /\b(leader)?boards?\b/i.test(JSON.stringify(g))), "and names no board in either build");
+   const pages = (await import("../src/_data/quizPages.js")).default;
+   chk(JSON.stringify(pages.map((p) => p.slug)) === '["capitals","elements","spelling-bee","word-chain"]' && pages.every((p) => p.countText && !DASH.test(p.countText + p.lede + p.description)), "four pages, their counts from the data, no dash");
+   const tpl = read("src/modes-quiz.njk");
+@@ -248,7 +256,7 @@ else {
+   const slugs = ["capitals", "elements", "spelling-bee", "word-chain"];
+   chk(slugs.every((s) => existsSync(join(SITE, "modes", s, "index.html"))), "the four pages are built");
+   const modes = existsSync(join(SITE, "modes/index.html")) ? site("modes/index.html") : "";
+-  chk(slugs.every((s) => modes.includes(`/modes/${s}/`)), "/modes/ links each");
++  chk(["capitals", "elements", "spelling", "chain"].every((m) => modes.includes(`href="/practice/?mode=${m}"`)), "/modes/ links each, in the typing test (release 185)");
+   const chain = existsSync(join(SITE, "modes/word-chain/index.html")) ? site("modes/word-chain/index.html") : "";
+   const ids = [...chain.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
+   chk(ids.length === new Set(ids).size, "no id twice in a page", ids.filter((x, i) => ids.indexOf(x) !== i).join(" "));
+diff --git a/scripts/check-search.mjs b/scripts/check-search.mjs
+index 54bdeeb9..7874afae 100644
+--- a/scripts/check-search.mjs
++++ b/scripts/check-search.mjs
+@@ -66,6 +66,7 @@
+    (npm run search; needs _site served; an OG_SKIP=1 build is fine) */
+ import { readFileSync, existsSync } from "node:fs";
+ import { resolve } from "node:path";
++import { pathToFileURL } from "node:url";
+ import { chromium } from "./lib/gate-browser.mjs";
+ 
+ const B = process.env.BASE_URL || "http://localhost:8765";
+@@ -442,6 +443,22 @@ console.log("\nE. every kind of result, each opening its own page");
+     games.push((rows.find((r) => r.href === url) || { href: url, sub: "missing" }));
+   }
+   chk(games.every((g) => g.sub === "Play"), "E. the games page and the games the menus name say Play, the section they are in", JSON.stringify(games));
++  /* Release 185 (art/more-modes/plan.md, decision 16): search finds
++     each mode the Practice menu names by its name, opening it in the
++     typing test, under Practice. */
++  {
++    const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
++    const modes = nav.sections.find((s) => s.id === "practice").groups.flatMap((g) => g.items).filter((i) => /^\/practice\/\?mode=[a-z0-9]+$/.test(i.href) && !/mode=(quote|dialogue)\b/.test(i.href));
++    const lost = [];
++    for (const m of modes) {
++      await p.fill(".site-search__input", m.label.toLowerCase());
++      await p.waitForFunction((u) => [...document.querySelectorAll("#site-search [role=option]")].some((a) => a.getAttribute("href") === u), m.href, { timeout: 4000 }).catch(() => {});
++      const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), title: a.querySelector(".site-search__title")?.textContent || "", sub: a.querySelector(".site-search__sub")?.textContent || "" })));
++      const hit = rows.find((r) => r.href === m.href);
++      if (!hit || hit.title !== m.label || hit.sub !== "Practice") lost.push(`${m.label}: ${hit ? JSON.stringify(hit) : "not found"}`);
++    }
++    chk(modes.length === 16 && lost.length === 0, `E. each of the ${modes.length} modes the Practice menu names comes up by its name, says Practice, and opens the mode (release 185)`, lost.join(" | "));
++  }
+   await ctx.close();
+ }
+ 
+diff --git a/scripts/check-sequences.mjs b/scripts/check-sequences.mjs
+index 9fb8370c..e0da7181 100644
+--- a/scripts/check-sequences.mjs
++++ b/scripts/check-sequences.mjs
+@@ -193,8 +193,21 @@ console.log("\n## E. The site's source");
+   const page = read("src/endless.njk");
+   chk(!/permalink/.test(page.split("---")[1]) && !existsSync(join(ROOT, "src/endless.11tydata.js")), "/endless/ is built in both builds");
+   chk(/permalink: on \? "\/leaderboards\/endless\/" : false/.test(read("src/leaderboards-endless.11tydata.js")), "the boards' page only with accounts");
++  /* Release 185 (art/more-modes/plan.md, decisions 2, 3 and 14): More
++     modes is one grouped list, with an Endless runs group led by pi,
++     then Counting and Sprints; a row a run, its from-memory and
++     backward forms a choice beside the test, each opening at its new
++     address, and the periodic table as `periodic`. */
+   const modes = read("src/modes.njk");
+-  chk(/id="modes-endless-pi" href="\/endless\/\?seq=pi"/.test(modes) && /id="modes-endless" href="\/endless\/"/.test(modes) && />Endless runs</.test(modes), "More modes has an Endless runs group: Type pi, and every run");
++  const groups = (await import("../src/_data/modeGroups.js")).default;
++  const seqRows = groups.filter((g) => ["endless-runs", "counting", "sprints"].includes(g.id)).flatMap((g) => g.rows);
++  const shownOnce = S.SEQUENCE_IDS.filter((id) => !/-(memory|back)$/.test(id));
++  chk(JSON.stringify(groups.map((g) => g.title)) === JSON.stringify(["Words and sayings", "Numbers", "Quizzes", "Endless runs", "Counting", "Sprints", "Games of words"])
++    && groups.find((g) => g.id === "endless-runs").rows[0].id === "pi"
++    && JSON.stringify(seqRows.map((r) => r.seq).sort()) === JSON.stringify([...shownOnce].sort())
++    && seqRows.every((r) => r.href === `/practice/?mode=${r.seq === "elements" ? "periodic" : r.seq}`)
++    && /id="modes-\{\{ r\.id \}\}" href="\{\{ r\.href \}\}"/.test(modes) && /data-mode-best="\{\{ r\.seq \}\}"/.test(modes),
++    "More modes lists every run once, pi first under Endless runs, then Counting and Sprints, each opening at its address in the typing test with your best beside it", seqRows.map((r) => r.id).join(" "));
+   const guide = read("src/_includes/partials/guide/endless-runs.md");
+   const pub = guide.slice(0, guide.indexOf("{% if site.accounts.enabled %}\n<h3"));
+   chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide), "the guide has the section, with the rules, sudden death and the ghost");
+@@ -252,7 +265,7 @@ if (B && built) {
+   await p.waitForTimeout(800);
+   chk(await p.evaluate(() => document.getElementById("endless-ahead").textContent === "" && document.getElementById("endless-cursor").textContent === ""), "Pi from memory shows nothing ahead");
+   await p.goto(`${B}/modes/`);
+-  chk(await p.locator("#modes-endless-pi").count() === 1, "More modes opens pi");
++  chk(await p.getAttribute("a#modes-pi", "href") === "/practice/?mode=pi", "More modes opens pi in the typing test");
+   chk(!errors.length, "no page errors", errors.join(" | "));
+   await browser.close();
+ } else if (built) console.log("\n(BASE_URL not set: the browser checks G are skipped)");
+diff --git a/scripts/check-signin-button.mjs b/scripts/check-signin-button.mjs
+index bc7890e4..a76e7434 100644
+--- a/scripts/check-signin-button.mjs
++++ b/scripts/check-signin-button.mjs
+@@ -166,6 +166,8 @@ if (!ON) {
+   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
+   chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "compete" && sectionOf("/teams/") === "you" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
+     "release 125: the site totals are Library's, the weekly hour Compete's, the teams You's (22 November 2026), letter and adaptive practice Learn's");
++  chk(sectionOf("/practice/", "?mode=pi") === "practice" && sectionOf("/practice/", "?mode=capitals") === "practice" && sectionOf("/practice/", "?mode=periodic") === "practice" && sectionOf("/modes/") === "practice",
++    "release 185: every mode the Practice menu names is Practice's, at its address in the typing test, and so is the list of every mode");
+   chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/practice/race/") === "play" && sectionOf("/camps/") === "you" && sectionOf("/classes/") === "you" && sectionOf("/families/") === "you" && sectionOf("/you/rival/") === "compete" && sectionOf("/d/") === "compete" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/compete/") === "compete" && sectionOf("/menu/play/together/") === null,
+     "release 125: the games are Play's, groups, classes and families You's (22 November 2026), your rival and the open duel Compete's, each with its page; an old group page's address is no section's");
+ }
+diff --git a/src/_data/modeGroups.js b/src/_data/modeGroups.js
+new file mode 100644
+index 00000000..88632409
+--- /dev/null
++++ b/src/_data/modeGroups.js
+@@ -0,0 +1,97 @@
++/* More modes as one grouped list (release 185; art/more-modes/plan.md,
++   decisions 2, 3, 4, 14 and 20, approved by the owner on 24 November
++   2026, board A): seven groups, each row a Lucide icon, the mode's
++   name, one line, and at the right a count from the data or, on this
++   device, your best (pages/modes-list.js). Every row opens its mode in
++   the typing test at /practice/?mode=<id>, with no form between: a
++   mode's choices live beside the test. From memory and backward are
++   choices in the test bar, so pi has one row, not two.
++
++   The addresses are the plan's (decision 14, board K): a mode's id is
++   its endless run's id (src/assets/js/sequences/sequences.js) or its
++   puzzle's (puzzles/kinds.js, puzzles/quizzes.js), but the periodic
++   table is `periodic`, so `elements` stays the Element symbols quiz.
++   `seq` names the run whose best a row shows. Every count is worked
++   out from the data. A default export only (see src/_data/quotes.js). */
++import endless from "./endless.js";
++import puzzleModes from "./puzzleModes.js";
++import { roman } from "../assets/js/sequences/sequences.js";
++
++const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
++const href = (id) => `/practice/?mode=${id}`;
++const row = (id, name, line, icon, more = {}) => ({ id, name, line, icon, href: href(id), ...more });
++const c = puzzleModes.counts;
++
++export default [
++  {
++    id: "words-and-sayings",
++    title: "Words and sayings",
++    rows: [
++      row("proverb", "Proverbs", "Type an old proverb.", "scroll-text", { count: c.proverb, unit: "proverbs" }),
++      row("riddle", "Riddles", "Read a riddle and type its answer.", "circle-help", { count: c.riddle, unit: "riddles" }),
++      row("blank", "Fill in the blank", "A quote with one word missing.", "text-cursor-input", { count: c.blank, unit: "sentences" }),
++      row("morse", "Morse code", "Read or hear the code, and type the letters.", "radio"),
++    ],
++  },
++  {
++    id: "numbers",
++    title: "Numbers",
++    rows: [
++      row("numbers", "Numbers and dates", "See figures, and type them in words.", "hash"),
++      row("math", "Mental math", "Type the answer, and the next problem follows.", "calculator"),
++    ],
++  },
++  {
++    id: "quizzes",
++    title: "Quizzes",
++    rows: [
++      row("capitals", "Capitals", "A country, and you type its capital.", "landmark", { count: c.capitals, unit: "countries" }),
++      row("elements", "Element symbols", "A symbol, and you type the element.", "flask-conical", { count: c.elements, unit: "elements" }),
++    ],
++  },
++  {
++    id: "endless-runs",
++    title: "Endless runs",
++    footnote: `${num(endless.digits)} digits of each. Type them shown or from memory.`,
++    rows: [
++      row("pi", "Pi", "As many digits as you can keep right.", "pi", { seq: "pi" }),
++      row("e", "e", "The base of natural logarithms.", "sigma", { seq: "e" }),
++      row("phi", "The golden ratio", "One point six one eight, and on.", "ratio", { seq: "phi" }),
++      row("sqrt2", "The square root of 2", "One point four one four, and on.", "square-radical", { seq: "sqrt2" }),
++    ],
++  },
++  {
++    id: "counting",
++    title: "Counting",
++    rows: [
++      row("count", "Count up", "One, two, three, as far as you go.", "list-ordered", { seq: "count" }),
++      row("primes", "Primes", "2, 3, 5, 7, 11, and on.", "diamond", { seq: "primes" }),
++      row("powers", "Powers of two", "1, 2, 4, 8, 16, and on.", "chevrons-up", { seq: "powers" }),
++      row("fibonacci", "Fibonacci numbers", "Each the sum of the two before.", "shell", { seq: "fibonacci" }),
++      row("roman", "Roman numerals", `I to ${roman(endless.romanEnd)}.`, "milestone", { seq: "roman" }),
++      row("binary", "Count in binary", "0, 1, 10, 11, 100, and on.", "binary", { seq: "binary" }),
++      row("hex", "Count in hexadecimal", "0 to F, then 10, and on.", "hexagon", { seq: "hex" }),
++    ],
++  },
++  {
++    id: "sprints",
++    title: "Sprints",
++    footnote: "Each has a finish, and the fastest finish is the best.",
++    rows: [
++      row("alphabet", "The alphabet", "a to z, as fast as you can.", "case-lower", { seq: "alphabet" }),
++      row("phonetic", "The phonetic alphabet", "Alfa, Bravo, Charlie, to Zulu.", "mic", { seq: "phonetic" }),
++      row("rows", "The keyboard's rows", "Each row of your keyboard.", "keyboard", { seq: "rows" }),
++      row("pangram", "The pangram", "The quick brown fox.", "type", { seq: "pangram" }),
++      row("periodic", "The periodic table", `All ${num(endless.elements)} elements, in order.`, "atom", { seq: "elements" }),
++      row("countries", "Countries A to Z", `All ${num(endless.countries)}, from A to Z.`, "globe", { seq: "countries" }),
++    ],
++  },
++  {
++    id: "games-of-words",
++    title: "Games of words",
++    rows: [
++      row("spelling", "Spelling bee", "Hear a word, and type it.", "ear"),
++      row("chain", "Word chain", "Each word starts with the last letter of the one before.", "link"),
++    ],
++  },
++];
+diff --git a/src/_data/navigation.js b/src/_data/navigation.js
+index fdaa8712..a31ad1b1 100644
+--- a/src/_data/navigation.js
++++ b/src/_data/navigation.js
+@@ -147,7 +147,7 @@ const sections = [
+     lead: "Type a test",
+     page: {
+       href: "/menu/practice/",
+-      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, and dictation.",
++      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, dictation, and every mode, from pi to Morse code.",
+     },
+     /* Practice keeps the ways to type a test (release 76, N.2): Letter
+        practice and Adaptive practice moved to Learn's Training group. */
+@@ -168,15 +168,64 @@ const sections = [
+       {
+         id: "other",
+         label: "Other ways to type",
+-        line: "Endurance, dictation, proverbs, riddles and more",
++        line: "Endurance and dictation",
+         items: [
+           /* Endurance (release 25): long runs with splits. */
+           { label: "Endurance", href: "/endurance/", keywords: "endurance long run stamina hour minutes splits marathon" },
+           /* Dictation (release 26): the device reads, the text stays hidden. */
+           { label: "Dictation", href: "/dictation/", keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
+-          /* More modes (releases 114 to 118): proverbs, riddles, numbers
+-             and dates, Morse code, fill in the blank. */
+-          { label: "More modes", href: "/modes/", under: true, keywords: "modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic" },
++          /* Every mode (releases 114 to 118 as More modes; renamed in
++             release 185, the owner's decision 16 of 24 November 2026):
++             the list of every mode, the small link under Type a test. */
++          { label: "Every mode", href: "/modes/", under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic quizzes endless runs sprints" },
++        ],
++      },
++      /* The modes brought forward (release 185; art/more-modes/plan.md,
++         decisions 16 and 17, the owner, 24 November 2026: "we can
++         definitely expand this menu here"). Each link opens its mode
++         straight in the typing test, as a row of Every mode does. */
++      {
++        id: "endless",
++        label: "Endless runs",
++        line: "Pi, counting, and the alphabet",
++        items: [
++          { label: "Pi", href: "/practice/?mode=pi", keywords: "pi digits endless run 3.14 constant memory pi day sudden death" },
++          { label: "Count up", href: "/practice/?mode=count", keywords: "count up counting numbers one two three endless run" },
++          { label: "Primes", href: "/practice/?mode=primes", keywords: "primes prime numbers counting endless run" },
++          { label: "Roman numerals", href: "/practice/?mode=roman", keywords: "roman numerals counting i v x l c d m endless run" },
++          { label: "The alphabet", href: "/practice/?mode=alphabet", keywords: "the alphabet a to z sprint backward fastest finish" },
++          { label: "The periodic table", href: "/practice/?mode=periodic", keywords: "the periodic table elements in order hydrogen sprint chemistry" },
++        ],
++      },
++      {
++        id: "numbers",
++        label: "Numbers",
++        line: "Sums in your head, and numbers in words",
++        items: [
++          { label: "Mental math", href: "/practice/?mode=math", keywords: "mental math arithmetic sums addition subtraction multiplication division problems" },
++          { label: "Numbers and dates", href: "/practice/?mode=numbers", keywords: "numbers and dates years figures in words spelled out" },
++        ],
++      },
++      {
++        id: "quizzes",
++        label: "Quizzes",
++        line: "Capitals, elements, spelling, and chains",
++        items: [
++          { label: "Capitals", href: "/practice/?mode=capitals", keywords: "capitals capital cities countries geography quiz" },
++          { label: "Element symbols", href: "/practice/?mode=elements", keywords: "element symbols elements chemistry periodic quiz" },
++          { label: "Spelling bee", href: "/practice/?mode=spelling", keywords: "spelling bee hear a word spoken spell quiz" },
++          { label: "Word chain", href: "/practice/?mode=chain", keywords: "word chain last letter words game chain" },
++        ],
++      },
++      {
++        id: "sayings",
++        label: "Words and sayings",
++        line: "Proverbs, riddles, and Morse code",
++        items: [
++          { label: "Proverbs", href: "/practice/?mode=proverb", keywords: "proverbs proverb old sayings preston" },
++          { label: "Riddles", href: "/practice/?mode=riddle", keywords: "riddles riddle answer puzzle conundrums" },
++          { label: "Fill in the blank", href: "/practice/?mode=blank", keywords: "fill in the blank missing word quote sentence" },
++          { label: "Morse code", href: "/practice/?mode=morse", keywords: "morse code dots dashes tones letters" },
+         ],
+       },
+     ],
+diff --git a/src/_includes/partials/guide/more-modes.md b/src/_includes/partials/guide/more-modes.md
+index 6cda0ad7..c9819671 100644
+--- a/src/_includes/partials/guide/more-modes.md
++++ b/src/_includes/partials/guide/more-modes.md
+@@ -1,8 +1,8 @@
+ ## More modes
+ 
+-The [More modes page](/modes/) holds short runs with a twist. Press a row to start one.
++The [More modes page](/modes/) lists short runs with a twist in seven groups: Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row is a mode's name and one line about it. Some rows say how many proverbs, riddles, sentences, countries or elements the mode holds, and the rows of Endless runs, Counting and Sprints show your best on this device, once you have one. Press a row, and the mode opens in the typing test at once; its choices are beside the test, not on the list. The Practice menu names many of the modes too, and Every mode there opens the list.
+ 
+-Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank open on the practice page, under your own settings, and **Next** on the results card brings another of the same kind. The quizzes and Word chain open on a page of their own.
++Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank run under your own settings, and **Next** on the results card brings another of the same kind.
+ 
+ The runs of the modes on the practice page are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown, except in mental math, whose best is told below. The results card says when a run sets one.
+ 
+@@ -28,7 +28,7 @@ At the end the card shows each with its words.
+ 
+ <h3 id="morse-mode">Morse code</h3>
+ 
+-Five common words, or eight letters, are shown in Morse code, and you type their letters, with a space between words. Choose on the More modes page whether the code is shown, played as tones, or both, and the speed of the tones, from 5 to 20 words a minute; with it played, each word plays as the cursor reaches it, and **Play it again**, or <kbd>Shift</kbd> <kbd>Enter</kbd>, plays it once more. Where the browser waits for a key before it plays, the first key starts the sound and is not typed. The code is the International Morse Code, its timing by the standard word "PARIS". Capitals do not count, so a run is assisted, and each choice of what, how and speed keeps its own best. A screen reader reads the shown code as dots and dashes. The words come from English 1k.
++Five common words, or eight letters, are shown in Morse code, and you type their letters, with a space between words. Choose beside the test whether the code is shown, played as tones, or both, and the speed of the tones, from 5 to 20 words a minute; with it played, each word plays as the cursor reaches it, and **Play it again**, or <kbd>Shift</kbd> <kbd>Enter</kbd>, plays it once more. Where the browser waits for a key before it plays, the first key starts the sound and is not typed. The code is the International Morse Code, its timing by the standard word "PARIS". Capitals do not count, so a run is assisted, and each choice of what, how and speed keeps its own best. A screen reader reads the shown code as dots and dashes. The words come from English 1k.
+ 
+ <h3 id="blank-mode">Fill in the blank</h3>
+ 
+@@ -36,14 +36,14 @@ A sentence from the [quotes](/quotes/) is shown with one word missing, drawn as
+ 
+ <h3 id="math-mode">Mental math</h3>
+ 
+-A problem is shown, such as 17 × 6, and you type its answer, `102`, then a space, and the next problem follows. Choose on the More modes page:
++A problem is shown, such as 17 × 6, and you type its answer, `102`, then a space, and the next problem follows. Choose beside the test:
+ 
+ - **Operations**: addition, subtraction, multiplication, division, squares, square roots, and percentages. Choose one or more; with more than one, each problem is drawn from one of them at random.
+ - **Size of the numbers**: one, two or three digits. Addition and subtraction take two numbers of that size. Multiplication takes a number of that size and one with a digit fewer, never less than one digit. Division is a multiplication turned around, so every answer is a whole number. A square is of a number of that size, and a square root's answer is one. A percentage is of a round number, up to 100 at one digit, 1,000 at two, and 10,000 at three, and its answer is always whole.
+ - **Numbers below zero**: without them, subtraction puts the larger number first. With them, a number in addition, subtraction, multiplication or division may be below zero, and so may an answer.
+ - **Length**: 30, 60 or 120 seconds, or 10, 20 or 50 problems.
+ 
+-The form starts with addition and subtraction of two-digit numbers, with no numbers below zero, for 60 seconds, and then keeps the choices of your last run. Type each answer in figures, with a hyphen before one below zero: −12 is typed `-12`. The answer stays hidden as a riddle's does, and your stop on error setting decides whether the cursor waits at a wrong figure. **Show the answer**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows it, and the card counts it. A screen reader reads each problem in words, such as "17 times 6".
++Mental math starts with addition and subtraction of two-digit numbers, with no numbers below zero, for 60 seconds, and then keeps the choices of your last run. Type each answer in figures, with a hyphen before one below zero: −12 is typed `-12`. The answer stays hidden as a riddle's does, and your stop on error setting decides whether the cursor waits at a wrong figure. **Show the answer**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows it, and the card counts it. A screen reader reads each problem in words, such as "17 times 6".
+ 
+ A problem is right when you type its answer with no wrong key. The card shows the problems right, the time, the problems right a minute, and how many of your answers were right, with the problems you missed and their answers. Each set of choices keeps its own best: the most problems right a minute, in a run that answered every problem or ran until the clock stopped, with no answer shown. The rules are your own.
+ <h3 id="capitals-mode">Capitals</h3>
+diff --git a/src/assets/css/partials/pages/learn.css b/src/assets/css/partials/pages/learn.css
+index 62aca243..0fe44b4f 100644
+--- a/src/assets/css/partials/pages/learn.css
++++ b/src/assets/css/partials/pages/learn.css
+@@ -118,18 +118,20 @@ a.endurance__plan,a.endurance__plan:visited,a.endurance__plan:hover{position:rel
+ .endurance__plan .endurance__step[data-next]{background:var(--card-soft)}
+ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+ @media (hover:hover){a.endurance__plan:hover .next-hero__go{background:var(--card-soft)}[data-theme="dark"] a.endurance__plan:hover .next-hero__go{background:var(--fg-1)}}
+-/* More modes (src/modes.njk): a mode's name large, as the bar's section
+-   pages show their places; its count small, at the right. */
+-.modes-list .glist__title{font-size:var(--fs-150);font-weight:var(--fw-regular)}
+-.modes-list a.glist__row .glist__label{font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em}
+-.modes-list a.glist__row .glist__value{font-size:var(--fs-200)}
+-.modes-list .glist__footnote{padding-inline:var(--space-3)}
+-@media (hover:hover){.modes-list a.glist__row:hover{background:none}.modes-list a.glist__row:hover .glist__label{color:var(--fg-2)}}
+-/* Mental math's form: its operations are a fieldset of switches, drawn
+-   as one group of rows, with no line above the first. */
+-.modes-math__ops{min-width:0;border:0}
+-.modes-math__ops > legend + .glist__row::before{display:none}
+-.modes-math .glist__sub{font-variant-numeric:tabular-nums}
++/* More modes as one grouped list (src/modes.njk, release 185; board A
++   of art/more-modes/plan.md): each row an icon, the mode's name over
++   one muted line, and a count or your best at the right. The hairline
++   between rows starts where the names start. From 1024 px the groups
++   sit in two columns, so the page is one screen and a little more. */
++.modes-list{display:grid;gap:var(--space-5);align-items:start}
++.modes-list a.glist__row{padding-block:var(--space-2)}
++.modes-list .glist__label{font-weight:var(--fw-semibold)}
++.modes-list .glist__value{font-size:var(--fs-200)}
++.modes-list .glist__rows > :not(:first-child) > .glist__row::before{left:calc(var(--space-4) + 20px + var(--space-3))}
++@media (min-width:1024px){
++  .section-page.modes-page{--page-col:64rem}
++  .modes-list{grid-template-columns:1fr 1fr;column-gap:var(--space-6)}
++}
+ /* The quiz modes (release quizzes; src/modes-quiz.njk, pages/quiz-page.js):
+    the choices and Start as Dictation's, then a run of one prompt, large
+    and centered as a riddle's is on the practice page, a box for the
+diff --git a/src/assets/img/icons/atom.svg b/src/assets/img/icons/atom.svg
+new file mode 100644
+index 00000000..b3188625
+--- /dev/null
++++ b/src/assets/img/icons/atom.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-atom"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <circle cx="12" cy="12" r="1" />
++  <path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z" />
++  <path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z" />
++</svg>
+diff --git a/src/assets/img/icons/binary.svg b/src/assets/img/icons/binary.svg
+new file mode 100644
+index 00000000..75008e98
+--- /dev/null
++++ b/src/assets/img/icons/binary.svg
+@@ -0,0 +1,20 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-binary"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <rect x="14" y="14" width="4" height="6" rx="2" />
++  <rect x="6" y="4" width="4" height="6" rx="2" />
++  <path d="M6 20h4" />
++  <path d="M14 10h4" />
++  <path d="M6 14h2v6" />
++  <path d="M14 4h2v6" />
++</svg>
+diff --git a/src/assets/img/icons/calculator.svg b/src/assets/img/icons/calculator.svg
+new file mode 100644
+index 00000000..6ee02a10
+--- /dev/null
++++ b/src/assets/img/icons/calculator.svg
+@@ -0,0 +1,24 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-calculator"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <rect width="16" height="20" x="4" y="2" rx="2" />
++  <line x1="8" x2="16" y1="6" y2="6" />
++  <line x1="16" x2="16" y1="14" y2="18" />
++  <path d="M16 10h.01" />
++  <path d="M12 10h.01" />
++  <path d="M8 10h.01" />
++  <path d="M12 14h.01" />
++  <path d="M8 14h.01" />
++  <path d="M12 18h.01" />
++  <path d="M8 18h.01" />
++</svg>
+diff --git a/src/assets/img/icons/case-lower.svg b/src/assets/img/icons/case-lower.svg
+new file mode 100644
+index 00000000..ed283f58
+--- /dev/null
++++ b/src/assets/img/icons/case-lower.svg
+@@ -0,0 +1,18 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-case-lower"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M10 9v7" />
++  <path d="M14 6v10" />
++  <circle cx="17.5" cy="12.5" r="3.5" />
++  <circle cx="6.5" cy="12.5" r="3.5" />
++</svg>
+diff --git a/src/assets/img/icons/circle-help.svg b/src/assets/img/icons/circle-help.svg
+new file mode 100644
+index 00000000..7486fd91
+--- /dev/null
++++ b/src/assets/img/icons/circle-help.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-circle-help"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <circle cx="12" cy="12" r="10" />
++  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
++  <path d="M12 17h.01" />
++</svg>
+diff --git a/src/assets/img/icons/diamond.svg b/src/assets/img/icons/diamond.svg
+new file mode 100644
+index 00000000..8c6c0836
+--- /dev/null
++++ b/src/assets/img/icons/diamond.svg
+@@ -0,0 +1,15 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-diamond"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z" />
++</svg>
+diff --git a/src/assets/img/icons/ear.svg b/src/assets/img/icons/ear.svg
+new file mode 100644
+index 00000000..af9929e2
+--- /dev/null
++++ b/src/assets/img/icons/ear.svg
+@@ -0,0 +1,16 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-ear"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" />
++  <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" />
++</svg>
+diff --git a/src/assets/img/icons/flask-conical.svg b/src/assets/img/icons/flask-conical.svg
+new file mode 100644
+index 00000000..09a3215c
+--- /dev/null
++++ b/src/assets/img/icons/flask-conical.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-flask-conical"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
++  <path d="M6.453 15h11.094" />
++  <path d="M8.5 2h7" />
++</svg>
+diff --git a/src/assets/img/icons/globe.svg b/src/assets/img/icons/globe.svg
+new file mode 100644
+index 00000000..4f47dfc9
+--- /dev/null
++++ b/src/assets/img/icons/globe.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-globe"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <circle cx="12" cy="12" r="10" />
++  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
++  <path d="M2 12h20" />
++</svg>
+diff --git a/src/assets/img/icons/hash.svg b/src/assets/img/icons/hash.svg
+new file mode 100644
+index 00000000..410ae664
+--- /dev/null
++++ b/src/assets/img/icons/hash.svg
+@@ -0,0 +1,18 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-hash"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <line x1="4" x2="20" y1="9" y2="9" />
++  <line x1="4" x2="20" y1="15" y2="15" />
++  <line x1="10" x2="8" y1="3" y2="21" />
++  <line x1="16" x2="14" y1="3" y2="21" />
++</svg>
+diff --git a/src/assets/img/icons/hexagon.svg b/src/assets/img/icons/hexagon.svg
+new file mode 100644
+index 00000000..bb0d2eea
+--- /dev/null
++++ b/src/assets/img/icons/hexagon.svg
+@@ -0,0 +1,15 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-hexagon"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
++</svg>
+diff --git a/src/assets/img/icons/landmark.svg b/src/assets/img/icons/landmark.svg
+new file mode 100644
+index 00000000..0add2013
+--- /dev/null
++++ b/src/assets/img/icons/landmark.svg
+@@ -0,0 +1,20 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-landmark"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M10 18v-7" />
++  <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" />
++  <path d="M14 18v-7" />
++  <path d="M18 18v-7" />
++  <path d="M3 22h18" />
++  <path d="M6 18v-7" />
++</svg>
+diff --git a/src/assets/img/icons/link.svg b/src/assets/img/icons/link.svg
+new file mode 100644
+index 00000000..784c8cb0
+--- /dev/null
++++ b/src/assets/img/icons/link.svg
+@@ -0,0 +1,16 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-link"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
++  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
++</svg>
+diff --git a/src/assets/img/icons/list-ordered.svg b/src/assets/img/icons/list-ordered.svg
+new file mode 100644
+index 00000000..7328604a
+--- /dev/null
++++ b/src/assets/img/icons/list-ordered.svg
+@@ -0,0 +1,20 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-list-ordered"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M11 5h10" />
++  <path d="M11 12h10" />
++  <path d="M11 19h10" />
++  <path d="M4 4h1v5" />
++  <path d="M4 9h2" />
++  <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" />
++</svg>
+diff --git a/src/assets/img/icons/mic.svg b/src/assets/img/icons/mic.svg
+new file mode 100644
+index 00000000..cdf0c739
+--- /dev/null
++++ b/src/assets/img/icons/mic.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-mic"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M12 19v3" />
++  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
++  <rect x="9" y="2" width="6" height="13" rx="3" />
++</svg>
+diff --git a/src/assets/img/icons/milestone.svg b/src/assets/img/icons/milestone.svg
+new file mode 100644
+index 00000000..0fcf0c4d
+--- /dev/null
++++ b/src/assets/img/icons/milestone.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-milestone"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M12 13v8" />
++  <path d="M12 3v3" />
++  <path d="M18.172 6a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" />
++</svg>
+diff --git a/src/assets/img/icons/pi.svg b/src/assets/img/icons/pi.svg
+new file mode 100644
+index 00000000..bed6ff84
+--- /dev/null
++++ b/src/assets/img/icons/pi.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-pi"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <line x1="9" x2="9" y1="4" y2="20" />
++  <path d="M4 7c0-1.7 1.3-3 3-3h13" />
++  <path d="M18 20c-1.7 0-3-1.3-3-3V4" />
++</svg>
+diff --git a/src/assets/img/icons/radio.svg b/src/assets/img/icons/radio.svg
+new file mode 100644
+index 00000000..c7fa6b75
+--- /dev/null
++++ b/src/assets/img/icons/radio.svg
+@@ -0,0 +1,19 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-radio"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M16.247 7.761a6 6 0 0 1 0 8.478" />
++  <path d="M19.075 4.933a10 10 0 0 1 0 14.134" />
++  <path d="M4.925 19.067a10 10 0 0 1 0-14.134" />
++  <path d="M7.753 16.239a6 6 0 0 1 0-8.478" />
++  <circle cx="12" cy="12" r="2" />
++</svg>
+diff --git a/src/assets/img/icons/ratio.svg b/src/assets/img/icons/ratio.svg
+new file mode 100644
+index 00000000..68f005a6
+--- /dev/null
++++ b/src/assets/img/icons/ratio.svg
+@@ -0,0 +1,16 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-ratio"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <rect width="12" height="20" x="6" y="2" rx="2" />
++  <rect width="20" height="12" x="2" y="6" rx="2" />
++</svg>
+diff --git a/src/assets/img/icons/shell.svg b/src/assets/img/icons/shell.svg
+new file mode 100644
+index 00000000..03c5da6f
+--- /dev/null
++++ b/src/assets/img/icons/shell.svg
+@@ -0,0 +1,15 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-shell"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M14 11a2 2 0 1 1-4 0 4 4 0 0 1 8 0 6 6 0 0 1-12 0 8 8 0 0 1 16 0 10 10 0 1 1-20 0 11.93 11.93 0 0 1 2.42-7.22 2 2 0 1 1 3.16 2.44" />
++</svg>
+diff --git a/src/assets/img/icons/sigma.svg b/src/assets/img/icons/sigma.svg
+new file mode 100644
+index 00000000..8c4ece33
+--- /dev/null
++++ b/src/assets/img/icons/sigma.svg
+@@ -0,0 +1,15 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-sigma"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2" />
++</svg>
+diff --git a/src/assets/img/icons/square-radical.svg b/src/assets/img/icons/square-radical.svg
+new file mode 100644
+index 00000000..db43a1aa
+--- /dev/null
++++ b/src/assets/img/icons/square-radical.svg
+@@ -0,0 +1,16 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-square-radical"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M7 12h2l2 5 2-10h4" />
++  <rect x="3" y="3" width="18" height="18" rx="2" />
++</svg>
+diff --git a/src/assets/img/icons/text-cursor-input.svg b/src/assets/img/icons/text-cursor-input.svg
+new file mode 100644
+index 00000000..ffa83772
+--- /dev/null
++++ b/src/assets/img/icons/text-cursor-input.svg
+@@ -0,0 +1,19 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-text-cursor-input"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6" />
++  <path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7" />
++  <path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1" />
++  <path d="M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1" />
++  <path d="M9 6v12" />
++</svg>
+diff --git a/src/assets/img/icons/type.svg b/src/assets/img/icons/type.svg
+new file mode 100644
+index 00000000..85d1e3d9
+--- /dev/null
++++ b/src/assets/img/icons/type.svg
+@@ -0,0 +1,17 @@
++<!-- @license lucide-static v1.57.0 - ISC -->
++<svg
++  class="lucide lucide-type"
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M12 4v16" />
++  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
++  <path d="M9 20h6" />
++</svg>
+diff --git a/src/assets/js/nav-current.js b/src/assets/js/nav-current.js
+index 34758db0..44059931 100644
+--- a/src/assets/js/nav-current.js
++++ b/src/assets/js/nav-current.js
+@@ -30,9 +30,12 @@
+    page. Letter practice and adaptive practice are Learn's since
+    release 76 (N.2), in its Training group. The Dictionary mode is the
+    Library's since 22 November 2026 (the owner: "Words and facts should
+-   include Dictionary"). */
++   include Dictionary"). Since release 185 Practice names every mode
++   (art/more-modes/plan.md, decisions 16 and 17): its list, /modes/, is
++   Practice's, and so is each mode, at /practice/?mode=<id>, which the
++   practice page's rule below already gives Practice. */
+ 
+-const PRACTICE = /^\/(custom|endurance|dictation)\//;
++const PRACTICE = /^\/(custom|endurance|dictation|modes)\//;
+ const LEARN = /^\/(lessons|drills|challenges)\//;
+ const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
+ const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|group-boss|teams|classes|families)\//;
+diff --git a/src/assets/js/pages/modes-list.js b/src/assets/js/pages/modes-list.js
+new file mode 100644
+index 00000000..1d70c563
+--- /dev/null
++++ b/src/assets/js/pages/modes-list.js
+@@ -0,0 +1,21 @@
++/* More modes as one grouped list (src/modes.njk, release 185): an
++   endless run's row shows your best on this device, as the profile
++   keeps it (profile.sequenceBests, by seqBestKey, under Stop on error),
++   and nothing where there is none. The rows are plain links and work
++   with no script. */
++
++import { getActive } from "../profiles.js";
++import { sequenceOf, seqBestKey } from "../sequences/sequences.js";
++import { bestText } from "../sequences/seq-text.js";
++import { LAYOUTS } from "../engine/layouts.js";
++
++try {
++  const p = getActive() || {};
++  const bests = p.sequenceBests && typeof p.sequenceBests === "object" ? p.sequenceBests : {};
++  const layout = LAYOUTS[p.layout] ? p.layout : "qwerty";
++  for (const el of document.querySelectorAll("[data-mode-best]")) {
++    const s = sequenceOf(el.dataset.modeBest);
++    const text = s ? bestText(s, bests[seqBestKey(s.id, "stop", layout)]) : "";
++    el.textContent = text ? `Best ${text}` : "";
++  }
++} catch { /* the rows keep no value */ }
+diff --git a/src/assets/js/pages/modes-math.js b/src/assets/js/pages/modes-math.js
+deleted file mode 100644
+index 3f2f7901..00000000
+--- a/src/assets/js/pages/modes-math.js
++++ /dev/null
+@@ -1,48 +0,0 @@
+-/* The mental math form on /modes/ (puzzles/math.js). The form works
+-   with no script, as a plain GET form; this file sets it, as the page
+-   opens, to the choices of the last run started from it, which the
+-   profile keeps in preferences.mentalMath (so they sync like any other
+-   preference), and keeps a run from starting with no operation chosen. */
+-
+-import { getActive, updateActive } from "../profiles.js";
+-import { normalChoices, OPS } from "../puzzles/math.js";
+-
+-const form = document.getElementById("modes-math");
+-if (form) {
+-  const note = document.getElementById("modes-math-note");
+-  const plain = note ? note.textContent : "";
+-  const box = (k) => form.querySelector(`input[name="ops"][value="${k}"]`);
+-  const chosen = () => OPS.filter((k) => box(k) && box(k).checked);
+-
+-  /* The choices kept, set into the form. */
+-  try {
+-    const p = getActive();
+-    const kept = p && p.preferences && p.preferences.mentalMath;
+-    if (kept && typeof kept === "object") {
+-      const c = normalChoices(kept);
+-      for (const k of OPS) if (box(k)) box(k).checked = c.ops.includes(k);
+-      form.elements.size.value = String(c.size);
+-      form.elements.neg.checked = c.neg;
+-      form.elements.len.value = c.len;
+-    }
+-  } catch { /* the form keeps its defaults */ }
+-
+-  form.addEventListener("change", () => { if (note && chosen().length) note.textContent = plain; });
+-  form.addEventListener("submit", (e) => {
+-    const ops = chosen();
+-    if (!ops.length) {
+-      e.preventDefault();
+-      if (note) note.textContent = "Choose at least one operation, then start again.";
+-      if (box(OPS[0])) box(OPS[0]).focus();
+-      return;
+-    }
+-    const c = normalChoices({ ops, size: form.elements.size.value, neg: form.elements.neg.checked, len: form.elements.len.value });
+-    try {
+-      updateActive((p) => {
+-        p.preferences = p.preferences || {};
+-        p.preferences.mentalMath = c;
+-        return p;
+-      });
+-    } catch { /* the run starts all the same */ }
+-  });
+-}
+diff --git a/src/assets/js/search.js b/src/assets/js/search.js
+index c93f926a..55cce111 100644
+--- a/src/assets/js/search.js
++++ b/src/assets/js/search.js
+@@ -31,9 +31,8 @@ import { pageEntry, makeIndex, readFiles, textEntries, answer, KINDS } from "./s
+ const PAGES = [
+   { title: "Practice page", url: "/practice/", section: "Practice" },
+   { title: "Today's quote", url: "/practice/?mode=quote&quote=daily", section: "Practice" },
+-  /* More modes (release 114 on): not in the menus, which hold 49 links
+-     at most (check-menu-coverage G), so found here, on the site map,
+-     from the guide and from the dictation page. */
++  /* More modes (release 114 on), the page's own title: the menus name
++     it Every mode since release 185, and give this entry their words. */
+   { title: "More modes", url: "/modes/", section: "Practice", keywords: "modes proverbs proverb sayings mental math arithmetic sums" },
+   { title: "30-second test", url: "/practice/?mode=time&duration=30", section: "Practice" },
+   { title: "60-second test", url: "/practice/?mode=time&duration=60", section: "Practice" },
+diff --git a/src/changelog/release-185.md b/src/changelog/release-185.md
+new file mode 100644
+index 00000000..fdb1d9ea
+--- /dev/null
++++ b/src/changelog/release-185.md
+@@ -0,0 +1,12 @@
++---
++release: 185
++date: 2026-11-24
++order: 208
++title: "Every mode, one list"
++labels: [typing-test]
++---
++- Better: More modes is one list in seven groups: Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row has an icon, a name, and one line about the mode.
++- Better: A row opens its mode in the typing test at once. The choices for Morse code and mental math are beside the test, not on the list.
++- Better: Rows for an endless run, counting, or a sprint show your best on this device.
++- New: The Practice menu names the modes in four new groups: Endless runs, Numbers, Quizzes, and Words and sayings. Each link opens its mode in the typing test.
++- Better: More modes is called Every mode in the Practice menu.
+diff --git a/src/modes.njk b/src/modes.njk
+index 1fa33ad4..615b64e8 100644
+--- a/src/modes.njk
++++ b/src/modes.njk
+@@ -1,171 +1,49 @@
+ ---
+ layout: layouts/base.njk
+ title: "More modes"
+-description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, Morse code, a sentence with a word missing, the answers to math problems, a capital, an element, a word you hear, or a chain of words."
++description: "Short runs with a twist, each opening in the typing test: proverbs, riddles, Morse code, mental math, quizzes, pi and other endless runs, counting, sprints, a spelling bee, and a word chain."
+ ---
+-{# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 114 on),
+-   as a setup page of the quiet redesign (plans/quiet.md, decisions 2
+-   and 3): a grouped list whose rows each open a mode on the practice
+-   page (pages/puzzle-run.js), or a quiz on its own page (release
+-   quizzes; src/modes-quiz.njk, pages/quiz-page.js). How each works is
+-   told in the guide, behind the information button. #}
++{# More modes as one grouped list (release 185; art/more-modes/plan.md,
++   decisions 2 to 4, approved by the owner on 24 November 2026, board
++   A). Seven groups from src/_data/modeGroups.js, each row a Lucide
++   icon, the mode's name, one line, and a count from the data or, on
++   this device, your best, written by pages/modes-list.js. A row opens
++   its mode in the typing test at once, with your last choices: no
++   form and no sheet sits on this page, as a mode's choices live beside
++   the test. On a computer the groups sit in two columns, the first
++   four in the first. How each mode works is told in the guide, behind
++   the information button. #}
++{%- macro group(g) %}
++      <section class="glist__group" id="{{ g.id }}" aria-labelledby="modes-{{ g.id }}-title">
++        <h2 class="glist__title" id="modes-{{ g.id }}-title">{{ g.title }}</h2>
++        <ul class="glist__rows">
++          {%- for r in g.rows %}
++          <li><a class="glist__row" id="modes-{{ r.id }}" href="{{ r.href }}"><span class="glist__icon">{% inlineSvg r.icon %}</span><span class="glist__label">{{ r.name }}<span class="glist__sub">{{ r.line }}</span></span>
++            {%- if r.count %}<span class="glist__value">{{ r.count | num }}<span class="visually-hidden"> {{ r.unit }}</span></span>
++            {%- elif r.seq %}<span class="glist__value" data-mode-best="{{ r.seq }}"></span>
++            {%- endif %}<span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
++          {%- endfor %}
++        </ul>
++        {%- if g.footnote %}
++        <p class="glist__footnote">{{ g.footnote }}</p>
++        {%- endif %}
++      </section>
++{%- endmacro %}
+ <div class="section-page modes-page">
+   <header class="page-title ap-title">
+     <h1 class="page-title__heading">More modes</h1>
+     <div class="page-title__actions">
+       <a class="info-btn" href="/guide/#more-modes" aria-label="About these modes">{% inlineSvg "info" %}</a>
+     </div>
+-    <p class="page-title__lede">Short runs with a twist, each with a best of its own.</p>
++    <p class="page-title__lede">Short runs with a twist, each with a best of its own. Each opens in the typing test.</p>
+   </header>
+-  {#- The Apple way (the owner, 23 November 2026): each mode's name in
+-      large type on the page's paper, its count in small type beside
+-      it, and its source under it; Morse code keeps its three choices
+-      and its button. -#}
+-  <div class="glist glist--plain modes-list">
+-    <section class="glist__group" aria-labelledby="modes-proverb-title">
+-      <h2 class="glist__title" id="modes-proverb-title">Proverbs</h2>
+-      <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-proverb" href="/practice/?mode=proverb"><span class="glist__label">Type a proverb</span><span class="glist__value">{{ puzzleModes.counts.proverb | num }} proverbs</span></a></li>
+-      </ul>
+-      <p class="glist__footnote">From Thomas Preston’s <cite class="work">A Dictionary of English Proverbs</cite> (1880).</p>
+-    </section>
+-    <section class="glist__group" aria-labelledby="modes-riddle-title">
+-      <h2 class="glist__title" id="modes-riddle-title">Riddles</h2>
+-      <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-riddle" href="/practice/?mode=riddle"><span class="glist__label">Answer a riddle</span><span class="glist__value">{{ puzzleModes.counts.riddle | num }} riddles</span></a></li>
+-      </ul>
+-      <p class="glist__footnote">From nursery rhymes and riddle books printed before 1930.</p>
+-    </section>
+-    <section class="glist__group" aria-labelledby="modes-numbers-title">
+-      <h2 class="glist__title" id="modes-numbers-title">Numbers and dates</h2>
+-      <ul class="glist__rows">
+-        {%- for c in [["counts", "Numbers", "1,947"], ["years", "Years", "1912"], ["dates", "Dates", "March 3, 1912"], ["mixed", "All three", "Mixed"]] %}
+-        <li><a class="glist__row" id="modes-numbers-{{ c[0] }}" href="/practice/?mode=numbers&amp;numbers={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ c[2] }}</span></a></li>
+-        {%- endfor %}
+-      </ul>
+-      <p class="glist__footnote">Five at a time, in figures. Type each in words.</p>
+-    </section>
+-    <form class="glist__group modes-morse" id="modes-morse" action="/practice/" method="get" aria-labelledby="modes-morse-title">
+-      <h2 class="glist__title" id="modes-morse-title">Morse code</h2>
+-      <input type="hidden" name="mode" value="morse">
+-      <div class="glist__rows">
+-        <label class="glist__row">
+-          <span class="glist__label">Code for</span>
+-          <select name="morse" id="modes-morse-what">
+-            <option value="words" selected>Five common words</option>
+-            <option value="letters">Eight letters</option>
+-          </select>
+-        </label>
+-        <label class="glist__row">
+-          <span class="glist__label">Show or play</span>
+-          <select name="how" id="modes-morse-how">
+-            <option value="see" selected>Show the code</option>
+-            <option value="both">Show and play it</option>
+-            <option value="hear">Play it only</option>
+-          </select>
+-        </label>
+-        <label class="glist__row">
+-          <span class="glist__label">Speed of the sound</span>
+-          <select name="speed" id="modes-morse-speed">
+-            {%- for w in [5, 10, 15, 20] %}
+-            <option value="{{ w }}"{% if w == 10 %} selected{% endif %}>{{ w }} words a minute</option>
+-            {%- endfor %}
+-          </select>
+-        </label>
+-      </div>
+-      <button type="submit" class="btn btn--primary btn--block">Start Morse code</button>
+-    </form>
+-    <section class="glist__group" aria-labelledby="modes-blank-title">
+-      <h2 class="glist__title" id="modes-blank-title">Fill in the blank</h2>
+-      <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-blank" href="/practice/?mode=blank"><span class="glist__label">Fill in a blank</span><span class="glist__value">{{ puzzleModes.counts.blank | num }} sentences</span></a></li>
+-      </ul>
+-      <p class="glist__footnote">Sentences from the <a href="/quotes/">quotes</a>, one word missing.</p>
+-    </section>
+-    {#- Mental math (puzzles/math.js): a plain GET form, as Morse's is;
+-        pages/modes-math.js sets it to the choices of the last run
+-        started from it, kept in the profile's preferences. -#}
+-    <form class="glist__group modes-math" id="modes-math" action="/practice/" method="get" aria-labelledby="modes-math-title">
+-      <h2 class="glist__title" id="modes-math-title">Mental math</h2>
+-      <input type="hidden" name="mode" value="math">
+-      <fieldset class="glist__rows modes-math__ops" id="modes-math-ops">
+-        <legend class="sr-only">Operations</legend>
+-        {%- for o in [["add", "Addition", "8 + 5"], ["sub", "Subtraction", "13 − 5"], ["mul", "Multiplication", "8 × 5"], ["div", "Division", "40 ÷ 5"], ["sq", "Squares", "8²"], ["root", "Square roots", "√64"], ["pct", "Percentages", "25% of 80"]] %}
+-        <label class="glist__row">
+-          <span class="glist__label">{{ o[1] }} <span class="glist__sub" aria-hidden="true">{{ o[2] }}</span></span>
+-          <span class="switch"><input type="checkbox" name="ops" value="{{ o[0] }}" id="modes-math-{{ o[0] }}"{% if o[0] == "add" or o[0] == "sub" %} checked{% endif %}><span class="switch__track"></span></span>
+-        </label>
+-        {%- endfor %}
+-      </fieldset>
+-      <div class="glist__rows">
+-        <label class="glist__row">
+-          <span class="glist__label">Size of the numbers</span>
+-          <select name="size" id="modes-math-size">
+-            {%- for s in [[1, "One digit"], [2, "Two digits"], [3, "Three digits"]] %}
+-            <option value="{{ s[0] }}"{% if s[0] == 2 %} selected{% endif %}>{{ s[1] }}</option>
+-            {%- endfor %}
+-          </select>
+-        </label>
+-        <label class="glist__row">
+-          <span class="glist__label">Numbers below zero</span>
+-          <span class="switch"><input type="checkbox" name="neg" value="1" id="modes-math-neg"><span class="switch__track"></span></span>
+-        </label>
+-        <label class="glist__row">
+-          <span class="glist__label">Length</span>
+-          <select name="len" id="modes-math-len">
+-            {%- for l in [["t30", "30 seconds"], ["t60", "60 seconds"], ["t120", "120 seconds"], ["n10", "10 problems"], ["n20", "20 problems"], ["n50", "50 problems"]] %}
+-            <option value="{{ l[0] }}"{% if l[0] == "t60" %} selected{% endif %}>{{ l[1] }}</option>
+-            {%- endfor %}
+-          </select>
+-        </label>
+-      </div>
+-      <p class="glist__footnote" id="modes-math-note" aria-live="polite">Choose one operation or more; more than one are mixed.</p>
+-      <button type="submit" class="btn btn--primary btn--block">Start mental math</button>
+-    </form>
+-    {#- The quiz modes (release quizzes): each row opens its page with
+-        the choice made, and the page offers the run's length. -#}
+-    <section class="glist__group" aria-labelledby="modes-capitals-title">
+-      <h2 class="glist__title" id="modes-capitals-title">Capitals</h2>
+-      <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-capitals" href="/modes/capitals/?pick=capital"><span class="glist__label">Country to capital</span><span class="glist__value">{{ puzzleModes.counts.capitals | num }} countries</span></a></li>
+-        <li><a class="glist__row" id="modes-capitals-country" href="/modes/capitals/?pick=country"><span class="glist__label">Capital to country</span><span class="glist__value">Paris, France</span></a></li>
+-      </ul>
+-      <p class="glist__footnote">The members of the United Nations. Common spellings count.</p>
+-    </section>
+-    <section class="glist__group" aria-labelledby="modes-elements-title">
+-      <h2 class="glist__title" id="modes-elements-title">Element symbols</h2>
+-      <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-elements" href="/modes/elements/?pick=name"><span class="glist__label">Symbol to name</span><span class="glist__value">{{ puzzleModes.counts.elements | num }} elements</span></a></li>
+-        <li><a class="glist__row" id="modes-elements-symbol" href="/modes/elements/?pick=symbol"><span class="glist__label">Name to symbol</span><span class="glist__value">Iron, Fe</span></a></li>
+-      </ul>
+-      <p class="glist__footnote">Names in American spelling; the IUPAC spellings count too.</p>
+-    </section>
+-    <section class="glist__group" aria-labelledby="modes-spelling-title">
+-      <h2 class="glist__title" id="modes-spelling-title">Spelling bee</h2>
+-      <ul class="glist__rows">
+-        {%- for c in [["common", "Common words"], ["harder", "Harder words"], ["hardest", "Hardest words"]] %}
+-        <li><a class="glist__row" id="modes-spelling-{{ c[0] }}" href="/modes/spelling-bee/?pick={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ puzzleModes.counts.spelling[c[0]] | num }} words</span></a></li>
+-        {%- endfor %}
+-      </ul>
+-      <p class="glist__footnote">Your device says each word aloud, and you type it.</p>
+-    </section>
+-    <section class="glist__group" aria-labelledby="modes-chain-title">
+-      <h2 class="glist__title" id="modes-chain-title">Word chain</h2>
+-      <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-chain" href="/modes/word-chain/"><span class="glist__label">Start a chain</span><span class="glist__value">{{ puzzleModes.counts.chain | num }} words</span></a></li>
+-      </ul>
+-      <p class="glist__footnote">Each word starts with the last letter of the word before.{% if site.accounts.enabled %} The longest chains go on a <a href="/leaderboards/games/?board=chain">board</a>.{% endif %}</p>
+-    {#- Endless runs (plans/boards.md, "Endless runs"; src/endless.njk):
+-        pi first, as the owner asked for it first, then the page of all
+-        of them. -#}
+-    <section class="glist__group" aria-labelledby="modes-endless-title">
+-      <h2 class="glist__title" id="modes-endless-title">Endless runs</h2>
+-      <ul class="glist__rows">
+-        <li><a class="glist__row" id="modes-endless-pi" href="/endless/?seq=pi"><span class="glist__label">Type pi</span><span class="glist__value">{{ endless.digits | num }} digits</span></a></li>
+-        <li><a class="glist__row" id="modes-endless" href="/endless/"><span class="glist__label">Every endless run</span><span class="glist__value">{{ endless.count }} runs</span></a></li>
+-      </ul>
+-      <p class="glist__footnote">Numbers that never end, counting, and sprints. A wrong key stops you until you put it right.</p>
+-    </section>
++  <div class="modes-list">
++    <div class="glist">
++      {%- for g in modeGroups.slice(0, 4) %}{{ group(g) }}{% endfor %}
++    </div>
++    <div class="glist">
++      {%- for g in modeGroups.slice(4) %}{{ group(g) }}{% endfor %}
++    </div>
+   </div>
+ </div>
+-<script type="module" src="/assets/js/pages/modes-math.js?v={{ cssVersion }}"></script>
++<script type="module" src="/assets/js/pages/modes-list.js?v={{ cssVersion }}"></script>
+-- 
+2.43.0
+
