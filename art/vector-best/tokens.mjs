@@ -13,7 +13,7 @@
 
 export const MATERIALS = {
   // the characters: ink and paper, the theme's own
-  ink:      { light: ["#4B4A47", "#1E1E1E", "#0A0A0A"], dark: ["#FFFFFF", "#E2E1DC", "#A9A7A0"] },
+  ink:      { light: ["#57554F", "#242424", "#070707"], dark: ["#FFFFFF", "#E2E1DC", "#A9A7A0"] },
   paper:    { light: ["#FFFFFF", "#F6F3EC", "#D9D3C6"], dark: ["#3C3B37", "#222221", "#0B0B0B"] },
   // the scenes
   wall:     { light: ["#EAD7B6", "#DCC49C", "#C3A67C"], dark: ["#54442F", "#433626", "#30261A"] },
@@ -30,6 +30,8 @@ export const MATERIALS = {
   stone:    { light: ["#D2CEC5", "#ADA89D", "#86817A"], dark: ["#77736B", "#5C5953", "#3F3D39"] },
   page:     { light: ["#FFFFFF", "#F7F2E6", "#DED5C0"], dark: ["#EDE7D7", "#D9D1BC", "#ADA48E"] },
   hole:     { light: ["#3A342C", "#2A251F", "#1A1612"], dark: ["#1A1712", "#0F0D0A", "#060504"] },
+  // the second pass: the orangutan's cheek pads, a warm light skin
+  pad:      { light: ["#F6DDBB", "#E7C197", "#C99A6C"], dark: ["#D8B48A", "#B9946C", "#8C6A48"] },
 };
 
 /* Single values: light, then dark. */
@@ -44,7 +46,21 @@ export const SINGLES = {
   sun: ["#FFF6D8", "#F2EBD3"],                                 // the sun, or the moon in dark
   rain: ["rgba(70,100,120,.55)", "rgba(200,225,240,.55)"],
   "text-line": ["rgba(30,30,30,.32)", "rgba(30,30,30,.36)"],
+  // the second pass: the eye, built for each theme (option b in dark),
+  // and the rim light at the crown and the shoulder
+  "eye-white": ["#FBF9F4", "#262523"],
+  "eye-iris": ["#5A4A3B", "#C4BCAD"],
+  "eye-pupil": ["#0B0A09", "#0B0A09"],
+  "eye-glint": ["#FFFFFF", "#FFFFFF"],
+  "eye-shade": ["#D6CFC1", "#121211"],
+  rim: ["rgba(255,255,255,.14)", "rgba(255,255,255,.95)"],
+  hollow: [".95", ".5"],                                       // how deep the eye's hollow and the brow's shadow go
 };
+/* Option a in dark: the eye keeps light whites and a dark pupil, as a
+   bandana keeps its color. It needs the owner's word, since ink and
+   paper follow the theme. */
+export const EYES_A_DARK = { "eye-white": "#EFEBE2", "eye-iris": "#5A4A3B", "eye-pupil": "#0B0A09", "eye-glint": "#FFFFFF", "eye-shade": "#BDB6A8" };
+const eyesA = () => Object.entries(EYES_A_DARK).map(([k, v]) => `--vb-${k}:${v}`).join(";");
 
 /* The fixed colors: hex mixing, so a tone is the same in every renderer
    (a share card is drawn by resvg, which has no color-mix). */
@@ -71,6 +87,7 @@ function block(mode) {
 }
 export const TOKENS_CSS = `.vb,:root{${block("light")}}\n`
   + `.vb--dark,[data-theme="dark"],[data-theme="dark"] .vb{${block("dark")}}\n`
+  + `.vb--dark .eyes-a,.vb--dark.eyes-a,[data-theme="dark"] .eyes-a{${eyesA()}}\n`
   + `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${block("dark")}}}\n`;
 
 /* For a standalone .svg file: the same tokens in a style element. */

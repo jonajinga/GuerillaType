@@ -1,0 +1,262 @@
+{
+  "blink-light": {
+    "frames": 10,
+    "ms": 245,
+    "morphCounts": true,
+    "worstJump": 1.16,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "tails-light": {
+    "frames": 98,
+    "ms": 1655,
+    "morphCounts": true,
+    "worstJump": 1.05,
+    "loopSeam": 0.16,
+    "notes": [],
+    "worstAt": "element 0 between 972 and 988 ms",
+    "reducedMotionStarts": false
+  },
+  "lamp-light": {
+    "frames": 25,
+    "ms": 836,
+    "morphCounts": true,
+    "worstJump": 1.17,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "rain-light": {
+    "frames": 47,
+    "ms": 1258,
+    "morphCounts": true,
+    "worstJump": 2.3,
+    "loopSeam": 5.25,
+    "notes": [],
+    "worstAt": "element 1 between 991 and 1008 ms",
+    "reducedMotionStarts": false
+  },
+  "page-light": {
+    "frames": 63,
+    "ms": 1034,
+    "morphCounts": true,
+    "worstJump": 1.23,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "fire-light": {
+    "frames": 47,
+    "ms": 947,
+    "morphCounts": true,
+    "worstJump": 2.28,
+    "loopSeam": 2.45,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "flag-light": {
+    "frames": 84,
+    "ms": 1641,
+    "morphCounts": true,
+    "worstJump": 2.16,
+    "loopSeam": 0.36,
+    "notes": [],
+    "worstAt": "element 13 between 624 and 641 ms",
+    "reducedMotionStarts": false
+  },
+  "blink2-light": {
+    "frames": 16,
+    "ms": 248,
+    "morphCounts": true,
+    "worstJump": 1.42,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "tap-light": {
+    "frames": 40,
+    "ms": 651,
+    "morphCounts": true,
+    "worstJump": 1.21,
+    "loopSeam": 2.01,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "fists-light": {
+    "frames": 81,
+    "ms": 1328,
+    "morphCounts": true,
+    "worstJump": 1.59,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "shrug-light": {
+    "frames": 69,
+    "ms": 1130,
+    "morphCounts": true,
+    "worstJump": 1.15,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "nod-light": {
+    "frames": 63,
+    "ms": 1025,
+    "morphCounts": true,
+    "worstJump": 1.11,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "idle-bandana-light": {
+    "frames": 153,
+    "ms": 2524,
+    "morphCounts": true,
+    "worstJump": 1.17,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "idle-stretch-light": {
+    "frames": 136,
+    "ms": 2326,
+    "morphCounts": true,
+    "worstJump": 1.33,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "errors-light": [],
+  "blink-dark": {
+    "frames": 9,
+    "ms": 244,
+    "morphCounts": true,
+    "worstJump": 0.94,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "tails-dark": {
+    "frames": 99,
+    "ms": 1654,
+    "morphCounts": true,
+    "worstJump": 2.28,
+    "loopSeam": 0.25,
+    "notes": [],
+    "worstAt": "element 0 between 587 and 604 ms",
+    "reducedMotionStarts": false
+  },
+  "lamp-dark": {
+    "frames": 17,
+    "ms": 824,
+    "morphCounts": true,
+    "worstJump": 1.83,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "rain-dark": {
+    "frames": 38,
+    "ms": 1249,
+    "morphCounts": true,
+    "worstJump": 1.79,
+    "loopSeam": 4.2,
+    "notes": [],
+    "worstAt": "element 0 between 532 and 549 ms",
+    "reducedMotionStarts": false
+  },
+  "page-dark": {
+    "frames": 46,
+    "ms": 1020,
+    "morphCounts": true,
+    "worstJump": 2.24,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "fire-dark": {
+    "frames": 36,
+    "ms": 952,
+    "morphCounts": true,
+    "worstJump": 2.02,
+    "loopSeam": 1.94,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "flag-dark": {
+    "frames": 69,
+    "ms": 1650,
+    "morphCounts": true,
+    "worstJump": 2.48,
+    "loopSeam": 0.61,
+    "notes": [],
+    "worstAt": "element 13 between 1167 and 1184 ms",
+    "reducedMotionStarts": false
+  },
+  "blink2-dark": {
+    "frames": 16,
+    "ms": 249,
+    "morphCounts": true,
+    "worstJump": 1.36,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "tap-dark": {
+    "frames": 36,
+    "ms": 644,
+    "morphCounts": true,
+    "worstJump": 1.97,
+    "loopSeam": 2.25,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "fists-dark": {
+    "frames": 75,
+    "ms": 1320,
+    "morphCounts": true,
+    "worstJump": 1.48,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "shrug-dark": {
+    "frames": 62,
+    "ms": 1122,
+    "morphCounts": true,
+    "worstJump": 1.73,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "nod-dark": {
+    "frames": 63,
+    "ms": 1029,
+    "morphCounts": true,
+    "worstJump": 1.26,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "idle-bandana-dark": {
+    "frames": 150,
+    "ms": 2530,
+    "morphCounts": true,
+    "worstJump": 1.52,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "idle-stretch-dark": {
+    "frames": 141,
+    "ms": 2321,
+    "morphCounts": true,
+    "worstJump": 1.48,
+    "loopSeam": null,
+    "notes": [],
+    "reducedMotionStarts": false
+  },
+  "errors-dark": []
+}
