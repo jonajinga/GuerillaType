@@ -257,6 +257,9 @@ const gameHours = (p) => Object.values((p && p.daily) || {}).reduce((t, b) => t 
 /* The best of a mode on /modes/, any choice and rules (pages/puzzle-run.js,
    "proverb:standard"), or -1 for none. */
 const puzzleBest = (p, kind) => Object.entries((p && p.puzzleBests) || {}).reduce((t, [k, v]) => ((k === kind || k.startsWith(kind + ":")) && v && typeof v === "object" ? Math.max(t, Number(v.wpm) || 0) : t), -1);
+/* Mental math's best, any choice and rules: problems right a minute,
+   or -1 for none. */
+const mathBest = (p) => Object.entries((p && p.puzzleBests) || {}).reduce((t, [k, v]) => (k.startsWith("math:") && v && typeof v === "object" ? Math.max(t, Number(v.ppm) || 0) : t), -1);
 /* The best of an endurance length (pages/endurance-run.js), or -1. */
 const enduranceBest = (p, secs) => { const b = ((p && p.enduranceBests) || {})[`t:${secs}`]; return b && typeof b === "object" ? Number(b.wpm) || 0 : -1; };
 /* Personal bests: the setups of timed and word tests that hold one, and
@@ -1302,6 +1305,13 @@ export const ALL_ACHIEVEMENTS = [
     { id: `puzzle-${kind}-best`, name: `${title} at ${wpm} wpm`, desc: `Set a best of ${wpm} wpm or more for ${nouns}.`, group: "More modes",
       test: (p) => puzzleBest(p, kind) >= wpm, requires: isMode(kind) },
   ]),
+  /* Mental math's best is problems right a minute, not a speed. */
+  { id: "puzzle-math-1", name: "Mental math: a first run", desc: "Finish a run of mental math.", group: "More modes",
+    test: (p) => modeCount(p, "math") >= 1, requires: isMode("math") },
+  { id: "puzzle-math-25", name: "Mental math: 25 runs", desc: "Finish 25 runs of mental math.", group: "More modes",
+    test: (p) => modeCount(p, "math") >= 25, requires: isMode("math") },
+  { id: "puzzle-math-best", name: "Mental math at 20 a minute", desc: "Set a best of 20 problems right a minute or more in mental math.", group: "More modes",
+    test: (p) => mathBest(p) >= 20, requires: isMode("math") },
   { id: "puzzle-all", name: "Every mode on More modes", desc: `Finish a run of each of the ${countWord(PUZZLE_KINDS.length)} modes on More modes.`, group: "More modes",
     test: (p) => PUZZLE_KINDS.every((k) => modeCount(p, k) >= 1) },
 

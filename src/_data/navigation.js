@@ -176,7 +176,7 @@ const sections = [
           { label: "Dictation", href: "/dictation/", keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
           /* More modes (releases 114 to 118): proverbs, riddles, numbers
              and dates, Morse code, fill in the blank. */
-          { label: "More modes", href: "/modes/", under: true, keywords: "modes proverbs riddles numbers dates morse code fill in the blank puzzles" },
+          { label: "More modes", href: "/modes/", under: true, keywords: "modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic" },
         ],
       },
     ],

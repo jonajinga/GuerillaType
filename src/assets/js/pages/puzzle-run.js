@@ -19,13 +19,18 @@
            a mode typed to its end with nothing shown, under the same
            rules. The card says when a run sets one.
    CARD    What the mode reveals (a riddle in full, the word a proverb is
-           filed under), and where the text is from. */
+           filed under), and where the text is from.
+   MATH    Mental math (puzzles/math.js) shows one problem at a time and
+           may run against the clock (timeLimit, which the page hands the
+           engine). Its card counts the problems right, and its best is
+           the most right a minute, not a speed. */
 
 import { KINDS, kindOf, isPuzzleMode, bestKey, pickOne, PUZZLE_ID, proverbRound, riddleRound } from "../puzzles/kinds.js";
 import { getActive, updateActive } from "../profiles.js";
 import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
 import { blankSaid } from "../puzzles/blank.js";
 import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
+import { mathRound, choicesFromParams, scoreRun, perMinute, timeWords, choicesSaid } from "../puzzles/math.js";
 
 const files = new Map();
 function load(url) {
@@ -63,6 +68,13 @@ const ROUNDS = {
     const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
     const r = numbersRound(choice, seed);
     return { ...r, title: "Numbers and dates", reveal: r.items.map((it) => `${it.shown}: ${it.words}.`) };
+  },
+  /* Mental math: problems from a seed, by the choices in the address
+     (puzzles/math.js); ?pz=<seed> draws the same problems again. */
+  async math({ pinned, params }) {
+    const seed = pinned && /^\d{1,10}$/.test(pinned) ? Number(pinned) >>> 0 : Math.floor(Math.random() * 4294967295) + 1;
+    const r = mathRound(choicesFromParams(params), seed);
+    return { ...r, title: "Mental math", reveal: [] };
   },
   /* A sentence from the quotes with one word blank (puzzles/blank.js). */
   async blank({ pinned, last }) {
@@ -134,6 +146,9 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
   /* While the text is hidden, a screen reader is kept out of it too. */
   const hideText = (yes) => { const t = el("tt-text"); if (!t) return; if (yes) t.setAttribute("aria-hidden", "true"); else t.removeAttribute("aria-hidden"); };
   const status = (t) => { const s = el("tt-puzzle-status"); if (s) s.textContent = t; };
+  /* Said to a screen reader and not shown: mental math's next problem,
+     which the prompt above already shows (the status line announces). */
+  const statusSaid = (t) => { const s = el("tt-puzzle-status"); if (s) s.innerHTML = `<span class="visually-hidden">${esc(t)}</span>`; };
 
   function paintMarks() {
     if (!engine || !engine.renderer || !engine.renderer.chars) return;
@@ -152,7 +167,8 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     for (const id of ["tt-puzzle-label", "tt-puzzle-prompt"]) { const n = el(id); if (n) n.classList.toggle("sr-only", sr); }
     if (!hides && !sr) return;
     const pr = el("tt-puzzle-prompt");
-    if (pr && round.promptText) pr.textContent = round.promptText;
+    if (pr && kind.one) pr.textContent = "";
+    else if (pr && round.promptText) pr.textContent = round.promptText;
     else if (pr) {
       pr.innerHTML = round.promptHtml || (items || []).map((it, i) => `<span class="tt-puzzle__item" data-i="${i}"${it.said ? ` aria-label="${esc(it.said)}" role="img"` : ""}>${it.html || esc(it.shown)}</span>`).join(" ");
     }
@@ -167,12 +183,19 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     current = i;
     const pr = el("tt-puzzle-prompt");
     if (!pr) return;
+    /* One at a time: the problem the cursor is in, and its number. */
+    if (kind.one && i >= 0) {
+      const it = items[i];
+      pr.innerHTML = `<span class="tt-puzzle__item tt-puzzle__item--one" data-i="${i}" role="img" aria-label="${esc(it.said)}">${esc(it.shown)}</span>`;
+      const lab = el("tt-puzzle-label");
+      if (lab) lab.textContent = round.count ? `${kind.promptLabel} ${i + 1} of ${round.count}` : `${kind.promptLabel} ${i + 1}`;
+    }
     pr.querySelectorAll(".tt-puzzle__item").forEach((n) => {
       const here = Number(n.dataset.i) === i;
       n.classList.toggle("is-current", here);
       if (here) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current");
     });
-    if (i > 0 && items.length > 1 && !round.sound) status(`Next: ${items[i].said || items[i].shown}`);
+    if (i > 0 && items.length > 1 && !round.sound) (kind.one ? statusSaid : status)(`Next: ${items[i].said || items[i].shown}`);
     if (i >= 0 && round.sound) play(i);
   }
 
@@ -214,6 +237,61 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     return scheduleMs(schedule(it.word, round.speed));
   }
 
+  /* Mental math's end: the problems right, and a best by problems
+     right a minute for these choices. A run counts toward a best when
+     it ran its course (every problem answered, or the clock ran out)
+     with no answer shown. */
+  function finishMath(result) {
+    const len = engine.targetArr.length;
+    const cursor = Number(result.endCursor != null ? result.endCursor : engine.cursor) || 0;
+    const score = scoreRun(round, { endCursor: cursor, errored: result.erroredCursors || [], told });
+    const ms = Number(result.ms) || 0;
+    const ppm = perMinute(score.right, ms);
+    const done = cursor >= len || (round.secs > 0 && !result.stopped);
+    const counts = done && !shown.size && !result.suspect && score.answered > 0;
+    const key = bestKey("math", round.choice, state._runRule);
+    let best = null, prevBest = null;
+    if (counts) {
+      updateActive((p) => {
+        p.puzzleBests = p.puzzleBests && typeof p.puzzleBests === "object" ? p.puzzleBests : {};
+        prevBest = p.puzzleBests[key] || null;
+        if (!prevBest || ppm > (Number(prevBest.ppm) || 0)) {
+          best = { ppm, right: score.right, answered: score.answered, ms: Math.round(ms), wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
+          p.puzzleBests[key] = best;
+        }
+        return p;
+      });
+    } else {
+      const p = getActive() || {};
+      prevBest = (p.puzzleBests || {})[key] || null;
+    }
+    result.puzzle = "math";
+    return { kind: "math", round, done, shown: shown.size, counts, best, prevBest, wpm: result.wpm, math: { ...score, ms, ppm } };
+  }
+  /* Its card: the choices, the problems right, those missed (each with
+     its answer, said in words to a screen reader), and the best. */
+  function mathCard(o) {
+    const m = o.math, r = o.round, n = m.answered;
+    const one = (x) => String(Math.round((Number(x) || 0) * 10) / 10);
+    const sayNum = (x) => (x < 0 ? `negative ${-x}` : String(x));
+    const sum = (it) => `<span aria-hidden="true">${esc(it.shown)} = ${esc(it.typed)}</span><span class="sr-only">${esc(it.said)} is ${esc(sayNum(it.answer))}</span>`;
+    const lines = [esc(`${choicesSaid(r.choices)}.`)];
+    lines.push(esc(n ? `${m.right} of ${n} ${n === 1 ? "problem" : "problems"} right in ${timeWords(m.ms)}.` : `No problem answered in ${timeWords(m.ms)}.`));
+    if (m.missed.length) {
+      const few = m.missed.slice(0, 8).map(sum).join("; ");
+      const more = m.missed.length > 8 ? esc(`; and ${m.missed.length - 8} more`) : "";
+      lines.push(`Missed: ${few}${more}.`);
+    }
+    if (o.shown) lines.push(esc(`${o.shown} ${o.shown === 1 ? "answer was" : "answers were"} shown to you, so this run sets no best.`));
+    if (o.best) lines.push(esc(o.prevBest ? `A new best for these choices: ${one(o.best.ppm)} problems a minute, past ${one(o.prevBest.ppm)}.` : `Your first best for these choices: ${one(o.best.ppm)} problems a minute.`));
+    else if (o.counts && o.prevBest) lines.push(esc(`Your best for these choices: ${one(o.prevBest.ppm)} problems a minute.`));
+    else if (!o.done) lines.push(esc(r.secs ? "Let the clock run out to set a best." : "Answer every problem to set a best."));
+    return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="math">
+      <h3 class="results__letters-title" id="tt-puzzle-title">Mental math</h3>
+      ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}
+    </section>`;
+  }
+
   /* A blank not yet typed or shown. */
   const blankOpen = () => on() && !ended && !!round.blank && !told.some(([s0]) => s0 === round.blank[0]) && (Number(engine && engine.cursor) || 0) < round.blank[1];
   const api = {
@@ -234,6 +312,8 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     /* Capitals do not count and punctuation is passed over. */
     get assists() { return on() && !!kind.assists; },
     get label() { return (kindOf(state.mode) || {}).label || "Practice"; },
+    /* The seconds a run against the clock lasts, or 0 (mental math). */
+    get timeLimit() { return on() && round.secs > 0 ? round.secs : 0; },
     /* The run's text: one round of the mode, or null when it could not
        be had (onMissing says why). */
     async text() {
@@ -256,7 +336,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     freshUrl() {
       const q = new URLSearchParams();
       q.set("mode", state.mode);
-      for (const k of (kind && kind.keep) || []) if (params.get(k)) q.set(k, params.get(k));
+      for (const k of (kind && kind.keep) || []) for (const v of params.getAll(k)) if (v) q.append(k, v);
       return `/practice/?${q}`;
     },
     get pinned() { return !!(round && params.get("pz") === round.id); },
@@ -277,7 +357,12 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       hideText(kind.hides || kind.srPrompt);
       drawPrompt();
       status(kind.hides ? (kind.startLine || "") : "");
-      for (const id of ["tt-puzzle-show"]) { const b = el(id); if (b) b.disabled = !kind.hides && !round.blank; }
+      for (const id of ["tt-puzzle-show"]) {
+        const b = el(id);
+        if (!b) continue;
+        b.disabled = !kind.hides && !round.blank;
+        b.textContent = kind.showLabel || "Show the word";
+      }
       const again = el("tt-puzzle-again");
       if (again) { again.hidden = !round.sound; again.disabled = !round.sound; }
       markItem();
@@ -297,7 +382,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       shown.add(w[0]);
       told.push(w);
       paintMarks();
-      status("The word is shown. The card will count it.");
+      status(kind.id === "math" ? "The answer is shown. The card will count it." : "The word is shown. The card will count it.");
     },
     /* The word the cursor is on, played again. */
     again() {
@@ -330,6 +415,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       markItem();
       paintMarks();
       if (!result) return null;
+      if (kind.id === "math") return finishMath(result);
       const len = engine.targetArr.length;
       const done = (Number(engine.cursor) || 0) >= len;
       const counts = done && !shown.size && !result.suspect;
@@ -354,6 +440,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     },
     cardHtml(o) {
       if (!o) return "";
+      if (o.math) return mathCard(o);
       const k = KINDS[o.kind];
       const r = o.round;
       const lines = [];

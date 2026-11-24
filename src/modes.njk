@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "More modes"
-description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, Morse code, or a sentence with a word missing."
+description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, Morse code, a sentence with a word missing, or the answers to math problems."
 ---
 {# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 114 on),
    as a setup page of the quiet redesign (plans/quiet.md, decisions 2
@@ -81,5 +81,46 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
       </ul>
       <p class="glist__footnote">Sentences from the <a href="/quotes/">quotes</a>, one word missing.</p>
     </section>
+    {#- Mental math (puzzles/math.js): a plain GET form, as Morse's is;
+        pages/modes-math.js sets it to the choices of the last run
+        started from it, kept in the profile's preferences. -#}
+    <form class="glist__group modes-math" id="modes-math" action="/practice/" method="get" aria-labelledby="modes-math-title">
+      <h2 class="glist__title" id="modes-math-title">Mental math</h2>
+      <input type="hidden" name="mode" value="math">
+      <fieldset class="glist__rows modes-math__ops" id="modes-math-ops">
+        <legend class="sr-only">Operations</legend>
+        {%- for o in [["add", "Addition", "8 + 5"], ["sub", "Subtraction", "13 − 5"], ["mul", "Multiplication", "8 × 5"], ["div", "Division", "40 ÷ 5"], ["sq", "Squares", "8²"], ["root", "Square roots", "√64"], ["pct", "Percentages", "25% of 80"]] %}
+        <label class="glist__row">
+          <span class="glist__label">{{ o[1] }} <span class="glist__sub" aria-hidden="true">{{ o[2] }}</span></span>
+          <span class="switch"><input type="checkbox" name="ops" value="{{ o[0] }}" id="modes-math-{{ o[0] }}"{% if o[0] == "add" or o[0] == "sub" %} checked{% endif %}><span class="switch__track"></span></span>
+        </label>
+        {%- endfor %}
+      </fieldset>
+      <div class="glist__rows">
+        <label class="glist__row">
+          <span class="glist__label">Size of the numbers</span>
+          <select name="size" id="modes-math-size">
+            {%- for s in [[1, "One digit"], [2, "Two digits"], [3, "Three digits"]] %}
+            <option value="{{ s[0] }}"{% if s[0] == 2 %} selected{% endif %}>{{ s[1] }}</option>
+            {%- endfor %}
+          </select>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Numbers below zero</span>
+          <span class="switch"><input type="checkbox" name="neg" value="1" id="modes-math-neg"><span class="switch__track"></span></span>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Length</span>
+          <select name="len" id="modes-math-len">
+            {%- for l in [["t30", "30 seconds"], ["t60", "60 seconds"], ["t120", "120 seconds"], ["n10", "10 problems"], ["n20", "20 problems"], ["n50", "50 problems"]] %}
+            <option value="{{ l[0] }}"{% if l[0] == "t60" %} selected{% endif %}>{{ l[1] }}</option>
+            {%- endfor %}
+          </select>
+        </label>
+      </div>
+      <p class="glist__footnote" id="modes-math-note" aria-live="polite">Choose one operation or more; more than one are mixed.</p>
+      <button type="submit" class="btn btn--primary btn--block">Start mental math</button>
+    </form>
   </div>
 </div>
+<script type="module" src="/assets/js/pages/modes-math.js?v={{ cssVersion }}"></script>

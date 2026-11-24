@@ -349,6 +349,9 @@ for (const [kind, w] of [["proverb", 50], ["riddle", 40], ["numbers", 40], ["mor
   row(`puzzle-${kind}-25`, `25 runs of the mode "${kind}"`, ...pp(() => withRuns(runs(25, { mode: kind })), () => withRuns(runs(25, (i) => ({ mode: i ? kind : other })))));
   row(`puzzle-${kind}-best`, `a best for "${kind}" (puzzleBests, any choice) at ${w} wpm or more`, ...pp(() => P({ puzzleBests: { [`${kind}:standard`]: { wpm: w } } }), () => P({ puzzleBests: { [`${kind}:standard`]: { wpm: w - 0.1 }, [`${other}:standard`]: { wpm: w + 40 } } })));
 }
+row("puzzle-math-1", `a run of the mode "math"`, ...pp(() => withRuns(runs(1, { mode: "math" })), () => withRuns(runs(3, { mode: "morse" }))));
+row("puzzle-math-25", `25 runs of the mode "math"`, ...pp(() => withRuns(runs(25, { mode: "math" })), () => withRuns(runs(25, (i) => ({ mode: i ? "math" : "morse" })))));
+row("puzzle-math-best", `a best for "math" (puzzleBests, any choice) at 20 problems right a minute or more`, ...pp(() => P({ puzzleBests: { "math:add.sub-2-p-t60:standard": { ppm: 20, wpm: 10 } } }), () => P({ puzzleBests: { "math:add.sub-2-p-t60:standard": { ppm: 19.9, wpm: 90 }, "morse:words-10-see:assisted": { wpm: 90, ppm: 90 } } })));
 row("puzzle-all", `a run of each of the ${PZ.length} modes on More modes`, ...pp(() => withRuns(PZ.map((k, i) => run(i, { mode: k }))), () => withRuns(PZ.slice(1).map((k, i) => run(i, { mode: k })))));
 
 /* ── Languages and layouts ───────────────────────────────────────── */

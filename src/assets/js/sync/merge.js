@@ -311,6 +311,13 @@ export function maxByField(a, b, field = "wpm") {
   }
   return out;
 }
+/* The bests of the modes on /modes/: by speed, but mental math's by
+   problems right a minute (pages/puzzle-run.js). */
+const isMathBest = (k) => k === "math" || k.startsWith("math:");
+const part = (m, keep) => Object.fromEntries(Object.entries(obj(m)).filter(([k]) => keep(k)));
+export function mergePuzzleBests(a, b) {
+  return { ...maxByField(part(a, (k) => !isMathBest(k)), part(b, (k) => !isMathBest(k))), ...maxByField(part(a, isMathBest), part(b, isMathBest), "ppm") };
+}
 function betterRecord(y, x, field) {
   if (num(y[field]) !== num(x[field])) return num(y[field]) > num(x[field]);
   if (str(y.at) !== str(x.at)) return !!str(y.at) && (!str(x.at) || str(y.at) < str(x.at));
@@ -767,7 +774,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let yearText = obj(L.yearText);
   /* Endurance bests by length, { "t:1800": { wpm, acc, at } }: the faster. */
   let enduranceBests = obj(L.enduranceBests);
-  /* The bests of the modes on /modes/ (release 114), likewise. */
+  /* The bests of the modes on /modes/ (release 114), likewise; mental
+     math's (keys "math:...") by problems right a minute, its `ppm`. */
   let puzzleBests = obj(L.puzzleBests);
   let achievements = arr(L.achievements);
   let achievementDates = obj(L.achievementDates);
@@ -797,7 +805,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     dailies = mergeDailies(dailies, r.dailyChallenges);
     yearText = maxByField(yearText, r.yearText);
     enduranceBests = maxByField(enduranceBests, r.enduranceBests);
-    puzzleBests = maxByField(puzzleBests, r.puzzleBests);
+    puzzleBests = mergePuzzleBests(puzzleBests, r.puzzleBests);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));

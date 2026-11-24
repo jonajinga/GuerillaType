@@ -21,6 +21,8 @@
    `srPrompt` the text is shown but one part of it is hidden (a blank):
              the prompt is for a screen reader only, and the text is
              kept from it.
+   `one`     the prompt shows one item at a time, the one the cursor
+             is in (mental math's problem).
    `noun`    one of them, in a sentence; `nouns` several. */
 
 export const KINDS = {
@@ -52,6 +54,15 @@ export const KINDS = {
     blurb: "type a sentence from a quote, with the word that is missing.",
     hides: false, srPrompt: true, assists: false, literary: true, data: "/data/blanks.json",
     promptLabel: "Fill in the blank",
+  },
+  /* One problem at a time (`one`): the prompt shows the problem the
+     cursor is in, and the next once its answer and space are typed. */
+  math: {
+    id: "math", name: "Mental math", noun: "set of problems", nouns: "mental math", label: "Mental math",
+    blurb: "see a problem, such as 17 × 6, type its answer, and the next one follows.",
+    hides: true, assists: false, literary: false, one: true, keep: ["ops", "size", "neg", "len"],
+    promptLabel: "Problem", startLine: "Type each answer in figures, then a space.",
+    showLabel: "Show the answer",
   },
 };
 
