@@ -125,14 +125,17 @@ if (B) {
       return { ops: [...f.querySelectorAll('input[name="ops"]:checked')].map((x) => x.value), size: f.elements.size.value, neg: f.elements.neg.checked, len: f.elements.len.value };
     });
     chk(start.ops.join() === "add,sub" && start.size === "2" && !start.neg && start.len === "t60", "the form starts at addition and subtraction, two digits, no negatives, 60 seconds", JSON.stringify(start));
-    for (const k of ["add", "sub"]) await p.uncheck(`#modes-math-${k}`);
+    /* A switch is pressed as a person presses it, on its row: the
+       checkbox itself sits under the drawn track. */
+    const turn = async (sel, on) => { if ((await p.isChecked(sel)) !== on) await p.click(`label:has(${sel})`); };
+    for (const k of ["add", "sub"]) await turn(`#modes-math-${k}`, false);
     await p.click("#modes-math button[type=submit]");
     await p.waitForTimeout(200);
     chk(new URL(p.url()).pathname === "/modes/" && /at least one operation/.test(await p.textContent("#modes-math-note")), "with no operation chosen, the run does not start and the form says why");
-    await p.check("#modes-math-mul");
-    await p.check("#modes-math-div");
+    await turn("#modes-math-mul", true);
+    await turn("#modes-math-div", true);
     await p.selectOption("#modes-math-size", "1");
-    await p.check("#modes-math-neg");
+    await turn("#modes-math-neg", true);
     await p.selectOption("#modes-math-len", "n20");
     await Promise.all([p.waitForURL(/\/practice\//), p.click("#modes-math button[type=submit]")]);
     chk(new URL(p.url()).search === "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20", "the form opens multiplication and division, one digit, with negatives, 20 problems", p.url());

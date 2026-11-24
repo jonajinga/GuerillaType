@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 158 new posts, one feature each, oldest first.
+-- 160 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -985,3 +985,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-167' AND title = 'Ciphers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Mental math', 'Mental math, on More modes: a problem is shown, such as 17 × 6, you type its answer, and the next one follows. Choose addition, subtraction, multiplication, division, squares, square roots, percentages, or a mix of them, with numbers of one, two or three digits, below zero or not. A run lasts 30, 60 or 120 seconds, or 10, 20 or 50 problems. The form keeps the choices of your last run. The card counts the problems you got right and how many a minute, lists the ones you missed with their answers, and keeps a best for each set of choices. A screen reader reads each problem in words, such as "17 times 6".', 'live', '["typing-test","accessibility"]', NULL, NULL, 'release-174', 0, NULL, NULL, '2026-11-24T12:00:00.000Z', '2026-11-24T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-174' AND title = 'Mental math');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-174' AND title = 'Mental math' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Six new ways for a word to go', 'Finished words has six new effects. Balloon lifts the word on a thin string that sways as it drifts up and away. Firecracker pops it in a flash and a few sparks in your theme''s colors. Gravity drops the letters off the line one by one, each with a little spin. Ice frosts the word over and breaks it into shards that fall. Sand crumbles it away from the bottom up. Ink stamp presses each letter onto the page with a faint smudge of ink, and the word stays as you typed it. With the key sounds on, Firecracker gives a faint crack and Ink stamp a soft thump, at your volume. Play on, beside Finished words, plays the effect on each word as you finish it or on each letter as you type it. A wrong letter stays as typed, so you can still find it. A system set to reduce motion gets Fade in place of the five that clear a word, and Ink stamp leaves the word as typed. None of the six moves the text or slows a key.', 'live', '["look-and-sound","settings"]', NULL, NULL, 'release-175', 0, NULL, NULL, '2026-11-24T12:00:00.000Z', '2026-11-24T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-175' AND title = 'Six new ways for a word to go');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-175' AND title = 'Six new ways for a word to go' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

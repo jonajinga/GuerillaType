@@ -136,7 +136,7 @@ const figure = (l) => (Number.isFinite(l.ms) ? timeText(l.ms) : Number.isFinite(
 /* A speed board's leader in full, on its own line under the codename
    (the owner, 24 November 2026: the speed no longer wraps beside the
    name, and the run's exact accuracy and time sit with it): "80.7 wpm",
-   "96.4% accuracy", "38.2s", each kept whole. Accuracy rounds down, as
+   "96.4%" (heard as "96.4% accuracy"), "38.2s", each kept whole. Accuracy rounds down, as
    the results card's does; the time is to a tenth of a second. A Time
    typed or skill board shows its one figure. An older service sends no
    accuracy or time, and the line is the speed alone. */
@@ -144,7 +144,7 @@ function runParts(l) {
   if (Number.isFinite(l.ms) || Number.isFinite(l.xp)) return [figure(l)];
   const parts = [preciseText(l.wpm, UNIT)];
   const acc = Number(l.acc);
-  if (Number.isFinite(acc) && l.acc != null) parts.push(`${(Math.floor(acc * 10 + 1e-6) / 10).toFixed(1)}% accuracy`);
+  if (Number.isFinite(acc) && l.acc != null) parts.push([`${(Math.floor(acc * 10 + 1e-6) / 10).toFixed(1)}%`, " accuracy"]);
   const ms = Number(l.runMs);
   if (Number.isFinite(ms) && ms > 0) {
     const secs = Math.round(ms / 100) / 10;
@@ -154,9 +154,15 @@ function runParts(l) {
 }
 function runLine(l) {
   const line = span("lb-hub__run", "");
+  /* A part may carry words for a screen reader only: the accuracy shows
+     as "96.4%", so the line fits a phone's row on one line, and is
+     heard as "96.4% accuracy". */
   runParts(l).forEach((t, i) => {
     if (i) line.append(document.createTextNode(" · "));
-    line.append(span("lb-hub__speed", t));
+    const [shown, heard] = Array.isArray(t) ? t : [t, ""];
+    const s = span("lb-hub__speed", shown);
+    if (heard) s.append(span("visually-hidden", heard));
+    line.append(s);
   });
   return line;
 }

@@ -193,7 +193,9 @@ chk(!/flags-7\.6\.0|vendor\/flags/.test(srcPages), "no flag drawing on every pag
 
 /* ------------------------------------------------------------ build */
 const built = existsSync(join(SITE, "index.html"));
-const apiOf = (html) => /<meta\b[^>]*\bname=["']?gt-api["']?[^>]*\bcontent=["']?[^"'\s>]+/i.test(html);
+/* The meta tag, in either order of its attributes, quoted or not (the
+   build minifies its HTML). */
+const apiOf = (html) => /<meta\b(?=[^>]*\bname=["']?gt-api["'\s>])(?=[^>]*\bcontent=["']?[^"'\s>]+)[^>]*>/i.test(html);
 let ACC = false;
 if (!built) console.log("\n(no _site: the build checks and the browser checks H are skipped)");
 else {
@@ -201,11 +203,11 @@ else {
   ACC = apiOf(site("index.html"));
   console.log(`\n## The build, with accounts ${ACC ? "on" : "off"}`);
   const dep = site("you/depot/index.html"), cch = site("you/cache/index.html"), prv = site("privacy/index.html");
-  chk(new RegExp(`Country flags</span>\\s*<span class="glist__value">${COUNTRIES.length} flags<`).test(dep) && /id="depot-flags"/.test(dep), "the Depot: the row with the list's count, and its sheet");
+  chk(new RegExp(`Country flags</span>\\s*<span class="?glist__value"?>${COUNTRIES.length} flags<`).test(dep) && /id="?depot-flags"?[\s>]/.test(dep), "the Depot: the row with the list's count, and its sheet");
   chk(existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/fr.svg`)) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the drawings and their licence are served");
   const every = ["index.html", "guide/index.html", "you/index.html"].map(site).join("\n");
   chk(!/flags-7\.6\.0\/[a-z]{2}\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
-  if (ACC) chk(/id="cache-flag-toggle"/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: the Cache's switch and the privacy paragraph");
+  if (ACC) chk(/id="?cache-flag-toggle"?[\s>]/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: the Cache's switch and the privacy paragraph");
   else chk(!/cache-flag-toggle/.test(cch) && !/beside your codename/.test(prv + site("guide/index.html")), "without accounts: no switch, and no word of a codename's flag");
 }
 
