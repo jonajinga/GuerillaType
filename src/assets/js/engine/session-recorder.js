@@ -488,7 +488,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     // if backspaced + corrected) since it survives retypes that the
     // typed[]-vs-target diff would miss. Falls back to the diff for
     // older code paths that don't pass erroredCursors.
-    if (result.target != null) {
+    /* Mental math's text is its answers, numbers and not words, so
+       nothing missed there goes to the missed words. */
+    if (result.target != null && result.mode !== "math") {
       const missed = Array.isArray(result.erroredCursors) && result.erroredCursors.length
         ? collectMissedWordsFromCursors(result.target, result.erroredCursors)
         : (Array.isArray(result.typed)

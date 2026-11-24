@@ -104,6 +104,9 @@ html[data-puzzle-hide] .tt-text .tt-char--told:not(.tt-char--correct):not(.tt-ch
 html[data-puzzle-hide] #tt-read-btn{display:none}
 /* Morse code (release 117): a dot and a dash drawn, not typed, so the
    code reads the same in every typing font. */
+/* Mental math's problem: one at a time, large, its figures even. */
+.tt-puzzle__item--one{margin:0;padding:0 .3em;font-size:1.6em;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;letter-spacing:.01em;overflow-wrap:normal}
+.tt-puzzle__item--one.is-current{background:none;text-decoration:none}
 .morse-letter{display:inline-flex;align-items:center;gap:.18em;margin-right:.6em}
 .morse-dot{display:inline-block;width:.32em;height:.32em;border-radius:50%;background:currentColor}
 .morse-dash{display:inline-block;width:1em;height:.32em;border-radius:.16em;background:currentColor}

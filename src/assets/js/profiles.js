@@ -360,7 +360,8 @@ export function newProfile(name = "Default") {
        (pages/endurance-run.js). */
     enduranceBests: {},
     /* The bests of the modes on /modes/ (release 114): { "proverb:standard":
-       { wpm, acc, at } } (pages/puzzle-run.js). */
+       { wpm, acc, at } } (pages/puzzle-run.js); mental math's also hold
+       ppm, the problems right a minute its best is judged by. */
     puzzleBests: {},
     lessonResults: [],
     sessionsByLesson: {},

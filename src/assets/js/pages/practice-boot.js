@@ -3004,10 +3004,12 @@ function startEngine(target) {
      was decided by the length of the drawn words before (over 200
      characters), so the box could change height when the words arrived;
      the lesson itself decides it now, and the early script in
-     partials/practice/typing-shell.njk lays out the same box. */
+     partials/practice/typing-shell.njk lays out the same box. Mental
+     math, which shows one problem at a time, keeps the window too: its
+     hidden answers would otherwise fill the page with blank lines. */
   const isLongFormPre = state.mode === "custom" || state.mode === "book"
     || state.mode === "quote" || state.mode === "dialogue" || state.mode === "dictionary" || state.mode === "idiom" || state.mode === "poem"
-    || state.mode === "parable" || (puzzle && puzzle.owns(state.mode))
+    || state.mode === "parable" || (puzzle && puzzle.owns(state.mode) && !(puzzle.kind && puzzle.kind.one))
     || (state.mode === "lesson" && lessonSetsText(state._lesson))
     /* A word test shows whole too when Settings says so (How the text
        looks > Show all lines in word tests); the first paint lays out
@@ -3212,8 +3214,9 @@ function startEngine(target) {
     speedUnit: unitNow,
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
-       by the clock. 0 everywhere else. */
-    timeLimitSec: state.mode === "custom" ? (state._timeLimitSec || 0) : 0,
+       by the clock; and mental math against the clock
+       (pages/puzzle-run.js). 0 everywhere else. */
+    timeLimitSec: state.mode === "custom" ? (state._timeLimitSec || 0) : (puzzle && puzzle.owns(state.mode) ? puzzle.timeLimit : 0),
     /* A function: read at the keypress, so the choice follows Settings. */
     quickRestart: () => testConfig(getActive() || profile).quickRestart,
     /* A long text's keys: Tab restarts the paragraph (Settings ->

@@ -1464,7 +1464,9 @@ export class TypingEngine {
     }
     if (this.timerEl) {
       let pct = 0;
-      if (this.mode === "time" && this.duration) {
+      /* Mental math against the clock fills the bar with its time, as a
+         timed test does: its text runs longer than anyone types. */
+      if ((this.mode === "time" || (this.timed && isPuzzleMode(this.mode))) && this.duration) {
         pct = Math.min(100, ((ms || 0) / this.duration) * 100);
       } else if (this.targetArr.length) {
         pct = Math.min(100, (this.cursor / this.targetArr.length) * 100);

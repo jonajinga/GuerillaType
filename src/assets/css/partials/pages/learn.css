@@ -125,3 +125,8 @@ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3p
 .modes-list a.glist__row .glist__value{font-size:var(--fs-200)}
 .modes-list .glist__footnote{padding-inline:var(--space-3)}
 @media (hover:hover){.modes-list a.glist__row:hover{background:none}.modes-list a.glist__row:hover .glist__label{color:var(--fg-2)}}
+/* Mental math's form: its operations are a fieldset of switches, drawn
+   as one group of rows, with no line above the first. */
+.modes-math__ops{min-width:0;border:0}
+.modes-math__ops > legend + .glist__row::before{display:none}
+.modes-math .glist__sub{font-variant-numeric:tabular-nums}
