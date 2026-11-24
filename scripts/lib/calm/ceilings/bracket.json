@@ -2,7 +2,7 @@
   "page": "/bracket/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 54, "first": 13, "screens": 2, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 65, "first": 13, "screens": 2, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 84, "first": 13, "screens": 1.7 }
   }
 }

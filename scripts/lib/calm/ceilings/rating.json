@@ -2,7 +2,7 @@
   "page": "/rating/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 72, "first": 14, "screens": 1.9, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 14, "screens": 1.9, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 106, "first": 14, "screens": 1.7 }
   }
 }

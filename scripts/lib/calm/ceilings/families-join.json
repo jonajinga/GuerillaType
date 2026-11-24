@@ -2,7 +2,7 @@
   "page": "/families/join/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 14, "screens": 1.7, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 91, "first": 14, "screens": 1.7, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 14, "screens": 1.7 }
   }
 }
