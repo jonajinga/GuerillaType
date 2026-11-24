@@ -15,7 +15,15 @@
    Every one is display only. None changes what is measured, recorded or
    shared. Unknown values (an old backup, a hand-edited file) read as the
    defaults, which are the site as it was before these existed: the
-   accent at full strength, whole numbers, and charts from zero. */
+   accent at full strength, whole numbers, and charts from zero.
+
+   The strength has one more part. While a run goes, the quiet screen
+   (pages/practice.css, release "family H") shows the timer and the live
+   numbers at half strength, but only for a person who has never chosen
+   a strength: a strength the person chose always applies, 100% included.
+   liveFadeChosen (profiles.js, set by updateActive whenever liveFade
+   changes) says which; a strength under 100 stored before it existed
+   was chosen too. */
 
 export const LIVE_COLORS = ["accent", "text", "faint"];
 export const LIVE_FADES = [100, 75, 50, 25];
@@ -25,27 +33,29 @@ export function liveLook(prefs) {
   const color = LIVE_COLORS.includes(p.liveColor) ? p.liveColor : "accent";
   const n = Number(p.liveFade);
   const fade = LIVE_FADES.includes(n) ? n : 100;
-  return { color, fade };
+  const chosen = p.liveFadeChosen === true || fade !== 100;
+  return { color, fade, chosen };
 }
 
-/* On <body>: data-live-color for text or faint, data-live-fade for less
-   than full strength (components/live-stats.css). The defaults set
-   neither, so the page is the one it always was. */
+/* On <body>: data-live-color for text or faint, data-live-fade for a
+   strength the person chose, 100 included (components/live-stats.css),
+   which also turns off the quiet half strength while typing. Never
+   chosen, neither is set, and the quiet screen applies. */
 export function applyLiveLook(el, look) {
   if (!el) return;
   if (look.color === "accent") el.removeAttribute("data-live-color");
   else el.setAttribute("data-live-color", look.color);
-  if (look.fade === 100) el.removeAttribute("data-live-fade");
+  if (!look.chosen) el.removeAttribute("data-live-fade");
   else el.setAttribute("data-live-fade", String(look.fade));
 }
 
 /* What the first paint needs: lc, the color when it is not the accent;
-   lo, the strength when it is not full. */
+   lo, the strength when the person chose one (100 included). */
 export function firstPaintLive(prefs) {
   const l = liveLook(prefs);
   const out = {};
   if (l.color !== "accent") out.lc = l.color;
-  if (l.fade !== 100) out.lo = l.fade;
+  if (l.chosen) out.lo = l.fade;
   return out;
 }
 

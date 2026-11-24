@@ -59,9 +59,10 @@
     try{
       var d = document, s = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {};
       /* The timer and live numbers' color and strength (lc, lo;
-         util/number-look.js), on <body> as practice-boot.js puts them. */
+         util/number-look.js), on <body> as practice-boot.js puts them:
+         lo only for a strength the person chose, 100 included. */
       if (s.lc === "text" || s.lc === "faint") d.body.setAttribute("data-live-color", s.lc);
-      if (s.lo === 75 || s.lo === 50 || s.lo === 25) d.body.setAttribute("data-live-fade", String(s.lo));
+      if (s.lo === 100 || s.lo === 75 || s.lo === 50 || s.lo === 25) d.body.setAttribute("data-live-fade", String(s.lo));
       if (typeof s.r !== "string" || !/^[a-z -]{1,80}$/.test(s.r)) return;
       var lv = d.getElementById("tt-live"), rt = " " + s.r + " ", m;
       lv.setAttribute("data-show-wpm", rt.indexOf(" wpm ") > -1 ? "true" : "false");

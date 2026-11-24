@@ -289,8 +289,8 @@ html[data-puzzle-hide] #tt-read-btn{display:none}
    timer stays faint (half strength); everything else fades") ----
    From the first key until the run ends or is paused, only the text is
    at full strength. The timer and the live numbers are at half strength
-   (unless Settings > While you type > Live numbers sets a strength of
-   its own); everything else fades: the header, the mode bar, the run's
+   until the person chooses a strength in Settings > While you type >
+   Live numbers (100% included: data-live-fade, util/number-look.js); everything else fades: the header, the mode bar, the run's
    own line of buttons, the line of the text's own buttons, the caption,
    the key hints, the announcement and the footer (the goal line and the
    tour's offer step aside in library-extras.css, the phone's bottom bar

@@ -623,7 +623,7 @@ const WHILE_YOU_TYPE = {
       page: "live-numbers-more",
       title: null,
       sub: null,
-      footnote: null,
+      footnote: "Until you choose a strength, the timer and numbers go to half strength while you type.",
       guide: "while-you-type-settings",
       controls: {
         "pref-showLiveBurst": { label: "Live burst", hint: null, guide: "while-you-type-settings", oldNames: ["Show live burst"] },
