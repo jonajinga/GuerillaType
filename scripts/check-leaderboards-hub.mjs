@@ -320,7 +320,7 @@ if (B && built && API) {
     await filled(p);
     const pl = { t15: await rowOf(p, "time-15"), q: await rowOf(p, "quote-short"), d: await rowOf(p, "daily"), code: await rowOf(p, "code-py"), tt: await rowOf(p, "time-typed"), sk: await rowOf(p, "skill") };
     const plWant = hubAnswer("pl", false).boards.find((b) => b.board === "time-15-pl");
-    chk(asked.length === 1 && asked[0].path === "/lb/hub?lang=pl", "choosing Polish asks once for Polish", asked.map((x) => x.path).join(", "));
+    chk(asked.some((x) => x.path === "/lb/hub?lang=pl") && asked.every((x) => x.path === "/lb/hub?lang=pl" || x.path === "/lb/games/hub"), "choosing Polish asks once for Polish", asked.map((x) => x.path).join(", "));
     chk(pl.t15.href === "/leaderboards/?board=time-15-pl" && pl.d.href === "/leaderboards/?board=daily-pl" && pl.q.href === "/leaderboards/?board=quote-short" && pl.code.href === "/leaderboards/?board=code-py" && pl.t15.lead.includes(plWant.leader.handle) && pl.sk.href === "/leaderboards/?board=skill-pl" && pl.tt.href === "/leaderboards/?board=time-typed",
       "the boards that have languages follow it; quotes, code and the rest stay English", JSON.stringify([pl.t15.href, pl.d.href, pl.q.href]));
     chk(await p.evaluate((s) => !document.getElementById("lb-hub-english").hidden && document.getElementById("lb-hub-note").textContent.includes(s) && localStorage.getItem("tt:lb-lang") === "pl", ENGLISH), "the footnote says which boards stay English, and the choice is remembered");

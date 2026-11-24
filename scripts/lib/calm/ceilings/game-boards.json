@@ -1,0 +1,8 @@
+{
+  "page": "/leaderboards/games/",
+  "final": false,
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 101, "first": 16, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 135, "first": 16, "screens": 1.7 }
+  }
+}

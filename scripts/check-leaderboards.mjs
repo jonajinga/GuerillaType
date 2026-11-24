@@ -306,7 +306,7 @@ try {
   await ap.goto(B + "/leaderboards/", { waitUntil: "load" });
   await ap.waitForFunction(() => !document.querySelector("#lb-hub .lb-hub__ph"), null, { timeout: 15000 }).catch(() => {});
   await ap.waitForTimeout(400);
-  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === "/lb/hub?lang=en" && !anonApi[0].cookie, "opening it makes one public request for every board, with no cookie", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
+  chk(anonApi.length === 2 && anonApi.every((x) => x.m === "GET" && !x.cookie) && anonApi.some((x) => x.p === "/lb/hub?lang=en") && anonApi.some((x) => x.p === "/lb/games/hub"), "opening it makes one public request for the test boards and one for the game boards (release 169), with no cookie", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
   chk(await ap.evaluate(() => /^No runs yet this week\./.test(document.querySelector('[data-hub-test="time-15"] [data-hub-lead]').textContent.trim())), "the real service answers it: an empty board says so", await ap.evaluate(() => document.querySelector('[data-hub-test="time-15"]').textContent.replace(/\s+/g, " ")));
   anonApi = [];
   await Promise.all([ap.waitForURL((u) => u.search === "?board=time-15", { timeout: 15000 }), ap.click('[data-hub-test="time-15"]')]);
