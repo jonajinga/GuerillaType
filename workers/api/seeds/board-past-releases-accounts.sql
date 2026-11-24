@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 106 new posts, one feature each, oldest first.
+-- 107 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -673,3 +673,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-165' AND title = 'A switch for posting to the boards' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The same large title on every page', 'Each page of Settings names its group in large type under the way back, as the list of groups names Settings. In Settings, Result tags are a list, with a check beside each tag the results card offers. Press a tag to offer it or take it off. Lessons, Drills, Challenges, More modes, Your texts, Dictation, Endurance, a long run, Games, and each game''s first screen have the same large title as the rest of the site. Leaderboards, Ranked runs, Rating, Weekly leagues, Most improved, Weekly hour, and an open duel have it too.', 'live', '["settings","lessons","games"]', NULL, NULL, 'release-168', 0, NULL, NULL, '2026-11-24T12:00:00.000Z', '2026-11-24T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-168' AND title = 'The same large title on every page');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-168' AND title = 'The same large title on every page' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

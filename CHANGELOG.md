@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Unnumbered (task/apple-still): The last pages on the shared parts (2026-11-24)
+## Release 168: The same large title on every page (2026-11-24)
 
 check-apple's STILL list is empty: every page keeps its rules. Recorded in plans/boards.md, "The Apple way, the pages still to move".
 - The large title (`ap-title`) on the titles the families drew: Learn's list head (`lc.head`: Lessons, Drills and each language's drills, Challenges), More modes, Your texts, Dictation, Endurance, a long run, Games, each game's first screen (partials/game-shell.njk), the Settings list, and with accounts Leaderboards, Ranked runs, Rating, Weekly leagues, Most improved, Weekly hour and an open duel (/d/). The heading is bold, as on Stats; nothing else moves.

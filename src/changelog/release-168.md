@@ -1,6 +1,7 @@
 ---
+release: 168
 date: 2026-11-24
-order: 999
+order: 191
 title: "The same large title on every page"
 labels: [settings, lessons, games]
 ---
