@@ -130,7 +130,7 @@ The board lists the 20 largest gains of the week by codename, and shows the gain
 
 <details class="article-more"><summary>How a game's round is checked</summary>
 
-Every game has a board for each of its modes, on [Game boards](/leaderboards/games/) under Compete, and in the Games group of the leaderboards page; Typing Race's Your best has none, since each person's ghost there is their own. A board is kept for this week and for all time, and Ciphers' Daily for today and for all time. Your best round in a window is your entry there: a higher score replaces it, and so does the same score in less time. The [games page](/games/) shows your best place on each game's tile.
+Every game has a board for each of its modes, on [Game boards](/leaderboards/games/) under Compete, and in the Games group of the leaderboards page; Typing Race's Your best has none, since each person's ghost there is their own. A board is kept for this week and for all time (Ciphers' Daily for today and for all time), and your best round in a window is your entry there: a higher score replaces it, and so does the same score in less time. The [games page](/games/) shows your best place on each game's tile.
 
 Signed in, a round asks the account service for a ticket as it begins, and posts itself when it ends, if Post my runs to the boards is on. One line under the end card's buttons says where it went (Posted to Ciphers, Sprint: 3rd this week.), why the server refused it, or that posting is off, with a link to the switch. First place sets off the fireworks. A round with fewer than 10 right keys is not kept and not posted, and neither is a lost race. Ciphers' Daily posts one round a day for each account, the first, since everyone gets the same dispatch.
 
