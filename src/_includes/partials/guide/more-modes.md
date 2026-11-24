@@ -1,8 +1,8 @@
 ## More modes
 
-The [More modes page](/modes/) holds short runs with a twist. Press a row to start one.
+The [More modes page](/modes/) lists short runs with a twist in seven groups: Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Each row is a mode's name and one line about it. Some rows say how many proverbs, riddles, sentences, countries or elements the mode holds, and the rows of Endless runs, Counting and Sprints show your best on this device, once you have one. Press a row, and the mode opens in the typing test at once; its choices are beside the test, not on the list. The Practice menu names many of the modes too, and Every mode there opens the list.
 
-Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank open on the practice page, under your own settings, and **Next** on the results card brings another of the same kind. The quizzes and Word chain open on a page of their own.
+Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank run under your own settings, and **Next** on the results card brings another of the same kind.
 
 The runs of the modes on the practice page are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown, except in mental math, whose best is told below. The results card says when a run sets one.
 

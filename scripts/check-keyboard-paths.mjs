@@ -421,11 +421,13 @@ console.log("\nK. the header's sections are disclosures");
   const home = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("ArrowDown");
   const second = await p.evaluate(() => document.activeElement.textContent.trim());
-  /* The Practice panel ends at Dictation: its large places (Type a
-     test), More modes under them, then Other ways to type (the Apple
-     way, the owner's decision of 22 November 2026). Its labels are set
-     with curly quotes by the build (the style review's curly-copy). */
-  chk(last === "Dictation" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+  /* The Practice panel ends at Morse code: its large places (Type a
+     test), Every mode under them, then Other ways to type (the Apple
+     way, the owner's decision of 22 November 2026), and since release
+     185 the modes brought forward, Words and sayings last (art/more-
+     modes/plan.md, decision 16). Its labels are set with curly quotes
+     by the build (the style review's curly-copy). */
+  chk(last === "Morse code" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));

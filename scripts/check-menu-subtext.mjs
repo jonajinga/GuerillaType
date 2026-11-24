@@ -210,6 +210,17 @@ chk(geom.every((g) => (g.big ? g.h >= 44 && g.h <= 52 && g.px >= 22 : g.h >= 44 
   "C. the panel's four large places come first (Dictionary went to the Library, 22 November 2026), each a 44 px target at 22 px or more; every other link is one too, in small type", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
 chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
 chk(geom.every((g) => g.icons === 0 && g.kids === 0), "C. no panel link carries an icon or a second element");
+/* Release 185 (art/more-modes/plan.md, decision 16): the modes brought
+   forward are links like the rest, each its label alone, opening its
+   mode in the typing test. */
+{
+  const practice = nav.sections.find((s) => s.id === "practice");
+  const want = practice.page.panel.lead.items.concat(practice.page.panel.lead.under ? [practice.page.panel.lead.under] : [], practice.page.panel.groups.flatMap((g) => g.items)).map((i) => [i.label, i.href]);
+  const got = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.filter((a) => a.offsetParent !== null).map((a) => [a.textContent, a.getAttribute("href")]));
+  const modes = got.filter(([, h]) => /^\/practice\/\?mode=[a-z0-9]+$/.test(h) && !/mode=(quote|dialogue)\b/.test(h));
+  chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 23 && modes.length === 16,
+    "C. the Practice panel holds its 23 links, 16 of them modes, each its label alone, opening the mode in the typing test (release 185)", `${got.length} links, ${modes.length} modes`);
+}
 await page.close();
 
 // D. the phone menu at 375 px and on a landscape phone

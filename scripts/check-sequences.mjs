@@ -240,8 +240,23 @@ console.log("\n## F. The site's source");
     "the run reuses the pace cursor for its ghost, posts to its board as before, keeps its best under its key, counts by the replay, and groups digits by ten");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/if \(seqTest\(\)\) \{ await bootEndless\(\); return; \}/.test(boot) && /import\("\.\/endless-mode\.js"\)/.test(boot), "the practice page hands the typing area to the run, and loads it only when one is chosen");
+  /* Release 185 (art/more-modes/plan.md, decisions 2, 3 and 14): More
+     modes is one grouped list, with an Endless runs group led by pi,
+     then Counting and Sprints; a row a run, its from-memory and
+     backward forms a choice beside the test, each opening at its new
+     address, and the periodic table as `periodic`. */
   const modes = read("src/modes.njk");
-  chk(/id="modes-endless-pi" href="\/practice\/\?mode=pi"/.test(modes) && />Endless runs</.test(modes), "More modes opens pi in the typing test");
+  const groups = (await import("../src/_data/modeGroups.js")).default;
+  const seqRows = groups.filter((g) => ["endless-runs", "counting", "sprints"].includes(g.id)).flatMap((g) => g.rows);
+  const shownOnce = S.SEQUENCE_IDS.filter((id) => !/-(memory|back)$/.test(id));
+  chk(JSON.stringify(groups.map((g) => g.title)) === JSON.stringify(["Words and sayings", "Numbers", "Quizzes", "Endless runs", "Counting", "Sprints", "Games of words"])
+    && groups.find((g) => g.id === "endless-runs").rows[0].id === "pi"
+    && JSON.stringify(seqRows.map((r) => r.seq).sort()) === JSON.stringify([...shownOnce].sort())
+    && seqRows.every((r) => r.href === `/practice/?mode=${r.seq === "elements" ? "periodic" : r.seq}`)
+    && /id="modes-\{\{ r\.id \}\}" href="\{\{ r\.href \}\}"/.test(modes) && /data-mode-best="\{\{ r\.seq \}\}"/.test(modes),
+    "More modes lists every run once, pi first under Endless runs, then Counting and Sprints, each opening at its address in the typing test with your best beside it", seqRows.map((r) => r.id).join(" "));
+  chk(/<details class="modes-fold" id="modes-fold-\{\{ g\.id \}\}">/.test(modes) && !/<details[^>]*\bopen\b/.test(modes) && /<summary class="glist__row"><h2 class="glist__label"/.test(modes) && /\.modes-fold\[open\]/.test(read("src/assets/css/partials/pages/learn.css")),
+    "each group of More modes is a native details, closed, with a 44 px row for its summary, so the page keeps its calm ceilings and works with no script (the owner, 24 November 2026, answer A2)");
   const guide = read("src/_includes/partials/guide/endless-runs.md");
   const pub = guide.slice(0, guide.indexOf("{% if site.accounts.enabled %}\n<h3"));
   chk(read("src/guide.md").includes('{% include "partials/guide/endless-runs.md" %}') && /^## Endless runs/.test(guide) && /Sudden death/.test(guide) && /Ghost of your best/.test(guide) && /groups of ten/.test(guide) && /\(\/practice\/\?mode=pi\)/.test(guide), "the guide has the section: the run in the typing test, the groups of ten, the rules, sudden death and the ghost");
@@ -337,6 +352,8 @@ if (B && built) {
     const at = await p.evaluate(() => location.pathname + location.search);
     chk(at === want, `${old} lands on ${want}`, at);
   }
+  await p.goto(`${B}/modes/`);
+  chk(await p.getAttribute("a#modes-pi", "href") === "/practice/?mode=pi", "More modes opens pi in the typing test");
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
 } else if (built) console.log("\n(BASE_URL not set: the browser checks H are skipped)");

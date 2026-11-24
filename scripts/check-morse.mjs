@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* check-morse: Morse code (release 117; puzzles/morse.js,
-   pages/puzzle-run.js, the Morse form on /modes/, and, since release 184,
-   its choices in the test bar: puzzles/puzzle-bar.js, shell/test-bar.njk
-   and practice-boot.js's syncPuzzleBar). The form stays until release
-   185 takes it from /modes/; its check (B) goes with it.
+   pages/puzzle-run.js, its row on /modes/ (release 185 took the form
+   from it), and, since release 184, its choices in the test bar:
+   puzzles/puzzle-bar.js, shell/test-bar.njk and practice-boot.js's
+   syncPuzzleBar).
 
    Node:
      A. The code is the International Morse Code's letters and digits,
@@ -16,7 +16,8 @@
      A2. The bar's address: only the choices that differ from the start,
         in the names the form sends (morse, how, speed); the shell has the
         choices.
-     B. The form on /modes/ opens the run it asks for, and the guide says
+     B. /modes/ has no form: its row opens the mode, an address with the
+        choices opens them (release 185), and the guide says
         how the mode works.
      C. Shown: the code is drawn as dots and dashes, labeled for a screen
         reader, over the hidden letters; typed, the card lists each word
@@ -95,15 +96,21 @@ if (B) {
   };
   const { browser, errors, page } = await openBrowser();
 
-  console.log("\n## B. The form and the guide");
+  console.log("\n## B. The row and the guide");
   {
     const { ctx, p } = await page();
+    /* Release 185 (art/more-modes/plan.md, decision 4): the form left
+       /modes/; its row opens Morse code in the typing test at once, and
+       the choices live beside the test. An address with the choices
+       still opens them. */
     await p.goto(B + "/modes/", { waitUntil: "load" });
-    await p.selectOption("#modes-morse-what", "letters");
-    await p.selectOption("#modes-morse-how", "both");
-    await p.selectOption("#modes-morse-speed", "15");
-    await Promise.all([p.waitForURL(/\/practice\//), p.click("#modes-morse button[type=submit]")]);
-    chk(new URL(p.url()).search === "?mode=morse&morse=letters&how=both&speed=15", "the form opens eight letters, shown and played at 15 words a minute", p.url());
+    chk((await p.locator("main form, main select").count()) === 0 && (await p.getAttribute("a#modes-morse", "href")) === "/practice/?mode=morse", "More modes has no form, and its Morse code row opens the mode in the typing test");
+    await p.evaluate(() => { document.getElementById("modes-morse").closest("details").open = true; }); /* the groups are folded (release 185) */
+    await Promise.all([p.waitForURL(/\/practice\//), p.click("a#modes-morse")]);
+    chk(new URL(p.url()).search === "?mode=morse", "a press on the row opens it", p.url());
+    await p.goto(B + "/practice/?mode=morse&morse=letters&how=both&speed=15", { waitUntil: "load" });
+    await ready(p);
+    chk(await p.evaluate(() => document.querySelectorAll("#tt-puzzle-prompt .tt-puzzle__item").length) === MORSE_LETTERS, "an address with the choices opens eight letters");
     const guide = await (await p.goto(B + "/guide/")).text();
     chk(/id="?morse-mode/.test(guide) && /PARIS/.test(guide) && /assisted/.test(guide), "the guide's section tells how the mode works");
     await ctx.close();
@@ -186,7 +193,7 @@ if (B) {
     chk(!o2.scroll && !o2.wide.length, "and so does its card", JSON.stringify(o2));
     await p.goto(B + "/modes/", { waitUntil: "load" });
     const o3 = await overflow(p);
-    chk(!o3.scroll && !o3.wide.length, "and the Morse form", JSON.stringify(o3));
+    chk(!o3.scroll && !o3.wide.length, "and More modes", JSON.stringify(o3));
     await ctx.close();
   }
 

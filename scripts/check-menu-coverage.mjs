@@ -100,6 +100,13 @@
         Storm and Star Shooter in both builds, and Open duel with
         accounts on, and More modes (releases 114 to 118), so 72 with accounts
         on and 52 without.
+        Release 185 (art/more-modes/plan.md, decisions 16 and 17, the
+        owner's word of 24 November 2026) brings the modes forward:
+        Practice holds six groups, the most the rule allows, and 23
+        links: Type a test with Every mode (More modes, renamed) under
+        it, Other ways to type, Endless runs, Numbers, Quizzes, and Words
+        and sayings. The total grows by exactly the 16 new links, in both
+        builds.
      H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
         are the section pages, one for each, and nothing else; the phone
         menu holds what the tabs do not, Settings and the footer's
@@ -412,7 +419,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && !rules.has("/menu/play") && !rules.has("/menu/play/"), "J. /menu/play/ and /menu/compete/ are pages, and no rule sends one to the other", "");
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
-    const NOW = { practice: OLD.practice, learn: OLD.learn, library: OLD.library, play: ["games", "supply"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together"] };
+    /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
+       Words and sayings: new groups, with no old page to redirect. */
+    const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: OLD.library, play: ["games", "supply"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together"] };
     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
   }
@@ -461,7 +470,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   {
     const leadOf = (id) => { const l = byId[id] && byId[id].page.lead; return l ? [l.label, l.items.map((i) => i.label), l.under ? l.under.label : null] : null; };
     const WANT = {
-      practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "More modes"],
+      practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
       play: ["Play", ["Missions", "Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
@@ -485,7 +494,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      emptied and the lead has its own anchor. */
   chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia"]], ["Short texts", ["First and last lines", "Idioms", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes"]], ["Words and facts", ["Word lists", "Dictionary", "Facts"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
     "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under four group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
-  if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved", "Game boards"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
+  if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved", "Game boards", "Endless boards"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
     "J. Compete's other boards are More boards, at Leaderboards' anchor, as Play's other games are More games (the owner, 22 November 2026), the game boards among them", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
   /* Then Supply, the Supply Depot and the Cache (plans/guerrilla-theme.md,
      items 5 and 6; the owner, 23 November 2026), a new group with no old
@@ -857,15 +866,29 @@ const GAME_COUNT = (await imp("src/_data/games.js")).length;
 /* + 1 with accounts: Game boards in Compete's Leaderboards
    (plans/boards.md, "Game boards"), and + 1 more: the Trading Post in
    Play's Supply group. */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + 1 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5);
+/* + 16: release 185 brings the modes forward in Practice (art/more-modes/
+   plan.md, decisions 16 and 17, the owner, 24 November 2026): Pi, Count
+   up, Primes, Roman numerals, The alphabet and The periodic table in
+   Endless runs; Mental math and Numbers and dates in Numbers; Capitals,
+   Element symbols, Spelling bee and Word chain in Quizzes; Proverbs,
+   Riddles, Fill in the blank and Morse code in Words and sayings. More
+   modes is renamed Every mode, its row unchanged. In both builds. */
+/* + 1 with accounts: Endless boards beside Game boards, back in Compete's
+   Leaderboards in release 185 (the owner, 24 November 2026, answer A4 of
+   notes/decisions-2026-11-24.md: "Add an Endless boards row to Compete
+   (raise Compete cap by one)"), where release 183's gate had taken it out. */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + 1 + (GAME_COUNT - 6) + 16 + 1 : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5) + 16;
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists
    every link of its groups, one to a row. */
 const MAX_GROUPS = 6, MAX_LINKS = 6;
-/* Play's Games lists every game (release 125), so it alone may hold more. */
-chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && g.items.length >= 1 && (g.items.length <= MAX_LINKS || (s.id === "play" && g.id === "games")))),
-  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links, Play's Games aside (releases 119, 125)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
+/* Play's Games lists every game (release 125), so it alone may hold more.
+   Release 185 raises Compete's Leaderboards group by exactly one, to seven,
+   for Endless boards (the owner, 24 November 2026, answer A4 of
+   notes/decisions-2026-11-24.md: "raise Compete cap by one"). */
+chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && g.items.length >= 1 && (g.items.length <= MAX_LINKS || (s.id === "play" && g.id === "games") || (s.id === "compete" && g.id === "leaderboards" && g.items.length <= MAX_LINKS + 1)))),
+  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links, Play's Games aside, and Compete's Leaderboards at seven (releases 119, 125, 185)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
 /* A group's line says what it holds in a few plain words: no count,
    which a line could not keep true, and short enough for two lines on
    a phone. */
@@ -881,7 +904,8 @@ chk(badLines.length === 0, "G. no group's line holds a number, ends in a stop, o
    Settings into Yours without accounts, and named Compete's leftover
    boards More boards (a `rest` title: the data's label stays). */
 const GROUPS = {
-  practice: ["Type a test", "Other ways to type"],
+  /* Release 185: the modes brought forward, six groups (decision 16). */
+  practice: ["Type a test", "Other ways to type", "Endless runs", "Numbers", "Quizzes", "Words and sayings"],
   learn: ["Lessons", "Training", "Drills", "Challenges"],
   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts"],
   play: ["Games", "Supply"],
@@ -893,12 +917,18 @@ chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's gro
 const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
 const ROWS = [
   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Your texts"]],
-  ["practice", "Other ways to type", ["Endurance", "Dictation", "More modes"]],  // More modes: releases 114 to 118
+  ["practice", "Other ways to type", ["Endurance", "Dictation", "Every mode"]],  // More modes, releases 114 to 118; Every mode since release 185
+  /* Release 185 (art/more-modes/plan.md, decision 16, board B): each
+     link opens its mode in the typing test. */
+  ["practice", "Endless runs", ["Pi", "Count up", "Primes", "Roman numerals", "The alphabet", "The periodic table"]],
+  ["practice", "Numbers", ["Mental math", "Numbers and dates"]],
+  ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain"]],
+  ["practice", "Words and sayings", ["Proverbs", "Riddles", "Fill in the blank", "Morse code"]],
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   ...(site.accounts.enabled ? [
     ["compete", "Duels", ["Open duel"]],
-    ["compete", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards"]],
+    ["compete", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
     ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
     ["you", "People", ["Friends", "Books together", "Your public page"]],

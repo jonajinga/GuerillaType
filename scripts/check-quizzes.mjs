@@ -29,8 +29,8 @@
         page and the hub, scored in words; the Worker imports the same
         word file. The migration: none is needed (0064's tables hold the
         board), and any 0069_quizzes.sql is additive.
-     F. The site's source (release 183): the four groups on /modes/ and
-        their rows; the addresses (puzzles/quiz-modes.js); /modes/<quiz>/
+     F. The site's source (release 183): the four rows on /modes/ (release
+        185: Quizzes and Games of words); the addresses (puzzles/quiz-modes.js); /modes/<quiz>/
         as a small noindex page that forwards, with a plain link; the
         prompt part of the shell, the bar's quiz choices and the run's
         source (judged on Space, the missed list, the chain's post only
@@ -220,10 +220,18 @@ console.log("\n## E. The board, and the migration");
 
 console.log("\n## F. The site's source");
 {
+  /* Release 185 (art/more-modes/plan.md, decisions 2, 4 and 14): More
+     modes is one grouped list. Capitals and Element symbols are rows of
+     Quizzes, Spelling bee and Word chain rows of Games of words, each
+     opening its mode in the typing test at its new address; the choice
+     of direction or words is made beside the test. */
   const modes = read("src/modes.njk");
-  const rows = ["/practice/?mode=capitals", "/practice/?mode=capitals&amp;ask=country", "/practice/?mode=elements", "/practice/?mode=elements&amp;ask=symbol", "/practice/?mode=spelling{% if c[0] != 'common' %}&amp;words={{ c[0] }}{% endif %}", "/practice/?mode=chain"];
-  chk(rows.every((r) => modes.includes(`href="${r}"`)) && ["modes-capitals-title", "modes-elements-title", "modes-spelling-title", "modes-chain-title"].every((id) => modes.includes(`id="${id}"`)), "/modes/ has a group for each, its rows opening the typing test with the choice made");
-  chk(/\{% if site\.accounts\.enabled %\} The longest chains go on a <a href="\/leaderboards\/games\/\?board=chain">board<\/a>\.\{% endif %\}/.test(modes), "and names the board only with accounts");
+  const groups = (await import("../src/_data/modeGroups.js")).default;
+  const rowsOf = (id) => ((groups.find((g) => g.id === id) || {}).rows || []).map((r) => [r.id, r.name, r.href]);
+  chk(JSON.stringify(rowsOf("quizzes")) === JSON.stringify([["capitals", "Capitals", "/practice/?mode=capitals"], ["elements", "Element symbols", "/practice/?mode=elements"]])
+    && JSON.stringify(rowsOf("games-of-words")) === JSON.stringify([["spelling", "Spelling bee", "/practice/?mode=spelling"], ["chain", "Word chain", "/practice/?mode=chain"]])
+    && /id="modes-\{\{ r\.id \}\}" href="\{\{ r\.href \}\}"/.test(modes), "/modes/ has a row for each, in Quizzes and Games of words, opening it in the typing test");
+  chk(!/\b(leader)?boards?\b/i.test(modes.replace(/\{#[\s\S]*?#\}/g, "")) && !groups.some((g) => /\b(leader)?boards?\b/i.test(JSON.stringify(g))), "and names no board in either build");
   const pages = (await import("../src/_data/quizPages.js")).default;
   chk(JSON.stringify(pages.map((p) => p.slug)) === '["capitals","elements","spelling-bee","word-chain"]' && pages.every((p) => p.countText && !DASH.test(p.countText + p.lede + p.description)), "four pages, their counts from the data, no dash");
 
@@ -324,7 +332,7 @@ else {
   const slugs = ["capitals", "elements", "spelling-bee", "word-chain"];
   chk(slugs.every((s) => existsSync(join(SITE, "modes", s, "index.html"))), "the four old addresses are built");
   const modes = existsSync(join(SITE, "modes/index.html")) ? site("modes/index.html") : "";
-  chk(slugs.every((s) => modes.includes(`/modes/${s}/`)) || ["capitals", "elements", "spelling", "chain"].every((m) => modes.includes(`href="/practice/?mode=${m}"`)), "/modes/ links each");
+  chk(["capitals", "elements", "spelling", "chain"].every((m) => modes.includes(`href="/practice/?mode=${m}"`)), "/modes/ links each, in the typing test (release 185)");
   const fwd = Object.fromEntries(slugs.map((s) => [s, existsSync(join(SITE, "modes", s, "index.html")) ? site(`modes/${s}/index.html`) : ""]));
   const want = { capitals: "capitals", elements: "elements", "spelling-bee": "spelling", "word-chain": "chain" };
   /* The minifier may write attributes in any order, so each is found

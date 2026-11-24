@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /* check-mental-math: mental math (puzzles/math.js, pages/puzzle-run.js,
-   the form on /modes/ and pages/modes-math.js, and, since release 184,
-   its choices in the test bar: puzzles/puzzle-bar.js, shell/test-bar.njk
-   and practice-boot.js's syncPuzzleBar). The form stays until release
-   185 takes it from /modes/; its checks (B) go with it.
+   its choices in the test bar since release 184 (puzzles/puzzle-bar.js,
+   shell/test-bar.njk and practice-boot.js's syncPuzzleBar), and its row
+   on /modes/; the form there and pages/modes-math.js went in release 185.
 
    Node:
      A. Every operation's answers are right, worked out again here from
@@ -18,9 +17,9 @@
         every operation, the seconds, the size, below zero and the length
         in problems; an address with no choice takes the last kept.
    Browser (BASE_URL):
-     B. The form starts at the defaults, opens the run it asks for,
-        refuses a run with no operation, and keeps the choices of the
-        last run in the profile's preferences, which set it next time.
+     B. More modes has no form: its row opens the mode in the typing
+        test (release 185; the choices live beside the test), and the
+        guide tells how the mode works.
      C. A run of problems: one problem shown at a time, its numbers and
         "×" labeled in words for a screen reader, the answers hidden;
         typed, the card counts every problem right, and the best is kept
@@ -170,39 +169,21 @@ console.log("\n## A2. The bar's address, and the shell");
 if (B) {
   const { browser, errors, page } = await openBrowser();
 
-  console.log("\n## B. The form, and the choices kept");
+  /* Release 185 (art/more-modes/plan.md, decisions 4 and 6): the form
+     left /modes/. Its row opens mental math in the typing test at once,
+     and the choices (the operations and the seconds in the test bar,
+     the rest in Options) are the practice page's to offer and keep, so
+     check-mental-math's bar checks (plan, "What each gate must check")
+     come with them. An address with the choices still opens them, as C
+     to F show. */
+  console.log("\n## B. The row on More modes");
   {
     const { ctx, p } = await page();
     await p.goto(B + "/modes/", { waitUntil: "load" });
-    const start = await p.evaluate(() => {
-      const f = document.getElementById("modes-math");
-      return { ops: [...f.querySelectorAll('input[name="ops"]:checked')].map((x) => x.value), size: f.elements.size.value, neg: f.elements.neg.checked, len: f.elements.len.value };
-    });
-    chk(start.ops.join() === "add,sub" && start.size === "2" && !start.neg && start.len === "t60", "the form starts at addition and subtraction, two digits, no negatives, 60 seconds", JSON.stringify(start));
-    /* A switch is pressed as a person presses it, on its row: the
-       checkbox itself sits under the drawn track. */
-    const turn = async (sel, on) => { if ((await p.isChecked(sel)) !== on) await p.click(`label:has(${sel})`); };
-    for (const k of ["add", "sub"]) await turn(`#modes-math-${k}`, false);
-    await p.click("#modes-math button[type=submit]");
-    await p.waitForTimeout(200);
-    chk(new URL(p.url()).pathname === "/modes/" && /at least one operation/.test(await p.textContent("#modes-math-note")), "with no operation chosen, the run does not start and the form says why");
-    await turn("#modes-math-mul", true);
-    await turn("#modes-math-div", true);
-    await p.selectOption("#modes-math-size", "1");
-    await turn("#modes-math-neg", true);
-    await p.selectOption("#modes-math-len", "n20");
-    await Promise.all([p.waitForURL(/\/practice\//), p.click("#modes-math button[type=submit]")]);
-    chk(new URL(p.url()).search === "?mode=math&ops=mul&ops=div&size=1&neg=1&len=n20", "the form opens multiplication and division, one digit, with negatives, 20 problems", p.url());
-    await ready(p);
-    const kept = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).mentalMath || null; });
-    chk(kept && kept.ops.join() === "mul,div" && kept.size === 1 && kept.neg === true && kept.len === "n20", "the choices are kept in the profile's preferences", JSON.stringify(kept));
-    await p.goto(B + "/modes/", { waitUntil: "load" });
-    await p.waitForTimeout(300);
-    const again = await p.evaluate(() => {
-      const f = document.getElementById("modes-math");
-      return { ops: [...f.querySelectorAll('input[name="ops"]:checked')].map((x) => x.value), size: f.elements.size.value, neg: f.elements.neg.checked, len: f.elements.len.value };
-    });
-    chk(again.ops.join() === "mul,div" && again.size === "1" && again.neg && again.len === "n20", "and set the form the next time", JSON.stringify(again));
+    chk((await p.locator("main form, main input, main select").count()) === 0 && (await p.getAttribute("a#modes-math", "href")) === "/practice/?mode=math", "More modes has no form, and its Mental math row opens the mode in the typing test");
+    await p.evaluate(() => { document.getElementById("modes-math").closest("details").open = true; }); /* the groups are folded (release 185) */
+    await Promise.all([p.waitForURL(/\/practice\//), p.click("a#modes-math")]);
+    chk(new URL(p.url()).search === "?mode=math", "a press on the row opens it", p.url());
     const guide = await (await p.goto(B + "/guide/")).text();
     chk(/id="?math-mode/.test(guide) && /17 times 6/.test(guide) && /problems right a minute/.test(guide), "the guide's section tells how the mode works");
     await ctx.close();
@@ -300,7 +281,7 @@ if (B) {
     chk(!o2.scroll && !o2.wide.length, "and so does the card", JSON.stringify(o2));
     await p.goto(B + "/modes/", { waitUntil: "load" });
     const o3 = await overflow(p);
-    chk(!o3.scroll && !o3.wide.length, "and the form", JSON.stringify(o3));
+    chk(!o3.scroll && !o3.wide.length, "and More modes", JSON.stringify(o3));
     await ctx.close();
   }
 

@@ -1,171 +1,56 @@
 ---
 layout: layouts/base.njk
 title: "More modes"
-description: "Short runs with a twist: type an old proverb, the answer to a riddle, numbers and dates in words, Morse code, a sentence with a word missing, the answers to math problems, a capital, an element, a word you hear, or a chain of words."
+description: "Short runs with a twist, each opening in the typing test: proverbs, riddles, Morse code, mental math, quizzes, pi and other endless runs, counting, sprints, a spelling bee, and a word chain."
 ---
-{# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 114 on),
-   as a setup page of the quiet redesign (plans/quiet.md, decisions 2
-   and 3): a grouped list whose rows each open a mode on the practice
-   page (pages/puzzle-run.js, and since releases 182 and 183 pages/
-   endless-mode.js and pages/quiz-mode.js). How each works is
-   told in the guide, behind the information button. #}
+{# More modes as one grouped list (release 185; art/more-modes/plan.md,
+   decisions 2 to 4, approved by the owner on 24 November 2026, board
+   A). Seven groups from src/_data/modeGroups.js, each row a Lucide
+   icon, the mode's name, one line, and a count from the data or, on
+   this device, your best, written by pages/modes-list.js. A row opens
+   its mode in the typing test at once, with your last choices: no
+   form and no sheet sits on this page, as a mode's choices live beside
+   the test. Each group folds, a native <details> as Endurance's longer
+   runs are, and every group is closed, so the page opens as seven
+   lines and stays within the calm ceilings of /modes/ (the owner,
+   24 November 2026, answer A2: keep them). A group opens with a
+   press, with its name in the address, or with a row's id. On a
+   computer the groups sit in two columns, the first four in the
+   first. How each mode works is told in the guide, behind the
+   information button. #}
+{%- macro group(g) %}
+      <section class="glist__group" id="{{ g.id }}" aria-labelledby="modes-{{ g.id }}-title">
+        <details class="modes-fold" id="modes-fold-{{ g.id }}">
+          <summary class="glist__row"><h2 class="glist__label" id="modes-{{ g.id }}-title">{{ g.title }}</h2><span class="glist__value">{{ g.rows.length }} modes</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+          <ul class="glist__rows">
+            {%- for r in g.rows %}
+            <li><a class="glist__row" id="modes-{{ r.id }}" href="{{ r.href }}"><span class="glist__icon">{% inlineSvg r.icon %}</span><span class="glist__label">{{ r.name }}<span class="glist__sub">{{ r.line }}</span></span>
+              {%- if r.count %}<span class="glist__value">{{ r.count | num }}<span class="visually-hidden"> {{ r.unit }}</span></span>
+              {%- elif r.seq %}<span class="glist__value" data-mode-best="{{ r.seq }}"></span>
+              {%- endif %}<span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+            {%- endfor %}
+          </ul>
+          {%- if g.footnote %}
+          <p class="glist__footnote">{{ g.footnote }}</p>
+          {%- endif %}
+        </details>
+      </section>
+{%- endmacro %}
 <div class="section-page modes-page">
   <header class="page-title ap-title">
     <h1 class="page-title__heading">More modes</h1>
     <div class="page-title__actions">
       <a class="info-btn" href="/guide/#more-modes" aria-label="About these modes">{% inlineSvg "info" %}</a>
     </div>
-    <p class="page-title__lede">Short runs with a twist, each with a best of its own.</p>
+    <p class="page-title__lede">Short runs with a twist, each with a best of its own. Each opens in the typing test.</p>
   </header>
-  {#- The Apple way (the owner, 23 November 2026): each mode's name in
-      large type on the page's paper, its count in small type beside
-      it, and its source under it; Morse code keeps its three choices
-      and its button. -#}
-  <div class="glist glist--plain modes-list">
-    <section class="glist__group" aria-labelledby="modes-proverb-title">
-      <h2 class="glist__title" id="modes-proverb-title">Proverbs</h2>
-      <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-proverb" href="/practice/?mode=proverb"><span class="glist__label">Type a proverb</span><span class="glist__value">{{ puzzleModes.counts.proverb | num }} proverbs</span></a></li>
-      </ul>
-      <p class="glist__footnote">From Thomas Preston’s <cite class="work">A Dictionary of English Proverbs</cite> (1880).</p>
-    </section>
-    <section class="glist__group" aria-labelledby="modes-riddle-title">
-      <h2 class="glist__title" id="modes-riddle-title">Riddles</h2>
-      <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-riddle" href="/practice/?mode=riddle"><span class="glist__label">Answer a riddle</span><span class="glist__value">{{ puzzleModes.counts.riddle | num }} riddles</span></a></li>
-      </ul>
-      <p class="glist__footnote">From nursery rhymes and riddle books printed before 1930.</p>
-    </section>
-    <section class="glist__group" aria-labelledby="modes-numbers-title">
-      <h2 class="glist__title" id="modes-numbers-title">Numbers and dates</h2>
-      <ul class="glist__rows">
-        {%- for c in [["counts", "Numbers", "1,947"], ["years", "Years", "1912"], ["dates", "Dates", "March 3, 1912"], ["mixed", "All three", "Mixed"]] %}
-        <li><a class="glist__row" id="modes-numbers-{{ c[0] }}" href="/practice/?mode=numbers&amp;numbers={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ c[2] }}</span></a></li>
-        {%- endfor %}
-      </ul>
-      <p class="glist__footnote">Five at a time, in figures. Type each in words.</p>
-    </section>
-    <form class="glist__group modes-morse" id="modes-morse" action="/practice/" method="get" aria-labelledby="modes-morse-title">
-      <h2 class="glist__title" id="modes-morse-title">Morse code</h2>
-      <input type="hidden" name="mode" value="morse">
-      <div class="glist__rows">
-        <label class="glist__row">
-          <span class="glist__label">Code for</span>
-          <select name="morse" id="modes-morse-what">
-            <option value="words" selected>Five common words</option>
-            <option value="letters">Eight letters</option>
-          </select>
-        </label>
-        <label class="glist__row">
-          <span class="glist__label">Show or play</span>
-          <select name="how" id="modes-morse-how">
-            <option value="see" selected>Show the code</option>
-            <option value="both">Show and play it</option>
-            <option value="hear">Play it only</option>
-          </select>
-        </label>
-        <label class="glist__row">
-          <span class="glist__label">Speed of the sound</span>
-          <select name="speed" id="modes-morse-speed">
-            {%- for w in [5, 10, 15, 20] %}
-            <option value="{{ w }}"{% if w == 10 %} selected{% endif %}>{{ w }} words a minute</option>
-            {%- endfor %}
-          </select>
-        </label>
-      </div>
-      <button type="submit" class="btn btn--primary btn--block">Start Morse code</button>
-    </form>
-    <section class="glist__group" aria-labelledby="modes-blank-title">
-      <h2 class="glist__title" id="modes-blank-title">Fill in the blank</h2>
-      <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-blank" href="/practice/?mode=blank"><span class="glist__label">Fill in a blank</span><span class="glist__value">{{ puzzleModes.counts.blank | num }} sentences</span></a></li>
-      </ul>
-      <p class="glist__footnote">Sentences from the <a href="/quotes/">quotes</a>, one word missing.</p>
-    </section>
-    {#- Mental math (puzzles/math.js): a plain GET form, as Morse's is;
-        pages/modes-math.js sets it to the choices of the last run
-        started from it, kept in the profile's preferences. -#}
-    <form class="glist__group modes-math" id="modes-math" action="/practice/" method="get" aria-labelledby="modes-math-title">
-      <h2 class="glist__title" id="modes-math-title">Mental math</h2>
-      <input type="hidden" name="mode" value="math">
-      <fieldset class="glist__rows modes-math__ops" id="modes-math-ops">
-        <legend class="sr-only">Operations</legend>
-        {%- for o in [["add", "Addition", "8 + 5"], ["sub", "Subtraction", "13 − 5"], ["mul", "Multiplication", "8 × 5"], ["div", "Division", "40 ÷ 5"], ["sq", "Squares", "8²"], ["root", "Square roots", "√64"], ["pct", "Percentages", "25% of 80"]] %}
-        <label class="glist__row">
-          <span class="glist__label">{{ o[1] }} <span class="glist__sub" aria-hidden="true">{{ o[2] }}</span></span>
-          <span class="switch"><input type="checkbox" name="ops" value="{{ o[0] }}" id="modes-math-{{ o[0] }}"{% if o[0] == "add" or o[0] == "sub" %} checked{% endif %}><span class="switch__track"></span></span>
-        </label>
-        {%- endfor %}
-      </fieldset>
-      <div class="glist__rows">
-        <label class="glist__row">
-          <span class="glist__label">Size of the numbers</span>
-          <select name="size" id="modes-math-size">
-            {%- for s in [[1, "One digit"], [2, "Two digits"], [3, "Three digits"]] %}
-            <option value="{{ s[0] }}"{% if s[0] == 2 %} selected{% endif %}>{{ s[1] }}</option>
-            {%- endfor %}
-          </select>
-        </label>
-        <label class="glist__row">
-          <span class="glist__label">Numbers below zero</span>
-          <span class="switch"><input type="checkbox" name="neg" value="1" id="modes-math-neg"><span class="switch__track"></span></span>
-        </label>
-        <label class="glist__row">
-          <span class="glist__label">Length</span>
-          <select name="len" id="modes-math-len">
-            {%- for l in [["t30", "30 seconds"], ["t60", "60 seconds"], ["t120", "120 seconds"], ["n10", "10 problems"], ["n20", "20 problems"], ["n50", "50 problems"]] %}
-            <option value="{{ l[0] }}"{% if l[0] == "t60" %} selected{% endif %}>{{ l[1] }}</option>
-            {%- endfor %}
-          </select>
-        </label>
-      </div>
-      <p class="glist__footnote" id="modes-math-note" aria-live="polite">Choose one operation or more; more than one are mixed.</p>
-      <button type="submit" class="btn btn--primary btn--block">Start mental math</button>
-    </form>
-    {#- The quiz modes (release quizzes; in the typing test since release
-        183, pages/quiz-mode.js): each row opens it with the choice made. -#}
-    <section class="glist__group" aria-labelledby="modes-capitals-title">
-      <h2 class="glist__title" id="modes-capitals-title">Capitals</h2>
-      <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-capitals" href="/practice/?mode=capitals"><span class="glist__label">Country to capital</span><span class="glist__value">{{ puzzleModes.counts.capitals | num }} countries</span></a></li>
-        <li><a class="glist__row" id="modes-capitals-country" href="/practice/?mode=capitals&amp;ask=country"><span class="glist__label">Capital to country</span><span class="glist__value">Paris, France</span></a></li>
-      </ul>
-      <p class="glist__footnote">The members of the United Nations. Common spellings count.</p>
-    </section>
-    <section class="glist__group" aria-labelledby="modes-elements-title">
-      <h2 class="glist__title" id="modes-elements-title">Element symbols</h2>
-      <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-elements" href="/practice/?mode=elements"><span class="glist__label">Symbol to name</span><span class="glist__value">{{ puzzleModes.counts.elements | num }} elements</span></a></li>
-        <li><a class="glist__row" id="modes-elements-symbol" href="/practice/?mode=elements&amp;ask=symbol"><span class="glist__label">Name to symbol</span><span class="glist__value">Iron, Fe</span></a></li>
-      </ul>
-      <p class="glist__footnote">Names in American spelling; the IUPAC spellings count too.</p>
-    </section>
-    <section class="glist__group" aria-labelledby="modes-spelling-title">
-      <h2 class="glist__title" id="modes-spelling-title">Spelling bee</h2>
-      <ul class="glist__rows">
-        {%- for c in [["common", "Common words"], ["harder", "Harder words"], ["hardest", "Hardest words"]] %}
-        <li><a class="glist__row" id="modes-spelling-{{ c[0] }}" href="/practice/?mode=spelling{% if c[0] != 'common' %}&amp;words={{ c[0] }}{% endif %}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ puzzleModes.counts.spelling[c[0]] | num }} words</span></a></li>
-        {%- endfor %}
-      </ul>
-      <p class="glist__footnote">Your device says each word aloud, and you type it.</p>
-    </section>
-    <section class="glist__group" aria-labelledby="modes-chain-title">
-      <h2 class="glist__title" id="modes-chain-title">Word chain</h2>
-      <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-chain" href="/practice/?mode=chain"><span class="glist__label">Start a chain</span><span class="glist__value">{{ puzzleModes.counts.chain | num }} words</span></a></li>
-      </ul>
-      <p class="glist__footnote">Each word starts with the last letter of the word before.{% if site.accounts.enabled %} The longest chains go on a <a href="/leaderboards/games/?board=chain">board</a>.{% endif %}</p>
-    {#- Endless runs (plans/boards.md, "Endless runs"; release 182, in the
-        typing test, pages/endless-mode.js): pi and counting first; the
-        test bar's mode button opens every run. -#}
-    <section class="glist__group" aria-labelledby="modes-endless-title">
-      <h2 class="glist__title" id="modes-endless-title">Endless runs</h2>
-      <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-endless-pi" href="/practice/?mode=pi"><span class="glist__label">Type pi</span><span class="glist__value">{{ endless.digits | num }} digits</span></a></li>
-        <li><a class="glist__row" id="modes-endless-count" href="/practice/?mode=count"><span class="glist__label">Count up</span><span class="glist__value">1, 2, 3</span></a></li>
-      </ul>
-      <p class="glist__footnote">Numbers that never end, counting, and sprints. A wrong key stops you until you put it right. In the test, the run’s name opens every other run.</p>
-    </section>
+  <div class="modes-list">
+    <div class="glist">
+      {%- for g in modeGroups.slice(0, 4) %}{{ group(g) }}{% endfor %}
+    </div>
+    <div class="glist">
+      {%- for g in modeGroups.slice(4) %}{{ group(g) }}{% endfor %}
+    </div>
   </div>
 </div>
-<script type="module" src="/assets/js/pages/modes-math.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/pages/modes-list.js?v={{ cssVersion }}"></script>

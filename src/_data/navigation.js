@@ -147,7 +147,7 @@ const sections = [
     lead: "Type a test",
     page: {
       href: "/menu/practice/",
-      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, and dictation.",
+      description: "Every way to type a test here: the typing test, today's quote, dialogue, your texts, endurance, dictation, and every mode, from pi to Morse code.",
     },
     /* Practice keeps the ways to type a test (release 76, N.2): Letter
        practice and Adaptive practice moved to Learn's Training group. */
@@ -168,15 +168,64 @@ const sections = [
       {
         id: "other",
         label: "Other ways to type",
-        line: "Endurance, dictation, proverbs, riddles and more",
+        line: "Endurance and dictation",
         items: [
           /* Endurance (release 25): long runs with splits. */
           { label: "Endurance", href: "/endurance/", keywords: "endurance long run stamina hour minutes splits marathon" },
           /* Dictation (release 26): the device reads, the text stays hidden. */
           { label: "Dictation", href: "/dictation/", keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
-          /* More modes (releases 114 to 118): proverbs, riddles, numbers
-             and dates, Morse code, fill in the blank. */
-          { label: "More modes", href: "/modes/", under: true, keywords: "modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic" },
+          /* Every mode (releases 114 to 118 as More modes; renamed in
+             release 185, the owner's decision 16 of 24 November 2026):
+             the list of every mode, the small link under Type a test. */
+          { label: "Every mode", href: "/modes/", under: true, keywords: "every mode more modes all modes proverbs riddles numbers dates morse code fill in the blank puzzles mental math arithmetic quizzes endless runs sprints" },
+        ],
+      },
+      /* The modes brought forward (release 185; art/more-modes/plan.md,
+         decisions 16 and 17, the owner, 24 November 2026: "we can
+         definitely expand this menu here"). Each link opens its mode
+         straight in the typing test, as a row of Every mode does. */
+      {
+        id: "endless",
+        label: "Endless runs",
+        line: "Pi, counting, and the alphabet",
+        items: [
+          { label: "Pi", href: "/practice/?mode=pi", keywords: "pi digits endless run 3.14 constant memory pi day sudden death" },
+          { label: "Count up", href: "/practice/?mode=count", keywords: "count up counting numbers one two three endless run" },
+          { label: "Primes", href: "/practice/?mode=primes", keywords: "primes prime numbers counting endless run" },
+          { label: "Roman numerals", href: "/practice/?mode=roman", keywords: "roman numerals counting i v x l c d m endless run" },
+          { label: "The alphabet", href: "/practice/?mode=alphabet", keywords: "the alphabet a to z sprint backward fastest finish" },
+          { label: "The periodic table", href: "/practice/?mode=periodic", keywords: "the periodic table elements in order hydrogen sprint chemistry" },
+        ],
+      },
+      {
+        id: "numbers",
+        label: "Numbers",
+        line: "Sums in your head, and numbers in words",
+        items: [
+          { label: "Mental math", href: "/practice/?mode=math", keywords: "mental math arithmetic sums addition subtraction multiplication division problems" },
+          { label: "Numbers and dates", href: "/practice/?mode=numbers", keywords: "numbers and dates years figures in words spelled out" },
+        ],
+      },
+      {
+        id: "quizzes",
+        label: "Quizzes",
+        line: "Capitals, elements, spelling, and chains",
+        items: [
+          { label: "Capitals", href: "/practice/?mode=capitals", keywords: "capitals capital cities countries geography quiz" },
+          { label: "Element symbols", href: "/practice/?mode=elements", keywords: "element symbols elements chemistry periodic quiz" },
+          { label: "Spelling bee", href: "/practice/?mode=spelling", keywords: "spelling bee hear a word spoken spell quiz" },
+          { label: "Word chain", href: "/practice/?mode=chain", keywords: "word chain last letter words game chain" },
+        ],
+      },
+      {
+        id: "sayings",
+        label: "Words and sayings",
+        line: "Proverbs, riddles, and Morse code",
+        items: [
+          { label: "Proverbs", href: "/practice/?mode=proverb", keywords: "proverbs proverb old sayings preston" },
+          { label: "Riddles", href: "/practice/?mode=riddle", keywords: "riddles riddle answer puzzle conundrums" },
+          { label: "Fill in the blank", href: "/practice/?mode=blank", keywords: "fill in the blank missing word quote sentence" },
+          { label: "Morse code", href: "/practice/?mode=morse", keywords: "morse code dots dashes tones letters" },
         ],
       },
     ],
@@ -475,6 +524,8 @@ const sections = [
           { label: "Weekly leagues", href: "/leagues/", big: 3, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
           /* The game boards (plans/boards.md, "Game boards"). */
           { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
+          /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
+          { label: "Endless boards", href: "/leaderboards/endless/", keywords: "endless boards endless runs pi digits pi day e golden ratio square root count up primes roman numerals alphabet sprint sudden death leaderboard" },
         ],
       },
       /* This week (release 76, M.3): the weekly hour (release 63) and a

@@ -66,6 +66,7 @@
    (npm run search; needs _site served; an OG_SKIP=1 build is fine) */
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
@@ -442,6 +443,22 @@ console.log("\nE. every kind of result, each opening its own page");
     games.push((rows.find((r) => r.href === url) || { href: url, sub: "missing" }));
   }
   chk(games.every((g) => g.sub === "Play"), "E. the games page and the games the menus name say Play, the section they are in", JSON.stringify(games));
+  /* Release 185 (art/more-modes/plan.md, decision 16): search finds
+     each mode the Practice menu names by its name, opening it in the
+     typing test, under Practice. */
+  {
+    const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+    const modes = nav.sections.find((s) => s.id === "practice").groups.flatMap((g) => g.items).filter((i) => /^\/practice\/\?mode=[a-z0-9]+$/.test(i.href) && !/mode=(quote|dialogue)\b/.test(i.href));
+    const lost = [];
+    for (const m of modes) {
+      await p.fill(".site-search__input", m.label.toLowerCase());
+      await p.waitForFunction((u) => [...document.querySelectorAll("#site-search [role=option]")].some((a) => a.getAttribute("href") === u), m.href, { timeout: 4000 }).catch(() => {});
+      const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), title: a.querySelector(".site-search__title")?.textContent || "", sub: a.querySelector(".site-search__sub")?.textContent || "" })));
+      const hit = rows.find((r) => r.href === m.href);
+      if (!hit || hit.title !== m.label || hit.sub !== "Practice") lost.push(`${m.label}: ${hit ? JSON.stringify(hit) : "not found"}`);
+    }
+    chk(modes.length === 16 && lost.length === 0, `E. each of the ${modes.length} modes the Practice menu names comes up by its name, says Practice, and opens the mode (release 185)`, lost.join(" | "));
+  }
   await ctx.close();
 }
 

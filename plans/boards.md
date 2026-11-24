@@ -2361,5 +2361,17 @@ The owner, 24 November 2026: "Pi (a continuous run with no errors allowed (they 
 
 Open for the owner:
 - The calm ceilings of /modes/ and /leaderboards/ rise with the new group on each (a few words and rows); /endless/ and /leaderboards/endless/ need ceilings written (scripts/lib/calm/pages.mjs names them). Raising the first two needs your word (CALM_RAISE).
-- Endless boards has no row in Compete's menu; it is reached from the leaderboards hub's Endless runs group. Say if you want a menu row.
+- Endless boards has no row in Compete's menu; it is reached from the leaderboards hub's Endless runs group. Say if you want a menu row. (Answered 24 November 2026: add the row, release 185.)
 - The ICAO list spells X-ray with a hyphen, which is typed.
+
+## Every mode, one list (task/modes-list, release 185, 24 November 2026)
+
+The owner approved the plan and boards on task/more-modes-board (art/more-modes/plan.md; boards A and B) on 24 November 2026: "The More modes page is terrible. It needs an Apple design overhaul," and of the Practice menu, "we can definitely expand this menu here."
+
+- **More modes as one grouped list** (decisions 2 to 4, 14 and 20). Seven groups in src/_data/modeGroups.js: Words and sayings, Numbers, Quizzes, Endless runs (pi first), Counting, Sprints, and Games of words. A row is a Lucide icon, the name, one line and, at the right, a count from the data or your best on this device (pages/modes-list.js). Two columns from 1024 px. Every row opens /practice/?mode=<id> at once, the plan's address; no form and no sheet on the list. The Morse code and mental math forms, and pages/modes-math.js, went: their choices are the practice page's (task/modes-engine).
+- **The Practice menu brought forward** (decisions 16 and 17). Six groups, 23 links: Type a test with Every mode under it (More modes, renamed), Other ways to type, Endless runs, Numbers, Quizzes, and Words and sayings, each mode link opening its mode in the typing test.
+- **The calm ceilings of the Practice menu rise once** (decision 18). The owner allowed it on 24 November 2026: the ceilings of /menu/practice/ (and the header's Practice panel, which calm does not measure on its own) may rise once, by exactly what release 185 adds (its four groups, their titles and 16 links, and Every mode's new name), and by nothing else. They are written by a measured run on both builds, `CALM_WRITE=1 CALM_RAISE="owner, 24 November 2026, plan decision 18" npm run calm -- --only=menu-practice`, never by hand.
+
+The owner's answers of the same day (notes/decisions-2026-11-24.md) settled what was open:
+- **/modes/ keeps its calm ceilings** (A2). Each group folds, a native `<details>` closed by default, its summary a 44 px row with the group's name, how many modes it holds and a chevron; a group opens with a press, with its name in the address, or with a row's id. The first screen is the chrome, the lede, the information button and seven summaries, which stays under today's 19 controls at 1440 px and 16 at 390 px, and the words fall far under 332. Not measured in a browser yet: a `npm run calm -- --only=modes` run, which only lowers (CALM_WRITE=1).
+- **Endless boards has a row in Compete** (A4). It is back in Compete's Leaderboards group beside Game boards, with accounts; the group's cap is raised by exactly one, to seven, and the panels' total by one.

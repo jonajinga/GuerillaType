@@ -12,7 +12,8 @@
         each item's place in the typed text, counts shown with commas,
         years without, and every item drawn of the kind chosen.
    Browser (BASE_URL):
-     C. /modes/ opens each kind, and the guide states the house rule.
+     C. /modes/ opens the mode from one row (release 185: the kinds are
+        a choice beside the test), and the guide states the house rule.
      D. A round by its seed: the five shown in figures over the hidden
         words, the first marked, the input described by them; typed in
         words, the next is marked as the cursor reaches it, and the card
@@ -78,8 +79,11 @@ if (B) {
   {
     const { ctx, p } = await page();
     await p.goto(B + "/modes/", { waitUntil: "load" });
-    const rows = await p.evaluate(() => [...document.querySelectorAll('a[id^="modes-numbers-"]')].map((a) => a.getAttribute("href")));
-    chk(JSON.stringify(rows) === JSON.stringify(NUMBER_CHOICES.map((c) => `/practice/?mode=numbers&numbers=${c}`)), "More modes opens each kind", JSON.stringify(rows));
+    /* Release 185 (art/more-modes/plan.md, decisions 3 and 4): the list
+       has one row for the mode, which opens it in the typing test; the
+       kinds are a choice beside the test, not rows. */
+    const rows = await p.evaluate(() => [...document.querySelectorAll('a[id^="modes-numbers"]')].map((a) => a.getAttribute("href")));
+    chk(JSON.stringify(rows) === JSON.stringify(["/practice/?mode=numbers"]) && NUMBER_CHOICES.length === 4 && (await p.locator("main form").count()) === 0, "More modes has one row for Numbers and dates, opening it in the typing test, and no form", JSON.stringify(rows));
     const guide = await (await p.goto(B + "/guide/")).text();
     chk(/id="?numbers-mode/.test(guide) && /nineteen oh five/.test(guide) && /March third, nineteen twelve/.test(guide) && /A number has no/.test(guide), "the guide states the house rule");
     await ctx.close();

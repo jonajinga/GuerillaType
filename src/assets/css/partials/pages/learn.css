@@ -118,15 +118,29 @@ a.endurance__plan,a.endurance__plan:visited,a.endurance__plan:hover{position:rel
 .endurance__plan .endurance__step[data-next]{background:var(--card-soft)}
 a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media (hover:hover){a.endurance__plan:hover .next-hero__go{background:var(--card-soft)}[data-theme="dark"] a.endurance__plan:hover .next-hero__go{background:var(--fg-1)}}
-/* More modes (src/modes.njk): a mode's name large, as the bar's section
-   pages show their places; its count small, at the right. */
-.modes-list .glist__title{font-size:var(--fs-150);font-weight:var(--fw-regular)}
-.modes-list a.glist__row .glist__label{font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em}
-.modes-list a.glist__row .glist__value{font-size:var(--fs-200)}
-.modes-list .glist__footnote{padding-inline:var(--space-3)}
-@media (hover:hover){.modes-list a.glist__row:hover{background:none}.modes-list a.glist__row:hover .glist__label{color:var(--fg-2)}}
-/* Mental math's form: its operations are a fieldset of switches, drawn
-   as one group of rows, with no line above the first. */
-.modes-math__ops{min-width:0;border:0}
-.modes-math__ops > legend + .glist__row::before{display:none}
-.modes-math .glist__sub{font-variant-numeric:tabular-nums}
+/* More modes as one grouped list (src/modes.njk, release 185; board A
+   of art/more-modes/plan.md): each row an icon, the mode's name over
+   one muted line, and a count or your best at the right. The hairline
+   between rows starts where the names start. From 1024 px the groups
+   sit in two columns, so the page is one screen and a little more. */
+.modes-list{display:grid;gap:var(--space-5);align-items:start}
+.modes-list a.glist__row{padding-block:var(--space-2)}
+.modes-list .glist__label{font-weight:var(--fw-semibold)}
+.modes-list .glist__value{font-size:var(--fs-200)}
+.modes-list .glist__rows > :not(:first-child) > .glist__row::before{left:calc(var(--space-4) + 20px + var(--space-3))}
+/* Each group folds (the owner, 24 November 2026, answer A2): the card is
+   the <details>, its summary a 44 px row with the group's name large, a
+   count of its modes and a chevron that turns when it opens. */
+.modes-fold{border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.modes-fold > summary{list-style:none;cursor:pointer}
+.modes-fold > summary::-webkit-details-marker{display:none}
+.modes-fold > summary .glist__label{font-size:var(--fs-400);font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.modes-fold[open] > summary .glist__chevron .icon{transform:rotate(180deg)}
+@media (hover:hover){.modes-fold > summary:hover{background:var(--bg-2)}}
+.modes-fold .glist__rows{border-radius:0;background:none}
+.modes-fold .glist__rows > li > .glist__row::before,.modes-fold .glist__rows > :first-child > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.modes-fold .glist__footnote{padding:var(--space-2) var(--space-4) var(--space-3)}
+@media (min-width:1024px){
+  .section-page.modes-page{--page-col:64rem}
+  .modes-list{grid-template-columns:1fr 1fr;column-gap:var(--space-6)}
+}

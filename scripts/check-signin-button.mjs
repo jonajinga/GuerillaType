@@ -144,7 +144,7 @@ if (!ON) {
   const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
   chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Play", "More games", "Supply"]) && JSON.stringify(c.play) === JSON.stringify(["Missions", ...BIG, "All games", ...games.filter((g) => !BIG.includes(g)), "Supply Depot", "The Cache", "Trading Post"]),
     "Play is in the header: Missions and the five large games (release 147), All games and the other games, the Supply Depot, the Cache (release 153) and the Trading Post, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Game boards", "Weekly hour", "Your rival"]),
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival"]),
     "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then More boards (Rating, Most improved; the owner, 22 November 2026) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */
@@ -166,6 +166,8 @@ if (!ON) {
   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
   chk(sectionOf("/totals/") === "library" && sectionOf("/weekly-hour/") === "compete" && sectionOf("/teams/") === "you" && sectionOf("/practice/", "?mode=letters") === "learn" && sectionOf("/practice/", "?mode=adaptive") === "learn",
     "release 125: the site totals are Library's, the weekly hour Compete's, the teams You's (22 November 2026), letter and adaptive practice Learn's");
+  chk(sectionOf("/practice/", "?mode=pi") === "practice" && sectionOf("/practice/", "?mode=capitals") === "practice" && sectionOf("/practice/", "?mode=periodic") === "practice" && sectionOf("/modes/") === "practice",
+    "release 185: every mode the Practice menu names is Practice's, at its address in the typing test, and so is the list of every mode");
   chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/practice/race/") === "play" && sectionOf("/camps/") === "you" && sectionOf("/classes/") === "you" && sectionOf("/families/") === "you" && sectionOf("/you/rival/") === "compete" && sectionOf("/d/") === "compete" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/compete/") === "compete" && sectionOf("/menu/play/together/") === null,
     "release 125: the games are Play's, groups, classes and families You's (22 November 2026), your rival and the open duel Compete's, each with its page; an old group page's address is no section's");
 }

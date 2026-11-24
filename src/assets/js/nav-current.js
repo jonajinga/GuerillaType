@@ -30,9 +30,12 @@
    page. Letter practice and adaptive practice are Learn's since
    release 76 (N.2), in its Training group. The Dictionary mode is the
    Library's since 22 November 2026 (the owner: "Words and facts should
-   include Dictionary"). */
+   include Dictionary"). Since release 185 Practice names every mode
+   (art/more-modes/plan.md, decisions 16 and 17): its list, /modes/, is
+   Practice's, and so is each mode, at /practice/?mode=<id>, which the
+   practice page's rule below already gives Practice. */
 
-const PRACTICE = /^\/(custom|endurance|dictation)\//;
+const PRACTICE = /^\/(custom|endurance|dictation|modes)\//;
 const LEARN = /^\/(lessons|drills|challenges)\//;
 const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|group-boss|teams|classes|families)\//;
