@@ -341,7 +341,16 @@ export function mountGroups() {
     const wul = document.createElement("ul");
     wul.className = "glist__rows";
     for (const p of members) {
-      const li = row(p.me ? `${p.handle} (you)` : p.handle, p.secs == null ? null : weekText(p.secs), p);
+      /* The time sits under the codename as a quiet second line, so on a
+         phone neither the codename nor the time is broken or cut short
+         beside Add friend (the owner, 24 November 2026). */
+      const li = row(p.me ? `${p.handle} (you)` : p.handle, null, p);
+      if (p.secs != null) {
+        const sub = document.createElement("span");
+        sub.className = "glist__sub";
+        sub.textContent = weekText(p.secs);
+        li.querySelector(".glist__label").append(sub);
+      }
       /* Add friend (release 83), beside each member but you: Friends,
          Request sent, Accept request or Add friend. */
       const add = p.me ? null : friendButton(p.handle, states, say);

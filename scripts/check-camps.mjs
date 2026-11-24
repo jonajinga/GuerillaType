@@ -334,7 +334,18 @@ if (B && built && API) {
     edge: (() => { const e = s.querySelector('.grp__banner [data-part="banner-edge"]'); return e ? getComputedStyle(e).stroke : null; })(),
     name: (s.querySelector(".grp__name") || {}).textContent,
     week: [...s.querySelectorAll(".grp__totals:not([hidden]) .glist__row")].map((r) => [...r.querySelectorAll(".glist__label, .glist__value")].map((x) => x.textContent.trim()).join(" = ")),
-    members: [...s.querySelectorAll(".grp__week .glist__row")].map((r) => [(r.querySelector(".glist__label") || {}).textContent || "", (r.querySelector(".glist__value") || {}).textContent || ""].join(" = ").trim()),
+    /* The codename, then its time: the time is a second line under it
+       (a .glist__sub inside the label), or "Invited" as a value. */
+    members: [...s.querySelectorAll(".grp__week .glist__row")].map((r) => {
+      const l = r.querySelector(".glist__label");
+      const name = l ? [...l.childNodes].filter((n) => !(n.classList && n.classList.contains("glist__sub"))).map((n) => n.textContent).join("") : "";
+      const time = (l && l.querySelector(".glist__sub") || r.querySelector(".glist__value") || {}).textContent || "";
+      return [name, time].join(" = ").trim();
+    }),
+    /* Nothing in a member's row is clipped, cut short or broken inside a
+       word: every part fits its own box, and a codename takes one line. */
+    clipped: [...s.querySelectorAll(".grp__week .glist__row *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible" || getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1).map((e) => e.className).slice(0, 4),
+    broken: [...s.querySelectorAll(".grp__week .person .glist__label")].filter((l) => { const t = [...l.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!t) return true; const rg = document.createRange(); rg.selectNodeContents(t); return rg.getClientRects().length > 1; }).map((l) => l.textContent),
     banner_row: (() => { const b = s.querySelector('[data-group-action="banner"]'); return b ? b.textContent.trim() : null; })(),
   })));
 
@@ -351,6 +362,7 @@ if (B && built && API) {
       chk(JSON.stringify(s[0].week) === JSON.stringify(["Time typed = 2 hr 30 min", "Runs = 41", "Best run = 88 wpm"]), "This week: time typed, runs and best run, nobody named", JSON.stringify(s[0].week));
       chk(JSON.stringify(s[1].week) === JSON.stringify(["Time typed = None yet"]), "a camp with nothing typed: only its time, None yet", JSON.stringify(s[1].week));
       chk(JSON.stringify(s[0].members) === JSON.stringify(["BraveFinch = 1 hr 30 min", "KeenLynx =", "QuietOtter (you) = 1 hr"]), "Members by codename, each with their own time, none for one who is not counted", JSON.stringify(s[0].members));
+      chk(s.every((x) => !x.clipped.length && !x.broken.length), "no member's codename or time is cut short or broken", JSON.stringify(s.map((x) => [x.clipped, x.broken])));
       chk(s[0].banner_row === "BannerTeal" && s[1].banner_row === null, "Banner, with its color, for the camp's maker only", JSON.stringify([s[0].banner_row, s[1].banner_row]));
       chk(await p.isVisible("#camps-counting") && await p.isChecked("#camps-counting-on"), "Count me in camp totals shows, on");
       const sent = asked.find((a) => a.startsWith("PUT /groups/time"));

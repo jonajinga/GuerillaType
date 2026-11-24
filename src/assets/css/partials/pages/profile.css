@@ -377,6 +377,10 @@ html[data-age13="no"] .signin-under{display:flex}
 .grp__line{margin:-4px 0 0;font-size:var(--fs-300);color:var(--fg-2)}
 .grp .ap-pair{max-width:none;margin-bottom:var(--space-2)}
 .grp__week{margin-bottom:var(--space-2)}
+/* A member's codename is never broken inside a word, and their time is a
+   second line under it, never cut short (the owner, 24 November 2026). */
+.grp__week .person .glist__label{overflow-wrap:normal;word-break:normal}
+.grp__week .person .glist__sub{white-space:nowrap}
 /* Camps: the banner above the name, the bandana in the camp's color;
    ink and paper follow the theme (lib/og/picture.js, bannerSvg). This
    week, the camp's totals, sits quietly above the members. */
