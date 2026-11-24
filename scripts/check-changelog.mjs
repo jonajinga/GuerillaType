@@ -370,12 +370,15 @@ else {
       if (!expected.length) expected = byOrder.slice().reverse().filter((e) => ACCOUNTS || e.fm.accounts !== true);
       /* The list shows 200 rows, then Show more (util/list-controls.js);
          past 200 entries, Show more is pressed until every one shows. */
-      for (let i = 0; i < 10; i++) {
-        const more = await page.$(".lc-more:not([hidden]) [data-lc-more]");
-        if (!more) break;
-        await more.click();
-        await page.waitForTimeout(150);
-      }
+      const showAll = async () => {
+        for (let i = 0; i < 10; i++) {
+          const more = await page.$(".lc-more:not([hidden]) [data-lc-more]");
+          if (!more) break;
+          await more.click();
+          await page.waitForTimeout(150);
+        }
+      };
+      await showAll();
       const all = await shown();
       chk(all.length > 0 && (!haveSite || all.length === expected.length), `${tag} the page shows every entry of this build`, `${all.length}`);
       chk(all.every((r, i) => !i || r.date <= all[i - 1].date), `${tag} newest first`);
@@ -406,6 +409,7 @@ else {
       await page.click("#lc-changelog-sheet [data-lc-clear]").catch(() => {});
       await page.keyboard.press("Escape");
       await page.waitForTimeout(150);
+      await showAll();
       chk((await shown()).length === all.length, `${tag} Clear filters shows every entry again`);
       await page.goto(`${BASE}/changelog/?kind=fixed`, { waitUntil: "load" });
       await page.waitForTimeout(300);
