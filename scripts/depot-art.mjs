@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import * as D from "../art/depot/draw.mjs";
 import { CHARACTERS as DRAWN } from "../art/primates/draw.mjs";
 import { SITE_IDS } from "./character-art.mjs";
+import { FLAG_PREFIX } from "../lib/og/flags.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const ART_JS = join(ROOT, "lib/og/depot-art.js");
@@ -211,9 +212,21 @@ export function catalogSource() {
    grade (standard, rare, unique or revolutionary), season (a holiday's
    id, or null), small (shows on small pictures too), fits (the
    characters it is drawn on, when not every one). The drawings are
-   lib/og/depot-art.js. Pure data. */
+   lib/og/depot-art.js. Pure data.
 
-export const ITEMS = Object.freeze(${j(items).replace(/\},\{/g, "},\n  {")});
+   Then a flag of every country and territory in ISO 3166-1
+   (engine/countries.js; plans/guerrilla-theme.md, "Country flags"):
+   Standard, sold the year round, worn in the flag slot in place of a
+   camp flag. Each carries its code as \`country\`; its drawing is the
+   flag's own file (lib/og/flags.js), not a fragment in depot-art.js. */
+
+import { COUNTRIES } from "./countries.js";
+
+const DRAWN = ${j(items).replace(/\},\{/g, "},\n  {")};
+
+const FLAGS = COUNTRIES.map(([cc, name, the]) => ({ id: \`${FLAG_PREFIX}\${cc}\`, name: \`Flag of \${the ? "the " : ""}\${name}\`, slot: "flag", group: "flag", grade: "standard", season: null, country: cc }));
+
+export const ITEMS = Object.freeze([...DRAWN, ...FLAGS]);
 
 export const SEASON_NAMES = Object.freeze(${j(SEASONS)});
 `;
@@ -222,5 +235,5 @@ export const SEASON_NAMES = Object.freeze(${j(SEASONS)});
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(ART_JS, artSource());
   writeFileSync(CATALOG_JS, catalogSource());
-  console.log("wrote", ART_JS, "and", CATALOG_JS, `(${items.length} items)`);
+  console.log("wrote", ART_JS, "and", CATALOG_JS, `(${items.length} drawn items, and the country flags of engine/countries.js)`);
 }

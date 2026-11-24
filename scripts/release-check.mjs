@@ -273,6 +273,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
      duels are: with accounts against a stand-in service, and without
      them that nothing of it is built or said. */
   "trading-post",
+  /* Country flags (release flags): the flag beside a codename and its
+     switch are built only with accounts, the flags on sale in both. */
+  "flags",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
   "book-page",

@@ -20,6 +20,7 @@ import * as lbGames from "./lb/games.js";
 import * as timeSkill from "./lb/time-skill.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
+import * as codenameFlag from "./social/codename-flag.js";
 import * as inbox from "./social/inbox.js";
 import * as friendAsks from "./social/friend-asks.js";
 import * as duels from "./social/duels.js";
@@ -135,6 +136,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/me/badges") return profile.myBadges(request, env, ctx);
   // The account's picture (release 41b). See src/social/pictures.ts.
   if (m === "PUT" && pathname === "/me/picture") return pictures.putPicture(request, env, ctx);
+  // A country flag beside the codename (release flags). See src/social/codename-flag.ts.
+  if (m === "PUT" && pathname === "/me/flag") return codenameFlag.putFlag(request, env, ctx);
   const u = match(pathname, "/u/:handle");
   if (u && m === "GET") return profile.getPublicProfile(request, env, u.handle!);
 

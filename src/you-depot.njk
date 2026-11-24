@@ -40,6 +40,15 @@
         <span class="glist__value" data-depot-owned>Nothing yet</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
+      {#- Country flags (release flags; plans/guerrilla-theme.md, "Country
+          flags"): every place in ISO 3166-1, too many for cards, so one
+          row opens a sheet to find them in, drawn by pages/depot-page.js
+          on its first opening. The count is the list's own. -#}
+      <button type="button" class="glist__row" data-opens="depot-flags" data-depot-flags-open>
+        <span class="glist__label">Country flags</span>
+        <span class="glist__value">{{ depotArt.flags }} flags</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </button>
     </div>
   </div>
 
@@ -53,6 +62,21 @@
     <span data-mark="coin">{{ depotArt.coin(16) | safe }}</span>
     <span data-mark="standard">{{ depotArt.grade("standard") | safe }}</span>
   </template>
+
+  {#- Country flags: found by name, then listed by letter. -#}
+  <dialog class="sheet dialog depot-flags" id="depot-flags" aria-labelledby="depot-flags-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="depot-flags-title" tabindex="-1">Country flags</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <p class="depot-flags__note" id="depot-flags-note">The flag of every country and territory in the ISO 3166-1 list, Standard grade, 50 GuerillaCoin each. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on.</p>
+      <input type="search" id="depot-flags-search" class="depot-flags__search" placeholder="Find a flag" aria-label="Find a flag by the name of its country or territory" aria-describedby="depot-flags-note" autocomplete="off" data-depot-flags-search>
+      <p class="depot-flags__status" id="depot-flags-status" role="status" data-depot-flags-status></p>
+      <div class="depot-flags__list" data-depot-flags-list></div>
+    </div>
+  </dialog>
 
   {#- Buy, confirmed. -#}
   <dialog class="dialog depot-confirm" id="depot-confirm" aria-labelledby="depot-confirm-title">
@@ -75,6 +99,7 @@
     ["Earning", "A daily mission 10, a weekly mission 50, a monthly mission 200, the year's mission 1,000, and a week's campaign 100. Each mission counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
     ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and it is yours to wear in the Cache."],
+    ["Country flags", "The flag of every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
     ["Counted here", "Your coins are worked out in your browser from your missions and the runs your profile keeps."]
   ] %}
   {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices with your profile. Nobody else sees them unless you list an item at the Trading Post."], ["The Trading Post", "Once you open the Trading Post, the account service keeps your coins and your gear, and checks each purchase here."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}

@@ -50,6 +50,7 @@ import { mergeRemote } from "../src/assets/js/sync/merge.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 import { outfitSvg, LARGE_PX } from "../lib/og/outfit.js";
 import { DEPOT_ART } from "../lib/og/depot-art.js";
+import { flagSrc } from "../lib/og/flags.js";
 import { CHARACTERS } from "../lib/og/picture.js";
 import { artSource, catalogSource, ART_JS, CATALOG_JS } from "./depot-art.mjs";
 
@@ -69,7 +70,9 @@ const dayStr = (d) => localDayIso(d);
 console.log("\n## A. The drawings and the catalog");
 chk(readFileSync(ART_JS, "utf8") === artSource(), "lib/og/depot-art.js is what scripts/depot-art.mjs writes from art/depot/");
 chk(readFileSync(CATALOG_JS, "utf8") === catalogSource(), "engine/depot-catalog.js is what scripts/depot-art.mjs writes");
-chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => DEPOT_ART[it.id] && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
+/* A country flag's drawing is its own file (lib/og/flags.js); check-flags
+   holds those to the ISO list. */
+chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => (it.country ? flagSrc(it.country) && it.slot === "flag" : DEPOT_ART[it.id]) && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
   `every item (${D.ITEMS.length}) has a drawing, a slot, a grade and a name`);
 chk(new Set(D.ITEMS.map((it) => it.id)).size === D.ITEMS.length, "no two items share an id");
 chk(!/var\(--ink\)|class="/.test(readFileSync(ART_JS, "utf8")), "the drawings' ink and paper are inline var(--ink-c) and var(--paper-c), with no class left");
@@ -308,7 +311,8 @@ if (B && built) {
       const want = await p.evaluate(async () => {
         const d = await import("/assets/js/engine/depot.js");
         const { getActive } = await import("/assets/js/profiles.js");
-        return { balance: d.ledgerOf(getActive()).balance, sale: d.catalogNow(new Date()).map((it) => it.id) };
+        /* Country flags are on their own list (check-flags), not cards. */
+        return { balance: d.ledgerOf(getActive()).balance, sale: d.catalogNow(new Date()).filter((it) => !it.country).map((it) => it.id) };
       });
       const got = await p.evaluate(() => {
         const targets = [...document.querySelectorAll(".depot-page a, .depot-page button")].filter((a) => a.getClientRects().length && !a.closest("dialog")).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30) || a.getAttribute("aria-label"), Math.round(r.height), Math.round(r.width)]; });

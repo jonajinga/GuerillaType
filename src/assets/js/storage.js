@@ -79,6 +79,10 @@ export const KEY_PUBLIC = NS + "public-profile";
 // social/picture-account.js): { account, pic }, so an unchanged picture
 // is not sent again. A hint only: the account service keeps the picture.
 export const KEY_PICTURE_SENT = NS + "picture-sent";
+// The country flag beside the codename as this browser last sent it
+// (release flags, social/picture-account.js): { account, flag }, the
+// same hint for the flag.
+export const KEY_FLAG_SENT = NS + "flag-sent";
 // The You button's picture, drawn once and kept so the first paint of
 // every page can show it (release 41b; social/you-button.js writes it,
 // partials/nav/you-early.njk reads it), by profile: { "<profile id>":

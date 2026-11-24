@@ -43,6 +43,17 @@ function savePrefs(change) {
   return !!saved;
 }
 
+/* Show my flag beside my codename (release flags; social/name-flags.js):
+   on unless turned off, kept as preferences.codenameFlag (false when
+   off) and synced with the other preferences. */
+export const codenameFlagOn = (profile) => {
+  const p = profile || getActive();
+  return !(p && p.preferences && p.preferences.codenameFlag === false);
+};
+export function setCodenameFlag(on) {
+  return savePrefs(() => ({ codenameFlag: !!on }));
+}
+
 export function setWorn(list) {
   return savePrefs((p) => ({ outfit: cleanWorn(list, ownedIds(p)) }));
 }

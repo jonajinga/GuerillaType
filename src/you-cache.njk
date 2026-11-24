@@ -31,6 +31,28 @@
   </figure>
   <p class="cache-note" data-cache-nopic hidden>Gear is worn on a character's head. <a href="/you/picture/">Choose one on Your picture</a> to see it on you.</p>
   <p class="you-notice" id="cache-status" role="status" hidden></p>
+  {%- if site.accounts.enabled %}
+
+  {#- Show my flag beside my codename (release flags; plans/guerrilla-
+      theme.md, "Country flags"): shown once you own a country flag, on
+      unless turned off (every feature starts on), kept in the profile
+      (social/my-outfit.js) and sent with your picture
+      (social/picture-account.js). Only with accounts: only an account
+      has a codename. -#}
+  <div class="glist cache-flag" data-cache-flag hidden>
+    <div class="glist__group">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="cache-flag-name">Show my flag beside my codename</span>
+            <span class="switch"><input type="checkbox" id="cache-flag-toggle" data-cache-flag-toggle aria-labelledby="cache-flag-name" aria-describedby="cache-flag-note" checked><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="cache-flag-note">While you wear a country flag, anyone who sees your codename sees a small flag beside it. A flag says nothing about where you live: anyone may fly any flag.</p>
+    </div>
+  </div>
+  {%- endif %}
 
   {#- Which slot to show (the Apple way, family F, 23 November 2026): a
       quiet row holding one list, in place of a row of chips, since
@@ -65,13 +87,14 @@
 
   {%- set cacheHelp = [
     ["The Cache", "Every item you bought in the Supply Depot. Press one to wear it on your picture, and again to take it off."],
-    ["Gear", "Hats, glasses, things at the neck and on the back, and camp flags. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
+    ["Gear", "Hats, glasses, things at the neck and on the back, and flags: a camp flag or a country flag. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
+    ["Country flags", "A country flag flies in place of a camp flag, one flag at a time. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
     ["Small pictures", "Gear that breaks the circle shows on pictures of 96 pixels and up, such as Your picture and the head of You. A frame, a bandana, face paint and the face-and-body details show everywhere, even on the You button."],
     ["Other characters", "Every item fits every character. Things on the face move to that head's eyes and mouth."],
     ["Kits", "An outfit saved with a name, worn again with one press. Up to six."],
     ["Who sees it", "Only you, wherever this browser draws your own picture. " + ("Friends, your public page and the runs you share" if site.accounts.enabled else "The runs you share") + " show your picture without its gear for now."]
   ] %}
-  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."]]) %}{% endif %}
+  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown. Turn off Show my flag beside my codename, here in the Cache, to show none."]]) %}{% endif %}
   {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
 </div>
 <script type="module" src="/assets/js/pages/cache-page.js?v={{ cssVersion }}"></script>

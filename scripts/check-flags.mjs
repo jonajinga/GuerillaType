@@ -1,0 +1,312 @@
+/* check-flags: country flags in the Supply Depot (release flags;
+   plans/guerrilla-theme.md, "Country flags" and "Outfitting";
+   plans/boards.md, "Country flags").
+
+   Node:
+     A. The list: engine/countries.js holds every code of ISO 3166-1,
+        249 of them, each once, in order, with a name in plain words and
+        no dash; Kosovo's user-assigned code is not on it.
+     B. The catalog: a flag item for every code and no other, each in the
+        flag slot and group, Standard, at 50, with no season, on sale on
+        every day of 2026 and 2027, tradable, and taken by the Trading
+        Post's import.
+     C. The drawings and their licence: one file for every code and no
+        other, each an SVG with no script and no address outside it, as
+        scripts/vendor-flags.mjs writes it, none over 200 KB; the MIT
+        licence beside them and THIRD-PARTY-NOTICES.md listing them,
+        with no GPL anywhere.
+     D. On the picture (lib/og/outfit.js): a country flag is worn on the
+        camp flag's pole as its own file, one flag at a time, from 96 px
+        up; it counts as gear.
+     E. Beside the codename: the switch is on unless turned off; the flag
+        your codename shows is the one you wear and hold, and none with
+        the switch off, nothing worn, or the flag traded away; an answer
+        from the account service is read for flags; the Cache has the
+        switch, checked, with accounts only; the account service's route,
+        migration 0067 (one added column) and the stamp beside codenames.
+     F. The words: the guide, the Depot (its sheet and help) and the
+        Cache's help say a flag says nothing about where a person lives;
+        the privacy page says how to turn the flag beside the codename
+        off, with accounts only; What's new has the entry; no dash.
+     G. The weight: no page loads a flag drawing unless it shows one; the
+        list and the codename's code stay small.
+   The build (_site), in whichever mode it was made: the Depot's row with
+   the list's count, the sheet and its words; the Cache's switch and the
+   privacy paragraph only with accounts.
+   Browser (BASE_URL):
+     H. The Depot's flag sheet, light and dark, 390 and 1440 px: opened
+        from its row, every flag by letter, a search that finds "cote",
+        Owned for a flag you have, few drawings loaded at first, 44 px
+        targets, no sideways scroll. The Cache wearing a flag: the
+        picture shows it. With accounts, a codename beside its flag, on
+        one line, and none when the switch is off.
+
+   Run: node scripts/check-flags.mjs
+        BASE_URL=http://127.0.0.1:8765 node scripts/check-flags.mjs
+   FLAGS_SHOTS=<dir> also saves screenshots. */
+
+import { existsSync, readFileSync, readdirSync, statSync, mkdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { COUNTRIES, byName, flagOfText, countryName } from "../src/assets/js/engine/countries.js";
+import * as D from "../src/assets/js/engine/depot.js";
+import * as T from "../src/assets/js/engine/trading-post.js";
+import { FLAG_DIR, FLAG_VERSION, flagCode, flagItemId, flagSrc, ownFlag } from "../lib/og/flags.js";
+import { outfitSvg, LARGE_PX } from "../lib/og/outfit.js";
+import { tidyFlag, FLAGS_OUT } from "./vendor-flags.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "_site");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+const SHOTS = process.env.FLAGS_SHOTS || "";
+const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok || extra === "" || extra == null ? "" : "  -- " + String(extra).slice(0, 400)}`);
+  ok ? pass++ : fail++;
+};
+const DASH = /[–—]/;
+const NOWHERE = "A flag says nothing about where you live: anyone may fly any flag";
+
+/* ---------------------------------------------------------------- A */
+console.log("\n## A. The ISO 3166-1 list");
+const codes = COUNTRIES.map((c) => c[0]);
+chk(COUNTRIES.length === 249, `every country and territory in ISO 3166-1: 249 (${COUNTRIES.length})`);
+chk(new Set(codes).size === codes.length && codes.every((c) => /^[a-z]{2}$/.test(c)), "each code once, two lower-case letters");
+chk(codes.join() === [...codes].sort().join(), "in the order of their codes, so a change is easy to see");
+chk(!codes.includes("xk") && !codes.includes("eu") && !codes.includes("un"), "nothing that is not on the list (Kosovo's user-assigned code, the European Union, the United Nations)");
+chk(COUNTRIES.every(([, n, the]) => typeof n === "string" && n.trim() === n && n && !DASH.test(n) && !/[(),]\s*$/.test(n) && (the === undefined || the === "the")), "each with a name in plain words and no dash, and \"the\" where a sentence needs it");
+chk(!COUNTRIES.some(([, n]) => /\b(of the|Republic of|State of|Plurinational|Bolivarian|Islamic Republic|Province of)\s*\)?$/i.test(n) || /,\s*(Republic|State|Province|Kingdom|United Republic)/.test(n)), "in their common form: no formal or inverted names");
+chk(countryName("ci") === "Côte d'Ivoire" && countryName("ax") === "Åland Islands" && countryName("tr") === "Türkiye", "proper names keep their own letters");
+chk(flagOfText("bs") === "the flag of the Bahamas" && flagOfText("fr") === "the flag of France" && flagOfText("zz") === "", "a flag in a sentence: \"the flag of the Bahamas\"");
+chk(byName()[0][1] === "Afghanistan" && byName().findIndex(([c]) => c === "ax") < byName().findIndex(([c]) => c === "al"), "by name as letters are read: Åland Islands among the A's");
+
+/* ---------------------------------------------------------------- B */
+console.log("\n## B. The catalog");
+const flags = D.ITEMS.filter((it) => it.country);
+chk(flags.length === COUNTRIES.length && flags.every((it, i) => it.country === codes[i] && it.id === flagItemId(it.country) && flagCode(it.id) === it.country), `a flag item for every code and no other (${flags.length})`);
+chk(flags.every((it) => it.slot === "flag" && it.group === "flag" && it.grade === "standard" && it.season === null && D.priceOf(it) === 50), "each in the flag slot and group, Standard, at 50, with no season");
+chk(flags.every((it) => it.name === `Flag of ${flagOfText(it.country).replace(/^the flag of /, "")}`), "each named \"Flag of ...\", from the list");
+chk(D.ITEMS.filter((it) => it.slot === "flag" && !it.country).every((it) => it.group === "flag"), "one flag at a time: a country flag takes a camp flag's place");
+let offDays = 0;
+for (let d = new Date(2026, 0, 1); d < new Date(2028, 0, 1); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+  const on = new Set(D.catalogNow(d).filter((it) => it.country).map((it) => it.id));
+  if (on.size !== flags.length) offDays++;
+}
+chk(!offDays, "every country flag on sale on every day of 2026 and 2027");
+chk(flags.every((it) => T.tradable(it.id)), "every country flag trades at the Trading Post like any Standard item");
+const plan = T.importPlan({ bought: { "flag-cc-fr": { at: "2026-11-20T00:00:00Z" }, "flag-cc-zz": { at: "2026-11-20T00:00:00Z" } }, earned: [], drops: {} }, Date.parse("2026-11-24T12:00:00Z"));
+chk(plan && plan.items.some((x) => x.id === "flag-cc-fr") && !plan.items.some((x) => x.id === "flag-cc-zz"), "the Trading Post's import takes a flag bought, and no flag of a code not on the list", JSON.stringify(plan && plan.items));
+
+/* ---------------------------------------------------------------- C */
+console.log("\n## C. The drawings and their licence");
+const dir = FLAGS_OUT;
+const files = existsSync(dir) ? readdirSync(dir) : [];
+const svgs = files.filter((f) => f.endsWith(".svg"));
+chk(FLAG_DIR === `/assets/vendor/flags-${FLAG_VERSION}/` && dir.endsWith(join("src", "assets", "vendor", `flags-${FLAG_VERSION}`)), "the drawings are served from a folder named for their version");
+chk(svgs.length === codes.length && codes.every((c) => svgs.includes(`${c}.svg`)) && files.every((f) => f === "LICENSE" || svgs.includes(f)), `one drawing for every code and no other (${svgs.length})`);
+const bad = [], big = [];
+let total = 0;
+for (const f of svgs) {
+  const s = readFileSync(join(dir, f), "utf8");
+  total += s.length;
+  if (!/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*viewBox="0 0 640 480"/.test(s) || /<script|\son\w+=|href="(?!#)|url\((?!#)|<foreignObject/i.test(s) || tidyFlag(s) !== s) bad.push(f);
+  if (statSync(join(dir, f)).size > 200 * 1024) big.push(f);
+}
+chk(!bad.length, "each a 4:3 SVG as scripts/vendor-flags.mjs writes it, with no script and nothing loaded from elsewhere", bad.join(", "));
+chk(!big.length, `none over 200 KB (${(total / 1024).toFixed(0)} KB in all, each loaded only where it shows)`, big.join(", "));
+const lic = existsSync(join(dir, "LICENSE")) ? readFileSync(join(dir, "LICENSE"), "utf8") : "";
+chk(/The MIT License/.test(lic) && /Permission is hereby granted, free of charge/.test(lic) && !/GNU|GPL/.test(lic), "the MIT licence ships beside the drawings, and no GPL");
+const notices = read("THIRD-PARTY-NOTICES.md");
+chk(/\| flag-icons 7\.6\.0[^|]*\| MIT \| `src\/assets\/vendor\/flags-7\.6\.0\/` \(LICENSE\)/.test(notices), "THIRD-PARTY-NOTICES.md lists flag-icons 7.6.0, MIT, and where its licence is");
+chk(/flag-icons@\$\{FLAG_VERSION\}/.test(read("scripts/vendor-flags.mjs")) && !/GPL/.test(read("scripts/vendor-flags.mjs").replace(/never from a GPL/i, "")), "scripts/vendor-flags.mjs copies them from that pinned version");
+chk(/\/assets\/vendor\/flags-7\.6\.0\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/.test(read("src/_headers")), "src/_headers keeps them a year, immutable");
+
+/* ---------------------------------------------------------------- D */
+console.log("\n## D. On the picture");
+const wear = (worn, size = 160) => outfitSvg({ cut: "head", face: "grin", band: "teal", worn, size });
+const big1 = wear(["flag-cc-jp", "head-cap"]);
+chk(big1.includes(`href="${flagSrc("jp")}"`) && /data-flag="jp"/.test(big1) && /data-outfit="wide"/.test(big1), "a country flag is worn as its own file, on a large picture");
+chk(!/data-flag/.test(wear(["flag-cc-jp"], 28)) && LARGE_PX === 96, "and left off a small one, as a camp flag is");
+chk(!/data-flag/.test(wear(["flag-cc-ZZ", "flag-cc-../x", "flag-cc-fra"])) && !D.cleanWorn(["flag-cc-zz"], ["flag-cc-zz"]).length, "an id not shaped as a flag's draws nothing, and what is worn is cleaned against the list first");
+chk(!/§/.test(big1) && /url\(#flagfold-/.test(big1), "its fold carries the picture's own seed");
+const owned = ["flag-cc-fr", "flag-cc-de", "flag-flag-green", "head-cap", "neck-tags", "back-strap-olive"];
+const two = D.toggleWorn(D.cleanWorn(["flag-cc-fr"], owned), "flag-cc-de", owned);
+chk(two.worn.includes("flag-cc-de") && !two.worn.includes("flag-cc-fr") && two.removed.join() === "flag-cc-fr", "one flag at a time: another takes its place");
+const camp = D.toggleWorn(D.cleanWorn(["flag-cc-fr"], owned), "flag-flag-green", owned);
+chk(camp.worn.includes("flag-flag-green") && !camp.worn.includes("flag-cc-fr"), "a camp flag takes a country flag's place too");
+chk(D.toggleWorn(D.cleanWorn(["head-cap", "neck-tags", "back-strap-olive", "flag-cc-fr"], owned), "flag-cc-de", owned).full !== true && D.gearCount(["flag-cc-fr"]) === 1, "it counts as one piece of gear");
+
+/* ---------------------------------------------------------------- E */
+console.log("\n## E. Beside the codename");
+const prof = (prefs, depot) => ({ preferences: prefs, depot });
+const boughtFr = { bought: { "flag-cc-fr": { at: "2026-11-20T00:00:00Z", price: 50 } } };
+chk(ownFlag(prof({ outfit: ["head-cap", "flag-cc-fr"] }, boughtFr)) === "fr", "on unless turned off: the flag you wear and hold");
+chk(ownFlag(prof({ outfit: ["flag-cc-fr"], codenameFlag: false }, boughtFr)) === "", "the switch off: no flag");
+chk(ownFlag(prof({ outfit: ["head-cap"] }, boughtFr)) === "" && ownFlag(prof({ outfit: ["flag-cc-fr"] }, {})) === "", "nothing worn, or a flag not yours: no flag");
+chk(ownFlag(prof({ outfit: ["flag-cc-fr"] }, { ...boughtFr, trades: { t1234: { at: "2026-11-22T00:00:00Z", in: [], out: ["flag-cc-fr"], coins: 20 } } })) === "", "a flag traded away: no flag");
+chk(ownFlag(prof({ outfit: ["flag-cc-ke"] }, { trades: { t1234: { at: "2026-11-22T00:00:00Z", in: ["flag-cc-ke"], out: [], coins: -20 } } })) === "ke", "a flag received in a trade shows");
+const outfitJs = read("src/assets/js/social/my-outfit.js");
+chk(/codenameFlag === false/.test(outfitJs) && /setCodenameFlag/.test(outfitJs), "the switch is kept in the profile, on unless false");
+const api = read("src/assets/js/net/api.js");
+chk(/noteFlags\(body\)/.test(api) && /putMyFlag = \(flag\) =>\s*apiFetch\("\/me\/flag"/.test(api), "every answer is read for flags, and the flag is sent to PUT /me/flag");
+chk(/putMyFlag\(flag\)/.test(read("src/assets/js/social/picture-account.js")) && /flagNode\(flagFor\(codename\)\)/.test(read("src/assets/js/social/rank-tag.js")), "the browser sends it with the picture, and every codename shows it");
+const cache = read("src/you-cache.njk");
+const flagRow = (cache.match(/\{%- if site\.accounts\.enabled %\}\s*\{#-[\s\S]*?#\}\s*<div class="glist cache-flag"[\s\S]*?\{%- endif %\}/) || [""])[0];
+chk(/Show my flag beside my codename/.test(flagRow) && /<input type="checkbox" id="cache-flag-toggle"[^>]*\bchecked\b/.test(flagRow), "the Cache has Show my flag beside my codename, checked, with accounts only");
+const worker = read("workers/api/src/social/codename-flag.ts");
+chk(/pathname === "\/me\/flag"\) return codenameFlag\.putFlag/.test(read("workers/api/src/index.ts")) && /isCountry\(raw\)/.test(worker) && /trade_holdings/.test(worker), "the account service takes a listed code or none, and checks the Trading Post's ledger");
+const ranks = read("workers/api/src/social/ranks.ts");
+chk(/handle: "flagCc", from: "fromFlagCc", with: "withFlagCc"/.test(ranks) && /flagsByHandle/.test(ranks), "and stamps the flag beside every codename it names");
+const mig = existsSync(join(ROOT, "workers/api/migrations/0067_codename_flag.sql")) ? read("workers/api/migrations/0067_codename_flag.sql") : "";
+chk(mig.replace(/--.*$/gm, "").trim() === "ALTER TABLE users ADD COLUMN flag TEXT;", "migration 0067 adds one column and changes nothing else");
+
+/* ---------------------------------------------------------------- F */
+console.log("\n## F. The words");
+const strip = (s) => s.replace(/\{#[^]*?#\}/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const guide = read("src/_includes/partials/guide/supply-depot.md");
+const depot = read("src/you-depot.njk");
+chk(guide.includes(NOWHERE) && /in the ISO 3166-1 list/.test(guide), "the guide: every place in the ISO 3166-1 list, and a flag says nothing about where you live");
+chk(/\{% if site\.accounts\.enabled %\} While you wear one, a small flag shows beside your codename[^{]*Turn off Show my flag beside my codename[^{]*\{% endif %\}/.test(guide), "the guide says how to turn the flag beside the codename off, with accounts only");
+chk(strip(depot).includes(NOWHERE) && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Depot's sheet and its help say it");
+chk(/\["Country flags", "[^"]*A flag says nothing about where you live/.test(cache), "the Cache's help says it");
+chk(/<span class="glist__value">\{\{ depotArt\.flags \}\} flags<\/span>/.test(depot) && /flags: COUNTRIES\.length/.test(read("src/_data/depotArt.js")), "the Depot's count of flags is the list's own");
+const priv = read("src/privacy.md");
+const privPara = (priv.match(/\*\*Your flag beside your codename\.\*\*[^\n]*/) || [""])[0];
+const acctStart = priv.indexOf('{% if site.accounts.enabled %}<h2 id="site-totals">'), acctEnd = priv.indexOf("{% endif %}## Cookies");
+const at = priv.indexOf("**Your flag beside your codename.**");
+chk(privPara && /Show my flag beside my codename, in Play → Supply → The Cache, starts on; turn it off/.test(privPara) && /says nothing about where you live/.test(privPara) && at > acctStart && at < acctEnd, "the privacy page says what is kept and how to turn it off, with accounts only");
+const entry = existsSync(join(ROOT, "src/changelog/release-flags.md")) ? read("src/changelog/release-flags.md") : (readdirSync(join(ROOT, "src/changelog")).map((f) => read(`src/changelog/${f}`)).find((s) => /^title: "Country flags"$/m.test(s)) || "");
+chk(/^title: "Country flags"$/m.test(entry) && /^date: 2026-11-24$/m.test(entry) && /\{% if site\.accounts\.enabled -%\}\n- New: While you wear a country flag/.test(entry) && !/Apple|service|gate|deploy|migration/i.test(entry), "What's new: the entry, the codename's line with accounts only, nothing behind the scenes");
+const words = [guide, depot, cache, privPara, entry, read("src/assets/js/pages/depot-page.js"), read("src/assets/js/pages/cache-page.js")].map(strip);
+chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
+chk(!/\b(nationality|citizen|where you are from|your country)\b/i.test(words.join(" ")), "nothing says a flag is where a person is from");
+
+/* ---------------------------------------------------------------- G */
+console.log("\n## G. The weight");
+const kb = (p) => statSync(join(ROOT, p)).size / 1024;
+chk(kb("src/assets/js/engine/countries.js") < 10 && kb("src/assets/js/social/name-flags.js") < 5 && kb("lib/og/flags.js") < 3, `the list ${kb("src/assets/js/engine/countries.js").toFixed(1)} KB, the codename's part ${kb("src/assets/js/social/name-flags.js").toFixed(1)} KB, the addresses ${kb("lib/og/flags.js").toFixed(1)} KB`);
+const staticImport = /^import[^;]*from\s+["'][^"']*countries\.js["']/m;
+chk(!staticImport.test(read("lib/og/outfit.js")) && !staticImport.test(read("lib/og/flags.js")) && !staticImport.test(read("src/assets/js/social/name-flags.js")) && /import\("\.\.\/engine\/countries\.js"\)/.test(read("src/assets/js/social/name-flags.js")), "a picture loads no list of names, and a codename loads it only when a flag shows");
+const srcPages = ["src/_includes/layouts/base.njk", "src/assets/js/main.js"].filter((p) => existsSync(join(ROOT, p))).map(read).join("\n");
+chk(!/flags-7\.6\.0|vendor\/flags/.test(srcPages), "no flag drawing on every page");
+
+/* ------------------------------------------------------------ build */
+const built = existsSync(join(SITE, "index.html"));
+const apiOf = (html) => /<meta\b[^>]*\bname=["']?gt-api["']?[^>]*\bcontent=["']?[^"'\s>]+/i.test(html);
+let ACC = false;
+if (!built) console.log("\n(no _site: the build checks and the browser checks H are skipped)");
+else {
+  const site = (p) => (existsSync(join(SITE, p)) ? readFileSync(join(SITE, p), "utf8") : "");
+  ACC = apiOf(site("index.html"));
+  console.log(`\n## The build, with accounts ${ACC ? "on" : "off"}`);
+  const dep = site("you/depot/index.html"), cch = site("you/cache/index.html"), prv = site("privacy/index.html");
+  chk(new RegExp(`Country flags</span>\\s*<span class="glist__value">${COUNTRIES.length} flags<`).test(dep) && /id="depot-flags"/.test(dep), "the Depot: the row with the list's count, and its sheet");
+  chk(existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/fr.svg`)) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the drawings and their licence are served");
+  const every = ["index.html", "guide/index.html", "you/index.html"].map(site).join("\n");
+  chk(!/flags-7\.6\.0\/[a-z]{2}\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
+  if (ACC) chk(/id="cache-flag-toggle"/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: the Cache's switch and the privacy paragraph");
+  else chk(!/cache-flag-toggle/.test(cch) && !/beside your codename/.test(prv + site("guide/index.html")), "without accounts: no switch, and no word of a codename's flag");
+}
+
+/* ------------------------------------------------------------ browser */
+if (B && built) {
+  console.log("\n## H. In a browser");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const errors = [];
+  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const ME = "BrassKestrel482";
+  async function open(path, { width = 390, theme = "light", own = [], worn = [], codenameFlag } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block" });
+    await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
+    const flagLoads = [];
+    p.on("request", (r) => { if (/\/assets\/vendor\/flags-[^/]+\/[a-z]{2}\.svg$/.test(r.url())) flagLoads.push(r.url()); });
+    await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+    if (ACC) await p.evaluate((me) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })), ME);
+    await p.evaluate(async ({ own, worn, codenameFlag }) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((x) => {
+        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", outfit: worn, ...(codenameFlag === false ? { codenameFlag: false } : {}) };
+        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(Date.now() - 864e5).toISOString(), price: 50 }])), banked: {}, drops: {} };
+        return x;
+      });
+    }, { own, worn, codenameFlag });
+    flagLoads.length = 0;
+    await p.goto(`${B}${path}`, { waitUntil: "load" });
+    return { ctx, p, flagLoads };
+  }
+  for (const theme of ["light", "dark"]) {
+    for (const width of [390, 1440]) {
+      const where = `${theme}, ${width} px`;
+      const { ctx, p, flagLoads } = await open("/you/depot/", { width, theme, own: ["flag-cc-fr"] });
+      chk(flagLoads.length === 0, `the Depot (${where}) loads no flag before its sheet opens`, flagLoads.length);
+      await p.click("[data-depot-flags-open]");
+      await p.waitForSelector("#depot-flags[open] .depot-flag", { timeout: 5000 }).catch(() => {});
+      await p.waitForTimeout(400);
+      const got = await p.evaluate(() => {
+        const s = document.getElementById("depot-flags");
+        const targets = [...s.querySelectorAll("button, a, input")].filter((a) => a.getClientRects().length).map((a) => { const r = a.getBoundingClientRect(); return [a.getAttribute("aria-label") || a.textContent.trim().slice(0, 30), Math.round(r.height), Math.round(r.width)]; });
+        return {
+          rows: s.querySelectorAll(".depot-flag").length,
+          letters: [...s.querySelectorAll(".depot-flags__group .glist__title")].map((h) => h.textContent).join(""),
+          owned: !!s.querySelector("#item-flag-cc-fr[data-owned] .depot-card__owned"),
+          names: [...s.querySelectorAll(".depot-flag__buy")].every((b) => /^Buy the flag of .+ for 50 GuerillaCoin$/.test(b.getAttribute("aria-label"))),
+          note: s.querySelector(".depot-flags__note").textContent,
+          small44: targets.filter((t) => t[1] < 44 || (t[2] < 44 && t[0] !== "Close")),
+          wide: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      chk(got.rows === COUNTRIES.length && /^ABC/.test(got.letters), `every flag, by letter (${got.rows})`, got.letters);
+      chk(got.owned && got.names, "a flag you own says so; every Buy names the flag and its price");
+      chk(got.note.includes(NOWHERE), "the sheet says a flag says nothing about where you live");
+      chk(flagLoads.length > 0 && flagLoads.length < 80, `only the flags in view are loaded (${flagLoads.length})`);
+      chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
+      await p.fill("#depot-flags-search", "cote");
+      await p.waitForTimeout(150);
+      const found = await p.evaluate(() => ({ rows: [...document.querySelectorAll("#depot-flags .depot-flag .glist__label")].map((x) => x.textContent), st: document.getElementById("depot-flags-status").textContent }));
+      chk(found.rows.join() === "Côte d'Ivoire" && /^1 of 249 flag matches\.$/.test(found.st), "a search, blind to accents and case, finds Côte d'Ivoire", JSON.stringify(found));
+      await p.fill("#depot-flags-search", "qqq");
+      await p.waitForTimeout(150);
+      chk(/Try a shorter part of it\./.test(await p.textContent("#depot-flags-status")), "no match says what to do next");
+      if (SHOTS) await p.screenshot({ path: join(SHOTS, `flags-${width}-${theme}.png`) });
+      await ctx.close();
+    }
+  }
+  {
+    const { ctx, p } = await open("/you/cache/", { width: 390, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
+    await p.waitForTimeout(600);
+    chk(await p.evaluate(() => !!document.querySelector('[data-cache-preview] svg image[data-flag="jp"]')), "the Cache: your picture wears the flag");
+    if (ACC) {
+      chk(await p.isChecked("#cache-flag-toggle") && await p.isVisible("#cache-flag-toggle").catch(() => true), "Show my flag beside my codename is there, and on");
+      const line = await p.evaluate(async (me) => {
+        const r = await import("/assets/js/social/rank-tag.js");
+        const n = await import("/assets/js/social/name-flags.js");
+        n.noteFlags({ rows: [{ handle: "OtherPerson12", flagCc: "ke" }] });
+        const a = r.codenameNode(me, 3), b = r.codenameNode("OtherPerson12", 3);
+        document.body.append(a, document.createElement("br"), b);
+        const img = a.querySelector("img.name-flag"), name = a.querySelector(".codename");
+        const ri = img && img.getBoundingClientRect(), rn = name.getBoundingClientRect();
+        return { mine: img && img.dataset.flag, other: (b.querySelector("img.name-flag") || {}).dataset?.flag, oneLine: !!ri && Math.abs((ri.top + ri.bottom) / 2 - (rn.top + rn.bottom) / 2) < 8 };
+      }, ME);
+      chk(line.mine === "jp" && line.other === "ke" && line.oneLine, "a codename shows its flag after it, on its own line", JSON.stringify(line));
+      await p.click("label:has(#cache-flag-toggle)");
+      await p.waitForTimeout(200);
+      const off = await p.evaluate(async (me) => {
+        const r = await import("/assets/js/social/rank-tag.js");
+        const { getActive } = await import("/assets/js/profiles.js");
+        return { pref: getActive().preferences.codenameFlag, img: !!r.codenameNode(me, 3).querySelector("img.name-flag") };
+      }, ME);
+      chk(off.pref === false && !off.img, "turned off, your codename shows no flag", JSON.stringify(off));
+    }
+    if (SHOTS) await p.screenshot({ path: join(SHOTS, "flags-cache.png") });
+    await ctx.close();
+  }
+  chk(!errors.length, "no page errors", errors.join(" | "));
+  await browser.close();
+} else if (built) console.log("\n(BASE_URL not set: the browser checks H are skipped)");
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

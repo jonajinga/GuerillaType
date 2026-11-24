@@ -9,13 +9,18 @@
    says nothing to a screen reader: the rank's name beside it does.
 
    Ink and paper are the theme's (--rank-ink, --rank-paper, set in
-   components/social.css); brass is the one fixed color. */
+   components/social.css); brass is the one fixed color.
+
+   After the codename, the country flag its owner shows, if any (release
+   flags; social/name-flags.js): "Scout BrassKestrel482" and a 16 by 12
+   flag on the same line, named for a screen reader. */
 
 import { rankByNo, rankOfLevel, nextRankText } from "../engine/rank.js";
 import { insigniaSvg, patchSvg } from "../og/rank-art.js";
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { ownFlag, flagOfHandle, flagNode } from "./name-flags.js";
 
 /* Your own rank, from this browser's level: the level of the track used
    most lately, as You and Stats count it. */
@@ -70,7 +75,20 @@ export function setCodename(el, codename, rankNo) {
   name.textContent = String(codename || "");
   el.append(name);
   if (tag) el.dataset.rank = tag.dataset.rank; else delete el.dataset.rank;
+  /* The country flag its owner shows beside it, if any (release flags;
+     social/name-flags.js), inline after the codename on its baseline. */
+  const flag = flagNode(flagFor(codename));
+  if (flag) name.append(flag);
   return el;
+}
+
+/* The country flag beside a codename: your own from this browser's
+   choice, everyone else's from the account service; "" for none. */
+export function flagFor(codename) {
+  let me = "";
+  try { const s = readSessionCache(); me = (s && s.user && s.user.handle) || ""; } catch { /* no session */ }
+  if (me && codename && String(codename) === me) { try { return ownFlag(getActive()); } catch { return ""; } }
+  return flagOfHandle(codename);
 }
 
 /* A new span holding a rank and a codename. */
@@ -147,4 +165,4 @@ export function insigniaInLine(root, codename, rankNo) {
 /* For a line of words with a codename in it: the rank and codename as a
    node when there is a rank, or the codename as plain words when there
    is none, so a row without one is just as it was. */
-export const codenameBits = (codename, rankNo) => (rankByNo(rankFor(codename, rankNo)) ? codenameNode(codename, rankNo) : String(codename || ""));
+export const codenameBits = (codename, rankNo) => (rankByNo(rankFor(codename, rankNo)) || flagFor(codename) ? codenameNode(codename, rankNo) : String(codename || ""));

@@ -14,6 +14,8 @@ import { catalogNow, SLOTS, priceOf, owns, ownedIds, SEASON_NAMES, GRADE_NAMES }
 import { myLedger, buyItem, recordBought } from "../social/my-outfit.js";
 import { parsePicture } from "../og/picture.js";
 import { outfitSvg } from "../og/outfit.js";
+import { flagSrc } from "../og/flags.js";
+import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
@@ -89,7 +91,8 @@ function paint() {
   const w = wearer();
   const items = catalogNow(new Date());
   const html = SLOTS.map((s) => {
-    const list = items.filter((it) => it.slot === s.id);
+    /* Country flags have their own sheet (paintFlags), not cards. */
+    const list = items.filter((it) => it.slot === s.id && !it.country);
     if (!list.length) return "";
     const cards = list.map((it) => {
       const price = priceOf(it);
@@ -119,6 +122,63 @@ function paint() {
     const f = again && again.querySelector("button, a");
     if (f) f.focus();
   }
+  if (flagsDrawn) paintFlags();
+}
+
+/* ---- Country flags (release flags; plans/guerrilla-theme.md, "Country
+   flags") ----
+   Every place in ISO 3166-1 (engine/countries.js), in a sheet: a search
+   box, then rows by first letter, each the flag's own small drawing,
+   loaded only as its row comes into view (loading="lazy"), its name, and
+   Buy or Owned. Every flag costs the same, which the sheet says once
+   above the list and each Buy says to a screen reader, so no row repeats
+   a price. Drawn on the sheet's first opening, so the Depot itself loads
+   no flag. */
+const flagsSheet = document.getElementById("depot-flags");
+let flagsDrawn = false;
+/* Letters as a person reads them: "Å" is an A, "Côte" matches "cote". */
+const fold = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function paintFlags() {
+  if (!flagsSheet) return;
+  flagsDrawn = true;
+  const p = getActive();
+  const balance = balanceNow();
+  const box = flagsSheet.querySelector("[data-depot-flags-list]");
+  const term = fold(flagsSheet.querySelector("[data-depot-flags-search]").value.trim());
+  const sale = new Map(catalogNow(new Date()).filter((it) => it.country).map((it) => [it.country, it]));
+  const shown = byName().filter(([cc, name]) => sale.has(cc) && (!term || fold(name).includes(term)));
+  const letters = new Map();
+  for (const c of shown) {
+    const L = fold(c[1]).charAt(0).toUpperCase();
+    if (!letters.has(L)) letters.set(L, []);
+    letters.get(L).push(c);
+  }
+  const focusId = document.activeElement && box.contains(document.activeElement) ? document.activeElement.closest(".depot-flag") && document.activeElement.closest(".depot-flag").id : "";
+  box.innerHTML = [...letters].map(([L, list]) => `<section class="glist__group depot-flags__group" aria-labelledby="depot-flags-${L}">`
+    + `<h3 class="glist__title" id="depot-flags-${L}">${L}</h3><ul class="glist__rows">`
+    + list.map(([cc, name]) => {
+      const it = sale.get(cc);
+      const price = priceOf(it);
+      const mine = owns(p, it.id);
+      const what = flagOfText(cc);
+      const action = mine
+        ? `<a class="depot-card__owned depot-flag__owned" href="/you/cache/#${htmlEscape(it.id)}">${icon("check")}<span>Owned</span><span class="visually-hidden">: ${htmlEscape(what)}, in the Cache</span></a>`
+        : `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button>`;
+      return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}"${mine ? " data-owned" : ""}>`
+        + `<img class="depot-flag__img" src="${flagSrc(cc)}" width="32" height="24" alt="" loading="lazy" decoding="async">`
+        + `<span class="glist__label">${htmlEscape(name)}</span>`
+        + action + `</li>`;
+    }).join("") + `</ul></section>`).join("");
+  const st = flagsSheet.querySelector("[data-depot-flags-status]");
+  const all = sale.size;
+  st.textContent = !term ? `${n(all)} flags, A to Z.`
+    : shown.length ? `${n(shown.length)} of ${n(all)} ${shown.length === 1 ? "flag matches" : "flags match"}.`
+    : "No country or territory has that name. Try a shorter part of it.";
+  if (focusId) { const again = document.getElementById(focusId); const f = again && again.querySelector("button, a"); if (f) f.focus(); }
+}
+if (flagsSheet) {
+  document.querySelector("[data-depot-flags-open]").addEventListener("click", () => { if (!flagsDrawn) paintFlags(); });
+  flagsSheet.querySelector("[data-depot-flags-search]").addEventListener("input", paintFlags);
 }
 
 /* ---- Buy, confirmed ---- */
@@ -128,6 +188,9 @@ let pending = null;
 let opener = null;
 function say(text) { status.textContent = text; status.hidden = !text; }
 
+/* An item in a sentence: a country flag as "the flag of France". */
+const said = (it) => (it.country ? flagOfText(it.country) : it.name);
+const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 function ask(id) {
   const it = catalogNow(new Date()).find((x) => x.id === id);
   if (!it) return;
@@ -135,10 +198,10 @@ function ask(id) {
   const price = priceOf(it);
   pending = it;
   const short = l.balance < price;
-  document.getElementById("depot-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${it.name}?`;
+  document.getElementById("depot-confirm-title").textContent = short ? "Not enough coins yet" : `Buy ${said(it)}?`;
   document.getElementById("depot-confirm-text").textContent = short
-    ? `${it.name} costs ${n(price)} GuerillaCoin, and you have ${n(l.balance)}. Missions and supply drops earn more.`
-    : `${it.name} costs ${n(price)} GuerillaCoin. You have ${n(l.balance)}, and will have ${n(l.balance - price)} left. You can wear it in the Cache.`;
+    ? `${cap(said(it))} costs ${n(price)} GuerillaCoin, and you have ${n(l.balance)}. Missions and supply drops earn more.`
+    : `${cap(said(it))} costs ${n(price)} GuerillaCoin. You have ${n(l.balance)}, and will have ${n(l.balance - price)} left. You can wear it in the Cache.`;
   dlg.querySelector("[data-depot-confirm-art]").innerHTML = outfitSvg({ ...wearer(), cut: "head", worn: [it.id], size: 120, seed: "dc", tight: true });
   document.getElementById("depot-confirm-buy").hidden = short;
   dlg.showModal();
@@ -174,18 +237,21 @@ document.getElementById("depot-confirm-buy").addEventListener("click", async () 
     } catch { r = { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
   } else r = buyItem(it.id);
   busy = false;
-  if (r.ok) say(`Bought: ${it.name}. ${n(r.balance != null ? r.balance : myLedger().balance)} GuerillaCoin left. It is in the Cache, ready to wear.`);
+  if (r.ok) say(`Bought: ${said(it)}. ${n(r.balance != null ? r.balance : myLedger().balance)} GuerillaCoin left. It is in the Cache, ready to wear.`);
   else if (r.reason === "short") say("Not enough coins for that yet. Missions and supply drops earn more.");
-  else if (r.reason === "not-sold") say(`${it.name} is not on sale today.`);
+  else if (r.reason === "not-sold") say(`${cap(said(it))} is not on sale today.`);
   else if (r.reason === "service") say(`${r.text} Nothing was spent.`);
   else say("This browser could not save that, so nothing was spent. Try again.");
   close();
   paint();
+  /* Bought from the flags' sheet: the line is said there too, since the
+     page behind an open sheet is not read. */
+  if (flagsSheet && flagsSheet.open) flagsSheet.querySelector("[data-depot-flags-status]").textContent = status.textContent;
 });
 root.addEventListener("click", (e) => {
   const b = e.target.closest("[data-buy]");
   if (!b) return;
-  opener = b.closest(".depot-card").id;
+  opener = b.closest(".depot-card, .depot-flag").id;
   ask(b.dataset.buy);
 });
 

@@ -109,6 +109,11 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
    insignia is lifted to the middle of the letters. */
 .rank-tag{display:inline;white-space:nowrap;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
 .rank-tag svg{display:inline-block;width:16px;height:16px;margin-right:.3em;vertical-align:-.15em}
+/* A country flag after a codename (release flags; social/rank-tag.js),
+   inside the codename's span, inline on the same baseline, lifted like
+   the insignia; it never wraps to a line of its own. */
+.codename:has(.name-flag){white-space:nowrap}
+.name-flag{display:inline-block;width:16px;height:12px;margin-left:.3em;vertical-align:-.05em;border-radius:1px;box-shadow:0 0 0 1px var(--rule)}
 .disc,.lb__disc{position:relative}
 .disc[data-rank-patch],.lb__disc[data-rank-patch]{overflow:visible}
 .disc__patch{position:absolute;left:-8%;bottom:-10%;width:42%;line-height:0;pointer-events:none;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}

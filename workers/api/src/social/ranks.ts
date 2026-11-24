@@ -1,5 +1,6 @@
 import { HANDLE_RE } from "./common.js";
 import { rankOfLevel } from "../../../../src/assets/js/engine/rank.js";
+import { flagsByHandle } from "./codename-flag.js";
 import type { Env } from "../env.js";
 
 /* Ranks beside codenames (plans/guerrilla-theme.md, items 1 and 2; the
@@ -50,16 +51,19 @@ function collect(v: unknown, out: Set<string>, depth = 0): void {
   for (const k in o) if (o[k] && typeof o[k] === "object") collect(o[k], out, depth + 1);
 }
 
-function stamp(v: unknown, ranks: Map<string, number>, depth = 0): void {
+/* Where a country flag goes beside each (release flags). */
+const FLAG_KEYS: Record<string, string> = { handle: "flagCc", from: "fromFlagCc", with: "withFlagCc" };
+
+function stamp(v: unknown, ranks: Map<string, number | string>, keys: Record<string, string> = KEYS, depth = 0): void {
   if (depth > 12) return;
-  if (Array.isArray(v)) { for (const x of v) stamp(x, ranks, depth + 1); return; }
+  if (Array.isArray(v)) { for (const x of v) stamp(x, ranks, keys, depth + 1); return; }
   if (!v || typeof v !== "object") return;
   const o = v as Record<string, unknown>;
-  for (const key in KEYS) {
-    const h = o[key], to = KEYS[key]!;
+  for (const key in keys) {
+    const h = o[key], to = keys[key]!;
     if (typeof h === "string" && ranks.has(h) && !(to in o)) o[to] = ranks.get(h);
   }
-  for (const k in o) if (o[k] && typeof o[k] === "object") stamp(o[k], ranks, depth + 1);
+  for (const k in o) if (o[k] && typeof o[k] === "object") stamp(o[k], ranks, keys, depth + 1);
 }
 
 /* The level a person's rank stands on: their measured Skill level, or
@@ -97,7 +101,9 @@ export async function ranksByHandle(env: Env, handles: Iterable<string>): Promis
   return out;
 }
 
-/* A JSON answer with `rankNo` beside every handle that has a rank. */
+/* A JSON answer with `rankNo` beside every handle that has a rank, and
+   `flagCc` beside every one that shows a country flag (release flags,
+   social/codename-flag.ts). */
 export async function withRanks(response: Response, env: Env): Promise<Response> {
   try {
     if (response.status !== 200 || !(response.headers.get("Content-Type") || "").startsWith("application/json")) return response;
@@ -110,8 +116,16 @@ export async function withRanks(response: Response, env: Env): Promise<Response>
     collect(data, handles);
     if (!handles.size) return response;
     const ranks = await ranksByHandle(env, handles);
-    if (!ranks.size) return response;
+    /* The country flag each person shows beside their codename (release
+       flags, social/codename-flag.ts), looked up on its own so that a
+       failure there never costs the ranks. */
+    let flags = new Map<string, string>();
+    try { flags = await flagsByHandle(env, handles); } catch (e) {
+      if (!/no such (column|table)/i.test(String((e as Error)?.message ?? e))) console.error("[guerillatype-api] adding flags to an answer failed", e);
+    }
+    if (!ranks.size && !flags.size) return response;
     stamp(data, ranks);
+    stamp(data, flags, FLAG_KEYS);
     const headers = new Headers(response.headers);
     headers.delete("Content-Length");
     return new Response(JSON.stringify(data), { status: response.status, statusText: response.statusText, headers });

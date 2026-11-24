@@ -8,9 +8,17 @@
    grade (standard, rare, unique or revolutionary), season (a holiday's
    id, or null), small (shows on small pictures too), fits (the
    characters it is drawn on, when not every one). The drawings are
-   lib/og/depot-art.js. Pure data. */
+   lib/og/depot-art.js. Pure data.
 
-export const ITEMS = Object.freeze([{"id":"frame-rope","name":"Rope frame","slot":"frame","grade":"standard","season":null},
+   Then a flag of every country and territory in ISO 3166-1
+   (engine/countries.js; plans/guerrilla-theme.md, "Country flags"):
+   Standard, sold the year round, worn in the flag slot in place of a
+   camp flag. Each carries its code as `country`; its drawing is the
+   flag's own file (lib/og/flags.js), not a fragment in depot-art.js. */
+
+import { COUNTRIES } from "./countries.js";
+
+const DRAWN = [{"id":"frame-rope","name":"Rope frame","slot":"frame","grade":"standard","season":null},
   {"id":"frame-bamboo","name":"Bamboo frame","slot":"frame","grade":"rare","season":null},
   {"id":"frame-brass","name":"Brass frame","slot":"frame","grade":"unique","season":null},
   {"id":"frame-woodland","name":"Woodland camouflage frame","slot":"frame","grade":"rare","season":null},
@@ -81,6 +89,10 @@ export const ITEMS = Object.freeze([{"id":"frame-rope","name":"Rope frame","slot
   {"id":"look-mustache-handlebar","name":"Handlebar mustache","slot":"look","group":"mustache","grade":"rare","season":null,"small":true},
   {"id":"look-mustache-field","name":"Field mustache","slot":"look","group":"mustache","grade":"standard","season":null,"small":true},
   {"id":"look-mustache-thin","name":"Thin mustache","slot":"look","group":"mustache","grade":"standard","season":null,"small":true},
-  {"id":"look-sideburns","name":"Sideburns","slot":"look","group":"sideburns","grade":"standard","season":null,"small":true}]);
+  {"id":"look-sideburns","name":"Sideburns","slot":"look","group":"sideburns","grade":"standard","season":null,"small":true}];
+
+const FLAGS = COUNTRIES.map(([cc, name, the]) => ({ id: `flag-cc-${cc}`, name: `Flag of ${the ? "the " : ""}${name}`, slot: "flag", group: "flag", grade: "standard", season: null, country: cc }));
+
+export const ITEMS = Object.freeze([...DRAWN, ...FLAGS]);
 
 export const SEASON_NAMES = Object.freeze({"july4":"Fourth of July","halloween":"Halloween","christmas":"Christmas","newyear":"New Year","valentine":"Valentine's Day","lunar":"Lunar New Year","dead":"Day of the Dead","thanks":"Thanksgiving","birthday":"GuerillaType's birthday"});
