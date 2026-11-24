@@ -914,7 +914,7 @@ const ROWS = [
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Settings"]],
   /* GuerillaCoin (plans/guerrilla-theme.md, items 5 and 6) in Play, beside
      Missions (the owner, 23 November 2026). */
-  ["play", "Supply", ["Supply Depot", "The Cache"]],
+  ["play", "Supply", site.accounts.enabled ? ["Supply Depot", "The Cache", "Trading Post"] : ["Supply Depot", "The Cache"]],
   ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);

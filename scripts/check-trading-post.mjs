@@ -144,8 +144,8 @@ console.log("\n## C. The site's source");
   const para = (priv.match(/\*\*The Trading Post\.\*\*[^\n]+/) || [""])[0];
   chk(para && priv.indexOf(para) > priv.indexOf('id="if-you-sign-in"') && priv.indexOf(para) < priv.indexOf("{% endif %}## Cookies") && /codename and rank/.test(para) && /once/.test(para) && /friends only/.test(para) && !DASH.test(para),
     "the privacy page says what is kept and what others see, only with accounts");
-  const entry = read("src/changelog/release-tradingpost.md");
-  chk(/^accounts: true$/m.test(entry) && /^order: 999$/m.test(entry) && /^date: 2026-11-24$/m.test(entry) && !/Apple/.test(entry) && !DASH.test(entry) && !/service|gate|deploy/i.test(entry), "What's new's entry: about accounts, in the site's voice, naming no one");
+  const entry = read("src/changelog/release-170.md");
+  chk(/^accounts: true$/m.test(entry) && /^release: 170$/m.test(entry) && /^date: 2026-11-24$/m.test(entry) && !/Apple/.test(entry) && !DASH.test(entry) && !/service|gate|deploy/i.test(entry), "What's new's entry: about accounts, in the site's voice, naming no one");
 }
 
 /* ================================================================ build */
