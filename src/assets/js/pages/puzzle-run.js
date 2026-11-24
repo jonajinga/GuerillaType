@@ -146,6 +146,9 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
   /* While the text is hidden, a screen reader is kept out of it too. */
   const hideText = (yes) => { const t = el("tt-text"); if (!t) return; if (yes) t.setAttribute("aria-hidden", "true"); else t.removeAttribute("aria-hidden"); };
   const status = (t) => { const s = el("tt-puzzle-status"); if (s) s.textContent = t; };
+  /* Said to a screen reader and not shown: mental math's next problem,
+     which the prompt above already shows (the status line announces). */
+  const statusSaid = (t) => { const s = el("tt-puzzle-status"); if (s) s.innerHTML = `<span class="visually-hidden">${esc(t)}</span>`; };
 
   function paintMarks() {
     if (!engine || !engine.renderer || !engine.renderer.chars) return;
@@ -192,7 +195,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
       n.classList.toggle("is-current", here);
       if (here) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current");
     });
-    if (i > 0 && items.length > 1 && !round.sound) status(`Next: ${items[i].said || items[i].shown}`);
+    if (i > 0 && items.length > 1 && !round.sound) (kind.one ? statusSaid : status)(`Next: ${items[i].said || items[i].shown}`);
     if (i >= 0 && round.sound) play(i);
   }
 
@@ -274,7 +277,6 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing }) 
     const sum = (it) => `<span aria-hidden="true">${esc(it.shown)} = ${esc(it.typed)}</span><span class="sr-only">${esc(it.said)} is ${esc(sayNum(it.answer))}</span>`;
     const lines = [esc(`${choicesSaid(r.choices)}.`)];
     lines.push(esc(n ? `${m.right} of ${n} ${n === 1 ? "problem" : "problems"} right in ${timeWords(m.ms)}.` : `No problem answered in ${timeWords(m.ms)}.`));
-    if (n) lines.push(esc(`That is ${one(m.ppm)} problems right a minute, and ${Math.round((m.right / n) * 100)}% of your answers right.`));
     if (m.missed.length) {
       const few = m.missed.slice(0, 8).map(sum).join("; ");
       const more = m.missed.length > 8 ? esc(`; and ${m.missed.length - 8} more`) : "";

@@ -5919,6 +5919,17 @@ function renderResults(r) {
     leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${segLine}`,
     metaHtml: "",
   };
+  /* Mental math (pages/puzzle-run.js) is measured in problems, not
+     speed: its large figure is the problems right a minute, beside it
+     the share of answers right, and the typing speed and key accuracy
+     are one small line under them. Every other run keeps its own. */
+  const mathRun = r._puzzle && r._puzzle.math;
+  if (mathRun) {
+    const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
+    resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
+    resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at ${htmlEscape(cardSpeed(r.wpm))} ${htmlEscape(unitNow)}, with ${htmlEscape(cardNumber(r.accuracy))}% of keys right.</p>`;
+  }
   layoutCard();
   fillBestPicture(resultsEl._card);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });

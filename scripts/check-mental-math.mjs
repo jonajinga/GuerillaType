@@ -173,12 +173,23 @@ if (B) {
       onKey: async (c) => {
         if (c !== want.items[0].end - 1) return;
         await p.waitForTimeout(40);
-        const next = await p.evaluate(() => ({ text: document.querySelector("#tt-puzzle-prompt .tt-puzzle__item").textContent, label: document.getElementById("tt-puzzle-label").textContent, status: document.getElementById("tt-puzzle-status").textContent }));
-        chk(next.text === want.items[1].shown && next.label === "Problem 2 of 10" && next.status === `Next: ${want.items[1].said}`, "after an answer and its space, the next problem follows, and a screen reader is told it", JSON.stringify(next));
+        const next = await p.evaluate(() => ({ text: document.querySelector("#tt-puzzle-prompt .tt-puzzle__item").textContent, label: document.getElementById("tt-puzzle-label").textContent, status: document.getElementById("tt-puzzle-status").textContent, seen: (() => { const n = document.querySelector("#tt-puzzle-status > .visually-hidden"); if (!n) return null; const r = n.getBoundingClientRect(); return r.width > 1 || r.height > 1; })() }));
+        chk(next.text === want.items[1].shown && next.label === "Problem 2 of 10" && next.status === `Next: ${want.items[1].said}` && next.seen === false, "after an answer and its space, the next problem follows; a screen reader is told it, and the line is not shown", JSON.stringify(next));
       },
     });
     const c = await card(p);
-    chk(c.kind === "math" && c.title === "Mental math" && c.notes.some((n) => /^10 of 10 problems right in /.test(n)) && c.notes.some((n) => /problems right a minute, and 100% of your answers right\./.test(n)), "the card counts the problems right, the time and the problems a minute", c.notes.join(" | "));
+    chk(c.kind === "math" && c.title === "Mental math" && c.notes.some((n) => /^10 of 10 problems right in /.test(n)), "the card counts the problems right and the time", c.notes.join(" | "));
+    const head = await p.evaluate(() => ({
+      num: (document.querySelector(".results__head .results__title-num") || {}).textContent || "",
+      unit: (document.querySelector(".results__head .results__title-unit") || {}).textContent || "",
+      measure: (document.querySelector(".results__head .results__title") || {}).dataset?.measure || "",
+      acc: [...document.querySelectorAll(".results__head .results__side .results__metric")].map((m) => [m.querySelector(".results__value").textContent, m.querySelector(".results__label").textContent]),
+      typing: (document.getElementById("tt-math-typing") || {}).textContent || "",
+    }));
+    await p.waitForTimeout(1500);
+    head.num = await p.evaluate(() => (document.querySelector(".results__head .results__title-num") || {}).textContent || "");
+    chk(head.measure === "speed" && head.unit === "problems a minute" && /^\d+(\.\d)?$/.test(head.num) && Number(head.num) > 0, "the card's large figure is problems right a minute, styled as the speed is", JSON.stringify(head));
+    chk(head.acc.some(([v, l]) => v === "100%" && l === "answers right") && /^Typed at [\d.,]+ wpm, with [\d.]+% of keys right\.$/.test(head.typing), "beside it the share of answers right, and the typing speed is a small line under them", JSON.stringify(head));
     const s1 = await session(p);
     const key = "math:mul.div-1-p-n10:standard";
     chk(s1.mode === "math" && s1.bests[key] && s1.bests[key].right === 10 && s1.bests[key].ppm > 0 && c.notes.some((n) => /^Your first best for these choices: [\d.]+ problems a minute\.$/.test(n)), "the run is kept as mental math, with a best for its choices by problems right a minute", JSON.stringify(s1.bests));
