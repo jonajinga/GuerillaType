@@ -131,10 +131,18 @@
 .lb-hub__name{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
 /* The leader, or what an empty board says: one line held at the medal's
    height, so the answer does not move the row. */
-.lb-hub__lead{display:block;min-height:1.5rem;margin-top:2px;font-size:var(--fs-200);line-height:1.5rem;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-hub__lead{display:block;min-height:calc(1.5rem + 1.35em);margin-top:2px;font-size:var(--fs-200);line-height:1.5rem;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .lb-hub__lead .lb__medal,.lb-hub__lead .lb-hub__place{vertical-align:top;margin:0 6px 0 0;line-height:1.5rem}
 .lb-hub__lead .lb-hub__place{display:inline-block;min-width:1.5rem;text-align:center;font-weight:var(--fw-semibold);color:var(--fg-1)}
 .lb-hub__who{color:var(--fg-0);font-weight:var(--fw-medium)}
+/* The leader's run on its own line under the codename, lined up with
+   it (past the place's 1.5rem mark and its 6px): speed, accuracy and
+   time, each kept whole, so nothing wraps inside a figure (the owner,
+   24 November 2026). */
+.lb-hub__run{display:block;padding-left:calc(1.5rem + 6px);line-height:1.35}
+/* The lead holds both lines' room from the first paint (min-height
+   above), so a row never grows when its figures arrive. */
+.lb-hub__speed{white-space:nowrap}
 .lb-hub__figs{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:4.5rem;margin-left:auto;font-size:var(--fs-200);line-height:1.35;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .lb-hub__count{color:var(--fg-2)}
 .lb-hub__me{color:var(--fg-0);font-weight:var(--fw-semibold)}

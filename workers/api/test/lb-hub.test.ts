@@ -52,12 +52,12 @@ describe("GET /lb/hub", () => {
 
     const p = byBoard((await hubOf()).out);
     expect(p["time-15"].total).toBe(3);
-    expect(p["time-15"].leader).toEqual({ rank: 1, handle: b.u.handle, wpm: 95 });
+    expect(p["time-15"].leader).toEqual({ rank: 1, handle: b.u.handle, wpm: 95, acc: 97, runMs: 15000 });
     expect(p["daily"]).toMatchObject({ total: 1, leader: { rank: 1, handle: a.u.handle, wpm: 70 } });
     expect(p["year"]).toMatchObject({ total: 1, leader: { rank: 1, handle: a.u.handle, wpm: 61.5 } });
     expect(p["time-30"]).toMatchObject({ total: 0, leader: null });
-    /* A leader is a place, a handle and a speed: nothing else. */
-    expect(Object.keys(p["time-15"].leader).sort()).toEqual(["handle", "rank", "wpm"]);
+    /* A leader is a place, a handle, a speed, and the run's accuracy and time: nothing else. */
+    expect(Object.keys(p["time-15"].leader).sort()).toEqual(["acc", "handle", "rank", "runMs", "wpm"]);
   });
 
   it("answers a language with that language's boards and the English-only ones", async () => {
@@ -91,7 +91,7 @@ describe("GET /lb/hub", () => {
     const { r, out } = await hubOf("", me.h);
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     const p = byBoard(out);
-    expect(p["words-50"].leader).toEqual({ rank: 2, handle: other.u.handle, wpm: 100 });
+    expect(p["words-50"].leader).toEqual({ rank: 2, handle: other.u.handle, wpm: 100, acc: 97, runMs: 15000 });
     expect(p["words-50"].total).toBe(3);
     expect(p["words-50"].me).toEqual({ rank: 3, wpm: 90 });
     expect(p["time-15"].me).toBeNull();
@@ -103,7 +103,7 @@ describe("GET /lb/hub", () => {
     /* My own entry, first, is the leader too. */
     await putEntry(me.u.id, "time-60", wk, 140, at(60_000));
     const mine = byBoard((await hubOf("", me.h)).out);
-    expect(mine["time-60"].leader).toEqual({ rank: 1, handle: me.u.handle, wpm: 140 });
+    expect(mine["time-60"].leader).toEqual({ rank: 1, handle: me.u.handle, wpm: 140, acc: 97, runMs: 15000 });
     expect(mine["time-60"].me).toEqual({ rank: 1, wpm: 140 });
   });
 

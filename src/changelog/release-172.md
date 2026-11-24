@@ -10,5 +10,6 @@ labels: [library, profiles]
 - Fixed: Accuracy on the results card rounds down, never up, so 94.6% shows as 94%. A run under 95% no longer shows 95% beside the line that says it was under.
 - Fixed: On a ranked run's results, the board's name and the daily run's picture sit centered, in line with the rest of the card.
 {% if site.accounts.enabled -%}
+- Better: On the first page of the leaderboards, each leader's speed sits on its own line under their codename, with the run's accuracy and time beside it.
 - Fixed: A GuerillaCoin purchase or a trade made on one device now shows at once in the Supply Depot and the Cache on another, with the right count of coins.
 {% endif -%}

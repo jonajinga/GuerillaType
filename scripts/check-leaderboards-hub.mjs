@@ -124,7 +124,7 @@ console.log("\n## B. The account service");
   const hub = read("workers/api/src/lb/hub.ts");
   chk(/boardHeaders\(!!session\)/.test(hub) && /if \(session\) await limitUser\(env, session\.user\.id\); else await limitClient\(env, request\);/.test(hub), "kept a minute by the browser that asked signed out (release 89), private signed in, limited as a board is");
   chk(/SELECT blocked_id FROM blocks WHERE user_id = \?1/.test(hub) && /FROM placed WHERE hid = 0/.test(hub), "the people you blocked are passed over for the leader, the count still counts them");
-  chk(/leader: l \? \{ rank: l\.place, handle: l\.handle, wpm: l\.wpm \} : null/.test(hub) && /me: m \? \{ rank: m\.place, wpm: m\.wpm \} : null/.test(hub), "a leader is a place, a handle and a speed; your own is a place and a speed");
+  chk(/leader: l \? \{ rank: l\.place, handle: l\.handle, wpm: l\.wpm, acc: l\.acc, runMs: l\.run_ms \} : null/.test(hub) && /e\.acc, e\.ms AS run_ms/.test(hub) && /me: m \? \{ rank: m\.place, wpm: m\.wpm \} : null/.test(hub), "a leader is a place, a handle, a speed, and the run's accuracy and time; your own is a place and a speed");
   chk(/ROW_NUMBER\(\) OVER \(PARTITION BY e\.board, e\.period ORDER BY e\.wpm DESC, e\.at ASC\)/.test(hub) && /COUNT\(\*\) OVER \(PARTITION BY e\.board, e\.period\)/.test(hub) && (hub.match(/env\.DB\.prepare\(/g) || []).length === 1, "one statement: each board's rows numbered as a place is counted, and counted");
   chk(/await timeSkillHub\(env, me, lang, nowMs, !!session\)/.test(hub) && /boards: \[\.\.\.out, \.\.\.extra\]/.test(hub), "Time typed and Skill follow the speed boards, from lb/time-skill.ts");
   chk(/openPeriod\(b, nowMs\)/.test(hub) && /if \(open\.get\(r\.board\) !== r\.period\) continue;/.test(hub), "each board in the period it opens on");
@@ -207,7 +207,7 @@ if (B && built && API) {
       const total = EMPTY.has(t) ? 0 : t === "time-15" ? 12 : (i * 7) % 40 + 1;
       return {
         board, period: "2026-W47", total,
-        leader: total ? { rank: 1, handle: HANDLES[i % HANDLES.length], wpm: 80 + ((i * 13) % 70) + 0.4 } : null,
+        leader: total ? { rank: 1, handle: HANDLES[i % HANDLES.length], wpm: 80 + ((i * 13) % 70) + 0.4, acc: 96.47, runMs: 38240 } : null,
         ...(signedIn ? { me: t === "time-15" ? { rank: 3, wpm: 88.2 } : null } : {}),
       };
     });
@@ -265,6 +265,10 @@ if (B && built && API) {
       lead: q("[data-hub-lead]").hidden ? null : q("[data-hub-lead]").textContent.replace(/\s+/g, " ").trim(),
       count: q("[data-hub-figs]").hidden ? null : q("[data-hub-count]").textContent.trim(), me: q("[data-hub-me]").textContent.trim(),
       h: a.getBoundingClientRect().height,
+      /* The run's line sits under the codename, and no figure in it is
+         broken across lines (the owner, 24 November 2026). */
+      runOwn: (() => { const r = q(".lb-hub__run"), w = q(".lb-hub__who"); return !!r && !!w && r.getBoundingClientRect().top >= w.getBoundingClientRect().bottom - 1; })(),
+      whole: [...a.querySelectorAll(".lb-hub__speed")].every((x) => x.getClientRects().length === 1),
     };
   }, test);
 
@@ -297,7 +301,7 @@ if (B && built && API) {
     chk(tests.length === 1 && tests[0].path === "/lb/hub?lang=en" && !tests[0].cookie, "one request for every board's figure, with no cookie (the games' rows ask once more, for their own)", asked.map((x) => x.path).join(", "));
     const t15 = await rowOf(p, "time-15"), daily = await rowOf(p, "daily"), year = await rowOf(p, "year"), w500 = await rowOf(p, "words-500");
     const want = hubAnswer("en", false).boards.find((b) => b.board === "time-15");
-    chk(t15.name === "15 seconds" && t15.lead === `11st: ${want.leader.handle}, ${want.leader.wpm.toFixed(1)} wpm` && t15.count === `${want.total} ${want.total === 1 ? "person" : "people"}` && t15.me === "" && t15.href === "/leaderboards/?board=time-15",
+    chk(t15.name === "15 seconds" && t15.lead === `11st: ${want.leader.handle}, ${want.leader.wpm.toFixed(1)} wpm · 96.4% accuracy · 38.2s` && t15.runOwn && t15.whole && t15.count === `${want.total} ${want.total === 1 ? "person" : "people"}` && t15.me === "" && t15.href === "/leaderboards/?board=time-15",
       "a row: its name, this period's leader and speed, how many are on it, and a link to its board", JSON.stringify(t15));
     const tt = await rowOf(p, "time-typed"), sk = await rowOf(p, "skill");
     chk(tt.name === "Time typed" && tt.lead === "11st: SwiftWren, 4 h 12 min" && tt.count === "9 people" && tt.href === "/leaderboards/?board=time-typed" && sk.lead === "Nobody is on this board yet." && sk.href === "/leaderboards/?board=skill",

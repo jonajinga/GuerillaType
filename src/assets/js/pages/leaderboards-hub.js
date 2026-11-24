@@ -133,6 +133,34 @@ function namesOnly() {
    the skill XP (release 88). */
 const figure = (l) => (Number.isFinite(l.ms) ? timeText(l.ms) : Number.isFinite(l.xp) ? xpText(l.xp) : preciseText(l.wpm, UNIT));
 
+/* A speed board's leader in full, on its own line under the codename
+   (the owner, 24 November 2026: the speed no longer wraps beside the
+   name, and the run's exact accuracy and time sit with it): "80.7 wpm",
+   "96.4% accuracy", "38.2s", each kept whole. Accuracy rounds down, as
+   the results card's does; the time is to a tenth of a second. A Time
+   typed or skill board shows its one figure. An older service sends no
+   accuracy or time, and the line is the speed alone. */
+function runParts(l) {
+  if (Number.isFinite(l.ms) || Number.isFinite(l.xp)) return [figure(l)];
+  const parts = [preciseText(l.wpm, UNIT)];
+  const acc = Number(l.acc);
+  if (Number.isFinite(acc) && l.acc != null) parts.push(`${(Math.floor(acc * 10 + 1e-6) / 10).toFixed(1)}% accuracy`);
+  const ms = Number(l.runMs);
+  if (Number.isFinite(ms) && ms > 0) {
+    const secs = Math.round(ms / 100) / 10;
+    parts.push(secs < 60 ? `${secs.toFixed(1)}s` : `${Math.floor(secs / 60)}:${(secs % 60).toFixed(1).padStart(4, "0")}`);
+  }
+  return parts;
+}
+function runLine(l) {
+  const line = span("lb-hub__run", "");
+  runParts(l).forEach((t, i) => {
+    if (i) line.append(document.createTextNode(" · "));
+    line.append(span("lb-hub__speed", t));
+  });
+  return line;
+}
+
 function fill(data) {
   const by = new Map(data.boards.map((b) => [b.board, b]));
   for (const r of rows) {
@@ -150,7 +178,7 @@ function fill(data) {
       const rank = Number(l.rank) || 1;
       const mark = span(rank <= 3 ? `lb__medal lb__medal--${rank}` : "lb-hub__place", String(rank));
       mark.setAttribute("aria-hidden", "true");
-      r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), codenameNode(l.handle, l.rankNo, "lb-hub__who"), document.createTextNode(", "), span("lb-hub__speed", figure(l)));
+      r.lead.replaceChildren(mark, span("visually-hidden", `${ordinal(rank)}: `), codenameNode(l.handle, l.rankNo, "lb-hub__who"), span("visually-hidden", ", "), runLine(l));
     } else {
       r.lead.replaceChildren(document.createTextNode(noRunsText(r.test)));
     }

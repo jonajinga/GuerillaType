@@ -17,8 +17,8 @@ import type { Env } from "../env.js";
    that are English only), in the period the board opens on (this week
    for a test and the weekly challenge, today for a daily board, this
    year for the text of the year), how many are on it, its leader, and,
-   with a session, your own place. A leader is { rank, handle, wpm }: a
-   generated handle and a number, never words of anyone's. A board
+   with a session, your own place. A leader is { rank, handle, wpm, acc,
+   runMs }: a generated handle and numbers, never words of anyone's. A board
    nobody has typed in its period has total 0 and leader null.
 
    As GET /lb/:board answers: signed out it is the same for everyone and
@@ -41,7 +41,7 @@ const TEST_IDS = Object.keys(TESTS);
    they are. */
 export const hubBoards = (lang: string): string[] => TEST_IDS.map((t) => boardFor(t, lang));
 
-interface HubRow { board: string; period: string; handle: string; wpm: number; place: number; n: number; mine: number }
+interface HubRow { board: string; period: string; handle: string; wpm: number; acc: number; run_ms: number; place: number; n: number; mine: number }
 
 export async function hub(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
@@ -64,20 +64,20 @@ export async function hub(request: Request, env: Env, ctx: ExecutionContext): Pr
 
   const { results } = await env.DB.prepare(
     `WITH placed AS (
-       SELECT e.board, e.period, e.user_id, u.handle, e.wpm,
+       SELECT e.board, e.period, e.user_id, u.handle, e.wpm, e.acc, e.ms AS run_ms,
               ROW_NUMBER() OVER (PARTITION BY e.board, e.period ORDER BY e.wpm DESC, e.at ASC) AS place,
               COUNT(*) OVER (PARTITION BY e.board, e.period) AS n,
               (e.user_id IN (SELECT blocked_id FROM blocks WHERE user_id = ?1)) AS hid
          FROM lb_entries e JOIN users u ON u.id = e.user_id
         WHERE e.period IN (?2, ?3, ?4) AND e.board IN (${marks})
      )
-     SELECT board, period, handle, wpm, place, n, 0 AS mine FROM (
-       SELECT board, period, handle, wpm, place, n,
+     SELECT board, period, handle, wpm, acc, run_ms, place, n, 0 AS mine FROM (
+       SELECT board, period, handle, wpm, acc, run_ms, place, n,
               ROW_NUMBER() OVER (PARTITION BY board, period ORDER BY place) AS seen
          FROM placed WHERE hid = 0
      ) WHERE seen = 1
      UNION ALL
-     SELECT board, period, handle, wpm, place, n, 1 AS mine FROM placed WHERE user_id = ?1`,
+     SELECT board, period, handle, wpm, acc, run_ms, place, n, 1 AS mine FROM placed WHERE user_id = ?1`,
   ).bind(me, ...periods, ...boards).all<HubRow>();
 
   const leaders = new Map<string, HubRow>();
@@ -94,7 +94,10 @@ export async function hub(request: Request, env: Env, ctx: ExecutionContext): Pr
     const m = mine.get(board);
     return {
       board, period: open.get(board)!, total: totals.get(board) ?? 0,
-      leader: l ? { rank: l.place, handle: l.handle, wpm: l.wpm } : null,
+      /* The leader's run in full (24 November 2026): its accuracy and how
+         long it took, beside its speed. `runMs`, not `ms`, which names a
+         Time typed board's figure. */
+      leader: l ? { rank: l.place, handle: l.handle, wpm: l.wpm, acc: l.acc, runMs: l.run_ms } : null,
       ...(session ? { me: m ? { rank: m.place, wpm: m.wpm } : null } : {}),
     };
   });
