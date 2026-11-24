@@ -1,7 +1,7 @@
 /* The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 114 on),
    for the pages: every mode, and those that hide their text, which the
    practice page's first paint needs (partials/practice/typing-shell.njk).
-   The quiz modes (release quizzes) have pages of their own
+   The quiz modes (release quizzes) are typed in the test too
    (src/_data/quizPages.js); their counts are here for /modes/ too. */
 import fs from "node:fs";
 import { KINDS } from "../assets/js/puzzles/kinds.js";

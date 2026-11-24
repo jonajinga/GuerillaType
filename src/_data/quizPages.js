@@ -1,7 +1,7 @@
-/* The quiz modes' pages (release quizzes; puzzles/quizzes.js and
-   puzzles/chain.js): one page each at /modes/<slug>/, made by
-   src/modes-quiz.njk, run by pages/quiz-page.js. What each page says
-   before its script runs, and its counts, from the data. */
+/* The quiz modes (release quizzes; puzzles/quizzes.js and
+   puzzles/chain.js), typed in the typing test since release 183: their
+   choices for its bar, the old pages at /modes/<slug>/ that forward
+   (src/modes-quiz.njk), and their counts, from the data. */
 import fs from "node:fs";
 import { QUIZZES, LENGTHS, spellingPool } from "../assets/js/puzzles/quizzes.js";
 

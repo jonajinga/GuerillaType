@@ -6,8 +6,8 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
 {# The modes on /modes/ (src/assets/js/puzzles/kinds.js; release 114 on),
    as a setup page of the quiet redesign (plans/quiet.md, decisions 2
    and 3): a grouped list whose rows each open a mode on the practice
-   page (pages/puzzle-run.js), or a quiz on its own page (release
-   quizzes; src/modes-quiz.njk, pages/quiz-page.js). How each works is
+   page (pages/puzzle-run.js, and since releases 182 and 183 pages/
+   endless-mode.js and pages/quiz-mode.js). How each works is
    told in the guide, behind the information button. #}
 <div class="section-page modes-page">
   <header class="page-title ap-title">
@@ -122,21 +122,21 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
       <p class="glist__footnote" id="modes-math-note" aria-live="polite">Choose one operation or more; more than one are mixed.</p>
       <button type="submit" class="btn btn--primary btn--block">Start mental math</button>
     </form>
-    {#- The quiz modes (release quizzes): each row opens its page with
-        the choice made, and the page offers the run's length. -#}
+    {#- The quiz modes (release quizzes; in the typing test since release
+        183, pages/quiz-mode.js): each row opens it with the choice made. -#}
     <section class="glist__group" aria-labelledby="modes-capitals-title">
       <h2 class="glist__title" id="modes-capitals-title">Capitals</h2>
       <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-capitals" href="/modes/capitals/?pick=capital"><span class="glist__label">Country to capital</span><span class="glist__value">{{ puzzleModes.counts.capitals | num }} countries</span></a></li>
-        <li><a class="glist__row" id="modes-capitals-country" href="/modes/capitals/?pick=country"><span class="glist__label">Capital to country</span><span class="glist__value">Paris, France</span></a></li>
+        <li><a class="glist__row" id="modes-capitals" href="/practice/?mode=capitals"><span class="glist__label">Country to capital</span><span class="glist__value">{{ puzzleModes.counts.capitals | num }} countries</span></a></li>
+        <li><a class="glist__row" id="modes-capitals-country" href="/practice/?mode=capitals&amp;ask=country"><span class="glist__label">Capital to country</span><span class="glist__value">Paris, France</span></a></li>
       </ul>
       <p class="glist__footnote">The members of the United Nations. Common spellings count.</p>
     </section>
     <section class="glist__group" aria-labelledby="modes-elements-title">
       <h2 class="glist__title" id="modes-elements-title">Element symbols</h2>
       <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-elements" href="/modes/elements/?pick=name"><span class="glist__label">Symbol to name</span><span class="glist__value">{{ puzzleModes.counts.elements | num }} elements</span></a></li>
-        <li><a class="glist__row" id="modes-elements-symbol" href="/modes/elements/?pick=symbol"><span class="glist__label">Name to symbol</span><span class="glist__value">Iron, Fe</span></a></li>
+        <li><a class="glist__row" id="modes-elements" href="/practice/?mode=elements"><span class="glist__label">Symbol to name</span><span class="glist__value">{{ puzzleModes.counts.elements | num }} elements</span></a></li>
+        <li><a class="glist__row" id="modes-elements-symbol" href="/practice/?mode=elements&amp;ask=symbol"><span class="glist__label">Name to symbol</span><span class="glist__value">Iron, Fe</span></a></li>
       </ul>
       <p class="glist__footnote">Names in American spelling; the IUPAC spellings count too.</p>
     </section>
@@ -144,7 +144,7 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
       <h2 class="glist__title" id="modes-spelling-title">Spelling bee</h2>
       <ul class="glist__rows">
         {%- for c in [["common", "Common words"], ["harder", "Harder words"], ["hardest", "Hardest words"]] %}
-        <li><a class="glist__row" id="modes-spelling-{{ c[0] }}" href="/modes/spelling-bee/?pick={{ c[0] }}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ puzzleModes.counts.spelling[c[0]] | num }} words</span></a></li>
+        <li><a class="glist__row" id="modes-spelling-{{ c[0] }}" href="/practice/?mode=spelling{% if c[0] != 'common' %}&amp;words={{ c[0] }}{% endif %}"><span class="glist__label">{{ c[1] }}</span><span class="glist__value">{{ puzzleModes.counts.spelling[c[0]] | num }} words</span></a></li>
         {%- endfor %}
       </ul>
       <p class="glist__footnote">Your device says each word aloud, and you type it.</p>
@@ -152,7 +152,7 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
     <section class="glist__group" aria-labelledby="modes-chain-title">
       <h2 class="glist__title" id="modes-chain-title">Word chain</h2>
       <ul class="glist__rows">
-        <li><a class="glist__row" id="modes-chain" href="/modes/word-chain/"><span class="glist__label">Start a chain</span><span class="glist__value">{{ puzzleModes.counts.chain | num }} words</span></a></li>
+        <li><a class="glist__row" id="modes-chain" href="/practice/?mode=chain"><span class="glist__label">Start a chain</span><span class="glist__value">{{ puzzleModes.counts.chain | num }} words</span></a></li>
       </ul>
       <p class="glist__footnote">Each word starts with the last letter of the word before.{% if site.accounts.enabled %} The longest chains go on a <a href="/leaderboards/games/?board=chain">board</a>.{% endif %}</p>
     {#- Endless runs (plans/boards.md, "Endless runs"; release 182, in the

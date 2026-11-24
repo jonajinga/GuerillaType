@@ -127,6 +127,28 @@
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-variant="1">From memory</button>
           </div>
         </div>
+        {#- A quiz's choices (release 183; puzzles/quiz-modes.js): what it
+            asks (the picks of puzzles/quizzes.js), then its length, as
+            the tests' lengths are. practice-boot.js shows the quiz's own
+            group and checks the choice in force; Word chain has none. -#}
+        {%- for qz in quizPages %}{% if qz.picks.length %}
+        <div class="mode-bar__cluster" data-for="quiz" data-quiz="{{ qz.id }}" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quiz-{{ qz.id }}" data-group="quiz-pick">
+            <span class="mode-bar__label" id="tt-mb-quiz-{{ qz.id }}">{{ qz.pickLabel }}</span>
+            {%- for p in qz.picks %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-quiz-pick="{{ p.id }}">{{ p.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        {%- endif %}{% endfor %}
+        <div class="mode-bar__cluster" data-for="quiz" id="tt-quiz-lengths" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quiz-length" data-group="quiz-length">
+            <span class="mode-bar__label" id="tt-mb-quiz-length">Length</span>
+            {%- for l in quizPages[0].lengths %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-quiz-length="{{ l.id }}" aria-label="{{ l.label }}">{{ l.label | replace(" questions", "") | replace(" minutes", " min") | replace(" minute", " min") }}</button>
+            {%- endfor %}
+          </div>
+        </div>
 
         {# Options (S5): one button, which names the word list, and what
            it holds: punctuation and numbers (two switches, for time and

@@ -11,8 +11,8 @@ import quizPages from "./quizPages.js";
 const row = (id, name, href) => ({ id, name, href });
 const kind = (id) => row(id, KINDS[id].name, `/practice/?mode=${id}`);
 const runs = (group) => endless.modes.filter((m) => m.group === group).map((m) => row(m.id, m.name, m.href));
-/* The quizzes have pages of their own until they join the test. */
-const quiz = (q) => row(q.id, q.title, `/modes/${q.slug}/`);
+/* The quizzes and Word chain, in the typing test since release 183. */
+const quiz = (q) => row(q.id, q.title, `/practice/?mode=${q.id}`);
 
 export default {
   groups: [

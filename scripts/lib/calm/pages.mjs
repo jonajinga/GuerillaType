@@ -46,9 +46,9 @@ export const PAGES = [
      sentence of a usual length (release 105). */
   { slug: "dictation", url: "/dictation/", builds: BOTH, steady: { "#dictation-voice": "The English voice on this device is Samantha." } },
   { slug: "modes", url: "/modes/", builds: BOTH },
-  /* The quiz modes (release quizzes): one template, four pages; Capitals
-     opens on its choices and Start. */
-  { slug: "modes-quiz", url: "/modes/capitals/", builds: BOTH },
+  /* The quiz modes (release quizzes), in the typing test since release
+     183: Capitals. /modes/<quiz>/ only forwards, so it is not measured. */
+  { slug: "practice-capitals", url: "/practice/?mode=capitals", builds: BOTH },
   /* Endless runs (plans/boards.md, "Endless runs"), in the typing test
      since release 182 (art/more-modes/plan.md): a pi run. /endless/ is
      only a page that forwards, so it is not measured. */

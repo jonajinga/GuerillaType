@@ -365,6 +365,42 @@ html[data-endless] .tt-endless[hidden]{display:block;visibility:hidden}
    about the keys are for a keyboard. */
 html[data-touch="true"] .tt-endless__keys-words{display:none}
 html:not([data-touch="true"]) .tt-endless__end{display:none}
+/* The quizzes and Word chain in the typing area (release 183; shell/
+   prompt.njk, pages/quiz-mode.js; board F and G). While one is chosen
+   (html[data-quiz], set before the first paint) the test's words give
+   way to the quiz: its live numbers, the prompt above the area in large
+   type, the last answer under it, then the answers given as typed words
+   and the one being typed, not marked until Space judges it. */
+html[data-quiz] :is(#tt-text,.tt-live-row,#tt-caption,#tt-hint,.tt-progress,.tt-puzzle,.tt-dictation,.tt-endurance-note,.tt-restart-prompt,#tt-last-run){display:none!important}
+.tt-quiz[hidden]{display:none}
+html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
+.tt-quiz{max-width:var(--typing-max-width, 52rem);margin-inline:auto;min-width:0}
+.tt-quiz__n2{margin-left:var(--space-3)}
+.tt-endless__time.is-low{color:var(--bad)}
+.tt-quiz__ask{text-align:center;margin:var(--space-2) 0 var(--space-4)}
+.tt-quiz__label{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+.tt-quiz__prompt{margin:var(--space-1) 0 0;font-size:var(--fs-800);font-weight:var(--fw-semibold);line-height:1.15;color:var(--fg-0);overflow-wrap:anywhere;min-height:1.15em}
+.tt-quiz__prompt.is-long{font-size:var(--fs-700)}
+.tt-quiz__last{min-height:1.5em;margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.tt-quiz__last.is-wrong{color:var(--bad)}
+.tt-quiz__acts{display:flex;justify-content:center;gap:var(--space-2);min-height:0}
+.tt-quiz__acts .icon{width:16px;height:16px}
+.tt-quiz__area{
+  position:relative;min-height:calc(2 * var(--text-lh, 1.55) * 1em);
+  font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-typing);line-height:var(--text-lh, 1.55);
+  color:var(--fg-0);pointer-events:none;overflow-wrap:anywhere;
+}
+.tt-quiz__word{color:var(--fg-2)}
+.tt-quiz__word.is-wrong{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+.tt-quiz__now{white-space:pre-wrap}
+.tt-quiz__review{margin:var(--space-3) 0}
+.tt-quiz__chain{overflow-wrap:anywhere}
+/* On a phone, the chain so far is its last four words. */
+@media (max-width:599.98px){
+  html[data-quiz="chain"] .tt-quiz__last[data-last4]:not([data-last4=""]){font-size:0}
+  html[data-quiz="chain"] .tt-quiz__last[data-last4]:not([data-last4=""])::after{content:attr(data-last4);font-size:var(--fs-200)}
+  .tt-quiz__prompt{font-size:var(--fs-700)}
+}
 /* Pi Day (March 14, the person's own date): one quiet line under the
    home page's test, shown by the line of script beside it. */
 .pi-day-line{margin:var(--space-4) auto 0;max-width:var(--content-max, 72rem);padding:0 var(--space-4);text-align:center;font-size:var(--fs-200);color:var(--fg-2)}

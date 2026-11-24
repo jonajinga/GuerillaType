@@ -1,8 +1,8 @@
 /* The quiz modes on /modes/ (release quizzes, the owner's word of 24
    November 2026): Capitals, Element symbols and Spelling bee, and Word
-   chain (puzzles/chain.js). Each runs on /modes/quiz/ (pages/quiz-
-   page.js), not on the practice page: an answer is typed into a box and
-   judged whole, so a common other spelling can count.
+   chain (puzzles/chain.js). Since release 183 each runs in the typing
+   test (pages/quiz-mode.js), its answer judged whole when Space is
+   pressed, so a common other spelling can count.
 
    As Riddles and Morse code hide their text, a quiz shows a prompt (a
    country, a capital, a symbol, an element's name, a spoken word) and

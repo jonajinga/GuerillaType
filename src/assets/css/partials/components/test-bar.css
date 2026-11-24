@@ -188,6 +188,8 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
 .mode-bar[data-mode="seq"] [data-for]:not([data-for~="seq"]),
 .mode-bar[data-mode="seq"] :is([data-group="mode"],[data-group="setup"]),
+.mode-bar[data-mode="quiz"] [data-for]:not([data-for~="quiz"]),
+.mode-bar[data-mode="quiz"] :is([data-group="mode"],[data-group="setup"]),
 #tt-mode-bar[data-mode=""] [data-for="seq"],
 .mode-bar [hidden]{display:none}
 

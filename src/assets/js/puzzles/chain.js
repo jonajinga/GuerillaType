@@ -1,5 +1,5 @@
 /* Word chain (release quizzes, the owner's word of 24 November 2026): a
-   mode on /modes/, run by pages/quiz-page.js. The site draws a letter;
+   mode on /modes/, run by pages/quiz-mode.js. The site draws a letter;
    each word must start with the last letter of the word before (the
    first, with the letter drawn), be in the site's dictionary, and not be
    in the chain already. The run ends when End is pressed, or after a

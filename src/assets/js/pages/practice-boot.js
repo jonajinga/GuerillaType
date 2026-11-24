@@ -17,6 +17,7 @@ import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../e
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
+import { isQuizMode, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
@@ -1007,10 +1008,22 @@ function seqTest() {
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
 }
+/* The quizzes and Word chain (release 183; pages/quiz-mode.js,
+   puzzles/quiz-modes.js): /practice/?mode=capitals and the rest, typed
+   in the typing area as an endless run is, by a module of their own. */
+let quizChoice = quizChoicesFromParams(params);
+let quizRun = null;
+let quizLoading = null;
+function quizTest() {
+  if (!quizChoice || !isQuizMode(state.mode)) return false;
+  if (ranked || rankedParam || activeChallenge || challengeId) return false;
+  return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
+}
 /* The typing area's keys go to the run, when one is on the page. */
 function seqFocus() {
-  if (!endlessRun || !endlessRun.active) return false;
-  if (!isMobileLike()) endlessRun.focus();
+  const own = endlessRun && endlessRun.active ? endlessRun : quizRun && quizRun.active ? quizRun : null;
+  if (!own) return false;
+  if (!isMobileLike()) own.focus();
   return true;
 }
 const hintKey = (ch) => ((dictation && dictation.hiding) || (puzzle && puzzle.hiding) ? null : ch);
@@ -5040,6 +5053,7 @@ function testLabelPlain() {
   if (state.mode === "parable") return "A parable";
   if (puzzle && puzzle.owns(state.mode)) return puzzle.label;
   if (seqTest()) return seqPill();
+  if (quizTest()) return quizPill();
   return "Practice";
 }
 
@@ -7088,11 +7102,13 @@ function syncModeBar() {
   const plain = plainTest();
   /* An endless run (release 182) has a bar of its own: its name, its
      choice and Options (syncSeqBar). */
-  const own = seqTest();
+  const ownSeq = seqTest(), ownQuiz = quizTest();
+  const own = ownSeq || ownQuiz;
   testBar.dataset.plain = plain || own ? "true" : "false";
   const m = barMode();
-  modeBar.dataset.mode = plain ? m : own ? "seq" : "";
-  if (own) syncSeqBar();
+  modeBar.dataset.mode = plain ? m : ownSeq ? "seq" : ownQuiz ? "quiz" : "";
+  if (ownSeq) syncSeqBar();
+  if (ownQuiz) syncQuizBar();
   const check = (attr, val) => {
     const opts = modeBar.querySelectorAll(`[role="radio"][${attr}]`);
     let hit = null;
@@ -7130,7 +7146,7 @@ function syncModeBar() {
      sliders. */
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) {
-    const full = plain ? summaryLabel() : own ? seqPill() : "Options";
+    const full = plain ? summaryLabel() : ownSeq ? seqPill() : ownQuiz ? quizPill() : "Options";
     sum.dataset.full = full;
     sum.dataset.short = plain ? summaryShort() : own ? seqModeName() : full;
     if (window.ttFitSummary) window.ttFitSummary(); else sum.textContent = full;
@@ -7235,6 +7251,7 @@ async function bootEndless() {
     }
   }
   if (!seqTest()) return;
+  if (quizRun && quizRun.active) quizRun.stop();
   stage.dataset.mode = "seq";
   const heading = document.getElementById("tt-heading");
   if (heading) heading.textContent = seqPill();
@@ -7275,8 +7292,91 @@ if (modePickBtn && modePanel) {
     const id = a.dataset.modeRow;
     const viaKeyboard = e.detail === 0;
     if (isSeqMode(id)) { e.preventDefault(); chooseSeq({ mode: id }, { viaKeyboard }); return; }
+    if (isQuizMode(id)) { e.preventDefault(); chooseQuiz({ mode: id }, { viaKeyboard }); return; }
     if (PLAIN_MODES.has(id)) { e.preventDefault(); closeModePanel(false); applyChoice({ mode: id }, { viaKeyboard }); }
   });
+}
+/* ── A quiz in the bar (release 183; art/more-modes/plan.md, board C) ──
+   The mode button, then what the quiz asks and its length, each
+   rewriting the address in place; Word chain has the button alone. */
+const QUIZ_LENGTH_WORDS = { q10: "10", q20: "20", t60: "1 min", t120: "2 min" };
+function quizPill() {
+  const name = seqModeName();
+  return quizChoice && quizChoice.length ? `${name} · ${QUIZ_LENGTH_WORDS[quizChoice.length] || quizChoice.length}` : name;
+}
+function syncQuizBar() {
+  const name = document.getElementById("tt-mode-pick-name");
+  if (name) name.textContent = seqModeName();
+  if (modePickBtn) modePickBtn.setAttribute("aria-label", `Mode: ${seqModeName()}. Every mode`);
+  if (modePanel) for (const a of modePanel.querySelectorAll("[data-mode-row]")) {
+    if (a.dataset.modeRow === state.mode) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+  const mark = (sel, attr, val) => {
+    for (const b of modeBar.querySelectorAll(sel)) {
+      const on = b.getAttribute(attr) === val;
+      b.setAttribute("aria-checked", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    }
+  };
+  for (const c of modeBar.querySelectorAll('.mode-bar__cluster[data-quiz]')) c.hidden = c.dataset.quiz !== state.mode;
+  const lens = document.getElementById("tt-quiz-lengths");
+  if (lens) lens.hidden = state.mode === "chain";
+  mark(`[data-quiz="${state.mode}"] [data-quiz-pick]`, "data-quiz-pick", quizChoice.pick);
+  mark("#tt-quiz-lengths [data-quiz-length]", "data-quiz-length", quizChoice.length);
+}
+async function chooseQuiz(change, { viaKeyboard = false } = {}) {
+  flushStarted();
+  const keep = viaKeyboard ? document.activeElement : null;
+  const mode = change.mode || state.mode;
+  if (!isQuizMode(mode)) return;
+  const same = !change.mode && quizChoice && quizChoice.mode === mode;
+  const pick = change.pick || (same ? quizChoice.pick : "");
+  const length = change.length || (same || (quizChoice && mode !== "chain") ? (quizChoice && quizChoice.length) || "" : "");
+  activeChallenge = null;
+  challengeId = null;
+  state.lessonId = null;
+  state.drillId = null;
+  state.bookSlug = null;
+  state.customId = null;
+  state.mode = mode;
+  const url = quizAddress(mode, pick, length);
+  quizChoice = quizChoicesFromParams(new URL(url, location.origin).searchParams);
+  Analytics.modeSelected({ mode });
+  closeModePanel(false);
+  await closeModeSheet();
+  syncTestLink({ choice: true });
+  [...params.keys()].forEach((k) => params.delete(k));
+  try { history.replaceState(history.state, "", `${location.pathname}${url.slice("/practice/".length)}${location.hash}`); } catch {}
+  new URLSearchParams(location.search).forEach((val, k) => params.set(k, val));
+  syncModeBar();
+  await boot();
+  if (keep && keep.isConnected && document.contains(keep)) keep.focus({ preventScroll: true });
+}
+async function bootQuiz() {
+  window.__ttBooted = true;
+  if (typeof window.__ttEarlyStop === "function") { try { window.__ttEarlyStop(); } catch {} }
+  window.__ttEarlyStop = null;
+  if (engine) engine.destroy();
+  dropResultsReplay();
+  resultsEl.hidden = true;
+  resultsEl.innerHTML = "";
+  if (!quizRun) {
+    quizLoading = quizLoading || import("./quiz-mode.js").then((m) => m.createQuizRun({ resultsEl, stage }));
+    try { quizRun = await quizLoading; } catch (err) {
+      console.error(err);
+      quizLoading = null;
+      hintEl.textContent = "This quiz did not load. Check your connection and reload the page.";
+      return;
+    }
+  }
+  if (!quizTest()) return;
+  if (endlessRun && endlessRun.active) endlessRun.stop();
+  stage.dataset.mode = "quiz";
+  const heading = document.getElementById("tt-heading");
+  if (heading) heading.textContent = quizPill();
+  if (document.body.dataset.page !== "home") document.title = `${quizPill()} | GuerillaType`;
+  quizRun.start(quizChoice);
+  renderBackLink();
 }
 document.getElementById("tt-seq-ghost")?.addEventListener("click", () => {
   const on = !seqGhostOn();
@@ -7355,6 +7455,9 @@ function moveInGroup(e) {
 
 function chooseOption(btn, viaKeyboard) {
   const d = btn.dataset;
+  /* A quiz's choices (release 183). */
+  if (d.quizPick) { chooseQuiz({ pick: d.quizPick }, { viaKeyboard }); return; }
+  if (d.quizLength) { chooseQuiz({ length: d.quizLength }, { viaKeyboard }); return; }
   /* An endless run's choice (release 182). */
   if (d.variant != null) { chooseSeq({ variant: d.variant === "1" }, { viaKeyboard }); return; }
   if (d.mode) { if (d.mode !== barMode() || !plainTest()) applyChoice({ mode: d.mode }, { viaKeyboard }); return; }
@@ -7942,6 +8045,8 @@ async function boot() {
      test takes the typing area back. */
   if (seqTest()) { await bootEndless(); return; }
   if (endlessRun && endlessRun.active) endlessRun.stop();
+  if (quizTest()) { await bootQuiz(); return; }
+  if (quizRun && quizRun.active) quizRun.stop();
   try {
     /* A ranked run waits for its Start button and a ticket; until
        then the previous run must not keep typing on a hidden surface. */
