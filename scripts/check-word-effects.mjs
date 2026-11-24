@@ -411,6 +411,8 @@ console.log("G. The setting");
   await page.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
   await page.selectOption("#pref-wordEffectOn", "letter");
   await page.waitForFunction(async () => (await import("/assets/js/profiles.js")).getActive().preferences.wordEffectOn === "letter", null, { timeout: 5000 }).catch(() => {});
+  /* Settings marks a changed row once it has painted; wait for it. */
+  await page.waitForFunction(() => document.getElementById("pref-wordEffectOn").closest(".settings__row").hasAttribute("data-changed"), null, { timeout: 5000 }).catch(() => {});
   const keptOn = await page.evaluate(async () => { const s = await import("/assets/js/engine/social.js"); const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { saved: a.preferences.wordEffectOn, at: !!(a.preferencesAt || {}).wordEffectOn, preset: s.capturePreset(a, "time-30", false, new Date().toISOString()).preferences.wordEffectOn, file: m.settingsFile().preferences.wordEffectOn, changed: document.getElementById("pref-wordEffectOn").closest(".settings__row").hasAttribute("data-changed") }; });
   chk(keptOn.saved === "letter" && keptOn.at && keptOn.changed && keptOn.preset === "letter" && keptOn.file === "letter", "G. Play on: Each letter is saved, stamped for sync, marked changed, and kept by a preset and a settings file", JSON.stringify(keptOn));
   chk(await findsSetting(page, "each letter", "pref-wordEffectOn"), "G. searching \"each letter\" finds Play on");
