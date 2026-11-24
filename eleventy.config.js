@@ -366,6 +366,8 @@ const PAGE_CSS_RULES = [
   [/^\/leaderboards\/$/, "leaderboards"],
   // The game boards (plans/boards.md, "Game boards"): the boards' head and a grouped list.
   [/^\/leaderboards\/games\/$/, "leaderboards"],
+  // The endless runs' boards (plans/boards.md, "Endless runs"), drawn as the game boards are.
+  [/^\/leaderboards\/endless\/$/, "leaderboards"],
   // The Ranked runs page (src/ranked.njk) is the boards' companion.
   [/^\/ranked\/$/, "leaderboards"],
   // Most improved (release 54): the boards' head, Filters and a grouped list.
@@ -398,7 +400,8 @@ const PAGE_CSS_RULES = [
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/|sw-reset\/)$/, "notfound"],
   [/^\/menu\//, "section"],
-  [/^\/(endurance|long-run|dictation)\/$/, "tools"],
+  // Endless runs (plans/boards.md, "Endless runs"): grouped lists and one line of text.
+  [/^\/(endurance|long-run|dictation|endless)\/$/, "tools"],
   // The quiz modes (release quizzes): a setup list, then a prompt and a box.
   [/^\/modes\/(capitals|elements|spelling-bee|word-chain)\/$/, "tools"],
   // Today's picks (src/today.njk): a short grouped list, as a section page is.

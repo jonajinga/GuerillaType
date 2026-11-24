@@ -11,8 +11,9 @@ pageSlug: leaderboards
 
   Two views of one page (release 81; plans/boards.md, "Release 81, the
   leaderboards hub"). /leaderboards/ with no board in the address is the
-  hub: every board there is, in seven groups (the seventh, Games, is
-  the game boards, filled by pages/leaderboards-games-hub.js), each row its name, this
+  hub: every board there is, in eight groups (the seventh, Games, is
+  the game boards, filled by pages/leaderboards-games-hub.js, and the
+  eighth, Endless runs, by pages/leaderboards-endless-hub.js), each row its name, this
   period's leader, how many are on it and, signed in, your place, and a
   press opens that board. /leaderboards/?board=<id> is one board, as
   before, with "All leaderboards" as its first link. The one line of
@@ -188,6 +189,44 @@ pageSlug: leaderboards
             </a>
           </li>
           {%- endfor %}
+        </ul>
+      </div>
+      {#- The endless runs' boards (plans/boards.md, "Endless runs";
+          pages/leaderboards-endless-hub.js): a row for each of their
+          groups, its most played board this week with its leader, and,
+          on Pi Day by UTC alone, Pi Day's board, today's, as a daily
+          board is listed. -#}
+      <div class="glist__group lb-hub__group" id="endless">
+        <h2 class="glist__title" id="lb-hub-endless">Endless runs</h2>
+        <ul class="glist__rows" aria-labelledby="lb-hub-endless">
+          {%- for g in endless.groups %}
+          <li>
+            <a class="glist__row lb-hub__row" href="/leaderboards/endless/?board={{ g.list[0].id }}" data-hub-endless="{{ g.id }}">
+              <span class="glist__label">
+                <span class="lb-hub__name">{{ g.title }}</span>
+                <span class="lb-hub__lead" data-hub-lead><span class="lb-hub__ph" aria-hidden="true"></span></span>
+              </span>
+              <span class="lb-hub__figs" data-hub-figs>
+                <span class="lb-hub__count" data-hub-count><span class="lb-hub__ph lb-hub__ph--short" aria-hidden="true"></span></span>
+                <span class="lb-hub__me" data-hub-me></span>
+              </span>
+              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+            </a>
+          </li>
+          {%- endfor %}
+          <li hidden data-hub-piday>
+            <a class="glist__row lb-hub__row" href="/leaderboards/endless/?board=pi-day" data-hub-endless="pi-day">
+              <span class="glist__label">
+                <span class="lb-hub__name">Pi Day</span>
+                <span class="lb-hub__lead" data-hub-lead></span>
+              </span>
+              <span class="lb-hub__figs" data-hub-figs>
+                <span class="lb-hub__count" data-hub-count></span>
+                <span class="lb-hub__me" data-hub-me></span>
+              </span>
+              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+            </a>
+          </li>
         </ul>
       </div>
     </div>
@@ -415,5 +454,6 @@ pageSlug: leaderboards
 <script type="module" src="/assets/js/pages/leaderboards-boot.js?v={{ cssVersion }}"></script>
 <script type="application/json" id="lb-games-data">{{ gameBoards | dump | safe }}</script>
 <script type="module" src="/assets/js/pages/leaderboards-games-hub.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/pages/leaderboards-endless-hub.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/pages/post-runs-switch.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/pin-here.js?v={{ cssVersion }}"></script>

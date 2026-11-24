@@ -57,13 +57,16 @@ const squash = (s) => s.replace(/\s+/g, " ");
 const GROUP_TITLES = ["Today, this week, and this year", "Timed", "Words", "Quotes", "Code", "Time and skill"];
 /* The game boards (plans/boards.md, "Game boards"): a seventh group, of
    one row for each game, filled by a request of its own (GET /lb/games/hub). */
-const PAGE_TITLES = [...GROUP_TITLES, "Games"];
+/* The endless runs' boards (plans/boards.md, "Endless runs"): an eighth
+   group, a row for each group of runs, filled by a request of its own
+   (GET /lb/sequences/hub). */
+const PAGE_TITLES = [...GROUP_TITLES, "Games", "Endless runs"];
 const TEST_IDS = Object.keys(TESTS);
 /* Release 88: two rows that are not a test's board. */
 const EXTRA = ["time-typed", "skill"];
 const HUB_TESTS = HUB_GROUPS.flatMap(([, , list]) => list);
 const HUB_SPEED = HUB_TESTS.filter((t) => !EXTRA.includes(t));
-const GUIDE = "page opens on every board at once, in seven groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, Time and skill (see [Time typed and skill](#time-typed-and-skill)), and Games (see [Game boards](#game-boards)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.";
+const GUIDE = "page opens on every board at once, in eight groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, Time and skill (see [Time typed and skill](#time-typed-and-skill)), Games (see [Game boards](#game-boards)), and Endless runs (see [Endless runs](#endless-runs)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.";
 const PRIVACY = "Opening the leaderboards page asks the account service for the boards on screen: on the first page, each board's leader and how many are on it; on a board, its entries.";
 const NOTE = "Each board shows this week, the Daily today, the text of the year this year, and Skill as it stands.";
 const ENGLISH = "Quotes, the weekly challenge, the text of the year, and code are in English, and Time typed counts every language.";
@@ -297,8 +300,8 @@ if (B && built && API) {
       top: Math.round(document.querySelector('[data-hub-test="code-json"]').getBoundingClientRect().top + scrollY),
     }));
     chk(JSON.stringify(after.heights) === JSON.stringify(view.heights) && after.top === view.top, "the figures fill the room held for them: no row moves", `${view.heights.join(",")} -> ${after.heights.join(",")}; ${view.top} -> ${after.top}`);
-    const tests = asked.filter((x) => !x.path.startsWith("/lb/games/"));
-    chk(tests.length === 1 && tests[0].path === "/lb/hub?lang=en" && !tests[0].cookie, "one request for every board's figure, with no cookie (the games' rows ask once more, for their own)", asked.map((x) => x.path).join(", "));
+    const tests = asked.filter((x) => !x.path.startsWith("/lb/games/") && !x.path.startsWith("/lb/sequences/"));
+    chk(tests.length === 1 && tests[0].path === "/lb/hub?lang=en" && !tests[0].cookie, "one request for every board's figure, with no cookie (the games' rows and the endless runs' ask once more each, for their own)", asked.map((x) => x.path).join(", "));
     const t15 = await rowOf(p, "time-15"), daily = await rowOf(p, "daily"), year = await rowOf(p, "year"), w500 = await rowOf(p, "words-500");
     const want = hubAnswer("en", false).boards.find((b) => b.board === "time-15");
     chk(t15.name === "15 seconds" && t15.lead === `11st: ${want.leader.handle}, ${want.leader.wpm.toFixed(1)} wpm · 96.4% accuracy · 38.2s` && t15.runOwn && t15.whole && t15.count === `${want.total} ${want.total === 1 ? "person" : "people"}` && t15.me === "" && t15.href === "/leaderboards/?board=time-15",
@@ -324,14 +327,14 @@ if (B && built && API) {
     await filled(p);
     const pl = { t15: await rowOf(p, "time-15"), q: await rowOf(p, "quote-short"), d: await rowOf(p, "daily"), code: await rowOf(p, "code-py"), tt: await rowOf(p, "time-typed"), sk: await rowOf(p, "skill") };
     const plWant = hubAnswer("pl", false).boards.find((b) => b.board === "time-15-pl");
-    chk(asked.some((x) => x.path === "/lb/hub?lang=pl") && asked.every((x) => x.path === "/lb/hub?lang=pl" || x.path === "/lb/games/hub"), "choosing Polish asks once for Polish", asked.map((x) => x.path).join(", "));
+    chk(asked.some((x) => x.path === "/lb/hub?lang=pl") && asked.every((x) => x.path === "/lb/hub?lang=pl" || x.path === "/lb/games/hub" || x.path === "/lb/sequences/hub"), "choosing Polish asks once for Polish", asked.map((x) => x.path).join(", "));
     chk(pl.t15.href === "/leaderboards/?board=time-15-pl" && pl.d.href === "/leaderboards/?board=daily-pl" && pl.q.href === "/leaderboards/?board=quote-short" && pl.code.href === "/leaderboards/?board=code-py" && pl.t15.lead.includes(plWant.leader.handle) && pl.sk.href === "/leaderboards/?board=skill-pl" && pl.tt.href === "/leaderboards/?board=time-typed",
       "the boards that have languages follow it; quotes, code and the rest stay English", JSON.stringify([pl.t15.href, pl.d.href, pl.q.href]));
     chk(await p.evaluate((s) => !document.getElementById("lb-hub-english").hidden && document.getElementById("lb-hub-note").textContent.includes(s) && localStorage.getItem("tt:lb-lang") === "pl", ENGLISH), "the footnote says which boards stay English, and the choice is remembered");
     asked.length = 0;
     await p.reload({ waitUntil: "load" });
     await filled(p);
-    chk(await p.evaluate(() => document.getElementById("lb-hub-lang").value) === "pl" && asked.some((x) => x.path === "/lb/hub?lang=pl") && asked.every((x) => x.path === "/lb/hub?lang=pl" || x.path === "/lb/games/hub"), "and opens in it next time", asked.map((x) => x.path).join(", "));
+    chk(await p.evaluate(() => document.getElementById("lb-hub-lang").value) === "pl" && asked.some((x) => x.path === "/lb/hub?lang=pl") && asked.every((x) => x.path === "/lb/hub?lang=pl" || x.path === "/lb/games/hub" || x.path === "/lb/sequences/hub"), "and opens in it next time", asked.map((x) => x.path).join(", "));
 
     /* A press on a row: the board, with All leaderboards first. */
     await p.selectOption("#lb-hub-lang", "en");

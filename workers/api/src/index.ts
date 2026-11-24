@@ -17,6 +17,7 @@ import * as hour from "./lb/hour.js";
 import * as leagues from "./lb/leagues.js";
 import * as lbPosting from "./lb/posting.js";
 import * as lbGames from "./lb/games.js";
+import * as lbSeq from "./lb/sequences.js";
 import * as timeSkill from "./lb/time-skill.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
@@ -156,6 +157,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/lb/games/hub") return lbGames.hub(request, env, ctx);
   const gameBoard = match(pathname, "/lb/games/:board");
   if (m === "GET" && gameBoard) return lbGames.board(request, env, ctx, gameBoard.board!);
+  // The endless runs' boards (plans/boards.md, "Endless runs"). See src/lb/sequences.ts.
+  if (m === "POST" && pathname === "/lb/sequences/ticket") return lbSeq.ticket(request, env, ctx);
+  if (m === "POST" && pathname === "/lb/sequences/submit") return lbSeq.submit(request, env, ctx);
+  if (m === "GET" && pathname === "/lb/sequences/hub") return lbSeq.hub(request, env, ctx);
+  const seqBoard = match(pathname, "/lb/sequences/:board");
+  if (m === "GET" && seqBoard) return lbSeq.board(request, env, ctx, seqBoard.board!);
   // The leaderboards hub (release 81): every board's leader in one request. See src/lb/hub.ts.
   if (m === "GET" && pathname === "/lb/hub") return lbHub.hub(request, env, ctx);
   // Starred leaderboards (release 95). See src/lb/stars.ts.

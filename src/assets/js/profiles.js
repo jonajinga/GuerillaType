@@ -373,6 +373,10 @@ export function newProfile(name = "Default") {
        { wpm, acc, at } } (pages/puzzle-run.js); mental math's also hold
        ppm, the problems right a minute its best is judged by. */
     puzzleBests: {},
+    /* The bests of the endless runs (plans/boards.md, "Endless runs"):
+       { "pi:stop": { items, ms, chars, errors, rank, pace, at } }
+       (pages/endless-run.js; sequences/sequences.js seqBestKey). */
+    sequenceBests: {},
     lessonResults: [],
     sessionsByLesson: {},
     bookProgress: {},

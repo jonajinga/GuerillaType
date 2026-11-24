@@ -49,6 +49,9 @@ export const PAGES = [
   /* The quiz modes (release quizzes): one template, four pages; Capitals
      opens on its choices and Start. */
   { slug: "modes-quiz", url: "/modes/capitals/", builds: BOTH },
+  /* Endless runs (plans/boards.md, "Endless runs"): the list, and a run. */
+  { slug: "endless", url: "/endless/", builds: BOTH },
+  { slug: "endless-run", url: "/endless/?seq=pi", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },
@@ -189,6 +192,8 @@ export const PAGES = [
      boards row. Its entries come from the account service, which calm
      never meets, so it measures the page with an empty board. */
   { slug: "game-boards", url: "/leaderboards/games/", builds: ON },
+  /* The endless runs' boards: an empty board, as the game boards'. */
+  { slug: "endless-boards", url: "/leaderboards/endless/", builds: ON },
   /* Most improved (release 54, 54.3 A): Play's Most improved row. */
   { slug: "most-improved", url: "/most-improved/", builds: ON },
   /* The weekly hour (release 63): Play's Weekly hour row. */
