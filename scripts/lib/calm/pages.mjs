@@ -179,6 +179,10 @@ export const PAGES = [
   { slug: "ranked", url: "/ranked/", builds: ON },
   /* The rating (release 37, Q7): Play's Rating row. */
   { slug: "rating", url: "/rating/", builds: ON },
+  /* The game boards (plans/boards.md, "Game boards"): Compete's Game
+     boards row. Its entries come from the account service, which calm
+     never meets, so it measures the page with an empty board. */
+  { slug: "game-boards", url: "/leaderboards/games/", builds: ON },
   /* Most improved (release 54, 54.3 A): Play's Most improved row. */
   { slug: "most-improved", url: "/most-improved/", builds: ON },
   /* The weekly hour (release 63): Play's Weekly hour row. */

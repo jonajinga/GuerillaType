@@ -64,6 +64,10 @@
 .gx-end__ach li + li{margin-top:var(--space-2)}
 .gx-end__ach .icon{flex:0 0 auto;width:22px;height:22px;margin-top:2px}
 .gx-end__quiet{max-width:32rem;margin:0 auto var(--space-4);color:var(--fg-1)}
+/* The game board's line (lb/game-post.js), under the end card's buttons. */
+.gx-end__board{max-width:36rem;margin:var(--space-4) auto 0;line-height:1.5;color:var(--fg-1)}
+.gx-end__board[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
+.gx-end__board[data-accepted="0"]{color:var(--fg-0)}
 .gx-end__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-5)}
 .gx-end__actions .btn{min-height:48px}
 

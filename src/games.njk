@@ -15,7 +15,9 @@ pageSlug: games
     before stays. Why the games exist, and how each is played, is in the
     guide, behind the information button. The games are src/_data/games.js,
     shared with each game's page and the site map; `newest` marks the
-    large one. -#}
+    large one. With accounts, a signed-in person's place on the game's
+    boards this week shows on its tile, when there is one
+    (pages/games-places.js; plans/boards.md, "Game boards"). -#}
 {%- set feat = games | selectattr("newest") | first %}
 {%- macro modes(g) -%}
 <ul class="game-modes" aria-label="{{ g.title }} modes">
@@ -38,6 +40,7 @@ pageSlug: games
     <h2 class="game-feature__title" id="game-title-{{ feat.id }}">{{ feat.title }}</h2>
     <p class="game-feature__hook">{{ feat.hook }}</p>
     <p class="game-feature__best" data-game-top="{{ feat.id }}">Not played yet</p>
+    {%- if site.accounts.enabled %}<p class="game-item__place" data-game-place="{{ feat.id }}" hidden></p>{% endif %}
     <a class="game-feature__play" href="{{ feat.url }}" aria-label="Play {{ feat.title }}">Play</a>
     {{ modes(feat) }}
   </section>
@@ -47,6 +50,7 @@ pageSlug: games
     <section class="game-item game-tile" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
       <h2 class="game-tile__title"><a href="{{ g.url }}" id="game-title-{{ g.id }}">{{ g.title }}</a></h2>
       <p class="game-tile__best" data-game-top="{{ g.id }}">Not played yet</p>
+      {%- if site.accounts.enabled %}<p class="game-item__place" data-game-place="{{ g.id }}" hidden></p>{% endif %}
       <p class="game-tile__hook">{{ g.hook }}</p>
       {{ modes(g) }}
     </section>
@@ -80,3 +84,7 @@ const cards = Array.from(document.querySelectorAll(".game-item"));
 const btn = document.getElementById("games-random");
 if (btn && cards.length) btn.addEventListener("click", () => { location.href = cards[Math.floor(Math.random() * cards.length)].dataset.gameUrl; });
 </script>
+{%- if site.accounts.enabled %}
+<script type="application/json" id="games-boards">{{ gameBoards | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/games-places.js?v={{ cssVersion }}"></script>
+{%- endif %}

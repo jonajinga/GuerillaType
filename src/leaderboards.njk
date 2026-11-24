@@ -11,7 +11,8 @@ pageSlug: leaderboards
 
   Two views of one page (release 81; plans/boards.md, "Release 81, the
   leaderboards hub"). /leaderboards/ with no board in the address is the
-  hub: every board there is, in six groups, each row its name, this
+  hub: every board there is, in seven groups (the seventh, Games, is
+  the game boards, filled by pages/leaderboards-games-hub.js), each row its name, this
   period's leader, how many are on it and, signed in, your place, and a
   press opens that board. /leaderboards/?board=<id> is one board, as
   before, with "All leaderboards" as its first link. The one line of
@@ -164,6 +165,31 @@ pageSlug: leaderboards
         </ul>
       </div>
       {%- endfor %}
+      {#- The game boards (plans/boards.md, "Game boards";
+          pages/leaderboards-games-hub.js): a row for each game, its most
+          played board this week with that board's leader, how many are
+          on it and, signed in, your best place in the game. A press
+          opens the game's boards. -#}
+      <div class="glist__group lb-hub__group" id="games">
+        <h2 class="glist__title" id="lb-hub-games">Games</h2>
+        <ul class="glist__rows" aria-labelledby="lb-hub-games">
+          {%- for g in gameBoards %}
+          <li>
+            <a class="glist__row lb-hub__row" href="/leaderboards/games/?board={{ g.boards[0].board }}" data-hub-game="{{ g.id }}">
+              <span class="glist__label">
+                <span class="lb-hub__name">{{ g.title }}</span>
+                <span class="lb-hub__lead" data-hub-lead><span class="lb-hub__ph" aria-hidden="true"></span></span>
+              </span>
+              <span class="lb-hub__figs" data-hub-figs>
+                <span class="lb-hub__count" data-hub-count><span class="lb-hub__ph lb-hub__ph--short" aria-hidden="true"></span></span>
+                <span class="lb-hub__me" data-hub-me></span>
+              </span>
+              <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -387,5 +413,7 @@ pageSlug: leaderboards
 </dialog>
 
 <script type="module" src="/assets/js/pages/leaderboards-boot.js?v={{ cssVersion }}"></script>
+<script type="application/json" id="lb-games-data">{{ gameBoards | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/leaderboards-games-hub.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/pages/post-runs-switch.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/pin-here.js?v={{ cssVersion }}"></script>

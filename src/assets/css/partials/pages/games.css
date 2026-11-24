@@ -44,6 +44,10 @@ a.game-feature__play:visited{
 .game-tile__title a,.game-tile__title a:visited{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0);text-decoration:none}
 .game-tile__title a:hover{text-decoration:underline;text-underline-offset:3px}
 .game-tile__best{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-1)}
+/* Your place on the game's boards this week (pages/games-places.js), signed in only. */
+.game-item__place{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.game-item__place a,.game-item__place a:visited{color:inherit;text-underline-offset:3px}
+.game-feature .game-item__place{margin-top:var(--space-1);color:var(--muted)}
 .game-tile__hook{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 
 /* The modes: plain links on one line, wrapping, each its name and its best. */

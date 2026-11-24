@@ -85,6 +85,13 @@
       <button type="button" class="btn btn--big" id="gx-change">Change mode</button>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>
     </div>
+    {%- if site.accounts.enabled %}
+    {#- The game board's line (plans/boards.md, "Game boards";
+        lb/game-post.js): where a signed-in person's round went, why it
+        was refused, or that posting is off, under the buttons so nothing
+        above it moves. -#}
+    <p class="gx-end__board" id="gx-end-board" role="status" hidden></p>
+    {%- endif %}
   </section>
 </div>
 <script type="module" src="/assets/js/pin-here.js?v={{ cssVersion }}"></script>

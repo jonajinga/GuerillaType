@@ -10,7 +10,7 @@ In every game but Typing Golf a wrong key is counted and not typed, so there is 
 
 Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard).
 
-A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.
+A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.{% if site.accounts.enabled %} Signed in, a round also posts itself to the game's board when it ends: see [Game boards](#game-boards).{% endif %}
 
 Catch the Word, Typing Race, Boss Battle, Star Shooter, and Skyline Guard use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes from the library, and Ciphers decodes proverbs and short lines of its own; all three are in English.
 

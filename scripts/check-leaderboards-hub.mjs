@@ -55,12 +55,15 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
 const GROUP_TITLES = ["Today, this week, and this year", "Timed", "Words", "Quotes", "Code", "Time and skill"];
+/* The game boards (plans/boards.md, "Game boards"): a seventh group, of
+   one row for each game, filled by a request of its own (GET /lb/games/hub). */
+const PAGE_TITLES = [...GROUP_TITLES, "Games"];
 const TEST_IDS = Object.keys(TESTS);
 /* Release 88: two rows that are not a test's board. */
 const EXTRA = ["time-typed", "skill"];
 const HUB_TESTS = HUB_GROUPS.flatMap(([, , list]) => list);
 const HUB_SPEED = HUB_TESTS.filter((t) => !EXTRA.includes(t));
-const GUIDE = "page opens on every board at once, in six groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, and Time and skill (see [Time typed and skill](#time-typed-and-skill)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.";
+const GUIDE = "page opens on every board at once, in seven groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, Time and skill (see [Time typed and skill](#time-typed-and-skill)), and Games (see [Game boards](#game-boards)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back.";
 const PRIVACY = "Opening the leaderboards page asks the account service for the boards on screen: on the first page, each board's leader and how many are on it; on a board, its entries.";
 const NOTE = "Each board shows this week, the Daily today, the text of the year this year, and Skill as it stands.";
 const ENGLISH = "Quotes, the weekly challenge, the text of the year, and code are in English, and Time typed counts every language.";
@@ -281,7 +284,7 @@ if (B && built && API) {
       };
     });
     chk(view.view === "hub" && view.hub && !view.board && view.back.join() === "Compete /menu/compete/", "with no board in the address, the hub, going back to Compete", JSON.stringify(view.back));
-    chk(view.rows === HUB_TESTS.length && JSON.stringify(view.titles) === JSON.stringify(GROUP_TITLES), `every board in its group (${view.rows})`, view.titles.join(" | "));
+    chk(view.rows === HUB_TESTS.length && JSON.stringify(view.titles) === JSON.stringify(PAGE_TITLES), `every board in its group (${view.rows}), and the games after them`, view.titles.join(" | "));
     release();
     await filled(p);
     await p.waitForTimeout(150);
@@ -290,7 +293,8 @@ if (B && built && API) {
       top: Math.round(document.querySelector('[data-hub-test="code-json"]').getBoundingClientRect().top + scrollY),
     }));
     chk(JSON.stringify(after.heights) === JSON.stringify(view.heights) && after.top === view.top, "the figures fill the room held for them: no row moves", `${view.heights.join(",")} -> ${after.heights.join(",")}; ${view.top} -> ${after.top}`);
-    chk(asked.length === 1 && asked[0].path === "/lb/hub?lang=en" && !asked[0].cookie, "one request for every figure, with no cookie", asked.map((x) => x.path).join(", "));
+    const tests = asked.filter((x) => !x.path.startsWith("/lb/games/"));
+    chk(tests.length === 1 && tests[0].path === "/lb/hub?lang=en" && !tests[0].cookie, "one request for every board's figure, with no cookie (the games' rows ask once more, for their own)", asked.map((x) => x.path).join(", "));
     const t15 = await rowOf(p, "time-15"), daily = await rowOf(p, "daily"), year = await rowOf(p, "year"), w500 = await rowOf(p, "words-500");
     const want = hubAnswer("en", false).boards.find((b) => b.board === "time-15");
     chk(t15.name === "15 seconds" && t15.lead === `11st: ${want.leader.handle}, ${want.leader.wpm.toFixed(1)} wpm` && t15.count === `${want.total} ${want.total === 1 ? "person" : "people"}` && t15.me === "" && t15.href === "/leaderboards/?board=time-15",
@@ -377,7 +381,7 @@ if (B && built && API) {
   }
   {
     const { ctx, p } = await open({ hub: "old" });
-    await p.waitForFunction(() => document.querySelector('[data-hub-test="time-15"] [data-hub-lead]').hidden, null, { timeout: 10000 }).catch(() => {});
+    await p.waitForFunction(() => document.querySelector('[data-hub-test="time-15"] [data-hub-lead]').hidden && !document.querySelector("[data-hub-game] .lb-hub__ph"), null, { timeout: 10000 }).catch(() => {});
     const old = await p.evaluate(() => ({
       rows: document.querySelectorAll("[data-hub-test]").length, ph: document.querySelectorAll("#lb-hub .lb-hub__ph").length,
       figs: [...document.querySelectorAll("[data-hub-figs]")].filter((e) => !e.hidden).length, status: document.getElementById("lb-status").hidden ? "" : document.getElementById("lb-status").textContent,
@@ -387,7 +391,7 @@ if (B && built && API) {
   }
   {
     const { ctx, p } = await open({ hub: "down" });
-    await p.waitForFunction(() => !document.getElementById("lb-status").hidden, null, { timeout: 10000 }).catch(() => {});
+    await p.waitForFunction(() => !document.getElementById("lb-status").hidden && !document.querySelector("[data-hub-game] .lb-hub__ph"), null, { timeout: 10000 }).catch(() => {});
     chk(await p.evaluate(() => document.getElementById("lb-status").textContent === "The boards could not be reached. Check the connection and try again." && !document.querySelector("#lb-hub .lb-hub__ph") && document.querySelectorAll("[data-hub-test]").length > 0), "unreachable: the names, and one line saying what to do");
     await ctx.close();
   }

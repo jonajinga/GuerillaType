@@ -11,10 +11,9 @@
    games/golf-rules.js, which the gate reads in Node. */
 
 import { typesLetter } from "./words.js";
-import { HOLES, par, pointsFor, resultName, overText, course, wordStart } from "./golf-rules.js";
+import { HOLES, NEXT_MS, par, pointsFor, resultName, overText, course, wordStart } from "./golf-rules.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const NEXT_MS = 1400;
 
 function poolOf(mode) {
   try {
@@ -35,7 +34,10 @@ export default {
   startSay: () => "Nine holes. A hole's par is its number of characters. Each Backspace is a stroke.",
 
   create(api, mode) {
-    const holes = course(poolOf(mode));
+    /* A round with a game board's ticket (games/shell.js) draws its holes
+       from the ticket's seed, so the account service can play it again
+       (golf-rules.js, replayGolf). */
+    const holes = course(poolOf(mode), api.rand || Math.random);
     const stage = api.stage;
     const line = document.getElementById("gx-line");
     const typedEl = document.getElementById("gx-typed");
@@ -120,6 +122,9 @@ export default {
       const over = card.reduce((n, c) => n + c.over, 0);
       const clean = card.filter((c) => c.over === 0).length;
       return {
+        /* The long course's holes, for its board (game-check.js): the
+           short course's are drawn again from the ticket's seed. */
+        texts: mode === "long" ? holes.map((x) => x.text) : null,
         score: points, count: clean,
         wpm: typingMs > 0 ? Math.round((chars / 5) / (typingMs / 60000)) : 0,
         title: out.quit ? "Round ended" : "Round over",
@@ -143,6 +148,7 @@ export default {
         nextIn -= dt;
         if (nextIn > 0) return;
         if (h >= holes.length - 1) { between = false; api.end({}); return; }
+        if (api.mark) api.mark();
         startHole(h + 1);
       },
       key(ch) {

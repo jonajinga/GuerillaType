@@ -84,7 +84,7 @@ Post my runs to the boards, on You → [Account](/you/account/) and under More o
 
 Each board is kept for this week, this month, this season and all time. Weeks start on Monday, the seasons are the calendar quarters (January to March, April to June, July to September and October to December), and every window starts empty at 00:00 UTC. The Daily's board is kept by the day, the Weekly challenge's by the week, and the text of the year's by the year. Your best run in a window is your entry there; a faster one replaces it.
 
-The [leaderboards](/leaderboards/) page opens on every board at once, in six groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, and Time and skill (see [Time typed and skill](#time-typed-and-skill)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back. Signed in, your best place this week is above the boards, in large type, with its board named under it.
+The [leaderboards](/leaderboards/) page opens on every board at once, in seven groups: Today, this week, and this year (the Daily, the Weekly challenge, and the text of the year), Timed, Words, Quotes, Code, Time and skill (see [Time typed and skill](#time-typed-and-skill)), and Games (see [Game boards](#game-boards)). Each row shows the board's leader, how many people are on it, and, signed in, your place: this week's, or today's for the Daily, this year's for the text of the year, and as it stands for Skill. Language, at the top, chooses the language of the boards that have one, and the page remembers it on this device. A board nobody has typed yet says so. Press a row to open its board, and All leaderboards to come back. Signed in, your best place this week is above the boards, in large type, with its board named under it.
 
 A board opens on this week. Filters chooses the test, the window, the language, the keyboard layout and, signed in, Everyone or Friends, and the arrows beside the window's name go back to the ones that have closed. A closed window never changes.
 
@@ -123,6 +123,24 @@ There is a board for each ranked run whose text is new every time: the timed and
 Every run posted that the server accepts counts, your best or not. Your gain is your best run this week against the average of all your runs in the four weeks before, on the same board, in percent: a best of 66 wpm against an average of 60 wpm is a gain of 10%. You need 5 runs this week and 5 in the four weeks before. Weeks start on Monday at 00:00 UTC, and every board starts empty then.
 
 The board lists the 20 largest gains of the week by codename, and shows the gains, not anyone's speed, beyond the rank each codename carries. A gain under 1% is not listed. Signed in, Your gain shows your place, your gain, your best this week and your average, seen by you alone, or how many runs you still need in each period. Remove my entries, under More on the leaderboards page, takes you off it with your entries.
+
+</details>
+
+### Game boards
+
+<details class="article-more"><summary>How a game's round is checked</summary>
+
+Every game has a board for each of its modes, on [Game boards](/leaderboards/games/) under Compete, and in the Games group of the leaderboards page; Typing Race's Your best has none, since each person's ghost there is their own. A board is kept for this week and for all time, and Ciphers' Daily for today and for all time. Your best round in a window is your entry there: a higher score replaces it, and so does the same score in less time. The [games page](/games/) shows your best place on each game's tile.
+
+Signed in, a round asks the account service for a ticket as it begins, and posts itself when it ends, if Post my runs to the boards is on. One line under the end card's buttons says where it went (Posted to Ciphers, Sprint: 3rd this week.), why the server refused it, or that posting is off, with a link to the switch. First place sets off the fireworks. A round with fewer than 10 right keys is not kept and not posted, and neither is a lost race. Ciphers' Daily posts one round a day for each account, the first, since everyone gets the same dispatch.
+
+What the server checks depends on the game:
+
+- **Ciphers and Typing Golf.** The round is drawn from the ticket: the dispatches, their ciphers and the letters given, or the nine holes. The server draws it again, plays the round's keys on the game's rules and puts its own score on the board. On Typing Golf's long course it checks that the nine holes have the course's shape, since it does not hold the course's quotes.
+- **Typing Race.** The server works out the speed again from the times of the right keys, and takes only a win over the ghost.
+- **Catch the Word, Star Shooter, Skyline Guard, Boss Battle and Punctuation Storm.** Where the words fell, and when, cannot be rebuilt from the keys, so the server checks bounds: the score is no more than the round's right keys could earn, the keys come no faster than a person types, and the round is no longer than its mode allows.
+
+For every game, the keys' timing is checked as a ranked run's is, the round can be no longer than its ticket has existed, and a ticket counts once. A round outside these checks is not posted, and its card says why. Remove my entries, under More on the leaderboards page, takes your game entries off with the rest.
 
 </details>
 

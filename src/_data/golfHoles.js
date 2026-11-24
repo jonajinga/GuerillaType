@@ -16,29 +16,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import quotes from "./quotes.js";
+import { every, golfOk, golfShortPool, GOLF_POOL, GOLF_LONG } from "../assets/js/games/pools.js";
 
-const POOL = 90;
-const PLAIN = /^[A-Za-z0-9 ,.;:!?'"‘’“”-]+$/;
-const ok = (t, min, max) => typeof t === "string" && t.length >= min && t.length <= max && PLAIN.test(t) && !/\s\s/.test(t) && t === t.trim();
-
-function every(list, n) {
-  if (list.length <= n) return list;
-  const step = list.length / n;
-  return Array.from({ length: n }, (_, i) => list[Math.floor(i * step)]);
-}
-
+/* The short course's rules are games/pools.js, which the account
+   service shares, so a game board rebuilds the same course from a
+   ticket's seed (plans/boards.md, "Game boards"). */
 function proverbs() {
   try {
-    const j = JSON.parse(fs.readFileSync(path.resolve("src/data/proverbs.json"), "utf8"));
-    return (j.proverbs || []).filter((p) => p && ok(p.text, 18, 48)).map((p) => ({ text: p.text, by: "A proverb" }));
+    return JSON.parse(fs.readFileSync(path.resolve("src/data/proverbs.json"), "utf8"));
   } catch {
-    return [];
+    return { proverbs: [] };
   }
 }
 
-const long = quotes.filter((q) => q && ok(q.text, 50, 110) && q.author).map((q) => ({ text: q.text, by: q.source ? `${q.author}, ${q.source}` : q.author }));
+const long = quotes.filter((q) => q && golfOk(q.text, ...GOLF_LONG) && q.author).map((q) => ({ text: q.text, by: q.source ? `${q.author}, ${q.source}` : q.author }));
 
 export default {
-  short: every(proverbs(), POOL),
-  long: every(long, POOL),
+  short: golfShortPool(proverbs()),
+  long: every(long, GOLF_POOL),
 };

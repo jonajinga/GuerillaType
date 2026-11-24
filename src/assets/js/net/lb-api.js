@@ -56,6 +56,31 @@ export function getBoard(board, { period, friends, layout, near, anonymous } = {
 export const getHub = (lang, { anonymous } = {}) =>
   apiFetch(`/lb/hub?lang=${enc(lang || "en")}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 
+/* The game boards (plans/boards.md, "Game boards"; workers/api/src/lb/games.ts).
+   POST /lb/games/ticket { board } -> { ticket, seed, board, day, issuedAt,
+   expiresAt, posting }, or { board, posting: false } with Post my runs to
+   the boards off. Asked for when a round begins. */
+export const getGameTicket = (board) =>
+  apiFetch("/lb/games/ticket", { method: "POST", quiet: true, body: JSON.stringify({ board }) });
+
+/* POST /lb/games/submit { ticket, board, log, claimed, texts? } ->
+   { accepted, board, period, rank, windows, computed, reason?, flags? }.
+   `log` is the shell's record of the round (games/game-check.js). */
+export const submitGameRound = ({ ticket, board, log, claimed, texts }) =>
+  apiFetch("/lb/games/submit", { method: "POST", quiet: true, body: JSON.stringify({ ticket, board, log, claimed, ...(texts ? { texts } : {}) }) });
+
+/* GET /lb/games/:board?window= -> { board, window, period, entries:
+   [{ rank, handle, score, ms, acc, at, public, pic }], total, now,
+   resetsAt, me? }. Public; signed out it goes without a cookie. */
+export const getGameBoard = (board, { window: win, anonymous } = {}) =>
+  apiFetch(`/lb/games/${enc(board)}${win ? `?window=${enc(win)}` : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+
+/* GET /lb/games/hub -> { now, version, boards: [{ board, period, total,
+   leader: { rank, handle, score } | null, me? }] }: every game board at
+   once, for the leaderboards hub and the games page. */
+export const getGameHub = ({ anonymous } = {}) =>
+  apiFetch("/lb/games/hub", { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+
 /* GET /lb/:board/proof/:handle?period=&layout= -> { board, period,
    handle, seed, text, prefs, log, wpm, raw, acc, consistency, ms, at,
    layout }. Public. */

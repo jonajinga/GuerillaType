@@ -21,12 +21,11 @@
    reduced motion it simply appears. */
 
 import {
-  POINTS, GIVEN, SPRINT_MS, CLASSIC_DISPATCHES, dispatch, board, speedPoints, utcDay, dailyDispatch,
+  POINTS, GIVEN, SPRINT_MS, NEXT_MS, CLASSIC_DISPATCHES, dispatch, board, speedPoints, utcDay, dailyDispatch,
   classicLines, sprintLines, isLetter, spellCipher, spellKnown,
 } from "./ciphers-rules.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const NEXT_MS = 1800;
 const DAILY_KEY = "gt:ciphers-daily";
 
 function poolOf() {
@@ -59,14 +58,23 @@ export default {
       ? "Today's dispatch. Type the sentence to decode it. Enter shows a hidden letter. Question mark reads the word at the cursor."
       : "Five dispatches. Type each sentence to decode it. Enter shows a hidden letter. Question mark reads the word at the cursor."),
 
+  /* The game board (lb/game-post.js): Daily played again on this device
+     asks for no ticket, and its card says why it is not posted. */
+  skipBoard: (mode) => mode === "daily" && readDay() === utcDay(),
+  notCounted: (mode) => (mode === "daily" ? "Not posted: only your first round of today's dispatch goes on the board." : ""),
+
   create(api, mode) {
     const pool = poolOf();
     const stage = api.stage;
     const line = document.getElementById("gx-line");
     const typedEl = document.getElementById("gx-typed");
-    const day = utcDay();
+    /* A round with a game board's ticket (games/shell.js) draws from the
+       ticket's seed, and Daily's day is the ticket's, so the account
+       service can play the round again (ciphers-rules.js, replayCiphers). */
+    const rand = api.rand || Math.random;
+    const day = api.ticketDay || utcDay();
     const replay = mode === "daily" && readDay() === day;
-    let lines = mode === "daily" ? [] : mode === "sprint" ? sprintLines(pool) : classicLines(pool);
+    let lines = mode === "daily" ? [] : mode === "sprint" ? sprintLines(pool, rand) : classicLines(pool, rand);
     const total = mode === "classic" ? lines.length : mode === "daily" ? 1 : 0;
 
     let n = -1, d = null, b = null;
@@ -160,9 +168,9 @@ export default {
       n++;
       if (mode === "daily") d = dailyDispatch(pool, day);
       else {
-        if (mode === "sprint" && n >= lines.length) lines = lines.concat(sprintLines(pool));
+        if (mode === "sprint" && n >= lines.length) lines = lines.concat(sprintLines(pool, rand));
         const share = (GIVEN[mode] || GIVEN.sprint)[Math.min(n, (GIVEN[mode] || GIVEN.sprint).length - 1)];
-        d = dispatch(lines[n], share);
+        d = dispatch(lines[n], share, rand);
       }
       b = board(d);
       between = false;
@@ -241,6 +249,7 @@ export default {
           nextIn -= dt;
           if (nextIn > 0) return;
           if (over) { between = false; api.end({}); return; }
+          if (api.mark) api.mark();
           startDispatch();
           return;
         }

@@ -470,6 +470,8 @@ const sections = [
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
           /* Weekly leagues (release 55). */
           { label: "Weekly leagues", href: "/leagues/", big: 3, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
+          /* The game boards (plans/boards.md, "Game boards"). */
+          { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
         ],
       },
       /* This week (release 76, M.3): the weekly hour (release 63) and a

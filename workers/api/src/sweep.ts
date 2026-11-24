@@ -27,6 +27,7 @@ import { sweepFamilies } from "./social/families.js";
 import { sweepPush } from "./push/send.js";
 import { sweepFriendAsks } from "./social/friend-asks.js";
 import { befriendEveryone } from "./social/owner-friend.js";
+import { sweepGameBoards } from "./lb/games.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -176,6 +177,11 @@ export async function runSweep(env: Env): Promise<void> {
   await inRounds(async () => (await env.DB.prepare(
     `DELETE FROM lb_tickets WHERE nonce IN (SELECT nonce FROM lb_tickets WHERE issued_at < ? LIMIT ?)`,
   ).bind(isoIn(-TICKET_TTL_MS), BATCH).run()).meta.changes ?? 0);
+
+  /* The game boards (lb/games.ts): spent or expired tickets, and the
+     Daily's days once three days old. */
+  const gamesAt = Date.now();
+  await inRounds(() => sweepGameBoards(env, gamesAt, BATCH));
 
   /* Reports on leaderboard entries (release 89): 30 days after the entry
      was removed, 180 days after the report was made. */

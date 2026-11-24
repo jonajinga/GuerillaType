@@ -156,7 +156,10 @@ console.log("\n## 4. The lines and the word filter");
   chk(dirty.length === 0, "no line holds a word the word filter blocks", dirty.map((l) => l.text).join(" | "));
   /* The filter is applied, not merely passed: a proverb that would
      otherwise qualify and holds a blocked word is not in the pool. */
-  const src = readFileSync(join(ROOT, "src/_data/cipherLines.js"), "utf8");
+  /* Since the game boards (plans/boards.md, "Game boards") the rules
+     that build the pool are games/pools.js, which the account service
+     shares; cipherLines.js reads the file and hands it over. */
+  const src = readFileSync(join(ROOT, "src/_data/cipherLines.js"), "utf8") + readFileSync(join(ROOT, "src/assets/js/games/pools.js"), "utf8");
   const would = proverbs.filter((t) => /^[A-Za-z ,.;!?']+$/.test(t) && t.length >= 24 && t.length <= 60 && WF.blockedIn(t).length);
   chk(/blockedIn\(t\)\.length === 0/.test(src) && would.every((t) => !POOL.some((l) => l.text === t)), `the pool is built through the filter (${would.length} proverb${would.length === 1 ? "" : "s"} of the right shape left out for it)`);
   const strings = (readFileSync(join(ROOT, "src/assets/js/games/ciphers.js"), "utf8") + readFileSync(join(ROOT, "src/assets/js/games/ciphers-rules.js"), "utf8")).match(/"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) || [];

@@ -1,0 +1,154 @@
+/* /leaderboards/games/: the game boards (src/leaderboards-games.njk;
+   plans/boards.md, "Game boards"). Built only with accounts.
+
+   - The board on screen (GET /lb/games/:board?window=): the top 100 by
+     score, a place, a generated handle and a score each. Signed out the
+     request goes without a cookie: the public board, the same for
+     everyone. Signed in it carries the session, for your own place and
+     the people you blocked.
+   - Signed in, your place first and large, with your score; not on the
+     board, one line says so and Play starts a round.
+   - Board and Window choose the board; the address carries it.
+   - An account service that does not know the game boards answers 404:
+     one line says the boards are not ready, and nothing else shows.
+
+   Every number is the service's own. */
+
+import { GAME_BOARDS, gameBoard } from "../games/game-boards.js";
+import { codenameBits } from "../social/rank-tag.js";
+import { ordinal, scoreText } from "../lb/game-post.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  heading: $("lbg-heading"), sub: $("lbg-sub"), play: $("lbg-play"), board: $("lbg-board"), window: $("lbg-window"),
+  status: $("lbg-status"), mine: $("lbg-mine"), big: $("lbg-big"), line: $("lbg-line"),
+  list: $("lbg-list"), entries: $("lbg-entries"), empty: $("lbg-empty"), how: $("lbg-how"),
+};
+const games = (() => { try { return JSON.parse(($("lbg-data") || {}).textContent || "[]"); } catch { return []; } })();
+const UNIT = speedUnit();
+
+/* What the service checks, by the board's kind (games/game-check.js). */
+const HOW = {
+  replay: "The server draws each round again from its ticket and plays its keys on the game's rules, so every score here is its own.",
+  race: "The server works out each speed again from the times of the keys, and takes only a win over the ghost.",
+  bounds: "The server checks that each score is one its keys could earn, typed at a person's speed, in the time the mode allows. It cannot play the round again, since where the words fell is not kept.",
+};
+const WINDOW_NAMES = { week: "This week", day: "Today", all: "All time" };
+
+const find = (id) => {
+  for (const g of games) for (const b of g.boards) if (b.board === id) return { g, b };
+  return null;
+};
+const modeName = (b) => (b.ghost ? speedText(b.ghost, UNIT) : b.label);
+
+let board = (() => { const b = new URLSearchParams(location.search).get("board"); return gameBoard(b) && find(b) ? b : (games[0] && games[0].boards[0].board) || "ciphers-classic"; })();
+let win = (() => { const w = new URLSearchParams(location.search).get("window"); return (gameBoard(board).windows || []).includes(w) ? w : gameBoard(board).windows[0]; })();
+let account = null;
+let seq = 0;
+
+const signedIn = () => !!(account && account.getAccount());
+function say(text) { el.status.textContent = text || ""; el.status.hidden = !text; }
+
+function paintControls() {
+  const f = find(board);
+  if (!f) return;
+  /* A race's mode is its ghost's speed, in the reader's unit. */
+  for (const o of el.board.options) {
+    const x = find(o.value);
+    if (x && x.b.ghost) o.textContent = `${x.g.title}, ${modeName(x.b)}`;
+  }
+  el.board.value = board;
+  const windows = GAME_BOARDS[board].windows;
+  el.window.replaceChildren(...windows.map((w) => { const o = document.createElement("option"); o.value = w; o.textContent = WINDOW_NAMES[w]; return o; }));
+  el.window.value = win;
+  el.heading.textContent = `${f.g.title}, ${modeName(f.b)}`;
+  el.sub.textContent = WINDOW_NAMES[win];
+  /* A game's first mode is its page with no mode in the address. */
+  el.play.href = f.g.url + (f.b.mode === f.g.boards[0].mode ? "" : `?mode=${encodeURIComponent(f.b.mode)}`);
+  el.how.textContent = HOW[GAME_BOARDS[board].check] || "";
+  try { history.replaceState(history.state, "", `${location.pathname}?board=${encodeURIComponent(board)}${win !== windows[0] ? `&window=${win}` : ""}`); } catch {}
+}
+
+function row(label, value) {
+  const li = document.createElement("li");
+  const r = document.createElement("div");
+  r.className = "glist__row";
+  const l = document.createElement("span");
+  l.className = "glist__label";
+  l.append(...label);
+  const v = document.createElement("span");
+  v.className = "glist__value";
+  v.textContent = value;
+  r.append(l, v);
+  li.append(r);
+  return li;
+}
+
+function render(data) {
+  const entries = Array.isArray(data.entries) ? data.entries : [];
+  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], scoreText(board, e.score))));
+  el.empty.textContent = win === "all" ? "Nobody is on this board yet." : win === "day" ? "Nobody is on today's board yet. Be the first." : "Nobody is on this week's board yet. Be the first.";
+  el.empty.hidden = entries.length > 0;
+  el.list.hidden = false;
+  const n = Number(data.total) || 0;
+  el.sub.textContent = `${WINDOW_NAMES[win]}${n ? `, ${n.toLocaleString("en-US")} ${n === 1 ? "person" : "people"}` : ""}`;
+  if (signedIn() && "me" in data) {
+    el.mine.hidden = false;
+    if (data.me) {
+      el.big.textContent = ordinal(data.me.rank);
+      el.line.textContent = `${scoreText(board, data.me.score)}, ${Math.round(Number(data.me.acc) || 0)}% accuracy`;
+    } else {
+      el.big.textContent = "None yet";
+      el.line.textContent = "A round you play while signed in posts itself here when it ends.";
+    }
+  } else el.mine.hidden = true;
+}
+
+async function load() {
+  const mine = ++seq;
+  paintControls();
+  if (!document.querySelector('meta[name="gt-api"]')) return;
+  say("Loading the board…");
+  try {
+    const lb = await import("../net/lb-api.js");
+    const data = await lb.getGameBoard(board, { window: win, anonymous: !signedIn() });
+    if (mine !== seq) return;
+    say("");
+    render(data || {});
+  } catch (err) {
+    if (mine !== seq) return;
+    el.list.hidden = true;
+    el.mine.hidden = true;
+    say(err && (err.status === 404 || err.code === "no_board")
+      ? "The game boards are not open yet. Try again later."
+      : err && err.offline
+        ? "The board could not be reached. Check the connection and try again."
+        : err && err.code === "rate_limited"
+          ? "Too many requests just now. Wait a minute and try again."
+          : "The board could not be loaded. Try again in a minute.");
+  }
+}
+
+async function boot() {
+  el.board.addEventListener("change", () => {
+    if (!gameBoard(el.board.value)) return;
+    board = el.board.value;
+    win = GAME_BOARDS[board].windows.includes(win) ? win : GAME_BOARDS[board].windows[0];
+    load();
+  });
+  el.window.addEventListener("change", () => {
+    if (!GAME_BOARDS[board].windows.includes(el.window.value)) return;
+    win = el.window.value;
+    load();
+  });
+  if (document.querySelector('meta[name="gt-api"]')) {
+    try {
+      account = await import("../account.js");
+      await account.bootAccount();
+    } catch { account = null; }
+  }
+  load();
+}
+
+boot();

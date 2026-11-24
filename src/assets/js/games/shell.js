@@ -25,7 +25,18 @@
 
    TIME. Game time runs only while the round is playing: not during the
    countdown, a pause, or a hidden tab. A frame longer than 50 ms counts
-   as 50 ms, so a stall never moves anything by a jump. */
+   as 50 ms, so a stall never moves anything by a jump.
+
+   THE BOARDS (plans/boards.md, "Game boards"). In a build with accounts,
+   a signed-in person's round asks for a ticket from the account service
+   as it begins (lb/game-post.js), and the shell keeps a log of the
+   round: every key the round was given, Backspace and Enter, and the
+   marks a game makes as a dispatch or a hole begins, each with its game
+   time and what the game said of it (games/game-check.js). Ciphers and
+   Typing Golf wait for the ticket, up to a few seconds, and draw the
+   round from its seed (api.rand), so the service can play it again. The
+   round posts itself when it ends, under Post my runs to the boards,
+   and one line under the end card's buttons says where it went. */
 
 import { attachInput } from "../engine/input-capture.js";
 import { plainKey } from "../engine/plain-keys.js";
@@ -43,12 +54,18 @@ import { loadWords } from "./words.js";
 import { noteStarted } from "../pins.js";
 import { pinHereTarget } from "../pins-ui.js";
 import { baseLetter } from "../engine/plain-keys.js";
+/* The game boards (plans/boards.md, "Game boards"): which mode has one. */
+import { boardOfMode, gameBoard } from "./game-boards.js";
+import { seeded } from "./ciphers-rules.js";
 
 /* A round with fewer right keys than this is not kept, as the practice
    page keeps no run that short. */
 export const MIN_KEYS = 10;
 const COUNT_MS = 700;          // each step of the 3, 2, 1 countdown
 const MAX_DT = 50;
+/* How long a seeded game waits for its ticket before it plays unseeded. */
+const TICKET_WAIT_MS = 3000;
+const MARK = "\u0001";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -211,7 +228,23 @@ export function runGame(game) {
        (games/words.js): the typing keyboard may have no key for it. */
     nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : /^[a-z]$/.test(baseLetter(ch)) ? baseLetter(ch) : ch); },
     hint(text) { el.hint.textContent = text || ""; },
+    /* The round's draws: seeded by the board's ticket, or Math.random. */
+    rand: null,
+    ticketDay: "",
+    /* A dispatch or a hole begun, for the board's log. */
+    mark() { logEvent(MARK, "-"); },
   };
+
+  /* ---- the board's log ---- */
+  let log = null;
+  function logEvent(k, r) {
+    if (!log || log.t.length >= 20000) return;
+    const t = Math.round(gameMs);
+    log.t.push(Math.max(0, t - log.last));
+    log.last = Math.max(log.last, t);
+    log.k += k;
+    log.r += r;
+  }
 
   /* ---- the screen reader ---- */
   let sayTimer = 0;
@@ -287,6 +320,7 @@ export function runGame(game) {
   }
   function key(ch) {
     const res = round.key(ch, buffer);
+    logEvent(ch, res === "bad" ? "x" : res === "ignore" || !res ? "-" : "r");
     if (res === "ignore" || !res) return;
     if (res === "bad") {
       tally.wrong++;
@@ -311,6 +345,7 @@ export function runGame(game) {
   }
   function onBackspace(word) {
     if (state !== "play" || !round) return;
+    logEvent(word ? "\u007f" : "\b", "-");
     /* A game that counts Backspace itself (Typing Golf, where each is a
        stroke) is given it whatever the line holds. */
     if (round.backspace) { round.backspace(word); bad = false; paintLine(); return; }
@@ -322,6 +357,7 @@ export function runGame(game) {
   }
   function onEnter() {
     if (state !== "play" || !round) return;
+    logEvent("\n", "-");
     if (round.enter && round.enter(buffer) === "handled") return;
     buffer = "";
     bad = false;
@@ -401,6 +437,28 @@ export function runGame(game) {
     paintHud();
     const r = el.stage.getBoundingClientRect();
     stageW = Math.round(r.width); stageH = Math.round(r.height);
+    /* The board's ticket (lb/game-post.js), asked for as the round
+       begins. A game whose round is drawn from it waits for it. */
+    log = { t: [], k: "", r: "", last: 0 };
+    api.rand = null;
+    api.ticketDay = "";
+    boardStart = null;
+    const boardId = boardOfMode(game.id, mode);
+    /* A round that cannot count (Ciphers' Daily played again on this
+       device) asks for no ticket; its card still says why. */
+    const skip = !!(game.skipBoard && game.skipBoard(mode));
+    if (boardId && apiTagged()) {
+      boardStart = import("../lb/game-post.js").then((m) => m.startRound(boardId, { ticket: !skip })).catch(() => null);
+      if (!skip && gameBoard(boardId).check === "replay") {
+        const late = {};
+        const t = await Promise.race([boardStart, new Promise((res) => setTimeout(() => res(late), TICKET_WAIT_MS))]);
+        if (state !== "loading") return;
+        if (t && t.ticket) { api.rand = seeded(t.seed); api.ticketDay = t.day || ""; }
+        /* No ticket in time: the round plays unseeded, and its card says
+           it was not posted (signed out, it says nothing). */
+        else if (t === late) boardStart = boardStart.then((s) => (s ? { error: "no_ticket", me: s.me } : null));
+      }
+    }
     round = await game.create(api, mode);
     if (round.resize) round.resize(stageW, stageH);
     paintLine();
@@ -438,6 +496,8 @@ export function runGame(game) {
     pendingStart = then;
   }
   let pendingStart = null;
+  let boardStart = null;
+  const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
   function pause() {
     if (state !== "play" && state !== "count") return;
@@ -607,6 +667,22 @@ export function runGame(game) {
          may still draw its own celebration. */
       if (game.celebrate) { try { Promise.resolve(game.celebrate({ reduced, root: el.end })).catch(() => {}); } catch {} }
       else import("../fx/best-fireworks.js").then((m) => m.celebrateBest({ prefs: (getActive && getActive() || {}).preferences || null })).catch(() => {});
+    }
+    /* The board (lb/game-post.js): the round posts itself, and one line
+       under the buttons says where it went. A round that is not kept
+       says nothing more. */
+    const boardBox = document.getElementById("gx-end-board");
+    if (boardBox) { boardBox.hidden = true; boardBox.textContent = ""; }
+    const boardId = boardOfMode(game.id, mode);
+    if (boardBox && boardStart && boardId && kept) {
+      const roundLog = { t: log.t, k: log.k, r: log.r };
+      const claimed = { score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit };
+      /* A race's mode is its ghost's speed, in the reader's unit. */
+      const name = `${data.title}, ${modeOf(mode).ghost ? speedText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
+      const notCounted = game.notCounted ? game.notCounted(mode) : "";
+      import("../lb/game-post.js")
+        .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts, notCounted }))
+        .catch(() => {});
     }
     try { el.input.blur(); } catch {}
     el.end.scrollIntoView({ block: "start", behavior: "auto" });

@@ -364,6 +364,8 @@ const PAGE_CSS_RULES = [
   // The site's book (release 64) shares the totals' sheet.
   [/^\/site-book\/$/, "totals"],
   [/^\/leaderboards\/$/, "leaderboards"],
+  // The game boards (plans/boards.md, "Game boards"): the boards' head and a grouped list.
+  [/^\/leaderboards\/games\/$/, "leaderboards"],
   // The Ranked runs page (src/ranked.njk) is the boards' companion.
   [/^\/ranked\/$/, "leaderboards"],
   // Most improved (release 54): the boards' head, Filters and a grouped list.

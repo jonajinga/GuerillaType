@@ -15,6 +15,8 @@
 export const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 export const CLASSIC_DISPATCHES = 5;
 export const SPRINT_MS = 60000;
+/* The pause between one dispatch decoded and the next. */
+export const NEXT_MS = 1800;
 /* Points: a right key, a cipher letter decoded by typing it, and a
    wrong key (a cost, never below zero for the round). In Classic and
    Daily a dispatch also earns up to SPEED_MAX for speed, less
@@ -196,4 +198,84 @@ export function spellKnown(word, key, known) {
     const l = ch.toLowerCase();
     return known.has(l) ? l : `cipher ${key[l].toUpperCase()}`;
   }).join(", ");
+}
+
+/* ---- The game board's replay (plans/boards.md, "Game boards") ----
+
+   A Ciphers round is fixed by its seed: the account service's ticket
+   gives it, the round draws its lines, keys and given letters from
+   seeded(seed) (Daily from the date), and the browser sends the keys it
+   took, each with its time in the round. This plays them again on the
+   same rules and says what the round scored, so the board shows the
+   service's number, not the browser's.
+
+   events: [[t, k], ...], t the round's time in ms (game time: no
+   countdown, no pause), k one key: a letter or a space, "\n" (Enter: a
+   hint), "?" (read aloud), "\b" or "\u007f" (Backspace, which Ciphers
+   passes over), or MARK, which the round logs as each dispatch after
+   the first begins. A dispatch begins NEXT_MS after the last one was
+   decoded, on the next frame; a mark outside that, or a key after the
+   pause with no mark, is flagged.
+
+   -> { points, decoded, found, wrongs, hints, rights, ms, flags } */
+export const MARK = "\u0001";
+export const MARK_SLACK_MS = 120;
+
+export function replayCiphers({ mode, seed, day, pool, events }) {
+  const flags = [];
+  const rand = seeded(seed >>> 0);
+  const sprint = mode === "sprint", daily = mode === "daily";
+  let lines = daily ? [] : sprint ? sprintLines(pool, rand) : classicLines(pool, rand);
+  const total = daily ? 1 : sprint ? 0 : lines.length;
+  let n = -1, b = null, between = false, over = false;
+  let points = 0, decoded = 0, found = 0, wrongs = 0, hints = 0, rights = 0;
+  let startAt = 0, finishAt = 0, used = 0, last = 0;
+  function start(t) {
+    n++;
+    let d;
+    if (daily) d = dailyDispatch(pool, day);
+    else {
+      if (sprint && n >= lines.length) lines = lines.concat(sprintLines(pool, rand));
+      const shares = GIVEN[mode] || GIVEN.sprint;
+      d = dispatch(lines[n], shares[Math.min(n, shares.length - 1)], rand);
+    }
+    b = board(d);
+    between = false;
+    startAt = t;
+  }
+  if (!pool.length || (daily && !day)) return { points: 0, decoded: 0, found: 0, wrongs: 0, hints: 0, rights: 0, ms: 0, flags: ["no_round"] };
+  start(0);
+  for (const [t, k] of events) {
+    if (!(t >= last)) { flags.push("bad_log"); break; }
+    last = t;
+    if (k === MARK) {
+      if (!between || over || t < finishAt + NEXT_MS - 2 || t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
+      start(t);
+      continue;
+    }
+    if (between) {
+      if (!over && t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
+      continue;
+    }
+    /* Sprint ends on the first frame its 60 seconds are used. */
+    if (sprint && used + (t - startAt) > SPRINT_MS + 2) { flags.push("overtime"); break; }
+    if (k === "\n") { if (b.hint()) hints++; continue; }
+    if (k === "?" || k === "\b" || k === "\u007f") continue;
+    const res = b.step(k);
+    if (res === "ignore") continue;
+    if (res === "bad") { wrongs++; points = Math.max(0, points - POINTS.wrong); continue; }
+    rights++;
+    points += POINTS.key;
+    if (res === "decode") { found++; points += POINTS.decode; }
+    if (b.done) {
+      const ms = t - startAt;
+      if (!sprint) points += speedPoints(ms);
+      else used += ms;
+      decoded++;
+      between = true;
+      finishAt = t;
+      over = !sprint && n >= total - 1;
+    }
+  }
+  return { points, decoded, found, wrongs, hints, rights, ms: last, flags };
 }
