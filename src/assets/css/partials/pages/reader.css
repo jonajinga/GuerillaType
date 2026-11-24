@@ -266,6 +266,14 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--focus);outline-o
    link (components/breadcrumbs.css), without being a breadcrumb. */
 .reader-page__back{display:flex;justify-content:flex-start;align-items:center;min-height:44px;max-width:max(calc(var(--reader-cols, 26) * var(--reader-fs, 1.25rem)), 38rem);margin:0 auto var(--space-5);padding-right:52px;box-sizing:border-box}
 .reader-page__back .breadcrumbs__link{min-height:44px}
+/* Above the text's box: the tools' row rises into this line, and the
+   box that holds it (.reader, position:relative) rises with it, so
+   without this the box took every press meant for the way back (the
+   owner, 24 November 2026: "the back to... button doesn't work"). The
+   row itself lets a press through, so More at its right end stays
+   pressable; only the link takes one. */
+.reader-page__back{position:relative;z-index:1;pointer-events:none}
+.reader-page__back .breadcrumbs__link{pointer-events:auto}
 @media (max-width:479.98px){.reader-page{padding:0}}
 /* The text arrives after the page: its box holds the margins of what it
    shows while it waits, and is a window tall, so neither what is above

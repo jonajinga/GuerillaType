@@ -1487,6 +1487,27 @@ function dropParasBefore(offset) {
   state._pageParaIds = state._pageParaIds.slice(before);
   state._pageParaEnds = state._pageParaEnds.slice(before).map((e) => e - offset);
 }
+/* A book's page with no spot of its own, whose first paragraphs were
+   already typed (alone, from the reader, or on another page run): it
+   starts at the first paragraph not yet typed, with those above drawn
+   as typed (the owner, 24 November 2026: a paragraph typed alone was
+   not remembered by Type this page). A page typed through, or with
+   nothing typed at its top, starts from the top as before. */
+function typedLeadSpot() {
+  if (state.bookPage == null || !state.bookSlug) return null;
+  const ids = state._pageParaIds, ends = state._pageParaEnds;
+  if (!(Array.isArray(ids) && Array.isArray(ends) && ids.length === ends.length && ids.length > 1)) return null;
+  const p = getActive();
+  const bp = p && p.bookProgress && p.bookProgress[state.bookSlug];
+  if (!bp || !bp.typed) return null;
+  const sig = state._book ? bookSig(state._book) : null;
+  if (sig && bp.sig !== sig) return null;
+  const ch = state.bookCh || 0;
+  let k = 0;
+  while (k < ids.length && bp.typed[`${ch}:${ids[k]}`]) k++;
+  if (k === 0 || k >= ids.length) return null;
+  return { offset: ends[k - 1] + 1, lead: true };
+}
 function resumeAt(key, full) {
   state._spotKey = key;
   state._spotFull = full;
@@ -1499,7 +1520,7 @@ function resumeAt(key, full) {
   const chosen = startAt && startAt.key === key ? startAt : null;
   startAt = null;
   if (!chosen && !fresh) return full;
-  const spot = chosen ? { offset: chosen.at } : readSpot(key, state._spotFullLen);
+  const spot = chosen ? { offset: chosen.at } : (readSpot(key, state._spotFullLen) || typedLeadSpot());
   const cut = spot ? sliceTarget(full, spot.offset) : null;
   if (chosen) dropAtParam();
   if (!cut) return full;
@@ -1516,6 +1537,11 @@ function resumeAt(key, full) {
   } else if (chosen) {
     saveSpot(key, cut.offset, state._spotFullLen);
     setTimeout(() => toast(`Typing from the spot you chose, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  } else if (spot.lead) {
+    /* Kept as the page's spot, so the next visit draws from it before
+       this module loads, and nothing jumps. */
+    saveSpot(key, cut.offset, state._spotFullLen);
+    setTimeout(() => toast("Starting at the first paragraph you have not typed. Restart begins the page from the top."), 0);
   } else {
     setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
   }

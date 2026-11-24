@@ -233,6 +233,34 @@ await p.waitForTimeout(300);
 chk((await marks()).includes(`0:${short.id}`), "C. typed to its end, it is marked typed", JSON.stringify(await marks()));
 chk(((await resumeMap())[`b:${slug}:0:${short.id}`] || {}).offset === 0, "C. and its spot is cleared", JSON.stringify((await resumeMap())[`b:${slug}:0:${short.id}`]));
 
+/* A paragraph typed alone, then Type this page: the page starts at the
+   first paragraph not yet typed (the owner, 24 November 2026). */
+console.log("\nC2. a paragraph typed alone is remembered by its page");
+{
+  const first = paras[0], second = paras[1];
+  if (first && second && first.text.length < 700) {
+    await p.goto(B + `/practice/?book=${encodeURIComponent(slug)}&ch=0&p=${encodeURIComponent(first.id)}`, { waitUntil: "load" });
+    await ready();
+    const ft = await target();
+    await p.click(".tt-stage").catch(() => {});
+    for (const ch of ft) await p.keyboard.type(keyFor(ch, true), { delay: 15 });
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    chk((await marks()).includes(`0:${first.id}`), "C2. the first paragraph, typed alone to its end, is marked typed", JSON.stringify(await marks()));
+    /* The page's own spot from B is cleared, so only the mark can say where to start. */
+    await p.evaluate((k) => { const all = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); if (all[0] && all[0].resume) delete all[0].resume[k]; localStorage.setItem("tt:profiles", JSON.stringify(all)); }, key);
+    await p.goto(B + pageUrl, { waitUntil: "load" });
+    await ready();
+    const start = (await target()).replace(/\s+/g, " ").slice(0, 25);
+    chk(start === second.text.replace(/\s+/g, " ").trim().slice(0, 25), "C2. Type this page then starts at the second paragraph", JSON.stringify({ want: second.text.slice(0, 25), got: start }));
+    const note2 = await p.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
+    chk(/Starting at the first paragraph you have not typed\./.test(note2), "C2. and a note says so", note2);
+    await p.evaluate(() => window.ttRestart && window.ttRestart());
+    await ready();
+    chk((await target()).replace(/\s+/g, " ").startsWith(first.text.replace(/\s+/g, " ").trim().slice(0, 25)), "C2. Restart begins the page from the top");
+  } else console.log("  (skipped: the first page has one paragraph, or a long first one)");
+}
+
 /* ---------------------------------------------------------------- D */
 console.log("\nD. a poem by its id");
 const poems = JSON.parse(readFileSync(resolve("_site/data/poetry.json"), "utf8"));
