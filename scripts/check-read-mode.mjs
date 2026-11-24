@@ -327,8 +327,14 @@ for (const [kind, id, dir] of ITEMS) {
   /* And a press reaches it, and More beside it (the owner, 24 November
      2026: the text's box rose over the way back and took its presses). */
   const hit = await p.evaluate(() => {
+    /* Out of Zen, at the top of the page, where the way back shows. */
+    const html = document.documentElement, zen = html.hasAttribute("data-zen");
+    if (zen) html.removeAttribute("data-zen");
+    window.scrollTo(0, 0);
     const at = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + Math.min(12, r.width / 2), r.top + r.height / 2); return !!t && el.contains(t); };
-    return { back: at(document.getElementById("reader-back")), more: at(document.querySelector(".reader__more-wrap button")) };
+    const out = { back: at(document.getElementById("reader-back")), more: at(document.querySelector(".reader__more-wrap button")) };
+    if (zen) html.setAttribute("data-zen", "");
+    return out;
   });
   chk(hit.back && hit.more, `${kind}: a press reaches the way back, and More`, JSON.stringify(hit));
   const typeBtn = await p.evaluate(() => ({ from: document.querySelectorAll(".reader__from").length, said: /Type from here/.test(document.querySelector(".reader").textContent), type: ((document.querySelector(".reader__menu .reader__type") || {}).textContent || "").trim() }));
@@ -942,10 +948,13 @@ console.log("\nN. zen reading");
       const band = await pz.evaluate(() => {
         const b = document.querySelector(".zen-band"); if (!b) return null;
         const r = b.getBoundingClientRect(), exit = document.querySelector(".reader__zen-exit").getBoundingClientRect();
-        const hits = [1, Math.round(r.bottom / 2), Math.round(r.bottom) - 2].map((y) => { const t = document.elementFromPoint(195, y); return !!t && (t === b || !!t.closest(".zen-band")); });
-        return { top: Math.round(r.top), h: Math.round(r.height), below: r.bottom >= exit.bottom, hits, shown: getComputedStyle(b).display };
+        /* Above the text: a press passes through the band, so a lookup by
+           point cannot see it; its layer is read instead. */
+        const cs = getComputedStyle(b), text = document.querySelector(".reader__text");
+        const over = Number(cs.zIndex) > 0 && cs.position === "fixed" && cs.transform !== "none" && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && !!text && getComputedStyle(text).zIndex === "auto";
+        return { top: Math.round(r.top), h: Math.round(r.height), below: r.bottom >= exit.bottom, over, z: cs.zIndex, bg: cs.backgroundColor, shown: cs.display };
       });
-      chk(!!band && band.shown === "block" && band.top <= -100 && band.below && band.hits.every(Boolean), "on a phone in Zen, a band from above the top of the screen to below the corner buttons covers the scrolled text", JSON.stringify(band));
+      chk(!!band && band.shown === "block" && band.top <= -100 && band.below && band.over, "on a phone in Zen, a band from above the top of the screen to below the corner buttons covers the scrolled text", JSON.stringify(band));
       await pc.close();
     }
     const zc = await browser.newContext({ viewport: { width: 1280, height: 420 }, serviceWorkers: "block", reducedMotion: "reduce" });

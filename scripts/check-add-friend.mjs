@@ -82,11 +82,11 @@ console.log("\n## A. The account service");
   chk(/DELETE FROM follows WHERE user_id = \? AND follows_id = \?`\)\.bind\(asker, user\.id\)/.test(fa) && /declined = 1/.test(fa), "Decline ends their follow and remembers the decline");
   const inbox = read("workers/api/src/social/inbox.ts");
   chk(/"desk", "friend_ask"(?:, "[a-z_]+")*\] as const;/.test(inbox) && /n\.kind = 'friend_ask' AND EXISTS \(SELECT 1 FROM follows fa WHERE fa\.user_id = n\.from_id AND fa\.follows_id = n\.user_id\)/.test(inbox)
-    && /r\.kind === "relay" \|\| r\.kind === "friend_ask";/.test(inbox), "a notice of its own kind, which names who asks, shown while the request stands");
+    && /r\.kind === "relay" \|\| r\.kind === "friend_ask"(?: \|\| r\.kind === "[a-z_]+")*;/.test(inbox), "a notice of its own kind, which names who asks, shown while the request stands");
   chk(/friendAskBlock\(env, user\.id, target\)/.test(read("workers/api/src/social/routes.ts")), "a block deletes every request between the two");
   chk(/await inRounds\(\(\) => sweepFriendAsks\(env, BATCH\)\);/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes a request after 30 days");
   chk(KIND_GROUP.friend_ask === "asks" && lineFor({ kind: "friend_ask", data: {} }, "BraveFinch") === "BraveFinch asks to be your friend."
-    && /"relay", "friend_ask"\]\)/.test(read("workers/api/src/push/send.ts")), "a notification in Asks and friend requests, which names who asks");
+    && /"relay", "friend_ask"(?:, "[a-z_]+")*\]\)/.test(read("workers/api/src/push/send.ts")), "a notification in Asks and friend requests, which names who asks");
   chk(existsSync(join(ROOT, "workers/api/test/friend-asks.test.ts")), "the Worker's tests are there");
 }
 
