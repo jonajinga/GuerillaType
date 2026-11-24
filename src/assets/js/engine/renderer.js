@@ -1,4 +1,4 @@
-import { WordEffects, wordEffectOf } from "./word-effects.js";
+import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
 
 /* Characters that run left to right even in a right-to-left text:
    digits (Western, Arabic-Indic and Persian alike) and Latin letters. */
@@ -92,9 +92,11 @@ export class Renderer {
     this._quietMove = false;
     /* Settings > How the text looks > Finished words (engine/word-effects.js):
        what a word does once the cursor passes its space. "keep" builds
-       nothing at all. */
+       nothing at all. Play on: each word (the default), or each letter
+       as it is typed. */
     this.fx = null;
-    this.setWordEffect(options.wordEffect);
+    this.fxOn = "word";
+    this.setWordEffect(options.wordEffect, options.wordEffectOn);
     if (this.typos === "replace") delete container.dataset.typos;
     else container.dataset.typos = this.typos;
     if (this.hideExtra) container.dataset.hideExtra = "true";
@@ -1169,18 +1171,31 @@ export class Renderer {
      Back into a finished word (backspace): it is as typed again. Only
      classes are read and written; the effect's copy is placed from the
      position cache, which _sync has just brought up to date. */
-  setWordEffect(effect) {
+  setWordEffect(effect, on) {
     const e = wordEffectOf(effect);
+    if (on !== undefined) this.fxOn = wordEffectOnOf(on);
     if (e === "keep") {
       if (this.fx) { this.fx.destroy(); this.fx = null; }
-      if (this.inner) for (const w of this.inner.querySelectorAll(".tt-word--done")) w.classList.remove("tt-word--done", "tt-word--wrong");
+      if (this.inner) {
+        for (const w of this.inner.querySelectorAll(".tt-word--done")) w.classList.remove("tt-word--done", "tt-word--wrong");
+        for (const c of this.inner.querySelectorAll(".tt-char--done")) c.classList.remove("tt-char--done");
+      }
       return;
     }
-    if (this.fx) this.fx.setEffect(e);
-    else this.fx = new WordEffects(this, e);
+    if (this.fx) this.fx.setEffect(e, this.fxOn);
+    else this.fx = new WordEffects(this, e, this.fxOn);
   }
+  /* Play on: Each letter. Every letter passed is noted for the next
+     frame (word-effects.js, finishLetter); a word as a whole does
+     nothing. Backspace below brings back a letter as well as a word. */
   _wordFx(prev, i) {
     const ch = this.chars;
+    if (i > prev && this.fxOn === "letter") {
+      const end = Math.min(i, ch.length, prev + 400);
+      const reduced = this._reducedMotionNow();
+      for (let k = Math.max(prev, 0); k < end; k++) this.fx.finishLetter(k, reduced);
+      return;
+    }
     if (i > prev) {
       /* The characters passed are prev to i - 1; k - 1 is each of them. */
       const end = Math.min(i, ch.length, prev + 400);
@@ -1197,6 +1212,7 @@ export class Renderer {
       }
     } else {
       for (let k = i; k < prev && k < ch.length; k++) {
+        if (ch[k].el.classList.contains("tt-char--done")) this.fx.undoLetter(ch[k].el);
         const w = ch[k].el.parentNode;
         if (w && w.classList && w.classList.contains("tt-word--done")) this.fx.undo(w);
       }

@@ -153,7 +153,8 @@ const DEFAULT_PREFERENCES = {
      true reads as "current", false as "off". */
   smoothLines: false, highlightWord: "off", flipColors: false, colorfulWords: false,
   typedEffect: "off",         // off | fade | glow
-  wordEffect: "keep",         // keep | fade | hide | dots | burn | explode | float | shrink (engine/word-effects.js)
+  wordEffect: "keep",         // keep | fade | hide | dots | burn | explode | float | shrink | balloon | firecracker | gravity | ice | sand | stamp (engine/word-effects.js)
+  wordEffectOn: "word",       // word | letter: Play on, beside Finished words
   showAllLines: false,        // every line of a word test, not three
   /* The on-screen keyboard (group 4): what it lights, and how wide it
      is drawn (a fraction of its full width, 0.5 to 1). */

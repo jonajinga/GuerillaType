@@ -192,7 +192,7 @@ export const PRESET_PREFERENCES = [
   "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight",
   "cursorLetter", "cursorShowsErrors", "cursorTrail", "tapeMargin", "paceCaretStyle",
   /* How the text looks: what a finished word does (engine/word-effects.js). */
-  "wordEffect",
+  "wordEffect", "wordEffectOn",
   /* The input extras (plans/parity.md, section 6): what counts as a
      wrong key, what a wrong key does, and how an English list is
      spelled, each part of what a test is like. */

@@ -634,6 +634,26 @@ export function playFinish() {
   tone({ freq: 880, type: "triangle", attack: 0.005, release: 0.14, peak: 0.32, delay: 0.12 });
 }
 
+/* Finished words, Firecracker (engine/word-effects.js): a faint, short
+   crack as a word pops, a snap of bright noise and a click under it.
+   It follows the key sounds: silent while they are off, and at the
+   same volume. `soft` (0 to 1) makes it fainter still, for a letter. */
+export function playCrack(soft = 1) {
+  if (theme === "off" || volume <= 0) return;
+  const s = Math.max(0, Math.min(1, soft));
+  noise({ dur: 0.03, peak: 0.14 * s, bandpass: 3200, q: 0.8, highpass: 1400 });
+  tone({ freq: 1500, type: "triangle", attack: 0.001, release: 0.018, peak: 0.05 * s, slide: 700 });
+}
+/* Finished words, Stamp: a soft thump as a word lands, a low knock and
+   a short dull body, `delay` seconds from now. The same rules as the
+   crack. */
+export function playThump(soft = 1, delay = 0) {
+  if (theme === "off" || volume <= 0) return;
+  const s = Math.max(0, Math.min(1, soft));
+  tone({ freq: 150, type: "sine", attack: 0.002, release: 0.06, peak: 0.16 * s, slide: 90, delay });
+  noise({ dur: 0.035, peak: 0.08 * s, lowpass: 700, delay });
+}
+
 /* Timed tests: a soft double tick, scheduled on the audio clock so
    both halves land even if the main thread is busy. The caller plays
    it once, when the clock first reads the warning threshold. */

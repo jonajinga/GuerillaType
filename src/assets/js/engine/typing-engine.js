@@ -147,6 +147,8 @@ export class TypingEngine {
       /* Settings > How the text looks > Finished words
          (engine/word-effects.js). Display only. */
       wordEffect: opts.wordEffect || "keep",
+      /* And Play on: each word, or each letter. */
+      wordEffectOn: opts.wordEffectOn || "word",
       /* Settings, 9 November 2026: hide extra letters, and the tape by
          word. Display only. */
       hideExtra: !!opts.hideExtraLetters,

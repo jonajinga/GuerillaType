@@ -446,8 +446,17 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
 [data-word-fx="burn"] .tt-word--done,
 [data-word-fx="explode"] .tt-word--done,
 [data-word-fx="float"] .tt-word--done,
-[data-word-fx="shrink"] .tt-word--done{opacity:0;transition:none}
+[data-word-fx="shrink"] .tt-word--done,
+:is([data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-word--done{opacity:0;transition:none}
 [data-word-fx] .tt-word--done.tt-word--wrong{opacity:.35}
+/* Ink stamp lands on the word and leaves it as typed, a mistake too. */
+[data-word-fx="stamp"] .tt-word--done.tt-word--wrong{opacity:1}
+/* Play on: Each letter (24 November 2026). A right letter, once typed,
+   ends as the word would: dimmed, cleared, or a dot. A wrong one is
+   never finished, so it stays as typed. */
+[data-word-fx="fade"] .tt-char--done{opacity:.35;transition:opacity .3s ease-out}
+:is([data-word-fx="hide"],[data-word-fx="burn"],[data-word-fx="explode"],[data-word-fx="float"],[data-word-fx="shrink"],[data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-char--done{opacity:0;transition:none}
+[data-word-fx="dots"] .tt-char--done:not(.tt-char--space){color:transparent;background:radial-gradient(circle at 50% 62%, var(--fg-2) 0 .09em, transparent .11em)}
 /* The words a resumed run left behind (renderer.js setText) are drawn
    as typed, and Fade and Dots show on them as on any finished word. The
    effects that clear a word leave these faint instead: they are on the
@@ -456,7 +465,8 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
 [data-word-fx="burn"] .tt-word--done.tt-word--before,
 [data-word-fx="explode"] .tt-word--done.tt-word--before,
 [data-word-fx="float"] .tt-word--done.tt-word--before,
-[data-word-fx="shrink"] .tt-word--done.tt-word--before{opacity:.35}
+[data-word-fx="shrink"] .tt-word--done.tt-word--before,
+:is([data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-word--done.tt-word--before{opacity:.35}
 .tt-text .tt-char.tt-char--before{transition:none;animation:none !important}
 /* Dots: each letter see-through, over a dot of its own color. A wrong
    letter's dot is the error color, and its underline stays. */
@@ -478,21 +488,62 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__pin{display:inline-flex
 .tt-fx__spark{position:absolute;left:0;top:0;width:.12em;height:.12em;border-radius:50%;background:var(--fg-0);opacity:0;pointer-events:none}
 .tt-fx__spark--burn{background:var(--warn, var(--bad));box-shadow:0 0 .15em var(--warn, var(--bad))}
 .tt-fx__spark--wrong{background:var(--bad)}
-/* Reduced motion: the moving effects fade instead (the renderer plays
-   no copy), and nothing eases. */
+/* A flash (Firecracker) and a smudge of ink (Ink stamp), and the bits
+   of Ice and Sand: unseen until an effect plays them, all from the
+   theme's own colors, so a light and a dark theme each look right. */
+.tt-fx__flash,.tt-fx__bit{position:absolute;left:0;top:0;opacity:0;pointer-events:none}
+.tt-fx__flash--firecracker{border-radius:50%;background:radial-gradient(closest-side, color-mix(in oklab, var(--warn, var(--accent)) 70%, var(--bg-0)) 0, color-mix(in oklab, var(--warn, var(--accent)) 40%, transparent) 35%, color-mix(in oklab, var(--accent) 14%, transparent) 65%, transparent 100%)}
+.tt-fx__flash--stamp{border-radius:45% 55% 50% 50% / 60% 50% 50% 40%;background:radial-gradient(ellipse at 50% 55%, color-mix(in oklab, var(--fg-0) 30%, transparent) 0, color-mix(in oklab, var(--fg-0) 14%, transparent) 55%, transparent 74%);filter:blur(1px)}
+.tt-fx__flash--wrong.tt-fx__flash--firecracker{background:radial-gradient(circle, color-mix(in oklab, var(--bad) 55%, transparent) 0, transparent 65%)}
+.tt-fx__flash--wrong.tt-fx__flash--stamp{background:radial-gradient(ellipse at 50% 55%, color-mix(in oklab, var(--bad) 18%, transparent) 0, transparent 70%)}
+/* Balloon: the copy has a soft round body behind its letters and a
+   thin string under it; it sways on the string's end. */
+.tt-fx__word--balloon{transform-origin:50% calc(100% + .8em)}
+.tt-fx__word--balloon::before{content:"";position:absolute;left:-.22em;right:-.22em;top:-.14em;bottom:-.08em;border-radius:50% 50% 48% 48% / 56% 56% 44% 44%;background:color-mix(in oklab, var(--accent) 16%, transparent);box-shadow:inset -.08em -.1em .2em color-mix(in oklab, var(--accent) 22%, transparent);z-index:-1}
+.tt-fx__word--balloon::after{content:"";position:absolute;left:50%;top:calc(100% + .06em);width:1px;height:.75em;background:linear-gradient(currentColor, transparent);opacity:.6}
+.tt-fx__word--balloon.tt-fx__word--wrong::before{background:color-mix(in oklab, var(--bad) 16%, transparent);box-shadow:none}
+.tt-fx__word--balloon.tt-fx__word--wrong::after{background:var(--bad)}
+/* Firecracker: sparks in three of the theme's colors. */
+.tt-fx__spark--firecracker{width:.17em;height:.17em;box-shadow:0 0 .14em currentColor}
+.tt-fx__spark--c1{background:var(--accent);color:var(--accent)}
+.tt-fx__spark--c2{background:var(--warn, var(--accent));color:var(--warn, var(--accent))}
+.tt-fx__spark--c3{background:var(--good, var(--fg-0));color:var(--good, var(--fg-0))}
+.tt-fx__spark--firecracker.tt-fx__spark--wrong{background:var(--bad);color:var(--bad)}
+/* Ice: the letters go pale, under a frost of fine lines; then shards
+   of the same pale ice fall. */
+.tt-fx__word--ice .tt-fx__ch{color:color-mix(in oklab, color-mix(in oklab, var(--accent) 35%, var(--fg-0)) 50%, var(--bg-0))}
+.tt-fx__word--ice .tt-fx__ch--bad{color:var(--bad)}
+.tt-fx__word--ice::before{content:"";position:absolute;inset:-.04em -.06em;border-radius:.12em;opacity:0;background:repeating-linear-gradient(60deg, transparent 0 .24em, color-mix(in oklab, var(--fg-0) 22%, transparent) .24em .26em),repeating-linear-gradient(-35deg, transparent 0 .34em, color-mix(in oklab, var(--accent) 24%, transparent) .34em .36em),color-mix(in oklab, var(--accent) 8%, color-mix(in oklab, var(--fg-0) 5%, transparent))}
+.tt-fx__bit--ice{background:linear-gradient(135deg, color-mix(in oklab, var(--accent) 14%, color-mix(in oklab, var(--fg-0) 10%, transparent)), color-mix(in oklab, var(--fg-0) 4%, transparent));box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 28%, transparent)}
+.tt-fx__bit--s1{clip-path:polygon(10% 0, 100% 12%, 78% 100%, 0 70%)}
+.tt-fx__bit--s2{clip-path:polygon(0 10%, 90% 0, 100% 85%, 25% 100%)}
+.tt-fx__bit--s3{clip-path:polygon(20% 0, 100% 30%, 60% 100%, 0 55%)}
+.tt-fx__bit--ice.tt-fx__bit--wrong{background:color-mix(in oklab, var(--bad) 35%, transparent)}
+/* Sand: the copy gives way from its foot; grains in a sandy mix of the
+   theme's warm color and its text. */
+.tt-fx__word--sand{transform-origin:50% 0}
+.tt-fx__bit--sand{width:.09em;height:.09em;border-radius:30%;background:color-mix(in oklab, var(--warn, var(--fg-1)) 55%, var(--fg-1))}
+.tt-fx__bit--sand.tt-fx__bit--wrong{background:var(--bad)}
+/* Ink stamp: the letters in full ink as they land. */
+.tt-fx__word--stamp{transform-origin:50% 55%}
+/* Reduced motion: the effects that clear a word fade instead (the
+   renderer plays no copy), and nothing eases. Ink stamp leaves the
+   word as typed. */
 @media (prefers-reduced-motion:reduce){
   [data-word-fx="burn"] .tt-word--done,
   [data-word-fx="explode"] .tt-word--done,
   [data-word-fx="float"] .tt-word--done,
-  [data-word-fx="shrink"] .tt-word--done{opacity:.35}
-  [data-word-fx] .tt-word{transition:none}
+  [data-word-fx="shrink"] .tt-word--done,
+  :is([data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-word--done,
+  :is([data-word-fx="burn"],[data-word-fx="explode"],[data-word-fx="float"],[data-word-fx="shrink"],[data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-char--done{opacity:.35}
+  [data-word-fx] .tt-word,[data-word-fx] .tt-char--done{transition:none}
 }
 /* High contrast: finished words stay readable. Hide still hides, as
    chosen; the rest keep their letters at full strength. */
 @media (forced-colors:active){
-  [data-word-fx] .tt-word--done{opacity:1}
-  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong):not(.tt-word--before){opacity:0}
-  [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:CanvasText;background:none}
+  [data-word-fx] .tt-word--done,[data-word-fx] .tt-char--done{opacity:1}
+  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong):not(.tt-word--before),[data-word-fx="hide"] .tt-char--done{opacity:0}
+  [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space),[data-word-fx="dots"] .tt-char--done:not(.tt-char--space){color:CanvasText;background:none}
   .tt-fx{display:none}
 }
 /* Reduced motion: no slide, no fade, no glow (base.css already cuts

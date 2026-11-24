@@ -6,6 +6,7 @@ Approved drawings, kept here so the builds that wire them into the site have the
 - `depot/`: the Supply Depot's items (frames, bandanas, headgear, gear, backgrounds, cursors, nameplates, effects, holiday sets), the GuerillaCoin mark and the grade marks; `draw.mjs` writes `items/`.
 - `primates/`: the female gorilla, orangutan, chimpanzee and mandrill heads in the mark's layout.
 - `owner/beret.svg`: the owner's picture.
+- `word-fx-*.png`: frame strips of six Finished words effects (Balloon, Firecracker, Gravity, Ice, Sand, Ink stamp), drawn from the site's own CSS and engine/word-effects.js with every animation held at a set time: each word, then each letter, in the light and the dark theme (24 November 2026). Records of the design, not served.
 - `mental-math-board.png`: the design board of mental math (release math): its form, a problem in progress and its card, at 390 and 1280 px, light and dark, drawn from a mock with the site's CSS.
 
 All drawn fresh for the site; the site's own work is dedicated to the public domain.

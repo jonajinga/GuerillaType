@@ -123,6 +123,9 @@
          is typed. Opacity and color only on the word; the moving effects
          play on a copy over it. #}
       {{ row.select("pref-wordEffect", { selected: "keep" }) }}
+      {# Play on: the effect on each word as it is finished, or on each
+         right letter as it is typed (24 November 2026). #}
+      {{ row.select("pref-wordEffectOn", { selected: "word" }) }}
       {{ row.toggle("pref-showAllLines") }}
       {{ row.select("pref-whitespaceMark", { selected: "none" }) }}
     {{ row.endgroup("text-look") }}
