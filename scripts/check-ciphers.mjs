@@ -312,8 +312,12 @@ console.log("\n## 7. Sprint and Daily");
 {
   const { ctx, p, errors } = await game("sprint", { rate: 8 });
   await finishDispatch(p);
+  /* The game's own clock, read while it still runs: at the end the
+     shell's card takes the stage, and the game's snapshot goes with it. */
+  let left = 60000;
+  for (let i = 0; i < 60; i++) { const x = await snap(p); if (!x || x.sprintLeft == null) break; left = Math.min(left, x.sprintLeft); if (left <= 0) break; await p.waitForTimeout(250); }
   const ended = await waitState(p, "end", 15000);
-  const s = await snap(p);
+  const s = { sprintLeft: left };
   const m = ((await profile(p)).gameStats.byMode || {})["ciphers-sprint"] || {};
   chk(ended && s.sprintLeft <= 0 && m.bestCount >= 1 && m.rounds === 1, "Sprint ends at 60 seconds of game time, with the dispatches decoded kept", JSON.stringify({ left: s.sprintLeft, m }));
   chk(errors.length === 0, "Sprint: no console errors", errors.join(" | "));

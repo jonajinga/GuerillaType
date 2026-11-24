@@ -2,11 +2,11 @@
   "page": "/games/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 195, "first": 17, "screens": 3.2, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 226, "first": 26, "screens": 1.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 221, "first": 18, "screens": 3.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 252, "first": 27, "screens": 2.1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 205, "first": 19, "screens": 3.3, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 239, "first": 28, "screens": 1.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 231, "first": 20, "screens": 3.6, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 265, "first": 29, "screens": 2.1 }
   }
 }

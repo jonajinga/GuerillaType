@@ -325,3 +325,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-boss__hpfill{transition:none}
   .gx-fireworks{display:none}
 }
+
+/* With reduced motion nothing on a game's stage moves or fades: every
+   transition there is off too, not only the animations named above
+   (Ciphers' reveal changed its colors with a transition, release 167). */
+.gx[data-reduced] #gx-stage, .gx[data-reduced] #gx-stage *{transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  #gx-stage, #gx-stage *{transition:none!important}
+}
