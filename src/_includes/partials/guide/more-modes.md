@@ -1,8 +1,8 @@
 ## More modes
 
-The [More modes page](/modes/) holds short runs with a twist. Press a row to start one; each opens on the practice page, under your own settings, and **Next** on the results card brings another of the same kind.
+The [More modes page](/modes/) holds short runs with a twist. Press a row to start one. Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank open on the practice page, under your own settings, and **Next** on the results card brings another of the same kind. The quizzes and Word chain open on a page of their own.
 
-Their runs are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown. The results card says when a run sets one.
+The runs of the first five are practice: saved, and counted toward your stats, XP and streak like a poem or an idiom, and kept as their own mode in your history. Each mode also keeps a best of its own, for each set of rules: the fastest run typed to its end with no word shown. The results card says when a run sets one.
 
 <h3 id="proverbs-mode">Proverbs</h3>
 
@@ -31,3 +31,21 @@ Five common words, or eight letters, are shown in Morse code, and you type their
 <h3 id="blank-mode">Fill in the blank</h3>
 
 A sentence from the [quotes](/quotes/) is shown with one word missing, drawn as a line under each of its letters, and you type the whole sentence, the missing word with it. The missing word is judged like any other letter: a wrong letter shows as a red mark without the letter, and the key hints stay off while you are in it. **Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows it, and the card counts it. A screen reader is read the sentence with "blank" in the word's place. The {{ puzzleModes.counts.blank | num }} sentences are the quotes of one sentence, 40 to 120 characters long; the missing word has five letters or more and is not a name, and the same quote always misses the same word. The rules are your own, and the card names the word and the quote's author.
+
+<h3 id="capitals-mode">Capitals</h3>
+
+A country is shown, and you type its capital. Choose **Capital to country** on the page, and a capital is shown for you to type its country. The {{ puzzleModes.counts.capitals | num }} countries are the members of the United Nations, each by its short English name in common use, such as *Bolivia* and *Czechia*. Where a country has two capitals, the one asked for is where its government sits, and the other counts too: for Bolivia La Paz is asked, Sucre is right as well, and the line under your answer says which is which. Other common names and spellings count, such as *Kiev* for Kyiv and *Ivory Coast* for Côte d'Ivoire.
+
+Capitals, Element symbols and Spelling bee are quizzes. Choose 10 or 20 questions, or 1 or 2 minutes, and press **Start**. Type each answer and press <kbd>Enter</kbd>. Capital letters, accents and punctuation do not count, nor does a "the" at the start, so `cote divoire` is Côte d'Ivoire. **Pass**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, gives up a question and shows its answer, and **End**, or <kbd>Esc</kbd>, stops the run. The results show how many answers were right, the time, and the accuracy, which is the share of your answers that were right, and each answer you missed. Each quiz keeps a best for each choice and length: the most answers right, and then the quicker run, or in a timed run the more accurate one. A run ended early sets no best. A quiz is not a typing test, so its runs are not saved to your stats.
+
+<h3 id="elements-mode">Element symbols</h3>
+
+An element's symbol is shown, such as Fe, and you type its name, `iron`. Choose **Name to symbol**, and you type the symbol instead. All {{ puzzleModes.counts.elements | num }} elements are there, named in American spelling: aluminum, cesium and sulfur. The IUPAC's spellings, aluminium and caesium, count too, and so does sulphur. Capital letters do not count, so `fe` is Fe. A screen reader is told each symbol letter by letter.
+
+<h3 id="spelling-bee-mode">Spelling bee</h3>
+
+Your device says a word aloud, and you type it. **Say it again**, or <kbd>Shift</kbd> <kbd>Enter</kbd>, says it once more. Choose common words, {{ puzzleModes.counts.spelling.common | num }} from English 1k of four letters or more; harder words, {{ puzzleModes.counts.spelling.harder | num }} from English 10k past its 3,000 most common, of seven letters or more; or the hardest, {{ puzzleModes.counts.spelling.hardest | num }} advanced words. The word filter reads every one, and a word that sounds like another, such as *their* and *there*, is left out, since a voice cannot tell them apart. The voice is one on your device, the one chosen under [Spoken words](/settings/#spoken-words), so the words are not sent anywhere. A browser with no English voice says so, and the quiz cannot start.
+
+<h3 id="word-chain-mode">Word chain</h3>
+
+Press **Start**, and a letter is drawn. Type a word that starts with it and press <kbd>Enter</kbd> or <kbd>Space</kbd>. The next word starts with the last letter of that one, and so on. Any of the {{ puzzleModes.counts.chain | num }} words of the dictionary counts, once a chain: Webster's dictionary of 1913, as [Dictionary mode](/practice/?mode=dictionary) types it, so a plural or another form of a word counts only where the dictionary lists it. A word that does not count is not added, and one line says why: it is not in the dictionary, it starts with another letter, or it is in the chain already. No word in the dictionary starts with x, so a word that ends in x ends the chain. The chain ends when you press **End**, or after a minute with no key, and the seconds left show in its last 15 seconds. Your longest chain is your best.{% if site.accounts.enabled %} Signed in, a chain goes on the [Word chain board](/leaderboards/games/?board=chain) when it ends, if Post my runs to the boards is on, and a line on the results says where it went. A chain of fewer than 10 letters stays off the board. See [Game boards](#game-boards).{% endif %}

@@ -300,6 +300,10 @@ export function maxTries(a, b) {
   }
   return out;
 }
+/* A best of a mode on /modes/: a typing mode's by its speed; a quiz's
+   and Word chain's (puzzles/quizzes.js, puzzles/chain.js) by their
+   score, which holds answers right or words and then time. */
+export const puzzleRank = (r) => (r && r.score != null ? r.score : r && r.wpm);
 export function maxByField(a, b, field = "wpm") {
   const out = {};
   for (const k of keysOf(a, b)) {
@@ -311,8 +315,11 @@ export function maxByField(a, b, field = "wpm") {
   }
   return out;
 }
+/* field: the name of the number that ranks two records, or a function
+   that reads it from one. */
 function betterRecord(y, x, field) {
-  if (num(y[field]) !== num(x[field])) return num(y[field]) > num(x[field]);
+  const v = typeof field === "function" ? (r) => num(field(r)) : (r) => num(r[field]);
+  if (v(y) !== v(x)) return v(y) > v(x);
   if (str(y.at) !== str(x.at)) return !!str(y.at) && (!str(x.at) || str(y.at) < str(x.at));
   return JSON.stringify(y) < JSON.stringify(x);
 }
@@ -797,7 +804,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     dailies = mergeDailies(dailies, r.dailyChallenges);
     yearText = maxByField(yearText, r.yearText);
     enduranceBests = maxByField(enduranceBests, r.enduranceBests);
-    puzzleBests = maxByField(puzzleBests, r.puzzleBests);
+    puzzleBests = maxByField(puzzleBests, r.puzzleBests, puzzleRank);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));

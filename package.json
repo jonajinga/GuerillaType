@@ -116,6 +116,7 @@
     "reading-schedules": "node scripts/check-reading-schedules.mjs",
     "teams": "node scripts/check-teams.mjs",
     "trading-post": "node scripts/check-trading-post.mjs",
+    "quizzes": "node scripts/check-quizzes.mjs",
     "site-book": "node scripts/check-site-book.mjs",
     "site-book-season": "node scripts/site-book-season.mjs",
     "group-vs-group": "node scripts/check-group-vs-group.mjs",

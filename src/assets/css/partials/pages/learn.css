@@ -103,7 +103,7 @@
    Library's are, on the lessons, the drills (and each language's), the
    challenges, More modes, your texts, dictation, endurance and a long
    run. */
-body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="dictation"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="modes-quiz"],[data-page="custom"],[data-page="dictation"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
 @media (min-width:1024px){
   body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"]) .page-title__heading{font-size:var(--fs-display)}
 }
@@ -125,3 +125,40 @@ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3p
 .modes-list a.glist__row .glist__value{font-size:var(--fs-200)}
 .modes-list .glist__footnote{padding-inline:var(--space-3)}
 @media (hover:hover){.modes-list a.glist__row:hover{background:none}.modes-list a.glist__row:hover .glist__label{color:var(--fg-2)}}
+/* The quiz modes (release quizzes; src/modes-quiz.njk, pages/quiz-page.js):
+   the choices and Start as Dictation's, then a run of one prompt, large
+   and centered as a riddle's is on the practice page, a box for the
+   answer, and one quiet line for how the last answer went; then the
+   results as tiles of large numbers. */
+.quiz-setup{display:grid;gap:var(--space-5);margin:0}
+.quiz-missing{margin:var(--space-4) 0 0;color:var(--bad)}
+.quiz-run{display:grid;gap:var(--space-4);max-width:36rem;margin:var(--space-2) auto 0;text-align:center}
+.quiz-meter{display:flex;justify-content:space-between;gap:var(--space-3);margin:0;max-width:none;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.quiz-meter .is-low{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.quiz-ask{display:grid;gap:var(--space-2);padding:var(--space-6) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.quiz-ask__label{margin:0 auto;max-width:none;color:var(--fg-2);font-size:var(--fs-200)}
+.quiz-ask__prompt{display:flex;align-items:center;justify-content:center;min-height:1.3em;margin:0 auto;max-width:none;font-size:var(--fs-800);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.quiz-ask__prompt--long{font-size:var(--fs-700)}
+.quiz-ask__prompt--ear svg{width:1em;height:1em}
+.quiz-ask__line{margin:0 auto;max-width:none;color:var(--fg-2);font-size:var(--fs-300)}
+.quiz-answer{display:flex;gap:var(--space-2);margin:0}
+.quiz-answer__input{flex:1 1 auto;min-width:0;font-size:var(--fs-500);text-align:center}
+.quiz-answer__go{flex:0 0 auto;min-height:44px}
+.quiz-status{min-height:1.5em;margin:0 auto;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+.quiz-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.quiz-acts .btn{min-height:44px}
+.quiz-acts .btn svg{width:1.1em;height:1.1em}
+/* Word chain: the chain so far, oldest first, wrapping; the newest word
+   in ink. */
+.quiz-chain{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1) var(--space-3);margin:0;padding:0;list-style:none;color:var(--fg-2);font-size:var(--fs-300)}
+.quiz-chain li{margin:0}
+.quiz-chain li:last-child{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.quiz-results{display:grid;gap:var(--space-4);margin:var(--space-2) 0 0}
+.quiz-results__title{margin:0;font-size:var(--fs-700);font-weight:var(--fw-bold);letter-spacing:-.02em}
+.quiz-results__title:focus{outline:none}
+.quiz-setup[hidden],.quiz-run[hidden],.quiz-results[hidden],.quiz-review[hidden],.quiz-missing[hidden]{display:none}
+.quiz-results__line{margin:0;color:var(--fg-1)}
+.quiz-results__line:empty{display:none}
+.quiz-tiles,.ap-tiles.quiz-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:599px){.quiz-tiles .ap-tile{padding:var(--space-3)}.quiz-tiles .ap-tile__value{font-size:var(--fs-600)}}
+.quiz-review__row .glist__label,.quiz-review__row .glist__value{white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere}

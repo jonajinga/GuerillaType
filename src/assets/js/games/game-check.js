@@ -31,10 +31,18 @@
      race    the speed is worked out from the right keys and the time of
              the last; it must be the card's, and a win over the ghost.
      bounds  the score must be one the right keys could earn.
+     chain   Word chain (puzzles/chain.js replayChain): the first letter
+             is drawn again from the seed and the keys typed again into
+             words, each judged against the dictionary's words; no gap
+             of more than a minute, since a minute with no key ends the
+             run. The score is the replay's count of words, and the
+             right keys are the letters of the words that counted.
 
-   Pure. The caller hands in the pools (games/pools.js). */
+   Pure. The caller hands in the pools (games/pools.js) and, for Word
+   chain, the dictionary's words as a Set (pools.chainWords). */
 
 import { gameBoard, GAME_MIN_KEYS } from "./game-boards.js";
+import { replayChain } from "../puzzles/chain.js";
 import { replayCiphers, seeded } from "./ciphers-rules.js";
 import { replayGolf, course, HOLES } from "./golf-rules.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
@@ -83,7 +91,8 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
 
 /* checkRound({ board, seed, day, log, claimed, pools, texts, wallMs })
      claimed  { score, ms, won?, count?, quit? }: the card's
-     pools    { ciphers, golfShort }: games/pools.js
+     pools    { ciphers, golfShort }: games/pools.js, and { chainWords }
+              for Word chain
      texts    Typing Golf's long course: the round's nine holes
      wallMs   how long the ticket has existed
    -> { ok, score, ms, acc, rights, wrongs, flags, reason } */
@@ -136,6 +145,12 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     rights = rep.rights; wrongs = rep.wrongs;
     if (c.score !== rep.points) flags.push("mismatch");
     score = rep.points;
+  } else if (spec.check === "chain") {
+    const rep = replayChain({ seed, events: events.map(([t, k]) => [t, k]), words: pools.chainWords || new Set() });
+    flags.push(...rep.flags);
+    rights = rep.rights; wrongs = rep.wrongs;
+    if (c.score !== rep.count) flags.push("mismatch");
+    score = rep.count;
   } else {
     for (const e of events) { if (e[2] === "r") rights++; else if (e[2] === "x") wrongs++; }
     if (spec.check === "race") {

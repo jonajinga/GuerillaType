@@ -2,11 +2,11 @@
   "page": "/modes/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 137, "first": 16, "screens": 2.3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 162, "first": 19, "screens": 1.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 222, "first": 16, "screens": 3.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 247, "first": 19, "screens": 2.9 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 145, "first": 18, "screens": 2.3, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 175, "first": 21, "screens": 1.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 237, "first": 18, "screens": 3.6, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 267, "first": 21, "screens": 2.9 }
   }
 }

@@ -27,12 +27,14 @@ export function ordinal(n) {
   return `${v.toLocaleString("en-US")}${s}`;
 }
 
-/* A score as the board shows it: points, or a race's speed. */
+/* A score as the board shows it: points, a race's speed, or Word
+   chain's words. */
 export function scoreText(board, n) {
   const spec = gameBoard(board) || {};
   if (spec.speed) return speedText(n, speedUnit());
   const v = Math.round(Number(n) || 0);
-  return `${v.toLocaleString("en-US")} ${v === 1 ? "point" : "points"}`;
+  const unit = spec.unit || "point";
+  return `${v.toLocaleString("en-US")} ${v === 1 ? unit : `${unit}s`}`;
 }
 
 /* Why a round was refused, as the end of "Not posted: ...". */

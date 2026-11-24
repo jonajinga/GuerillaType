@@ -48,7 +48,7 @@ hideBreadcrumbs: true
           <span class="glist__label">Board</span>
           <select class="lib-select" id="lbg-board">
             {%- for g in gameBoards %}
-            <optgroup label="{{ g.title }}">{% for b in g.boards %}<option value="{{ b.board }}"{% if b.ghost %} data-ghost="{{ b.ghost }}"{% endif %}>{{ g.title }}, {{ b.label }}</option>{% endfor %}</optgroup>
+            <optgroup label="{{ g.title }}">{% for b in g.boards %}<option value="{{ b.board }}"{% if b.ghost %} data-ghost="{{ b.ghost }}"{% endif %}>{{ g.title }}{% if not b.only %}, {{ b.label }}{% endif %}</option>{% endfor %}</optgroup>
             {%- endfor %}
           </select>
         </label>

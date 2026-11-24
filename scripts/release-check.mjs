@@ -273,6 +273,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
      duels are: with accounts against a stand-in service, and without
      them that nothing of it is built or said. */
   "trading-post",
+  /* The quiz modes and Word chain (release quizzes): every page is in
+     both builds, and Word chain's board only in the one with accounts. */
+  "quizzes",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
   "book-page",

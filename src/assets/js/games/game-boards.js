@@ -4,9 +4,10 @@
    service, the game shell (games/shell.js), the leaderboards hub and
    the game board page, so they never disagree on which boards exist.
 
-   A board's id is its mode's key in src/_data/games.js (its place in a
-   profile's gameStats.byMode). Typing Race's Your best has no board:
-   each person's ghost there is their own.
+   A game's board's id is its mode's key in src/_data/games.js (its
+   place in a profile's gameStats.byMode); Word chain's is "chain".
+   Typing Race's Your best has no board: each person's ghost there is
+   their own.
 
    How each is checked (game-check.js):
      replay  Ciphers and Typing Golf. The round is drawn from the
@@ -17,11 +18,17 @@
      bounds  The action games, whose rounds turn on where things fall
              and when: the score must be one the keys could earn, at a
              speed a person types, in the time the mode allows.
+     chain   Word chain, a mode on /modes/ (puzzles/chain.js), not a
+             game of src/_data/games.js: its first letter is drawn from
+             the ticket's seed and its keys are played again into words,
+             each judged against the same dictionary. The board shows
+             the service's count of words.
 
    `windows` are the board's periods: this week and all time, and for
    Ciphers' Daily today and all time. `timed` is a mode's length in ms.
    `perKey` is the most a right key can earn, `bonus` what a round can
    add on top (Boss Battle's win), `max` the most a round can score.
+   `unit` is what a score counts when it is not points ("word").
 
    Pure: no imports, nothing that touches a page. */
 
@@ -53,6 +60,8 @@ export const GAME_BOARDS = Object.freeze({
   "storm": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true },
   "storm-prose": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true },
   "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
+  /* Word chain (release quizzes): the longest chain, in words. */
+  "chain": { game: "chain", mode: "chain", check: "chain", windows: WEEK, unit: "word" },
 });
 
 export const GAME_BOARD_IDS = Object.freeze(Object.keys(GAME_BOARDS));

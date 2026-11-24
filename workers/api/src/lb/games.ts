@@ -10,6 +10,8 @@ import { GAME_BOARDS, GAME_BOARD_IDS, GAME_TICKET_MS, gameBoard, openWindow } fr
 import { checkRound } from "../../../../src/assets/js/games/game-check.js";
 import { cipherPool, golfShortPool } from "../../../../src/assets/js/games/pools.js";
 import PROVERBS from "../../../../src/data/proverbs.json";
+import CHAIN_WORDS from "../../../../src/data/quiz/chain-words.json";
+import { wordSet } from "../../../../src/assets/js/puzzles/chain.js";
 import type { Env } from "../env.js";
 
 /* The game boards (plans/boards.md, "Game boards"): one leaderboard for
@@ -23,6 +25,10 @@ import type { Env } from "../env.js";
    pools (games/pools.js, built from the same proverbs) and replays the
    round's keys on the game's own rules: the board shows this Worker's
    score. Typing Race's speed is worked out again from the keys' times.
+   Word chain, a mode on /modes/ with a board of its own, draws its
+   first letter from the seed, and its keys are typed again into words
+   and judged against the dictionary's words the page uses (src/data/
+   quiz/chain-words.json): the board shows this Worker's count.
    The action games' rounds turn on where things fall and when, which a
    replay of keys cannot rebuild; for them the score must be one their
    right keys could earn, typed at a person's speed and timing, in the
@@ -48,6 +54,8 @@ const DAILY_KEEP_MS = 3 * 24 * 60 * 60 * 1000;
 const POOLS = {
   ciphers: cipherPool(PROVERBS),
   golfShort: golfShortPool(PROVERBS),
+  /* Word chain: the dictionary's words, the same file the page fetches. */
+  chainWords: wordSet(CHAIN_WORDS),
 };
 
 const CREATE = [
