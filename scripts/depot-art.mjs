@@ -21,6 +21,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as D from "../art/depot/draw.mjs";
+import { lensesOn } from "../art/depot/glasses.mjs";
 import { CHARACTERS as DRAWN } from "../art/primates/draw.mjs";
 import { SITE_IDS } from "./character-art.mjs";
 import { FLAG_PREFIX } from "../lib/og/flags.js";
@@ -143,11 +144,31 @@ for (const [k, g] of Object.entries(D.GEAR)) {
     { kind: "gear", layer: g.layer, at: place[2] || null, defs: g.defs ? inline(g.defs(S)) : "", draw: inline(g.draw(S)) });
 }
 /* Face and body: part of the look, never counted as gear; one of each kind. */
+/* Sideburns are ink fur at the side of the face; on the orangutans, whose
+   faces are ringed with warm hair or cheek pads, they hang off the face as
+   a dark patch, so they are not worn there (release 180). */
+const DETAIL_FITS = { sideburns: ["gorilla", "female", "female-tuft", "chimpanzee"] };
 for (const [k, d] of Object.entries(D.DETAILS)) {
-  add({ id: `look-${k}`, name: d.name, slot: "look", group: d.kind.toLowerCase(), grade: DETAIL_GRADE[k], season: null, small: true },
+  add({ id: `look-${k}`, name: d.name, slot: "look", group: d.kind.toLowerCase(), grade: DETAIL_GRADE[k], season: null, small: true, ...(DETAIL_FITS[k] ? { fits: DETAIL_FITS[k] } : {}) },
     { kind: "look", at: d.at, defs: "", draw: inline(d.draw()) });
 }
 for (const it of items) if (!it.grade) throw new Error(`depot-art: no grade for ${it.id}`);
+
+/* Per-head drawings (release 180): glasses and glowing eyes on a head
+   drawn with its own eyes (the orangutans and the chimpanzee), each lens
+   on its own eye; lib/og/outfit.js uses byWho in place of the anchor's
+   move there. Drawn after every other item, so the others' drawings stay
+   exactly as they were. scripts/check-depot-fit.mjs measures them. */
+for (const [k, g] of Object.entries(D.GEAR)) {
+  if (!g.perHead) continue;
+  const id = `${GEAR_PLACE[k][0]}-${k}`;
+  const byWho = {};
+  for (const [site, key] of SITE_IDS) {
+    const eyes = DRAWN[key].eyes;
+    if (Array.isArray(eyes) && eyes.length === 2) byWho[site] = inline(g.perHead(lensesOn(eyes), S));
+  }
+  art[id] = { ...art[id], byWho };
+}
 
 /* The coin and the grade marks, for the Depot's cards. */
 const coin = inline(D.coinSvg(16).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/coin-\d+/g, "coin"));

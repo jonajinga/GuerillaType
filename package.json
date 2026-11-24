@@ -101,6 +101,7 @@
     "ranks": "node scripts/check-ranks.mjs",
     "missions": "node scripts/check-missions.mjs",
     "depot": "node scripts/check-depot.mjs",
+    "depot-fit": "node scripts/check-depot-fit.mjs",
     "flags": "node scripts/check-flags.mjs",
     "you-picture": "node scripts/check-you-picture.mjs",
     "inbox": "node scripts/check-inbox.mjs",

@@ -329,8 +329,8 @@ export const GEAR = {
   },
   /* Teardrop lenses, a thin brass double bridge, a glint. The far lens
      shows past the brow, as glasses do on a face in profile. */
-  aviators: { name: "Aviators", layer: "face", draw: () => glassesSvg("aviators") },
-  round: { name: "Round field glasses", layer: "face", draw: () => glassesSvg("round") },
+  aviators: { name: "Aviators", layer: "face", draw: () => glassesSvg("aviators"), perHead: (on) => glassesSvg("aviators", on) },
+  round: { name: "Round field glasses", layer: "face", draw: () => glassesSvg("round"), perHead: (on) => glassesSvg("round", on) },
   "paint-olive": { list: true, name: "Face paint, olive", layer: "body", draw: () => paint("#4F8A2A") },
   "paint-ochre": { list: true, name: "Face paint, ochre", layer: "body", draw: () => paint("#D98C1C") },
   "paint-blue": { list: true, name: "Face paint, blue", layer: "body", draw: () => paint("#2F74D6") },
@@ -916,7 +916,12 @@ Object.assign(HEADGEAR, {
 Object.assign(GEAR, {
   "glow-eyes": { name: "Glowing eyes", layer: "body", list: true, season: "halloween", draw: (seed) => `<defs><radialGradient id="glow-${seed}"><stop offset="0" stop-color="#C6FF7A" stop-opacity=".95"/><stop offset=".45" stop-color="#7CEB4A" stop-opacity=".55"/><stop offset="1" stop-color="#7CEB4A" stop-opacity="0"/></radialGradient></defs>`
     + `<circle cx="389" cy="155" r="13" fill="url(#glow-${seed})"/><circle cx="356" cy="155" r="15" fill="url(#glow-${seed})"/>`
-    + `<path d="M383,157.5 C386,155 390,153 395,152.5 C392,156 388,158 383,157.5 Z" fill="#EFFFD8"/><path d="M349,157 C353,154 358,153 363,153.5 C360,157 355,158.5 349,157 Z" fill="#EFFFD8"/>` },
+    + `<path d="M383,157.5 C386,155 390,153 395,152.5 C392,156 388,158 383,157.5 Z" fill="#EFFFD8"/><path d="M349,157 C353,154 358,153 363,153.5 C360,157 355,158.5 349,157 Z" fill="#EFFFD8"/>`,
+    /* On a head with its own eyes (release 180): a glow on each of them,
+       and a slit of light the width of each eye, tilted with it. */
+    perHead: (on, seed) => `<defs><radialGradient id="glow-${seed}"><stop offset="0" stop-color="#C6FF7A" stop-opacity=".95"/><stop offset=".45" stop-color="#7CEB4A" stop-opacity=".55"/><stop offset="1" stop-color="#7CEB4A" stop-opacity="0"/></radialGradient></defs>`
+      + `<circle cx="${on.far[0]}" cy="${on.far[1]}" r="${+Math.max(8, on.fw * 1.1).toFixed(2)}" fill="url(#glow-${seed})"/><circle cx="${on.near[0]}" cy="${on.near[1]}" r="${+(on.nw * 0.75).toFixed(2)}" fill="url(#glow-${seed})"/>`
+      + [[on.far, on.fw, on.tilt[1]], [on.near, on.nw, on.tilt[0]]].map(([[x, y], w, t]) => `<ellipse cx="${x}" cy="${y}" rx="${+(w * 0.42).toFixed(2)}" ry="${+Math.max(1.4, w * 0.11).toFixed(2)}" transform="rotate(${t} ${x} ${y})" fill="#EFFFD8"/>`).join("") },
   "xmas-scarf": { name: "Holiday scarf", layer: "neck", season: "christmas",
     defs: (seed) => `<pattern id="xs-${seed}" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(70)"><rect width="14" height="14" fill="#C8372D"/><rect x="5" width="4" height="14" fill="#F2EEE4"/><rect x="10" width="3" height="14" fill="#2C7A3A"/></pattern>`,
     draw: (seed) => `<path class="halo" stroke-width="7" d="${scarfD} ${tailD}"/><path fill="url(#xs-${seed})" d="${scarfD}"/><path fill="url(#xs-${seed})" d="${tailD}"/><path fill="none" stroke="#8E2420" stroke-width="1.4" d="${scarfD}"/>` },
