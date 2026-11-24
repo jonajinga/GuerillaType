@@ -89,7 +89,7 @@ const DRAWN = [{"id":"frame-rope","name":"Rope frame","slot":"frame","grade":"st
   {"id":"look-mustache-handlebar","name":"Handlebar mustache","slot":"look","group":"mustache","grade":"rare","season":null,"small":true},
   {"id":"look-mustache-field","name":"Field mustache","slot":"look","group":"mustache","grade":"standard","season":null,"small":true},
   {"id":"look-mustache-thin","name":"Thin mustache","slot":"look","group":"mustache","grade":"standard","season":null,"small":true},
-  {"id":"look-sideburns","name":"Sideburns","slot":"look","group":"sideburns","grade":"standard","season":null,"small":true}];
+  {"id":"look-sideburns","name":"Sideburns","slot":"look","group":"sideburns","grade":"standard","season":null,"small":true,"fits":["gorilla","female","female-tuft","chimpanzee"]}];
 
 const FLAGS = COUNTRIES.map(([cc, name, the]) => ({ id: `flag-cc-${cc}`, name: `Flag of ${the ? "the " : ""}${name}`, slot: "flag", group: "flag", grade: "standard", season: null, country: cc }));
 
