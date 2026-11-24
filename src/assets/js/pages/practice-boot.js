@@ -391,7 +391,7 @@ import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
-import { wordEffectOf } from "../engine/word-effects.js";
+import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { doneIds as missionsDone, missionLine } from "../engine/missions.js";
 import { dropFor, withDrop } from "../engine/depot.js";
@@ -3230,6 +3230,7 @@ function startEngine(target) {
     cursor: rendererCursor(cursorLook((getActive() || profile).preferences, (getActive() || profile).settings)),
     /* Settings > How the text looks > Finished words. */
     wordEffect: wordEffectOf(((getActive() || profile).preferences || {}).wordEffect),
+    wordEffectOn: wordEffectOnOf(((getActive() || profile).preferences || {}).wordEffectOn),
     /* Settings > Mistakes > Hide extra letters, and Text and cursor >
        the tape by word. Display only. */
     hideExtraLetters: ((getActive() || profile).preferences || {}).hideExtraLetters === true,
@@ -7382,7 +7383,7 @@ const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "
   "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
-const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
+const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file
@@ -7397,7 +7398,7 @@ function quickChanged(key) {
     paintRecentAverage(fresh);
   }
   /* Finished words applies to the test on screen at once. */
-  if (key === "wordEffect" && engine && engine.renderer) engine.renderer.setWordEffect(wordEffectOf(prefs.wordEffect));
+  if ((key === "wordEffect" || key === "wordEffectOn") && engine && engine.renderer) engine.renderer.setWordEffect(wordEffectOf(prefs.wordEffect), wordEffectOnOf(prefs.wordEffectOn));
   if (QUICK_REDRAW.has(key)) quickReboot = true;
   writeFirstTest();
 }

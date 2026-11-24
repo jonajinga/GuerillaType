@@ -356,6 +356,7 @@ export class GhostTest {
       cursor: rendererCursor(cursorLook(prefs, settings)),
       /* And your own Finished words: these are your keys. */
       wordEffect: prefs.wordEffect || "keep",
+      wordEffectOn: prefs.wordEffectOn || "word",
       spaceSkipsWords: this.viewerPrefs.spaceSkipsWords,
       forgiveErrors: this.viewerPrefs.forgiveErrors,
       ignoreCapitalization: this.viewerPrefs.ignoreCapitalization,

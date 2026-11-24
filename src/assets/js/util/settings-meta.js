@@ -137,6 +137,7 @@ export const DEFAULTS = {
   "pref-colorfulWords": false,
   "pref-typedEffect": "off",
   "pref-wordEffect": "keep",
+  "pref-wordEffectOn": "word",
   "pref-showAllLines": false,
   /* Settings > Reading (pages/settings-reading.js). */
   /* Settings > After a run > Daily goal (pages/settings-goal.js): off.
@@ -398,7 +399,8 @@ export const KEYWORDS = {
   "pref-flipColors": "flip invert colors colours",
   "pref-colorfulWords": "color colour accent colorful",
   "pref-typedEffect": "fade glow effect animation",
-  "pref-wordEffect": "word effect animation burn explode fade hide dots float shrink disappear vanish typed effect",
+  "pref-wordEffect": "word effect animation burn explode fade hide dots float shrink balloon firecracker fireworks gravity fall ice frost shatter sand crumble stamp ink typewriter disappear vanish typed effect",
+  "pref-wordEffectOn": "play on each letter each word letters finished words effect animation",
   "pref-showAllLines": "all lines whole text",
   "pref-keyboardMode": "keymap react static lights",
   "pref-keyboardSize": "keymap size scale",

@@ -43,7 +43,7 @@ import { getActive } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
-import { WordEffects, wordEffectOf, MOVING_EFFECTS } from "../engine/word-effects.js";
+import { WordEffects, wordEffectOf, wordEffectOnOf, MOVING_EFFECTS } from "../engine/word-effects.js";
 import { scrollerOf, addressHash } from "../util/scroller.js";
 import { speedUnit, inputValue } from "../util/speed-unit.js";
 import { DEFAULTS, AUTO, MARKUP } from "../util/settings-meta.js";
@@ -591,6 +591,24 @@ function mountPreview({ signal, later = setTimeout } = {}) {
   }
   function paintWords(played) {
     const eff = fxNow();
+    /* Play on: Each letter. Every right letter before the cursor is
+       finished, and during Play the one just typed plays its effect. */
+    if (wordEffectOnOf(val("pref-wordEffectOn")) === "letter") {
+      box.querySelectorAll(".tt-word--done").forEach((w) => w.classList.remove("tt-word--done", "tt-word--wrong"));
+      chars.forEach((c, i) => {
+        const done = eff !== "keep" && i < pos && i !== WRONG && !c.classList.contains("tt-char--space");
+        if (done && played && i === pos - 1 && MOVING_EFFECTS.includes(eff) && !reduceMotion()) {
+          if (!fx) fx = new WordEffects(fxRenderer(), eff, "letter");
+          fx.r = fxRenderer();
+          fx.setEffect(eff, "letter");
+          fx.finishLetter(i, false);
+          return;
+        }
+        c.classList.toggle("tt-char--done", done);
+      });
+      return;
+    }
+    chars.forEach((c) => c.classList.remove("tt-char--done"));
     box.querySelectorAll(".tt-word").forEach((w) => {
       const letters = [...w.querySelectorAll(".tt-char")];
       const space = chars.indexOf(letters[letters.length - 1]) + 1;   // the space after the word
@@ -698,7 +716,7 @@ function mountPreview({ signal, later = setTimeout } = {}) {
     timer = later(step, 250);
   }
   if (play) play.addEventListener("click", run);
-  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed", "pref-cursorColor", "pref-cursorBlink", "pref-wordEffect",
+  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed", "pref-cursorColor", "pref-cursorBlink", "pref-wordEffect", "pref-wordEffectOn",
     "pref-cursorThickness", "pref-cursorHeight", "pref-cursorLetter", "pref-cursorShowsErrors", "pref-cursorTrail"]) {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", () => requestAnimationFrame(run));

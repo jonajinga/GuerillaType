@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release word-fx: Balloon, Firecracker, Gravity, Ice, Sand and Ink stamp (2026-11-24)
+
+The owner's requests of 24 November 2026: letters and words that float away like a balloon or go off like a firecracker, then Gravity, Ice, Sand and Ink stamp; and a choice to play an effect on each letter.
+- engine/word-effects.js: six new Finished words effects, by the file's rules (nothing on the key, a copy in .tt-fx from the position cache, transform and opacity only, pools, the error color). Balloon: a soft body (::before) and a thin string (::after), swaying on the string's end as it rises 2.8 lines and fades over 1.3 s. Firecracker: the letters swell and vanish in a flash (.tt-fx__flash), with sparks in three of the theme's tokens (--accent, --warn, --good) that fly out and fall. Gravity: letters drop one after another, 45 ms apart, spinning. Ice: pale letters under a frost of fine lines (::before), then shards (.tt-fx__bit, clip-path) that fall. Sand: the copy gives way from its foot (scaleY from the top) while grains fall, the lowest first. Ink stamp: the copy lands (scale 1.35 to .93 to 1) over the word, with a smudge that fades; the word stays as typed, a mistake too.
+- New pools: eight flashes and 32 bits beside the 16 sparks; words stay capped at four.
+- Play on (`wordEffectOn`, "word" or "letter", Settings > Text and cursor > How the text looks, the row after Finished words): with Each letter the renderer hands each letter passed to finishLetter, which notes it for the next frame; letters have their own pool, capped at 24 (MAX_LIVE_LETTERS). A right letter ends as .tt-char--done; a wrong one is never finished. Backspace over a finished letter brings it back. Kept by presets and the settings file; Quick settings and the command line apply it at once.
+- engine/sounds.js: playCrack and playThump, through the key sounds' theme and volume (silent with them off), at most one every 70 ms.
+- Reduced motion: the five that clear fade, by word and by letter; Ink stamp leaves the word as typed rather than fading it, since that is where it ends. Forced colors: letters stay readable as words do.
+- Settings preview plays the new effects and Play on. Guide, Settings > Text and cursor, describes them. Gate: check-word-effects covers the six, Play on (H), their pools and caps (D), reduced motion (E) and the key's cost with Firecracker on each letter (F). The anchors list and settings-pages before.json gain pref-wordEffectOn.
+- Frame strips in art/word-fx-*.png.
+
 ## Release 170: The Trading Post (2026-11-24)
 
 The owner's Trading Post (plans/guerrilla-theme.md, "The Trading Post"), with accounts only. Recorded in plans/boards.md, "The Trading Post".

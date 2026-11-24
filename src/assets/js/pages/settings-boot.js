@@ -362,7 +362,7 @@ export async function mountSettings({ signal } = {}) {
     "breakReminder",
     /* How the text looks: the effect on each typed letter, and on each
        finished word, and how many words are highlighted. */
-    "typedEffect", "wordEffect", "highlightWord",
+    "typedEffect", "wordEffect", "wordEffectOn", "highlightWord",
     /* What the on-screen keyboard lights (viz/live-keyboard.js). */
     "keyboardMode",
     /* The cursor's color, blink, thickness and height, and the pace
