@@ -269,6 +269,7 @@ if (B && built && API) {
          broken across lines (the owner, 24 November 2026). */
       runOwn: (() => { const r = q(".lb-hub__run"), w = q(".lb-hub__who"); return !!r && !!w && r.getBoundingClientRect().top >= w.getBoundingClientRect().bottom - 1; })(),
       whole: [...a.querySelectorAll(".lb-hub__speed")].every((x) => x.getClientRects().length === 1),
+      oneLine: (() => { const r = q(".lb-hub__run"); if (!r) return true; const lh = parseFloat(getComputedStyle(r).lineHeight); return r.getBoundingClientRect().height <= lh * 1.5; })(),
     };
   }, test);
 
@@ -301,7 +302,7 @@ if (B && built && API) {
     chk(tests.length === 1 && tests[0].path === "/lb/hub?lang=en" && !tests[0].cookie, "one request for every board's figure, with no cookie (the games' rows ask once more, for their own)", asked.map((x) => x.path).join(", "));
     const t15 = await rowOf(p, "time-15"), daily = await rowOf(p, "daily"), year = await rowOf(p, "year"), w500 = await rowOf(p, "words-500");
     const want = hubAnswer("en", false).boards.find((b) => b.board === "time-15");
-    chk(t15.name === "15 seconds" && t15.lead === `11st: ${want.leader.handle}, ${want.leader.wpm.toFixed(1)} wpm · 96.4% accuracy · 38.2s` && t15.runOwn && t15.whole && t15.count === `${want.total} ${want.total === 1 ? "person" : "people"}` && t15.me === "" && t15.href === "/leaderboards/?board=time-15",
+    chk(t15.name === "15 seconds" && t15.lead === `11st: ${want.leader.handle}, ${want.leader.wpm.toFixed(1)} wpm · 96.4% accuracy · 38.2s` && t15.runOwn && t15.whole && t15.oneLine && t15.count === `${want.total} ${want.total === 1 ? "person" : "people"}` && t15.me === "" && t15.href === "/leaderboards/?board=time-15",
       "a row: its name, this period's leader and speed, how many are on it, and a link to its board", JSON.stringify(t15));
     const tt = await rowOf(p, "time-typed"), sk = await rowOf(p, "skill");
     chk(tt.name === "Time typed" && tt.lead === "11st: SwiftWren, 4 h 12 min" && tt.count === "9 people" && tt.href === "/leaderboards/?board=time-typed" && sk.lead === "Nobody is on this board yet." && sk.href === "/leaderboards/?board=skill",
