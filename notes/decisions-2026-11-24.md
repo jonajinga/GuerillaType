@@ -293,3 +293,167 @@ Several may already be done, since the account service now deploys from main. Ch
 7. **K1 to K3:** the business rules, before any app or goods work.
 8. **L1, O1, O2, and P1:** set the next big projects.
 9. Everything else whenever convenient. Each recommendation stands as the default unless you change it.
+
+## The owner's answers (24 November 2026)
+
+Given one at a time in the session of 24 November 2026. Where an answer differs from the recommendation above, the answer stands.
+
+- A2: No, keep the /modes/ limits (groups must fold to fit)
+- A3: Yes to both (first limits for new pages; /leaderboards/ rises once)
+- A4: Add an Endless boards row to Compete (raise Compete cap by one)
+- A5: Keep "X-ray"
+- A6: UN 193 plus Vatican City and Palestine, with notes
+- A7: Accept both capitals, show the other after
+- A8: Read a sentence after the word
+- A9: All 118 elements only
+- A10: Ship 182-185 together once checked
+- B1: Approve (large character at top)
+- B2: Approve (Missions and The Cache rows; flags into Flags)
+- B3: Approve (two columns on a computer)
+- B4: Approve (order and renamed headings)
+- B5: Approve (shelves)
+- B6: Cards try on, AND add a small Buy button on each card
+- B7: Approve (sections close themselves)
+- B8: Approve (See all grid with not-on-sale list)
+- B9: Approve (Find a flag card)
+- B10: Approve (Coming later slots shown)
+- B11: Approve (try-on preview with dashed ring)
+- B12: Approve (details and Buy / Not now)
+- B13: Approve (fifth piece replaces the last put on)
+- B14: Approve (leaving restores; nothing saved)
+- B15: Approve (preview Buy buys at once; card Buy opens preview with Buy ready)
+- B16: Approve (In your Cache sheet with sell back link)
+- B17: Half, rounded down
+- B18: Approve all four never-sold rules
+- B19-B20: Approve (confirmation, result line, no undo)
+- B21-B23: Approve, rules first (per-purchase records and a gate before Sell back appears)
+- B24: Approve help line
+- C2: Remove the beret guard entirely. The owner's red-and-gold beret is no longer the owner's alone; it joins the Depot as a Unique item (400). The three new berets are sold and traded normally. Changes the CLAUDE.md beret rule and B18 (beret no longer in the never-sold list).
+- C3: Replace the machete sheath with a canteen
+- C4: Approve both feats (100-day streak flare frame; Legend rank aurora)
+- C5/D1: Sell Standard, Rare, and Unique gear and quarters things, all on sale at once, no rotation. Revolutionary stays earned. (Seasonal items presumably keep their dates; confirm.)
+- C5 follow-up: Seasonal items keep their dates
+- C6: Draw the quill and earring for all ten heads
+- C1: Approve the 72-item board with these changes
+- D2: Approve quarters board 2 (49-79). Condition: draw every item and every quarters with best-in-class vector methods (the vector-best style guide: shared parts, tokens, shading, theme-following ink and paper), built to expand later.
+- E1: Eye built for dark (option b)
+- E2: Far eye optional, large pictures only; mark stays one-eyed
+- E3: Torso and Keyboard slots, after the 72 items
+- E4: Approve logo rules including seasonal logos
+- E5: This order. Plus: mocks of EVERY item, quarters, character, etc. for owner approval and refinement before any goes live.
+- E6: Redraw the master mark from scratch in the vector style, clearly original
+- F1: Turn old public pages on (no migration)
+- F2: Add the orangutan line. ALSO: recommend refinements to CLAUDE.md rules so no rule blocks creativity or useful features later (owner request; to prepare)
+- F3: Page friends lists now (~100 at a time)
+- F4: Weekly hour top ten at any size, no note
+- F5: Remove team (3) and group league (5) minimums
+- F6: Longer texts on the same boards
+- F7: Keep "times"
+- F8: Calm check leaves fixed bars out of crowding
+- F9: Early adopter cutoff April 1, 2027
+- F10: Show people online at any size
+- F11: Letters-mode links carry the mode
+- F12: Show the your-texts sample, store nothing
+- F13: Profile cards drawn in the browser
+- F14: Keep "If—" (literature keeps real dashes; hyphen key types them)
+- F15: Terms: change to "a gift to me"
+- F17: Accept /camp-boss/ and vote breadcrumb
+- F18: Menu rows settled by release 76
+- F19: A new vote every two weeks; Claude drafts three candidates each time, owner picks
+- F20: Claude verifies the 35 author dates against sources and flags doubts; owner approves
+- G1: Lessons graded one to three stars
+- G2: Lesson targets as proposed
+- G3: Seven layouts first (QWERTY, Dvorak, Colemak, Colemak-DH, Workman, AZERTY, QWERTZ)
+- G4: "Unit 3, lesson 4" numbering
+- G5: Do whatever makes a world-class, best-in-class lesson system (Claude decides; likely keep best ~100 in tracks, archive rest)
+- G6: On hold
+- G7-G18: Make challenges and drills best in class; tie them into GuerillaCoin and missions (Claude to design and bring a board)
+- G19: Measure the replay check on a one-hour run; add the 60-minute board if it fits the free plan, otherwise check in five-minute parts (Durable Object)
+- G20: Streaks: badges for longest ever (never lost), current streak shown quietly, a daily goal you choose, optional weekly streak, welcome back after a break. NO streak freezes.
+- G21: Keep easter eggs; Claude to propose other small delights
+- G22: Achievement catalog best in class and expansive, covering all angles logically and in order (Claude designs; board for approval)
+- G23: Show rarity from totals
+- G24: Assisted and Forgive errors stay separate
+- H1: No sacred texts for now
+- H2: Host LibriVox chapters on R2
+- H3: No web import for now (neither server fetch nor share/bookmark button)
+- H4: Children's path: Claude designs best in class, brings a board
+- H6: Remove the 204 flagged quotes (and fix misattributions; check the 40). ADD all quotes from any public-domain quote book in the library.
+- H7: Add all listed words to the word filter
+- H8: Build all four idea groups, in order: search and index; knowledge modes; fun and games; looks and effects (fireworks on every key opt-in). Diagram mode (mermaid): design board first.
+- H9: Badges redrawn with the art pass
+- I1: Text floor as low as Apple allows: 11 px for captions/labels (Caption 2); reading text 16-17 px; honor user text-size settings
+- I2: Follow device more-contrast unless a theme is chosen
+- I3: No outside audit for now
+- I4: Keep inaccessible games, labeled honestly with alternatives
+- I5: Self-host fonts
+- I6: Compare icon strokes 1.75 vs 2 on a board
+- I7: Plain text labels in the share sheet
+- I8: Arrows only where meaningful: guide paths, chevrons on rows that open a page, an opens-elsewhere icon on external links; remove decorative arrows
+- I9: Private style guide in notes
+- I10: Move Take the tour into Help
+- I11: Mark pages final after 185; phone checklist for owner
+- I12: All settled (mark, themes, navigation, Apple-style choices)
+- J1: Weekly hour card also on Compete
+- J2: Season book stays under Library
+- J3: Keep Compete row order
+- J4: Desk row visible only to owner
+- J5: Friends filter on Time and Skill boards
+- J6: Draw each boss with the art pass
+- J7: Widen existing reports table for game entries
+- J8: Freeze the 90-quote Golf list in the Worker
+- J9: Seeded words for action games when playing for a board only; own list otherwise
+- J10: Game boards count toward best place this week
+- J11: Hub and games page calm limits rise once, measured
+- J12: Signed-out visitors see Trading Post listings, read only
+- J13: Take it stays instant
+- J14: More generous caps: 10 listings, 20 offers, 12-hour cooldown (price range and import floor unchanged)
+- J15: Everything tradable, Standard included
+- J16: Flags on public pages and shared runs, can be turned off
+- J17: Best in class: server confirms ownership (from per-purchase records, B23) for any flag or item shown to others
+- J18: Flag part of the picture id
+- J19: Fold teams into camps; retire "team"; old links keep working
+- J20: Members' times beside codenames in camps, can be turned off
+- J21: Rename group queries to camp queries, old ones still read
+- J22: Radio later
+- J23: Draw the mandrill in the art pass (mocked for approval)
+- J24: Fold territories into the jungle map (friendly, no combat)
+- K1: App rule left for later
+- K2: Goods left for later; vector files must be print-quality (clean paths, scalable, print-ready exports) so they can be used for goods
+- K3: Keep everything CC0
+- K4: Allow the transcription idea
+- K5: Paid plan only when a free limit is reached
+- L1: Claude sets the best-in-class order for live play
+- L2: Keep all far-end ideas; owner ranks them now
+- L2 ranking: First tier: living jungle, race the record, live globe. Second tier: camp tug-of-war, typing that helps (transcription). Third tier: saga, world races, race the streamer, school against school, type along, co-op puzzles.
+- L3: Presence on by default, can be turned off
+- M1-M6: Approve all six (Turnstile on email sign-in and card fonts first; edge caching; responsive images; smaller D3; view transitions)
+- M7: No Popover; keep building panels by hand
+- M8: Keep own search dialog, put MiniSearch underneath it for titles/pages/commands, and add Pagefind for full text ("In the texts")
+- M9a: Detect keyboard layout and suggest switching
+- M9b: Add the focused full-screen view (Keyboard Lock) as a choice
+- M10: Hyphenation in the reader
+- M11: axe-core gate
+- M12: Count learning results now (Analytics Engine, aggregate only); publish when solid
+- M13-M14: All four for later: rhythm mode (Tone.js), floating window (Picture-in-Picture), icon badge (on, can be turned off), background jobs (if slow jobs appear)
+- M15: Hand tracking trial board first
+- M16: Lightning CSS targets yes; bundle typing page only if faster
+- N1-N2: Run the Rive vs anime.js comparison; ask for rive.app access when it starts
+- O1: All import kinds (EPUB, PDF, Word/web, pasted text): make import world class across all
+- O2-O4: Import: structure, then automatic cleaning with change list and undo, then on-device text recognition (Tesseract.js)
+- O5: Kokoro on device, library audio pre-generated on R2, browser voices as fallback
+- O6: Voice downloads on first use of dictation after a size line; at once on WebGPU computers
+- P1: Audit only when the owner says
+- P2: Adaptive teaching first
+- P3: Build the verified certificate
+
+### Follow-ups the answers created
+
+- Draft refinements to CLAUDE.md rules so none blocks creative or useful work (F2), for the owner to approve.
+- Change CLAUDE.md: the beret rule (C2), the orangutan line (F2); remove the beret from never-sold lists (B18).
+- Boards to design: challenges and drills tied to GuerillaCoin and missions (G7-G18); the achievement catalog (G22); small delights (G21); the children's path (H4); Diagram mode (H8); icon strokes (I6); hand tracking trial (M15).
+- Mocks of every item, quarters, character, boss, and badge for approval before anything goes live (E5), in print-quality vector (K2).
+- Measure the replay check on a one-hour run (G19).
+- Verify the 35 author dates (F20); draft vote candidates every two weeks (F19).
+- Add every quote from the public-domain quote books in the library (H6).
+- Set the live-play order (L1).
