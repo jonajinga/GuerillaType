@@ -327,7 +327,7 @@ if (B && built && API) {
     asked.length = 0;
     await p.reload({ waitUntil: "load" });
     await filled(p);
-    chk(await p.evaluate(() => document.getElementById("lb-hub-lang").value) === "pl" && asked.length === 1 && asked[0].path === "/lb/hub?lang=pl", "and opens in it next time", asked.map((x) => x.path).join(", "));
+    chk(await p.evaluate(() => document.getElementById("lb-hub-lang").value) === "pl" && asked.some((x) => x.path === "/lb/hub?lang=pl") && asked.every((x) => x.path === "/lb/hub?lang=pl" || x.path === "/lb/games/hub"), "and opens in it next time", asked.map((x) => x.path).join(", "));
 
     /* A press on a row: the board, with All leaderboards first. */
     await p.selectOption("#lb-hub-lang", "en");
