@@ -79,7 +79,10 @@ export function mountTrading() {
     });
   }
 
-  /* ---- rows ---- */
+  /* ---- rows ----
+     A row's drawing is made at 96 px, the size at which gear that breaks
+     the circle shows (lib/og/outfit.js, LARGE_PX), and set at 48 px, so a
+     hat or a flag is seen in the list too. */
   function row({ id, attr, item, title, lines, value }) {
     const li = document.createElement("li");
     const b = document.createElement("button");
@@ -88,7 +91,7 @@ export function mountTrading() {
     b.id = id;
     b.setAttribute(attr[0], attr[1]);
     b.setAttribute("aria-haspopup", "dialog");
-    b.innerHTML = `<span class="trading-row__art" aria-hidden="true">${art(item, 48, `tr${id}`)}</span>`
+    b.innerHTML = `<span class="trading-row__art" aria-hidden="true">${art(item, 96, `tr${id}`)}</span>`
       + `<span class="glist__label"><span class="trading-row__name">${htmlEscape(title)}</span>${lines.map((l) => `<span class="glist__sub">${l}</span>`).join("")}</span>`
       + (value ? `<span class="glist__value trading-row__value">${value}</span>` : "");
     li.append(b);
@@ -218,8 +221,14 @@ export function mountTrading() {
   const sheet = $("#trading-sheet"), offerSheet = $("#trading-offer"), newSheet = $("#trading-new"), confirm = $("#trading-confirm");
   let opener = null;
   const open = (dlg, from) => { opener = from || document.activeElement; dlg.showModal(); };
+  /* Back to what opened the sheet: the same row, drawn again, or when it
+     has gone (traded, withdrawn), the page's title. */
+  const back = () => {
+    const el = opener && (document.contains(opener) ? opener : (opener.id && document.getElementById(opener.id)));
+    (el || document.getElementById("you-title"))?.focus();
+  };
   for (const dlg of [sheet, offerSheet, newSheet]) {
-    dlg.addEventListener("close", () => { if (!confirm.open && opener && document.contains(opener)) opener.focus(); });
+    dlg.addEventListener("close", () => { if (!confirm.open) back(); });
   }
   const facts = (rows) => rows.filter((r) => r[1]).map(([k, v]) => `<div><dt>${htmlEscape(k)}</dt><dd>${v}</dd></div>`).join("");
   const kindSwitch = (form, name) => {
@@ -262,12 +271,13 @@ export function mountTrading() {
     confirm.close();
     if (run) await run();
   });
-  confirm.addEventListener("close", () => { if (opener && document.contains(opener)) opener.focus(); });
+  confirm.addEventListener("close", back);
 
   async function act(f, okText) {
     try {
       const v = await f(await loadApi());
       took(v, typeof okText === "function" ? okText(v) : okText);
+      back();
     } catch (e) {
       say((await loadApi()).tradeErrorText(e));
     }

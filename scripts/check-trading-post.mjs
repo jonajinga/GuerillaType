@@ -313,7 +313,7 @@ if (B && built && API) {
       chk(starts.length === 1 && JSON.stringify(Object.keys(state.importBody.bought).sort()) === '["face-paint-olive","frame-rope","neck-tags"]' && state.importBody.earned.length === 40, "the first visit sends this browser's count, once: its gear and its 40 missions", starts.join(" | ").slice(0, 200));
       chk((await txt(p, "[data-trading-coins]")) === String(state.coins) && (await txt(p, "[data-trading-open]")) === "0" && (await txt(p, "[data-trading-to-me-count]")) === "1", "the tiles: the service's coins, listings, offers to you");
       const rows = await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.map((b) => b.querySelector(".trading-row__name").textContent + " / " + [...b.querySelectorAll(".glist__sub")].map((s) => s.textContent.replace(/\s+/g, " ").trim()).join(" / ")));
-      chk(rows.length === 4 && /^Field cap \/ Wants 40 GuerillaCoin \/ \S+ BrassKestrel482$/.test(rows[0] || ""), "each listing: the item, what is wanted, the trader's rank and codename", JSON.stringify(rows));
+      chk(rows.length === 4 && /^Field cap \/ Wants 40 GuerillaCoin \/ .+ BrassKestrel482$/.test(rows[0] || ""), "each listing: the item, what is wanted, the trader's rank and codename", JSON.stringify(rows));
       chk(await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.every((b) => b.querySelector(".depot-grade svg") && b.querySelector(".rank-tag svg"))), "with its grade mark and the rank's insignia");
       await p.selectOption("#trading-grade", "rare");
       chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "Grade filters the list (Rare: one)");
@@ -333,8 +333,8 @@ if (B && built && API) {
     await p.click('[data-listing="L1aaaaaaaaaaaaaa"]');
     await p.waitForSelector("#trading-sheet[open]");
     if (width === 390 && theme === "light") {
-      const facts = await txt(p, "#trading-sheet [data-sheet-facts]");
-      chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40 GuerillaCoin/.test(facts) && /BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
+      const facts = await p.$eval("#trading-sheet [data-sheet-facts]", (d) => [...d.children].map((r) => r.innerText.replace(/\s+/g, " ").trim()).join(" / "));
+      chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40 GuerillaCoin/.test(facts) && /Trader .+ BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
       chk(await vis(p, "#trading-take") && await vis(p, "#trading-other"), "Take it and Offer something else");
     }
     chk(!(await layout(p)).small.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify((await layout(p)).small));
@@ -342,7 +342,7 @@ if (B && built && API) {
     if (width === 390 && theme === "light") {
       await p.click("#trading-take");
       await p.waitForSelector("#trading-confirm[open]");
-      chk(/^You give 40 GuerillaCoin and get the Field cap, from \S+ BrassKestrel482\.$/.test(await txt(p, "#trading-confirm-line")), "Take it asks once more: both sides confirm", await txt(p, "#trading-confirm-line"));
+      chk(/^You give 40 GuerillaCoin and get the Field cap, from .+ BrassKestrel482\.$/.test(await txt(p, "#trading-confirm-line")), "Take it asks once more: both sides confirm", await txt(p, "#trading-confirm-line"));
       await p.click("#trading-confirm-yes");
       await p.waitForTimeout(500);
       chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "and then sends the listing's own terms", asked.slice(-2).join(" | "));
@@ -356,7 +356,7 @@ if (B && built && API) {
     await p.click('[data-offer="O1wwwwwwwwwwwwww"]');
     await p.waitForSelector("#trading-offer[open]");
     if (width === 390 && theme === "light") {
-      chk(/^\S+ MossyHeron107 offers Olive drab bandana for your Dog tags\.$/.test(await txt(p, "[data-offer-line]")), "an offer to you says who offers what for which item", await txt(p, "[data-offer-line]"));
+      chk(/^.+ MossyHeron107 offers Olive drab bandana for your Dog tags\.$/.test(await txt(p, "[data-offer-line]")), "an offer to you says who offers what for which item", await txt(p, "[data-offer-line]"));
       chk(await vis(p, "#trading-accept") && await vis(p, "#trading-counter-open") && await vis(p, "#trading-decline"), "Take it, Counter and Decline");
     }
     await shot(p, `trading-offer-${width}-${theme}`);
