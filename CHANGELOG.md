@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release owner-fixes: Clear corners in Zen, and a new footer line (2026-11-24)
+
+- The footer's line is the owner's own: "GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!"
+- Zen reading on a phone keeps a band at the top of the screen as tall as the corner buttons (sound and close), so the text never runs under them.
+- The owner bought gear on a phone and the computer showed neither the item nor the new count. Once the Trading Post has started, the account service holds the coins, but each browser showed only its own last copy of the count, refreshed only on opening the Trading Post, and the item came across only by profile sync. The Depot and the Cache now ask the service on opening and on coming back into view, report this browser's new credits, and take the items it sold into the profile.
+
 ## Release 170: The Trading Post (2026-11-24)
 
 The owner's Trading Post (plans/guerrilla-theme.md, "The Trading Post"), with accounts only. Recorded in plans/boards.md, "The Trading Post".
