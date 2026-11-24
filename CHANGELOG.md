@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Game boards (2026-11-24)
+## Release 169: Game boards (2026-11-24)
 
 One leaderboard for each game and mode (22 boards: every mode of every game but Typing Race's Your best, whose ghost is each person's own), with this week and all time, and Ciphers' Daily today and all time. The fairness design is in plans/boards.md, "Game boards".
 - The list: `games/game-boards.js`, shared by the Worker, the shell, the hub, the board page and the games page. A board's id is its mode's key in `src/_data/games.js`.

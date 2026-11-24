@@ -1,6 +1,7 @@
 ---
+release: 169
 date: 2026-11-24
-order: 999
+order: 192
 title: "Game boards"
 labels: [games, compete]
 accounts: true
