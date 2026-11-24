@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 111 new posts, one feature each, oldest first.
+-- 112 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -703,3 +703,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-172' AND title = 'Clear corners in Zen, honest accuracy, and a new footer line' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Country flags', 'The Supply Depot sells the flag of every country and territory in the ISO 3166-1 list, Standard grade, at 50 GuerillaCoin each. Press Country flags in the Depot and type a name to find one. A country flag flies on your picture in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on. While you wear a country flag, a small flag shows beside your codename wherever it is shown. Turn off Show my flag beside my codename, in the Cache, to show none. Country flags trade at the Trading Post like any other Standard gear.', 'live', '["profiles"]', NULL, NULL, 'release-173', 0, NULL, NULL, '2026-11-24T12:00:00.000Z', '2026-11-24T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-173' AND title = 'Country flags');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-173' AND title = 'Country flags' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
