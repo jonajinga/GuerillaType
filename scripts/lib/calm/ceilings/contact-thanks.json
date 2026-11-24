@@ -2,7 +2,7 @@
   "page": "/contact-thanks/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 11, "screens": 2, "tabs": 4 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 48, "first": 11, "screens": 1.9, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 12, "screens": 1.6 }
   },
   "on": {

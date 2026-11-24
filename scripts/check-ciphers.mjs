@@ -197,7 +197,9 @@ async function game(mode = "classic", { view = { width: 1440, height: 900 }, mob
   if (!keep) await freshProfile(p, extra);
   const resp = await p.goto(B + URL_ + (mode === "classic" ? "" : "?mode=" + mode), { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
-  await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); new MutationObserver(() => { if (l.textContent) window.__gtLive.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
+  await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); /* Every record, not the region's last text: two lines said in one
+     task (a dispatch, then its first reveal) arrive as one callback. */
+  new MutationObserver((recs) => { for (const r of recs) { const t = r.type === "characterData" ? r.target.data : [...r.addedNodes].map((n) => n.textContent).join(""); if (t) window.__gtLive.push(t); } }).observe(l, { childList: true, characterData: true, subtree: true }); });
   if (start) {
     await p.evaluate((r) => { window.__ttGameRate = r; }, rate);
     if (mobile) await p.tap("#game-start"); else await p.click("#game-start");
@@ -319,7 +321,9 @@ console.log("\n## 7. Sprint and Daily");
   const ended = await waitState(p, "end", 15000);
   const s = { sprintLeft: left };
   const m = ((await profile(p)).gameStats.byMode || {})["ciphers-sprint"] || {};
-  chk(ended && s.sprintLeft <= 0 && m.bestCount >= 1 && m.rounds === 1, "Sprint ends at 60 seconds of game time, with the dispatches decoded kept", JSON.stringify({ left: s.sprintLeft, m }));
+  /* The clock is read every 250 ms at eight times game speed, so its
+     last reading may be up to 2 seconds of game time before the end. */
+  chk(ended && s.sprintLeft <= 2500 && m.bestCount >= 1 && m.rounds === 1, "Sprint ends at 60 seconds of game time, with the dispatches decoded kept", JSON.stringify({ left: s.sprintLeft, m }));
   chk(errors.length === 0, "Sprint: no console errors", errors.join(" | "));
   await ctx.close();
 }

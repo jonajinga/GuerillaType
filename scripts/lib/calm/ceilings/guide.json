@@ -2,11 +2,11 @@
   "page": "/guide/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 13, "screens": 120.2, "pace": 4.223, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 157, "first": 32, "screens": 94.7, "pace": 3.324 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 13, "screens": 120.2, "pace": 4.131, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 157, "first": 32, "screens": 94.7, "pace": 3.237 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 58, "first": 15, "screens": 136.2, "pace": 4.135, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 175, "first": 34, "screens": 107, "pace": 3.246 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 58, "first": 15, "screens": 136.2, "pace": 4.039, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 175, "first": 34, "screens": 107, "pace": 3.154 }
   }
 }

@@ -2,11 +2,11 @@
   "page": "/speeches/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 17, "screens": 23.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 20, "screens": 16.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 16, "screens": 23.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 82, "first": 18, "screens": 16.8 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 19, "screens": 23.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 95, "first": 22, "screens": 16.9 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 18, "screens": 23.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 95, "first": 20, "screens": 16.9 }
   }
 }
