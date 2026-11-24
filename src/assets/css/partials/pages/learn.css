@@ -18,26 +18,26 @@
    takes the wider column the Library's front takes. */
 @media (min-width:1024px){body[data-page="lessons"] .site-main{--col-list:var(--col-book)}}
 .learn-front{max-width:var(--col-list);margin:0 auto var(--space-7);display:grid;gap:var(--space-5)}
-.next-card{
+.next-hero{
   --card-ink:var(--bg-0);--card-soft:color-mix(in oklab, var(--bg-0) 74%, var(--fg-0));
   display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);
   padding:var(--space-5);border-radius:22px;background:var(--fg-0);color:var(--card-ink);
 }
-[data-theme="dark"] .next-card{--card-ink:var(--fg-0);--card-soft:var(--fg-2);background:var(--bg-2)}
-.next-card > *{margin:0;max-width:none}
-.next-card__eyebrow{font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--card-soft)}
-.next-card__title{
+[data-theme="dark"] .next-hero{--card-ink:var(--fg-0);--card-soft:var(--fg-2);background:var(--bg-2)}
+.next-hero > *{margin:0;max-width:none}
+.next-hero__eyebrow{font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--card-soft)}
+.next-hero__title{
   font-family:var(--font-display);font-size:1.75rem;font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.02em;color:var(--card-ink);
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance;
 }
-.next-card__line{font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.45;color:var(--card-soft)}
-.next-card__bar{width:100%;max-width:26rem;height:4px;margin:var(--space-2) 0 var(--space-1);border-radius:2px;background:color-mix(in oklab, var(--card-ink) 24%, transparent);overflow:hidden}
-.next-card__fill{display:block;width:0;height:100%;border-radius:inherit;background:var(--card-ink)}
-.next-card .next-card__go,.next-card a.next-card__go:visited{min-height:48px;padding:0 1.75rem;border:0;border-radius:999px;background:var(--card-ink);color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-semibold);text-decoration:none}
-[data-theme="dark"] .next-card .next-card__go,[data-theme="dark"] .next-card a.next-card__go:visited{background:var(--fg-0);color:var(--bg-0)}
-.next-card a.next-card__go:hover,.next-card a.next-card__go:focus-visible{background:var(--card-soft);color:var(--fg-0)}
-[data-theme="dark"] .next-card a.next-card__go:hover,[data-theme="dark"] .next-card a.next-card__go:focus-visible{background:var(--fg-1);color:var(--bg-0)}
-.next-card__go:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.next-hero__line{font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.45;color:var(--card-soft)}
+.next-hero__bar{width:100%;max-width:26rem;height:4px;margin:var(--space-2) 0 var(--space-1);border-radius:2px;background:color-mix(in oklab, var(--card-ink) 24%, transparent);overflow:hidden}
+.next-hero__fill{display:block;width:0;height:100%;border-radius:inherit;background:var(--card-ink)}
+.next-hero .next-hero__go,.next-hero a.next-hero__go:visited{min-height:48px;padding:0 1.75rem;border:0;border-radius:999px;background:var(--card-ink);color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-semibold);text-decoration:none}
+[data-theme="dark"] .next-hero .next-hero__go,[data-theme="dark"] .next-hero a.next-hero__go:visited{background:var(--fg-0);color:var(--bg-0)}
+.next-hero a.next-hero__go:hover,.next-hero a.next-hero__go:focus-visible{background:var(--card-soft);color:var(--fg-0)}
+[data-theme="dark"] .next-hero a.next-hero__go:hover,[data-theme="dark"] .next-hero a.next-hero__go:focus-visible{background:var(--fg-1);color:var(--bg-0)}
+.next-hero__go:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 /* Drills, one plain link under the card. */
 .learn-front__more{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 .learn-front__link{display:flex;align-items:center;min-height:var(--tap-target);width:fit-content;font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
@@ -86,17 +86,17 @@
 .learn-all{max-width:var(--col-list);margin:0 auto var(--space-3);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.015em;scroll-margin-top:calc(var(--header-h, 4rem) + var(--space-3))}
 @media (max-width:767.98px){.learn-all{font-size:var(--fs-500)}}
 @media (min-width:768px){
-  .next-card{padding:var(--space-6) var(--space-7) var(--space-6) var(--space-6)}
-  .next-card__title{font-size:2.5rem}
-  .next-card__line{font-size:var(--fs-400)}
+  .next-hero{padding:var(--space-6) var(--space-7) var(--space-6) var(--space-6)}
+  .next-hero__title{font-size:2.5rem}
+  .next-hero__line{font-size:var(--fs-400)}
 }
 @media (min-width:1024px){
   .learn-front{grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr);grid-template-rows:auto 1fr;column-gap:var(--space-8);row-gap:var(--space-4);align-items:start}
-  .learn-front > .next-card{grid-column:1;grid-row:1}
+  .learn-front > .next-hero{grid-column:1;grid-row:1}
   .learn-front > .learn-front__more{grid-column:1;grid-row:2}
   .learn-front > .course-path{grid-column:2;grid-row:1 / span 2}
 }
-@media (forced-colors:active){.next-card{border:1px solid CanvasText}.next-card__fill{background:CanvasText}}
+@media (forced-colors:active){.next-hero{border:1px solid CanvasText}.next-hero__fill{background:CanvasText}}
 
 /* Learn's pages, the Apple way (the owner, 23 November 2026, the
    board's family D): the title large and bold, as Stats' and the
@@ -110,14 +110,14 @@ body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[dat
 /* Endurance's stamina plan (src/endurance.njk): the card, one link, its
    step in large type on one line, its seven marks in the card's ink. */
 a.endurance__plan,a.endurance__plan:visited,a.endurance__plan:hover{position:relative;margin-bottom:var(--space-6);text-decoration:none;color:var(--card-ink)}
-.endurance__plan .next-card__title{min-height:0;-webkit-line-clamp:1}
-.endurance__plan .next-card__line{min-height:0}
+.endurance__plan .next-hero__title{min-height:0;-webkit-line-clamp:1}
+.endurance__plan .next-hero__line{min-height:0}
 .endurance__plan .endurance__steps{margin:var(--space-2) 0 var(--space-1);gap:4px}
 .endurance__plan .endurance__step{width:10px;height:18px;background:color-mix(in oklab, var(--card-ink) 24%, transparent)}
 .endurance__plan .endurance__step[data-done]{background:var(--card-ink)}
 .endurance__plan .endurance__step[data-next]{background:var(--card-soft)}
 a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-@media (hover:hover){a.endurance__plan:hover .next-card__go{background:var(--card-soft)}[data-theme="dark"] a.endurance__plan:hover .next-card__go{background:var(--fg-1)}}
+@media (hover:hover){a.endurance__plan:hover .next-hero__go{background:var(--card-soft)}[data-theme="dark"] a.endurance__plan:hover .next-hero__go{background:var(--fg-1)}}
 /* More modes (src/modes.njk): a mode's name large, as the bar's section
    pages show their places; its count small, at the right. */
 .modes-list .glist__title{font-size:var(--fs-150);font-weight:var(--fw-regular)}

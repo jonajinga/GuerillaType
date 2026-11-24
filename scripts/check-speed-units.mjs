@@ -343,7 +343,7 @@ let sharedQuery = "";
   /* Each challenge is a tier of a ladder (8 November 2026): its goal is
      on the tier's mark, and the ladder's line says "the tier's speed"
      where one tier's line said its number. */
-  const ch = await p.evaluate(() => ({ flash: window.__flash, goals: [...document.querySelectorAll(".ch-tier [data-speed-wpm]")].map((e) => e.getAttribute("data-speed-wpm") + "=" + e.textContent), blurbs: [...document.querySelectorAll(".challenge-card__blurb")].map((e) => e.textContent) }));
+  const ch = await p.evaluate(() => ({ flash: window.__flash, goals: [...document.querySelectorAll(".ch-tier [data-speed-wpm]")].map((e) => e.getAttribute("data-speed-wpm") + "=" + e.textContent), blurbs: [...document.querySelectorAll(".challenge-row__blurb")].map((e) => e.textContent) }));
   chk(!ch.flash.length, "E. challenges: no speed shows wpm at any frame of the load", ch.flash.slice(0, 3).join("; "));
   const wrongGoals = ch.goals.filter((g) => { const [w, t] = g.split("="); return t !== U.speedText(Number(w), "cps"); });
   chk(ch.goals.length > 100 && !wrongGoals.length, "H. challenges: each tier's goal in cps", `${ch.goals.length} tiers; ${ch.goals.slice(0, 2).join(", ")}${wrongGoals.length ? "; wrong: " + wrongGoals.slice(0, 3).join(", ") : ""}`);

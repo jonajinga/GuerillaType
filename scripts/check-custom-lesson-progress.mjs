@@ -170,9 +170,9 @@ const strayKeys = await p.evaluate(() => {
 chk(strayKeys.length === 0, "and nothing was written to the old per-lesson localStorage keys", strayKeys.join(",") || "(none)");
 
 await p.goto(B + "/lessons/", { waitUntil: "domcontentloaded" });
-await p.waitForSelector("#user-lessons-grid .lesson-card", { timeout: 30000 });
+await p.waitForSelector("#user-lessons-grid .lesson-row", { timeout: 30000 });
 const card = await p.evaluate(() => {
-  const a = document.querySelector("#user-lessons-grid .lesson-card");
+  const a = document.querySelector("#user-lessons-grid .lesson-row");
   return { mastered: a.dataset.mastered || null, text: a.textContent.replace(/\s+/g, " ").trim() };
 });
 chk(card.mastered === "true", "the card is marked mastered", JSON.stringify(card));

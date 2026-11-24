@@ -417,7 +417,7 @@ if (!ONLY.length) {
   await p.goto(B + "/games/", { waitUntil: "load" });
   await p.waitForTimeout(300);
   const j = await p.evaluate(() => ({
-    cards: [...document.querySelectorAll(".game-card")].map((c) => c.dataset.gameId),
+    cards: [...document.querySelectorAll(".game-item")].map((c) => c.dataset.gameId),
     /* The Apple way (plans/apple-sitewide.md, phase 7): the newest game
        large at the top, every other a tile with its best from any mode. */
     feature: (document.querySelector(".game-feature") || {}).dataset?.gameId || "",

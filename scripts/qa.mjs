@@ -187,7 +187,7 @@ check("wordlists detail: en-1k full list rendered", wordItems >= 800, `got ${wor
 
 console.log("\n## 10. Lessons — full 80-lesson curriculum\n");
 await visit("/lessons/");
-const lessonCards = await page.$$eval(".lesson-card", (els) => els.length);
+const lessonCards = await page.$$eval(".lesson-row", (els) => els.length);
 check("lessons: at least 80 lesson cards", lessonCards >= 80, `got ${lessonCards}`);
 const stages = await page.$$eval(".lessons-stage", (els) => els.length);
 check("lessons: at least 10 stages plus 1 hidden user-stage", stages >= 11, `got ${stages}`);

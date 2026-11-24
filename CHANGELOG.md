@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Unnumbered (task/apple-still): The last pages on the shared parts (2026-11-24)
+
+check-apple's STILL list is empty: every page keeps its rules. Recorded in plans/boards.md, "The Apple way, the pages still to move".
+- The large title (`ap-title`) on the titles the families drew: Learn's list head (`lc.head`: Lessons, Drills and each language's drills, Challenges), More modes, Your texts, Dictation, Endurance, a long run, Games, each game's first screen (partials/game-shell.njk), the Settings list, and with accounts Leaderboards, Ranked runs, Rating, Weekly leagues, Most improved, Weekly hour and an open duel (/d/). The heading is bold, as on Stats; nothing else moves.
+- Settings' group pages: the way back and the group's name are now the page's large title, the h1 (its name for a screen reader still "<group> settings"). The first category's h2, which showed the name before, stays for a screen reader and for links and is hidden to the eye; while a sub-page is open its own title is the large one. The name is the large title's size (as Settings on the list), a step larger than the h2 was.
+- Result tags in Settings: the 24 chips are quiet rows, each a 44 px button with a check at the right when the tag is offered (pages/settings-personal.js). The results card's own tags are unchanged.
+- Classes renamed (rule B, no class ending in -card): `lesson-card`, `challenge-card` and `drill-card` are `lesson-row`, `challenge-row` and `drill-row` (they were rows already); `game-card` is `game-item` (a script's hook, the tiles unchanged); the one large card of Lessons, Challenges and Endurance, `next-card`, is `next-hero`, and Weekly hour's `hour-card` is `hour-hero`, as Compete's `cp-hero` (one featured thing, not a list of boxes). Nothing moves on screen.
+- The reader (/read/) joins the test in check-apple's NO_TITLE: its page is the text, and the reader draws the text's title as the page's h1.
+- Gates: `apple` (STILL empty, read in NO_TITLE); `settings-pages` reads the h1's text; `alignment` lines a group's title up by `#settings-group-title`; `social` and `settings-effects` press `.tag-row`; `catalog`, `course`, `custom-lesson-progress`, `lesson-resume`, `offline`, `games`, `skyline-guard`, `star-shooter`, `typing-golf`, `speed-units` and qa follow the renamed classes.
+
 ## Release 167: Ciphers (2026-11-24)
 
 The owner's item 9 of plans/guerrilla-theme.md: "Ciphers. A game: a sentence arrives scrambled; typing the decoded letters reveals it." Recorded in plans/boards.md, "Ciphers", and notes/games-review.md. Both builds.

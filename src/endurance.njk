@@ -24,7 +24,7 @@ description: "Long typing runs, from five minutes to a whole day or until you st
 {%- set LENGTHS = [[300, "5 minutes"], [600, "10 minutes"], [1200, "20 minutes"], [1800, "30 minutes"], [2700, "45 minutes"], [3600, "1 hour"]] %}
 {%- set HOURS = [[7200, "2 hours"], [14400, "4 hours"], [28800, "8 hours"], [43200, "12 hours"], [86400, "24 hours"]] %}
 <div class="section-page endurance">
-  <header class="page-title">
+  <header class="page-title ap-title">
     <h1 class="page-title__heading" id="endurance-title">Endurance</h1>
     <div class="page-title__actions">
       <a class="info-btn" href="/guide/#endurance" aria-label="About endurance">{% inlineSvg "info" %}</a>
@@ -35,12 +35,12 @@ description: "Long typing runs, from five minutes to a whole day or until you st
       first, as a large card the whole of which opens its next step,
       with its seven marks; the other runs follow as rows. -#}
   {%- set STEPS = [5, 10, 15, 20, 30, 45, 60] %}
-  <a class="next-card endurance__plan" id="endurance-plan" href="/practice/?mode=time&amp;duration=300&amp;endurance=1">
-    <span class="next-card__eyebrow">Stamina plan</span>
-    <span class="next-card__title endurance__plan-value" id="endurance-plan-value">Step 1 of 7</span>
-    <span class="next-card__line">Runs from {{ STEPS[0] }} minutes to an hour, in {{ STEPS.length }} steps.</span>
+  <a class="next-hero endurance__plan" id="endurance-plan" href="/practice/?mode=time&amp;duration=300&amp;endurance=1">
+    <span class="next-hero__eyebrow">Stamina plan</span>
+    <span class="next-hero__title endurance__plan-value" id="endurance-plan-value">Step 1 of 7</span>
+    <span class="next-hero__line">Runs from {{ STEPS[0] }} minutes to an hour, in {{ STEPS.length }} steps.</span>
     <span class="endurance__steps" aria-hidden="true">{% for m in STEPS %}<span class="endurance__step"{% if loop.first %} data-next{% endif %}></span>{% endfor %}</span>
-    <span class="btn next-card__go" aria-hidden="true">Start</span>
+    <span class="btn next-hero__go" aria-hidden="true">Start</span>
   </a>
   <div class="glist">
     <section class="glist__group" aria-labelledby="endurance-training-title">

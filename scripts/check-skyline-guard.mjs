@@ -132,7 +132,7 @@ let build = "";
   chk(d.modes.join() === "classic,sprint" && d.howto === "#skyline-guard", "two modes, Classic and Sprint, and How to play in the guide", JSON.stringify(d));
   await p.goto(B + "/games/", { waitUntil: "load" });
   const g = await p.evaluate(() => ({
-    rows: [...document.querySelectorAll('.game-card[data-game-id="skyline"] .game-mode')].map((a) => a.getAttribute("href")),
+    rows: [...document.querySelectorAll('.game-item[data-game-id="skyline"] .game-mode')].map((a) => a.getAttribute("href")),
     retired: /Word Snake|Word Stack/.test(document.querySelector("main").textContent) || !!document.querySelector('a[href*="word-snake"], a[href*="word-stack"]'),
   }));
   chk(g.rows.join() === "/practice/skyline-guard/,/practice/skyline-guard/?mode=sprint" && !g.retired, "the games page lists it, a row for each mode, and not the retired games", JSON.stringify(g));

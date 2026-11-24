@@ -178,26 +178,26 @@ try {
   /* ---- T. tags ---- */
   console.log("\n## T. Result tags");
   await page.goto(B + "/settings/", { waitUntil: "load" });
-  await page.waitForSelector("#tag-picker .tag-chip", { timeout: 10000 });
-  const chips = await page.$$eval("#tag-picker .tag-chip", (els) => els.map((b) => ({ id: b.dataset.tag, on: b.getAttribute("aria-pressed") === "true", label: b.textContent })));
+  await page.waitForSelector("#tag-picker .tag-row", { timeout: 10000 });
+  const chips = await page.$$eval("#tag-picker .tag-row", (els) => els.map((b) => ({ id: b.dataset.tag, on: b.getAttribute("aria-pressed") === "true", label: b.textContent })));
   chk(chips.length === 24, "Settings offers the fixed list of 24 words", String(chips.length));
   chk(chips.filter((c) => c.on).length === 8, "eight are on before anybody chooses", chips.filter((c) => c.on).map((c) => c.id).join());
   chk(/8 of 16/.test(await page.textContent("#tag-picker-status")), "and the card says so");
-  await page.click('#tag-picker .tag-chip[data-tag="coffee"]');
+  await page.click('#tag-picker .tag-row[data-tag="coffee"]');
   const pT = await profileOf(page);
   chk(pT.tagDefs && pT.tagDefs.coffee && pT.tagDefs.coffee.on === true && /^\d{4}-/.test(pT.tagDefs.coffee.at), "switching one on is a stamped choice in profile.tagDefs", JSON.stringify(pT.tagDefs));
   chk(Object.keys(pT.tagDefs).length === 1, "and only the choice is written, not the defaults");
   const off = chips.filter((c) => !c.on && c.id !== "coffee").map((c) => c.id);
-  for (const id of off.slice(0, 7)) await page.click(`#tag-picker .tag-chip[data-tag="${id}"]`);
+  for (const id of off.slice(0, 7)) await page.click(`#tag-picker .tag-row[data-tag="${id}"]`);
   chk(/16 of 16/.test(await page.textContent("#tag-picker-status")), "sixteen can be on");
-  await page.click(`#tag-picker .tag-chip[data-tag="${off[7]}"]`);
+  await page.click(`#tag-picker .tag-row[data-tag="${off[7]}"]`);
   chk(/Up to 16/.test(await page.textContent("#tag-picker-status")), "a seventeenth is refused, with the reason");
-  chk(await page.$eval(`#tag-picker .tag-chip[data-tag="${off[7]}"]`, (b) => b.getAttribute("aria-pressed")) === "false", "and stays off");
+  chk(await page.$eval(`#tag-picker .tag-row[data-tag="${off[7]}"]`, (b) => b.getAttribute("aria-pressed")) === "false", "and stays off");
   // Back to a known set: switch the seven back off.
-  for (const id of off.slice(0, 7)) await page.click(`#tag-picker .tag-chip[data-tag="${id}"]`);
+  for (const id of off.slice(0, 7)) await page.click(`#tag-picker .tag-row[data-tag="${id}"]`);
   await page.reload({ waitUntil: "load" });
-  await page.waitForSelector("#tag-picker .tag-chip", { timeout: 10000 });
-  const onAfter = await page.$$eval('#tag-picker .tag-chip[aria-pressed="true"]', (els) => els.map((b) => b.dataset.tag));
+  await page.waitForSelector("#tag-picker .tag-row", { timeout: 10000 });
+  const onAfter = await page.$$eval('#tag-picker .tag-row[aria-pressed="true"]', (els) => els.map((b) => b.dataset.tag));
   chk(onAfter.length === 9 && onAfter.includes("coffee"), "the choice survives a reload", onAfter.join());
 
   await typeRun(page, "/practice/?mode=words&words=10");

@@ -332,7 +332,7 @@ if (!B) {
   chk(/Tried/.test(row), "E8 and its list says Tried", row);
   await page.goto(B + "/challenges/");
   await page.waitForSelector("[data-lc][data-lc-ready]");
-  const all = await page.evaluate(() => ({ count: document.querySelector("[data-lc-count]").textContent, rows: document.querySelectorAll(".challenge-card").length, tiers: document.querySelectorAll(".ch-tier").length }));
+  const all = await page.evaluate(() => ({ count: document.querySelector("[data-lc-count]").textContent, rows: document.querySelectorAll(".challenge-row").length, tiers: document.querySelectorAll(".ch-tier").length }));
   const ladders = new Set(challenges.map((c) => c.ladder)).size;
   chk(all.rows === ladders && all.tiers === challenges.length && all.count.startsWith(`${ladders} ladders · ${challenges.length} challenges`), "E10 /challenges/ lists every ladder, every tier a link, and counts both from the data", JSON.stringify(all));
   /* Today's challenge, cleared on this profile: the page says so. */
@@ -354,7 +354,7 @@ if (!B) {
   chk(kj.split(" ").every((w) => w.includes("n")), "E14 one key follows the layout: QWERTY's J is Colemak's n, in every word", kj.slice(0, 60));
   await page.goto(B + "/drills/en/");
   await page.waitForSelector("[data-lc][data-lc-ready]");
-  const en = await page.evaluate(() => ({ count: document.querySelector("[data-lc-count]").textContent, rows: document.querySelectorAll(".drill-card").length }));
+  const en = await page.evaluate(() => ({ count: document.querySelector("[data-lc-count]").textContent, rows: document.querySelectorAll(".drill-row").length }));
   const enWant = ((await imp("src/_data/drillsByLanguage.js")).default.find((l) => l.code === "en") || { drills: [] }).drills.length;
   chk(en.rows === enWant && en.count.startsWith(`${enWant} drills`), "E15 /drills/en/ lists English's pairs, groups and bands, counted from the data", JSON.stringify(en));
   {
@@ -362,10 +362,10 @@ if (!B) {
     const q = await pctx.newPage();
     await q.goto(B + "/drills/");
     await q.waitForSelector("[data-lc][data-lc-ready]");
-    const before = await q.evaluate(() => ({ note: !!document.querySelector("[data-touch-note]").offsetParent, places: [...document.querySelectorAll(".drill-card[data-follows]")].filter((el) => el.offsetParent).length, count: document.querySelector("[data-lc-count]").textContent }));
+    const before = await q.evaluate(() => ({ note: !!document.querySelector("[data-touch-note]").offsetParent, places: [...document.querySelectorAll(".drill-row[data-follows]")].filter((el) => el.offsetParent).length, count: document.querySelector("[data-lc-count]").textContent }));
     await q.click("[data-touch-show]");
     await q.waitForTimeout(300);
-    const after = await q.evaluate(() => ({ note: !!document.querySelector("[data-touch-note]").offsetParent, places: [...document.querySelectorAll(".drill-card[data-follows]")].filter((el) => el.offsetParent).length }));
+    const after = await q.evaluate(() => ({ note: !!document.querySelector("[data-touch-note]").offsetParent, places: [...document.querySelectorAll(".drill-row[data-follows]")].filter((el) => el.offsetParent).length }));
     chk(before.note && before.places === 0 && !after.note && after.places > 0, "E16 on a touch screen the drills of places are hidden, one line says so, and Show them shows them", JSON.stringify({ before, after }));
     await pctx.close();
   }

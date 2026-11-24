@@ -26,7 +26,7 @@
    the title.
      {{ lc.head("Quotes", "quotes-idioms-parables-and-poems", "the quotes") }} #}
 {% macro head(title, guide, about, id) %}
-<header class="page-title lc-head">
+<header class="page-title ap-title lc-head">
   <h1 class="page-title__heading"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h1>
   {%- if guide %}
   <div class="page-title__actions"><a class="info-btn" href="/guide/#{{ guide }}" aria-label="About {{ about }}" data-tip="About {{ about }}">{% inlineSvg "info" %}</a></div>

@@ -36,11 +36,11 @@ description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed 
 <div class="glist glist--plain ch-now ch-period" data-period>
   <noscript><style>.ch-now{display:none}</style></noscript>
   <section class="glist__group ch-daily" aria-label="Today's challenge and this week's" data-daily data-pool-day="{{ modeLists.challengePools.day | join(' ') }}" data-pool-week="{{ modeLists.challengePools.week | join(' ') }}">
-    <div class="next-card ch-today ch-daily__item" data-daily-day>
-      <p class="next-card__eyebrow">Today's challenge</p>
-      <a class="next-card__title ch-today__name ch-daily__link glist__hit" href="/challenges/" data-daily-link></a>
-      <p class="next-card__line ch-today__state"><span class="ch-daily__state" data-daily-state></span></p>
-      <span class="btn next-card__go" aria-hidden="true">Start</span>
+    <div class="next-hero ch-today ch-daily__item" data-daily-day>
+      <p class="next-hero__eyebrow">Today's challenge</p>
+      <a class="next-hero__title ch-today__name ch-daily__link glist__hit" href="/challenges/" data-daily-link></a>
+      <p class="next-hero__line ch-today__state"><span class="ch-daily__state" data-daily-state></span></p>
+      <span class="btn next-hero__go" aria-hidden="true">Start</span>
     </div>
     <ul class="glist__rows">
       <li><div class="glist__row glist__row--stretch ch-daily__item" data-daily-week><span class="glist__label"><a class="ch-daily__link glist__hit" href="/challenges/" data-daily-link></a><span class="glist__sub"><span class="ch-daily__when">This week</span> <span class="ch-daily__state" data-daily-state></span></span></span></div></li>
@@ -72,10 +72,10 @@ description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed 
 {{ lc.wait(cfg) }}
 <ul class="lib-list lc-list">
   {%- for r in L.rows %}
-  <li class="lib-item lc-row lc-row--start challenge-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-length="{{ r.length }}" data-s-difficulty="{{ r.score }}" data-s-newest="{{ r.added }}">
+  <li class="lib-item lc-row lc-row--start challenge-row" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-length="{{ r.length }}" data-s-difficulty="{{ r.score }}" data-s-newest="{{ r.added }}">
     <div class="lib-item__main">
       <span class="lib-item__title" id="c-{{ r.id }}">{{ r.name }}</span>
-      <p class="lib-item__line challenge-card__blurb">{{ r.line | speeds | safe }}</p>
+      <p class="lib-item__line challenge-row__blurb">{{ r.line | speeds | safe }}</p>
       <p class="lc-meta">
         <span>{{ r.kindLabel }}</span>
         {%- if r.durationSec %}<span>{{ r.durationSec | formatDuration }}</span>{% endif %}

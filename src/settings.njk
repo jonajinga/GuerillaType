@@ -82,7 +82,7 @@ eleventyComputed:
     are changed (pages/settings-changed.js). -#}
 <script>if (location.hash.length > 1) document.documentElement.setAttribute("data-settings-forward", "");
 try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.documentElement.setAttribute("data-settings-changed-wait", ""); } catch (e) {}</script>
-<header class="page-title settings-hub__head">
+<header class="page-title ap-title settings-hub__head">
   <h1 class="page-title__heading">Settings</h1>
   {#- Show only changed: on, the list keeps the groups with a changed
       setting, and a group's page its changed settings
@@ -148,10 +148,18 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
 <script>(function () { var s = document.getElementById("settings-shell"); s.setAttribute("data-ready", ""); s.setAttribute("data-pending", ""); })();</script>
 {% include "partials/settings/sidebar.njk" %}
 <div class="settings" id="settings-main">
-<h1 class="visually-hidden" id="settings-group-title">{{ settingsCopy.title(entry.id) | safe }} settings</h1>
+{#- The large title (check-apple, T; task/apple-still, 24 November
+    2026): the way back and the group's name, which the first
+    category's h2 showed before. That h2 stays, for a screen reader and
+    as the place a link to the category lands, and is hidden to the eye
+    (pages/settings-list.css), so the name shows once. While a sub-page
+    is open, its own title is the large one and this one steps aside. -#}
+<header class="page-title ap-title settings-group-head">
 <div class="settings-back-row">
   <a class="settings-back" id="settings-back" href="/settings/">{% inlineSvg "chevron-left" %}<span id="settings-back-label">Settings</span></a>
 </div>
+<h1 class="page-title__heading settings-group-head__title" id="settings-group-title">{{ settingsCopy.title(entry.id) | safe }}<span class="visually-hidden"> settings</span></h1>
+</header>
 <p class="visually-hidden" id="settings-announce" role="status"></p>
 {#- Show only changed, turned on on the list, holds here too: this row
     shows only while it is on, so it can be turned off on this page

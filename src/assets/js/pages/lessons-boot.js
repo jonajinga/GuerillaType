@@ -28,7 +28,7 @@ if (root) {
           : { status: ["todo"], best: null, recent, html: `<span class="lc-tried" data-tip="Not passed yet${when}">Tried</span>` });
       }
       /* The mark the stats and older gates read, beside the new one. */
-      for (const card of root.ownerDocument.querySelectorAll("[data-lc-results] .lesson-card")) {
+      for (const card of root.ownerDocument.querySelectorAll("[data-lc-results] .lesson-row")) {
         if (bests[card.dataset.lesson]) card.dataset.mastered = "true"; else delete card.dataset.mastered;
       }
       return out;

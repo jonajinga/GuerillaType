@@ -51,7 +51,7 @@ if (root) {
         triedAt.set(k, Math.max(triedAt.get(k) || 0, Date.parse(t && t.at) || 1));
       }
       const out = new Map();
-      for (const row of root.ownerDocument.querySelectorAll("[data-lc-results] .challenge-card")) {
+      for (const row of root.ownerDocument.querySelectorAll("[data-lc-results] .challenge-row")) {
         const tiers = [...row.querySelectorAll(".ch-tier[data-tier]")];
         let cleared = 0, best = null, recent = 0, next = null, tried = false;
         for (const a of tiers) {
@@ -104,7 +104,7 @@ if (root) {
       const id = ids[hash(key) % ids.length];
       const t = tierInfo.get(id);
       if (!t) continue;
-      const row = t.el.closest(".challenge-card");
+      const row = t.el.closest(".challenge-row");
       const name = `${row ? row.querySelector(".lib-item__title").textContent.trim() : ""}, ${t.el.textContent.replace(/, cleared$/, "").trim()}`;
       const link = line.querySelector("[data-daily-link]");
       link.textContent = name;

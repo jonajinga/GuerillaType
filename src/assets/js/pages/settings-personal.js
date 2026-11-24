@@ -11,6 +11,7 @@ import { getActive } from "../profiles.js";
 import { setTagEnabled } from "../personal.js";
 import { TAGS, TAGS_MAX_ENABLED, enabledTags } from "../engine/social.js";
 import { $ } from "../util/dom.js";
+import { iconNode } from "../util/icons.js";
 
 const NOT_SAVED = "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.";
 
@@ -31,10 +32,17 @@ function mountTags() {
     for (const t of TAGS) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "tag-chip";
+      b.className = "glist__row tag-row";
       b.dataset.tag = t.id;
       b.setAttribute("aria-pressed", on.has(t.id) ? "true" : "false");
-      b.textContent = t.label;
+      const label = document.createElement("span");
+      label.className = "glist__label";
+      label.textContent = t.label;
+      const check = document.createElement("span");
+      check.className = "tag-row__check";
+      check.setAttribute("aria-hidden", "true");
+      check.append(iconNode("check"));
+      b.append(label, check);
       b.addEventListener("click", () => {
         const want = b.getAttribute("aria-pressed") !== "true";
         const res = setTagEnabled(t.id, want);

@@ -187,15 +187,15 @@
    section pages' column, a card that counts down to the hour or holds
    its one button, and the last hour's board as a grouped list. */
 .hour{--page-col:34rem}
-.hour-card{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-4) 0 var(--space-5)}
-.hour-card[hidden]{display:none}
-.hour-card:hover{transform:none}
-.hour-card p{margin:0;max-width:none}
-.hour-card__label{font-size:var(--fs-200);color:var(--fg-2)}
-.hour-card__big{font-size:2rem;font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums}
-.hour-card__line{font-size:var(--fs-300);color:var(--fg-1)}
-.hour-card__note{font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
-.hour-card__action{margin-top:var(--space-2)}
+.hour-hero{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-4) 0 var(--space-5)}
+.hour-hero[hidden]{display:none}
+.hour-hero:hover{transform:none}
+.hour-hero p{margin:0;max-width:none}
+.hour-hero__label{font-size:var(--fs-200);color:var(--fg-2)}
+.hour-hero__big{font-size:2rem;font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums}
+.hour-hero__line{font-size:var(--fs-300);color:var(--fg-1)}
+.hour-hero__note{font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.hour-hero__action{margin-top:var(--space-2)}
 
 /* Weekly leagues, a list page (owner, 16 November 2026: better
    formatting): the list pages' column; the league's name with room
@@ -289,9 +289,9 @@ html[data-signed-in] .lb-you:not([hidden]){display:flex}
    says a ranked run needs an account. */
 .cp-hero.ranked-hero{display:none}
 html[data-signed-in] .cp-hero.ranked-hero{display:flex}
-.hour-card.cp-hero{margin:var(--space-2) 0 var(--space-5)}
-.hour-card.cp-hero .hour-card__big{font-size:clamp(2.5rem, 1.9rem + 2.6vw, 4rem);font-weight:var(--fw-bold);letter-spacing:-.03em;line-height:1.05}
-.hour-card.cp-hero .hour-card__action{margin-top:var(--space-3)}
+.hour-hero.cp-hero{margin:var(--space-2) 0 var(--space-5)}
+.hour-hero.cp-hero .hour-hero__big{font-size:clamp(2.5rem, 1.9rem + 2.6vw, 4rem);font-weight:var(--fw-bold);letter-spacing:-.03em;line-height:1.05}
+.hour-hero.cp-hero .hour-hero__action{margin-top:var(--space-3)}
 .wl-hero{margin-bottom:var(--space-4)}
 .wl-hero .lb__reset::before{content:"\00B7";margin:0 .4em}
 .mi-hero{margin-bottom:var(--space-2)}

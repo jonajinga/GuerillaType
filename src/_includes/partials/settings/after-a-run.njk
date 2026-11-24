@@ -72,11 +72,11 @@
   {{ row.endgroup("daily-goal") }}
 
   {# Result tags (M9). The words come from a fixed list of 24
-     (engine/social.js TAGS); pages/settings-personal.js draws them. #}
+     (engine/social.js TAGS); pages/settings-personal.js draws them, a
+     quiet row each with a check when it is offered (they were chips
+     until task/apple-still, 24 November 2026: check-apple, C). #}
   {{ row.group("result-tags") }}
-    <div class="settings__row glist__row settings__row--block" data-kind="custom">
-      <div class="tag-chips" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
-    </div>
+    <div class="tag-rows" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
     <p class="settings-note" id="tag-picker-status" role="status"></p>
   {{ row.endgroup("result-tags") }}
 

@@ -64,40 +64,24 @@ const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"} 
    families, in order"). A page that only the build with accounts has is
    listed all the same; a name neither build has is said, not failed. */
 const STILL = {
-  /* A. Settings on a computer, Games, the footer directory. */
-  settings: "A", games: "A", "practice-game": "A", "practice-boss": "A", "practice-race": "A", "practice-star-shooter": "A",
-  "practice-skyline-guard": "A", "practice-storm": "A", "practice-typing-golf": "A",
-  "practice-ciphers": "A",
-  /* B. The small parts on every page (sheets, dialogs, toasts, empty
-     states): none left. Family B moved every sheet at once, and S now
-     holds the pages below too. */
-  /* C. The Library's lists and items: moved on task/apple-famc (23
-     November 2026), all but the reader, whose page is the text itself
-     and its own bar (plans/boards.md, "The Apple way, family C"). */
-  read: "C",
-  /* D. Learn. */
-  lessons: "D", drills: "D", challenges: "D", modes: "D", custom: "D", dictation: "D", endurance: "D", "long-run": "D",
-  /* E. Compete. */
-  leaderboards: "E", ranked: "E", rating: "E", leagues: "E", "most-improved": "E", "weekly-hour": "E", "open-duel": "E", "you-rival": "E",
-  /* F. You and Together: moved (task/apple-famf, 23 November 2026), with
-     Your public page and a public profile from G. */
-  /* G. The site's own pages, shared pages and search: moved (task/apple-famg,
-     23 November 2026). */
-  /* H. While you type, and motion: built on task/apple-famh (23 November
-     2026), and the test's last two rules on task/last (24 November
-     2026): the modifiers that are on are quiet rows, and the mode sheet,
-     Test rules and Modifiers use the shared sheet's classes. The test
-     needs no large title (NO_TITLE, below). */
-  /* The owner's desk came last (task/last, 24 November 2026): the large
-     title, quiet rows for its places, tiles for its numbers, segmented
-     switches for its filters, and the shared sheet. */
+  /* Every family has moved. The last pages came off on task/apple-still
+     (24 November 2026): Settings and its group pages, Games and the
+     seven games, Learn's pages (family D), Compete's (family E) and the
+     reader (NO_TITLE, below). A page added to this list again needs its
+     family's letter and the reason. */
 };
 
 /* The typing test (the home page and /practice/) has no large title by
    the board's H1 and H3 (family H, 23 November 2026): the text is the
    page, and its h1, which names the test, is for a screen reader. Every
    other rule holds for it. */
-const NO_TITLE = new Set(["home", "practice"]);
+/* The reader (/read/) has none either (task/apple-still, 24 November
+   2026): the page is the text. The reader draws the text's own title
+   as the page's h1 at the head of the text (reader/reader.js,
+   reader__title; for a quote or an idiom, which show no title, one for
+   a screen reader), as a book's page has its ap-head. A large title
+   over it would push the text down and name it twice. */
+const NO_TITLE = new Set(["home", "practice", "read"]);
 
 if (!existsSync(join(SITE, "index.html"))) { console.log(`check-apple: no built site at ${relative(ROOT, SITE) || SITE}; run npm run build first`); process.exit(1); }
 
