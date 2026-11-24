@@ -324,6 +324,13 @@ for (const [kind, id, dir] of ITEMS) {
   chk(h1.n === 1 && (titled ? h1.text === item.title && !h1.sr : h1.sr && h1.text.length > 3), `${kind}: one h1, ${titled ? "its title" : "for a screen reader"}`, JSON.stringify(h1));
   if (kind === "poem") chk((await p.$$eval(".reader__stanza", (e) => e.length)) === item.text.split(/\n[ \t]*\n+/).filter((s) => s.trim()).length, "poem: one block per stanza");
   chk(await p.evaluate(() => document.getElementById("reader-back").getAttribute("href")) === (kind === "quote" ? dir : dir + id + "/"), `${kind}: the way back goes to ${kind === "quote" ? "the list" : "its page"}`);
+  /* And a press reaches it, and More beside it (the owner, 24 November
+     2026: the text's box rose over the way back and took its presses). */
+  const hit = await p.evaluate(() => {
+    const at = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + Math.min(12, r.width / 2), r.top + r.height / 2); return !!t && el.contains(t); };
+    return { back: at(document.getElementById("reader-back")), more: at(document.querySelector(".reader__more-wrap button")) };
+  });
+  chk(hit.back && hit.more, `${kind}: a press reaches the way back, and More`, JSON.stringify(hit));
   const typeBtn = await p.evaluate(() => ({ from: document.querySelectorAll(".reader__from").length, said: /Type from here/.test(document.querySelector(".reader").textContent), type: ((document.querySelector(".reader__menu .reader__type") || {}).textContent || "").trim() }));
   chk(typeBtn.from === 0 && !typeBtn.said && typeBtn.type === `Type this ${kind}`, `${kind}: no Type from here anywhere; Type this ${kind} in More`, JSON.stringify(typeBtn));
 }
