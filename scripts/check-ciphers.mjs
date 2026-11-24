@@ -229,7 +229,7 @@ console.log("\n## 5. The page");
   chk(d.modes.join() === "classic,sprint,daily" && d.howto === "#ciphers", "three modes, Classic, Sprint and Daily, and How to play in the guide", JSON.stringify(d.modes));
   chk(JSON.stringify(d.lines) === JSON.stringify(POOL), "the page carries the game's lines, the ones Node made");
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const g = await p.evaluate(() => ({ feature: (document.querySelector(".game-feature") || {}).dataset?.gameId, rows: [...document.querySelectorAll('.game-card[data-game-id="ciphers"] .game-mode')].map((a) => a.getAttribute("href")) }));
+  const g = await p.evaluate(() => ({ feature: (document.querySelector(".game-feature") || {}).dataset?.gameId, rows: [...document.querySelectorAll('.game-item[data-game-id="ciphers"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.feature === "ciphers" && g.rows.join() === "/practice/ciphers/,/practice/ciphers/?mode=sprint,/practice/ciphers/?mode=daily", "the games page shows it as the newest game, with a row for each mode", JSON.stringify(g));
   await p.goto(B + "/guide/", { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("ciphers"); const n = h && h.nextElementSibling; return { h: !!h, d: !!(n && n.matches("details.article-more")), text: n ? n.textContent : "" }; });

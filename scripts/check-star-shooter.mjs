@@ -304,8 +304,10 @@ console.log("\n## 8. Survival: the power-ups");
       const a = await snap(p);
       if (pw.power === "slow" && a.slowMs > 0) {
         seen.slow = true;
-        /* The same asteroid, over game time: half its own speed. */
-        const r = a.rocks[0];
+        /* The same asteroid, over game time: half its own speed. The one
+           furthest from the ground, so it is still in the air half a
+           second later (the first could land, or be the next target). */
+        const r = a.rocks.filter((x) => !x.power).sort((x, y) => x.p - y.p)[0];
         if (r) {
           await p.waitForTimeout(500);
           const b = await snap(p);
