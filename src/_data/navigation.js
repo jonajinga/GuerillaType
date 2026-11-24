@@ -475,8 +475,6 @@ const sections = [
           { label: "Weekly leagues", href: "/leagues/", big: 3, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
           /* The game boards (plans/boards.md, "Game boards"). */
           { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
-          /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. */
-          { label: "Endless boards", href: "/leaderboards/endless/", keywords: "endless boards endless runs pi digits pi day e golden ratio square root count up primes roman numerals alphabet sprint sudden death leaderboard" },
         ],
       },
       /* This week (release 76, M.3): the weekly hour (release 63) and a

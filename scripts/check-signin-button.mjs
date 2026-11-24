@@ -144,7 +144,7 @@ if (!ON) {
   const games = (await import("../src/_data/games.js")).default.map((g) => g.title);
   chk(c.button && c.cbutton && c.order.join() === "practice,learn,library,play,compete,you" && JSON.stringify(c.groups) === JSON.stringify(["Play", "More games", "Supply"]) && JSON.stringify(c.play) === JSON.stringify(["Missions", ...BIG, "All games", ...games.filter((g) => !BIG.includes(g)), "Supply Depot", "The Cache", "Trading Post"]),
     "Play is in the header: Missions and the five large games (release 147), All games and the other games, the Supply Depot, the Cache (release 153) and the Trading Post, then Compete, then You", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival"]),
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Compete with others", "More boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel", "Rating", "Most improved", "Game boards", "Weekly hour", "Your rival"]),
     "Compete, a section of the header after Play: its large places by likely use (Ranked runs, Leaderboards, Weekly leagues, Open duel), then More boards (Rating, Most improved; the owner, 22 November 2026) and This week (Weekly hour, Your rival)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */

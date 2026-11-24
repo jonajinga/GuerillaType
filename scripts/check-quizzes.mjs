@@ -244,7 +244,7 @@ else {
   const site = (p) => readFileSync(join(SITE, p), "utf8");
   API = apiOf(site("index.html"));
   console.log(`\n## G. The build, with accounts ${API ? "on" : "off"}`);
-  const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ([,.;:!?])/g, "$1");
   const slugs = ["capitals", "elements", "spelling-bee", "word-chain"];
   chk(slugs.every((s) => existsSync(join(SITE, "modes", s, "index.html"))), "the four pages are built");
   const modes = existsSync(join(SITE, "modes/index.html")) ? site("modes/index.html") : "";

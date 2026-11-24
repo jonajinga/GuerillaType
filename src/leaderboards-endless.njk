@@ -3,7 +3,6 @@ layout: layouts/base.njk
 title: "Endless boards"
 description: "A leaderboard for every endless run and its sudden death, this week and of all time, and one for Pi Day. The server plays each run's keys again and counts it itself."
 pageSlug: endless-boards
-hideBreadcrumbs: true
 ---
 {#
   The endless runs' boards (plans/boards.md, "Endless runs"). Built only
@@ -20,7 +19,6 @@ hideBreadcrumbs: true
 #}
 <div class="lb lbg" id="lbs">
   <header class="page-title ap-title lb__title">
-    <a class="page-title__back" href="/leaderboards/">{% inlineSvg "chevron-left" %}<span>All leaderboards</span></a>
     <h1 class="page-title__heading">Endless boards</h1>
     <div class="page-title__actions">
       <a class="info-btn" href="/guide/#endless-runs" aria-label="How the endless runs work">{% inlineSvg "info" %}</a>

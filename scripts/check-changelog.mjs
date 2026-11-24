@@ -367,8 +367,16 @@ else {
       await page.waitForTimeout(300);
       const tag = `${width} px:`;
       const shown = () => page.$$eval(".changelog__entry", (els) => els.filter((e) => !e.hidden && e.getClientRects().length).map((e) => ({ id: e.id, date: e.dataset.date, kind: e.dataset.fKind, label: e.dataset.fLabel })));
-      const all = await shown();
       if (!expected.length) expected = byOrder.slice().reverse().filter((e) => ACCOUNTS || e.fm.accounts !== true);
+      /* The list shows 200 rows, then Show more (util/list-controls.js);
+         past 200 entries, Show more is pressed until every one shows. */
+      for (let i = 0; i < 10; i++) {
+        const more = await page.$(".lc-more:not([hidden]) [data-lc-more]");
+        if (!more) break;
+        await more.click();
+        await page.waitForTimeout(150);
+      }
+      const all = await shown();
       chk(all.length > 0 && (!haveSite || all.length === expected.length), `${tag} the page shows every entry of this build`, `${all.length}`);
       chk(all.every((r, i) => !i || r.date <= all[i - 1].date), `${tag} newest first`);
       const look = await page.evaluate(() => {
