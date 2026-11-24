@@ -26,6 +26,7 @@ alongside, and the LGPL dependency is build-time only.
 | fflate 0.8.2 | MIT | `src/assets/vendor/fflate-0.8.2/`; EPUB import |
 | pdfjs-dist 4.5.136 | Apache-2.0 | `src/assets/vendor/pdfjs-4.5.136/` (unmodified); PDF import |
 | animejs 4.5.0 | MIT | `src/assets/vendor/animejs-4.5.0/` (LICENSE), bundled by `scripts/vendor-libs.mjs`; motion in Star Shooter |
+| flag-icons 7.6.0: the 4:3 drawings of the 249 flags of ISO 3166-1, each copied as drawn with only whitespace, ids and editor attributes taken out (added 2026-11-24) | MIT | `src/assets/vendor/flags-7.6.0/` (LICENSE), copied by `scripts/vendor-flags.mjs`; country flags in the Supply Depot, on a picture and beside a codename |
 | fireworks-js 2.10.8 | MIT | `src/assets/vendor/fireworks-2.10.8/` (LICENSE), bundled by `scripts/vendor-libs.mjs`; a new personal best in Star Shooter |
 | EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), thirteen more typing fonts served from this site (2026-11-09), and the other typing fonts via Bunny Fonts | OFL-1.1, Apache-2.0 (Roboto Slab), UFL-1.0 (Ubuntu Mono, Ubuntu Sans Mono) | `src/assets/fonts/licenses/`; every family under "Typing fonts" below |
 | Umami tracking script | MIT (hosted service) | cloud.umami.is |

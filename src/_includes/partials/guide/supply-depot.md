@@ -8,9 +8,11 @@ Missions, campaigns and supply drops earn **GuerillaCoin**. Coins are earned, ne
 
 **Buying.** Standard gear costs 50 coins. Holiday gear is sold only in its season, such as Thanksgiving week or December 1 to 26. Buy asks once more before it spends anything, and you buy each item once. Gear of the rarer grades, backgrounds, cursors, nameplates and personal best effects come later.
 
+**Country flags.** The Supply Depot sells the flag of every country and territory in the ISO 3166-1 list, Standard grade, at 50 coins each. Press Country flags in the Depot, then type a name to find one. A country flag flies on your picture in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on.{% if site.accounts.enabled %} While you wear one, a small flag shows beside your codename wherever it is shown. Turn off Show my flag beside my codename, in the Cache, to show none.{% endif %}
+
 **The Cache.** [The Cache](/you/cache/) holds everything you own. Press an item to wear it on your picture, and again to take it off. You can wear four pieces of gear at once, such as a hat, face paint, dog tags and a pack strap, plus a frame, a bandana and your rank's patch. Beards, mustaches, scars and tattoos are part of your look and never count toward the four. Every item fits every character. Gear that breaks the circle shows on large pictures; a frame, a bandana, face paint and the face-and-body details show even on the small picture in the header. Save what you wear as a kit to put it on again with one press.
 
-**Who sees it.** Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins and your gear reach your other devices with your profile. Friends, your public page and the runs you share show your picture without its gear for now. An item you list at the Trading Post is seen by those you list it for.{% else %} The runs you share show your picture without its gear for now.{% endif %}
+**Who sees it.** Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins and your gear reach your other devices with your profile. Others see the small flag beside your codename while it is on. Friends, your public page and the runs you share show your picture without its gear for now. An item you list at the Trading Post is seen by those you list it for.{% else %} The runs you share show your picture without its gear for now.{% endif %}
 {% if site.accounts.enabled %}
 ## Trading Post
 

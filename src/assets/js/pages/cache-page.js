@@ -11,7 +11,7 @@
 
 import { getActive } from "../profiles.js";
 import { itemById, ownedIds, SLOTS, MAX_GEAR, gearCount, GRADE_NAMES, SEASON_NAMES } from "../engine/depot.js";
-import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit } from "../social/my-outfit.js";
+import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag } from "../social/my-outfit.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
 import { outfitSvg } from "../og/outfit.js";
@@ -52,6 +52,13 @@ function paint() {
   q("[data-cache-count]").textContent = `Gear ${g} of ${MAX_GEAR}`;
   q("[data-cache-worn]").textContent = worn.length ? `Wearing ${list(worn.map((id) => itemById(id).name.replace(/^./, (c) => c.toLowerCase())))}.` : "Nothing worn.";
   q("[data-cache-nopic]").hidden = !!wearer() || !owned.length;
+  /* Show my flag beside my codename (accounts only): once a country
+     flag is yours. */
+  const flagRow = q("[data-cache-flag]");
+  if (flagRow) {
+    flagRow.hidden = !owned.some((id) => itemById(id).country);
+    q("[data-cache-flag-toggle]").checked = codenameFlagOn(p);
+  }
 
   /* The slots you own something in, and All. */
   const slots = SLOTS.filter((x) => owned.some((id) => itemById(id).slot === x.id));
@@ -105,6 +112,13 @@ function paint() {
 }
 
 root.addEventListener("change", (e) => {
+  const f = e.target.closest("[data-cache-flag-toggle]");
+  if (f) {
+    if (!setCodenameFlag(f.checked)) { say("This browser could not save that. Try again."); f.checked = !f.checked; return; }
+    const worn = myWorn().some((id) => itemById(id).country);
+    say(f.checked ? (worn ? "Your codename shows the flag you wear." : "Your codename will show a country flag while you wear one.") : "Your codename shows no flag.");
+    return;
+  }
   const r = e.target.closest("[data-cache-slot]");
   if (!r) return;
   slot = r.value;

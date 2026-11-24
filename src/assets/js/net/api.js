@@ -13,6 +13,8 @@
    these requests. In production it is https://api.guerillatype.com, a
    sibling of the site's own host, which is what lets a first-party
    SameSite cookie carry the session. Locally it is a `wrangler dev` port. */
+import { noteFlags } from "../social/name-flags.js";
+
 function base() {
   const meta = document.querySelector('meta[name="gt-api"]');
   const v = meta && meta.getAttribute("content");
@@ -75,10 +77,15 @@ async function request(path, init, headers) {
   return res;
 }
 
-/* JSON in, JSON out. */
+/* JSON in, JSON out. Every answer passes the country flags it carries
+   beside codenames to social/name-flags.js (release flags), so a
+   codename drawn from it shows its flag. */
 export async function apiFetch(path, init = {}) {
   const res = await request(path, init, { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers || {}) });
-  return res.status === 204 ? null : res.json();
+  if (res.status === 204) return null;
+  const body = await res.json();
+  try { noteFlags(body); } catch { /* the answer stands without them */ }
+  return body;
 }
 
 /* The same door for bodies that are not JSON. Sync uploads and downloads
@@ -112,6 +119,11 @@ export const getMyBadges = () => apiFetch("/me/badges", { quiet: true });
    it changes and after sign-in, quietly, as the publisher's calls are. */
 export const putMyPicture = (pic) =>
   apiFetch("/me/picture", { method: "PUT", quiet: true, body: JSON.stringify({ pic }) });
+/* The country flag beside the codename (release flags; workers/api/src/
+   social/codename-flag.ts): an ISO code, or "" for none. Sent by
+   social/picture-account.js with the picture, quietly. */
+export const putMyFlag = (flag) =>
+  apiFetch("/me/flag", { method: "PUT", quiet: true, body: JSON.stringify({ flag }) });
 /* A profile's facts for the totals from synced profiles (release 61;
    workers/api/src/totals/people.ts), sent and deleted quietly by
    social/profile-facts.js, as the publisher's calls are. */

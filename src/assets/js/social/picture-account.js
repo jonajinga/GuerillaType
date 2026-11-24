@@ -13,10 +13,19 @@
    one from another device. Only when it differs from the one this
    browser last sent for this account (KEY_PICTURE_SENT), so an
    unchanged picture costs no request. account.js loads this module only
-   while somebody is signed in, so a signed-out visitor sends nothing. */
+   while somebody is signed in, so a signed-out visitor sends nothing.
 
-import { KEY_PICTURE_SENT } from "../storage.js";
+   The country flag shown beside the codename travels the same way
+   (release flags; PUT /me/flag, workers/api/src/social/codename-flag.ts):
+   the country flag worn, or none when nothing is worn or Show my flag
+   beside my codename is off, sent when it differs from the last sent
+   (KEY_FLAG_SENT). Wearing gear or turning the switch saves the profile,
+   which is what wakes this. */
+
+import { KEY_PICTURE_SENT, KEY_FLAG_SENT } from "../storage.js";
 import { myPicture, PICTURE_EVENT } from "./my-picture.js";
+import { getActive } from "../profiles.js";
+import { ownFlag } from "./name-flags.js";
 import { readSessionCache } from "../util/session-cache.js";
 
 let user = null;
@@ -24,9 +33,9 @@ let timer = 0;
 let sending = false;
 let again = false;
 
-function lastSent() {
+function lastSent(key = KEY_PICTURE_SENT) {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY_PICTURE_SENT) || "null");
+    const v = JSON.parse(localStorage.getItem(key) || "null");
     return v && typeof v === "object" ? v : null;
   } catch { return null; }
 }
@@ -41,15 +50,30 @@ async function send() {
   if (!s || !s.user || s.user.id !== user.id) return;
   const pic = myPicture();
   const was = lastSent();
-  if (was && was.account === user.id && was.pic === pic) return;
+  /* The country flag beside the codename (release flags; social/name-
+     flags.js): the one worn, or "" with none worn or the switch off. */
+  let flag = "";
+  try { flag = ownFlag(getActive()); } catch { flag = ""; }
+  const wasFlag = lastSent(KEY_FLAG_SENT);
+  const picDone = was && was.account === user.id && was.pic === pic;
+  const flagDone = wasFlag && wasFlag.account === user.id && wasFlag.flag === flag;
+  if (picDone && flagDone) return;
   sending = true;
   try {
-    const { putMyPicture } = await import("../net/api.js");
-    await putMyPicture(pic);
-    try { localStorage.setItem(KEY_PICTURE_SENT, JSON.stringify({ account: user.id, pic })); } catch { /* sent anyway */ }
+    const api = await import("../net/api.js");
+    if (!picDone) {
+      await api.putMyPicture(pic);
+      try { localStorage.setItem(KEY_PICTURE_SENT, JSON.stringify({ account: user.id, pic })); } catch { /* sent anyway */ }
+    }
+    if (!flagDone) {
+      /* A refusal (a flag the account service does not see as yours) is
+         an answer too: it is not asked again until the flag changes. */
+      try { await api.putMyFlag(flag); } catch (e) { if (!(e && (e.status === 400 || e.status === 409))) throw e; }
+      try { localStorage.setItem(KEY_FLAG_SENT, JSON.stringify({ account: user.id, flag })); } catch { /* sent anyway */ }
+    }
   } catch {
-    /* Offline, or a service from before release 41b: the next change,
-       or the next page, tries again. */
+    /* Offline, or a service from before release 41b (or before release
+       flags): the next change, or the next page, tries again. */
   } finally {
     sending = false;
     if (again) { again = false; soon(); }
