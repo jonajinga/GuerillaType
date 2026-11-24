@@ -81,7 +81,7 @@ export function weekText(monday) {
    this week, and if not, why. */
 export function madeText(g) {
   if (!g || !g.on) return "";
-  if (!g.enough) return `Not placed this week: a group needs at least ${MIN_MEMBERS} members.`;
+  if (!g.enough) return `Not placed this week: a camp needs at least ${MIN_MEMBERS} members.`;
   if (g.place) return `${placeText(g.place)} this week.`;
   return "";
 }

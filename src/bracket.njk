@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Bracket",
-  description: "An elimination bracket of duels inside a group. Only the group sees it.",
+  description: "An elimination bracket of duels inside a camp. Only the camp sees it.",
   pageSlug: "bracket",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -28,7 +28,7 @@
     pages/bracket-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="bracket">
-  {{ you.title("Bracket", "Groups", "/groups/", "bracket-help", "How a bracket works") }}
+  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works") }}
 
   {{ you.signedOut("A bracket is played between accounts, so the site knows who typed what.") }}
 
@@ -57,18 +57,18 @@
         <li><label class="glist__row"><span class="glist__label">Handicap</span><span class="switch"><input type="checkbox" id="bracket-handicap"><span class="switch__track"></span></span></label></li>
         <li><button type="button" class="glist__row" id="bracket-start"><span class="glist__label">Start a bracket</span></button></li>
       </ul>
-      <p class="glist__footnote">Everyone in the group is drawn into the bracket at random. With the handicap on, each of you is scored against your own average.</p>
+      <p class="glist__footnote">Everyone in the camp is drawn into the bracket at random. With the handicap on, each of you is scored against your own average.</p>
     </div>
 
     <p class="glist__footnote" id="bracket-status" role="status" hidden></p>
   </div>
 
   {{ you.help("bracket-help", "How a bracket works", [
-    ["Starting", "The person who made a group starts a bracket. Everyone in the group is drawn into it at random."],
+    ["Starting", "The person who made a camp starts a bracket. Everyone in the camp is drawn into it at random."],
     ["A duel", "Each duel is 25 common words the site picks. Each of you types it once; the site replays your keystrokes to measure your speed."],
     ["A round", "A round lasts three days, and your Field Post says when a duel of yours opens. If only one of you has typed your duel by then, that one goes through; if neither has, the site picks one."],
-    ["The handicap", "Off unless the person who made the group turns it on. With it on, the one who beats their own average by more goes through."],
+    ["The handicap", "Off unless the person who made the camp turns it on. With it on, the one who beats their own average by more goes through."],
     ["Leaving", "Anyone can leave at any time, and their opponent goes through."],
-    ["Private", "Only the people in the group see the bracket."]
+    ["Private", "Only the people in the camp see the bracket."]
   ]) }}
 </div>

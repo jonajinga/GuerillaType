@@ -502,7 +502,7 @@ const sections = [
     page: {
       href: "/menu/you/",
       description: ACCOUNTS
-        ? "Your Field Post and dispatches, stats, personal bests, achievements, friends, groups, teams, classes, families, pins, collections, highlights and notes, your picture, your account, and settings."
+        ? "Your Field Post and dispatches, stats, personal bests, achievements, friends, camps, teams, classes, families, pins, collections, highlights and notes, your picture, your account, and settings."
         : "Your dispatches, stats, personal bests, achievements, pins, collections, highlights and notes, your picture, and settings.",
     },
     groups: [
@@ -570,9 +570,9 @@ const sections = [
       {
         id: "together",
         label: "Together",
-        line: "Groups, teams, classes, and families",
+        line: "Camps, teams, classes, and families",
         items: [
-          { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join group race reading league bracket relay boss" },
+          { label: "Camps", href: "/camps/", keywords: "camps camp groups group friends this week time typed runs best run banner together invite join camp race reading league bracket relay boss" },
           { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
           /* Classes (release 75) and Families (release 70), beside Groups
              (S.7 A, 70.6 A). */

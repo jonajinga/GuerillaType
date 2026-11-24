@@ -223,7 +223,7 @@ console.log("\nB. the current tab");
     ["/stats/", null, null], ["/settings/", null, null], ["/highlights/", null, null],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", null, null], ["/groups/", null, null] /* You's, with no tab, since 22 November 2026 */, ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", null, null], ["/camps/", null, null] /* You's, with no tab, since 22 November 2026 */, ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];

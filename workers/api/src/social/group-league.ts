@@ -199,7 +199,7 @@ export async function rename(request: Request, env: Env, ctx: ExecutionContext, 
     OR (NOT EXISTS (SELECT 1 FROM group_league WHERE group_id = ?1 AND on_now = 0)
         AND (SELECT COUNT(*) FROM group_members WHERE group_id = ?1 AND joined = 1) >= ${MIN_MEMBERS})`;
   const entered = await env.DB.prepare(`SELECT 1 WHERE ${ENTERED}`).bind(id).first();
-  if (entered) throw new HttpError(409, "named", "The name is final once the group has entered the group league.");
+  if (entered) throw new HttpError(409, "named", "The name is final once the camp has entered the camp league.");
   let name = generateGroupName();
   for (let i = 1; i < NAME_TRIES && name === g.name; i++) name = generateGroupName();
   await env.DB.prepare(

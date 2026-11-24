@@ -47,7 +47,7 @@ export function mountGroupLeague() {
     const row = el("div", "glist__row");
     if (g.yours) row.setAttribute("aria-current", "true");
     const label = el("span", "glist__label", `${g.place}. ${g.name}`);
-    if (g.yours) label.append(el("span", "glist__sub", "Your group"));
+    if (g.yours) label.append(el("span", "glist__sub", "Your camp"));
     row.append(label, el("span", "glist__value", scoreText(g.score)));
     li.append(row);
     return li;
@@ -70,7 +70,7 @@ export function mountGroupLeague() {
     input.checked = !!g.on;
     input.dataset.leagueOn = "";
     sw.append(input, el("span", "switch__track"));
-    lab.append(el("span", "glist__label", "Enter the group league"), sw);
+    lab.append(el("span", "glist__label", "Enter the camp league"), sw);
     li.append(lab);
     ul.append(li);
     input.addEventListener("change", async () => {
@@ -79,7 +79,7 @@ export function mountGroupLeague() {
       const m = await loadApi();
       try {
         paint(await m.setLeague(g.id, want));
-        say(want ? `${g.name} is in the group league.` : `${g.name} has left the group league.`);
+        say(want ? `${g.name} is in the camp league.` : `${g.name} has left the camp league.`);
       } catch (e) {
         input.checked = !want;
         input.disabled = false;
@@ -99,7 +99,7 @@ export function mountGroupLeague() {
           const box = await m.renameGroup(g.id);
           paint(box);
           const now = (box.made || []).find((x) => x.id === g.id);
-          if (now) say(`The group is now ${now.name}.`);
+          if (now) say(`The camp is now ${now.name}.`);
         } catch (e) {
           b.disabled = false;
           say(m.leagueErrorText(e));
@@ -110,7 +110,7 @@ export function mountGroupLeague() {
     }
     const where = madeText(g);
     const note = el("p", "glist__footnote",
-      `${where ? where + " " : ""}On, as every group starts: it is placed each week by its score. Off: the group is not placed, and no one outside it sees it. A group needs at least ${MIN_MEMBERS} members to enter, and its size is never shown.${g.named ? " Its name stays now that it has entered." : ""}`);
+      `${where ? where + " " : ""}On, as every camp starts: it is placed each week by its score. Off: the camp is not placed, and no one outside it sees it. A camp needs at least ${MIN_MEMBERS} members to enter, and its size is never shown.${g.named ? " Its name stays now that it has entered." : ""}`);
     sec.append(h, ul, note);
     return sec;
   }
@@ -122,7 +122,7 @@ export function mountGroupLeague() {
     else {
       const li = el("li");
       const row = el("div", "glist__row");
-      row.append(el("span", "glist__label", "No group is in the league yet this week."));
+      row.append(el("span", "glist__label", "No camp is in the league yet this week."));
       li.append(row);
       table.replaceChildren(li);
     }

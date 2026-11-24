@@ -1,5 +1,5 @@
 {
-  "page": "/groups/race/",
+  "page": "/camps/race/",
   "final": false,
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 55, "first": 13, "screens": 1.7, "tabs": 5 },

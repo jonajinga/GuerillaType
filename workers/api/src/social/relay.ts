@@ -163,7 +163,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext, g
   const members = [...(await joinedIds(env, groupId))];
   if (members.length < MIN_MEMBERS) throw new HttpError(409, "alone", "A relay needs two people. Invite a friend first.");
   const latest = await latestOf(env, groupId);
-  if (latest && !(await settle(env, latest)).ended_at) throw new HttpError(409, "open", "This group already has a relay under way.");
+  if (latest && !(await settle(env, latest)).ended_at) throw new HttpError(409, "open", "This camp already has a relay under way.");
   await spendSend(env, user.id);
   const id = randomToken(12);
   const now = nowIso();

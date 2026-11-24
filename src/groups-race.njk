@@ -1,14 +1,14 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Group race",
-  description: "One text for the people in a group, typed once each within a day. Only the group sees it.",
+  title: "Camp race",
+  description: "One text for the people in a camp, typed once each within a day. Only the camp sees it.",
   pageSlug: "groups-race",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
-    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/groups/race/" : false),
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camps/race/" : false),
   },
 }
 ---
@@ -27,9 +27,9 @@
     pages/group-race-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-race">
-  {{ you.itemTitle("Group race", "race-help", "How a group race works") }}
+  {{ you.itemTitle("Camp race", "race-help", "How a camp race works") }}
 
-  {{ you.signedOut("A group race is between accounts, so the site knows who typed what.") }}
+  {{ you.signedOut("A camp race is between accounts, so the site knows who typed what.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div id="race-list" aria-busy="true"></div>
@@ -37,21 +37,21 @@
     {#- In no group: the way to make one. -#}
     <div class="glist__group" id="race-none" hidden>
       <div class="glist__rows">
-        <a class="glist__row" href="/groups/">
-          <span class="glist__label">Groups</span>
+        <a class="glist__row" href="/camps/">
+          <span class="glist__label">Camps</span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
-      <p class="glist__footnote">You are in no group. Make one on Groups.</p>
+      <p class="glist__footnote">You are in no camp. Make one on Camps.</p>
     </div>
 
     <p class="glist__footnote" id="race-status" role="status" hidden></p>
   </div>
 
-  {{ you.help("race-help", "How a group race works", [
-    ["Starting", "The person who made a group starts a race. The site picks 25 common words."],
+  {{ you.help("race-help", "How a camp race works", [
+    ["Starting", "The person who made a camp starts a race. The site picks 25 common words."],
     ["Typing", "Each member types it once, within a day. Only a run typed to the end counts."],
     ["Speeds", "The site replays your keystrokes to measure your speed, as for a duel. You see the others' speeds once you have typed it, and everyone's once the day is over."],
-    ["Private", "Only the people in the group see the race."]
+    ["Private", "Only the people in the camp see the race."]
   ]) }}
 </div>

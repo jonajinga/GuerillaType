@@ -132,7 +132,7 @@ if (!API) {
   chk(!/inbox/i.test(priv), "the privacy page says nothing of an inbox");
   /* Release 39: nor of groups, a friends feed, study partners or books
      typed together, and a book's page has no line for one. */
-  chk(!/\bgroups?\b|friends feed|study partner|books together|Share with friends/i.test(priv), "the privacy page says nothing of groups, a friends feed, study partners or books together");
+  chk(!/\b(groups?|camps?)\b|friends feed|study partner|books together|Share with friends/i.test(priv), "the privacy page says nothing of camps, a friends feed, study partners or books together");
   await page.goto(B + "/library/princess-of-mars/", { waitUntil: "load" });
   chk(!(await page.$("#book-together")), "a book's page has no line for typing it together");
   await page.goto(B + "/practice/?duel=abcdefgh1234", { waitUntil: "load" });
@@ -563,9 +563,9 @@ try {
   await apiCall(pA, "POST", `/groups/${grp.body.id}/invite`, { to: b.handle });
   rB = await inboxRows(pB);
   const inv = rB.find((r) => r.kind === "group_invite");
-  chk(!!inv && inv.text === `${a.handle} invites you to the group ${grp.body.name}.` && inv.actions.includes("open"),
+  chk(!!inv && inv.text === `${a.handle} invites you to the camp ${grp.body.name}.` && inv.actions.includes("open"),
     "B's inbox shows A's group invitation, with Open", JSON.stringify(inv));
-  chk((await pB.getAttribute('#inbox-list [data-kind="group_invite"] [data-action="open"]', "href")) === "/groups/", "and Open goes to Groups");
+  chk((await pB.getAttribute('#inbox-list [data-kind="group_invite"] [data-action="open"]', "href")) === "/camps/", "and Open goes to Camps");
   await apiCall(pB, "DELETE", `/groups/${grp.body.id}`);
   rB = await inboxRows(pB);
   chk(!rB.some((r) => r.kind === "group_invite"), "declining the invitation takes its notice away", JSON.stringify(rB.map((r) => r.kind)));

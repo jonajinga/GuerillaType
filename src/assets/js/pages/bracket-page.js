@@ -116,7 +116,7 @@ export function mountBracket() {
       }
       leaveGroup.hidden = b.ended || !b.playing;
     } else {
-      when.textContent = group.mine ? "No bracket yet." : "No bracket yet. The person who made the group starts one.";
+      when.textContent = group.mine ? "No bracket yet." : "No bracket yet. The person who made the camp starts one.";
       when.hidden = false;
     }
     startGroup.hidden = !(group.mine && (!b || b.ended));
@@ -127,7 +127,7 @@ export function mountBracket() {
   /* No group in the address, or one that is gone: your groups. */
   async function drawGroups(m) {
     hideAll();
-    if (back) back.textContent = "Groups";
+    if (back) back.textContent = "Camps";
     const data = await m.getGroups();
     const groups = (data && data.groups) || [];
     const rows = groups.map((g) => {
@@ -142,7 +142,7 @@ export function mountBracket() {
       li.append(a);
       return li;
     });
-    list.replaceChildren(rows.length ? section("Your groups", "bracket-groups", rows) : section("Your groups", "bracket-groups", [row("You are in no group. Make one on Groups.")]));
+    list.replaceChildren(rows.length ? section("Your camps", "bracket-groups", rows) : section("Your camps", "bracket-groups", [row("You are in no camp. Make one on Camps.")]));
     list.setAttribute("aria-busy", "false");
   }
 
@@ -160,7 +160,7 @@ export function mountBracket() {
       if (mine !== seq) return;
       list.setAttribute("aria-busy", "false");
       if (e && e.status === 404 && !m.notReady(e)) {
-        say("That group is gone, or you are no longer in it.");
+        say("That camp is gone, or you are no longer in it.");
         try { await drawGroups(m); } catch {}
         return;
       }

@@ -119,7 +119,7 @@ function personRow(handle, sub, states, rankNo) {
   return li;
 }
 
-const WHERE = { duel: "A duel", race: "A race", group: "A group", run: "A run you raced" };
+const WHERE = { duel: "A duel", race: "A race", group: "A camp", run: "A run you raced" };
 async function paintMet() {
   const me = signedInHandle();
   const list = metList(me);

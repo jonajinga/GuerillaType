@@ -2,13 +2,13 @@
 {
   layout: "layouts/base.njk",
   title: "Reading together",
-  description: "A book a group types together, one chapter a week. Only the people in the group see it.",
+  description: "A book a camp types together, one chapter a week. Only the people in the camp see it.",
   pageSlug: "groups-reading",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hidePageHeader: true,
   eleventyComputed: {
-    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/groups/reading/" : false),
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camps/reading/" : false),
   },
 }
 ---
@@ -31,7 +31,7 @@
 <div class="you-page" data-account-root data-you-page="groups-reading">
   {{ you.itemTitle("Reading together", "reading-help", "How reading together works") }}
 
-  {{ you.signedOut("A group is made of accounts, so the site knows who is in it.") }}
+  {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div id="reading-list" aria-busy="true"></div>
@@ -39,12 +39,12 @@
     {#- In no group: the way to make one. -#}
     <div class="glist__group" id="reading-none" hidden>
       <div class="glist__rows">
-        <a class="glist__row" href="/groups/">
-          <span class="glist__label">Groups</span>
+        <a class="glist__row" href="/camps/">
+          <span class="glist__label">Camps</span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
-      <p class="glist__footnote">You are in no group. Make one on Groups.</p>
+      <p class="glist__footnote">You are in no camp. Make one on Camps.</p>
     </div>
 
     <p class="glist__footnote" id="reading-status" role="status" hidden></p>
@@ -72,16 +72,16 @@
             <div class="glist__row"><span class="glist__label">Last chapter opens</span><span class="glist__value" id="reading-last"></span></div>
             <button type="button" class="glist__row" id="reading-start" disabled><span class="glist__label">Start reading</span></button>
           </div>
-          <p class="glist__footnote" id="reading-set-note" role="status">A member who leaves does not hold the group back.</p>
+          <p class="glist__footnote" id="reading-set-note" role="status">A member who leaves does not hold the camp back.</p>
         </div>
       </div>
     </div>
   </dialog>
 
   {{ you.help("reading-help", "How reading together works", [
-    ["A book", "The person who made a group chooses a book of the library. A new chapter opens each Monday (UTC), and the chapters before it stay open."],
+    ["A book", "The person who made a camp chooses a book of the library. A new chapter opens each Monday (UTC), and the chapters before it stay open."],
     ["Progress", "Each member's chapter, from their own typing in the book. Your browser sends yours after you type in it and when you open this page."],
-    ["The mark", "When everyone in the group has typed the book to its end, the group earns a mark here. A member who leaves does not hold the group back."],
-    ["Private", "Only the people in the group see it. Nothing here sends anyone a message."]
+    ["The mark", "When everyone in the camp has typed the book to its end, the camp earns a mark here. A member who leaves does not hold the camp back."],
+    ["Private", "Only the people in the camp see it. Nothing here sends anyone a message."]
   ]) }}
 </div>

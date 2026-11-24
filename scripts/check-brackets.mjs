@@ -72,20 +72,20 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
-  "Each group on Groups has a Bracket row and a Relay row.",
-  "In a bracket, the person who made the group starts an elimination bracket of duels, and everyone in the group is drawn into it at random.",
+  "Each camp on Camps has a Bracket row and a Relay row.",
+  "In a bracket, the person who made the camp starts an elimination bracket of duels, and everyone in the camp is drawn into it at random.",
   "Each duel is 25 common words, typed once by each of the two, and a round lasts three days: if only one of the two has typed by then, that one goes through, and if neither has, the site picks one.",
-  "The handicap, which scores each player against their own average, is off unless the person who made the group turns it on.",
+  "The handicap, which scores each player against their own average, is off unless the person who made the camp turns it on.",
   "In a relay, the site picks 100 common words and splits them into one part for each member, in an order it draws at random.",
   "The relay's time is the sum of the parts, each measured by replaying the keystrokes.",
   "Anyone can leave either at any time: in a bracket, their opponent goes through, and in a relay, the next member takes their part.",
 ];
 const PRIVACY = [
-  "On a group's Bracket and Relay pages, the person who made the group can start an elimination bracket of duels, or a relay in which each member types one part of a text.",
+  "On a camp's Bracket and Relay pages, the person who made the camp can start an elimination bracket of duels, or a relay in which each member types one part of a text.",
   "The keystrokes themselves are not kept.",
-  "Only the two in a duel see its speeds, once both have typed it; the rest of the group sees who went through, and the group sees each part of a relay with its time.",
-  "When you leave a group, your speeds in its brackets are deleted, and a part you typed in its relay keeps its time with no name to it.",
-  "A bracket or a relay, with everything kept for it, is deleted 30 days after it began, or when its group is closed.",
+  "Only the two in a duel see its speeds, once both have typed it; the rest of the camp sees who went through, and the camp sees each part of a relay with its time.",
+  "When you leave a camp, your speeds in its brackets are deleted, and a part you typed in its relay keeps its time with no name to it.",
+  "A bracket or a relay, with everything kept for it, is deleted 30 days after it began, or when its camp is closed.",
 ];
 const BRACKET_NOTE = "The bracket moves on only when a duel is finished. If you leave, your opponent goes through.";
 const RELAY_LEDE = "Each member types one part of the same text. The times add up.";
@@ -377,14 +377,14 @@ if (B && built && API) {
       return null;
     };
     {
-      const { ctx, p } = await open(answer({ bracket: "turn", relay: "none" }), { signedIn: true, url: "/groups/" });
+      const { ctx, p } = await open(answer({ bracket: "turn", relay: "none" }), { signedIn: true, url: "/camps/" });
       await p.waitForSelector('#groups-list [data-group-action="bracket"]', { timeout: 5000 }).catch(() => {});
       const got = await p.$$eval('#groups-list [data-group-action="bracket"], #groups-list [data-group-action="relay"]', (as) => as.map((a) => [a.getAttribute("href"), a.querySelector(".glist__label").textContent, a.querySelector(".glist__value").textContent]));
       chk(JSON.stringify(got) === JSON.stringify([[`/bracket/?g=${G}`, "Bracket", "Your turn"], [`/relay/?g=${G}`, "Relay", "None yet"]]), "Groups: a Bracket and a Relay row, with where each stands", JSON.stringify(got));
       await ctx.close();
     }
     {
-      const { ctx, p } = await open(answer({}), { signedIn: true, url: "/groups/" });
+      const { ctx, p } = await open(answer({}), { signedIn: true, url: "/camps/" });
       await p.waitForSelector("#groups-list section", { timeout: 5000 }).catch(() => {});
       chk(!!(await p.$("#groups-list section")) && !(await p.$('#groups-list [data-group-action="bracket"], #groups-list [data-group-action="relay"]')), "a service from before release 68: Groups has no rows");
       await ctx.close();

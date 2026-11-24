@@ -1,4 +1,14 @@
-/* The Groups page, /groups/ (release 39; plans/boards.md, F7 and F8).
+/* The Camps page, /camps/ (release 39 as Groups at /groups/; plans/
+   boards.md, F7 and F8; camps since release camps, plans/guerrilla-
+   theme.md, item 7, and plans/boards.md, "Camps").
+
+   Camps: each camp's section opens with its banner, the bandana in the
+   camp's color (lib/og/picture.js, bannerSvg; social/camps.js), which
+   its maker chooses under Banner; then its name, then This week, the
+   camp's quiet totals (time typed, runs, best run, nobody named), then
+   its members in codename order, each with their own time. At the
+   foot, Count me in camp totals, on unless turned off (PUT
+   /groups/counting). The account service keeps the routes' old names.
 
    Builds with accounts only (src/groups.njk), mounted by
    pages/you-boot.js. Signed out, pages/account-panel.js shows the one
@@ -68,6 +78,9 @@ import { setInGroup } from "../social/in-group.js";
 import { icon } from "../util/icons.js";
 import { rowText as bossRowText, winsText as bossWinsText } from "../social/shared-boss.js";
 import { iconNode } from "../util/icons.js";
+import { CAMP_COLORS, campColor, campColorName, memberWeek, timeText, totalsRows } from "../social/camps.js";
+import { bannerSvg } from "../og/picture.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
 
 /* A row's chevron, as the templates draw it. */
 function chevron() {
@@ -85,17 +98,12 @@ const loadApi = () => (api ||= import("../net/groups-api.js"));
    stats/week-time.js with release 75, which a class's summary uses). */
 export { weekSecs };
 
-/* "1 hr 5 min", "12 min", "Under a minute", or "None yet". */
-export function weekText(secs) {
-  const s = Math.max(0, Math.round(Number(secs) || 0));
-  if (!s) return "None yet";
-  if (s < 60) return "Under a minute";
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-  return h ? (m ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
-}
+/* "1 hr 5 min", "12 min", "Under a minute", or "None yet" (social/
+   camps.js, timeText, which the camp's totals use too). */
+export const weekText = timeText;
 
-/* Where a group's bracket or relay stands for you (release 68), as its
-   row on Groups says it. */
+/* Where a camp's bracket or relay stands for you (release 68), as its
+   row on Camps says it. */
 export function gameText(state) {
   return { turn: "Your turn", open: "Under way", ended: "Ended" }[state] || "None yet";
 }
@@ -149,10 +157,15 @@ export function mountGroups() {
   const bookPick = $("#groups-book-pick");
   const bookAsk = $("#groups-book-ask");
   const bookNote = $("#groups-book-note");
+  const colorSheet = $("#camps-color");
+  const colorRows = $("#camps-colors");
+  const counting = $("#camps-counting");
+  const countingInput = $("#camps-counting-on");
   if (!list) return;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   let sheetFor = null;
   let bookFor = null;
+  let colorFor = null;
 
   async function act(fn, done) {
     const m = await loadApi();
@@ -246,23 +259,30 @@ export function mountGroups() {
     pick.showModal();
   }
 
-  /* A group, the Apple way (family F, 23 November 2026; the board's F4):
-     its name large, one line that counts its people, two equal
-     buttons (Start a race for its maker, Group race for everyone else,
-     and Reading together), the members under This week, time typed
-     most first, then the rest as quiet rows. */
+  /* A camp, the Apple way (family F, 23 November 2026; the board's F4),
+     with its banner (camps): the bandana in the camp's color, then its
+     name large, one line that counts its people, two equal buttons
+     (Start a race for its maker, Camp race for everyone else, and
+     Reading together), This week (the camp's totals, nobody named),
+     the members in codename order, then the rest as quiet rows. */
   function drawGroup(g, friends = new Set(), states = null) {
     const sec = document.createElement("section");
     sec.className = "glist__group grp";
+    const color = campColor(g.id, g.color);
+    sec.dataset.campColor = color;
+    const banner = document.createElement("div");
+    banner.className = "grp__banner";
+    banner.innerHTML = bannerSvg({ band: color, width: 112, label: `${g.name}'s banner, ${campColorName(color).toLowerCase()}` });
     const h = document.createElement("h2");
     h.className = "glist__title grp__name";
     h.id = `group-${g.id}-h`;
     h.textContent = g.name;
     sec.setAttribute("aria-labelledby", h.id);
-    const members = (g.members || []).slice().sort((a, b) => (Number(b.secs) || 0) - (Number(a.secs) || 0));
+    const byName = (a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0);
+    const members = (g.members || []).slice().sort(byName);
     const line = document.createElement("p");
     line.className = "grp__line";
-    line.textContent = `${members.length.toLocaleString()} ${members.length === 1 ? "person" : "people"}. Time typed this week, most first.`;
+    line.textContent = `${members.length.toLocaleString()} ${members.length === 1 ? "person" : "people"}.`;
     /* The two buttons. */
     const pair = document.createElement("div");
     pair.className = "ap-pair grp__pair";
@@ -279,31 +299,58 @@ export function mountGroups() {
     } else {
       const a = document.createElement("a");
       a.className = "btn btn--primary";
-      a.href = `/groups/race/#race-${encodeURIComponent(g.id)}-h`;
+      a.href = `/camps/race/#race-${encodeURIComponent(g.id)}-h`;
       a.dataset.groupAction = "race-page";
-      btnText(a, "Group race");
+      btnText(a, "Camp race");
       pair.append(a);
     }
     /* Reading together (release 66): the group's book, one chapter a
        week, on its own page, for every member. */
     const ra = document.createElement("a");
     ra.className = "btn";
-    ra.href = `/groups/reading/#reading-${encodeURIComponent(g.id)}`;
+    ra.href = `/camps/reading/#reading-${encodeURIComponent(g.id)}`;
     ra.dataset.groupAction = "reading";
     const rl = document.createElement("span");
     rl.textContent = "Reading together";
     ra.append(rl);
     pair.append(ra);
-    /* This week: the members, then anyone invited. */
+    /* This week (camps): the camp's time typed, runs and best run, added
+       up by the account service over the members who count, with
+       nobody named; an account service from before camps sends no
+       totals, and there are none. */
+    const totals = document.createElement("div");
+    totals.className = "glist__group grp__totals";
+    const rows = totalsRows(g.totals, (w) => speedText(w, speedUnit()));
+    if (rows.length) {
+      const th = document.createElement("h3");
+      th.className = "glist__title";
+      th.textContent = "This week";
+      const tul = document.createElement("ul");
+      tul.className = "glist__rows";
+      for (const [label, value] of rows) tul.append(row(label, value));
+      totals.append(th, tul);
+    } else totals.hidden = true;
+    /* The members, by codename, each with their own time this week (none
+       for one who turned off Count me in camp totals), then anyone
+       invited. */
     const week = document.createElement("div");
     week.className = "glist__group grp__week";
     const wh = document.createElement("h3");
     wh.className = "glist__title";
-    wh.textContent = "This week";
+    wh.textContent = "Members";
     const wul = document.createElement("ul");
     wul.className = "glist__rows";
     for (const p of members) {
-      const li = row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs), p);
+      /* The time sits under the codename as a quiet second line, so on a
+         phone neither the codename nor the time is broken or cut short
+         beside Add friend (the owner, 24 November 2026). */
+      const li = row(p.me ? `${p.handle} (you)` : p.handle, null, p);
+      if (p.secs != null) {
+        const sub = document.createElement("span");
+        sub.className = "glist__sub";
+        sub.textContent = weekText(p.secs);
+        li.querySelector(".glist__label").append(sub);
+      }
       /* Add friend (release 83), beside each member but you: Friends,
          Request sent, Accept request or Add friend. */
       const add = p.me ? null : friendButton(p.handle, states, say);
@@ -326,17 +373,17 @@ export function mountGroups() {
         ul.append(li);
       }
     }
-    /* Group race (release 41e): its row moved here from Compete's menu
-       in release 76 (M.4), to the group's part of the Group race page.
-       A row for the group's maker, whose first button is Start a race. */
+    /* Camp race (release 41e): its row moved here from Compete's menu
+       in release 76 (M.4), to the camp's part of the Camp race page.
+       A row for the camp's maker, whose first button is Start a race. */
     const raceRow = document.createElement("li");
     const rc = document.createElement("a");
     rc.className = "glist__row";
-    rc.href = `/groups/race/#race-${encodeURIComponent(g.id)}-h`;
+    rc.href = `/camps/race/#race-${encodeURIComponent(g.id)}-h`;
     rc.dataset.groupAction = "race-page";
     const rcl = document.createElement("span");
     rcl.className = "glist__label";
-    rcl.textContent = "Group race";
+    rcl.textContent = "Camp race";
     rc.append(rcl, chevron());
     raceRow.append(rc);
     /* Everyone else has it as the first of the two buttons. */
@@ -348,11 +395,11 @@ export function mountGroups() {
       const lg = document.createElement("li");
       const a = document.createElement("a");
       a.className = "glist__row";
-      a.href = "/group-league/";
+      a.href = "/camp-league/";
       a.dataset.groupAction = "league";
       const l = document.createElement("span");
       l.className = "glist__label";
-      l.textContent = "Group league";
+      l.textContent = "Camp league";
       const v = document.createElement("span");
       v.className = "glist__value";
       v.textContent = g.league ? "On" : "Off";
@@ -391,7 +438,7 @@ export function mountGroups() {
       const li = document.createElement("li");
       const a = document.createElement("a");
       a.className = "glist__row";
-      a.href = `/group-boss/?group=${encodeURIComponent(g.id)}`;
+      a.href = `/camp-boss/?group=${encodeURIComponent(g.id)}`;
       a.dataset.groupAction = "boss";
       const l = document.createElement("span");
       l.className = "glist__label";
@@ -410,6 +457,19 @@ export function mountGroups() {
       const wins = bossWinsText(g.bossWins);
       if (wins) ul.append(row("Bosses beaten", wins));
     }
+    /* Banner (camps): the maker chooses its color. */
+    if (g.mine) {
+      const bl = document.createElement("li");
+      const b = button("Banner", () => openColor(g));
+      const v = document.createElement("span");
+      v.className = "glist__value";
+      v.textContent = campColorName(color);
+      b.append(v);
+      b.dataset.groupAction = "banner";
+      b.setAttribute("aria-haspopup", "dialog");
+      bl.append(b);
+      ul.append(bl);
+    }
     const li = document.createElement("li");
     if (g.mine) {
       li.append(button("Invite a friend", () => openInvite(g)));
@@ -417,14 +477,53 @@ export function mountGroups() {
       li.firstChild.setAttribute("aria-haspopup", "dialog");
       ul.append(li);
       const close = document.createElement("li");
-      close.append(button("Close the group", () => act((m) => m.leaveGroup(g.id), `${g.name} is closed.`)));
+      close.append(button("Close the camp", () => act((m) => m.leaveGroup(g.id), `${g.name} is closed.`)));
       ul.append(close);
     } else {
       li.append(button("Leave", () => act((m) => m.leaveGroup(g.id), `You left ${g.name}.`)));
       ul.append(li);
     }
-    sec.append(h, line, pair, week, ul);
+    sec.append(banner, h, line, pair, totals, week, ul);
     return sec;
+  }
+
+  /* Banner: the bandana colors, one row each, its banner first; the
+     camp's own is marked Now. One sheet for every camp: the script
+     writes which one it is for as it opens. */
+  function openColor(g) {
+    if (!colorSheet || !colorRows) return;
+    colorFor = g;
+    const now = campColor(g.id, g.color);
+    colorRows.replaceChildren();
+    for (const c of CAMP_COLORS) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "glist__row";
+      b.dataset.campColor = c.id;
+      b.setAttribute("aria-pressed", String(c.id === now));
+      const pic = document.createElement("span");
+      pic.className = "grp__swatch";
+      pic.innerHTML = bannerSvg({ band: c.id, width: 44 });
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = c.name;
+      b.append(pic, l);
+      if (c.id === now) {
+        const v = document.createElement("span");
+        v.className = "glist__value";
+        v.textContent = "Now";
+        b.append(v);
+      }
+      b.addEventListener("click", () => {
+        const target = colorFor;
+        colorSheet.close();
+        if (target && c.id !== now) act((m) => m.setCampColor(target.id, c.id), `${target.name}'s banner is ${c.name.toLowerCase()} now.`);
+      });
+      li.append(b);
+      colorRows.append(li);
+    }
+    colorSheet.showModal();
   }
 
   async function openInvite(g) {
@@ -481,12 +580,19 @@ export function mountGroups() {
       }
       invites.hidden = !(data.invites || []).length;
       const mine = await friends;
-      /* In a group or not, for the Group race row (release 41e). */
+      /* In a camp or not, for the Camp race row (release 41e). */
       const s = getAccount();
       if (s && s.user) setInGroup(s.user.id, (data.groups || []).length);
       const states = await friendStates((data.groups || []).flatMap((g) => (g.members || []).filter((p) => !p.me).map((p) => p.handle)));
       list.replaceChildren(...(data.groups || []).map((g) => drawGroup(g, mine, states)));
       list.setAttribute("aria-busy", "false");
+      /* Count me in camp totals (camps): shown once the account service
+         says where it stands; one from before camps says nothing. */
+      if (counting && countingInput && typeof data.counting === "boolean") {
+        countingInput.checked = data.counting;
+        countingInput.disabled = false;
+        counting.hidden = false;
+      }
     } catch (e) {
       list.setAttribute("aria-busy", "false");
       say(m.groupErrorText(e));
@@ -496,12 +602,29 @@ export function mountGroups() {
   async function start() {
     if (!getAccount()) return;
     const m = await loadApi();
-    /* Kept by the account service only while this person is in a group. */
-    try { await m.putWeekTime(weekSecs(getActive())); } catch {}
+    /* Kept by the account service only while this person is in a camp,
+       and counted toward it unless they turned that off. */
+    try { await m.putWeekTime(memberWeek(getActive())); } catch {}
     await paint();
   }
 
-  if (make) make.addEventListener("click", () => act((m) => m.makeGroup(), "The group is made. Invite a friend to it."));
+  if (make) make.addEventListener("click", () => act((m) => m.makeGroup(), "The camp is made. Invite a friend to it."));
+  if (countingInput) {
+    countingInput.addEventListener("change", async () => {
+      const want = countingInput.checked;
+      countingInput.disabled = true;
+      const m = await loadApi();
+      try {
+        await m.setCounting(want);
+        if (want) { try { await m.putWeekTime(memberWeek(getActive())); } catch {} }
+        await act(async () => {}, want ? "Your typing counts in your camps' totals." : "Your typing is left out of your camps' totals.");
+      } catch (e) {
+        countingInput.checked = !want;
+        countingInput.disabled = false;
+        say(m.groupErrorText(e));
+      }
+    });
+  }
   onAccountChange(start);
   bootAccount().then(start);
 }

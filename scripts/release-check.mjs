@@ -276,6 +276,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* Country flags (release flags): the flag beside a codename and its
      switch are built only with accounts, the flags on sale in both. */
   "flags",
+  /* Camps (plans/guerrilla-theme.md, item 7): with accounts the page
+     against a stand-in service, and without them nothing of it. */
+  "camps",
   /* A book's page and an author's, the Apple way (plans/apple-sitewide.md,
      phase 1): every sentence on them must be true in both builds. */
   "book-page",

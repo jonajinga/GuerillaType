@@ -1,15 +1,15 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Groups",
-  description: "Small groups of friends who see each other's time typed this week. Only the people in a group see it.",
+  title: "Camps",
+  description: "Small camps of friends, each with a banner and its week's time typed, runs and best run. Only the people in a camp see it.",
   pageSlug: "groups",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
-    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/groups/" : false),
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camps/" : false),
   },
 }
 ---
@@ -26,12 +26,19 @@
     page starts, which opens at once for the maker. Every group has
     Reading together (release 66), to its part of /groups/reading/. Built
     only with accounts, asked for only signed in, and wired by
-    pages/groups-page.js. -#}
+    pages/groups-page.js.
+
+    Camps (plans/guerrilla-theme.md, item 7; plans/boards.md, "Camps"):
+    groups are called camps on the site, at /camps/ (src/_redirects
+    sends /groups/ here). Each camp has a banner, the bandana in its
+    color, which its maker chooses on Banner (the sheet below), and This
+    week, its quiet totals; Count me in camp totals, at the foot, leaves
+    a person's typing out of every camp's totals. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups">
-  {{ you.title("Groups", "Learn", "/menu/learn/", "groups-help", "How groups work") }}
+  {{ you.title("Camps", "Learn", "/menu/learn/", "groups-help", "How camps work") }}
 
-  {{ you.signedOut("A group is made of accounts, so the site knows who is in it.") }}
+  {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <section class="glist__group" id="groups-invites" aria-labelledby="groups-invites-h" hidden>
@@ -43,18 +50,45 @@
 
     <div class="glist__group">
       <div class="glist__rows">
-        <button type="button" class="glist__row" id="groups-make"><span class="glist__label">Make a group</span></button>
+        <button type="button" class="glist__row" id="groups-make"><span class="glist__label">Make a camp</span></button>
       </div>
       <p class="glist__footnote" id="groups-status" role="status" hidden></p>
+    </div>
+
+    {#- Count me in camp totals (camps): on unless turned off, shown once
+        the account service says where it stands. -#}
+    <div class="glist__group" id="camps-counting" hidden>
+      <div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">Count me in camp totals</span><span class="switch"><input type="checkbox" id="camps-counting-on" checked disabled><span class="switch__track"></span></span></label>
+      </div>
+      <p class="glist__footnote">On: your time typed, runs and best run this week count toward each camp you are in, and its members see your time. Off: nothing of your week is kept for your camps.</p>
     </div>
   </div>
 
   {#- Classes (release 75) and Families (release 70, S.7 A) sit beside
-      Groups in Compete's Together group of the menu (release 76), so
-      Groups has no row to them. -#}
+      Camps in Compete's Together group of the menu (release 76), so
+      Camps has no row to them. -#}
+
+  {#- Banner (camps): the bandana colors, one row each with its banner.
+      One dialog for every camp: the script writes which one it is for
+      as it opens. -#}
+  <dialog class="dialog" id="camps-color" aria-labelledby="camps-color-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="camps-color-title">Banner</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <ul class="glist__rows" id="camps-colors"></ul>
+          <p class="glist__footnote">The camp's bandana, in the color you choose. Everyone in the camp sees it.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   {#- Invite: the maker's friends, one row each. One dialog for every
-      group: the script writes which one it is for as it opens. -#}
+      camp: the script writes which one it is for as it opens. -#}
   <dialog class="dialog" id="groups-invite" aria-labelledby="groups-invite-title">
     <div class="dialog__head">
       <h2 class="dialog__title" id="groups-invite-title">Invite a friend</h2>
@@ -67,7 +101,7 @@
     </div>
   </dialog>
 
-  {#- Duel and Type a book together: the group's friends, one row
+  {#- Duel and Type a book together: the camp's friends, one row
       each. One dialog for both: the script writes which it is for. -#}
   <dialog class="dialog" id="groups-pick" aria-labelledby="groups-pick-title">
     <div class="dialog__head">
@@ -103,16 +137,19 @@
     </div>
   </dialog>
 
-  {{ you.help("groups-help", "How groups work", [
-    ["Groups", "A small group of friends. The site names it. Up to eight people, invitations included."],
-    ["This week", "Each member's time typed since Monday, most first. Your browser sends your own."],
-    ["Invitations", "The person who made a group invites friends. An invitation waits here until it is joined or declined."],
+  {{ you.help("groups-help", "How camps work", [
+    ["Camps", "A small camp of friends. The site names it. Up to eight people, invitations included."],
+    ["The banner", "Each camp has a banner, its bandana in the camp's color. The site picks a color, and the person who made the camp can choose another under Banner."],
+    ["This week", "The camp's time typed, runs and best run since Monday, added up from its members. No one is named, and no one is ranked. Your browser sends your own."],
+    ["Members", "Each member by codename, with their own time typed this week."],
+    ["Counting", "Count me in camp totals is on unless you turn it off, at the foot of this page. Off, nothing of your week is kept for your camps."],
+    ["Invitations", "The person who made a camp invites friends. An invitation waits here until it is joined or declined."],
     ["With a friend", "Duel and Type a book together start a duel or a book with a member who is your friend."],
-    ["A race", "The person who made a group can start a race: each member types the same 25 words once, within a day."],
-    ["Reading together", "The person who made a group can choose a book, and a new chapter opens each Monday. Members see one another's chapter."],
-    ["The group league", "The person who made a group of 5 or more can enter it in the group league, where groups are placed each week by their members' ranked runs. Group league, in each group, says whether it is on."],
-    ["Brackets and relays", "The person who made a group can start a bracket of duels, or a relay in which each member types one part of a text and the times add up. Bracket and Relay, in each group, open them."],
-    ["Leaving", "Anyone can leave. The person who made the group can remove someone or close it, which deletes it."],
-    ["Limits", "You can make 3 groups and be in 5."]
+    ["A race", "The person who made a camp can start a race: each member types the same 25 words once, within a day."],
+    ["Reading together", "The person who made a camp can choose a book, and a new chapter opens each Monday. Members see one another's chapter."],
+    ["The camp league", "The person who made a camp of 5 or more can enter it in the camp league, where camps are placed each week by their members' ranked runs. Camp league, in each camp, says whether it is on."],
+    ["Brackets and relays", "The person who made a camp can start a bracket of duels, or a relay in which each member types one part of a text and the times add up. Bracket and Relay, in each camp, open them."],
+    ["Leaving", "Anyone can leave. The person who made the camp can remove someone or close it, which deletes it."],
+    ["Limits", "You can make 3 camps and be in 5."]
   ]) }}
 </div>

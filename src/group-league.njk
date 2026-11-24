@@ -1,15 +1,15 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Group league",
-  description: "Groups whose maker turned it on, placed each week by their members' typing, divided by their size. No member is named.",
+  title: "Camp league",
+  description: "Camps whose maker turned it on, placed each week by their members' typing, divided by their size. No member is named.",
   pageSlug: "group-league",
   noindex: true,
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
-    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/group-league/" : false),
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camp-league/" : false),
   },
 }
 ---
@@ -34,9 +34,9 @@
     pages/group-league-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="group-league">
-  {{ you.title("Group league", "Learn", "/menu/learn/", "league-help", "How the group league works") }}
+  {{ you.title("Camp league", "Learn", "/menu/learn/", "league-help", "How the camp league works") }}
 
-  {{ you.signedOut("The group league is between groups of accounts, so the site knows whose runs count for which group.") }}
+  {{ you.signedOut("The camp league is between camps of accounts, so the site knows whose runs count for which camp.") }}
 
   <div id="account-signed-in" class="glist" hidden aria-busy="true">
     <p class="glist__footnote" id="league-status" role="status" hidden></p>
@@ -44,17 +44,17 @@
     <section class="glist__group" id="league-week" aria-labelledby="league-week-h" hidden>
       <h2 class="glist__title" id="league-week-h">This week</h2>
       <ol class="glist__rows" id="league-table"></ol>
-      <p class="glist__footnote">A group's score is the characters its members typed correctly in ranked runs this week, divided by its size. Every group of 5 or more is placed unless its maker turned this off. No member is named.</p>
+      <p class="glist__footnote">A camp's score is the characters its members typed correctly in ranked runs this week, divided by its size. Every camp of 5 or more is placed unless its maker turned this off. No member is named.</p>
     </section>
 
     <div id="league-made"></div>
   </div>
 
-  {{ you.help("league-help", "How the group league works", [
-    ["Entering", "Every group is in the group league once it has 5 members. The person who made it can turn off Enter the group league, here, to take it out."],
-    ["The score", "Each week, a group's score is the characters its members typed correctly in ranked runs, which the site replays, divided by the number of members, whether they typed or not. A bigger group has no edge."],
-    ["What is shown", "Each group's name, place and score. Nobody sees who is in a group, or how many."],
-    ["The name", "The site names every group. Until a group first enters, the person who made it can get a new name. After that, the name stays, even if the group leaves."],
+  {{ you.help("league-help", "How the camp league works", [
+    ["Entering", "Every camp is in the camp league once it has 5 members. The person who made it can turn off Enter the camp league, here, to take it out."],
+    ["The score", "Each week, a camp's score is the characters its members typed correctly in ranked runs, which the site replays, divided by the number of members, whether they typed or not. A bigger camp has no edge."],
+    ["What is shown", "Each camp's name, place and score. Nobody sees who is in a camp, or how many."],
+    ["The name", "The site names every camp. Until a camp first enters, the person who made it can get a new name. After that, the name stays, even if the camp leaves."],
     ["The week", "A week runs from Monday 00:00 UTC, as on the leaderboards. The league starts again each Monday."]
   ]) }}
 </div>

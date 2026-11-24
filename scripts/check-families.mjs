@@ -136,7 +136,7 @@ console.log("\n## C. The site");
     chk(read(f).includes(`permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "${url}" : false)`), `${url} is built only with accounts`);
   }
   chk(/\{ label: "Classes", href: "\/classes\/"[^\n]*\n\s*\{ label: "Families", href: "\/families\/"/.test(read("src/_data/navigation.js")), "a Families row in Learn's Together group, after Classes (release 76, 70.6 A)");
-  chk(!read("src/groups.njk").includes('id="groups-families"'), "Groups has no row of its own to Families: the menu has it");
+  chk(!read("src/groups.njk").includes('id="groups-families"'), "Camps has no row of its own to Families: the menu has it");
   chk(["src/families-family.njk", "src/families-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a family and joining one go back to Families by the breadcrumb");
   const cls = read("src/classes-class.njk"), fam = read("src/families-family.njk");
   chk(/\{\{ work\.workSheet\("each pupil's"\) \}\}/.test(cls) && /\{\{ work\.workSheet\("each member's"\) \}\}/.test(fam) && !/id="work-kind"/.test(cls + fam), "the Set work sheet is one partial, shared with a class");
@@ -395,9 +395,9 @@ if (B && built) {
         if (q.path === "/friends") return { body: { following: [], followers: [] } };
         if (q.path === "/groups/time") return { body: { ok: true, kept: true } };
         return null;
-      }, { url: "/groups/" });
+      }, { url: "/camps/" });
       await p.waitForTimeout(600);
-      chk(await p.locator("#groups-families").count() === 0, "Groups draws no row to Families: the menu has it");
+      chk(await p.locator("#groups-families").count() === 0, "Camps draws no row to Families: the menu has it");
       await ctx.close();
     }
     {

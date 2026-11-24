@@ -3,7 +3,7 @@ import { TICKET_TTL_MS } from "./lb/ticket.js";
 import { NOTICE_TTL_DAYS } from "./social/inbox.js";
 import { RECORD_FROM_HOUR, recordPlaces, sweepPlaceDays } from "./lb/history.js";
 import { FEED_TTL_DAYS } from "./social/feed.js";
-import { weekTimeCutoff } from "./social/groups.js";
+import { sweepCampWeeks, weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
 import { sweepMisses, sweepTicker } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
@@ -225,6 +225,7 @@ export async function runSweep(env: Env): Promise<void> {
     `DELETE FROM feed_events WHERE id IN (SELECT id FROM feed_events WHERE at < ? LIMIT ?)`,
   ).bind(isoIn(-FEED_TTL_DAYS * DAY_MS), BATCH).run()).meta.changes ?? 0);
   await env.DB.prepare(`DELETE FROM week_time WHERE week < ?`).bind(weekTimeCutoff()).run();
+  await sweepCampWeeks(env);
 
   await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();

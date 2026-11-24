@@ -145,7 +145,7 @@ if (!built) {
   const site = (p) => readFileSync(join(SITE, p), "utf8");
   API = apiOf(site("index.html"));
   console.log(`\n## C. The build, with accounts ${API ? "on" : "off"}`);
-  const pages = ["u/index.html", "leaderboards/index.html", "you/friends/index.html", "you/friends/people/index.html", "you/inbox/index.html", "groups/index.html"];
+  const pages = ["u/index.html", "leaderboards/index.html", "you/friends/index.html", "you/friends/people/index.html", "you/inbox/index.html", "camps/index.html"];
   if (!API) {
     chk(pages.every((p) => !existsSync(join(SITE, p))), "none of the pages with Add friend is built");
     const words = ["privacy/index.html", "guide/index.html", "changelog/index.html", "index.html"].filter((p) => existsSync(join(SITE, p))).filter((p) => /Add friend|friend request/i.test(site(p)));
@@ -370,10 +370,10 @@ if (B && built && API) {
 
   /* Groups. */
   {
-    const { ctx, p, asked } = await open("/groups/", { states: { BraveFinch: "none", KeenLynx: "friends" } });
+    const { ctx, p, asked } = await open("/camps/", { states: { BraveFinch: "none", KeenLynx: "friends" } });
     await p.waitForSelector("[data-add-friend]", { timeout: 10000 }).catch(() => {});
     const rows = await p.evaluate(() => [...document.querySelectorAll("[data-add-friend]")].map((b) => `${b.dataset.addFriend}:${b.textContent}`));
-    chk(rows.join() === "BraveFinch:Add friend,KeenLynx:Friends", "a group: a button beside each member but you; nothing for someone blocked", rows.join());
+    chk(rows.join() === "BraveFinch:Add friend,KeenLynx:Friends", "a camp: a button beside each member but you; nothing for someone blocked", rows.join());
     chk(asked.filter((a) => a.startsWith("GET /friends/state")).length === 1, "where everyone stands, in one read", asked.join(", "));
     await p.click('[data-add-friend="BraveFinch"]');
     await p.waitForFunction(() => document.querySelector('[data-add-friend="BraveFinch"]').textContent === "Request sent", null, { timeout: 5000 }).catch(() => {});

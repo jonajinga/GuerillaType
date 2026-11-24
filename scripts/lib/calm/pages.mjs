@@ -217,19 +217,20 @@ export const PAGES = [
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },
-  /* Friend groups, under Play (release 39, plans/boards.md, F7). */
-  { slug: "groups", url: "/groups/", builds: ON },
+  /* Friend groups, under Play (release 39, plans/boards.md, F7), camps
+     since release camps at /camps/; the slugs keep their old names. */
+  { slug: "groups", url: "/camps/", builds: ON },
   /* A group race, beside Groups (release 41e). */
-  { slug: "groups-race", url: "/groups/race/", builds: ON },
+  { slug: "groups-race", url: "/camps/race/", builds: ON },
   /* Reading together (release 66), from each group on Groups. */
-  { slug: "groups-reading", url: "/groups/reading/", builds: ON },
+  { slug: "groups-reading", url: "/camps/reading/", builds: ON },
   /* The group league, from each group's row on Groups (release 67). */
-  { slug: "group-league", url: "/group-league/", builds: ON },
+  { slug: "group-league", url: "/camp-league/", builds: ON },
   /* A bracket and a relay, from each group's rows on Groups (release 68). */
   { slug: "bracket", url: "/bracket/", builds: ON },
   { slug: "relay", url: "/relay/", builds: ON },
   /* A group's shared boss, from its Boss row on Groups (release 69). */
-  { slug: "groups-boss", url: "/group-boss/", builds: ON },
+  { slug: "groups-boss", url: "/camp-boss/", builds: ON },
   /* Classes (release 75), from Groups: a teacher's classes, one class
      (measured without the service: nothing to press until it answers),
      and Join a class, which needs no account. */

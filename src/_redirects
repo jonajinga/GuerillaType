@@ -3,6 +3,20 @@
 /collections /plays/ 301
 /collections/ /plays/ 301
 
+# Friend groups became camps (plans/guerrilla-theme.md, item 7, "Camps";
+# release camps): their pages moved, and the old addresses open the
+# new ones.
+/groups /camps/ 301
+/groups/ /camps/ 301
+/groups/race /camps/race/ 301
+/groups/race/ /camps/race/ 301
+/groups/reading /camps/reading/ 301
+/groups/reading/ /camps/reading/ 301
+/group-league /camp-league/ 301
+/group-league/ /camp-league/ 301
+/group-boss /camp-boss/ 301
+/group-boss/ /camp-boss/ 301
+
 # Each group of a section had a page of its own from release 119 to
 # release 124. Since release 125 the section's page lists every link
 # again, two presses from the bar, and a group's old address opens
