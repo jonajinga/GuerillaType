@@ -81,6 +81,29 @@ export const getGameBoard = (board, { window: win, anonymous } = {}) =>
 export const getGameHub = ({ anonymous } = {}) =>
   apiFetch("/lb/games/hub", { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 
+/* The endless runs' boards (plans/boards.md, "Endless runs";
+   workers/api/src/lb/sequences.ts). POST /lb/sequences/ticket { board }
+   -> { ticket, board, day, piDay, issuedAt, expiresAt, posting }, or
+   { board, posting: false }. Asked for when a run begins. */
+export const getSeqTicket = (board) =>
+  apiFetch("/lb/sequences/ticket", { method: "POST", quiet: true, body: JSON.stringify({ board }) });
+
+/* POST /lb/sequences/submit { ticket, board, log, claimed: { items, ms } }
+   -> { accepted, board, period, rank, windows, computed, reason?, flags? }. */
+export const submitSeqRun = ({ ticket, board, log, claimed }) =>
+  apiFetch("/lb/sequences/submit", { method: "POST", quiet: true, body: JSON.stringify({ ticket, board, log, claimed }) });
+
+/* GET /lb/sequences/:board?window= (Pi Day: ?year=) -> { board, window,
+   period, entries: [{ rank, handle, score, ms, errors, at, public, pic }],
+   total, now, resetsAt, me? }. Public. */
+export const getSeqBoard = (board, { window: win, year, anonymous } = {}) =>
+  apiFetch(`/lb/sequences/${enc(board)}${year ? `?year=${enc(year)}` : win ? `?window=${enc(win)}` : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+
+/* GET /lb/sequences/hub -> { now, version, piDay, boards: [{ board,
+   period, total, leader, me? }] }: every endless board at once. */
+export const getSeqHub = ({ anonymous } = {}) =>
+  apiFetch("/lb/sequences/hub", { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+
 /* GET /lb/:board/proof/:handle?period=&layout= -> { board, period,
    handle, seed, text, prefs, log, wpm, raw, acc, consistency, ms, at,
    layout }. Public. */

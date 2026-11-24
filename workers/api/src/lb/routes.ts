@@ -36,6 +36,7 @@ import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js
 import { pictureOf } from "../social/owner-picture.js";
 import { postingOff } from "./posting.js";
 import { deleteGameEntries } from "./games.js";
+import { deleteSeqEntries } from "./sequences.js";
 import type { Env } from "../env.js";
 
 /* Leaderboards (M5).
@@ -613,7 +614,9 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   await deletePrefix(env, `u/${user.id}/lb/`);
   /* The game boards (lb/games.ts): every round's entry, counted as runs are. */
   const rounds = await deleteGameEntries(env, user.id);
-  return json({ ok: true, removed: (runs?.n ?? 0) + rounds }, request, env);
+  /* The endless runs' boards (lb/sequences.ts), likewise. */
+  const seqRuns = await deleteSeqEntries(env, user.id);
+  return json({ ok: true, removed: (runs?.n ?? 0) + rounds + seqRuns }, request, env);
 }
 
 /* POST /lb/report { board, period, handle, reason: "bot"|"impossible"|"other" }

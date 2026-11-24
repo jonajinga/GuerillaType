@@ -28,6 +28,7 @@ import { sweepPush } from "./push/send.js";
 import { sweepFriendAsks } from "./social/friend-asks.js";
 import { befriendEveryone } from "./social/owner-friend.js";
 import { sweepGameBoards } from "./lb/games.js";
+import { sweepSeqBoards } from "./lb/sequences.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -182,6 +183,8 @@ export async function runSweep(env: Env): Promise<void> {
      Daily's days once three days old. */
   const gamesAt = Date.now();
   await inRounds(() => sweepGameBoards(env, gamesAt, BATCH));
+  /* The endless runs' boards (lb/sequences.ts): tickets past their day. */
+  await inRounds(() => sweepSeqBoards(env, gamesAt, BATCH));
 
   /* Reports on leaderboard entries (release 89): 30 days after the entry
      was removed, 180 days after the report was made. */

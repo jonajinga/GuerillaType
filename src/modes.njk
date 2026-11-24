@@ -81,5 +81,16 @@ description: "Short runs with a twist: type an old proverb, the answer to a ridd
       </ul>
       <p class="glist__footnote">Sentences from the <a href="/quotes/">quotes</a>, one word missing.</p>
     </section>
+    {#- Endless runs (plans/boards.md, "Endless runs"; src/endless.njk):
+        pi first, as the owner asked for it first, then the page of all
+        of them. -#}
+    <section class="glist__group" aria-labelledby="modes-endless-title">
+      <h2 class="glist__title" id="modes-endless-title">Endless runs</h2>
+      <ul class="glist__rows">
+        <li><a class="glist__row" id="modes-endless-pi" href="/endless/?seq=pi"><span class="glist__label">Type pi</span><span class="glist__value">{{ endless.digits | num }} digits</span></a></li>
+        <li><a class="glist__row" id="modes-endless" href="/endless/"><span class="glist__label">Every endless run</span><span class="glist__value">{{ endless.count }} runs</span></a></li>
+      </ul>
+      <p class="glist__footnote">Numbers that never end, counting, and sprints. A wrong key stops you until you put it right.</p>
+    </section>
   </div>
 </div>

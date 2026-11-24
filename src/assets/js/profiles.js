@@ -362,6 +362,10 @@ export function newProfile(name = "Default") {
     /* The bests of the modes on /modes/ (release 114): { "proverb:standard":
        { wpm, acc, at } } (pages/puzzle-run.js). */
     puzzleBests: {},
+    /* The bests of the endless runs (plans/boards.md, "Endless runs"):
+       { "pi:stop": { items, ms, chars, errors, rank, pace, at } }
+       (pages/endless-run.js; sequences/sequences.js seqBestKey). */
+    sequenceBests: {},
     lessonResults: [],
     sessionsByLesson: {},
     bookProgress: {},

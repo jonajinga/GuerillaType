@@ -1,0 +1,109 @@
+---
+layout: layouts/base.njk
+title: "Endless runs"
+description: "Type pi, e, the primes or the alphabet for as long as you can keep it right. A wrong key stops you until you put it right, and sudden death ends the run on the first."
+---
+{# Endless runs (plans/boards.md, "Endless runs"; the owner, 24 November
+   2026), opened from More modes. Two views of one page, as the
+   leaderboards are: /endless/ lists every run, in three groups, each
+   row its name and, on this device, your best; /endless/?seq=<id> is
+   one run (pages/endless-run.js), with ?rule=death for its sudden
+   death. The line of script under the opening tag picks the view
+   before anything is drawn.
+
+   The run is typed in one line that moves under a fixed cursor: what
+   you typed to its left, and to its right what comes next, or nothing
+   from memory. A wrong key shows in the cursor's place, and nothing
+   further goes in until it is put right. The card after it says how
+   far, how long, how fast and how many corrections; with accounts, a
+   signed-in run posts itself to its board. #}
+<div class="section-page endless" id="endless" data-view="pick">
+<script>if(/[?&]seq=/.test(location.search))document.getElementById("endless").dataset.view="run";</script>
+  <section class="endless__pick" id="endless-pick" aria-labelledby="endless-title">
+    <header class="page-title ap-title">
+      <a class="page-title__back" href="/modes/">{% inlineSvg "chevron-left" %}<span>More modes</span></a>
+      <h1 class="page-title__heading" id="endless-title">Endless runs</h1>
+      <div class="page-title__actions">
+        <a class="info-btn" href="/guide/#endless-runs" aria-label="About endless runs">{% inlineSvg "info" %}</a>
+      </div>
+      <p class="page-title__lede">Keep it right for as long as you can.</p>
+    </header>
+    <div class="glist">
+      {%- for g in endless.groups %}
+      <section class="glist__group" id="endless-{{ g.id }}" aria-labelledby="endless-{{ g.id }}-title">
+        <h2 class="glist__title" id="endless-{{ g.id }}-title">{{ g.title }}</h2>
+        <ul class="glist__rows">
+          {%- for s in g.list %}
+          <li><a class="glist__row" id="endless-row-{{ s.id }}" href="/endless/?seq={{ s.id }}"><span class="glist__label">{{ s.name }}</span><span class="glist__value" data-endless-best="{{ s.id }}"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+          {%- endfor %}
+        </ul>
+        {%- if g.id == "constants" %}
+        <p class="glist__footnote">{{ endless.digits | num }} digits of each, after the point.</p>
+        {%- elif g.id == "sprints" %}
+        <p class="glist__footnote">Each has a finish, and the fastest finish is the best.</p>
+        {%- endif %}
+      </section>
+      {%- endfor %}
+    </div>
+  </section>
+
+  <section class="endless__run" id="endless-run" aria-labelledby="endless-run-title">
+    <header class="page-title ap-title">
+      <a class="page-title__back" href="/endless/">{% inlineSvg "chevron-left" %}<span>Endless runs</span></a>
+      <h1 class="page-title__heading" id="endless-run-title">Pi</h1>
+      <div class="page-title__actions">
+        <a class="info-btn" href="/guide/#endless-runs" aria-label="About endless runs">{% inlineSvg "info" %}</a>
+      </div>
+    </header>
+
+    <div class="glist endless__setup" id="endless-setup">
+      <div class="glist__group">
+        <div class="glist__rows">
+          <label class="glist__row">
+            <span class="glist__label">Rules</span>
+            <select id="endless-rule">
+              <option value="stop" selected>Stop on error</option>
+              <option value="death">Sudden death</option>
+            </select>
+          </label>
+          <label class="glist__row">
+            <span class="glist__label">Ghost of your best</span>
+            <span class="switch"><input type="checkbox" id="endless-ghost" checked><span class="switch__track"></span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <dl class="endless__live" id="endless-live" aria-hidden="true">
+      <div><dt id="endless-live-noun">Digits</dt><dd id="endless-live-items">0</dd></div>
+      <div><dt>Time</dt><dd id="endless-live-time">0:00</dd></div>
+      <div><dt>Corrections</dt><dd id="endless-live-errors">0</dd></div>
+    </dl>
+
+    <div class="endless__box" id="endless-box">
+      <label class="sr-only" for="endless-input" id="endless-input-label">Type the sequence</label>
+      <input class="endless__input" id="endless-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="endless-status">
+      <div class="endless__tape" id="endless-tape" aria-hidden="true">
+        <span class="endless__done" id="endless-done"></span><span class="endless__cursor" id="endless-cursor"></span><span class="endless__ahead" id="endless-ahead"></span>
+      </div>
+      <p class="endless__status" id="endless-status" role="status">Start typing when you are ready.</p>
+    </div>
+
+    <div class="endless__actions" id="endless-actions">
+      <button type="button" class="btn" id="endless-end">End the run</button>
+      <span class="endless__keys">End or <kbd>Esc</kbd> ends it.</span>
+    </div>
+
+    <section class="endless__card" id="endless-card" aria-labelledby="endless-card-title" hidden>
+      <h2 class="endless__card-title" id="endless-card-title" tabindex="-1">The run</h2>
+      <dl class="endless__figs" id="endless-figs"></dl>
+      <p class="results__note" id="endless-best"></p>
+      <p class="results__note endless__board" id="endless-board" role="status" hidden></p>
+      <div class="endless__card-actions">
+        <button type="button" class="btn btn--primary" id="endless-again">Again</button>
+        <a class="btn" href="/endless/">Choose another</a>
+      </div>
+    </section>
+  </section>
+</div>
+<script type="module" src="/assets/js/pages/endless-run.js?v={{ cssVersion }}"></script>
