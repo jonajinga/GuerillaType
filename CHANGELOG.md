@@ -21,7 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The owner typed a book's paragraph alone from the reader, then pressed Type this page, and the page started from the top. A page with no spot of its own now starts at the first paragraph not yet typed when its leading paragraphs carry typed marks (practice-boot.js, typedLeadSpot), and keeps that as the page's spot so the next visit draws from it before the script loads. check-resume-spot section C2 types the first paragraph alone and opens its page.
 - The reader's way back did nothing when pressed: the tools' row rises into its line, and the text's box (.reader, position:relative) rose with it and took the press. The way back's row now sits above it, lets presses through, and only its link takes one, so More at the right still opens. check-read-mode now presses both.
-- Zen's band on a phone (release 172) was the body's ::before; on an iPhone the scrolled text, the title among it, drew over it. It is now an element of its own (.zen-band, added by reader.js) on its own layer, from the top of the screen under the status bar to below the corner buttons. check-read-mode scrolls a poem in Zen at 390 px and finds the band at the top, middle and foot of its height.
+- Zen's band on a phone (release 172) was the body's ::before; on an iPhone the scrolled text, the title among it, drew over it. It is now an element of its own (.zen-band, added by reader.js) on its own layer, from 200px above the top of the screen (no gap opens when an iPhone shifts the page as it scrolls) to below the corner buttons. check-read-mode scrolls a poem in Zen at 390 px and finds the band at the top, middle and foot of its height.
 
 ## Release 178: Endless runs (2026-11-24)
 

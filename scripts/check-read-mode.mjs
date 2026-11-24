@@ -942,10 +942,10 @@ console.log("\nN. zen reading");
       const band = await pz.evaluate(() => {
         const b = document.querySelector(".zen-band"); if (!b) return null;
         const r = b.getBoundingClientRect(), exit = document.querySelector(".reader__zen-exit").getBoundingClientRect();
-        const hits = [8, Math.round(r.height / 2), Math.round(r.height) - 2].map((y) => { const t = document.elementFromPoint(195, y); return !!t && (t === b || !!t.closest(".zen-band")); });
+        const hits = [1, Math.round(r.bottom / 2), Math.round(r.bottom) - 2].map((y) => { const t = document.elementFromPoint(195, y); return !!t && (t === b || !!t.closest(".zen-band")); });
         return { top: Math.round(r.top), h: Math.round(r.height), below: r.bottom >= exit.bottom, hits, shown: getComputedStyle(b).display };
       });
-      chk(!!band && band.shown === "block" && band.top === 0 && band.below && band.hits.every(Boolean), "on a phone in Zen, a band from the top of the screen to below the corner buttons covers the scrolled text", JSON.stringify(band));
+      chk(!!band && band.shown === "block" && band.top <= -100 && band.below && band.hits.every(Boolean), "on a phone in Zen, a band from above the top of the screen to below the corner buttons covers the scrolled text", JSON.stringify(band));
       await pc.close();
     }
     const zc = await browser.newContext({ viewport: { width: 1280, height: 420 }, serviceWorkers: "block", reducedMotion: "reduce" });

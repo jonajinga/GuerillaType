@@ -218,8 +218,12 @@ html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);ou
      text, and the title showed through it at the top of the screen
      (the owner, 24 November 2026). It reaches the very top, under the
      status bar. */
+  /* It starts 200px above the top and reaches as far down, so no gap
+     opens above it when an iPhone shifts the page under the status bar
+     as it scrolls (the owner, 24 November 2026: text showed in a gap
+     above the band). */
   html[data-zen] .zen-band{
-    display:block;position:fixed;top:0;left:0;right:0;height:var(--zen-band);
+    display:block;position:fixed;top:-200px;left:0;right:0;height:calc(var(--zen-band) + 200px);
     background:var(--bg-0);z-index:calc(var(--z-popover) - 1);pointer-events:none;
     transform:translateZ(0);will-change:transform;
   }
