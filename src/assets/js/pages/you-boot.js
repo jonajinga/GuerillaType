@@ -1,7 +1,8 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
    its Passkeys page, /you/friends/ and its People page, /you/page/,
    /you/inbox/ (release 35), /you/books/ (release 39, F10), /you/rival/
-   (release 60), /teams/ under Compete (release 65),
+   (release 60), /teams/ under Compete (release 65), the Trading Post
+   in Play's Supply group,
    /groups/ under Compete (release 39) and /groups/race/ beside it
    (release 41e), /groups/reading/ (release 66), /group-league/ (release
    67), /bracket/ and /relay/ (release 68), a group's boss at /group-boss/
@@ -108,6 +109,10 @@ if (document.querySelector('[data-you-page="groups-reading"]')) {
 /* ---- teams (release 65), under Compete ---- */
 if (document.querySelector('[data-you-page="teams"]')) {
   import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => console.warn("[boot] teams", err));
+}
+/* ---- the Trading Post, in Play's Supply group ---- */
+if (document.querySelector('[data-you-page="trading-post"]')) {
+  import("./trading-post-page.js").then((m) => m.mountTrading()).catch((err) => console.warn("[boot] trading post", err));
 }
 /* ---- the group league (release 67), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="group-league"]')) {

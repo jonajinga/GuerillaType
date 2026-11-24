@@ -286,6 +286,42 @@ html[data-age13="no"] .signin-under{display:flex}
 /* The empty Cache is the Apple way's empty state (apple.empty, ap-empty--in). */
 .cache-empty[hidden],.cache-kits[hidden],.cache-filter[hidden],.cache-note[hidden]{display:none}
 .cache-kits{margin-top:var(--space-6)}
+/* The Trading Post (src/you-trading-post.njk; pages/trading-post-page.js):
+   the shared tiles, quiet rows with the item's drawing at their head,
+   the shared sheet for a listing, an offer and a new listing. Ink and
+   paper are the theme's; only the grade marks, the coin and the gear's
+   own cloth keep their colors. */
+.trading-body{gap:var(--space-5)}
+/* Three tiles, three to a row once they fit (the shared tiles are four from 900 px). */
+@media (min-width:640px){.ap-tiles.trading-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.trading-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.trading-row .glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.trading-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
+.trading-row__art svg,.trading-sheet__art svg{width:100%;height:100%}
+.trading-row__name{font-weight:var(--fw-medium);color:var(--fg-0)}
+.trading-row__value{flex:none;max-width:45%;white-space:normal;text-align:right}
+.trading-row__value .depot-grade{white-space:normal}
+.trading-row__flag{color:var(--fg-1)}
+.trading-filters .glist__row{min-height:48px}
+.trading-sheet__art{display:block;width:120px;height:120px;margin:0 auto var(--space-3);line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.trading-sheet__line{margin:0 0 var(--space-3);color:var(--fg-1);overflow-wrap:anywhere}
+.trading-facts{margin:0 0 var(--space-4);display:grid;gap:var(--space-2)}
+.trading-facts > div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1) var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--sep)}
+.trading-facts dt{color:var(--fg-1)}
+.trading-facts dd{margin:0;color:var(--fg-0);text-align:right;overflow-wrap:anywhere}
+.trading-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.trading-actions .btn,.trading-sheet .ap-pair .btn{min-height:44px;flex:1 1 9rem}
+.trading-form{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4)}
+.trading-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.trading-form legend{padding:0}
+.trading-form .glist__row{min-height:48px}
+.trading-form .glist__row > input[type="radio"]{flex:none;margin-left:auto;width:22px;height:22px}
+.trading-form .glist__row > input[type="number"]{flex:0 1 8rem;margin-left:auto;min-height:44px;padding:0 var(--space-2);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:right}
+.trading-form__note{margin:0;color:var(--fg-1)}
+.trading-form__note:empty{display:none}
+.trading-who{color:var(--fg-1)}
+.trading-page [hidden]:not(#account-signed-in),.trading-sheet [hidden]{display:none !important}
+
 .cache-kit{display:flex;align-items:center;gap:var(--space-2)}
 .cache-kit__wear{flex:1}
 .cache-kits__save{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}

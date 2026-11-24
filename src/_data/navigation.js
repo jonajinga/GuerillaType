@@ -412,10 +412,13 @@ const sections = [
       {
         id: "supply",
         label: "Supply",
-        line: "GuerillaCoin, the Supply Depot, and the Cache",
+        line: ACCOUNTS ? "GuerillaCoin, the Supply Depot, the Cache, and the Trading Post" : "GuerillaCoin, the Supply Depot, and the Cache",
         items: [
           { label: "Supply Depot", href: "/you/depot/", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
           { label: "The Cache", href: "/you/cache/", keywords: "cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
+          /* The Trading Post (plans/guerrilla-theme.md), with accounts
+             only: gear changes hands between accounts. */
+          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
         ],
       },
     ],

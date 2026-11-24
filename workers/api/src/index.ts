@@ -34,6 +34,7 @@ import * as together from "./social/together.js";
 import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
+import * as tradingPost from "./social/trading-post.js";
 import * as groupLeague from "./social/group-league.js";
 import * as bracket from "./social/bracket.js";
 import * as relay from "./social/relay.js";
@@ -364,6 +365,24 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
   if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
+
+  // The Trading Post (migration 0065). See src/social/trading-post.ts.
+  // The fixed paths sit above /trade/listings/:id on purpose.
+  if (m === "GET" && pathname === "/trade") return tradingPost.get(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/start") return tradingPost.start(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/earn") return tradingPost.earn(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/buy") return tradingPost.buy(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/listings") return tradingPost.list(request, env, ctx);
+  const tradeWithdraw = match(pathname, "/trade/listings/:id/withdraw");
+  if (tradeWithdraw && m === "POST") return tradingPost.withdraw(request, env, ctx, tradeWithdraw.id!);
+  const tradeOffer = match(pathname, "/trade/listings/:id/offer");
+  if (tradeOffer && m === "POST") return tradingPost.offer(request, env, ctx, tradeOffer.id!);
+  const tradeAnswer = match(pathname, "/trade/offers/:id/:answer");
+  if (tradeAnswer && m === "POST") {
+    if (tradeAnswer.answer === "accept") return tradingPost.accept(request, env, ctx, tradeAnswer.id!);
+    if (tradeAnswer.answer === "counter") return tradingPost.counter(request, env, ctx, tradeAnswer.id!);
+    if (tradeAnswer.answer === "decline") return tradingPost.decline(request, env, ctx, tradeAnswer.id!);
+  }
 
   // Classes (release 75). See src/social/classes.ts. A teacher's routes
   // are signed in; a pupil's (find, join, /pupils/me) need no account.

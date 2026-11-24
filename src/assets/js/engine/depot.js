@@ -27,16 +27,25 @@
      banked: { <mission id>: 1 }            missions seen done
      drops:  { <day>: { n, at } }           a supply drop: its coins and
                                             the run that brought it
+     trades: { <trade id>: { at, in, out, coins } }
+                                            a trade the account service
+                                            finished (the Trading Post):
+                                            the items that came in and
+                                            went out, and the coins
+                                            received (or paid, below zero)
    }
    It follows the profile through sync as a union (mergeDepot), so a buy
    or a drop on one device reaches the others and nothing is lost.
 
    None of this is checked by a server: it is your own browser's count
-   of your own practice. A ledger the account service checks comes with
-   the Trading Post, which needs one (accounts only); until then nothing
-   here has to be tamper-proof, only fair and steady: a purchase is made
-   once however often it is asked for, a reload cannot change a drop, and
-   the balance is never below zero.
+   of your own practice, and with accounts off it is the whole of it.
+   The Trading Post (accounts only) keeps a ledger the account service
+   checks (engine/trading-post.js, workers/api/src/social/trading-post.ts),
+   seeded once from this one; a trade it finishes comes back here as a
+   `trades` entry, so this browser's count follows what the service
+   moved. Here nothing has to be tamper-proof, only fair and steady: a
+   purchase is made once however often it is asked for, a reload cannot
+   change a drop, and the balance is never below zero.
 
    Pure: no DOM, no storage. scripts/check-depot.mjs tests it in node. */
 
@@ -155,7 +164,38 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function depotOf(profile) {
   const d = obj(profile && profile.depot);
-  return { bought: { ...obj(d.bought) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) } };
+  return { bought: { ...obj(d.bought) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) }, trades: { ...obj(d.trades) } };
+}
+
+/* A trade as the profile keeps it, made whole: its time, the item ids
+   that came in and went out, and the coins (received above zero, paid
+   below), or null. */
+const TRADE_ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
+export function cleanTrade(id, t) {
+  const r = obj(t);
+  if (!TRADE_ID_RE.test(String(id || "")) || typeof r.at !== "string" || !r.at) return null;
+  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && itemById(x)) : []);
+  const coins = Math.round(Number(r.coins) || 0);
+  return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0 };
+}
+
+/* What the record holds now, item by item: bought in the Depot or
+   received in a trade, and not traded away since. The latest event of
+   each item decides. */
+function heldOf(dep) {
+  const last = new Map();
+  const see = (id, at, inn) => {
+    const cur = last.get(id);
+    if (!cur || at > cur.at || (at === cur.at && !inn)) last.set(id, { at, inn });
+  };
+  for (const [id, b] of Object.entries(dep.bought)) see(id, typeof obj(b).at === "string" ? b.at : "", true);
+  for (const [tid, t] of Object.entries(dep.trades)) {
+    const c = cleanTrade(tid, t);
+    if (!c) continue;
+    for (const id of c.in) see(id, c.at, true);
+    for (const id of c.out) see(id, c.at, false);
+  }
+  return new Set([...last].filter(([id, e]) => e.inn && itemById(id)).map(([id]) => id));
 }
 
 /* A mission or campaign id, checked: its kind, its key's shape, and not
@@ -239,14 +279,15 @@ export function ledgerOf(profile, now = new Date()) {
     if (price == null) continue;
     bought.push({ id, price, at: typeof obj(b).at === "string" ? b.at : "" });
   }
+  const traded = Object.entries(dep.trades).map(([tid, t]) => cleanTrade(tid, t)).filter(Boolean).reduce((a, t) => a + t.coins, 0);
   const earnedTotal = earned.reduce((a, e) => a + e.coins, 0) + drops.reduce((a, d) => a + d.coins, 0);
   const spentTotal = bought.reduce((a, b) => a + b.price, 0);
   const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
-  return { earned, drops, bought, earnedTotal, spentTotal, balance: Math.max(0, earnedTotal - spentTotal), fresh };
+  return { earned, drops, bought, earnedTotal, spentTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded), fresh };
 }
 
-export const owns = (profile, id) => Object.hasOwn(depotOf(profile).bought, id) && !!itemById(id);
-export const ownedIds = (profile) => Object.keys(depotOf(profile).bought).filter((id) => itemById(id));
+export const owns = (profile, id) => heldOf(depotOf(profile)).has(id);
+export const ownedIds = (profile) => [...heldOf(depotOf(profile))];
 
 /* Keep every mission seen done, so the cap on runs never takes coins
    back. Returns the profile changed, or null when there is nothing new. */
@@ -378,8 +419,13 @@ export function cleanKits(kits, owned) {
    day (the earlier run's). Idempotent, commutative and convergent. */
 export function mergeDepot(a, b) {
   const A = depotOf({ depot: a }), B = depotOf({ depot: b });
-  const out = { bought: {}, banked: {}, drops: {} };
+  const out = { bought: {}, banked: {}, drops: {}, trades: {} };
   for (const src of [A, B]) {
+    /* A trade is the service's, the same on every device: kept once. */
+    for (const [tid, t] of Object.entries(src.trades)) {
+      const c = cleanTrade(tid, t);
+      if (c && !out.trades[tid]) out.trades[tid] = c;
+    }
     for (const [id, r] of Object.entries(src.bought)) {
       const cur = out.bought[id];
       const at = typeof obj(r).at === "string" ? r.at : "";
@@ -395,6 +441,6 @@ export function mergeDepot(a, b) {
   }
   return out;
 }
-export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Object.keys(x.bought).length && !Object.keys(x.banked).length && !Object.keys(x.drops).length; };
+export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Object.keys(x.bought).length && !Object.keys(x.banked).length && !Object.keys(x.drops).length && !Object.keys(x.trades).length; };
 
 export { KINDS };

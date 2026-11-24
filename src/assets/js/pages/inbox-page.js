@@ -42,6 +42,7 @@ import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
 import { browserAverage } from "../social/my-average.js";
 import { earnedLine } from "../social/shared-achievements.js";
 import { seriesLine } from "../social/best-of.js";
+import { dispatchText } from "../engine/trading-post.js";
 
 /* Your average for a handicap duel you were asked to (release 58): the
    one the account service recorded from replayed runs, or this
@@ -372,6 +373,10 @@ export function noticeText(n, titles, names) {
       const best = d.best && typeof d.best.handle === "string" ? `${d.best.handle} was fastest.` : "";
       return [t ? `Your open duel has closed: ${t} ${t === 1 ? "person" : "people"} took it.` : "Your open duel has closed. Nobody took it.", sub(best, day)];
     }
+    case "trade":
+      /* The Trading Post: an offer on your listing, a counter to your
+         offer, or a trade finished by the other side. */
+      return [dispatchText(d.what, from, d.item), sub("Trading Post", day)];
     case "lb_reset": {
       /* Starred boards reset (release 95): one notice for every starred
          board that reset in that hour, named. */
@@ -568,6 +573,10 @@ export function mountInbox() {
       box.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
     } else if (n.kind === "open_duel" && typeof n.openDuel === "string") {
       box.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.openDuel)}`, aria: "Open the duel" }));
+    } else if (n.kind === "trade") {
+      const at = typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) && n.data && n.data.what !== "done"
+        ? `#${n.data.what === "counter" ? "out" : "offer"}-${encodeURIComponent(n.trade)}` : "";
+      box.append(action("Open", "open", { href: `/you/trading-post/${at}`, aria: "Open the Trading Post" }));
     } else if (n.kind === "lb_reset") {
       box.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {

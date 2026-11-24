@@ -855,8 +855,9 @@ const GAME_COUNT = (await imp("src/_data/games.js")).length;
 /* + 2: the Supply Depot and the Cache in Play (plans/guerrilla-theme.md,
    items 5 and 6; the owner, 23 November 2026), in both builds. */
 /* + 1 with accounts: Game boards in Compete's Leaderboards
-   (plans/boards.md, "Game boards"). */
-const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5);
+   (plans/boards.md, "Game boards"), and + 1 more: the Trading Post in
+   Play's Supply group. */
+const PANEL_MAX = site.accounts.enabled ? 64 + 2 + 1 + 1 + 3 + 1 + 1 + 1 - 1 - 1 + 4 + 2 + 1 + 1 + (GAME_COUNT - 6) : 46 + 1 + 1 + 1 + 2 + 1 + 1 - 1 + 4 + 2 + (GAME_COUNT - 5);
 /* Release 119 (plans/menus.md, answer 1): at most six groups in a
    section, each with a title and a line saying what it holds, and at
    most six links in a group; since release 125 a section's page lists

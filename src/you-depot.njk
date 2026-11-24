@@ -77,7 +77,7 @@
     ["Prices", "Standard gear costs 50. Holiday gear is sold only in its season. You buy each item once, and it is yours to wear in the Cache."],
     ["Counted here", "Your coins are worked out in your browser from your missions and the runs your profile keeps."]
   ] %}
-  {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices with your profile. Nobody else sees them."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
+  {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices with your profile. Nobody else sees them unless you list an item at the Trading Post."], ["The Trading Post", "Once you open the Trading Post, the account service keeps your coins and your gear, and checks each purchase here."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
   {{ you.help("depot-help", "How GuerillaCoin works", depotHelp, "depot-about", "guerillacoin") }}
 </div>
 <script type="module" src="/assets/js/pages/depot-page.js?v={{ cssVersion }}"></script>

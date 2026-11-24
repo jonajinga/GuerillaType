@@ -96,6 +96,21 @@ export function buyItem(id, now = new Date()) {
   return { ok: out.ok, reason: out.reason, balance: out.balance };
 }
 
+/* Record a purchase the account service made (the Trading Post's
+   ledger, social/trade-sync.js): the service checked the coins, so this
+   browser's count only keeps the item. */
+export function recordBought(id, price, now = new Date()) {
+  const saved = updateActive((p) => {
+    const dep = { ...(p.depot || {}) };
+    dep.bought = { ...(dep.bought || {}) };
+    if (!dep.bought[id]) dep.bought[id] = { at: new Date(now).toISOString(), price };
+    p.depot = dep;
+    return p;
+  });
+  if (saved) announce();
+  return !!saved;
+}
+
 /* Call `fn` now and whenever the outfit may have changed. */
 export function onMyOutfit(fn) {
   fn();

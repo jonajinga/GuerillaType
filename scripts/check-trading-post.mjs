@@ -1,0 +1,393 @@
+#!/usr/bin/env node
+/* check-trading-post: the Trading Post (plans/guerrilla-theme.md, "The
+   Trading Post"; plans/boards.md, "The Trading Post";
+   engine/trading-post.js, social/trade-sync.js, pages/trading-post-
+   page.js, the Worker's src/social/trading-post.ts and migration 0065).
+   The service's own rules (the import, credits, purchases, a fair trade,
+   an item not owned, the swap all or nothing, the cooldown, the cap,
+   friends only, the beret) are tested in workers/api/test/trading-
+   post.test.ts.
+
+   Node, always:
+     A. The rules: 5 listings, 24 hours, 1 to 10,000 coins, Everyone the
+        default; the beret never tradable; the one import keeps only
+        Standard items and credits from the calendar, at the table's
+        reward; a later credit only from the day before the import; a
+        Unique number reads "14 of 250"; the profile's trades decide
+        what is owned, add their coins, and fold as a union.
+     B. The account service: migration 0065's tables, each gone with its
+        account, the swap's guard (trade_log.ok CHECK (ok = 1)) written
+        first in the swap's one batch, purses never below zero, the
+        routes, the dispatch kind and its notification group.
+     C. The site's source: the page built only with accounts, its row in
+        Play's Supply group with accounts only, the shared parts, the
+        guide's section and the privacy paragraph only with accounts,
+        What's new's entry about accounts, and no dash in their words.
+   The build (when _site is there), in whichever mode it was made:
+     D. Accounts off: no page, no row, and no word of the Trading Post in
+        the guide, the privacy page or What's new. Accounts on: all of
+        them.
+   Browser (BASE_URL, accounts on; the service is answered by the gate
+   itself, with page.route):
+     E. Signed out: the Sign in row and nothing asked. Signed in, first
+        visit: the import sends this browser's count, once; the tiles,
+        the open listings with codename and rank, Slot and Grade; a
+        listing's sheet, Take it and the confirmation, then the trade in
+        the profile; an offer to you with Take it, Counter and Decline,
+        and a counter sent; a new listing, Everyone by default; rows of
+        44 px or more, no text cut off, no horizontal scroll, and the
+        page in Dark. TRADING_SHOTS=<dir> saves the owner's screenshots.
+
+   Usage: node scripts/check-trading-post.mjs
+          BASE_URL=http://127.0.0.1:8765 node scripts/check-trading-post.mjs */
+
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as T from "../src/assets/js/engine/trading-post.js";
+import * as D from "../src/assets/js/engine/depot.js";
+import { KIND_GROUP, lineFor } from "../src/assets/js/social/push-rules.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "_site");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+const SHOTS = process.env.TRADING_SHOTS || "";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${ok || !x ? "" : "  -- " + String(x).slice(0, 400)}`);
+  ok ? pass++ : fail++;
+};
+const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
+const squash = (s) => s.replace(/\s+/g, " ");
+const DASH = /[–—]/;
+
+console.log("\n## A. The rules");
+{
+  chk(T.LISTING_CAP === 5 && T.COOLDOWN_HOURS === 24 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "5 listings, 24 hours, 10 offers, 1 to 10,000 coins, Everyone the default");
+  chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && !T.tradable("nothing"), "the beret is never tradable, whatever it is called; a catalog item is");
+  chk(JSON.stringify(T.cleanTerms({ item: "neck-tags" })) === '{"item":"neck-tags"}' && JSON.stringify(T.cleanTerms({ coins: 30 })) === '{"coins":30}'
+    && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never the beret");
+  const now = Date.parse("2026-11-24T12:00:00Z");
+  const plan = T.importPlan({
+    bought: { "frame-rope": { at: "2026-11-20T00:00:00Z" }, "frame-brass": { at: "2026-11-20T00:00:00Z" }, "owner-beret": {}, "neck-tags": { at: "2030-01-01T00:00:00Z" } },
+    earned: ["daily:2026-11-20", "daily:2026-11-20", "weekly:2026-11-16", "daily:2099-01-01", "daily:2001-05-05", "bonus:2026"],
+    drops: { "2026-11-21": { n: 12 }, "2026-11-22": { n: 99 } },
+  }, now);
+  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","neck-tags"]' && plan.items[1].at === new Date(now).toISOString(), "the import keeps Standard items only, never the beret, and no purchase after now", JSON.stringify(plan.items));
+  chk(plan.earned === 10 + 50 + 12 && plan.spent === 100 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
+  const from = T.sinceImport("2026-11-24T08:00:00Z");
+  chk(from === "2026-11-23" && T.creditOf("mission", "daily:2026-11-23", { from, nowMs: now }) && !T.creditOf("mission", "daily:2026-11-22", { from, nowMs: now })
+    && T.creditOf("mission", "weekly:2026-11-23", { from, nowMs: now }).coins === 50 && T.creditOf("mission", "monthly:2026-11", { from, nowMs: now }).coins === 200
+    && !T.creditOf("drop", "2026-11-24", { from, nowMs: now, coins: 26 }) && T.creditOf("drop", "2026-11-24", { from, nowMs: now, coins: 5 }).ref === "drop:2026-11-24",
+  "a later credit counts only for a period still running the day before the import");
+  chk(T.numberText(14, 250) === "14 of 250" && T.numberText(null, 250) === "" && T.numberText(300, 250) === "", "a Unique item's number reads 14 of 250, and nothing without one");
+  chk(T.ready("2026-11-23T11:00:00Z", now) && !T.ready("2026-11-23T13:00:00Z", now) && T.cooldownText("2026-11-24T10:00:00Z", now) === "Just received. It can be traded in 22 hours.", "the cooldown, in hours");
+  chk(T.dispatchText("offer", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 made an offer for your Rope frame."
+    && T.dispatchText("counter", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 countered your offer for the Rope frame."
+    && T.dispatchText("done", "", "frame-rope") === "Your trade with Someone for the Rope frame is done.", "the dispatches' words");
+  /* The profile follows the service. */
+  const P = { depot: { bought: { "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: {}, drops: {}, trades: {
+    t1aaaaa: { at: "2026-11-22T00:00:00Z", in: ["neck-tags"], out: ["frame-rope"], coins: 0 },
+    t2bbbbb: { at: "2026-11-23T00:00:00Z", in: [], out: ["neck-tags"], coins: 40 },
+    t3ccccc: { at: "2026-11-23T01:00:00Z", in: ["head-cap"], out: [], coins: -30 },
+  } } };
+  chk(JSON.stringify(D.ownedIds(P).sort()) === '["head-cap"]' && !D.owns(P, "frame-rope") && D.owns(P, "head-cap"), "an item is owned when its latest event brought it in", JSON.stringify(D.ownedIds(P)));
+  chk(D.ledgerOf(P).traded === 10 && D.ledgerOf(P).spentTotal === 50, "the ledger adds the trades' coins");
+  const m = D.mergeDepot(P.depot, { trades: { t4ddddd: { at: "2026-11-24T00:00:00Z", in: ["band-olive"], out: [], coins: -5 } } });
+  chk(Object.keys(m.trades).length === 4 && JSON.stringify(D.mergeDepot(m, P.depot)) === JSON.stringify(D.mergeDepot(m, P.depot)) && !D.emptyDepot({ trades: m.trades }), "trades fold as a union by id");
+  chk(JSON.stringify(D.ownedIds({ depot: { bought: { "frame-rope": { at: "x", price: 50 } } } })) === '["frame-rope"]', "without trades, owned is what was bought, as before");
+}
+
+console.log("\n## B. The account service");
+{
+  const mig = existsSync(join(ROOT, "workers/api/migrations/0065_trading_post.sql")) ? read("workers/api/migrations/0065_trading_post.sql") : "";
+  const tables = ["trade_purses", "trade_holdings", "trade_credits", "trade_listings", "trade_offers", "trade_log"];
+  chk(tables.every((t) => new RegExp(`CREATE TABLE ${t} \\(`).test(mig)) && !/DROP|ALTER/i.test(mig.replace(/--.*$/gm, "")), "migration 0065 adds six tables and changes nothing else");
+  chk((mig.match(/REFERENCES users\(id\) ON DELETE CASCADE/g) || []).length >= 7, "each row goes with its account");
+  chk(/coins\s+INTEGER NOT NULL CHECK \(coins >= 0\)/.test(mig) && /ok\s+INTEGER NOT NULL CHECK \(ok = 1\)/.test(mig) && /PRIMARY KEY \(user_id, item\)/.test(mig) && /PRIMARY KEY \(user_id, ref\)/.test(mig),
+    "a purse is never below zero, an account holds one of each item, a credit counts once, and a trade's row is its guard");
+  chk(/imported_at\s+TEXT NOT NULL/.test(mig) && /imported_coins/.test(mig) && /imported_items/.test(mig), "the purse records the one import");
+  const src = read("workers/api/src/social/trading-post.ts");
+  const swap = src.slice(src.indexOf("export async function runSwap"), src.indexOf("/* ---------------------------------------------------------------- *\n * What a person sees"));
+  const first = swap.indexOf("INSERT INTO trade_log"), move = swap.indexOf("UPDATE trade_holdings");
+  chk(first > 0 && move > first && /await db\.batch\(stmts\)/.test(swap) && (swap.match(/\.batch\(/g) || []).length === 1, "the swap is one batch, its guard written first");
+  chk(["trade_listings WHERE id = ?2 AND user_id = ?4 AND item = ?5 AND closed_at IS NULL", "trade_holdings WHERE user_id = ?4 AND item = ?5", "1 - (SELECT COUNT(*) FROM trade_holdings WHERE user_id = ?6 AND item = ?5)", "coins >= COALESCE(?8, 0)", "got_at <= ?10", "state = ?11"].every((s) => swap.includes(s)),
+    "the guard checks the listing, each side's items, the cooldown, the coins and the offer again, inside the batch");
+  chk(/importPlan\(body, nowMs\)/.test(src) && /if \(await purseOf\(env, user\.id\)\) return json\(await view/.test(src), "the import is the shared rule's, once");
+  chk(/creditOf\("mission", id, \{ from, nowMs \}\)/.test(src) && /forSale\(it, new Date\(nowMs\)\)/.test(src), "a credit and a purchase are checked by the shared rules");
+  chk(/audience = 'everyone' OR \(SELECT COUNT\(\*\) FROM follows/.test(src) && /NOT EXISTS \(SELECT 1 FROM blocks/.test(src), "a listing is seen by everyone, or by friends only, never across a block");
+  const idx = read("workers/api/src/index.ts");
+  chk(['pathname === "/trade") return tradingPost.get', 'pathname === "/trade/start") return tradingPost.start', 'pathname === "/trade/earn"', 'pathname === "/trade/buy"', 'pathname === "/trade/listings") return tradingPost.list', '"/trade/listings/:id/offer"', '"/trade/offers/:id/:answer"'].every((s) => idx.includes(s)), "the routes");
+  chk(/"owner_friend", "trade"\] as const/.test(read("workers/api/src/social/inbox.ts")) && KIND_GROUP.trade === "asks", "a dispatch kind, trade, in the group Asks and friend requests");
+  chk(lineFor({ kind: "trade", data: { what: "offer", item: "frame-rope" } }, "BrassKestrel482") === "BrassKestrel482 made an offer on your listing."
+    && lineFor({ kind: "trade", data: { what: "done" } }, null) === "Your trade with another trader is done." && !/Rope|coin/i.test(lineFor({ kind: "trade", data: { what: "counter", item: "frame-rope" } }, "X-1")),
+  "a notification says who and what, never the item or the coins");
+  chk(existsSync(join(ROOT, "workers/api/test/trading-post.test.ts")), "the service's tests are there");
+}
+
+console.log("\n## C. The site's source");
+{
+  const nav = read("src/_data/navigation.js");
+  const supply = nav.slice(nav.indexOf('id: "supply"'), nav.indexOf("/* Compete (release 76"));
+  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in Play's Supply group, with accounts only");
+  const page = read("src/you-trading-post.njk");
+  chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trading-post\/" : false\)/.test(page), "the page is built only with accounts");
+  chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /apple\.sheet\("trading-sheet"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
+    "the shared parts: the large title, tiles, the sheet, the confirmation, the empty state, and Sign in");
+  chk(/value="everyone" checked/.test(page) && /value="friends"/.test(page), "a new listing is for Everyone unless Friends only is chosen");
+  chk(/data-you-page="trading-post"/.test(page) && /trading-post-page\.js/.test(read("src/assets/js/pages/you-boot.js")) && /"you-trading-post": \(\) => import\("\.\/pages\/you-boot\.js"/.test(read("src/assets/js/main.js")), "mounted as the You pages are");
+  const guide = read("src/_includes/partials/guide/supply-depot.md");
+  const sec = guide.slice(guide.indexOf("## Trading Post"));
+  chk(/\{% if site\.accounts\.enabled %\}\n## Trading Post/.test(guide) && /\{% endif %\}\s*$/.test(sec), "the guide's section, only with accounts");
+  chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && /My beret is never traded/.test(sec) && /24 hours/.test(sec) && /5 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
+  const priv = read("src/privacy.md");
+  const para = (priv.match(/\*\*The Trading Post\.\*\*[^\n]+/) || [""])[0];
+  chk(para && priv.indexOf(para) > priv.indexOf('id="if-you-sign-in"') && priv.indexOf(para) < priv.indexOf("{% endif %}## Cookies") && /codename and rank/.test(para) && /once/.test(para) && /friends only/.test(para) && !DASH.test(para),
+    "the privacy page says what is kept and what others see, only with accounts");
+  const entry = read("src/changelog/release-tradingpost.md");
+  chk(/^accounts: true$/m.test(entry) && /^order: 999$/m.test(entry) && /^date: 2026-11-24$/m.test(entry) && !/Apple/.test(entry) && !DASH.test(entry) && !/service|gate|deploy/i.test(entry), "What's new's entry: about accounts, in the site's voice, naming no one");
+}
+
+/* ================================================================ build */
+const built = existsSync(join(SITE, "index.html"));
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+let API = null;
+if (!built) {
+  console.log("\n(no _site: the build checks D and the browser checks E are skipped)");
+} else {
+  const site = (p) => readFileSync(join(SITE, p), "utf8");
+  API = apiOf(site("index.html"));
+  console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
+  const text = (html) => squash(html.replace(/<[^>]+>/g, " "));
+  const guide = text(site("guide/index.html")), priv = text(site("privacy/index.html"));
+  const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";
+  const play = existsSync(join(SITE, "menu/play/index.html")) ? site("menu/play/index.html") : "";
+  const page = join(SITE, "you/trading-post/index.html");
+  if (!API) {
+    chk(!existsSync(page), "no Trading Post page");
+    chk(!/trading-post/.test(play) && !/Trading Post/.test(guide + priv + changes), "no row, and no word of it in the guide, the privacy page or What's new");
+  } else {
+    chk(existsSync(page), "the page is built");
+    const html = existsSync(page) ? site("you/trading-post/index.html") : "";
+    const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
+    chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
+    chk(/href="?\/you\/trading-post\/"?/.test(play), "Play's page lists it in Supply");
+    chk(/Trading Post/.test(guide) && /The Trading Post\./.test(priv) && /The Trading Post/.test(changes), "the guide, the privacy page and What's new say how it works");
+  }
+}
+
+/* ================================================================ browser */
+if (B && built && API) {
+  console.log("\n## E. In a browser, against a stand-in service");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const errors = [];
+  const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
+  const ME = "QuietOtter214";
+  const hoursAgo = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+  /* The stand-in's state: one per context. */
+  const fresh = () => ({
+    started: false, coins: 0, imported: null,
+    items: [],
+    listings: [
+      { id: "L1aaaaaaaaaaaaaa", item: "head-cap", serial: null, want: { coins: 40 }, audience: "everyone", at: hoursAgo(5), handle: "BrassKestrel482", rankNo: 4, offered: null },
+      { id: "L2bbbbbbbbbbbbbb", item: "neck-scarf", serial: null, want: { item: "frame-rope" }, audience: "everyone", at: hoursAgo(8), handle: "MossyHeron107", rankNo: 7, offered: null },
+      { id: "L3cccccccccccccc", item: "band-jade", serial: null, want: { coins: 120 }, audience: "friends", at: hoursAgo(20), handle: "CopperLynx563", rankNo: 2, offered: null },
+      { id: "L4dddddddddddddd", item: "look-mustache-handlebar", serial: null, want: { coins: 300 }, audience: "everyone", at: hoursAgo(30), handle: "SilentOrca902", rankNo: 11, offered: null },
+    ],
+    mine: [], offersToMe: [], myOffers: [], trades: [],
+  });
+  const viewOf = (s) => (s.started ? { started: true, cap: 5, offerCap: 10, cooldownHours: 24, coins: s.coins, importedAt: s.imported, items: s.items, listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
+
+  async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trading-post/" } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });
+    await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+    const asked = [];
+    const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+    await p.route(`${API}/**`, async (r) => {
+      const req = r.request();
+      if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+      const u = new URL(req.url());
+      const body = req.postData() ? JSON.parse(req.postData()) : null;
+      if (u.pathname === "/auth/me") return signedIn ? json(r, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() }) : json(r, { error: "unauthenticated" }, 401);
+      if (u.pathname === "/inbox/count") return json(r, { unseen: 0, groups: 0 });
+      if (u.pathname.startsWith("/trade")) {
+        asked.push(`${req.method()} ${u.pathname}${body ? " " + JSON.stringify(body) : ""}`);
+        const s = state;
+        if (u.pathname === "/trade") return json(r, viewOf(s));
+        if (u.pathname === "/trade/start") {
+          if (!s.started) {
+            s.started = true; s.imported = new Date().toISOString();
+            s.items = Object.keys(body.bought || {}).map((id) => ({ id, serial: null, gotAt: body.bought[id].at || hoursAgo(48), readyAt: "", how: "import", listed: null }));
+            s.coins = 10 * (body.earned || []).length - 50 * s.items.length + (s.extraCoins || 0);
+            s.importBody = body;
+          }
+          return json(r, viewOf(s));
+        }
+        if (u.pathname === "/trade/earn") return json(r, { coins: s.coins, credited: 0 });
+        const off = u.pathname.match(/^\/trade\/listings\/([^/]+)\/offer$/);
+        if (off) {
+          const l = s.listings.find((x) => x.id === off[1]);
+          if (body.give.coins === (l.want.coins ?? null) || body.give.item === l.want.item) {
+            s.listings = s.listings.filter((x) => x !== l);
+            if (body.give.coins) s.coins -= body.give.coins;
+            s.items = [{ id: l.item, serial: null, gotAt: new Date().toISOString(), readyAt: "", how: "trade", listed: null }, ...s.items.filter((h) => h.id !== body.give.item)];
+            s.trades = [{ id: "T1zzzzzzzzzzzzzz", at: new Date().toISOString(), handle: l.handle, in: [l.item], out: body.give.item ? [body.give.item] : [], coins: body.give.coins ? -body.give.coins : 0 }, ...s.trades];
+            return json(r, { ...viewOf(s), traded: "T1zzzzzzzzzzzzzz" });
+          }
+          l.offered = "O9yyyyyyyyyyyyyy";
+          s.myOffers = [{ id: "O9yyyyyyyyyyyyyy", listing: l.id, item: l.item, want: l.want, give: body.give, counter: null, state: "open", at: new Date().toISOString(), handle: l.handle, rankNo: l.rankNo }, ...s.myOffers];
+          return json(r, { ...viewOf(s), offered: "O9yyyyyyyyyyyyyy" });
+        }
+        const ans = u.pathname.match(/^\/trade\/offers\/([^/]+)\/(accept|counter|decline)$/);
+        if (ans) {
+          const o = s.offersToMe.find((x) => x.id === ans[1]);
+          if (o && ans[2] === "counter") { o.counter = body.ask; o.state = "countered"; }
+          if (o && ans[2] === "decline") s.offersToMe = s.offersToMe.filter((x) => x !== o);
+          return json(r, viewOf(s));
+        }
+        if (u.pathname === "/trade/listings") {
+          s.mine = [{ id: "M1xxxxxxxxxxxxxx", item: body.item, want: body.want, audience: body.audience, at: new Date().toISOString(), offers: 0 }, ...s.mine];
+          s.items = s.items.map((h) => (h.id === body.item ? { ...h, listed: "M1xxxxxxxxxxxxxx" } : h));
+          return json(r, viewOf(s));
+        }
+        return json(r, viewOf(s));
+      }
+      return json(r, { error: "not_found", message: "No such endpoint." }, 404);
+    });
+    await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+    if (signedIn) await p.evaluate((me) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })), ME);
+    /* Gear and missions in this browser: what the import takes. */
+    await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      const f = await import("/assets/js/util/format.js");
+      const now = new Date();
+      m.updateActive((x) => {
+        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal" };
+        const banked = {};
+        for (let k = 1; k <= 40; k++) banked[`daily:${f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - k))}`] = 1;
+        x.depot = { bought: { "frame-rope": { at: new Date(now - 3 * 864e5).toISOString(), price: 50 }, "neck-tags": { at: new Date(now - 3 * 864e5).toISOString(), price: 50 }, "face-paint-olive": { at: new Date(now - 2 * 3600e3).toISOString(), price: 50 } }, banked, drops: {} };
+        return x;
+      });
+    });
+    await p.goto(`${B}${url}`, { waitUntil: "load" });
+    await p.waitForTimeout(700);
+    return { ctx, p, asked, state };
+  }
+  const vis = (p, sel) => p.isVisible(sel).catch(() => false);
+  const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
+  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false }); };
+  /* Rows of 44 px or more, no text cut off, nothing wider than the window. */
+  const layout = (p) => p.evaluate(() => {
+    const small = [...document.querySelectorAll(".trading-page button, .trading-page a, .trading-page select, dialog[open] button, dialog[open] select, dialog[open] input:not([type=radio])")]
+      .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 44 && !el.closest(".page-title__back, .ap-tile, .glist__footnote, p"))
+      .map((el) => `${el.tagName}#${el.id || el.className} ${Math.round(el.getBoundingClientRect().height)}`);
+    const cut = [...document.querySelectorAll(".trading-row .glist__label, .trading-row__name, .glist__sub, .trading-facts dd")].filter((el) => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.slice(0, 30));
+    return { small, cut, wide: document.documentElement.scrollWidth > window.innerWidth + 1 };
+  });
+
+  {
+    const { ctx, p, asked } = await open({ signedIn: false });
+    chk(await vis(p, "#account-signed-out") && !(await vis(p, "#trading-tiles")), "signed out: the Sign in row, and nothing of the Trading Post");
+    chk(!asked.length, "and nothing asked of the service", asked.join(" | "));
+    await ctx.close();
+  }
+  for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1440, "dark"]]) {
+    const st = fresh();
+    st.offersToMe = [{ id: "O1wwwwwwwwwwwwww", listing: "M0vvvvvvvvvvvvvv", item: "neck-tags", want: { coins: 60 }, give: { item: "band-olive" }, counter: null, state: "open", at: hoursAgo(1), handle: "MossyHeron107", rankNo: 7 }];
+    st.extraCoins = 100;
+    const { ctx, p, asked, state } = await open({ width, theme, state: st });
+    const tag = `${width} ${theme}`;
+    await p.waitForSelector(".trading-row", { timeout: 5000 }).catch(() => {});
+    if (width === 390 && theme === "light") {
+      const starts = asked.filter((a) => a.startsWith("POST /trade/start"));
+      chk(starts.length === 1 && JSON.stringify(Object.keys(state.importBody.bought).sort()) === '["face-paint-olive","frame-rope","neck-tags"]' && state.importBody.earned.length === 40, "the first visit sends this browser's count, once: its gear and its 40 missions", starts.join(" | ").slice(0, 200));
+      chk((await txt(p, "[data-trading-coins]")) === String(state.coins) && (await txt(p, "[data-trading-open]")) === "0" && (await txt(p, "[data-trading-to-me-count]")) === "1", "the tiles: the service's coins, listings, offers to you");
+      const rows = await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.map((b) => b.querySelector(".trading-row__name").textContent + " / " + [...b.querySelectorAll(".glist__sub")].map((s) => s.textContent.replace(/\s+/g, " ").trim()).join(" / ")));
+      chk(rows.length === 4 && /^Field cap \/ Wants 40 GuerillaCoin \/ .+ BrassKestrel482$/.test(rows[0] || ""), "each listing: the item, what is wanted, the trader's rank and codename", JSON.stringify(rows));
+      chk(await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.every((b) => b.querySelector(".depot-grade svg") && b.querySelector(".rank-tag svg"))), "with its grade mark and the rank's insignia");
+      await p.selectOption("#trading-grade", "rare");
+      chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "Grade filters the list (Rare: one)");
+      await p.selectOption("#trading-grade", "all");
+      await p.selectOption("#trading-slot", "neck");
+      chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "Slot filters the list (At the neck: one)");
+      await p.selectOption("#trading-slot", "all");
+    }
+    const got = await layout(p);
+    chk(!got.small.length && !got.cut.length && !got.wide, `${tag}: rows and buttons of 44 px or more, no text cut off, no sideways scroll`, JSON.stringify(got));
+    if (theme === "dark") {
+      const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      chk(/rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/.test(bg), `${tag}: the page in Dark`, bg);
+    }
+    await shot(p, `trading-list-${width}-${theme}`);
+    /* A listing's sheet. */
+    await p.click('[data-listing="L1aaaaaaaaaaaaaa"]');
+    await p.waitForSelector("#trading-sheet[open]");
+    if (width === 390 && theme === "light") {
+      const facts = await p.$eval("#trading-sheet [data-sheet-facts]", (d) => [...d.children].map((r) => r.innerText.replace(/\s+/g, " ").trim()).join(" / "));
+      chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40 GuerillaCoin/.test(facts) && /Trader .+ BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
+      chk(await vis(p, "#trading-take") && await vis(p, "#trading-other"), "Take it and Offer something else");
+    }
+    chk(!(await layout(p)).small.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify((await layout(p)).small));
+    await shot(p, `trading-listing-${width}-${theme}`);
+    if (width === 390 && theme === "light") {
+      await p.click("#trading-take");
+      await p.waitForSelector("#trading-confirm[open]");
+      chk(/^You give 40 GuerillaCoin and get the Field cap, from .+ BrassKestrel482\.$/.test(await txt(p, "#trading-confirm-line")), "Take it asks once more: both sides confirm", await txt(p, "#trading-confirm-line"));
+      await p.click("#trading-confirm-yes");
+      await p.waitForTimeout(500);
+      chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "and then sends the listing's own terms", asked.slice(-2).join(" | "));
+      chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your Cache.", "the trade is said");
+      const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
+      chk(owned.includes("head-cap"), "and the profile keeps the trade, so the Cache shows it", JSON.stringify(owned));
+    } else {
+      await p.keyboard.press("Escape");
+    }
+    /* An offer to you. */
+    await p.click('[data-offer="O1wwwwwwwwwwwwww"]');
+    await p.waitForSelector("#trading-offer[open]");
+    if (width === 390 && theme === "light") {
+      chk(/^.+ MossyHeron107 offers Olive drab bandana for your Dog tags\.$/.test(await txt(p, "[data-offer-line]")), "an offer to you says who offers what for which item", await txt(p, "[data-offer-line]"));
+      chk(await vis(p, "#trading-accept") && await vis(p, "#trading-counter-open") && await vis(p, "#trading-decline"), "Take it, Counter and Decline");
+    }
+    await shot(p, `trading-offer-${width}-${theme}`);
+    if (width === 390 && theme === "light") {
+      await p.click("#trading-counter-open");
+      await p.fill("#trading-counter-coins", "75");
+      await p.click('#trading-counter-form button[type="submit"]');
+      await p.waitForTimeout(400);
+      chk(asked.includes('POST /trade/offers/O1wwwwwwwwwwwwww/counter {"ask":{"coins":75}}') && /Counter sent: you ask 75 GuerillaCoin\./.test(await txt(p, "#trading-status")), "a counter, once, with coins", asked.slice(-1).join(""));
+      /* A new listing. */
+      await p.click("#trading-new-open");
+      await p.waitForSelector("#trading-new[open]");
+      const opts = await p.$$eval("#trading-new-item option", (os) => os.map((o) => `${o.value}${o.disabled ? " (wait)" : ""}`));
+      chk(opts.includes("face-paint-olive (wait)") && opts.includes("frame-rope"), "an item just received waits its cooldown", JSON.stringify(opts));
+      chk(await p.isChecked('#trading-new-form input[value="everyone"]'), "Everyone is the default");
+      await p.selectOption("#trading-new-item", "frame-rope");
+      await p.check('#trading-new-form input[value="friends"]');
+      await p.click('#trading-new-form button[type="submit"]');
+      await p.waitForTimeout(400);
+      chk(asked.some((a) => a === 'POST /trade/listings {"item":"frame-rope","want":{"coins":50},"audience":"friends"}'), "List it sends the item, the coins wanted and Friends only", asked.slice(-1).join(""));
+      chk((await txt(p, "[data-trading-open]")) === "1" && /Friends only/.test(await txt(p, "[data-trading-mine-rows]")), "and Your listings shows it");
+    }
+    await ctx.close();
+  }
+  chk(!errors.length, "no page errors", errors.join(" | "));
+  await browser.close();
+} else if (B && built && !API) {
+  console.log("\n(accounts off: nothing to open in a browser; D holds that there is no page)");
+} else if (built) {
+  console.log("\n(BASE_URL not set: the browser checks E are skipped)");
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

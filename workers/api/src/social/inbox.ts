@@ -90,6 +90,13 @@ import type { Env } from "../env.js";
      no switch: one person can send you one at most once in 30 days, and
      a block stops them.
 
+   - a trade (the Trading Post, social/trading-post.ts): an offer on
+     your listing, a counter to your offer, or a trade finished by the
+     other side. It names the other trader, whose codename the listing
+     or the offer already showed you, and holds only what is said and
+     the listed item's id. It needs no switch: it comes only from a
+     trade you joined.
+
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
    publishes nothing (the owner's exception of 14 November 2026); the
@@ -108,7 +115,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome", "owner_friend"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome", "owner_friend", "trade"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -273,7 +280,10 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const notices = [];
   /* A group race's notice names who started it whether or not you are
      friends: the people in a group see each other's handles (groups.ts). */
-  const named = (r: any) => r.ties === 2 || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask";
+  /* A trade's dispatch (the Trading Post) names the other trader too:
+     a listing shows its trader's codename, and an offer is a choice to
+     be known to them. */
+  const named = (r: any) => r.ties === 2 || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade";
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
@@ -301,6 +311,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (r.kind === "owner_friend") out.ownerFriend = ownerFriendDispatch(r.handle);
     /* An open duel that closed (release 97): which one. */
     if (r.kind === "open_duel") out.openDuel = r.ref;
+    /* The Trading Post: the offer or listing it is about. */
+    if (r.kind === "trade") out.trade = r.ref;
     if (r.kind === "duel") {
       const mineAt = r.a_id === user.id ? r.a_at : r.b_at;
       out.open = !!r.ends_at && r.ends_at > now && !mineAt;
