@@ -1,0 +1,12 @@
+{
+  "page": "/modes/capitals/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 81, "first": 14, "screens": 2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 106, "first": 14, "screens": 1.7 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 89, "first": 16, "screens": 2.1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 119, "first": 16, "screens": 1.7 }
+  }
+}
