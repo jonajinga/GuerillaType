@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 179: Type this page remembers a paragraph typed alone (2026-11-24)
+
+- The owner typed a book's paragraph alone from the reader, then pressed Type this page, and the page started from the top. A page with no spot of its own now starts at the first paragraph not yet typed when its leading paragraphs carry typed marks (practice-boot.js, typedLeadSpot), and keeps that as the page's spot so the next visit draws from it before the script loads. check-resume-spot section C2 types the first paragraph alone and opens its page.
+
 ## Release 172: Clear corners in Zen, and a new footer line (2026-11-24)
 
 - The footer's line is the owner's own: "GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!"
