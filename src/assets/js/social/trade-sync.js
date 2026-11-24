@@ -18,7 +18,7 @@
      the service once the ledger has started. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { depotOf, ledgerOf, cleanTrade } from "../engine/depot.js";
+import { depotOf, ledgerOf, cleanTrade, itemById, priceOf } from "../engine/depot.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { OUTFIT_EVENT } from "./my-outfit.js";
 
@@ -55,18 +55,24 @@ export function countHere(now = new Date()) {
   return { bought, earned: l.earned.map((e) => e.id), drops };
 }
 
-/* Each finished trade into the profile. Returns true when one was new. */
+/* Each finished trade, and each item the service sold this account,
+   into the profile. A purchase made on another device is in the
+   service's list at once, before that device's profile has synced, so
+   it is taken from there. Returns true when one was new. */
 export function fold(view) {
   const list = (view && Array.isArray(view.trades)) ? view.trades : [];
+  const items = (view && Array.isArray(view.items)) ? view.items : [];
   if (view && Number.isInteger(view.coins)) keepPurse(view.coins);
   const p = getActive();
-  if (!p || !list.length) return false;
-  const have = depotOf(p).trades;
-  const fresh = list.map((t) => [t.id, cleanTrade(t.id, t)]).filter(([id, c]) => c && !have[id]);
-  if (!fresh.length) return false;
+  if (!p || (!list.length && !items.length)) return false;
+  const dep0 = depotOf(p);
+  const fresh = list.map((t) => [t.id, cleanTrade(t.id, t)]).filter(([id, c]) => c && !dep0.trades[id]);
+  const bought = items.filter((i) => i && i.how === "buy" && typeof i.id === "string" && itemById(i.id) && !dep0.bought[i.id]);
+  if (!fresh.length && !bought.length) return false;
   const saved = updateActive((q) => {
     const dep = depotOf(q);
     for (const [id, c] of fresh) dep.trades[id] = c;
+    for (const i of bought) if (!dep.bought[i.id]) dep.bought[i.id] = { at: typeof i.gotAt === "string" ? i.gotAt : new Date().toISOString(), price: priceOf(itemById(i.id)) };
     q.depot = dep;
     return q;
   });
@@ -76,6 +82,29 @@ export function fold(view) {
 
 let api = null;
 const loadApi = () => (api ||= import("../net/trade-api.js"));
+
+/* The service's coins and items, asked for when the Depot or the Cache
+   opens or comes back into view, so a purchase or a trade made on
+   another device shows here at once. Signed in, once the ledger has
+   started; otherwise nothing is asked and nothing changes. Returns the
+   view, or null. */
+export async function refreshFromService() {
+  if (!uid()) return null;
+  try {
+    const m = await loadApi();
+    let view = await m.getTrade();
+    if (!view || !view.started) { forgetPurse(); return null; }
+    /* This browser's new missions and drops, credited once each by the
+       service, as opening the Trading Post does. */
+    const here = countHere();
+    if (here.earned.length || Object.keys(here.drops).length) {
+      const r = await m.earnTrade({ earned: here.earned, drops: here.drops }).catch(() => null);
+      if (r && r.credited) view = await m.getTrade();
+    }
+    fold(view);
+    return view;
+  } catch { return null; }
+}
 
 /* Open the Trading Post: the import the first time, then this browser's
    new credits, then the view. Returns the view. */

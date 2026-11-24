@@ -155,6 +155,14 @@ q("[data-cache-kit-form]").addEventListener("submit", (e) => {
 if (location.hash) slot = "all";
 onMyOutfit(paint);
 window.addEventListener("gt:account", paint);
+/* With accounts, the items the service holds for you, so a purchase or
+   a trade made on another device is here at once (social/trade-sync.js:
+   it saves them into the profile, which repaints this page). */
+if (document.querySelector('meta[name="gt-api"]')) {
+  const refresh = () => import("../social/trade-sync.js").then((m) => m.refreshFromService()).catch(() => {});
+  refresh();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+}
 if (location.hash) {
   const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (el) { el.scrollIntoView({ block: "center" }); const b = el.querySelector("button"); if (b) b.focus({ preventScroll: true }); }

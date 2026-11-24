@@ -28,7 +28,19 @@ const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
 let sync = null;
 const loadSync = () => (sync ||= import("../social/trade-sync.js"));
 let purse = null;
-if (ACCOUNTS) loadSync().then((m) => { purse = m.keptPurse(); if (purse) paint(); }).catch(() => {});
+/* The count kept here first, then the service's own, asked for now and
+   whenever the page comes back into view: a purchase or a trade made on
+   another device shows at once, without waiting for that device's sync. */
+const refresh = () => loadSync().then(async (m) => {
+  await m.refreshFromService();
+  purse = m.keptPurse();
+  paint();
+}).catch(() => {});
+if (ACCOUNTS) {
+  loadSync().then((m) => { purse = m.keptPurse(); if (purse) paint(); }).catch(() => {});
+  refresh();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+}
 const balanceNow = () => (purse ? purse.coins : (myLedger() || { balance: 0 }).balance);
 
 const root = document.querySelector("[data-depot]");

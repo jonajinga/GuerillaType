@@ -206,6 +206,18 @@ html[data-zen] .reader__zen-exit:focus{opacity:1;pointer-events:auto}
 html[data-zen] .reader__zen-exit:hover{background:var(--bg-1)}
 html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){html[data-zen] .reader__zen-exit{transition:opacity var(--t-fast, .15s) ease}}
+/* On a phone the corners' buttons sit over the text's column, so a band
+   as tall as them stays clear at the top of the screen: the text starts
+   below it and scrolls out of sight under it, never under a button
+   (the owner, 24 November 2026). */
+@media (max-width:47.99rem){
+  html[data-zen]{--zen-band:calc(max(var(--space-3), env(safe-area-inset-top)) + 44px + var(--space-2))}
+  html[data-zen] .site-main{padding-top:calc(var(--zen-band) + var(--space-2))}
+  html[data-zen] body::before{
+    content:"";position:fixed;top:0;left:0;right:0;height:var(--zen-band);
+    background:var(--bg-0);z-index:calc(var(--z-popover) - 1);pointer-events:none;
+  }
+}
 
 /* ── The background sound (bg-sound-ui.js) ──
    A button in the reader's bar, and the same in a corner while Zen

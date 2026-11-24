@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 172: Clear corners in Zen, and a new footer line (2026-11-24)
+
+- The footer's line is the owner's own: "GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!"
+- Zen reading on a phone keeps a band at the top of the screen as tall as the corner buttons (sound and close), so the text never runs under them.
+- The owner bought gear on a phone and the computer showed neither the item nor the new count. Once the Trading Post has started, the account service holds the coins, but each browser showed only its own last copy of the count, refreshed only on opening the Trading Post, and the item came across only by profile sync. The Depot and the Cache now ask the service on opening and on coming back into view, report this browser's new credits, and take the items it sold into the profile.
 ## Release 171: A switch for the Trading Post (2026-11-24)
 
 - The Field Post's What can reach you has a Trading Post switch, on to begin with. Turned off, the account service makes no dispatch for an offer, a counter or a finished trade to that person, so no notification goes to their devices either; the trade itself is unchanged. Migration 0066 adds the column, on by default. Until now a trade's dispatch had no switch of its own, which broke the rule that every notification can be turned off.

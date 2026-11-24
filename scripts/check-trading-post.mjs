@@ -98,6 +98,15 @@ console.log("\n## A. The rules");
   chk(JSON.stringify(D.ownedIds({ depot: { bought: { "frame-rope": { at: "x", price: 50 } } } })) === '["frame-rope"]', "without trades, owned is what was bought, as before");
 }
 
+/* A purchase or trade made on one device shows on another at once: the
+   Depot and the Cache ask the service when they open and when they come
+   back into view, and fold takes the items it sold (24 November 2026). */
+{
+  const ts = read("src/assets/js/social/trade-sync.js");
+  chk(/export async function refreshFromService\(/.test(ts) && /i\.how === "buy"/.test(ts) && /earnTrade\(/.test(ts.slice(ts.indexOf("refreshFromService"))), "the service's coins and items reach this browser without waiting for sync, with this browser's credits reported");
+  chk(["src/assets/js/pages/depot-page.js", "src/assets/js/pages/cache-page.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Depot and the Cache ask the service when they open and when they come back into view");
+}
+
 console.log("\n## B. The account service");
 {
   const mig = existsSync(join(ROOT, "workers/api/migrations/0065_trading_post.sql")) ? read("workers/api/migrations/0065_trading_post.sql") : "";
