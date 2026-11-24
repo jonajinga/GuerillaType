@@ -1010,8 +1010,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-180' AND title = 'Face gear on every character' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'The paragraph bar stays put', 'Reading one paragraph at a time, Previous, Next, the progress line and the book button stay at the foot of the screen, so they no longer move as the paragraphs change length.', 'live', '["library"]', NULL, NULL, 'release-181', 0, NULL, NULL, '2026-11-24T12:00:00.000Z', '2026-11-24T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-181' AND title = 'The paragraph bar stays put');
+  SELECT 'ideas', 'Steadier reading', 'Reading one paragraph at a time, Previous, Next, the progress line and the book button stay at the foot of the screen, so they no longer move as the paragraphs change length. In Read on the practice page, the More button sits on the line of the chapter''s name.', 'live', '["library"]', NULL, NULL, 'release-181', 0, NULL, NULL, '2026-11-24T12:00:00.000Z', '2026-11-24T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-181' AND title = 'Steadier reading');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-181' AND title = 'The paragraph bar stays put' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-181' AND title = 'Steadier reading' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
