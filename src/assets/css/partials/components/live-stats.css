@@ -88,8 +88,10 @@ body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 .tt-font-notice{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;margin:var(--space-3) auto 0;padding-inline:var(--space-3);max-width:680px}
 .tt-font-notice[hidden]{display:none}
 /* The timer and live numbers' color and strength (Settings > While you
-   type > Live numbers; util/number-look.js). The accent at full
-   strength sets neither attribute. Text and Faint color the numbers,
+   type > Live numbers; util/number-look.js). The accent sets no color;
+   a strength is set only once the person has chosen one, 100 included,
+   which keeps it in place of the quiet half strength while typing
+   (pages/practice.css). Text and Faint color the numbers,
    the readout bars and the timer bar; the small numbers of the corner
    style, drawn in a text color because the accent can be hard to read
    that small, take Text or Faint too. The strength fades the whole
@@ -98,6 +100,7 @@ body[data-live-color="text"]{--live-ink:var(--fg-0)}
 body[data-live-color="faint"]{--live-ink:var(--fg-2)}
 body[data-live-color] #tt-live .live-stats__value{color:var(--live-ink)}
 body[data-live-color] :is(#tt-live .live-stats__bar-fill,.tt-progress__fill){background:var(--live-ink)}
+body[data-live-fade="100"]{--live-fade:1}
 body[data-live-fade="75"]{--live-fade:.75}
 body[data-live-fade="50"]{--live-fade:.5}
 body[data-live-fade="25"]{--live-fade:.25}

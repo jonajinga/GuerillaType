@@ -130,6 +130,15 @@ const DEFAULT_PREFERENCES = {
      they existed. */
   liveColor: "accent",        // accent | text | faint
   liveFade: 100,              // 100 | 75 | 50 | 25 percent
+  /* Whether the person has chosen a strength. Until then the quiet
+     screen shows the timer and the live numbers at half strength while
+     a run goes (pages/practice.css); once chosen, the strength always
+     applies, 100% included. Set by updateActive (noteLiveFadeChoice,
+     below) whenever liveFade changes, wherever it is changed: Settings,
+     Quick settings, the command line, a preset or a settings file; and
+     by util/pref-write.js writePreference whenever a person writes it,
+     even unchanged. Reset puts it back to false. */
+  liveFadeChosen: false,
   showDecimals: false,
   graphsFromZero: true,
   /* A few sentences in plain words at the top of Stats (stats/now-view.js).
@@ -714,7 +723,9 @@ export function updateActive(mut, opts = {}) {
   const i = ps.findIndex((p) => p.id === id);
   if (i < 0) return null;
   const before = snapshotForStamps(ps[i]);
+  const fadeBefore = liveFadeOf(ps[i]);
   const next = mut(ps[i]) || ps[i];
+  if (!opts.reset) noteLiveFadeChoice(next, fadeBefore);
   stampChanges(next, before);
   ps[i] = next;
   const shrink = typeof opts.shrink === "function" ? opts.shrink : null;
@@ -726,6 +737,20 @@ export function updateActive(mut, opts = {}) {
     saved = persistProfiles(JSON.stringify(ps), next.id);
   }
   return saved ? ps[i] : null;
+}
+
+/* A strength for the timer and live numbers, once changed, was chosen
+   (DEFAULT_PREFERENCES liveFadeChosen; util/number-look.js). Every
+   writer of a preference goes through updateActive, so this one place
+   sees a change from Settings, Quick settings, the command line, a
+   preset and a settings file alike. Reset passes opts.reset and leaves
+   the flag at its default. */
+const liveFadeOf = (p) => (p && p.preferences ? Number(p.preferences.liveFade) : NaN);
+function noteLiveFadeChoice(next, fadeBefore) {
+  if (!next || !next.preferences) return;
+  const after = liveFadeOf(next);
+  if (after === fadeBefore || (Number.isNaN(after) && Number.isNaN(fadeBefore))) return;
+  next.preferences.liveFadeChosen = true;
 }
 
 /* Turn the fail rules on or off for one kind of practice (engine/
@@ -981,7 +1006,7 @@ export function resetSettings() {
     p.settings = resetGroup(p.settings, DEFAULT_SETTINGS, KEEP_ON_RESET.settings);
     p.preferences = resetGroup(p.preferences, DEFAULT_PREFERENCES, KEEP_ON_RESET.preferences);
     return p;
-  });
+  }, { reset: true });
 }
 
 /* The settings file: the active profile's settings and preferences,

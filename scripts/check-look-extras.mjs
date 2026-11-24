@@ -20,8 +20,12 @@
         named on the practice page (the numbers, the readout bars, the
         timer bar), saved by Settings, shown again
         after a reload, and drawn the same by the first paint (every
-        module blocked) as by the loaded page. A high contrast mode shows
-        them at full strength.
+        module blocked) as by the loaded page. A strength chosen (as
+        Settings, Quick settings and the command line choose it) always
+        applies, 100% included; a profile that never chose one shows them
+        at half strength while typing (the quiet screen), and in full
+        when paused or after the run. A high contrast mode shows them at
+        full strength.
      B. Decimals: off, the card's four numbers are whole and match the
         stats page; on, each shows the one decimal the run was saved
         with.
@@ -103,9 +107,23 @@ const NL = await imp("src/assets/js/util/number-look.js");
 const B = await imp("src/assets/js/engine/backgrounds.js");
 const OP = await imp("src/assets/js/own-picture.js");
 {
-  chk(JSON.stringify(NL.liveLook({})) === JSON.stringify({ color: "accent", fade: 100 }) && JSON.stringify(NL.liveLook({ liveColor: "pink", liveFade: 33 })) === JSON.stringify({ color: "accent", fade: 100 }), "N. live look: nothing chosen, or anything unknown, is the accent at full strength");
-  chk(JSON.stringify(NL.liveLook({ liveColor: "faint", liveFade: "50" })) === JSON.stringify({ color: "faint", fade: 50 }), "N. a strength saved as text still reads");
+  chk(JSON.stringify(NL.liveLook({})) === JSON.stringify({ color: "accent", fade: 100, chosen: false }) && JSON.stringify(NL.liveLook({ liveColor: "pink", liveFade: 33 })) === JSON.stringify({ color: "accent", fade: 100, chosen: false }), "N. live look: nothing chosen, or anything unknown, is the accent at full strength, not chosen");
+  chk(JSON.stringify(NL.liveLook({ liveColor: "faint", liveFade: "50" })) === JSON.stringify({ color: "faint", fade: 50, chosen: true }), "N. a strength saved as text still reads, and one under 100 counts as chosen, as stored before liveFadeChosen");
   chk(JSON.stringify(NL.firstPaintLive({})) === "{}" && JSON.stringify(NL.firstPaintLive({ liveColor: "text", liveFade: 25 })) === JSON.stringify({ lc: "text", lo: 25 }), "N. the first paint stores lc and lo only when chosen");
+  chk(JSON.stringify(NL.firstPaintLive({ liveFade: 100 })) === "{}" && JSON.stringify(NL.firstPaintLive({ liveFade: 100, liveFadeChosen: true })) === JSON.stringify({ lo: 100 }), "N. 100 chosen is stored for the first paint (lo 100); 100 never chosen is not");
+  {
+    const attrs = {};
+    const el = { setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; } };
+    NL.applyLiveLook(el, NL.liveLook({ liveFade: 100, liveFadeChosen: true }));
+    const chosen100 = attrs["data-live-fade"];
+    NL.applyLiveLook(el, NL.liveLook({ liveFade: 100 }));
+    chk(chosen100 === "100" && !("data-live-fade" in attrs), "N. applyLiveLook sets data-live-fade=100 when 100 was chosen, and nothing when never chosen", JSON.stringify({ chosen100, attrs }));
+  }
+  {
+    const css = fs.readFileSync(path.join(ROOT, "src/assets/css/partials/components/live-stats.css"), "utf8");
+    const inline = fs.readFileSync(path.join(ROOT, "src/_includes/partials/practice/live-stats.njk"), "utf8");
+    chk(/body\[data-live-fade="100"\]\{--live-fade:1\}/.test(css) && /s\.lo === 100/.test(inline), "N. the style sheet and the first paint know a chosen 100");
+  }
   chk(NL.shownNumber(71.46, false) === "72" && NL.shownNumber(71.46, true) === "71.5" && NL.shownNumber(189.47, false) === "190" && NL.shownNumber(100, true) === "100.0", "N. the card rounds the kept one-decimal value: 71.46 is kept as 71.5, so 72 whole and 71.5 with decimals, as the stats page rounds it", `${NL.shownNumber(71.46, false)} ${NL.shownNumber(71.46, true)} ${NL.shownNumber(189.47, false)}`);
   chk(NL.graphsFromZero({}) === true && NL.graphsFromZero({ graphsFromZero: false }) === false && NL.showDecimals({}) === false, "N. charts start at zero and decimals are off unless chosen");
   chk(NL.axisFloor([60, 70, 80], true) === 0 && NL.axisFloor([60, 70, 80], false) === 55 && NL.axisFloor([3, 5], false) === 0 && NL.axisFloor([], false) === 0, "N. the axis starts at zero, or a little under the slowest speed, never below zero", `${NL.axisFloor([60, 70, 80], false)}`);
@@ -197,6 +215,17 @@ async function setPrefs(p, prefs) {
   }, prefs);
 }
 const profile = (p) => p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive());
+/* The color and the strength chosen the way Settings, Quick settings
+   and the command line choose them (util/pref-write.js writePreference),
+   which marks the strength as chosen (liveFadeChosen), 100 included. */
+async function chooseLive(p, color, fade) {
+  if (!p.url().startsWith(BASE)) await p.goto(BASE + "/privacy/");
+  await p.evaluate(async ([c, f]) => {
+    const w = await import("/assets/js/util/pref-write.js");
+    w.writePreference("liveColor", c);
+    w.writePreference("liveFade", f);
+  }, [color, fade]);
+}
 const settingsReady = (p) => p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
 async function openSettings(p, hash = "") {
   /* A new load every time: going to the same address with only a new
@@ -252,11 +281,40 @@ console.log("A. Timer and live numbers: color and strength");
       lc: document.body.getAttribute("data-live-color"), lo: document.body.getAttribute("data-live-fade"),
     };
   });
+  /* Never chosen: the quiet screen (pages/practice.css, family H) shows
+     the timer and the numbers at half strength while typing, and in full
+     when paused or after the run. */
+  {
+    await setPrefs(page, { timerStyle: "both" });
+    const pr0 = (await profile(page)).preferences;
+    await openPractice(page, "/practice/?mode=time&duration=30");
+    await page.click(".tt-stage").catch(() => {});
+    await page.keyboard.type((await page.evaluate(() => window.__tt.target)).slice(0, 4), { delay: 60 });
+    await page.waitForTimeout(400);
+    const typing = await liveState();
+    await page.evaluate(() => window.ttPause && window.ttPause());
+    await page.waitForTimeout(400);
+    const paused = { ...(await liveState()), isPaused: await page.evaluate(() => document.body.hasAttribute("data-paused")) };
+    await openPractice(page, "/practice/?mode=time&duration=30");
+    await page.click(".tt-stage").catch(() => {});
+    await page.keyboard.type((await page.evaluate(() => window.__tt.target)).slice(0, 3), { delay: 60 });
+    await page.focus("#tt-input").catch(() => {});
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    const after = { ...(await liveState()), running: await page.evaluate(() => document.body.hasAttribute("data-running")) };
+    chk(pr0.liveFadeChosen === false && pr0.liveFade === 100, "A. a new profile has chosen no strength", JSON.stringify({ c: pr0.liveFadeChosen, f: pr0.liveFade }));
+    chk(typing.lo === null && Math.abs(Number(typing.opacity) - 0.5) < 0.01 && Math.abs(Number(typing.barOpacity) - 0.5) < 0.01,
+      "A. never chosen: the numbers and the timer bar are at half strength while typing", JSON.stringify(typing));
+    chk(paused.isPaused && Number(paused.opacity) === 1 && Number(paused.barOpacity) === 1, "A. never chosen: in full when paused", JSON.stringify(paused));
+    chk(!after.running && Number(after.opacity) === 1 && Number(after.barOpacity) === 1, "A. never chosen: in full after the run", JSON.stringify(after));
+  }
   const cases = [
     ["accent", 100, "accent"], ["text", 75, "fg0"], ["faint", 50, "fg2"], ["text", 25, "fg0"],
   ];
   for (const [color, fade, token] of cases) {
-    await setPrefs(page, { liveColor: color, liveFade: fade, timerStyle: "both" });
+    await setPrefs(page, { timerStyle: "both" });
+    await chooseLive(page, color, fade);
     await openPractice(page, "/practice/?mode=time&duration=30");
     await page.click(".tt-stage").catch(() => {});
     await page.keyboard.type((await page.evaluate(() => window.__tt.target)).slice(0, 4), { delay: 60 });
@@ -264,6 +322,7 @@ console.log("A. Timer and live numbers: color and strength");
     const st = await liveState();
     chk(st.color === st[token] && st.bar === st[token] && Math.abs(Number(st.opacity) - fade / 100) < 0.01 && Math.abs(Number(st.barOpacity) - fade / 100) < 0.01,
       `A. ${color} at ${fade}%: the numbers and the timer bar take the ${token === "fg0" ? "text" : token === "fg2" ? "faint" : "accent"} color at ${fade}%`, JSON.stringify(st));
+    chk(st.lo === String(fade), `A. ${color} at ${fade}%: a chosen strength is on <body>, 100 included`, JSON.stringify(st));
   }
   /* Corner: its small numbers keep the text color for the accent, and
      take Text or Faint when chosen. */
@@ -273,7 +332,9 @@ console.log("A. Timer and live numbers: color and strength");
   await page.keyboard.type((await page.evaluate(() => window.__tt.target)).slice(0, 3), { delay: 60 });
   const corner = await liveState();
   chk(corner.color === corner.fg2, "A. in the Corner style, Faint reaches the small numbers too", JSON.stringify(corner));
-  await setPrefs(page, { liveColor: "accent", liveStyle: "text" });
+  /* liveFadeChosen back to false (the strength unchanged, so it stays
+     false), so the Settings step below shows Settings marking it. */
+  await setPrefs(page, { liveColor: "accent", liveStyle: "text", liveFadeChosen: false });
 
   /* Saved by Settings, shown again after a reload. */
   await openSettings(page, "#live-numbers");
@@ -282,6 +343,7 @@ console.log("A. Timer and live numbers: color and strength");
   await page.waitForTimeout(150);
   let pr = (await profile(page)).preferences;
   chk(pr.liveColor === "faint" && pr.liveFade === 75 && pr.liveFade !== "75", "A. Settings saves the color, and the strength as a number", JSON.stringify({ c: pr.liveColor, f: pr.liveFade }));
+  chk(pr.liveFadeChosen === true, "A. a strength chosen in Settings is marked as chosen", JSON.stringify({ chosen: pr.liveFadeChosen }));
   const rec = await page.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
   chk(rec.lc === "faint" && rec.lo === 75, "A. Settings keeps the first paint's record told (lc, lo)", JSON.stringify(rec));
   await page.reload();
@@ -294,8 +356,8 @@ console.log("A. Timer and live numbers: color and strength");
     const v = document.querySelector("#tt-live .live-stats__value");
     return { lc: document.body.getAttribute("data-live-color"), lo: document.body.getAttribute("data-live-fade"), color: getComputedStyle(v).color, opacity: getComputedStyle(document.getElementById("tt-live")).opacity, bar: getComputedStyle(document.querySelector(".tt-progress__fill")).backgroundColor };
   });
-  for (const [color, fade] of [["faint", 75], ["text", 25], ["accent", 50]]) {
-    await setPrefs(page, { liveColor: color, liveFade: fade });
+  for (const [color, fade] of [["faint", 75], ["text", 25], ["accent", 50], ["accent", 100]]) {
+    await chooseLive(page, color, fade);
     await openPractice(page, "/practice/");
     await page.route("**/assets/js/**", (r) => r.abort());
     await page.goto(BASE + "/practice/", { waitUntil: "load" });
@@ -598,7 +660,7 @@ console.log("G. Rows, defaults, search, Reset and sync");
   /* The picture's rows show once a picture is chosen. */
   await page.selectOption("#pref-background", B.BACKGROUNDS[0].id);
   await page.waitForTimeout(150);
-  chk(dflt.liveColor === "accent" && dflt.liveFade === 100 && dflt.showDecimals === false && dflt.graphsFromZero === true && dflt.backgroundBrightness === 100 && dflt.backgroundSaturation === 100 && dflt.backgroundOpacity === 100, "G. a new profile holds the defaults");
+  chk(dflt.liveColor === "accent" && dflt.liveFade === 100 && dflt.liveFadeChosen === false && dflt.showDecimals === false && dflt.graphsFromZero === true && dflt.backgroundBrightness === 100 && dflt.backgroundSaturation === 100 && dflt.backgroundOpacity === 100, "G. a new profile holds the defaults");
   for (const [q, id] of [["timer color", "pref-liveColor"], ["timer opacity", "pref-liveFade"], ["decimal", "pref-showDecimals"], ["graph", "pref-graphsFromZero"], ["wallpaper brightness", "pref-backgroundBrightness"], ["grayscale", "pref-backgroundSaturation"], ["transparency", "pref-backgroundOpacity"], ["upload", "pref-background"]]) {
     /* Find a setting, on /settings/ since release 128, matches every
        word of the search among a setting's name, group and words
@@ -612,9 +674,11 @@ console.log("G. Rows, defaults, search, Reset and sync");
   }
   /* Reset settings puts them back. */
   await setPrefs(page, { liveColor: "faint", liveFade: 25, showDecimals: true, graphsFromZero: false, backgroundBrightness: 50, backgroundSaturation: 0, backgroundOpacity: 25 });
+  const chosenBefore = (await profile(page)).preferences.liveFadeChosen;
   await page.evaluate(async () => (await import("/assets/js/profiles.js")).resetSettings());
   const reset = (await profile(page)).preferences;
   chk(reset.liveColor === "accent" && reset.liveFade === 100 && reset.showDecimals === false && reset.graphsFromZero === true && reset.backgroundBrightness === 100 && reset.backgroundSaturation === 100 && reset.backgroundOpacity === 100, "G. Reset settings puts every default back");
+  chk(chosenBefore === true && reset.liveFadeChosen === false, "G. Reset settings forgets the strength was chosen, so the quiet half strength applies again", JSON.stringify({ before: chosenBefore, after: reset.liveFadeChosen }));
   /* The sync merge settles each field by its own stamp. */
   const merged = await page.evaluate(async () => {
     const m = await import("/assets/js/sync/merge.js");
