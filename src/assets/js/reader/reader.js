@@ -877,7 +877,20 @@ export function mountReader(host, opts) {
   function paintZen() {
     zenBtn.setAttribute("aria-pressed", inZen() ? "true" : "false");
   }
+  /* The clear band at the top of a phone's screen in Zen (reader.css,
+     .zen-band): one element on the page, kept after Zen ends; CSS shows
+     it only in Zen on a phone. */
+  function zenBand() {
+    if (document.querySelector(".zen-band")) return;
+    const band = document.createElement("div");
+    band.className = "zen-band";
+    band.setAttribute("aria-hidden", "true");
+    document.body.append(band);
+  }
+  /* Zen may already be on, from the early script (partials/read/early.njk). */
+  zenBand();
   function enterZen({ fullscreen = true, quiet = false, remember = true } = {}) {
+    zenBand();
     html.setAttribute("data-zen", "");
     showExit(true);
     if (remember) rememberZen(true);

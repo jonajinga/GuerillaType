@@ -927,6 +927,27 @@ console.log("\nN. zen reading");
      so the poem scrolls, with Zen kept from a visit before (a browser
      will not resize a window it has made full screen). */
   {
+    /* On a phone in Zen, a clear band at the top of the screen, from its
+       very top to below the corner buttons: the text scrolls out of sight
+       under it, and nothing of the text shows through (the owner, 24
+       November 2026: the title showed over the band). */
+    {
+      const pc = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
+      await pc.addInitScript(() => { try { localStorage.setItem("tt:reader-zen", "1"); } catch {} });
+      const pz = await pc.newPage();
+      await pz.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+      await pz.waitForSelector(".reader__para", { timeout: 10000 });
+      await pz.evaluate(() => window.scrollTo(0, 260));
+      await pz.waitForTimeout(300);
+      const band = await pz.evaluate(() => {
+        const b = document.querySelector(".zen-band"); if (!b) return null;
+        const r = b.getBoundingClientRect(), exit = document.querySelector(".reader__zen-exit").getBoundingClientRect();
+        const hits = [8, Math.round(r.height / 2), Math.round(r.height) - 2].map((y) => { const t = document.elementFromPoint(195, y); return !!t && (t === b || !!t.closest(".zen-band")); });
+        return { top: Math.round(r.top), h: Math.round(r.height), below: r.bottom >= exit.bottom, hits, shown: getComputedStyle(b).display };
+      });
+      chk(!!band && band.shown === "block" && band.top === 0 && band.below && band.hits.every(Boolean), "on a phone in Zen, a band from the top of the screen to below the corner buttons covers the scrolled text", JSON.stringify(band));
+      await pc.close();
+    }
     const zc = await browser.newContext({ viewport: { width: 1280, height: 420 }, serviceWorkers: "block", reducedMotion: "reduce" });
     await zc.addInitScript(() => { try { localStorage.setItem("tt:reader-zen", "1"); } catch {} });
     const z2 = await zc.newPage();

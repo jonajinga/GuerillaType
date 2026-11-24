@@ -213,11 +213,18 @@ html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);ou
 @media (max-width:47.99rem){
   html[data-zen]{--zen-band:calc(max(var(--space-3), env(safe-area-inset-top)) + 44px + var(--space-2))}
   html[data-zen] .site-main{padding-top:calc(var(--zen-band) + var(--space-2))}
-  html[data-zen] body::before{
-    content:"";position:fixed;top:0;left:0;right:0;height:var(--zen-band);
+  /* A real element (reader.js adds it), on a layer of its own: on an
+     iPhone a band drawn from the body's ::before sat under the scrolled
+     text, and the title showed through it at the top of the screen
+     (the owner, 24 November 2026). It reaches the very top, under the
+     status bar. */
+  html[data-zen] .zen-band{
+    display:block;position:fixed;top:0;left:0;right:0;height:var(--zen-band);
     background:var(--bg-0);z-index:calc(var(--z-popover) - 1);pointer-events:none;
+    transform:translateZ(0);will-change:transform;
   }
 }
+.zen-band{display:none}
 
 /* ── The background sound (bg-sound-ui.js) ──
    A button in the reader's bar, and the same in a corner while Zen
