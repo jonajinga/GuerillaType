@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 108 new posts, one feature each, oldest first.
+-- 109 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -685,3 +685,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-169' AND title = 'Game boards' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Trading Post', 'The Trading Post, in Play beside the Supply Depot and the Cache, is where you trade gear with other people: an item for another item, or an item for GuerillaCoin. Coins are earned, never bought, and nothing there is ever sold for money. List up to 5 items at once, each with what you want for it. Everyone sees a listing, with its grade and your codename and rank, unless you choose friends only. Take a listing as it is, or offer something else. The trader takes your offer, counters it once, or declines. There is no chat, and both sides confirm before anything changes hands. A trade swaps the items and coins at once, all together or not at all. Your Field Post tells you of an offer, a counter and a finished trade. The first time you open the Trading Post, the gear and coins your browser counted come with you. From then on your account keeps them and checks every purchase and trade, so nothing can be copied. Gear you just received can be traded a day after it arrives, and my beret is never traded.', 'live', '["profiles","friends"]', NULL, NULL, 'release-170', 0, NULL, NULL, '2026-11-24T12:00:00.000Z', '2026-11-24T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-170' AND title = 'The Trading Post');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-24T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-170' AND title = 'The Trading Post' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
